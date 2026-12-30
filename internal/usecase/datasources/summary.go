@@ -1,4 +1,5 @@
-// Package datasources reads Workspace activity across configured Event source inputs and Connections.
+// Package datasources reads the activity of the outside services a Workspace uses for anything but
+// sending (ADR 0422), across their Event source inputs and Connections.
 package datasources
 
 import (
@@ -10,6 +11,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
+	"github.com/getsphericon/sphericon/internal/domain/insights/warehousefeeds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/datasourcehealth"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
@@ -20,10 +22,11 @@ type UseCase struct {
 	catalog     *providercatalog.Module
 	inputs      *eventsources.Module
 	connections *connections.Module
+	feeds       *warehousefeeds.Module
 }
 
-func New(catalog *providercatalog.Module, inputs *eventsources.Module, accounts *connections.Module) *UseCase {
-	return &UseCase{catalog: catalog, inputs: inputs, connections: accounts}
+func New(catalog *providercatalog.Module, inputs *eventsources.Module, accounts *connections.Module, feeds *warehousefeeds.Module) *UseCase {
+	return &UseCase{catalog: catalog, inputs: inputs, connections: accounts, feeds: feeds}
 }
 
 type Summary struct {
@@ -34,6 +37,7 @@ type Summary struct {
 	ConnectionActivity []connections.ConnectionActivity
 }
 
+// List is a Summary of each service in use that does not send, in the order of the Providers' ids.
 func (u *UseCase) List(ctx context.Context, s *ent.Scoped) ([]Summary, error) {
 	catalog, err := u.catalog.Entries(ctx)
 	if err != nil {
@@ -48,26 +52,39 @@ func (u *UseCase) List(ctx context.Context, s *ent.Scoped) ([]Summary, error) {
 		return nil, err
 	}
 	stalledIDs := lo.SliceToMap(stalled, func(in eventsources.InputView) (int64, bool) { return in.InputID, true })
-	available := lo.SliceToMap(catalog, func(e providercatalog.Entry) (providers.ID, bool) { return e.ProviderID, e.EventSourceAvailable() })
+	entries := lo.KeyBy(catalog, func(e providercatalog.Entry) providers.ID { return e.ProviderID })
 	grouped := make(map[providers.ID]Summary)
 	for i := range inputs {
 		input := &inputs[i]
-		if input.ArchivedAt != nil {
+		id := providers.ID(input.Platform)
+		entry := entries[id] // The zero Entry of a Provider the catalog no longer lists sends nothing.
+		if input.ArchivedAt != nil || entry.Sends {
 			continue
 		}
-		id := providers.ID(input.Platform)
 		summary := grouped[id]
 		summary.ProviderID = id
 		summary.CanViewLiveEvents = true
-		summary.Add(input.Enabled, !available[id] || input.KeyPrefix == nil || stalledIDs[input.InputID], input.LastDeliveredAt)
+		// Only an input that is on can need attention.
+		summary.Add(input.Enabled, input.Enabled && (!entry.EventSourceAvailable() || input.KeyPrefix == nil || stalledIDs[input.InputID]), input.LastDeliveredAt)
 		grouped[id] = summary
 	}
 
-	activity, err := u.connections.DataSourceActivity(ctx, s, catalog)
+	activity, err := u.connections.ServiceActivity(ctx, s, catalog)
 	if err != nil {
 		return nil, err
 	}
+	loads, err := u.feeds.LastLoads(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	failing, err := u.feeds.ListFailing(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	failingIDs := lo.SliceToMap(failing, func(f warehousefeeds.Failing) (int64, bool) { return f.ConnectionID, true })
 	for _, connection := range activity {
+		connection.NeedsAttention = connection.NeedsAttention || failingIDs[connection.ConnectionID]
+		connection.LastActivityAt = datasourcehealth.LastActivity(connection.LastActivityAt, loads[connection.ConnectionID])
 		summary := grouped[connection.ProviderID]
 		summary.ProviderID = connection.ProviderID
 		summary.ConnectionActivity = append(summary.ConnectionActivity, connection)

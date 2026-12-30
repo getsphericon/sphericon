@@ -48,6 +48,10 @@ const (
 	EdgeOauthClient = "oauth_client"
 	// EdgeIdempotencyKeys holds the string denoting the idempotency_keys edge name in mutations.
 	EdgeIdempotencyKeys = "idempotency_keys"
+	// EdgeExcludingWebhookEndpoints holds the string denoting the excluding_webhook_endpoints edge name in mutations.
+	EdgeExcludingWebhookEndpoints = "excluding_webhook_endpoints"
+	// EdgeTokenExclusions holds the string denoting the token_exclusions edge name in mutations.
+	EdgeTokenExclusions = "token_exclusions"
 	// Table holds the table name of the apitoken in the database.
 	Table = "api_tokens"
 	// WorkspaceTable is the table that holds the workspace relation/edge.
@@ -78,6 +82,18 @@ const (
 	IdempotencyKeysInverseTable = "idempotency_keys"
 	// IdempotencyKeysColumn is the table column denoting the idempotency_keys relation/edge.
 	IdempotencyKeysColumn = "api_token_id"
+	// ExcludingWebhookEndpointsTable is the table that holds the excluding_webhook_endpoints relation/edge. The primary key declared below.
+	ExcludingWebhookEndpointsTable = "webhook_endpoint_excluded_tokens"
+	// ExcludingWebhookEndpointsInverseTable is the table name for the WebhookEndpoint entity.
+	// It exists in this package in order to avoid circular dependency with the "webhookendpoint" package.
+	ExcludingWebhookEndpointsInverseTable = "webhook_endpoints"
+	// TokenExclusionsTable is the table that holds the token_exclusions relation/edge.
+	TokenExclusionsTable = "webhook_endpoint_excluded_tokens"
+	// TokenExclusionsInverseTable is the table name for the WebhookEndpointExcludedToken entity.
+	// It exists in this package in order to avoid circular dependency with the "webhookendpointexcludedtoken" package.
+	TokenExclusionsInverseTable = "webhook_endpoint_excluded_tokens"
+	// TokenExclusionsColumn is the table column denoting the token_exclusions relation/edge.
+	TokenExclusionsColumn = "api_token_id"
 )
 
 // Columns holds all SQL columns for apitoken fields.
@@ -97,6 +113,12 @@ var Columns = []string{
 	FieldMembershipID,
 	FieldOauthClientID,
 }
+
+var (
+	// ExcludingWebhookEndpointsPrimaryKey and ExcludingWebhookEndpointsColumn2 are the table columns denoting the
+	// primary key for the excluding_webhook_endpoints relation (M2M).
+	ExcludingWebhookEndpointsPrimaryKey = []string{"webhook_endpoint_id", "api_token_id"}
+)
 
 // ValidColumn reports if the column name is valid (part of the table columns).
 func ValidColumn(column string) bool {
@@ -229,6 +251,34 @@ func ByIdempotencyKeys(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newIdempotencyKeysStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
+
+// ByExcludingWebhookEndpointsCount orders the results by excluding_webhook_endpoints count.
+func ByExcludingWebhookEndpointsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newExcludingWebhookEndpointsStep(), opts...)
+	}
+}
+
+// ByExcludingWebhookEndpoints orders the results by excluding_webhook_endpoints terms.
+func ByExcludingWebhookEndpoints(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newExcludingWebhookEndpointsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByTokenExclusionsCount orders the results by token_exclusions count.
+func ByTokenExclusionsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newTokenExclusionsStep(), opts...)
+	}
+}
+
+// ByTokenExclusions orders the results by token_exclusions terms.
+func ByTokenExclusions(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newTokenExclusionsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
 func newWorkspaceStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -257,21 +307,43 @@ func newIdempotencyKeysStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, IdempotencyKeysTable, IdempotencyKeysColumn),
 	)
 }
+func newExcludingWebhookEndpointsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ExcludingWebhookEndpointsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2M, true, ExcludingWebhookEndpointsTable, ExcludingWebhookEndpointsPrimaryKey...),
+	)
+}
+func newTokenExclusionsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(TokenExclusionsInverseTable, TokenExclusionsColumn),
+		sqlgraph.Edge(sqlgraph.O2M, true, TokenExclusionsTable, TokenExclusionsColumn),
+	)
+}
 
 // ReadsOf_<function> names the entities the edge helper reads besides its source.
 // Has on a source-owned foreign key checks its nullability in the source table alone.
 const (
-	ReadsOf_HasWorkspace           = ""
-	ReadsOf_HasWorkspaceWith       = "Workspace"
-	ReadsOf_ByWorkspaceField       = "Workspace"
-	ReadsOf_HasMembership          = ""
-	ReadsOf_HasMembershipWith      = "Membership"
-	ReadsOf_ByMembershipField      = "Membership"
-	ReadsOf_HasOauthClient         = ""
-	ReadsOf_HasOauthClientWith     = "OAuthClient"
-	ReadsOf_ByOauthClientField     = "OAuthClient"
-	ReadsOf_HasIdempotencyKeys     = "IdempotencyKey"
-	ReadsOf_HasIdempotencyKeysWith = "IdempotencyKey"
-	ReadsOf_ByIdempotencyKeysCount = "IdempotencyKey"
-	ReadsOf_ByIdempotencyKeys      = "IdempotencyKey"
+	ReadsOf_HasWorkspace                     = ""
+	ReadsOf_HasWorkspaceWith                 = "Workspace"
+	ReadsOf_ByWorkspaceField                 = "Workspace"
+	ReadsOf_HasMembership                    = ""
+	ReadsOf_HasMembershipWith                = "Membership"
+	ReadsOf_ByMembershipField                = "Membership"
+	ReadsOf_HasOauthClient                   = ""
+	ReadsOf_HasOauthClientWith               = "OAuthClient"
+	ReadsOf_ByOauthClientField               = "OAuthClient"
+	ReadsOf_HasIdempotencyKeys               = "IdempotencyKey"
+	ReadsOf_HasIdempotencyKeysWith           = "IdempotencyKey"
+	ReadsOf_ByIdempotencyKeysCount           = "IdempotencyKey"
+	ReadsOf_ByIdempotencyKeys                = "IdempotencyKey"
+	ReadsOf_HasExcludingWebhookEndpoints     = "WebhookEndpointExcludedToken"
+	ReadsOf_HasExcludingWebhookEndpointsWith = "WebhookEndpointExcludedToken,WebhookEndpoint"
+	ReadsOf_ByExcludingWebhookEndpointsCount = "WebhookEndpointExcludedToken"
+	ReadsOf_ByExcludingWebhookEndpoints      = "WebhookEndpointExcludedToken,WebhookEndpoint"
+	ReadsOf_HasTokenExclusions               = "WebhookEndpointExcludedToken"
+	ReadsOf_HasTokenExclusionsWith           = "WebhookEndpointExcludedToken"
+	ReadsOf_ByTokenExclusionsCount           = "WebhookEndpointExcludedToken"
+	ReadsOf_ByTokenExclusions                = "WebhookEndpointExcludedToken"
 )

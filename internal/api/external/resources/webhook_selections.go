@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/getsphericon/sphericon/ent"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
@@ -52,9 +53,9 @@ func webhookEventTypesPatch(c Inputs, inputs []externalapi.WebhookEventSelection
 	return convert.ListPatch(webhookEventTypesIn(c, inputs))
 }
 
-func webhookSelections(c Converter, names []string) ([]externalapi.WebhookEventSelection, error) {
-	selections := make([]externalapi.WebhookEventSelection, len(names))
-	for i, name := range names {
+func webhookSelections(c Converter, endpoint *ent.WebhookEndpoint) ([]externalapi.WebhookEventSelection, error) {
+	selections := make([]externalapi.WebhookEventSelection, len(endpoint.EventTypes))
+	for i, name := range endpoint.EventTypes {
 		sel, err := webhookSelection(c, webhookendpoints.SelectionOf(name))
 		if err != nil {
 			return nil, fmt.Errorf("stored webhook event type %q: %w", name, err)

@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookwait"
 )
 
 // ID filters vertices based on their ID field.
@@ -413,6 +414,46 @@ func BodyLT(v []byte) predicate.WebhookDelivery {
 // BodyLTE applies the LTE predicate on the "body" field.
 func BodyLTE(v []byte) predicate.WebhookDelivery {
 	return predicate.WebhookDelivery(sql.FieldLTE(FieldBody, v))
+}
+
+// WaitStateEQ applies the EQ predicate on the "wait_state" field.
+func WaitStateEQ(v webhookwait.State) predicate.WebhookDelivery {
+	vc := v
+	return predicate.WebhookDelivery(sql.FieldEQ(FieldWaitState, vc))
+}
+
+// WaitStateNEQ applies the NEQ predicate on the "wait_state" field.
+func WaitStateNEQ(v webhookwait.State) predicate.WebhookDelivery {
+	vc := v
+	return predicate.WebhookDelivery(sql.FieldNEQ(FieldWaitState, vc))
+}
+
+// WaitStateIn applies the In predicate on the "wait_state" field.
+func WaitStateIn(vs ...webhookwait.State) predicate.WebhookDelivery {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.WebhookDelivery(sql.FieldIn(FieldWaitState, v...))
+}
+
+// WaitStateNotIn applies the NotIn predicate on the "wait_state" field.
+func WaitStateNotIn(vs ...webhookwait.State) predicate.WebhookDelivery {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.WebhookDelivery(sql.FieldNotIn(FieldWaitState, v...))
+}
+
+// WaitStateIsNil applies the IsNil predicate on the "wait_state" field.
+func WaitStateIsNil() predicate.WebhookDelivery {
+	return predicate.WebhookDelivery(sql.FieldIsNull(FieldWaitState))
+}
+
+// WaitStateNotNil applies the NotNil predicate on the "wait_state" field.
+func WaitStateNotNil() predicate.WebhookDelivery {
+	return predicate.WebhookDelivery(sql.FieldNotNull(FieldWaitState))
 }
 
 // HasWorkspace applies the HasEdge predicate on the "workspace" edge.

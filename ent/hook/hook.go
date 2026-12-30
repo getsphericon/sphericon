@@ -1785,6 +1785,30 @@ func (f VisitorFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, err
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.VisitorMutation", m)
 }
 
+// The WarehouseFeedFunc type is an adapter to allow the use of ordinary
+// function as WarehouseFeed mutator.
+type WarehouseFeedFunc func(context.Context, *ent.WarehouseFeedMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f WarehouseFeedFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.WarehouseFeedMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.WarehouseFeedMutation", m)
+}
+
+// The WarehouseFeedTableFunc type is an adapter to allow the use of ordinary
+// function as WarehouseFeedTable mutator.
+type WarehouseFeedTableFunc func(context.Context, *ent.WarehouseFeedTableMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f WarehouseFeedTableFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.WarehouseFeedTableMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.WarehouseFeedTableMutation", m)
+}
+
 // The WebhookAttemptFunc type is an adapter to allow the use of ordinary
 // function as WebhookAttempt mutator.
 type WebhookAttemptFunc func(context.Context, *ent.WebhookAttemptMutation) (ent.Value, error)
@@ -1819,6 +1843,18 @@ func (f WebhookEndpointFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Va
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.WebhookEndpointMutation", m)
+}
+
+// The WebhookEndpointExcludedTokenFunc type is an adapter to allow the use of ordinary
+// function as WebhookEndpointExcludedToken mutator.
+type WebhookEndpointExcludedTokenFunc func(context.Context, *ent.WebhookEndpointExcludedTokenMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f WebhookEndpointExcludedTokenFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.WebhookEndpointExcludedTokenMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.WebhookEndpointExcludedTokenMutation", m)
 }
 
 // The WebhookEndpointHealthFunc type is an adapter to allow the use of ordinary

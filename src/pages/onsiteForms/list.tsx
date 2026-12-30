@@ -1,5 +1,5 @@
 import { Menu } from '@mantine/core'
-import { DataGrid } from '@mantine/data-grid'
+import { DataGrid, selectFilterFn } from '@mantine/data-grid'
 import { IconChartBar } from '@tabler/icons-react'
 import { linkOptions, Outlet } from '@tanstack/react-router'
 import { useState } from 'react'
@@ -10,7 +10,9 @@ import { PagedTable } from '../../components/PagedTable.tsx'
 import { AddButtonLink, EmptyAddLink } from '../../components/PageHeader.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../components/RowLink.tsx'
-import type { SiteOnsiteFormStatus } from '../../generated/site-orval/models.ts'
+import { SiteOnsiteFormPurpose as zSiteOnsiteFormPurpose } from '../../generated/site-orval/forms.ts'
+import { SiteOnsiteFormsSort, SortDirection } from '../../generated/site-orval/models.ts'
+import type { SiteOnsiteFormListItem } from '../../generated/site-orval/models.ts'
 import { getSiteOnsiteFormsListQueryOptions } from '../../generated/site-orval/site-on-site-forms/site-on-site-forms.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as listRoute } from '../../routes/workspaces/$workspaceId/onsite-forms.tsx'
@@ -20,17 +22,30 @@ import { withPage } from '../../searchSchemas.ts'
 import { onsiteFormsListParams } from '../../utils/listParams.ts'
 import { FormLifecycleActions } from './actions.tsx'
 import { OnsiteFormReportModal } from './report.tsx'
-import { FormFormat, FormStatus } from './state.tsx'
+import { FormFormat, FormPriority, FormPurpose, FormStatus } from './state.tsx'
 
 export function OnsiteFormsListPage() {
   const { t } = useTranslation()
   const { formatNumber, formatPercent } = useFormat()
-  const [reportForm, setReportForm] = useState<SiteOnsiteFormStatus | null>(null)
+  const [reportForm, setReportForm] = useState<SiteOnsiteFormListItem | null>(null)
   const { workspaceId } = listRoute.useParams()
   const search = listRoute.useSearch()
   const navigate = listRoute.useNavigate()
-  const detail = (form: SiteOnsiteFormStatus) =>
+  const detail = (form: SiteOnsiteFormListItem) =>
     linkOptions({ to: detailRoute.to, params: { workspaceId, onsiteFormId: form.id } })
+
+  // The high ones first until the person turns the column, and the newest first once they take the
+  // order off again.
+  const changeSort = (direction: SortDirection | undefined) =>
+    void navigate({
+      search: (prev) => ({
+        ...prev,
+        sort: direction && SiteOnsiteFormsSort.priority,
+        direction: direction === SortDirection.asc ? direction : undefined,
+        page: 1,
+      }),
+      replace: true,
+    })
 
   return (
     <>
@@ -44,7 +59,7 @@ export function OnsiteFormsListPage() {
         options={getSiteOnsiteFormsListQueryOptions(workspaceId, onsiteFormsListParams(search))}
         search={search}
         loadErrorTitle={t(($) => $.onsiteForms.loadError)}
-        collection={t(($) => $.nav.onsiteForms)}
+        collection={t(($) => $.nav.onsite)}
         pageHeader={{
           description: 'onsiteForms',
           add: (
@@ -56,7 +71,27 @@ export function OnsiteFormsListPage() {
             />
           ),
           search: <DataGrid.GlobalFilter placeholder={t(($) => $.table.searchName)} />,
-          toolbar: <DataGrid.ToggleFilter column="archived" />,
+          toolbar: (
+            <>
+              <DataGrid.SelectFilter
+                column="purpose"
+                data={zSiteOnsiteFormPurpose.options.map((value) => ({
+                  value,
+                  label:
+                    value === 'notice'
+                      ? t(($) => $.onsiteForms.kindBanner)
+                      : t(($) => $.onsiteForms.kindForm),
+                }))}
+              />
+              <DataGrid.ToggleFilter column="archived" />
+            </>
+          ),
+        }}
+        sort={{
+          column: search.sort,
+          direction: search.direction ?? SortDirection.desc,
+          onChange: (_column, direction) => changeSort(direction),
+          onClear: () => changeSort(undefined),
         }}
         empty={{
           title: t(($) => $.onsiteForms.none),
@@ -80,6 +115,12 @@ export function OnsiteFormsListPage() {
             ),
           },
           {
+            accessorKey: 'purpose',
+            header: t(($) => $.onsiteForms.purpose),
+            filterFn: selectFilterFn,
+            cell: ({ row: { original: form } }) => <FormPurpose purpose={form.purpose} />,
+          },
+          {
             accessorKey: 'format',
             header: t(($) => $.onsiteForms.format),
             cell: ({ row: { original: form } }) => <FormFormat format={form.format} />,
@@ -90,6 +131,13 @@ export function OnsiteFormsListPage() {
             cell: ({ row: { original: form } }) => <FormStatus form={form} />,
           },
           {
+            accessorKey: SiteOnsiteFormsSort.priority,
+            header: t(($) => $.onsiteForms.onsitePriority),
+            enableSorting: true,
+            sortDescFirst: true,
+            cell: ({ row: { original: form } }) => <FormPriority priority={form.priority} />,
+          },
+          {
             accessorKey: 'views',
             header: t(($) => $.onsiteForms.listViews),
             cell: ({ row: { original: form } }) => formatNumber(form.views),
@@ -97,15 +145,21 @@ export function OnsiteFormsListPage() {
           {
             accessorKey: 'submitRate',
             header: t(($) => $.onsiteForms.listSubmitRate),
-            cell: ({ row: { original: form } }) =>
-              form.submitRate === null
+            cell: ({ row: { original: form } }) => {
+              // A banner takes no submit.
+              if (form.purpose === 'notice') {
+                return '-'
+              }
+              return form.submitRate === null
                 ? t(($) => $.onsiteForms.submitRateUnavailable)
-                : formatPercent(form.submitRate),
+                : formatPercent(form.submitRate)
+            },
           },
           {
             accessorKey: 'newContacts',
             header: t(($) => $.onsiteForms.listNewContacts),
-            cell: ({ row: { original: form } }) => formatNumber(form.newContacts),
+            cell: ({ row: { original: form } }) =>
+              form.purpose === 'notice' ? '-' : formatNumber(form.newContacts),
           },
           {
             id: 'archived',

@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/samber/lo"
+	standardwebhooks "github.com/standard-webhooks/standard-webhooks/libraries/go"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -22,17 +23,18 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// limited is a receiver that answers every delivery with a 429 for two minutes.
-type limited struct{ calls int }
+// limited is a receiver that answers every delivery with a 429 for two minutes, and keeps the ids of the
+// deliveries it was sent.
+type limited struct{ sent []string }
 
-func (l *limited) Do(*http.Request) (*http.Response, error) {
-	l.calls++
+func (l *limited) Do(r *http.Request) (*http.Response, error) {
+	l.sent = append(l.sent, r.Header.Get(standardwebhooks.HeaderWebhookID))
 	return &http.Response{StatusCode: http.StatusTooManyRequests, Body: io.NopCloser(strings.NewReader("")), Header: http.Header{"Retry-After": []string{"120"}}}, nil
 }
 
-// A 429 holds back the queued deliveries to the endpoint: nothing is sent and no attempt is recorded. A
-// Redelivery, which a person asked for, goes out all the same (ADR 0416).
-func TestAQueuedDeliveryIsHeldBackWhileItsReceiverIsPausedAndARedeliveryIsNot(t *testing.T) {
+// A 429 holds back the queued deliveries to the endpoint and a Redelivery alike: nothing is sent and no
+// attempt is recorded. The Redelivery comes back when the pause ends, before the delivery (ADR 0418).
+func TestAQueuedDeliveryAndARedeliveryAreHeldBackWhileTheirReceiverIsPaused(t *testing.T) {
 	env := testhelper.Setup(t)
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	receiver := &limited{}
@@ -44,20 +46,34 @@ func TestAQueuedDeliveryIsHeldBackWhileItsReceiverIsPausedAndARedeliveryIsNot(t 
 		require.NoError(t, err)
 		return n
 	}
-	in := webhookendpoints.DeliverInput{DeliveryID: "msg_1", Attempt: jobrun.Attempt{Number: 1, Limit: 3, CreatedAt: now}}
+	in := webhookendpoints.DeliverInput{DeliveryID: "msg_1", Attempt: jobrun.Attempt{Number: 1, Limit: 3}}
 	refused := mod.Deliver(t.Context(), acme, fixtures.WebhookCodebasicsID, in)
 	require.Equal(t, 2*time.Minute, refused.Wait)
 	recorded := attempts()
 
 	held := mod.Deliver(t.Context(), acme, fixtures.WebhookCodebasicsID, in)
 
-	assert.Equal(t, 1, receiver.calls)
+	recordedHeld := attempts()
+	assert.Equal(t, []string{"msg_1"}, receiver.sent)
 	assert.Greater(t, held.Wait, 2*time.Minute)
-	assert.Equal(t, recorded, attempts(), "a delivery that was not sent is no attempt")
+	assert.Equal(t, recorded, recordedHeld, "a delivery that was not sent is no attempt")
 
-	require.NoError(t, mod.Redeliver(t.Context(), acme, fixtures.WebhookCodebasicsID, "msg_1"))
-	assert.Equal(t, 2, receiver.calls)
-	assert.Equal(t, recorded+1, attempts())
+	again := webhookendpoints.DeliverInput{DeliveryID: "msg_1", Attempt: jobrun.Attempt{Number: 1, Limit: 3, CreatedAt: now}}
+	redelivery := mod.Redeliver(t.Context(), acme, fixtures.WebhookCodebasicsID, again)
+
+	recordedHeld = attempts()
+	assert.Equal(t, 2*time.Minute, redelivery.Wait, "it comes back when the pause ends")
+	assert.Less(t, redelivery.Wait, held.Wait)
+	assert.Equal(t, []string{"msg_1"}, receiver.sent)
+	assert.Equal(t, recorded, recordedHeld)
+
+	now = now.Add(2 * time.Minute)
+	made := mod.Redeliver(t.Context(), acme, fixtures.WebhookCodebasicsID, again)
+
+	recordedMade := attempts()
+	assert.Equal(t, jobrun.Outcome{}, made, "its one attempt is made, refused or not")
+	assert.Equal(t, []string{"msg_1", "msg_1"}, receiver.sent)
+	assert.Equal(t, recorded+1, recordedMade)
 }
 
 // A delivery that is held at the retry horizon ends, and its refusal is kept as an attempt: without one
@@ -66,23 +82,52 @@ func TestADeliveryGivenUpWhileItIsHeldLeavesAnAttempt(t *testing.T) {
 	env := testhelper.Setup(t)
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	receiver := &limited{}
-	now := env.FixturesNow()
+	// The delivery was kept an hour before the fixtures' now: a minute is left of its 72 hours.
+	now := env.FixturesNow().Add(webhook.HookRetryHorizon - time.Hour - time.Minute)
 	clock := func() time.Time { return now }
 	mod := webhookendpoints.New(env.Bus, env.Cipher, nil, receiver, httpcall.NewReceivers(clock), clock)
-	deliver := func(queuedAt time.Time) jobrun.Outcome {
-		return mod.Deliver(t.Context(), acme, fixtures.WebhookCodebasicsID, webhookendpoints.DeliverInput{DeliveryID: "msg_1", Attempt: jobrun.Attempt{Number: 1, Limit: 3, CreatedAt: queuedAt}})
-	}
+	in := webhookendpoints.DeliverInput{DeliveryID: "msg_1", Attempt: jobrun.Attempt{Number: 1, Limit: 3}}
 	before := acme.WebhookAttempt().Query().IDsX(t.Context())
-	require.Equal(t, 2*time.Minute, deliver(now).Wait, "the receiver is paused")
+	refused := mod.Deliver(t.Context(), acme, fixtures.WebhookCodebasicsID, in)
+	require.Equal(t, 2*time.Minute, refused.Wait, "the receiver is paused")
 
-	ended := deliver(now.Add(-webhook.HookRetryHorizon))
+	now = now.Add(time.Minute)
+	ended := mod.Deliver(t.Context(), acme, fixtures.WebhookCodebasicsID, in)
 
 	var held *httpcall.HeldError
 	require.ErrorAs(t, ended.Cancel, &held)
-	assert.Equal(t, 1, receiver.calls, "it is not sent")
+	assert.Equal(t, []string{"msg_1"}, receiver.sent, "it is not sent again")
 	added := acme.WebhookAttempt().Query().Where(webhookattempt.IDNotIn(before...)).AllX(t.Context())
 	assert.Equal(t, []int{http.StatusTooManyRequests, http.StatusTooManyRequests},
 		lo.Map(added, func(a *ent.WebhookAttempt, _ int) int { return lo.FromPtr(a.HTTPStatus) }), "the one that was sent and the one given up")
 	health := acme.WebhookEndpoint().Query().Where(webhookendpoint.ID(fixtures.WebhookCodebasicsID)).WithHealth().OnlyX(t.Context()).Edges.Health
 	assert.Nil(t, health.ConsecutiveFailures, "a refusal is no failure of the endpoint")
+}
+
+// The pause is kept with the endpoint, so a replica whose gate did not hear the 429 holds the queued
+// deliveries too (ADR 0418).
+func TestAGateThatDidNotHearTheRefusalHoldsTheDeliveriesToo(t *testing.T) {
+	env := testhelper.Setup(t)
+	acme := env.DB.Scoped(fixtures.AcmeID)
+	receiver := &limited{}
+	now := env.FixturesNow()
+	clock := func() time.Time { return now }
+	replica := func() *webhookendpoints.Module {
+		return webhookendpoints.New(env.Bus, env.Cipher, nil, receiver, httpcall.NewReceivers(clock), clock)
+	}
+	in := webhookendpoints.DeliverInput{DeliveryID: "msg_1", Attempt: jobrun.Attempt{Number: 1, Limit: 3}}
+	refused := replica().Deliver(t.Context(), acme, fixtures.WebhookCodebasicsID, in)
+	require.Equal(t, 2*time.Minute, refused.Wait)
+	other := replica()
+
+	now = now.Add(time.Minute)
+	held := other.Deliver(t.Context(), acme, fixtures.WebhookCodebasicsID, in)
+
+	assert.Equal(t, []string{"msg_1"}, receiver.sent)
+	assert.Greater(t, held.Wait, time.Minute)
+
+	now = now.Add(time.Minute)
+	other.Deliver(t.Context(), acme, fixtures.WebhookCodebasicsID, in)
+
+	assert.Equal(t, []string{"msg_1", "msg_1"}, receiver.sent, "the pause is over")
 }

@@ -10,6 +10,7 @@ import type {
   ConnectionResource,
   ConnectionStanding,
   ConsentHistoryEntry,
+  SiteApiTokenResource,
   ContactConsent,
   SiteAutomationDraftReview,
   SiteBindingResource,
@@ -438,6 +439,9 @@ export function siteProvider(entry: Partial<SiteProviderCatalogEntry>): SiteProv
     setupKind: 'accountSchema',
     logoHash: '',
     sendingChannels: sendingChannelsOf(entry.capabilities ?? []),
+    sends: (entry.capabilities?.length ?? 0) > 0,
+    // A Data source that only forwards events or is a guide sets its own.
+    takesConnections: (entry.capabilities?.length ?? 0) === 0,
     ...entry,
   }
 }
@@ -517,6 +521,20 @@ export function emailIntegration(
 
 // testId is an id of the contract's form (EntityId: a key as a decimal string) for test data.
 export const testId = (n: number) => String(n)
+
+export function apiToken(over: Partial<SiteApiTokenResource> = {}): SiteApiTokenResource {
+  return {
+    id: testId(7),
+    name: 'CRM sync',
+    prefix: 'sc_1',
+    scopes: ['contacts:write'],
+    lastUsedAt: null,
+    expiresAt: null,
+    revokedAt: null,
+    createdAt: TIMESTAMPS.createdAt,
+    ...over,
+  }
+}
 
 // An Event as the feed answers it: anonymous, with nothing its row names resolved.
 export function siteEvent(over: Partial<SiteEventResource> = {}): SiteEventResource {
@@ -868,6 +886,8 @@ const ATTENTION_SUBJECT_TYPE = {
   enrollmentsFailed: 'automation',
   broadcastFailed: 'broadcast',
   webhookDisabled: 'webhookEndpoint',
+  webhookDeliveriesLate: 'webhookEndpoint',
+  warehouseFeedFailing: 'connection',
   sendingDomainNotBulkReady: 'sendingDomain',
   postalAddressMissing: null,
   consentStatementMissing: null,

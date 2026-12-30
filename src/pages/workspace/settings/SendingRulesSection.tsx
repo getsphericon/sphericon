@@ -1,4 +1,4 @@
-import { Box, CloseButton, DataList, Divider, Group, Stack, Text, Title } from '@mantine/core'
+import { Box, CloseButton, DataList, Divider, Group, Stack, Text } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -488,7 +488,6 @@ export function SendingRulesSection({ workspace }: { workspace: SiteWorkspaceRes
   const { t } = useTranslation()
   return (
     <Stack gap="xs">
-      <Title order={2}>{t(($) => $.settings.sendingRules.title)}</Title>
       <Text variant="description" size="sm" c="dimmed">
         {t(($) => $.settings.sendingRules.compliance)}
       </Text>

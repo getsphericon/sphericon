@@ -2,24 +2,44 @@ package connections
 
 import (
 	"context"
+	"errors"
+	"slices"
 
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/accountcheck"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/connectionstatus"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
+	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
-// Account is a Connection as the APIs show it: its row with the provider state, and the messages sent
-// through it over the last 24 hours, which count against its Provider limit (ADR 0327).
+// Account is a Connection as the APIs show it: its row with the provider state, the messages sent
+// through it over the last 24 hours, which count against its Provider limit, its one status
+// (ADR 0327), its troubles, where it takes a new sender, and whether the account can be checked.
 type Account struct {
 	Connection *ent.Connection
 	Sent24h    int
+	Status     connectionstatus.Status
+	// Troubles is what is wrong with one use of it alone, paused or held or not.
+	Troubles   []connectionstatus.Trouble
+	NewSenders NewSenders
+	// CanCheck tells that a check of the account is not refused as unsupported.
+	CanCheck bool
 }
 
 // Standing is what the provider last said about the account.
 func (a Account) Standing() providerlimit.Standing { return providerlimit.StandingOf(a.Connection) }
+
+// WithTrouble is the account with a trouble that a module above found.
+func (a Account) WithTrouble(trouble connectionstatus.Trouble) Account {
+	a.Troubles = append(slices.Clone(a.Troubles), trouble)
+	a.Status = a.Status.Troubled()
+	return a
+}
 
 // Accounts reads the accounts of the Workspace in name order.
 func (m *Module) Accounts(ctx context.Context, s *ent.Scoped) ([]Account, error) {
@@ -82,8 +102,27 @@ func (m *Module) accountsOf(ctx context.Context, s *ent.Scoped, rows []*ent.Conn
 	if err != nil {
 		return nil, err
 	}
+	offered, err := m.newSendersOf(ctx, s, rows)
+	if err != nil {
+		return nil, err
+	}
+	catalog, err := m.catalog.ObservedEntries(ctx)
+	if err != nil {
+		return nil, err
+	}
+	facts, err := m.statusFacts(ctx, s, catalog, rows)
+	if err != nil {
+		return nil, err
+	}
+	entries := lo.KeyBy(catalog, func(entry providercatalog.Entry) providers.ID { return entry.ProviderID })
 	for i, row := range rows {
-		accounts[i] = Account{Connection: row, Sent24h: sent[row.ID]}
+		rowFacts := facts[row.ID]
+		status, troubles := connectionstatus.Of(rowFacts), rowFacts.Troubles()
+		accounts[i] = Account{
+			Connection: row, Sent24h: sent[row.ID], Status: status, Troubles: troubles, NewSenders: offered[i],
+			CanCheck: accountcheck.Checkable(row.ExternalAccount != nil,
+				errors.Is(entries[row.ProviderID].RequireAccountCheck(), providercatalog.ErrSetupUnsupported)),
+		}
 	}
 	return accounts, nil
 }

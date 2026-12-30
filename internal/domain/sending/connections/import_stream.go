@@ -139,11 +139,8 @@ func (m *Module) readImportPage(ctx context.Context, binding AccountBinding, id 
 		ProviderId: string(binding.ProviderID), SettingsVersion: binding.Version, AccountId: binding.AccountID,
 		Credentials: binding.Credentials, Oauth: binding.OAuth, StreamId: id, SyncMode: options.SyncMode, Parameters: options.Parameters, Checkpoint: checkpoint, Window: window,
 	})
-	if _, held := providerexecutor.Postponed(err); held {
-		return nil, errors.Join(errImportUnavailable, err)
-	}
 	if err != nil || page == nil {
-		return nil, errImportUnavailable
+		return nil, errors.Join(errImportUnavailable, err)
 	}
 	if page.GetIssue().GetKind() != v1.IssueKind_ISSUE_KIND_UNSPECIFIED {
 		// A stream's job waits out a throttle instead of counting a failed read.
@@ -219,7 +216,7 @@ func (m *Module) commitStep(ctx context.Context, s *ent.Scoped, step *importStep
 			phase = actual.Phase
 			return nil
 		}
-		held, err := importHeld(ctx, ts, current)
+		held, err := streamsHeld(ctx, ts, current)
 		if err != nil {
 			return err
 		}

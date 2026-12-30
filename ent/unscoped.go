@@ -312,12 +312,18 @@ type Unscoped struct {
 	UserTombstone *UserTombstoneClient
 	// Visitor is the client for interacting with the Visitor builders.
 	Visitor *VisitorClient
+	// WarehouseFeed is the client for interacting with the WarehouseFeed builders.
+	WarehouseFeed *WarehouseFeedClient
+	// WarehouseFeedTable is the client for interacting with the WarehouseFeedTable builders.
+	WarehouseFeedTable *WarehouseFeedTableClient
 	// WebhookAttempt is the client for interacting with the WebhookAttempt builders.
 	WebhookAttempt *WebhookAttemptClient
 	// WebhookDelivery is the client for interacting with the WebhookDelivery builders.
 	WebhookDelivery *WebhookDeliveryClient
 	// WebhookEndpoint is the client for interacting with the WebhookEndpoint builders.
 	WebhookEndpoint *WebhookEndpointClient
+	// WebhookEndpointExcludedToken is the client for interacting with the WebhookEndpointExcludedToken builders.
+	WebhookEndpointExcludedToken *WebhookEndpointExcludedTokenClient
 	// WebhookEndpointHealth is the client for interacting with the WebhookEndpointHealth builders.
 	WebhookEndpointHealth *WebhookEndpointHealthClient
 	// WhatsAppUserKey is the client for interacting with the WhatsAppUserKey builders.
@@ -483,9 +489,12 @@ func NewUnscoped(c *Client) *Unscoped {
 		UserIdentity:                  c.UserIdentity,
 		UserTombstone:                 c.UserTombstone,
 		Visitor:                       c.Visitor,
+		WarehouseFeed:                 c.WarehouseFeed,
+		WarehouseFeedTable:            c.WarehouseFeedTable,
 		WebhookAttempt:                c.WebhookAttempt,
 		WebhookDelivery:               c.WebhookDelivery,
 		WebhookEndpoint:               c.WebhookEndpoint,
+		WebhookEndpointExcludedToken:  c.WebhookEndpointExcludedToken,
 		WebhookEndpointHealth:         c.WebhookEndpointHealth,
 		WhatsAppUserKey:               c.WhatsAppUserKey,
 		Workspace:                     c.Workspace,

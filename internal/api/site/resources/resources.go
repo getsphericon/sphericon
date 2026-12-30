@@ -51,6 +51,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	"github.com/getsphericon/sphericon/internal/domain/insights/setupchecklist"
+	"github.com/getsphericon/sphericon/internal/domain/insights/warehousefeeds"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations/enrollmenttarget"
@@ -77,7 +78,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingrules"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/connectionstatus"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/hookownership"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/newsender"
 	"github.com/getsphericon/sphericon/internal/domain/sending/syncedrecords"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
@@ -163,6 +166,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
 	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/warehousefeedstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptoutcome"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
@@ -355,8 +359,11 @@ type Converter interface {
 	// goverter:map DraftVersion DraftVersion | onsiteFormVersionNumber
 	// goverter:map . Definition | editableOnsiteForm
 	// goverter:map . LiveSegment | nilLiveSegment
+	// goverter:map . Purpose | onsiteFormPurpose
 	OnsiteFormDetail(source *ent.OnsiteForm) *siteapi.SiteOnsiteFormDetail
 
+	// goverter:enum:transform value
+	OnsiteFormPurpose(source onsiteformdef.Purpose) siteapi.SiteOnsiteFormPurpose
 	// goverter:enum:transform value
 	OnsiteFormAudience(source onsiteformdef.Audience) siteapi.SiteOnsiteFormAudience
 	// goverter:enum:transform value
@@ -1063,20 +1070,29 @@ type Converter interface {
 	// goverter:autoMap Connection
 	// goverter:map Connection.ProviderID ProviderID
 	// goverter:map . Standing | connectionStanding
-	// goverter:map . NeedsAttention | connectionNeedsAttention
 	// goverter:map . ProviderLimit | connectionProviderLimit
+	// goverter:map NewSenders.Channels SenderChannels
+	// goverter:map NewSenders.Blocker SenderBlockedBy | connectionSenderBlocker
 	ConnectionToResource(source connections.Account) siteapi.ConnectionResource
+	// goverter:enum:transform value
+	// goverter:enum:map None @panic
+	ConnectionSenderBlockerToResource(source newsender.Blocker) siteapi.ConnectionSenderBlocker
 
 	// goverter:autoMap Account.Connection
+	// goverter:map Account.Status Status
+	// goverter:map Account.Troubles Troubles
+	// goverter:map Account.CanCheck CanCheck
 	// goverter:map Account.Connection.ProviderID ProviderID
 	// goverter:map OAuthMetadata OAuthMetadata | optConnectionOAuthMetadata
 	// goverter:map Account Standing | connectionStanding
-	// goverter:map Account NeedsAttention | connectionNeedsAttention
 	// goverter:map Account ProviderLimit | connectionProviderLimit
+	// goverter:map Account.NewSenders.Channels SenderChannels
+	// goverter:map Account.NewSenders.Blocker SenderBlockedBy | connectionSenderBlocker
 	ConnectionDetailsToResource(source connections.Details) siteapi.ConnectionDetails
 	ConnectionOAuthMetadataToResource(source *connections.OAuthMetadata) siteapi.ConnectionOAuthMetadata
 	// goverter:map AccountBalance | connectionAccountBalance
 	// goverter:map Issue | optCheckIssue
+	// goverter:map Setting | optNonEmpty
 	ConnectionCheckReport(source connections.CheckReport) *siteapi.ConnectionCheck
 	// goverter:map ID ID
 	// goverter:map Issue | optCheckIssue
@@ -1085,6 +1101,10 @@ type Converter interface {
 	ConnectionSenderCheckToResource(source connections.SenderCheck) siteapi.ConnectionSenderCheck
 	// goverter:map Issue | optCheckIssue
 	// goverter:map HookState | optHookState
+	// goverter:map ForeignTables | optForeignTables
+	// goverter:map MissingRights | optMissingRights
+	// goverter:map Setting | optNonEmpty
+	// goverter:map SettingBlank | optTrue
 	ConnectionFeatureCheckToResource(source connections.FeatureCheck) siteapi.ConnectionFeatureCheck
 	// goverter:enum:transform value
 	ConnectionCheckStateToResource(source connections.CheckState) siteapi.ConnectionCheckState
@@ -1134,18 +1154,23 @@ type Converter interface {
 	SyncRunSkipReasonToResource(source syncrun.SkipReason) siteapi.SyncRunSkipReason
 	// A page of a stream's Sync runs read by number (ADR 0342).
 	SyncRunsListPage(source pagination.Page[connections.SyncRun]) *siteapi.SiteStreamImportsListSyncRunsOK
+	WarehouseFeedSyncRunsListPage(source pagination.Page[connections.SyncRun]) *siteapi.SiteWarehouseFeedsListSyncRunsOK
 	// goverter:map . Kind | businessEventDeliveryKind
 	// goverter:map ProcessingState Outcome
 	// goverter:map CreatedAt ReceivedAt
 	// goverter:map ConflictAcknowledgedAt AcknowledgedAt | optTimestamp
 	// goverter:map ConflictAcknowledgedBy AcknowledgedBy | optEntityID
 	BusinessEventDeliveryToResource(source *ent.BusinessEventDelivery) siteapi.BusinessEventDelivery
+	// An operation that left nothing out has no leftOut.
+	// goverter:useEmptyOnNil:slice no
 	// goverter:map PropertiesAsOf PropertiesAsOf | optTimestamp
 	BusinessOperationToResource(source businesseventprocessing.Operation) siteapi.BusinessOperation
 	// goverter:enum:transform value
 	BusinessOperationKindToResource(source businesseventprocessing.OperationKind) siteapi.BusinessOperationKind
 	// goverter:enum:transform value
 	BusinessOperationOutcomeToResource(source businesseventprocessing.OperationOutcome) siteapi.BusinessOperationOutcome
+	// goverter:enum:transform value
+	BusinessOperationLeftOutToResource(source businesseventprocessing.LeftOut) siteapi.BusinessOperationLeftOut
 	// goverter:enum:transform value
 	BusinessEventDeliveryOutcomeToResource(source businesseventprocessing.State) siteapi.BusinessEventDeliveryOutcome
 	BusinessEventDeliveriesToResources(source []*ent.BusinessEventDelivery) []siteapi.BusinessEventDelivery
@@ -1159,6 +1184,34 @@ type Converter interface {
 	AdAudienceIssueToResource(source adaudiencestate.Issue) siteapi.SiteAdAudienceIssue
 	// goverter:enum:transform value
 	AdAudienceHoldToResource(source adaudiences.Hold) siteapi.SiteAdAudienceHold
+	// goverter:enum:transform value
+	WarehouseFeedIntervalToResource(source warehousefeedstate.Interval) siteapi.SiteWarehouseFeedInterval
+	// goverter:enum:transform value
+	WarehouseFeedTableNameToResource(source warehousefeedstate.Table) siteapi.SiteWarehouseFeedTableName
+	// A Member sees one load anew, whichever step it is at.
+	//
+	// goverter:enum:transform value
+	// goverter:enum:map LoadClosing SiteWarehouseFeedLoadStateAgain
+	// goverter:enum:map LoadSwapping SiteWarehouseFeedLoadStateAgain
+	WarehouseFeedLoadStateToResource(source warehousefeedstate.LoadState) siteapi.SiteWarehouseFeedLoadState
+	// goverter:enum:transform value
+	WarehouseFeedStartOverReasonToResource(source warehousefeedstate.StartOverReason) siteapi.SiteWarehouseFeedStartOverReason
+	// goverter:map TableName Name
+	// goverter:map LoadState State
+	// goverter:map StartOverReason | nilStartOverReason
+	// goverter:context rowsSent
+	// goverter:context awaited
+	// goverter:map TableName RowsSent | nilRowsSent
+	// goverter:map TableName AwaitsAnswerUntil | nilAwaited
+	// goverter:map LastLoadedAt | nilTimestamp
+	// goverter:map . NextLoadAt | nextLoadAt
+	// goverter:map StoppedAt | nilTimestamp
+	// goverter:map ErrorCode Error | nilSyncRunErrorCode
+	WarehouseFeedTableToResource(source *ent.WarehouseFeedTable, rowsSent map[warehousefeedstate.Table]int64, awaited map[warehousefeedstate.Table]time.Time) siteapi.SiteWarehouseFeedTable
+	// goverter:context rowsSent
+	// goverter:context awaited
+	// goverter:map Paused State | warehouseFeedState
+	WarehouseFeedToResource(source warehousefeeds.Feed, rowsSent map[warehousefeedstate.Table]int64, awaited map[warehousefeedstate.Table]time.Time) siteapi.SiteWarehouseFeedSettings
 	// goverter:enum:transform value
 	ConnectionDeleteBlockerToResource(source connections.DeleteBlocker) siteapi.ConnectionDeleteBlocker
 	// goverter:map DeleteBlockedBy | connectionDeleteBlocker
@@ -1632,6 +1685,8 @@ type Converter interface {
 	// goverter:map PreviousKey | optEventSourcePreviousKey
 	EventSourceToResource(source eventsources.InputView) siteapi.SiteEventSourceResource
 	EventSourcesToResources(source []eventsources.InputView) []siteapi.SiteEventSourceResource
+	// goverter:enum:transform value
+	EventSourceInputStateToResource(source eventsources.InputState) siteapi.SiteEventSourceInputState
 	EventSourcePreviousKeyToResource(source eventsources.PreviousKey) siteapi.SiteEventSourcePreviousKey
 	EventSourceKeysToResources(source []eventsources.KeyView) []siteapi.SiteEventSourceKeyResource
 	// goverter:map ExpiresAt | nilTimestamp
@@ -1792,6 +1847,7 @@ type Converter interface {
 	// goverter:map WebhookEndpoint Failure | webhookFailure
 	// goverter:map WebhookEndpoint Enabled | github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints:IsEnabled
 	// goverter:map WebhookEndpoint EventTypes | webhookSelections
+	// goverter:map WaitingDeliveries WaitingDeliveries | optInt32
 	WebhookEndpointToResource(source webhookendpoints.Endpoint) (siteapi.SiteWebhookEndpointResource, error)
 
 	// The Data export members (ADR 0021): the contract's typed projection of the
@@ -1994,6 +2050,10 @@ type Converter interface {
 	ProviderLimitSourceToResource(source providerlimit.Source) siteapi.ProviderLimitSource
 	// goverter:enum:transform value
 	ProviderLimitWarningToResource(source providerlimit.Warning) siteapi.ProviderLimitWarning
+	// goverter:enum:transform value
+	ConnectionStatusToResource(source connectionstatus.Status) siteapi.ConnectionStatus
+	// goverter:enum:transform value
+	ConnectionTroubleToResource(source connectionstatus.Trouble) siteapi.ConnectionTrouble
 	// goverter:enum:transform value
 	ConnectionStandingWarningToResource(source providerlimit.StandingWarning) siteapi.ConnectionStandingWarning
 	// goverter:enum:transform value
@@ -2296,9 +2356,6 @@ func nilInt32(v *int) siteapi.NilInt32 {
 func connectionProviderLimit(c Converter, v connections.Account) siteapi.ProviderLimitStatus {
 	return c.ProviderLimitToStatus(providerlimit.StatusOf(v.Connection, v.Sent24h))
 }
-
-// connectionNeedsAttention says a Member should look at the account (ADR 0305).
-func connectionNeedsAttention(v connections.Account) bool { return v.Standing().NeedsAttention() }
 
 // connectionStanding is what the provider says about a Connection's account (ADR 0327).
 func connectionStanding(c Converter, v connections.Account) siteapi.ConnectionStanding {
@@ -2650,6 +2707,11 @@ func nilScheduleOf(schedule broadcasts.Schedule) siteapi.NilBroadcastSchedule {
 		return siteapi.NilBroadcastSchedule{Null: true}
 	}
 	panic(fmt.Sprintf("unknown schedule %T", schedule))
+}
+
+// onsiteFormPurpose reads what the form is from the version the list reads it from.
+func onsiteFormPurpose(source *ent.OnsiteForm) siteapi.SiteOnsiteFormPurpose {
+	return siteapi.SiteOnsiteFormPurpose(onsiteforms.Shown(source).Content.Purpose())
 }
 
 func onsiteFormVersionNumber(v *ent.OnsiteFormVersion) siteapi.NilInt32 {
@@ -4206,9 +4268,27 @@ func optCheckIssue(c Converter, issue connections.CheckIssue) siteapi.OptConnect
 	return convert.OptVia[siteapi.OptConnectionCheckIssue](lo.EmptyableToPtr(issue), c.ConnectionCheckIssueToResource)
 }
 
+// optMissingRights is absent for a feature whose account lacks no right that is known by name.
+func optMissingRights(rights []string) []string {
+	if len(rights) == 0 {
+		return nil
+	}
+	return rights
+}
+
 // optHookState is the state of a feature's delivery callbacks, absent for a feature without them.
 func optHookState(c Converter, state connections.HookState) siteapi.OptConnectionHookState {
 	return convert.OptVia[siteapi.OptConnectionHookState](lo.EmptyableToPtr(state), c.ConnectionHookStateToResource)
+}
+
+// optForeignTables is absent for a feature that is no Warehouse feed, and for a feed with a place of its own.
+func optForeignTables(c Converter, tables []warehousefeedstate.Table) []siteapi.SiteWarehouseFeedTableName {
+	if len(tables) == 0 {
+		return nil
+	}
+	return lo.Map(tables, func(table warehousefeedstate.Table, _ int) siteapi.SiteWarehouseFeedTableName {
+		return c.WarehouseFeedTableNameToResource(table)
+	})
 }
 
 // optStepSkipReason is absent for a Step that was not skipped, and for a stored reason the closed
@@ -4283,6 +4363,10 @@ func enrollmentTargetReason(c Converter, reason enrollmenttarget.Reason) siteapi
 
 // providerIDOut is an adapter id as the contract carries it, a plain string.
 func providerIDOut(v providers.ID) string { return string(v) }
+
+func connectionSenderBlocker(c Converter, source newsender.Blocker) siteapi.NilConnectionSenderBlocker {
+	return convert.NilVia[siteapi.NilConnectionSenderBlocker](lo.EmptyableToPtr(source), c.ConnectionSenderBlockerToResource)
+}
 
 func connectionDeleteBlocker(c Converter, source connections.DeleteBlocker) siteapi.NilConnectionDeleteBlocker {
 	return convert.NilVia[siteapi.NilConnectionDeleteBlocker](lo.EmptyableToPtr(source), c.ConnectionDeleteBlockerToResource)

@@ -5,6 +5,12 @@ build: [2995]
 
 # Settings group provider uses by task
 
+> **Amended by [[0423-the-menu-keeps-one-place-for-each-thing-and-a-channel-adds-no-entry]]:** the settings menu has three headings, Workspace, Sending and Connect, and
+> General keeps only facts of the Workspace.
+
+> **Amended by [[0422-every-outside-service-that-does-not-send-is-an-integration]]:** stores, CRMs, customer data platforms, ad platforms and
+> databases are in a section of their own, Integrations. Data sources keeps what is the customer's own.
+
 > **Amended by [[0319-the-app-has-no-code-for-a-particular-provider]]:** Sending providers lists one row per Provider and opens
 > a page per Provider and per account, as below; a sender is a modal over the account page. A
 > Provider's difference from another is data in its manifest, never a case in the app. The

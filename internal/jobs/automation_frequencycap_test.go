@@ -81,19 +81,19 @@ func (ct *cappedTexter) firstPlaceFrees(t *testing.T) time.Time {
 	return place.CountedAt.Add(24 * time.Hour)
 }
 
-// nextStepAt is when the one queued step job, that of the text of Tess's Enrollment, is
-// due.
+// nextStepAt is when the text of Tess's Enrollment, which waits in the backlog with no job, may be
+// queued.
 func (ct *cappedTexter) nextStepAt(t *testing.T) time.Time {
 	t.Helper()
-	textJob := stepJob(t, ct.env, fixtures.AutomationRunJcCapHiThenTagTessID, 0)
 	queued := queuedSteps(t, ct.env)
-	require.Equal(t, []map[string]any{textJob}, queued, "the text step's job is the one queued")
-	at := ct.env.JobSchedules(t, automations.RunStepArgs{}.Kind())
-	return at[0]
+	require.Empty(t, queued, "a wait of the recipient's own takes no place of its account")
+	run := ct.env.Unscoped.AutomationRun.GetX(t.Context(), fixtures.AutomationRunJcCapHiThenTagTessID)
+	require.NotNil(t, run.QueueAt)
+	return *run.QueueAt
 }
 
 // The number got three Broadcast texts five, four and three hours ago (fixtures:
-// FrequencyCountJcCapTess1 to 3): the Automation's text waits, its step queued for when the oldest is
+// FrequencyCountJcCapTess1 to 3): the Automation's text waits in the backlog until the oldest is
 // a day old (with less than a minute of jitter) and the wait shown on the Enrollment; then it is sent
 // and the Enrollment goes on.
 func TestAnAutomationTextOverTheCapWaitsAtItsStepUntilAPlaceFrees(t *testing.T) {
@@ -122,6 +122,7 @@ func TestAnAutomationTextOverTheCapWaitsAtItsStepUntilAPlaceFrees(t *testing.T) 
 	assert.Empty(t, early, "the Automation's text is not sent yet")
 
 	ct.clock.Set(due)
+	topUpSteps(t, ct.env, ct.stepper)
 	ct.env.RunQueuedSteps(t, ct.stepper)
 
 	texts := textBodies(ct.env.SMS.Texts())
@@ -150,6 +151,7 @@ func TestAnAutomationTextWhosePlaceNeverFreesIsSkippedAtTheBoundAndMovesOn(t *te
 		// test writes: the newer Broadcast text that takes the place that just freed, after the Automation's wait began, is the change
 		// under test: the Automation must find no place free again and skip at the bound.
 		ct.broadcastTexts(t, 1)
+		topUpSteps(t, ct.env, ct.stepper)
 		stepped = ct.env.RunNextStep(t, ct.stepper)
 		require.True(t, stepped)
 	}
@@ -160,6 +162,7 @@ func TestAnAutomationTextWhosePlaceNeverFreesIsSkippedAtTheBoundAndMovesOn(t *te
 	assert.Less(t, due.Sub(bound), time.Minute)
 
 	ct.clock.Set(due)
+	topUpSteps(t, ct.env, ct.stepper)
 	stepped = ct.env.RunNextStep(t, ct.stepper)
 	require.True(t, stepped)
 

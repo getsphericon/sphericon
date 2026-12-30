@@ -94,6 +94,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	"github.com/getsphericon/sphericon/internal/domain/insights/dataexport"
 	"github.com/getsphericon/sphericon/internal/domain/insights/setupchecklist"
+	"github.com/getsphericon/sphericon/internal/domain/insights/warehousefeeds"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instanceauditentries"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
@@ -162,6 +163,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 	"github.com/getsphericon/sphericon/internal/usecase/brandkitsaving"
 	"github.com/getsphericon/sphericon/internal/usecase/connectioncallback"
+	"github.com/getsphericon/sphericon/internal/usecase/connectionchecking"
+	"github.com/getsphericon/sphericon/internal/usecase/connectionview"
 	"github.com/getsphericon/sphericon/internal/usecase/consentview"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/contactmemberships"
@@ -580,6 +583,7 @@ var infraPackage = do.Package(
 			EventDeliveries:       do.MustInvoke[*businesseventdeliveries.Module](i),
 			Connections:           do.MustInvoke[*connections.Module](i),
 			AdAudiences:           do.MustInvoke[*adaudiences.Module](i),
+			WarehouseFeeds:        do.MustInvoke[*warehousefeeds.Module](i),
 			Rules:                 do.MustInvoke[*rules.Module](i),
 			RuleHTTPExecution:     do.MustInvoke[*rules.HTTPExecution](i),
 			Unsubscribes:          do.MustInvoke[*unsubscriberecording.Hand](i),
@@ -1495,6 +1499,13 @@ var insightsPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*analyticsstore.Pruner, error) {
 		return analyticsstore.NewPruner(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[Clock](i)), nil
 	}),
+	do.Lazy(func(i do.Injector) (*warehousefeeds.Module, error) {
+		return warehousefeeds.New(warehousefeeds.Deps{
+			Bus: do.MustInvoke[*events.Bus](i), Now: do.MustInvoke[Clock](i), Connections: do.MustInvoke[*connections.Module](i),
+			Catalog: do.MustInvoke[*providercatalog.Module](i), Removals: analyticsstore.NewRemovals(do.MustInvoke[*ent.Unscoped](i)),
+			Executor: do.MustInvoke[providerexecutor.Providers](i),
+		}), nil
+	}),
 	do.Lazy(func(i do.Injector) (*analyticsstore.Module, error) {
 		return analyticsstore.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
 	}),
@@ -1672,7 +1683,7 @@ var usecasePackage = do.Package(
 		}), nil
 	}),
 	do.Lazy(func(i do.Injector) (*tagdeletion.UseCase, error) {
-		return tagdeletion.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[*tags.Module](i)), nil
+		return tagdeletion.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[*tags.Module](i), do.MustInvoke[*contacts.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*topicarchiving.UseCase, error) {
 		return topicarchiving.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*removalcheck.Module](i), do.MustInvoke[*topics.Module](i)), nil
@@ -1720,8 +1731,14 @@ var usecasePackage = do.Package(
 	do.Lazy(func(i do.Injector) (*deliverabilitywarning.UseCase, error) {
 		return deliverabilitywarning.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*reputation.Module](i), do.MustInvoke[*workspaces.Module](i)), nil
 	}),
+	do.Lazy(func(i do.Injector) (*connectionview.UseCase, error) {
+		return connectionview.New(do.MustInvoke[*connections.Module](i), do.MustInvoke[*integrations.Module](i), do.MustInvoke[*warehousefeeds.Module](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*connectionchecking.UseCase, error) {
+		return connectionchecking.New(do.MustInvoke[*integrations.Module](i), do.MustInvoke[*warehousefeeds.Module](i)), nil
+	}),
 	do.Lazy(func(i do.Injector) (*datasources.UseCase, error) {
-		return datasources.New(do.MustInvoke[*providercatalog.Module](i), do.MustInvoke[*eventsources.Module](i), do.MustInvoke[*connections.Module](i)), nil
+		return datasources.New(do.MustInvoke[*providercatalog.Module](i), do.MustInvoke[*eventsources.Module](i), do.MustInvoke[*connections.Module](i), do.MustInvoke[*warehousefeeds.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*needsattentionreport.UseCase, error) {
 		return needsattentionreport.New(needsattentionreport.AttentionReaders{
@@ -1736,6 +1753,7 @@ var usecasePackage = do.Package(
 			WebhookEndpoints: do.MustInvoke[*webhookendpoints.Module](i),
 			Notifies:         do.MustInvoke[*notifies.Module](i),
 			EventSources:     do.MustInvoke[*eventsources.Module](i),
+			WarehouseFeeds:   do.MustInvoke[*warehousefeeds.Module](i),
 		}, do.MustInvoke[*attentionobservation.Module](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
 	}),
 	// The Workspace view: the Workspace summary and the operations of a member that answer with it
@@ -1803,11 +1821,11 @@ var surfacesPackage = do.Package(
 	// The Bearer-token handler of /api and of /mcp, which rides the same token auth: one, so
 	// both meet the same Two-factor requirement and the same clock.
 	do.Lazy(func(i do.Injector) (*apiauth.ExternalSecurityHandler, error) {
-		return server.ExternalSecurity(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[apiexternal.Deps](i)), nil
+		return server.ExternalSecurity(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*apiexternal.Deps](i)), nil
 	}),
 	// The external (/api) ogen server; the MCP surface dispatches through it.
 	do.Lazy(func(i do.Injector) (*server.ExternalAPI, error) {
-		return server.NewExternalAPI(do.MustInvoke[apiexternal.Deps](i), do.MustInvoke[*apiauth.ExternalSecurityHandler](i))
+		return server.NewExternalAPI(do.MustInvoke[*apiexternal.Deps](i), do.MustInvoke[*apiauth.ExternalSecurityHandler](i))
 	}),
 	// The job queue's UI (River UI) for the Staff console, running its background queries until
 	// shutdown.
@@ -1955,6 +1973,9 @@ func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 		SegmentPreview:       do.MustInvoke[*segmentpreview.UseCase](i),
 		SegmentUses:          do.MustInvoke[*segmentuses.UseCase](i),
 		AdAudiences:          do.MustInvoke[*adaudiences.Module](i),
+		WarehouseFeeds:       do.MustInvoke[*warehousefeeds.Module](i),
+		ConnectionView:       do.MustInvoke[*connectionview.UseCase](i),
+		ConnectionChecking:   do.MustInvoke[*connectionchecking.UseCase](i),
 		Topics:               do.MustInvoke[*topics.Module](i),
 		WorkspaceResults:     do.MustInvoke[*workspaceresults.Module](i),
 		TopicArchiving:       do.MustInvoke[*topicarchiving.UseCase](i),
@@ -1992,8 +2013,8 @@ func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 }
 
 // externalDeps is what the /api handlers are built from.
-func externalDeps(i do.Injector) (apiexternal.Deps, error) {
-	return apiexternal.Deps{
+func externalDeps(i do.Injector) (*apiexternal.Deps, error) {
+	return &apiexternal.Deps{
 		ContactIntake: do.MustInvoke[*contacts.Intake](i),
 		OfOrganization: &apiexternal.OrganizationModules{
 			People:        do.MustInvoke[*organizationpeople.Module](i),

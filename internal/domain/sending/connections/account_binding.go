@@ -19,7 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
-// AccountBinding identifies the stable origin and opens the credentials of a Data source Connection.
+// AccountBinding identifies the stable origin and opens the credentials of a Connection, for what is not sending.
 // Credentials belong to the selected executor and must never be returned by an API or logged.
 type AccountBinding struct {
 	ProviderID  providers.ID
@@ -28,10 +28,14 @@ type AccountBinding struct {
 	Credentials map[string]string
 	OAuth       *v1.OAuthConnection
 	definition  *v1.DataSourceDefinition
+	// schema is that of the account's settings, nil for an account without any.
+	schema      *providercatalog.Schema
 	accountFree bool
 	sealed      string
 	// keyed is the account OAuth is the token of, nil for one that has no keys of its own.
 	keyed *OpenedAccount
+	// warehouseFeed names the Warehouse feed a check of the account asks about, empty to leave it out.
+	warehouseFeed string
 }
 
 // heldBy says whether the Connection's row still holds the account the binding was opened from.
@@ -79,7 +83,7 @@ func (m *Module) GetAccountBinding(ctx context.Context, s *ent.Scoped, id int64,
 			return AccountBinding{}, errSettingsChanged
 		}
 		return AccountBinding{ProviderID: grant.ProviderID, Version: version, AccountID: StableAccountID(grant),
-			OAuth: &v1.OAuthConnection{Account: *grant.ExternalAccount, AccessToken: auth.AccessToken, Settings: auth.Settings}, definition: setup.Manifest.GetDataSource(), sealed: grant.AuthorizationEncrypted}, nil
+			OAuth: &v1.OAuthConnection{Account: *grant.ExternalAccount, AccessToken: auth.AccessToken, Settings: auth.Settings}, definition: setup.Manifest.GetDataSource(), schema: setup.AccountSchema(), sealed: grant.AuthorizationEncrypted}, nil
 	}
 	account, err := m.openAccount(ctx, row)
 	if err != nil {
@@ -99,9 +103,9 @@ func (m *Module) GetAccountBinding(ctx context.Context, s *ent.Scoped, id int64,
 		if account, err = m.authorizeKeyed(ctx, s, account, ""); err != nil {
 			return AccountBinding{}, err
 		}
-		return AccountBinding{ProviderID: account.Provider, Version: account.Version, AccountID: origin, OAuth: account.oauth, definition: account.Setup.DataSource, sealed: account.sealed, keyed: &account}, nil
+		return AccountBinding{ProviderID: account.Provider, Version: account.Version, AccountID: origin, OAuth: account.oauth, definition: account.Setup.DataSource, schema: account.Setup.Account, sealed: account.sealed, keyed: &account}, nil
 	}
-	return AccountBinding{ProviderID: account.Provider, Version: account.Version, AccountID: origin, Credentials: account.SendCredentials(), definition: account.Setup.DataSource, accountFree: account.Setup.AccountFree, sealed: account.sealed}, nil
+	return AccountBinding{ProviderID: account.Provider, Version: account.Version, AccountID: origin, Credentials: account.SendCredentials(), definition: account.Setup.DataSource, schema: account.Setup.Account, accountFree: account.Setup.AccountFree, sealed: account.sealed}, nil
 }
 
 type authorizationCheck struct {
@@ -113,7 +117,8 @@ type authorizationCheck struct {
 }
 
 // checkNewAuthorization checks the authorization of an account to be saved. Its AccountID is that of the
-// Connection that takes it, empty for a new Connection. A keyed account without a token gets one.
+// Connection that takes it, empty for a new Connection. A keyed account without a token gets one. Beside a
+// refusal the answer holds the report it follows from, if the Provider gave one.
 func (m *Module) checkNewAuthorization(ctx context.Context, account OpenedAccount) (authorizationCheck, error) {
 	setup := account.Setup
 	if setup.AccountFree {
@@ -131,10 +136,10 @@ func (m *Module) checkNewAuthorization(ctx context.Context, account OpenedAccoun
 		return authorizationCheck{}, errAuthorizationRejected
 	}
 	var id string
-	if (setup.DataSource != nil || setup.AdPlatform) && setup.Account != nil {
+	if setup.ConnectsAccount && setup.Account != nil {
 		id = raw.GetAccountId()
-		if report.Access == CheckUnavailable {
-			return authorizationCheck{}, errAuthorizationRejected
+		if refusal := report.refuseAccount(); refusal != nil {
+			return authorizationCheck{CheckReport: report}, refusal
 		}
 		if report.Issue == IssueRequestRefused {
 			return authorizationCheck{}, errRequestRefused
@@ -147,6 +152,24 @@ func (m *Module) checkNewAuthorization(ctx context.Context, account OpenedAccoun
 		}
 	}
 	return authorizationCheck{CheckReport: report, accountID: id, token: token}, nil
+}
+
+// refuseAccount says why an account to be saved cannot be used, nil for one that can or is not known to. A
+// setting the Provider named is refused at its own field.
+func (r CheckReport) refuseAccount() error {
+	switch {
+	case r.Access == CheckAvailable:
+		return nil
+	case r.Setting != "":
+		return r.schema.Refuse(r.Setting, i18n.ErrorsConnectionSettingWrong).Under(fieldname.Authorization)
+	case r.Access == CheckUnknown:
+		return nil
+	case r.Issue == IssueSetupRequired:
+		return errAccountSetup
+	case r.Issue == IssueUnsupported:
+		return errAccountUnsupported
+	}
+	return errAuthorizationRejected
 }
 
 type importAccess struct {
@@ -200,7 +223,7 @@ func (m *Module) inspectBinding(ctx context.Context, binding AccountBinding) pro
 	}
 	request := &v1.CheckConnectionRequest{
 		ProviderId: string(binding.ProviderID), SettingsVersion: binding.Version,
-		Credentials: binding.Credentials, Oauth: binding.OAuth,
+		Credentials: binding.Credentials, Oauth: binding.OAuth, WarehouseFeed: binding.warehouseFeed,
 	}
 	// A grant a Member gave names its account itself; no check of it ever returned one.
 	checked := binding.OAuth == nil || binding.keyed != nil

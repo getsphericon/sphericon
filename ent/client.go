@@ -163,9 +163,12 @@ import (
 	"github.com/getsphericon/sphericon/ent/useridentity"
 	"github.com/getsphericon/sphericon/ent/usertombstone"
 	"github.com/getsphericon/sphericon/ent/visitor"
+	"github.com/getsphericon/sphericon/ent/warehousefeed"
+	"github.com/getsphericon/sphericon/ent/warehousefeedtable"
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
+	"github.com/getsphericon/sphericon/ent/webhookendpointexcludedtoken"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/ent/whatsappuserkey"
 	"github.com/getsphericon/sphericon/ent/workspace"
@@ -476,12 +479,18 @@ type Client struct {
 	UserTombstone *UserTombstoneClient
 	// Visitor is the client for interacting with the Visitor builders.
 	Visitor *VisitorClient
+	// WarehouseFeed is the client for interacting with the WarehouseFeed builders.
+	WarehouseFeed *WarehouseFeedClient
+	// WarehouseFeedTable is the client for interacting with the WarehouseFeedTable builders.
+	WarehouseFeedTable *WarehouseFeedTableClient
 	// WebhookAttempt is the client for interacting with the WebhookAttempt builders.
 	WebhookAttempt *WebhookAttemptClient
 	// WebhookDelivery is the client for interacting with the WebhookDelivery builders.
 	WebhookDelivery *WebhookDeliveryClient
 	// WebhookEndpoint is the client for interacting with the WebhookEndpoint builders.
 	WebhookEndpoint *WebhookEndpointClient
+	// WebhookEndpointExcludedToken is the client for interacting with the WebhookEndpointExcludedToken builders.
+	WebhookEndpointExcludedToken *WebhookEndpointExcludedTokenClient
 	// WebhookEndpointHealth is the client for interacting with the WebhookEndpointHealth builders.
 	WebhookEndpointHealth *WebhookEndpointHealthClient
 	// WhatsAppUserKey is the client for interacting with the WhatsAppUserKey builders.
@@ -651,9 +660,12 @@ func (c *Client) init() {
 	c.UserIdentity = NewUserIdentityClient(c.config)
 	c.UserTombstone = NewUserTombstoneClient(c.config)
 	c.Visitor = NewVisitorClient(c.config)
+	c.WarehouseFeed = NewWarehouseFeedClient(c.config)
+	c.WarehouseFeedTable = NewWarehouseFeedTableClient(c.config)
 	c.WebhookAttempt = NewWebhookAttemptClient(c.config)
 	c.WebhookDelivery = NewWebhookDeliveryClient(c.config)
 	c.WebhookEndpoint = NewWebhookEndpointClient(c.config)
+	c.WebhookEndpointExcludedToken = NewWebhookEndpointExcludedTokenClient(c.config)
 	c.WebhookEndpointHealth = NewWebhookEndpointHealthClient(c.config)
 	c.WhatsAppUserKey = NewWhatsAppUserKeyClient(c.config)
 	c.Workspace = NewWorkspaceClient(c.config)
@@ -899,9 +911,12 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		UserIdentity:                  NewUserIdentityClient(cfg),
 		UserTombstone:                 NewUserTombstoneClient(cfg),
 		Visitor:                       NewVisitorClient(cfg),
+		WarehouseFeed:                 NewWarehouseFeedClient(cfg),
+		WarehouseFeedTable:            NewWarehouseFeedTableClient(cfg),
 		WebhookAttempt:                NewWebhookAttemptClient(cfg),
 		WebhookDelivery:               NewWebhookDeliveryClient(cfg),
 		WebhookEndpoint:               NewWebhookEndpointClient(cfg),
+		WebhookEndpointExcludedToken:  NewWebhookEndpointExcludedTokenClient(cfg),
 		WebhookEndpointHealth:         NewWebhookEndpointHealthClient(cfg),
 		WhatsAppUserKey:               NewWhatsAppUserKeyClient(cfg),
 		Workspace:                     NewWorkspaceClient(cfg),
@@ -1074,9 +1089,12 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		UserIdentity:                  NewUserIdentityClient(cfg),
 		UserTombstone:                 NewUserTombstoneClient(cfg),
 		Visitor:                       NewVisitorClient(cfg),
+		WarehouseFeed:                 NewWarehouseFeedClient(cfg),
+		WarehouseFeedTable:            NewWarehouseFeedTableClient(cfg),
 		WebhookAttempt:                NewWebhookAttemptClient(cfg),
 		WebhookDelivery:               NewWebhookDeliveryClient(cfg),
 		WebhookEndpoint:               NewWebhookEndpointClient(cfg),
+		WebhookEndpointExcludedToken:  NewWebhookEndpointExcludedTokenClient(cfg),
 		WebhookEndpointHealth:         NewWebhookEndpointHealthClient(cfg),
 		WhatsAppUserKey:               NewWhatsAppUserKeyClient(cfg),
 		Workspace:                     NewWorkspaceClient(cfg),
@@ -1148,9 +1166,10 @@ func (c *Client) Use(hooks ...Hook) {
 		c.StaffMember, c.StartToken, c.Suppression, c.Tag, c.TemplateHold,
 		c.TestSendReceipt, c.Topic, c.TrackedLink, c.TrackingAttempt, c.TrackingDomain,
 		c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User, c.UserIdentity,
-		c.UserTombstone, c.Visitor, c.WebhookAttempt, c.WebhookDelivery,
-		c.WebhookEndpoint, c.WebhookEndpointHealth, c.WhatsAppUserKey, c.Workspace,
-		c.WorkspaceResult, c.WorkspaceStanding,
+		c.UserTombstone, c.Visitor, c.WarehouseFeed, c.WarehouseFeedTable,
+		c.WebhookAttempt, c.WebhookDelivery, c.WebhookEndpoint,
+		c.WebhookEndpointExcludedToken, c.WebhookEndpointHealth, c.WhatsAppUserKey,
+		c.Workspace, c.WorkspaceResult, c.WorkspaceStanding,
 	} {
 		n.Use(hooks...)
 	}
@@ -1197,9 +1216,10 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.StaffMember, c.StartToken, c.Suppression, c.Tag, c.TemplateHold,
 		c.TestSendReceipt, c.Topic, c.TrackedLink, c.TrackingAttempt, c.TrackingDomain,
 		c.TrackingHostChange, c.Unsubscribe, c.Usage, c.User, c.UserIdentity,
-		c.UserTombstone, c.Visitor, c.WebhookAttempt, c.WebhookDelivery,
-		c.WebhookEndpoint, c.WebhookEndpointHealth, c.WhatsAppUserKey, c.Workspace,
-		c.WorkspaceResult, c.WorkspaceStanding,
+		c.UserTombstone, c.Visitor, c.WarehouseFeed, c.WarehouseFeedTable,
+		c.WebhookAttempt, c.WebhookDelivery, c.WebhookEndpoint,
+		c.WebhookEndpointExcludedToken, c.WebhookEndpointHealth, c.WhatsAppUserKey,
+		c.Workspace, c.WorkspaceResult, c.WorkspaceStanding,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -1504,12 +1524,18 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.UserTombstone.mutate(ctx, m)
 	case *VisitorMutation:
 		return c.Visitor.mutate(ctx, m)
+	case *WarehouseFeedMutation:
+		return c.WarehouseFeed.mutate(ctx, m)
+	case *WarehouseFeedTableMutation:
+		return c.WarehouseFeedTable.mutate(ctx, m)
 	case *WebhookAttemptMutation:
 		return c.WebhookAttempt.mutate(ctx, m)
 	case *WebhookDeliveryMutation:
 		return c.WebhookDelivery.mutate(ctx, m)
 	case *WebhookEndpointMutation:
 		return c.WebhookEndpoint.mutate(ctx, m)
+	case *WebhookEndpointExcludedTokenMutation:
+		return c.WebhookEndpointExcludedToken.mutate(ctx, m)
 	case *WebhookEndpointHealthMutation:
 		return c.WebhookEndpointHealth.mutate(ctx, m)
 	case *WhatsAppUserKeyMutation:
@@ -1690,6 +1716,38 @@ func (c *APITokenClient) QueryIdempotencyKeys(_m *APIToken) *IdempotencyKeyQuery
 			sqlgraph.From(apitoken.Table, apitoken.FieldID, id),
 			sqlgraph.To(idempotencykey.Table, idempotencykey.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, apitoken.IdempotencyKeysTable, apitoken.IdempotencyKeysColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryExcludingWebhookEndpoints queries the excluding_webhook_endpoints edge of a APIToken.
+func (c *APITokenClient) QueryExcludingWebhookEndpoints(_m *APIToken) *WebhookEndpointQuery {
+	query := (&WebhookEndpointClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(apitoken.Table, apitoken.FieldID, id),
+			sqlgraph.To(webhookendpoint.Table, webhookendpoint.FieldID),
+			sqlgraph.Edge(sqlgraph.M2M, true, apitoken.ExcludingWebhookEndpointsTable, apitoken.ExcludingWebhookEndpointsPrimaryKey...),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryTokenExclusions queries the token_exclusions edge of a APIToken.
+func (c *APITokenClient) QueryTokenExclusions(_m *APIToken) *WebhookEndpointExcludedTokenQuery {
+	query := (&WebhookEndpointExcludedTokenClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(apitoken.Table, apitoken.FieldID, id),
+			sqlgraph.To(webhookendpointexcludedtoken.Table, webhookendpointexcludedtoken.APITokenColumn),
+			sqlgraph.Edge(sqlgraph.O2M, true, apitoken.TokenExclusionsTable, apitoken.TokenExclusionsColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -6130,6 +6188,22 @@ func (c *ConnectionClient) QueryAdAudiences(_m *Connection) *AdAudienceQuery {
 			sqlgraph.From(connection.Table, connection.FieldID, id),
 			sqlgraph.To(adaudience.Table, adaudience.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, connection.AdAudiencesTable, connection.AdAudiencesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryWarehouseFeed queries the warehouse_feed edge of a Connection.
+func (c *ConnectionClient) QueryWarehouseFeed(_m *Connection) *WarehouseFeedQuery {
+	query := (&WarehouseFeedClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(connection.Table, connection.FieldID, id),
+			sqlgraph.To(warehousefeed.Table, warehousefeed.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, connection.WarehouseFeedTable, connection.WarehouseFeedColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -27407,6 +27481,352 @@ func (c *VisitorClient) mutate(ctx context.Context, m *VisitorMutation) (Value, 
 	}
 }
 
+// WarehouseFeedClient is a client for the WarehouseFeed schema.
+type WarehouseFeedClient struct {
+	config
+}
+
+// NewWarehouseFeedClient returns a client for the WarehouseFeed from the given config.
+func NewWarehouseFeedClient(c config) *WarehouseFeedClient {
+	return &WarehouseFeedClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `warehousefeed.Hooks(f(g(h())))`.
+func (c *WarehouseFeedClient) Use(hooks ...Hook) {
+	c.hooks.WarehouseFeed = append(c.hooks.WarehouseFeed, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `warehousefeed.Intercept(f(g(h())))`.
+func (c *WarehouseFeedClient) Intercept(interceptors ...Interceptor) {
+	c.inters.WarehouseFeed = append(c.inters.WarehouseFeed, interceptors...)
+}
+
+// Create returns a builder for creating a WarehouseFeed entity.
+func (c *WarehouseFeedClient) Create() *WarehouseFeedCreate {
+	mutation := newWarehouseFeedMutation(c.config, OpCreate)
+	return &WarehouseFeedCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of WarehouseFeed entities.
+func (c *WarehouseFeedClient) CreateBulk(builders ...*WarehouseFeedCreate) *WarehouseFeedCreateBulk {
+	return &WarehouseFeedCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *WarehouseFeedClient) MapCreateBulk(slice any, setFunc func(*WarehouseFeedCreate, int)) *WarehouseFeedCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &WarehouseFeedCreateBulk{err: fmt.Errorf("calling to WarehouseFeedClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*WarehouseFeedCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &WarehouseFeedCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for WarehouseFeed.
+func (c *WarehouseFeedClient) Update() *WarehouseFeedUpdate {
+	mutation := newWarehouseFeedMutation(c.config, OpUpdate)
+	return &WarehouseFeedUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *WarehouseFeedClient) UpdateOne(_m *WarehouseFeed) *WarehouseFeedUpdateOne {
+	mutation := newWarehouseFeedMutation(c.config, OpUpdateOne, withWarehouseFeed(_m))
+	return &WarehouseFeedUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *WarehouseFeedClient) UpdateOneID(id int64) *WarehouseFeedUpdateOne {
+	mutation := newWarehouseFeedMutation(c.config, OpUpdateOne, withWarehouseFeedID(id))
+	return &WarehouseFeedUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for WarehouseFeed.
+func (c *WarehouseFeedClient) Delete() *WarehouseFeedDelete {
+	mutation := newWarehouseFeedMutation(c.config, OpDelete)
+	return &WarehouseFeedDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *WarehouseFeedClient) DeleteOne(_m *WarehouseFeed) *WarehouseFeedDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *WarehouseFeedClient) DeleteOneID(id int64) *WarehouseFeedDeleteOne {
+	builder := c.Delete().Where(warehousefeed.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &WarehouseFeedDeleteOne{builder}
+}
+
+// Query returns a query builder for WarehouseFeed.
+func (c *WarehouseFeedClient) Query() *WarehouseFeedQuery {
+	return &WarehouseFeedQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeWarehouseFeed},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a WarehouseFeed entity by its id.
+func (c *WarehouseFeedClient) Get(ctx context.Context, id int64) (*WarehouseFeed, error) {
+	return c.Query().Where(warehousefeed.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *WarehouseFeedClient) GetX(ctx context.Context, id int64) *WarehouseFeed {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a WarehouseFeed.
+func (c *WarehouseFeedClient) QueryWorkspace(_m *WarehouseFeed) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(warehousefeed.Table, warehousefeed.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, warehousefeed.WorkspaceTable, warehousefeed.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryConnection queries the connection edge of a WarehouseFeed.
+func (c *WarehouseFeedClient) QueryConnection(_m *WarehouseFeed) *ConnectionQuery {
+	query := (&ConnectionClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(warehousefeed.Table, warehousefeed.FieldID, id),
+			sqlgraph.To(connection.Table, connection.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, true, warehousefeed.ConnectionTable, warehousefeed.ConnectionColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryTables queries the tables edge of a WarehouseFeed.
+func (c *WarehouseFeedClient) QueryTables(_m *WarehouseFeed) *WarehouseFeedTableQuery {
+	query := (&WarehouseFeedTableClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(warehousefeed.Table, warehousefeed.FieldID, id),
+			sqlgraph.To(warehousefeedtable.Table, warehousefeedtable.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, warehousefeed.TablesTable, warehousefeed.TablesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *WarehouseFeedClient) Hooks() []Hook {
+	return c.hooks.WarehouseFeed
+}
+
+// Interceptors returns the client interceptors.
+func (c *WarehouseFeedClient) Interceptors() []Interceptor {
+	return c.inters.WarehouseFeed
+}
+
+func (c *WarehouseFeedClient) mutate(ctx context.Context, m *WarehouseFeedMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&WarehouseFeedCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&WarehouseFeedUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&WarehouseFeedUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&WarehouseFeedDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown WarehouseFeed mutation op: %q", m.Op())
+	}
+}
+
+// WarehouseFeedTableClient is a client for the WarehouseFeedTable schema.
+type WarehouseFeedTableClient struct {
+	config
+}
+
+// NewWarehouseFeedTableClient returns a client for the WarehouseFeedTable from the given config.
+func NewWarehouseFeedTableClient(c config) *WarehouseFeedTableClient {
+	return &WarehouseFeedTableClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `warehousefeedtable.Hooks(f(g(h())))`.
+func (c *WarehouseFeedTableClient) Use(hooks ...Hook) {
+	c.hooks.WarehouseFeedTable = append(c.hooks.WarehouseFeedTable, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `warehousefeedtable.Intercept(f(g(h())))`.
+func (c *WarehouseFeedTableClient) Intercept(interceptors ...Interceptor) {
+	c.inters.WarehouseFeedTable = append(c.inters.WarehouseFeedTable, interceptors...)
+}
+
+// Create returns a builder for creating a WarehouseFeedTable entity.
+func (c *WarehouseFeedTableClient) Create() *WarehouseFeedTableCreate {
+	mutation := newWarehouseFeedTableMutation(c.config, OpCreate)
+	return &WarehouseFeedTableCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of WarehouseFeedTable entities.
+func (c *WarehouseFeedTableClient) CreateBulk(builders ...*WarehouseFeedTableCreate) *WarehouseFeedTableCreateBulk {
+	return &WarehouseFeedTableCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *WarehouseFeedTableClient) MapCreateBulk(slice any, setFunc func(*WarehouseFeedTableCreate, int)) *WarehouseFeedTableCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &WarehouseFeedTableCreateBulk{err: fmt.Errorf("calling to WarehouseFeedTableClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*WarehouseFeedTableCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &WarehouseFeedTableCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for WarehouseFeedTable.
+func (c *WarehouseFeedTableClient) Update() *WarehouseFeedTableUpdate {
+	mutation := newWarehouseFeedTableMutation(c.config, OpUpdate)
+	return &WarehouseFeedTableUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *WarehouseFeedTableClient) UpdateOne(_m *WarehouseFeedTable) *WarehouseFeedTableUpdateOne {
+	mutation := newWarehouseFeedTableMutation(c.config, OpUpdateOne, withWarehouseFeedTable(_m))
+	return &WarehouseFeedTableUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *WarehouseFeedTableClient) UpdateOneID(id int64) *WarehouseFeedTableUpdateOne {
+	mutation := newWarehouseFeedTableMutation(c.config, OpUpdateOne, withWarehouseFeedTableID(id))
+	return &WarehouseFeedTableUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for WarehouseFeedTable.
+func (c *WarehouseFeedTableClient) Delete() *WarehouseFeedTableDelete {
+	mutation := newWarehouseFeedTableMutation(c.config, OpDelete)
+	return &WarehouseFeedTableDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *WarehouseFeedTableClient) DeleteOne(_m *WarehouseFeedTable) *WarehouseFeedTableDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *WarehouseFeedTableClient) DeleteOneID(id int64) *WarehouseFeedTableDeleteOne {
+	builder := c.Delete().Where(warehousefeedtable.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &WarehouseFeedTableDeleteOne{builder}
+}
+
+// Query returns a query builder for WarehouseFeedTable.
+func (c *WarehouseFeedTableClient) Query() *WarehouseFeedTableQuery {
+	return &WarehouseFeedTableQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeWarehouseFeedTable},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a WarehouseFeedTable entity by its id.
+func (c *WarehouseFeedTableClient) Get(ctx context.Context, id int64) (*WarehouseFeedTable, error) {
+	return c.Query().Where(warehousefeedtable.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *WarehouseFeedTableClient) GetX(ctx context.Context, id int64) *WarehouseFeedTable {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a WarehouseFeedTable.
+func (c *WarehouseFeedTableClient) QueryWorkspace(_m *WarehouseFeedTable) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(warehousefeedtable.Table, warehousefeedtable.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, warehousefeedtable.WorkspaceTable, warehousefeedtable.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryFeed queries the feed edge of a WarehouseFeedTable.
+func (c *WarehouseFeedTableClient) QueryFeed(_m *WarehouseFeedTable) *WarehouseFeedQuery {
+	query := (&WarehouseFeedClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(warehousefeedtable.Table, warehousefeedtable.FieldID, id),
+			sqlgraph.To(warehousefeed.Table, warehousefeed.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, warehousefeedtable.FeedTable, warehousefeedtable.FeedColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *WarehouseFeedTableClient) Hooks() []Hook {
+	return c.hooks.WarehouseFeedTable
+}
+
+// Interceptors returns the client interceptors.
+func (c *WarehouseFeedTableClient) Interceptors() []Interceptor {
+	return c.inters.WarehouseFeedTable
+}
+
+func (c *WarehouseFeedTableClient) mutate(ctx context.Context, m *WarehouseFeedTableMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&WarehouseFeedTableCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&WarehouseFeedTableUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&WarehouseFeedTableUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&WarehouseFeedTableDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown WarehouseFeedTable mutation op: %q", m.Op())
+	}
+}
+
 // WebhookAttemptClient is a client for the WebhookAttempt schema.
 type WebhookAttemptClient struct {
 	config
@@ -27909,6 +28329,22 @@ func (c *WebhookEndpointClient) QueryDeliveries(_m *WebhookEndpoint) *WebhookDel
 	return query
 }
 
+// QueryExcludedTokens queries the excluded_tokens edge of a WebhookEndpoint.
+func (c *WebhookEndpointClient) QueryExcludedTokens(_m *WebhookEndpoint) *APITokenQuery {
+	query := (&APITokenClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(webhookendpoint.Table, webhookendpoint.FieldID, id),
+			sqlgraph.To(apitoken.Table, apitoken.FieldID),
+			sqlgraph.Edge(sqlgraph.M2M, false, webhookendpoint.ExcludedTokensTable, webhookendpoint.ExcludedTokensPrimaryKey...),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryHealth queries the health edge of a WebhookEndpoint.
 func (c *WebhookEndpointClient) QueryHealth(_m *WebhookEndpoint) *WebhookEndpointHealthQuery {
 	query := (&WebhookEndpointHealthClient{config: c.config}).Query()
@@ -27918,6 +28354,22 @@ func (c *WebhookEndpointClient) QueryHealth(_m *WebhookEndpoint) *WebhookEndpoin
 			sqlgraph.From(webhookendpoint.Table, webhookendpoint.FieldID, id),
 			sqlgraph.To(webhookendpointhealth.Table, webhookendpointhealth.FieldID),
 			sqlgraph.Edge(sqlgraph.O2O, false, webhookendpoint.HealthTable, webhookendpoint.HealthColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryTokenExclusions queries the token_exclusions edge of a WebhookEndpoint.
+func (c *WebhookEndpointClient) QueryTokenExclusions(_m *WebhookEndpoint) *WebhookEndpointExcludedTokenQuery {
+	query := (&WebhookEndpointExcludedTokenClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(webhookendpoint.Table, webhookendpoint.FieldID, id),
+			sqlgraph.To(webhookendpointexcludedtoken.Table, webhookendpointexcludedtoken.WebhookEndpointColumn),
+			sqlgraph.Edge(sqlgraph.O2M, true, webhookendpoint.TokenExclusionsTable, webhookendpoint.TokenExclusionsColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -27947,6 +28399,129 @@ func (c *WebhookEndpointClient) mutate(ctx context.Context, m *WebhookEndpointMu
 		return (&WebhookEndpointDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown WebhookEndpoint mutation op: %q", m.Op())
+	}
+}
+
+// WebhookEndpointExcludedTokenClient is a client for the WebhookEndpointExcludedToken schema.
+type WebhookEndpointExcludedTokenClient struct {
+	config
+}
+
+// NewWebhookEndpointExcludedTokenClient returns a client for the WebhookEndpointExcludedToken from the given config.
+func NewWebhookEndpointExcludedTokenClient(c config) *WebhookEndpointExcludedTokenClient {
+	return &WebhookEndpointExcludedTokenClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `webhookendpointexcludedtoken.Hooks(f(g(h())))`.
+func (c *WebhookEndpointExcludedTokenClient) Use(hooks ...Hook) {
+	c.hooks.WebhookEndpointExcludedToken = append(c.hooks.WebhookEndpointExcludedToken, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `webhookendpointexcludedtoken.Intercept(f(g(h())))`.
+func (c *WebhookEndpointExcludedTokenClient) Intercept(interceptors ...Interceptor) {
+	c.inters.WebhookEndpointExcludedToken = append(c.inters.WebhookEndpointExcludedToken, interceptors...)
+}
+
+// Create returns a builder for creating a WebhookEndpointExcludedToken entity.
+func (c *WebhookEndpointExcludedTokenClient) Create() *WebhookEndpointExcludedTokenCreate {
+	mutation := newWebhookEndpointExcludedTokenMutation(c.config, OpCreate)
+	return &WebhookEndpointExcludedTokenCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of WebhookEndpointExcludedToken entities.
+func (c *WebhookEndpointExcludedTokenClient) CreateBulk(builders ...*WebhookEndpointExcludedTokenCreate) *WebhookEndpointExcludedTokenCreateBulk {
+	return &WebhookEndpointExcludedTokenCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *WebhookEndpointExcludedTokenClient) MapCreateBulk(slice any, setFunc func(*WebhookEndpointExcludedTokenCreate, int)) *WebhookEndpointExcludedTokenCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &WebhookEndpointExcludedTokenCreateBulk{err: fmt.Errorf("calling to WebhookEndpointExcludedTokenClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*WebhookEndpointExcludedTokenCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &WebhookEndpointExcludedTokenCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for WebhookEndpointExcludedToken.
+func (c *WebhookEndpointExcludedTokenClient) Update() *WebhookEndpointExcludedTokenUpdate {
+	mutation := newWebhookEndpointExcludedTokenMutation(c.config, OpUpdate)
+	return &WebhookEndpointExcludedTokenUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *WebhookEndpointExcludedTokenClient) UpdateOne(_m *WebhookEndpointExcludedToken) *WebhookEndpointExcludedTokenUpdateOne {
+	mutation := newWebhookEndpointExcludedTokenMutation(c.config, OpUpdateOne)
+	mutation.SetWebhookEndpointID(_m.WebhookEndpointID)
+	mutation.SetAPITokenID(_m.APITokenID)
+	return &WebhookEndpointExcludedTokenUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for WebhookEndpointExcludedToken.
+func (c *WebhookEndpointExcludedTokenClient) Delete() *WebhookEndpointExcludedTokenDelete {
+	mutation := newWebhookEndpointExcludedTokenMutation(c.config, OpDelete)
+	return &WebhookEndpointExcludedTokenDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Query returns a query builder for WebhookEndpointExcludedToken.
+func (c *WebhookEndpointExcludedTokenClient) Query() *WebhookEndpointExcludedTokenQuery {
+	return &WebhookEndpointExcludedTokenQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeWebhookEndpointExcludedToken},
+		inters: c.Interceptors(),
+	}
+}
+
+// QueryWorkspace queries the workspace edge of a WebhookEndpointExcludedToken.
+func (c *WebhookEndpointExcludedTokenClient) QueryWorkspace(_m *WebhookEndpointExcludedToken) *WorkspaceQuery {
+	return c.Query().
+		Where(webhookendpointexcludedtoken.WebhookEndpointID(_m.WebhookEndpointID), webhookendpointexcludedtoken.APITokenID(_m.APITokenID)).
+		QueryWorkspace()
+}
+
+// QueryWebhookEndpoint queries the webhook_endpoint edge of a WebhookEndpointExcludedToken.
+func (c *WebhookEndpointExcludedTokenClient) QueryWebhookEndpoint(_m *WebhookEndpointExcludedToken) *WebhookEndpointQuery {
+	return c.Query().
+		Where(webhookendpointexcludedtoken.WebhookEndpointID(_m.WebhookEndpointID), webhookendpointexcludedtoken.APITokenID(_m.APITokenID)).
+		QueryWebhookEndpoint()
+}
+
+// QueryAPIToken queries the api_token edge of a WebhookEndpointExcludedToken.
+func (c *WebhookEndpointExcludedTokenClient) QueryAPIToken(_m *WebhookEndpointExcludedToken) *APITokenQuery {
+	return c.Query().
+		Where(webhookendpointexcludedtoken.WebhookEndpointID(_m.WebhookEndpointID), webhookendpointexcludedtoken.APITokenID(_m.APITokenID)).
+		QueryAPIToken()
+}
+
+// Hooks returns the client hooks.
+func (c *WebhookEndpointExcludedTokenClient) Hooks() []Hook {
+	return c.hooks.WebhookEndpointExcludedToken
+}
+
+// Interceptors returns the client interceptors.
+func (c *WebhookEndpointExcludedTokenClient) Interceptors() []Interceptor {
+	return c.inters.WebhookEndpointExcludedToken
+}
+
+func (c *WebhookEndpointExcludedTokenClient) mutate(ctx context.Context, m *WebhookEndpointExcludedTokenMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&WebhookEndpointExcludedTokenCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&WebhookEndpointExcludedTokenUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&WebhookEndpointExcludedTokenUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&WebhookEndpointExcludedTokenDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown WebhookEndpointExcludedToken mutation op: %q", m.Op())
 	}
 }
 
@@ -30148,6 +30723,38 @@ func (c *WorkspaceClient) QueryAdAudiences(_m *Workspace) *AdAudienceQuery {
 	return query
 }
 
+// QueryWarehouseFeeds queries the warehouse_feeds edge of a Workspace.
+func (c *WorkspaceClient) QueryWarehouseFeeds(_m *Workspace) *WarehouseFeedQuery {
+	query := (&WarehouseFeedClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(warehousefeed.Table, warehousefeed.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.WarehouseFeedsTable, workspace.WarehouseFeedsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryWarehouseFeedTables queries the warehouse_feed_tables edge of a Workspace.
+func (c *WorkspaceClient) QueryWarehouseFeedTables(_m *Workspace) *WarehouseFeedTableQuery {
+	query := (&WarehouseFeedTableClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(warehousefeedtable.Table, warehousefeedtable.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.WarehouseFeedTablesTable, workspace.WarehouseFeedTablesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QuerySendingDomainEnvelopes queries the sending_domain_envelopes edge of a Workspace.
 func (c *WorkspaceClient) QuerySendingDomainEnvelopes(_m *Workspace) *SendingDomainEnvelopeQuery {
 	query := (&SendingDomainEnvelopeClient{config: c.config}).Query()
@@ -30205,6 +30812,22 @@ func (c *WorkspaceClient) QueryWebhookEndpointHealths(_m *Workspace) *WebhookEnd
 			sqlgraph.From(workspace.Table, workspace.FieldID, id),
 			sqlgraph.To(webhookendpointhealth.Table, webhookendpointhealth.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, workspace.WebhookEndpointHealthsTable, workspace.WebhookEndpointHealthsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryWebhookEndpointExcludedTokens queries the webhook_endpoint_excluded_tokens edge of a Workspace.
+func (c *WorkspaceClient) QueryWebhookEndpointExcludedTokens(_m *Workspace) *WebhookEndpointExcludedTokenQuery {
+	query := (&WebhookEndpointExcludedTokenClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(webhookendpointexcludedtoken.Table, webhookendpointexcludedtoken.WorkspaceColumn),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.WebhookEndpointExcludedTokensTable, workspace.WebhookEndpointExcludedTokensColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -30636,9 +31259,9 @@ type (
 		StaffInvitation, StaffMember, StartToken, Suppression, Tag, TemplateHold,
 		TestSendReceipt, Topic, TrackedLink, TrackingAttempt, TrackingDomain,
 		TrackingHostChange, Unsubscribe, Usage, User, UserIdentity, UserTombstone,
-		Visitor, WebhookAttempt, WebhookDelivery, WebhookEndpoint,
-		WebhookEndpointHealth, WhatsAppUserKey, Workspace, WorkspaceResult,
-		WorkspaceStanding []ent.Hook
+		Visitor, WarehouseFeed, WarehouseFeedTable, WebhookAttempt, WebhookDelivery,
+		WebhookEndpoint, WebhookEndpointExcludedToken, WebhookEndpointHealth,
+		WhatsAppUserKey, Workspace, WorkspaceResult, WorkspaceStanding []ent.Hook
 	}
 	inters struct {
 		APIToken, AdAudience, AnalyticsRemoval, AttentionBaseline, AttentionItem,
@@ -30675,8 +31298,9 @@ type (
 		StaffInvitation, StaffMember, StartToken, Suppression, Tag, TemplateHold,
 		TestSendReceipt, Topic, TrackedLink, TrackingAttempt, TrackingDomain,
 		TrackingHostChange, Unsubscribe, Usage, User, UserIdentity, UserTombstone,
-		Visitor, WebhookAttempt, WebhookDelivery, WebhookEndpoint,
-		WebhookEndpointHealth, WhatsAppUserKey, Workspace, WorkspaceResult,
+		Visitor, WarehouseFeed, WarehouseFeedTable, WebhookAttempt, WebhookDelivery,
+		WebhookEndpoint, WebhookEndpointExcludedToken, WebhookEndpointHealth,
+		WhatsAppUserKey, Workspace, WorkspaceResult,
 		WorkspaceStanding []ent.Interceptor
 	}
 )

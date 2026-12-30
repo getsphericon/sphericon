@@ -11,8 +11,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/syncrun"
 )
 
-// ConnectionSyncRun is one execution of an Import stream of a Connection (ADR 0350): its start and
-// end, its result, its counts and a safe error code. Of the records it
+// ConnectionSyncRun is one execution of an Import stream of a Connection (ADR 0350), or one load of a
+// table of its Warehouse feed (ADR 0417): its start and end, its result, its counts and a safe error code. Of the records it
 // holds only the id of the last one it skipped, and it holds no credential and no text of the
 // Provider. The daily sweep removes it 30 days after it finished.
 type ConnectionSyncRun struct {
@@ -32,7 +32,7 @@ func (ConnectionSyncRun) Mixin() []ent.Mixin {
 func (ConnectionSyncRun) Fields() []ent.Field {
 	return []ent.Field{
 		field.Int64("connection_id").Immutable(),
-		// The stable identifier of the stream in the adapter's manifest.
+		// The stable identifier of the stream in the adapter's manifest, or the feed's table.
 		field.String("stream_id").NotEmpty().Immutable(),
 		field.Enum("kind").GoType(syncrun.Kind("")).Immutable(),
 		field.Enum("run_state").GoType(syncrun.State("")).Annotations(Machine()),

@@ -8,6 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/businessfacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
@@ -27,7 +28,8 @@ import (
 // it only through a server-only Event source, as the API does (ADR 0258); otherwise it is dropped,
 // as on the tracker. The address passes the mail-domain check of the Contact intake (ADR 0117) as
 // the batch upsert does, except that an address at a domain without mail is dropped and the Contact
-// written without it: a platform drops a 4xx for good.
+// written without it: a platform drops a 4xx for good. A `phone` trait that is not text is left out
+// too, and Live Events names the phone; a text that is no phone refuses the Identify (ADR 0072).
 //
 // A message with both a userId and an anonymousId also binds the Event source's Visitor of that id
 // to the Contact and stitches its anonymous Events onto it, in the transaction of the upsert: a
@@ -54,6 +56,8 @@ func (u *Messages) identify(ctx context.Context, s *ent.Scoped, in Input) (Resul
 		Email:     email,
 		Phone:     phone,
 		Traits:    m.Traits,
+		// The only phone an Identify reads is the trait, so it has no other of its own.
+		PhoneNotText: businessfacts.PhoneNotText(nil, m.Traits["phone"]),
 	})
 	if err != nil {
 		return Result{}, err
@@ -82,8 +86,7 @@ func (u *Messages) identify(ctx context.Context, s *ent.Scoped, in Input) (Resul
 		if err != nil {
 			return err
 		}
-		// A phone that cannot be read refuses this Identify, so none is left out.
-		reason = res.LiveNote(false)
+		reason = res.LiveNote()
 		trackingintake.Attribute(trackingintake.At(ctx, 0), res.Contact.ID)
 		// Counted as stored once the transaction committed (ADR 0260).
 		intakemetrics.WrittenIn(ctx, ts)

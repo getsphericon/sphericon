@@ -166,7 +166,7 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "written_xid", Type: field.TypeUint64, Default: schema.Expr("pg_current_xact_id()"), SchemaType: map[string]string{"postgres": "xid8"}},
 		{Name: "workspace_id", Type: field.TypeInt64},
-		{Name: "kind", Type: field.TypeEnum, Enums: []string{"contact", "workspace", "event", "order", "order_movement"}},
+		{Name: "kind", Type: field.TypeEnum, Enums: []string{"contact", "workspace", "event", "order", "order_movement", "tag"}},
 		{Name: "subject_id", Type: field.TypeInt64, Nullable: true},
 	}
 	// AnalyticsRemovalsTable holds the schema information for the "analytics_removals" table.
@@ -175,6 +175,11 @@ var (
 		Columns:    AnalyticsRemovalsColumns,
 		PrimaryKey: []*schema.Column{AnalyticsRemovalsColumns[0]},
 		Indexes: []*schema.Index{
+			{
+				Name:    "analyticsremoval_workspace_id_written_xid_id",
+				Unique:  false,
+				Columns: []*schema.Column{AnalyticsRemovalsColumns[4], AnalyticsRemovalsColumns[3], AnalyticsRemovalsColumns[0]},
+			},
 			{
 				Name:    "analyticsremoval_written_xid_id",
 				Unique:  false,
@@ -516,6 +521,10 @@ var (
 		{Name: "resume_at", Type: field.TypeTime, Nullable: true},
 		{Name: "deferred_since", Type: field.TypeTime, Nullable: true},
 		{Name: "deferral_cause", Type: field.TypeEnum, Nullable: true, Enums: []string{"provider_limit", "send_cap", "provider", "provider_not_answering", "sending_window", "frequency_cap"}},
+		{Name: "queue_at", Type: field.TypeTime, Nullable: true},
+		{Name: "queue_channel", Type: field.TypeEnum, Nullable: true, Enums: []string{"email", "telegram", "sms", "whatsapp"}},
+		{Name: "queue_integration_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "queue_chain", Type: field.TypeJSON, Nullable: true},
 		{Name: "failure_kind", Type: field.TypeEnum, Nullable: true, Enums: []string{"execution", "invalid_body", "timeout", "blocked_address", "http_status", "network", "dns", "connection_refused", "connection_reset", "tls", "protocol"}},
 		{Name: "failure_status", Type: field.TypeInt, Nullable: true},
 		{Name: "failure_excerpt", Type: field.TypeString, Nullable: true},
@@ -533,31 +542,31 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "automation_runs_automations_runs",
-				Columns:    []*schema.Column{AutomationRunsColumns[24]},
+				Columns:    []*schema.Column{AutomationRunsColumns[28]},
 				RefColumns: []*schema.Column{AutomationsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "automation_runs_contacts_contact",
-				Columns:    []*schema.Column{AutomationRunsColumns[25]},
+				Columns:    []*schema.Column{AutomationRunsColumns[29]},
 				RefColumns: []*schema.Column{ContactsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "automation_runs_rule_firings_firing",
-				Columns:    []*schema.Column{AutomationRunsColumns[26]},
+				Columns:    []*schema.Column{AutomationRunsColumns[30]},
 				RefColumns: []*schema.Column{RuleFiringsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "automation_runs_automation_versions_runs",
-				Columns:    []*schema.Column{AutomationRunsColumns[27]},
+				Columns:    []*schema.Column{AutomationRunsColumns[31]},
 				RefColumns: []*schema.Column{AutomationVersionsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "automation_runs_workspaces_automation_runs",
-				Columns:    []*schema.Column{AutomationRunsColumns[28]},
+				Columns:    []*schema.Column{AutomationRunsColumns[32]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -566,7 +575,7 @@ var (
 			{
 				Name:    "automation_runs_active_enrollment",
 				Unique:  true,
-				Columns: []*schema.Column{AutomationRunsColumns[28], AutomationRunsColumns[24], AutomationRunsColumns[25], AutomationRunsColumns[15]},
+				Columns: []*schema.Column{AutomationRunsColumns[32], AutomationRunsColumns[28], AutomationRunsColumns[29], AutomationRunsColumns[15]},
 				Annotation: &entsql.IndexAnnotation{
 					Where:            "progress_state = 'active'",
 					NullsNotDistinct: true,
@@ -575,22 +584,22 @@ var (
 			{
 				Name:    "automation_runs_workspace_automation_contact_ordinal",
 				Unique:  true,
-				Columns: []*schema.Column{AutomationRunsColumns[28], AutomationRunsColumns[24], AutomationRunsColumns[25], AutomationRunsColumns[14]},
+				Columns: []*schema.Column{AutomationRunsColumns[32], AutomationRunsColumns[28], AutomationRunsColumns[29], AutomationRunsColumns[14]},
 			},
 			{
 				Name:    "automation_runs_workspace_automation_trigger_source",
 				Unique:  true,
-				Columns: []*schema.Column{AutomationRunsColumns[28], AutomationRunsColumns[24], AutomationRunsColumns[9]},
+				Columns: []*schema.Column{AutomationRunsColumns[32], AutomationRunsColumns[28], AutomationRunsColumns[9]},
 			},
 			{
 				Name:    "automation_runs_workspace_automation_firing",
 				Unique:  true,
-				Columns: []*schema.Column{AutomationRunsColumns[28], AutomationRunsColumns[24], AutomationRunsColumns[26]},
+				Columns: []*schema.Column{AutomationRunsColumns[32], AutomationRunsColumns[28], AutomationRunsColumns[30]},
 			},
 			{
 				Name:    "automation_runs_occurrence",
 				Unique:  true,
-				Columns: []*schema.Column{AutomationRunsColumns[28], AutomationRunsColumns[24], AutomationRunsColumns[25], AutomationRunsColumns[10]},
+				Columns: []*schema.Column{AutomationRunsColumns[32], AutomationRunsColumns[28], AutomationRunsColumns[29], AutomationRunsColumns[10]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "occurrence IS NOT NULL",
 				},
@@ -598,32 +607,40 @@ var (
 			{
 				Name:    "automation_runs_workspace_automation_enrolling_step",
 				Unique:  true,
-				Columns: []*schema.Column{AutomationRunsColumns[28], AutomationRunsColumns[24], AutomationRunsColumns[11], AutomationRunsColumns[12]},
+				Columns: []*schema.Column{AutomationRunsColumns[32], AutomationRunsColumns[28], AutomationRunsColumns[11], AutomationRunsColumns[12]},
 			},
 			{
 				Name:    "automationrun_workspace_id_firing_id",
 				Unique:  false,
-				Columns: []*schema.Column{AutomationRunsColumns[28], AutomationRunsColumns[26]},
+				Columns: []*schema.Column{AutomationRunsColumns[32], AutomationRunsColumns[30]},
 			},
 			{
 				Name:    "automationrun_workspace_id_contact_id_firing_id",
 				Unique:  false,
-				Columns: []*schema.Column{AutomationRunsColumns[28], AutomationRunsColumns[25], AutomationRunsColumns[26]},
+				Columns: []*schema.Column{AutomationRunsColumns[32], AutomationRunsColumns[29], AutomationRunsColumns[30]},
 			},
 			{
 				Name:    "automationrun_workspace_id_version_id",
 				Unique:  false,
-				Columns: []*schema.Column{AutomationRunsColumns[28], AutomationRunsColumns[27]},
+				Columns: []*schema.Column{AutomationRunsColumns[32], AutomationRunsColumns[31]},
 			},
 			{
 				Name:    "automationrun_workspace_id_automation_id_began_at",
 				Unique:  false,
-				Columns: []*schema.Column{AutomationRunsColumns[28], AutomationRunsColumns[24], AutomationRunsColumns[6]},
+				Columns: []*schema.Column{AutomationRunsColumns[32], AutomationRunsColumns[28], AutomationRunsColumns[6]},
 			},
 			{
 				Name:    "automationrun_workspace_id_automation_id_ended_at",
 				Unique:  false,
-				Columns: []*schema.Column{AutomationRunsColumns[28], AutomationRunsColumns[24], AutomationRunsColumns[16]},
+				Columns: []*schema.Column{AutomationRunsColumns[32], AutomationRunsColumns[28], AutomationRunsColumns[16]},
+			},
+			{
+				Name:    "automation_runs_backlog",
+				Unique:  false,
+				Columns: []*schema.Column{AutomationRunsColumns[32], AutomationRunsColumns[22], AutomationRunsColumns[23], AutomationRunsColumns[21], AutomationRunsColumns[0]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "queue_at IS NOT NULL AND progress_state = 'active'",
+				},
 			},
 		},
 	}
@@ -1692,9 +1709,9 @@ var (
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "stream_id", Type: field.TypeString},
-		{Name: "kind", Type: field.TypeEnum, Enums: []string{"import", "reconciliation"}},
+		{Name: "kind", Type: field.TypeEnum, Enums: []string{"import", "reconciliation", "warehouse_feed"}},
 		{Name: "run_state", Type: field.TypeEnum, Enums: []string{"running", "paused", "succeeded", "failed", "stopped"}},
-		{Name: "error_code", Type: field.TypeEnum, Nullable: true, Enums: []string{"authorization_rejected", "permission_denied", "setup_required", "settings_rejected", "records_rejected", "stream_unsupported", "service_unavailable", "request_refused"}},
+		{Name: "error_code", Type: field.TypeEnum, Nullable: true, Enums: []string{"authorization_rejected", "permission_denied", "setup_required", "settings_rejected", "foreign_tables", "records_rejected", "stream_unsupported", "service_unavailable", "request_refused"}},
 		{Name: "created", Type: field.TypeInt64, Default: 0},
 		{Name: "updated", Type: field.TypeInt64, Default: 0},
 		{Name: "skipped", Type: field.TypeInt64, Default: 0},
@@ -1930,6 +1947,7 @@ var (
 		{Name: "id", Type: field.TypeInt64, Increment: true},
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "written_xid", Type: field.TypeUint64, Default: schema.Expr("pg_current_xact_id()"), SchemaType: map[string]string{"postgres": "xid8"}},
 		{Name: "revision", Type: field.TypeInt64},
 		{Name: "subject_id", Type: field.TypeString, Nullable: true},
 		{Name: "email", Type: field.TypeString, Nullable: true},
@@ -1955,55 +1973,60 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "contacts_users_internal_contacts",
-				Columns:    []*schema.Column{ContactsColumns[17]},
+				Columns:    []*schema.Column{ContactsColumns[18]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "contacts_workspaces_contacts",
-				Columns:    []*schema.Column{ContactsColumns[18]},
+				Columns:    []*schema.Column{ContactsColumns[19]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 		},
 		Indexes: []*schema.Index{
 			{
+				Name:    "contact_workspace_id_written_xid_id",
+				Unique:  false,
+				Columns: []*schema.Column{ContactsColumns[19], ContactsColumns[3], ContactsColumns[0]},
+			},
+			{
 				Name:    "contacts_email_workspace_id",
 				Unique:  true,
-				Columns: []*schema.Column{ContactsColumns[5], ContactsColumns[18]},
+				Columns: []*schema.Column{ContactsColumns[6], ContactsColumns[19]},
 			},
 			{
 				Name:    "contacts_subject_id_workspace_id",
 				Unique:  true,
-				Columns: []*schema.Column{ContactsColumns[4], ContactsColumns[18]},
+				Columns: []*schema.Column{ContactsColumns[5], ContactsColumns[19]},
 			},
 			{
 				Name:    "contacts_phone_workspace_id",
 				Unique:  true,
-				Columns: []*schema.Column{ContactsColumns[6], ContactsColumns[18]},
+				Columns: []*schema.Column{ContactsColumns[7], ContactsColumns[19]},
 			},
 			{
 				Name:    "contacts_user_id_workspace_id",
 				Unique:  true,
-				Columns: []*schema.Column{ContactsColumns[17], ContactsColumns[18]},
+				Columns: []*schema.Column{ContactsColumns[18], ContactsColumns[19]},
 			},
 			{
 				Name:    "contact_workspace_id_created_at_id",
 				Unique:  false,
-				Columns: []*schema.Column{ContactsColumns[18], ContactsColumns[1], ContactsColumns[0]},
+				Columns: []*schema.Column{ContactsColumns[19], ContactsColumns[1], ContactsColumns[0]},
 			},
 			{
 				Name:    "contact_workspace_id_email_id",
 				Unique:  false,
-				Columns: []*schema.Column{ContactsColumns[18], ContactsColumns[5], ContactsColumns[0]},
+				Columns: []*schema.Column{ContactsColumns[19], ContactsColumns[6], ContactsColumns[0]},
 			},
 			{
 				Name:    "contacts_workspace_id_email_descending",
 				Unique:  false,
-				Columns: []*schema.Column{ContactsColumns[18], ContactsColumns[5], ContactsColumns[0]},
+				Columns: []*schema.Column{ContactsColumns[19], ContactsColumns[6], ContactsColumns[0]},
 				Annotation: &entsql.IndexAnnotation{
 					DescColumns: map[string]bool{
-						ContactsColumns[5].Name: true,
+						ContactsColumns[6].Name: true,
 
 						ContactsColumns[0].Name: true,
 					},
@@ -2012,7 +2035,7 @@ var (
 			{
 				Name:    "contacts_workspace_id_identified",
 				Unique:  false,
-				Columns: []*schema.Column{ContactsColumns[18]},
+				Columns: []*schema.Column{ContactsColumns[19]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "email IS NOT NULL AND email <> ''",
 				},
@@ -2669,6 +2692,11 @@ var (
 			},
 		},
 		Indexes: []*schema.Index{
+			{
+				Name:    "event_workspace_id_written_xid_id",
+				Unique:  false,
+				Columns: []*schema.Column{EventsColumns[30], EventsColumns[3], EventsColumns[0]},
+			},
 			{
 				Name:    "event_workspace_id_occurred_at_id",
 				Unique:  false,
@@ -4323,6 +4351,11 @@ var (
 		},
 		Indexes: []*schema.Index{
 			{
+				Name:    "order_workspace_id_written_xid_id",
+				Unique:  false,
+				Columns: []*schema.Column{OrdersColumns[17], OrdersColumns[3], OrdersColumns[0]},
+			},
+			{
 				Name:    "order_workspace_id_origin_key_order_id",
 				Unique:  true,
 				Columns: []*schema.Column{OrdersColumns[17], OrdersColumns[5], OrdersColumns[4]},
@@ -4484,6 +4517,11 @@ var (
 			},
 		},
 		Indexes: []*schema.Index{
+			{
+				Name:    "ordermovement_workspace_id_written_xid_id",
+				Unique:  false,
+				Columns: []*schema.Column{OrderMovementsColumns[9], OrderMovementsColumns[3], OrderMovementsColumns[0]},
+			},
 			{
 				Name:    "ordermovement_written_xid_id",
 				Unique:  false,
@@ -7129,6 +7167,111 @@ var (
 			},
 		},
 	}
+	// WarehouseFeedsColumns holds the columns for the "warehouse_feeds" table.
+	WarehouseFeedsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "feed_state", Type: field.TypeEnum, Enums: []string{"running", "paused", "off"}},
+		{Name: "load_interval", Type: field.TypeEnum, Enums: []string{"30m", "1h", "3h", "6h", "12h", "24h"}},
+		{Name: "connection_id", Type: field.TypeInt64, Unique: true},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// WarehouseFeedsTable holds the schema information for the "warehouse_feeds" table.
+	WarehouseFeedsTable = &schema.Table{
+		Name:       "warehouse_feeds",
+		Columns:    WarehouseFeedsColumns,
+		PrimaryKey: []*schema.Column{WarehouseFeedsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "warehouse_feeds_connections_warehouse_feed",
+				Columns:    []*schema.Column{WarehouseFeedsColumns[5]},
+				RefColumns: []*schema.Column{ConnectionsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "warehouse_feeds_workspaces_warehouse_feeds",
+				Columns:    []*schema.Column{WarehouseFeedsColumns[6]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "warehousefeed_workspace_id_connection_id",
+				Unique:  false,
+				Columns: []*schema.Column{WarehouseFeedsColumns[6], WarehouseFeedsColumns[5]},
+			},
+		},
+	}
+	// WarehouseFeedTablesColumns holds the columns for the "warehouse_feed_tables" table.
+	WarehouseFeedTablesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "table_name", Type: field.TypeEnum, Enums: []string{"events", "contacts", "tags", "orders", "order_movements", "broadcasts", "automations"}},
+		{Name: "load_state", Type: field.TypeEnum, Enums: []string{"first", "following", "again", "closing", "swapping"}},
+		{Name: "removed_xid", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "xid8"}},
+		{Name: "removed_last", Type: field.TypeInt64},
+		{Name: "removals_read_at", Type: field.TypeTime},
+		{Name: "loaded_xid", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "xid8"}},
+		{Name: "loaded_last", Type: field.TypeInt64},
+		{Name: "history_xid", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "xid8"}},
+		{Name: "cluster", Type: field.TypeInt64},
+		{Name: "start_over_reason", Type: field.TypeEnum, Nullable: true, Enums: []string{"stood_still", "database_moved", "table_missing", "by_hand"}},
+		{Name: "reload", Type: field.TypeString, Nullable: true},
+		{Name: "next_load_at", Type: field.TypeTime},
+		{Name: "extra_load_at", Type: field.TypeTime, Nullable: true},
+		{Name: "last_loaded_at", Type: field.TypeTime, Nullable: true},
+		{Name: "error_code", Type: field.TypeEnum, Nullable: true, Enums: []string{"authorization_rejected", "permission_denied", "setup_required", "settings_rejected", "foreign_tables", "records_rejected", "stream_unsupported", "service_unavailable", "request_refused"}},
+		{Name: "failures", Type: field.TypeInt, Default: 0},
+		{Name: "failing_since", Type: field.TypeTime, Nullable: true},
+		{Name: "stopped_at", Type: field.TypeTime, Nullable: true},
+		{Name: "lease_ends_at", Type: field.TypeTime, Nullable: true},
+		{Name: "operation", Type: field.TypeString, Nullable: true},
+		{Name: "feed_id", Type: field.TypeInt64},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// WarehouseFeedTablesTable holds the schema information for the "warehouse_feed_tables" table.
+	WarehouseFeedTablesTable = &schema.Table{
+		Name:       "warehouse_feed_tables",
+		Columns:    WarehouseFeedTablesColumns,
+		PrimaryKey: []*schema.Column{WarehouseFeedTablesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "warehouse_feed_tables_warehouse_feeds_tables",
+				Columns:    []*schema.Column{WarehouseFeedTablesColumns[23]},
+				RefColumns: []*schema.Column{WarehouseFeedsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "warehouse_feed_tables_workspaces_warehouse_feed_tables",
+				Columns:    []*schema.Column{WarehouseFeedTablesColumns[24]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "warehousefeedtable_workspace_id_feed_id_table_name",
+				Unique:  true,
+				Columns: []*schema.Column{WarehouseFeedTablesColumns[24], WarehouseFeedTablesColumns[23], WarehouseFeedTablesColumns[3]},
+			},
+			{
+				Name:    "warehousefeedtable_next_load_at",
+				Unique:  false,
+				Columns: []*schema.Column{WarehouseFeedTablesColumns[14]},
+			},
+			{
+				Name:    "warehousefeedtable_extra_load_at",
+				Unique:  false,
+				Columns: []*schema.Column{WarehouseFeedTablesColumns[15]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "extra_load_at IS NOT NULL",
+				},
+			},
+		},
+	}
 	// WebhookAttemptColumns holds the columns for the "webhook_attempt" table.
 	WebhookAttemptColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -7138,7 +7281,7 @@ var (
 		{Name: "event_type", Type: field.TypeString},
 		{Name: "http_status", Type: field.TypeInt, Nullable: true},
 		{Name: "origin", Type: field.TypeEnum, Enums: []string{"schedule", "redelivery", "test"}},
-		{Name: "error_kind", Type: field.TypeEnum, Nullable: true, Enums: []string{"timeout", "blocked_address", "http_status", "dns", "connection_refused", "connection_reset", "tls", "protocol", "network"}},
+		{Name: "error_kind", Type: field.TypeEnum, Nullable: true, Enums: []string{"timeout", "blocked_address", "http_status", "dns", "connection_refused", "connection_reset", "tls", "protocol", "network", "expired"}},
 		{Name: "webhook_endpoint_id", Type: field.TypeInt64},
 		{Name: "workspace_id", Type: field.TypeInt64},
 	}
@@ -7182,6 +7325,7 @@ var (
 		{Name: "delivery_id", Type: field.TypeString},
 		{Name: "event_type", Type: field.TypeString},
 		{Name: "body", Type: field.TypeBytes},
+		{Name: "wait_state", Type: field.TypeEnum, Nullable: true, Enums: []string{"waiting", "parked"}},
 		{Name: "contact_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "webhook_endpoint_id", Type: field.TypeInt64},
 		{Name: "workspace_id", Type: field.TypeInt64},
@@ -7194,19 +7338,19 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "webhook_deliveries_contacts_contact",
-				Columns:    []*schema.Column{WebhookDeliveriesColumns[6]},
+				Columns:    []*schema.Column{WebhookDeliveriesColumns[7]},
 				RefColumns: []*schema.Column{ContactsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "webhook_deliveries_webhook_endpoints_deliveries",
-				Columns:    []*schema.Column{WebhookDeliveriesColumns[7]},
+				Columns:    []*schema.Column{WebhookDeliveriesColumns[8]},
 				RefColumns: []*schema.Column{WebhookEndpointsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "webhook_deliveries_workspaces_webhook_deliveries",
-				Columns:    []*schema.Column{WebhookDeliveriesColumns[8]},
+				Columns:    []*schema.Column{WebhookDeliveriesColumns[9]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -7215,17 +7359,25 @@ var (
 			{
 				Name:    "webhookdelivery_workspace_id_webhook_endpoint_id_delivery_id",
 				Unique:  true,
-				Columns: []*schema.Column{WebhookDeliveriesColumns[8], WebhookDeliveriesColumns[7], WebhookDeliveriesColumns[3]},
+				Columns: []*schema.Column{WebhookDeliveriesColumns[9], WebhookDeliveriesColumns[8], WebhookDeliveriesColumns[3]},
 			},
 			{
 				Name:    "webhookdelivery_workspace_id_contact_id",
 				Unique:  false,
-				Columns: []*schema.Column{WebhookDeliveriesColumns[8], WebhookDeliveriesColumns[6]},
+				Columns: []*schema.Column{WebhookDeliveriesColumns[9], WebhookDeliveriesColumns[7]},
 			},
 			{
 				Name:    "webhookdelivery_created_at",
 				Unique:  false,
 				Columns: []*schema.Column{WebhookDeliveriesColumns[1]},
+			},
+			{
+				Name:    "webhook_deliveries_waiting",
+				Unique:  false,
+				Columns: []*schema.Column{WebhookDeliveriesColumns[9], WebhookDeliveriesColumns[8], WebhookDeliveriesColumns[6], WebhookDeliveriesColumns[1], WebhookDeliveriesColumns[0]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "wait_state IS NOT NULL",
+				},
 			},
 		},
 	}
@@ -7268,6 +7420,50 @@ var (
 			},
 		},
 	}
+	// WebhookEndpointExcludedTokensColumns holds the columns for the "webhook_endpoint_excluded_tokens" table.
+	WebhookEndpointExcludedTokensColumns = []*schema.Column{
+		{Name: "webhook_endpoint_id", Type: field.TypeInt64},
+		{Name: "api_token_id", Type: field.TypeInt64},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// WebhookEndpointExcludedTokensTable holds the schema information for the "webhook_endpoint_excluded_tokens" table.
+	WebhookEndpointExcludedTokensTable = &schema.Table{
+		Name:       "webhook_endpoint_excluded_tokens",
+		Columns:    WebhookEndpointExcludedTokensColumns,
+		PrimaryKey: []*schema.Column{WebhookEndpointExcludedTokensColumns[0], WebhookEndpointExcludedTokensColumns[1]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "webhook_endpoint_excluded_tokens_webhook_endpoint_id",
+				Columns:    []*schema.Column{WebhookEndpointExcludedTokensColumns[0]},
+				RefColumns: []*schema.Column{WebhookEndpointsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "webhook_endpoint_excluded_tokens_api_token_id",
+				Columns:    []*schema.Column{WebhookEndpointExcludedTokensColumns[1]},
+				RefColumns: []*schema.Column{APITokensColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "webhook_endpoint_excluded_tokens_workspaces_webhook_endpoint_excluded_tokens",
+				Columns:    []*schema.Column{WebhookEndpointExcludedTokensColumns[2]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "webhookendpointexcludedtoken_workspace_id_webhook_endpoint_id",
+				Unique:  false,
+				Columns: []*schema.Column{WebhookEndpointExcludedTokensColumns[2], WebhookEndpointExcludedTokensColumns[0]},
+			},
+			{
+				Name:    "webhookendpointexcludedtoken_workspace_id_api_token_id",
+				Unique:  false,
+				Columns: []*schema.Column{WebhookEndpointExcludedTokensColumns[2], WebhookEndpointExcludedTokensColumns[1]},
+			},
+		},
+	}
 	// WebhookEndpointHealthColumns holds the columns for the "webhook_endpoint_health" table.
 	WebhookEndpointHealthColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -7275,9 +7471,11 @@ var (
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "consecutive_failures", Type: field.TypeInt, Nullable: true},
 		{Name: "failing_since", Type: field.TypeTime, Nullable: true},
-		{Name: "last_error_kind", Type: field.TypeEnum, Nullable: true, Enums: []string{"timeout", "blocked_address", "http_status", "dns", "connection_refused", "connection_reset", "tls", "protocol", "network"}},
+		{Name: "last_error_kind", Type: field.TypeEnum, Nullable: true, Enums: []string{"timeout", "blocked_address", "http_status", "dns", "connection_refused", "connection_reset", "tls", "protocol", "network", "expired"}},
 		{Name: "last_error_status", Type: field.TypeInt, Nullable: true},
 		{Name: "last_failure_at", Type: field.TypeTime, Nullable: true},
+		{Name: "paused_until", Type: field.TypeTime, Nullable: true},
+		{Name: "paused_status", Type: field.TypeInt, Nullable: true},
 		{Name: "webhook_endpoint_id", Type: field.TypeInt64, Unique: true},
 		{Name: "workspace_id", Type: field.TypeInt64},
 	}
@@ -7289,13 +7487,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "webhook_endpoint_health_webhook_endpoints_health",
-				Columns:    []*schema.Column{WebhookEndpointHealthColumns[8]},
+				Columns:    []*schema.Column{WebhookEndpointHealthColumns[10]},
 				RefColumns: []*schema.Column{WebhookEndpointsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "webhook_endpoint_health_workspaces_webhook_endpoint_healths",
-				Columns:    []*schema.Column{WebhookEndpointHealthColumns[9]},
+				Columns:    []*schema.Column{WebhookEndpointHealthColumns[11]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -7304,7 +7502,7 @@ var (
 			{
 				Name:    "webhookendpointhealth_workspace_id_webhook_endpoint_id",
 				Unique:  false,
-				Columns: []*schema.Column{WebhookEndpointHealthColumns[9], WebhookEndpointHealthColumns[8]},
+				Columns: []*schema.Column{WebhookEndpointHealthColumns[11], WebhookEndpointHealthColumns[10]},
 			},
 		},
 	}
@@ -7663,9 +7861,12 @@ var (
 		UserIdentitiesTable,
 		UserTombstonesTable,
 		VisitorsTable,
+		WarehouseFeedsTable,
+		WarehouseFeedTablesTable,
 		WebhookAttemptTable,
 		WebhookDeliveriesTable,
 		WebhookEndpointsTable,
+		WebhookEndpointExcludedTokensTable,
 		WebhookEndpointHealthTable,
 		WhatsappUserKeysTable,
 		WorkspacesTable,
@@ -8388,6 +8589,16 @@ func init() {
 	VisitorsTable.Annotation = &entsql.Annotation{
 		Table: "visitors",
 	}
+	WarehouseFeedsTable.ForeignKeys[0].RefTable = ConnectionsTable
+	WarehouseFeedsTable.ForeignKeys[1].RefTable = WorkspacesTable
+	WarehouseFeedsTable.Annotation = &entsql.Annotation{
+		Table: "warehouse_feeds",
+	}
+	WarehouseFeedTablesTable.ForeignKeys[0].RefTable = WarehouseFeedsTable
+	WarehouseFeedTablesTable.ForeignKeys[1].RefTable = WorkspacesTable
+	WarehouseFeedTablesTable.Annotation = &entsql.Annotation{
+		Table: "warehouse_feed_tables",
+	}
 	WebhookAttemptTable.ForeignKeys[0].RefTable = WebhookEndpointsTable
 	WebhookAttemptTable.ForeignKeys[1].RefTable = WorkspacesTable
 	WebhookAttemptTable.Annotation = &entsql.Annotation{
@@ -8402,6 +8613,12 @@ func init() {
 	WebhookEndpointsTable.ForeignKeys[0].RefTable = WorkspacesTable
 	WebhookEndpointsTable.Annotation = &entsql.Annotation{
 		Table: "webhook_endpoints",
+	}
+	WebhookEndpointExcludedTokensTable.ForeignKeys[0].RefTable = WebhookEndpointsTable
+	WebhookEndpointExcludedTokensTable.ForeignKeys[1].RefTable = APITokensTable
+	WebhookEndpointExcludedTokensTable.ForeignKeys[2].RefTable = WorkspacesTable
+	WebhookEndpointExcludedTokensTable.Annotation = &entsql.Annotation{
+		Table: "webhook_endpoint_excluded_tokens",
 	}
 	WebhookEndpointHealthTable.ForeignKeys[0].RefTable = WebhookEndpointsTable
 	WebhookEndpointHealthTable.ForeignKeys[1].RefTable = WorkspacesTable

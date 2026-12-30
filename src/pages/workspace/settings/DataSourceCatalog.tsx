@@ -1,16 +1,10 @@
-import { Badge, SimpleGrid, Stack, Title } from '@mantine/core'
-import { useSuspenseQueries, useSuspenseQuery } from '@tanstack/react-query'
-import type { ReactNode } from 'react'
-import { useTranslation } from 'react-i18next'
+import { Badge, Stack, Text } from '@mantine/core'
+import { useSuspenseQuery } from '@tanstack/react-query'
+import { Trans, useTranslation } from 'react-i18next'
 
 import { ChoiceLink } from '../../../components/ChoiceTile.tsx'
-import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { RoutedDialog } from '../../../components/RoutedDialog.tsx'
-import { BlockSkeleton } from '../../../components/Skeletons.tsx'
-import { StatusIndicator } from '../../../components/StatusIndicator.tsx'
-import type { SiteProviderCatalogEntry } from '../../../generated/site-orval/models.ts'
-import { getSiteConnectionsCatalogSuspenseQueryOptions } from '../../../generated/site-orval/site-connections/site-connections.ts'
-import { getSiteDataSourcesListSuspenseQueryOptions } from '../../../generated/site-orval/site-data-sources/site-data-sources.ts'
+import { AnchorLink } from '../../../components/RouterLink.tsx'
 import { Route as contactImportRoute } from '../../../routes/workspaces/$workspaceId/contacts/imports/new.tsx'
 import { Route as formsRoute } from '../../../routes/workspaces/$workspaceId/onsite-forms.tsx'
 import { Route as listRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources.tsx'
@@ -19,13 +13,15 @@ import { Route as backendRoute } from '../../../routes/workspaces/$workspaceId/s
 import { Route as httpApiRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/http-api.tsx'
 import { Route as mobileRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/mobile.tsx'
 import { Route as websiteRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/website.tsx'
-import { dataSourceKind, dataSourceLink } from '../../../utils/dataSourceLink.ts'
+import { Route as integrationsRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations.tsx'
 import { can } from '../../../utils/permissions.ts'
 import { workspaceOptions } from '../../../utils/workspace.ts'
-import { DataSourceLogo, OwnSourceLogo } from './DataSourceLogo.tsx'
+import { ChoiceGroup } from './ChoiceGroup.tsx'
+import { OwnSourceLogo } from './DataSourceLogo.tsx'
 
-// The catalog of Data sources over their list, at an address of its own (ADR 0348). It only picks:
-// a choice opens that source's page.
+// The catalog of the Workspace's own Data sources over their list, at an address of its own (ADR 0348).
+// It only picks: a choice opens that source's page. An outside service is in the catalog of
+// Integrations (ADR 0422).
 export function DataSourceCatalogModal() {
   const { t } = useTranslation()
   const { workspaceId } = newSourceRoute.useParams()
@@ -93,7 +89,7 @@ export function DataSourceCatalogModal() {
       {() => (
         <Stack>
           {builtInGroups.map(({ title, choices }) => (
-            <SourceGroup key={title} title={title}>
+            <ChoiceGroup key={title} title={title}>
               {choices.map(({ source, ...choice }) => (
                 <ChoiceLink
                   key={source}
@@ -102,83 +98,19 @@ export function DataSourceCatalogModal() {
                   logo={<OwnSourceLogo source={source} />}
                 />
               ))}
-            </SourceGroup>
+            </ChoiceGroup>
           ))}
-          <QueryBoundary
-            fallback={<BlockSkeleton />}
-            errorTitle={t(($) => $.settings.providerCatalog.loadError)}
-          >
-            <ProviderSources workspaceId={workspaceId} />
-          </QueryBoundary>
+          <Text size="sm">
+            <Trans
+              t={t}
+              i18nKey={($) => $.settings.dataSources.integrationsHint}
+              components={{
+                integrations: <AnchorLink to={integrationsRoute.to} params={params} size="sm" />,
+              }}
+            />
+          </Text>
         </Stack>
       )}
     </RoutedDialog>
-  )
-}
-
-function ProviderSources({ workspaceId }: { workspaceId: string }) {
-  const { t } = useTranslation()
-
-  const [{ data: catalog }, { data: summaries }] = useSuspenseQueries({
-    queries: [
-      getSiteConnectionsCatalogSuspenseQueryOptions(workspaceId),
-      getSiteDataSourcesListSuspenseQueryOptions(workspaceId),
-    ],
-  })
-  const connectedProviders = new Set(summaries.map(({ providerId }) => providerId))
-  const groups: Record<'adapter' | 'guide', SiteProviderCatalogEntry[]> = {
-    adapter: [],
-    guide: [],
-  }
-  for (const entry of catalog) {
-    const kind = dataSourceKind(entry)
-    if (kind) {
-      groups[kind].push(entry)
-    }
-  }
-  const sections = [
-    { kind: 'adapter', title: t(($) => $.settings.dataSources.externalServices) },
-    { kind: 'guide', title: t(($) => $.settings.dataSources.workflows) },
-  ] as const
-
-  return sections.map(({ kind, title }) =>
-    groups[kind].length > 0 ? (
-      <SourceGroup key={kind} title={title}>
-        {groups[kind].map((entry) => (
-          <ChoiceLink
-            key={entry.providerId}
-            {...dataSourceLink(workspaceId, entry.providerId)}
-            logo={<DataSourceLogo entry={entry} workspaceId={workspaceId} />}
-            name={entry.displayName}
-            description={
-              entry.description ||
-              (entry.dataSource?.receiveEvents?.mode === 'forwarded'
-                ? t(($) => $.settings.dataSources.platformDescription, {
-                    platform: entry.displayName,
-                  })
-                : '')
-            }
-            badge={
-              kind !== 'guide' && connectedProviders.has(entry.providerId) ? (
-                <StatusIndicator type="success">
-                  {t(($) => $.settings.dataSources.connected)}
-                </StatusIndicator>
-              ) : undefined
-            }
-          />
-        ))}
-      </SourceGroup>
-    ) : null,
-  )
-}
-
-function SourceGroup({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <Stack gap="xs">
-      <Title order={3}>{title}</Title>
-      <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="sm">
-        {children}
-      </SimpleGrid>
-    </Stack>
   )
 }

@@ -23,6 +23,7 @@ type Order struct {
 func (Order) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entsql.Annotation{Table: "orders"},
+		FeedRead{},
 		entsql.WithUpsert(true),
 	}
 }
@@ -173,6 +174,7 @@ type OrderMovement struct {
 func (OrderMovement) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entsql.Annotation{Table: "order_movements"},
+		FeedRead{},
 	}
 }
 

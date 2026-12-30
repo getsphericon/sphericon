@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
 import { SmsCallbackDetails } from '../../../components/sending-setup/InboundForm.tsx'
-import { connectionPageLink } from '../../../components/sending-setup/senderLink.ts'
+import { senderPageLink } from '../../../components/sending-setup/senderLink.ts'
 import { useProviderCatalogEntry } from '../../../components/sending-setup/useProviderName.ts'
 import { SettingItem } from '../../../components/Setting.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
@@ -23,9 +23,11 @@ import { SenderHookControls } from './SenderHookControls.tsx'
 // the link to where it is changed.
 function ConnectionLimitSetting({
   workspaceId,
+  sender,
   connectionId,
 }: {
   workspaceId: string
+  sender: SiteIntegrationResource
   connectionId: string
 }) {
   const { t } = useTranslation()
@@ -37,7 +39,7 @@ function ConnectionLimitSetting({
       <ProviderLimitValue connection={connection} />
       <Text size="xs" c="dimmed">
         {t(($) => $.settings.connections.limit.sharedBy)}{' '}
-        <AnchorLink {...connectionPageLink(workspaceId, connection)} size="xs">
+        <AnchorLink {...senderPageLink(workspaceId, sender)} size="xs">
           {t(($) => $.settings.connections.limit.changeOnConnection, {
             name: connection.name,
           })}
@@ -96,7 +98,11 @@ export function SenderModalSettings({
             fallback={<BlockSkeleton />}
             errorTitle={t(($) => $.settings.integrations.loadError)}
           >
-            <ConnectionLimitSetting workspaceId={workspaceId} connectionId={connectionId} />
+            <ConnectionLimitSetting
+              workspaceId={workspaceId}
+              sender={sender}
+              connectionId={connectionId}
+            />
           </QueryBoundary>
         </DataList>
       )}

@@ -60,7 +60,7 @@ const meta = siteProvider({
   sendersPerAccount: 'many',
 })
 
-const app = connection(12, 'meta', { name: 'Meta' })
+const app = connection(12, 'meta', { name: 'Meta', senderChannels: ['whatsapp'] })
 
 const sender = {
   name: '',

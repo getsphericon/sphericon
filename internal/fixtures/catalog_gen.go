@@ -2509,6 +2509,8 @@ const (
 	AutomationRunRespondedMailID = 933533
 	// AutomationRunRespondedWaitID is from fixtures/automation_runs.
 	AutomationRunRespondedWaitID = 933536
+	// AutomationRunSurgeLeftBehindID is from fixtures/automation_runs.
+	AutomationRunSurgeLeftBehindID = 903800
 	// AutomationRunTagOnEngagementAliceID is from fixtures/automation_runs.
 	AutomationRunTagOnEngagementAliceID = 1100
 	// AutomationRunTcSingleEmailTessID is from fixtures/automation_runs.
@@ -2663,6 +2665,24 @@ const (
 	AutomationStepRecordHoldingHalID = 974111
 	// AutomationStepRecordUnheldMonaID is from fixtures/automation_step_records.
 	AutomationStepRecordUnheldMonaID = 3374000
+	// AutomationSurgeFastID is from fixtures/automations.
+	AutomationSurgeFastID = 903802
+	// AutomationSurgeFastName is from fixtures/automations.
+	AutomationSurgeFastName = "Surge fast"
+	// AutomationSurgeFastVersionID is from fixtures/automation_versions.
+	AutomationSurgeFastVersionID = 903802
+	// AutomationSurgeHelloID is from fixtures/automations.
+	AutomationSurgeHelloID = 903800
+	// AutomationSurgeHelloName is from fixtures/automations.
+	AutomationSurgeHelloName = "Surge hello"
+	// AutomationSurgeHelloVersionID is from fixtures/automation_versions.
+	AutomationSurgeHelloVersionID = 903800
+	// AutomationSurgeNamedID is from fixtures/automations.
+	AutomationSurgeNamedID = 903801
+	// AutomationSurgeNamedName is from fixtures/automations.
+	AutomationSurgeNamedName = "Surge named"
+	// AutomationSurgeNamedVersionID is from fixtures/automation_versions.
+	AutomationSurgeNamedVersionID = 903801
 	// AutomationTagOnEngagementID is from fixtures/automations.
 	AutomationTagOnEngagementID = 104
 	// AutomationTagOnEngagementName is from fixtures/automations.
@@ -5267,6 +5287,14 @@ const (
 	ConnectionBacklogID = 977301
 	// ConnectionBacklogName is from fixtures/connections.
 	ConnectionBacklogName = "Backlog SMTP"
+	// ConnectionBcRelayReportsFourID is from fixtures/connections.
+	ConnectionBcRelayReportsFourID = 31000502
+	// ConnectionBcRelayReportsFourName is from fixtures/connections.
+	ConnectionBcRelayReportsFourName = "BcRelay account reporting 4 per second"
+	// ConnectionBcRelayReportsOneID is from fixtures/connections.
+	ConnectionBcRelayReportsOneID = 31000503
+	// ConnectionBcRelayReportsOneName is from fixtures/connections.
+	ConnectionBcRelayReportsOneName = "BcRelay account reporting 1 per second"
 	// ConnectionBcThrottleSpentID is from fixtures/connections.
 	ConnectionBcThrottleSpentID = 3372995060
 	// ConnectionBcThrottleSpentName is from fixtures/connections.
@@ -5323,14 +5351,38 @@ const (
 	ConnectionInitechFormerStoreID = 985950
 	// ConnectionInitechFormerStoreName is from fixtures/connections.
 	ConnectionInitechFormerStoreName = "Initech former store"
+	// ConnectionInitechPausedRefusedStoreID is from fixtures/connections.
+	ConnectionInitechPausedRefusedStoreID = 4203004
+	// ConnectionInitechPausedRefusedStoreName is from fixtures/connections.
+	ConnectionInitechPausedRefusedStoreName = "Initech paused refused store"
+	// ConnectionInitechRefusedStoreID is from fixtures/connections.
+	ConnectionInitechRefusedStoreID = 4203001
+	// ConnectionInitechRefusedStoreName is from fixtures/connections.
+	ConnectionInitechRefusedStoreName = "Initech refused store"
 	// ConnectionInitechStoreID is from fixtures/connections.
 	ConnectionInitechStoreID = 985009
 	// ConnectionInitechStoreName is from fixtures/connections.
 	ConnectionInitechStoreName = "Initech store"
+	// ConnectionInitechUnauthorizedStoreID is from fixtures/connections.
+	ConnectionInitechUnauthorizedStoreID = 4203003
+	// ConnectionInitechUnauthorizedStoreName is from fixtures/connections.
+	ConnectionInitechUnauthorizedStoreName = "Initech unauthorized store"
+	// ConnectionInitechUnreadableStoreID is from fixtures/connections.
+	ConnectionInitechUnreadableStoreID = 4203002
+	// ConnectionInitechUnreadableStoreName is from fixtures/connections.
+	ConnectionInitechUnreadableStoreName = "Initech unreadable store"
+	// ConnectionInitechWorkingStoreID is from fixtures/connections.
+	ConnectionInitechWorkingStoreID = 4203000
+	// ConnectionInitechWorkingStoreName is from fixtures/connections.
+	ConnectionInitechWorkingStoreName = "Initech working store"
 	// ConnectionJcSmsTwilioKeyID is from fixtures/connections.
 	ConnectionJcSmsTwilioKeyID = 928022
 	// ConnectionJcSmsTwilioKeyName is from fixtures/connections.
 	ConnectionJcSmsTwilioKeyName = "Jc sms Twilio account"
+	// ConnectionKrustyID is from fixtures/connections.
+	ConnectionKrustyID = 7720
+	// ConnectionKrustyName is from fixtures/connections.
+	ConnectionKrustyName = "Krusty Twilio account"
 	// ConnectionLimiterBcRelaySlow1SpentID is from fixtures/connection_limiters.
 	ConnectionLimiterBcRelaySlow1SpentID = 995051
 	// ConnectionLimiterBcThrottleSpentID is from fixtures/connection_limiters.
@@ -10211,8 +10263,24 @@ const (
 	GuestOrdersID = 1120010
 	// GuestOrdersName is from fixtures/workspaces.
 	GuestOrdersName = "GuestOrders"
+	// HalcyonAgentConnectionID is from fixtures/api_tokens.
+	HalcyonAgentConnectionID = 905185
+	// HalcyonAgentConnectionName is from fixtures/api_tokens.
+	HalcyonAgentConnectionName = "Fixture Connector"
+	// HalcyonAgentConnectionPrefix is from fixtures/api_tokens.
+	HalcyonAgentConnectionPrefix = "sc0000905185"
+	// HalcyonAgentConnectionSecret is from fixtures/api_tokens.
+	HalcyonAgentConnectionSecret = "scoped-token-secret-00000000000000905185"
 	// HalcyonCollectKey is from fixtures/workspaces.
 	HalcyonCollectKey = "omck_test_halcyon_collect_key"
+	// HalcyonCrmTokenID is from fixtures/api_tokens.
+	HalcyonCrmTokenID = 949985
+	// HalcyonCrmTokenName is from fixtures/api_tokens.
+	HalcyonCrmTokenName = "CRM sync"
+	// HalcyonCrmTokenPrefix is from fixtures/api_tokens.
+	HalcyonCrmTokenPrefix = "sc0000949985"
+	// HalcyonCrmTokenSecret is from fixtures/api_tokens.
+	HalcyonCrmTokenSecret = "scoped-token-secret-00000000000000949985"
 	// HalcyonHalMembershipID is from fixtures/memberships.
 	HalcyonHalMembershipID = 9900
 	// HalcyonID is from fixtures/workspaces.
@@ -10227,6 +10295,30 @@ const (
 	HalcyonOwnerHalName = "Hal"
 	// HalcyonOwnerHalPassword is from fixtures/users.
 	HalcyonOwnerHalPassword = "password"
+	// HalcyonPersonalTokenID is from fixtures/api_tokens.
+	HalcyonPersonalTokenID = 949989
+	// HalcyonPersonalTokenName is from fixtures/api_tokens.
+	HalcyonPersonalTokenName = "Hal script"
+	// HalcyonPersonalTokenPrefix is from fixtures/api_tokens.
+	HalcyonPersonalTokenPrefix = "sc0000949989"
+	// HalcyonPersonalTokenSecret is from fixtures/api_tokens.
+	HalcyonPersonalTokenSecret = "scoped-token-secret-00000000000000949989"
+	// HalcyonRevokedTokenID is from fixtures/api_tokens.
+	HalcyonRevokedTokenID = 949988
+	// HalcyonRevokedTokenName is from fixtures/api_tokens.
+	HalcyonRevokedTokenName = "Old CRM sync"
+	// HalcyonRevokedTokenPrefix is from fixtures/api_tokens.
+	HalcyonRevokedTokenPrefix = "sc0000949988"
+	// HalcyonRevokedTokenSecret is from fixtures/api_tokens.
+	HalcyonRevokedTokenSecret = "scoped-token-secret-00000000000000949988"
+	// HalcyonShopTokenID is from fixtures/api_tokens.
+	HalcyonShopTokenID = 949986
+	// HalcyonShopTokenName is from fixtures/api_tokens.
+	HalcyonShopTokenName = "Shop"
+	// HalcyonShopTokenPrefix is from fixtures/api_tokens.
+	HalcyonShopTokenPrefix = "sc0000949986"
+	// HalcyonShopTokenSecret is from fixtures/api_tokens.
+	HalcyonShopTokenSecret = "scoped-token-secret-00000000000000949986"
 	// HarborBakeryCollectKey is from fixtures/workspaces.
 	HarborBakeryCollectKey = "omck_test_harborbakery_collect_key"
 	// HarborBakeryID is from fixtures/workspaces.
@@ -10793,6 +10885,14 @@ const (
 	InitechOwnerOlgaPassword = "password"
 	// InitechRitaMembershipID is from fixtures/memberships.
 	InitechRitaMembershipID = 13
+	// InitechTemplatesTokenID is from fixtures/api_tokens.
+	InitechTemplatesTokenID = 905149
+	// InitechTemplatesTokenName is from fixtures/api_tokens.
+	InitechTemplatesTokenName = "scoped templates:read"
+	// InitechTemplatesTokenPrefix is from fixtures/api_tokens.
+	InitechTemplatesTokenPrefix = "sc0000905149"
+	// InitechTemplatesTokenSecret is from fixtures/api_tokens.
+	InitechTemplatesTokenSecret = "scoped-token-secret-00000000000000905149"
 	// InitrodeCollectKey is from fixtures/workspaces.
 	InitrodeCollectKey = "omck_test_initrode_collect_key"
 	// InitrodeID is from fixtures/workspaces.
@@ -18241,6 +18341,10 @@ const (
 	TagDefinitionsWaitID = 930104
 	// TagDefinitionsWaitName is from fixtures/tags.
 	TagDefinitionsWaitName = "wait-tag"
+	// TagDuffFilterBetaID is from fixtures/tags.
+	TagDuffFilterBetaID = 7701
+	// TagDuffFilterBetaName is from fixtures/tags.
+	TagDuffFilterBetaName = "filter-beta"
 	// TagDunderTrialID is from fixtures/tags.
 	TagDunderTrialID = 5590
 	// TagDunderTrialName is from fixtures/tags.
@@ -19551,6 +19655,18 @@ const (
 	VisitorVisitorNamespacesTrackerID = 993000
 	// VisitorVisitorNamespacesTrackerVisitorID is from fixtures/visitors.
 	VisitorVisitorNamespacesTrackerVisitorID = "same-anonymous-id"
+	// WarehouseFeedAcmeID is from fixtures/warehouse_feeds.
+	WarehouseFeedAcmeID = 1
+	// WarehouseFeedGlobexID is from fixtures/warehouse_feeds.
+	WarehouseFeedGlobexID = 900
+	// WarehouseFeedInRazedAllID is from fixtures/warehouse_feeds.
+	WarehouseFeedInRazedAllID = 985000
+	// WarehouseFeedTableAcmeID is from fixtures/warehouse_feed_tables.
+	WarehouseFeedTableAcmeID = 1
+	// WarehouseFeedTableGlobexID is from fixtures/warehouse_feed_tables.
+	WarehouseFeedTableGlobexID = 900
+	// WarehouseFeedTableInRazedAllID is from fixtures/warehouse_feed_tables.
+	WarehouseFeedTableInRazedAllID = 985000
 	// WayneCollectKey is from fixtures/workspaces.
 	WayneCollectKey = "omck_test_wayne_collect_key"
 	// WayneID is from fixtures/workspaces.
@@ -19641,6 +19757,12 @@ const (
 	WebhookDeliveryGlobexID = 900
 	// WebhookDeliveryInitechAuditID is from fixtures/webhook_deliveries.
 	WebhookDeliveryInitechAuditID = 301
+	// WebhookDeliveryNoticingFirstID is from fixtures/webhook_deliveries.
+	WebhookDeliveryNoticingFirstID = 980061
+	// WebhookDeliveryNoticingSecondID is from fixtures/webhook_deliveries.
+	WebhookDeliveryNoticingSecondID = 980060
+	// WebhookDeliveryNoticingStaleID is from fixtures/webhook_deliveries.
+	WebhookDeliveryNoticingStaleID = 980062
 	// WebhookDeliveryUnheldID is from fixtures/webhook_deliveries.
 	WebhookDeliveryUnheldID = 3374000
 	// WebhookDeliveryUnheldLongerID is from fixtures/webhook_deliveries.

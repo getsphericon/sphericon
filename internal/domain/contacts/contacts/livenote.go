@@ -18,14 +18,13 @@ import (
 const shownValueLength = 100
 
 // LiveNote is what Live Events says, in the Instance's language, of an Identify that was stored
-// with warnings: the phone's and each trait left out, "" when there is none. phoneLeftOut says the
-// Identify sent a phone the Contact was written without.
-func (r Result) LiveNote(phoneLeftOut bool) string {
+// with warnings: the phone's and each trait left out, "" when there is none.
+func (r Result) LiveNote() string {
 	var warnings []string
 	if lo.Contains(r.Warnings, WarningPhoneConsentNotCarried) {
 		warnings = append(warnings, i18n.T(i18n.WarningsLivePhoneConsent, nil))
 	}
-	if phoneLeftOut {
+	if r.PhoneLeftOut {
 		warnings = append(warnings, i18n.T(i18n.WarningsLivePhoneLeftOut, nil))
 	}
 	for _, trait := range r.DroppedTraits {

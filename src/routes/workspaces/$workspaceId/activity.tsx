@@ -33,6 +33,6 @@ export const Route = createFileRoute('/workspaces/$workspaceId/activity')({
   head: (context) =>
     workspacePageHead(
       context,
-      i18n.t(($) => $.nav.activity),
+      i18n.t(($) => $.pageTabs.eventsFeedTitle),
     ),
 })

@@ -34,6 +34,8 @@ const FORM = {
   id: '200',
   name: 'Newsletter signup',
   format: 'popup',
+  purpose: 'capture',
+  priority: 'normal',
   activityState: 'active',
   liveVersion: 1,
   draftVersion: 2,
@@ -303,4 +305,42 @@ test('opens a form report from the list with its totals and empty days', async (
   const detailReport = browserPage.getByRole('region', { name: 'Newsletter signup report' })
   await expect.element(detailReport.getByRole('article', { name: 'Submit rate' })).toBeVisible()
   await expect.element(detailReport.getByRole('figure', { name: 'Submit rate' })).toBeVisible()
+})
+
+const BANNER = {
+  ...FORM,
+  id: '202',
+  name: 'Sale announcement',
+  format: 'bar',
+  purpose: 'notice',
+  priority: 'high',
+} satisfies SiteOnsiteFormListItem
+
+test('tells banners from forms, and asks the server to filter and order over every page', async () => {
+  await browserPage.viewport(1280, 900)
+  const queries: URLSearchParams[] = []
+  worker.use(
+    http.get<{ workspaceId: string }>(getSiteOnsiteFormsListUrl(':workspaceId'), ({ request }) => {
+      queries.push(new URL(request.url).searchParams)
+      return HttpResponse.json(page([FORM, BANNER]))
+    }),
+  )
+  await renderWithRouter(<OnsiteFormsListPage />, {
+    ...routeMount(listRoute, { workspaceId: '101' }),
+  })
+
+  const banner = browserPage.getByRole('row', { name: /Sale announcement/ })
+  await expect.element(banner.getByRole('cell', { name: 'Banner' })).toBeVisible()
+  await expect.element(banner.getByRole('cell', { name: 'High' })).toBeVisible()
+  // A banner takes no submit, so it has no submit rate and no new Contacts.
+  await expect.element(banner.getByRole('cell', { name: '-', exact: true }).nth(1)).toBeVisible()
+  await expectAccessible()
+
+  await browserPage.getByRole('button', { name: 'On-site priority' }).click()
+  await expect.poll(() => queries.at(-1)?.get('sort')).toBe('priority')
+  expect(queries.at(-1)?.get('direction')).toBeNull()
+
+  await browserPage.getByRole('button', { name: 'Type', exact: true }).click()
+  await browserPage.getByRole('checkbox', { name: 'Banner' }).click()
+  await expect.poll(() => queries.at(-1)?.getAll('purpose')).toEqual(['notice'])
 })

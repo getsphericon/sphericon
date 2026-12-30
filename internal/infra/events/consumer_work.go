@@ -21,13 +21,14 @@ type WebhookDispatcher interface {
 // webhookPayload is the public JSON delivered to endpoints (and signed), the contract's
 // <Type>WebhookEvent: the event's type names the shape of its data (WebhookShaped).
 type webhookPayload struct {
-	ID          string    `json:"id"`
-	Type        string    `json:"type"`
-	OccurredAt  time.Time `json:"occurredAt"`
-	WorkspaceID string    `json:"workspaceId"`
-	Subject     *string   `json:"subject"`
-	ContactID   *string   `json:"contactId"`
-	Data        any       `json:"data"`
+	ID           string           `json:"id"`
+	Type         string           `json:"type"`
+	OccurredAt   time.Time        `json:"occurredAt"`
+	WorkspaceID  string           `json:"workspaceId"`
+	Subject      *string          `json:"subject"`
+	ContactID    *string          `json:"contactId"`
+	ChangeSource changeSourceData `json:"changeSource"`
+	Data         any              `json:"data"`
 }
 
 // WebhookDelivery is what a Webhook endpoint receives for an event (ADR 0039): the name an
@@ -43,7 +44,10 @@ type WebhookDelivery struct {
 	// an Audit entry, an event that names only a Destination, contact.erased itself, whose Contact
 	// is never stored. No delivery is kept about a Contact found gone (ADR 0021).
 	ContactID int64
-	Body      func(ctx context.Context) ([]byte, error)
+	// ChangeSource is what made the change (Envelope.ChangeSource), by which an endpoint leaves out the
+	// changes of the API tokens it names (ADR 0420). The body says it to the receiver (ADR 0421).
+	ChangeSource ChangeSource
+	Body         func(ctx context.Context) ([]byte, error)
 }
 
 // WebhookDeliveryOf is the webhook delivery of the event of env. Endpoints select it by its
@@ -80,7 +84,10 @@ func webhookDeliveryOf(env Envelope, ev DomainEvent) WebhookDelivery {
 	id := env.SourceID()
 	body := func(context.Context) ([]byte, error) { return webhookBody(env, ev, p, name, id) }
 	_, explicit := ev.(OptInWebhook)
-	return WebhookDelivery{Name: name, Channel: systemevent.ChannelOf(name, p.Properties["channel"]), Explicit: explicit, ID: id, ContactID: p.ContactID, Body: body}
+	return WebhookDelivery{
+		Name: name, Channel: systemevent.ChannelOf(name, p.Properties["channel"]), Explicit: explicit, ID: id,
+		ContactID: p.ContactID, ChangeSource: env.ChangeSource, Body: body,
+	}
 }
 
 // OptInWebhook is an optional DomainEvent capability of an event without an Event row that an
@@ -127,13 +134,14 @@ func webhookBody(env Envelope, ev DomainEvent, p Projection, name, id string) ([
 		return nil, fmt.Errorf("events: %q has no webhook data", env.Name)
 	}
 	body, err := json.Marshal(webhookPayload{
-		ID:          id,
-		Type:        name,
-		OccurredAt:  env.OccurredAt.UTC(),
-		WorkspaceID: PublicID(env.WorkspaceID),
-		Subject:     TextOrNull(p.Subject),
-		ContactID:   PublicIDOrNull(p.ContactID),
-		Data:        shaped.WebhookShape(),
+		ID:           id,
+		Type:         name,
+		OccurredAt:   env.OccurredAt.UTC(),
+		WorkspaceID:  PublicID(env.WorkspaceID),
+		Subject:      TextOrNull(p.Subject),
+		ContactID:    PublicIDOrNull(p.ContactID),
+		ChangeSource: env.ChangeSource.data(),
+		Data:         shaped.WebhookShape(),
 	})
 	if err != nil {
 		return nil, fmt.Errorf("marshal webhook payload: %w", err)

@@ -19,6 +19,7 @@ import {
 } from '../../../generated/site-orval/site-connections/site-connections.msw.ts'
 import {
   getSiteConnectionsCheckUrl,
+  getSiteConnectionsGetUrl,
   getSiteConnectionsSenderOptionsUrl,
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import {
@@ -38,7 +39,7 @@ import { Route as senderRoute } from '../../../routes/workspaces/$workspaceId/se
 import { Route as newSenderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/new.tsx'
 import { inTurn } from '../../../test/answers.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
-import { testId, workspace as workspacePayload } from '../../../test/payloads.ts'
+import { standing, testId, workspace as workspacePayload } from '../../../test/payloads.ts'
 import { recording } from '../../../test/recording.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { requestGate } from '../../../test/requestGate.ts'
@@ -48,6 +49,7 @@ import {
   genericSender,
   madeUpBotProvider,
   madeUpProvider,
+  refusedStanding,
 } from '../../../test/sendingProviders.ts'
 import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
@@ -58,7 +60,10 @@ import { SenderModal } from './sending-sender.tsx'
 // An account of a Provider the console has never heard of (ADR 0319): its page, its senders and their
 // modals are drawn from its manifest alone.
 const provider = madeUpProvider
-const account = connection(10, provider.providerId, { name: 'Main workspace' })
+const account = connection(10, provider.providerId, {
+  name: 'Main workspace',
+  senderChannels: ['email', 'sms'],
+})
 const workspace = workspacePayload({ permissions: ['integrations:manage'] })
 const workspaceId = workspace.id
 
@@ -144,6 +149,11 @@ test('draws the account of a made-up Provider: status with its popover, findings
   const sent: string[] = []
   serve([news], () => HttpResponse.json(refused))
   worker.use(
+    getSiteConnectionsGetMockHandler({
+      ...account,
+      status: 'provider_refused',
+      standing: refusedStanding,
+    }),
     http.post<{ workspaceId: string; integrationId: string }>(
       getSiteIntegrationsTestSendUrl(':workspaceId', ':integrationId'),
       ({ params: { integrationId } }) => {
@@ -174,7 +184,7 @@ test('draws the account of a made-up Provider: status with its popover, findings
   await expect
     .element(
       access.getByText(
-        'Generate a new secret in the provider account and enter it here to restore access.',
+        'These credentials were refused. Check them, or create new ones where they were issued, then replace them here.',
       ),
     )
     .toBeVisible()
@@ -420,24 +430,32 @@ test('a sender row of the table opens its modal, and its menu sets the default',
   await expect.element(screen.getByRole('dialog', { name: 'Second' })).toBeVisible()
 })
 
-test('an account the server says needs attention shows it in place of a working access', async () => {
+test('the header says the server’s status, and the Access section what the check found', async () => {
   serve([news], () => HttpResponse.json(available))
-  worker.use(getSiteConnectionsGetMockHandler({ ...account, needsAttention: true }))
+  worker.use(
+    getSiteConnectionsGetMockHandler({
+      ...account,
+      status: 'needs_attention',
+      standing: standing({ warnings: ['providerSilent'] }),
+    }),
+  )
   const { screen } = await renderAccount()
 
   await screen.getByRole('button', { name: 'Needs attention' }).click()
   await expect
-    .element(
-      screen.getByText(
-        'The provider has limited or stopped this account. The notice on this page says what to do.',
-      ),
-    )
+    .element(screen.getByText('The provider has not answered this account for over an hour.'))
     .toBeVisible()
-  await expect.element(screen.getByText('Access works')).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('alert').filter({ hasText: 'Not answering' })).toBeVisible()
+  const access = screen.getByRole('region', { name: 'Access' })
+  await expect.element(access.getByText('Available')).toBeVisible()
 })
 
 test('an account of a Provider that takes one sender offers no second sender once it has one', async () => {
-  const bot = connection(11, madeUpBotProvider.providerId, { name: 'News bot' })
+  const bot = connection(11, madeUpBotProvider.providerId, {
+    name: 'News bot',
+    senderChannels: [],
+    senderBlockedBy: 'hasSender',
+  })
   const botSender = genericSender(
     2,
     {
@@ -500,4 +518,124 @@ test('the checked account permissions control which senders can be added after r
   await screen.getByRole('button', { name: 'Check again' }).click()
   await expect.element(screen.getByText('Unverified')).toBeVisible()
   await expect.element(screen.getByRole('link', { name: 'Add sender' })).toBeVisible()
+})
+
+test.each([
+  { blockedBy: 'paused', words: 'This account is paused. Resume it to add a sender.' },
+  {
+    blockedBy: 'hasSender',
+    words: 'This account already has its one sender, so no other can be added',
+  },
+  {
+    blockedBy: 'providerUnavailable',
+    words: 'This provider is not available, so no sender can be added',
+  },
+] as const)(
+  'an account the server takes no sender on ($blockedBy) has no Add sender, and its address says why',
+  async ({ blockedBy, words }) => {
+    serve([], () => HttpResponse.json(available))
+    worker.use(
+      getSiteConnectionsGetMockHandler({
+        ...account,
+        senderChannels: [],
+        senderBlockedBy: blockedBy,
+      }),
+    )
+    const { screen } = await renderWithRouter(<NewSenderModal />, {
+      ...routeMount(newSenderRoute, params),
+      destinations: [{ route: accountRoute, ui: <SendingAccountPage /> }],
+    })
+
+    const dialog = screen.getByRole('dialog', { name: 'Add sender' })
+    await expect.element(dialog.getByText(words)).toBeVisible()
+    await dialog.getByRole('link', { name: 'Close' }).click()
+    await expect.element(screen.getByText('This account has no senders yet.')).toBeVisible()
+    await expect.element(screen.getByRole('link', { name: 'Add sender' })).not.toBeInTheDocument()
+  },
+)
+
+test('the dialog closes after saving the sender that fills the account', async () => {
+  serve([], () => HttpResponse.json(available))
+  const read = inTurn(
+    () => HttpResponse.json(account),
+    () => HttpResponse.json({ ...account, senderChannels: [], senderBlockedBy: 'hasSender' }),
+  )
+  worker.use(
+    http.get<{ workspaceId: string; connectionId: string }>(
+      getSiteConnectionsGetUrl(':workspaceId', ':connectionId'),
+      read,
+    ),
+    http.post<{ workspaceId: string }, SiteCreateIntegrationInput>(
+      getSiteIntegrationsCreateUrl(':workspaceId'),
+      recording([], news, 201),
+    ),
+  )
+  const { screen, router } = await renderWithRouter(<NewSenderModal />, {
+    ...routeMount(newSenderRoute, params),
+    destinations: [{ route: accountRoute, ui: <SendingAccountPage /> }],
+  })
+  await screen.getByRole('textbox', { name: 'From' }).fill('news@example.com')
+  await screen.getByRole('button', { name: 'Add sender' }).click()
+
+  await expect
+    .poll(() => router.state.location.pathname)
+    .toBe(
+      `/workspaces/${workspaceId}/settings/sending-providers/${provider.providerId}/accounts/${account.id}`,
+    )
+})
+
+test('an account whose check finds SMS unavailable still offers its other Channels', async () => {
+  serve([], () =>
+    HttpResponse.json({
+      ...available,
+      features: [{ capability: 'smsSend', availability: 'unavailable' }],
+    } satisfies ConnectionCheck),
+  )
+  const { screen } = await renderWithRouter(<NewSenderModal />, routeMount(newSenderRoute, params))
+
+  await expect.element(screen.getByRole('textbox', { name: 'From' })).toBeVisible()
+  await expect.element(screen.getByText('SMS', { exact: true })).not.toBeInTheDocument()
+})
+
+test('the dialog of an account whose check takes every Channel away shows what it found', async () => {
+  serve([], () => HttpResponse.json(refused))
+  const { screen } = await renderWithRouter(<NewSenderModal />, routeMount(newSenderRoute, params))
+
+  await expect.element(screen.getByText('Account access')).toBeVisible()
+  await expect.element(screen.getByText('Unavailable')).toBeVisible()
+})
+
+test.each([
+  {
+    button: 'of the readiness section',
+    send: async (screen: Awaited<ReturnType<typeof renderAccount>>['screen']) => {
+      const readiness = screen.getByRole('region', { name: 'Readiness' })
+      await readiness
+        .getByRole('button', { name: 'Send a test email from news@example.com' })
+        .click()
+    },
+  },
+  {
+    button: "of a sender's row",
+    send: async (screen: Awaited<ReturnType<typeof renderAccount>>['screen']) => {
+      const senders = screen.getByRole('region', { name: 'Senders' })
+      await senders.getByRole('button', { name: 'More actions' }).click()
+      await screen.getByRole('menuitem', { name: 'Test sender' }).click()
+    },
+  },
+])('the test send button $button says when the System sender sent it', async ({ send }) => {
+  serve([news], () => HttpResponse.json(available))
+  worker.use(
+    http.post<{ workspaceId: string; integrationId: string }>(
+      getSiteIntegrationsTestSendUrl(':workspaceId', ':integrationId'),
+      () => HttpResponse.json({ from: 'noreply@example.com', sender: 'system', captured: false }),
+    ),
+  )
+  const { screen } = await renderAccount()
+
+  await send(screen)
+
+  await expect
+    .element(screen.getByText(/Test email sent by the System sender from noreply@example\.com/))
+    .toBeVisible()
 })

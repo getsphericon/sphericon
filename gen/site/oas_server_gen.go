@@ -20,6 +20,12 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/segments/{segmentId}/ad-audiences
 	SiteAdAudiencesList(ctx context.Context, params SiteAdAudiencesListParams) (*SiteAdAudienceList, error)
+	// SiteAdAudiencesListOfConnection implements SiteAdAudiences_listOfConnection operation.
+	//
+	// List the Ad audiences of a Connection, of whatever Segments, for the Connection's page.
+	//
+	// GET /workspaces/{workspaceId}/connections/{connectionId}/ad-audiences
+	SiteAdAudiencesListOfConnection(ctx context.Context, params SiteAdAudiencesListOfConnectionParams) ([]SiteConnectionAdAudience, error)
 	// SiteAdAudiencesSync implements SiteAdAudiences_sync operation.
 	//
 	// Send the list now, or try the deletion of a turned-off Ad audience now.
@@ -1081,7 +1087,9 @@ type Handler interface {
 	SiteCustomFieldsUpdate(ctx context.Context, req *SiteUpdateCustomFieldInput, params SiteCustomFieldsUpdateParams) (*SiteCustomFieldResource, error)
 	// SiteDataSourcesList implements SiteDataSources_list operation.
 	//
-	// Read the summaries of configured services in the Workspace.
+	// Read the summaries of the outside services in use in the Workspace: every one that sends no
+	// messages, whatever else it does, and an account whose Provider the catalog no longer lists and which
+	// has no sender (ADR 0422).
 	//
 	// GET /workspaces/{workspaceId}/data-sources
 	SiteDataSourcesList(ctx context.Context, params SiteDataSourcesListParams) ([]SiteDataSourceSummary, error)
@@ -1403,8 +1411,10 @@ type Handler interface {
 	// SiteIntegrationsSaveCredentials implements SiteIntegrations_saveCredentials operation.
 	//
 	// Save the integration's Connection and sender settings. A provider that refused a send holds the
-	// integration until its settings work again. The Connection must support the same kind of sender. A
-	// deleted integration answers 404. Owners and admins only.
+	// integration until its settings work again. The Connection must support the same kind of sender.
+	// Naming another Connection moves the sender there, which a paused Connection refuses with 409; a save
+	// that keeps the sender on its Connection is accepted, also while that Connection is paused. A deleted
+	// integration answers 404. Owners and admins only.
 	//
 	// PUT /workspaces/{workspaceId}/integrations/{integrationId}/credentials
 	SiteIntegrationsSaveCredentials(ctx context.Context, req *SiteSaveIntegrationCredentialsInput, params SiteIntegrationsSaveCredentialsParams) (*SiteIntegrationResource, error)
@@ -2820,6 +2830,71 @@ type Handler interface {
 	//
 	// PUT /me
 	SiteUserUpdateMe(ctx context.Context, req *SiteUpdateMeInput) (*SiteUserResourceHeaders, error)
+	// SiteWarehouseFeedsGet implements SiteWarehouseFeeds_get operation.
+	//
+	// The state of the Connection's Warehouse feed, for any Member.
+	//
+	// GET /workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed
+	SiteWarehouseFeedsGet(ctx context.Context, params SiteWarehouseFeedsGetParams) (*SiteWarehouseFeed, error)
+	// SiteWarehouseFeedsListSyncRuns implements SiteWarehouseFeeds_listSyncRuns operation.
+	//
+	// List the Sync runs of one table of the feed, newest first: its loads of the last 30 days, for any
+	// Member.
+	//
+	// GET /workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/sync-runs
+	SiteWarehouseFeedsListSyncRuns(ctx context.Context, params SiteWarehouseFeedsListSyncRunsParams) (*SiteWarehouseFeedsListSyncRunsOK, error)
+	// SiteWarehouseFeedsLoad implements SiteWarehouseFeeds_load operation.
+	//
+	// Load what changed now, beside the interval, which stays as it is. A load under way is followed by
+	// another. Refused while the feed or its Connection is paused.
+	//
+	// POST /workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/load
+	SiteWarehouseFeedsLoad(ctx context.Context, params SiteWarehouseFeedsLoadParams) (*SiteWarehouseFeed, error)
+	// SiteWarehouseFeedsPause implements SiteWarehouseFeeds_pause operation.
+	//
+	// Load nothing until resumed. The call under way is carried out, and the position is kept. Pausing a
+	// paused feed changes nothing.
+	//
+	// POST /workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/pause
+	SiteWarehouseFeedsPause(ctx context.Context, params SiteWarehouseFeedsPauseParams) (*SiteWarehouseFeed, error)
+	// SiteWarehouseFeedsResume implements SiteWarehouseFeeds_resume operation.
+	//
+	// Go on from where the paused feed was, with nothing left out. Resuming one that runs changes nothing.
+	// Refused while its Connection is paused.
+	//
+	// POST /workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/resume
+	SiteWarehouseFeedsResume(ctx context.Context, params SiteWarehouseFeedsResumeParams) (*SiteWarehouseFeed, error)
+	// SiteWarehouseFeedsStartOver implements SiteWarehouseFeeds_startOver operation.
+	//
+	// Load every table of the feed again from the start. Each goes into a new table beside the present
+	// one, which stays readable until the new one is full and takes its place. The database needs room for
+	// both. Refused while the feed or its Connection is paused.
+	//
+	// POST /workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/start-over
+	SiteWarehouseFeedsStartOver(ctx context.Context, params SiteWarehouseFeedsStartOverParams) (*SiteWarehouseFeed, error)
+	// SiteWarehouseFeedsTurnOff implements SiteWarehouseFeeds_turnOff operation.
+	//
+	// End the feed. Its tables stay in the customer's database as they are, and no Erasure reaches them
+	// any more.
+	//
+	// POST /workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/turn-off
+	SiteWarehouseFeedsTurnOff(ctx context.Context, params SiteWarehouseFeedsTurnOffParams) (*SiteWarehouseFeed, error)
+	// SiteWarehouseFeedsTurnOn implements SiteWarehouseFeeds_turnOn operation.
+	//
+	// Turn the Warehouse feed on. The whole history goes first. The database is checked before: one that
+	// holds a table of the same name the feed did not make is refused and left as it is. A feed that was
+	// turned off loads everything once more into its own tables, without what was deleted here meanwhile.
+	// After about a month that is no longer known, and it starts over in new ones, which needs room for a
+	// second copy.
+	//
+	// POST /workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/turn-on
+	SiteWarehouseFeedsTurnOn(ctx context.Context, req *SiteTurnOnWarehouseFeedInput, params SiteWarehouseFeedsTurnOnParams) (*SiteWarehouseFeed, error)
+	// SiteWarehouseFeedsUpdate implements SiteWarehouseFeeds_update operation.
+	//
+	// Change how often the tables are loaded.
+	//
+	// PUT /workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed
+	SiteWarehouseFeedsUpdate(ctx context.Context, req *SiteUpdateWarehouseFeedInput, params SiteWarehouseFeedsUpdateParams) (*SiteWarehouseFeed, error)
 	// SiteWebhookAttemptsList implements SiteWebhookAttempts_list operation.
 	//
 	// A Webhook endpoint's attempts of the last 30 days, newest first, a page at a time. Owners and admins
@@ -2830,8 +2905,11 @@ type Handler interface {
 	// SiteWebhookRedeliveriesCreate implements SiteWebhookRedeliveries_create operation.
 	//
 	// Send a kept delivery again, delivered or given up, with the same body and `webhook-id`. One attempt,
-	// with no retry schedule: it appears in the attempt list once made. A disabled endpoint answers 409
-	// (`webhook_endpoint_disabled`); a delivery no longer kept answers 404. Owners and admins only.
+	// with no retry schedule: it appears in the attempt list once made. A paused receiver (the endpoint's
+	// `pausedUntil`) delays it: it is sent when the pause ends, before the deliveries that wait, and one
+	// still held 72 hours after the request is given up, with the refusal as its attempt. A disabled
+	// endpoint answers 409 (`webhook_endpoint_disabled`); a delivery no longer kept answers 404. Owners
+	// and admins only.
 	//
 	// POST /workspaces/{workspaceId}/webhooks/{webhookId}/redeliveries
 	SiteWebhookRedeliveriesCreate(ctx context.Context, req *SiteRedeliverWebhookInput, params SiteWebhookRedeliveriesCreateParams) (*SiteWebhookRedeliveryResponse, error)

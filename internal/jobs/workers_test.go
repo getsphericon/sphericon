@@ -35,6 +35,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
@@ -186,19 +187,19 @@ func TestDispatchFansOutToMatchingEnabledEndpoints(t *testing.T) {
 	e := newRiverEnv(t)
 
 	// Endpoint 100 filters to three event types; 101 is disabled.
-	require.NoError(t, jobs.NewWebhookDispatcher(time.Now).Dispatch(e.workCtx(), e.DB.Scoped(fixtures.AcmeID), emptyDelivery(systemevent.EmailOpened, "d-1")))
+	require.NoError(t, jobs.NewWebhookDispatcher(e.Bus, time.Now).Dispatch(e.workCtx(), e.DB.Scoped(fixtures.AcmeID), emptyDelivery(systemevent.EmailOpened, "d-1")))
 	kinds := e.queued(t)
-	assert.Equal(t, []string{jobs.DeliverWebhookArgs{}.Kind()}, kinds)
+	assert.Equal(t, []string{webhookendpoints.DeliverArgs{}.Kind()}, kinds)
 	endpoints := e.queuedEndpoints(t)
 	assert.Equal(t, []int64{fixtures.WebhookCodebasicsID}, endpoints)
 
 	// Filtered out: no endpoint of the workspace subscribes to it.
-	require.NoError(t, jobs.NewWebhookDispatcher(time.Now).Dispatch(e.workCtx(), e.DB.Scoped(fixtures.AcmeID), emptyDelivery("segment.created", "d-2")))
+	require.NoError(t, jobs.NewWebhookDispatcher(e.Bus, time.Now).Dispatch(e.workCtx(), e.DB.Scoped(fixtures.AcmeID), emptyDelivery("segment.created", "d-2")))
 	endpoints = e.queuedEndpoints(t)
 	assert.Equal(t, []int64{fixtures.WebhookCodebasicsID}, endpoints)
 
 	// An endpoint with no filter receives every event (Globex's, workspace 2).
-	require.NoError(t, jobs.NewWebhookDispatcher(time.Now).Dispatch(e.workCtx(), e.DB.Scoped(fixtures.GlobexID), emptyDelivery("segment.created", "d-3")))
+	require.NoError(t, jobs.NewWebhookDispatcher(e.Bus, time.Now).Dispatch(e.workCtx(), e.DB.Scoped(fixtures.GlobexID), emptyDelivery("segment.created", "d-3")))
 	endpoints = e.queuedEndpoints(t)
 	assert.Equal(t, []int64{fixtures.WebhookCodebasicsID, fixtures.WebhookGlobexID}, endpoints)
 }
@@ -209,12 +210,12 @@ func TestDispatchRetriedQueuesEachDeliveryOnce(t *testing.T) {
 	e := newRiverEnv(t)
 	initech := e.DB.Scoped(fixtures.InitechID)
 
-	require.NoError(t, jobs.NewWebhookDispatcher(time.Now).Dispatch(e.workCtx(), initech, emptyDelivery(events.NameAuditEntry, "d-1")))
-	require.NoError(t, jobs.NewWebhookDispatcher(time.Now).Dispatch(e.workCtx(), initech, emptyDelivery(events.NameAuditEntry, "d-1")))
+	require.NoError(t, jobs.NewWebhookDispatcher(e.Bus, time.Now).Dispatch(e.workCtx(), initech, emptyDelivery(events.NameAuditEntry, "d-1")))
+	require.NoError(t, jobs.NewWebhookDispatcher(e.Bus, time.Now).Dispatch(e.workCtx(), initech, emptyDelivery(events.NameAuditEntry, "d-1")))
 	endpoints := e.queuedEndpoints(t)
 	assert.Equal(t, []int64{fixtures.WebhookInitechAuditID}, endpoints)
 
-	require.NoError(t, jobs.NewWebhookDispatcher(time.Now).Dispatch(e.workCtx(), initech, emptyDelivery(events.NameAuditEntry, "d-2")))
+	require.NoError(t, jobs.NewWebhookDispatcher(e.Bus, time.Now).Dispatch(e.workCtx(), initech, emptyDelivery(events.NameAuditEntry, "d-2")))
 	endpoints = e.queuedEndpoints(t)
 	assert.Equal(t, []int64{fixtures.WebhookInitechAuditID, fixtures.WebhookInitechAuditID}, endpoints)
 }
@@ -223,10 +224,10 @@ func TestDispatchRetriedQueuesEachDeliveryOnce(t *testing.T) {
 func (e *riverEnv) queuedEndpoints(t *testing.T) []int64 {
 	t.Helper()
 	res, err := e.queue.JobList(t.Context(), river.NewJobListParams().
-		Kinds(jobs.DeliverWebhookArgs{}.Kind()).OrderBy(river.JobListOrderByID, river.SortOrderAsc).First(1000))
+		Kinds(webhookendpoints.DeliverArgs{}.Kind()).OrderBy(river.JobListOrderByID, river.SortOrderAsc).First(1000))
 	require.NoError(t, err)
 	return lo.Map(res.Jobs, func(j *rivertype.JobRow, _ int) int64 {
-		var args jobs.DeliverWebhookArgs
+		var args webhookendpoints.DeliverArgs
 		require.NoError(t, json.Unmarshal(j.EncodedArgs, &args))
 		return args.EndpointID
 	})
@@ -317,8 +318,8 @@ const webhookSecret = "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
 func TestDeliverWebhookWorker(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	args := func(id int64) jobs.DeliverWebhookArgs {
-		return jobs.DeliverWebhookArgs{WorkspaceID: fixtures.AcmeID, EndpointID: id, DeliveryID: "msg_1"}
+	args := func(id int64) webhookendpoints.DeliverArgs {
+		return webhookendpoints.DeliverArgs{WorkspaceID: fixtures.AcmeID, EndpointID: id, DeliveryID: "msg_1"}
 	}
 	rcv := newWebhookReceiver(t)
 	worker := func(allow webhook.Allowlist) *jobs.DeliverWebhookWorker {
@@ -366,7 +367,7 @@ func TestDeliverWebhookWorkerRemembersFailures(t *testing.T) {
 		return deliverWebhookWorker(env, toReceiver(target, webhook.NewClientAllowing(timeout, allow)), func() time.Time { return clock })
 	}
 	deliver := func(w *jobs.DeliverWebhookWorker) error {
-		return w.Work(ctx, job(jobs.DeliverWebhookArgs{WorkspaceID: fixtures.AcmeID, EndpointID: fixtures.WebhookCodebasicsID, DeliveryID: "msg_1"}))
+		return w.Work(ctx, job(webhookendpoints.DeliverArgs{WorkspaceID: fixtures.AcmeID, EndpointID: fixtures.WebhookCodebasicsID, DeliveryID: "msg_1"}))
 	}
 	state := func() *ent.WebhookEndpoint {
 		return ws.WebhookEndpoint().Query().Where(webhookendpoint.ID(fixtures.WebhookCodebasicsID)).WithHealth().OnlyX(ctx)
@@ -453,7 +454,7 @@ func TestDeliverWebhookWorkerNamesARefusedConnection(t *testing.T) {
 	ws := env.DB.Scoped(fixtures.AcmeID)
 	w := deliverWebhookWorker(env, toReceiver(rcv.srv.URL, webhook.NewClientAllowing(2*time.Second, rcv.allow)), time.Now)
 
-	err := w.Work(ctx, job(jobs.DeliverWebhookArgs{WorkspaceID: fixtures.AcmeID, EndpointID: fixtures.WebhookCodebasicsID, DeliveryID: "msg_1"}))
+	err := w.Work(ctx, job(webhookendpoints.DeliverArgs{WorkspaceID: fixtures.AcmeID, EndpointID: fixtures.WebhookCodebasicsID, DeliveryID: "msg_1"}))
 
 	require.ErrorContains(t, err, "connection refused")
 	var cancelled *rivertype.JobCancelError

@@ -22,12 +22,13 @@ type Contact struct {
 func (Contact) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entsql.Annotation{Table: "contacts"},
+		FeedRead{},
 		Audited{Action: "contact", NamesOnly: true},
 	}
 }
 
 func (Contact) Mixin() []ent.Mixin {
-	return []ent.Mixin{TimeMixin{}, WorkspaceMixin{Ref: "contacts"}, RevisionMixin{}}
+	return []ent.Mixin{TimeMixin{}, WrittenXIDMixin{}, WorkspaceMixin{Ref: "contacts"}, RevisionMixin{}}
 }
 
 func (Contact) Fields() []ent.Field {

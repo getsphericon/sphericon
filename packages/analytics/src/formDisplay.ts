@@ -2,7 +2,6 @@ import { v4 as uuid } from 'uuid'
 
 import { ResponseEntryReferrerMaxLength, ResponsePageMaxLength } from './bounds.gen.ts'
 import { LIBRARY } from './collectClient.ts'
-import type { CollectClient } from './collectClient.ts'
 import { createFormAudience } from './formAudience.ts'
 import { formClient } from './formClient.ts'
 import { loadFormContent } from './formContent.ts'
@@ -23,9 +22,26 @@ export { showFormPreview } from './formPreview.ts'
 
 export type PublicForm = PublishedForm
 
+/** What a form saw. The tracker adds the Visitor and the time it is sent. */
+export type FormObservation = Omit<OnsiteFormObservationInput, 'visitorId' | 'sentAt'>
+
+/** Whose a submit is. */
+export interface FormSubmitter {
+  visitorId: string
+  /** Aborted when consent is withdrawn after the submit, also if it is granted again. */
+  withdrawn: AbortSignal
+}
+
 export interface FormDisplayContext {
+  /** Whether a live configuration grants Tracker consent. */
   granted: () => boolean
-  tracker: () => { client: CollectClient; visitorId: string; requests: AbortController } | null
+  getVisitorId: () => string | undefined
+  /** Who submits a form now, also while the configuration is refreshed; absent without a grant. */
+  submitterOfNow: () => FormSubmitter | undefined
+  /** Takes an observation to send, and answers false when Tracker consent does not allow it. */
+  observe: (observation: FormObservation) => boolean
+  /** Runs `proceed` once a refreshed configuration confirms the grant, and drops it if none does. */
+  whenConfirmed: (proceed: () => void) => void
 }
 
 export interface FormPage {
@@ -114,6 +130,22 @@ function matchesVisit(rules: PublicForm['rules'], visit?: Visit): boolean {
   )
 }
 
+function responseContext(page: string, visit: Visit | undefined): FormResponseContext {
+  const entry = new URLSearchParams(visit?.[4])
+  const campaign: FormEntryCampaign = {}
+  for (const name of ['source', 'medium', 'campaign', 'term', 'content'] as const) {
+    const value = entry.get(`utm_${name}`)
+    if (value) {
+      campaign[name] = value
+    }
+  }
+  return {
+    page,
+    ...(visit?.[5] && { entryReferrer: visit[5].slice(0, ResponseEntryReferrerMaxLength) }),
+    ...(Object.keys(campaign).length > 0 && { entryCampaign: campaign }),
+  }
+}
+
 function formEnded(form: PublicForm, now: number): boolean {
   return form.endsAt !== undefined && now >= Date.parse(form.endsAt)
 }
@@ -150,7 +182,7 @@ function displaySlot(form: PublicForm): FormSlot | null {
 // Display forms independently of Tracking domain requests and browser identity.
 export function createFormDisplay(origin: string, key: string, context: FormDisplayContext) {
   const client = formClient(origin)
-  const history = createFormHistory(key, context.granted)
+  const history = createFormHistory(key, context)
   let forms: PublicForm[] = []
   let page: FormPage
   let expiresAt = 0
@@ -158,6 +190,11 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
   const open = new Map<FormSlot, HTMLDialogElement>()
   let generation = 0
   let timer: number | undefined
+  // The click on a Teaser that waits for a live configuration. One overlay is on the page at a time, so
+  // no two wait.
+  let teased:
+    | { form: PublicForm; dialog: HTMLDialogElement; answer: (opens: boolean) => void }
+    | undefined
   const loading = new Set<FormSlot>()
   // The versions whose content did not load: until the next configuration, or for as long as the
   // document lives when asking again would get the same answer.
@@ -168,7 +205,7 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
   const clicks = new Set<string>()
   const requests = new Set<string>()
   const desktop = matchMedia('(hover: hover) and (pointer: fine)')
-  const getVisitorId = () => context.tracker()?.visitorId
+  const { getVisitorId } = context
   const audience = createFormAudience(
     { origin, key },
     { granted: context.granted, getVisitorId },
@@ -176,6 +213,12 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
   )
 
   const visitStartedAt = () => page.visit?.[0] ?? 0
+
+  // Reads the visit of this moment later: a page opened while no grant was live is counted after it.
+  function visitOfNow(): () => Visit | undefined {
+    const current = page
+    return () => current.visit ?? page.visit
+  }
 
   // The conditions of the Display rules: all of them hold.
   function qualifies(form: PublicForm): boolean {
@@ -229,11 +272,28 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
     return shown.has(slot) || loading.has(slot)
   }
 
+  function answerTeaser(): void {
+    if (!teased) {
+      return
+    }
+    const { form, dialog, answer } = teased
+    const live = forms.some(({ version }) => version === form.version)
+    if (live && audience.pending(form)) {
+      return
+    }
+    teased = undefined
+    // The site may have taken the Teaser off the page while the click waited.
+    if (dialog.isConnected) {
+      answer(live && stillEligible(form, 'overlay', false))
+    }
+  }
+
   function evaluate(): void {
     window.clearTimeout(timer)
     if (Date.now() >= expiresAt || document.hidden) {
       return
     }
+    answerTeaser()
     let next = expiresAt
     const now = Date.now()
     const ready = new Map<FormSlot, PublicForm>()
@@ -313,53 +373,27 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
         return
       }
       let submitted = false
-      const getResponseContext = (): FormResponseContext => {
-        const entry = new URLSearchParams(page.visit?.[4])
-        const campaign: FormEntryCampaign = {}
-        for (const name of ['source', 'medium', 'campaign', 'term', 'content'] as const) {
-          const value = entry.get(`utm_${name}`)
-          if (value) {
-            campaign[name] = value
-          }
-        }
-        return {
-          page: (location.origin + location.pathname).slice(0, ResponsePageMaxLength),
-          ...(page.visit?.[5] && {
-            entryReferrer: page.visit[5].slice(0, ResponseEntryReferrerMaxLength),
-          }),
-          ...(Object.keys(campaign).length > 0 && { entryCampaign: campaign }),
-        }
+      const contextOfNow = () => {
+        const url = (location.origin + location.pathname).slice(0, ResponsePageMaxLength)
+        const visit = visitOfNow()
+        return () => responseContext(url, visit())
       }
       const device = desktop.matches ? 'desktop' : 'mobile'
       const observe = (kind: OnsiteFormObservationInput['kind'], step: FormStep = 'capture') => {
         if (preview) {
           return false
         }
-        const tracker = context.tracker()
-        if (!tracker) {
-          return false
-        }
-        const occurredAt = new Date().toISOString()
-        // Keep the original ID on transport retries and cancel them on consent withdrawal.
-        void tracker.client
-          .collectOnsiteFormObservationsCreate(
-            {
-              formId: selected.id,
-              versionId: selected.version,
-              kind,
-              step,
-              device,
-              clientEventId: uuid(),
-              visitorId: tracker.visitorId,
-              context: getResponseContext(),
-              occurredAt,
-              sentAt: occurredAt,
-              library: LIBRARY,
-            },
-            { signal: tracker.requests.signal },
-          )
-          .catch(() => undefined)
-        return true
+        return context.observe({
+          formId: selected.id,
+          versionId: selected.version,
+          kind,
+          step,
+          device,
+          clientEventId: uuid(),
+          context: contextOfNow()(),
+          occurredAt: new Date().toISOString(),
+          library: LIBRARY,
+        })
       }
       // A funnel holds no more results than starts: the success step is reported after a reported start.
       let reportedStart = false
@@ -368,15 +402,16 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
         {
           format: selected.format,
           mount: slot instanceof HTMLElement ? slot : document.body,
-          teaser:
+          onTeaserClick:
             !preview &&
             selected.format === 'popup' &&
             !desktop.matches &&
-            !selected.rules.showPopupDirectly,
-          canOpen: () =>
-            Date.now() < expiresAt &&
-            forms.some(({ version }) => version === selected.version) &&
-            stillEligible(selected, slot, preview),
+            !selected.rules.showPopupDirectly
+              ? (answer) => {
+                  teased = { form: selected, dialog, answer }
+                  evaluate()
+                }
+              : undefined,
           onOpen: () => {
             observe('shown')
             reportedStart = observe('reached')
@@ -390,8 +425,8 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
               id: selected.id,
               version: selected.version,
               device,
-              getVisitorId,
-              getResponseContext,
+              consent: context,
+              contextOfNow,
               onClick: (step) => {
                 observe('clicked', step)
               },
@@ -401,7 +436,7 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
                 if (reportedStart && dialog.isConnected) {
                   observe('reached', 'success')
                 }
-                history.record(selected.id, true, visitStartedAt())
+                history.record(selected.id, true, visitOfNow())
                 audience.invalidate()
                 if (Date.now() < expiresAt) {
                   audience.update(forms)
@@ -415,7 +450,7 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
         () => {
           open.delete(slot)
           if (!preview && !submitted && dialog.dataset.presented) {
-            history.record(selected.id, false, visitStartedAt())
+            history.record(selected.id, false, visitOfNow())
             observe('closed')
           }
           evaluate()

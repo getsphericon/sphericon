@@ -8,6 +8,7 @@ import {
   useMessageColumns,
 } from '../../components/messages/useMessageColumns.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
+import { useMessagesTabs } from '../../components/pageTabSets.ts'
 import { getSiteMessagesListQueryOptions } from '../../generated/site-orval/site-messages/site-messages.ts'
 import { Route as messagesRoute } from '../../routes/workspaces/$workspaceId/messages/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
@@ -21,6 +22,7 @@ export function MessagesListPage() {
   const { workspaceId } = messagesRoute.useParams()
   const columns = useMessageColumns(workspaceId)
 
+  const tabs = useMessagesTabs()
   return (
     <Stack flex={1}>
       <PagedTable
@@ -31,6 +33,7 @@ export function MessagesListPage() {
         loadErrorTitle={t(($) => $.alerts.messagesLoadErrorTitle)}
         collection={t(($) => $.messages.title)}
         pageHeader={{
+          tabs,
           description: 'messages',
           search: <DataGrid.GlobalFilter placeholder={t(($) => $.messages.searchPlaceholder)} />,
           toolbar: <MessageFilters />,

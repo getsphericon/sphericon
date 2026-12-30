@@ -1,5 +1,6 @@
 import type {
   ConnectionResource,
+  ConnectionStatus,
   IntegrationChannel,
   SiteIntegrationResource,
   SiteProviderCatalogEntry,
@@ -23,6 +24,17 @@ export function connectionIdOf(sender: SiteIntegrationResource) {
 // server puts on it.
 export function senderAddress({ config, provider }: SiteIntegrationResource) {
   return config.address || provider
+}
+
+// Whether an account of the status is counted on its Provider's row: held, or needing a look. A pause
+// is the Member's own doing.
+const ASKS_FOR_A_MEMBER: Record<ConnectionStatus, boolean> = {
+  paused: false,
+  settings_unusable: true,
+  provider_stopped: true,
+  provider_refused: true,
+  needs_attention: true,
+  working: false,
 }
 
 export interface ProviderAccount {
@@ -83,9 +95,10 @@ export function providerGroups(
     }
     const group = groupOf(connection.providerId)
     // The Provider's row leads to both: an account that needs a look, and one with a sender that does.
-    const attention = connection.needsAttention || own.some((sender) => sender.needsAttention)
+    const attention =
+      ASKS_FOR_A_MEMBER[connection.status] || own.some((sender) => sender.needsAttention)
     group.accounts.push({ connection, senders: own })
-    group.paused += connection.paused ? 1 : 0
+    group.paused += connection.status === 'paused' ? 1 : 0
     group.attention += attention ? 1 : 0
   }
   for (const sender of senders) {

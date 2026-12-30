@@ -33,6 +33,16 @@ export function parseSchema(text: string): RJSFSchema {
   return text === '' ? { type: 'object', properties: {} } : schemaOf.parse(JSON.parse(text))
 }
 
+// The title a Provider's schema gives one of its properties, and the property's name where it gives none.
+export function propertyTitle(schema: string, property: string): string {
+  try {
+    const field = parseSchema(schema).properties?.[property]
+    return (typeof field === 'object' ? field.title : undefined) || property
+  } catch {
+    return property
+  }
+}
+
 // The defaults of a schema, which RJSF fills into the form without telling its `onChange`: the
 // field starts from them, so that what is shown is what is sent.
 export function schemaDefaults(text: string): Values {

@@ -28,6 +28,8 @@ const (
 	KindEnrollmentsFailed                   Kind = "enrollmentsFailed"
 	KindBroadcastFailed                     Kind = "broadcastFailed"
 	KindWebhookDisabled                     Kind = "webhookDisabled"
+	KindWebhookDeliveriesLate               Kind = "webhookDeliveriesLate"
+	KindWarehouseFeedFailing                Kind = "warehouseFeedFailing"
 	KindSendingDomainNotBulkReady           Kind = "sendingDomainNotBulkReady"
 	KindIntegrationNoInboundAdapter         Kind = "integrationNoInboundAdapter"
 	KindIntegrationSilentIngestHook         Kind = "integrationSilentIngestHook"

@@ -11,7 +11,6 @@ package visitoridentification
 import (
 	"context"
 	"errors"
-	"strings"
 
 	agents "github.com/monperrus/crawler-user-agents"
 	"github.com/samber/lo"
@@ -170,8 +169,7 @@ func (u *UseCase) identify(ctx context.Context, s *ent.Scoped, input Input) erro
 		}
 		c := res.Contact
 		trackingintake.Attribute(trackingintake.At(ctx, 0), c.ID)
-		phoneLeftOut := strings.TrimSpace(lo.FromPtr(input.Phone)) != "" && res.Phone == nil
-		trackingintake.Note(trackingintake.At(ctx, 0), res.LiveNote(phoneLeftOut))
+		trackingintake.Note(trackingintake.At(ctx, 0), res.LiveNote())
 
 		// A claim binds the Visitor and stitches its Events only while it is anonymous or already the
 		// Contact's, and hands over none of its Bindings (ADR 0171).

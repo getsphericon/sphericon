@@ -57,7 +57,7 @@ export const getSiteDataSourcesListUrl = (workspaceId: string,) => {
 }
 
 /**
- * Read the summaries of configured services in the Workspace.
+ * Read the summaries of the outside services in use in the Workspace: every one that sends no messages, whatever else it does, and an account whose Provider the catalog no longer lists and which has no sender (ADR 0422).
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
@@ -124,7 +124,7 @@ export type SiteDataSourcesListQueryError = globalThis.Error & { info?: SiteErro
 
 
 /**
- * Read the summaries of configured services in the Workspace.
+ * Read the summaries of the outside services in use in the Workspace: every one that sends no messages, whatever else it does, and an account whose Provider the catalog no longer lists and which has no sender (ADR 0422).
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
@@ -139,7 +139,7 @@ export function useSiteDataSourcesList<TData = Awaited<ReturnType<typeof siteDat
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteDataSourcesList>>, TError> }
 /**
- * Read the summaries of configured services in the Workspace.
+ * Read the summaries of the outside services in use in the Workspace: every one that sends no messages, whatever else it does, and an account whose Provider the catalog no longer lists and which has no sender (ADR 0422).
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
@@ -154,7 +154,7 @@ export function useSiteDataSourcesList<TData = Awaited<ReturnType<typeof siteDat
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteDataSourcesList>>, TError> }
 /**
- * Read the summaries of configured services in the Workspace.
+ * Read the summaries of the outside services in use in the Workspace: every one that sends no messages, whatever else it does, and an account whose Provider the catalog no longer lists and which has no sender (ADR 0422).
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
@@ -163,7 +163,7 @@ export function useSiteDataSourcesList<TData = Awaited<ReturnType<typeof siteDat
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteDataSourcesList>>, TError> }
 /**
- * Read the summaries of configured services in the Workspace.
+ * Read the summaries of the outside services in use in the Workspace: every one that sends no messages, whatever else it does, and an account whose Provider the catalog no longer lists and which has no sender (ADR 0422).
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
@@ -207,7 +207,7 @@ export type SiteDataSourcesListSuspenseQueryError = globalThis.Error & { info?: 
 
 
 /**
- * Read the summaries of configured services in the Workspace.
+ * Read the summaries of the outside services in use in the Workspace: every one that sends no messages, whatever else it does, and an account whose Provider the catalog no longer lists and which has no sender (ADR 0422).
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
@@ -216,7 +216,7 @@ export function useSiteDataSourcesListSuspense<TData = Awaited<ReturnType<typeof
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteDataSourcesList>>, TError> }
 /**
- * Read the summaries of configured services in the Workspace.
+ * Read the summaries of the outside services in use in the Workspace: every one that sends no messages, whatever else it does, and an account whose Provider the catalog no longer lists and which has no sender (ADR 0422).
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
@@ -225,7 +225,7 @@ export function useSiteDataSourcesListSuspense<TData = Awaited<ReturnType<typeof
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteDataSourcesList>>, TError> }
 /**
- * Read the summaries of configured services in the Workspace.
+ * Read the summaries of the outside services in use in the Workspace: every one that sends no messages, whatever else it does, and an account whose Provider the catalog no longer lists and which has no sender (ADR 0422).
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
@@ -234,7 +234,7 @@ export function useSiteDataSourcesListSuspense<TData = Awaited<ReturnType<typeof
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteDataSourcesList>>, TError> }
 /**
- * Read the summaries of configured services in the Workspace.
+ * Read the summaries of the outside services in use in the Workspace: every one that sends no messages, whatever else it does, and an account whose Provider the catalog no longer lists and which has no sender (ADR 0422).
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */

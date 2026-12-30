@@ -117,6 +117,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/usage"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/visitor"
+	"github.com/getsphericon/sphericon/ent/warehousefeed"
+	"github.com/getsphericon/sphericon/ent/warehousefeedtable"
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
@@ -2353,6 +2355,36 @@ func (_c *WorkspaceCreate) AddAdAudiences(v ...*AdAudience) *WorkspaceCreate {
 		ids[i] = v[i].ID
 	}
 	return _c.AddAdAudienceIDs(ids...)
+}
+
+// AddWarehouseFeedIDs adds the "warehouse_feeds" edge to the WarehouseFeed entity by IDs.
+func (_c *WorkspaceCreate) AddWarehouseFeedIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddWarehouseFeedIDs(ids...)
+	return _c
+}
+
+// AddWarehouseFeeds adds the "warehouse_feeds" edges to the WarehouseFeed entity.
+func (_c *WorkspaceCreate) AddWarehouseFeeds(v ...*WarehouseFeed) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddWarehouseFeedIDs(ids...)
+}
+
+// AddWarehouseFeedTableIDs adds the "warehouse_feed_tables" edge to the WarehouseFeedTable entity by IDs.
+func (_c *WorkspaceCreate) AddWarehouseFeedTableIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddWarehouseFeedTableIDs(ids...)
+	return _c
+}
+
+// AddWarehouseFeedTables adds the "warehouse_feed_tables" edges to the WarehouseFeedTable entity.
+func (_c *WorkspaceCreate) AddWarehouseFeedTables(v ...*WarehouseFeedTable) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddWarehouseFeedTableIDs(ids...)
 }
 
 // AddSendingDomainEnvelopeIDs adds the "sending_domain_envelopes" edge to the SendingDomainEnvelope entity by IDs.
@@ -4632,6 +4664,38 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(adaudience.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.WarehouseFeedsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.WarehouseFeedsTable,
+			Columns: []string{workspace.WarehouseFeedsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(warehousefeed.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.WarehouseFeedTablesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.WarehouseFeedTablesTable,
+			Columns: []string{workspace.WarehouseFeedTablesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(warehousefeedtable.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

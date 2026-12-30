@@ -1,6 +1,5 @@
 import { Button, Group, List, Menu, Stack, Text } from '@mantine/core'
 import { IconTrash } from '@tabler/icons-react'
-import { useNavigate, useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { Icon } from '../../../components/Icon.tsx'
@@ -15,6 +14,7 @@ import {
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
+import { Route as connectionRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId_/connections/$connectionId.tsx'
 import { withPage } from '../../../searchSchemas.ts'
 import { businessEventDeliveriesListParams } from '../../../utils/listParams.ts'
 
@@ -28,10 +28,9 @@ export function BusinessEventDeliveries({
   canRetry: boolean
 }) {
   const actionFeedback = useMutationFeedback()
-  // The page is the page of the route the connection's modal is open on (ADR 0342); both routes
-  // that open it validate it, and it is 1 when absent.
-  const { page = 1 } = useSearch({ strict: false })
-  const navigate = useNavigate()
+  // The page of the deliveries is in the address of the Connection's page (ADR 0342).
+  const { page } = connectionRoute.useSearch()
+  const navigate = connectionRoute.useNavigate()
 
   const { t } = useTranslation()
 
@@ -115,29 +114,40 @@ export function BusinessEventDeliveries({
               <Text size="sm">{t(($) => $.settings.eventDeliveries.outcomes[event.outcome])}</Text>
               {event.operations !== undefined && event.operations.length > 0 && (
                 <List type="ordered" size="sm">
-                  {event.operations.map(({ kind, outcome, reason, propertiesAsOf }, position) => (
-                    // oxlint-disable-next-line react/no-array-index-key -- the original delivery position identifies the operation across retries
-                    <List.Item key={position}>
-                      {t(($) => $.settings.eventDeliveries.operation, {
-                        kind: t(($) => $.settings.eventDeliveries.operationKinds[kind]),
-                        outcome: t(($) => $.settings.eventDeliveries.operationOutcomes[outcome]),
-                      })}
-                      {reason === 'not_found' && (
-                        <Text size="xs">{t(($) => $.settings.eventDeliveries.objectNotFound)}</Text>
-                      )}
-                      {reason === 'access_denied' && (
-                        <Text size="xs">
-                          {t(($) => $.settings.eventDeliveries.objectAccessDenied)}
-                        </Text>
-                      )}
-                      {propertiesAsOf && (
-                        <Text size="xs">
-                          {t(($) => $.settings.eventDeliveries.propertiesAsOf)}{' '}
-                          <RelativeTime value={propertiesAsOf} />
-                        </Text>
-                      )}
-                    </List.Item>
-                  ))}
+                  {event.operations.map(
+                    ({ kind, outcome, reason, propertiesAsOf, leftOut }, position) => (
+                      // oxlint-disable-next-line react/no-array-index-key -- the original delivery position identifies the operation across retries
+                      <List.Item key={position}>
+                        {t(($) => $.settings.eventDeliveries.operation, {
+                          kind: t(($) => $.settings.eventDeliveries.operationKinds[kind]),
+                          outcome: t(($) => $.settings.eventDeliveries.operationOutcomes[outcome]),
+                        })}
+                        {leftOut && (
+                          <Text size="xs">
+                            {t(($) => $.settings.eventDeliveries.leftOut, {
+                              names: leftOut.map((name) => t(($) => $.table[name])),
+                            })}
+                          </Text>
+                        )}
+                        {reason === 'not_found' && (
+                          <Text size="xs">
+                            {t(($) => $.settings.eventDeliveries.objectNotFound)}
+                          </Text>
+                        )}
+                        {reason === 'access_denied' && (
+                          <Text size="xs">
+                            {t(($) => $.settings.eventDeliveries.objectAccessDenied)}
+                          </Text>
+                        )}
+                        {propertiesAsOf && (
+                          <Text size="xs">
+                            {t(($) => $.settings.eventDeliveries.propertiesAsOf)}{' '}
+                            <RelativeTime value={propertiesAsOf} />
+                          </Text>
+                        )}
+                      </List.Item>
+                    ),
+                  )}
                 </List>
               )}
             </Stack>

@@ -11,6 +11,7 @@ import type {
   RowData,
   RowSelectionState,
   SortingState,
+  Updater,
 } from '@tanstack/react-table'
 import { omit, pick } from 'es-toolkit'
 import { useState } from 'react'
@@ -25,6 +26,8 @@ import { DataTable } from './DataTable.tsx'
 import type { RowClick } from './DataTable.tsx'
 import type { PageConcept } from './pageConcepts.ts'
 import { PageHeader } from './PageHeader.tsx'
+import { PageTabs } from './PageTabs.tsx'
+import type { PageTabSet } from './pageTabSets.ts'
 import { QueryBoundary } from './QueryBoundary.tsx'
 import { RelativeTime } from './RelativeTime.tsx'
 import { useTableSearch } from './useTableSearch.tsx'
@@ -110,12 +113,18 @@ export interface Selected<T> {
 
 // The column a list is sorted by (its accessor) and the direction, with the change of either.
 interface Sort {
-  column: string
+  // Absent while the list is in an order no column shows.
+  column: string | undefined
   direction: SortDirection
   onChange: (column: string, direction: SortDirection) => void
+  // Given for such a list: the grid's third click then takes the order off, as it does by default.
+  onClear?: () => void
 }
 
 interface PageHeaderSlots {
+  // The list shares its entry of the navigation with other pages: the entry's name heads it, and
+  // their tabs stand under the header.
+  tabs?: PageTabSet
   order?: TitleOrder
   trail?: ReactElement | ReactElement[]
   description?: PageConcept
@@ -135,11 +144,20 @@ export function PagedTable<TPage extends Page, TError, TKey extends QueryKey>(
   props: PagedTableProps<TPage, TError, TKey>,
 ) {
   const { collection, pageHeader, notice, loadErrorTitle } = props
+  const body = (
+    <>
+      {notice}
+      {/* The list reads with useQuery, which never suspends: the fallback is never shown. */}
+      <QueryBoundary fallback={null} errorTitle={loadErrorTitle}>
+        <PagedTableBody {...props} />
+      </QueryBoundary>
+    </>
+  )
   return (
     <Stack flex={1}>
       {pageHeader ? (
         <PageHeader
-          title={collection}
+          title={pageHeader.tabs?.title ?? collection}
           order={pageHeader.order ?? 1}
           description={pageHeader.description}
           {...(pageHeader.trail && { trail: pageHeader.trail })}
@@ -147,13 +165,30 @@ export function PagedTable<TPage extends Page, TError, TKey extends QueryKey>(
           {pageHeader.add}
         </PageHeader>
       ) : null}
-      {notice}
-      {/* The list reads with useQuery, which never suspends: the fallback is never shown. */}
-      <QueryBoundary fallback={null} errorTitle={loadErrorTitle}>
-        <PagedTableBody {...props} />
-      </QueryBoundary>
+      {pageHeader?.tabs ? <PageTabs set={pageHeader.tabs}>{body}</PageTabs> : body}
     </Stack>
   )
+}
+
+// The grid's sorting, which the server does.
+function gridSort(sort: Sort) {
+  const sorting: SortingState = sort.column
+    ? [{ id: sort.column, desc: sort.direction === 'desc' }]
+    : []
+  return {
+    manualSorting: true,
+    sorting,
+    enableSortingRemoval: sort.onClear !== undefined,
+    enableMultiSort: false,
+    onSortingChange: (update: Updater<SortingState>) => {
+      const [next] = functionalUpdate(update, sorting)
+      if (next) {
+        sort.onChange(next.id, next.desc ? 'desc' : 'asc')
+      } else {
+        sort.onClear?.()
+      }
+    },
+  }
 }
 
 // The rows of the list with its toolbar and pagination, or its empty state.
@@ -188,7 +223,6 @@ function PagedTableBody<TPage extends Page, TError, TKey extends QueryKey>({
     records,
     total: list.data?.totalItems ?? 0,
   })
-  const sorting: SortingState = sort ? [{ id: sort.column, desc: sort.direction === 'desc' }] : []
   const navigate = useNavigate()
   // A change of the grid's search, which starts again from the first page.
   const changeSearch = (patch: Record<string, unknown>) =>
@@ -232,18 +266,7 @@ function PagedTableBody<TPage extends Page, TError, TKey extends QueryKey>({
           // The grid pages once the list has come: on the first load it shows its default count
           // of skeleton rows, where a page's would be none.
           ...(list.data && serverPage(list.data, onPageChange)),
-          ...(sort && {
-            manualSorting: true,
-            sorting,
-            enableSortingRemoval: false,
-            enableMultiSort: false,
-            onSortingChange: (update) => {
-              const [next] = functionalUpdate(update, sorting)
-              if (next) {
-                sort.onChange(next.id, next.desc ? 'desc' : 'asc')
-              }
-            },
-          }),
+          ...(sort && gridSort(sort)),
           ...(search &&
             gridSearch(pick(search, ids), text, (filters) =>
               changeSearch({ ...unfiltered, ...filters }),

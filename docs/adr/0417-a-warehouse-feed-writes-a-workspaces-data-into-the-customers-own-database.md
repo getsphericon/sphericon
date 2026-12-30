@@ -70,13 +70,16 @@ The tables, their columns and their names are the same in every database.
 - **`events` is one table for every action.** The Contact, the Broadcast, the Automation and the Channel are typed
   columns, and the other properties are one JSON column. An open or a click made by software is there, marked
   `machine`. An Event about a message a Test inbox captured is not sent. The copies of the address and the phone that
-  an Event keeps for debugging are not sent either.
+  an Event keeps for debugging are not sent either, nor what a provider or a receiving server answered in its own
+  words, since it may quote the address. The kind of a bounce and the codes are sent.
 - **Each System event has a view with ordinary columns**, such as `message_clicked`, generated from the System event
   catalogue. An analyst works as with a table for each event, and a BI tool that reads JSON poorly sees typed columns.
   The views leave out what software opened or clicked, so that a count agrees with the app's. They also leave out the
   mark of a captured message, whose Events no feed sends.
 - **`contacts` holds the present state**, one row for each Contact, with Custom fields as JSON and the ids of Tags.
-  The address, the phone and the name are in the clear, for the analyst joins by them, and in this table alone.
+  The address, the phone and the name are in the clear, for the analyst joins by them. The address and the phone are in
+  this table alone. A name is also in the Events that are about it, a changed field of a Contact and a submitted form,
+  which would say little without it; they leave the copy with the person.
   Whether a person may be written to is not in it: that state is kept apart from the Contact, so a change of it does
   not reach the Contact's row. Unsubscribes are there as Events.
 - **`orders` and `order_movements` are tables of their own.** An order Event is the customer's and is deleted by an

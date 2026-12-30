@@ -13,10 +13,12 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
+	"github.com/getsphericon/sphericon/ent/webhookendpointexcludedtoken"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/ent/workspace"
 )
@@ -24,15 +26,17 @@ import (
 // WebhookEndpointQuery is the builder for querying WebhookEndpoint entities.
 type WebhookEndpointQuery struct {
 	config
-	ctx            *QueryContext
-	order          []webhookendpoint.OrderOption
-	inters         []Interceptor
-	predicates     []predicate.WebhookEndpoint
-	withWorkspace  *WorkspaceQuery
-	withAttempts   *WebhookAttemptQuery
-	withDeliveries *WebhookDeliveryQuery
-	withHealth     *WebhookEndpointHealthQuery
-	modifiers      []func(*sql.Selector)
+	ctx                 *QueryContext
+	order               []webhookendpoint.OrderOption
+	inters              []Interceptor
+	predicates          []predicate.WebhookEndpoint
+	withWorkspace       *WorkspaceQuery
+	withAttempts        *WebhookAttemptQuery
+	withDeliveries      *WebhookDeliveryQuery
+	withExcludedTokens  *APITokenQuery
+	withHealth          *WebhookEndpointHealthQuery
+	withTokenExclusions *WebhookEndpointExcludedTokenQuery
+	modifiers           []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -135,6 +139,28 @@ func (_q *WebhookEndpointQuery) QueryDeliveries() *WebhookDeliveryQuery {
 	return query
 }
 
+// QueryExcludedTokens chains the current query on the "excluded_tokens" edge.
+func (_q *WebhookEndpointQuery) QueryExcludedTokens() *APITokenQuery {
+	query := (&APITokenClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(webhookendpoint.Table, webhookendpoint.FieldID, selector),
+			sqlgraph.To(apitoken.Table, apitoken.FieldID),
+			sqlgraph.Edge(sqlgraph.M2M, false, webhookendpoint.ExcludedTokensTable, webhookendpoint.ExcludedTokensPrimaryKey...),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
 // QueryHealth chains the current query on the "health" edge.
 func (_q *WebhookEndpointQuery) QueryHealth() *WebhookEndpointHealthQuery {
 	query := (&WebhookEndpointHealthClient{config: _q.config}).Query()
@@ -150,6 +176,28 @@ func (_q *WebhookEndpointQuery) QueryHealth() *WebhookEndpointHealthQuery {
 			sqlgraph.From(webhookendpoint.Table, webhookendpoint.FieldID, selector),
 			sqlgraph.To(webhookendpointhealth.Table, webhookendpointhealth.FieldID),
 			sqlgraph.Edge(sqlgraph.O2O, false, webhookendpoint.HealthTable, webhookendpoint.HealthColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryTokenExclusions chains the current query on the "token_exclusions" edge.
+func (_q *WebhookEndpointQuery) QueryTokenExclusions() *WebhookEndpointExcludedTokenQuery {
+	query := (&WebhookEndpointExcludedTokenClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(webhookendpoint.Table, webhookendpoint.FieldID, selector),
+			sqlgraph.To(webhookendpointexcludedtoken.Table, webhookendpointexcludedtoken.WebhookEndpointColumn),
+			sqlgraph.Edge(sqlgraph.O2M, true, webhookendpoint.TokenExclusionsTable, webhookendpoint.TokenExclusionsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -344,15 +392,17 @@ func (_q *WebhookEndpointQuery) Clone() *WebhookEndpointQuery {
 		return nil
 	}
 	return &WebhookEndpointQuery{
-		config:         _q.config,
-		ctx:            _q.ctx.Clone(),
-		order:          append([]webhookendpoint.OrderOption{}, _q.order...),
-		inters:         append([]Interceptor{}, _q.inters...),
-		predicates:     append([]predicate.WebhookEndpoint{}, _q.predicates...),
-		withWorkspace:  _q.withWorkspace.Clone(),
-		withAttempts:   _q.withAttempts.Clone(),
-		withDeliveries: _q.withDeliveries.Clone(),
-		withHealth:     _q.withHealth.Clone(),
+		config:              _q.config,
+		ctx:                 _q.ctx.Clone(),
+		order:               append([]webhookendpoint.OrderOption{}, _q.order...),
+		inters:              append([]Interceptor{}, _q.inters...),
+		predicates:          append([]predicate.WebhookEndpoint{}, _q.predicates...),
+		withWorkspace:       _q.withWorkspace.Clone(),
+		withAttempts:        _q.withAttempts.Clone(),
+		withDeliveries:      _q.withDeliveries.Clone(),
+		withExcludedTokens:  _q.withExcludedTokens.Clone(),
+		withHealth:          _q.withHealth.Clone(),
+		withTokenExclusions: _q.withTokenExclusions.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -393,6 +443,17 @@ func (_q *WebhookEndpointQuery) WithDeliveries(opts ...func(*WebhookDeliveryQuer
 	return _q
 }
 
+// WithExcludedTokens tells the query-builder to eager-load the nodes that are connected to
+// the "excluded_tokens" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WebhookEndpointQuery) WithExcludedTokens(opts ...func(*APITokenQuery)) *WebhookEndpointQuery {
+	query := (&APITokenClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withExcludedTokens = query
+	return _q
+}
+
 // WithHealth tells the query-builder to eager-load the nodes that are connected to
 // the "health" edge. The optional arguments are used to configure the query builder of the edge.
 func (_q *WebhookEndpointQuery) WithHealth(opts ...func(*WebhookEndpointHealthQuery)) *WebhookEndpointQuery {
@@ -401,6 +462,17 @@ func (_q *WebhookEndpointQuery) WithHealth(opts ...func(*WebhookEndpointHealthQu
 		opt(query)
 	}
 	_q.withHealth = query
+	return _q
+}
+
+// WithTokenExclusions tells the query-builder to eager-load the nodes that are connected to
+// the "token_exclusions" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WebhookEndpointQuery) WithTokenExclusions(opts ...func(*WebhookEndpointExcludedTokenQuery)) *WebhookEndpointQuery {
+	query := (&WebhookEndpointExcludedTokenClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withTokenExclusions = query
 	return _q
 }
 
@@ -482,11 +554,13 @@ func (_q *WebhookEndpointQuery) sqlAll(ctx context.Context, hooks ...queryHook) 
 	var (
 		nodes       = []*WebhookEndpoint{}
 		_spec       = _q.querySpec()
-		loadedTypes = [4]bool{
+		loadedTypes = [6]bool{
 			_q.withWorkspace != nil,
 			_q.withAttempts != nil,
 			_q.withDeliveries != nil,
+			_q.withExcludedTokens != nil,
 			_q.withHealth != nil,
+			_q.withTokenExclusions != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -530,9 +604,25 @@ func (_q *WebhookEndpointQuery) sqlAll(ctx context.Context, hooks ...queryHook) 
 			return nil, err
 		}
 	}
+	if query := _q.withExcludedTokens; query != nil {
+		if err := _q.loadExcludedTokens(ctx, query, nodes,
+			func(n *WebhookEndpoint) { n.Edges.ExcludedTokens = []*APIToken{} },
+			func(n *WebhookEndpoint, e *APIToken) { n.Edges.ExcludedTokens = append(n.Edges.ExcludedTokens, e) }); err != nil {
+			return nil, err
+		}
+	}
 	if query := _q.withHealth; query != nil {
 		if err := _q.loadHealth(ctx, query, nodes, nil,
 			func(n *WebhookEndpoint, e *WebhookEndpointHealth) { n.Edges.Health = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withTokenExclusions; query != nil {
+		if err := _q.loadTokenExclusions(ctx, query, nodes,
+			func(n *WebhookEndpoint) { n.Edges.TokenExclusions = []*WebhookEndpointExcludedToken{} },
+			func(n *WebhookEndpoint, e *WebhookEndpointExcludedToken) {
+				n.Edges.TokenExclusions = append(n.Edges.TokenExclusions, e)
+			}); err != nil {
 			return nil, err
 		}
 	}
@@ -628,6 +718,67 @@ func (_q *WebhookEndpointQuery) loadDeliveries(ctx context.Context, query *Webho
 	}
 	return nil
 }
+func (_q *WebhookEndpointQuery) loadExcludedTokens(ctx context.Context, query *APITokenQuery, nodes []*WebhookEndpoint, init func(*WebhookEndpoint), assign func(*WebhookEndpoint, *APIToken)) error {
+	edgeIDs := make([]driver.Value, len(nodes))
+	byID := make(map[int64]*WebhookEndpoint)
+	nids := make(map[int64]map[*WebhookEndpoint]struct{})
+	for i, node := range nodes {
+		edgeIDs[i] = node.ID
+		byID[node.ID] = node
+		if init != nil {
+			init(node)
+		}
+	}
+	query.Where(func(s *sql.Selector) {
+		joinT := sql.Table(webhookendpoint.ExcludedTokensTable)
+		s.Join(joinT).On(s.C(apitoken.FieldID), joinT.C(webhookendpoint.ExcludedTokensPrimaryKey[1]))
+		s.Where(sql.InValues(joinT.C(webhookendpoint.ExcludedTokensPrimaryKey[0]), edgeIDs...))
+		columns := s.SelectedColumns()
+		s.Select(joinT.C(webhookendpoint.ExcludedTokensPrimaryKey[0]))
+		s.AppendSelect(columns...)
+		s.SetDistinct(false)
+	})
+	if err := query.prepareQuery(ctx); err != nil {
+		return err
+	}
+	qr := QuerierFunc(func(ctx context.Context, q Query) (Value, error) {
+		return query.sqlAll(ctx, func(_ context.Context, spec *sqlgraph.QuerySpec) {
+			assign := spec.Assign
+			values := spec.ScanValues
+			spec.ScanValues = func(columns []string) ([]any, error) {
+				values, err := values(columns[1:])
+				if err != nil {
+					return nil, err
+				}
+				return append([]any{new(sql.NullInt64)}, values...), nil
+			}
+			spec.Assign = func(columns []string, values []any) error {
+				outValue := values[0].(*sql.NullInt64).Int64
+				inValue := values[1].(*sql.NullInt64).Int64
+				if nids[inValue] == nil {
+					nids[inValue] = map[*WebhookEndpoint]struct{}{byID[outValue]: {}}
+					return assign(columns[1:], values[1:])
+				}
+				nids[inValue][byID[outValue]] = struct{}{}
+				return nil
+			}
+		})
+	})
+	neighbors, err := withInterceptors[[]*APIToken](ctx, query, qr, query.inters)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected "excluded_tokens" node returned %v`, n.ID)
+		}
+		for kn := range nodes {
+			assign(kn, n)
+		}
+	}
+	return nil
+}
 func (_q *WebhookEndpointQuery) loadHealth(ctx context.Context, query *WebhookEndpointHealthQuery, nodes []*WebhookEndpoint, init func(*WebhookEndpoint), assign func(*WebhookEndpoint, *WebhookEndpointHealth)) error {
 	fks := make([]driver.Value, 0, len(nodes))
 	nodeids := make(map[int64]*WebhookEndpoint)
@@ -650,6 +801,36 @@ func (_q *WebhookEndpointQuery) loadHealth(ctx context.Context, query *WebhookEn
 		node, ok := nodeids[fk]
 		if !ok {
 			return fmt.Errorf(`unexpected referenced foreign-key "webhook_endpoint_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *WebhookEndpointQuery) loadTokenExclusions(ctx context.Context, query *WebhookEndpointExcludedTokenQuery, nodes []*WebhookEndpoint, init func(*WebhookEndpoint), assign func(*WebhookEndpoint, *WebhookEndpointExcludedToken)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*WebhookEndpoint)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(webhookendpointexcludedtoken.FieldWebhookEndpointID)
+	}
+	query.Where(predicate.WebhookEndpointExcludedToken(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(webhookendpoint.TokenExclusionsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WebhookEndpointID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "webhook_endpoint_id" returned %v for node %v`, fk, n)
 		}
 		assign(node, n)
 	}

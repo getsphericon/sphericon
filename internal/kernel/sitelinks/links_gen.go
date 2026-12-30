@@ -12,6 +12,11 @@ func AdAudiencesList(workspaceId, segmentId string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/segments/{segmentId}/ad-audiences").Link(workspaceId, segmentId)
 }
 
+// AdAudiencesListOfConnection is the link of GET /ui/workspaces/{workspaceId}/connections/{connectionId}/ad-audiences (SiteAdAudiences_listOfConnection).
+func AdAudiencesListOfConnection(workspaceId, connectionId string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/connections/{connectionId}/ad-audiences").Link(workspaceId, connectionId)
+}
+
 // AgentConnectionsList is the link of GET /ui/workspaces/{workspaceId}/agent-connections (SiteAgentConnections_list).
 func AgentConnectionsList(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/agent-connections").Link(workspaceId)
@@ -745,6 +750,16 @@ func TrackingDomainsList(workspaceId string) applink.Link {
 // UserGetMe is the link of GET /ui/me (SiteUser_getMe).
 func UserGetMe() applink.Link {
 	return applink.NewEndpoint(paths.Site + "/me").Link()
+}
+
+// WarehouseFeedsGet is the link of GET /ui/workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed (SiteWarehouseFeeds_get).
+func WarehouseFeedsGet(workspaceId, connectionId string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed").Link(workspaceId, connectionId)
+}
+
+// WarehouseFeedsListSyncRuns is the link of GET /ui/workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/sync-runs (SiteWarehouseFeeds_listSyncRuns).
+func WarehouseFeedsListSyncRuns(workspaceId, connectionId string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/sync-runs").Link(workspaceId, connectionId)
 }
 
 // WebhookAttemptsList is the link of GET /ui/workspaces/{workspaceId}/webhooks/{webhookId}/attempts (SiteWebhookAttempts_list).

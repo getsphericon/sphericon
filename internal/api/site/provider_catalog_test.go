@@ -74,7 +74,7 @@ func TestSiteProviderCatalogUsesRemoteManifests(t *testing.T) {
 	remote := remoteCatalog(t, []*integrationv1.ProviderManifest{
 		{
 			ProviderId: "fixture-sms", DisplayName: "Fixture SMS", SettingsVersion: 1, SettingsVersionsRead: []uint32{1},
-			DocumentationUrl:  "https://getsphericon.com/docs/guide/webhooks/",
+			DocumentationUrl:  "https://getsphericon.com/docs/integrations/fixture-sms/",
 			SetupInstructions: "Use <strong>your own API key</strong>.",
 			AccountNoun:       "workspace", AccountNounPlural: "workspaces",
 			Maturity:     integrationv1.Maturity_MATURITY_BETA,
@@ -97,11 +97,11 @@ func TestSiteProviderCatalogUsesRemoteManifests(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, []string{"fixture-sms", "vonage"}, providerCatalogIDs(catalog))
 	assert.Equal(t, siteapi.SiteProviderCatalogEntry{
-		ProviderID: "fixture-sms", DisplayName: "Fixture SMS", DocumentationURL: "https://getsphericon.com/docs/guide/webhooks",
+		ProviderID: "fixture-sms", DisplayName: "Fixture SMS", DocumentationURL: "https://getsphericon.com/docs/integrations/fixture-sms",
 		SetupInstructions: siteapi.NewOptString("Use <strong>your own API key</strong>."),
 		Maturity:          siteapi.NewOptProviderMaturity(siteapi.ProviderMaturityBeta), Categories: []siteapi.ProviderCategory{{ID: "messaging", Title: "Messaging"}, {ID: "telephony", Title: "Telephony"}}, Capabilities: []siteapi.ProviderCapability{siteapi.ProviderCapabilitySMSSend},
 		Setup:      siteapi.ProviderSetupUnsupportedProvider,
-		UseSchemas: siteapi.SiteProviderCatalogEntryUseSchemas{}, SendersPerAccount: siteapi.ProviderSendersPerAccountMany, SendingChannels: []siteapi.IntegrationChannel{},
+		UseSchemas: siteapi.SiteProviderCatalogEntryUseSchemas{}, SendersPerAccount: siteapi.ProviderSendersPerAccountMany, SendingChannels: []siteapi.IntegrationChannel{}, Sends: true,
 		AccountNoun: "workspace", AccountNounPlural: "workspaces", InboundAdapters: []siteapi.SiteProviderInboundAdapter{},
 		SetupKind:     siteapi.ProviderSetupKindUnsupported,
 		SetupSteps:    []siteapi.ProviderSetupStep{},
@@ -235,7 +235,7 @@ func TestSiteDataProviderCatalogDescribesIndependentSetupSections(t *testing.T) 
 
 			offered, feed, instruction, refused := catalog[0], catalog[1], catalog[2], catalog[3]
 			assert.Equal(t, "Fixture Data", offered.DisplayName)
-			assert.Empty(t, offered.DocumentationURL, "the adapter cannot add an unregistered Docs link")
+			assert.Equal(t, "https://getsphericon.com/docs/integrations/fixture-data", offered.DocumentationURL)
 			assert.Equal(t, []siteapi.SiteProviderSetupSection{{Title: "Add a destination", Body: "Choose a tenant and add the destination."}}, offered.SetupSections)
 			assert.Equal(t, siteapi.ProviderSetupOAuth, offered.Setup)
 			assert.Equal(t, siteapi.NewOptProviderSetup(siteapi.ProviderSetupEventSource), feed.EventSourceSetup)
@@ -253,19 +253,23 @@ func TestSiteDataProviderCatalogDescribesIndependentSetupSections(t *testing.T) 
 			assert.False(t, refused.CanAddEventSourceInput.Or(false))
 
 			// test writes: start OAuth for a discovered account and reject an incompatible setup.
-			request := &siteapi.SiteStartConnectionOAuthInput{ProviderID: offered.ProviderID, Name: "Main", Account: "MainTenant"}
+			request := &siteapi.SiteStartConnectionOAuthInput{
+				ProviderID: offered.ProviderID, Name: "Main",
+				Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"tenant": "MainTenant"}),
+			}
 			oauthParams := siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceID: acme()}
 			_, err = owner.SiteConnectionsCreateOAuthAttempt(t.Context(), request, oauthParams)
-			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-			request.Settings = siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"zone": "north", "secret": "example-credential"})
+			problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			assert.ElementsMatch(t, []string{"authorization.zone", "authorization.secret"}, webhookRefusalFields(problem.Fields))
+			request.Authorization.Value["zone"], request.Authorization.Value["secret"] = "north", "example-credential"
 			redirect, err := owner.SiteConnectionsCreateOAuthAttempt(t.Context(), request, oauthParams)
 			require.NoError(t, err)
 			assert.Equal(t, "https://example.com/authorize?account=MainTenant", redirect.AuthorizationURL)
-			request.Account = "not a tenant"
+			request.Authorization.Value["tenant"] = "not a tenant"
 			_, err = owner.SiteConnectionsCreateOAuthAttempt(t.Context(), request, oauthParams)
-			problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-			assert.Equal(t, []string{"account"}, webhookRefusalFields(problem.Fields))
-			request.Account = "main"
+			problem = testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			assert.Equal(t, []string{"authorization.tenant"}, webhookRefusalFields(problem.Fields))
+			request.Authorization.Value["tenant"] = "main"
 			request.ProviderID = refused.ProviderID
 			_, err = owner.SiteConnectionsCreateOAuthAttempt(t.Context(), request, oauthParams)
 			testhelper.SiteRefusal(t, err, http.StatusServiceUnavailable)

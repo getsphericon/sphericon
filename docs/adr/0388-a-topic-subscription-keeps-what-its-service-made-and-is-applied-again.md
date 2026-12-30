@@ -42,3 +42,16 @@ left behind, and a credential that reaches several accounts does not say which o
 - **Every check of a credential-based Connection names the account it is bound to**, so that a credential reaching
   several accounts answers for that one. A check of an OAuth Connection names none: the grant already names its
   account, and no check of it ever returned an `account_id` to repeat.
+
+## Amendment: a replaced authorization is applied at the next run
+
+Some services sign their webhooks with the account's own API key, which the adapter returns as a made setting. After
+a Member replaced the key, every event was refused until the next apply, up to six hours later.
+
+- **A Member's new authorization makes every subscription of the Connection due**, in the transaction that saves it,
+  by the account's form or by OAuth. The periodic job applies those in effect at its next run. A service that does not
+  answer leaves the authorization saved and is asked again as before.
+- **An answer to a call made with the authorization that was replaced leaves the subscription due**, since it may
+  name the old key.
+- **A token the app refreshes, or gets anew by the same keys, replaces nothing.** An edit of the name or the limits
+  does not either.

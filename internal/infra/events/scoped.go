@@ -54,20 +54,25 @@ func (b *Bus) WithinOneEntryTx(ctx context.Context, s *ent.Scoped, fn func(ts *e
 		if err != nil {
 			return err
 		}
-		if content != nil {
-			held.join(s.Actor(), *content)
-		}
-		for i := range held.changes {
-			if err := pub.PublishAudit(ctx, s.WorkspaceID(), held.changes[i]); err != nil {
-				return err
-			}
-		}
-		return nil
+		return held.publish(ctx, pub, s, content)
 	})
 }
 
 // heldAudit keeps the scoped client's audit changes until the action is over (WithinOneEntryTx).
 type heldAudit struct{ changes []ent.AuditChange }
+
+// publish records the held changes through pub, with content, when there is any, joined to them.
+func (h *heldAudit) publish(ctx context.Context, pub *txPublisher, s *ent.Scoped, content *ent.AuditChange) error {
+	if content != nil {
+		h.join(s.Actor(), *content)
+	}
+	for i := range h.changes {
+		if err := pub.PublishAudit(ctx, s.WorkspaceID(), h.changes[i]); err != nil {
+			return err
+		}
+	}
+	return nil
+}
 
 // PublishAudit holds c (ent.AuditPublisher).
 func (h *heldAudit) PublishAudit(_ context.Context, _ int64, c ent.AuditChange) error {

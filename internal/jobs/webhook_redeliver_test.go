@@ -1,6 +1,7 @@
 package jobs_test
 
 import (
+	"cmp"
 	"net/http"
 	"testing"
 	"time"
@@ -51,4 +52,12 @@ func TestRedeliverWebhookRetriesAnErrorOfOursButNotTheReceiversFailure(t *testin
 	res, err = workRedelivery(t, fixtures.WebhookCodebasicsID, http.StatusServiceUnavailable)
 	require.NoError(t, err)
 	assert.Equal(t, rivertype.JobStateCompleted, res.Job.State, "the receiver's failure is the attempt, and is not retried")
+}
+
+// A person asked for a Redelivery, so the queue takes it before the deliveries that are due with it:
+// river runs the lower priority number first, and 1 when a job names none.
+func TestARedeliveryRunsBeforeTheDeliveries(t *testing.T) {
+	redelivery := cmp.Or(webhookendpoints.RedeliverArgs{}.InsertOpts().Priority, river.PriorityDefault)
+
+	assert.Less(t, redelivery, webhookendpoints.DeliverArgs{}.InsertOpts().Priority)
 }

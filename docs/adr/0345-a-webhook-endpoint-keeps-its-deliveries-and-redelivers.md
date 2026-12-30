@@ -10,6 +10,16 @@ build: [3516]
 > [[0222-the-external-api-follows-http-standards-then-stripes-practice]] (the OpenAPI `webhooks`
 > object that waited for TypeSpec).
 
+> **Amended by [[0418-a-webhook-delivery-that-waits-is-kept-until-its-turn]]:** a delivery that waits
+> for a disabled endpoint is sent once the endpoint is enabled, within 72 hours, and a Redelivery waits for
+> the end of a pause of the receiver.
+
+> **Amended by [[0420-a-webhook-endpoint-leaves-out-the-changes-of-the-api-tokens-it-names]]:** no delivery is
+> kept for an endpoint that names the API token the change was made with.
+
+> **Amended by [[0421-a-webhook-delivery-says-what-made-the-change]]:** the body says what made the change, by an
+> open enum too, and a Redelivery sends what the first delivery said.
+
 A Webhook endpoint retries a delivery for 72 hours and disables itself on a `410` or after persistent
 failure (ADR 0039). What it cannot do is let its owner see what happened and fix it. Every request is
 recorded as a Webhook attempt, but only the console reads the latest hundred, and they are kept

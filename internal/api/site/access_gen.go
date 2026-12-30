@@ -14,6 +14,7 @@ import (
 // refused to everyone.
 var operationAccess = map[siteapi.OperationName]access{
 	siteapi.SiteAdAudiencesLeaveOperation:                                 {workspace: true, permissions: []memberships.Permission{memberships.PermAdAudiencesManage}},
+	siteapi.SiteAdAudiencesListOfConnectionOperation:                      {workspace: true},
 	siteapi.SiteAdAudiencesListOperation:                                  {workspace: true},
 	siteapi.SiteAdAudiencesSyncOperation:                                  {workspace: true, permissions: []memberships.Permission{memberships.PermAdAudiencesManage}},
 	siteapi.SiteAdAudiencesTakeVersionOperation:                           {workspace: true, permissions: []memberships.Permission{memberships.PermAdAudiencesManage}},
@@ -399,6 +400,15 @@ var operationAccess = map[siteapi.OperationName]access{
 	siteapi.SiteUserPasswordProofsCreateOperation:                         {},
 	siteapi.SiteUserSessionsDeleteOperation:                               {},
 	siteapi.SiteUserUpdateMeOperation:                                     {},
+	siteapi.SiteWarehouseFeedsGetOperation:                                {workspace: true},
+	siteapi.SiteWarehouseFeedsListSyncRunsOperation:                       {workspace: true},
+	siteapi.SiteWarehouseFeedsLoadOperation:                               {workspace: true, permissions: []memberships.Permission{memberships.PermIntegrationsManage}},
+	siteapi.SiteWarehouseFeedsPauseOperation:                              {workspace: true, permissions: []memberships.Permission{memberships.PermIntegrationsManage}},
+	siteapi.SiteWarehouseFeedsResumeOperation:                             {workspace: true, permissions: []memberships.Permission{memberships.PermIntegrationsManage}},
+	siteapi.SiteWarehouseFeedsStartOverOperation:                          {workspace: true, permissions: []memberships.Permission{memberships.PermIntegrationsManage}},
+	siteapi.SiteWarehouseFeedsTurnOffOperation:                            {workspace: true, permissions: []memberships.Permission{memberships.PermIntegrationsManage}},
+	siteapi.SiteWarehouseFeedsTurnOnOperation:                             {workspace: true, permissions: []memberships.Permission{memberships.PermIntegrationsManage}},
+	siteapi.SiteWarehouseFeedsUpdateOperation:                             {workspace: true, permissions: []memberships.Permission{memberships.PermIntegrationsManage}},
 	siteapi.SiteWebhookAttemptsListOperation:                              {workspace: true, permissions: []memberships.Permission{memberships.PermWebhooksManage}},
 	siteapi.SiteWebhookRedeliveriesCreateOperation:                        {workspace: true, permissions: []memberships.Permission{memberships.PermWebhooksManage}},
 	siteapi.SiteWebhookSecretRotationsCreateOperation:                     {workspace: true, permissions: []memberships.Permission{memberships.PermWebhooksManage}},

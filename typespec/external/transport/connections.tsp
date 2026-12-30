@@ -47,8 +47,8 @@ model ConnectionResource {
   /** What the provider says about this Connection's account (ADR 0327): read once for every Integration through it, never per Integration. */
   standing: ConnectionStanding;
 
-  /** Whether this account needs a look (ADR 0305), as the server decides it from `standing`: it holds its Integrations, or its provider has put it on probation or in its sandbox. What one Integration through it needs is not counted, nor is a quota that could not be read. */
-  needsAttention: boolean;
+  /** The one status of the Connection (ADR 0327): the first of its values that holds, in their order. `standing` says why the account is held or warned. */
+  status: ConnectionStatus;
 
   /** The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an update names it in `If-Match`. What the provider says of the account does not move it, nor does a token refresh or a store synchronization */
   revision: Revision;
@@ -107,6 +107,27 @@ enum ProviderEnforcement {
   shutdown,
 }
 
+/** The one status of a Connection, in the order it is decided: the first that holds (ADR 0327). */
+enum ConnectionStatus {
+  /** A Member paused it: nothing is used through it until it is resumed. It may be held too, as `standing.hold` says. */
+  paused,
+
+  /** The app cannot use the stored settings: everything through the Connection is held until a new authorization. */
+  settings_unusable,
+
+  /** The provider has stopped the account: every Integration through the Connection is held until it sends again. */
+  provider_stopped,
+
+  /** The provider refuses the credentials: every Integration through the Connection is held until they are replaced. */
+  provider_refused,
+
+  /** Nothing holds it, and a Member should look: the provider has put the account on probation or in its sandbox or does not answer it, or a Data source lacks an authorization, has a delivery to settle, a topic subscription not confirmed, or a topic or Import stream no longer offered, or its Warehouse feed stopped or keeps failing. What one Integration through it needs is not counted, nor is a quota that could not be read or a spent Provider limit. */
+  needs_attention,
+
+  /** None of the above. */
+  working,
+}
+
 /** A reason to look at a Connection's account. */
 enum ConnectionStandingWarning {
   /** The provider's send quota could not be read (no permission, or a compatible service without the call), so only the Provider limit set applies. */
@@ -120,6 +141,9 @@ enum ConnectionStandingWarning {
 
   /** The account is in the provider's sandbox (SES without production access): it delivers only to verified addresses. */
   providerSandbox,
+
+  /** The provider has not answered the account's sends for an hour: they are put off until it does. */
+  providerSilent,
 }
 
 /** Why the app cannot use a Connection's stored settings (ADR 0349). */
@@ -371,6 +395,9 @@ enum ProviderCapability {
   telegramBot,
   emailSend,
   whatsappSend,
+
+  /** The account is a database that takes a Warehouse feed. */
+  warehouseFeed,
 }
 
 /** How a Workspace sets the Provider up from the catalog, or why it cannot: a setup flow the app understands, or the reason the adapter's manifest or its executor holds it back. */
@@ -408,7 +435,12 @@ model ConnectionCheck {
   /** Absent when the check found nothing in the account's way. */
   issue?: ConnectionCheckIssue;
 
+  /** The property of the account schema that is wrong; only beside `setupRequired`, when known. */
+  setting?: string;
+
   permissions: ConnectionPermissionCheck[];
+
+  /** `warehouseFeed` is absent for an account with other uses and no feed turned on. */
   features: ConnectionFeatureCheck[];
 
   /** What the check found wrong with a setting, by code and property. */
@@ -452,8 +484,17 @@ model ConnectionFeatureCheck {
   /** Absent when the check found nothing in the feature's way. */
   issue?: ConnectionCheckIssue;
 
+  /** The property of the account schema that is wrong; only beside `setupRequired`, when known. */
+  setting?: string;
+
+  /** The rights the account lacks, as the service names them, such as `CREATE VIEW`; only beside `permissionDenied`, when known. */
+  missingRights?: string[];
+
   /** Present for delivery callbacks only. */
   hookState?: ConnectionHookState;
+
+  /** The tables of a Warehouse feed whose names are taken in the database by tables the feed did not make: it needs a database of its own. Present for a Warehouse feed only. */
+  foreignTables?: WarehouseFeedTableName[];
 }
 
 model ConnectionAccountBalance {
@@ -586,7 +627,7 @@ const exampleConnection: ConnectionResource = #{
     hold: null,
     warnings: #[],
   },
-  needsAttention: false,
+  status: ConnectionStatus.working,
 };
 
 /** Where a stream's import stands. */
@@ -616,14 +657,17 @@ model StreamImportProgress {
   /** Records left out. */
   skipped: int64;
 
-  /** Order operations processed. */
+  /** Order operations processed, or the rows a Warehouse feed sent. */
   processed: int64;
 }
 
-/** What started a Sync run: a Member's import, or the schedule's reconciliation. */
+/** What runs: a Member's import, the schedule's reconciliation, or a load of a Warehouse feed. */
 enum SyncRunKind {
   `import`,
   reconciliation,
+
+  /** A load of one table of a Warehouse feed (ADR 0417). Its counts have only `processed`, the rows sent. */
+  warehouseFeed: "warehouse_feed",
 }
 
 /** Where a Sync run stands, or how it ended. */
@@ -637,7 +681,8 @@ enum SyncRunState {
   succeeded,
 
   /** A read failed. A failed import resumes into the same run; a reconciliation is tried again by
-   * itself, and its failed run lasts until its window is read again. */
+   * itself, and its failed run lasts until its window is read again. So does the failed run of a
+   * Warehouse feed's table, until a load succeeds. */
   failed,
 
   /** Ended short of its end by a change of the settings or by a start from the beginning. */
@@ -648,8 +693,16 @@ enum SyncRunState {
 enum SyncRunErrorCode {
   authorizationRejected: "authorization_rejected",
   permissionDenied: "permission_denied",
+
+  /** Something has to be put right at the service. A check of the Connection may tell more. */
   setupRequired: "setup_required",
+
+  /** A setting is wrong. A check of the Connection names it. */
   settingsRejected: "settings_rejected",
+
+  /** The names a Warehouse feed uses are taken by tables or views it did not make. */
+  foreignTables: "foreign_tables",
+
   recordsRejected: "records_rejected",
   streamUnsupported: "stream_unsupported",
   serviceUnavailable: "service_unavailable",
@@ -697,7 +750,7 @@ model SyncRunSkippedRecord {
   reason: SyncRunSkipReason;
 }
 
-/** One execution of an Import stream (ADR 0350), kept for 30 days after it finished. */
+/** One execution of an Import stream (ADR 0350), or one load of a table of a Warehouse feed (ADR 0417), kept for 30 days after it finished. */
 const exampleSyncRun = #{
   id: "0192f5a1-7c3e-7000-8000-000000000001",
   kind: SyncRunKind.reconciliation,

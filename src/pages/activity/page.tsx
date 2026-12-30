@@ -10,6 +10,7 @@ import { EventRowDetails } from '../../components/EventRowDetails.tsx'
 import { EventSummary } from '../../components/EventSummary.tsx'
 import { Icon } from '../../components/Icon.tsx'
 import { PagedTable } from '../../components/PagedTable.tsx'
+import { useEventsTabs } from '../../components/pageTabSets.ts'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import { ActiveTableFilters } from '../../components/TableFilters.tsx'
@@ -82,6 +83,7 @@ export function ActivityPage() {
   const navigate = activityRoute.useNavigate()
   const actionOptions = useHistoryActions(workspaceId, action)
 
+  const tabs = useEventsTabs()
   return (
     <PagedTable
       // Live mode is the query's refetch interval.
@@ -92,8 +94,9 @@ export function ActivityPage() {
       onPageChange={(next) => void navigate({ search: withPage(next) })}
       search={search}
       loadErrorTitle={t(($) => $.activity.loadErrorTitle)}
-      collection={t(($) => $.activity.title)}
+      collection={t(($) => $.analytics.nav.events)}
       pageHeader={{
+        tabs,
         toolbar: (
           <>
             <DataGrid.SelectFilter

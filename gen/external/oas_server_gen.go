@@ -830,7 +830,9 @@ type Handler interface {
 	IntegrationsList(ctx context.Context, params IntegrationsListParams) (*IntegrationPage, error)
 	// IntegrationsUpdate implements Integrations_update operation.
 	//
-	// Update an integration; a deleted one is read-only and answers 404.
+	// Update an integration; a deleted one is read-only and answers 404. A `config` that names another
+	// Connection moves the sender there, which a paused Connection refuses with 409; one that keeps the
+	// sender on its Connection is saved, also while that Connection is paused.
 	//
 	// PATCH /integrations/{integrationId}
 	IntegrationsUpdate(ctx context.Context, req *UpdateIntegrationInput, params IntegrationsUpdateParams) (*IntegrationsGetOKHeaders, error)
@@ -1686,6 +1688,70 @@ type Handler interface {
 	//
 	// DELETE /visitors/{visitorId}
 	VisitorsDelete(ctx context.Context, params VisitorsDeleteParams) error
+	// WarehouseFeedsGet implements WarehouseFeeds_get operation.
+	//
+	// Read the state of the Connection's Warehouse feed.
+	//
+	// GET /connections/{connectionId}/warehouse-feed
+	WarehouseFeedsGet(ctx context.Context, params WarehouseFeedsGetParams) (*WarehouseFeed, error)
+	// WarehouseFeedsListSyncRuns implements WarehouseFeeds_listSyncRuns operation.
+	//
+	// List the loads of one table, newest first. A run is removed 30 days after it finished.
+	//
+	// GET /connections/{connectionId}/warehouse-feed/sync-runs
+	WarehouseFeedsListSyncRuns(ctx context.Context, params WarehouseFeedsListSyncRunsParams) (*SyncRunPage, error)
+	// WarehouseFeedsLoad implements WarehouseFeeds_load operation.
+	//
+	// Load what changed now, beside the interval, which stays as it is. A load under way is followed by
+	// another. Refused with `409` while the feed or its Connection is paused.
+	//
+	// POST /connections/{connectionId}/warehouse-feed/load
+	WarehouseFeedsLoad(ctx context.Context, params WarehouseFeedsLoadParams) (*WarehouseFeed, error)
+	// WarehouseFeedsPause implements WarehouseFeeds_pause operation.
+	//
+	// Load nothing until resumed. The call under way is carried out, and the position is kept. Pausing a
+	// paused feed changes nothing.
+	//
+	// POST /connections/{connectionId}/warehouse-feed/pause
+	WarehouseFeedsPause(ctx context.Context, params WarehouseFeedsPauseParams) (*WarehouseFeed, error)
+	// WarehouseFeedsResume implements WarehouseFeeds_resume operation.
+	//
+	// Go on from where the paused feed was, with nothing left out. Resuming one that runs changes nothing.
+	// Refused with `409` while its Connection is paused.
+	//
+	// POST /connections/{connectionId}/warehouse-feed/resume
+	WarehouseFeedsResume(ctx context.Context, params WarehouseFeedsResumeParams) (*WarehouseFeed, error)
+	// WarehouseFeedsStartOver implements WarehouseFeeds_startOver operation.
+	//
+	// Load every table again from the start, each into a new table beside the present one, which stays
+	// readable until the new one is full and takes its place. The database needs room for both. Refused
+	// with `409` while the feed or its Connection is paused.
+	//
+	// POST /connections/{connectionId}/warehouse-feed/start-over
+	WarehouseFeedsStartOver(ctx context.Context, params WarehouseFeedsStartOverParams) (*WarehouseFeed, error)
+	// WarehouseFeedsTurnOff implements WarehouseFeeds_turnOff operation.
+	//
+	// End the feed. Its tables stay in the customer's database as they are, and no Erasure reaches them
+	// any more.
+	//
+	// POST /connections/{connectionId}/warehouse-feed/turn-off
+	WarehouseFeedsTurnOff(ctx context.Context, params WarehouseFeedsTurnOffParams) (*WarehouseFeed, error)
+	// WarehouseFeedsTurnOn implements WarehouseFeeds_turnOn operation.
+	//
+	// Turn the Warehouse feed on and answer at once; poll the feed for its progress. The whole history
+	// goes first. The database is checked before: one that holds a table of the same name the feed did not
+	// make is refused with `409` and left as it is. A feed that was turned off loads everything once more
+	// into its own tables, without what was deleted here meanwhile. After about a month that is no longer
+	// known, and it starts over in new ones, which needs room for a second copy.
+	//
+	// POST /connections/{connectionId}/warehouse-feed/turn-on
+	WarehouseFeedsTurnOn(ctx context.Context, req *TurnOnWarehouseFeedInput, params WarehouseFeedsTurnOnParams) (*WarehouseFeed, error)
+	// WarehouseFeedsUpdate implements WarehouseFeeds_update operation.
+	//
+	// Change how often the tables are loaded.
+	//
+	// PATCH /connections/{connectionId}/warehouse-feed
+	WarehouseFeedsUpdate(ctx context.Context, req *UpdateWarehouseFeedInput, params WarehouseFeedsUpdateParams) (*WarehouseFeed, error)
 	// WebhookAttemptsGet implements WebhookAttempts_get operation.
 	//
 	// Read one attempt.
@@ -1703,9 +1769,11 @@ type Handler interface {
 	// Send a kept delivery again, delivered or given up, with the same body and `webhook-id`, so a
 	// receiver that already has it drops it, signed at the time of sending. It is one attempt: no retry
 	// schedule, and a failure does not count toward disabling the endpoint. Answers `202`; the attempt
-	// appears in the attempt list with origin `redelivery`. A disabled endpoint answers `409`
-	// (`webhook_endpoint_disabled`); a delivery no longer kept, aged out after 30 days or erased with its
-	// Contact, answers `404`. Needs the webhooks:write scope.
+	// appears in the attempt list with origin `redelivery`. A paused receiver (the endpoint's
+	// `pausedUntil`) delays it: it is sent when the pause ends, before the deliveries that wait, and one
+	// still held 72 hours after the request is given up, with the refusal as its attempt. A disabled
+	// endpoint answers `409` (`webhook_endpoint_disabled`); a delivery no longer kept, aged out after 30
+	// days or erased with its Contact, answers `404`. Needs the webhooks:write scope.
 	//
 	// POST /webhooks/{webhookId}/redeliveries
 	WebhookRedeliveriesCreate(ctx context.Context, req *RedeliverWebhookInput, params WebhookRedeliveriesCreateParams) (*WebhookRedelivery, error)

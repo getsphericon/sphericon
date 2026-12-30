@@ -118,7 +118,7 @@ record the Suppression synchronously.
 | orders        | `event_order`                    | a collected order Event but the tracker's (ADR 0355), loaded history included                  | records the Order and its Movements under the Workspace's lock (ADR 0064)                        |
 | automations   | `automation_evaluate_trigger`    | a live, person-made Event of a Contact (no history, no machine engagement, no Audit entry)     | evaluates the Event against the Automations                                                      |
 | rules         | `rule_evaluate_event`            | what automations wants, except an event a Rule's Action published (`CausedBy`)                 | evaluates the Event against the Rules; a Firing is unique on the source id                       |
-| webhooks      | `event_webhook`                  | every live Event and every Audit entry                                                         | queues one delivery per enabled endpoint whose filter matches (ADR 0039)                         |
+| webhooks      | `event_webhook`                  | every live Event and every Audit entry                                                         | queues one delivery per enabled endpoint whose filter matches (ADR 0039, ADR 0420)               |
 | notices       | `event_notice`                   | an event that calls for Notices: an account's, or a change a Workspace's people are told of    | queues one `send_notice` per Notice, unique on the event and the address (ADR 0105)              |
 | broadcasts    | `event_broadcast_unsubscribe`    | internal `message.unsubscribed` naming a received message                                      | attributes a link or button opt-out through the delivery row, including after Erasure (ADR 0115) |
 | messages      | `event_message_observation`      | human engagement or an email delivery measurement                                              | updates the anonymous message report stamps with the earliest observation (ADR 0113)             |
@@ -153,8 +153,8 @@ Projected, so none reaches a Webhook endpoint (an Invitation's event carries its
 
 A webhook's body is the public payload (`events.WebhookDeliveryOf`): id (the source id, so a receiver
 drops a repeated provider notification), type (the projected action, or `audit.entry`), occurredAt,
-workspaceId, subject, contactId and data, with the Staff identity of an Audit entry masked. An
-endpoint with no event types receives every customer-facing event and no Audit entry.
+workspaceId, subject, contactId, changeSource (what made the change, ADR 0421) and data, with the Staff
+identity of an Audit entry masked. An endpoint with no event types receives every customer-facing event and no Audit entry.
 
 ## The chain and the trace
 
@@ -163,6 +163,20 @@ handling published it. An event consumer's job runs in the context of handling i
 (`events.JobChain`, a River middleware: correlation from the envelope, cause = the envelope's id), so
 an event it publishes, directly or through a job it queues, is caused by the handled one. A job
 inserted while handling an event keeps that chain in its metadata.
+
+An event also carries what made the change (`changeSource`, stamped from the context
+`events.WithChangeSource` makes): a kind, and the id of the Workspace's API token. A webhook delivery says it
+(ADR 0421), and by the token a Webhook endpoint leaves out the changes of those it names (ADR 0420). The
+context is marked where the caller becomes known:
+
+- the authentication of a token, on `/api` and `/mcp` (`events.TokenSource`);
+- the path of the request (`internal/server/change_source.go`): the console is a `user`, the staff surfaces
+  are `staff`, and the forms, the links, `/collect` and the recipient's pages on the console's API are the `contact`;
+- what a person writes or does in a Channel, which a callback brings (`events.ByContact`);
+- the command line, which is `staff`.
+
+What nothing marks is `system`: a job, a Provider's report. Unlike the chain, the mark is written to no job's
+metadata, so an event a job publishes carries none.
 
 River's OpenTelemetry integration is a plugin with trace propagation: every job carries the trace
 context it was inserted in, and the span of its work links to the inserting span, so a trace leads

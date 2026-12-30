@@ -30,6 +30,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerhook"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/newsender"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -67,6 +68,9 @@ var ErrNotFound = validation.NotFound("integrations: integration not found", i18
 // 0119): someone saved it since the client read it. A provider's reading of it lives beside it
 // (ADR 0168) and does not move it. Nothing is written.
 var ErrRevisionChanged = validation.Conflict("integrations: integration changed since it was read", i18n.ErrorsIntegrationRevisionChanged).Coded(validation.CodeRevisionChanged)
+
+// errAccountPaused refuses a sender created on a paused Connection, or moved to one.
+var errAccountPaused = validation.Conflict("integrations: account paused", i18n.ErrorsIntegrationAccountPaused)
 
 // The unique constraints of the Integrations (ADR 0106): one default per channel is refused; the
 // ingest key is random.
@@ -250,15 +254,16 @@ func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, acco
 	if err != nil {
 		return View{}, err
 	}
+	// Refused before the Provider is asked for more, and again by the insert.
+	if err := m.refuseSenderOn(ctx, s, use, senderConnection(&in.Config), 0); err != nil {
+		return View{}, err
+	}
 	if enabled {
 		if err := m.requireNewSender(ctx, s, channel, senderConnection(&in.Config), account); err != nil {
 			return View{}, err
 		}
 	}
 	key := credentials.GenerateIngestKey()
-	if err := m.refuseSecondSender(ctx, s, use, senderConnection(&in.Config), 0); err != nil {
-		return View{}, err
-	}
 	c := connection{plaintext: plaintext, connectionID: senderConnection(&in.Config), key: &key, settings: settings, enabled: enabled}
 	connected, hook, err := m.connectNewSender(ctx, s, kind.hooked, in.Config, c, account)
 	if err != nil {
@@ -267,7 +272,7 @@ func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, acco
 
 	var row *ent.Integration
 	insert := func(ts *ent.Scoped, resolveDefault func() (bool, error)) error {
-		if err := m.refuseSecondSender(ctx, ts, use, senderConnection(&in.Config), 0); err != nil {
+		if err := m.refuseSenderOn(ctx, ts, use, senderConnection(&in.Config), 0); err != nil {
 			return err
 		}
 		if err := m.requireSameAccount(ctx, ts, basis); err != nil {
@@ -509,7 +514,7 @@ func (m *Module) checkSenderActivation(ctx context.Context, s *ent.Scoped, row *
 		return nil
 	}
 	id := senderConnection(in.Config.Ptr())
-	if id != nil && (row.ConnectionID == nil || *row.ConnectionID != *id) {
+	if movesTo(row, id) {
 		return m.requireSenderCapability(ctx, s, row.Channel, id, validation.Nested(fieldname.Config, fieldname.ConnectionID))
 	}
 	if !row.Enabled {
@@ -550,6 +555,10 @@ type askedEdit struct {
 // what it was asked about under the lock.
 func (m *Module) askAboutEdit(ctx context.Context, s *ent.Scoped, kind providerKind, row *ent.Integration, in UpdateInput) (askedEdit, error) {
 	var asked askedEdit
+	// Refused before the Provider is asked anything, and again under the lock (editSender).
+	if err := m.refuseMovedSender(ctx, s, row, in.Config.Ptr()); err != nil {
+		return askedEdit{}, err
+	}
 	if in.Config.Ptr() != nil || (in.Enabled.Or(false) && !row.Enabled) {
 		basis, err := m.accountBasis(ctx, s, cmp.Or(senderConnection(in.Config.Ptr()), row.ConnectionID))
 		if err != nil {
@@ -574,14 +583,9 @@ func (m *Module) askAboutEdit(ctx context.Context, s *ent.Scoped, kind providerK
 
 // askToReconnect registers the hook of an edit that enables the sender or moves it to another account.
 func (m *Module) askToReconnect(ctx context.Context, s *ent.Scoped, h hooked, row *ent.Integration, in UpdateInput, asked askedEdit) (askedEdit, error) {
-	connectionID, moved, connects := h.connects(row, in)
+	connectionID, _, connects := h.connects(row, in)
 	if !connects {
 		return asked, nil
-	}
-	if moved {
-		if err := m.refuseSecondSender(ctx, s, h.use, connectionID, row.ID); err != nil {
-			return askedEdit{}, err
-		}
 	}
 	hook, err := h.reconnect(ctx, m, s, row, connectionID, asked.sealed)
 	if err != nil {
@@ -964,15 +968,8 @@ func (m *Module) askToSetCallbacks(ctx context.Context, s *ent.Scoped, row *ent.
 }
 
 func (m *Module) editSender(ctx context.Context, scope *ent.Scoped, row *ent.Integration, cfg *ConfigInput, asked askedEdit) (*int64, error) {
-	connectionID := senderConnection(cfg)
-	if connectionID != nil && (row.ConnectionID == nil || *row.ConnectionID != *connectionID) {
-		use, err := m.providerCatalog.SenderUse(ctx, cfg.Generic.ProviderID, row.Channel)
-		if err != nil {
-			return nil, err
-		}
-		if err := m.refuseSecondSender(ctx, scope, use, connectionID, row.ID); err != nil {
-			return nil, err
-		}
+	if err := m.refuseMovedSender(ctx, scope, row, cfg); err != nil {
+		return nil, err
 	}
 	// A business phone number has no Callback setup to claim it before the save, so its edit claims it
 	// whenever it writes the config (ADR 0292).
@@ -992,7 +989,7 @@ func (m *Module) editSender(ctx context.Context, scope *ent.Scoped, row *ent.Int
 		}
 	}
 
-	return connectionID, nil
+	return senderConnection(cfg), nil
 }
 
 func saveNewSender(ctx context.Context, ts *ent.Scoped, create *ent.IntegrationScopedCreate) (*ent.Integration, error) {
@@ -1015,19 +1012,62 @@ func saveNewSender(ctx context.Context, ts *ent.Scoped, create *ent.IntegrationS
 	return row, nil
 }
 
-// refuseSecondSender refuses a sender on an account that already has one, when its Provider takes
-// one sender per account (the account is the sender, ADR 0319): the account of a Provider with one is
-// written with its sender, and no other is added to it. except is the sender that is being moved.
-func (m *Module) refuseSecondSender(ctx context.Context, s *ent.Scoped, use providercatalog.SenderUse, connectionID *int64, except int64) error {
-	if connectionID == nil || use.Setup.SendersPerAccount != providercatalog.SendersOne {
+// refuseSenderOn refuses a sender on an account that takes none, by the rule the read of the
+// Connection answers by: one that is created, or moved there (except is its id, 0 for a new one). A
+// sender of a Built-in provider has no account. That the Provider is available is SenderUse's
+// refusal, which comes first.
+func (m *Module) refuseSenderOn(ctx context.Context, s *ent.Scoped, use providercatalog.SenderUse, connectionID *int64, except int64) error {
+	if connectionID == nil {
 		return nil
 	}
-	taken, err := s.Integration().Query().Where(integration.ConnectionIDEQ(*connectionID), integration.IDNEQ(except)).Exist(ctx)
+	row, err := m.connections.Get(ctx, s, *connectionID)
 	if err != nil {
 		return err
 	}
-	if taken {
-		return refuse(validation.Nested(fieldname.Config, fieldname.ConnectionID), i18n.ErrorsIntegrationAccountHasSender, map[string]any{providerKey: use.DisplayName})
+	taken, err := hasSender(ctx, s, *connectionID, except)
+	if err != nil {
+		return err
+	}
+	switch newsender.Of(newsender.Account{
+		ProviderAvailable: true,
+		Paused:            row.Paused,
+		OneSender:         use.Setup.SendersPerAccount == providercatalog.SendersOne,
+		HasSender:         taken,
+	}) {
+	case newsender.Paused:
+		return errAccountPaused
+	case newsender.HasSender:
+		return accountHasSender(use)
+	// SenderUse has refused a Provider that is not available.
+	case newsender.None, newsender.ProviderUnavailable:
 	}
 	return nil
+}
+
+// refuseMovedSender is refuseSenderOn for an edit of row whose config names another account. One
+// that leaves the sender on its account is not refused, also when that account is paused.
+func (m *Module) refuseMovedSender(ctx context.Context, s *ent.Scoped, row *ent.Integration, cfg *ConfigInput) error {
+	connectionID := senderConnection(cfg)
+	if !movesTo(row, connectionID) {
+		return nil
+	}
+	use, err := m.providerCatalog.SenderUse(ctx, cfg.Generic.ProviderID, row.Channel)
+	if err != nil {
+		return err
+	}
+	return m.refuseSenderOn(ctx, s, use, connectionID, row.ID)
+}
+
+// movesTo reports whether naming connectionID, nil for none, moves row to another account.
+func movesTo(row *ent.Integration, connectionID *int64) bool {
+	return connectionID != nil && (row.ConnectionID == nil || *row.ConnectionID != *connectionID)
+}
+
+// hasSender reports whether the account has a sender other than except.
+func hasSender(ctx context.Context, s *ent.Scoped, connectionID, except int64) (bool, error) {
+	return s.Integration().Query().Where(integration.ConnectionIDEQ(connectionID), integration.IDNEQ(except)).Exist(ctx)
+}
+
+func accountHasSender(use providercatalog.SenderUse) error {
+	return refuse(validation.Nested(fieldname.Config, fieldname.ConnectionID), i18n.ErrorsIntegrationAccountHasSender, map[string]any{providerKey: use.DisplayName})
 }

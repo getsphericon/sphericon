@@ -5,6 +5,9 @@ build: [3561, 3564, 3565, 3566, 3567, 3568, 3569, 3570, 3571]
 
 # Every Add has an address, and a search param never picks the screen
 
+> **Amended by [[0422-every-outside-service-that-does-not-send-is-an-integration]]:** `data-sources/platforms/$platform` and `ad-platforms`
+> become `integrations/$providerId`, and a Connection there is a page, not a dialog.
+
 > **Amended by [[0372-a-modal-form-with-unsaved-edits-asks-before-it-closes]]:** closing a dialog that
 > holds unsaved edits asks first.
 
@@ -75,6 +78,9 @@ How such a dialog behaves:
 A list with such a dialog has a parent route that draws it and its `<Outlet />`, and does not wrap the
 sibling pages (`data-sources/website`).
 
-Two places still break the rule on search params and are designed on their own, with the dialogs that
-open an existing record: `inputId` and `connectionId` on `platforms/$platform`, and `tab` on the Staff
-console's Workspace page.
+One place still breaks the rule on search params and is designed on its own, with the dialogs that
+open an existing record: `tab` on the Staff console's Workspace page.
+
+A dialog of an existing record on a platform's page, an Event source input's or a store
+Connection's, is a child route of that page too. An id that is not of the platform says so in the
+dialog, and closing gives the focus back to the record's row.

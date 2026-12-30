@@ -230,7 +230,8 @@ func (h *ExternalSecurityHandler) organizationToken(ctx context.Context, raw str
 				return ctx, err
 			}
 			token := got.Token
-			return context.WithValue(ctx, organizationTokenAuthKey, &OrganizationTokenAuth{
+			marked := events.WithChangeSource(ctx, events.TokenSource(got.Actor.Credential.Kind, token.ID))
+			return context.WithValue(marked, organizationTokenAuthKey, &OrganizationTokenAuth{
 				TokenID: token.ID,
 				// What an operation of an Organization may do is the token's scopes' to say: its caller
 				// stands where an Organization Owner does.
@@ -376,6 +377,9 @@ func (h *ExternalSecurityHandler) authenticate(ctx context.Context, raw string) 
 		// events its writes publish carry the mark, and the Contact write reads it from ctx.
 		ctx = events.SendLocked(ctx)
 	}
+	// The events the request publishes say which kind of credential made the change (ADR 0421), and name the
+	// Workspace's API token alone, whose changes a Webhook endpoint may leave out (ADR 0420).
+	ctx = events.WithChangeSource(ctx, events.TokenSource(got.Actor.Credential.Kind, token.ID))
 	return WithTokenAuth(ctx, auth), nil
 }
 

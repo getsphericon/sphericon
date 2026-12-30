@@ -4,6 +4,8 @@ import { AnchorLink } from '../../components/RouterLink.tsx'
 import { StatusIndicator } from '../../components/StatusIndicator.tsx'
 import type {
   SiteOnsiteFormFormat,
+  SiteOnsiteFormPriority,
+  SiteOnsiteFormPurpose,
   SiteOnsiteFormStatus,
 } from '../../generated/site-orval/models.ts'
 import { Route as formsRoute } from '../../routes/workspaces/$workspaceId/onsite-forms.tsx'
@@ -13,7 +15,7 @@ export function FormsTrail({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
   return (
     <AnchorLink to={formsRoute.to} params={{ workspaceId }}>
-      {t(($) => $.nav.onsiteForms)}
+      {t(($) => $.nav.onsite)}
     </AnchorLink>
   )
 }
@@ -27,6 +29,25 @@ export function FormFormat({ format }: { format: SiteOnsiteFormFormat }) {
     embedded: t(($) => $.onsiteForms.formatEmbedded),
   }
   return labels[format]
+}
+
+export function FormPurpose({ purpose }: { purpose: SiteOnsiteFormPurpose }) {
+  const { t } = useTranslation()
+  const labels = {
+    capture: t(($) => $.onsiteForms.kindForm),
+    notice: t(($) => $.onsiteForms.kindBanner),
+  }
+  return labels[purpose]
+}
+
+export function FormPriority({ priority }: { priority: SiteOnsiteFormPriority }) {
+  const { t } = useTranslation()
+  const labels = {
+    high: t(($) => $.onsiteForms.display.high),
+    normal: t(($) => $.onsiteForms.display.normal),
+    low: t(($) => $.onsiteForms.display.low),
+  }
+  return labels[priority]
 }
 
 const STATUS_TYPES = {

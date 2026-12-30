@@ -58,6 +58,9 @@ model CreateWebhookInput {
 
   /** Whether the endpoint receives deliveries (default true) */
   enabled?: boolean;
+
+  /** The API tokens whose changes the endpoint leaves out, by id: an Event a request with one of them publishes is not sent here, whatever the Event selections. What the app does later in answer, such as an Action of a Rule or a Step of an Automation, and what a background job finishes is sent. What the change does at once is part of it: an Enrollment that an opt-out ends is not sent. Empty by default, which leaves nothing out. Each is an API token of this Workspace that is not revoked: not a Personal token, an Agent connection or an Organization token. */
+  excludedApiTokenIds?: EntityId[];
 }
 
 /** Request body for updating a webhook endpoint */
@@ -69,8 +72,11 @@ model UpdateWebhookInput {
   /** Event selections. An empty filter receives all ordinary live Workspace Events. Operational Events always require explicit selection. */
   eventTypes?: WebhookEventSelectionInput[];
 
-  /** Whether the endpoint receives deliveries */
+  /** Whether the endpoint receives deliveries. Those queued before it is turned off wait, and go out once it is turned on, the oldest first, unless they are more than 72 hours old. Events that happen while it is off are not sent later. */
   enabled?: boolean;
+
+  /** The API tokens whose changes the endpoint leaves out, by id: an Event a request with one of them publishes is not sent here, whatever the Event selections. What the app does later in answer, such as an Action of a Rule or a Step of an Automation, and what a background job finishes is sent. What the change does at once is part of it: an Enrollment that an opt-out ends is not sent. The list replaces the current one, and an empty list leaves nothing out. A token added is an API token of this Workspace that is not revoked: not a Personal token, an Agent connection or an Organization token. A revoked one already in the list may stay. */
+  excludedApiTokenIds?: EntityId[];
 }
 
 /** Request body for sending a sample event to a webhook endpoint */
@@ -82,16 +88,8 @@ model TestWebhookInput {
   eventType: WebhookEventSelectionInput;
 }
 
-/**
- * Why a delivery to a webhook endpoint failed. A closed set: `timeout` (no answer in
- * time), `blocked_address` (the URL names an address this instance does not permit),
- * `http_status` (a non-2xx answer, see `status`), `dns` (the host name did not resolve),
- * `connection_refused` (nothing accepts connections on the port), `connection_reset` (the
- * connection was reset or closed before an answer), `tls` (the handshake failed or the
- * certificate was not accepted), `protocol` (the answer is not HTTP) and `network` (any
- * other transport failure).
- */
-enum WebhookErrorKind {
+/** Why a request to a third party failed, whatever it was made for. */
+enum CallFailureKind {
   timeout: "timeout",
   blocked_address: "blocked_address",
   http_status: "http_status",
@@ -101,6 +99,22 @@ enum WebhookErrorKind {
   tls: "tls",
   protocol: "protocol",
   network: "network",
+}
+
+/**
+ * Why a delivery to a webhook endpoint failed. A closed set: `timeout` (no answer in
+ * time), `blocked_address` (the URL names an address this instance does not permit),
+ * `http_status` (a non-2xx answer, see `status`), `dns` (the host name did not resolve),
+ * `connection_refused` (nothing accepts connections on the port), `connection_reset` (the
+ * connection was reset or closed before an answer), `tls` (the handshake failed or the
+ * certificate was not accepted), `protocol` (the answer is not HTTP), `network` (any
+ * other transport failure) and `expired` (no request was made: the delivery had waited for
+ * 72 hours, for example while its endpoint was disabled, and was given up; it can be
+ * redelivered).
+ */
+enum WebhookErrorKind {
+  ...CallFailureKind,
+  expired: "expired",
 }
 
 /**

@@ -3,6 +3,8 @@ import { beforeEach, expect, test } from 'vitest'
 import type { Permission } from '../generated/site-orval/models.ts'
 import { getSiteWorkspacesListMockHandler } from '../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as websiteRoute } from '../routes/workspaces/$workspaceId/settings/data-sources_/website.tsx'
+import { Route as integrationRoute } from '../routes/workspaces/$workspaceId/settings/integrations_/$providerId.tsx'
+import { Route as connectionRoute } from '../routes/workspaces/$workspaceId/settings/integrations_/$providerId_/connections/$connectionId.tsx'
 import { Route as teamRoute } from '../routes/workspaces/$workspaceId/settings/team.tsx'
 import { expectAccessible } from '../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../test/payloads.ts'
@@ -51,6 +53,27 @@ test('Website highlights Data sources in Settings', async () => {
     .toHaveAttribute('aria-current', 'page')
 })
 
+test.each([
+  {
+    page: 'the page of a service',
+    mount: routeMount(integrationRoute, { workspaceId: '1', providerId: 'fixture-commerce' }),
+  },
+  {
+    page: 'a Connection of it',
+    mount: routeMount(connectionRoute, {
+      workspaceId: '1',
+      providerId: 'fixture-commerce',
+      connectionId: '8',
+    }),
+  },
+])('$page highlights Integrations in Settings', async ({ mount }) => {
+  const { screen } = await renderWithRouter(<SettingsNavbar workspaceId="1" />, mount)
+
+  await expect
+    .element(screen.getByRole('link', { name: 'Integrations', exact: true }))
+    .toHaveAttribute('aria-current', 'page')
+})
+
 test('General is not current on a page under settings', async () => {
   const { screen } = await renderWithRouter(
     <SettingsNavbar workspaceId="1" />,
@@ -82,4 +105,34 @@ test('without their Permissions the Audit log and Webhooks are not offered, Priv
   await expect
     .element(screen.getByRole('link', { name: 'Privacy and consent', exact: true }))
     .toBeInTheDocument()
+})
+
+test('the pages are under their headings in the order of the menu', async () => {
+  const { screen } = await renderWithRouter(
+    <SettingsNavbar workspaceId="1" />,
+    routeMount(teamRoute, { workspaceId: '1' }),
+  )
+
+  await expect.element(screen.getByRole('link', { name: 'Audit log' })).toBeVisible()
+  const under = (heading: string) =>
+    screen
+      .getByRole('region', { name: heading })
+      .getByRole('link')
+      .elements()
+      .map((link) => link.textContent)
+  expect(under('Workspace')).toEqual([
+    'General',
+    'Team',
+    'Security',
+    'Privacy and consent',
+    'Audit log',
+  ])
+  expect(under('Sending')).toEqual(['Sending providers', 'Domains', 'Sending rules', 'Topics'])
+  expect(under('Connect')).toEqual([
+    'Data sources',
+    'Integrations',
+    'AI agents',
+    'API access',
+    'Webhooks',
+  ])
 })

@@ -40,6 +40,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
+	"github.com/getsphericon/sphericon/internal/domain/insights/warehousefeeds"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
@@ -60,6 +61,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingrules"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/connectionstatus"
 	"github.com/getsphericon/sphericon/internal/domain/sending/syncedrecords"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/events/eventlogpage"
@@ -123,6 +125,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
 	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/warehousefeedstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptoutcome"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
@@ -542,16 +545,19 @@ type Converter interface {
 	// goverter:autoMap Connection
 	// goverter:map Connection.ProviderID ProviderID
 	// goverter:map . Standing | connectionStanding
-	// goverter:map . NeedsAttention | connectionNeedsAttention
 	// goverter:map . ProviderLimit | connectionProviderLimit
 	ConnectionToResource(source connections.Account) externalapi.ConnectionResource
 	// goverter:map AccountBalance | connectionAccountBalance
 	// goverter:map Issue | optCheckIssue
+	// goverter:map Setting | optNonEmpty
 	ConnectionCheckReport(source connections.CheckReport) *externalapi.ConnectionCheck
 	// goverter:map Issue | optCheckIssue
 	ConnectionSenderCheckToResource(source connections.SenderCheck) externalapi.ConnectionSenderCheck
 	// goverter:map Issue | optCheckIssue
 	// goverter:map HookState | optHookState
+	// goverter:map ForeignTables | optForeignTables
+	// goverter:map MissingRights | optMissingRights
+	// goverter:map Setting | optNonEmpty
 	ConnectionFeatureCheckToResource(source connections.FeatureCheck) externalapi.ConnectionFeatureCheck
 	// goverter:enum:transform value
 	ConnectionCheckStateToResource(source connections.CheckState) externalapi.ConnectionCheckState
@@ -589,6 +595,26 @@ type Converter interface {
 	// goverter:enum:transform value
 	SyncRunErrorCodeToResource(source syncrun.ErrorCode) externalapi.SyncRunErrorCode
 	// goverter:enum:transform value
+	WarehouseFeedIntervalToResource(source warehousefeedstate.Interval) externalapi.WarehouseFeedInterval
+	// goverter:enum:transform value
+	WarehouseFeedTableNameToResource(source warehousefeedstate.Table) externalapi.WarehouseFeedTableName
+	// goverter:enum:transform value
+	// goverter:enum:map LoadClosing WarehouseFeedLoadStateAgain
+	// goverter:enum:map LoadSwapping WarehouseFeedLoadStateAgain
+	WarehouseFeedLoadStateToResource(source warehousefeedstate.LoadState) externalapi.WarehouseFeedLoadState
+	// goverter:enum:transform value
+	WarehouseFeedStartOverReasonToResource(source warehousefeedstate.StartOverReason) externalapi.WarehouseFeedStartOverReason
+	// goverter:map TableName Name
+	// goverter:map LoadState State
+	// goverter:map StartOverReason | nilStartOverReason
+	// goverter:map LastLoadedAt | nilTimestamp
+	// goverter:map . NextLoadAt | nextLoadAt
+	// goverter:map StoppedAt | nilTimestamp
+	// goverter:map ErrorCode Error | nilSyncRunErrorCode
+	WarehouseFeedTableToResource(source *ent.WarehouseFeedTable) externalapi.WarehouseFeedTable
+	// goverter:map Paused State | warehouseFeedState
+	WarehouseFeedToResource(source warehousefeeds.Feed) externalapi.WarehouseFeedSettings
+	// goverter:enum:transform value
 	SyncRunActionToResource(source syncrun.Action) externalapi.SyncRunAction
 	// goverter:enum:transform value
 	SyncRunSkipReasonToResource(source syncrun.SkipReason) externalapi.SyncRunSkipReason
@@ -600,12 +626,16 @@ type Converter interface {
 	// goverter:map ConflictAcknowledgedAt AcknowledgedAt | optTimestamp
 	// goverter:map ConflictAcknowledgedBy AcknowledgedBy | optEntityID
 	BusinessEventDeliveryToResource(source *ent.BusinessEventDelivery) externalapi.BusinessEventDeliveryResource
+	// An operation that left nothing out has no leftOut.
+	// goverter:useEmptyOnNil:slice no
 	// goverter:map PropertiesAsOf PropertiesAsOf | optTimestamp
 	BusinessOperationToResource(source businesseventprocessing.Operation) externalapi.BusinessOperation
 	// goverter:enum:transform value
 	BusinessOperationKindToResource(source businesseventprocessing.OperationKind) externalapi.BusinessOperationKind
 	// goverter:enum:transform value
 	BusinessOperationOutcomeToResource(source businesseventprocessing.OperationOutcome) externalapi.BusinessOperationOutcome
+	// goverter:enum:transform value
+	BusinessOperationLeftOutToResource(source businesseventprocessing.LeftOut) externalapi.BusinessOperationLeftOut
 	// goverter:enum:transform value
 	BusinessEventDeliveryOutcomeToResource(source businesseventprocessing.State) externalapi.BusinessEventDeliveryOutcome
 	BusinessEventDeliveriesToResources(source []*ent.BusinessEventDelivery) []externalapi.BusinessEventDeliveryResource
@@ -1563,10 +1593,12 @@ type Converter interface {
 
 	// The signing secret is deliberately never part of an /api response; the failure state
 	// is derived from the failure columns and a nil event filter renders as an empty list.
-	// goverter:map . Failure | webhookFailure
-	// goverter:map . Enabled | github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints:IsEnabled
-	// goverter:map EventTypes EventTypes | webhookSelections
-	WebhookToResource(source *ent.WebhookEndpoint) (externalapi.WebhookResource, error)
+	// goverter:autoMap WebhookEndpoint
+	// goverter:map WebhookEndpoint Failure | webhookFailure
+	// goverter:map WebhookEndpoint Enabled | github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints:IsEnabled
+	// goverter:map WebhookEndpoint EventTypes | webhookSelections
+	// goverter:map WaitingDeliveries WaitingDeliveries | optInt32
+	WebhookToResource(source webhookendpoints.Endpoint) (externalapi.WebhookResource, error)
 
 	// The View carries the row, the DNS records its owner publishes and the envelopes its checks
 	// read. The private key is never exposed.
@@ -1847,6 +1879,8 @@ type Converter interface {
 	// goverter:enum:transform value
 	ProviderLimitWarningToResource(source providerlimit.Warning) externalapi.ProviderLimitWarning
 	// goverter:enum:transform value
+	ConnectionStatusToResource(source connectionstatus.Status) externalapi.ConnectionStatus
+	// goverter:enum:transform value
 	ConnectionStandingWarningToResource(source providerlimit.StandingWarning) externalapi.ConnectionStandingWarning
 	// goverter:enum:transform value
 	RuleActionStatusToResource(source ruleaction.Outcome) externalapi.RuleActionStatus
@@ -1970,9 +2004,6 @@ func durationSeconds(d *time.Duration) externalapi.NilInt64 {
 func connectionProviderLimit(c Converter, v connections.Account) externalapi.ProviderLimitStatus {
 	return c.ProviderLimitToStatus(providerlimit.StatusOf(v.Connection, v.Sent24h))
 }
-
-// connectionNeedsAttention says a Member should look at the account (ADR 0305).
-func connectionNeedsAttention(v connections.Account) bool { return v.Standing().NeedsAttention() }
 
 // connectionStanding is what the provider says about a Connection's account (ADR 0327).
 func connectionStanding(c Converter, v connections.Account) externalapi.ConnectionStanding {
@@ -3358,6 +3389,24 @@ func previewWhatsApp(c Converter, in *outboundmessages.PreviewWhatsAppMessage) e
 // optCheckIssue is the issue a check found, absent for none.
 func optCheckIssue(c Converter, issue connections.CheckIssue) externalapi.OptConnectionCheckIssue {
 	return convert.OptVia[externalapi.OptConnectionCheckIssue](lo.EmptyableToPtr(issue), c.ConnectionCheckIssueToResource)
+}
+
+// optForeignTables is absent for a feature that is no Warehouse feed, and for a feed with a place of its own.
+func optForeignTables(c Converter, tables []warehousefeedstate.Table) []externalapi.WarehouseFeedTableName {
+	if len(tables) == 0 {
+		return nil
+	}
+	return lo.Map(tables, func(table warehousefeedstate.Table, _ int) externalapi.WarehouseFeedTableName {
+		return c.WarehouseFeedTableNameToResource(table)
+	})
+}
+
+// optMissingRights is absent for a feature whose account lacks no right that is known by name.
+func optMissingRights(rights []string) []string {
+	if len(rights) == 0 {
+		return nil
+	}
+	return rights
 }
 
 // optHookState is the state of a feature's delivery callbacks, absent for a feature without them.

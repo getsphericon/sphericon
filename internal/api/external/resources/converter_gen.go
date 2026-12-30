@@ -21,6 +21,7 @@ import (
 	invitations "github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	organizationpeople "github.com/getsphericon/sphericon/internal/domain/identity/organizationpeople"
 	auditlog "github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
+	warehousefeeds "github.com/getsphericon/sphericon/internal/domain/insights/warehousefeeds"
 	automations "github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	broadcasts "github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	liveuse "github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
@@ -44,6 +45,7 @@ import (
 	sendingrules "github.com/getsphericon/sphericon/internal/domain/sending/sendingrules"
 	sendingwindow "github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
 	accountcheck "github.com/getsphericon/sphericon/internal/domain/sending/stateless/accountcheck"
+	connectionstatus "github.com/getsphericon/sphericon/internal/domain/sending/stateless/connectionstatus"
 	syncedrecords "github.com/getsphericon/sphericon/internal/domain/sending/syncedrecords"
 	trackingdomains "github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	eventlogpage "github.com/getsphericon/sphericon/internal/infra/events/eventlogpage"
@@ -65,6 +67,7 @@ import (
 	segmentuses "github.com/getsphericon/sphericon/internal/usecase/segmentuses"
 	teammembers "github.com/getsphericon/sphericon/internal/usecase/teammembers"
 	workspaceview "github.com/getsphericon/sphericon/internal/usecase/workspaceview"
+	apiversion "github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
 	auditaction "github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	authorkind "github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
 	automationstep "github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
@@ -105,6 +108,7 @@ import (
 	trackingdecision "github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
 	trackinghost "github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
 	unsubscribevia "github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
+	warehousefeedstate "github.com/getsphericon/sphericon/internal/vocabulary/warehousefeedstate"
 	webhookattemptorigin "github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptorigin"
 	webhookattemptoutcome "github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptoutcome"
 	webhookdisabled "github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
@@ -593,6 +597,10 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 		externalapiAttentionKind = external.AttentionKindSendingDomainNotBulkReady
 	case needsattentionreport.KindSendingDomainVerificationLost:
 		externalapiAttentionKind = external.AttentionKindSendingDomainVerificationLost
+	case needsattentionreport.KindWarehouseFeedFailing:
+		externalapiAttentionKind = external.AttentionKindWarehouseFeedFailing
+	case needsattentionreport.KindWebhookDeliveriesLate:
+		externalapiAttentionKind = external.AttentionKindWebhookDeliveriesLate
 	case needsattentionreport.KindWebhookDisabled:
 		externalapiAttentionKind = external.AttentionKindWebhookDisabled
 	default:
@@ -913,6 +921,18 @@ func (c *ConverterImpl) AuditAction(source auditaction.Action) external.AuditAct
 		externalapiAuditAction = external.AuditActionUserSecondFactorReset
 	case auditaction.UserSignOutEverywhere:
 		externalapiAuditAction = external.AuditActionUserSignOutEverywhere
+	case auditaction.WarehouseFeedEnable:
+		externalapiAuditAction = external.AuditActionWarehouseFeedEnable
+	case auditaction.WarehouseFeedPause:
+		externalapiAuditAction = external.AuditActionWarehouseFeedPause
+	case auditaction.WarehouseFeedResume:
+		externalapiAuditAction = external.AuditActionWarehouseFeedResume
+	case auditaction.WarehouseFeedStartOver:
+		externalapiAuditAction = external.AuditActionWarehouseFeedStartOver
+	case auditaction.WarehouseFeedTurnOff:
+		externalapiAuditAction = external.AuditActionWarehouseFeedTurnOff
+	case auditaction.WarehouseFeedUpdate:
+		externalapiAuditAction = external.AuditActionWarehouseFeedUpdate
 	case auditaction.WebhookEndpointCreate:
 		externalapiAuditAction = external.AuditActionWebhookEndpointCreate
 	case auditaction.WebhookEndpointDelete:
@@ -1964,6 +1984,32 @@ func (c *ConverterImpl) BusinessOperationKindToResource(source businesseventproc
 	}
 	return externalapiBusinessOperationKind
 }
+func (c *ConverterImpl) BusinessOperationLeftOutToResource(source businesseventprocessing.LeftOut) external.BusinessOperationLeftOut {
+	var externalapiBusinessOperationLeftOut external.BusinessOperationLeftOut
+	switch source {
+	case businesseventprocessing.LeftOutAvatar:
+		externalapiBusinessOperationLeftOut = external.BusinessOperationLeftOutAvatar
+	case businesseventprocessing.LeftOutBirthday:
+		externalapiBusinessOperationLeftOut = external.BusinessOperationLeftOutBirthday
+	case businesseventprocessing.LeftOutCity:
+		externalapiBusinessOperationLeftOut = external.BusinessOperationLeftOutCity
+	case businesseventprocessing.LeftOutCountry:
+		externalapiBusinessOperationLeftOut = external.BusinessOperationLeftOutCountry
+	case businesseventprocessing.LeftOutFirstName:
+		externalapiBusinessOperationLeftOut = external.BusinessOperationLeftOutFirstName
+	case businesseventprocessing.LeftOutLastName:
+		externalapiBusinessOperationLeftOut = external.BusinessOperationLeftOutLastName
+	case businesseventprocessing.LeftOutLocale:
+		externalapiBusinessOperationLeftOut = external.BusinessOperationLeftOutLocale
+	case businesseventprocessing.LeftOutPhone:
+		externalapiBusinessOperationLeftOut = external.BusinessOperationLeftOutPhone
+	case businesseventprocessing.LeftOutTimeZone:
+		externalapiBusinessOperationLeftOut = external.BusinessOperationLeftOutTimeZone
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiBusinessOperationLeftOut
+}
 func (c *ConverterImpl) BusinessOperationOutcomeToResource(source businesseventprocessing.OperationOutcome) external.BusinessOperationOutcome {
 	var externalapiBusinessOperationOutcome external.BusinessOperationOutcome
 	switch source {
@@ -1992,6 +2038,12 @@ func (c *ConverterImpl) BusinessOperationToResource(source businesseventprocessi
 	externalapiBusinessOperation.Outcome = c.BusinessOperationOutcomeToResource(source.Outcome)
 	externalapiBusinessOperation.Reason = external.NewOptStringFromPtr(source.Reason)
 	externalapiBusinessOperation.PropertiesAsOf = optTimestamp(source.PropertiesAsOf)
+	if source.LeftOut != nil {
+		externalapiBusinessOperation.LeftOut = make([]external.BusinessOperationLeftOut, len(source.LeftOut))
+		for i := 0; i < len(source.LeftOut); i++ {
+			externalapiBusinessOperation.LeftOut[i] = c.BusinessOperationLeftOutToResource(source.LeftOut[i])
+		}
+	}
 	return externalapiBusinessOperation
 }
 func (c *ConverterImpl) CallbackSetupToResource(source messaging.CallbackSetup) external.CallbackSetup {
@@ -2318,6 +2370,7 @@ func (c *ConverterImpl) ConnectionCheckReport(source connections.CheckReport) *e
 	var externalapiConnectionCheck external.ConnectionCheck
 	externalapiConnectionCheck.Access = c.ConnectionCheckStateToResource(source.Access)
 	externalapiConnectionCheck.Issue = optCheckIssue(c, source.Issue)
+	externalapiConnectionCheck.Setting = optNonEmpty(source.Setting)
 	externalapiConnectionCheck.Permissions = make([]external.ConnectionPermissionCheck, len(source.Permissions))
 	for i := 0; i < len(source.Permissions); i++ {
 		externalapiConnectionCheck.Permissions[i] = c.connectionsPermissionCheckToExternalapiConnectionPermissionCheck(source.Permissions[i])
@@ -2379,7 +2432,10 @@ func (c *ConverterImpl) ConnectionFeatureCheckToResource(source accountcheck.Fea
 	externalapiConnectionFeatureCheck.Capability = c.ProviderCapabilityToResource(source.Capability)
 	externalapiConnectionFeatureCheck.Availability = c.ConnectionCheckStateToResource(source.Availability)
 	externalapiConnectionFeatureCheck.Issue = optCheckIssue(c, source.Issue)
+	externalapiConnectionFeatureCheck.Setting = optNonEmpty(source.Setting)
+	externalapiConnectionFeatureCheck.MissingRights = optMissingRights(source.MissingRights)
 	externalapiConnectionFeatureCheck.HookState = optHookState(c, source.HookState)
+	externalapiConnectionFeatureCheck.ForeignTables = optForeignTables(c, source.ForeignTables)
 	return externalapiConnectionFeatureCheck
 }
 func (c *ConverterImpl) ConnectionHookStateToResource(source accountcheck.HookState) external.ConnectionHookState {
@@ -2430,12 +2486,34 @@ func (c *ConverterImpl) ConnectionStandingWarningToResource(source providerlimit
 		externalapiConnectionStandingWarning = external.ConnectionStandingWarningProviderQuotaUnavailable
 	case providerlimit.WarningProviderSandbox:
 		externalapiConnectionStandingWarning = external.ConnectionStandingWarningProviderSandbox
+	case providerlimit.WarningProviderSilent:
+		externalapiConnectionStandingWarning = external.ConnectionStandingWarningProviderSilent
 	case providerlimit.WarningProviderStopped:
 		externalapiConnectionStandingWarning = external.ConnectionStandingWarningProviderStopped
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return externalapiConnectionStandingWarning
+}
+func (c *ConverterImpl) ConnectionStatusToResource(source connectionstatus.Status) external.ConnectionStatus {
+	var externalapiConnectionStatus external.ConnectionStatus
+	switch source {
+	case connectionstatus.NeedsAttention:
+		externalapiConnectionStatus = external.ConnectionStatusNeedsAttention
+	case connectionstatus.Paused:
+		externalapiConnectionStatus = external.ConnectionStatusPaused
+	case connectionstatus.ProviderRefused:
+		externalapiConnectionStatus = external.ConnectionStatusProviderRefused
+	case connectionstatus.ProviderStopped:
+		externalapiConnectionStatus = external.ConnectionStatusProviderStopped
+	case connectionstatus.SettingsUnusable:
+		externalapiConnectionStatus = external.ConnectionStatusSettingsUnusable
+	case connectionstatus.Working:
+		externalapiConnectionStatus = external.ConnectionStatusWorking
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiConnectionStatus
 }
 func (c *ConverterImpl) ConnectionToResource(source connections.Account) external.ConnectionResource {
 	var externalapiConnectionResource external.ConnectionResource
@@ -2514,7 +2592,7 @@ func (c *ConverterImpl) ConnectionToResource(source connections.Account) externa
 	externalapiConnectionResource.MaxPerDay = nilInt32(pInt2)
 	externalapiConnectionResource.ProviderLimit = connectionProviderLimit(c, source)
 	externalapiConnectionResource.Standing = connectionStanding(c, source)
-	externalapiConnectionResource.NeedsAttention = connectionNeedsAttention(source)
+	externalapiConnectionResource.Status = c.ConnectionStatusToResource(source.Status)
 	var pInt642 *int64
 	if source.Connection != nil {
 		pInt642 = &source.Connection.Revision
@@ -4665,6 +4743,8 @@ func (c *ConverterImpl) ProviderCapabilityToResource(source providercatalog.Capa
 		externalapiProviderCapability = external.ProviderCapabilitySMSSend
 	case providercatalog.CapabilityTelegramBot:
 		externalapiProviderCapability = external.ProviderCapabilityTelegramBot
+	case providercatalog.CapabilityWarehouseFeed:
+		externalapiProviderCapability = external.ProviderCapabilityWarehouseFeed
 	case providercatalog.CapabilityWhatsAppSend:
 		externalapiProviderCapability = external.ProviderCapabilityWhatsappSend
 	default:
@@ -6020,6 +6100,8 @@ func (c *ConverterImpl) SyncRunErrorCodeToResource(source syncrun.ErrorCode) ext
 	switch source {
 	case syncrun.AuthorizationRejected:
 		externalapiSyncRunErrorCode = external.SyncRunErrorCodeAuthorizationRejected
+	case syncrun.ForeignTables:
+		externalapiSyncRunErrorCode = external.SyncRunErrorCodeForeignTables
 	case syncrun.PermissionDenied:
 		externalapiSyncRunErrorCode = external.SyncRunErrorCodePermissionDenied
 	case syncrun.RecordsRejected:
@@ -6046,6 +6128,8 @@ func (c *ConverterImpl) SyncRunKindToResource(source syncrun.Kind) external.Sync
 		externalapiSyncRunKind = external.SyncRunKindImport
 	case syncrun.Reconciliation:
 		externalapiSyncRunKind = external.SyncRunKindReconciliation
+	case syncrun.WarehouseFeed:
+		externalapiSyncRunKind = external.SyncRunKindWarehouseFeed
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -6676,6 +6760,106 @@ func (c *ConverterImpl) WaitUntilWentOnToResource(source automationstep.WentOn) 
 	}
 	return externalapiWaitUntilWentOn
 }
+func (c *ConverterImpl) WarehouseFeedIntervalToResource(source warehousefeedstate.Interval) external.WarehouseFeedInterval {
+	var externalapiWarehouseFeedInterval external.WarehouseFeedInterval
+	switch source {
+	case warehousefeedstate.Every12Hours:
+		externalapiWarehouseFeedInterval = external.WarehouseFeedInterval12h
+	case warehousefeedstate.Every24Hours:
+		externalapiWarehouseFeedInterval = external.WarehouseFeedInterval24h
+	case warehousefeedstate.Every30Minutes:
+		externalapiWarehouseFeedInterval = external.WarehouseFeedInterval30m
+	case warehousefeedstate.Every3Hours:
+		externalapiWarehouseFeedInterval = external.WarehouseFeedInterval3h
+	case warehousefeedstate.Every6Hours:
+		externalapiWarehouseFeedInterval = external.WarehouseFeedInterval6h
+	case warehousefeedstate.EveryHour:
+		externalapiWarehouseFeedInterval = external.WarehouseFeedInterval1h
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiWarehouseFeedInterval
+}
+func (c *ConverterImpl) WarehouseFeedLoadStateToResource(source warehousefeedstate.LoadState) external.WarehouseFeedLoadState {
+	var externalapiWarehouseFeedLoadState external.WarehouseFeedLoadState
+	switch source {
+	case warehousefeedstate.LoadAgain:
+		externalapiWarehouseFeedLoadState = external.WarehouseFeedLoadStateAgain
+	case warehousefeedstate.LoadClosing:
+		externalapiWarehouseFeedLoadState = external.WarehouseFeedLoadStateAgain
+	case warehousefeedstate.LoadFirst:
+		externalapiWarehouseFeedLoadState = external.WarehouseFeedLoadStateFirst
+	case warehousefeedstate.LoadFollowing:
+		externalapiWarehouseFeedLoadState = external.WarehouseFeedLoadStateFollowing
+	case warehousefeedstate.LoadSwapping:
+		externalapiWarehouseFeedLoadState = external.WarehouseFeedLoadStateAgain
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiWarehouseFeedLoadState
+}
+func (c *ConverterImpl) WarehouseFeedStartOverReasonToResource(source warehousefeedstate.StartOverReason) external.WarehouseFeedStartOverReason {
+	var externalapiWarehouseFeedStartOverReason external.WarehouseFeedStartOverReason
+	switch source {
+	case warehousefeedstate.ByHand:
+		externalapiWarehouseFeedStartOverReason = external.WarehouseFeedStartOverReasonByHand
+	case warehousefeedstate.DatabaseMoved:
+		externalapiWarehouseFeedStartOverReason = external.WarehouseFeedStartOverReasonDatabaseMoved
+	case warehousefeedstate.StoodStill:
+		externalapiWarehouseFeedStartOverReason = external.WarehouseFeedStartOverReasonStoodStill
+	case warehousefeedstate.TableMissing:
+		externalapiWarehouseFeedStartOverReason = external.WarehouseFeedStartOverReasonTableMissing
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiWarehouseFeedStartOverReason
+}
+func (c *ConverterImpl) WarehouseFeedTableNameToResource(source warehousefeedstate.Table) external.WarehouseFeedTableName {
+	var externalapiWarehouseFeedTableName external.WarehouseFeedTableName
+	switch source {
+	case warehousefeedstate.Automations:
+		externalapiWarehouseFeedTableName = external.WarehouseFeedTableNameAutomations
+	case warehousefeedstate.Broadcasts:
+		externalapiWarehouseFeedTableName = external.WarehouseFeedTableNameBroadcasts
+	case warehousefeedstate.Contacts:
+		externalapiWarehouseFeedTableName = external.WarehouseFeedTableNameContacts
+	case warehousefeedstate.Events:
+		externalapiWarehouseFeedTableName = external.WarehouseFeedTableNameEvents
+	case warehousefeedstate.OrderMovements:
+		externalapiWarehouseFeedTableName = external.WarehouseFeedTableNameOrderMovements
+	case warehousefeedstate.Orders:
+		externalapiWarehouseFeedTableName = external.WarehouseFeedTableNameOrders
+	case warehousefeedstate.Tags:
+		externalapiWarehouseFeedTableName = external.WarehouseFeedTableNameTags
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiWarehouseFeedTableName
+}
+func (c *ConverterImpl) WarehouseFeedTableToResource(source *ent.WarehouseFeedTable) external.WarehouseFeedTable {
+	var externalapiWarehouseFeedTable external.WarehouseFeedTable
+	if source != nil {
+		externalapiWarehouseFeedTable.Name = c.WarehouseFeedTableNameToResource((*source).TableName)
+		externalapiWarehouseFeedTable.State = c.WarehouseFeedLoadStateToResource((*source).LoadState)
+		externalapiWarehouseFeedTable.StartOverReason = nilStartOverReason(c, (*source).StartOverReason)
+		externalapiWarehouseFeedTable.LastLoadedAt = nilTimestamp((*source).LastLoadedAt)
+		externalapiWarehouseFeedTable.NextLoadAt = nextLoadAt(source)
+		externalapiWarehouseFeedTable.Error = nilSyncRunErrorCode(c, (*source).ErrorCode)
+		externalapiWarehouseFeedTable.StoppedAt = nilTimestamp((*source).StoppedAt)
+	}
+	return externalapiWarehouseFeedTable
+}
+func (c *ConverterImpl) WarehouseFeedToResource(source warehousefeeds.Feed) external.WarehouseFeedSettings {
+	var externalapiWarehouseFeedSettings external.WarehouseFeedSettings
+	externalapiWarehouseFeedSettings.State = warehouseFeedState(source.Paused)
+	externalapiWarehouseFeedSettings.Loading = source.Loading
+	externalapiWarehouseFeedSettings.Interval = c.WarehouseFeedIntervalToResource(source.Interval)
+	externalapiWarehouseFeedSettings.Tables = make([]external.WarehouseFeedTable, len(source.Tables))
+	for i := 0; i < len(source.Tables); i++ {
+		externalapiWarehouseFeedSettings.Tables[i] = c.WarehouseFeedTableToResource(source.Tables[i])
+	}
+	return externalapiWarehouseFeedSettings
+}
 func (c *ConverterImpl) WebhookAttemptOriginToResource(source webhookattemptorigin.Origin) external.WebhookAttemptOrigin {
 	var externalapiWebhookAttemptOrigin external.WebhookAttemptOrigin
 	switch source {
@@ -6765,6 +6949,8 @@ func (c *ConverterImpl) WebhookErrorKindToResource(source webhookerror.Kind) ext
 		externalapiWebhookErrorKind = external.WebhookErrorKindConnectionReset
 	case webhookerror.DNS:
 		externalapiWebhookErrorKind = external.WebhookErrorKindDNS
+	case webhookerror.Expired:
+		externalapiWebhookErrorKind = external.WebhookErrorKindExpired
 	case webhookerror.HTTPStatus:
 		externalapiWebhookErrorKind = external.WebhookErrorKindHTTPStatus
 	case webhookerror.Network:
@@ -6801,25 +6987,69 @@ func (c *ConverterImpl) WebhookTestResultToResource(source webhookendpoints.Test
 	externalapiWebhookTestResult.Kind = optWebhookErrorKindOf(c, source.Kind)
 	return externalapiWebhookTestResult
 }
-func (c *ConverterImpl) WebhookToResource(source *ent.WebhookEndpoint) (external.WebhookResource, error) {
+func (c *ConverterImpl) WebhookToResource(source webhookendpoints.Endpoint) (external.WebhookResource, error) {
 	var externalapiWebhookResource external.WebhookResource
-	if source != nil {
-		externalapiWebhookResource.ID = EntityID((*source).ID)
-		externalapiWebhookResource.URL = (*source).URL
-		externalapiWebhookEventSelectionList, err := webhookSelections(c, (*source).EventTypes)
-		if err != nil {
-			return externalapiWebhookResource, err
-		}
-		externalapiWebhookResource.EventTypes = externalapiWebhookEventSelectionList
-		externalapiWebhookResource.Enabled = webhookendpoints.IsEnabled(source)
-		externalapiWebhookResource.APIVersion = external.PinnedAPIVersion((*source).APIVersion)
-		externalapiWebhookResource.DisabledAt = optTimestamp((*source).DisabledAt)
-		externalapiWebhookResource.DisabledReason = optWebhookDisabledReason(c, (*source).DisabledReason)
-		externalapiWebhookResource.Failure = webhookFailure(c, source)
-		externalapiWebhookResource.Revision = revision((*source).Revision)
-		externalapiWebhookResource.CreatedAt = timestamp((*source).CreatedAt)
-		externalapiWebhookResource.UpdatedAt = timestamp((*source).UpdatedAt)
+	var pInt64 *int64
+	if source.WebhookEndpoint != nil {
+		pInt64 = &source.WebhookEndpoint.ID
 	}
+	if pInt64 != nil {
+		externalapiWebhookResource.ID = EntityID(*pInt64)
+	}
+	var pString *string
+	if source.WebhookEndpoint != nil {
+		pString = &source.WebhookEndpoint.URL
+	}
+	if pString != nil {
+		externalapiWebhookResource.URL = *pString
+	}
+	externalapiWebhookEventSelectionList, err := webhookSelections(c, source.WebhookEndpoint)
+	if err != nil {
+		return externalapiWebhookResource, err
+	}
+	externalapiWebhookResource.EventTypes = externalapiWebhookEventSelectionList
+	externalapiWebhookResource.Enabled = webhookendpoints.IsEnabled(source.WebhookEndpoint)
+	externalapiWebhookResource.ExcludedAPITokenIds = make([]external.EntityID, len(source.ExcludedAPITokenIDs))
+	for i := 0; i < len(source.ExcludedAPITokenIDs); i++ {
+		externalapiWebhookResource.ExcludedAPITokenIds[i] = EntityID(source.ExcludedAPITokenIDs[i])
+	}
+	var pApiversionVersion *apiversion.Version
+	if source.WebhookEndpoint != nil {
+		pApiversionVersion = &source.WebhookEndpoint.APIVersion
+	}
+	if pApiversionVersion != nil {
+		externalapiWebhookResource.APIVersion = external.PinnedAPIVersion(*pApiversionVersion)
+	}
+	var pTimeTime *time.Time
+	if source.WebhookEndpoint != nil {
+		pTimeTime = source.WebhookEndpoint.DisabledAt
+	}
+	externalapiWebhookResource.DisabledAt = optTimestamp(pTimeTime)
+	var pWebhookdisabledReason *webhookdisabled.Reason
+	if source.WebhookEndpoint != nil {
+		pWebhookdisabledReason = source.WebhookEndpoint.DisabledReason
+	}
+	externalapiWebhookResource.DisabledReason = optWebhookDisabledReason(c, pWebhookdisabledReason)
+	externalapiWebhookResource.Failure = webhookFailure(c, source.WebhookEndpoint)
+	externalapiWebhookResource.PausedUntil = nilTimestamp(source.PausedUntil)
+	var pInt642 *int64
+	if source.WebhookEndpoint != nil {
+		pInt642 = &source.WebhookEndpoint.Revision
+	}
+	if pInt642 != nil {
+		externalapiWebhookResource.Revision = revision(*pInt642)
+	}
+	var pTimeTime2 *time.Time
+	if source.WebhookEndpoint != nil {
+		pTimeTime2 = &source.WebhookEndpoint.CreatedAt
+	}
+	externalapiWebhookResource.CreatedAt = c.pTimeTimeToExternalapiTimestamp(pTimeTime2)
+	var pTimeTime3 *time.Time
+	if source.WebhookEndpoint != nil {
+		pTimeTime3 = &source.WebhookEndpoint.UpdatedAt
+	}
+	externalapiWebhookResource.UpdatedAt = c.pTimeTimeToExternalapiTimestamp(pTimeTime3)
+	externalapiWebhookResource.WaitingDeliveries = optInt32(source.WaitingDeliveries)
 	return externalapiWebhookResource, nil
 }
 func (c *ConverterImpl) WeekdayToResource(source localcalendar.Weekday) external.Weekday {

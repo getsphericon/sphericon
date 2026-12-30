@@ -355,10 +355,13 @@ func (Workspace) Edges() []ent.Edge {
 		edge.To("connection_sync_runs", ConnectionSyncRun.Type),
 		edge.To("connection_topic_subscriptions", ConnectionTopicSubscription.Type),
 		edge.To("ad_audiences", AdAudience.Type),
+		edge.To("warehouse_feeds", WarehouseFeed.Type),
+		edge.To("warehouse_feed_tables", WarehouseFeedTable.Type),
 		edge.To("sending_domain_envelopes", SendingDomainEnvelope.Type),
 		edge.To("webhook_attempts", WebhookAttempt.Type),
 		edge.To("webhook_deliveries", WebhookDelivery.Type),
 		edge.To("webhook_endpoint_healths", WebhookEndpointHealth.Type),
+		edge.To("webhook_endpoint_excluded_tokens", WebhookEndpointExcludedToken.Type),
 		edge.To("standing", WorkspaceStanding.Type).Unique(),
 		// The statement is a fact that outlives the User who made it.
 		edge.To("consent_stater", User.Type).

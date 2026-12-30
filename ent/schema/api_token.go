@@ -94,6 +94,11 @@ func (APIToken) Edges() []ent.Edge {
 		// The Idempotency-Keys it sent end with it (ADR 0222).
 		edge.To("idempotency_keys", IdempotencyKey.Type).
 			Annotations(entsql.OnDelete(entsql.Cascade)),
+		// The Webhook endpoints that leave its changes out (ADR 0420). A revoked token keeps its row, so it
+		// stays named; the row itself goes only with the Workspace.
+		edge.From("excluding_webhook_endpoints", WebhookEndpoint.Type).
+			Ref("excluded_tokens").
+			Through("token_exclusions", WebhookEndpointExcludedToken.Type),
 	}
 }
 

@@ -198,6 +198,8 @@ The local stack is a set of [mise daemons](https://mise.jdx.dev) (`[daemons]` in
    ```
 
 The entry point is **https://sphericon.localhost** (Caddy terminates TLS with its internal CA).
+The stack runs in the `saas` Mode, with an open Sign-up; `SPHERICON_MODE = "selfhosted"` under `[env]` in
+`.mise.local.toml` runs the other one.
 Daemons:
 
 | Daemon   | URL / port                   | Notes                                                                           |

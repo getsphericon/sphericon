@@ -2,6 +2,8 @@ package accountcheck_test
 
 import (
 	"math"
+	"slices"
+	"strings"
 	"testing"
 
 	"github.com/samber/lo"
@@ -27,7 +29,7 @@ func TestFeaturesAnswersEachDeclaredCapabilityOnceInItsOrder(t *testing.T) {
 		{Capability: "undeclared", Availability: accountcheck.CheckAvailable},
 	}
 
-	got := accountcheck.Features(accountcheck.CheckAvailable, "", declared, reported, callbacks, true)
+	got := accountcheck.Features(accountcheck.Account{Access: accountcheck.CheckAvailable}, declared, reported, callbacks, true)
 
 	assert.Equal(t, []feature{
 		{Capability: receive, Availability: accountcheck.CheckUnknown},
@@ -50,7 +52,7 @@ func TestFeaturesTakesTheDenialOfACapabilityReportedTwice(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got := accountcheck.Features(accountcheck.CheckAvailable, "", []string{send}, tt.reported, callbacks, true)
+			got := accountcheck.Features(accountcheck.Account{Access: accountcheck.CheckAvailable}, []string{send}, tt.reported, callbacks, true)
 			assert.Equal(t, []feature{tt.want}, got)
 		})
 	}
@@ -93,7 +95,7 @@ func TestFeaturesBoundsACapabilityByTheAccessToTheAccount(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			reported := []feature{{Capability: send, Availability: tt.reported, Issue: tt.reportedIssue}}
-			got := accountcheck.Features(tt.access, tt.accountIssue, []string{send}, reported, callbacks, false)
+			got := accountcheck.Features(accountcheck.Account{Access: tt.access, Issue: tt.accountIssue}, []string{send}, reported, callbacks, false)
 			assert.Equal(t, []feature{{Capability: send, Availability: tt.want, Issue: tt.wantIssue}}, got)
 		})
 	}
@@ -122,7 +124,7 @@ func TestFeaturesTellsWhetherDeliveryCallbacksReachTheApp(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got := accountcheck.Features(accountcheck.CheckAvailable, "", []string{callbacks}, []feature{tt.reported}, callbacks, tt.configured)
+			got := accountcheck.Features(accountcheck.Account{Access: accountcheck.CheckAvailable}, []string{callbacks}, []feature{tt.reported}, callbacks, tt.configured)
 			assert.Equal(t, []feature{tt.want}, got)
 		})
 	}
@@ -140,7 +142,7 @@ func TestFeaturesGrantsNoMoreThanWasConfirmed(t *testing.T) {
 			Availability: states.Draw(rt, "reported"),
 			Issue:        issues.Draw(rt, "reported issue"),
 		}
-		got := lo.FirstOrEmpty(accountcheck.Features(access, issues.Draw(rt, "account issue"), []string{reported.Capability}, []feature{reported},
+		got := lo.FirstOrEmpty(accountcheck.Features(accountcheck.Account{Access: access, Issue: issues.Draw(rt, "account issue")}, []string{reported.Capability}, []feature{reported},
 			callbacks, rapid.Bool().Draw(rt, "callback configured")))
 
 		granted := got.Availability == accountcheck.CheckAvailable
@@ -150,6 +152,56 @@ func TestFeaturesGrantsNoMoreThanWasConfirmed(t *testing.T) {
 		assert.False(rt, granted && !confirmed, "granted without being confirmed")
 		assert.False(rt, unexplained, "unavailable without a reason")
 	})
+}
+
+// A setting and the missing rights go with the issue they explain, whichever of the two issues is told.
+func TestFeaturesNamesTheSettingOfTheIssueItTells(t *testing.T) {
+	const wrong = accountcheck.IssueSetupRequired
+	closed := accountcheck.Account{Access: accountcheck.CheckUnavailable, Issue: wrong, Setting: "host"}
+	unread := accountcheck.Account{Access: accountcheck.CheckUnknown, Issue: wrong, Setting: "host"}
+	own := feature{Capability: send, Availability: accountcheck.CheckUnavailable, Issue: wrong, Setting: "database"}
+	lacking := feature{
+		Capability: send, Availability: accountcheck.CheckUnavailable, Issue: accountcheck.IssuePermissionDenied, MissingRights: []string{"CREATE VIEW"},
+	}
+	granted := feature{Capability: send, Availability: accountcheck.CheckAvailable}
+	tests := []struct {
+		name     string
+		account  accountcheck.Account
+		reported feature
+		want     feature
+	}{
+		{"an open account keeps the feature's", accountcheck.Account{Access: accountcheck.CheckAvailable}, own, own},
+		{"a closed account's comes first", closed, own, feature{Capability: send, Availability: accountcheck.CheckUnavailable, Issue: wrong, Setting: "host"}},
+		{"a closed account's rights are not the matter", closed, lacking, feature{Capability: send, Availability: accountcheck.CheckUnavailable, Issue: wrong, Setting: "host"}},
+		{"a closed account with no reason leaves the feature's", accountcheck.Account{Access: accountcheck.CheckUnavailable}, lacking, lacking},
+		{"an unread account's explains a feature without one", unread, granted, feature{Capability: send, Availability: accountcheck.CheckUnknown, Issue: wrong, Setting: "host"}},
+		{"an unread account's does not replace a denial", unread, own, own},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := accountcheck.Features(tt.account, []string{send}, []feature{tt.reported}, callbacks, false)
+			assert.Equal(t, []feature{tt.want}, got)
+		})
+	}
+}
+
+func TestRightNamesTakesOnlyWhatReadsAsANameOfARight(t *testing.T) {
+	longest := strings.Repeat("A", 48)
+	named := []string{"SELECT", "CREATE VIEW", "CREATE_TABLE", "bigquery.tables.create", longest}
+
+	got := accountcheck.RightNames(slices.Concat(named, []string{
+		"CREATE VIEW", "", " ", "SELECT ", longest + "A", "user@example.com", "10.0.0.1", "host:8443", "password='x'",
+		"GRANT\nSELECT", "Not enough privileges. Grant SELECT", "<b>SELECT</b>",
+	}))
+
+	assert.Equal(t, named, got)
+	assert.Empty(t, accountcheck.RightNames(nil))
+}
+
+func TestRightNamesIsAListAPersonCanRead(t *testing.T) {
+	many := lo.Times(30, func(i int) string { return "RIGHT " + strings.Repeat("A", i+1) })
+
+	assert.Equal(t, many[:20], accountcheck.RightNames(many))
 }
 
 func TestValidBalanceIsAFiniteAmountInEuros(t *testing.T) {

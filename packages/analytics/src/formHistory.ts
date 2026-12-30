@@ -1,4 +1,4 @@
-import type { PublicForm } from './formDisplay.ts'
+import type { FormDisplayContext, PublicForm } from './formDisplay.ts'
 import { read, write } from './storage.ts'
 
 const DAY_MS = 86_400_000
@@ -56,15 +56,17 @@ export function recordVisitPage(key: string, previous?: Visit): Visit {
   return visit
 }
 
-export function createFormHistory(key: string, granted: () => boolean) {
+export function createFormHistory(
+  key: string,
+  { granted, whenConfirmed }: Pick<FormDisplayContext, 'granted' | 'whenConfirmed'>,
+) {
   const storageKey = historyKey(key)
   const inMemory = new Set<string>()
 
+  const closedInTab = () => read<string[]>(() => sessionStorage, storageKey, [])
+
   function suppressed(form: PublicForm, visitStartedAt: number): boolean {
-    if (
-      inMemory.has(form.id) ||
-      read<string[]>(() => sessionStorage, storageKey, []).includes(form.id)
-    ) {
+    if (inMemory.has(form.id) || closedInTab().includes(form.id)) {
       return true
     }
     if (!granted()) {
@@ -88,22 +90,39 @@ export function createFormHistory(key: string, granted: () => boolean) {
     return Date.now() < interaction.closedAt + (form.rules.closeFrequencyDays ?? 7) * DAY_MS
   }
 
-  function record(id: string, submitted: boolean, visitStartedAt: number): void {
-    if (granted()) {
-      const interactions = read<Record<string, FormInteraction>>(() => localStorage, storageKey, {})
-      const interaction = interactions[id]
-      if (interaction?.submitted) {
-        return
-      }
-      const next = submitted ? { submitted: true } : { closedAt: Date.now(), visitStartedAt }
-      if (write(() => localStorage, storageKey, { ...interactions, [id]: next })) {
-        return
-      }
+  function keep(id: string, interaction: FormInteraction): boolean {
+    const interactions = read<Record<string, FormInteraction>>(() => localStorage, storageKey, {})
+    const { submitted, closedAt = 0 } = interactions[id] ?? {}
+    // Another tab may have kept a later close while this one waited.
+    return (
+      submitted === true ||
+      closedAt > (interaction.closedAt ?? Infinity) ||
+      write(() => localStorage, storageKey, { ...interactions, [id]: interaction })
+    )
+  }
+
+  function record(id: string, submitted: boolean, visitOfClose: () => Visit | undefined): void {
+    const closedAt = Date.now()
+    const keepNow = () =>
+      keep(id, submitted ? { submitted } : { closedAt, visitStartedAt: visitOfClose()?.[0] ?? 0 })
+    if (granted() && keepNow()) {
+      return
     }
-    const ids = read<string[]>(() => sessionStorage, storageKey, [])
+    const ids = closedInTab()
     if (!ids.includes(id) && !write(() => sessionStorage, storageKey, [...ids, id])) {
       inMemory.add(id)
     }
+    // Once it is kept with the grant, the close frequency decides in this tab too.
+    whenConfirmed(() => {
+      if (keepNow()) {
+        inMemory.delete(id)
+        write(
+          () => sessionStorage,
+          storageKey,
+          closedInTab().filter((other) => other !== id),
+        )
+      }
+    })
   }
 
   return { suppressed, record }

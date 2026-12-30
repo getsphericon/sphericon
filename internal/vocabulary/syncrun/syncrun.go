@@ -1,10 +1,10 @@
-// Package syncrun names what a Sync run is: one execution of an Import stream (ADR 0350). It is a
-// leaf, so the ent schema types its columns with it.
+// Package syncrun names what a Sync run is: one execution of an Import stream (ADR 0350), or one load of a
+// table of a Warehouse feed (ADR 0417). It is a leaf, so the ent schema types its columns with it.
 package syncrun
 
 import "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 
-// Kind is what runs: a Member's import, or the schedule's reconciliation.
+// Kind is what runs: a Member's import, the schedule's reconciliation, or a load of a Warehouse feed.
 //
 // It is a closed enum (rule 19 of docs/standards/review-rules.md).
 type Kind string
@@ -12,9 +12,10 @@ type Kind string
 const (
 	Import         Kind = "import"
 	Reconciliation Kind = "reconciliation"
+	WarehouseFeed  Kind = "warehouse_feed"
 )
 
-var kinds = closedset.Order[Kind]{Import: 0, Reconciliation: 1}
+var kinds = closedset.Order[Kind]{Import: 0, Reconciliation: 1, WarehouseFeed: 2}
 
 // Values is every Kind as a string, for the ent enum column typed with it.
 func (Kind) Values() []string { return kinds.Values() }
@@ -48,18 +49,22 @@ type ErrorCode string
 const (
 	AuthorizationRejected ErrorCode = "authorization_rejected"
 	PermissionDenied      ErrorCode = "permission_denied"
-	SetupRequired         ErrorCode = "setup_required"
-	SettingsRejected      ErrorCode = "settings_rejected"
-	RecordsRejected       ErrorCode = "records_rejected"
-	StreamUnsupported     ErrorCode = "stream_unsupported"
-	ServiceUnavailable    ErrorCode = "service_unavailable"
+	// SetupRequired is something to be put right at the service, which the answer did not name.
+	SetupRequired ErrorCode = "setup_required"
+	// SettingsRejected is a wrong setting, of the account or of the stream.
+	SettingsRejected ErrorCode = "settings_rejected"
+	// ForeignTables is a database where tables or views that a Warehouse feed did not make have its names.
+	ForeignTables      ErrorCode = "foreign_tables"
+	RecordsRejected    ErrorCode = "records_rejected"
+	StreamUnsupported  ErrorCode = "stream_unsupported"
+	ServiceUnavailable ErrorCode = "service_unavailable"
 	// RequestRefused is the service refusing the app's own request, which repeating does not change.
 	RequestRefused ErrorCode = "request_refused"
 )
 
 var errorCodes = closedset.Order[ErrorCode]{
-	AuthorizationRejected: 0, PermissionDenied: 1, SetupRequired: 2, SettingsRejected: 3,
-	RecordsRejected: 4, StreamUnsupported: 5, ServiceUnavailable: 6, RequestRefused: 7,
+	AuthorizationRejected: 0, PermissionDenied: 1, SetupRequired: 2, SettingsRejected: 3, ForeignTables: 4,
+	RecordsRejected: 5, StreamUnsupported: 6, ServiceUnavailable: 7, RequestRefused: 8,
 }
 
 // Values is every ErrorCode as a string, for the ent enum column typed with it.
@@ -81,7 +86,7 @@ func (c ErrorCode) Action() Action {
 	switch c {
 	case AuthorizationRejected, PermissionDenied:
 		return Authorize
-	case SetupRequired, SettingsRejected, RecordsRejected:
+	case SetupRequired, SettingsRejected, ForeignTables, RecordsRejected:
 		return Retry
 	case StreamUnsupported, ServiceUnavailable, RequestRefused:
 	}

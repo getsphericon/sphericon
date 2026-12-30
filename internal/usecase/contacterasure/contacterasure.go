@@ -14,7 +14,8 @@
 // erase function. What the foreign keys of the Contact row do is no step: deleting the row
 // cascades to its Automation runs and their Step records, Rule firings, Bindings, Start tokens,
 // Confirmations and Tag links, and sets null the Contact reference of its Broadcast recipients,
-// Unsubscribes and Suppressions. An Ad audience (ADR 0402) needs no step: it keeps no record of who
+// Unsubscribes and Suppressions. A table a reader follows by its write stamp is not left to them: the
+// Orders are detached by a step, since a foreign key's action stamps nothing (ADR 0417). An Ad audience (ADR 0402) needs no step: it keeps no record of who
 // was sent, and its next list, which takes the place of the one before, leaves the erased person out.
 // Extending Erasure (another identifier kind, another dependent table, another
 // signal published in the same transaction) means resolving the new identifier into a Target,
@@ -49,6 +50,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking/engagementtrackingunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/orders/ordersunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions/suppressionsunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
@@ -238,6 +240,7 @@ type UseCase struct {
 	webhooks      *webhookendpointsunchecked.Module
 	automations   *automationsunchecked.Module
 	rules         *rulesunchecked.Module
+	orders        *ordersunchecked.Module
 	// chats reads the Telegram users Bound to the Contact.
 	chats *bindings.Chats
 	// tracking reads the Engagement tracking consent whose refusals an Erasure keeps, and
@@ -247,7 +250,8 @@ type UseCase struct {
 	// reachBack takes what a refusal of the subject's Destinations deletes, should the Erasure come
 	// before the refusal's own use case.
 	reachBack *reachbackunchecked.Module
-	// analytics records the removal the Analytics store applies to its copy (ADR 0347).
+	// analytics records the removal the Analytics store (ADR 0347) and a Warehouse feed (ADR 0417)
+	// apply to their copies.
 	analytics *analyticsstore.Module
 }
 
@@ -296,6 +300,7 @@ func New(bus *events.Bus, owners ErasureOwners, now func() time.Time) *UseCase {
 		webhooks:      webhookendpointsunchecked.New(),
 		automations:   automationsunchecked.New(),
 		rules:         rulesunchecked.New(),
+		orders:        ordersunchecked.New(),
 		chats:         owners.Chats,
 		tracking:      owners.EngagementTracking,
 		trackingSteps: engagementtrackingunchecked.New(),
@@ -466,15 +471,24 @@ func (u *UseCase) steps() []step {
 		func(ctx context.Context, s *ent.Scoped, t *Target) error {
 			return u.captured.EraseTo(ctx, s, t.addresses())
 		},
+		// The person's Orders, which outlive them, before the row's foreign key would detach them
+		// without a stamp.
+		func(ctx context.Context, s *ent.Scoped, t *Target) error {
+			return u.orders.DetachContact(ctx, s, t.ContactID)
+		},
 		// The Contact itself. Its Custom field values go with the row, and its foreign keys delete
 		// its Tag links, Automation runs, Rule firings, Bindings, Start tokens and Confirmations and
 		// detach its Broadcast recipients, Unsubscribes and Suppressions.
 		func(ctx context.Context, s *ent.Scoped, t *Target) error {
 			return u.contacts.DeleteIn(ctx, s, t.ContactID)
 		},
-		// The removal the Analytics store applies to its copy of the Contact's Events and Orders
-		// (ADR 0347), in this transaction: a rolled-back Erasure leaves none.
+		// The removal the Analytics store (ADR 0347) and a Warehouse feed (ADR 0417) apply to their
+		// copies, in this transaction: a rolled-back Erasure leaves none. Without a Contact there is no row of
+		// one in a copy.
 		func(ctx context.Context, s *ent.Scoped, t *Target) error {
+			if t.ContactID == 0 {
+				return nil
+			}
 			return u.analytics.RecordContact(ctx, s, t.ContactID)
 		},
 		u.publishErased,

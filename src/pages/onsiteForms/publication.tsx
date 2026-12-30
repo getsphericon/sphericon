@@ -47,7 +47,12 @@ export function FormPublication({
     { field: string; location: string; message: string }[]
   >([])
   function showBlockErrors(error: unknown) {
-    const issues = Object.entries(getSiteFieldErrors(error) ?? {}).flatMap(([field, message]) => {
+    const fields = Object.entries(getSiteFieldErrors(error) ?? {})
+    const issues = fields.flatMap(([field, message]): (typeof blockErrors)[number][] => {
+      // A refused display rule, the placement of an embedded form.
+      if (field === 'definition.placement') {
+        return [{ field, location: t(($) => $.onsiteForms.display.title), message }]
+      }
       const location = /^definition\.content\.root\.props\.(capture|success)(?:\[(\d+)\])?/.exec(
         field,
       )

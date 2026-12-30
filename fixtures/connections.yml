@@ -340,7 +340,7 @@
   authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000000001\",\"authToken\":\"fixtureacmetwilioauthtoken000001\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-- id: 7720
+- id: 7720 # fixture: ConnectionKrusty
   workspace_id: 95
   name: Krusty Twilio account
   managed: false
@@ -1152,7 +1152,7 @@
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
 # The accounts the provider reports a send rate for: what an Integration through one of them is paced by.
-- id: 31000502
+- id: 31000502 # fixture: ConnectionBcRelayReportsFour
   workspace_id: 920000
   name: BcRelay account reporting 4 per second
   managed: false
@@ -1165,7 +1165,7 @@
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
-- id: 31000503
+- id: 31000503 # fixture: ConnectionBcRelayReportsOne
   workspace_id: 920000
   name: BcRelay account reporting 1 per second
   managed: false
@@ -3641,3 +3641,79 @@
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
+# Initech's stores, one per status a Connection reads as (connection_status_test.go).
+- id: 4203000 # fixture: ConnectionInitechWorkingStore
+  workspace_id: 3
+  name: Initech working store
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  paused: false
+  provider_id: shopify
+  external_account: initech-working.myshopify.com
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-status-access\",\"RefreshToken\":\"fixture-status-refresh\"}" }}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4203001 # fixture: ConnectionInitechRefusedStore
+  workspace_id: 3
+  name: Initech refused store
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  paused: false
+  provider_id: shopify
+  external_account: initech-refused.myshopify.com
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-status-access\",\"RefreshToken\":\"fixture-status-refresh\"}" }}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4203002 # fixture: ConnectionInitechUnreadableStore
+  workspace_id: 3
+  name: Initech unreadable store
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  paused: false
+  provider_id: shopify
+  external_account: initech-unreadable.myshopify.com
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-status-access\",\"RefreshToken\":\"fixture-status-refresh\"}" }}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4203003 # fixture: ConnectionInitechUnauthorizedStore
+  workspace_id: 3
+  name: Initech unauthorized store
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  paused: false
+  provider_id: shopify
+  external_account: initech-unauthorized.myshopify.com
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: ''
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4203004 # fixture: ConnectionInitechPausedRefusedStore
+  workspace_id: 3
+  name: Initech paused refused store
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  paused: true
+  provider_id: shopify
+  external_account: initech-paused-refused.myshopify.com
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-status-access\",\"RefreshToken\":\"fixture-status-refresh\"}" }}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'

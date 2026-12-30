@@ -76,22 +76,22 @@ export default interface Resources {
       "subjectId": "Subject ID",
       "time": "Time",
       "timelineEmpty": "No activity in the last 30 days",
-      "timelineTitle": "Activity over the last 30 days",
-      "title": "Activity"
+      "timelineTitle": "Activity over the last 30 days"
     },
     "adAudiences": {
+      "connectPlatform": "Connect ad platform",
       "connection": "Connection",
       "deletedUser": "A deleted user",
       "empty": "No ad audiences",
       "explanation": {
-        "connectionPaused": "The connection is paused, so nothing is sent to or deleted at {{provider}}. Resume the connection on its page.",
-        "connectionRefused": "{{provider}} refuses the connection’s credentials, so nothing is sent or deleted. Authorize the connection again or replace its credentials on its page.",
-        "connectionSettings": "The app cannot use the connection’s settings, so nothing is sent or deleted. Check the connection on its page.",
-        "connectionUnavailable": "The app could not use the connection and tries again. Check the connection on its page.",
+        "connectionPaused": "The connection is paused, so nothing is sent to or deleted at {{provider}}. Resume the connection to sync again.",
+        "connectionRefused": "{{provider}} refuses the connection’s credentials, so nothing is sent or deleted. Authorize the connection again or replace its credentials.",
+        "connectionSettings": "The app cannot use the connection’s settings, so nothing is sent or deleted. Check the connection.",
+        "connectionUnavailable": "The app could not use the connection and tries again. Check the connection.",
         "deleting": "The list is being deleted at {{provider}}, and then the ad audience is removed",
         "deletionSetupRequired": "{{provider}} did not delete the list, which happens while ads use it. Take the list out of those ads; the deletion is tried again each day.",
         "failed": "{{provider}} could not process the list. It is sent again within an hour.",
-        "invalidCredentials": "{{provider}} did not accept the credentials. Authorize the connection again or replace its credentials on its page.",
+        "invalidCredentials": "{{provider}} did not accept the credentials. Authorize the connection again or replace its credentials.",
         "missing": "{{provider}} no longer has the list, so nothing is sent. Turn the ad audience on again to make a new list, or turn it off.",
         "missingListStays": "{{provider}} no longer has the audience, but a list of its people is still there: something may be built on it. The app tries to delete the list again. Turn the ad audience on again to make a new one, or turn it off.",
         "pending": "The list is waiting to be sent to {{provider}}",
@@ -118,7 +118,6 @@ export default interface Resources {
       "nextSync": "Next sync",
       "noConnections": "No ad platform connections",
       "noConnectionsHint": "Connect an ad platform to keep a list of this segment’s people there",
-      "openAdPlatforms": "Open ad platforms",
       "openConnection": "Open connection",
       "peopleSent": "People sent",
       "retryDeletion": "Try deleting again",
@@ -256,6 +255,7 @@ export default interface Resources {
       },
       "loadError": "Failed to load analytics",
       "nav": {
+        "channels": "Channels",
         "clicksByLink": "Clicks by link",
         "deliverability": "Deliverability",
         "events": "Events",
@@ -383,7 +383,7 @@ export default interface Resources {
         "eventSources": "Open event sources",
         "inbound": "Set its inbound adapter",
         "postalAddress": "Set the postal address",
-        "sender": "Open the integration",
+        "sender": "Open the sender",
         "suppressions": "Review suppressions",
         "webhooks": "Open webhook endpoints"
       },
@@ -414,15 +414,15 @@ export default interface Resources {
           "title": "{{name}} no longer offers the import “{{stream}}”"
         },
         "connectionProviderProbation": {
-          "detail": "Its integrations still send, but if the bounce or complaint rate stays high, the provider may stop the account. Keep bounces and complaints low." | "Their integrations still send, but if the bounce or complaint rate of one stays high, the provider may stop it. Keep bounces and complaints low.",
+          "detail": "Its senders still send, but if the bounce or complaint rate stays high, the provider may stop the account. Keep bounces and complaints low." | "Their senders still send, but if the bounce or complaint rate of one account stays high, the provider may stop it. Keep bounces and complaints low.",
           "title": "Your provider has put the account of {{name}} under review" | "Your providers have put the accounts of {{count, number}} connections under review"
         },
         "connectionProviderRefused": {
-          "detail": "Nothing sends through its integrations until it is saved again with working credentials" | "Nothing sends through their integrations until each is saved again with working credentials",
+          "detail": "Nothing sends through its senders until the connection is saved again with working credentials" | "Nothing sends through their senders until each connection is saved again with working credentials",
           "title": "The credentials or account of {{name}} were refused by its provider" | "The credentials of {{count, number}} connections were refused by their providers"
         },
         "connectionProviderSandbox": {
-          "detail": "Its integrations send only to addresses verified with the provider. Request production access from the provider to send to your contacts." | "Their integrations send only to addresses verified with the provider. Request production access from the provider to send to your contacts.",
+          "detail": "Its senders send only to addresses verified with the provider. Request production access from the provider to send to your contacts." | "Their senders send only to addresses verified with the provider. Request production access from the provider to send to your contacts.",
           "title": "{{name}} is in its provider's sandbox" | "{{count, number}} connections are in their provider's sandbox"
         },
         "connectionProviderSilent": {
@@ -430,11 +430,11 @@ export default interface Resources {
           "title": "{{name}}: the provider does not answer" | "{{count, number}} connections: the providers do not answer"
         },
         "connectionProviderStopped": {
-          "detail": "Nothing sends through its integrations until the provider reinstates the account. Resolve it with the provider." | "Nothing sends through their integrations until the providers reinstate the accounts. Resolve it with each provider.",
+          "detail": "Nothing sends through its senders until the provider reinstates the account. Resolve it with the provider." | "Nothing sends through their senders until the providers reinstate the accounts. Resolve it with each provider.",
           "title": "Your provider has stopped the account of {{name}}" | "Your providers have stopped the accounts of {{count, number}} connections"
         },
         "connectionSettingsUnusable": {
-          "detail": "Nothing sends through its integrations until it gets a new authorization" | "Nothing sends through their integrations until each gets a new authorization",
+          "detail": "Nothing sends through its senders until the connection gets a new authorization" | "Nothing sends through their senders until each connection gets a new authorization",
           "title": "The settings of {{name}} cannot be used" | "The settings of {{count, number}} connections cannot be used"
         },
         "connectionTopicNotOffered": {
@@ -458,20 +458,20 @@ export default interface Resources {
           "title": "No deliveries from {{platform}} ({{input}}) for a day"
         },
         "integrationNoInboundAdapter": {
-          "detail": "No bounces or complaints come back from this integration, so they are not suppressed. Set its inbound adapter to receive them." | "No bounces or complaints come back from these integrations, so they are not suppressed. Set their inbound adapters to receive them.",
-          "title": "{{name}} has no inbound adapter" | "{{count, number}} integrations have no inbound adapter"
+          "detail": "No bounces or complaints come back from this sender, so they are not suppressed. Set its inbound adapter to receive them." | "No bounces or complaints come back from these senders, so they are not suppressed. Set their inbound adapters to receive them.",
+          "title": "{{name}} has no inbound adapter" | "{{count, number}} senders have no inbound adapter"
         },
         "integrationNumberlessMessages": {
           "detail": "Keep the contact book of the business portfolio on in Meta Business Suite: without it webhooks lose the numbers of people you know" | "Keep the contact book of each business portfolio on in Meta Business Suite: without it webhooks lose the numbers of people you know",
-          "title": "{{name}} receives messages without the number" | "{{count, number}} integrations receive messages without the number"
+          "title": "{{name}} receives messages without the number" | "{{count, number}} senders receive messages without the number"
         },
         "integrationProviderRefused": {
-          "detail": "Nothing sends through this integration until it is saved again" | "Nothing sends through these integrations until each is saved again",
-          "title": "The provider refused {{name}}" | "The provider refused {{count, number}} integrations"
+          "detail": "Nothing sends through this sender until it is saved again" | "Nothing sends through these senders until each is saved again",
+          "title": "The provider refused {{name}}" | "The provider refused {{count, number}} senders"
         },
         "integrationSilentIngestHook": {
           "detail": "Callbacks may be missing, or delivery events may be disabled at the provider" | "Callbacks may be missing, or delivery events may be disabled at the providers",
-          "title": "{{name}} has received no recent delivery notices" | "{{count, number}} integrations have received no recent delivery notices"
+          "title": "{{name}} has received no recent delivery notices" | "{{count, number}} senders have received no recent delivery notices"
         },
         "mailboxProviderRejectsSendingDomain": {
           "detail": "The addresses are not suppressed. {{rejections, number}} messages were rejected; the most frequent code is {{code}} and the latest answer is: {{answer}}. Check the DNS records of the domain.",
@@ -514,6 +514,14 @@ export default interface Resources {
         "sendingDomainVerificationLost": {
           "detail": "Mail from it is held until the domain verifies again. Publish its DKIM record, then verify the domain." | "Mail from them is held until they verify again. Publish their DKIM records, then verify the domains.",
           "title": "The DKIM record of {{name}} is gone" | "The DKIM records of {{count, number}} sending domains are gone"
+        },
+        "warehouseFeedFailing": {
+          "detail": "Its tables in your database lack what was written since. The connection’s page says why and what to do." | "Their tables in your databases lack what was written since. The page of each connection says why and what to do.",
+          "title": "The Warehouse feed of {{name}} is failing" | "{{count, number}} Warehouse feeds are failing"
+        },
+        "webhookDeliveriesLate": {
+          "detail": "A delivery that is still waiting 72 hours after its event is given up. Check how fast your receiver accepts requests. The endpoint’s page shows how many wait." | "A delivery that is still waiting 72 hours after its event is given up. Check how fast your receivers accept requests. The page of each endpoint shows how many wait.",
+          "title": "The deliveries to {{name}} have waited for more than a day" | "{{count, number}} webhook endpoints have deliveries that have waited for more than a day"
         },
         "webhookDisabled": {
           "detail": "It receives no events until it is enabled again. Its status in the list of webhook endpoints says why." | "They receive no events until they are enabled again. The status of each in the list of webhook endpoints says why.",
@@ -605,13 +613,13 @@ export default interface Resources {
       "instanceStaffInvitationCreate": "Created a Staff invitation",
       "instanceStaffInvitationReissue": "Reissued a Staff invitation",
       "instanceStaffMemberDisable": "Disabled a Staff account",
-      "integrationCreate": "Created an integration",
-      "integrationDelete": "Deleted an integration",
-      "integrationDiscard": "Deleted an integration",
-      "integrationKeyRotationCreate": "Rotated an integration's hook key",
-      "integrationKeyRotationDelete": "Ended an integration's hook key rotation",
-      "integrationKeyRotationUpdate": "Changed an integration's hook key rotation",
-      "integrationUpdate": "Changed an integration",
+      "integrationCreate": "Created a sender",
+      "integrationDelete": "Deleted a sender",
+      "integrationDiscard": "Deleted a sender",
+      "integrationKeyRotationCreate": "Rotated a sender's hook key",
+      "integrationKeyRotationDelete": "Ended a sender's hook key rotation",
+      "integrationKeyRotationUpdate": "Changed a sender's hook key rotation",
+      "integrationUpdate": "Changed a sender",
       "invitationAccept": "Accepted an invitation",
       "invitationCreate": "Invited a person",
       "invitationRevoke": "Revoked an invitation",
@@ -692,6 +700,12 @@ export default interface Resources {
       "userSecondFactorEnroll": "Turned on two-factor authentication",
       "userSecondFactorReset": "Reset two-factor authentication",
       "userSignOutEverywhere": "Signed out everywhere",
+      "warehouseFeedEnable": "Turned a Warehouse feed on",
+      "warehouseFeedPause": "Paused a Warehouse feed",
+      "warehouseFeedResume": "Resumed a Warehouse feed",
+      "warehouseFeedStartOver": "Started a Warehouse feed over",
+      "warehouseFeedTurnOff": "Turned a Warehouse feed off",
+      "warehouseFeedUpdate": "Changed the load interval of a Warehouse feed",
       "webhookEndpointCreate": "Created a webhook endpoint",
       "webhookEndpointDelete": "Deleted a webhook endpoint",
       "webhookEndpointTest": "Sent a test event to a webhook endpoint",
@@ -895,8 +909,8 @@ export default interface Resources {
       "holdDetails": {
         "content_refused": "The provider refused its content.",
         "high_bounces": "Too many of its messages bounced.",
-        "no_connection": "The integration it uses has no connection, so there is no account to send through.",
-        "no_integration": "No integration can send it: the one it uses is disabled or archived, or there is no default.",
+        "no_connection": "The sender it uses has no connection, so there is no account to send through.",
+        "no_integration": "No sender can send it: the one it uses is disabled or archived, or there is no default.",
         "provider_refused": "The provider refused the connection's credentials or account.",
         "provider_stopped": "Your email provider has stopped sending from the connection's account.",
         "settings_unusable": "The stored settings of the connection cannot be used.",
@@ -929,7 +943,7 @@ export default interface Resources {
       "insertStepBefore": "Add a step before {{step}}",
       "integrationDefault": "Workspace default",
       "integrationDeleted": "{{name}} (deleted)",
-      "integrationLabel": "Integration",
+      "integrationLabel": "Sender",
       "keptReadOnly": "This version holds a step of a kind this editor does not know. It is shown read-only; publishing or reverting it keeps it.",
       "keptReadOnlyTitle": "Read-only version",
       "leaveMessage": "Your changes to this automation are not saved",
@@ -1336,6 +1350,7 @@ export default interface Resources {
         "lookupFailed": "Could not load selected segment",
         "more": "Load more segments",
         "noChoices": "No segments found",
+        "notChosen": "No audience yet",
         "placeholder": "Choose a segment",
         "retryLookup": "Retry loading selected segment",
         "search": "Search segments",
@@ -1738,6 +1753,15 @@ export default interface Resources {
       "deleteTemplate": "The template is deleted for good. Make sure no broadcast or automation still sends it.",
       "deleteTemplateTitle": "Delete template",
       "typeToConfirm": "Type {{name}} to confirm"
+    },
+    "connectionAudiences": {
+      "empty": "No ad audiences",
+      "emptyHint": "An ad audience is turned on at a segment",
+      "loadError": "Could not load the ad audiences",
+      "openSegments": "Open segments",
+      "segment": "Segment",
+      "status": "Status",
+      "title": "Ad audiences"
     },
     "consentLabels": {
       "provenances": {
@@ -2561,6 +2585,7 @@ export default interface Resources {
       "collapseRow": "Collapse row",
       "expandRow": "Expand row",
       "nextPage": "Next page",
+      "page": "Page {page} of {total}",
       "previousPage": "Previous page",
       "range": "{from}–{to} of {total}",
       "rows": "{count} rows",
@@ -2817,11 +2842,11 @@ export default interface Resources {
     "holdReasons": {
       "content_refused": "The provider refused enough texts for their content to pause this broadcast. Review the figures, then continue or cancel the broadcast.",
       "high_bounces": "At least 10 of its messages bounced hard, and they are at least 5% of what it has sent. Check the list, then continue the broadcast or cancel it.",
-      "no_connection": "The integration it uses has no connection, and its provider is not a built-in one, so there is no account to send through. Attach a connection to the integration to resume.",
-      "no_integration": "No email integration can send it: the one it uses is disabled or archived, or the workspace has no default. Choose an integration that sends, or set a default, to resume.",
-      "provider_refused": "The provider refused the connection's credentials or account, for example a revoked bot token or API key, a suspended account or a sender the account cannot use. Every integration through the connection waits: save the connection again with working credentials to resume.",
+      "no_connection": "The sender it uses has no connection, and its provider is not a built-in one, so there is no account to send through. Attach a connection to the sender to resume.",
+      "no_integration": "No email sender can send it: the one it uses is disabled or archived, or the workspace has no default. Choose a sender that is enabled, or set a default, to resume.",
+      "provider_refused": "The provider refused the connection's credentials or account, for example a revoked bot token or API key, a suspended account, or an address or number the account cannot send from. Every sender through the connection waits: save the connection again with working credentials to resume.",
       "provider_stopped": "Your email provider has stopped sending from the connection's account. Resolve it with the provider: sending resumes on its own once the provider reinstates the account.",
-      "settings_unusable": "The stored settings of the connection cannot be used. Every integration through the connection waits: authorize the connection again to resume.",
+      "settings_unusable": "The stored settings of the connection cannot be used. Every sender through the connection waits: authorize the connection again to resume.",
       "staff_hold": "Outbound email is on hold for this workspace. The notice at the top of the page says how to resolve it.",
       "template_unavailable": "Meta does not let its WhatsApp template be sent.",
       "unverified_domain": "The sending domain is not verified. Publish its DKIM record and verify the domain to resume.",
@@ -2852,37 +2877,42 @@ export default interface Resources {
       "lastChecked": "Checked {{when}}: not verified yet. DNS changes can take a while to appear.",
       "loadError": "Could not load the domains",
       "notChecked": "Not checked yet. DNS changes can take a while to appear.",
+      "notifies": "Whoever turned it on gets an email for each person who joins",
       "notifyMe": "Tell me when someone joins",
-      "notifyMeDescription": "You get an email for each person who joins by domain while you are the one who turned it on. Asked when you turn it on.",
-      "notifyMeLocked": "Turn Domain join off to change this. It is asked again when you turn it on.",
+      "notifyMeDescription": "An email for each person who joins by domain, while you are the one who turned it on",
       "pending": "Waiting for DNS",
       "recordHint": "Add this record at your DNS provider, then select Verify",
       "remove": "Remove",
       "removeConfirmDescription": "The workspace stops claiming the domain. Existing members stay.",
       "removeConfirmTitle": "Remove domain",
       "removeError": "Could not remove the domain",
-      "switchDescription": "Off by default. People who already have an account are not added when you turn it on; invite them as usual.",
+      "statusColumn": "Status",
       "switchError": "Could not change domain join",
       "switchLabel": "Let people with an address on a verified domain join as members",
       "switchSaved": "Domain join updated",
       "title": "Domain access",
+      "turnOn": "Turn on",
+      "turnOnDescription": "People who already have an account are not added: invite them as usual",
+      "turnOnTitle": "Turn on domain access",
       "verified": "Verified",
-      "verifiedSince": "since {{date}}",
+      "verifiedColumn": "Verified on",
       "verifiedToast": "Domain verified",
       "verify": "Verify",
       "verifyError": "Could not verify the domain"
     },
     "joinLink": {
       "create": "Create link",
+      "createDescription": "The link works for 30 days",
       "createError": "Could not create the join link",
+      "createTitle": "Create join link",
       "created": "Join link created",
-      "description": "Anyone who follows this link joins as a member once their email address is verified. The link ends 30 days after it is made.",
+      "description": "Anyone with the link joins as a member once their email address is verified",
       "dialogHint": "Anyone who follows it joins as a member. Make a new one on the Access tab.",
       "dialogNone": "No join link yet: one link to share with a team instead of inviting each address.",
       "expires": "Ends {{date}}",
       "loadError": "Could not load the join link",
       "notifyMe": "Tell me when someone joins",
-      "notifyMeDescription": "You get an email for each person who joins by the link while you are an active member. Asked each time you make a link.",
+      "notifyMeDescription": "An email for each person who joins by the link, while you are an active member",
       "replace": "Create new link",
       "replaceConfirmDescription": "The current link stops working at once. People who follow it afterwards are not admitted.",
       "replaceConfirmTitle": "Create a new join link?",
@@ -3050,11 +3080,11 @@ export default interface Resources {
       "breadcrumbs": "Breadcrumbs",
       "breadcrumbsHidden": "Show the rest of the path",
       "broadcasts": "Broadcasts",
-      "capturedMessages": "Captured messages",
       "contacts": "Contacts",
+      "content": "Content",
       "customFields": "Custom fields",
-      "emails": "Emails",
       "messages": "Messages",
+      "onsite": "On-site",
       "onsiteForms": "On-site forms",
       "overview": "Overview",
       "people": "People",
@@ -3144,7 +3174,7 @@ export default interface Resources {
       "sendDescription": "You approve each send in the app you connect, or do it here in Sphericon.",
       "sendTitle": "Sending is opt-in",
       "setupCheckbox": "Also allow changing sending setup ({{scopes, list}})",
-      "setupDescription": "This app also asked to add and change sending domains and integrations, including the provider credentials an integration holds, and webhook endpoints, which send the workspace's events to an address outside it. That is off unless you allow it here.",
+      "setupDescription": "This app also asked to add and change sending domains, senders and integrations, including their provider credentials, and webhook endpoints, which send the workspace's events to an address outside it. That is off unless you allow it here.",
       "setupTitle": "Changing sending setup is opt-in",
       "targetLabel": "Workspace or organization",
       "title": "Connect {{client}} to Sphericon",
@@ -3166,6 +3196,8 @@ export default interface Resources {
       "archiveDescription": "The form stops accepting responses immediately, including responses already in progress.",
       "archiveTitle": "Archive form",
       "archived": "On-site form archived",
+      "bannerButton": "Learn more",
+      "bannerHeadline": "Announcement",
       "blockErrorLocation": "{{step}}, block {{number}}",
       "blockText": "Text",
       "buttonBlock": "Button",
@@ -3219,10 +3251,10 @@ export default interface Resources {
         "nextVisit": "On the next visit",
         "normal": "Normal",
         "notInSegment": "Outside the existing Segment",
-        "open": "Open the popup",
+        "open": "How it opens",
         "pages": "Pages this visit",
         "pinnedVersion": "Reads version {{version}} of the Segment, pinned at Publish",
-        "priority": "Form priority",
+        "priority": "On-site priority",
         "priorityAndFrequency": "Priority and frequency",
         "referrer": "Entry referrer",
         "referrerValue": "Entry referrer value",
@@ -3266,6 +3298,8 @@ export default interface Resources {
       "inactive": "Inactive",
       "invalidBlock": "Enter plain text in the {{block}} block on the {{step}} (up to {{limit}} characters).",
       "invalidBlockUrl": "Enter an absolute HTTP or HTTPS URL without credentials in the {{block}} block on the {{step}}.",
+      "kindBanner": "Banner",
+      "kindForm": "Form",
       "label": "Label",
       "leaveDesign": "Leaving will discard your changes to this form.",
       "listNewContacts": "New Contacts (30 days)",
@@ -3278,11 +3312,15 @@ export default interface Resources {
       "name": "Name",
       "newContacts": "New Contacts",
       "none": "No on-site forms yet",
+      "onsitePriority": "On-site priority",
       "outcomesChart": "What came of it",
       "pendingDetails": "Visitors see its last published version: the changes made since then are not published yet",
       "permissionBlock": "Permission",
       "permissionLabel": "Allow engagement tracking",
       "phone": "Phone",
+      "placement": "Placement name",
+      "placementDescription": "The data-sphericon-placement value of the element your site reserves",
+      "placementRequired": "Enter the placement name.",
       "previewCopy": "Copy preview link",
       "previewCreate": "Create preview link",
       "previewDescription": "Enter a page with this Workspace's SDK. The link opens the last saved draft and expires in 30 minutes.",
@@ -3294,6 +3332,7 @@ export default interface Resources {
       "publishConsequence": "The saved version will go live and the form will be active.",
       "publishPermission": "You need permission to publish on-site forms.",
       "published": "On-site form published",
+      "purpose": "Type",
       "reportDay": "Report day",
       "reportError": "Failed to load the form report",
       "reportPeriod": "Last 30 days in the Workspace time zone",
@@ -3324,6 +3363,9 @@ export default interface Resources {
       "viewReport": "View report",
       "views": "Views",
       "visitorsChart": "What visitors did",
+      "whatBannerHint": "Shows an announcement with no fields",
+      "whatFormHint": "Asks visitors to leave their email",
+      "whatToShow": "What to show",
       "zoom": "Canvas zoom"
     },
     "openFigure": {
@@ -3345,7 +3387,7 @@ export default interface Resources {
         "titleOf": "Agents you connected to {{name}}"
       },
       "auditLog": {
-        "description": "Changes to the Organization itself. What happens in a Workspace is in that Workspace's audit log."
+        "description": "Changes to the Organization itself; each Workspace has its own audit log"
       },
       "billing": "Billing",
       "billingErrorTitle": "Could not open the billing page",
@@ -3443,7 +3485,7 @@ export default interface Resources {
       "tokens": {
         "add": "Add token",
         "createError": "The token could not be created",
-        "description": "A token of the organization manages its workspaces and people through the API. It reads no workspace's data.",
+        "description": "A token manages workspaces and people through the API, not workspace data",
         "empty": "No tokens yet",
         "expiresOn": "Expires on",
         "expiresOnDescription": "The last day the token works. Leave empty for a token that does not expire.",
@@ -3546,28 +3588,38 @@ export default interface Resources {
       }
     },
     "pageConcepts": {
-      "adPlatforms": "An ad platform is where your workspace runs ads and keeps lists of people to show them to or keep them from",
-      "automations": "An automation is a sequence started by an event or a date, such as a welcome series",
+      "automations": "An automation is a sequence an event or a date starts, such as a welcome series",
       "brandKit": "The logo, colors, fonts and footer that a new email starts with",
       "broadcasts": "A broadcast is a message sent once to an audience, such as a product launch",
       "capturedMessages": "A captured message is an email that a test inbox kept instead of delivering it",
-      "contacts": "A contact is a person your workspace knows, such as a subscriber or a site visitor",
+      "contacts": "A contact is a person your workspace knows, such as a subscriber or a visitor",
       "customFields": "A custom field is a detail of a contact that you define, such as \"Plan\"",
-      "dataSources": "A data source brings customer data in, such as your website, a store, a CRM or your lead ads",
+      "dataSources": "A data source brings customer data in, such as your website, app or server",
       "domains": "A sending domain is the domain your email comes from, such as example.com",
       "enrollments": "An enrollment is one contact's way through an automation, step by step",
+      "integrations": "An integration is an outside service that gives or takes data, such as a CRM",
       "liveEvents": "What your data sources send, as it arrives, such as a page view or an order",
       "messages": "A message is an email, text or Telegram message the workspace sent or skipped",
       "onsiteForms": "An on-site form is shown on your website, such as a popup that collects emails",
-      "rules": "A rule acts at once when an event is recorded, such as tagging who viewed pricing",
+      "rules": "A rule acts at once on an event, such as tagging who viewed pricing",
       "segments": "A segment is saved conditions that select contacts, such as \"Bought this month\"",
-      "sendingProviders": "A sending provider is the service that delivers your messages, such as an email relay",
+      "sendingProviders": "A sending provider delivers your messages, such as an email relay",
       "skippedEntries": "A skipped entry is a contact the automation did not enroll, with the reason",
       "suppressions": "An address on this list gets no messages, such as one that reported spam",
       "tags": "A tag is a label on a contact, such as \"VIP\"",
       "templates": "A template is an email that new messages start from, such as a newsletter layout",
       "topics": "A topic is a subject a person can leave as a whole, such as \"Promotions\"",
-      "webhooks": "A webhook sends events to your server as they happen, such as a delivered message"
+      "webhooks": "A webhook sends events to your server as they happen, such as a delivery"
+    },
+    "pageTabs": {
+      "eventsFeed": "Feed",
+      "eventsFeedTitle": "Event feed",
+      "eventsReport": "Report",
+      "newPeople": "New",
+      "recentlyActive": "Recently active",
+      "sent": "Sent",
+      "subscribedPeople": "Subscribed",
+      "testInbox": "Test inbox"
     },
     "pageTitles": {
       "automationReport": "Automation report",
@@ -3701,8 +3753,7 @@ export default interface Resources {
     "recentActivity": {
       "contact": "Contact",
       "day": "Report day",
-      "empty": "No contacts acted on this day",
-      "title": "Recent activity"
+      "empty": "No contacts acted on this day"
     },
     "remoteImages": {
       "hidden": "Loading external images can record an open.",
@@ -4050,18 +4101,6 @@ export default interface Resources {
       }
     },
     "settings": {
-      "adPlatforms": {
-        "add": "Add ad platform",
-        "connection": "Ad platform connection",
-        "empty": "No ad platform connections",
-        "none": "This instance has no ad platform",
-        "oauthMethod": "A Workspace manager authorizes the account on the platform’s site using OAuth.",
-        "paused": "Nothing is synced while the connection is paused. People who left a segment or unsubscribed stay in the lists at the platform.",
-        "platform": "Platform",
-        "return": "Open ad platforms",
-        "setupUnavailable": "This ad platform cannot be set up now",
-        "title": "Ad platforms"
-      },
       "agentConnections": {
         "agent": "Agent",
         "created": "Connected",
@@ -4081,7 +4120,7 @@ export default interface Resources {
       "aiAgents": {
         "addressLabel": "Connector address",
         "connectNote": "Any member can connect an agent. It acts as you, can do no more than your role allows, and ends when you leave the workspace. You can revoke it in Agent connections.",
-        "description": "MCP lets an AI agent work in this workspace for you: read contacts, draft broadcasts, build segments and author automations. Add this address as a connector in any AI client that speaks MCP.",
+        "description": "Add this address to an AI client that speaks MCP, and it works here for you",
         "guideLink": "Other ways to connect"
       },
       "auditLog": {
@@ -4162,18 +4201,25 @@ export default interface Resources {
       },
       "connectionCheck": {
         "access": "Account access",
-        "accountSetupRequired": "The provider account needs attention. A setting may be off there, or it may hold as many access tokens as the provider allows: remove the ones you do not use, or wait until they expire.",
+        "accountSetupRequired": "Check the settings of this connection and the provider account. A value here may be wrong, a setting may be off there, or the account may hold as many access tokens as the provider allows: remove the ones you do not use, or wait until they expire.",
+        "accountUnsupported": "The app does not work with this version of the service or this kind of account. The provider's instructions say what it needs.",
         "available": "Available",
         "balance": "Account balance",
         "balancePermission": "Permission to read the balance",
+        "callbacksSetupRequired": "Finish setting up signed delivery callbacks.",
+        "featureSettingBlank": "The account works, but this feature needs a value in “{{setting}}”, which is blank. The provider's instructions say what to enter.",
+        "featureSettingWrong": "The account works, but this feature cannot use what “{{setting}}” names: it may not exist, or not be set up as the feature needs. The provider's instructions list the cases.",
+        "foreignTables": "The database already has tables with these names: {{tables, list}}. This feed did not create them, so it needs a database or a schema of its own: create one and connect it.",
         "hookConfigured": "A signature secret is saved.",
         "hookSetupRequired": "The delivery callback is waiting for setup.",
         "hookVerified": "The callback is verified.",
-        "invalidCredentials": "Generate a new secret in the provider account and enter it here to restore access.",
-        "permissionDenied": "Ask the provider administrator to grant the required permission.",
+        "invalidCredentials": "These credentials were refused. Check them, or create new ones where they were issued, then replace them here.",
+        "missingRights": "The account lacks these rights: {{rights, list}}. Grant them, then test the connection again.",
+        "permissionDenied": "Ask whoever manages the account at the provider to grant the required permission.",
         "recipientsPerDay": "{{count, number}} recipient a day" | "{{count, number}} recipients a day",
         "requestRefused": "The provider refused the request without saying what to change. If this keeps happening, ask your instance operator.",
-        "setupRequired": "Finish setting up signed delivery callbacks.",
+        "settingWrong": "The current value of “{{setting}}” does not work. Check it against the provider's instructions, then test the connection again.",
+        "setupRequired": "Something is not set up as needed, here or at the provider, or stands in the way there. The provider's instructions say what to look at.",
         "unavailable": "Unavailable",
         "unknown": "Unverified",
         "unsupported": "The selected provider executor cannot check this account."
@@ -4240,6 +4286,7 @@ export default interface Resources {
         "pauseDescription": "Pausing suspends these uses until you resume the connection.",
         "pauseError": "Failed to change the connection’s status",
         "paused": "Paused",
+        "pausedAdAudiences": "Nothing is synced while the connection is paused. People who left a segment or unsubscribed stay in the lists at the platform.",
         "remove": "Delete connection",
         "replaceCredentials": "Replace credentials",
         "resume": "Resume uses",
@@ -4248,6 +4295,29 @@ export default interface Resources {
         "save": "Save changes",
         "saved": "Connection saved",
         "setupGuide": "How to connect {{provider}}",
+        "status": {
+          "needsAttention": "Needs attention",
+          "paused": "Paused",
+          "providerRefused": "Access refused",
+          "providerStopped": "Stopped by the provider",
+          "settingsUnusable": "Settings cannot be used",
+          "working": "OK"
+        },
+        "statusDetails": {
+          "alsoHeld": "It is also held: {{reason}}.",
+          "notOffered": "The service no longer offers a subscription or import.",
+          "paused": "Nothing is sent, received or synced through this account while it is paused.",
+          "probation": "The provider has put the account under review.",
+          "providerRefused": "The Provider refused the saved credentials.",
+          "providerStopped": "The provider has stopped this account.",
+          "sandbox": "The provider keeps the account in its sandbox.",
+          "settingsUnusable": "The app cannot use the stored settings. Enter the authorization again.",
+          "silent": "The provider has not answered this account for over an hour.",
+          "unauthorized": "Authorization is missing or unusable.",
+          "unconfirmedTopic": "A subscription is not confirmed.",
+          "unsettledDelivery": "An event delivery needs settling.",
+          "warehouseFeed": "The Warehouse feed has stopped or keeps failing."
+        },
         "test": "Test connection",
         "testAgain": "Test again",
         "unused": "Nothing uses this connection",
@@ -4335,7 +4405,6 @@ export default interface Resources {
         "apiSampleInstructions": "Replace WORKSPACE_API_TOKEN with your token and run this command from your server.",
         "apiSampleRequest": "Sample request",
         "apiSampleVerification": "Use a test contact to try the sample. Check each result for accepted, then look for setup.test in Workspace Activity.",
-        "attentionCount": "{{count, number}} needs attention" | "{{count, number}} need attention",
         "authentication": "Authentication",
         "backend": "Backend",
         "backendDescription": "Send customer events from your server with the SDK for your language.",
@@ -4345,7 +4414,6 @@ export default interface Resources {
           "source": "Source",
           "status": "Status"
         },
-        "connected": "Connected",
         "consent": "Consent",
         "copySampleCode": "Copy sample code",
         "copySampleRequest": "Copy sample request",
@@ -4354,29 +4422,25 @@ export default interface Resources {
         "csvImportDescription": "Upload a CSV file, map its columns and import Contacts",
         "csvImportPermission": "Requires permission to import Contacts",
         "custom": "Custom sources",
-        "enabledCount": "{{enabled, number}} of {{total, number}} enabled",
-        "externalServices": "External services",
         "formsDescription": "Create an on-site form to collect sign-ups. Publishing requires permission to publish forms.",
         "httpApi": "HTTP API",
         "httpApiDescription": "Send customer events from your server with the HTTP API.",
         "httpApiGuide": "Read the API guide",
         "httpApiHint": "Send events from your server or any other application",
         "installation": "Installation",
+        "integrationsHint": "Connect a store, a CRM or another outside service in <integrations>Integrations</integrations>",
         "lastActivity": "Last activity",
-        "loadError": "Failed to load the data sources",
         "mobileApp": "Mobile app",
         "mobileAuthentication": "Mobile collection uses a public collect key to route events to this Workspace. Anyone who can unpack your app can read the key. Verifying a person’s identity requires separate proof, such as a signed identity token from your server.",
         "mobileDescription": "Send events from an iOS, Android or other mobile app",
         "mobileInstructions": "Send events from your app over HTTPS with the public collect key. Use a stable visitor ID generated by your app and send only when your app has the required consent. Keep Workspace API tokens and identity signing secrets on your server.",
         "mobileTestInstructions": "Run this sample from your terminal or send the same headers and JSON from your app. Open Live Events to look for the sample action under Browser events.",
         "openSetup": "Open setup",
-        "platformDescription": "Receive events from {{platform}} through a webhook",
         "sdkDocs": "{{language}} SDK documentation",
         "sdkInstall": "Install",
         "sdkInstallInstructions": "The SDKs are not in package registries yet: their documentation says how to add one to your project.",
         "sdkSendEvent": "Send an event",
         "sdkSendEventInstructions": "Use your Workspace API token in place of the placeholder or environment variable and run this from your server.",
-        "storePaused": "Paused",
         "title": "Data sources",
         "waitingForActivity": "Waiting for activity",
         "webDirect": "Direct installation",
@@ -4392,8 +4456,7 @@ export default interface Resources {
         "websiteReceiving": "Receiving events",
         "workflowMapping": "From another application or workflow tool, send an authenticated POST request to the URL below. Map each customer's identifier to subjectId, the action name to action, and any extra data to properties. Use a unique Idempotency-Key for each batch and reuse it when retrying the same batch.",
         "workflowSampleInstructions": "Set the method, URL and headers on your HTTP action. Use your saved token in place of WORKSPACE_API_TOKEN and map your workflow fields into the JSON body.",
-        "workflowSetup": "Send events from an external workflow",
-        "workflows": "Workflow tools"
+        "workflowSetup": "Send events from an external workflow"
       },
       "editName": "Edit workspace name",
       "editPostalAddress": "Edit postal address",
@@ -4423,6 +4486,7 @@ export default interface Resources {
         "discardTitle": "Discard delivery",
         "empty": "No verified deliveries yet.",
         "kind": "Event",
+        "leftOut": "Left out: {{names, list}}",
         "objectAccessDenied": "The account can no longer read the referenced object",
         "objectNotFound": "The referenced object no longer exists",
         "operation": "{{kind}} · {{outcome}}",
@@ -4539,6 +4603,11 @@ export default interface Resources {
         "url": "URL to paste into the platform",
         "waitingForEvents": "Waiting for events"
       },
+      "groups": {
+        "connect": "Connect",
+        "sending": "Sending",
+        "workspace": "Workspace"
+      },
       "identitySecret": {
         "description": "Prove who is signed in on your site. Your server signs an identity token (a JWT, HS256) with this secret for the signed-in person: their subjectId as sub, their email or phone, and an exp at most a day ahead. An identify that carries the token may update the person's details and gives them the Telegram chats started in that browser; one without it only fills what is empty.",
         "generate": "Generate secret",
@@ -4602,13 +4671,13 @@ export default interface Resources {
             "free": "The callback endpoint is available",
             "held": "Another route holds the callback endpoint. Free it at the provider before registering it here.",
             "manual": "Set the callback URL in the provider's settings",
-            "owned": "The provider sends callbacks to this integration",
+            "owned": "The provider sends callbacks to this sender",
             "unavailable": "This sender does not support a callback endpoint",
             "unknown": "The callback endpoint could not be confirmed. Check again before changing it."
           },
           "register": "Register callback",
           "release": "Release callback",
-          "releaseBody": "The provider will stop sending callbacks to this integration until the endpoint is registered again.",
+          "releaseBody": "The provider will stop sending callbacks to this sender until the endpoint is registered again",
           "releaseTitle": "Release callback endpoint",
           "updateError": "Could not update the callback endpoint"
         },
@@ -4645,7 +4714,7 @@ export default interface Resources {
         },
         "saved": "Provider saved",
         "senderHeld": {
-          "body": "{{provider}} refused this sender. Fix it at the provider, then save the integration again.",
+          "body": "{{provider}} refused this sender. Fix it at the provider, then save the sender again.",
           "title": "Sending held"
         },
         "senderStatus": {
@@ -4678,7 +4747,7 @@ export default interface Resources {
             "title": "{{field}} not found"
           },
           "settingsOutdated": {
-            "body": "The saved settings are of an older version that the provider no longer reads, so nothing is sent through this integration. Edit it, fill in the settings and save.",
+            "body": "The saved settings are of an older version that the provider no longer reads, so nothing is sent through this sender. Edit it, fill in the settings and save.",
             "title": "Set up again"
           }
         },
@@ -4777,6 +4846,42 @@ export default interface Resources {
         "trackingIdentity": "Identity",
         "webhooks": "Webhooks"
       },
+      "outsideServices": {
+        "add": "Add integration",
+        "attentionCount": "{{count, number}} needs attention" | "{{count, number}} need attention",
+        "categories": {
+          "advertising": "Advertising",
+          "automation": "Automation",
+          "cdp": "Customer data platforms",
+          "commerce": "Commerce",
+          "crm": "CRM",
+          "database": "Databases",
+          "forms": "Forms",
+          "payments": "Payments",
+          "scheduling": "Scheduling",
+          "support": "Support"
+        },
+        "connected": "Connected",
+        "empty": "No integrations",
+        "enabledCount": "{{enabled, number}} of {{total, number}} enabled",
+        "guide": "Guide",
+        "loadError": "Failed to load the integrations",
+        "none": "This instance has no integrations",
+        "otherServices": "Other services",
+        "pageTitle": "Integration",
+        "platformDescription": "Receive events from {{platform}} through a webhook",
+        "search": "Search integrations",
+        "service": "Service",
+        "title": "Integrations",
+        "unavailable": "This integration is unavailable",
+        "usedFor": "Used for",
+        "uses": {
+          "adAudiences": "Ad audiences",
+          "events": "Events",
+          "imports": "Imports",
+          "warehouseFeed": "Warehouse feed"
+        }
+      },
       "personalTokens": {
         "add": "Add personal token",
         "create": "Create personal token",
@@ -4861,6 +4966,7 @@ export default interface Resources {
           "pattern": "{{field}} has characters or a form it may not have. Copy it again from the provider.",
           "required": "{{field}} is required. Fill it in."
         },
+        "forbidden": "Ask someone who can manage integrations in this workspace to connect this provider",
         "loadError": "Could not load installed providers",
         "problems": {
           "doesNotCompile": "its settings description is not valid, so Sphericon cannot read it",
@@ -4926,7 +5032,6 @@ export default interface Resources {
         "editWindow": "Edit attribution window",
         "errorTitle": "Could not save the revenue settings",
         "loadError": "Failed to load the revenue settings",
-        "title": "Revenue",
         "windowDescription": "An order is credited to the message whose link its contact last clicked within this many days (1 to 90). A change applies only to orders that arrive afterwards.",
         "windowLabel": "Attribution window (days)"
       },
@@ -4984,8 +5089,8 @@ export default interface Resources {
         "envelopeUnknown": "The provider’s MAIL FROM configuration is unknown.",
         "envelopeUnknownPermission": "The provider’s MAIL FROM configuration is unknown. Check that its credentials have {{permission}} and that this domain is configured at the provider.",
         "envelopes": "SPF",
-        "envelopesHint": "SPF is checked on the envelope (MAIL FROM) domain each email integration sends with, not on this domain, so it needs no SPF record of its own. It never holds a send.",
-        "envelopesNone": "No email integration sends this domain's mail yet",
+        "envelopesHint": "SPF is checked on the envelope (MAIL FROM) domain each email sender uses, not on this domain, so it needs no SPF record of its own. It never holds a send.",
+        "envelopesNone": "No email sender is used for this domain's mail yet",
         "loadError": "Failed to load sending domains",
         "lost": "Verification lost",
         "mailFromFailed": "Failed",
@@ -5024,11 +5129,9 @@ export default interface Resources {
       },
       "sendingProviders": {
         "account": {
-          "accessConfigured": "Credentials are saved. Ask someone who manages integrations to check access.",
+          "accessConfigured": "Credentials are saved. Ask someone who manages senders to check access.",
           "accessHeading": "Access",
           "accessRefused": "Access refused",
-          "accessRefusedStored": "The Provider refused the saved credentials.",
-          "accessStopped": "Stopped by the provider",
           "accessUnconfirmed": "Access could not be confirmed",
           "accessUnconfirmedHint": "The Provider did not answer the check. The account is saved. Check again later.",
           "accessWorks": "Access works",
@@ -5039,15 +5142,17 @@ export default interface Resources {
           "credentials": "Credentials",
           "editName": "Edit account name",
           "masked": "••••••••",
-          "needsAttention": "Needs attention",
-          "needsAttentionDetails": "The provider has limited or stopped this account. The notice on this page says what to do.",
           "noSenders": "This account has no senders yet.",
-          "pausedDetails": "Nothing sends through this account while it is paused.",
+          "senderBlocked": {
+            "hasSender": "This account already has its one sender, so no other can be added",
+            "paused": "This account is paused. Resume it to add a sender.",
+            "providerUnavailable": "This provider is not available, so no sender can be added"
+          },
           "sendersHeading": "Senders",
           "standing": {
             "heading": "What the provider says",
             "probation": {
-              "body": "The provider has put the account under review. Mail through its integrations still goes out, but if its bounce or complaint rate stays high, the provider may stop the account.",
+              "body": "The provider has put the account under review. Mail through its senders still goes out, but if its bounce or complaint rate stays high, the provider may stop the account.",
               "title": "Under review"
             },
             "quotaUnavailable": {
@@ -5056,7 +5161,7 @@ export default interface Resources {
               "title": "Quota unread"
             },
             "refused": {
-              "body": "The provider refused the integration's credentials or account, for example a revoked bot token or API key, a suspended account or a sender the account cannot use. Replace the credentials in its connection, or save the integration again once the account works, to resume.",
+              "body": "The provider refused the saved credentials or the account, for example a revoked token or key or a suspended account. What goes through it is on hold. To resume, replace the credentials, or, for an account that sends, enter the same ones again once the account works.",
               "title": "Credentials refused"
             },
             "sandbox": {
@@ -5065,13 +5170,17 @@ export default interface Resources {
             },
             "settings": {
               "invalid": "The stored settings no longer match what the provider accepts.",
-              "remedy": "Sending through its integrations is on hold and nothing is lost. Enter the authorization again to resume.",
+              "remedy": "What goes through this account is on hold and nothing is lost. Enter the authorization again to resume.",
               "title": "Settings cannot be used",
               "unreadable": "The stored settings cannot be opened.",
               "unsupportedVersion": "The stored settings are of a version the provider no longer reads."
             },
+            "silent": {
+              "body": "The provider has not answered sends from this account for over an hour. They wait and go out once it answers.",
+              "title": "Not answering"
+            },
             "stopped": {
-              "body": "The provider has paused sending from this account, so mail through all its integrations is on hold and nothing is lost. Resolve the issue with the provider: sending resumes on its own once it reinstates the account, as the account is checked hourly.",
+              "body": "The provider has paused sending from this account, so mail through all its senders is on hold and nothing is lost. Resolve the issue with the provider: sending resumes on its own once it reinstates the account, as the account is checked hourly.",
               "title": "Stopped"
             }
           },
@@ -5083,7 +5192,6 @@ export default interface Resources {
         "addProvider": "Add provider",
         "addSender": "Add sender",
         "authorizationConfigured": "Configured",
-        "authorizationRefused": "Authorization refused",
         "builtIn": "Built-in",
         "channel": "Channel",
         "channels": "Channels",
@@ -5094,7 +5202,7 @@ export default interface Resources {
         "connect": {
           "accountName": "Account name",
           "accountNameHint": "How this account is listed. It starts as the Provider's name.",
-          "forbidden": "Ask someone who can manage integrations in this workspace to connect this provider.",
+          "forbidden": "Ask someone who can manage senders in this workspace to connect this provider",
           "submit": "Connect"
         },
         "connected": "Connected",
@@ -5197,24 +5305,22 @@ export default interface Resources {
       },
       "store": {
         "accountCredentials": "This Connection uses credentials configured for the provider account.",
-        "addConnection": "Add store connection",
-        "connectionNotFound": "This connection is unavailable",
+        "addConnection": "Add connection",
         "connectionPaused": "This connection is paused.",
-        "connections": "Store connections",
-        "continue": "Continue store setup",
+        "connections": "Connections",
+        "continue": "Continue setup",
         "dataSync": "Data sync",
-        "executorUnavailable": "The store adapter is temporarily unavailable.",
+        "executorUnavailable": "The adapter of this service is temporarily unavailable",
         "grantedPermissions": "Permissions reported by the provider",
         "noPermissionsReported": "The provider reported no permissions when it issued the credentials.",
         "oauthAccount": "Account {{account}}",
-        "oauthMethod": "A Workspace manager authorizes the store on the provider’s site using OAuth.",
+        "oauthMethod": "A Workspace manager authorizes the account on the provider’s site using OAuth.",
         "oauthNotConfigured": "Ask your instance operator to configure OAuth for this provider.",
         "oauthRequired": "Authorize the account to grant access.",
         "oauthSaved": "The Connection has a saved authorization.",
-        "open": "Open store connections",
-        "return": "Back to Data sources",
-        "settings": "Connection settings",
-        "setupUnavailable": "Store authorization is unavailable.",
+        "open": "Open the connection",
+        "return": "Back to Integrations",
+        "setupUnavailable": "This service cannot be connected now",
         "topicCallbackVerification": "Sphericon verifies callbacks from {{provider}} and matches each event to the authorized account.",
         "waitingDeliveries": "{{count, number}} delivery is waiting for the connection to resume." | "{{count, number}} deliveries are waiting for the connection to resume."
       },
@@ -5255,6 +5361,7 @@ export default interface Resources {
           "empty": "No runs yet",
           "errors": {
             "authorization_rejected": "The service rejected the authorization.",
+            "foreign_tables": "The database holds tables that are not this app's.",
             "permission_denied": "The account lacks a permission this stream needs.",
             "records_rejected": "Some records could not be saved.",
             "request_refused": "The service refused the request.",
@@ -5267,7 +5374,8 @@ export default interface Resources {
           "kind": "Run",
           "kinds": {
             "import": "Import",
-            "reconciliation": "Later changes"
+            "reconciliation": "Later changes",
+            "warehouse_feed": "Warehouse feed"
           },
           "lastSkipped": {
             "data_invalid": "Record {{id}} was skipped: some of its data is not valid.",
@@ -5402,6 +5510,100 @@ export default interface Resources {
       "trackingDomainNote": "The tracking domain is set up on <domains>Domains</domains>.",
       "trackingTitle": "Embed snippet",
       "viewActivity": "Open Live Events",
+      "warehouseFeed": {
+        "actions": "Warehouse feed actions",
+        "authorizeAgain": "Fix the cause, then save this connection’s credentials again. The load goes on from where it stopped.",
+        "availableOnceResumed": "Available after the feed is resumed",
+        "awaitsAnswer": "The database has not answered the last call yet. The next one starts after the answer, at the latest",
+        "description": "A continuous copy of this workspace’s data in your own database, for your reports. The text of the messages you receive is sent, the content of those you send is not.",
+        "editInterval": "Edit load interval",
+        "errorActions": {
+          "authorizationRejected": "Check the credentials in this connection",
+          "foreignTables": "Give this feed a database or a schema of its own",
+          "permissionDenied": "Let the database user create tables, write to them and delete from them",
+          "recordsRejected": "Ask your instance operator",
+          "settingsRejected": "Choose “Test connection” in the account actions to see which setting, then correct it",
+          "setupRequired": "Choose “Test connection” in the account actions, which may tell more, and look in the provider's instructions for what the database needs and what may stand in the way there",
+          "unavailable": "Check that the database is running and reachable"
+        },
+        "errors": {
+          "authorizationRejected": "The database rejected the credentials",
+          "foreignTables": "The database has tables or views with this feed's names that this feed did not create",
+          "permissionDenied": "The database user lacks a permission",
+          "recordsRejected": "The database could not take some of the rows",
+          "requestRefused": "The database refused the load and gave no closer reason",
+          "settingsRejected": "A setting of this connection does not work",
+          "setupRequired": "Something in the database has to be put right",
+          "unavailable": "The database did not answer",
+          "unsupported": "This connection can no longer take this table"
+        },
+        "every30Minutes": "Every 30 minutes",
+        "everyHours": "Every hour" | "Every {{count, number}} hours",
+        "failing": "Failing",
+        "firstLoad": "The whole history is being loaded",
+        "firstLoadPaused": "The load of the whole history is paused",
+        "interval": "Load interval",
+        "intervalError": "Could not change the load interval",
+        "intervalSaved": "Load interval changed",
+        "lastLoadFailed": "The last load failed",
+        "lastLoaded": "Has everything up to",
+        "loadError": "Could not load the Warehouse feed",
+        "loadNow": "Load now",
+        "loadNowError": "Could not start the load",
+        "loadStarted": "The load has started",
+        "loadStartedPartly": "The load has started for some tables. The others say on this page what they wait for.",
+        "loadStopped": "Loading stopped",
+        "loadWaits": "No table can be loaded yet. Each says on this page what it waits for.",
+        "loading": "Loading",
+        "off": "The Warehouse feed is off. A member who may manage integrations can turn it on.",
+        "on": "On",
+        "ownDatabase": "The feed needs a place of its own: a database, or a schema where this connection has a setting for one. The whole history is loaded first, then what changed at each interval.",
+        "pause": "Pause",
+        "pauseError": "Could not pause the Warehouse feed",
+        "paused": "Paused",
+        "pausedNow": "The Warehouse feed is paused",
+        "resume": "Resume",
+        "resumeError": "Could not resume the Warehouse feed",
+        "resumed": "The Warehouse feed is resumed",
+        "rowsSoFar": "{{count, number}} row sent so far" | "{{count, number}} rows sent so far",
+        "runs": {
+          "empty": "No loads yet",
+          "loadError": "Could not load the recent loads",
+          "rows": "Rows sent",
+          "table": "Table",
+          "title": "Recent loads"
+        },
+        "startOver": {
+          "action": "Start over",
+          "description": "Everything is loaded again into new tables beside the present ones, so your database needs room for a second copy. The present tables stay readable and are replaced as soon as the new ones are full. A materialized view you made over them does not get the rows that are loaded again: refresh it or create it again if it needs them.",
+          "error": "Could not start the Warehouse feed over",
+          "loading": "Everything is being loaded again",
+          "loadingPaused": "The load of everything again waits until the feed is resumed",
+          "meanwhile": "Until that is done, reports show the data from before",
+          "meanwhileMissing": "Until that is done, reports find no such table",
+          "reasons": {
+            "byHand": "A member started the feed over",
+            "databaseMoved": "This instance’s own database was moved to another server or restored from a backup",
+            "stoodStill": "The feed did not load for so long that it can no longer tell what was deleted meanwhile",
+            "tableMissing": "The table was no longer in your database"
+          },
+          "starts": "The load of everything again starts",
+          "title": "Start the Warehouse feed over",
+          "waiting": "Everything will be loaded again"
+        },
+        "state": "State",
+        "table": "Table {{name}}",
+        "title": "Warehouse feed",
+        "triedAgain": "Next try",
+        "turnOff": "Turn off",
+        "turnOffDescription": "Nothing more is loaded, and the tables stay in your database as they are. People erased in this workspace from now on stay in those tables until you delete the tables or turn the feed on again. You can turn it on again at any time: the feed knows its tables and loads the whole history anew.",
+        "turnOffError": "Could not turn off the Warehouse feed",
+        "turnOffTitle": "Turn off Warehouse feed",
+        "turnOn": "Turn on",
+        "turnOnError": "Could not turn on the Warehouse feed",
+        "turnedOff": "The Warehouse feed is off",
+        "turnedOn": "The Warehouse feed is on"
+      },
       "webhooks": {
         "actions": "Webhook actions",
         "allEvents": "All events",
@@ -5411,6 +5613,7 @@ export default interface Resources {
         "checkConnectionRefused": "Check the port in the URL and that the server is running",
         "checkConnectionReset": "Check the server’s logs and any proxy or firewall in front of it",
         "checkDns": "Check the spelling of the host name in the URL and its DNS records",
+        "checkExpired": "Redeliver it if the receiver still needs it",
         "checkNetwork": "Check that this instance can reach the receiver",
         "checkProtocol": "Check that the URL and port lead to an HTTP server",
         "checkTimeout": "Check that the receiver answers quickly and does its work afterwards",
@@ -5436,6 +5639,7 @@ export default interface Resources {
         "errorConnectionRefused": "Connection refused",
         "errorConnectionReset": "Connection closed",
         "errorDns": "Host name not found",
+        "errorExpired": "Not sent: waited too long",
         "errorHttpStatus": "HTTP {{status}}",
         "errorNetwork": "Network error",
         "errorProtocol": "Invalid answer",
@@ -5445,6 +5649,10 @@ export default interface Resources {
         "eventsCount": "{{count, number}} event" | "{{count, number}} events",
         "eventsHint": "Leave empty to receive ordinary live events. Operational events must be selected.",
         "eventsLabel": "Events",
+        "excludedTokenRevoked": "{{name}} (revoked)",
+        "excludedTokensHint": "Changes made with these tokens are not sent to this endpoint. Any other system that listens on it does not learn of them either.",
+        "excludedTokensLabel": "API tokens left out",
+        "excludedTokensNone": "No API tokens to choose",
         "failing": "Failing",
         "failureSummary": "{{reason}}: {{count, number}} delivery failed since {{since}}" | "{{reason}}: {{count, number}} deliveries failed in a row since {{since}}",
         "loadError": "Failed to load webhooks",
@@ -5456,10 +5664,13 @@ export default interface Resources {
         "outcomeColumn": "Outcome",
         "outcomeDelivered": "Delivered",
         "outcomeFailed": "Failed",
+        "pauseDetail": "The receiver asked for fewer requests: deliveries wait until {{time}}. Disable and enable the endpoint to end the pause.",
+        "paused": "Paused",
         "recentDeliveries": "Recent deliveries",
         "redeliver": "Redeliver",
         "redeliveryError": "Failed to redeliver",
         "redeliveryQueued": "Redelivery queued: its attempt appears in the list once it is made",
+        "redeliveryQueuedPaused": "Redelivery queued: the receiver is paused, so it is sent after the pause ends at {{time}}",
         "requestTime": "Last attempt",
         "rotate": "Rotate secret",
         "rotateConfirmBody": "The new secret signs at once. The current one signs beside it for 24 hours, so your receiver verifies with either while you update it.",
@@ -5480,7 +5691,8 @@ export default interface Resources {
         "testEventLabel": "Event type",
         "testFailed": "Not delivered: {{reason}}",
         "urlColumn": "URL",
-        "urlLabel": "Endpoint URL"
+        "urlLabel": "Endpoint URL",
+        "waitingDeliveries": "Waiting deliveries"
       }
     },
     "setupChecklist": {

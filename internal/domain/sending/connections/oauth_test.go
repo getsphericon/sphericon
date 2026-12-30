@@ -43,7 +43,7 @@ func TestTwoAuthorizationsCannotClaimTheSameStore(t *testing.T) {
 	scope := env.Bus.Act(env.DB.Scoped(fixtures.AcmeID), events.Actor{Kind: events.ActorUser, ID: testhelper.ID(fixtures.OwnerJohnID), Name: "John"})
 	accounts := testhelper.Module[*connections.Module](env)
 	connect := func(name string) error {
-		redirect, err := accounts.StartOAuth(ctx, scope, connections.OAuthStartInput{ProviderID: "shopify", Account: "fixture-store.myshopify.com", Name: name})
+		redirect, err := accounts.StartOAuth(ctx, scope, connections.OAuthStartInput{ProviderID: "shopify", Authorization: map[string]string{"shop": "fixture-store.myshopify.com"}, Name: name})
 		require.NoError(t, err)
 		target, err := url.Parse(redirect)
 		require.NoError(t, err)

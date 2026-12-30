@@ -63,7 +63,9 @@ healthy, failing and disabled are derived from its disable moment and from the f
 lives beside the endpoint in `webhook_endpoint_health` (ADR 0168), so a delivery leaves the
 endpoint's row and its revision alone. Another
 failure in the same run is an internal transition. An explicit owner enable starts a new durable
-`health_generation` and clears the run, even when the endpoint was already enabled. A delivery
+`health_generation` and clears the run, even when the endpoint was already enabled. A new URL starts
+one too, and so does an enable for the Workspace's other endpoints with the same URL: their run stays,
+and the pause of the receiver ends (ADR 0418). A delivery
 carries the generation loaded before its HTTP request; a result from an earlier generation, or
 for a disabled/deleted endpoint, changes nothing. Current-generation results reload the position
 inside the transaction and retry a lost conditional write without repeating the HTTP request.
@@ -135,7 +137,8 @@ They take a `*ent.Scoped` (modules: an explicit `s *ent.Scoped` parameter) and n
    Audit entry for one action, `WithinAuditTx`, the one the audited scope opens, and
    `WithinWorkspaceLockTx`, which first takes the Workspace's
    advisory lock, ADR 0099, and hands over the scope that stands for it, `*ent.WorkspaceLocked`,
-   which only it builds, through `ent.Scoped.LockWorkspace`, ADR 0108, and
+   which only it builds, through `ent.Scoped.LockWorkspace`, ADR 0108,
+   `WithinWorkspaceLockOneEntryTx`, which does both, and
    `WithinDestinationLockTx`, which first takes the advisory locks of the Destinations a claim is
    written for and hands over `*ent.DestinationLocked`, which only it builds, through
    `ent.Scoped.LockDestinations`, ADR 0178, and `WithinSnapshotTx`, the read-only repeatable-read
@@ -265,11 +268,14 @@ senders, one Connection at a time within its Workspace's scope, over the rows
 `connections.Module.ImportsDue` lists the running imports of Import streams across Workspaces and
 `connections.Module.ReconciliationsDue` the streams whose reconciliation is due, which their sweeps
 queue a job for, as `connections.Module.TopicSubscriptionsDue` lists the topic subscriptions due to be
-applied again, and `adaudiences.Module.Due` the Ad audiences with a call to their Ad platform due.
+applied again, `adaudiences.Module.Due` the Ad audiences with a call to their Ad platform due, and
+`warehousefeeds.Module.Due` the tables of the Warehouse feeds whose load is due (ADR 0417). `analyticsstore.Removals` reads
+the log of removals, which belongs to no Workspace, for the feed of the Workspace it is given.
 `connections.Module.SilencesToSettle` lists the silences of providers that are due to be told or have
 lapsed, which their sweep queues a job for (ADR 0327).
 `broadcasts.Delivery.TopUp` lists the sending Broadcasts of every Workspace and scopes
-over each to queue its Recipients' jobs (ADR 0398). `workspaceresults.Module.Unfinished` lists the runs
+over each to queue its Recipients' jobs (ADR 0398). `automations.StepExecution.TopUp` does the same for the
+Enrollments waiting to send (ADR 0419). `workspaceresults.Module.Unfinished` lists the runs
 over the past of every Workspace that have not ended, for the sweep that queues them again (ADR 0404). A job of a
 Workspace takes one to build the scope of the Workspace its args name (`internal/jobs`). A
 function that knows its Workspace takes the `*ent.Scoped`.

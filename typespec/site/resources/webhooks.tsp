@@ -48,6 +48,9 @@ model SiteWebhookEndpointResource {
   /** Whether the endpoint receives deliveries: true while it has no `disabledAt` */
   enabled: boolean;
 
+  /** The API tokens whose changes the endpoint leaves out, by id: an Event a request with one of them publishes is not sent here, whatever the Event selections. What the app does later in answer, such as an Action of a Rule or a Step of an Automation, and what a background job finishes is sent. What the change does at once is part of it: an Enrollment that an opt-out ends is not sent. Empty when it leaves nothing out. A revoked token stays in the list until it is taken out. */
+  excludedApiTokenIds: EntityId[];
+
   /** When the endpoint was turned off; absent while it is enabled */
   disabledAt?: Timestamp;
 
@@ -57,6 +60,9 @@ model SiteWebhookEndpointResource {
   /** Present while deliveries are failing; cleared by the next 2xx */
   failure?: WebhookFailure;
 
+  /** Until when the receiver is paused: it answered a delivery with `429`, or `503` with `Retry-After`, so queued deliveries wait until then. `null` with no pause, or once the time has passed. Disabling and enabling the endpoint, or changing its URL, ends the pause */
+  pausedUntil: Timestamp | null;
+
   /** The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205) */
   revision: Revision;
 
@@ -65,6 +71,11 @@ model SiteWebhookEndpointResource {
 
   /** Last update timestamp */
   updatedAt: Timestamp;
+
+  /** How many deliveries wait: those that have not had their turn, and those a disabled endpoint
+   * keeps. A retry after a failure is not counted. Set where the endpoint is answered on its own,
+   * absent in a list (ADR 0418) */
+  waitingDeliveries?: int32;
 }
 
 /** A kept Webhook delivery sent again. */
@@ -157,7 +168,7 @@ namespace SiteWebhookAttempts {
 
 @tag("Site Webhooks")
 namespace SiteWebhookRedeliveries {
-  /** Send a kept delivery again, delivered or given up, with the same body and `webhook-id`. One attempt, with no retry schedule: it appears in the attempt list once made. A disabled endpoint answers 409 (`webhook_endpoint_disabled`); a delivery no longer kept answers 404. Owners and admins only. */
+  /** Send a kept delivery again, delivered or given up, with the same body and `webhook-id`. One attempt, with no retry schedule: it appears in the attempt list once made. A paused receiver (the endpoint's `pausedUntil`) delays it: it is sent when the pause ends, before the deliveries that wait, and one still held 72 hours after the request is given up, with the refusal as its attempt. A disabled endpoint answers 409 (`webhook_endpoint_disabled`); a delivery no longer kept answers 404. Owners and admins only. */
   @createsResource(SiteWebhookRedelivery)
   @post
   @autoRoute

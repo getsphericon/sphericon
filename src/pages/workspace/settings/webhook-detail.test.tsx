@@ -8,6 +8,7 @@ import type {
 } from '../../../generated/site-orval/models.ts'
 import { getSiteAuditListUrl } from '../../../generated/site-orval/site-audit/site-audit.ts'
 import { getSiteEventsActionsMockHandler } from '../../../generated/site-orval/site-events/site-events.msw.ts'
+import { getSiteTokensListMockHandler } from '../../../generated/site-orval/site-tokens/site-tokens.msw.ts'
 import {
   getSiteWebhookAttemptsListMockHandler,
   getSiteWebhooksGetMockHandler,
@@ -22,7 +23,7 @@ import {
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/webhooks_/$webhookId.tsx'
 import { answerOf, inTurn } from '../../../test/answers.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
-import { eventActions, page, testId, TIMESTAMPS } from '../../../test/payloads.ts'
+import { apiToken, eventActions, page, testId, TIMESTAMPS } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { siteRefusal } from '../../../test/siteRefusal.ts'
@@ -60,7 +61,9 @@ function endpointHandlers(id: string, over: Partial<SiteWebhookEndpointResource>
       url: 'https://example.com/hook',
       secret: 'whsec_selected',
       eventTypes: [],
+      excludedApiTokenIds: [],
       enabled: true,
+      pausedUntil: null,
       revision: 1,
       ...TIMESTAMPS,
       ...over,
@@ -122,6 +125,24 @@ test('pages the endpoint’s attempts and filters them by outcome', async () => 
   expect(asked.at(-1)).toBe('1 failed')
 })
 
+test('says that a delivery given up without a request waited too long', async () => {
+  const id = testId(1)
+  const { httpStatus: _none, ...unanswered } = attempt()
+  worker.use(
+    ...endpointHandlers(id),
+    attempts([{ ...unanswered, outcome: 'failed', errorKind: 'expired' }]),
+  )
+  const { screen } = await renderWithRouter(
+    <WebhookDetailPage />,
+    routeMount(Route, { workspaceId: WORKSPACE, webhookId: id }),
+  )
+
+  await screen.getByRole('button', { name: 'Not sent: waited too long' }).click()
+  await expect
+    .element(screen.getByText('Redeliver it if the receiver still needs it'))
+    .toBeVisible()
+})
+
 test('redelivers a delivery from its attempt and shows the refusal of a disabled endpoint', async () => {
   const id = testId(1)
   const bodies: unknown[] = []
@@ -160,6 +181,26 @@ test('redelivers a delivery from its attempt and shows the refusal of a disabled
   await expect.element(screen.getByText('The webhook endpoint is disabled')).toBeInTheDocument()
 })
 
+test('says that a Redelivery to a paused receiver is sent after the pause, and until when', async () => {
+  const id = testId(1)
+  worker.use(
+    ...endpointHandlers(id, { pausedUntil: '2026-12-10T11:00:00Z' }),
+    attempts([attempt()]),
+    http.post(getSiteWebhookRedeliveriesCreateUrl(':workspaceId', ':webhookId'), () =>
+      HttpResponse.json({ deliveryId: 'evt_example' }, { status: 202 }),
+    ),
+  )
+  const { screen } = await renderWithRouter(
+    <WebhookDetailPage />,
+    routeMount(Route, { workspaceId: WORKSPACE, webhookId: id }),
+  )
+
+  await screen.getByRole('button', { name: 'More actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Redeliver' }).click()
+
+  await expect.element(screen.getByText(/sent after the pause ends at .*\d/)).toBeInTheDocument()
+})
+
 test('shows the new secret and when the previous one stops signing after a rotation', async () => {
   const id = testId(1)
   worker.use(
@@ -177,7 +218,9 @@ test('shows the new secret and when the previous one stops signing after a rotat
               url: 'https://example.com/hook',
               secret: 'whsec_brand_new',
               eventTypes: [],
+              excludedApiTokenIds: [],
               enabled: true,
+              pausedUntil: null,
               revision: 2,
               ...TIMESTAMPS,
             },
@@ -207,6 +250,29 @@ async function openEndpoint(id: string) {
     routeMount(Route, { workspaceId: WORKSPACE, webhookId: id }),
   )
 }
+
+test('names the API tokens the endpoint leaves out, a revoked one as revoked', async () => {
+  const id = testId(1)
+  worker.use(
+    ...endpointHandlers(id, { excludedApiTokenIds: [testId(7), testId(8)] }),
+    attempts([]),
+    getSiteTokensListMockHandler([
+      apiToken({ id: testId(7), name: 'CRM sync' }),
+      apiToken({ id: testId(8), name: 'Old sync', revokedAt: '2026-01-02T00:00:00Z' }),
+      apiToken({ id: testId(9), name: 'Shop' }),
+    ]),
+  )
+  const { screen } = await renderWithRouter(
+    <WebhookDetailPage />,
+    routeMount(Route, { workspaceId: WORKSPACE, webhookId: id }),
+  )
+
+  await expect.element(screen.getByText('API tokens left out')).toBeVisible()
+  await expect.element(screen.getByText('CRM sync', { exact: true })).toBeVisible()
+  await expect.element(screen.getByText('Old sync (revoked)')).toBeVisible()
+  await expect.element(screen.getByText('Shop')).not.toBeInTheDocument()
+  await expectAccessible()
+})
 
 test('sends a test event to the open endpoint only after confirming the event type', async () => {
   const id = testId(1)
@@ -266,4 +332,30 @@ test('copies the selected endpoint’s secret and returns to the list after dele
 
   await expect.poll(() => deleted).toEqual([id])
   await expect.poll(() => router.state.location.pathname).toBe('/workspaces/101/settings/webhooks')
+})
+
+test('shows how many deliveries wait', async () => {
+  const id = testId(1)
+  worker.use(...endpointHandlers(id, { waitingDeliveries: 1234 }), attempts([]))
+
+  const { screen } = await renderWithRouter(
+    <WebhookDetailPage />,
+    routeMount(Route, { workspaceId: WORKSPACE, webhookId: id }),
+  )
+
+  await expect.element(screen.getByText('Waiting deliveries')).toBeVisible()
+  await expect.element(screen.getByText('1,234')).toBeVisible()
+})
+
+test('says nothing of waiting deliveries when none wait', async () => {
+  const id = testId(1)
+  worker.use(...endpointHandlers(id, { waitingDeliveries: 0 }), attempts([]))
+
+  const { screen } = await renderWithRouter(
+    <WebhookDetailPage />,
+    routeMount(Route, { workspaceId: WORKSPACE, webhookId: id }),
+  )
+
+  await expect.element(screen.getByText('https://example.com/hook')).toBeVisible()
+  expect(screen.getByText('Waiting deliveries').query()).toBeNull()
 })

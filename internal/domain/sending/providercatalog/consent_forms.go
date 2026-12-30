@@ -36,7 +36,7 @@ func RequireAccountConsentForms(definition *integrationv1.DataSourceDefinition, 
 func (m *Module) ConsentForms(ctx context.Context, request *integrationv1.ListConsentFormsRequest) (ConsentFormList, error) {
 	reply, err := m.executor.ListConsentForms(ctx, request)
 	if err != nil || reply == nil || providerexecutor.Busy(reply.GetIssue()) {
-		return ConsentFormList{}, errCatalogUnavailable
+		return ConsentFormList{}, unavailable(err)
 	}
 	if reply.GetIssue().GetKind() != integrationv1.IssueKind_ISSUE_KIND_UNSPECIFIED {
 		return ConsentFormList{}, ErrOptionsAccess

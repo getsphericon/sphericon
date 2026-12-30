@@ -22,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	"github.com/getsphericon/sphericon/internal/domain/content/images"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
+	"github.com/getsphericon/sphericon/internal/domain/insights/warehousefeeds"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
@@ -35,6 +36,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingrules"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
+	"github.com/getsphericon/sphericon/internal/usecase/connectionchecking"
+	"github.com/getsphericon/sphericon/internal/usecase/connectionview"
 	"github.com/getsphericon/sphericon/internal/usecase/consentview"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/customfieldretyping"
@@ -57,8 +60,12 @@ import (
 type Shared struct {
 	EventDeliveries *businesseventdeliveries.Module
 	Connections     *connections.Module
-	ProviderCatalog *providercatalog.Module
-	AppURL          origin.Origin
+	// ConnectionView answers Connections with their whole status (a use case, ADR 0102).
+	ConnectionView *connectionview.UseCase
+	// ConnectionChecking checks a Connection and what it is used for (a use case, ADR 0102).
+	ConnectionChecking *connectionchecking.UseCase
+	ProviderCatalog    *providercatalog.Module
+	AppURL             origin.Origin
 	// IngestURL is the origin of the addresses given to providers, stores and data platforms.
 	IngestURL origin.Origin
 
@@ -82,6 +89,8 @@ type Shared struct {
 	SegmentPreview *segmentpreview.UseCase
 	SegmentUses    *segmentuses.UseCase
 	AdAudiences    *adaudiences.Module
+	// WarehouseFeeds writes the Workspace's data into a database of the customer's own (ADR 0417).
+	WarehouseFeeds *warehousefeeds.Module
 	// Topics are the subjects a person can leave as a whole (ADR 0276).
 	Topics *topics.Module
 	// WorkspaceResults is the Workspace's Results list (ADR 0404).

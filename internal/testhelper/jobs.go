@@ -376,14 +376,25 @@ func (env *TestEnv) JobRowsOf(t *testing.T, kind string) []*rivertype.JobRow {
 	return listRows(t, env.riverClient, river.NewJobListParams().Kinds(kind))
 }
 
-// StampJobsRunning leaves every queued job of kind the way river leaves one a worker took since
+// StampJobsRunning leaves every job of kind that has not ended the way river leaves one a worker took since
 // ago and has not ended, as the job of a process that died stays.
 func (env *TestEnv) StampJobsRunning(t *testing.T, kind string, since time.Duration) {
 	t.Helper()
 	// raw sql: river_job has no ent schema and river exposes no call that sets a row's state or attempt time
 	_, err := env.SQLDB.ExecContext(t.Context(),
-		`UPDATE river_job SET state = 'running', attempted_at = now() - make_interval(secs => $2) WHERE kind = $1`,
+		`UPDATE river_job SET state = 'running', attempted_at = now() - make_interval(secs => $2) WHERE kind = $1 AND finalized_at IS NULL`,
 		kind, since.Seconds())
+	require.NoError(t, err)
+}
+
+// StampJobsRetryable leaves every queued job of kind the way river leaves one whose attempt failed and
+// whose next is in after.
+func (env *TestEnv) StampJobsRetryable(t *testing.T, kind string, after time.Duration) {
+	t.Helper()
+	// raw sql: river_job has no ent schema and river exposes no call that sets a row's state or schedule
+	_, err := env.SQLDB.ExecContext(t.Context(),
+		`UPDATE river_job SET state = 'retryable', attempt = 5, scheduled_at = now() + make_interval(secs => $2) WHERE kind = $1`,
+		kind, after.Seconds())
 	require.NoError(t, err)
 }
 

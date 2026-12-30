@@ -24,11 +24,13 @@ const ARCHIVED_ROUTE = withSearch(LIST_ROUTE, { archived: 'true' })
 // The audience is counted when the send is planned: a draft and a held send have no count yet.
 const UNCOUNTED = { recipientsTotal: 0, sentCount: 0, clickRate: 0 }
 const STATS = { recipientsTotal: 120, sentCount: 120, clickRate: 0.12 }
+const SEGMENT = { id: testId(9), name: 'Active learners', archivedAt: null, version: 1 }
 const DRAFT = {
   ...TIMESTAMPS,
   id: testId(1),
   name: 'Spring launch',
   channel: 'email',
+  segment: null,
   sendState: 'draft',
   stats: UNCOUNTED,
 }
@@ -37,6 +39,7 @@ const HELD = {
   id: testId(2),
   name: 'Autumn digest',
   channel: 'email',
+  segment: SEGMENT,
   sendState: 'sending',
   holdReason: 'unverified_domain',
   stats: UNCOUNTED,
@@ -51,8 +54,8 @@ function rowActions(screen: Screen, name: RegExp) {
 
 // A row says when it is about by its state: a draft when it was last edited, a sent one when it
 // went out, a failed one when it failed. Recipients are a count once the audience is counted, and
-// progress while it sends; the click rate is a sent one's.
-test('each row shows when, recipients and click rate by its state', async () => {
+// progress while it sends; the click rate is a sent one's. Under its name is whom it goes to.
+test('each row shows its audience, when, recipients and click rate by its state', async () => {
   const editedAt = '2026-03-01T10:00:00Z'
   const sentAt = '2026-03-02T10:00:00Z'
   const failedAt = '2026-03-03T10:00:00Z'
@@ -65,6 +68,7 @@ test('each row shows when, recipients and click rate by its state', async () => 
             ...DRAFT,
             id: testId(2),
             name: 'Winter recap',
+            segment: SEGMENT,
             sendState: 'sent',
             sentAt,
             stats: STATS,
@@ -88,14 +92,20 @@ test('each row shows when, recipients and click rate by its state', async () => 
   // The header row, then the Broadcasts.
   await expect
     .poll(() => rows.elements().map((tr) => tr.querySelector('td')?.textContent.trim() ?? null))
-    .toEqual([null, 'Spring launch', 'Winter recap', 'Flash sale', 'Outage'])
+    .toEqual([
+      null,
+      'Spring launchNo audience yet',
+      'Winter recapAudience: Active learners',
+      'Flash saleNo audience yet',
+      'OutageNo audience yet',
+    ])
   // The name, Channel, status, when, recipients and click rate of a row; the actions are left out.
   const cells = (index: number) =>
     [...(rows.elements()[index]?.querySelectorAll('td') ?? [])]
       .slice(0, 6)
       .map((td) => td.textContent.trim())
   expect(cells(1)).toEqual([
-    'Spring launch',
+    'Spring launchNo audience yet',
     'Email',
     'Draft',
     `Edited ${formatRelative(editedAt, 'en')}`,
@@ -103,15 +113,22 @@ test('each row shows when, recipients and click rate by its state', async () => 
     '-',
   ])
   expect(cells(2)).toEqual([
-    'Winter recap',
+    'Winter recapAudience: Active learners',
     'Email',
     'Sent',
     formatRelative(sentAt, 'en'),
     '120',
     '12%',
   ])
-  expect(cells(3)).toEqual(['Flash sale', 'Email', 'Sending', '-', '30 of 120', '-'])
-  expect(cells(4)).toEqual(['Outage', 'Email', 'Failed', formatRelative(failedAt, 'en'), '-', '-'])
+  expect(cells(3)).toEqual(['Flash saleNo audience yet', 'Email', 'Sending', '-', '30 of 120', '-'])
+  expect(cells(4)).toEqual([
+    'OutageNo audience yet',
+    'Email',
+    'Failed',
+    formatRelative(failedAt, 'en'),
+    '-',
+    '-',
+  ])
 })
 
 // A scheduled Broadcast's row says when it goes: a local time as the Recipient's own, a moment as

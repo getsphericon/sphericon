@@ -170,6 +170,10 @@ them (ADR 0033). Dev defaults (JWT secret, dev
 `SPHERICON_ENCRYPTION_KEY`, SMTP) live in the `[env]` table of `.mise.toml`, the app's only source
 besides the shell (it reads no `.env`); personal overrides go in the gitignored `.mise.local.toml`.
 
+The stack runs in the `saas` Mode (ADR 0060): Sign-up is open and asks to verify the address, and the mail is in
+Mailpit. To run it as `selfhosted`, set `SPHERICON_MODE = "selfhosted"` under `[env]` in `.mise.local.toml` and
+run `mise run dev:restart`. The tests and the contract server do not read the stack's Mode.
+
 **Panes in Rex.** Run inside the [Rex](https://www.superlogical.com/rex) terminal, `mise run dev` also
 splits the pane it ran in (`mise/scripts/dev-panes.sh`): the backend's log above it across the full
 width, `pitchfork tui --compact` with this checkout's daemons to its right, and under the dashboard

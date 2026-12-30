@@ -15,7 +15,7 @@ import (
 // webhookResource maps the endpoint; the signing secret is deliberately never part of an
 // /api response.
 func webhookResource(e webhookendpoints.Endpoint) (externalapi.WebhookResource, error) {
-	return mapper.WebhookToResource(e.WebhookEndpoint)
+	return mapper.WebhookToResource(e)
 }
 
 func (h *Handlers) WebhooksList(ctx context.Context, params externalapi.WebhooksListParams) (*externalapi.WebhookPage, error) {

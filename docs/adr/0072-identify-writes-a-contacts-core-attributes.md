@@ -40,6 +40,19 @@ attribute only when the Contact had none.
   the Identify succeeds: it comes from a visitor's browser, and refusing it would lose the binding of
   the Visitor to its Contact over one bad value. It never becomes a Custom field either. Live Events names each
   one on the accepted attempt, with the value sent and what was expected.
+- **A Business event delivery names what was left out.** Its claim of a person, an Identify's or the
+  one a Track or an order creates a Contact by, drops the same values, and so a phone that cannot be
+  read when another alias key names the person (ADR 0356). A `phone` trait that is not text, such as a
+  number, is left out the same way: without a `+` and a country code it names nobody for certain.
+  The accepted operation carries their names,
+  `phone` among them, and never their values: a settled delivery holds none of what arrived, and the
+  names are a closed set, so no text of the sender gets into them.
+- **A Sync run does not name it.** A run keeps counts and its last skipped record, and an Event whose
+  person lost a trait was recorded, not skipped.
+- **An Event source's Identify names a phone that is not text.** It leaves such a `phone` trait out as
+  a Business event's claim does, stores the rest, and Live Events names the phone on the accepted
+  attempt. A text that is no phone still refuses the Identify, as does a `phone` that is its only key
+  and is not text.
 - **What the browser infers only fills.** The tracker sends the browser's time zone and language
   with an Identify. They set the Contact's time zone and locale only while it has none, and a trait
   of the same attribute wins: the browser is a guess, the customer's trait an assertion, and a laptop

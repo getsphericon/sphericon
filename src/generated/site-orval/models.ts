@@ -288,6 +288,8 @@ export const AttentionKind = {
   enrollmentsFailed: 'enrollmentsFailed',
   broadcastFailed: 'broadcastFailed',
   webhookDisabled: 'webhookDisabled',
+  webhookDeliveriesLate: 'webhookDeliveriesLate',
+  warehouseFeedFailing: 'warehouseFeedFailing',
   sendingDomainNotBulkReady: 'sendingDomainNotBulkReady',
   integrationNoInboundAdapter: 'integrationNoInboundAdapter',
   integrationSilentIngestHook: 'integrationSilentIngestHook',
@@ -519,6 +521,12 @@ export const AuditAction = {
   ad_audiencetake_version: 'ad_audience.take_version',
   ad_audienceturn_off: 'ad_audience.turn_off',
   ad_audienceleave: 'ad_audience.leave',
+  warehouse_feedenable: 'warehouse_feed.enable',
+  warehouse_feedpause: 'warehouse_feed.pause',
+  warehouse_feedresume: 'warehouse_feed.resume',
+  warehouse_feedupdate: 'warehouse_feed.update',
+  warehouse_feedturn_off: 'warehouse_feed.turn_off',
+  warehouse_feedstart_over: 'warehouse_feed.start_over',
   api_tokenbootstrap: 'api_token.bootstrap',
   connectionconfigure: 'connection.configure',
   connectionsetup_failed: 'connection.setup_failed',
@@ -6497,6 +6505,24 @@ export const BusinessOperationOutcome = {
 } as const;
 
 /**
+ * What the claim of a person was written without: a core attribute whose trait was no valid value of it, or a phone that cannot be read
+ */
+export type BusinessOperationLeftOut = typeof BusinessOperationLeftOut[keyof typeof BusinessOperationLeftOut];
+
+
+export const BusinessOperationLeftOut = {
+  phone: 'phone',
+  firstName: 'firstName',
+  lastName: 'lastName',
+  timeZone: 'timeZone',
+  country: 'country',
+  locale: 'locale',
+  birthday: 'birthday',
+  city: 'city',
+  avatar: 'avatar',
+} as const;
+
+/**
  * Safe diagnostic for one operation, in the order received.
  */
 export interface BusinessOperation {
@@ -6506,6 +6532,8 @@ export interface BusinessOperation {
   reason?: string;
   /** When the current object properties were read. Absent for stored occurrence facts. */
   propertiesAsOf?: Timestamp;
+  /** The names of what the claim of a person left out, never their values; only an accepted operation that left something out has them. */
+  leftOut?: BusinessOperationLeftOut[];
 }
 
 /**
@@ -6522,6 +6550,24 @@ export interface BusinessEventDelivery {
   /** The User id of the Member who acknowledged this Conflict; absent once that User is erased. */
   acknowledgedBy?: EntityId;
 }
+
+/**
+ * Why a request to a third party failed, whatever it was made for.
+ */
+export type CallFailureKind = typeof CallFailureKind[keyof typeof CallFailureKind];
+
+
+export const CallFailureKind = {
+  timeout: 'timeout',
+  blocked_address: 'blocked_address',
+  http_status: 'http_status',
+  dns: 'dns',
+  connection_refused: 'connection_refused',
+  connection_reset: 'connection_reset',
+  tls: 'tls',
+  protocol: 'protocol',
+  network: 'network',
+} as const;
 
 /**
  * How the callbacks of an SMS or a WhatsApp sender reach the Integration's hook (ADR 0308).
@@ -6821,6 +6867,25 @@ export interface ChannelConsent {
   history: DestinationConsentHistory[];
 }
 
+/**
+ * Channels whose providers report final delivery.
+ */
+export type MessageDeliveryChannel = typeof MessageDeliveryChannel[keyof typeof MessageDeliveryChannel];
+
+
+export const MessageDeliveryChannel = {
+  email: 'email',
+  sms: 'sms',
+  whatsapp: 'whatsapp',
+} as const;
+
+export interface ChannelDeliveryEventProperties {
+  channel: MessageDeliveryChannel;
+  destination?: string;
+  integrationId?: number;
+  errorCode?: string;
+}
+
 export interface ChannelSentEventProperties {
   broadcastId?: number;
   automationId?: number;
@@ -6942,6 +7007,7 @@ export const ProviderCapability = {
   telegramBot: 'telegramBot',
   emailSend: 'emailSend',
   whatsappSend: 'whatsappSend',
+  warehouseFeed: 'warehouseFeed',
 } as const;
 
 /**
@@ -6956,13 +7022,37 @@ export const ConnectionHookState = {
   verified: 'verified',
 } as const;
 
+/**
+ * A table of a Warehouse feed, by the name it has in the customer's database.
+ */
+export type SiteWarehouseFeedTableName = typeof SiteWarehouseFeedTableName[keyof typeof SiteWarehouseFeedTableName];
+
+
+export const SiteWarehouseFeedTableName = {
+  events: 'events',
+  contacts: 'contacts',
+  tags: 'tags',
+  orders: 'orders',
+  order_movements: 'order_movements',
+  broadcasts: 'broadcasts',
+  automations: 'automations',
+} as const;
+
 export interface ConnectionFeatureCheck {
   capability: ProviderCapability;
   availability: ConnectionCheckState;
   /** Absent when the check found nothing in the feature's way. */
   issue?: ConnectionCheckIssue;
+  /** The property of the account schema that is wrong; only beside `setupRequired`, when known. */
+  setting?: string;
+  /** True when `setting` has no value; absent for one whose value is wrong. */
+  settingBlank?: boolean;
+  /** The rights the account lacks, as the service names them, such as `CREATE VIEW`; only beside `permissionDenied`, when known. */
+  missingRights?: string[];
   /** Present for delivery callbacks only. */
   hookState?: ConnectionHookState;
+  /** The tables of a Warehouse feed whose names are taken in the database by tables the feed did not make: it needs a database of its own. Present for a Warehouse feed only. */
+  foreignTables?: SiteWarehouseFeedTableName[];
 }
 
 export interface ConnectionResourceAccess {
@@ -7015,7 +7105,10 @@ export interface ConnectionCheck {
   access: ConnectionCheckState;
   /** Absent when the check found nothing in the account's way. */
   issue?: ConnectionCheckIssue;
+  /** The property of the account schema that is wrong; only beside `setupRequired`, when known. */
+  setting?: string;
   permissions: ConnectionPermissionCheck[];
+  /** `warehouseFeed` is absent for an account with other uses and no feed turned on. */
   features: ConnectionFeatureCheck[];
   importStreams?: ConnectionResourceAccess[];
   subscriptionTopics?: ConnectionResourceAccess[];
@@ -7157,6 +7250,7 @@ export const ConnectionStandingWarning = {
   providerStopped: 'providerStopped',
   providerProbation: 'providerProbation',
   providerSandbox: 'providerSandbox',
+  providerSilent: 'providerSilent',
 } as const;
 
 /**
@@ -7190,6 +7284,60 @@ export interface ConnectionStanding {
 }
 
 /**
+ * The one status of a Connection, in the order it is decided: the first that holds (ADR 0327).
+ */
+export type ConnectionStatus = typeof ConnectionStatus[keyof typeof ConnectionStatus];
+
+
+export const ConnectionStatus = {
+  paused: 'paused',
+  settings_unusable: 'settings_unusable',
+  provider_stopped: 'provider_stopped',
+  provider_refused: 'provider_refused',
+  needs_attention: 'needs_attention',
+  working: 'working',
+} as const;
+
+/**
+ * Something wrong with one use of a Connection alone, a Data source or a Warehouse feed, that a Member should settle.
+ */
+export type ConnectionTrouble = typeof ConnectionTrouble[keyof typeof ConnectionTrouble];
+
+
+export const ConnectionTrouble = {
+  unauthorized: 'unauthorized',
+  unsettledDelivery: 'unsettledDelivery',
+  unconfirmedTopic: 'unconfirmedTopic',
+  notOffered: 'notOffered',
+  warehouseFeed: 'warehouseFeed',
+} as const;
+
+/**
+ * Delivery channel an integration belongs to
+ */
+export type IntegrationChannel = typeof IntegrationChannel[keyof typeof IntegrationChannel];
+
+
+export const IntegrationChannel = {
+  email: 'email',
+  telegram: 'telegram',
+  sms: 'sms',
+  whatsapp: 'whatsapp',
+} as const;
+
+/**
+ * Why a Connection takes no new sender.
+ */
+export type ConnectionSenderBlocker = typeof ConnectionSenderBlocker[keyof typeof ConnectionSenderBlocker];
+
+
+export const ConnectionSenderBlocker = {
+  paused: 'paused',
+  hasSender: 'hasSender',
+  providerUnavailable: 'providerUnavailable',
+} as const;
+
+/**
  * Read-only account authorization metadata recorded by the provider.
  */
 export interface ConnectionOAuthMetadata {
@@ -7217,6 +7365,13 @@ export interface ConnectionDetails {
   canSetPause: boolean;
   /** Whether Workspace managers may remove it when it has no uses. */
   canDelete: boolean;
+  /**
+     * Whether a check of its account is not refused as unsupported: the console offers one only then.
+     * An account authorized by OAuth is checked, and so is one whose Provider takes account settings,
+     * whoever may change them. A Provider that asks nothing of an account, or whose manifest cannot be
+     * read, has no check.
+     */
+  canCheck: boolean;
   /** Provider limit set on the Connection: most messages per second, shared by every Integration through it (ADR 0327); null means none set */
   maxPerSecond: number | null;
   /** Provider limit set on the Connection: most messages per rolling 24 hours, shared by every Integration through it; null means none set */
@@ -7225,8 +7380,14 @@ export interface ConnectionDetails {
   providerLimit: ProviderLimitStatus;
   /** What the provider says about this Connection's account (ADR 0327): read once for every Integration through it, never per Integration. */
   standing: ConnectionStanding;
-  /** Whether this account needs a look (ADR 0305), as the server decides it from `standing`: it holds its Integrations, or its provider has put it on probation or in its sandbox. What one Integration through it needs is not counted, nor is a quota that could not be read. */
-  needsAttention: boolean;
+  /** The one status of the Connection (ADR 0327): the first of its values that holds, in their order. `standing` says why the account is held or warned. */
+  status: ConnectionStatus;
+  /** What is wrong with one use of the Connection alone, each that holds now, in the order of the values, paused or held or not; empty when nothing is. */
+  troubles: ConnectionTrouble[];
+  /** The Channels a sender can be added on now; none when `senderBlockedBy` says why. What a check of the account finds is not counted. */
+  senderChannels: IntegrationChannel[];
+  /** Why no sender can be added now; null when one can. */
+  senderBlockedBy: ConnectionSenderBlocker | null;
   /** The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). What the provider says of the account does not move it, nor does a token refresh or a store synchronization */
   revision: Revision;
   /** Present for a Connection tied to an OAuth account. */
@@ -7239,19 +7400,6 @@ export interface ConnectionOption {
   value: string;
   label: string;
 }
-
-/**
- * Delivery channel an integration belongs to
- */
-export type IntegrationChannel = typeof IntegrationChannel[keyof typeof IntegrationChannel];
-
-
-export const IntegrationChannel = {
-  email: 'email',
-  telegram: 'telegram',
-  sms: 'sms',
-  whatsapp: 'whatsapp',
-} as const;
 
 /**
  * Search the available sender resources on this account.
@@ -7293,6 +7441,13 @@ export interface ConnectionResource {
   canSetPause: boolean;
   /** Whether Workspace managers may remove it when it has no uses. */
   canDelete: boolean;
+  /**
+     * Whether a check of its account is not refused as unsupported: the console offers one only then.
+     * An account authorized by OAuth is checked, and so is one whose Provider takes account settings,
+     * whoever may change them. A Provider that asks nothing of an account, or whose manifest cannot be
+     * read, has no check.
+     */
+  canCheck: boolean;
   /** Provider limit set on the Connection: most messages per second, shared by every Integration through it (ADR 0327); null means none set */
   maxPerSecond: number | null;
   /** Provider limit set on the Connection: most messages per rolling 24 hours, shared by every Integration through it; null means none set */
@@ -7301,8 +7456,14 @@ export interface ConnectionResource {
   providerLimit: ProviderLimitStatus;
   /** What the provider says about this Connection's account (ADR 0327): read once for every Integration through it, never per Integration. */
   standing: ConnectionStanding;
-  /** Whether this account needs a look (ADR 0305), as the server decides it from `standing`: it holds its Integrations, or its provider has put it on probation or in its sandbox. What one Integration through it needs is not counted, nor is a quota that could not be read. */
-  needsAttention: boolean;
+  /** The one status of the Connection (ADR 0327): the first of its values that holds, in their order. `standing` says why the account is held or warned. */
+  status: ConnectionStatus;
+  /** What is wrong with one use of the Connection alone, each that holds now, in the order of the values, paused or held or not; empty when nothing is. */
+  troubles: ConnectionTrouble[];
+  /** The Channels a sender can be added on now; none when `senderBlockedBy` says why. What a check of the account finds is not counted. */
+  senderChannels: IntegrationChannel[];
+  /** Why no sender can be added now; null when one can. */
+  senderBlockedBy: ConnectionSenderBlocker | null;
   /** The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). What the provider says of the account does not move it, nor does a token refresh or a store synchronization */
   revision: Revision;
 }
@@ -9553,6 +9714,8 @@ export interface CreateWebhookInput {
   eventTypes?: WebhookEventSelectionInput[];
   /** Whether the endpoint receives deliveries (default true) */
   enabled?: boolean;
+  /** The API tokens whose changes the endpoint leaves out, by id: an Event a request with one of them publishes is not sent here, whatever the Event selections. What the app does later in answer, such as an Action of a Rule or a Step of an Automation, and what a background job finishes is sent. What the change does at once is part of it: an Enrollment that an opt-out ends is not sent. Empty by default, which leaves nothing out. Each is an API token of this Workspace that is not revoked: not a Personal token, an Agent connection or an Organization token. */
+  excludedApiTokenIds?: EntityId[];
 }
 
 /**
@@ -9642,6 +9805,23 @@ export interface DateOccurrenceInput {
   offsetDays: DateOffsetDays;
   /** The time of day of each occurrence, `HH:MM`, in the Contact's time zone */
   localTime: LocalTime;
+}
+
+export interface DeliveryNoticeEventProperties {
+  broadcastId?: number;
+  automationId?: number;
+  outboundMessageId?: number;
+  automationVersion?: number;
+  automationStepId?: string;
+  enrollmentId?: number;
+  bounceKind?: BounceKind;
+  statusCode?: string;
+  provider?: string;
+  sendingDomain?: string;
+  providerMessageId?: string;
+  surface?: string;
+  sendingSource?: string;
+  captured?: boolean;
 }
 
 /**
@@ -9773,11 +9953,12 @@ export interface EmailDeliveryEventProperties {
   statusCode?: string;
   provider?: string;
   sendingDomain?: string;
-  reason?: string;
   providerMessageId?: string;
   surface?: string;
   sendingSource?: string;
   captured?: boolean;
+  /** What the provider or the receiving server answered, in its own words */
+  reason?: string;
 }
 
 /**
@@ -11060,18 +11241,6 @@ export const MessageDeliveredHistoryEventAction = {
   messagedelivered: 'message.delivered',
 } as const;
 
-/**
- * Channels whose providers report final delivery.
- */
-export type MessageDeliveryChannel = typeof MessageDeliveryChannel[keyof typeof MessageDeliveryChannel];
-
-
-export const MessageDeliveryChannel = {
-  email: 'email',
-  sms: 'sms',
-  whatsapp: 'whatsapp',
-} as const;
-
 export interface MessageDeliveryEventProperties {
   broadcastId?: number;
   automationId?: number;
@@ -11083,11 +11252,12 @@ export interface MessageDeliveryEventProperties {
   statusCode?: string;
   provider?: string;
   sendingDomain?: string;
-  reason?: string;
   providerMessageId?: string;
   surface?: string;
   sendingSource?: string;
   captured?: boolean;
+  /** What the provider or the receiving server answered, in its own words */
+  reason?: string;
   channel: MessageDeliveryChannel;
   destination?: string;
   integrationId?: number;
@@ -11270,6 +11440,29 @@ export interface MessageUnconfirmedHistoryEvent {
   redacted?: boolean;
 }
 
+export interface MessageUndeliveredEventProperties {
+  broadcastId?: number;
+  automationId?: number;
+  outboundMessageId?: number;
+  automationVersion?: number;
+  automationStepId?: string;
+  enrollmentId?: number;
+  bounceKind?: BounceKind;
+  statusCode?: string;
+  provider?: string;
+  sendingDomain?: string;
+  providerMessageId?: string;
+  surface?: string;
+  sendingSource?: string;
+  captured?: boolean;
+  channel: MessageDeliveryChannel;
+  destination?: string;
+  integrationId?: number;
+  errorCode?: string;
+  /** What the provider's code says of the refusal, as one of a few words of ours */
+  reason?: string;
+}
+
 export type MessageUndeliveredHistoryEventAction = typeof MessageUndeliveredHistoryEventAction[keyof typeof MessageUndeliveredHistoryEventAction];
 
 
@@ -11291,7 +11484,7 @@ export const MessageUndeliveredHistoryEventChannel = {
 export interface MessageUndeliveredHistoryEvent {
   action: MessageUndeliveredHistoryEventAction;
   channel: MessageUndeliveredHistoryEventChannel;
-  properties: MessageDeliveryEventProperties;
+  properties: MessageUndeliveredEventProperties;
   /** True when Erasure has removed the identity and personal properties. */
   redacted?: boolean;
 }
@@ -15016,6 +15209,15 @@ export interface SiteConnectionActivity {
   lastActivityAt: Timestamp | null;
 }
 
+/**
+ * An Ad audience of a Connection, with the Segment whose people it holds.
+ */
+export interface SiteConnectionAdAudience {
+  segmentId: EntityId;
+  segmentName: string;
+  audience: SiteAdAudienceResource;
+}
+
 export interface SiteConnectionDependencies {
   senders: ConnectionSender[];
   /** Topic subscriptions must be released before the Connection can be removed. */
@@ -16516,7 +16718,7 @@ export interface SiteDataSourceDefinition {
 }
 
 /**
- * Observable activity and configuration across the current connections of one service.
+ * Observable activity and configuration across the current Connections and Event source inputs of one outside service.
  */
 export interface SiteDataSourceSummary {
   providerId: string;
@@ -17585,6 +17787,18 @@ export interface SiteEventSourceInputName {
 }
 
 /**
+ * Where an input is in its life. An archived input that was disabled is disabled again once restored.
+ */
+export type SiteEventSourceInputState = typeof SiteEventSourceInputState[keyof typeof SiteEventSourceInputState];
+
+
+export const SiteEventSourceInputState = {
+  active: 'active',
+  disabled: 'disabled',
+  archived: 'archived',
+} as const;
+
+/**
  * One Key of an input: safe metadata only, never the secret.
  */
 export interface SiteEventSourceKeyResource {
@@ -17640,10 +17854,8 @@ export interface SiteEventSourceResource {
   previousKey?: SiteEventSourcePreviousKey;
   /** Whether the input is declared to receive only from server-side sources, which makes its Identify calls proven: they overwrite core attributes and replace the email and phone of the Contact their `userId` finds: to change an address, send the new `email` (or `phone`) beside the `userId`, in `traits` or `context.traits` (a `newEmail` trait is only a Custom field). An address another Contact holds is left out and the rest is written. Off by default, when an Identify is a claim */
   serverOnly: boolean;
-  /** Whether intake is enabled on this input */
-  enabled: boolean;
-  /** When it was archived; null while it is active */
-  archivedAt: Timestamp | null;
+  /** Where the input is in its life */
+  state: SiteEventSourceInputState;
   /** When it last delivered, to within a minute: had an Event or an Identify taken, a Backfill included; a refused or ignored call delivers nothing. Null while it never has */
   lastDeliveredAt: Timestamp | null;
   /** Creation timestamp: the platform's first connect */
@@ -18539,6 +18751,17 @@ export interface SiteOnsiteFormCreateInput {
   revision?: unknown;
 }
 
+/**
+ * What an On-site form's content does, read from its blocks.
+ */
+export type SiteOnsiteFormPurpose = typeof SiteOnsiteFormPurpose[keyof typeof SiteOnsiteFormPurpose];
+
+
+export const SiteOnsiteFormPurpose = {
+  capture: 'capture',
+  notice: 'notice',
+} as const;
+
 export interface SiteOnsiteFormReadURLRule {
   operator: SiteOnsiteFormURLMatch;
   value: string;
@@ -18653,6 +18876,8 @@ export interface SiteOnsiteFormDetail {
   liveVersion: number | null;
   /** The unpublished version number, or null when there are no draft changes. */
   draftVersion: number | null;
+  /** What the live version does, or the draft of a form never published. */
+  purpose: SiteOnsiteFormPurpose;
   definition?: SiteOnsiteFormEditableDefinition;
   /** The segment version the live version pinned, which the draft's own `segmentVersion` (null until it is published) hides; null while nothing is published or its audience selects no segment */
   liveSegment: SiteOnsiteFormLiveSegment | null;
@@ -18684,6 +18909,10 @@ export interface SiteOnsiteFormListItem {
   liveVersion: number | null;
   /** The unpublished version number, or null when there are no draft changes. */
   draftVersion: number | null;
+  /** What the live version does, or the draft of a form never published. */
+  purpose: SiteOnsiteFormPurpose;
+  /** The On-site priority of the live version, or of the draft of a form never published. */
+  priority: SiteOnsiteFormPriority;
   /** Recorded views over the last 30 Report days. */
   views: number;
   /** Period submits divided by period views, or null when there are no recorded views. */
@@ -18736,7 +18965,19 @@ export interface SiteOnsiteFormStatus {
   liveVersion: number | null;
   /** The unpublished version number, or null when there are no draft changes. */
   draftVersion: number | null;
+  /** What the live version does, or the draft of a form never published. */
+  purpose: SiteOnsiteFormPurpose;
 }
+
+/**
+ * What the On-site form list is ordered by.
+ */
+export type SiteOnsiteFormsSort = typeof SiteOnsiteFormsSort[keyof typeof SiteOnsiteFormsSort];
+
+
+export const SiteOnsiteFormsSort = {
+  priority: 'priority',
+} as const;
 
 /**
  * A User's current answer to an optional consent: the decision of their latest Consent record on
@@ -19682,6 +19923,10 @@ export interface SiteProviderCatalogEntry {
   useSchemas: SiteProviderCatalogEntryUseSchemas;
   /** The Channels the Provider sends on, as its use schemas say: what its accounts can send, whether or not any sender exists yet. */
   sendingChannels: IntegrationChannel[];
+  /** Whether the Provider sends messages, on a Channel the app has or not. One that does is among the Sending providers, any other among the outside services (ADR 0422). */
+  sends: boolean;
+  /** Whether the Provider is used through a Connection for what it does besides sending, whatever holds its setup back now, such as the Member's role or an OAuth app the operator has not configured (ADR 0422). A customer data platform, connected by the Keys of its inputs, and a guide are not. */
+  takesConnections: boolean;
   sendersPerAccount: ProviderSendersPerAccount;
   /** The Provider's word for an account, singular. */
   accountNoun: string;
@@ -21093,9 +21338,11 @@ export interface SiteSmsLengthLimit {
 export interface SiteStartConnectionOAuthInput {
   providerId: string;
   name: string;
-  account: string;
-  /** Other settings declared by the Provider for its OAuth flow. */
-  settings?: ConnectionSettings;
+  /**
+     * The settings the Provider's OAuth flow starts from, under the names of its account schema, the one
+     * that identifies the account among them. A Connection authorized again keeps what is left out.
+     */
+  authorization?: ConnectionSettings;
   connectionId?: EntityId;
 }
 
@@ -21495,6 +21742,25 @@ export interface SiteTurnOnAdAudienceInput {
 }
 
 /**
+ * How often a Warehouse feed loads its tables.
+ */
+export type SiteWarehouseFeedInterval = typeof SiteWarehouseFeedInterval[keyof typeof SiteWarehouseFeedInterval];
+
+
+export const SiteWarehouseFeedInterval = {
+  '30m': '30m',
+  '1h': '1h',
+  '3h': '3h',
+  '6h': '6h',
+  '12h': '12h',
+  '24h': '24h',
+} as const;
+
+export interface SiteTurnOnWarehouseFeedInput {
+  interval: SiteWarehouseFeedInterval;
+}
+
+/**
  * Restore the login address using the recovery link mailed to the former address.
  */
 export interface SiteUndoEmailChangeInput {
@@ -21583,12 +21849,20 @@ export interface SiteUpdateConnectionInput {
   canSetPause?: unknown;
   /** The resource's `canDelete` as read: taken and ignored */
   canDelete?: unknown;
+  /** The resource's `canCheck` as read: taken and ignored */
+  canCheck?: unknown;
   /** The resource's `providerLimit` as read: taken and ignored */
   providerLimit?: unknown;
   /** The resource's `standing` as read: taken and ignored */
   standing?: unknown;
-  /** The resource's `needsAttention` as read: taken and ignored */
-  needsAttention?: unknown;
+  /** The resource's `status` as read: taken and ignored */
+  status?: unknown;
+  /** The resource's `troubles` as read: taken and ignored */
+  troubles?: unknown;
+  /** The resource's `senderChannels` as read: taken and ignored */
+  senderChannels?: unknown;
+  /** The resource's `senderBlockedBy` as read: taken and ignored */
+  senderBlockedBy?: unknown;
   /** The resource's `revision` as read: taken and ignored */
   revision?: unknown;
   /** The resource's `oauthMetadata` as read: taken and ignored */
@@ -22156,6 +22430,10 @@ export interface SiteUpdateTopicInput {
   name: Name;
 }
 
+export interface SiteUpdateWarehouseFeedInput {
+  interval: SiteWarehouseFeedInterval;
+}
+
 /**
  * Request body for updating a webhook from the console: the /api body without its `revision`, which a console write never names (ADR 0205)
  */
@@ -22164,8 +22442,10 @@ export interface SiteUpdateWebhookInput {
   url?: string;
   /** Event selections. An empty filter receives all ordinary live Workspace Events. Operational Events always require explicit selection. */
   eventTypes?: WebhookEventSelectionInput[];
-  /** Whether the endpoint receives deliveries */
+  /** Whether the endpoint receives deliveries. Those queued before it is turned off wait, and go out once it is turned on, the oldest first, unless they are more than 72 hours old. Events that happen while it is off are not sent later. */
   enabled?: boolean;
+  /** The API tokens whose changes the endpoint leaves out, by id: an Event a request with one of them publishes is not sent here, whatever the Event selections. What the app does later in answer, such as an Action of a Rule or a Step of an Automation, and what a background job finishes is sent. What the change does at once is part of it: an Enrollment that an opt-out ends is not sent. The list replaces the current one, and an empty list leaves nothing out. A token added is an API token of this Workspace that is not revoked: not a Personal token, an Agent connection or an Organization token. A revoked one already in the list may stay. */
+  excludedApiTokenIds?: EntityId[];
   /** The resource's `id` as read: taken and ignored */
   id?: unknown;
   /** The resource's `secret` as read: taken and ignored */
@@ -22176,12 +22456,16 @@ export interface SiteUpdateWebhookInput {
   disabledReason?: unknown;
   /** The resource's `failure` as read: taken and ignored */
   failure?: unknown;
+  /** The resource's `pausedUntil` as read: taken and ignored */
+  pausedUntil?: unknown;
   /** The resource's `revision` as read: taken and ignored */
   revision?: unknown;
   /** The resource's `createdAt` as read: taken and ignored */
   createdAt?: unknown;
   /** The resource's `updatedAt` as read: taken and ignored */
   updatedAt?: unknown;
+  /** The resource's `waitingDeliveries` as read: taken and ignored */
+  waitingDeliveries?: unknown;
 }
 
 /**
@@ -22446,6 +22730,101 @@ export interface SiteVerifyEmailResult {
 }
 
 /**
+ * Whether a Warehouse feed loads: `paused` when a Member paused it, and while its Connection is paused.
+ */
+export type SiteWarehouseFeedState = typeof SiteWarehouseFeedState[keyof typeof SiteWarehouseFeedState];
+
+
+export const SiteWarehouseFeedState = {
+  running: 'running',
+  paused: 'paused',
+} as const;
+
+/**
+ * How far a table has come: `first` until the whole history is in it, then `following`. `again` while the whole history is loaded into a new table beside it, which takes its place once it is full. One that was dropped is absent until then.
+ */
+export type SiteWarehouseFeedLoadState = typeof SiteWarehouseFeedLoadState[keyof typeof SiteWarehouseFeedLoadState];
+
+
+export const SiteWarehouseFeedLoadState = {
+  first: 'first',
+  following: 'following',
+  again: 'again',
+} as const;
+
+/**
+ * Why a table is loaded anew: it stood still for longer than deletions are remembered, the Instance's own database was moved to another server or restored from a backup, the table was dropped from the customer's database, or a Member asked for it.
+ */
+export type SiteWarehouseFeedStartOverReason = typeof SiteWarehouseFeedStartOverReason[keyof typeof SiteWarehouseFeedStartOverReason];
+
+
+export const SiteWarehouseFeedStartOverReason = {
+  stood_still: 'stood_still',
+  database_moved: 'database_moved',
+  table_missing: 'table_missing',
+  by_hand: 'by_hand',
+} as const;
+
+/**
+ * Why a read of a Sync run failed, from the app's own closed set.
+ */
+export type SyncRunErrorCode = typeof SyncRunErrorCode[keyof typeof SyncRunErrorCode];
+
+
+export const SyncRunErrorCode = {
+  authorization_rejected: 'authorization_rejected',
+  permission_denied: 'permission_denied',
+  setup_required: 'setup_required',
+  settings_rejected: 'settings_rejected',
+  foreign_tables: 'foreign_tables',
+  records_rejected: 'records_rejected',
+  stream_unsupported: 'stream_unsupported',
+  service_unavailable: 'service_unavailable',
+  request_refused: 'request_refused',
+} as const;
+
+/**
+ * One table of a Warehouse feed. Each is loaded on its own, so one that fails does not stop the others.
+ */
+export interface SiteWarehouseFeedTable {
+  name: SiteWarehouseFeedTableName;
+  state: SiteWarehouseFeedLoadState;
+  /** Why everything is loaded again; null unless the state is `again`. */
+  startOverReason: SiteWarehouseFeedStartOverReason | null;
+  /** How many rows went so far while the whole history is loaded; null for a table that follows. */
+  rowsSent: number | null;
+  /** The table has everything written up to this time; null until the first load ends. */
+  lastLoadedAt: Timestamp | null;
+  /** When the load of the interval goes on or the next one starts, or a failed one is tried again; null for a table that stopped. A load a Member asked for does not move it. */
+  nextLoadAt: Timestamp | null;
+  /** By when the call to the database that has gone unanswered for over a minute is given up, so that the next one starts; null while there is none. That of a process that was killed is one too. */
+  awaitsAnswerUntil: Timestamp | null;
+  /** Why the last load failed; null once one succeeds. It is tried again after a pause that grows with the failures in a row, up to the interval of the feed. */
+  error: SyncRunErrorCode | null;
+  /** When the loads stopped at a failure no other try mends, such as a refused password or a missing right; null while they go on. They go on once the Connection is authorized again. */
+  stoppedAt: Timestamp | null;
+}
+
+/**
+ * A Warehouse feed that is turned on (ADR 0417).
+ */
+export interface SiteWarehouseFeedSettings {
+  state: SiteWarehouseFeedState;
+  /** Whether a load is under way, about to start or put off for a while. */
+  loading: boolean;
+  interval: SiteWarehouseFeedInterval;
+  tables: SiteWarehouseFeedTable[];
+}
+
+/**
+ * The Warehouse feed of a Connection: the Workspace's data kept up to date in the customer's own database.
+ */
+export interface SiteWarehouseFeed {
+  /** Null while the feed is not turned on. */
+  feed: SiteWarehouseFeedSettings | null;
+}
+
+/**
  * Whether an attempt reached the receiver's 2xx answer.
  */
 export type WebhookAttemptOutcome = typeof WebhookAttemptOutcome[keyof typeof WebhookAttemptOutcome];
@@ -22474,8 +22853,10 @@ export const WebhookAttemptOrigin = {
  * `http_status` (a non-2xx answer, see `status`), `dns` (the host name did not resolve),
  * `connection_refused` (nothing accepts connections on the port), `connection_reset` (the
  * connection was reset or closed before an answer), `tls` (the handshake failed or the
- * certificate was not accepted), `protocol` (the answer is not HTTP) and `network` (any
- * other transport failure).
+ * certificate was not accepted), `protocol` (the answer is not HTTP), `network` (any
+ * other transport failure) and `expired` (no request was made: the delivery had waited for
+ * 72 hours, for example while its endpoint was disabled, and was given up; it can be
+ * redelivered).
  */
 export type WebhookErrorKind = typeof WebhookErrorKind[keyof typeof WebhookErrorKind];
 
@@ -22490,6 +22871,7 @@ export const WebhookErrorKind = {
   tls: 'tls',
   protocol: 'protocol',
   network: 'network',
+  expired: 'expired',
 } as const;
 
 /**
@@ -22557,18 +22939,28 @@ export interface SiteWebhookEndpointResource {
   eventTypes: WebhookEventSelection[];
   /** Whether the endpoint receives deliveries: true while it has no `disabledAt` */
   enabled: boolean;
+  /** The API tokens whose changes the endpoint leaves out, by id: an Event a request with one of them publishes is not sent here, whatever the Event selections. What the app does later in answer, such as an Action of a Rule or a Step of an Automation, and what a background job finishes is sent. What the change does at once is part of it: an Enrollment that an opt-out ends is not sent. Empty when it leaves nothing out. A revoked token stays in the list until it is taken out. */
+  excludedApiTokenIds: EntityId[];
   /** When the endpoint was turned off; absent while it is enabled */
   disabledAt?: Timestamp;
   /** Why the endpoint is off; present exactly when `disabledAt` is */
   disabledReason?: WebhookDisabledReason;
   /** Present while deliveries are failing; cleared by the next 2xx */
   failure?: WebhookFailure;
+  /** Until when the receiver is paused: it answered a delivery with `429`, or `503` with `Retry-After`, so queued deliveries wait until then. `null` with no pause, or once the time has passed. Disabling and enabling the endpoint, or changing its URL, ends the pause */
+  pausedUntil: Timestamp | null;
   /** The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205) */
   revision: Revision;
   /** Creation timestamp */
   createdAt: Timestamp;
   /** Last update timestamp */
   updatedAt: Timestamp;
+  /**
+     * How many deliveries wait: those that have not had their turn, and those a disabled endpoint
+     * keeps. A retry after a failure is not counted. Set where the endpoint is answered on its own,
+     * absent in a list (ADR 0418)
+     */
+  waitingDeliveries?: number;
 }
 
 /**
@@ -23214,7 +23606,7 @@ export interface StreamImportProgress {
   updated: number;
   /** Records left out. */
   skipped: number;
-  /** Order operations processed. */
+  /** Order operations processed, or the rows a Warehouse feed sent. */
   processed: number;
 }
 
@@ -23245,7 +23637,7 @@ export const SuppressionOrigin = {
 } as const;
 
 /**
- * What started a Sync run: a Member's import, or the schedule's reconciliation.
+ * What runs: a Member's import, the schedule's reconciliation, or a load of a Warehouse feed.
  */
 export type SyncRunKind = typeof SyncRunKind[keyof typeof SyncRunKind];
 
@@ -23253,6 +23645,7 @@ export type SyncRunKind = typeof SyncRunKind[keyof typeof SyncRunKind];
 export const SyncRunKind = {
   import: 'import',
   reconciliation: 'reconciliation',
+  warehouse_feed: 'warehouse_feed',
 } as const;
 
 /**
@@ -23267,23 +23660,6 @@ export const SyncRunState = {
   succeeded: 'succeeded',
   failed: 'failed',
   stopped: 'stopped',
-} as const;
-
-/**
- * Why a read of a Sync run failed, from the app's own closed set.
- */
-export type SyncRunErrorCode = typeof SyncRunErrorCode[keyof typeof SyncRunErrorCode];
-
-
-export const SyncRunErrorCode = {
-  authorization_rejected: 'authorization_rejected',
-  permission_denied: 'permission_denied',
-  setup_required: 'setup_required',
-  settings_rejected: 'settings_rejected',
-  records_rejected: 'records_rejected',
-  stream_unsupported: 'stream_unsupported',
-  service_unavailable: 'service_unavailable',
-  request_refused: 'request_refused',
 } as const;
 
 /**
@@ -23329,7 +23705,7 @@ export interface SyncRunSkippedRecord {
 }
 
 /**
- * One execution of an Import stream (ADR 0350), kept for 30 days after it finished.
+ * One execution of an Import stream (ADR 0350), or one load of a table of a Warehouse feed (ADR 0417), kept for 30 days after it finished.
  */
 export interface SyncRun {
   id: EntityId;
@@ -23677,8 +24053,10 @@ export interface UpdateWebhookInput {
   url?: string;
   /** Event selections. An empty filter receives all ordinary live Workspace Events. Operational Events always require explicit selection. */
   eventTypes?: WebhookEventSelectionInput[];
-  /** Whether the endpoint receives deliveries */
+  /** Whether the endpoint receives deliveries. Those queued before it is turned off wait, and go out once it is turned on, the oldest first, unless they are more than 72 hours old. Events that happen while it is off are not sent later. */
   enabled?: boolean;
+  /** The API tokens whose changes the endpoint leaves out, by id: an Event a request with one of them publishes is not sent here, whatever the Event selections. What the app does later in answer, such as an Action of a Rule or a Step of an Automation, and what a background job finishes is sent. What the change does at once is part of it: an Enrollment that an opt-out ends is not sent. The list replaces the current one, and an empty list leaves nothing out. A token added is an API token of this Workspace that is not revoked: not a Personal token, an Agent connection or an Organization token. A revoked one already in the list may stay. */
+  excludedApiTokenIds?: EntityId[];
 }
 
 /**
@@ -23978,6 +24356,15 @@ export type SiteMessagesListFilterKindParameter = MessageKind[];
  * Only the messages whose destination contains this text, ignoring case
  */
 export type SiteMessagesListFilterSearchParameter = string;
+
+export type SiteOnsiteFormsListFilterDirectionParameter = SortDirection;
+
+/**
+ * Keeps the forms with one of these purposes; every form when absent.
+ */
+export type SiteOnsiteFormsListFilterPurposeParameter = SiteOnsiteFormPurpose[];
+
+export type SiteOnsiteFormsListFilterSortParameter = SiteOnsiteFormsSort;
 
 /**
  * The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`. With either date, `range` is not read.
@@ -24719,6 +25106,37 @@ export type SiteStreamImportsListSyncRuns200 = {
   totalPages: number;
 };
 
+export type SiteWarehouseFeedsListSyncRunsParams = {
+  table: SiteWarehouseFeedTableName;
+  /**
+   * Page number (1-based)
+   * @minimum 1
+   */
+  page?: PageQueryPageParameter;
+  /**
+   * Page size
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: PageQueryPageSizeParameter;
+};
+
+/**
+ * Paginated response
+ */
+export type SiteWarehouseFeedsListSyncRuns200 = {
+  /** List of items */
+  items: SyncRun[];
+  /** Page number (1-based) */
+  page: number;
+  /** Page size */
+  pageSize: number;
+  /** Total number of elements */
+  totalItems: number;
+  /** Total number of pages */
+  totalPages: number;
+};
+
 export type SiteContactErasuresCreateParams = {
   /** Keeps the contacts whose email address, first name or last name contains this text, ignoring case */
   search?: SiteContactsListFilterSearchParameter;
@@ -25177,6 +25595,15 @@ export type SiteOnsiteFormsListParams = {
   archived?: ArchivedFilterParameter;
   /** Text contained in the name or identifying text of a record */
   search?: SiteListSearchParameter;
+  /** Keeps the forms with one of these purposes; every form when absent. */
+  purpose?: SiteOnsiteFormsListFilterPurposeParameter;
+  /** What the On-site form list is ordered by. */
+  sort?: SiteOnsiteFormsListFilterSortParameter;
+  /**
+   * Direction of a list's order. Only the surfaces with a sortable list import this file, so the
+   * others do not carry an unused schema.
+   */
+  direction?: SiteOnsiteFormsListFilterDirectionParameter;
 };
 
 /**

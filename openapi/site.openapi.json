@@ -46,6 +46,9 @@
       "name": "Site Ad audiences"
     },
     {
+      "name": "Site Warehouse feeds"
+    },
+    {
       "name": "Site Tags"
     },
     {
@@ -12118,6 +12121,68 @@
         "x-required-permissions": ["integrations:manage"]
       }
     },
+    "/workspaces/{workspaceId}/connections/{connectionId}/ad-audiences": {
+      "get": {
+        "operationId": "SiteAdAudiences_listOfConnection",
+        "description": "List the Ad audiences of a Connection, of whatever Segments, for the Connection's page",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.connectionId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SiteConnectionAdAudience"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Ad audiences"],
+        "x-required-permissions": []
+      }
+    },
     "/workspaces/{workspaceId}/connections/{connectionId}/authorization": {
       "delete": {
         "operationId": "SiteConnections_deleteAuthorization",
@@ -13374,6 +13439,601 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/SiteTopicSubscriptionChange"
+              }
+            }
+          }
+        },
+        "x-required-permissions": ["integrations:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed": {
+      "get": {
+        "operationId": "SiteWarehouseFeeds_get",
+        "description": "The state of the Connection's Warehouse feed, for any Member",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.connectionId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteWarehouseFeed"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Warehouse feeds"],
+        "x-required-permissions": []
+      },
+      "put": {
+        "operationId": "SiteWarehouseFeeds_update",
+        "description": "Change how often the tables are loaded.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.connectionId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteWarehouseFeed"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Warehouse feeds"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteUpdateWarehouseFeedInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": ["integrations:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/load": {
+      "post": {
+        "operationId": "SiteWarehouseFeeds_load",
+        "description": "Load what changed now, beside the interval, which stays as it is. A load under way is\nfollowed by another. Refused while the feed or its Connection is paused.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.connectionId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteWarehouseFeed"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Warehouse feeds"],
+        "x-required-permissions": ["integrations:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/pause": {
+      "post": {
+        "operationId": "SiteWarehouseFeeds_pause",
+        "description": "Load nothing until resumed. The call under way is carried out, and the position is kept. Pausing a\npaused feed changes nothing.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.connectionId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteWarehouseFeed"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Warehouse feeds"],
+        "x-required-permissions": ["integrations:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/resume": {
+      "post": {
+        "operationId": "SiteWarehouseFeeds_resume",
+        "description": "Go on from where the paused feed was, with nothing left out. Resuming one that runs changes nothing.\nRefused while its Connection is paused.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.connectionId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteWarehouseFeed"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Warehouse feeds"],
+        "x-required-permissions": ["integrations:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/start-over": {
+      "post": {
+        "operationId": "SiteWarehouseFeeds_startOver",
+        "description": "Load every table of the feed again from the start. Each goes into a new table beside the present one, which\nstays readable until the new one is full and takes its place. The database needs room for both. Refused while the feed or its\nConnection is paused.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.connectionId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteWarehouseFeed"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Warehouse feeds"],
+        "x-required-permissions": ["integrations:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/sync-runs": {
+      "get": {
+        "operationId": "SiteWarehouseFeeds_listSyncRuns",
+        "description": "List the Sync runs of one table of the feed, newest first: its loads of the last 30 days, for any Member",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.connectionId"
+          },
+          {
+            "name": "table",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/SiteWarehouseFeedTableName"
+            },
+            "explode": false
+          },
+          {
+            "$ref": "#/components/parameters/PageQuery.page"
+          },
+          {
+            "$ref": "#/components/parameters/PageQuery.pageSize"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["items", "page", "pageSize", "totalItems", "totalPages"],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SyncRun"
+                      },
+                      "description": "List of items"
+                    },
+                    "page": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Page number (1-based)"
+                    },
+                    "pageSize": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Page size"
+                    },
+                    "totalItems": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Total number of elements"
+                    },
+                    "totalPages": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Total number of pages"
+                    }
+                  },
+                  "description": "Paginated response"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Warehouse feeds"],
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/turn-off": {
+      "post": {
+        "operationId": "SiteWarehouseFeeds_turnOff",
+        "description": "End the feed. Its tables stay in the customer's database as they are, and no Erasure reaches them\nany more.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.connectionId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteWarehouseFeed"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Warehouse feeds"],
+        "x-required-permissions": ["integrations:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/turn-on": {
+      "post": {
+        "operationId": "SiteWarehouseFeeds_turnOn",
+        "description": "Turn the Warehouse feed on. The whole history goes first. The database is checked before: one that\nholds a table of the same name the feed did not make is refused and left as it is. A feed that was\nturned off loads everything once more into its own tables, without what was deleted here meanwhile. After\nabout a month that is no longer known, and it starts over in new ones, which needs room for a second copy.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.connectionId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteWarehouseFeed"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Warehouse feeds"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteTurnOnWarehouseFeedInput"
               }
             }
           }
@@ -16586,7 +17246,7 @@
     "/workspaces/{workspaceId}/data-sources": {
       "get": {
         "operationId": "SiteDataSources_list",
-        "description": "Read the summaries of configured services in the Workspace.",
+        "description": "Read the summaries of the outside services in use in the Workspace: every one that sends no messages, whatever else it does, and an account whose Provider the catalog no longer lists and which has no sender (ADR 0422).",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
@@ -18903,7 +19563,7 @@
     "/workspaces/{workspaceId}/integrations/{integrationId}/credentials": {
       "put": {
         "operationId": "SiteIntegrations_saveCredentials",
-        "description": "Save the integration's Connection and sender settings. A provider that refused a send holds the integration until its settings work again. The Connection must support the same kind of sender. A deleted integration answers 404. Owners and admins only.",
+        "description": "Save the integration's Connection and sender settings. A provider that refused a send holds the integration until its settings work again. The Connection must support the same kind of sender. Naming another Connection moves the sender there, which a paused Connection refuses with 409; a save that keeps the sender on its Connection is accepted, also while that Connection is paused. A deleted integration answers 404. Owners and admins only.",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteIntegrationResourceKey.workspaceId"
@@ -20929,6 +21589,15 @@
           },
           {
             "$ref": "#/components/parameters/SiteListSearch"
+          },
+          {
+            "$ref": "#/components/parameters/SiteOnsiteFormsListFilter.purpose"
+          },
+          {
+            "$ref": "#/components/parameters/SiteOnsiteFormsListFilter.sort"
+          },
+          {
+            "$ref": "#/components/parameters/SiteOnsiteFormsListFilter.direction"
           }
         ],
         "responses": {
@@ -28467,7 +29136,7 @@
     "/workspaces/{workspaceId}/webhooks/{webhookId}/redeliveries": {
       "post": {
         "operationId": "SiteWebhookRedeliveries_create",
-        "description": "Send a kept delivery again, delivered or given up, with the same body and `webhook-id`. One attempt, with no retry schedule: it appears in the attempt list once made. A disabled endpoint answers 409 (`webhook_endpoint_disabled`); a delivery no longer kept answers 404. Owners and admins only.",
+        "description": "Send a kept delivery again, delivered or given up, with the same body and `webhook-id`. One attempt, with no retry schedule: it appears in the attempt list once made. A paused receiver (the endpoint's `pausedUntil`) delays it: it is sent when the pause ends, before the deliveries that wait, and one still held 72 hours after the request is given up, with the refusal as its attempt. A disabled endpoint answers 409 (`webhook_endpoint_disabled`); a delivery no longer kept answers 404. Owners and admins only.",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteWebhookRedeliveryParentKey.workspaceId"
@@ -30421,6 +31090,38 @@
           "$ref": "#/components/schemas/EntityId"
         }
       },
+      "SiteOnsiteFormsListFilter.direction": {
+        "name": "direction",
+        "in": "query",
+        "required": false,
+        "description": "The direction of the order by priority; the default is desc, the high ones first.",
+        "schema": {
+          "$ref": "#/components/schemas/SortDirection"
+        },
+        "explode": false
+      },
+      "SiteOnsiteFormsListFilter.purpose": {
+        "name": "purpose",
+        "in": "query",
+        "required": false,
+        "description": "Keeps the forms with one of these purposes; every form when absent.",
+        "schema": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/SiteOnsiteFormPurpose"
+          }
+        }
+      },
+      "SiteOnsiteFormsListFilter.sort": {
+        "name": "sort",
+        "in": "query",
+        "required": false,
+        "description": "What the list is ordered by; the default is the id, the newest first.",
+        "schema": {
+          "$ref": "#/components/schemas/SiteOnsiteFormsSort"
+        },
+        "explode": false
+      },
       "SitePersonalTokenResourceKey.personalTokenId": {
         "name": "personalTokenId",
         "in": "path",
@@ -31205,6 +31906,8 @@
           "enrollmentsFailed",
           "broadcastFailed",
           "webhookDisabled",
+          "webhookDeliveriesLate",
+          "warehouseFeedFailing",
           "sendingDomainNotBulkReady",
           "integrationNoInboundAdapter",
           "integrationSilentIngestHook",
@@ -31334,6 +32037,12 @@
           "ad_audience.take_version",
           "ad_audience.turn_off",
           "ad_audience.leave",
+          "warehouse_feed.enable",
+          "warehouse_feed.pause",
+          "warehouse_feed.resume",
+          "warehouse_feed.update",
+          "warehouse_feed.turn_off",
+          "warehouse_feed.start_over",
           "api_token.bootstrap",
           "connection.configure",
           "connection.setup_failed",
@@ -35419,6 +36128,13 @@
           "propertiesAsOf": {
             "$ref": "#/components/schemas/Timestamp",
             "description": "When the current object properties were read. Absent for stored occurrence facts."
+          },
+          "leftOut": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BusinessOperationLeftOut"
+            },
+            "description": "The names of what the claim of a person left out, never their values; only an accepted operation that left something out has them."
           }
         },
         "description": "Safe diagnostic for one operation, in the order received."
@@ -35427,9 +36143,39 @@
         "type": "string",
         "enum": ["identify", "track", "order", "other"]
       },
+      "BusinessOperationLeftOut": {
+        "type": "string",
+        "enum": [
+          "phone",
+          "firstName",
+          "lastName",
+          "timeZone",
+          "country",
+          "locale",
+          "birthday",
+          "city",
+          "avatar"
+        ],
+        "description": "What the claim of a person was written without: a core attribute whose trait was no valid value of it, or a phone that cannot be read"
+      },
       "BusinessOperationOutcome": {
         "type": "string",
         "enum": ["pending", "accepted", "ignored", "refused", "conflict", "failed", "discarded"]
+      },
+      "CallFailureKind": {
+        "type": "string",
+        "enum": [
+          "timeout",
+          "blocked_address",
+          "http_status",
+          "dns",
+          "connection_refused",
+          "connection_reset",
+          "tls",
+          "protocol",
+          "network"
+        ],
+        "description": "Why a request to a third party failed, whatever it was made for."
       },
       "CallbackSetup": {
         "type": "string",
@@ -35566,6 +36312,26 @@
         },
         "description": "A Contact's consent on one Channel it has, or had, a Destination on"
       },
+      "ChannelDeliveryEventProperties": {
+        "type": "object",
+        "required": ["channel"],
+        "properties": {
+          "channel": {
+            "$ref": "#/components/schemas/MessageDeliveryChannel"
+          },
+          "destination": {
+            "type": "string",
+            "x-contact-address": true
+          },
+          "integrationId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "errorCode": {
+            "type": "string"
+          }
+        }
+      },
       "ChannelSentEventProperties": {
         "type": "object",
         "required": ["destination"],
@@ -35583,7 +36349,8 @@
             "format": "int64"
           },
           "destination": {
-            "type": "string"
+            "type": "string",
+            "x-contact-address": true
           },
           "integrationId": {
             "type": "integer",
@@ -35805,6 +36572,10 @@
             "$ref": "#/components/schemas/ConnectionCheckIssue",
             "description": "Absent when the check found nothing in the account's way."
           },
+          "setting": {
+            "type": "string",
+            "description": "The property of the account schema that is wrong; only beside `setupRequired`, when known."
+          },
           "permissions": {
             "type": "array",
             "items": {
@@ -35815,7 +36586,8 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ConnectionFeatureCheck"
-            }
+            },
+            "description": "`warehouseFeed` is absent for an account with other uses and no feed turned on."
           },
           "importStreams": {
             "type": "array",
@@ -35919,11 +36691,15 @@
           "canChangeAuthorization",
           "canSetPause",
           "canDelete",
+          "canCheck",
           "maxPerSecond",
           "maxPerDay",
           "providerLimit",
           "standing",
-          "needsAttention",
+          "status",
+          "troubles",
+          "senderChannels",
+          "senderBlockedBy",
           "revision",
           "waitingDeliveries"
         ],
@@ -35964,6 +36740,10 @@
             "type": "boolean",
             "description": "Whether Workspace managers may remove it when it has no uses."
           },
+          "canCheck": {
+            "type": "boolean",
+            "description": "Whether a check of its account is not refused as unsupported: the console offers one only then.\nAn account authorized by OAuth is checked, and so is one whose Provider takes account settings,\nwhoever may change them. A Provider that asks nothing of an account, or whose manifest cannot be\nread, has no check."
+          },
           "maxPerSecond": {
             "anyOf": [
               {
@@ -35996,9 +36776,34 @@
             "$ref": "#/components/schemas/ConnectionStanding",
             "description": "What the provider says about this Connection's account (ADR 0327): read once for every Integration through it, never per Integration."
           },
-          "needsAttention": {
-            "type": "boolean",
-            "description": "Whether this account needs a look (ADR 0305), as the server decides it from `standing`: it holds its Integrations, or its provider has put it on probation or in its sandbox. What one Integration through it needs is not counted, nor is a quota that could not be read."
+          "status": {
+            "$ref": "#/components/schemas/ConnectionStatus",
+            "description": "The one status of the Connection (ADR 0327): the first of its values that holds, in their order. `standing` says why the account is held or warned."
+          },
+          "troubles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConnectionTrouble"
+            },
+            "description": "What is wrong with one use of the Connection alone, each that holds now, in the order of the values, paused or held or not; empty when nothing is."
+          },
+          "senderChannels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IntegrationChannel"
+            },
+            "description": "The Channels a sender can be added on now; none when `senderBlockedBy` says why. What a check of the account finds is not counted."
+          },
+          "senderBlockedBy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConnectionSenderBlocker"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why no sender can be added now; null when one can."
           },
           "revision": {
             "$ref": "#/components/schemas/Revision",
@@ -36029,9 +36834,31 @@
             "$ref": "#/components/schemas/ConnectionCheckIssue",
             "description": "Absent when the check found nothing in the feature's way."
           },
+          "setting": {
+            "type": "string",
+            "description": "The property of the account schema that is wrong; only beside `setupRequired`, when known."
+          },
+          "settingBlank": {
+            "type": "boolean",
+            "description": "True when `setting` has no value; absent for one whose value is wrong."
+          },
+          "missingRights": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The rights the account lacks, as the service names them, such as `CREATE VIEW`; only beside `permissionDenied`, when known."
+          },
           "hookState": {
             "$ref": "#/components/schemas/ConnectionHookState",
             "description": "Present for delivery callbacks only."
+          },
+          "foreignTables": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteWarehouseFeedTableName"
+            },
+            "description": "The tables of a Warehouse feed whose names are taken in the database by tables the feed did not make: it needs a database of its own. Present for a Warehouse feed only."
           }
         }
       },
@@ -36160,11 +36987,15 @@
           "canChangeAuthorization",
           "canSetPause",
           "canDelete",
+          "canCheck",
           "maxPerSecond",
           "maxPerDay",
           "providerLimit",
           "standing",
-          "needsAttention",
+          "status",
+          "troubles",
+          "senderChannels",
+          "senderBlockedBy",
           "revision"
         ],
         "properties": {
@@ -36204,6 +37035,10 @@
             "type": "boolean",
             "description": "Whether Workspace managers may remove it when it has no uses."
           },
+          "canCheck": {
+            "type": "boolean",
+            "description": "Whether a check of its account is not refused as unsupported: the console offers one only then.\nAn account authorized by OAuth is checked, and so is one whose Provider takes account settings,\nwhoever may change them. A Provider that asks nothing of an account, or whose manifest cannot be\nread, has no check."
+          },
           "maxPerSecond": {
             "anyOf": [
               {
@@ -36236,9 +37071,34 @@
             "$ref": "#/components/schemas/ConnectionStanding",
             "description": "What the provider says about this Connection's account (ADR 0327): read once for every Integration through it, never per Integration."
           },
-          "needsAttention": {
-            "type": "boolean",
-            "description": "Whether this account needs a look (ADR 0305), as the server decides it from `standing`: it holds its Integrations, or its provider has put it on probation or in its sandbox. What one Integration through it needs is not counted, nor is a quota that could not be read."
+          "status": {
+            "$ref": "#/components/schemas/ConnectionStatus",
+            "description": "The one status of the Connection (ADR 0327): the first of its values that holds, in their order. `standing` says why the account is held or warned."
+          },
+          "troubles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConnectionTrouble"
+            },
+            "description": "What is wrong with one use of the Connection alone, each that holds now, in the order of the values, paused or held or not; empty when nothing is."
+          },
+          "senderChannels": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IntegrationChannel"
+            },
+            "description": "The Channels a sender can be added on now; none when `senderBlockedBy` says why. What a check of the account finds is not counted."
+          },
+          "senderBlockedBy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConnectionSenderBlocker"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why no sender can be added now; null when one can."
           },
           "revision": {
             "$ref": "#/components/schemas/Revision",
@@ -36257,6 +37117,7 @@
             "canChangeAuthorization": true,
             "canSetPause": true,
             "canDelete": true,
+            "canCheck": true,
             "revision": 1,
             "maxPerSecond": 10,
             "maxPerDay": null,
@@ -36286,7 +37147,10 @@
               "hold": null,
               "warnings": []
             },
-            "needsAttention": false
+            "status": "working",
+            "troubles": [],
+            "senderChannels": ["sms"],
+            "senderBlockedBy": null
           }
         ]
       },
@@ -36318,6 +37182,11 @@
           }
         },
         "description": "A sending route that still depends on the Connection."
+      },
+      "ConnectionSenderBlocker": {
+        "type": "string",
+        "enum": ["paused", "hasSender", "providerUnavailable"],
+        "description": "Why a Connection takes no new sender."
       },
       "ConnectionSenderCheck": {
         "type": "object",
@@ -36519,9 +37388,33 @@
           "providerQuotaUnavailable",
           "providerStopped",
           "providerProbation",
-          "providerSandbox"
+          "providerSandbox",
+          "providerSilent"
         ],
         "description": "A reason to look at a Connection's account."
+      },
+      "ConnectionStatus": {
+        "type": "string",
+        "enum": [
+          "paused",
+          "settings_unusable",
+          "provider_stopped",
+          "provider_refused",
+          "needs_attention",
+          "working"
+        ],
+        "description": "The one status of a Connection, in the order it is decided: the first that holds (ADR 0327)."
+      },
+      "ConnectionTrouble": {
+        "type": "string",
+        "enum": [
+          "unauthorized",
+          "unsettledDelivery",
+          "unconfirmedTopic",
+          "notOffered",
+          "warehouseFeed"
+        ],
+        "description": "Something wrong with one use of a Connection alone, a Data source or a Warehouse feed, that a Member should settle."
       },
       "ConsentAutomation": {
         "type": "object",
@@ -40337,6 +41230,13 @@
           "enabled": {
             "type": "boolean",
             "description": "Whether the endpoint receives deliveries (default true)"
+          },
+          "excludedApiTokenIds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntityId"
+            },
+            "description": "The API tokens whose changes the endpoint leaves out, by id: an Event a request with one of them publishes is not sent here, whatever the Event selections. What the app does later in answer, such as an Action of a Rule or a Step of an Automation, and what a background job finishes is sent. What the change does at once is part of it: an Enrollment that an opt-out ends is not sent. Empty by default, which leaves nothing out. Each is an API token of this Workspace that is not revoked: not a Personal token, an Agent connection or an Organization token."
           }
         },
         "description": "Request body for creating a webhook endpoint",
@@ -40840,6 +41740,58 @@
           }
         },
         "description": "How many sends wait now for one cause"
+      },
+      "DeliveryNoticeEventProperties": {
+        "type": "object",
+        "properties": {
+          "broadcastId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "automationId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "outboundMessageId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "automationVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "automationStepId": {
+            "type": "string"
+          },
+          "enrollmentId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "bounceKind": {
+            "$ref": "#/components/schemas/BounceKind"
+          },
+          "statusCode": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "sendingDomain": {
+            "type": "string"
+          },
+          "providerMessageId": {
+            "type": "string"
+          },
+          "surface": {
+            "type": "string"
+          },
+          "sendingSource": {
+            "type": "string"
+          },
+          "captured": {
+            "type": "boolean"
+          }
+        }
       },
       "DestinationConfirmation": {
         "type": "object",
@@ -41633,9 +42585,6 @@
           "sendingDomain": {
             "type": "string"
           },
-          "reason": {
-            "type": "string"
-          },
           "providerMessageId": {
             "type": "string"
           },
@@ -41647,6 +42596,11 @@
           },
           "captured": {
             "type": "boolean"
+          },
+          "reason": {
+            "type": "string",
+            "description": "What the provider or the receiving server answered, in its own words",
+            "x-contact-address": true
           }
         }
       },
@@ -44939,7 +45893,8 @@
             "type": "string"
           },
           "destination": {
-            "type": "string"
+            "type": "string",
+            "x-contact-address": true
           },
           "integrationId": {
             "type": "integer",
@@ -45180,9 +46135,6 @@
           "sendingDomain": {
             "type": "string"
           },
-          "reason": {
-            "type": "string"
-          },
           "providerMessageId": {
             "type": "string"
           },
@@ -45195,11 +46147,17 @@
           "captured": {
             "type": "boolean"
           },
+          "reason": {
+            "type": "string",
+            "description": "What the provider or the receiving server answered, in its own words",
+            "x-contact-address": true
+          },
           "channel": {
             "$ref": "#/components/schemas/MessageDeliveryChannel"
           },
           "destination": {
-            "type": "string"
+            "type": "string",
+            "x-contact-address": true
           },
           "integrationId": {
             "type": "integer",
@@ -45357,7 +46315,8 @@
             "$ref": "#/components/schemas/ChannelStateChannel"
           },
           "destination": {
-            "type": "string"
+            "type": "string",
+            "x-contact-address": true
           },
           "integrationId": {
             "type": "integer",
@@ -45431,7 +46390,8 @@
             "format": "int64"
           },
           "destination": {
-            "type": "string"
+            "type": "string",
+            "x-contact-address": true
           },
           "integrationId": {
             "type": "integer",
@@ -45869,6 +46829,77 @@
           ]
         }
       },
+      "MessageUndeliveredEventProperties": {
+        "type": "object",
+        "required": ["channel"],
+        "properties": {
+          "broadcastId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "automationId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "outboundMessageId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "automationVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "automationStepId": {
+            "type": "string"
+          },
+          "enrollmentId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "bounceKind": {
+            "$ref": "#/components/schemas/BounceKind"
+          },
+          "statusCode": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "sendingDomain": {
+            "type": "string"
+          },
+          "providerMessageId": {
+            "type": "string"
+          },
+          "surface": {
+            "type": "string"
+          },
+          "sendingSource": {
+            "type": "string"
+          },
+          "captured": {
+            "type": "boolean"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/MessageDeliveryChannel"
+          },
+          "destination": {
+            "type": "string",
+            "x-contact-address": true
+          },
+          "integrationId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "description": "What the provider's code says of the refusal, as one of a few words of ours"
+          }
+        }
+      },
       "MessageUndeliveredHistoryEvent": {
         "type": "object",
         "required": ["action", "channel", "properties"],
@@ -45882,7 +46913,7 @@
             "enum": ["sms", "whatsapp"]
           },
           "properties": {
-            "$ref": "#/components/schemas/MessageDeliveryEventProperties"
+            "$ref": "#/components/schemas/MessageUndeliveredEventProperties"
           },
           "redacted": {
             "type": "boolean",
@@ -47801,7 +48832,8 @@
           "hookSetup",
           "telegramBot",
           "emailSend",
-          "whatsappSend"
+          "whatsappSend",
+          "warehouseFeed"
         ],
         "description": "A capability an installed adapter offers."
       },
@@ -54290,6 +55322,22 @@
         },
         "description": "Last activity observed for one Connection."
       },
+      "SiteConnectionAdAudience": {
+        "type": "object",
+        "required": ["segmentId", "segmentName", "audience"],
+        "properties": {
+          "segmentId": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "segmentName": {
+            "type": "string"
+          },
+          "audience": {
+            "$ref": "#/components/schemas/SiteAdAudienceResource"
+          }
+        },
+        "description": "An Ad audience of a Connection, with the Segment whose people it holds."
+      },
       "SiteConnectionDependencies": {
         "type": "object",
         "required": [
@@ -56556,7 +57604,7 @@
             }
           }
         },
-        "description": "Observable activity and configuration across the current connections of one service."
+        "description": "Observable activity and configuration across the current Connections and Event source inputs of one outside service."
       },
       "SiteDeletedWorkspaceResource": {
         "type": "object",
@@ -57642,6 +58690,11 @@
           }
         }
       },
+      "SiteEventSourceInputState": {
+        "type": "string",
+        "enum": ["active", "disabled", "archived"],
+        "description": "Where an input is in its life. An archived input that was disabled is disabled again once restored."
+      },
       "SiteEventSourceKeyResource": {
         "type": "object",
         "required": ["id", "prefix", "issuedAt", "expiresAt", "lastUsedAt"],
@@ -57754,8 +58807,7 @@
           "keyExpiresAt",
           "keyLastUsedAt",
           "serverOnly",
-          "enabled",
-          "archivedAt",
+          "state",
           "lastDeliveredAt",
           "createdAt"
         ],
@@ -57828,20 +58880,9 @@
             "type": "boolean",
             "description": "Whether the input is declared to receive only from server-side sources, which makes its Identify calls proven: they overwrite core attributes and replace the email and phone of the Contact their `userId` finds: to change an address, send the new `email` (or `phone`) beside the `userId`, in `traits` or `context.traits` (a `newEmail` trait is only a Custom field). An address another Contact holds is left out and the rest is written. Off by default, when an Identify is a claim"
           },
-          "enabled": {
-            "type": "boolean",
-            "description": "Whether intake is enabled on this input"
-          },
-          "archivedAt": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Timestamp"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "When it was archived; null while it is active"
+          "state": {
+            "$ref": "#/components/schemas/SiteEventSourceInputState",
+            "description": "Where the input is in its life"
           },
           "lastDeliveredAt": {
             "anyOf": [
@@ -59505,6 +60546,7 @@
           "archivedAt",
           "liveVersion",
           "draftVersion",
+          "purpose",
           "liveSegment"
         ],
         "properties": {
@@ -59557,6 +60599,10 @@
               }
             ],
             "description": "The unpublished version number, or null when there are no draft changes."
+          },
+          "purpose": {
+            "$ref": "#/components/schemas/SiteOnsiteFormPurpose",
+            "description": "What the live version does, or the draft of a form never published."
           },
           "definition": {
             "$ref": "#/components/schemas/SiteOnsiteFormEditableDefinition"
@@ -59731,6 +60777,8 @@
           "archivedAt",
           "liveVersion",
           "draftVersion",
+          "purpose",
+          "priority",
           "views",
           "submitRate",
           "newContacts"
@@ -59786,6 +60834,14 @@
             ],
             "description": "The unpublished version number, or null when there are no draft changes."
           },
+          "purpose": {
+            "$ref": "#/components/schemas/SiteOnsiteFormPurpose",
+            "description": "What the live version does, or the draft of a form never published."
+          },
+          "priority": {
+            "$ref": "#/components/schemas/SiteOnsiteFormPriority",
+            "description": "The On-site priority of the live version, or of the draft of a form never published."
+          },
           "views": {
             "type": "integer",
             "format": "int64",
@@ -59839,6 +60895,11 @@
         "type": "string",
         "enum": ["high", "normal", "low"],
         "description": "Which of the qualifying On-site forms takes precedence. Defaults to normal."
+      },
+      "SiteOnsiteFormPurpose": {
+        "type": "string",
+        "enum": ["capture", "notice"],
+        "description": "What an On-site form's content does, read from its blocks."
       },
       "SiteOnsiteFormReadEntryCampaign": {
         "type": "object",
@@ -59939,7 +61000,8 @@
           "activityState",
           "archivedAt",
           "liveVersion",
-          "draftVersion"
+          "draftVersion",
+          "purpose"
         ],
         "properties": {
           "id": {
@@ -59991,6 +61053,10 @@
               }
             ],
             "description": "The unpublished version number, or null when there are no draft changes."
+          },
+          "purpose": {
+            "$ref": "#/components/schemas/SiteOnsiteFormPurpose",
+            "description": "What the live version does, or the draft of a form never published."
           }
         },
         "description": "Publication state without the versioned definitions."
@@ -60012,6 +61078,11 @@
           }
         },
         "additionalProperties": false
+      },
+      "SiteOnsiteFormsSort": {
+        "type": "string",
+        "enum": ["priority"],
+        "description": "What the On-site form list is ordered by."
       },
       "SiteOptionalConsent": {
         "type": "object",
@@ -61586,6 +62657,8 @@
           "accountSchema",
           "useSchemas",
           "sendingChannels",
+          "sends",
+          "takesConnections",
           "sendersPerAccount",
           "accountNoun",
           "accountNounPlural",
@@ -61655,6 +62728,14 @@
               "$ref": "#/components/schemas/IntegrationChannel"
             },
             "description": "The Channels the Provider sends on, as its use schemas say: what its accounts can send, whether or not any sender exists yet."
+          },
+          "sends": {
+            "type": "boolean",
+            "description": "Whether the Provider sends messages, on a Channel the app has or not. One that does is among the Sending providers, any other among the outside services (ADR 0422)."
+          },
+          "takesConnections": {
+            "type": "boolean",
+            "description": "Whether the Provider is used through a Connection for what it does besides sending, whatever holds its setup back now, such as the Member's role or an OAuth app the operator has not configured (ADR 0422). A customer data platform, connected by the Keys of its inputs, and a guide are not."
           },
           "sendersPerAccount": {
             "$ref": "#/components/schemas/ProviderSendersPerAccount"
@@ -64674,7 +65755,7 @@
       },
       "SiteStartConnectionOAuthInput": {
         "type": "object",
-        "required": ["providerId", "name", "account"],
+        "required": ["providerId", "name"],
         "properties": {
           "providerId": {
             "type": "string"
@@ -64682,12 +65763,9 @@
           "name": {
             "type": "string"
           },
-          "account": {
-            "type": "string"
-          },
-          "settings": {
+          "authorization": {
             "$ref": "#/components/schemas/ConnectionSettings",
-            "description": "Other settings declared by the Provider for its OAuth flow."
+            "description": "The settings the Provider's OAuth flow starts from, under the names of its account schema, the one\nthat identifies the account among them. A Connection authorized again keeps what is left out."
           },
           "connectionId": {
             "$ref": "#/components/schemas/EntityId"
@@ -65591,6 +66669,16 @@
         },
         "additionalProperties": false
       },
+      "SiteTurnOnWarehouseFeedInput": {
+        "type": "object",
+        "required": ["interval"],
+        "properties": {
+          "interval": {
+            "$ref": "#/components/schemas/SiteWarehouseFeedInterval"
+          }
+        },
+        "additionalProperties": false
+      },
       "SiteUndoEmailChangeInput": {
         "type": "object",
         "required": ["token"],
@@ -65796,14 +66884,26 @@
           "canDelete": {
             "description": "The resource's `canDelete` as read: taken and ignored"
           },
+          "canCheck": {
+            "description": "The resource's `canCheck` as read: taken and ignored"
+          },
           "providerLimit": {
             "description": "The resource's `providerLimit` as read: taken and ignored"
           },
           "standing": {
             "description": "The resource's `standing` as read: taken and ignored"
           },
-          "needsAttention": {
-            "description": "The resource's `needsAttention` as read: taken and ignored"
+          "status": {
+            "description": "The resource's `status` as read: taken and ignored"
+          },
+          "troubles": {
+            "description": "The resource's `troubles` as read: taken and ignored"
+          },
+          "senderChannels": {
+            "description": "The resource's `senderChannels` as read: taken and ignored"
+          },
+          "senderBlockedBy": {
+            "description": "The resource's `senderBlockedBy` as read: taken and ignored"
           },
           "revision": {
             "description": "The resource's `revision` as read: taken and ignored"
@@ -66761,6 +67861,16 @@
         "description": "Replacement editable values for renaming a Topic in the console.",
         "additionalProperties": false
       },
+      "SiteUpdateWarehouseFeedInput": {
+        "type": "object",
+        "required": ["interval"],
+        "properties": {
+          "interval": {
+            "$ref": "#/components/schemas/SiteWarehouseFeedInterval"
+          }
+        },
+        "additionalProperties": false
+      },
       "SiteUpdateWebhookInput": {
         "type": "object",
         "properties": {
@@ -66777,7 +67887,14 @@
           },
           "enabled": {
             "type": "boolean",
-            "description": "Whether the endpoint receives deliveries"
+            "description": "Whether the endpoint receives deliveries. Those queued before it is turned off wait, and go out once it is turned on, the oldest first, unless they are more than 72 hours old. Events that happen while it is off are not sent later."
+          },
+          "excludedApiTokenIds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntityId"
+            },
+            "description": "The API tokens whose changes the endpoint leaves out, by id: an Event a request with one of them publishes is not sent here, whatever the Event selections. What the app does later in answer, such as an Action of a Rule or a Step of an Automation, and what a background job finishes is sent. What the change does at once is part of it: an Enrollment that an opt-out ends is not sent. The list replaces the current one, and an empty list leaves nothing out. A token added is an API token of this Workspace that is not revoked: not a Personal token, an Agent connection or an Organization token. A revoked one already in the list may stay."
           },
           "id": {
             "description": "The resource's `id` as read: taken and ignored"
@@ -66794,6 +67911,9 @@
           "failure": {
             "description": "The resource's `failure` as read: taken and ignored"
           },
+          "pausedUntil": {
+            "description": "The resource's `pausedUntil` as read: taken and ignored"
+          },
           "revision": {
             "description": "The resource's `revision` as read: taken and ignored"
           },
@@ -66802,6 +67922,9 @@
           },
           "updatedAt": {
             "description": "The resource's `updatedAt` as read: taken and ignored"
+          },
+          "waitingDeliveries": {
+            "description": "The resource's `waitingDeliveries` as read: taken and ignored"
           }
         },
         "description": "Request body for updating a webhook from the console: the /api body without its `revision`, which a console write never names (ADR 0205)",
@@ -67182,6 +68305,181 @@
         },
         "description": "Where a User who proved their address goes next"
       },
+      "SiteWarehouseFeed": {
+        "type": "object",
+        "required": ["feed"],
+        "properties": {
+          "feed": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SiteWarehouseFeedSettings"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null while the feed is not turned on."
+          }
+        },
+        "description": "The Warehouse feed of a Connection: the Workspace's data kept up to date in the customer's own database."
+      },
+      "SiteWarehouseFeedInterval": {
+        "type": "string",
+        "enum": ["30m", "1h", "3h", "6h", "12h", "24h"],
+        "description": "How often a Warehouse feed loads its tables."
+      },
+      "SiteWarehouseFeedLoadState": {
+        "type": "string",
+        "enum": ["first", "following", "again"],
+        "description": "How far a table has come: `first` until the whole history is in it, then `following`. `again` while the whole history is loaded into a new table beside it, which takes its place once it is full. One that was dropped is absent until then."
+      },
+      "SiteWarehouseFeedSettings": {
+        "type": "object",
+        "required": ["state", "loading", "interval", "tables"],
+        "properties": {
+          "state": {
+            "$ref": "#/components/schemas/SiteWarehouseFeedState"
+          },
+          "loading": {
+            "type": "boolean",
+            "description": "Whether a load is under way, about to start or put off for a while."
+          },
+          "interval": {
+            "$ref": "#/components/schemas/SiteWarehouseFeedInterval"
+          },
+          "tables": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteWarehouseFeedTable"
+            }
+          }
+        },
+        "description": "A Warehouse feed that is turned on (ADR 0417)."
+      },
+      "SiteWarehouseFeedStartOverReason": {
+        "type": "string",
+        "enum": ["stood_still", "database_moved", "table_missing", "by_hand"],
+        "description": "Why a table is loaded anew: it stood still for longer than deletions are remembered, the Instance's own database was moved to another server or restored from a backup, the table was dropped from the customer's database, or a Member asked for it."
+      },
+      "SiteWarehouseFeedState": {
+        "type": "string",
+        "enum": ["running", "paused"],
+        "description": "Whether a Warehouse feed loads: `paused` when a Member paused it, and while its Connection is paused."
+      },
+      "SiteWarehouseFeedTable": {
+        "type": "object",
+        "required": [
+          "name",
+          "state",
+          "startOverReason",
+          "rowsSent",
+          "lastLoadedAt",
+          "nextLoadAt",
+          "awaitsAnswerUntil",
+          "error",
+          "stoppedAt"
+        ],
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/SiteWarehouseFeedTableName"
+          },
+          "state": {
+            "$ref": "#/components/schemas/SiteWarehouseFeedLoadState"
+          },
+          "startOverReason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SiteWarehouseFeedStartOverReason"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why everything is loaded again; null unless the state is `again`."
+          },
+          "rowsSent": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int64"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How many rows went so far while the whole history is loaded; null for a table that follows."
+          },
+          "lastLoadedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The table has everything written up to this time; null until the first load ends."
+          },
+          "nextLoadAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the load of the interval goes on or the next one starts, or a failed one is tried again; null for a table that stopped. A load a Member asked for does not move it."
+          },
+          "awaitsAnswerUntil": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "By when the call to the database that has gone unanswered for over a minute is given up, so that the next one starts; null while there is none. That of a process that was killed is one too."
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SyncRunErrorCode"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the last load failed; null once one succeeds. It is tried again after a pause that grows with the failures in a row, up to the interval of the feed."
+          },
+          "stoppedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the loads stopped at a failure no other try mends, such as a refused password or a missing right; null while they go on. They go on once the Connection is authorized again."
+          }
+        },
+        "description": "One table of a Warehouse feed. Each is loaded on its own, so one that fails does not stop the others."
+      },
+      "SiteWarehouseFeedTableName": {
+        "type": "string",
+        "enum": [
+          "events",
+          "contacts",
+          "tags",
+          "orders",
+          "order_movements",
+          "broadcasts",
+          "automations"
+        ],
+        "description": "A table of a Warehouse feed, by the name it has in the customer's database."
+      },
       "SiteWebhookAttempt": {
         "type": "object",
         "required": ["id", "deliveryId", "eventType", "outcome", "origin", "createdAt"],
@@ -67224,6 +68522,8 @@
           "secret",
           "eventTypes",
           "enabled",
+          "excludedApiTokenIds",
+          "pausedUntil",
           "revision",
           "createdAt",
           "updatedAt"
@@ -67252,6 +68552,13 @@
             "type": "boolean",
             "description": "Whether the endpoint receives deliveries: true while it has no `disabledAt`"
           },
+          "excludedApiTokenIds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntityId"
+            },
+            "description": "The API tokens whose changes the endpoint leaves out, by id: an Event a request with one of them publishes is not sent here, whatever the Event selections. What the app does later in answer, such as an Action of a Rule or a Step of an Automation, and what a background job finishes is sent. What the change does at once is part of it: an Enrollment that an opt-out ends is not sent. Empty when it leaves nothing out. A revoked token stays in the list until it is taken out."
+          },
           "disabledAt": {
             "$ref": "#/components/schemas/Timestamp",
             "description": "When the endpoint was turned off; absent while it is enabled"
@@ -67264,6 +68571,17 @@
             "$ref": "#/components/schemas/WebhookFailure",
             "description": "Present while deliveries are failing; cleared by the next 2xx"
           },
+          "pausedUntil": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Until when the receiver is paused: it answered a delivery with `429`, or `503` with `Retry-After`, so queued deliveries wait until then. `null` with no pause, or once the time has passed. Disabling and enabling the endpoint, or changing its URL, ends the pause"
+          },
           "revision": {
             "$ref": "#/components/schemas/Revision",
             "description": "The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205)"
@@ -67275,6 +68593,11 @@
           "updatedAt": {
             "$ref": "#/components/schemas/Timestamp",
             "description": "Last update timestamp"
+          },
+          "waitingDeliveries": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many deliveries wait: those that have not had their turn, and those a disabled endpoint\nkeeps. A retry after a failure is not counted. Set where the endpoint is answered on its own,\nabsent in a list (ADR 0418)"
           }
         },
         "description": "Webhook endpoint resource used by the site UI"
@@ -69436,7 +70759,7 @@
           "processed": {
             "type": "integer",
             "format": "int64",
-            "description": "Order operations processed."
+            "description": "Order operations processed, or the rows a Warehouse feed sent."
           }
         },
         "description": "What the run has applied up to its last committed page."
@@ -69518,7 +70841,7 @@
             "description": "The last record the run could not take. The run skipped it and went on."
           }
         },
-        "description": "One execution of an Import stream (ADR 0350), kept for 30 days after it finished.",
+        "description": "One execution of an Import stream (ADR 0350), or one load of a table of a Warehouse feed (ADR 0417), kept for 30 days after it finished.",
         "examples": [
           {
             "id": "0192f5a1-7c3e-7000-8000-000000000001",
@@ -69564,6 +70887,7 @@
           "permission_denied",
           "setup_required",
           "settings_rejected",
+          "foreign_tables",
           "records_rejected",
           "stream_unsupported",
           "service_unavailable",
@@ -69573,8 +70897,8 @@
       },
       "SyncRunKind": {
         "type": "string",
-        "enum": ["import", "reconciliation"],
-        "description": "What started a Sync run: a Member's import, or the schedule's reconciliation."
+        "enum": ["import", "reconciliation", "warehouse_feed"],
+        "description": "What runs: a Member's import, the schedule's reconciliation, or a load of a Warehouse feed."
       },
       "SyncRunSkipReason": {
         "type": "string",
@@ -70283,7 +71607,8 @@
             "type": "string"
           },
           "destination": {
-            "type": "string"
+            "type": "string",
+            "x-contact-address": true
           },
           "integrationId": {
             "type": "integer",
@@ -70413,7 +71738,8 @@
             "format": "int64"
           },
           "destination": {
-            "type": "string"
+            "type": "string",
+            "x-contact-address": true
           },
           "topicId": {
             "type": "integer",
@@ -71420,7 +72746,14 @@
           },
           "enabled": {
             "type": "boolean",
-            "description": "Whether the endpoint receives deliveries"
+            "description": "Whether the endpoint receives deliveries. Those queued before it is turned off wait, and go out once it is turned on, the oldest first, unless they are more than 72 hours old. Events that happen while it is off are not sent later."
+          },
+          "excludedApiTokenIds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntityId"
+            },
+            "description": "The API tokens whose changes the endpoint leaves out, by id: an Event a request with one of them publishes is not sent here, whatever the Event selections. What the app does later in answer, such as an Action of a Rule or a Step of an Automation, and what a background job finishes is sent. What the change does at once is part of it: an Enrollment that an opt-out ends is not sent. The list replaces the current one, and an empty list leaves nothing out. A token added is an API token of this Workspace that is not revoked: not a Personal token, an Agent connection or an Organization token. A revoked one already in the list may stay."
           }
         },
         "description": "Request body for updating a webhook endpoint",
@@ -72096,9 +73429,10 @@
           "connection_reset",
           "tls",
           "protocol",
-          "network"
+          "network",
+          "expired"
         ],
-        "description": "Why a delivery to a webhook endpoint failed. A closed set: `timeout` (no answer in\ntime), `blocked_address` (the URL names an address this instance does not permit),\n`http_status` (a non-2xx answer, see `status`), `dns` (the host name did not resolve),\n`connection_refused` (nothing accepts connections on the port), `connection_reset` (the\nconnection was reset or closed before an answer), `tls` (the handshake failed or the\ncertificate was not accepted), `protocol` (the answer is not HTTP) and `network` (any\nother transport failure)."
+        "description": "Why a delivery to a webhook endpoint failed. A closed set: `timeout` (no answer in\ntime), `blocked_address` (the URL names an address this instance does not permit),\n`http_status` (a non-2xx answer, see `status`), `dns` (the host name did not resolve),\n`connection_refused` (nothing accepts connections on the port), `connection_reset` (the\nconnection was reset or closed before an answer), `tls` (the handshake failed or the\ncertificate was not accepted), `protocol` (the answer is not HTTP), `network` (any\nother transport failure) and `expired` (no request was made: the delivery had waited for\n72 hours, for example while its endpoint was disabled, and was given up; it can be\nredelivered)."
       },
       "WebhookEventSelection": {
         "type": "object",
@@ -72819,11 +74153,13 @@
         "properties": {
           "oldPhone": {
             "type": "string",
-            "description": "The number the person had before, in E.164"
+            "description": "The number the person had before, in E.164",
+            "x-contact-address": true
           },
           "newPhone": {
             "type": "string",
-            "description": "The number the person has now, absent when WhatsApp did not tell it"
+            "description": "The number the person has now, absent when WhatsApp did not tell it",
+            "x-contact-address": true
           }
         }
       },

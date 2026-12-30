@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookwait"
 )
 
 // WebhookDelivery is the model entity for the WebhookDelivery schema.
@@ -36,6 +37,8 @@ type WebhookDelivery struct {
 	EventType string `json:"event_type,omitempty"`
 	// Body holds the value of the "body" field.
 	Body []byte `json:"body,omitempty"`
+	// WaitState holds the value of the "wait_state" field.
+	WaitState *webhookwait.State `json:"wait_state,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the WebhookDeliveryQuery when eager-loading is set.
 	Edges        WebhookDeliveryEdges `json:"edges"`
@@ -97,7 +100,7 @@ func (*WebhookDelivery) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case webhookdelivery.FieldID, webhookdelivery.FieldWorkspaceID, webhookdelivery.FieldWebhookEndpointID, webhookdelivery.FieldContactID:
 			values[i] = new(sql.NullInt64)
-		case webhookdelivery.FieldDeliveryID, webhookdelivery.FieldEventType:
+		case webhookdelivery.FieldDeliveryID, webhookdelivery.FieldEventType, webhookdelivery.FieldWaitState:
 			values[i] = new(sql.NullString)
 		case webhookdelivery.FieldCreatedAt, webhookdelivery.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
@@ -170,6 +173,13 @@ func (_m *WebhookDelivery) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field body", values[i])
 			} else if value != nil {
 				_m.Body = *value
+			}
+		case webhookdelivery.FieldWaitState:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field wait_state", values[i])
+			} else if value.Valid {
+				_m.WaitState = new(webhookwait.State)
+				*_m.WaitState = webhookwait.State(value.String)
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -247,6 +257,11 @@ func (_m *WebhookDelivery) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("body=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Body))
+	builder.WriteString(", ")
+	if v := _m.WaitState; v != nil {
+		builder.WriteString("wait_state=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
 	builder.WriteByte(')')
 	return builder.String()
 }

@@ -137,7 +137,7 @@ interface Integrations
 @@doc(Integrations.get, "Get an integration by ID, deleted or not");
 @@doc(
   Integrations.update,
-  "Update an integration; a deleted one is read-only and answers 404"
+  "Update an integration; a deleted one is read-only and answers 404. A `config` that names another Connection moves the sender there, which a paused Connection refuses with 409; one that keeps the sender on its Connection is saved, also while that Connection is paused"
 );
 @@doc(
   Integrations.delete,

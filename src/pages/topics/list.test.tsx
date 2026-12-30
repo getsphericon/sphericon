@@ -14,8 +14,8 @@ import {
   getSiteTopicsCreateUrl,
   getSiteTopicsUnarchiveUrl,
 } from '../../generated/site-orval/site-topics/site-topics.ts'
-import { Route as topicsRoute } from '../../routes/workspaces/$workspaceId/topics.tsx'
-import { Route as newTopicRoute } from '../../routes/workspaces/$workspaceId/topics/new.tsx'
+import { Route as topicsRoute } from '../../routes/workspaces/$workspaceId/settings/topics.tsx'
+import { Route as newTopicRoute } from '../../routes/workspaces/$workspaceId/settings/topics/new.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { leaveBeforeAnswer } from '../../test/leaveBeforeAnswer.ts'
 import { page, testId, TIMESTAMPS } from '../../test/payloads.ts'
@@ -31,7 +31,7 @@ import { NewTopicModal } from './TopicModal.tsx'
 const WORKSPACE_ID = '101'
 const LIST_ROUTE = routeMount(topicsRoute, { workspaceId: WORKSPACE_ID })
 const ARCHIVED_ROUTE = withSearch(LIST_ROUTE, { archived: 'true' })
-const LIST = `/workspaces/${WORKSPACE_ID}/topics`
+const LIST = `/workspaces/${WORKSPACE_ID}/settings/topics`
 const NEW = `${LIST}/new`
 
 const renderTopics = async (initialPath = LIST) =>

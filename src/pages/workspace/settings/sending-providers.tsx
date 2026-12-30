@@ -12,6 +12,7 @@ import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { MenuItemLink } from '../../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../../components/RowLink.tsx'
+import { ROW_LOGO } from '../../../components/rowLogo.ts'
 import { providerGroups } from '../../../components/sending-setup/providerGroups.ts'
 import type { ProviderGroup } from '../../../components/sending-setup/providerGroups.ts'
 import { SendingProviderLogo } from '../../../components/sending-setup/ProviderHeader.tsx'
@@ -67,9 +68,6 @@ export function SendingProvidersPage() {
     </SettingsFrame>
   )
 }
-
-// The height of a row's text, so a logo does not make the row taller.
-const ROW_LOGO = 20
 
 function ProvidersTable({ workspace }: { workspace: SiteWorkspaceResource }) {
   const { t } = useTranslation()

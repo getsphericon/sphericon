@@ -164,6 +164,7 @@ forbid_symbol:
       - internal/domain/orchestration/webhookendpoints/*.go
       - internal/domain/orchestration/workspaceresults/recount.go # the sweep queues again the unfinished runs of every Workspace (ADR 0404)
       - internal/domain/instance/instancestates/*.go
+      - internal/domain/insights/warehousefeeds/due.go # the tables the sweep queues a load for, across Workspaces (ADR 0417)
       - internal/domain/insights/analyticsstore/*.go # the removals the Analytics store's loader reads, and the hook that records a hard delete, span every Workspace (ADR 0347)
       - internal/usecase/userdeletion/*.go
       - internal/usecase/contacterasure/*.go
@@ -345,6 +346,9 @@ components:
     in: src/pages/*
     isolated: true
     because: a page feature never imports another feature's page; what two features share lives in src/components, src/forms, src/hooks or src/utils
+  # How the account of a Connection is authorized, checked and authorized again, and its actions:
+  # the integrations and the sending accounts share it, and it imports none of their pages.
+  web-connection: { in: src/pages/workspace/settings/connection }
   web-console: { in: src/console }
   # What an Edition's build replaces (`#edition/`).
   web-edition: { in: src/edition }
@@ -1021,8 +1025,11 @@ rules:
   web-route-lazy:
     may_depend_on: [web-shared, web-pages, web-console]
     because: the lazy route file is the one place a page is bound to its route
+  web-connection:
+    may_depend_on: ['@web-base']
+    because: what an integration and a sending account share of a Connection knows none of their pages
   web-pages:
-    may_depend_on: ['@web-base', lib-liquid]
+    may_depend_on: ['@web-base', web-connection, lib-liquid]
     because: a page reaches its route through the route file's `Route` and never imports a lazy route file
   web-console:
     may_depend_on: ['@web-base']
@@ -1037,6 +1044,14 @@ rules:
 # means, not how it is written: restate a rule and they keep passing. Before adding a new path,
 # ask `easement propose <from> <to>` for its decision.
 examples:
+  - from: src/pages/workspace/settings/connection/ConnectionActions.tsx
+    to: src/pages/workspace/settings/SettingsFrame.tsx
+    expect: rejected
+    because: the pages of a Connection use its module, which imports none of them
+  - from: src/pages/workspace/settings/integration-connection.tsx
+    to: src/pages/workspace/settings/connection/ConnectionActions.tsx
+    expect: allowed
+    because: the page of a Connection that does not send takes its account from the module
   - from: libs/whatsapp/send.go
     to: internal/kernel/validation/fields.go
     expect: rejected

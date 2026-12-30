@@ -1,5 +1,5 @@
 import { http, HttpResponse } from 'msw'
-import { expect, test } from 'vitest'
+import { beforeEach, expect, test } from 'vitest'
 
 import type {
   SiteWorkspaceResource,
@@ -13,7 +13,10 @@ import {
   getSitePrivacyDataExportsCreateUrl,
   getSitePrivacyErasuresCreateUrl,
 } from '../../../generated/site-orval/site-contacts/site-contacts.ts'
-import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
+import {
+  getSiteWorkspacesGetEngagementTrackingDefaultMockHandler,
+  getSiteWorkspacesListMockHandler,
+} from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as privacyRoute } from '../../../routes/workspaces/$workspaceId/settings/privacy.tsx'
 import { recordDownloads } from '../../../test/downloads.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
@@ -40,6 +43,15 @@ const held = holdings({
   unsubscribes: 1,
   suppressions: 2,
   capturedMessages: 4,
+})
+
+beforeEach(() => {
+  worker.use(
+    getSiteWorkspacesGetEngagementTrackingDefaultMockHandler({
+      engagementTrackingDefault: 'track',
+      revision: 1,
+    }),
+  )
 })
 
 // The text of each cell of each row of the page's table, the header row's none.
@@ -452,4 +464,21 @@ test('a phone number shows its counts and refusals, with an Erase and no Export'
   await expect.element(screen.getByRole('button', { name: 'Erase' })).toBeEnabled()
   await expect.element(screen.getByRole('button', { name: 'Export data' })).not.toBeInTheDocument()
   expect(asked).toEqual(['+1 415 555 0302'])
+})
+
+test('holds the Consent statement and the Engagement tracking default beside confirmed opt-in', async () => {
+  worker.use(getSiteWorkspacesListMockHandler([workspace]))
+
+  const { screen } = await renderWithRouter(<PrivacyPage />, PRIVACY_ROUTE)
+
+  await expect
+    .element(screen.getByRole('heading', { name: 'Consent statement' }))
+    .toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('heading', { name: 'Engagement tracking default' }))
+    .toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('heading', { name: 'Privacy requests' }))
+    .toBeInTheDocument()
+  await expectAccessible()
 })

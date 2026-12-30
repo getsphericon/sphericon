@@ -10,24 +10,24 @@ import { senderAddress } from '../../../components/sending-setup/providerGroups.
 import { senderCapability } from '../../../components/sending-setup/providerSetup.ts'
 import { useChannelLabels } from '../../../components/sending-setup/useChannelLabels.ts'
 import type { SiteIntegrationResource } from '../../../generated/site-orval/models.ts'
+import { getSiteConnectionsGetSuspenseQueryOptions } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { getSiteIntegrationsListSuspenseQueryOptions } from '../../../generated/site-orval/site-integrations/site-integrations.ts'
 import { useAuditLogOffered } from '../../../hooks/useAuditLogOffered.ts'
 import { Route as senderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/$senderId.tsx'
 import { Route as newSenderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/new.tsx'
 import { ProviderIssueStatus, ProviderIssuesModal } from '../ProviderIssues.tsx'
-import { addableChannels } from './accountSenders.ts'
+import { offeredSenderChannels } from './accountSenders.ts'
+import { capabilityUnavailable } from './connection/useAccountAccess.ts'
+import type { AccountAccess } from './connection/useAccountAccess.ts'
 import { SenderRowActions } from './SenderRowActions.tsx'
 import { SendingAccountSection } from './SendingAccountSection.tsx'
 import type { SendingAccountSectionProps } from './SendingAccountSection.tsx'
-import { capabilityUnavailable } from './useAccountAccess.ts'
-import type { AccountAccess } from './useAccountAccess.ts'
 
 // The account's senders with their status, Channel and default. A row opens the sender's modal over
 // the account's page; Add sender, in the section's header, opens the one that adds.
 export function SendingAccountSenders({
   workspace,
   connection,
-  provider,
   canManage,
   access,
   senders,
@@ -43,10 +43,8 @@ export function SendingAccountSenders({
     linkOptions({ to: senderRoute.to, params: { ...params, senderId: record.id } })
   const canAdd =
     canManage &&
-    !connection.paused &&
-    provider !== undefined &&
     (!access.checking || access.report !== undefined) &&
-    addableChannels(provider, senders, access.report).length > 0
+    offeredSenderChannels(connection, access.report).length > 0
   return (
     <SendingAccountSection
       title={t(($) => $.settings.sendingProviders.account.sendersHeading)}
@@ -64,6 +62,9 @@ export function SendingAccountSenders({
     >
       <DataTable
         refreshQueryKey={getSiteIntegrationsListSuspenseQueryOptions(workspace.id).queryKey}
+        refreshAlsoQueryKeys={[
+          getSiteConnectionsGetSuspenseQueryOptions(workspace.id, connection.id).queryKey,
+        ]}
         data={senders}
         getRowId={(record) => record.id}
         rowClick={{ link }}

@@ -34,6 +34,10 @@ const (
 	FieldLastErrorStatus = "last_error_status"
 	// FieldLastFailureAt holds the string denoting the last_failure_at field in the database.
 	FieldLastFailureAt = "last_failure_at"
+	// FieldPausedUntil holds the string denoting the paused_until field in the database.
+	FieldPausedUntil = "paused_until"
+	// FieldPausedStatus holds the string denoting the paused_status field in the database.
+	FieldPausedStatus = "paused_status"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
 	// EdgeWebhookEndpoint holds the string denoting the webhook_endpoint edge name in mutations.
@@ -68,6 +72,8 @@ var Columns = []string{
 	FieldLastErrorKind,
 	FieldLastErrorStatus,
 	FieldLastFailureAt,
+	FieldPausedUntil,
+	FieldPausedStatus,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -92,7 +98,7 @@ var (
 // LastErrorKindValidator is a validator for the "last_error_kind" field enum values. It is called by the builders before save.
 func LastErrorKindValidator(lek webhookerror.Kind) error {
 	switch lek {
-	case "timeout", "blocked_address", "http_status", "dns", "connection_refused", "connection_reset", "tls", "protocol", "network":
+	case "timeout", "blocked_address", "http_status", "dns", "connection_refused", "connection_reset", "tls", "protocol", "network", "expired":
 		return nil
 	default:
 		return fmt.Errorf("webhookendpointhealth: invalid enum value for last_error_kind field: %q", lek)
@@ -150,6 +156,16 @@ func ByLastErrorStatus(opts ...sql.OrderTermOption) OrderOption {
 // ByLastFailureAt orders the results by the last_failure_at field.
 func ByLastFailureAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldLastFailureAt, opts...).ToFunc()
+}
+
+// ByPausedUntil orders the results by the paused_until field.
+func ByPausedUntil(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPausedUntil, opts...).ToFunc()
+}
+
+// ByPausedStatus orders the results by the paused_status field.
+func ByPausedStatus(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPausedStatus, opts...).ToFunc()
 }
 
 // ByWorkspaceField orders the results by workspace field.

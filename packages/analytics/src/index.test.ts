@@ -1211,12 +1211,155 @@ test('a Workspace policy refresh pauses tracking without overwriting a later sit
   unsubscribe()
   tracker.configureTrackerConsent(null)
   tracker.track('configuration-expired')
+  await vi.advanceTimersByTimeAsync(200)
+  expect(await sentActions()).toEqual([['site-granted']])
   tracker.configureTrackerConsent({ requireTrackerConsent: false })
   await vi.advanceTimersByTimeAsync(200)
 
   const actions = await sentActions()
-  expect(actions).toEqual([['site-granted']])
+  expect(actions).toEqual([['site-granted'], ['configuration-expired']])
   expect(changes).toEqual(['pending', 'granted'])
+})
+
+test('calls held for the configuration leave in order, each for the person of its moment', async () => {
+  document.cookie = 'sph_vid_ck_test=first-visitor; Path=/'
+  const { configureTrackerConsent, initTracking, identify, reset, track } = await loadTracker()
+  initTracking(CONFIG)
+  configureTrackerConsent(null)
+
+  const cart = { items: 1 }
+  void identify({ subjectId: 'ada' })
+  track('ada-added', cart)
+  cart.items = 2
+  const addedAt = new Date().toISOString()
+  reset()
+  void identify({ subjectId: 'grace' })
+  track('grace-added')
+  reset()
+  void identify({ subjectId: 'joan' })
+  await vi.advanceTimersByTimeAsync(5000)
+  expect(sentRequests).toEqual([])
+  configureTrackerConsent({ requireTrackerConsent: false })
+  await vi.advanceTimersByTimeAsync(200)
+
+  const identifies = await sentBodies('/collect/identify')
+  expect(identifies.map(({ subjectId }) => subjectId)).toEqual(['ada', 'grace', 'joan'])
+  const [ada, grace, joan] = identifies
+  expect(ada?.visitorId).toBe('first-visitor')
+  expect(grace?.visitorId).not.toBe(ada?.visitorId)
+  expect(joan?.visitorId).not.toBe(ada?.visitorId)
+  expect(joan?.visitorId).not.toBe(grace?.visitorId)
+  const { events } = await sentBody('/collect/events')
+  expect(events).toMatchObject([
+    {
+      action: 'ada-added',
+      visitorId: 'first-visitor',
+      properties: { items: 1 },
+      occurredAt: addedAt,
+    },
+    { action: 'grace-added', visitorId: grace?.visitorId, occurredAt: addedAt },
+  ])
+  expect(document.cookie).toContain(`sph_vid_ck_test=${joan?.visitorId}`)
+})
+
+test.each(['denied', 'pending'] as const)(
+  'drops the calls held for the configuration once the site reports %s',
+  async (choice) => {
+    const tracker = await loadTracker()
+    tracker.initTracking(CONFIG)
+    tracker.setTrackerConsent('granted')
+    tracker.configureTrackerConsent(null)
+
+    void tracker.identify({ subjectId: 'held' })
+    tracker.track('held')
+    expect(localStorage.getItem(QUEUE_KEY)).toBeNull()
+    tracker.setTrackerConsent(choice)
+    void tracker.identify({ subjectId: 'without-a-grant' })
+    tracker.track('without-a-grant')
+    tracker.setTrackerConsent('granted')
+    tracker.track('after-a-new-grant')
+    tracker.configureTrackerConsent({ requireTrackerConsent: false })
+    expect(storedQueue()).toMatchObject([{ action: 'after-a-new-grant' }])
+    await vi.advanceTimersByTimeAsync(200)
+
+    expect(await sentActions()).toEqual([['after-a-new-grant']])
+    expect(await sentBodies('/collect/identify')).toEqual([])
+  },
+)
+
+test('a withdrawal in another tab drops the calls held for the configuration', async () => {
+  const tracker = await loadTracker()
+  const sibling = await loadTracker()
+  tracker.initTracking(CONFIG)
+  sibling.initTracking(CONFIG)
+  tracker.configureTrackerConsent(null)
+
+  tracker.track('held')
+  sibling.setTrackerConsent('denied')
+  await vi.waitFor(() => expect(tracker.getTrackerConsent()).toBe('denied'))
+  tracker.setTrackerConsent('granted')
+  tracker.track('after-a-new-grant')
+  tracker.configureTrackerConsent({ requireTrackerConsent: false })
+  await vi.advanceTimersByTimeAsync(200)
+
+  expect(await sentActions()).toEqual([['after-a-new-grant']])
+})
+
+test('a refreshed configuration that requires consent drops the calls its default had allowed', async () => {
+  const tracker = await loadTracker()
+  tracker.initTracking(CONFIG)
+  tracker.configureTrackerConsent(null)
+
+  void tracker.identify({ subjectId: 'held' })
+  tracker.track('held')
+  tracker.configureTrackerConsent({ requireTrackerConsent: true })
+  expect(localStorage.getItem(QUEUE_KEY)).toBeNull()
+  tracker.setTrackerConsent('granted')
+  tracker.track('after-a-new-grant')
+  await vi.advanceTimersByTimeAsync(200)
+
+  expect(await sentActions()).toEqual([['after-a-new-grant']])
+  expect(await sentBodies('/collect/identify')).toEqual([])
+})
+
+test('an identify held for the configuration leaves its Identity token to nobody after a sign-out', async () => {
+  const tracker = await loadTracker()
+  tracker.initTracking(CONFIG)
+  tracker.configureTrackerConsent(null)
+  // The visitor cleared the site's cookies, so the call finds no Visitor to name.
+  clearVisitorCookie()
+
+  void tracker.identify({ identityToken: 'signed.out.token' })
+  tracker.reset()
+  tracker.configureTrackerConsent({ requireTrackerConsent: false })
+  await flushMicrotasks()
+  answerStartLink(200, START_LINK)
+  await tracker.telegramStartLink()
+
+  const identified = await sentBody('/collect/identify')
+  const link = await sentBody('/collect/telegram-start-links')
+  expect(identified.identityToken).toBe('signed.out.token')
+  expect(link.identityToken).toBeNull()
+  expect(link.visitorId).not.toBe(identified.visitorId)
+})
+
+test('calls held for the configuration are bounded, and the oldest Events give way first', async () => {
+  const { configureTrackerConsent, initTracking, identify, track } = await loadTracker()
+  initTracking(CONFIG)
+  configureTrackerConsent(null)
+
+  void identify({ subjectId: 'ada' })
+  const actions = Array.from({ length: 101 }, (_, index) => `event-${index}`)
+  for (const action of actions) {
+    track(action)
+  }
+  configureTrackerConsent({ requireTrackerConsent: false })
+  await vi.advanceTimersByTimeAsync(200)
+
+  const identified = await sentBody('/collect/identify')
+  expect(identified.subjectId).toBe('ada')
+  // The 99 beside the Identify make the 100 calls that are held.
+  expect(await sentActions()).toEqual([actions.slice(2)])
 })
 
 test('withdrawal clears a sibling tab and leaves another Workspace tracking on the same site', async () => {

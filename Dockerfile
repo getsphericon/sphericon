@@ -27,8 +27,8 @@ WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
-# Embed targets: tracker snippet + built SPA from the frontend stage.
-COPY --from=frontend /src/packages/analytics/dist/t.js internal/server/assets/t.js
+# Embed targets: the tracker's scripts, all of one build, + built SPA from the frontend stage.
+COPY --from=frontend /src/packages/analytics/dist/t.js /src/packages/analytics/dist/display.js /src/packages/analytics/dist/solver.js internal/server/assets/
 COPY --from=frontend /src/dist/ internal/server/assets/spa/
 ARG VERSION=docker
 ARG COMMIT=

@@ -161,9 +161,12 @@ import (
 	"github.com/getsphericon/sphericon/ent/useridentity"
 	"github.com/getsphericon/sphericon/ent/usertombstone"
 	"github.com/getsphericon/sphericon/ent/visitor"
+	"github.com/getsphericon/sphericon/ent/warehousefeed"
+	"github.com/getsphericon/sphericon/ent/warehousefeedtable"
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
+	"github.com/getsphericon/sphericon/ent/webhookendpointexcludedtoken"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/ent/whatsappuserkey"
 	"github.com/getsphericon/sphericon/ent/workspace"
@@ -377,9 +380,12 @@ func checkColumn(t, c string) error {
 			useridentity.Table:                  useridentity.ValidColumn,
 			usertombstone.Table:                 usertombstone.ValidColumn,
 			visitor.Table:                       visitor.ValidColumn,
+			warehousefeed.Table:                 warehousefeed.ValidColumn,
+			warehousefeedtable.Table:            warehousefeedtable.ValidColumn,
 			webhookattempt.Table:                webhookattempt.ValidColumn,
 			webhookdelivery.Table:               webhookdelivery.ValidColumn,
 			webhookendpoint.Table:               webhookendpoint.ValidColumn,
+			webhookendpointexcludedtoken.Table:  webhookendpointexcludedtoken.ValidColumn,
 			webhookendpointhealth.Table:         webhookendpointhealth.ValidColumn,
 			whatsappuserkey.Table:               whatsappuserkey.ValidColumn,
 			workspace.Table:                     workspace.ValidColumn,

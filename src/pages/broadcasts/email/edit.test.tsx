@@ -3,7 +3,7 @@ import { expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
 import { SiteUpdateEmailBroadcastInput as zSiteUpdateEmailBroadcastInput } from '../../../generated/site-orval/forms.ts'
-import { HostUse } from '../../../generated/site-orval/models.ts'
+import { ConnectionStatus, HostUse } from '../../../generated/site-orval/models.ts'
 import type {
   Author,
   SiteBroadcastReview,
@@ -583,11 +583,15 @@ test('identical senders can be distinguished by account, including a paused acco
     canChangeAuthorization: true,
     canSetPause: true,
     canDelete: true,
+    canCheck: true,
+    senderChannels: [],
+    senderBlockedBy: null,
+    troubles: [],
     revision: 1,
 
     ...noProviderLimit(),
     standing: standing(),
-    needsAttention: false,
+    status: ConnectionStatus.working,
   }
   const paused = { ...account, id: testId(72), name: 'Announcements', paused: true }
   const newsletters = emailIntegration(testId(61), 'Acme', {
@@ -1453,7 +1457,7 @@ test('a draft the server would refuse lists every refusal, placed on its fields 
 })
 
 // A review that lists the missing Consent statement (ADR 0268) leads to where it is given.
-test('a missing consent statement is listed with a link to the workspace settings', async () => {
+test('a missing consent statement is listed with a link to Privacy and consent', async () => {
   serve('draft')
   worker.use(
     getSiteBroadcastsReviewMockHandler(
@@ -1472,7 +1476,7 @@ test('a missing consent statement is listed with a link to the workspace setting
     .toHaveTextContent('State that your list agreed State it in the workspace settings')
   await expect
     .element(dialog.getByRole('link', { name: 'State it in the workspace settings' }))
-    .toHaveAttribute('href', expect.stringContaining('/settings'))
+    .toHaveAttribute('href', expect.stringContaining('/settings/privacy'))
   await expect.element(dialog.getByRole('button', { name: 'Send broadcast' })).toBeDisabled()
 })
 

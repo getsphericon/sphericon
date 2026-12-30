@@ -43,6 +43,7 @@ func TestSiteConnectionsAccountSetup(t *testing.T) {
 		assert.True(t, read.CanChangeAuthorization)
 		assert.True(t, read.CanSetPause)
 		assert.True(t, read.CanDelete)
+		assert.True(t, read.CanCheck)
 		encoded, err := json.Marshal(read)
 		require.NoError(t, err)
 		assert.NotContains(t, string(encoded), "fixture-key")
@@ -131,6 +132,7 @@ func TestSiteManagedConnectionEnforcesMemberControls(t *testing.T) {
 	assert.False(t, account.CanChangeAuthorization)
 	assert.False(t, account.CanSetPause)
 	assert.False(t, account.CanDelete)
+	assert.True(t, account.CanCheck)
 
 	sender, err := owner.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
 		Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum(

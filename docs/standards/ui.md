@@ -22,7 +22,10 @@ the ticket the marker names. A screen that departs from a rule says so in its pu
 
 Give each distinct settings screen a static route and its own page component, named for its
 sidebar entry (ADR 0297), such as `settings/sending-providers`, `settings/domains`,
-`settings/data-sources` and `settings/ai-agents`.
+`settings/sending-rules`, `settings/topics`, `settings/data-sources`, `settings/integrations` and
+`settings/ai-agents`. The settings sidebar lists them under the headings Workspace, Sending and
+Connect (ADR 0423): the general settings hold only the facts of the Workspace, and a new setting
+names its page before it is built.
 Use a path parameter when the same page displays different records, as in `contacts/$contactId`.
 Use search parameters for filters and pagination within a page. A search parameter at its default
 stays out of the URL: a page opened from a link or by hand keeps a bare URL, a URL that names the
@@ -42,6 +45,8 @@ Every destination supplies a router title that names the page, its Workspace whe
 the app. The first Tab reaches **Skip to main content**. Each page exposes a focusable main landmark
 after its navigation. On a page change, focus its heading or main landmark without scrolling the
 restored position. Keep focus in place on initial load and when only a filter or page number changes.
+A closed dialog of a record with an address is the exception: the focus goes back to the record's row
+(`returnFocus` of `RoutedDialog`), and to the heading where the row is gone.
 
 Honor the system's reduced-motion preference in component and route transitions. Keep an action's
 error toast available until dismissed. A success toast closes after the usual delay.
@@ -76,7 +81,7 @@ tables and controls use the width their layout provides.
   domains) or carries a mark beside its name takes the same header at `order={2}`, with a gap of
   `sm`.
 - A page about a concept of the product (its list, a resource's page, its edit and create pages) says
-  in one line under the name what the concept is, with an example, about 80 characters, then links to
+  in one line under the name what the concept is, with an example, at most 80 characters in every language, then links to
   the guide that says more, which opens in a new tab: `PageHeader`'s `description`, one of
   `src/components/pageConcepts.ts`, so every page about a concept says the same. It stays when the
   list has records, which the empty state does not. A page about one provider or one data source
@@ -457,8 +462,9 @@ is ADR 0068: the User's, or the browser's while they chose none.
   declares what (`rowClick` of `DataTable`, `PagedTable` and `CursorTable`, which they require):
   `link` for a row with a page of its own (a resource, its report, a Contact it is about), whose
   name in the first column is a `RowLink` to the same target, so the row is reachable by keyboard
-  and opens in a new tab; `open` for a row shown in a modal (its edit form, a Sending domain's DNS
-  records), never a destructive action, whose name is a `RowButton` that opens the same; `expand`
+  and opens in a new tab, and so does a row whose modal has an address (a sender, an Event source
+  input); `open` for a row shown in a modal without one (its edit form, a Sending
+  domain's DNS records), never a destructive action, whose name is a `RowButton` that opens the same; `expand`
   for a row whose details open under it, by a click on the row or the grid's chevron. The click is
   the grid's own `onRowClick`, and a clickable row highlights on hover (`highlightOnHover`)
   and shows the pointer, as Mantine's row-click demos set it (the `DataGrid` of `src/theme.tsx`). A click

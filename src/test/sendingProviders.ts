@@ -86,11 +86,15 @@ export function connection(
     canChangeAuthorization: true,
     canSetPause: true,
     canDelete: true,
+    canCheck: true,
+    senderChannels: ['email'],
+    senderBlockedBy: null,
+    troubles: [],
     revision: 1,
 
     ...noProviderLimit(),
     standing: standing(),
-    needsAttention: false,
+    status: 'working',
     waitingDeliveries: 0,
     ...extra,
   }

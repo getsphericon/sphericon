@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: [3371, 3372, 3373, 4062, 4092]
+build: [3371, 3372, 3373, 4062, 4092, 4203, 4307]
 ---
 
 # A Connection owns its account's standing and its Provider limit
@@ -46,6 +46,19 @@ Region, never per sender.
 - **A stopped or refusing account holds every Integration through it.** The Connection shows why, in the
   Connections list and as one Needs attention item; each of its Integrations shows that its Connection
   holds it and links there, with no item of its own.
+- **A Connection has one status, decided by the server**, and the console only words it (ADR 0305),
+  the same wherever it shows: the first of paused, settings unusable, stopped by the provider,
+  credentials refused, needs attention and working that holds. The holds are ordered as above. A pause
+  comes first because a Member set it and nothing is to be done until it is lifted, as Needs attention,
+  the Notices to the Owners and an Ad audience's hold already read it. Needs attention covers
+  probation, the sandbox and a provider that does not answer, and the one status covers a Data
+  source's trouble too: no authorization (a reception not yet set up by hand leaves the store off
+  instead), a delivery to settle, a topic subscription not confirmed,
+  a topic or an Import stream no longer offered, and a Warehouse feed that stopped or keeps failing,
+  as Needs attention tells of it. A quota that could not be read and a spent Provider
+  limit are not in it: mail goes on, or goes on later by itself. The status of a sender is its own.
+  The console's read names each of these troubles that holds, a paused or held Connection's too,
+  and the status says them in its details.
 - **A Built-in provider is a fact about the Provider**, from its manifest, never read from an
   Integration having no Connection: an Integration of any other Provider without one is a fault.
 - **The Owners are told when sending through a Connection stops**: at once, in one Notice for each stop,

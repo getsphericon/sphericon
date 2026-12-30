@@ -2,6 +2,7 @@ package eventsourceintake
 
 import (
 	"context"
+	"errors"
 
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 
@@ -21,7 +22,7 @@ func (u *Module) normalized(ctx context.Context, platform eventsources.Platform,
 	req := &v1.NormalizeEventSourceRequest{ProviderId: platform, SettingsVersion: version, Body: body}
 	res, err := u.executor.NormalizeEventSource(ctx, req)
 	if err != nil {
-		return nil, errNormalization
+		return nil, errors.Join(errNormalization, err)
 	}
 	results := res.GetResults()
 	if res.GetIssue().GetKind() != v1.IssueKind_ISSUE_KIND_UNSPECIFIED || len(results) == 0 {

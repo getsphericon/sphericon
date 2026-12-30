@@ -1097,7 +1097,7 @@ test('copies a WhatsApp start link for a contact that has no number yet', async 
 })
 
 test('offers each WhatsApp number, and says why a link could not be issued', async () => {
-  const reason = 'the phone number of this WhatsApp integration is not known yet'
+  const reason = 'the phone number of this WhatsApp sender is not known yet'
   worker.use(
     getSiteContactsGetMockHandler(TEXTER),
     NO_EVENTS,

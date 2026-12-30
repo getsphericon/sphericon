@@ -44,7 +44,7 @@ func (m *Module) ReconciliationsDue(ctx context.Context, u *ent.Unscoped) ([]Due
 }
 
 // unheld are the Connections whose streams are read: kept, of a live Workspace, neither paused nor
-// stopped by settings the app cannot use (importHeld).
+// stopped by settings the app cannot use (streamsHeld).
 func unheld() []predicate.Connection {
 	return []predicate.Connection{
 		connection.Paused(false), connection.DiscardedAtIsNil(), connection.HasWorkspaceWith(workspaces.Live()),

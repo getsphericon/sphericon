@@ -246,6 +246,7 @@ func New(cfg *config.Config, schema PendingMigrations, routes *PublicRoutes, dom
 		bodyLimit(cfg.BodyLimits, routes.files),
 		failures.noNUL(routes.files, routes.unrouted),
 		guard,
+		changeSource,
 	}
 	return chi.Chain(append(outer, inner...)...).Handler(trackingHostGate(cfg, domains, otelhttp.RouteMiddleware(routes.mux), otelhttp.RouteMiddleware(routes.links))), nil
 }
@@ -253,7 +254,7 @@ func New(cfg *config.Config, schema PendingMigrations, routes *PublicRoutes, dom
 // ExternalSecurity is the Bearer-token handler of /api and of /mcp, which rides the same token
 // auth: built from the external API's Deps, whose tokens module accepts a token, so both meet the
 // same Two-factor requirement and the same clock.
-func ExternalSecurity(unscoped *ent.Unscoped, deps apiexternal.Deps) *apiauth.ExternalSecurityHandler {
+func ExternalSecurity(unscoped *ent.Unscoped, deps *apiexternal.Deps) *apiauth.ExternalSecurityHandler {
 	return apiauth.NewExternalSecurityHandler(apiauth.ExternalSecurityDeps{
 		Ent: unscoped, Bus: deps.Bus, Tokens: deps.Tokens, OrganizationTokens: deps.OfOrganization.Tokens,
 	})
@@ -269,7 +270,7 @@ type ExternalAPI struct {
 // NewExternalAPI builds the external API (/api) ogen server: Bearer API-token
 // auth through security (ExternalSecurity, which /mcp shares), RFC 7807 errors, the Deprecation and
 // Sunset headers of a deprecated operation, mounted under the /api prefix.
-func NewExternalAPI(deps apiexternal.Deps, tokens *apiauth.ExternalSecurityHandler) (*ExternalAPI, error) {
+func NewExternalAPI(deps *apiexternal.Deps, tokens *apiauth.ExternalSecurityHandler) (*ExternalAPI, error) {
 	security := apiexternal.Security{Tokens: tokens}
 	record := intakerecord.New(deps.Clock)
 	srv, err := externalapi.NewServer(
@@ -361,7 +362,7 @@ func NewInternal(cfg *config.Config, tlsAsk http.Handler, limiter *ratelimit.Lim
 		mux.Handle(paths.Service+"/", h)
 	}
 	failures := requestFailures{service: surface}
-	return chi.Chain(instrument(cfg.AppURL, false), failures.recoverer, requestID, accessLog, clientip.New(cfg.TrustedProxyCIDRs).Middleware, failures.limitRequests(limiter), middleware.Timeout(requestTimeout), bodyLimit(cfg.BodyLimits, Uploads{}), failures.noNUL(Uploads{}, intakerecord.Unrouted{})).Handler(otelhttp.RouteMiddleware(mux)), nil
+	return chi.Chain(instrument(cfg.AppURL, false), failures.recoverer, requestID, accessLog, clientip.New(cfg.TrustedProxyCIDRs).Middleware, failures.limitRequests(limiter), middleware.Timeout(requestTimeout), bodyLimit(cfg.BodyLimits, Uploads{}), failures.noNUL(Uploads{}, intakerecord.Unrouted{}), changeSource).Handler(otelhttp.RouteMiddleware(mux)), nil
 }
 
 // --- cross-cutting net/http middleware ---
@@ -571,12 +572,6 @@ func requestID(next http.Handler) http.Handler {
 	})
 }
 
-// cookiePath reports whether a path is authenticated by a session cookie (the SPA
-// API and the Staff member API), the only surfaces exposed to CSRF.
-func cookiePath(path string) bool {
-	return strings.HasPrefix(path, paths.Site+"/") || strings.HasPrefix(path, paths.Staff+"/")
-}
-
 // corsMiddleware applies one of three CORS policies by path:
 //   - /collect/: echoes any origin without credentials (the collect key is
 //     public, cookies are first-party on the customer's own domain);
@@ -609,12 +604,13 @@ func corsMiddleware() func(http.Handler) http.Handler {
 		openH := open.Handler(next)
 		collectH := collect.Handler(next)
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			switch {
-			case isCollectPath(r.URL.Path):
+			switch SurfaceOf(r.URL.Path) {
+			case SurfaceCollect:
 				collectH.ServeHTTP(w, r)
-			case cookiePath(r.URL.Path):
+			case SurfaceSite, SurfaceStaff:
 				next.ServeHTTP(w, r)
-			default:
+			case SurfaceExternal, SurfaceService, SurfaceForms, SurfaceTracker, SurfaceLinks, SurfaceHooks,
+				SurfaceSources, SurfaceMCP, SurfaceOAuth, SurfaceMedia, SurfaceProbe, SurfaceTLSAsk, SurfaceApp:
 				openH.ServeHTTP(w, r)
 			}
 		})
@@ -642,19 +638,20 @@ func crossOriginGuard(appURL string) (func(http.Handler) http.Handler, error) {
 	return func(next http.Handler) http.Handler {
 		guarded := cop.Handler(next)
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			if siteRequest(r) {
+			switch SurfaceOf(r.URL.Path) {
+			case SurfaceSite:
 				if err := cop.Check(r); err != nil || crossSiteJoin(r) {
 					siteerror.Write(r.Context(), w, response.Body(http.StatusForbidden, i18n.TIn(i18n.Of(r.Context()), i18n.ProblemCrossOrigin, nil)))
 					return
 				}
 				next.ServeHTTP(w, r)
-				return
-			}
-			if cookiePath(r.URL.Path) {
+			case SurfaceStaff:
 				guarded.ServeHTTP(w, r)
-				return
+			case SurfaceExternal, SurfaceService, SurfaceCollect, SurfaceForms, SurfaceTracker, SurfaceLinks,
+				SurfaceHooks, SurfaceSources, SurfaceMCP, SurfaceOAuth, SurfaceMedia, SurfaceProbe, SurfaceTLSAsk,
+				SurfaceApp:
+				next.ServeHTTP(w, r)
 			}
-			next.ServeHTTP(w, r)
 		})
 	}, nil
 }
@@ -699,12 +696,16 @@ func Timeouts(files Uploads, now func() time.Time) func(http.Handler) http.Handl
 				timeout = upload.timeout
 				extendRead(w, r, now().Add(timeout))
 			}
-			switch {
-			case siteRequest(r):
+			switch SurfaceOf(r.URL.Path) {
+			case SurfaceSite:
 				serveSiteTimeout(w, r, next, timeout)
-			case isUpload:
-				middleware.Timeout(timeout)(next).ServeHTTP(w, r)
-			default:
+			case SurfaceStaff, SurfaceExternal, SurfaceService, SurfaceCollect, SurfaceForms, SurfaceTracker,
+				SurfaceLinks, SurfaceHooks, SurfaceSources, SurfaceMCP, SurfaceOAuth, SurfaceMedia, SurfaceProbe,
+				SurfaceTLSAsk, SurfaceApp:
+				if isUpload {
+					middleware.Timeout(timeout)(next).ServeHTTP(w, r)
+					return
+				}
 				standard.ServeHTTP(w, r)
 			}
 		})

@@ -370,7 +370,7 @@ func (m *Module) applyTopicSubscription(ctx context.Context, s *ent.Scoped, acco
 	var state *ent.ConnectionTopicSubscription
 	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
 		ts := l.Scope()
-		state, err = m.recordTopicAnswer(ctx, ts, sent, answer, providerfeatures.ReconciledStreams(account.definition))
+		state, err = m.recordTopicAnswer(ctx, ts, sent, answer, account)
 		if err != nil {
 			return err
 		}
@@ -379,12 +379,16 @@ func (m *Module) applyTopicSubscription(ctx context.Context, s *ent.Scoped, acco
 	return state, err
 }
 
-// recordTopicAnswer records the Provider's answer to the change sent carries, and returns what is
-// then kept of the subscription. What the Provider confirmed holds even when a later change took
-// over after the lease of this one.
-func (m *Module) recordTopicAnswer(ctx context.Context, s *ent.Scoped, sent *ent.ConnectionTopicSubscription, answer topicAnswer, streams []*v1.ImportStream) (*ent.ConnectionTopicSubscription, error) {
+// recordTopicAnswer records the Provider's answer to the change sent carries, asked for with account,
+// and returns what is then kept of the subscription. What the Provider confirmed holds even when a
+// later change took over after the lease of this one.
+func (m *Module) recordTopicAnswer(ctx context.Context, s *ent.Scoped, sent *ent.ConnectionTopicSubscription, answer topicAnswer, account AccountBinding) (*ent.ConnectionTopicSubscription, error) {
 	current, err := topicRow(ctx, s, sent.ConnectionID, sent.TopicID)
 	if err != nil || current == nil {
+		return nil, err
+	}
+	replaced, err := authorizationReplaced(ctx, s, sent.ConnectionID, account)
+	if err != nil {
 		return nil, err
 	}
 	if err := m.keepMadeSettings(ctx, s, current, sent, answer.made); err != nil {
@@ -393,7 +397,7 @@ func (m *Module) recordTopicAnswer(ctx context.Context, s *ent.Scoped, sent *ent
 	issue, now := answer.issue, m.now()
 	if issue == "" {
 		if current.Active != sent.DesiredActive {
-			if err := updateTopicReconciliation(ctx, s, sent, streams, now); err != nil {
+			if err := updateTopicReconciliation(ctx, s, sent, providerfeatures.ReconciledStreams(account.definition), now); err != nil {
 				return nil, err
 			}
 		}
@@ -416,7 +420,11 @@ func (m *Module) recordTopicAnswer(ctx context.Context, s *ent.Scoped, sent *ent
 			if issue == IssueTemporarilyUnavailable {
 				wait = topicRetry(answer.held)
 			}
-			update.ClearOperation().ClearLeaseEndsAt().SetReapplyAt(now.Add(wait))
+			update.ClearOperation().ClearLeaseEndsAt()
+			// One asked for with an authorization replaced meanwhile stays due.
+			if !replaced {
+				update.SetReapplyAt(now.Add(wait))
+			}
 			if issue == "" {
 				update.ClearIssue().SetAskedParameters(askedWith(nil, sent.Parameters))
 			} else {

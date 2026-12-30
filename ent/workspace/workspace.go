@@ -329,6 +329,10 @@ const (
 	EdgeConnectionTopicSubscriptions = "connection_topic_subscriptions"
 	// EdgeAdAudiences holds the string denoting the ad_audiences edge name in mutations.
 	EdgeAdAudiences = "ad_audiences"
+	// EdgeWarehouseFeeds holds the string denoting the warehouse_feeds edge name in mutations.
+	EdgeWarehouseFeeds = "warehouse_feeds"
+	// EdgeWarehouseFeedTables holds the string denoting the warehouse_feed_tables edge name in mutations.
+	EdgeWarehouseFeedTables = "warehouse_feed_tables"
 	// EdgeSendingDomainEnvelopes holds the string denoting the sending_domain_envelopes edge name in mutations.
 	EdgeSendingDomainEnvelopes = "sending_domain_envelopes"
 	// EdgeWebhookAttempts holds the string denoting the webhook_attempts edge name in mutations.
@@ -337,6 +341,8 @@ const (
 	EdgeWebhookDeliveries = "webhook_deliveries"
 	// EdgeWebhookEndpointHealths holds the string denoting the webhook_endpoint_healths edge name in mutations.
 	EdgeWebhookEndpointHealths = "webhook_endpoint_healths"
+	// EdgeWebhookEndpointExcludedTokens holds the string denoting the webhook_endpoint_excluded_tokens edge name in mutations.
+	EdgeWebhookEndpointExcludedTokens = "webhook_endpoint_excluded_tokens"
 	// EdgeStanding holds the string denoting the standing edge name in mutations.
 	EdgeStanding = "standing"
 	// EdgeConsentStater holds the string denoting the consent_stater edge name in mutations.
@@ -1113,6 +1119,20 @@ const (
 	AdAudiencesInverseTable = "ad_audiences"
 	// AdAudiencesColumn is the table column denoting the ad_audiences relation/edge.
 	AdAudiencesColumn = "workspace_id"
+	// WarehouseFeedsTable is the table that holds the warehouse_feeds relation/edge.
+	WarehouseFeedsTable = "warehouse_feeds"
+	// WarehouseFeedsInverseTable is the table name for the WarehouseFeed entity.
+	// It exists in this package in order to avoid circular dependency with the "warehousefeed" package.
+	WarehouseFeedsInverseTable = "warehouse_feeds"
+	// WarehouseFeedsColumn is the table column denoting the warehouse_feeds relation/edge.
+	WarehouseFeedsColumn = "workspace_id"
+	// WarehouseFeedTablesTable is the table that holds the warehouse_feed_tables relation/edge.
+	WarehouseFeedTablesTable = "warehouse_feed_tables"
+	// WarehouseFeedTablesInverseTable is the table name for the WarehouseFeedTable entity.
+	// It exists in this package in order to avoid circular dependency with the "warehousefeedtable" package.
+	WarehouseFeedTablesInverseTable = "warehouse_feed_tables"
+	// WarehouseFeedTablesColumn is the table column denoting the warehouse_feed_tables relation/edge.
+	WarehouseFeedTablesColumn = "workspace_id"
 	// SendingDomainEnvelopesTable is the table that holds the sending_domain_envelopes relation/edge.
 	SendingDomainEnvelopesTable = "sending_domain_envelopes"
 	// SendingDomainEnvelopesInverseTable is the table name for the SendingDomainEnvelope entity.
@@ -1141,6 +1161,13 @@ const (
 	WebhookEndpointHealthsInverseTable = "webhook_endpoint_health"
 	// WebhookEndpointHealthsColumn is the table column denoting the webhook_endpoint_healths relation/edge.
 	WebhookEndpointHealthsColumn = "workspace_id"
+	// WebhookEndpointExcludedTokensTable is the table that holds the webhook_endpoint_excluded_tokens relation/edge.
+	WebhookEndpointExcludedTokensTable = "webhook_endpoint_excluded_tokens"
+	// WebhookEndpointExcludedTokensInverseTable is the table name for the WebhookEndpointExcludedToken entity.
+	// It exists in this package in order to avoid circular dependency with the "webhookendpointexcludedtoken" package.
+	WebhookEndpointExcludedTokensInverseTable = "webhook_endpoint_excluded_tokens"
+	// WebhookEndpointExcludedTokensColumn is the table column denoting the webhook_endpoint_excluded_tokens relation/edge.
+	WebhookEndpointExcludedTokensColumn = "workspace_id"
 	// StandingTable is the table that holds the standing relation/edge.
 	StandingTable = "workspace_standing"
 	// StandingInverseTable is the table name for the WorkspaceStanding entity.
@@ -3059,6 +3086,34 @@ func ByAdAudiences(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByWarehouseFeedsCount orders the results by warehouse_feeds count.
+func ByWarehouseFeedsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newWarehouseFeedsStep(), opts...)
+	}
+}
+
+// ByWarehouseFeeds orders the results by warehouse_feeds terms.
+func ByWarehouseFeeds(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newWarehouseFeedsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByWarehouseFeedTablesCount orders the results by warehouse_feed_tables count.
+func ByWarehouseFeedTablesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newWarehouseFeedTablesStep(), opts...)
+	}
+}
+
+// ByWarehouseFeedTables orders the results by warehouse_feed_tables terms.
+func ByWarehouseFeedTables(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newWarehouseFeedTablesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // BySendingDomainEnvelopesCount orders the results by sending_domain_envelopes count.
 func BySendingDomainEnvelopesCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -3112,6 +3167,20 @@ func ByWebhookEndpointHealthsCount(opts ...sql.OrderTermOption) OrderOption {
 func ByWebhookEndpointHealths(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newWebhookEndpointHealthsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByWebhookEndpointExcludedTokensCount orders the results by webhook_endpoint_excluded_tokens count.
+func ByWebhookEndpointExcludedTokensCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newWebhookEndpointExcludedTokensStep(), opts...)
+	}
+}
+
+// ByWebhookEndpointExcludedTokens orders the results by webhook_endpoint_excluded_tokens terms.
+func ByWebhookEndpointExcludedTokens(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newWebhookEndpointExcludedTokensStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
 
@@ -3898,6 +3967,20 @@ func newAdAudiencesStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, AdAudiencesTable, AdAudiencesColumn),
 	)
 }
+func newWarehouseFeedsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(WarehouseFeedsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, WarehouseFeedsTable, WarehouseFeedsColumn),
+	)
+}
+func newWarehouseFeedTablesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(WarehouseFeedTablesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, WarehouseFeedTablesTable, WarehouseFeedTablesColumn),
+	)
+}
 func newSendingDomainEnvelopesStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -3924,6 +4007,13 @@ func newWebhookEndpointHealthsStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(WebhookEndpointHealthsInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, WebhookEndpointHealthsTable, WebhookEndpointHealthsColumn),
+	)
+}
+func newWebhookEndpointExcludedTokensStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(WebhookEndpointExcludedTokensInverseTable, WebhookEndpointExcludedTokensColumn),
+		sqlgraph.Edge(sqlgraph.O2M, false, WebhookEndpointExcludedTokensTable, WebhookEndpointExcludedTokensColumn),
 	)
 }
 func newStandingStep() *sqlgraph.Step {
@@ -4382,6 +4472,14 @@ const (
 	ReadsOf_HasAdAudiencesWith                    = "AdAudience"
 	ReadsOf_ByAdAudiencesCount                    = "AdAudience"
 	ReadsOf_ByAdAudiences                         = "AdAudience"
+	ReadsOf_HasWarehouseFeeds                     = "WarehouseFeed"
+	ReadsOf_HasWarehouseFeedsWith                 = "WarehouseFeed"
+	ReadsOf_ByWarehouseFeedsCount                 = "WarehouseFeed"
+	ReadsOf_ByWarehouseFeeds                      = "WarehouseFeed"
+	ReadsOf_HasWarehouseFeedTables                = "WarehouseFeedTable"
+	ReadsOf_HasWarehouseFeedTablesWith            = "WarehouseFeedTable"
+	ReadsOf_ByWarehouseFeedTablesCount            = "WarehouseFeedTable"
+	ReadsOf_ByWarehouseFeedTables                 = "WarehouseFeedTable"
 	ReadsOf_HasSendingDomainEnvelopes             = "SendingDomainEnvelope"
 	ReadsOf_HasSendingDomainEnvelopesWith         = "SendingDomainEnvelope"
 	ReadsOf_BySendingDomainEnvelopesCount         = "SendingDomainEnvelope"
@@ -4398,6 +4496,10 @@ const (
 	ReadsOf_HasWebhookEndpointHealthsWith         = "WebhookEndpointHealth"
 	ReadsOf_ByWebhookEndpointHealthsCount         = "WebhookEndpointHealth"
 	ReadsOf_ByWebhookEndpointHealths              = "WebhookEndpointHealth"
+	ReadsOf_HasWebhookEndpointExcludedTokens      = "WebhookEndpointExcludedToken"
+	ReadsOf_HasWebhookEndpointExcludedTokensWith  = "WebhookEndpointExcludedToken"
+	ReadsOf_ByWebhookEndpointExcludedTokensCount  = "WebhookEndpointExcludedToken"
+	ReadsOf_ByWebhookEndpointExcludedTokens       = "WebhookEndpointExcludedToken"
 	ReadsOf_HasStanding                           = "WorkspaceStanding"
 	ReadsOf_HasStandingWith                       = "WorkspaceStanding"
 	ReadsOf_ByStandingField                       = "WorkspaceStanding"

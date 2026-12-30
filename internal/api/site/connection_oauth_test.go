@@ -87,15 +87,19 @@ func TestSiteConnectionShopifyOAuthLifecycle(t *testing.T) {
 			ctx := t.Context()
 
 			settings := siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"zone": "example-zone", "accessKey": "example-access-key"})
+			accountSettings := siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{
+				"shop": shopifyFixtureShop, "zone": "example-zone", "accessKey": "example-access-key",
+			})
 			start, err := owner.SiteConnectionsCreateOAuthAttempt(ctx, &siteapi.SiteStartConnectionOAuthInput{
-				ProviderID: provider, Name: "Store account", Account: shopifyFixtureShop, Settings: settings,
+				ProviderID: provider, Name: "Store account", Authorization: accountSettings,
 			}, siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceID: acme})
 			require.NoError(t, err)
 			authorization, err := url.Parse(start.AuthorizationURL)
 			require.NoError(t, err)
 			assert.Equal(t, shopifyFixtureShop, authorization.Host)
 			assert.Equal(t, "fixture-app", authorization.Query().Get("client_id"))
-			assert.NotEmpty(t, authorization.Query().Get("state"))
+			// The console reads where the authorization was started from in it (src/utils/oauthOrigin.ts).
+			assert.Regexp(t, `^1\.0\.[A-Z2-7]+\.example-commerce$`, authorization.Query().Get("state"))
 			assert.True(t, strings.HasSuffix(authorization.Query().Get("redirect_uri"), "/oauth/provider"))
 			assert.NotContains(t, start.AuthorizationURL, shopifyFixtureSecret)
 			assert.NotContains(t, start.AuthorizationURL, "example-access-key")
@@ -111,12 +115,13 @@ func TestSiteConnectionShopifyOAuthLifecycle(t *testing.T) {
 			row, err := owner.SiteConnectionsCreateOAuthAttemptCompletion(ctx, input, siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceID: acme})
 			require.NoError(t, err)
 			require.Equal(t, provider, row.ProviderID)
+			assert.True(t, row.CanCheck)
 			_, err = owner.SiteConnectionsCreateOAuthAttemptCompletion(ctx, input, siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceID: acme})
 			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 			require.EqualValues(t, 1, fixture.exchanges.Load())
 
 			_, err = owner.SiteConnectionsCreateOAuthAttempt(ctx, &siteapi.SiteStartConnectionOAuthInput{
-				ProviderID: provider, Account: "different.myshopify.com", ConnectionID: siteapi.NewOptEntityID(row.ID),
+				ProviderID: provider, Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"shop": "different.myshopify.com"}), ConnectionID: siteapi.NewOptEntityID(row.ID),
 			}, siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceID: acme})
 			testhelper.SiteRefusal(t, err, http.StatusConflict)
 
@@ -126,6 +131,7 @@ func TestSiteConnectionShopifyOAuthLifecycle(t *testing.T) {
 			require.NoError(t, err)
 			authorization, err = url.Parse(start.AuthorizationURL)
 			require.NoError(t, err)
+			assert.Regexp(t, `^1\.`+string(row.ID)+`\.[A-Z2-7]+\.example-commerce$`, authorization.Query().Get("state"))
 			_, err = owner.SiteConnectionsCreateOAuthAttemptCompletion(ctx, &siteapi.SiteCompleteConnectionOAuthInput{
 				CallbackQuery: testhelper.ShopifyCallback(t, "different.myshopify.com", authorization.Query().Get("state")),
 			}, siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceID: acme})
@@ -192,7 +198,7 @@ func TestSiteConnectionShopifyOAuthLifecycle(t *testing.T) {
 			assert.Empty(t, metadata.GrantedScopes)
 
 			start, err = owner.SiteConnectionsCreateOAuthAttempt(ctx, &siteapi.SiteStartConnectionOAuthInput{
-				ProviderID: provider, ConnectionID: siteapi.NewOptEntityID(row.ID), Settings: settings,
+				ProviderID: provider, ConnectionID: siteapi.NewOptEntityID(row.ID), Authorization: settings,
 			}, siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceID: acme})
 			require.NoError(t, err)
 			authorization, err = url.Parse(start.AuthorizationURL)
@@ -228,7 +234,7 @@ func TestSiteConnectionOAuthSaysAStoreIsTakenOnlyToAVerifiedCallback(t *testing.
 		t.Helper()
 		// test writes: the authorization of a store is the operation under test.
 		start, err := other.SiteConnectionsCreateOAuthAttempt(ctx, &siteapi.SiteStartConnectionOAuthInput{
-			ProviderID: "shopify", Name: "Second store", Account: shop,
+			ProviderID: "shopify", Name: "Second store", Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"shop": shop}),
 		}, siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceID: globex})
 		require.NoError(t, err)
 		target, err := url.Parse(start.AuthorizationURL)

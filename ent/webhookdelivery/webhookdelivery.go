@@ -3,10 +3,12 @@
 package webhookdelivery
 
 import (
+	"fmt"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookwait"
 )
 
 const (
@@ -30,6 +32,8 @@ const (
 	FieldEventType = "event_type"
 	// FieldBody holds the string denoting the body field in the database.
 	FieldBody = "body"
+	// FieldWaitState holds the string denoting the wait_state field in the database.
+	FieldWaitState = "wait_state"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
 	// EdgeWebhookEndpoint holds the string denoting the webhook_endpoint edge name in mutations.
@@ -72,6 +76,7 @@ var Columns = []string{
 	FieldDeliveryID,
 	FieldEventType,
 	FieldBody,
+	FieldWaitState,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -92,6 +97,16 @@ var (
 	// UpdateDefaultUpdatedAt holds the default value on update for the "updated_at" field.
 	UpdateDefaultUpdatedAt func() time.Time
 )
+
+// WaitStateValidator is a validator for the "wait_state" field enum values. It is called by the builders before save.
+func WaitStateValidator(ws webhookwait.State) error {
+	switch ws {
+	case "waiting", "parked":
+		return nil
+	default:
+		return fmt.Errorf("webhookdelivery: invalid enum value for wait_state field: %q", ws)
+	}
+}
 
 // OrderOption defines the ordering options for the WebhookDelivery queries.
 type OrderOption func(*sql.Selector)
@@ -134,6 +149,11 @@ func ByDeliveryID(opts ...sql.OrderTermOption) OrderOption {
 // ByEventType orders the results by the event_type field.
 func ByEventType(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldEventType, opts...).ToFunc()
+}
+
+// ByWaitState orders the results by the wait_state field.
+func ByWaitState(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldWaitState, opts...).ToFunc()
 }
 
 // ByWorkspaceField orders the results by workspace field.

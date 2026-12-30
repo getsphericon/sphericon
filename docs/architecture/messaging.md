@@ -24,16 +24,24 @@ The Instance marks its own mail unsigned and uses the embedded adapter for SMTP 
 **Retries of an outbound call**: whether a failed call to a third party waits, retries or gives up
 is decided once, by `httpcall.Policy.Decide` (ADR 0039), from the send error, the attempt
 (`jobrun.Attempt`) and the clock. A 429 waits for its `Retry-After` without spending an
-attempt until the retry horizon has passed. An HTTP step and a Rule's HTTP Action are one-off
+attempt until the retry horizon has passed. A 503 spends its attempt as any failure, whatever its `Retry-After` says. An HTTP step and a Rule's HTTP Action are one-off
 calls (`httpcall.OneOff`): they retry only what another attempt can fix. A Webhook delivery is a
 subscription (`httpcall.Subscription`): it retries any failure until its attempts run out. Each
 caller keeps only its own side effects: the failure it records, and the snooze, cancellation or
 retry its job turns the decision into.
 
 A job makes such a call through `httpcall.Receivers.Call` (ADR 0416), the one gate of a replica. It holds
-back the calls to a receiver that answered 429, and those beyond half of the queue's workers, and returns
+back the calls to a receiver that asked for a pause, with a 429 or a 503 with `Retry-After`
+(`webhook.PauseAsked`, ADR 0418), and those beyond half of the queue's workers, and returns
 an `httpcall.HeldError` for a call it did not make, which `Policy.Decide` turns into a wait. A caller
 records nothing for it, unless the call is given up at the retry horizon: then it records the refusal.
+
+A Webhook delivery's wait is a state of its row (`wait_state`, ADR 0418), moved by the one table in
+`webhookendpoints/waiting.go`: `waiting` from `Subscriptions.Keep`, which queues its job in the same transaction,
+`parked` when its job finds the endpoint disabled, and null once it had its turn or was given up. What
+ends a pause, an enable or a new URL, queues `webhookendpoints.RequeueArgs`: its job takes the sleeping jobs back from
+the queue, parks their deliveries and gives all that is parked a job again, the oldest first (`requeue.go`). The retry
+horizon of a delivery runs from when it was kept, not from when its job was queued.
 
 ## Automation HTTP Steps
 
@@ -74,10 +82,17 @@ into a snooze or an error; the synchronous adapter runs every send as its last a
 The queue holds jobs for a few Recipients of each sending account (the Connection, else the
 Integration), not for the whole audience ([ADR 0398](../adr/0398-the-queue-holds-a-few-recipient-jobs-of-each-sending-account.md)).
 The rest wait in the **backlog**, their Recipient rows: `queue_at` says a Recipient has no job and
-from when it may have one. An account has four **places**, plus, under a Provider limit, what 10
-seconds of sends hold, up to 1,000. A job that ends fills the free places, and a periodic job does
-every 10 seconds. The rule of which job holds a place, whose turn it is and when each send goes is
-`internal/domain/orchestration/stateless/places`.
+from when it may have one. An account has four **places**, or half a second of its Provider limit, at
+most 50 (ADR 0409). A job that ends fills the free places, and a periodic job does
+every 10 seconds. The rule of which job holds a place and whose turn it is is
+`internal/domain/orchestration/stateless/places`; the account, its lock, the count of its jobs and what
+its calls carry are `internal/domain/orchestration/sendingplaces`.
+
+The sends of Automations have places of their own by the same rule
+([ADR 0419](../adr/0419-an-automations-sends-wait-on-their-enrollments-and-the-queue-holds-a-few-of-each-account.md)).
+Their backlog is the Enrollment rows: the write that moves an Enrollment onto a Step that sends sets its
+`queue_at`, and a fill queues the longest waiting of the account (`automations`, `backlog.go`). Every
+other Step has its job at once.
 
 What a failed send means for its job is one decision, `outboundmessages.Module.AfterFailure`, which a
 Broadcast's recipient (with its own holds and Deferrals), a confirmation email and a Preference page

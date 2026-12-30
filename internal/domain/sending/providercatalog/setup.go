@@ -1,6 +1,7 @@
 package providercatalog
 
 import (
+	"cmp"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -109,9 +110,9 @@ type Setup struct {
 	VersionsRead []uint32
 	Account      *Schema
 	DataSource   *integrationv1.DataSourceDefinition
-	// AdPlatform is a Provider that takes Ad audiences (ADR 0402).
-	AdPlatform  bool
-	AccountFree bool
+	// ConnectsAccount is a Provider whose account is connected and checked (connectsAccount).
+	ConnectsAccount bool
+	AccountFree     bool
 	// Keyed is an account whose settings hold a client ID and a secret of its own, for which the Provider
 	// issues the tokens its operations take (ADR 0401).
 	Keyed             bool
@@ -122,6 +123,8 @@ type Setup struct {
 	SenderCallbacksByAccount bool
 	// AccountCapabilities are the Provider's Capabilities an account's check answers for.
 	AccountCapabilities []integrationv1.Capability
+	// WarehouseFeedAlone is a Provider whose accounts are for a Warehouse feed only (WarehouseFeedAlone).
+	WarehouseFeedAlone bool
 	// DisplayName is the Provider's name as its manifest gives it, which a refusal names.
 	DisplayName string
 	// HookSetup is the adapter's capability to register a sender's hook URL at the Provider and
@@ -187,7 +190,7 @@ func (s Setup) ValidateAccount(values map[string]string) error {
 		}
 		return nil
 	}
-	if s.DataSource == nil && values["signatureSecret"] != "" && !s.DeliveryCallbacks {
+	if !s.ConnectsAccount && values["signatureSecret"] != "" && !s.DeliveryCallbacks {
 		return ErrSetupUnsupported
 	}
 	err := s.Account.Validate(values)
@@ -409,15 +412,11 @@ func (s *Schema) Refuse(name string, id i18n.ID) *validation.FieldsError {
 	return form
 }
 
-// field is the arguments a message about the property name is worded with: its title, or its key
-// where the manifest gives none.
-func (s *Schema) field(name string) map[string]any {
-	label := s.Properties[name].Title
-	if label == "" {
-		label = name
-	}
-	return map[string]any{"Field": label}
-}
+// field is the arguments a message about the property name is worded with.
+func (s *Schema) field(name string) map[string]any { return map[string]any{"Field": s.TitleOf(name)} }
+
+// TitleOf is the title of the property name, or its key where the manifest gives none.
+func (s *Schema) TitleOf(name string) string { return cmp.Or(s.Properties[name].Title, name) }
 
 // collectRefusals words each leaf of the validator's errors for the field it is at, from its kind
 // alone: the validator's own text names the value, which an error never carries. A leaf at no field

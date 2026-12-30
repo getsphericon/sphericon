@@ -111,6 +111,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/ent/usage"
 	"github.com/getsphericon/sphericon/ent/visitor"
+	"github.com/getsphericon/sphericon/ent/warehousefeed"
+	"github.com/getsphericon/sphericon/ent/warehousefeedtable"
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
@@ -921,6 +923,18 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				if src.DeferralCause != nil {
 					b.SetDeferralCause(*src.DeferralCause)
+				}
+				if src.QueueAt != nil {
+					b.SetQueueAt(*src.QueueAt)
+				}
+				if src.QueueChannel != nil {
+					b.SetQueueChannel(*src.QueueChannel)
+				}
+				if src.QueueIntegrationID != nil {
+					b.SetQueueIntegrationID(*src.QueueIntegrationID)
+				}
+				if !reflect.ValueOf(src.QueueChain).IsZero() {
+					b.SetQueueChain(src.QueueChain)
 				}
 				if src.FailureKind != nil {
 					b.SetFailureKind(*src.FailureKind)
@@ -2239,6 +2253,12 @@ func ScopedEntities() []*ScopedEntity {
 					},
 				},
 				{
+					Name: "warehouse_feed", Target: "WarehouseFeed", OwnsKey: false,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.Connection().UpdateOneID(id).SetWarehouseFeedID(target).Exec(ctx)
+					},
+				},
+				{
 					Name: "provider_state", Target: "ConnectionProviderState", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Connection().UpdateOneID(id).SetProviderStateID(target).Exec(ctx)
@@ -2815,6 +2835,7 @@ func ScopedEntities() []*ScopedEntity {
 					return 0, err
 				}
 				b := s.Contact().Create()
+				b.SetWrittenXid(src.WrittenXid)
 				b.SetRevision(src.Revision)
 				if src.SubjectID != nil {
 					b.SetSubjectID(*src.SubjectID)
@@ -8460,6 +8481,153 @@ func ScopedEntities() []*ScopedEntity {
 			},
 		},
 		{
+			Kind:           Kinds["WarehouseFeed"],
+			Name:           "WarehouseFeed",
+			Wrapper:        reflect.TypeFor[*WarehouseFeedScoped](),
+			Upsert:         false,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*WarehouseFeedUpdate](), reflect.TypeFor[*WarehouseFeedUpdateOne](), reflect.TypeFor[*WarehouseFeedScopedUpdateOne]()},
+			AuditActions:   []auditaction.Action{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.WarehouseFeed.Query().Where(warehousefeed.WorkspaceID(ws)).Order(Asc(warehousefeed.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.WarehouseFeed().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.WarehouseFeed().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.WarehouseFeed().Update().Where(warehousefeed.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.WarehouseFeed().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.WarehouseFeed().Delete().Where(warehousefeed.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				src, err := s.c.WarehouseFeed.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.WarehouseFeed().Create()
+				b.SetConnectionID(remap("connection", "Connection", src.ConnectionID))
+				b.SetFeedState(src.FeedState)
+				b.SetLoadInterval(src.LoadInterval)
+				switch via {
+				case ReplantBulk:
+					created, err := s.WarehouseFeed().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					return 0, errReplantNoUpsert
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{
+				{
+					Name: "tables", Target: "WarehouseFeedTable", OwnsKey: false,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.WarehouseFeed().UpdateOneID(id).AddTableIDs(target).Exec(ctx)
+					},
+				},
+			},
+		},
+		{
+			Kind:           Kinds["WarehouseFeedTable"],
+			Name:           "WarehouseFeedTable",
+			Wrapper:        reflect.TypeFor[*WarehouseFeedTableScoped](),
+			Upsert:         false,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*WarehouseFeedTableUpdate](), reflect.TypeFor[*WarehouseFeedTableUpdateOne](), reflect.TypeFor[*WarehouseFeedTableScopedUpdateOne]()},
+			AuditActions:   []auditaction.Action{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.WarehouseFeedTable.Query().Where(warehousefeedtable.WorkspaceID(ws)).Order(Asc(warehousefeedtable.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.WarehouseFeedTable().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.WarehouseFeedTable().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.WarehouseFeedTable().Update().Where(warehousefeedtable.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.WarehouseFeedTable().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.WarehouseFeedTable().Delete().Where(warehousefeedtable.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				src, err := s.c.WarehouseFeedTable.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.WarehouseFeedTable().Create()
+				b.SetFeedID(remap("feed", "WarehouseFeed", src.FeedID))
+				b.SetTableName(src.TableName)
+				b.SetLoadState(src.LoadState)
+				b.SetRemovedXid(src.RemovedXid)
+				b.SetRemovedLast(src.RemovedLast)
+				b.SetRemovalsReadAt(src.RemovalsReadAt)
+				b.SetLoadedXid(src.LoadedXid)
+				b.SetLoadedLast(src.LoadedLast)
+				b.SetHistoryXid(src.HistoryXid)
+				b.SetCluster(src.Cluster)
+				if src.StartOverReason != nil {
+					b.SetStartOverReason(*src.StartOverReason)
+				}
+				if !reflect.ValueOf(src.Reload).IsZero() {
+					b.SetReload(src.Reload)
+				}
+				b.SetNextLoadAt(src.NextLoadAt)
+				if src.ExtraLoadAt != nil {
+					b.SetExtraLoadAt(*src.ExtraLoadAt)
+				}
+				if src.LastLoadedAt != nil {
+					b.SetLastLoadedAt(*src.LastLoadedAt)
+				}
+				if src.ErrorCode != nil {
+					b.SetErrorCode(*src.ErrorCode)
+				}
+				b.SetFailures(src.Failures)
+				if src.FailingSince != nil {
+					b.SetFailingSince(*src.FailingSince)
+				}
+				if src.StoppedAt != nil {
+					b.SetStoppedAt(*src.StoppedAt)
+				}
+				if src.LeaseEndsAt != nil {
+					b.SetLeaseEndsAt(*src.LeaseEndsAt)
+				}
+				if !reflect.ValueOf(src.Operation).IsZero() {
+					b.SetOperation(src.Operation)
+				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.WarehouseFeedTable().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					return 0, errReplantNoUpsert
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{},
+		},
+		{
 			Kind:           Kinds["WebhookAttempt"],
 			Name:           "WebhookAttempt",
 			Wrapper:        reflect.TypeFor[*WebhookAttemptScoped](),
@@ -8562,6 +8730,9 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetDeliveryID(src.DeliveryID)
 				b.SetEventType(src.EventType)
 				b.SetBody(src.Body)
+				if src.WaitState != nil {
+					b.SetWaitState(*src.WaitState)
+				}
 				switch via {
 				case ReplantBulk:
 					created, err := s.WebhookDelivery().CreateBulk(b).Save(ctx)
@@ -8723,6 +8894,12 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				if src.LastFailureAt != nil {
 					b.SetLastFailureAt(*src.LastFailureAt)
+				}
+				if src.PausedUntil != nil {
+					b.SetPausedUntil(*src.PausedUntil)
+				}
+				if src.PausedStatus != nil {
+					b.SetPausedStatus(*src.PausedStatus)
 				}
 				switch via {
 				case ReplantBulk:

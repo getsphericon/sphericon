@@ -5,6 +5,8 @@ build: [2209, 2210, 2211, 2212, 2213, 2214, 2215, 2216]
 
 # Workspace analytics are per Channel
 
+> **Amended by [[0423-the-menu-keeps-one-place-for-each-thing-and-a-channel-adds-no-entry]]:** the Channel reports share one entry of the menu, Channels, with a tab for each.
+
 > **Amended by [[0394-the-overview-shows-the-last-30-days-and-the-analytics-summary-any-dates]]:**
 > the section opens on its Summary, which has the Channels table and the revenue over any dates.
 

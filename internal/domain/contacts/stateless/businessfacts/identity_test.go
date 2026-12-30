@@ -1,6 +1,7 @@
 package businessfacts_test
 
 import (
+	"encoding/json"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -50,6 +51,30 @@ func TestAnOperationNamesAPersonByAnyAliasKey(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			assert.Equal(t, tt.want, businessfacts.NamesPerson(tt.subject, tt.email, tt.phone))
+		})
+	}
+}
+
+func TestAPhoneTraitThatIsNotTextIsLeftOutUnlessThereIsAnotherPhone(t *testing.T) {
+	tests := []struct {
+		name  string
+		own   *string
+		trait any
+		want  bool
+	}{
+		{name: "a number", trait: json.Number("14155550100"), want: true},
+		{name: "a boolean", trait: false, want: true},
+		{name: "an object", trait: map[string]any{}, want: true},
+		{name: "none"},
+		{name: "a text", trait: "call me"},
+		{name: "a blank text", trait: " "},
+		{name: "a number beside another phone", own: new("+15550100"), trait: json.Number("14155550100")},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := businessfacts.PhoneNotText(tt.own, tt.trait)
+
+			assert.Equal(t, tt.want, got)
 		})
 	}
 }

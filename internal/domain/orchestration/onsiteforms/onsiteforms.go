@@ -4,6 +4,7 @@ package onsiteforms
 import (
 	"context"
 	"errors"
+	"strings"
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
@@ -230,9 +231,16 @@ var issueMessages = map[onsiteformdef.Reason]i18n.ID{
 }
 
 func (versioned) Publishable(_ context.Context, _ *ent.WorkspaceLocked, form *ent.OnsiteForm, version *ent.OnsiteFormVersion) error {
-	issue, err := version.Content.Check(form.Format == onsiteformdef.FormatPopup)
-	if err != nil || issue == nil {
+	issue, err := version.Content.Check(form.Format.RequiresSignup())
+	if err != nil {
 		return err
+	}
+	// An embedded form with no placement would never show on any page.
+	if issue == nil && form.Format == onsiteformdef.FormatEmbedded && strings.TrimSpace(version.DisplayRules.Placement) == "" {
+		return validation.RefuseField(fieldname.Definition+"."+fieldname.Placement, "onsiteforms: an embedded form needs a placement", i18n.ErrorsOnsiteFormPlacement)
+	}
+	if issue == nil {
+		return nil
 	}
 	field := fieldname.Definition + "." + fieldname.Content + issue.Path
 	return validation.RefuseField(field, "onsiteforms: invalid document", issueMessages[issue.Reason])

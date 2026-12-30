@@ -2,7 +2,7 @@ import { Stack, Text } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import { Route as newResultRoute } from '../../routes/workspaces/$workspaceId/settings/_general/results/new.tsx'
+import { Route as newResultRoute } from '../../routes/workspaces/$workspaceId/analytics/results/new.tsx'
 import { can } from '../../utils/permissions.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 import { EmptyAddLink } from '../PageHeader.tsx'

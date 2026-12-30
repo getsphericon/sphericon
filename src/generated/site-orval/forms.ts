@@ -144,7 +144,7 @@ export const AttentionContentRefusals = zod.object({
 export type AttentionContentRefusals = zod.input<typeof AttentionContentRefusals>;
 export type AttentionContentRefusalsOutput = zod.output<typeof AttentionContentRefusals>;
 
-export const AttentionKind = zod.enum(['sendingDomainVerificationLost', 'sendingDomainEnvelopeBroken', 'connectionProviderStopped', 'connectionProviderRefused', 'integrationProviderRefused', 'connectionSettingsUnusable', 'connectionImportStreamNotOffered', 'connectionTopicNotOffered', 'broadcastHeld', 'automationCannotSend', 'deliverabilityWarning', 'sendCapSpent', 'providerLimitSpent', 'scheduledBroadcastOverSendCap', 'scheduledBroadcastOverProviderLimit', 'connectionProviderProbation', 'connectionProviderSandbox', 'connectionProviderSilent', 'enrollmentsFailed', 'broadcastFailed', 'webhookDisabled', 'sendingDomainNotBulkReady', 'integrationNoInboundAdapter', 'integrationSilentIngestHook', 'integrationNumberlessMessages', 'postalAddressMissing', 'consentStatementMissing', 'notifyCapReached', 'mailboxProviderRejectsSendingDomain', 'eventSourceQuiet', 'automationTriggerQuiet']).describe('What a Needs attention item is about');
+export const AttentionKind = zod.enum(['sendingDomainVerificationLost', 'sendingDomainEnvelopeBroken', 'connectionProviderStopped', 'connectionProviderRefused', 'integrationProviderRefused', 'connectionSettingsUnusable', 'connectionImportStreamNotOffered', 'connectionTopicNotOffered', 'broadcastHeld', 'automationCannotSend', 'deliverabilityWarning', 'sendCapSpent', 'providerLimitSpent', 'scheduledBroadcastOverSendCap', 'scheduledBroadcastOverProviderLimit', 'connectionProviderProbation', 'connectionProviderSandbox', 'connectionProviderSilent', 'enrollmentsFailed', 'broadcastFailed', 'webhookDisabled', 'webhookDeliveriesLate', 'warehouseFeedFailing', 'sendingDomainNotBulkReady', 'integrationNoInboundAdapter', 'integrationSilentIngestHook', 'integrationNumberlessMessages', 'postalAddressMissing', 'consentStatementMissing', 'notifyCapReached', 'mailboxProviderRejectsSendingDomain', 'eventSourceQuiet', 'automationTriggerQuiet']).describe('What a Needs attention item is about');
 
 export type AttentionKind = zod.input<typeof AttentionKind>;
 export type AttentionKindOutput = zod.output<typeof AttentionKind>;
@@ -258,7 +258,7 @@ export const AttributionWindowDays = zod.int().min(AttributionWindowDaysMin).max
 export type AttributionWindowDays = zod.input<typeof AttributionWindowDays>;
 export type AttributionWindowDaysOutput = zod.output<typeof AttributionWindowDays>;
 
-export const AuditAction = zod.enum(['ad_audience.enable', 'ad_audience.take_version', 'ad_audience.turn_off', 'ad_audience.leave', 'api_token.bootstrap', 'connection.configure', 'connection.setup_failed', 'connection.business_event_delivery_retry', 'connection.business_event_delivery_discard', 'connection.business_event_delivery_acknowledge', 'connection.create', 'connection.update', 'connection.delete', 'connection.discard', 'membership.update', 'membership.deactivate', 'membership.reactivate', 'membership.take_ownership', 'membership.delete', 'membership.domain_join', 'membership.link_join', 'join_link.create', 'join_link.revoke', 'invitation.create', 'invitation.accept', 'invitation.revoke', 'user.login', 'user.identity_link', 'user.identity_unlink', 'user.email_verify', 'user.password_change', 'user.sign_out_everywhere', 'user.second_factor_enroll', 'user.second_factor_disable', 'user.second_factor_reset', 'user.recovery_codes_regenerate', 'user.recovery_code_use', 'workspace.create', 'workspace.update', 'workspace.marketing_email_armed', 'workspace.delete', 'workspace.restore', 'workspace.suspend', 'workspace.unsuspend', 'workspace.abuse_exempt', 'workspace.abuse_unexempt', 'workspace.send_cap_change', 'workspace.sending_rules_change', 'workspace.control_group_change', 'contact.import', 'segment.erasure', 'contact.erasure', 'contact.export', 'unsubscribe.lift', 'audit_log.export', 'webhook_endpoint.test', 'api_token.create', 'api_token.update', 'api_token.delete', 'event_source.create', 'event_source.update', 'event_source.delete', 'event_source_input.create', 'event_source_input.update', 'event_source_input.archive', 'event_source_input.unarchive', 'event_source_input.delete', 'event_source_key.create', 'event_source_key.update', 'event_source_key.delete', 'integration_key_rotation.create', 'integration_key_rotation.update', 'integration_key_rotation.delete', 'automation.create', 'automation.update', 'automation.delete', 'automation.archive', 'automation.unarchive', 'automation.publish', 'automation.revert', 'automation.deactivate', 'brand_kit.create', 'brand_kit.update', 'brand_kit.delete', 'broadcast.create', 'broadcast.update', 'broadcast.delete', 'broadcast.archive', 'broadcast.unarchive', 'contact.create', 'contact.update', 'contact.delete', 'custom_field.create', 'custom_field.update', 'custom_field.delete', 'template.create', 'template.update', 'template.delete', 'hold.create', 'hold.update', 'hold.delete', 'identity_secret.create', 'identity_secret.update', 'identity_secret.delete', 'integration.create', 'integration.update', 'integration.delete', 'integration.discard', 'join_domain.create', 'join_domain.update', 'join_domain.delete', 'onsite_form.create', 'onsite_form.update', 'onsite_form.delete', 'onsite_form.archive', 'onsite_form.unarchive', 'onsite_form.publish', 'onsite_form.revert', 'onsite_form.deactivate', 'rule.create', 'rule.update', 'rule.delete', 'rule.discard', 'rule.publish', 'rule.revert', 'rule.deactivate', 'segment.create', 'segment.update', 'segment.delete', 'segment.archive', 'segment.unarchive', 'sending_domain.create', 'sending_domain.update', 'sending_domain.delete', 'sending_domain.discard', 'tag.create', 'tag.update', 'tag.delete', 'topic.create', 'topic.update', 'topic.delete', 'topic.archive', 'topic.unarchive', 'tracking_domain.create', 'tracking_domain.update', 'tracking_domain.delete', 'webhook_endpoint.create', 'webhook_endpoint.update', 'webhook_endpoint.delete', 'workspace_result.create', 'workspace_result.update', 'workspace_result.delete']).describe('What an Audit entry says was done, as `<entity>.<verb>`: an action the server records on its\nown, or the create, update or delete of an audited object');
+export const AuditAction = zod.enum(['ad_audience.enable', 'ad_audience.take_version', 'ad_audience.turn_off', 'ad_audience.leave', 'warehouse_feed.enable', 'warehouse_feed.pause', 'warehouse_feed.resume', 'warehouse_feed.update', 'warehouse_feed.turn_off', 'warehouse_feed.start_over', 'api_token.bootstrap', 'connection.configure', 'connection.setup_failed', 'connection.business_event_delivery_retry', 'connection.business_event_delivery_discard', 'connection.business_event_delivery_acknowledge', 'connection.create', 'connection.update', 'connection.delete', 'connection.discard', 'membership.update', 'membership.deactivate', 'membership.reactivate', 'membership.take_ownership', 'membership.delete', 'membership.domain_join', 'membership.link_join', 'join_link.create', 'join_link.revoke', 'invitation.create', 'invitation.accept', 'invitation.revoke', 'user.login', 'user.identity_link', 'user.identity_unlink', 'user.email_verify', 'user.password_change', 'user.sign_out_everywhere', 'user.second_factor_enroll', 'user.second_factor_disable', 'user.second_factor_reset', 'user.recovery_codes_regenerate', 'user.recovery_code_use', 'workspace.create', 'workspace.update', 'workspace.marketing_email_armed', 'workspace.delete', 'workspace.restore', 'workspace.suspend', 'workspace.unsuspend', 'workspace.abuse_exempt', 'workspace.abuse_unexempt', 'workspace.send_cap_change', 'workspace.sending_rules_change', 'workspace.control_group_change', 'contact.import', 'segment.erasure', 'contact.erasure', 'contact.export', 'unsubscribe.lift', 'audit_log.export', 'webhook_endpoint.test', 'api_token.create', 'api_token.update', 'api_token.delete', 'event_source.create', 'event_source.update', 'event_source.delete', 'event_source_input.create', 'event_source_input.update', 'event_source_input.archive', 'event_source_input.unarchive', 'event_source_input.delete', 'event_source_key.create', 'event_source_key.update', 'event_source_key.delete', 'integration_key_rotation.create', 'integration_key_rotation.update', 'integration_key_rotation.delete', 'automation.create', 'automation.update', 'automation.delete', 'automation.archive', 'automation.unarchive', 'automation.publish', 'automation.revert', 'automation.deactivate', 'brand_kit.create', 'brand_kit.update', 'brand_kit.delete', 'broadcast.create', 'broadcast.update', 'broadcast.delete', 'broadcast.archive', 'broadcast.unarchive', 'contact.create', 'contact.update', 'contact.delete', 'custom_field.create', 'custom_field.update', 'custom_field.delete', 'template.create', 'template.update', 'template.delete', 'hold.create', 'hold.update', 'hold.delete', 'identity_secret.create', 'identity_secret.update', 'identity_secret.delete', 'integration.create', 'integration.update', 'integration.delete', 'integration.discard', 'join_domain.create', 'join_domain.update', 'join_domain.delete', 'onsite_form.create', 'onsite_form.update', 'onsite_form.delete', 'onsite_form.archive', 'onsite_form.unarchive', 'onsite_form.publish', 'onsite_form.revert', 'onsite_form.deactivate', 'rule.create', 'rule.update', 'rule.delete', 'rule.discard', 'rule.publish', 'rule.revert', 'rule.deactivate', 'segment.create', 'segment.update', 'segment.delete', 'segment.archive', 'segment.unarchive', 'sending_domain.create', 'sending_domain.update', 'sending_domain.delete', 'sending_domain.discard', 'tag.create', 'tag.update', 'tag.delete', 'topic.create', 'topic.update', 'topic.delete', 'topic.archive', 'topic.unarchive', 'tracking_domain.create', 'tracking_domain.update', 'tracking_domain.delete', 'webhook_endpoint.create', 'webhook_endpoint.update', 'webhook_endpoint.delete', 'workspace_result.create', 'workspace_result.update', 'workspace_result.delete']).describe('What an Audit entry says was done, as `<entity>.<verb>`: an action the server records on its\nown, or the create, update or delete of an audited object');
 
 export type AuditAction = zod.input<typeof AuditAction>;
 export type AuditActionOutput = zod.output<typeof AuditAction>;
@@ -3773,11 +3773,17 @@ export const BusinessOperationOutcome = zod.enum(['pending', 'accepted', 'ignore
 export type BusinessOperationOutcome = zod.input<typeof BusinessOperationOutcome>;
 export type BusinessOperationOutcomeOutput = zod.output<typeof BusinessOperationOutcome>;
 
+export const BusinessOperationLeftOut = zod.enum(['phone', 'firstName', 'lastName', 'timeZone', 'country', 'locale', 'birthday', 'city', 'avatar']).describe('What the claim of a person was written without: a core attribute whose trait was no valid value of it, or a phone that cannot be read');
+
+export type BusinessOperationLeftOut = zod.input<typeof BusinessOperationLeftOut>;
+export type BusinessOperationLeftOutOutput = zod.output<typeof BusinessOperationLeftOut>;
+
 export const BusinessOperation = zod.object({
   "kind": BusinessOperationKind,
   "outcome": BusinessOperationOutcome,
   "reason": zod.string().exactOptional().describe('A safe reason code for an ignored operation.'),
-  "propertiesAsOf": Timestamp.exactOptional().describe('When the current object properties were read. Absent for stored occurrence facts.')
+  "propertiesAsOf": Timestamp.exactOptional().describe('When the current object properties were read. Absent for stored occurrence facts.'),
+  "leftOut": zod.array(BusinessOperationLeftOut).exactOptional().describe('The names of what the claim of a person left out, never their values; only an accepted operation that left something out has them.')
 }).describe('Safe diagnostic for one operation, in the order received.');
 
 export type BusinessOperation = zod.input<typeof BusinessOperation>;
@@ -3795,6 +3801,11 @@ export const BusinessEventDelivery = zod.object({
 
 export type BusinessEventDelivery = zod.input<typeof BusinessEventDelivery>;
 export type BusinessEventDeliveryOutput = zod.output<typeof BusinessEventDelivery>;
+
+export const CallFailureKind = zod.enum(['timeout', 'blocked_address', 'http_status', 'dns', 'connection_refused', 'connection_reset', 'tls', 'protocol', 'network']).describe('Why a request to a third party failed, whatever it was made for.');
+
+export type CallFailureKind = zod.input<typeof CallFailureKind>;
+export type CallFailureKindOutput = zod.output<typeof CallFailureKind>;
 
 export const CallbackSetup = zod.enum(['registered', 'manual', 'none']).describe('How the callbacks of an SMS or a WhatsApp sender reach the Integration\'s hook (ADR 0308).');
 
@@ -3961,6 +3972,21 @@ export const ChannelConsent = zod.object({
 export type ChannelConsent = zod.input<typeof ChannelConsent>;
 export type ChannelConsentOutput = zod.output<typeof ChannelConsent>;
 
+export const MessageDeliveryChannel = zod.enum(['email', 'sms', 'whatsapp']).describe('Channels whose providers report final delivery.');
+
+export type MessageDeliveryChannel = zod.input<typeof MessageDeliveryChannel>;
+export type MessageDeliveryChannelOutput = zod.output<typeof MessageDeliveryChannel>;
+
+export const ChannelDeliveryEventProperties = zod.object({
+  "channel": MessageDeliveryChannel,
+  "destination": zod.string().exactOptional(),
+  "integrationId": zod.int().exactOptional(),
+  "errorCode": zod.string().exactOptional()
+});
+
+export type ChannelDeliveryEventProperties = zod.input<typeof ChannelDeliveryEventProperties>;
+export type ChannelDeliveryEventPropertiesOutput = zod.output<typeof ChannelDeliveryEventProperties>;
+
 export const ChannelSentEventProperties = zod.object({
   "broadcastId": zod.int().exactOptional(),
   "automationId": zod.int().exactOptional(),
@@ -4036,7 +4062,7 @@ export const ConnectionPermissionCheck = zod.object({
 export type ConnectionPermissionCheck = zod.input<typeof ConnectionPermissionCheck>;
 export type ConnectionPermissionCheckOutput = zod.output<typeof ConnectionPermissionCheck>;
 
-export const ProviderCapability = zod.enum(['smsSend', 'deliveryCallbacks', 'hookSetup', 'telegramBot', 'emailSend', 'whatsappSend']).describe('A capability an installed adapter offers.');
+export const ProviderCapability = zod.enum(['smsSend', 'deliveryCallbacks', 'hookSetup', 'telegramBot', 'emailSend', 'whatsappSend', 'warehouseFeed']).describe('A capability an installed adapter offers.');
 
 export type ProviderCapability = zod.input<typeof ProviderCapability>;
 export type ProviderCapabilityOutput = zod.output<typeof ProviderCapability>;
@@ -4046,11 +4072,20 @@ export const ConnectionHookState = zod.enum(['setupRequired', 'configured', 'ver
 export type ConnectionHookState = zod.input<typeof ConnectionHookState>;
 export type ConnectionHookStateOutput = zod.output<typeof ConnectionHookState>;
 
+export const SiteWarehouseFeedTableName = zod.enum(['events', 'contacts', 'tags', 'orders', 'order_movements', 'broadcasts', 'automations']).describe('A table of a Warehouse feed, by the name it has in the customer\'s database.');
+
+export type SiteWarehouseFeedTableName = zod.input<typeof SiteWarehouseFeedTableName>;
+export type SiteWarehouseFeedTableNameOutput = zod.output<typeof SiteWarehouseFeedTableName>;
+
 export const ConnectionFeatureCheck = zod.object({
   "capability": ProviderCapability,
   "availability": ConnectionCheckState,
   "issue": ConnectionCheckIssue.exactOptional().describe('Absent when the check found nothing in the feature\'s way.'),
-  "hookState": ConnectionHookState.exactOptional().describe('Present for delivery callbacks only.')
+  "setting": zod.string().exactOptional().describe('The property of the account schema that is wrong; only beside `setupRequired`, when known.'),
+  "settingBlank": zod.boolean().exactOptional().describe('True when `setting` has no value; absent for one whose value is wrong.'),
+  "missingRights": zod.array(zod.string()).exactOptional().describe('The rights the account lacks, as the service names them, such as `CREATE VIEW`; only beside `permissionDenied`, when known.'),
+  "hookState": ConnectionHookState.exactOptional().describe('Present for delivery callbacks only.'),
+  "foreignTables": zod.array(SiteWarehouseFeedTableName).exactOptional().describe('The tables of a Warehouse feed whose names are taken in the database by tables the feed did not make: it needs a database of its own. Present for a Warehouse feed only.')
 });
 
 export type ConnectionFeatureCheck = zod.input<typeof ConnectionFeatureCheck>;
@@ -4093,8 +4128,9 @@ export type ConnectionSenderCheckOutput = zod.output<typeof ConnectionSenderChec
 export const ConnectionCheck = zod.object({
   "access": ConnectionCheckState,
   "issue": ConnectionCheckIssue.exactOptional().describe('Absent when the check found nothing in the account\'s way.'),
+  "setting": zod.string().exactOptional().describe('The property of the account schema that is wrong; only beside `setupRequired`, when known.'),
   "permissions": zod.array(ConnectionPermissionCheck),
-  "features": zod.array(ConnectionFeatureCheck),
+  "features": zod.array(ConnectionFeatureCheck).describe('`warehouseFeed` is absent for an account with other uses and no feed turned on.'),
   "importStreams": zod.array(ConnectionResourceAccess).exactOptional(),
   "subscriptionTopics": zod.array(ConnectionResourceAccess).exactOptional(),
   "warnings": zod.array(SenderWarning).describe('What the check found wrong with a setting, by code and property.'),
@@ -4173,7 +4209,7 @@ export const HoldReason = zod.enum(['workspace_suspended', 'workspace_pending_de
 export type HoldReason = zod.input<typeof HoldReason>;
 export type HoldReasonOutput = zod.output<typeof HoldReason>;
 
-export const ConnectionStandingWarning = zod.enum(['providerQuotaUnavailable', 'providerStopped', 'providerProbation', 'providerSandbox']).describe('A reason to look at a Connection\'s account.');
+export const ConnectionStandingWarning = zod.enum(['providerQuotaUnavailable', 'providerStopped', 'providerProbation', 'providerSandbox', 'providerSilent']).describe('A reason to look at a Connection\'s account.');
 
 export type ConnectionStandingWarning = zod.input<typeof ConnectionStandingWarning>;
 export type ConnectionStandingWarningOutput = zod.output<typeof ConnectionStandingWarning>;
@@ -4195,6 +4231,26 @@ export const ConnectionStanding = zod.object({
 
 export type ConnectionStanding = zod.input<typeof ConnectionStanding>;
 export type ConnectionStandingOutput = zod.output<typeof ConnectionStanding>;
+
+export const ConnectionStatus = zod.enum(['paused', 'settings_unusable', 'provider_stopped', 'provider_refused', 'needs_attention', 'working']).describe('The one status of a Connection, in the order it is decided: the first that holds (ADR 0327).');
+
+export type ConnectionStatus = zod.input<typeof ConnectionStatus>;
+export type ConnectionStatusOutput = zod.output<typeof ConnectionStatus>;
+
+export const ConnectionTrouble = zod.enum(['unauthorized', 'unsettledDelivery', 'unconfirmedTopic', 'notOffered', 'warehouseFeed']).describe('Something wrong with one use of a Connection alone, a Data source or a Warehouse feed, that a Member should settle.');
+
+export type ConnectionTrouble = zod.input<typeof ConnectionTrouble>;
+export type ConnectionTroubleOutput = zod.output<typeof ConnectionTrouble>;
+
+export const IntegrationChannel = zod.enum(['email', 'telegram', 'sms', 'whatsapp']).describe('Delivery channel an integration belongs to');
+
+export type IntegrationChannel = zod.input<typeof IntegrationChannel>;
+export type IntegrationChannelOutput = zod.output<typeof IntegrationChannel>;
+
+export const ConnectionSenderBlocker = zod.enum(['paused', 'hasSender', 'providerUnavailable']).describe('Why a Connection takes no new sender.');
+
+export type ConnectionSenderBlocker = zod.input<typeof ConnectionSenderBlocker>;
+export type ConnectionSenderBlockerOutput = zod.output<typeof ConnectionSenderBlocker>;
 
 export const ConnectionOAuthMetadata = zod.object({
   "account": zod.string(),
@@ -4219,11 +4275,15 @@ export const ConnectionDetails = zod.object({
   "canChangeAuthorization": zod.boolean().describe('Whether Workspace managers may replace its credentials.'),
   "canSetPause": zod.boolean().describe('Whether Workspace managers may pause or resume it.'),
   "canDelete": zod.boolean().describe('Whether Workspace managers may remove it when it has no uses.'),
+  "canCheck": zod.boolean().describe('Whether a check of its account is not refused as unsupported: the console offers one only then.\nAn account authorized by OAuth is checked, and so is one whose Provider takes account settings,\nwhoever may change them. A Provider that asks nothing of an account, or whose manifest cannot be\nread, has no check.'),
   "maxPerSecond": zod.union([zod.int(),zod.null()]).describe('Provider limit set on the Connection: most messages per second, shared by every Integration through it (ADR 0327); null means none set'),
   "maxPerDay": zod.union([zod.int(),zod.null()]).describe('Provider limit set on the Connection: most messages per rolling 24 hours, shared by every Integration through it; null means none set'),
   "providerLimit": ProviderLimitStatus.describe('The Provider limit as enforced: the lower of the one set and the quota the provider reports, the one set on a tie'),
   "standing": ConnectionStanding.describe('What the provider says about this Connection\'s account (ADR 0327): read once for every Integration through it, never per Integration.'),
-  "needsAttention": zod.boolean().describe('Whether this account needs a look (ADR 0305), as the server decides it from `standing`: it holds its Integrations, or its provider has put it on probation or in its sandbox. What one Integration through it needs is not counted, nor is a quota that could not be read.'),
+  "status": ConnectionStatus.describe('The one status of the Connection (ADR 0327): the first of its values that holds, in their order. `standing` says why the account is held or warned.'),
+  "troubles": zod.array(ConnectionTrouble).describe('What is wrong with one use of the Connection alone, each that holds now, in the order of the values, paused or held or not; empty when nothing is.'),
+  "senderChannels": zod.array(IntegrationChannel).describe('The Channels a sender can be added on now; none when `senderBlockedBy` says why. What a check of the account finds is not counted.'),
+  "senderBlockedBy": zod.union([ConnectionSenderBlocker,zod.null()]).describe('Why no sender can be added now; null when one can.'),
   "revision": Revision.describe('The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). What the provider says of the account does not move it, nor does a token refresh or a store synchronization'),
   "oauthMetadata": ConnectionOAuthMetadata.exactOptional().describe('Present for a Connection tied to an OAuth account.'),
   "waitingDeliveries": zod.int().describe('How many Business event deliveries a paused Connection keeps to process when it is resumed; zero while it is not paused.')
@@ -4239,11 +4299,6 @@ export const ConnectionOption = zod.object({
 
 export type ConnectionOption = zod.input<typeof ConnectionOption>;
 export type ConnectionOptionOutput = zod.output<typeof ConnectionOption>;
-
-export const IntegrationChannel = zod.enum(['email', 'telegram', 'sms', 'whatsapp']).describe('Delivery channel an integration belongs to');
-
-export type IntegrationChannel = zod.input<typeof IntegrationChannel>;
-export type IntegrationChannelOutput = zod.output<typeof IntegrationChannel>;
 
 export const connectionOptionsInputSearchMax = 256;
 
@@ -4284,11 +4339,15 @@ export const ConnectionResource = zod.object({
   "canChangeAuthorization": zod.boolean().describe('Whether Workspace managers may replace its credentials.'),
   "canSetPause": zod.boolean().describe('Whether Workspace managers may pause or resume it.'),
   "canDelete": zod.boolean().describe('Whether Workspace managers may remove it when it has no uses.'),
+  "canCheck": zod.boolean().describe('Whether a check of its account is not refused as unsupported: the console offers one only then.\nAn account authorized by OAuth is checked, and so is one whose Provider takes account settings,\nwhoever may change them. A Provider that asks nothing of an account, or whose manifest cannot be\nread, has no check.'),
   "maxPerSecond": zod.union([zod.int(),zod.null()]).describe('Provider limit set on the Connection: most messages per second, shared by every Integration through it (ADR 0327); null means none set'),
   "maxPerDay": zod.union([zod.int(),zod.null()]).describe('Provider limit set on the Connection: most messages per rolling 24 hours, shared by every Integration through it; null means none set'),
   "providerLimit": ProviderLimitStatus.describe('The Provider limit as enforced: the lower of the one set and the quota the provider reports, the one set on a tie'),
   "standing": ConnectionStanding.describe('What the provider says about this Connection\'s account (ADR 0327): read once for every Integration through it, never per Integration.'),
-  "needsAttention": zod.boolean().describe('Whether this account needs a look (ADR 0305), as the server decides it from `standing`: it holds its Integrations, or its provider has put it on probation or in its sandbox. What one Integration through it needs is not counted, nor is a quota that could not be read.'),
+  "status": ConnectionStatus.describe('The one status of the Connection (ADR 0327): the first of its values that holds, in their order. `standing` says why the account is held or warned.'),
+  "troubles": zod.array(ConnectionTrouble).describe('What is wrong with one use of the Connection alone, each that holds now, in the order of the values, paused or held or not; empty when nothing is.'),
+  "senderChannels": zod.array(IntegrationChannel).describe('The Channels a sender can be added on now; none when `senderBlockedBy` says why. What a check of the account finds is not counted.'),
+  "senderBlockedBy": zod.union([ConnectionSenderBlocker,zod.null()]).describe('Why no sender can be added now; null when one can.'),
   "revision": Revision.describe('The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). What the provider says of the account does not move it, nor does a token refresh or a store synchronization')
 }).describe('A named authorization to use a Provider account in this Workspace.');
 
@@ -5607,7 +5666,8 @@ export type WebhookEventSelectionInputOutput = zod.output<typeof WebhookEventSel
 export const CreateWebhookInput = zod.object({
   "url": zod.string().describe('Destination URL (absolute http or https)'),
   "eventTypes": zod.array(WebhookEventSelectionInput).exactOptional().describe('Event selections. An empty filter receives all ordinary live Workspace Events. Operational Events always require explicit selection.'),
-  "enabled": zod.boolean().exactOptional().describe('Whether the endpoint receives deliveries (default true)')
+  "enabled": zod.boolean().exactOptional().describe('Whether the endpoint receives deliveries (default true)'),
+  "excludedApiTokenIds": zod.array(EntityId).exactOptional().describe('The API tokens whose changes the endpoint leaves out, by id: an Event a request with one of them publishes is not sent here, whatever the Event selections. What the app does later in answer, such as an Action of a Rule or a Step of an Automation, and what a background job finishes is sent. What the change does at once is part of it: an Enrollment that an opt-out ends is not sent. Empty by default, which leaves nothing out. Each is an API token of this Workspace that is not revoked: not a Personal token, an Agent connection or an Organization token.')
 }).describe('Request body for creating a webhook endpoint');
 
 export type CreateWebhookInput = zod.input<typeof CreateWebhookInput>;
@@ -5685,6 +5745,26 @@ export const DateOccurrenceInput = zod.object({
 
 export type DateOccurrenceInput = zod.input<typeof DateOccurrenceInput>;
 export type DateOccurrenceInputOutput = zod.output<typeof DateOccurrenceInput>;
+
+export const DeliveryNoticeEventProperties = zod.object({
+  "broadcastId": zod.int().exactOptional(),
+  "automationId": zod.int().exactOptional(),
+  "outboundMessageId": zod.int().exactOptional(),
+  "automationVersion": zod.int().exactOptional(),
+  "automationStepId": zod.string().exactOptional(),
+  "enrollmentId": zod.int().exactOptional(),
+  "bounceKind": BounceKind.exactOptional(),
+  "statusCode": zod.string().exactOptional(),
+  "provider": zod.string().exactOptional(),
+  "sendingDomain": zod.string().exactOptional(),
+  "providerMessageId": zod.string().exactOptional(),
+  "surface": zod.string().exactOptional(),
+  "sendingSource": zod.string().exactOptional(),
+  "captured": zod.boolean().exactOptional()
+});
+
+export type DeliveryNoticeEventProperties = zod.input<typeof DeliveryNoticeEventProperties>;
+export type DeliveryNoticeEventPropertiesOutput = zod.output<typeof DeliveryNoticeEventProperties>;
 
 export const DnsProof = zod.object({
   "verified": zod.boolean().describe('Whether the domain is verified now: its DNS record was found'),
@@ -5775,11 +5855,11 @@ export const EmailDeliveryEventProperties = zod.object({
   "statusCode": zod.string().exactOptional(),
   "provider": zod.string().exactOptional(),
   "sendingDomain": zod.string().exactOptional(),
-  "reason": zod.string().exactOptional(),
   "providerMessageId": zod.string().exactOptional(),
   "surface": zod.string().exactOptional(),
   "sendingSource": zod.string().exactOptional(),
-  "captured": zod.boolean().exactOptional()
+  "captured": zod.boolean().exactOptional(),
+  "reason": zod.string().exactOptional().describe('What the provider or the receiving server answered, in its own words')
 });
 
 export type EmailDeliveryEventProperties = zod.input<typeof EmailDeliveryEventProperties>;
@@ -6556,11 +6636,6 @@ export const MessageClickedHistoryEvent = zod.object({
 export type MessageClickedHistoryEvent = zod.input<typeof MessageClickedHistoryEvent>;
 export type MessageClickedHistoryEventOutput = zod.output<typeof MessageClickedHistoryEvent>;
 
-export const MessageDeliveryChannel = zod.enum(['email', 'sms', 'whatsapp']).describe('Channels whose providers report final delivery.');
-
-export type MessageDeliveryChannel = zod.input<typeof MessageDeliveryChannel>;
-export type MessageDeliveryChannelOutput = zod.output<typeof MessageDeliveryChannel>;
-
 export const MessageDeliveryEventProperties = zod.object({
   "broadcastId": zod.int().exactOptional(),
   "automationId": zod.int().exactOptional(),
@@ -6572,11 +6647,11 @@ export const MessageDeliveryEventProperties = zod.object({
   "statusCode": zod.string().exactOptional(),
   "provider": zod.string().exactOptional(),
   "sendingDomain": zod.string().exactOptional(),
-  "reason": zod.string().exactOptional(),
   "providerMessageId": zod.string().exactOptional(),
   "surface": zod.string().exactOptional(),
   "sendingSource": zod.string().exactOptional(),
   "captured": zod.boolean().exactOptional(),
+  "reason": zod.string().exactOptional().describe('What the provider or the receiving server answered, in its own words'),
   "channel": MessageDeliveryChannel,
   "destination": zod.string().exactOptional(),
   "integrationId": zod.int().exactOptional(),
@@ -6698,10 +6773,35 @@ export const MessageUnconfirmedHistoryEvent = zod.object({
 export type MessageUnconfirmedHistoryEvent = zod.input<typeof MessageUnconfirmedHistoryEvent>;
 export type MessageUnconfirmedHistoryEventOutput = zod.output<typeof MessageUnconfirmedHistoryEvent>;
 
+export const MessageUndeliveredEventProperties = zod.object({
+  "broadcastId": zod.int().exactOptional(),
+  "automationId": zod.int().exactOptional(),
+  "outboundMessageId": zod.int().exactOptional(),
+  "automationVersion": zod.int().exactOptional(),
+  "automationStepId": zod.string().exactOptional(),
+  "enrollmentId": zod.int().exactOptional(),
+  "bounceKind": BounceKind.exactOptional(),
+  "statusCode": zod.string().exactOptional(),
+  "provider": zod.string().exactOptional(),
+  "sendingDomain": zod.string().exactOptional(),
+  "providerMessageId": zod.string().exactOptional(),
+  "surface": zod.string().exactOptional(),
+  "sendingSource": zod.string().exactOptional(),
+  "captured": zod.boolean().exactOptional(),
+  "channel": MessageDeliveryChannel,
+  "destination": zod.string().exactOptional(),
+  "integrationId": zod.int().exactOptional(),
+  "errorCode": zod.string().exactOptional(),
+  "reason": zod.string().exactOptional().describe('What the provider\'s code says of the refusal, as one of a few words of ours')
+});
+
+export type MessageUndeliveredEventProperties = zod.input<typeof MessageUndeliveredEventProperties>;
+export type MessageUndeliveredEventPropertiesOutput = zod.output<typeof MessageUndeliveredEventProperties>;
+
 export const MessageUndeliveredHistoryEvent = zod.object({
   "action": zod.enum(['message.undelivered']),
   "channel": zod.enum(['sms', 'whatsapp']),
-  "properties": MessageDeliveryEventProperties,
+  "properties": MessageUndeliveredEventProperties,
   "redacted": zod.boolean().exactOptional().describe('True when Erasure has removed the identity and personal properties.')
 }).describe('The public details of a System event. The containing history row supplies identity and time.');
 
@@ -8987,6 +9087,15 @@ export const SiteConnectionActivity = zod.object({
 export type SiteConnectionActivity = zod.input<typeof SiteConnectionActivity>;
 export type SiteConnectionActivityOutput = zod.output<typeof SiteConnectionActivity>;
 
+export const SiteConnectionAdAudience = zod.object({
+  "segmentId": EntityId,
+  "segmentName": zod.string(),
+  "audience": SiteAdAudienceResource
+}).describe('An Ad audience of a Connection, with the Segment whose people it holds.');
+
+export type SiteConnectionAdAudience = zod.input<typeof SiteConnectionAdAudience>;
+export type SiteConnectionAdAudienceOutput = zod.output<typeof SiteConnectionAdAudience>;
+
 export const SiteConnectionDependencies = zod.object({
   "senders": zod.array(ConnectionSender),
   "topicSubscriptions": zod.boolean().describe('Topic subscriptions must be released before the Connection can be removed.'),
@@ -10084,7 +10193,7 @@ export const SiteDataSourceSummary = zod.object({
   "lastActivityAt": zod.union([Timestamp,zod.null()]).describe('Latest observed delivery or synchronization, including from paused connections.'),
   "canViewLiveEvents": zod.boolean().describe('Whether the configured Event source can be inspected in Live Events.'),
   "connectionActivity": zod.array(SiteConnectionActivity)
-}).describe('Observable activity and configuration across the current connections of one service.');
+}).describe('Observable activity and configuration across the current Connections and Event source inputs of one outside service.');
 
 export type SiteDataSourceSummary = zod.input<typeof SiteDataSourceSummary>;
 export type SiteDataSourceSummaryOutput = zod.output<typeof SiteDataSourceSummary>;
@@ -10662,6 +10771,11 @@ export const SiteEventSourceInputName = zod.object({
 export type SiteEventSourceInputName = zod.input<typeof SiteEventSourceInputName>;
 export type SiteEventSourceInputNameOutput = zod.output<typeof SiteEventSourceInputName>;
 
+export const SiteEventSourceInputState = zod.enum(['active', 'disabled', 'archived']).describe('Where an input is in its life. An archived input that was disabled is disabled again once restored.');
+
+export type SiteEventSourceInputState = zod.input<typeof SiteEventSourceInputState>;
+export type SiteEventSourceInputStateOutput = zod.output<typeof SiteEventSourceInputState>;
+
 export const SiteEventSourceKeyResource = zod.object({
   "id": EntityId.describe('Unique identifier'),
   "prefix": zod.string().describe('Public prefix of the Key'),
@@ -10695,8 +10809,7 @@ export const SiteEventSourceResource = zod.object({
   "keyLastUsedAt": zod.union([Timestamp,zod.null()]).describe('When the current Key last authenticated; null while unused or disconnected'),
   "previousKey": SiteEventSourcePreviousKey.exactOptional().describe('Safe metadata for the previous Key while it can still authenticate'),
   "serverOnly": zod.boolean().describe('Whether the input is declared to receive only from server-side sources, which makes its Identify calls proven: they overwrite core attributes and replace the email and phone of the Contact their `userId` finds: to change an address, send the new `email` (or `phone`) beside the `userId`, in `traits` or `context.traits` (a `newEmail` trait is only a Custom field). An address another Contact holds is left out and the rest is written. Off by default, when an Identify is a claim'),
-  "enabled": zod.boolean().describe('Whether intake is enabled on this input'),
-  "archivedAt": zod.union([Timestamp,zod.null()]).describe('When it was archived; null while it is active'),
+  "state": SiteEventSourceInputState.describe('Where the input is in its life'),
   "lastDeliveredAt": zod.union([Timestamp,zod.null()]).describe('When it last delivered, to within a minute: had an Event or an Identify taken, a Backfill included; a refused or ignored call delivers nothing. Null while it never has'),
   "createdAt": Timestamp.describe('Creation timestamp: the platform\'s first connect')
 }).describe('One named input of a Workspace\'s Event source. Its Key is only shown on issuance. Inputs for a platform share the same Visitors.');
@@ -11270,6 +11383,11 @@ export const SiteOnsiteFormCreateInput = zod.object({
 export type SiteOnsiteFormCreateInput = zod.input<typeof SiteOnsiteFormCreateInput>;
 export type SiteOnsiteFormCreateInputOutput = zod.output<typeof SiteOnsiteFormCreateInput>;
 
+export const SiteOnsiteFormPurpose = zod.enum(['capture', 'notice']).describe('What an On-site form\'s content does, read from its blocks.');
+
+export type SiteOnsiteFormPurpose = zod.input<typeof SiteOnsiteFormPurpose>;
+export type SiteOnsiteFormPurposeOutput = zod.output<typeof SiteOnsiteFormPurpose>;
+
 export const SiteOnsiteFormReadURLRule = zod.object({
   "operator": SiteOnsiteFormURLMatch,
   "value": zod.string()
@@ -11355,6 +11473,7 @@ export const SiteOnsiteFormDetail = zod.object({
   "archivedAt": zod.union([Timestamp,zod.null()]).describe('When the form was archived, or null while kept.'),
   "liveVersion": zod.union([zod.int(),zod.null()]).describe('The published version number, or null before the first publication.'),
   "draftVersion": zod.union([zod.int(),zod.null()]).describe('The unpublished version number, or null when there are no draft changes.'),
+  "purpose": SiteOnsiteFormPurpose.describe('What the live version does, or the draft of a form never published.'),
   "definition": SiteOnsiteFormEditableDefinition.exactOptional(),
   "liveSegment": zod.union([SiteOnsiteFormLiveSegment,zod.null()]).describe('The segment version the live version pinned, which the draft\'s own `segmentVersion` (null until it is published) hides; null while nothing is published or its audience selects no segment')
 }).describe('Publication status and the draft definition, or the live definition when no draft exists.');
@@ -11382,6 +11501,8 @@ export const SiteOnsiteFormListItem = zod.object({
   "archivedAt": zod.union([Timestamp,zod.null()]).describe('When the form was archived, or null while kept.'),
   "liveVersion": zod.union([zod.int(),zod.null()]).describe('The published version number, or null before the first publication.'),
   "draftVersion": zod.union([zod.int(),zod.null()]).describe('The unpublished version number, or null when there are no draft changes.'),
+  "purpose": SiteOnsiteFormPurpose.describe('What the live version does, or the draft of a form never published.'),
+  "priority": SiteOnsiteFormPriority.describe('The On-site priority of the live version, or of the draft of a form never published.'),
   "views": zod.int().describe('Recorded views over the last 30 Report days.'),
   "submitRate": zod.union([zod.number(),zod.null()]).describe('Period submits divided by period views, or null when there are no recorded views.'),
   "newContacts": zod.int().describe('New Contacts created by this form over the last 30 Report days.')
@@ -11424,11 +11545,17 @@ export const SiteOnsiteFormStatus = zod.object({
   "activityState": SiteOnsiteFormActivityState,
   "archivedAt": zod.union([Timestamp,zod.null()]).describe('When the form was archived, or null while kept.'),
   "liveVersion": zod.union([zod.int(),zod.null()]).describe('The published version number, or null before the first publication.'),
-  "draftVersion": zod.union([zod.int(),zod.null()]).describe('The unpublished version number, or null when there are no draft changes.')
+  "draftVersion": zod.union([zod.int(),zod.null()]).describe('The unpublished version number, or null when there are no draft changes.'),
+  "purpose": SiteOnsiteFormPurpose.describe('What the live version does, or the draft of a form never published.')
 }).describe('Publication state without the versioned definitions.');
 
 export type SiteOnsiteFormStatus = zod.input<typeof SiteOnsiteFormStatus>;
 export type SiteOnsiteFormStatusOutput = zod.output<typeof SiteOnsiteFormStatus>;
+
+export const SiteOnsiteFormsSort = zod.enum(['priority']).describe('What the On-site form list is ordered by.');
+
+export type SiteOnsiteFormsSort = zod.input<typeof SiteOnsiteFormsSort>;
+export type SiteOnsiteFormsSortOutput = zod.output<typeof SiteOnsiteFormsSort>;
 
 export const SiteOptionalConsentDecision = zod.enum(['accepted', 'declined', 'withdrawn']).describe('A User\'s current answer to an optional consent: the decision of their latest Consent record on\nit (ADR 0062)');
 
@@ -12072,6 +12199,8 @@ export const SiteProviderCatalogEntry = zod.object({
   "accountSchema": zod.string(),
   "useSchemas": zod.record(zod.string(), zod.string()).describe('The JSON Schema of a sender\'s fields for each sending Capability the Provider offers, keyed by Capability.'),
   "sendingChannels": zod.array(IntegrationChannel).describe('The Channels the Provider sends on, as its use schemas say: what its accounts can send, whether or not any sender exists yet.'),
+  "sends": zod.boolean().describe('Whether the Provider sends messages, on a Channel the app has or not. One that does is among the Sending providers, any other among the outside services (ADR 0422).'),
+  "takesConnections": zod.boolean().describe('Whether the Provider is used through a Connection for what it does besides sending, whatever holds its setup back now, such as the Member\'s role or an OAuth app the operator has not configured (ADR 0422). A customer data platform, connected by the Keys of its inputs, and a guide are not.'),
   "sendersPerAccount": ProviderSendersPerAccount,
   "accountNoun": zod.string().describe('The Provider\'s word for an account, singular.'),
   "accountNounPlural": zod.string(),
@@ -12972,8 +13101,7 @@ export type SiteSmsLengthLimitOutput = zod.output<typeof SiteSmsLengthLimit>;
 export const SiteStartConnectionOAuthInput = zod.object({
   "providerId": zod.string(),
   "name": zod.string(),
-  "account": zod.string(),
-  "settings": ConnectionSettings.exactOptional().describe('Other settings declared by the Provider for its OAuth flow.'),
+  "authorization": ConnectionSettings.exactOptional().describe('The settings the Provider\'s OAuth flow starts from, under the names of its account schema, the one\nthat identifies the account among them. A Connection authorized again keeps what is left out.'),
   "connectionId": EntityId.exactOptional()
 }).describe('Start a new Provider authorization or reauthorize a Connection.');
 
@@ -13252,6 +13380,18 @@ export const SiteTurnOnAdAudienceInput = zod.object({
 export type SiteTurnOnAdAudienceInput = zod.input<typeof SiteTurnOnAdAudienceInput>;
 export type SiteTurnOnAdAudienceInputOutput = zod.output<typeof SiteTurnOnAdAudienceInput>;
 
+export const SiteWarehouseFeedInterval = zod.enum(['30m', '1h', '3h', '6h', '12h', '24h']).describe('How often a Warehouse feed loads its tables.');
+
+export type SiteWarehouseFeedInterval = zod.input<typeof SiteWarehouseFeedInterval>;
+export type SiteWarehouseFeedIntervalOutput = zod.output<typeof SiteWarehouseFeedInterval>;
+
+export const SiteTurnOnWarehouseFeedInput = zod.object({
+  "interval": SiteWarehouseFeedInterval
+});
+
+export type SiteTurnOnWarehouseFeedInput = zod.input<typeof SiteTurnOnWarehouseFeedInput>;
+export type SiteTurnOnWarehouseFeedInputOutput = zod.output<typeof SiteTurnOnWarehouseFeedInput>;
+
 export const SiteUndoEmailChangeInput = zod.object({
   "token": zod.string()
 }).describe('Restore the login address using the recovery link mailed to the former address.');
@@ -13300,9 +13440,13 @@ export const SiteUpdateConnectionInput = zod.object({
   "canChangeAuthorization": zod.unknown().exactOptional().describe('The resource\'s `canChangeAuthorization` as read: taken and ignored'),
   "canSetPause": zod.unknown().exactOptional().describe('The resource\'s `canSetPause` as read: taken and ignored'),
   "canDelete": zod.unknown().exactOptional().describe('The resource\'s `canDelete` as read: taken and ignored'),
+  "canCheck": zod.unknown().exactOptional().describe('The resource\'s `canCheck` as read: taken and ignored'),
   "providerLimit": zod.unknown().exactOptional().describe('The resource\'s `providerLimit` as read: taken and ignored'),
   "standing": zod.unknown().exactOptional().describe('The resource\'s `standing` as read: taken and ignored'),
-  "needsAttention": zod.unknown().exactOptional().describe('The resource\'s `needsAttention` as read: taken and ignored'),
+  "status": zod.unknown().exactOptional().describe('The resource\'s `status` as read: taken and ignored'),
+  "troubles": zod.unknown().exactOptional().describe('The resource\'s `troubles` as read: taken and ignored'),
+  "senderChannels": zod.unknown().exactOptional().describe('The resource\'s `senderChannels` as read: taken and ignored'),
+  "senderBlockedBy": zod.unknown().exactOptional().describe('The resource\'s `senderBlockedBy` as read: taken and ignored'),
   "revision": zod.unknown().exactOptional().describe('The resource\'s `revision` as read: taken and ignored'),
   "oauthMetadata": zod.unknown().exactOptional().describe('The resource\'s `oauthMetadata` as read: taken and ignored'),
   "waitingDeliveries": zod.unknown().exactOptional().describe('The resource\'s `waitingDeliveries` as read: taken and ignored')
@@ -13642,18 +13786,28 @@ export const SiteUpdateTopicInput = zod.object({
 export type SiteUpdateTopicInput = zod.input<typeof SiteUpdateTopicInput>;
 export type SiteUpdateTopicInputOutput = zod.output<typeof SiteUpdateTopicInput>;
 
+export const SiteUpdateWarehouseFeedInput = zod.object({
+  "interval": SiteWarehouseFeedInterval
+});
+
+export type SiteUpdateWarehouseFeedInput = zod.input<typeof SiteUpdateWarehouseFeedInput>;
+export type SiteUpdateWarehouseFeedInputOutput = zod.output<typeof SiteUpdateWarehouseFeedInput>;
+
 export const SiteUpdateWebhookInput = zod.object({
   "url": zod.string().exactOptional().describe('Destination URL (absolute http or https)'),
   "eventTypes": zod.array(WebhookEventSelectionInput).exactOptional().describe('Event selections. An empty filter receives all ordinary live Workspace Events. Operational Events always require explicit selection.'),
-  "enabled": zod.boolean().exactOptional().describe('Whether the endpoint receives deliveries'),
+  "enabled": zod.boolean().exactOptional().describe('Whether the endpoint receives deliveries. Those queued before it is turned off wait, and go out once it is turned on, the oldest first, unless they are more than 72 hours old. Events that happen while it is off are not sent later.'),
+  "excludedApiTokenIds": zod.array(EntityId).exactOptional().describe('The API tokens whose changes the endpoint leaves out, by id: an Event a request with one of them publishes is not sent here, whatever the Event selections. What the app does later in answer, such as an Action of a Rule or a Step of an Automation, and what a background job finishes is sent. What the change does at once is part of it: an Enrollment that an opt-out ends is not sent. The list replaces the current one, and an empty list leaves nothing out. A token added is an API token of this Workspace that is not revoked: not a Personal token, an Agent connection or an Organization token. A revoked one already in the list may stay.'),
   "id": zod.unknown().exactOptional().describe('The resource\'s `id` as read: taken and ignored'),
   "secret": zod.unknown().exactOptional().describe('The resource\'s `secret` as read: taken and ignored'),
   "disabledAt": zod.unknown().exactOptional().describe('The resource\'s `disabledAt` as read: taken and ignored'),
   "disabledReason": zod.unknown().exactOptional().describe('The resource\'s `disabledReason` as read: taken and ignored'),
   "failure": zod.unknown().exactOptional().describe('The resource\'s `failure` as read: taken and ignored'),
+  "pausedUntil": zod.unknown().exactOptional().describe('The resource\'s `pausedUntil` as read: taken and ignored'),
   "revision": zod.unknown().exactOptional().describe('The resource\'s `revision` as read: taken and ignored'),
   "createdAt": zod.unknown().exactOptional().describe('The resource\'s `createdAt` as read: taken and ignored'),
-  "updatedAt": zod.unknown().exactOptional().describe('The resource\'s `updatedAt` as read: taken and ignored')
+  "updatedAt": zod.unknown().exactOptional().describe('The resource\'s `updatedAt` as read: taken and ignored'),
+  "waitingDeliveries": zod.unknown().exactOptional().describe('The resource\'s `waitingDeliveries` as read: taken and ignored')
 }).describe('Request body for updating a webhook from the console: the /api body without its `revision`, which a console write never names (ADR 0205)');
 
 export type SiteUpdateWebhookInput = zod.input<typeof SiteUpdateWebhookInput>;
@@ -13791,6 +13945,58 @@ export const SiteVerifyEmailResult = zod.object({
 export type SiteVerifyEmailResult = zod.input<typeof SiteVerifyEmailResult>;
 export type SiteVerifyEmailResultOutput = zod.output<typeof SiteVerifyEmailResult>;
 
+export const SiteWarehouseFeedState = zod.enum(['running', 'paused']).describe('Whether a Warehouse feed loads: `paused` when a Member paused it, and while its Connection is paused.');
+
+export type SiteWarehouseFeedState = zod.input<typeof SiteWarehouseFeedState>;
+export type SiteWarehouseFeedStateOutput = zod.output<typeof SiteWarehouseFeedState>;
+
+export const SiteWarehouseFeedLoadState = zod.enum(['first', 'following', 'again']).describe('How far a table has come: `first` until the whole history is in it, then `following`. `again` while the whole history is loaded into a new table beside it, which takes its place once it is full. One that was dropped is absent until then.');
+
+export type SiteWarehouseFeedLoadState = zod.input<typeof SiteWarehouseFeedLoadState>;
+export type SiteWarehouseFeedLoadStateOutput = zod.output<typeof SiteWarehouseFeedLoadState>;
+
+export const SiteWarehouseFeedStartOverReason = zod.enum(['stood_still', 'database_moved', 'table_missing', 'by_hand']).describe('Why a table is loaded anew: it stood still for longer than deletions are remembered, the Instance\'s own database was moved to another server or restored from a backup, the table was dropped from the customer\'s database, or a Member asked for it.');
+
+export type SiteWarehouseFeedStartOverReason = zod.input<typeof SiteWarehouseFeedStartOverReason>;
+export type SiteWarehouseFeedStartOverReasonOutput = zod.output<typeof SiteWarehouseFeedStartOverReason>;
+
+export const SyncRunErrorCode = zod.enum(['authorization_rejected', 'permission_denied', 'setup_required', 'settings_rejected', 'foreign_tables', 'records_rejected', 'stream_unsupported', 'service_unavailable', 'request_refused']).describe('Why a read of a Sync run failed, from the app\'s own closed set.');
+
+export type SyncRunErrorCode = zod.input<typeof SyncRunErrorCode>;
+export type SyncRunErrorCodeOutput = zod.output<typeof SyncRunErrorCode>;
+
+export const SiteWarehouseFeedTable = zod.object({
+  "name": SiteWarehouseFeedTableName,
+  "state": SiteWarehouseFeedLoadState,
+  "startOverReason": zod.union([SiteWarehouseFeedStartOverReason,zod.null()]).describe('Why everything is loaded again; null unless the state is `again`.'),
+  "rowsSent": zod.union([zod.int(),zod.null()]).describe('How many rows went so far while the whole history is loaded; null for a table that follows.'),
+  "lastLoadedAt": zod.union([Timestamp,zod.null()]).describe('The table has everything written up to this time; null until the first load ends.'),
+  "nextLoadAt": zod.union([Timestamp,zod.null()]).describe('When the load of the interval goes on or the next one starts, or a failed one is tried again; null for a table that stopped. A load a Member asked for does not move it.'),
+  "awaitsAnswerUntil": zod.union([Timestamp,zod.null()]).describe('By when the call to the database that has gone unanswered for over a minute is given up, so that the next one starts; null while there is none. That of a process that was killed is one too.'),
+  "error": zod.union([SyncRunErrorCode,zod.null()]).describe('Why the last load failed; null once one succeeds. It is tried again after a pause that grows with the failures in a row, up to the interval of the feed.'),
+  "stoppedAt": zod.union([Timestamp,zod.null()]).describe('When the loads stopped at a failure no other try mends, such as a refused password or a missing right; null while they go on. They go on once the Connection is authorized again.')
+}).describe('One table of a Warehouse feed. Each is loaded on its own, so one that fails does not stop the others.');
+
+export type SiteWarehouseFeedTable = zod.input<typeof SiteWarehouseFeedTable>;
+export type SiteWarehouseFeedTableOutput = zod.output<typeof SiteWarehouseFeedTable>;
+
+export const SiteWarehouseFeedSettings = zod.object({
+  "state": SiteWarehouseFeedState,
+  "loading": zod.boolean().describe('Whether a load is under way, about to start or put off for a while.'),
+  "interval": SiteWarehouseFeedInterval,
+  "tables": zod.array(SiteWarehouseFeedTable)
+}).describe('A Warehouse feed that is turned on (ADR 0417).');
+
+export type SiteWarehouseFeedSettings = zod.input<typeof SiteWarehouseFeedSettings>;
+export type SiteWarehouseFeedSettingsOutput = zod.output<typeof SiteWarehouseFeedSettings>;
+
+export const SiteWarehouseFeed = zod.object({
+  "feed": zod.union([SiteWarehouseFeedSettings,zod.null()]).describe('Null while the feed is not turned on.')
+}).describe('The Warehouse feed of a Connection: the Workspace\'s data kept up to date in the customer\'s own database.');
+
+export type SiteWarehouseFeed = zod.input<typeof SiteWarehouseFeed>;
+export type SiteWarehouseFeedOutput = zod.output<typeof SiteWarehouseFeed>;
+
 export const WebhookAttemptOutcome = zod.enum(['delivered', 'failed']).describe('Whether an attempt reached the receiver\'s 2xx answer.');
 
 export type WebhookAttemptOutcome = zod.input<typeof WebhookAttemptOutcome>;
@@ -13801,7 +14007,7 @@ export const WebhookAttemptOrigin = zod.enum(['schedule', 'redelivery', 'test'])
 export type WebhookAttemptOrigin = zod.input<typeof WebhookAttemptOrigin>;
 export type WebhookAttemptOriginOutput = zod.output<typeof WebhookAttemptOrigin>;
 
-export const WebhookErrorKind = zod.enum(['timeout', 'blocked_address', 'http_status', 'dns', 'connection_refused', 'connection_reset', 'tls', 'protocol', 'network']).describe('Why a delivery to a webhook endpoint failed. A closed set: `timeout` (no answer in\ntime), `blocked_address` (the URL names an address this instance does not permit),\n`http_status` (a non-2xx answer, see `status`), `dns` (the host name did not resolve),\n`connection_refused` (nothing accepts connections on the port), `connection_reset` (the\nconnection was reset or closed before an answer), `tls` (the handshake failed or the\ncertificate was not accepted), `protocol` (the answer is not HTTP) and `network` (any\nother transport failure).');
+export const WebhookErrorKind = zod.enum(['timeout', 'blocked_address', 'http_status', 'dns', 'connection_refused', 'connection_reset', 'tls', 'protocol', 'network', 'expired']).describe('Why a delivery to a webhook endpoint failed. A closed set: `timeout` (no answer in\ntime), `blocked_address` (the URL names an address this instance does not permit),\n`http_status` (a non-2xx answer, see `status`), `dns` (the host name did not resolve),\n`connection_refused` (nothing accepts connections on the port), `connection_reset` (the\nconnection was reset or closed before an answer), `tls` (the handshake failed or the\ncertificate was not accepted), `protocol` (the answer is not HTTP), `network` (any\nother transport failure) and `expired` (no request was made: the delivery had waited for\n72 hours, for example while its endpoint was disabled, and was given up; it can be\nredelivered).');
 
 export type WebhookErrorKind = zod.input<typeof WebhookErrorKind>;
 export type WebhookErrorKindOutput = zod.output<typeof WebhookErrorKind>;
@@ -13847,12 +14053,15 @@ export const SiteWebhookEndpointResource = zod.object({
   "secret": zod.string().describe('HMAC signing secret (receivers verify the webhook-id, webhook-timestamp and webhook-signature headers, the Standard Webhooks scheme)'),
   "eventTypes": zod.array(WebhookEventSelection).describe('Event selections. An empty filter receives all ordinary live Workspace Events. Operational Events always require explicit selection.'),
   "enabled": zod.boolean().describe('Whether the endpoint receives deliveries: true while it has no `disabledAt`'),
+  "excludedApiTokenIds": zod.array(EntityId).describe('The API tokens whose changes the endpoint leaves out, by id: an Event a request with one of them publishes is not sent here, whatever the Event selections. What the app does later in answer, such as an Action of a Rule or a Step of an Automation, and what a background job finishes is sent. What the change does at once is part of it: an Enrollment that an opt-out ends is not sent. Empty when it leaves nothing out. A revoked token stays in the list until it is taken out.'),
   "disabledAt": Timestamp.exactOptional().describe('When the endpoint was turned off; absent while it is enabled'),
   "disabledReason": WebhookDisabledReason.exactOptional().describe('Why the endpoint is off; present exactly when `disabledAt` is'),
   "failure": WebhookFailure.exactOptional().describe('Present while deliveries are failing; cleared by the next 2xx'),
+  "pausedUntil": zod.union([Timestamp,zod.null()]).describe('Until when the receiver is paused: it answered a delivery with `429`, or `503` with `Retry-After`, so queued deliveries wait until then. `null` with no pause, or once the time has passed. Disabling and enabling the endpoint, or changing its URL, ends the pause'),
   "revision": Revision.describe('The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205)'),
   "createdAt": Timestamp.describe('Creation timestamp'),
-  "updatedAt": Timestamp.describe('Last update timestamp')
+  "updatedAt": Timestamp.describe('Last update timestamp'),
+  "waitingDeliveries": zod.int().exactOptional().describe('How many deliveries wait: those that have not had their turn, and those a disabled endpoint\nkeeps. A retry after a failure is not counted. Set where the endpoint is answered on its own,\nabsent in a list (ADR 0418)')
 }).describe('Webhook endpoint resource used by the site UI');
 
 export type SiteWebhookEndpointResource = zod.input<typeof SiteWebhookEndpointResource>;
@@ -14178,7 +14387,7 @@ export const StreamImportProgress = zod.object({
   "created": zod.int().describe('Contacts created, or Events recorded.'),
   "updated": zod.int().describe('Contacts updated.'),
   "skipped": zod.int().describe('Records left out.'),
-  "processed": zod.int().describe('Order operations processed.')
+  "processed": zod.int().describe('Order operations processed, or the rows a Warehouse feed sent.')
 }).describe('What the run has applied up to its last committed page.');
 
 export type StreamImportProgress = zod.input<typeof StreamImportProgress>;
@@ -14201,7 +14410,7 @@ export const SuppressionOrigin = zod.enum(['manual', 'provider', 'imported']).de
 export type SuppressionOrigin = zod.input<typeof SuppressionOrigin>;
 export type SuppressionOriginOutput = zod.output<typeof SuppressionOrigin>;
 
-export const SyncRunKind = zod.enum(['import', 'reconciliation']).describe('What started a Sync run: a Member\'s import, or the schedule\'s reconciliation.');
+export const SyncRunKind = zod.enum(['import', 'reconciliation', 'warehouse_feed']).describe('What runs: a Member\'s import, the schedule\'s reconciliation, or a load of a Warehouse feed.');
 
 export type SyncRunKind = zod.input<typeof SyncRunKind>;
 export type SyncRunKindOutput = zod.output<typeof SyncRunKind>;
@@ -14210,11 +14419,6 @@ export const SyncRunState = zod.enum(['running', 'paused', 'succeeded', 'failed'
 
 export type SyncRunState = zod.input<typeof SyncRunState>;
 export type SyncRunStateOutput = zod.output<typeof SyncRunState>;
-
-export const SyncRunErrorCode = zod.enum(['authorization_rejected', 'permission_denied', 'setup_required', 'settings_rejected', 'records_rejected', 'stream_unsupported', 'service_unavailable', 'request_refused']).describe('Why a read of a Sync run failed, from the app\'s own closed set.');
-
-export type SyncRunErrorCode = zod.input<typeof SyncRunErrorCode>;
-export type SyncRunErrorCodeOutput = zod.output<typeof SyncRunErrorCode>;
 
 export const SyncRunAction = zod.enum(['retry', 'authorize', 'wait']).describe('What to do about a failure: try again, authorize the Connection again, or wait.');
 
@@ -14251,7 +14455,7 @@ export const SyncRun = zod.object({
   "counts": StreamImportProgress,
   "error": SyncRunError.exactOptional().describe('The last failed read: of a failed run, or of a running one that waits to try again.'),
   "lastSkipped": SyncRunSkippedRecord.exactOptional().describe('The last record the run could not take. The run skipped it and went on.')
-}).describe('One execution of an Import stream (ADR 0350), kept for 30 days after it finished.');
+}).describe('One execution of an Import stream (ADR 0350), or one load of a table of a Warehouse feed (ADR 0417), kept for 30 days after it finished.');
 
 export type SyncRun = zod.input<typeof SyncRun>;
 export type SyncRunOutput = zod.output<typeof SyncRun>;
@@ -14448,7 +14652,8 @@ export type UpdateTemplateInputOutput = zod.output<typeof UpdateTemplateInput>;
 export const UpdateWebhookInput = zod.object({
   "url": zod.string().exactOptional().describe('Destination URL (absolute http or https)'),
   "eventTypes": zod.array(WebhookEventSelectionInput).exactOptional().describe('Event selections. An empty filter receives all ordinary live Workspace Events. Operational Events always require explicit selection.'),
-  "enabled": zod.boolean().exactOptional().describe('Whether the endpoint receives deliveries')
+  "enabled": zod.boolean().exactOptional().describe('Whether the endpoint receives deliveries. Those queued before it is turned off wait, and go out once it is turned on, the oldest first, unless they are more than 72 hours old. Events that happen while it is off are not sent later.'),
+  "excludedApiTokenIds": zod.array(EntityId).exactOptional().describe('The API tokens whose changes the endpoint leaves out, by id: an Event a request with one of them publishes is not sent here, whatever the Event selections. What the app does later in answer, such as an Action of a Rule or a Step of an Automation, and what a background job finishes is sent. What the change does at once is part of it: an Enrollment that an opt-out ends is not sent. The list replaces the current one, and an empty list leaves nothing out. A token added is an API token of this Workspace that is not revoked: not a Personal token, an Agent connection or an Organization token. A revoked one already in the list may stay.')
 }).describe('Request body for updating a webhook endpoint');
 
 export type UpdateWebhookInput = zod.input<typeof UpdateWebhookInput>;
@@ -17021,6 +17226,18 @@ export const SiteConnectionsDeleteResponse = zod.void()
 
 
 /**
+ * List the Ad audiences of a Connection, of whatever Segments, for the Connection's page
+ */
+export const SiteAdAudiencesListOfConnectionParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "connectionId": EntityId
+})
+
+export const SiteAdAudiencesListOfConnectionResponseItem = SiteConnectionAdAudience
+export const SiteAdAudiencesListOfConnectionResponse = zod.array(SiteAdAudiencesListOfConnectionResponseItem)
+
+
+/**
  * Revoke the Provider authorization for a Connection after releasing its live subscription.
  */
 export const SiteConnectionsDeleteAuthorizationParams = zod.object({
@@ -17277,6 +17494,139 @@ export const SiteConnectionsPutTopicSubscriptionParams = zod.object({
 export const SiteConnectionsPutTopicSubscriptionBody = SiteTopicSubscriptionChange
 
 export const SiteConnectionsPutTopicSubscriptionResponse = SiteTopicSubscription
+
+
+/**
+ * The state of the Connection's Warehouse feed, for any Member
+ */
+export const SiteWarehouseFeedsGetParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "connectionId": EntityId
+})
+
+export const SiteWarehouseFeedsGetResponse = SiteWarehouseFeed
+
+
+/**
+ * Change how often the tables are loaded.
+ */
+export const SiteWarehouseFeedsUpdateParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "connectionId": EntityId
+})
+
+export const SiteWarehouseFeedsUpdateBody = SiteUpdateWarehouseFeedInput
+
+export const SiteWarehouseFeedsUpdateResponse = SiteWarehouseFeed
+
+
+/**
+ * Load what changed now, beside the interval, which stays as it is. A load under way is
+ * followed by another. Refused while the feed or its Connection is paused.
+ */
+export const SiteWarehouseFeedsLoadParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "connectionId": EntityId
+})
+
+export const SiteWarehouseFeedsLoadResponse = SiteWarehouseFeed
+
+
+/**
+ * Load nothing until resumed. The call under way is carried out, and the position is kept. Pausing a
+ * paused feed changes nothing.
+ */
+export const SiteWarehouseFeedsPauseParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "connectionId": EntityId
+})
+
+export const SiteWarehouseFeedsPauseResponse = SiteWarehouseFeed
+
+
+/**
+ * Go on from where the paused feed was, with nothing left out. Resuming one that runs changes nothing.
+ * Refused while its Connection is paused.
+ */
+export const SiteWarehouseFeedsResumeParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "connectionId": EntityId
+})
+
+export const SiteWarehouseFeedsResumeResponse = SiteWarehouseFeed
+
+
+/**
+ * Load every table of the feed again from the start. Each goes into a new table beside the present one, which
+ * stays readable until the new one is full and takes its place. The database needs room for both. Refused while the feed or its
+ * Connection is paused.
+ */
+export const SiteWarehouseFeedsStartOverParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "connectionId": EntityId
+})
+
+export const SiteWarehouseFeedsStartOverResponse = SiteWarehouseFeed
+
+
+/**
+ * List the Sync runs of one table of the feed, newest first: its loads of the last 30 days, for any Member
+ */
+export const SiteWarehouseFeedsListSyncRunsParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "connectionId": EntityId
+})
+
+export const siteWarehouseFeedsListSyncRunsQueryPageDefault = 1;
+export const siteWarehouseFeedsListSyncRunsQueryPageMin = 1;
+
+export const siteWarehouseFeedsListSyncRunsQueryPageSizeDefault = 25;
+export const siteWarehouseFeedsListSyncRunsQueryPageSizeMin = 1;
+export const siteWarehouseFeedsListSyncRunsQueryPageSizeMax = 100;
+
+
+
+export const SiteWarehouseFeedsListSyncRunsQueryParams = zod.object({
+  "table": SiteWarehouseFeedTableName,
+  "page": zod.int().min(siteWarehouseFeedsListSyncRunsQueryPageMin).default(siteWarehouseFeedsListSyncRunsQueryPageDefault).describe('Page number (1-based)'),
+  "pageSize": zod.int().min(siteWarehouseFeedsListSyncRunsQueryPageSizeMin).max(siteWarehouseFeedsListSyncRunsQueryPageSizeMax).default(siteWarehouseFeedsListSyncRunsQueryPageSizeDefault).describe('Page size')
+})
+
+export const SiteWarehouseFeedsListSyncRunsResponse = zod.object({
+  "items": zod.array(SyncRun).describe('List of items'),
+  "page": zod.int().describe('Page number (1-based)'),
+  "pageSize": zod.int().describe('Page size'),
+  "totalItems": zod.int().describe('Total number of elements'),
+  "totalPages": zod.int().describe('Total number of pages')
+}).describe('Paginated response')
+
+
+/**
+ * End the feed. Its tables stay in the customer's database as they are, and no Erasure reaches them
+ * any more.
+ */
+export const SiteWarehouseFeedsTurnOffParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "connectionId": EntityId
+})
+
+export const SiteWarehouseFeedsTurnOffResponse = SiteWarehouseFeed
+
+
+/**
+ * Turn the Warehouse feed on. The whole history goes first. The database is checked before: one that
+ * holds a table of the same name the feed did not make is refused and left as it is. A feed that was
+ * turned off loads everything once more into its own tables, without what was deleted here meanwhile. After
+ * about a month that is no longer known, and it starts over in new ones, which needs room for a second copy.
+ */
+export const SiteWarehouseFeedsTurnOnParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "connectionId": EntityId
+})
+
+export const SiteWarehouseFeedsTurnOnBody = SiteTurnOnWarehouseFeedInput
+
+export const SiteWarehouseFeedsTurnOnResponse = SiteWarehouseFeed
 
 
 /**
@@ -18007,7 +18357,7 @@ export const SiteCustomFieldsUnreadCountResponse = CustomFieldUnreadCount
 
 
 /**
- * Read the summaries of configured services in the Workspace.
+ * Read the summaries of the outside services in use in the Workspace: every one that sends no messages, whatever else it does, and an account whose Provider the catalog no longer lists and which has no sender (ADR 0422).
  */
 export const SiteDataSourcesListParams = zod.object({
   "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
@@ -18485,7 +18835,7 @@ export const SiteIntegrationsDeleteResponse = zod.void()
 
 
 /**
- * Save the integration's Connection and sender settings. A provider that refused a send holds the integration until its settings work again. The Connection must support the same kind of sender. A deleted integration answers 404. Owners and admins only.
+ * Save the integration's Connection and sender settings. A provider that refused a send holds the integration until its settings work again. The Connection must support the same kind of sender. Naming another Connection moves the sender there, which a paused Connection refuses with 409; a save that keeps the sender on its Connection is accepted, also while that Connection is paused. A deleted integration answers 404. Owners and admins only.
  */
 export const SiteIntegrationsSaveCredentialsParams = zod.object({
   "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
@@ -18933,7 +19283,10 @@ export const SiteOnsiteFormsListQueryParams = zod.object({
   "page": zod.int().min(siteOnsiteFormsListQueryPageMin).default(siteOnsiteFormsListQueryPageDefault).describe('Page number (1-based)'),
   "pageSize": zod.int().min(siteOnsiteFormsListQueryPageSizeMin).max(siteOnsiteFormsListQueryPageSizeMax).default(siteOnsiteFormsListQueryPageSizeDefault).describe('Page size'),
   "archived": zod.boolean().exactOptional().describe('true lists the archived resources instead of the kept ones; the default hides them'),
-  "search": zod.string().exactOptional().describe('Text contained in the name or identifying text of a record')
+  "search": zod.string().exactOptional().describe('Text contained in the name or identifying text of a record'),
+  "purpose": zod.array(SiteOnsiteFormPurpose).exactOptional().describe('Keeps the forms with one of these purposes; every form when absent.'),
+  "sort": SiteOnsiteFormsSort.exactOptional().describe('What the list is ordered by; the default is the id, the newest first.'),
+  "direction": SortDirection.exactOptional().describe('The direction of the order by priority; the default is desc, the high ones first.')
 })
 
 export const SiteOnsiteFormsListResponse = zod.object({
@@ -20565,7 +20918,7 @@ export const SiteWebhookAttemptsListResponse = zod.object({
 
 
 /**
- * Send a kept delivery again, delivered or given up, with the same body and `webhook-id`. One attempt, with no retry schedule: it appears in the attempt list once made. A disabled endpoint answers 409 (`webhook_endpoint_disabled`); a delivery no longer kept answers 404. Owners and admins only.
+ * Send a kept delivery again, delivered or given up, with the same body and `webhook-id`. One attempt, with no retry schedule: it appears in the attempt list once made. A paused receiver (the endpoint's `pausedUntil`) delays it: it is sent when the pause ends, before the deliveries that wait, and one still held 72 hours after the request is given up, with the refusal as its attempt. A disabled endpoint answers 409 (`webhook_endpoint_disabled`); a delivery no longer kept answers 404. Owners and admins only.
  */
 export const SiteWebhookRedeliveriesCreateParams = zod.object({
   "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),

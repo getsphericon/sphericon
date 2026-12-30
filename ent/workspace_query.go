@@ -122,9 +122,12 @@ import (
 	"github.com/getsphericon/sphericon/ent/usage"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/visitor"
+	"github.com/getsphericon/sphericon/ent/warehousefeed"
+	"github.com/getsphericon/sphericon/ent/warehousefeedtable"
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
+	"github.com/getsphericon/sphericon/ent/webhookendpointexcludedtoken"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/ent/whatsappuserkey"
 	"github.com/getsphericon/sphericon/ent/workspace"
@@ -249,10 +252,13 @@ type WorkspaceQuery struct {
 	withConnectionSyncRuns             *ConnectionSyncRunQuery
 	withConnectionTopicSubscriptions   *ConnectionTopicSubscriptionQuery
 	withAdAudiences                    *AdAudienceQuery
+	withWarehouseFeeds                 *WarehouseFeedQuery
+	withWarehouseFeedTables            *WarehouseFeedTableQuery
 	withSendingDomainEnvelopes         *SendingDomainEnvelopeQuery
 	withWebhookAttempts                *WebhookAttemptQuery
 	withWebhookDeliveries              *WebhookDeliveryQuery
 	withWebhookEndpointHealths         *WebhookEndpointHealthQuery
+	withWebhookEndpointExcludedTokens  *WebhookEndpointExcludedTokenQuery
 	withStanding                       *WorkspaceStandingQuery
 	withConsentStater                  *UserQuery
 	modifiers                          []func(*sql.Selector)
@@ -2712,6 +2718,50 @@ func (_q *WorkspaceQuery) QueryAdAudiences() *AdAudienceQuery {
 	return query
 }
 
+// QueryWarehouseFeeds chains the current query on the "warehouse_feeds" edge.
+func (_q *WorkspaceQuery) QueryWarehouseFeeds() *WarehouseFeedQuery {
+	query := (&WarehouseFeedClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(warehousefeed.Table, warehousefeed.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.WarehouseFeedsTable, workspace.WarehouseFeedsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryWarehouseFeedTables chains the current query on the "warehouse_feed_tables" edge.
+func (_q *WorkspaceQuery) QueryWarehouseFeedTables() *WarehouseFeedTableQuery {
+	query := (&WarehouseFeedTableClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(warehousefeedtable.Table, warehousefeedtable.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.WarehouseFeedTablesTable, workspace.WarehouseFeedTablesColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
 // QuerySendingDomainEnvelopes chains the current query on the "sending_domain_envelopes" edge.
 func (_q *WorkspaceQuery) QuerySendingDomainEnvelopes() *SendingDomainEnvelopeQuery {
 	query := (&SendingDomainEnvelopeClient{config: _q.config}).Query()
@@ -2793,6 +2843,28 @@ func (_q *WorkspaceQuery) QueryWebhookEndpointHealths() *WebhookEndpointHealthQu
 			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
 			sqlgraph.To(webhookendpointhealth.Table, webhookendpointhealth.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, workspace.WebhookEndpointHealthsTable, workspace.WebhookEndpointHealthsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryWebhookEndpointExcludedTokens chains the current query on the "webhook_endpoint_excluded_tokens" edge.
+func (_q *WorkspaceQuery) QueryWebhookEndpointExcludedTokens() *WebhookEndpointExcludedTokenQuery {
+	query := (&WebhookEndpointExcludedTokenClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(webhookendpointexcludedtoken.Table, webhookendpointexcludedtoken.WorkspaceColumn),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.WebhookEndpointExcludedTokensTable, workspace.WebhookEndpointExcludedTokensColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -3146,10 +3218,13 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 		withConnectionSyncRuns:             _q.withConnectionSyncRuns.Clone(),
 		withConnectionTopicSubscriptions:   _q.withConnectionTopicSubscriptions.Clone(),
 		withAdAudiences:                    _q.withAdAudiences.Clone(),
+		withWarehouseFeeds:                 _q.withWarehouseFeeds.Clone(),
+		withWarehouseFeedTables:            _q.withWarehouseFeedTables.Clone(),
 		withSendingDomainEnvelopes:         _q.withSendingDomainEnvelopes.Clone(),
 		withWebhookAttempts:                _q.withWebhookAttempts.Clone(),
 		withWebhookDeliveries:              _q.withWebhookDeliveries.Clone(),
 		withWebhookEndpointHealths:         _q.withWebhookEndpointHealths.Clone(),
+		withWebhookEndpointExcludedTokens:  _q.withWebhookEndpointExcludedTokens.Clone(),
 		withStanding:                       _q.withStanding.Clone(),
 		withConsentStater:                  _q.withConsentStater.Clone(),
 		// clone intermediate query.
@@ -4369,6 +4444,28 @@ func (_q *WorkspaceQuery) WithAdAudiences(opts ...func(*AdAudienceQuery)) *Works
 	return _q
 }
 
+// WithWarehouseFeeds tells the query-builder to eager-load the nodes that are connected to
+// the "warehouse_feeds" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithWarehouseFeeds(opts ...func(*WarehouseFeedQuery)) *WorkspaceQuery {
+	query := (&WarehouseFeedClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withWarehouseFeeds = query
+	return _q
+}
+
+// WithWarehouseFeedTables tells the query-builder to eager-load the nodes that are connected to
+// the "warehouse_feed_tables" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithWarehouseFeedTables(opts ...func(*WarehouseFeedTableQuery)) *WorkspaceQuery {
+	query := (&WarehouseFeedTableClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withWarehouseFeedTables = query
+	return _q
+}
+
 // WithSendingDomainEnvelopes tells the query-builder to eager-load the nodes that are connected to
 // the "sending_domain_envelopes" edge. The optional arguments are used to configure the query builder of the edge.
 func (_q *WorkspaceQuery) WithSendingDomainEnvelopes(opts ...func(*SendingDomainEnvelopeQuery)) *WorkspaceQuery {
@@ -4410,6 +4507,17 @@ func (_q *WorkspaceQuery) WithWebhookEndpointHealths(opts ...func(*WebhookEndpoi
 		opt(query)
 	}
 	_q.withWebhookEndpointHealths = query
+	return _q
+}
+
+// WithWebhookEndpointExcludedTokens tells the query-builder to eager-load the nodes that are connected to
+// the "webhook_endpoint_excluded_tokens" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithWebhookEndpointExcludedTokens(opts ...func(*WebhookEndpointExcludedTokenQuery)) *WorkspaceQuery {
+	query := (&WebhookEndpointExcludedTokenClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withWebhookEndpointExcludedTokens = query
 	return _q
 }
 
@@ -4513,7 +4621,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 	var (
 		nodes       = []*Workspace{}
 		_spec       = _q.querySpec()
-		loadedTypes = [116]bool{
+		loadedTypes = [119]bool{
 			_q.withOrganization != nil,
 			_q.withContacts != nil,
 			_q.withCustomFields != nil,
@@ -4624,10 +4732,13 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			_q.withConnectionSyncRuns != nil,
 			_q.withConnectionTopicSubscriptions != nil,
 			_q.withAdAudiences != nil,
+			_q.withWarehouseFeeds != nil,
+			_q.withWarehouseFeedTables != nil,
 			_q.withSendingDomainEnvelopes != nil,
 			_q.withWebhookAttempts != nil,
 			_q.withWebhookDeliveries != nil,
 			_q.withWebhookEndpointHealths != nil,
+			_q.withWebhookEndpointExcludedTokens != nil,
 			_q.withStanding != nil,
 			_q.withConsentStater != nil,
 		}
@@ -5493,6 +5604,22 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			return nil, err
 		}
 	}
+	if query := _q.withWarehouseFeeds; query != nil {
+		if err := _q.loadWarehouseFeeds(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.WarehouseFeeds = []*WarehouseFeed{} },
+			func(n *Workspace, e *WarehouseFeed) { n.Edges.WarehouseFeeds = append(n.Edges.WarehouseFeeds, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withWarehouseFeedTables; query != nil {
+		if err := _q.loadWarehouseFeedTables(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.WarehouseFeedTables = []*WarehouseFeedTable{} },
+			func(n *Workspace, e *WarehouseFeedTable) {
+				n.Edges.WarehouseFeedTables = append(n.Edges.WarehouseFeedTables, e)
+			}); err != nil {
+			return nil, err
+		}
+	}
 	if query := _q.withSendingDomainEnvelopes; query != nil {
 		if err := _q.loadSendingDomainEnvelopes(ctx, query, nodes,
 			func(n *Workspace) { n.Edges.SendingDomainEnvelopes = []*SendingDomainEnvelope{} },
@@ -5523,6 +5650,15 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			func(n *Workspace) { n.Edges.WebhookEndpointHealths = []*WebhookEndpointHealth{} },
 			func(n *Workspace, e *WebhookEndpointHealth) {
 				n.Edges.WebhookEndpointHealths = append(n.Edges.WebhookEndpointHealths, e)
+			}); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withWebhookEndpointExcludedTokens; query != nil {
+		if err := _q.loadWebhookEndpointExcludedTokens(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.WebhookEndpointExcludedTokens = []*WebhookEndpointExcludedToken{} },
+			func(n *Workspace, e *WebhookEndpointExcludedToken) {
+				n.Edges.WebhookEndpointExcludedTokens = append(n.Edges.WebhookEndpointExcludedTokens, e)
 			}); err != nil {
 			return nil, err
 		}
@@ -8849,6 +8985,66 @@ func (_q *WorkspaceQuery) loadAdAudiences(ctx context.Context, query *AdAudience
 	}
 	return nil
 }
+func (_q *WorkspaceQuery) loadWarehouseFeeds(ctx context.Context, query *WarehouseFeedQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *WarehouseFeed)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(warehousefeed.FieldWorkspaceID)
+	}
+	query.Where(predicate.WarehouseFeed(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.WarehouseFeedsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *WorkspaceQuery) loadWarehouseFeedTables(ctx context.Context, query *WarehouseFeedTableQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *WarehouseFeedTable)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(warehousefeedtable.FieldWorkspaceID)
+	}
+	query.Where(predicate.WarehouseFeedTable(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.WarehouseFeedTablesColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
 func (_q *WorkspaceQuery) loadSendingDomainEnvelopes(ctx context.Context, query *SendingDomainEnvelopeQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *SendingDomainEnvelope)) error {
 	fks := make([]driver.Value, 0, len(nodes))
 	nodeids := make(map[int64]*Workspace)
@@ -8964,6 +9160,36 @@ func (_q *WorkspaceQuery) loadWebhookEndpointHealths(ctx context.Context, query 
 		node, ok := nodeids[fk]
 		if !ok {
 			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *WorkspaceQuery) loadWebhookEndpointExcludedTokens(ctx context.Context, query *WebhookEndpointExcludedTokenQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *WebhookEndpointExcludedToken)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(webhookendpointexcludedtoken.FieldWorkspaceID)
+	}
+	query.Where(predicate.WebhookEndpointExcludedToken(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.WebhookEndpointExcludedTokensColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n)
 		}
 		assign(node, n)
 	}

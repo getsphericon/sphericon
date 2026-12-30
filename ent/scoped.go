@@ -121,9 +121,12 @@ import (
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/ent/usage"
 	"github.com/getsphericon/sphericon/ent/visitor"
+	"github.com/getsphericon/sphericon/ent/warehousefeed"
+	"github.com/getsphericon/sphericon/ent/warehousefeedtable"
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
+	"github.com/getsphericon/sphericon/ent/webhookendpointexcludedtoken"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/ent/whatsappuserkey"
 	"github.com/getsphericon/sphericon/ent/workspaceresult"
@@ -181,9 +184,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
 	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
+	"github.com/getsphericon/sphericon/internal/vocabulary/warehousefeedstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookwait"
 	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappmessage"
 	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappobservation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/zonejudgment"
@@ -448,6 +453,10 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"ad_audiences", "connection_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"ad_audiences", "connection_id"}]["Connection"] = edgeRef{edge: "ad_audiences", entity: "AdAudience"}
+	if serves[column{"warehouse_feeds", "connection_id"}] == nil {
+		serves[column{"warehouse_feeds", "connection_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"warehouse_feeds", "connection_id"}]["Connection"] = edgeRef{edge: "warehouse_feed", entity: "WarehouseFeed"}
 	if serves[column{"connection_provider_state", "connection_id"}] == nil {
 		serves[column{"connection_provider_state", "connection_id"}] = map[string]edgeRef{}
 	}
@@ -1000,6 +1009,18 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"visitors", "contact_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"visitors", "contact_id"}]["Visitor"] = edgeRef{edge: "contact", entity: "Contact"}
+	if serves[column{"warehouse_feeds", "connection_id"}] == nil {
+		serves[column{"warehouse_feeds", "connection_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"warehouse_feeds", "connection_id"}]["WarehouseFeed"] = edgeRef{edge: "connection", entity: "Connection"}
+	if serves[column{"warehouse_feed_tables", "feed_id"}] == nil {
+		serves[column{"warehouse_feed_tables", "feed_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"warehouse_feed_tables", "feed_id"}]["WarehouseFeed"] = edgeRef{edge: "tables", entity: "WarehouseFeedTable"}
+	if serves[column{"warehouse_feed_tables", "feed_id"}] == nil {
+		serves[column{"warehouse_feed_tables", "feed_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"warehouse_feed_tables", "feed_id"}]["WarehouseFeedTable"] = edgeRef{edge: "feed", entity: "WarehouseFeed"}
 	if serves[column{"webhook_attempt", "webhook_endpoint_id"}] == nil {
 		serves[column{"webhook_attempt", "webhook_endpoint_id"}] = map[string]edgeRef{}
 	}
@@ -1024,6 +1045,14 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"webhook_endpoint_health", "webhook_endpoint_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"webhook_endpoint_health", "webhook_endpoint_id"}]["WebhookEndpoint"] = edgeRef{edge: "health", entity: "WebhookEndpointHealth"}
+	if serves[column{"webhook_endpoint_excluded_tokens", "webhook_endpoint_id"}] == nil {
+		serves[column{"webhook_endpoint_excluded_tokens", "webhook_endpoint_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"webhook_endpoint_excluded_tokens", "webhook_endpoint_id"}]["WebhookEndpointExcludedToken"] = edgeRef{edge: "webhook_endpoint", entity: "WebhookEndpoint"}
+	if serves[column{"webhook_endpoint_excluded_tokens", "api_token_id"}] == nil {
+		serves[column{"webhook_endpoint_excluded_tokens", "api_token_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"webhook_endpoint_excluded_tokens", "api_token_id"}]["WebhookEndpointExcludedToken"] = edgeRef{edge: "api_token", entity: "APIToken"}
 	if serves[column{"webhook_endpoint_health", "webhook_endpoint_id"}] == nil {
 		serves[column{"webhook_endpoint_health", "webhook_endpoint_id"}] = map[string]edgeRef{}
 	}
@@ -10309,6 +10338,68 @@ func (x *AutomationRunScopedCreate) SetNillableDeferralCause(v *deferralcause.Ca
 
 const RoleOf_AutomationRunScopedCreate_SetNillableDeferralCause = RoleStep
 
+// SetQueueAt sets the "queue_at" field.
+func (x *AutomationRunScopedCreate) SetQueueAt(v time.Time) *AutomationRunScopedCreate {
+	x.set = append(x.set, func(b *AutomationRunCreate) { b.SetQueueAt(v) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedCreate_SetQueueAt = RoleStep
+
+// SetNillableQueueAt sets the "queue_at" field if the given value is not nil.
+func (x *AutomationRunScopedCreate) SetNillableQueueAt(v *time.Time) *AutomationRunScopedCreate {
+	if v != nil {
+		x.SetQueueAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationRunScopedCreate_SetNillableQueueAt = RoleStep
+
+// SetQueueChannel sets the "queue_channel" field.
+func (x *AutomationRunScopedCreate) SetQueueChannel(v channels.Channel) *AutomationRunScopedCreate {
+	x.set = append(x.set, func(b *AutomationRunCreate) { b.SetQueueChannel(v) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedCreate_SetQueueChannel = RoleStep
+
+// SetNillableQueueChannel sets the "queue_channel" field if the given value is not nil.
+func (x *AutomationRunScopedCreate) SetNillableQueueChannel(v *channels.Channel) *AutomationRunScopedCreate {
+	if v != nil {
+		x.SetQueueChannel(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationRunScopedCreate_SetNillableQueueChannel = RoleStep
+
+// SetQueueIntegrationID sets the "queue_integration_id" field.
+func (x *AutomationRunScopedCreate) SetQueueIntegrationID(v int64) *AutomationRunScopedCreate {
+	x.set = append(x.set, func(b *AutomationRunCreate) { b.SetQueueIntegrationID(v) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedCreate_SetQueueIntegrationID = RoleStep
+
+// SetNillableQueueIntegrationID sets the "queue_integration_id" field if the given value is not nil.
+func (x *AutomationRunScopedCreate) SetNillableQueueIntegrationID(v *int64) *AutomationRunScopedCreate {
+	if v != nil {
+		x.SetQueueIntegrationID(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationRunScopedCreate_SetNillableQueueIntegrationID = RoleStep
+
+// SetQueueChain sets the "queue_chain" field.
+func (x *AutomationRunScopedCreate) SetQueueChain(v json.RawMessage) *AutomationRunScopedCreate {
+	x.set = append(x.set, func(b *AutomationRunCreate) { b.SetQueueChain(v) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedCreate_SetQueueChain = RoleStep
+
 // SetFailureKind sets the "failure_kind" field.
 func (x *AutomationRunScopedCreate) SetFailureKind(v runstate.FailureKind) *AutomationRunScopedCreate {
 	x.set = append(x.set, func(b *AutomationRunCreate) { b.SetFailureKind(v) })
@@ -10791,6 +10882,110 @@ func (u *AutomationRunScopedUpsert) ClearDeferralCause() *AutomationRunScopedUps
 }
 
 const RoleOf_AutomationRunScopedUpsert_ClearDeferralCause = RoleStep
+
+// SetQueueAt sets the "queue_at" field.
+func (u *AutomationRunScopedUpsert) SetQueueAt(v time.Time) *AutomationRunScopedUpsert {
+	u.u.Set(automationrun.FieldQueueAt, v)
+	return u
+}
+
+const RoleOf_AutomationRunScopedUpsert_SetQueueAt = RoleStep
+
+// UpdateQueueAt sets the "queue_at" field to the value that was provided on create.
+func (u *AutomationRunScopedUpsert) UpdateQueueAt() *AutomationRunScopedUpsert {
+	u.u.SetExcluded(automationrun.FieldQueueAt)
+	return u
+}
+
+const RoleOf_AutomationRunScopedUpsert_UpdateQueueAt = RoleStep
+
+// ClearQueueAt clears the value of the "queue_at" field.
+func (u *AutomationRunScopedUpsert) ClearQueueAt() *AutomationRunScopedUpsert {
+	u.u.SetNull(automationrun.FieldQueueAt)
+	return u
+}
+
+const RoleOf_AutomationRunScopedUpsert_ClearQueueAt = RoleStep
+
+// SetQueueChannel sets the "queue_channel" field.
+func (u *AutomationRunScopedUpsert) SetQueueChannel(v channels.Channel) *AutomationRunScopedUpsert {
+	u.u.Set(automationrun.FieldQueueChannel, v)
+	return u
+}
+
+const RoleOf_AutomationRunScopedUpsert_SetQueueChannel = RoleStep
+
+// UpdateQueueChannel sets the "queue_channel" field to the value that was provided on create.
+func (u *AutomationRunScopedUpsert) UpdateQueueChannel() *AutomationRunScopedUpsert {
+	u.u.SetExcluded(automationrun.FieldQueueChannel)
+	return u
+}
+
+const RoleOf_AutomationRunScopedUpsert_UpdateQueueChannel = RoleStep
+
+// ClearQueueChannel clears the value of the "queue_channel" field.
+func (u *AutomationRunScopedUpsert) ClearQueueChannel() *AutomationRunScopedUpsert {
+	u.u.SetNull(automationrun.FieldQueueChannel)
+	return u
+}
+
+const RoleOf_AutomationRunScopedUpsert_ClearQueueChannel = RoleStep
+
+// SetQueueIntegrationID sets the "queue_integration_id" field.
+func (u *AutomationRunScopedUpsert) SetQueueIntegrationID(v int64) *AutomationRunScopedUpsert {
+	u.u.Set(automationrun.FieldQueueIntegrationID, v)
+	return u
+}
+
+const RoleOf_AutomationRunScopedUpsert_SetQueueIntegrationID = RoleStep
+
+// AddQueueIntegrationID adds v to the "queue_integration_id" field.
+func (u *AutomationRunScopedUpsert) AddQueueIntegrationID(v int64) *AutomationRunScopedUpsert {
+	u.u.Add(automationrun.FieldQueueIntegrationID, v)
+	return u
+}
+
+const RoleOf_AutomationRunScopedUpsert_AddQueueIntegrationID = RoleStep
+
+// UpdateQueueIntegrationID sets the "queue_integration_id" field to the value that was provided on create.
+func (u *AutomationRunScopedUpsert) UpdateQueueIntegrationID() *AutomationRunScopedUpsert {
+	u.u.SetExcluded(automationrun.FieldQueueIntegrationID)
+	return u
+}
+
+const RoleOf_AutomationRunScopedUpsert_UpdateQueueIntegrationID = RoleStep
+
+// ClearQueueIntegrationID clears the value of the "queue_integration_id" field.
+func (u *AutomationRunScopedUpsert) ClearQueueIntegrationID() *AutomationRunScopedUpsert {
+	u.u.SetNull(automationrun.FieldQueueIntegrationID)
+	return u
+}
+
+const RoleOf_AutomationRunScopedUpsert_ClearQueueIntegrationID = RoleStep
+
+// SetQueueChain sets the "queue_chain" field.
+func (u *AutomationRunScopedUpsert) SetQueueChain(v json.RawMessage) *AutomationRunScopedUpsert {
+	u.u.Set(automationrun.FieldQueueChain, v)
+	return u
+}
+
+const RoleOf_AutomationRunScopedUpsert_SetQueueChain = RoleStep
+
+// UpdateQueueChain sets the "queue_chain" field to the value that was provided on create.
+func (u *AutomationRunScopedUpsert) UpdateQueueChain() *AutomationRunScopedUpsert {
+	u.u.SetExcluded(automationrun.FieldQueueChain)
+	return u
+}
+
+const RoleOf_AutomationRunScopedUpsert_UpdateQueueChain = RoleStep
+
+// ClearQueueChain clears the value of the "queue_chain" field.
+func (u *AutomationRunScopedUpsert) ClearQueueChain() *AutomationRunScopedUpsert {
+	u.u.SetNull(automationrun.FieldQueueChain)
+	return u
+}
+
+const RoleOf_AutomationRunScopedUpsert_ClearQueueChain = RoleStep
 
 // SetFailureKind sets the "failure_kind" field.
 func (u *AutomationRunScopedUpsert) SetFailureKind(v runstate.FailureKind) *AutomationRunScopedUpsert {
@@ -11318,6 +11513,116 @@ func (x *AutomationRunScopedUpdateOne) ClearDeferralCause() *AutomationRunScoped
 }
 
 const RoleOf_AutomationRunScopedUpdateOne_ClearDeferralCause = RoleStep
+
+// SetQueueAt sets the "queue_at" field.
+func (x *AutomationRunScopedUpdateOne) SetQueueAt(v time.Time) *AutomationRunScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationRunUpdateOne) { b.SetQueueAt(v) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdateOne_SetQueueAt = RoleStep
+
+// SetNillableQueueAt sets the "queue_at" field if the given value is not nil.
+func (x *AutomationRunScopedUpdateOne) SetNillableQueueAt(v *time.Time) *AutomationRunScopedUpdateOne {
+	if v != nil {
+		x.SetQueueAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdateOne_SetNillableQueueAt = RoleStep
+
+// ClearQueueAt clears the value of the "queue_at" field.
+func (x *AutomationRunScopedUpdateOne) ClearQueueAt() *AutomationRunScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationRunUpdateOne) { b.ClearQueueAt() })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdateOne_ClearQueueAt = RoleStep
+
+// SetQueueChannel sets the "queue_channel" field.
+func (x *AutomationRunScopedUpdateOne) SetQueueChannel(v channels.Channel) *AutomationRunScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationRunUpdateOne) { b.SetQueueChannel(v) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdateOne_SetQueueChannel = RoleStep
+
+// SetNillableQueueChannel sets the "queue_channel" field if the given value is not nil.
+func (x *AutomationRunScopedUpdateOne) SetNillableQueueChannel(v *channels.Channel) *AutomationRunScopedUpdateOne {
+	if v != nil {
+		x.SetQueueChannel(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdateOne_SetNillableQueueChannel = RoleStep
+
+// ClearQueueChannel clears the value of the "queue_channel" field.
+func (x *AutomationRunScopedUpdateOne) ClearQueueChannel() *AutomationRunScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationRunUpdateOne) { b.ClearQueueChannel() })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdateOne_ClearQueueChannel = RoleStep
+
+// SetQueueIntegrationID sets the "queue_integration_id" field.
+func (x *AutomationRunScopedUpdateOne) SetQueueIntegrationID(v int64) *AutomationRunScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationRunUpdateOne) { b.SetQueueIntegrationID(v) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdateOne_SetQueueIntegrationID = RoleStep
+
+// SetNillableQueueIntegrationID sets the "queue_integration_id" field if the given value is not nil.
+func (x *AutomationRunScopedUpdateOne) SetNillableQueueIntegrationID(v *int64) *AutomationRunScopedUpdateOne {
+	if v != nil {
+		x.SetQueueIntegrationID(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdateOne_SetNillableQueueIntegrationID = RoleStep
+
+// AddQueueIntegrationID adds value to the "queue_integration_id" field.
+func (x *AutomationRunScopedUpdateOne) AddQueueIntegrationID(v int64) *AutomationRunScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationRunUpdateOne) { b.AddQueueIntegrationID(v) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdateOne_AddQueueIntegrationID = RoleStep
+
+// ClearQueueIntegrationID clears the value of the "queue_integration_id" field.
+func (x *AutomationRunScopedUpdateOne) ClearQueueIntegrationID() *AutomationRunScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationRunUpdateOne) { b.ClearQueueIntegrationID() })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdateOne_ClearQueueIntegrationID = RoleStep
+
+// SetQueueChain sets the "queue_chain" field.
+func (x *AutomationRunScopedUpdateOne) SetQueueChain(v json.RawMessage) *AutomationRunScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationRunUpdateOne) { b.SetQueueChain(v) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdateOne_SetQueueChain = RoleStep
+
+// AppendQueueChain appends value to the "queue_chain" field.
+func (x *AutomationRunScopedUpdateOne) AppendQueueChain(v json.RawMessage) *AutomationRunScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationRunUpdateOne) { b.AppendQueueChain(v) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdateOne_AppendQueueChain = RoleStep
+
+// ClearQueueChain clears the value of the "queue_chain" field.
+func (x *AutomationRunScopedUpdateOne) ClearQueueChain() *AutomationRunScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationRunUpdateOne) { b.ClearQueueChain() })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdateOne_ClearQueueChain = RoleStep
 
 // SetFailureKind sets the "failure_kind" field.
 func (x *AutomationRunScopedUpdateOne) SetFailureKind(v runstate.FailureKind) *AutomationRunScopedUpdateOne {
@@ -11854,6 +12159,116 @@ func (x *AutomationRunScopedUpdate) ClearDeferralCause() *AutomationRunScopedUpd
 }
 
 const RoleOf_AutomationRunScopedUpdate_ClearDeferralCause = RoleStep
+
+// SetQueueAt sets the "queue_at" field.
+func (x *AutomationRunScopedUpdate) SetQueueAt(v time.Time) *AutomationRunScopedUpdate {
+	x.set = append(x.set, func(b *AutomationRunUpdate) { b.SetQueueAt(v) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdate_SetQueueAt = RoleStep
+
+// SetNillableQueueAt sets the "queue_at" field if the given value is not nil.
+func (x *AutomationRunScopedUpdate) SetNillableQueueAt(v *time.Time) *AutomationRunScopedUpdate {
+	if v != nil {
+		x.SetQueueAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdate_SetNillableQueueAt = RoleStep
+
+// ClearQueueAt clears the value of the "queue_at" field.
+func (x *AutomationRunScopedUpdate) ClearQueueAt() *AutomationRunScopedUpdate {
+	x.set = append(x.set, func(b *AutomationRunUpdate) { b.ClearQueueAt() })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdate_ClearQueueAt = RoleStep
+
+// SetQueueChannel sets the "queue_channel" field.
+func (x *AutomationRunScopedUpdate) SetQueueChannel(v channels.Channel) *AutomationRunScopedUpdate {
+	x.set = append(x.set, func(b *AutomationRunUpdate) { b.SetQueueChannel(v) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdate_SetQueueChannel = RoleStep
+
+// SetNillableQueueChannel sets the "queue_channel" field if the given value is not nil.
+func (x *AutomationRunScopedUpdate) SetNillableQueueChannel(v *channels.Channel) *AutomationRunScopedUpdate {
+	if v != nil {
+		x.SetQueueChannel(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdate_SetNillableQueueChannel = RoleStep
+
+// ClearQueueChannel clears the value of the "queue_channel" field.
+func (x *AutomationRunScopedUpdate) ClearQueueChannel() *AutomationRunScopedUpdate {
+	x.set = append(x.set, func(b *AutomationRunUpdate) { b.ClearQueueChannel() })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdate_ClearQueueChannel = RoleStep
+
+// SetQueueIntegrationID sets the "queue_integration_id" field.
+func (x *AutomationRunScopedUpdate) SetQueueIntegrationID(v int64) *AutomationRunScopedUpdate {
+	x.set = append(x.set, func(b *AutomationRunUpdate) { b.SetQueueIntegrationID(v) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdate_SetQueueIntegrationID = RoleStep
+
+// SetNillableQueueIntegrationID sets the "queue_integration_id" field if the given value is not nil.
+func (x *AutomationRunScopedUpdate) SetNillableQueueIntegrationID(v *int64) *AutomationRunScopedUpdate {
+	if v != nil {
+		x.SetQueueIntegrationID(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdate_SetNillableQueueIntegrationID = RoleStep
+
+// AddQueueIntegrationID adds value to the "queue_integration_id" field.
+func (x *AutomationRunScopedUpdate) AddQueueIntegrationID(v int64) *AutomationRunScopedUpdate {
+	x.set = append(x.set, func(b *AutomationRunUpdate) { b.AddQueueIntegrationID(v) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdate_AddQueueIntegrationID = RoleStep
+
+// ClearQueueIntegrationID clears the value of the "queue_integration_id" field.
+func (x *AutomationRunScopedUpdate) ClearQueueIntegrationID() *AutomationRunScopedUpdate {
+	x.set = append(x.set, func(b *AutomationRunUpdate) { b.ClearQueueIntegrationID() })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdate_ClearQueueIntegrationID = RoleStep
+
+// SetQueueChain sets the "queue_chain" field.
+func (x *AutomationRunScopedUpdate) SetQueueChain(v json.RawMessage) *AutomationRunScopedUpdate {
+	x.set = append(x.set, func(b *AutomationRunUpdate) { b.SetQueueChain(v) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdate_SetQueueChain = RoleStep
+
+// AppendQueueChain appends value to the "queue_chain" field.
+func (x *AutomationRunScopedUpdate) AppendQueueChain(v json.RawMessage) *AutomationRunScopedUpdate {
+	x.set = append(x.set, func(b *AutomationRunUpdate) { b.AppendQueueChain(v) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdate_AppendQueueChain = RoleStep
+
+// ClearQueueChain clears the value of the "queue_chain" field.
+func (x *AutomationRunScopedUpdate) ClearQueueChain() *AutomationRunScopedUpdate {
+	x.set = append(x.set, func(b *AutomationRunUpdate) { b.ClearQueueChain() })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdate_ClearQueueChain = RoleStep
 
 // SetFailureKind sets the "failure_kind" field.
 func (x *AutomationRunScopedUpdate) SetFailureKind(v runstate.FailureKind) *AutomationRunScopedUpdate {
@@ -29080,6 +29495,21 @@ func (s *Scoped) refusedParentsConnection(ctx context.Context, err error, ms ...
 	{
 		var ids []int64
 		for _, m := range ms {
+			if id, ok := m.WarehouseFeedID(); ok {
+				ids = append(ids, id)
+			}
+		}
+		slices.Sort(ids)
+		ids = slices.Compact(ids)
+		if len(ids) > 0 {
+			if n, countErr := s.c.WarehouseFeed.Query().Where(warehousefeed.IDIn(ids...), warehousefeed.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("warehouse_feed: WarehouseFeed: %w", ErrNotInWorkspace)
+			}
+		}
+	}
+	{
+		var ids []int64
+		for _, m := range ms {
 			if id, ok := m.ProviderStateID(); ok {
 				ids = append(ids, id)
 			}
@@ -29663,6 +30093,32 @@ func (x *ConnectionScopedCreate) AddAdAudiences(v ...*AdAudience) *ConnectionSco
 }
 
 const RoleOf_ConnectionScopedCreate_AddAdAudiences = RoleStep
+
+// SetWarehouseFeedID sets the "warehouse_feed" edge to the WarehouseFeed entity by ID.
+func (x *ConnectionScopedCreate) SetWarehouseFeedID(id int64) *ConnectionScopedCreate {
+	x.set = append(x.set, func(b *ConnectionCreate) { b.SetWarehouseFeedID(id) })
+	return x
+}
+
+const RoleOf_ConnectionScopedCreate_SetWarehouseFeedID = RoleStep
+
+// SetNillableWarehouseFeedID sets the "warehouse_feed" edge to the WarehouseFeed entity by ID if the given value is not nil.
+func (x *ConnectionScopedCreate) SetNillableWarehouseFeedID(id *int64) *ConnectionScopedCreate {
+	if id != nil {
+		x.SetWarehouseFeedID(*id)
+	}
+	return x
+}
+
+const RoleOf_ConnectionScopedCreate_SetNillableWarehouseFeedID = RoleStep
+
+// SetWarehouseFeed sets the "warehouse_feed" edge to the WarehouseFeed entity.
+func (x *ConnectionScopedCreate) SetWarehouseFeed(v *WarehouseFeed) *ConnectionScopedCreate {
+	x.set = append(x.set, func(b *ConnectionCreate) { b.SetWarehouseFeed(v) })
+	return x
+}
+
+const RoleOf_ConnectionScopedCreate_SetWarehouseFeed = RoleStep
 
 // SetProviderStateID sets the "provider_state" edge to the ConnectionProviderState entity by ID.
 func (x *ConnectionScopedCreate) SetProviderStateID(id int64) *ConnectionScopedCreate {
@@ -30451,6 +30907,40 @@ func (x *ConnectionScopedUpdateOne) RemoveAdAudiences(v ...*AdAudience) *Connect
 
 const RoleOf_ConnectionScopedUpdateOne_RemoveAdAudiences = RoleStep
 
+// SetWarehouseFeedID sets the "warehouse_feed" edge to the WarehouseFeed entity by ID.
+func (x *ConnectionScopedUpdateOne) SetWarehouseFeedID(id int64) *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.SetWarehouseFeedID(id) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdateOne_SetWarehouseFeedID = RoleStep
+
+// SetNillableWarehouseFeedID sets the "warehouse_feed" edge to the WarehouseFeed entity by ID if the given value is not nil.
+func (x *ConnectionScopedUpdateOne) SetNillableWarehouseFeedID(id *int64) *ConnectionScopedUpdateOne {
+	if id != nil {
+		x.SetWarehouseFeedID(*id)
+	}
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdateOne_SetNillableWarehouseFeedID = RoleStep
+
+// SetWarehouseFeed sets the "warehouse_feed" edge to the WarehouseFeed entity.
+func (x *ConnectionScopedUpdateOne) SetWarehouseFeed(v *WarehouseFeed) *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.SetWarehouseFeed(v) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdateOne_SetWarehouseFeed = RoleStep
+
+// ClearWarehouseFeed clears the "warehouse_feed" edge to the WarehouseFeed entity.
+func (x *ConnectionScopedUpdateOne) ClearWarehouseFeed() *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.ClearWarehouseFeed() })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdateOne_ClearWarehouseFeed = RoleStep
+
 // SetProviderStateID sets the "provider_state" edge to the ConnectionProviderState entity by ID.
 func (x *ConnectionScopedUpdateOne) SetProviderStateID(id int64) *ConnectionScopedUpdateOne {
 	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.SetProviderStateID(id) })
@@ -31123,6 +31613,40 @@ func (x *ConnectionScopedUpdate) RemoveAdAudiences(v ...*AdAudience) *Connection
 }
 
 const RoleOf_ConnectionScopedUpdate_RemoveAdAudiences = RoleStep
+
+// SetWarehouseFeedID sets the "warehouse_feed" edge to the WarehouseFeed entity by ID.
+func (x *ConnectionScopedUpdate) SetWarehouseFeedID(id int64) *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.SetWarehouseFeedID(id) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdate_SetWarehouseFeedID = RoleStep
+
+// SetNillableWarehouseFeedID sets the "warehouse_feed" edge to the WarehouseFeed entity by ID if the given value is not nil.
+func (x *ConnectionScopedUpdate) SetNillableWarehouseFeedID(id *int64) *ConnectionScopedUpdate {
+	if id != nil {
+		x.SetWarehouseFeedID(*id)
+	}
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdate_SetNillableWarehouseFeedID = RoleStep
+
+// SetWarehouseFeed sets the "warehouse_feed" edge to the WarehouseFeed entity.
+func (x *ConnectionScopedUpdate) SetWarehouseFeed(v *WarehouseFeed) *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.SetWarehouseFeed(v) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdate_SetWarehouseFeed = RoleStep
+
+// ClearWarehouseFeed clears the "warehouse_feed" edge to the WarehouseFeed entity.
+func (x *ConnectionScopedUpdate) ClearWarehouseFeed() *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.ClearWarehouseFeed() })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdate_ClearWarehouseFeed = RoleStep
 
 // SetProviderStateID sets the "provider_state" edge to the ConnectionProviderState entity by ID.
 func (x *ConnectionScopedUpdate) SetProviderStateID(id int64) *ConnectionScopedUpdate {
@@ -39703,6 +40227,14 @@ func (x *ContactScopedCreate) SetNillableUpdatedAt(v *time.Time) *ContactScopedC
 
 const RoleOf_ContactScopedCreate_SetNillableUpdatedAt = RoleStep
 
+// SetWrittenXid sets the "written_xid" field.
+func (x *ContactScopedCreate) SetWrittenXid(v uint64) *ContactScopedCreate {
+	x.set = append(x.set, func(b *ContactCreate) { b.SetWrittenXid(v) })
+	return x
+}
+
+const RoleOf_ContactScopedCreate_SetWrittenXid = RoleStep
+
 // SetRevision sets the "revision" field.
 func (x *ContactScopedCreate) SetRevision(v int64) *ContactScopedCreate {
 	x.set = append(x.set, func(b *ContactCreate) { b.SetRevision(v) })
@@ -40285,6 +40817,32 @@ func (x *ContactScopedUpdateOne) SetUpdatedAt(v time.Time) *ContactScopedUpdateO
 }
 
 const RoleOf_ContactScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// SetWrittenXid sets the "written_xid" field.
+func (x *ContactScopedUpdateOne) SetWrittenXid(v uint64) *ContactScopedUpdateOne {
+	x.set = append(x.set, func(b *ContactUpdateOne) { b.SetWrittenXid(v) })
+	return x
+}
+
+const RoleOf_ContactScopedUpdateOne_SetWrittenXid = RoleStep
+
+// SetNillableWrittenXid sets the "written_xid" field if the given value is not nil.
+func (x *ContactScopedUpdateOne) SetNillableWrittenXid(v *uint64) *ContactScopedUpdateOne {
+	if v != nil {
+		x.SetWrittenXid(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactScopedUpdateOne_SetNillableWrittenXid = RoleStep
+
+// AddWrittenXid adds value to the "written_xid" field.
+func (x *ContactScopedUpdateOne) AddWrittenXid(v int64) *ContactScopedUpdateOne {
+	x.set = append(x.set, func(b *ContactUpdateOne) { b.AddWrittenXid(v) })
+	return x
+}
+
+const RoleOf_ContactScopedUpdateOne_AddWrittenXid = RoleStep
 
 // SetSubjectID sets the "subject_id" field.
 func (x *ContactScopedUpdateOne) SetSubjectID(v string) *ContactScopedUpdateOne {
@@ -40926,6 +41484,32 @@ func (x *ContactScopedUpdate) SetUpdatedAt(v time.Time) *ContactScopedUpdate {
 }
 
 const RoleOf_ContactScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetWrittenXid sets the "written_xid" field.
+func (x *ContactScopedUpdate) SetWrittenXid(v uint64) *ContactScopedUpdate {
+	x.set = append(x.set, func(b *ContactUpdate) { b.SetWrittenXid(v) })
+	return x
+}
+
+const RoleOf_ContactScopedUpdate_SetWrittenXid = RoleStep
+
+// SetNillableWrittenXid sets the "written_xid" field if the given value is not nil.
+func (x *ContactScopedUpdate) SetNillableWrittenXid(v *uint64) *ContactScopedUpdate {
+	if v != nil {
+		x.SetWrittenXid(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactScopedUpdate_SetNillableWrittenXid = RoleStep
+
+// AddWrittenXid adds value to the "written_xid" field.
+func (x *ContactScopedUpdate) AddWrittenXid(v int64) *ContactScopedUpdate {
+	x.set = append(x.set, func(b *ContactUpdate) { b.AddWrittenXid(v) })
+	return x
+}
+
+const RoleOf_ContactScopedUpdate_AddWrittenXid = RoleStep
 
 // SetSubjectID sets the "subject_id" field.
 func (x *ContactScopedUpdate) SetSubjectID(v string) *ContactScopedUpdate {
@@ -117508,6 +118092,2369 @@ const (
 	RoleOf_VisitorScopedUpdate_Exec   = RoleStep
 )
 
+// WarehouseFeedScoped reaches WarehouseFeed entities of one Workspace.
+type WarehouseFeedScoped struct{ s *Scoped }
+
+// WarehouseFeed returns the WarehouseFeed entities of the Workspace.
+func (s *Scoped) WarehouseFeed() *WarehouseFeedScoped { return &WarehouseFeedScoped{s: s} }
+
+const (
+	TypeOf_WarehouseFeedScoped             = TypeWrapper
+	EntityOf_WarehouseFeedScoped           = "WarehouseFeed"
+	RoleOf_Scoped_WarehouseFeed            = RoleNone
+	RoleOf_WarehouseFeedScoped_Query       = RoleRead
+	RoleOf_WarehouseFeedScoped_Get         = RoleRead
+	RoleOf_WarehouseFeedScoped_DeleteOneID = RoleStart
+	RoleOf_WarehouseFeedScoped_UpdateOneID = RoleStart
+	RoleOf_WarehouseFeedScoped_Delete      = RoleStart
+	RoleOf_WarehouseFeedScoped_Create      = RoleStart
+	RoleOf_WarehouseFeedScoped_CreateBulk  = RoleStart
+	RoleOf_WarehouseFeedScoped_Update      = RoleStart
+)
+
+// inWarehouseFeed confines predicates of WarehouseFeed rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inWarehouseFeed(ps ...predicate.WarehouseFeed) []predicate.WarehouseFeed {
+	return append([]predicate.WarehouseFeed{warehousefeed.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a WarehouseFeed query already confined to the Workspace.
+func (t *WarehouseFeedScoped) Query() *WarehouseFeedQuery {
+	return t.s.c.WarehouseFeed.Query().Where(t.s.inWarehouseFeed()...)
+}
+
+// Get returns the WarehouseFeed with the id; a row of another Workspace is not found.
+func (t *WarehouseFeedScoped) Get(ctx context.Context, id int64) (*WarehouseFeed, error) {
+	return t.Query().Where(warehousefeed.ID(id)).Only(ctx)
+}
+
+// writeWarehouseFeed runs a write of WarehouseFeed rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeWarehouseFeed(ctx context.Context, verb string, where []predicate.WarehouseFeed, unchanged unchangedRows, run func(s *Scoped) (wrote[WarehouseFeed], error)) error {
+	return refusedReference(s.unrefusedWriteWarehouseFeed(ctx, verb, where, unchanged, run), "WarehouseFeed")
+}
+
+// refusedParentsWarehouseFeed is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
+// WarehouseFeed rows set an edge whose key is a column of the target's table (the write sets that column on
+// the target's rows) and ent refused it as a constraint error: ent counts the rows it updated against
+// the targets it was given, and a target that is missing, or in another Workspace, or already taken,
+// updates none. The database's key, which refuses the same reference of an edge the row owns, is not
+// asked here; the targets are read again only after the write has failed, in the Workspace.
+func (s *Scoped) refusedParentsWarehouseFeed(ctx context.Context, err error, ms ...*WarehouseFeedMutation) error {
+	if err == nil || !IsConstraintError(err) {
+		return err
+	}
+	{
+		var ids []int64
+		for _, m := range ms {
+			ids = append(ids, m.TablesIDs()...)
+		}
+		slices.Sort(ids)
+		ids = slices.Compact(ids)
+		if len(ids) > 0 {
+			if n, countErr := s.c.WarehouseFeedTable.Query().Where(warehousefeedtable.IDIn(ids...), warehousefeedtable.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("tables: WarehouseFeedTable: %w", ErrNotInWorkspace)
+			}
+		}
+	}
+	return err
+}
+
+// unrefusedWriteWarehouseFeed is writeWarehouseFeed before the database's refusal of a reference is read.
+func (s *Scoped) unrefusedWriteWarehouseFeed(ctx context.Context, verb string, where []predicate.WarehouseFeed, unchanged unchangedRows, run func(s *Scoped) (wrote[WarehouseFeed], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// WarehouseFeedScopedDeleteOne deletes one WarehouseFeed: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type WarehouseFeedScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.WarehouseFeed
+}
+
+// DeleteOneID deletes the WarehouseFeed with the id; a row of another Workspace is not found.
+func (t *WarehouseFeedScoped) DeleteOneID(id int64) *WarehouseFeedScopedDeleteOne {
+	return &WarehouseFeedScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *WarehouseFeedScopedDeleteOne) Where(ps ...predicate.WarehouseFeed) *WarehouseFeedScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_WarehouseFeedScopedDeleteOne       = TypeScopedDelete
+	EntityOf_WarehouseFeedScopedDeleteOne     = "WarehouseFeed"
+	RoleOf_WarehouseFeedScopedDeleteOne_Where = RoleStep
+	RoleOf_WarehouseFeedScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *WarehouseFeedScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inWarehouseFeed(x.where...)
+	return x.s.writeWarehouseFeed(ctx, "delete", append([]predicate.WarehouseFeed{warehousefeed.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[WarehouseFeed], error) {
+		return wrote[WarehouseFeed]{gone: true}, s.c.WarehouseFeed.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// WarehouseFeedScopedDelete deletes the WarehouseFeed rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type WarehouseFeedScopedDelete struct {
+	s     *Scoped
+	where []predicate.WarehouseFeed
+}
+
+// Delete deletes the WarehouseFeed entities of the Workspace that match the predicates.
+func (t *WarehouseFeedScoped) Delete() *WarehouseFeedScopedDelete {
+	return &WarehouseFeedScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *WarehouseFeedScopedDelete) Where(ps ...predicate.WarehouseFeed) *WarehouseFeedScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_WarehouseFeedScopedDelete       = TypeScopedDelete
+	EntityOf_WarehouseFeedScopedDelete     = "WarehouseFeed"
+	RoleOf_WarehouseFeedScopedDelete_Where = RoleStep
+	RoleOf_WarehouseFeedScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *WarehouseFeedScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inWarehouseFeed(x.where...)
+	var n int
+	err := x.s.writeWarehouseFeed(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[WarehouseFeed], error) {
+		var err error
+		n, err = s.c.WarehouseFeed.Delete().Where(where...).Exec(ctx)
+		return wrote[WarehouseFeed]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// WarehouseFeedScopedCreate creates a WarehouseFeed of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type WarehouseFeedScopedCreate struct {
+	s   *Scoped
+	set []func(*WarehouseFeedCreate)
+}
+
+// Create starts a WarehouseFeed in the Workspace.
+func (t *WarehouseFeedScoped) Create() *WarehouseFeedScopedCreate {
+	return &WarehouseFeedScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace.
+func (x *WarehouseFeedScopedCreate) raw(s *Scoped) *WarehouseFeedCreate {
+	b := s.c.WarehouseFeed.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s.
+func (x *WarehouseFeedScopedCreate) build(s *Scoped) *WarehouseFeedCreate {
+	return x.raw(s)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *WarehouseFeedScopedCreate) SetCreatedAt(v time.Time) *WarehouseFeedScopedCreate {
+	x.set = append(x.set, func(b *WarehouseFeedCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *WarehouseFeedScopedCreate) SetNillableCreatedAt(v *time.Time) *WarehouseFeedScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *WarehouseFeedScopedCreate) SetUpdatedAt(v time.Time) *WarehouseFeedScopedCreate {
+	x.set = append(x.set, func(b *WarehouseFeedCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *WarehouseFeedScopedCreate) SetNillableUpdatedAt(v *time.Time) *WarehouseFeedScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetConnectionID sets the "connection_id" field.
+func (x *WarehouseFeedScopedCreate) SetConnectionID(v int64) *WarehouseFeedScopedCreate {
+	x.set = append(x.set, func(b *WarehouseFeedCreate) { b.SetConnectionID(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedScopedCreate_SetConnectionID = RoleStep
+
+// SetFeedState sets the "feed_state" field.
+func (x *WarehouseFeedScopedCreate) SetFeedState(v warehousefeedstate.State) *WarehouseFeedScopedCreate {
+	x.set = append(x.set, func(b *WarehouseFeedCreate) { b.SetFeedState(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedScopedCreate_SetFeedState = RoleStep
+
+// SetLoadInterval sets the "load_interval" field.
+func (x *WarehouseFeedScopedCreate) SetLoadInterval(v warehousefeedstate.Interval) *WarehouseFeedScopedCreate {
+	x.set = append(x.set, func(b *WarehouseFeedCreate) { b.SetLoadInterval(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedScopedCreate_SetLoadInterval = RoleStep
+
+// SetConnection sets the "connection" edge to the Connection entity.
+func (x *WarehouseFeedScopedCreate) SetConnection(v *Connection) *WarehouseFeedScopedCreate {
+	x.set = append(x.set, func(b *WarehouseFeedCreate) { b.SetConnection(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedScopedCreate_SetConnection = RoleStep
+
+// AddTableIDs adds the "tables" edge to the WarehouseFeedTable entity by IDs.
+func (x *WarehouseFeedScopedCreate) AddTableIDs(ids ...int64) *WarehouseFeedScopedCreate {
+	x.set = append(x.set, func(b *WarehouseFeedCreate) { b.AddTableIDs(ids...) })
+	return x
+}
+
+const RoleOf_WarehouseFeedScopedCreate_AddTableIDs = RoleStep
+
+// AddTables adds the "tables" edges to the WarehouseFeedTable entity.
+func (x *WarehouseFeedScopedCreate) AddTables(v ...*WarehouseFeedTable) *WarehouseFeedScopedCreate {
+	x.set = append(x.set, func(b *WarehouseFeedCreate) { b.AddTables(v...) })
+	return x
+}
+
+const RoleOf_WarehouseFeedScopedCreate_AddTables = RoleStep
+
+const (
+	TypeOf_WarehouseFeedScopedCreate      = TypeScopedCreate
+	EntityOf_WarehouseFeedScopedCreate    = "WarehouseFeed"
+	RoleOf_WarehouseFeedScopedCreate_Save = RoleStep
+	RoleOf_WarehouseFeedScopedCreate_Exec = RoleStep
+)
+
+// Save creates the WarehouseFeed.
+func (x *WarehouseFeedScopedCreate) Save(ctx context.Context) (*WarehouseFeed, error) {
+	var created *WarehouseFeed
+	err := x.s.writeWarehouseFeed(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[WarehouseFeed], error) {
+		b := x.build(s)
+		var err error
+		if created, err = b.Save(ctx); err != nil {
+			err = s.refusedParentsWarehouseFeed(ctx, err, b.Mutation())
+			return wrote[WarehouseFeed]{}, err
+		}
+		return wrote[WarehouseFeed]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *WarehouseFeedScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// WarehouseFeedScopedCreateBulk creates several WarehouseFeed entities of one Workspace at once.
+type WarehouseFeedScopedCreateBulk struct {
+	s  *Scoped
+	xs []*WarehouseFeedScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *WarehouseFeedScoped) CreateBulk(xs ...*WarehouseFeedScopedCreate) *WarehouseFeedScopedCreateBulk {
+	return &WarehouseFeedScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *WarehouseFeedScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("WarehouseFeed: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace.
+func (b *WarehouseFeedScopedCreateBulk) build(s *Scoped) *WarehouseFeedCreateBulk {
+	builders := make([]*WarehouseFeedCreate, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+	}
+	return s.c.WarehouseFeed.CreateBulk(builders...)
+}
+
+// Save creates the WarehouseFeed entities.
+func (b *WarehouseFeedScopedCreateBulk) Save(ctx context.Context) ([]*WarehouseFeed, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*WarehouseFeed
+	err := b.s.writeWarehouseFeed(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[WarehouseFeed], error) {
+		raw := b.build(s)
+		var err error
+		if created, err = raw.Save(ctx); err != nil {
+			err = s.refusedParentsWarehouseFeed(ctx, err, bulkMutations(raw.builders)...)
+			return wrote[WarehouseFeed]{}, err
+		}
+		return wrote[WarehouseFeed]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *WarehouseFeedScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_WarehouseFeedScopedCreateBulk      = TypeScopedCreate
+	EntityOf_WarehouseFeedScopedCreateBulk    = "WarehouseFeed"
+	RoleOf_WarehouseFeedScopedCreateBulk_Save = RoleStep
+	RoleOf_WarehouseFeedScopedCreateBulk_Exec = RoleStep
+)
+
+// ---------------------------------------------------------------- update
+
+// WarehouseFeedScopedUpdateOne updates one WarehouseFeed. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type WarehouseFeedScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.WarehouseFeed
+	set   []func(*WarehouseFeedUpdateOne)
+}
+
+// UpdateOneID updates the WarehouseFeed with the id; a row of another Workspace is not found.
+func (t *WarehouseFeedScoped) UpdateOneID(id int64) *WarehouseFeedScopedUpdateOne {
+	return &WarehouseFeedScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *WarehouseFeedScopedUpdateOne) Where(ps ...predicate.WarehouseFeed) *WarehouseFeedScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *WarehouseFeedScopedUpdateOne) SetUpdatedAt(v time.Time) *WarehouseFeedScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// SetFeedState sets the "feed_state" field.
+func (x *WarehouseFeedScopedUpdateOne) SetFeedState(v warehousefeedstate.State) *WarehouseFeedScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedUpdateOne) { b.SetFeedState(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedScopedUpdateOne_SetFeedState = RoleStep
+
+const SetsState_WarehouseFeedScopedUpdateOne_SetFeedState = "FeedState"
+
+// SetNillableFeedState sets the "feed_state" field if the given value is not nil.
+func (x *WarehouseFeedScopedUpdateOne) SetNillableFeedState(v *warehousefeedstate.State) *WarehouseFeedScopedUpdateOne {
+	if v != nil {
+		x.SetFeedState(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedScopedUpdateOne_SetNillableFeedState = RoleStep
+
+const SetsState_WarehouseFeedScopedUpdateOne_SetNillableFeedState = "FeedState"
+
+// SetLoadInterval sets the "load_interval" field.
+func (x *WarehouseFeedScopedUpdateOne) SetLoadInterval(v warehousefeedstate.Interval) *WarehouseFeedScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedUpdateOne) { b.SetLoadInterval(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedScopedUpdateOne_SetLoadInterval = RoleStep
+
+// SetNillableLoadInterval sets the "load_interval" field if the given value is not nil.
+func (x *WarehouseFeedScopedUpdateOne) SetNillableLoadInterval(v *warehousefeedstate.Interval) *WarehouseFeedScopedUpdateOne {
+	if v != nil {
+		x.SetLoadInterval(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedScopedUpdateOne_SetNillableLoadInterval = RoleStep
+
+// AddTableIDs adds the "tables" edge to the WarehouseFeedTable entity by IDs.
+func (x *WarehouseFeedScopedUpdateOne) AddTableIDs(ids ...int64) *WarehouseFeedScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedUpdateOne) { b.AddTableIDs(ids...) })
+	return x
+}
+
+const RoleOf_WarehouseFeedScopedUpdateOne_AddTableIDs = RoleStep
+
+// AddTables adds the "tables" edges to the WarehouseFeedTable entity.
+func (x *WarehouseFeedScopedUpdateOne) AddTables(v ...*WarehouseFeedTable) *WarehouseFeedScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedUpdateOne) { b.AddTables(v...) })
+	return x
+}
+
+const RoleOf_WarehouseFeedScopedUpdateOne_AddTables = RoleStep
+
+// ClearTables clears the "tables" edges to the WarehouseFeedTable entity.
+func (x *WarehouseFeedScopedUpdateOne) ClearTables() *WarehouseFeedScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedUpdateOne) { b.ClearTables() })
+	return x
+}
+
+const RoleOf_WarehouseFeedScopedUpdateOne_ClearTables = RoleStep
+
+// RemoveTableIDs removes the "tables" edge to WarehouseFeedTable entities by IDs.
+func (x *WarehouseFeedScopedUpdateOne) RemoveTableIDs(ids ...int64) *WarehouseFeedScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedUpdateOne) { b.RemoveTableIDs(ids...) })
+	return x
+}
+
+const RoleOf_WarehouseFeedScopedUpdateOne_RemoveTableIDs = RoleStep
+
+// RemoveTables removes "tables" edges to WarehouseFeedTable entities.
+func (x *WarehouseFeedScopedUpdateOne) RemoveTables(v ...*WarehouseFeedTable) *WarehouseFeedScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedUpdateOne) { b.RemoveTables(v...) })
+	return x
+}
+
+const RoleOf_WarehouseFeedScopedUpdateOne_RemoveTables = RoleStep
+
+// Save updates the WarehouseFeed.
+func (x *WarehouseFeedScopedUpdateOne) Save(ctx context.Context) (*WarehouseFeed, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s.
+func (x *WarehouseFeedScopedUpdateOne) build(s *Scoped) *WarehouseFeedUpdateOne {
+	b := s.c.WarehouseFeed.UpdateOneID(x.id).Where(s.inWarehouseFeed(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *WarehouseFeedScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*WarehouseFeed, error) {
+	where := x.s.inWarehouseFeed(x.where...)
+	var updated *WarehouseFeed
+	err := x.s.writeWarehouseFeed(ctx, verb, append([]predicate.WarehouseFeed{warehousefeed.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[WarehouseFeed], error) {
+		b := x.build(s)
+		var err error
+		updated, err = b.Save(ctx)
+		err = s.refusedParentsWarehouseFeed(ctx, err, b.Mutation())
+		return wrote[WarehouseFeed]{rows: []*WarehouseFeed{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *WarehouseFeedScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_WarehouseFeedScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_WarehouseFeedScopedUpdateOne     = "WarehouseFeed"
+	RoleOf_WarehouseFeedScopedUpdateOne_Where = RoleStep
+	RoleOf_WarehouseFeedScopedUpdateOne_Save  = RoleStep
+	RoleOf_WarehouseFeedScopedUpdateOne_Exec  = RoleStep
+)
+
+// WarehouseFeedScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type WarehouseFeedScopedUpdate struct {
+	s     *Scoped
+	where []predicate.WarehouseFeed
+	set   []func(*WarehouseFeedUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the WarehouseFeed entities of the Workspace that match the predicates.
+func (t *WarehouseFeedScoped) Update() *WarehouseFeedScopedUpdate {
+	return &WarehouseFeedScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *WarehouseFeedScopedUpdate) Where(ps ...predicate.WarehouseFeed) *WarehouseFeedScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *WarehouseFeedScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *WarehouseFeedScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(warehousefeed.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *WarehouseFeedUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *WarehouseFeedScopedUpdate) SetUpdatedAt(v time.Time) *WarehouseFeedScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetFeedState sets the "feed_state" field.
+func (x *WarehouseFeedScopedUpdate) SetFeedState(v warehousefeedstate.State) *WarehouseFeedScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedUpdate) { b.SetFeedState(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedScopedUpdate_SetFeedState = RoleStep
+
+const SetsState_WarehouseFeedScopedUpdate_SetFeedState = "FeedState"
+
+// SetNillableFeedState sets the "feed_state" field if the given value is not nil.
+func (x *WarehouseFeedScopedUpdate) SetNillableFeedState(v *warehousefeedstate.State) *WarehouseFeedScopedUpdate {
+	if v != nil {
+		x.SetFeedState(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedScopedUpdate_SetNillableFeedState = RoleStep
+
+const SetsState_WarehouseFeedScopedUpdate_SetNillableFeedState = "FeedState"
+
+// SetLoadInterval sets the "load_interval" field.
+func (x *WarehouseFeedScopedUpdate) SetLoadInterval(v warehousefeedstate.Interval) *WarehouseFeedScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedUpdate) { b.SetLoadInterval(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedScopedUpdate_SetLoadInterval = RoleStep
+
+// SetNillableLoadInterval sets the "load_interval" field if the given value is not nil.
+func (x *WarehouseFeedScopedUpdate) SetNillableLoadInterval(v *warehousefeedstate.Interval) *WarehouseFeedScopedUpdate {
+	if v != nil {
+		x.SetLoadInterval(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedScopedUpdate_SetNillableLoadInterval = RoleStep
+
+// AddTableIDs adds the "tables" edge to the WarehouseFeedTable entity by IDs.
+func (x *WarehouseFeedScopedUpdate) AddTableIDs(ids ...int64) *WarehouseFeedScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedUpdate) { b.AddTableIDs(ids...) })
+	return x
+}
+
+const RoleOf_WarehouseFeedScopedUpdate_AddTableIDs = RoleStep
+
+// AddTables adds the "tables" edges to the WarehouseFeedTable entity.
+func (x *WarehouseFeedScopedUpdate) AddTables(v ...*WarehouseFeedTable) *WarehouseFeedScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedUpdate) { b.AddTables(v...) })
+	return x
+}
+
+const RoleOf_WarehouseFeedScopedUpdate_AddTables = RoleStep
+
+// ClearTables clears the "tables" edges to the WarehouseFeedTable entity.
+func (x *WarehouseFeedScopedUpdate) ClearTables() *WarehouseFeedScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedUpdate) { b.ClearTables() })
+	return x
+}
+
+const RoleOf_WarehouseFeedScopedUpdate_ClearTables = RoleStep
+
+// RemoveTableIDs removes the "tables" edge to WarehouseFeedTable entities by IDs.
+func (x *WarehouseFeedScopedUpdate) RemoveTableIDs(ids ...int64) *WarehouseFeedScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedUpdate) { b.RemoveTableIDs(ids...) })
+	return x
+}
+
+const RoleOf_WarehouseFeedScopedUpdate_RemoveTableIDs = RoleStep
+
+// RemoveTables removes "tables" edges to WarehouseFeedTable entities.
+func (x *WarehouseFeedScopedUpdate) RemoveTables(v ...*WarehouseFeedTable) *WarehouseFeedScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedUpdate) { b.RemoveTables(v...) })
+	return x
+}
+
+const RoleOf_WarehouseFeedScopedUpdate_RemoveTables = RoleStep
+
+// build makes the ent update on the client of s.
+func (x *WarehouseFeedScopedUpdate) build(s *Scoped) *WarehouseFeedUpdate {
+	b := s.c.WarehouseFeed.Update().Where(s.inWarehouseFeed(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// Save updates the rows and
+// returns how many changed.
+func (x *WarehouseFeedScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inWarehouseFeed(x.where...)
+	var n int
+	err := x.s.writeWarehouseFeed(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[WarehouseFeed], error) {
+		b := x.build(s)
+		var err error
+		n, err = b.Save(ctx)
+		err = s.refusedParentsWarehouseFeed(ctx, err, b.Mutation())
+		return wrote[WarehouseFeed]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *WarehouseFeedScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_WarehouseFeedScopedUpdate        = TypeScopedUpdate
+	EntityOf_WarehouseFeedScopedUpdate      = "WarehouseFeed"
+	RoleOf_WarehouseFeedScopedUpdate_Where  = RoleStep
+	RoleOf_WarehouseFeedScopedUpdate_Modify = RoleStep
+	RoleOf_WarehouseFeedScopedUpdate_Save   = RoleStep
+	RoleOf_WarehouseFeedScopedUpdate_Exec   = RoleStep
+)
+
+// WarehouseFeedTableScoped reaches WarehouseFeedTable entities of one Workspace.
+type WarehouseFeedTableScoped struct{ s *Scoped }
+
+// WarehouseFeedTable returns the WarehouseFeedTable entities of the Workspace.
+func (s *Scoped) WarehouseFeedTable() *WarehouseFeedTableScoped {
+	return &WarehouseFeedTableScoped{s: s}
+}
+
+const (
+	TypeOf_WarehouseFeedTableScoped             = TypeWrapper
+	EntityOf_WarehouseFeedTableScoped           = "WarehouseFeedTable"
+	RoleOf_Scoped_WarehouseFeedTable            = RoleNone
+	RoleOf_WarehouseFeedTableScoped_Query       = RoleRead
+	RoleOf_WarehouseFeedTableScoped_Get         = RoleRead
+	RoleOf_WarehouseFeedTableScoped_DeleteOneID = RoleStart
+	RoleOf_WarehouseFeedTableScoped_UpdateOneID = RoleStart
+	RoleOf_WarehouseFeedTableScoped_Delete      = RoleStart
+	RoleOf_WarehouseFeedTableScoped_Create      = RoleStart
+	RoleOf_WarehouseFeedTableScoped_CreateBulk  = RoleStart
+	RoleOf_WarehouseFeedTableScoped_Update      = RoleStart
+)
+
+// inWarehouseFeedTable confines predicates of WarehouseFeedTable rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inWarehouseFeedTable(ps ...predicate.WarehouseFeedTable) []predicate.WarehouseFeedTable {
+	return append([]predicate.WarehouseFeedTable{warehousefeedtable.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a WarehouseFeedTable query already confined to the Workspace.
+func (t *WarehouseFeedTableScoped) Query() *WarehouseFeedTableQuery {
+	return t.s.c.WarehouseFeedTable.Query().Where(t.s.inWarehouseFeedTable()...)
+}
+
+// Get returns the WarehouseFeedTable with the id; a row of another Workspace is not found.
+func (t *WarehouseFeedTableScoped) Get(ctx context.Context, id int64) (*WarehouseFeedTable, error) {
+	return t.Query().Where(warehousefeedtable.ID(id)).Only(ctx)
+}
+
+// writeWarehouseFeedTable runs a write of WarehouseFeedTable rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeWarehouseFeedTable(ctx context.Context, verb string, where []predicate.WarehouseFeedTable, unchanged unchangedRows, run func(s *Scoped) (wrote[WarehouseFeedTable], error)) error {
+	return refusedReference(s.unrefusedWriteWarehouseFeedTable(ctx, verb, where, unchanged, run), "WarehouseFeedTable")
+}
+
+// refusedParentsWarehouseFeedTable is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
+// WarehouseFeedTable rows set an edge whose key is a column of the target's table (the write sets that column on
+// the target's rows) and ent refused it as a constraint error: ent counts the rows it updated against
+// the targets it was given, and a target that is missing, or in another Workspace, or already taken,
+// updates none. The database's key, which refuses the same reference of an edge the row owns, is not
+// asked here; the targets are read again only after the write has failed, in the Workspace.
+func (s *Scoped) refusedParentsWarehouseFeedTable(ctx context.Context, err error, ms ...*WarehouseFeedTableMutation) error {
+	if err == nil || !IsConstraintError(err) {
+		return err
+	}
+	return err
+}
+
+// unrefusedWriteWarehouseFeedTable is writeWarehouseFeedTable before the database's refusal of a reference is read.
+func (s *Scoped) unrefusedWriteWarehouseFeedTable(ctx context.Context, verb string, where []predicate.WarehouseFeedTable, unchanged unchangedRows, run func(s *Scoped) (wrote[WarehouseFeedTable], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// WarehouseFeedTableScopedDeleteOne deletes one WarehouseFeedTable: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type WarehouseFeedTableScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.WarehouseFeedTable
+}
+
+// DeleteOneID deletes the WarehouseFeedTable with the id; a row of another Workspace is not found.
+func (t *WarehouseFeedTableScoped) DeleteOneID(id int64) *WarehouseFeedTableScopedDeleteOne {
+	return &WarehouseFeedTableScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *WarehouseFeedTableScopedDeleteOne) Where(ps ...predicate.WarehouseFeedTable) *WarehouseFeedTableScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_WarehouseFeedTableScopedDeleteOne       = TypeScopedDelete
+	EntityOf_WarehouseFeedTableScopedDeleteOne     = "WarehouseFeedTable"
+	RoleOf_WarehouseFeedTableScopedDeleteOne_Where = RoleStep
+	RoleOf_WarehouseFeedTableScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *WarehouseFeedTableScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inWarehouseFeedTable(x.where...)
+	return x.s.writeWarehouseFeedTable(ctx, "delete", append([]predicate.WarehouseFeedTable{warehousefeedtable.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[WarehouseFeedTable], error) {
+		return wrote[WarehouseFeedTable]{gone: true}, s.c.WarehouseFeedTable.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// WarehouseFeedTableScopedDelete deletes the WarehouseFeedTable rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type WarehouseFeedTableScopedDelete struct {
+	s     *Scoped
+	where []predicate.WarehouseFeedTable
+}
+
+// Delete deletes the WarehouseFeedTable entities of the Workspace that match the predicates.
+func (t *WarehouseFeedTableScoped) Delete() *WarehouseFeedTableScopedDelete {
+	return &WarehouseFeedTableScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *WarehouseFeedTableScopedDelete) Where(ps ...predicate.WarehouseFeedTable) *WarehouseFeedTableScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_WarehouseFeedTableScopedDelete       = TypeScopedDelete
+	EntityOf_WarehouseFeedTableScopedDelete     = "WarehouseFeedTable"
+	RoleOf_WarehouseFeedTableScopedDelete_Where = RoleStep
+	RoleOf_WarehouseFeedTableScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *WarehouseFeedTableScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inWarehouseFeedTable(x.where...)
+	var n int
+	err := x.s.writeWarehouseFeedTable(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[WarehouseFeedTable], error) {
+		var err error
+		n, err = s.c.WarehouseFeedTable.Delete().Where(where...).Exec(ctx)
+		return wrote[WarehouseFeedTable]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// WarehouseFeedTableScopedCreate creates a WarehouseFeedTable of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type WarehouseFeedTableScopedCreate struct {
+	s   *Scoped
+	set []func(*WarehouseFeedTableCreate)
+}
+
+// Create starts a WarehouseFeedTable in the Workspace.
+func (t *WarehouseFeedTableScoped) Create() *WarehouseFeedTableScopedCreate {
+	return &WarehouseFeedTableScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace.
+func (x *WarehouseFeedTableScopedCreate) raw(s *Scoped) *WarehouseFeedTableCreate {
+	b := s.c.WarehouseFeedTable.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s.
+func (x *WarehouseFeedTableScopedCreate) build(s *Scoped) *WarehouseFeedTableCreate {
+	return x.raw(s)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *WarehouseFeedTableScopedCreate) SetCreatedAt(v time.Time) *WarehouseFeedTableScopedCreate {
+	x.set = append(x.set, func(b *WarehouseFeedTableCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedCreate) SetNillableCreatedAt(v *time.Time) *WarehouseFeedTableScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *WarehouseFeedTableScopedCreate) SetUpdatedAt(v time.Time) *WarehouseFeedTableScopedCreate {
+	x.set = append(x.set, func(b *WarehouseFeedTableCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedCreate) SetNillableUpdatedAt(v *time.Time) *WarehouseFeedTableScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetFeedID sets the "feed_id" field.
+func (x *WarehouseFeedTableScopedCreate) SetFeedID(v int64) *WarehouseFeedTableScopedCreate {
+	x.set = append(x.set, func(b *WarehouseFeedTableCreate) { b.SetFeedID(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedCreate_SetFeedID = RoleStep
+
+// SetTableName sets the "table_name" field.
+func (x *WarehouseFeedTableScopedCreate) SetTableName(v warehousefeedstate.Table) *WarehouseFeedTableScopedCreate {
+	x.set = append(x.set, func(b *WarehouseFeedTableCreate) { b.SetTableName(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedCreate_SetTableName = RoleStep
+
+// SetLoadState sets the "load_state" field.
+func (x *WarehouseFeedTableScopedCreate) SetLoadState(v warehousefeedstate.LoadState) *WarehouseFeedTableScopedCreate {
+	x.set = append(x.set, func(b *WarehouseFeedTableCreate) { b.SetLoadState(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedCreate_SetLoadState = RoleStep
+
+// SetRemovedXid sets the "removed_xid" field.
+func (x *WarehouseFeedTableScopedCreate) SetRemovedXid(v uint64) *WarehouseFeedTableScopedCreate {
+	x.set = append(x.set, func(b *WarehouseFeedTableCreate) { b.SetRemovedXid(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedCreate_SetRemovedXid = RoleStep
+
+// SetRemovedLast sets the "removed_last" field.
+func (x *WarehouseFeedTableScopedCreate) SetRemovedLast(v int64) *WarehouseFeedTableScopedCreate {
+	x.set = append(x.set, func(b *WarehouseFeedTableCreate) { b.SetRemovedLast(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedCreate_SetRemovedLast = RoleStep
+
+// SetRemovalsReadAt sets the "removals_read_at" field.
+func (x *WarehouseFeedTableScopedCreate) SetRemovalsReadAt(v time.Time) *WarehouseFeedTableScopedCreate {
+	x.set = append(x.set, func(b *WarehouseFeedTableCreate) { b.SetRemovalsReadAt(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedCreate_SetRemovalsReadAt = RoleStep
+
+// SetLoadedXid sets the "loaded_xid" field.
+func (x *WarehouseFeedTableScopedCreate) SetLoadedXid(v uint64) *WarehouseFeedTableScopedCreate {
+	x.set = append(x.set, func(b *WarehouseFeedTableCreate) { b.SetLoadedXid(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedCreate_SetLoadedXid = RoleStep
+
+// SetLoadedLast sets the "loaded_last" field.
+func (x *WarehouseFeedTableScopedCreate) SetLoadedLast(v int64) *WarehouseFeedTableScopedCreate {
+	x.set = append(x.set, func(b *WarehouseFeedTableCreate) { b.SetLoadedLast(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedCreate_SetLoadedLast = RoleStep
+
+// SetHistoryXid sets the "history_xid" field.
+func (x *WarehouseFeedTableScopedCreate) SetHistoryXid(v uint64) *WarehouseFeedTableScopedCreate {
+	x.set = append(x.set, func(b *WarehouseFeedTableCreate) { b.SetHistoryXid(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedCreate_SetHistoryXid = RoleStep
+
+// SetCluster sets the "cluster" field.
+func (x *WarehouseFeedTableScopedCreate) SetCluster(v int64) *WarehouseFeedTableScopedCreate {
+	x.set = append(x.set, func(b *WarehouseFeedTableCreate) { b.SetCluster(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedCreate_SetCluster = RoleStep
+
+// SetStartOverReason sets the "start_over_reason" field.
+func (x *WarehouseFeedTableScopedCreate) SetStartOverReason(v warehousefeedstate.StartOverReason) *WarehouseFeedTableScopedCreate {
+	x.set = append(x.set, func(b *WarehouseFeedTableCreate) { b.SetStartOverReason(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedCreate_SetStartOverReason = RoleStep
+
+// SetNillableStartOverReason sets the "start_over_reason" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedCreate) SetNillableStartOverReason(v *warehousefeedstate.StartOverReason) *WarehouseFeedTableScopedCreate {
+	if v != nil {
+		x.SetStartOverReason(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedCreate_SetNillableStartOverReason = RoleStep
+
+// SetReload sets the "reload" field.
+func (x *WarehouseFeedTableScopedCreate) SetReload(v string) *WarehouseFeedTableScopedCreate {
+	x.set = append(x.set, func(b *WarehouseFeedTableCreate) { b.SetReload(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedCreate_SetReload = RoleStep
+
+// SetNillableReload sets the "reload" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedCreate) SetNillableReload(v *string) *WarehouseFeedTableScopedCreate {
+	if v != nil {
+		x.SetReload(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedCreate_SetNillableReload = RoleStep
+
+// SetNextLoadAt sets the "next_load_at" field.
+func (x *WarehouseFeedTableScopedCreate) SetNextLoadAt(v time.Time) *WarehouseFeedTableScopedCreate {
+	x.set = append(x.set, func(b *WarehouseFeedTableCreate) { b.SetNextLoadAt(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedCreate_SetNextLoadAt = RoleStep
+
+// SetExtraLoadAt sets the "extra_load_at" field.
+func (x *WarehouseFeedTableScopedCreate) SetExtraLoadAt(v time.Time) *WarehouseFeedTableScopedCreate {
+	x.set = append(x.set, func(b *WarehouseFeedTableCreate) { b.SetExtraLoadAt(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedCreate_SetExtraLoadAt = RoleStep
+
+// SetNillableExtraLoadAt sets the "extra_load_at" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedCreate) SetNillableExtraLoadAt(v *time.Time) *WarehouseFeedTableScopedCreate {
+	if v != nil {
+		x.SetExtraLoadAt(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedCreate_SetNillableExtraLoadAt = RoleStep
+
+// SetLastLoadedAt sets the "last_loaded_at" field.
+func (x *WarehouseFeedTableScopedCreate) SetLastLoadedAt(v time.Time) *WarehouseFeedTableScopedCreate {
+	x.set = append(x.set, func(b *WarehouseFeedTableCreate) { b.SetLastLoadedAt(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedCreate_SetLastLoadedAt = RoleStep
+
+// SetNillableLastLoadedAt sets the "last_loaded_at" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedCreate) SetNillableLastLoadedAt(v *time.Time) *WarehouseFeedTableScopedCreate {
+	if v != nil {
+		x.SetLastLoadedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedCreate_SetNillableLastLoadedAt = RoleStep
+
+// SetErrorCode sets the "error_code" field.
+func (x *WarehouseFeedTableScopedCreate) SetErrorCode(v syncrun.ErrorCode) *WarehouseFeedTableScopedCreate {
+	x.set = append(x.set, func(b *WarehouseFeedTableCreate) { b.SetErrorCode(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedCreate_SetErrorCode = RoleStep
+
+// SetNillableErrorCode sets the "error_code" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedCreate) SetNillableErrorCode(v *syncrun.ErrorCode) *WarehouseFeedTableScopedCreate {
+	if v != nil {
+		x.SetErrorCode(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedCreate_SetNillableErrorCode = RoleStep
+
+// SetFailures sets the "failures" field.
+func (x *WarehouseFeedTableScopedCreate) SetFailures(v int) *WarehouseFeedTableScopedCreate {
+	x.set = append(x.set, func(b *WarehouseFeedTableCreate) { b.SetFailures(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedCreate_SetFailures = RoleStep
+
+// SetNillableFailures sets the "failures" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedCreate) SetNillableFailures(v *int) *WarehouseFeedTableScopedCreate {
+	if v != nil {
+		x.SetFailures(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedCreate_SetNillableFailures = RoleStep
+
+// SetFailingSince sets the "failing_since" field.
+func (x *WarehouseFeedTableScopedCreate) SetFailingSince(v time.Time) *WarehouseFeedTableScopedCreate {
+	x.set = append(x.set, func(b *WarehouseFeedTableCreate) { b.SetFailingSince(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedCreate_SetFailingSince = RoleStep
+
+// SetNillableFailingSince sets the "failing_since" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedCreate) SetNillableFailingSince(v *time.Time) *WarehouseFeedTableScopedCreate {
+	if v != nil {
+		x.SetFailingSince(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedCreate_SetNillableFailingSince = RoleStep
+
+// SetStoppedAt sets the "stopped_at" field.
+func (x *WarehouseFeedTableScopedCreate) SetStoppedAt(v time.Time) *WarehouseFeedTableScopedCreate {
+	x.set = append(x.set, func(b *WarehouseFeedTableCreate) { b.SetStoppedAt(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedCreate_SetStoppedAt = RoleStep
+
+// SetNillableStoppedAt sets the "stopped_at" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedCreate) SetNillableStoppedAt(v *time.Time) *WarehouseFeedTableScopedCreate {
+	if v != nil {
+		x.SetStoppedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedCreate_SetNillableStoppedAt = RoleStep
+
+// SetLeaseEndsAt sets the "lease_ends_at" field.
+func (x *WarehouseFeedTableScopedCreate) SetLeaseEndsAt(v time.Time) *WarehouseFeedTableScopedCreate {
+	x.set = append(x.set, func(b *WarehouseFeedTableCreate) { b.SetLeaseEndsAt(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedCreate_SetLeaseEndsAt = RoleStep
+
+// SetNillableLeaseEndsAt sets the "lease_ends_at" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedCreate) SetNillableLeaseEndsAt(v *time.Time) *WarehouseFeedTableScopedCreate {
+	if v != nil {
+		x.SetLeaseEndsAt(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedCreate_SetNillableLeaseEndsAt = RoleStep
+
+// SetOperation sets the "operation" field.
+func (x *WarehouseFeedTableScopedCreate) SetOperation(v string) *WarehouseFeedTableScopedCreate {
+	x.set = append(x.set, func(b *WarehouseFeedTableCreate) { b.SetOperation(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedCreate_SetOperation = RoleStep
+
+// SetNillableOperation sets the "operation" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedCreate) SetNillableOperation(v *string) *WarehouseFeedTableScopedCreate {
+	if v != nil {
+		x.SetOperation(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedCreate_SetNillableOperation = RoleStep
+
+// SetFeed sets the "feed" edge to the WarehouseFeed entity.
+func (x *WarehouseFeedTableScopedCreate) SetFeed(v *WarehouseFeed) *WarehouseFeedTableScopedCreate {
+	x.set = append(x.set, func(b *WarehouseFeedTableCreate) { b.SetFeed(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedCreate_SetFeed = RoleStep
+
+const (
+	TypeOf_WarehouseFeedTableScopedCreate      = TypeScopedCreate
+	EntityOf_WarehouseFeedTableScopedCreate    = "WarehouseFeedTable"
+	RoleOf_WarehouseFeedTableScopedCreate_Save = RoleStep
+	RoleOf_WarehouseFeedTableScopedCreate_Exec = RoleStep
+)
+
+// Save creates the WarehouseFeedTable.
+func (x *WarehouseFeedTableScopedCreate) Save(ctx context.Context) (*WarehouseFeedTable, error) {
+	var created *WarehouseFeedTable
+	err := x.s.writeWarehouseFeedTable(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[WarehouseFeedTable], error) {
+		b := x.build(s)
+		var err error
+		if created, err = b.Save(ctx); err != nil {
+			err = s.refusedParentsWarehouseFeedTable(ctx, err, b.Mutation())
+			return wrote[WarehouseFeedTable]{}, err
+		}
+		return wrote[WarehouseFeedTable]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *WarehouseFeedTableScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// WarehouseFeedTableScopedCreateBulk creates several WarehouseFeedTable entities of one Workspace at once.
+type WarehouseFeedTableScopedCreateBulk struct {
+	s  *Scoped
+	xs []*WarehouseFeedTableScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *WarehouseFeedTableScoped) CreateBulk(xs ...*WarehouseFeedTableScopedCreate) *WarehouseFeedTableScopedCreateBulk {
+	return &WarehouseFeedTableScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *WarehouseFeedTableScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("WarehouseFeedTable: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace.
+func (b *WarehouseFeedTableScopedCreateBulk) build(s *Scoped) *WarehouseFeedTableCreateBulk {
+	builders := make([]*WarehouseFeedTableCreate, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+	}
+	return s.c.WarehouseFeedTable.CreateBulk(builders...)
+}
+
+// Save creates the WarehouseFeedTable entities.
+func (b *WarehouseFeedTableScopedCreateBulk) Save(ctx context.Context) ([]*WarehouseFeedTable, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*WarehouseFeedTable
+	err := b.s.writeWarehouseFeedTable(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[WarehouseFeedTable], error) {
+		raw := b.build(s)
+		var err error
+		if created, err = raw.Save(ctx); err != nil {
+			err = s.refusedParentsWarehouseFeedTable(ctx, err, bulkMutations(raw.builders)...)
+			return wrote[WarehouseFeedTable]{}, err
+		}
+		return wrote[WarehouseFeedTable]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *WarehouseFeedTableScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_WarehouseFeedTableScopedCreateBulk      = TypeScopedCreate
+	EntityOf_WarehouseFeedTableScopedCreateBulk    = "WarehouseFeedTable"
+	RoleOf_WarehouseFeedTableScopedCreateBulk_Save = RoleStep
+	RoleOf_WarehouseFeedTableScopedCreateBulk_Exec = RoleStep
+)
+
+// ---------------------------------------------------------------- update
+
+// WarehouseFeedTableScopedUpdateOne updates one WarehouseFeedTable. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type WarehouseFeedTableScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.WarehouseFeedTable
+	set   []func(*WarehouseFeedTableUpdateOne)
+}
+
+// UpdateOneID updates the WarehouseFeedTable with the id; a row of another Workspace is not found.
+func (t *WarehouseFeedTableScoped) UpdateOneID(id int64) *WarehouseFeedTableScopedUpdateOne {
+	return &WarehouseFeedTableScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *WarehouseFeedTableScopedUpdateOne) Where(ps ...predicate.WarehouseFeedTable) *WarehouseFeedTableScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *WarehouseFeedTableScopedUpdateOne) SetUpdatedAt(v time.Time) *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// SetLoadState sets the "load_state" field.
+func (x *WarehouseFeedTableScopedUpdateOne) SetLoadState(v warehousefeedstate.LoadState) *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.SetLoadState(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetLoadState = RoleStep
+
+const SetsState_WarehouseFeedTableScopedUpdateOne_SetLoadState = "LoadState"
+
+// SetNillableLoadState sets the "load_state" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdateOne) SetNillableLoadState(v *warehousefeedstate.LoadState) *WarehouseFeedTableScopedUpdateOne {
+	if v != nil {
+		x.SetLoadState(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetNillableLoadState = RoleStep
+
+const SetsState_WarehouseFeedTableScopedUpdateOne_SetNillableLoadState = "LoadState"
+
+// SetRemovedXid sets the "removed_xid" field.
+func (x *WarehouseFeedTableScopedUpdateOne) SetRemovedXid(v uint64) *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.SetRemovedXid(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetRemovedXid = RoleStep
+
+// SetNillableRemovedXid sets the "removed_xid" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdateOne) SetNillableRemovedXid(v *uint64) *WarehouseFeedTableScopedUpdateOne {
+	if v != nil {
+		x.SetRemovedXid(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetNillableRemovedXid = RoleStep
+
+// AddRemovedXid adds value to the "removed_xid" field.
+func (x *WarehouseFeedTableScopedUpdateOne) AddRemovedXid(v int64) *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.AddRemovedXid(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_AddRemovedXid = RoleStep
+
+// SetRemovedLast sets the "removed_last" field.
+func (x *WarehouseFeedTableScopedUpdateOne) SetRemovedLast(v int64) *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.SetRemovedLast(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetRemovedLast = RoleStep
+
+// SetNillableRemovedLast sets the "removed_last" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdateOne) SetNillableRemovedLast(v *int64) *WarehouseFeedTableScopedUpdateOne {
+	if v != nil {
+		x.SetRemovedLast(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetNillableRemovedLast = RoleStep
+
+// AddRemovedLast adds value to the "removed_last" field.
+func (x *WarehouseFeedTableScopedUpdateOne) AddRemovedLast(v int64) *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.AddRemovedLast(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_AddRemovedLast = RoleStep
+
+// SetRemovalsReadAt sets the "removals_read_at" field.
+func (x *WarehouseFeedTableScopedUpdateOne) SetRemovalsReadAt(v time.Time) *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.SetRemovalsReadAt(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetRemovalsReadAt = RoleStep
+
+// SetNillableRemovalsReadAt sets the "removals_read_at" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdateOne) SetNillableRemovalsReadAt(v *time.Time) *WarehouseFeedTableScopedUpdateOne {
+	if v != nil {
+		x.SetRemovalsReadAt(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetNillableRemovalsReadAt = RoleStep
+
+// SetLoadedXid sets the "loaded_xid" field.
+func (x *WarehouseFeedTableScopedUpdateOne) SetLoadedXid(v uint64) *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.SetLoadedXid(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetLoadedXid = RoleStep
+
+// SetNillableLoadedXid sets the "loaded_xid" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdateOne) SetNillableLoadedXid(v *uint64) *WarehouseFeedTableScopedUpdateOne {
+	if v != nil {
+		x.SetLoadedXid(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetNillableLoadedXid = RoleStep
+
+// AddLoadedXid adds value to the "loaded_xid" field.
+func (x *WarehouseFeedTableScopedUpdateOne) AddLoadedXid(v int64) *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.AddLoadedXid(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_AddLoadedXid = RoleStep
+
+// SetLoadedLast sets the "loaded_last" field.
+func (x *WarehouseFeedTableScopedUpdateOne) SetLoadedLast(v int64) *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.SetLoadedLast(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetLoadedLast = RoleStep
+
+// SetNillableLoadedLast sets the "loaded_last" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdateOne) SetNillableLoadedLast(v *int64) *WarehouseFeedTableScopedUpdateOne {
+	if v != nil {
+		x.SetLoadedLast(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetNillableLoadedLast = RoleStep
+
+// AddLoadedLast adds value to the "loaded_last" field.
+func (x *WarehouseFeedTableScopedUpdateOne) AddLoadedLast(v int64) *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.AddLoadedLast(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_AddLoadedLast = RoleStep
+
+// SetHistoryXid sets the "history_xid" field.
+func (x *WarehouseFeedTableScopedUpdateOne) SetHistoryXid(v uint64) *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.SetHistoryXid(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetHistoryXid = RoleStep
+
+// SetNillableHistoryXid sets the "history_xid" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdateOne) SetNillableHistoryXid(v *uint64) *WarehouseFeedTableScopedUpdateOne {
+	if v != nil {
+		x.SetHistoryXid(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetNillableHistoryXid = RoleStep
+
+// AddHistoryXid adds value to the "history_xid" field.
+func (x *WarehouseFeedTableScopedUpdateOne) AddHistoryXid(v int64) *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.AddHistoryXid(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_AddHistoryXid = RoleStep
+
+// SetCluster sets the "cluster" field.
+func (x *WarehouseFeedTableScopedUpdateOne) SetCluster(v int64) *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.SetCluster(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetCluster = RoleStep
+
+// SetNillableCluster sets the "cluster" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdateOne) SetNillableCluster(v *int64) *WarehouseFeedTableScopedUpdateOne {
+	if v != nil {
+		x.SetCluster(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetNillableCluster = RoleStep
+
+// AddCluster adds value to the "cluster" field.
+func (x *WarehouseFeedTableScopedUpdateOne) AddCluster(v int64) *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.AddCluster(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_AddCluster = RoleStep
+
+// SetStartOverReason sets the "start_over_reason" field.
+func (x *WarehouseFeedTableScopedUpdateOne) SetStartOverReason(v warehousefeedstate.StartOverReason) *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.SetStartOverReason(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetStartOverReason = RoleStep
+
+// SetNillableStartOverReason sets the "start_over_reason" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdateOne) SetNillableStartOverReason(v *warehousefeedstate.StartOverReason) *WarehouseFeedTableScopedUpdateOne {
+	if v != nil {
+		x.SetStartOverReason(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetNillableStartOverReason = RoleStep
+
+// ClearStartOverReason clears the value of the "start_over_reason" field.
+func (x *WarehouseFeedTableScopedUpdateOne) ClearStartOverReason() *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.ClearStartOverReason() })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_ClearStartOverReason = RoleStep
+
+// SetReload sets the "reload" field.
+func (x *WarehouseFeedTableScopedUpdateOne) SetReload(v string) *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.SetReload(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetReload = RoleStep
+
+// SetNillableReload sets the "reload" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdateOne) SetNillableReload(v *string) *WarehouseFeedTableScopedUpdateOne {
+	if v != nil {
+		x.SetReload(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetNillableReload = RoleStep
+
+// ClearReload clears the value of the "reload" field.
+func (x *WarehouseFeedTableScopedUpdateOne) ClearReload() *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.ClearReload() })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_ClearReload = RoleStep
+
+// SetNextLoadAt sets the "next_load_at" field.
+func (x *WarehouseFeedTableScopedUpdateOne) SetNextLoadAt(v time.Time) *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.SetNextLoadAt(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetNextLoadAt = RoleStep
+
+// SetNillableNextLoadAt sets the "next_load_at" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdateOne) SetNillableNextLoadAt(v *time.Time) *WarehouseFeedTableScopedUpdateOne {
+	if v != nil {
+		x.SetNextLoadAt(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetNillableNextLoadAt = RoleStep
+
+// SetExtraLoadAt sets the "extra_load_at" field.
+func (x *WarehouseFeedTableScopedUpdateOne) SetExtraLoadAt(v time.Time) *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.SetExtraLoadAt(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetExtraLoadAt = RoleStep
+
+// SetNillableExtraLoadAt sets the "extra_load_at" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdateOne) SetNillableExtraLoadAt(v *time.Time) *WarehouseFeedTableScopedUpdateOne {
+	if v != nil {
+		x.SetExtraLoadAt(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetNillableExtraLoadAt = RoleStep
+
+// ClearExtraLoadAt clears the value of the "extra_load_at" field.
+func (x *WarehouseFeedTableScopedUpdateOne) ClearExtraLoadAt() *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.ClearExtraLoadAt() })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_ClearExtraLoadAt = RoleStep
+
+// SetLastLoadedAt sets the "last_loaded_at" field.
+func (x *WarehouseFeedTableScopedUpdateOne) SetLastLoadedAt(v time.Time) *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.SetLastLoadedAt(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetLastLoadedAt = RoleStep
+
+// SetNillableLastLoadedAt sets the "last_loaded_at" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdateOne) SetNillableLastLoadedAt(v *time.Time) *WarehouseFeedTableScopedUpdateOne {
+	if v != nil {
+		x.SetLastLoadedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetNillableLastLoadedAt = RoleStep
+
+// ClearLastLoadedAt clears the value of the "last_loaded_at" field.
+func (x *WarehouseFeedTableScopedUpdateOne) ClearLastLoadedAt() *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.ClearLastLoadedAt() })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_ClearLastLoadedAt = RoleStep
+
+// SetErrorCode sets the "error_code" field.
+func (x *WarehouseFeedTableScopedUpdateOne) SetErrorCode(v syncrun.ErrorCode) *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.SetErrorCode(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetErrorCode = RoleStep
+
+// SetNillableErrorCode sets the "error_code" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdateOne) SetNillableErrorCode(v *syncrun.ErrorCode) *WarehouseFeedTableScopedUpdateOne {
+	if v != nil {
+		x.SetErrorCode(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetNillableErrorCode = RoleStep
+
+// ClearErrorCode clears the value of the "error_code" field.
+func (x *WarehouseFeedTableScopedUpdateOne) ClearErrorCode() *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.ClearErrorCode() })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_ClearErrorCode = RoleStep
+
+// SetFailures sets the "failures" field.
+func (x *WarehouseFeedTableScopedUpdateOne) SetFailures(v int) *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.SetFailures(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetFailures = RoleStep
+
+// SetNillableFailures sets the "failures" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdateOne) SetNillableFailures(v *int) *WarehouseFeedTableScopedUpdateOne {
+	if v != nil {
+		x.SetFailures(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetNillableFailures = RoleStep
+
+// AddFailures adds value to the "failures" field.
+func (x *WarehouseFeedTableScopedUpdateOne) AddFailures(v int) *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.AddFailures(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_AddFailures = RoleStep
+
+// SetFailingSince sets the "failing_since" field.
+func (x *WarehouseFeedTableScopedUpdateOne) SetFailingSince(v time.Time) *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.SetFailingSince(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetFailingSince = RoleStep
+
+// SetNillableFailingSince sets the "failing_since" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdateOne) SetNillableFailingSince(v *time.Time) *WarehouseFeedTableScopedUpdateOne {
+	if v != nil {
+		x.SetFailingSince(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetNillableFailingSince = RoleStep
+
+// ClearFailingSince clears the value of the "failing_since" field.
+func (x *WarehouseFeedTableScopedUpdateOne) ClearFailingSince() *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.ClearFailingSince() })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_ClearFailingSince = RoleStep
+
+// SetStoppedAt sets the "stopped_at" field.
+func (x *WarehouseFeedTableScopedUpdateOne) SetStoppedAt(v time.Time) *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.SetStoppedAt(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetStoppedAt = RoleStep
+
+const SetsState_WarehouseFeedTableScopedUpdateOne_SetStoppedAt = "StoppedAt"
+
+// SetNillableStoppedAt sets the "stopped_at" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdateOne) SetNillableStoppedAt(v *time.Time) *WarehouseFeedTableScopedUpdateOne {
+	if v != nil {
+		x.SetStoppedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetNillableStoppedAt = RoleStep
+
+const SetsState_WarehouseFeedTableScopedUpdateOne_SetNillableStoppedAt = "StoppedAt"
+
+// ClearStoppedAt clears the value of the "stopped_at" field.
+func (x *WarehouseFeedTableScopedUpdateOne) ClearStoppedAt() *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.ClearStoppedAt() })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_ClearStoppedAt = RoleStep
+
+const ClearsState_WarehouseFeedTableScopedUpdateOne_ClearStoppedAt = "StoppedAt"
+
+// SetLeaseEndsAt sets the "lease_ends_at" field.
+func (x *WarehouseFeedTableScopedUpdateOne) SetLeaseEndsAt(v time.Time) *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.SetLeaseEndsAt(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetLeaseEndsAt = RoleStep
+
+// SetNillableLeaseEndsAt sets the "lease_ends_at" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdateOne) SetNillableLeaseEndsAt(v *time.Time) *WarehouseFeedTableScopedUpdateOne {
+	if v != nil {
+		x.SetLeaseEndsAt(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetNillableLeaseEndsAt = RoleStep
+
+// ClearLeaseEndsAt clears the value of the "lease_ends_at" field.
+func (x *WarehouseFeedTableScopedUpdateOne) ClearLeaseEndsAt() *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.ClearLeaseEndsAt() })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_ClearLeaseEndsAt = RoleStep
+
+// SetOperation sets the "operation" field.
+func (x *WarehouseFeedTableScopedUpdateOne) SetOperation(v string) *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.SetOperation(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetOperation = RoleStep
+
+// SetNillableOperation sets the "operation" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdateOne) SetNillableOperation(v *string) *WarehouseFeedTableScopedUpdateOne {
+	if v != nil {
+		x.SetOperation(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetNillableOperation = RoleStep
+
+// ClearOperation clears the value of the "operation" field.
+func (x *WarehouseFeedTableScopedUpdateOne) ClearOperation() *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.ClearOperation() })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_ClearOperation = RoleStep
+
+// Save updates the WarehouseFeedTable.
+func (x *WarehouseFeedTableScopedUpdateOne) Save(ctx context.Context) (*WarehouseFeedTable, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s.
+func (x *WarehouseFeedTableScopedUpdateOne) build(s *Scoped) *WarehouseFeedTableUpdateOne {
+	b := s.c.WarehouseFeedTable.UpdateOneID(x.id).Where(s.inWarehouseFeedTable(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *WarehouseFeedTableScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*WarehouseFeedTable, error) {
+	where := x.s.inWarehouseFeedTable(x.where...)
+	var updated *WarehouseFeedTable
+	err := x.s.writeWarehouseFeedTable(ctx, verb, append([]predicate.WarehouseFeedTable{warehousefeedtable.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[WarehouseFeedTable], error) {
+		b := x.build(s)
+		var err error
+		updated, err = b.Save(ctx)
+		err = s.refusedParentsWarehouseFeedTable(ctx, err, b.Mutation())
+		return wrote[WarehouseFeedTable]{rows: []*WarehouseFeedTable{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *WarehouseFeedTableScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_WarehouseFeedTableScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_WarehouseFeedTableScopedUpdateOne     = "WarehouseFeedTable"
+	RoleOf_WarehouseFeedTableScopedUpdateOne_Where = RoleStep
+	RoleOf_WarehouseFeedTableScopedUpdateOne_Save  = RoleStep
+	RoleOf_WarehouseFeedTableScopedUpdateOne_Exec  = RoleStep
+)
+
+// WarehouseFeedTableScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type WarehouseFeedTableScopedUpdate struct {
+	s     *Scoped
+	where []predicate.WarehouseFeedTable
+	set   []func(*WarehouseFeedTableUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the WarehouseFeedTable entities of the Workspace that match the predicates.
+func (t *WarehouseFeedTableScoped) Update() *WarehouseFeedTableScopedUpdate {
+	return &WarehouseFeedTableScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *WarehouseFeedTableScopedUpdate) Where(ps ...predicate.WarehouseFeedTable) *WarehouseFeedTableScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *WarehouseFeedTableScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *WarehouseFeedTableScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(warehousefeedtable.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *WarehouseFeedTableUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *WarehouseFeedTableScopedUpdate) SetUpdatedAt(v time.Time) *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetLoadState sets the "load_state" field.
+func (x *WarehouseFeedTableScopedUpdate) SetLoadState(v warehousefeedstate.LoadState) *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.SetLoadState(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetLoadState = RoleStep
+
+const SetsState_WarehouseFeedTableScopedUpdate_SetLoadState = "LoadState"
+
+// SetNillableLoadState sets the "load_state" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdate) SetNillableLoadState(v *warehousefeedstate.LoadState) *WarehouseFeedTableScopedUpdate {
+	if v != nil {
+		x.SetLoadState(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetNillableLoadState = RoleStep
+
+const SetsState_WarehouseFeedTableScopedUpdate_SetNillableLoadState = "LoadState"
+
+// SetRemovedXid sets the "removed_xid" field.
+func (x *WarehouseFeedTableScopedUpdate) SetRemovedXid(v uint64) *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.SetRemovedXid(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetRemovedXid = RoleStep
+
+// SetNillableRemovedXid sets the "removed_xid" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdate) SetNillableRemovedXid(v *uint64) *WarehouseFeedTableScopedUpdate {
+	if v != nil {
+		x.SetRemovedXid(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetNillableRemovedXid = RoleStep
+
+// AddRemovedXid adds value to the "removed_xid" field.
+func (x *WarehouseFeedTableScopedUpdate) AddRemovedXid(v int64) *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.AddRemovedXid(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_AddRemovedXid = RoleStep
+
+// SetRemovedLast sets the "removed_last" field.
+func (x *WarehouseFeedTableScopedUpdate) SetRemovedLast(v int64) *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.SetRemovedLast(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetRemovedLast = RoleStep
+
+// SetNillableRemovedLast sets the "removed_last" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdate) SetNillableRemovedLast(v *int64) *WarehouseFeedTableScopedUpdate {
+	if v != nil {
+		x.SetRemovedLast(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetNillableRemovedLast = RoleStep
+
+// AddRemovedLast adds value to the "removed_last" field.
+func (x *WarehouseFeedTableScopedUpdate) AddRemovedLast(v int64) *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.AddRemovedLast(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_AddRemovedLast = RoleStep
+
+// SetRemovalsReadAt sets the "removals_read_at" field.
+func (x *WarehouseFeedTableScopedUpdate) SetRemovalsReadAt(v time.Time) *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.SetRemovalsReadAt(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetRemovalsReadAt = RoleStep
+
+// SetNillableRemovalsReadAt sets the "removals_read_at" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdate) SetNillableRemovalsReadAt(v *time.Time) *WarehouseFeedTableScopedUpdate {
+	if v != nil {
+		x.SetRemovalsReadAt(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetNillableRemovalsReadAt = RoleStep
+
+// SetLoadedXid sets the "loaded_xid" field.
+func (x *WarehouseFeedTableScopedUpdate) SetLoadedXid(v uint64) *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.SetLoadedXid(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetLoadedXid = RoleStep
+
+// SetNillableLoadedXid sets the "loaded_xid" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdate) SetNillableLoadedXid(v *uint64) *WarehouseFeedTableScopedUpdate {
+	if v != nil {
+		x.SetLoadedXid(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetNillableLoadedXid = RoleStep
+
+// AddLoadedXid adds value to the "loaded_xid" field.
+func (x *WarehouseFeedTableScopedUpdate) AddLoadedXid(v int64) *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.AddLoadedXid(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_AddLoadedXid = RoleStep
+
+// SetLoadedLast sets the "loaded_last" field.
+func (x *WarehouseFeedTableScopedUpdate) SetLoadedLast(v int64) *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.SetLoadedLast(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetLoadedLast = RoleStep
+
+// SetNillableLoadedLast sets the "loaded_last" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdate) SetNillableLoadedLast(v *int64) *WarehouseFeedTableScopedUpdate {
+	if v != nil {
+		x.SetLoadedLast(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetNillableLoadedLast = RoleStep
+
+// AddLoadedLast adds value to the "loaded_last" field.
+func (x *WarehouseFeedTableScopedUpdate) AddLoadedLast(v int64) *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.AddLoadedLast(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_AddLoadedLast = RoleStep
+
+// SetHistoryXid sets the "history_xid" field.
+func (x *WarehouseFeedTableScopedUpdate) SetHistoryXid(v uint64) *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.SetHistoryXid(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetHistoryXid = RoleStep
+
+// SetNillableHistoryXid sets the "history_xid" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdate) SetNillableHistoryXid(v *uint64) *WarehouseFeedTableScopedUpdate {
+	if v != nil {
+		x.SetHistoryXid(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetNillableHistoryXid = RoleStep
+
+// AddHistoryXid adds value to the "history_xid" field.
+func (x *WarehouseFeedTableScopedUpdate) AddHistoryXid(v int64) *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.AddHistoryXid(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_AddHistoryXid = RoleStep
+
+// SetCluster sets the "cluster" field.
+func (x *WarehouseFeedTableScopedUpdate) SetCluster(v int64) *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.SetCluster(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetCluster = RoleStep
+
+// SetNillableCluster sets the "cluster" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdate) SetNillableCluster(v *int64) *WarehouseFeedTableScopedUpdate {
+	if v != nil {
+		x.SetCluster(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetNillableCluster = RoleStep
+
+// AddCluster adds value to the "cluster" field.
+func (x *WarehouseFeedTableScopedUpdate) AddCluster(v int64) *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.AddCluster(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_AddCluster = RoleStep
+
+// SetStartOverReason sets the "start_over_reason" field.
+func (x *WarehouseFeedTableScopedUpdate) SetStartOverReason(v warehousefeedstate.StartOverReason) *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.SetStartOverReason(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetStartOverReason = RoleStep
+
+// SetNillableStartOverReason sets the "start_over_reason" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdate) SetNillableStartOverReason(v *warehousefeedstate.StartOverReason) *WarehouseFeedTableScopedUpdate {
+	if v != nil {
+		x.SetStartOverReason(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetNillableStartOverReason = RoleStep
+
+// ClearStartOverReason clears the value of the "start_over_reason" field.
+func (x *WarehouseFeedTableScopedUpdate) ClearStartOverReason() *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.ClearStartOverReason() })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_ClearStartOverReason = RoleStep
+
+// SetReload sets the "reload" field.
+func (x *WarehouseFeedTableScopedUpdate) SetReload(v string) *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.SetReload(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetReload = RoleStep
+
+// SetNillableReload sets the "reload" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdate) SetNillableReload(v *string) *WarehouseFeedTableScopedUpdate {
+	if v != nil {
+		x.SetReload(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetNillableReload = RoleStep
+
+// ClearReload clears the value of the "reload" field.
+func (x *WarehouseFeedTableScopedUpdate) ClearReload() *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.ClearReload() })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_ClearReload = RoleStep
+
+// SetNextLoadAt sets the "next_load_at" field.
+func (x *WarehouseFeedTableScopedUpdate) SetNextLoadAt(v time.Time) *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.SetNextLoadAt(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetNextLoadAt = RoleStep
+
+// SetNillableNextLoadAt sets the "next_load_at" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdate) SetNillableNextLoadAt(v *time.Time) *WarehouseFeedTableScopedUpdate {
+	if v != nil {
+		x.SetNextLoadAt(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetNillableNextLoadAt = RoleStep
+
+// SetExtraLoadAt sets the "extra_load_at" field.
+func (x *WarehouseFeedTableScopedUpdate) SetExtraLoadAt(v time.Time) *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.SetExtraLoadAt(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetExtraLoadAt = RoleStep
+
+// SetNillableExtraLoadAt sets the "extra_load_at" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdate) SetNillableExtraLoadAt(v *time.Time) *WarehouseFeedTableScopedUpdate {
+	if v != nil {
+		x.SetExtraLoadAt(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetNillableExtraLoadAt = RoleStep
+
+// ClearExtraLoadAt clears the value of the "extra_load_at" field.
+func (x *WarehouseFeedTableScopedUpdate) ClearExtraLoadAt() *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.ClearExtraLoadAt() })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_ClearExtraLoadAt = RoleStep
+
+// SetLastLoadedAt sets the "last_loaded_at" field.
+func (x *WarehouseFeedTableScopedUpdate) SetLastLoadedAt(v time.Time) *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.SetLastLoadedAt(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetLastLoadedAt = RoleStep
+
+// SetNillableLastLoadedAt sets the "last_loaded_at" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdate) SetNillableLastLoadedAt(v *time.Time) *WarehouseFeedTableScopedUpdate {
+	if v != nil {
+		x.SetLastLoadedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetNillableLastLoadedAt = RoleStep
+
+// ClearLastLoadedAt clears the value of the "last_loaded_at" field.
+func (x *WarehouseFeedTableScopedUpdate) ClearLastLoadedAt() *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.ClearLastLoadedAt() })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_ClearLastLoadedAt = RoleStep
+
+// SetErrorCode sets the "error_code" field.
+func (x *WarehouseFeedTableScopedUpdate) SetErrorCode(v syncrun.ErrorCode) *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.SetErrorCode(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetErrorCode = RoleStep
+
+// SetNillableErrorCode sets the "error_code" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdate) SetNillableErrorCode(v *syncrun.ErrorCode) *WarehouseFeedTableScopedUpdate {
+	if v != nil {
+		x.SetErrorCode(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetNillableErrorCode = RoleStep
+
+// ClearErrorCode clears the value of the "error_code" field.
+func (x *WarehouseFeedTableScopedUpdate) ClearErrorCode() *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.ClearErrorCode() })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_ClearErrorCode = RoleStep
+
+// SetFailures sets the "failures" field.
+func (x *WarehouseFeedTableScopedUpdate) SetFailures(v int) *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.SetFailures(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetFailures = RoleStep
+
+// SetNillableFailures sets the "failures" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdate) SetNillableFailures(v *int) *WarehouseFeedTableScopedUpdate {
+	if v != nil {
+		x.SetFailures(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetNillableFailures = RoleStep
+
+// AddFailures adds value to the "failures" field.
+func (x *WarehouseFeedTableScopedUpdate) AddFailures(v int) *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.AddFailures(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_AddFailures = RoleStep
+
+// SetFailingSince sets the "failing_since" field.
+func (x *WarehouseFeedTableScopedUpdate) SetFailingSince(v time.Time) *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.SetFailingSince(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetFailingSince = RoleStep
+
+// SetNillableFailingSince sets the "failing_since" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdate) SetNillableFailingSince(v *time.Time) *WarehouseFeedTableScopedUpdate {
+	if v != nil {
+		x.SetFailingSince(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetNillableFailingSince = RoleStep
+
+// ClearFailingSince clears the value of the "failing_since" field.
+func (x *WarehouseFeedTableScopedUpdate) ClearFailingSince() *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.ClearFailingSince() })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_ClearFailingSince = RoleStep
+
+// SetStoppedAt sets the "stopped_at" field.
+func (x *WarehouseFeedTableScopedUpdate) SetStoppedAt(v time.Time) *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.SetStoppedAt(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetStoppedAt = RoleStep
+
+const SetsState_WarehouseFeedTableScopedUpdate_SetStoppedAt = "StoppedAt"
+
+// SetNillableStoppedAt sets the "stopped_at" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdate) SetNillableStoppedAt(v *time.Time) *WarehouseFeedTableScopedUpdate {
+	if v != nil {
+		x.SetStoppedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetNillableStoppedAt = RoleStep
+
+const SetsState_WarehouseFeedTableScopedUpdate_SetNillableStoppedAt = "StoppedAt"
+
+// ClearStoppedAt clears the value of the "stopped_at" field.
+func (x *WarehouseFeedTableScopedUpdate) ClearStoppedAt() *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.ClearStoppedAt() })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_ClearStoppedAt = RoleStep
+
+const ClearsState_WarehouseFeedTableScopedUpdate_ClearStoppedAt = "StoppedAt"
+
+// SetLeaseEndsAt sets the "lease_ends_at" field.
+func (x *WarehouseFeedTableScopedUpdate) SetLeaseEndsAt(v time.Time) *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.SetLeaseEndsAt(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetLeaseEndsAt = RoleStep
+
+// SetNillableLeaseEndsAt sets the "lease_ends_at" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdate) SetNillableLeaseEndsAt(v *time.Time) *WarehouseFeedTableScopedUpdate {
+	if v != nil {
+		x.SetLeaseEndsAt(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetNillableLeaseEndsAt = RoleStep
+
+// ClearLeaseEndsAt clears the value of the "lease_ends_at" field.
+func (x *WarehouseFeedTableScopedUpdate) ClearLeaseEndsAt() *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.ClearLeaseEndsAt() })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_ClearLeaseEndsAt = RoleStep
+
+// SetOperation sets the "operation" field.
+func (x *WarehouseFeedTableScopedUpdate) SetOperation(v string) *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.SetOperation(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetOperation = RoleStep
+
+// SetNillableOperation sets the "operation" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdate) SetNillableOperation(v *string) *WarehouseFeedTableScopedUpdate {
+	if v != nil {
+		x.SetOperation(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetNillableOperation = RoleStep
+
+// ClearOperation clears the value of the "operation" field.
+func (x *WarehouseFeedTableScopedUpdate) ClearOperation() *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.ClearOperation() })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_ClearOperation = RoleStep
+
+// build makes the ent update on the client of s.
+func (x *WarehouseFeedTableScopedUpdate) build(s *Scoped) *WarehouseFeedTableUpdate {
+	b := s.c.WarehouseFeedTable.Update().Where(s.inWarehouseFeedTable(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// Save updates the rows and
+// returns how many changed.
+func (x *WarehouseFeedTableScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inWarehouseFeedTable(x.where...)
+	var n int
+	err := x.s.writeWarehouseFeedTable(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[WarehouseFeedTable], error) {
+		b := x.build(s)
+		var err error
+		n, err = b.Save(ctx)
+		err = s.refusedParentsWarehouseFeedTable(ctx, err, b.Mutation())
+		return wrote[WarehouseFeedTable]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *WarehouseFeedTableScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_WarehouseFeedTableScopedUpdate        = TypeScopedUpdate
+	EntityOf_WarehouseFeedTableScopedUpdate      = "WarehouseFeedTable"
+	RoleOf_WarehouseFeedTableScopedUpdate_Where  = RoleStep
+	RoleOf_WarehouseFeedTableScopedUpdate_Modify = RoleStep
+	RoleOf_WarehouseFeedTableScopedUpdate_Save   = RoleStep
+	RoleOf_WarehouseFeedTableScopedUpdate_Exec   = RoleStep
+)
+
 // WebhookAttemptScoped reaches WebhookAttempt entities of one Workspace.
 type WebhookAttemptScoped struct{ s *Scoped }
 
@@ -118284,6 +121231,24 @@ func (x *WebhookDeliveryScopedCreate) SetBody(v []byte) *WebhookDeliveryScopedCr
 
 const RoleOf_WebhookDeliveryScopedCreate_SetBody = RoleStep
 
+// SetWaitState sets the "wait_state" field.
+func (x *WebhookDeliveryScopedCreate) SetWaitState(v webhookwait.State) *WebhookDeliveryScopedCreate {
+	x.set = append(x.set, func(b *WebhookDeliveryCreate) { b.SetWaitState(v) })
+	return x
+}
+
+const RoleOf_WebhookDeliveryScopedCreate_SetWaitState = RoleStep
+
+// SetNillableWaitState sets the "wait_state" field if the given value is not nil.
+func (x *WebhookDeliveryScopedCreate) SetNillableWaitState(v *webhookwait.State) *WebhookDeliveryScopedCreate {
+	if v != nil {
+		x.SetWaitState(*v)
+	}
+	return x
+}
+
+const RoleOf_WebhookDeliveryScopedCreate_SetNillableWaitState = RoleStep
+
 // SetWebhookEndpoint sets the "webhook_endpoint" edge to the WebhookEndpoint entity.
 func (x *WebhookDeliveryScopedCreate) SetWebhookEndpoint(v *WebhookEndpoint) *WebhookDeliveryScopedCreate {
 	x.set = append(x.set, func(b *WebhookDeliveryCreate) { b.SetWebhookEndpoint(v) })
@@ -118420,6 +121385,36 @@ func (u *WebhookDeliveryScopedUpsert) UpdateUpdatedAt() *WebhookDeliveryScopedUp
 }
 
 const RoleOf_WebhookDeliveryScopedUpsert_UpdateUpdatedAt = RoleStep
+
+// SetWaitState sets the "wait_state" field.
+func (u *WebhookDeliveryScopedUpsert) SetWaitState(v webhookwait.State) *WebhookDeliveryScopedUpsert {
+	u.u.Set(webhookdelivery.FieldWaitState, v)
+	return u
+}
+
+const RoleOf_WebhookDeliveryScopedUpsert_SetWaitState = RoleStep
+
+const SetsState_WebhookDeliveryScopedUpsert_SetWaitState = "WaitState"
+
+// UpdateWaitState sets the "wait_state" field to the value that was provided on create.
+func (u *WebhookDeliveryScopedUpsert) UpdateWaitState() *WebhookDeliveryScopedUpsert {
+	u.u.SetExcluded(webhookdelivery.FieldWaitState)
+	return u
+}
+
+const RoleOf_WebhookDeliveryScopedUpsert_UpdateWaitState = RoleStep
+
+const SetsState_WebhookDeliveryScopedUpsert_UpdateWaitState = "WaitState"
+
+// ClearWaitState clears the value of the "wait_state" field.
+func (u *WebhookDeliveryScopedUpsert) ClearWaitState() *WebhookDeliveryScopedUpsert {
+	u.u.SetNull(webhookdelivery.FieldWaitState)
+	return u
+}
+
+const RoleOf_WebhookDeliveryScopedUpsert_ClearWaitState = RoleStep
+
+const ClearsState_WebhookDeliveryScopedUpsert_ClearWaitState = "WaitState"
 
 // WebhookDeliveryScopedUpsertOne is the "upsert" of one WebhookDelivery: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
@@ -118604,6 +121599,38 @@ func (x *WebhookDeliveryScopedUpdateOne) SetUpdatedAt(v time.Time) *WebhookDeliv
 
 const RoleOf_WebhookDeliveryScopedUpdateOne_SetUpdatedAt = RoleStep
 
+// SetWaitState sets the "wait_state" field.
+func (x *WebhookDeliveryScopedUpdateOne) SetWaitState(v webhookwait.State) *WebhookDeliveryScopedUpdateOne {
+	x.set = append(x.set, func(b *WebhookDeliveryUpdateOne) { b.SetWaitState(v) })
+	return x
+}
+
+const RoleOf_WebhookDeliveryScopedUpdateOne_SetWaitState = RoleStep
+
+const SetsState_WebhookDeliveryScopedUpdateOne_SetWaitState = "WaitState"
+
+// SetNillableWaitState sets the "wait_state" field if the given value is not nil.
+func (x *WebhookDeliveryScopedUpdateOne) SetNillableWaitState(v *webhookwait.State) *WebhookDeliveryScopedUpdateOne {
+	if v != nil {
+		x.SetWaitState(*v)
+	}
+	return x
+}
+
+const RoleOf_WebhookDeliveryScopedUpdateOne_SetNillableWaitState = RoleStep
+
+const SetsState_WebhookDeliveryScopedUpdateOne_SetNillableWaitState = "WaitState"
+
+// ClearWaitState clears the value of the "wait_state" field.
+func (x *WebhookDeliveryScopedUpdateOne) ClearWaitState() *WebhookDeliveryScopedUpdateOne {
+	x.set = append(x.set, func(b *WebhookDeliveryUpdateOne) { b.ClearWaitState() })
+	return x
+}
+
+const RoleOf_WebhookDeliveryScopedUpdateOne_ClearWaitState = RoleStep
+
+const ClearsState_WebhookDeliveryScopedUpdateOne_ClearWaitState = "WaitState"
+
 // Save updates the WebhookDelivery.
 func (x *WebhookDeliveryScopedUpdateOne) Save(ctx context.Context) (*WebhookDelivery, error) {
 	return x.save(ctx, "update", skipUnchanged)
@@ -118693,6 +121720,38 @@ func (x *WebhookDeliveryScopedUpdate) SetUpdatedAt(v time.Time) *WebhookDelivery
 }
 
 const RoleOf_WebhookDeliveryScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetWaitState sets the "wait_state" field.
+func (x *WebhookDeliveryScopedUpdate) SetWaitState(v webhookwait.State) *WebhookDeliveryScopedUpdate {
+	x.set = append(x.set, func(b *WebhookDeliveryUpdate) { b.SetWaitState(v) })
+	return x
+}
+
+const RoleOf_WebhookDeliveryScopedUpdate_SetWaitState = RoleStep
+
+const SetsState_WebhookDeliveryScopedUpdate_SetWaitState = "WaitState"
+
+// SetNillableWaitState sets the "wait_state" field if the given value is not nil.
+func (x *WebhookDeliveryScopedUpdate) SetNillableWaitState(v *webhookwait.State) *WebhookDeliveryScopedUpdate {
+	if v != nil {
+		x.SetWaitState(*v)
+	}
+	return x
+}
+
+const RoleOf_WebhookDeliveryScopedUpdate_SetNillableWaitState = RoleStep
+
+const SetsState_WebhookDeliveryScopedUpdate_SetNillableWaitState = "WaitState"
+
+// ClearWaitState clears the value of the "wait_state" field.
+func (x *WebhookDeliveryScopedUpdate) ClearWaitState() *WebhookDeliveryScopedUpdate {
+	x.set = append(x.set, func(b *WebhookDeliveryUpdate) { b.ClearWaitState() })
+	return x
+}
+
+const RoleOf_WebhookDeliveryScopedUpdate_ClearWaitState = RoleStep
+
+const ClearsState_WebhookDeliveryScopedUpdate_ClearWaitState = "WaitState"
 
 // build makes the ent update on the client of s.
 func (x *WebhookDeliveryScopedUpdate) build(s *Scoped) *WebhookDeliveryUpdate {
@@ -120306,6 +123365,335 @@ const (
 	RoleOf_WebhookEndpointScopedUpdate_Exec   = RoleStep
 )
 
+// WebhookEndpointExcludedTokenScoped reaches WebhookEndpointExcludedToken entities of one Workspace.
+type WebhookEndpointExcludedTokenScoped struct{ s *Scoped }
+
+// WebhookEndpointExcludedToken returns the WebhookEndpointExcludedToken entities of the Workspace.
+func (s *Scoped) WebhookEndpointExcludedToken() *WebhookEndpointExcludedTokenScoped {
+	return &WebhookEndpointExcludedTokenScoped{s: s}
+}
+
+const (
+	TypeOf_WebhookEndpointExcludedTokenScoped            = TypeWrapper
+	EntityOf_WebhookEndpointExcludedTokenScoped          = "WebhookEndpointExcludedToken"
+	RoleOf_Scoped_WebhookEndpointExcludedToken           = RoleNone
+	RoleOf_WebhookEndpointExcludedTokenScoped_Query      = RoleRead
+	RoleOf_WebhookEndpointExcludedTokenScoped_Delete     = RoleStart
+	RoleOf_WebhookEndpointExcludedTokenScoped_Create     = RoleStart
+	RoleOf_WebhookEndpointExcludedTokenScoped_CreateBulk = RoleStart
+	RoleOf_WebhookEndpointExcludedTokenScoped_Update     = RoleStart
+)
+
+// inWebhookEndpointExcludedToken confines predicates of WebhookEndpointExcludedToken rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inWebhookEndpointExcludedToken(ps ...predicate.WebhookEndpointExcludedToken) []predicate.WebhookEndpointExcludedToken {
+	return append([]predicate.WebhookEndpointExcludedToken{webhookendpointexcludedtoken.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a WebhookEndpointExcludedToken query already confined to the Workspace.
+func (t *WebhookEndpointExcludedTokenScoped) Query() *WebhookEndpointExcludedTokenQuery {
+	return t.s.c.WebhookEndpointExcludedToken.Query().Where(t.s.inWebhookEndpointExcludedToken()...)
+}
+
+// writeWebhookEndpointExcludedToken runs a write of WebhookEndpointExcludedToken rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeWebhookEndpointExcludedToken(ctx context.Context, verb string, where []predicate.WebhookEndpointExcludedToken, unchanged unchangedRows, run func(s *Scoped) (wrote[WebhookEndpointExcludedToken], error)) error {
+	return refusedReference(s.unrefusedWriteWebhookEndpointExcludedToken(ctx, verb, where, unchanged, run), "WebhookEndpointExcludedToken")
+}
+
+// refusedParentsWebhookEndpointExcludedToken is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
+// WebhookEndpointExcludedToken rows set an edge whose key is a column of the target's table (the write sets that column on
+// the target's rows) and ent refused it as a constraint error: ent counts the rows it updated against
+// the targets it was given, and a target that is missing, or in another Workspace, or already taken,
+// updates none. The database's key, which refuses the same reference of an edge the row owns, is not
+// asked here; the targets are read again only after the write has failed, in the Workspace.
+func (s *Scoped) refusedParentsWebhookEndpointExcludedToken(ctx context.Context, err error, ms ...*WebhookEndpointExcludedTokenMutation) error {
+	if err == nil || !IsConstraintError(err) {
+		return err
+	}
+	return err
+}
+
+// unrefusedWriteWebhookEndpointExcludedToken is writeWebhookEndpointExcludedToken before the database's refusal of a reference is read.
+func (s *Scoped) unrefusedWriteWebhookEndpointExcludedToken(ctx context.Context, verb string, where []predicate.WebhookEndpointExcludedToken, unchanged unchangedRows, run func(s *Scoped) (wrote[WebhookEndpointExcludedToken], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// WebhookEndpointExcludedTokenScopedDelete deletes the WebhookEndpointExcludedToken rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type WebhookEndpointExcludedTokenScopedDelete struct {
+	s     *Scoped
+	where []predicate.WebhookEndpointExcludedToken
+}
+
+// Delete deletes the WebhookEndpointExcludedToken entities of the Workspace that match the predicates.
+func (t *WebhookEndpointExcludedTokenScoped) Delete() *WebhookEndpointExcludedTokenScopedDelete {
+	return &WebhookEndpointExcludedTokenScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *WebhookEndpointExcludedTokenScopedDelete) Where(ps ...predicate.WebhookEndpointExcludedToken) *WebhookEndpointExcludedTokenScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_WebhookEndpointExcludedTokenScopedDelete       = TypeScopedDelete
+	EntityOf_WebhookEndpointExcludedTokenScopedDelete     = "WebhookEndpointExcludedToken"
+	RoleOf_WebhookEndpointExcludedTokenScopedDelete_Where = RoleStep
+	RoleOf_WebhookEndpointExcludedTokenScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *WebhookEndpointExcludedTokenScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inWebhookEndpointExcludedToken(x.where...)
+	var n int
+	err := x.s.writeWebhookEndpointExcludedToken(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[WebhookEndpointExcludedToken], error) {
+		var err error
+		n, err = s.c.WebhookEndpointExcludedToken.Delete().Where(where...).Exec(ctx)
+		return wrote[WebhookEndpointExcludedToken]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// WebhookEndpointExcludedTokenScopedCreate creates a WebhookEndpointExcludedToken of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type WebhookEndpointExcludedTokenScopedCreate struct {
+	s   *Scoped
+	set []func(*WebhookEndpointExcludedTokenCreate)
+}
+
+// Create starts a WebhookEndpointExcludedToken in the Workspace.
+func (t *WebhookEndpointExcludedTokenScoped) Create() *WebhookEndpointExcludedTokenScopedCreate {
+	return &WebhookEndpointExcludedTokenScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace.
+func (x *WebhookEndpointExcludedTokenScopedCreate) raw(s *Scoped) *WebhookEndpointExcludedTokenCreate {
+	b := s.c.WebhookEndpointExcludedToken.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s.
+func (x *WebhookEndpointExcludedTokenScopedCreate) build(s *Scoped) *WebhookEndpointExcludedTokenCreate {
+	return x.raw(s)
+}
+
+// SetWebhookEndpointID sets the "webhook_endpoint_id" field.
+func (x *WebhookEndpointExcludedTokenScopedCreate) SetWebhookEndpointID(v int64) *WebhookEndpointExcludedTokenScopedCreate {
+	x.set = append(x.set, func(b *WebhookEndpointExcludedTokenCreate) { b.SetWebhookEndpointID(v) })
+	return x
+}
+
+const RoleOf_WebhookEndpointExcludedTokenScopedCreate_SetWebhookEndpointID = RoleStep
+
+// SetAPITokenID sets the "api_token_id" field.
+func (x *WebhookEndpointExcludedTokenScopedCreate) SetAPITokenID(v int64) *WebhookEndpointExcludedTokenScopedCreate {
+	x.set = append(x.set, func(b *WebhookEndpointExcludedTokenCreate) { b.SetAPITokenID(v) })
+	return x
+}
+
+const RoleOf_WebhookEndpointExcludedTokenScopedCreate_SetAPITokenID = RoleStep
+
+// SetWebhookEndpoint sets the "webhook_endpoint" edge to the WebhookEndpoint entity.
+func (x *WebhookEndpointExcludedTokenScopedCreate) SetWebhookEndpoint(v *WebhookEndpoint) *WebhookEndpointExcludedTokenScopedCreate {
+	x.set = append(x.set, func(b *WebhookEndpointExcludedTokenCreate) { b.SetWebhookEndpoint(v) })
+	return x
+}
+
+const RoleOf_WebhookEndpointExcludedTokenScopedCreate_SetWebhookEndpoint = RoleStep
+
+// SetAPIToken sets the "api_token" edge to the APIToken entity.
+func (x *WebhookEndpointExcludedTokenScopedCreate) SetAPIToken(v *APIToken) *WebhookEndpointExcludedTokenScopedCreate {
+	x.set = append(x.set, func(b *WebhookEndpointExcludedTokenCreate) { b.SetAPIToken(v) })
+	return x
+}
+
+const RoleOf_WebhookEndpointExcludedTokenScopedCreate_SetAPIToken = RoleStep
+
+const (
+	TypeOf_WebhookEndpointExcludedTokenScopedCreate      = TypeScopedCreate
+	EntityOf_WebhookEndpointExcludedTokenScopedCreate    = "WebhookEndpointExcludedToken"
+	RoleOf_WebhookEndpointExcludedTokenScopedCreate_Save = RoleStep
+	RoleOf_WebhookEndpointExcludedTokenScopedCreate_Exec = RoleStep
+)
+
+// Save creates the WebhookEndpointExcludedToken.
+func (x *WebhookEndpointExcludedTokenScopedCreate) Save(ctx context.Context) (*WebhookEndpointExcludedToken, error) {
+	var created *WebhookEndpointExcludedToken
+	err := x.s.writeWebhookEndpointExcludedToken(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[WebhookEndpointExcludedToken], error) {
+		b := x.build(s)
+		var err error
+		if created, err = b.Save(ctx); err != nil {
+			err = s.refusedParentsWebhookEndpointExcludedToken(ctx, err, b.Mutation())
+			return wrote[WebhookEndpointExcludedToken]{}, err
+		}
+		return wrote[WebhookEndpointExcludedToken]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *WebhookEndpointExcludedTokenScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// WebhookEndpointExcludedTokenScopedCreateBulk creates several WebhookEndpointExcludedToken entities of one Workspace at once.
+type WebhookEndpointExcludedTokenScopedCreateBulk struct {
+	s  *Scoped
+	xs []*WebhookEndpointExcludedTokenScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *WebhookEndpointExcludedTokenScoped) CreateBulk(xs ...*WebhookEndpointExcludedTokenScopedCreate) *WebhookEndpointExcludedTokenScopedCreateBulk {
+	return &WebhookEndpointExcludedTokenScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *WebhookEndpointExcludedTokenScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("WebhookEndpointExcludedToken: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace.
+func (b *WebhookEndpointExcludedTokenScopedCreateBulk) build(s *Scoped) *WebhookEndpointExcludedTokenCreateBulk {
+	builders := make([]*WebhookEndpointExcludedTokenCreate, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+	}
+	return s.c.WebhookEndpointExcludedToken.CreateBulk(builders...)
+}
+
+// Save creates the WebhookEndpointExcludedToken entities.
+func (b *WebhookEndpointExcludedTokenScopedCreateBulk) Save(ctx context.Context) ([]*WebhookEndpointExcludedToken, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*WebhookEndpointExcludedToken
+	err := b.s.writeWebhookEndpointExcludedToken(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[WebhookEndpointExcludedToken], error) {
+		raw := b.build(s)
+		var err error
+		if created, err = raw.Save(ctx); err != nil {
+			err = s.refusedParentsWebhookEndpointExcludedToken(ctx, err, bulkMutations(raw.builders)...)
+			return wrote[WebhookEndpointExcludedToken]{}, err
+		}
+		return wrote[WebhookEndpointExcludedToken]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *WebhookEndpointExcludedTokenScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_WebhookEndpointExcludedTokenScopedCreateBulk      = TypeScopedCreate
+	EntityOf_WebhookEndpointExcludedTokenScopedCreateBulk    = "WebhookEndpointExcludedToken"
+	RoleOf_WebhookEndpointExcludedTokenScopedCreateBulk_Save = RoleStep
+	RoleOf_WebhookEndpointExcludedTokenScopedCreateBulk_Exec = RoleStep
+)
+
+// ---------------------------------------------------------------- update
+
+// WebhookEndpointExcludedTokenScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type WebhookEndpointExcludedTokenScopedUpdate struct {
+	s     *Scoped
+	where []predicate.WebhookEndpointExcludedToken
+	set   []func(*WebhookEndpointExcludedTokenUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the WebhookEndpointExcludedToken entities of the Workspace that match the predicates.
+func (t *WebhookEndpointExcludedTokenScoped) Update() *WebhookEndpointExcludedTokenScopedUpdate {
+	return &WebhookEndpointExcludedTokenScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *WebhookEndpointExcludedTokenScopedUpdate) Where(ps ...predicate.WebhookEndpointExcludedToken) *WebhookEndpointExcludedTokenScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *WebhookEndpointExcludedTokenScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *WebhookEndpointExcludedTokenScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(webhookendpointexcludedtoken.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *WebhookEndpointExcludedTokenUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// build makes the ent update on the client of s.
+func (x *WebhookEndpointExcludedTokenScopedUpdate) build(s *Scoped) *WebhookEndpointExcludedTokenUpdate {
+	b := s.c.WebhookEndpointExcludedToken.Update().Where(s.inWebhookEndpointExcludedToken(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// Save updates the rows and
+// returns how many changed.
+func (x *WebhookEndpointExcludedTokenScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inWebhookEndpointExcludedToken(x.where...)
+	var n int
+	err := x.s.writeWebhookEndpointExcludedToken(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[WebhookEndpointExcludedToken], error) {
+		b := x.build(s)
+		var err error
+		n, err = b.Save(ctx)
+		err = s.refusedParentsWebhookEndpointExcludedToken(ctx, err, b.Mutation())
+		return wrote[WebhookEndpointExcludedToken]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *WebhookEndpointExcludedTokenScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_WebhookEndpointExcludedTokenScopedUpdate        = TypeScopedUpdate
+	EntityOf_WebhookEndpointExcludedTokenScopedUpdate      = "WebhookEndpointExcludedToken"
+	RoleOf_WebhookEndpointExcludedTokenScopedUpdate_Where  = RoleStep
+	RoleOf_WebhookEndpointExcludedTokenScopedUpdate_Modify = RoleStep
+	RoleOf_WebhookEndpointExcludedTokenScopedUpdate_Save   = RoleStep
+	RoleOf_WebhookEndpointExcludedTokenScopedUpdate_Exec   = RoleStep
+)
+
 // WebhookEndpointHealthScoped reaches WebhookEndpointHealth entities of one Workspace.
 type WebhookEndpointHealthScoped struct{ s *Scoped }
 
@@ -120604,6 +123992,42 @@ func (x *WebhookEndpointHealthScopedCreate) SetNillableLastFailureAt(v *time.Tim
 
 const RoleOf_WebhookEndpointHealthScopedCreate_SetNillableLastFailureAt = RoleStep
 
+// SetPausedUntil sets the "paused_until" field.
+func (x *WebhookEndpointHealthScopedCreate) SetPausedUntil(v time.Time) *WebhookEndpointHealthScopedCreate {
+	x.set = append(x.set, func(b *WebhookEndpointHealthCreate) { b.SetPausedUntil(v) })
+	return x
+}
+
+const RoleOf_WebhookEndpointHealthScopedCreate_SetPausedUntil = RoleStep
+
+// SetNillablePausedUntil sets the "paused_until" field if the given value is not nil.
+func (x *WebhookEndpointHealthScopedCreate) SetNillablePausedUntil(v *time.Time) *WebhookEndpointHealthScopedCreate {
+	if v != nil {
+		x.SetPausedUntil(*v)
+	}
+	return x
+}
+
+const RoleOf_WebhookEndpointHealthScopedCreate_SetNillablePausedUntil = RoleStep
+
+// SetPausedStatus sets the "paused_status" field.
+func (x *WebhookEndpointHealthScopedCreate) SetPausedStatus(v int) *WebhookEndpointHealthScopedCreate {
+	x.set = append(x.set, func(b *WebhookEndpointHealthCreate) { b.SetPausedStatus(v) })
+	return x
+}
+
+const RoleOf_WebhookEndpointHealthScopedCreate_SetPausedStatus = RoleStep
+
+// SetNillablePausedStatus sets the "paused_status" field if the given value is not nil.
+func (x *WebhookEndpointHealthScopedCreate) SetNillablePausedStatus(v *int) *WebhookEndpointHealthScopedCreate {
+	if v != nil {
+		x.SetPausedStatus(*v)
+	}
+	return x
+}
+
+const RoleOf_WebhookEndpointHealthScopedCreate_SetNillablePausedStatus = RoleStep
+
 // SetWebhookEndpoint sets the "webhook_endpoint" edge to the WebhookEndpoint entity.
 func (x *WebhookEndpointHealthScopedCreate) SetWebhookEndpoint(v *WebhookEndpoint) *WebhookEndpointHealthScopedCreate {
 	x.set = append(x.set, func(b *WebhookEndpointHealthCreate) { b.SetWebhookEndpoint(v) })
@@ -120880,6 +124304,66 @@ func (x *WebhookEndpointHealthScopedUpdateOne) ClearLastFailureAt() *WebhookEndp
 
 const RoleOf_WebhookEndpointHealthScopedUpdateOne_ClearLastFailureAt = RoleStep
 
+// SetPausedUntil sets the "paused_until" field.
+func (x *WebhookEndpointHealthScopedUpdateOne) SetPausedUntil(v time.Time) *WebhookEndpointHealthScopedUpdateOne {
+	x.set = append(x.set, func(b *WebhookEndpointHealthUpdateOne) { b.SetPausedUntil(v) })
+	return x
+}
+
+const RoleOf_WebhookEndpointHealthScopedUpdateOne_SetPausedUntil = RoleStep
+
+// SetNillablePausedUntil sets the "paused_until" field if the given value is not nil.
+func (x *WebhookEndpointHealthScopedUpdateOne) SetNillablePausedUntil(v *time.Time) *WebhookEndpointHealthScopedUpdateOne {
+	if v != nil {
+		x.SetPausedUntil(*v)
+	}
+	return x
+}
+
+const RoleOf_WebhookEndpointHealthScopedUpdateOne_SetNillablePausedUntil = RoleStep
+
+// ClearPausedUntil clears the value of the "paused_until" field.
+func (x *WebhookEndpointHealthScopedUpdateOne) ClearPausedUntil() *WebhookEndpointHealthScopedUpdateOne {
+	x.set = append(x.set, func(b *WebhookEndpointHealthUpdateOne) { b.ClearPausedUntil() })
+	return x
+}
+
+const RoleOf_WebhookEndpointHealthScopedUpdateOne_ClearPausedUntil = RoleStep
+
+// SetPausedStatus sets the "paused_status" field.
+func (x *WebhookEndpointHealthScopedUpdateOne) SetPausedStatus(v int) *WebhookEndpointHealthScopedUpdateOne {
+	x.set = append(x.set, func(b *WebhookEndpointHealthUpdateOne) { b.SetPausedStatus(v) })
+	return x
+}
+
+const RoleOf_WebhookEndpointHealthScopedUpdateOne_SetPausedStatus = RoleStep
+
+// SetNillablePausedStatus sets the "paused_status" field if the given value is not nil.
+func (x *WebhookEndpointHealthScopedUpdateOne) SetNillablePausedStatus(v *int) *WebhookEndpointHealthScopedUpdateOne {
+	if v != nil {
+		x.SetPausedStatus(*v)
+	}
+	return x
+}
+
+const RoleOf_WebhookEndpointHealthScopedUpdateOne_SetNillablePausedStatus = RoleStep
+
+// AddPausedStatus adds value to the "paused_status" field.
+func (x *WebhookEndpointHealthScopedUpdateOne) AddPausedStatus(v int) *WebhookEndpointHealthScopedUpdateOne {
+	x.set = append(x.set, func(b *WebhookEndpointHealthUpdateOne) { b.AddPausedStatus(v) })
+	return x
+}
+
+const RoleOf_WebhookEndpointHealthScopedUpdateOne_AddPausedStatus = RoleStep
+
+// ClearPausedStatus clears the value of the "paused_status" field.
+func (x *WebhookEndpointHealthScopedUpdateOne) ClearPausedStatus() *WebhookEndpointHealthScopedUpdateOne {
+	x.set = append(x.set, func(b *WebhookEndpointHealthUpdateOne) { b.ClearPausedStatus() })
+	return x
+}
+
+const RoleOf_WebhookEndpointHealthScopedUpdateOne_ClearPausedStatus = RoleStep
+
 // Save updates the WebhookEndpointHealth.
 func (x *WebhookEndpointHealthScopedUpdateOne) Save(ctx context.Context) (*WebhookEndpointHealth, error) {
 	return x.save(ctx, "update", skipUnchanged)
@@ -121115,6 +124599,66 @@ func (x *WebhookEndpointHealthScopedUpdate) ClearLastFailureAt() *WebhookEndpoin
 }
 
 const RoleOf_WebhookEndpointHealthScopedUpdate_ClearLastFailureAt = RoleStep
+
+// SetPausedUntil sets the "paused_until" field.
+func (x *WebhookEndpointHealthScopedUpdate) SetPausedUntil(v time.Time) *WebhookEndpointHealthScopedUpdate {
+	x.set = append(x.set, func(b *WebhookEndpointHealthUpdate) { b.SetPausedUntil(v) })
+	return x
+}
+
+const RoleOf_WebhookEndpointHealthScopedUpdate_SetPausedUntil = RoleStep
+
+// SetNillablePausedUntil sets the "paused_until" field if the given value is not nil.
+func (x *WebhookEndpointHealthScopedUpdate) SetNillablePausedUntil(v *time.Time) *WebhookEndpointHealthScopedUpdate {
+	if v != nil {
+		x.SetPausedUntil(*v)
+	}
+	return x
+}
+
+const RoleOf_WebhookEndpointHealthScopedUpdate_SetNillablePausedUntil = RoleStep
+
+// ClearPausedUntil clears the value of the "paused_until" field.
+func (x *WebhookEndpointHealthScopedUpdate) ClearPausedUntil() *WebhookEndpointHealthScopedUpdate {
+	x.set = append(x.set, func(b *WebhookEndpointHealthUpdate) { b.ClearPausedUntil() })
+	return x
+}
+
+const RoleOf_WebhookEndpointHealthScopedUpdate_ClearPausedUntil = RoleStep
+
+// SetPausedStatus sets the "paused_status" field.
+func (x *WebhookEndpointHealthScopedUpdate) SetPausedStatus(v int) *WebhookEndpointHealthScopedUpdate {
+	x.set = append(x.set, func(b *WebhookEndpointHealthUpdate) { b.SetPausedStatus(v) })
+	return x
+}
+
+const RoleOf_WebhookEndpointHealthScopedUpdate_SetPausedStatus = RoleStep
+
+// SetNillablePausedStatus sets the "paused_status" field if the given value is not nil.
+func (x *WebhookEndpointHealthScopedUpdate) SetNillablePausedStatus(v *int) *WebhookEndpointHealthScopedUpdate {
+	if v != nil {
+		x.SetPausedStatus(*v)
+	}
+	return x
+}
+
+const RoleOf_WebhookEndpointHealthScopedUpdate_SetNillablePausedStatus = RoleStep
+
+// AddPausedStatus adds value to the "paused_status" field.
+func (x *WebhookEndpointHealthScopedUpdate) AddPausedStatus(v int) *WebhookEndpointHealthScopedUpdate {
+	x.set = append(x.set, func(b *WebhookEndpointHealthUpdate) { b.AddPausedStatus(v) })
+	return x
+}
+
+const RoleOf_WebhookEndpointHealthScopedUpdate_AddPausedStatus = RoleStep
+
+// ClearPausedStatus clears the value of the "paused_status" field.
+func (x *WebhookEndpointHealthScopedUpdate) ClearPausedStatus() *WebhookEndpointHealthScopedUpdate {
+	x.set = append(x.set, func(b *WebhookEndpointHealthUpdate) { b.ClearPausedStatus() })
+	return x
+}
+
+const RoleOf_WebhookEndpointHealthScopedUpdate_ClearPausedStatus = RoleStep
 
 // build makes the ent update on the client of s.
 func (x *WebhookEndpointHealthScopedUpdate) build(s *Scoped) *WebhookEndpointHealthUpdate {

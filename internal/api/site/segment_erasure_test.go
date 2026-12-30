@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bulkerasure"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -184,7 +185,7 @@ func TestSegmentErasureKeepsChangedAndLateContactsAndRecordsOneOutcome(t *testin
 	})
 	endpoints := lo.Map(erasedDeliveries, func(delivery testhelper.QueuedDelivery, _ int) int64 { return delivery.EndpointID })
 	require.Equal(t, []int64{fixtures.WebhookInitechID}, endpoints)
-	env.PerformEnqueuedJobs(t, jobs.DeliverWebhookArgs{})
+	env.PerformEnqueuedJobs(t, webhookendpoints.DeliverArgs{})
 	attempts, err := owner.SiteWebhookAttemptsList(ctx, siteapi.SiteWebhookAttemptsListParams{
 		WorkspaceID: erasureParams.WorkspaceID, WebhookID: idStr(fixtures.WebhookInitechID),
 	})
@@ -325,6 +326,25 @@ func TestSegmentErasureStopRecoversADiscardedBatch(t *testing.T) {
 	require.Equal(t, []string{testhelper.ID(fixtures.AdminAliceID)}, actors)
 	assert.Equal(t, events.Became(float64(25)), entries[0].Diff["erased"])
 	assert.Equal(t, events.Became(float64(19)), entries[0].Diff["kept"])
+}
+
+// A job erases the Contacts after the request that asked for it, so a Webhook endpoint hears of each as a
+// change of the app and not of the member (ADR 0421).
+func TestAContactABulkErasureErasedIsDeliveredAsTheSystems(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
+	// test writes: the Bulk erasure whose deliveries are under test
+	_, err := owner.SiteSegmentErasuresCreate(t.Context(), &siteapi.SiteStartSegmentErasureInput{ConfirmedCount: 2}, erasureParams)
+	require.NoError(t, err)
+
+	env.PerformEnqueuedJobs(t, bulkerasure.RunArgs{}, jobs.WebhookEventArgs{})
+
+	erased := lo.Filter(env.QueuedDeliveries(t), func(d testhelper.QueuedDelivery, _ int) bool {
+		return d.EndpointID == fixtures.WebhookInitechID && d.EventName == systemevent.ContactErased
+	})
+	sources := lo.Map(erased, func(d testhelper.QueuedDelivery, _ int) any { return d.ChangeSource(t) })
+	system := map[string]any{"kind": "system", "apiTokenId": nil}
+	assert.Equal(t, []any{system, system}, sources)
 }
 
 // A running erasure acts with the access of the Member who confirmed it: without it the erasure

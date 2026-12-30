@@ -78,6 +78,33 @@ enum SiteOnsiteFormActivityState {
   inactive,
 }
 
+/** What an On-site form's content does, read from its blocks. */
+enum SiteOnsiteFormPurpose {
+  /** It holds an answer control: a field, a checkbox or a submit button. */
+  capture,
+
+  /** It only shows a notice. */
+  notice,
+}
+
+/** What the On-site form list is ordered by. */
+enum SiteOnsiteFormsSort {
+  /** The On-site priority of the version the list reads. */
+  priority,
+}
+
+/** Filter and order of the On-site form list. */
+model SiteOnsiteFormsListFilter {
+  /** Keeps the forms with one of these purposes; every form when absent. */
+  @query(#{ explode: true }) purpose?: SiteOnsiteFormPurpose[];
+
+  /** What the list is ordered by; the default is the id, the newest first. */
+  @query sort?: SiteOnsiteFormsSort;
+
+  /** The direction of the order by priority; the default is desc, the high ones first. */
+  @query direction?: SortDirection;
+}
+
 /** Publication state without the versioned definitions. */
 model SiteOnsiteFormStatus {
   ...SiteOnsiteFormResource;
@@ -91,6 +118,9 @@ model SiteOnsiteFormStatus {
 
   /** The unpublished version number, or null when there are no draft changes. */
   draftVersion: int32 | null;
+
+  /** What the live version does, or the draft of a form never published. */
+  purpose: SiteOnsiteFormPurpose;
 }
 
 model SiteOnsiteFormReadURLRule is SiteOnsiteFormURLRule;
@@ -139,6 +169,9 @@ model SiteOnsiteFormReview {
 
 model SiteOnsiteFormListItem {
   ...SiteOnsiteFormStatus;
+
+  /** The On-site priority of the live version, or of the draft of a form never published. */
+  priority: SiteOnsiteFormPriority;
 
   /** Recorded views over the last 30 Report days. */
   views: int64;
@@ -210,6 +243,7 @@ interface SiteOnsiteForms {
     ...PageQuery,
     ...ArchivedFilter,
     ...SiteListSearch,
+    ...SiteOnsiteFormsListFilter,
   ): Page<SiteOnsiteFormListItem> | SiteErrorResponse;
 
   /** Read the form's activity and editable definition, including for archived forms. */

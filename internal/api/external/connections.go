@@ -21,7 +21,7 @@ func (h *Handlers) ProvidersList(ctx context.Context) (*externalapi.ProviderCata
 }
 
 func (h *Handlers) ConnectionsList(ctx context.Context, params externalapi.ConnectionsListParams) (*externalapi.ConnectionPage, error) {
-	page, err := h.Connections.AccountPage(ctx, auth.TokenScoped(ctx), pagination.ParamsOf(params.Page, params.PageSize))
+	page, err := h.ConnectionView.Page(ctx, auth.TokenScoped(ctx), pagination.ParamsOf(params.Page, params.PageSize))
 	if err != nil {
 		return nil, err
 	}
@@ -46,7 +46,7 @@ func (h *Handlers) ConnectionsCreate(ctx context.Context, req *externalapi.Creat
 }
 
 func (h *Handlers) ConnectionsGet(ctx context.Context, params externalapi.ConnectionsGetParams) (*externalapi.ConnectionsGetOKHeaders, error) {
-	account, err := h.Connections.Account(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionID))
+	account, err := h.ConnectionView.Account(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionID))
 	if err != nil {
 		return nil, err
 	}
@@ -58,7 +58,7 @@ func (h *Handlers) ConnectionsUpdate(ctx context.Context, req *externalapi.Updat
 	if err != nil {
 		return nil, err
 	}
-	account, err := h.Integrations.UpdateConnection(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionID), in)
+	account, err := h.ConnectionView.Update(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionID), in)
 	if err != nil {
 		return nil, err
 	}
@@ -78,7 +78,7 @@ func (h *Handlers) ConnectionsResume(ctx context.Context, params externalapi.Con
 }
 
 func (h *Handlers) setPaused(ctx context.Context, connectionID externalapi.EntityID, paused bool) (*externalapi.ConnectionsGetOKHeaders, error) {
-	account, err := h.Connections.SetPaused(ctx, auth.TokenScoped(ctx), resources.EntityKey(connectionID), paused)
+	account, err := h.ConnectionView.SetPaused(ctx, auth.TokenScoped(ctx), resources.EntityKey(connectionID), paused)
 	if err != nil {
 		return nil, err
 	}
@@ -107,7 +107,7 @@ func (h *Handlers) ConnectionsSenderOptions(ctx context.Context, req *externalap
 }
 
 func (h *Handlers) ConnectionsCreateCheck(ctx context.Context, params externalapi.ConnectionsCreateCheckParams) (*externalapi.ConnectionCheck, error) {
-	report, err := h.Integrations.CheckConnection(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionID))
+	report, err := h.ConnectionChecking.Check(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.ConnectionID))
 	if err != nil {
 		return nil, err
 	}

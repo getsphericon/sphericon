@@ -20,6 +20,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 
@@ -31,6 +33,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
@@ -77,6 +80,14 @@ type Endpoint struct {
 	Secret          string
 	// PreviousSecret is the secret a Key rotation replaced, while its overlap runs; empty otherwise.
 	PreviousSecret string
+	// PausedUntil is until when the receiver is paused (ADR 0418), nil with no pause or once that time
+	// has passed.
+	PausedUntil *time.Time
+	// ExcludedAPITokenIDs are the API tokens whose changes the endpoint leaves out (ADR 0420), revoked
+	// ones included, ascending; none by default.
+	ExcludedAPITokenIDs []int64
+	// WaitingDeliveries is how many deliveries wait (ADR 0418), nil in a list, which does not count them.
+	WaitingDeliveries *int
 }
 
 // CreateInput is a new endpoint. A nil Enabled keeps the default (enabled).
@@ -84,7 +95,9 @@ type CreateInput struct {
 	URL        string
 	EventTypes []string
 	Enabled    *bool
-	Authority  Authority
+	// ExcludedAPITokenIDs are the API tokens whose changes the endpoint leaves out (ADR 0420).
+	ExcludedAPITokenIDs []int64
+	Authority           Authority
 	// Guard runs under the Workspace lock before the write; a nil one is ErrUnguarded.
 	Guard Guard
 }
@@ -107,6 +120,9 @@ type UpdateInput struct {
 	URL        patch.Field[string]
 	EventTypes patch.Field[[]string]
 	Enabled    patch.Field[bool]
+	// ExcludedAPITokenIDs replaces the list of the API tokens whose changes the endpoint leaves out (ADR
+	// 0420); an empty one leaves nothing out.
+	ExcludedAPITokenIDs patch.Field[[]int64]
 	// Authority is checked against the filter of the updated endpoint, inside the update transaction,
 	// including when the filter is kept.
 	Authority Authority
@@ -135,7 +151,7 @@ type Module struct {
 
 // New builds the module. lic may be nil (unlicensed). client is the one hardened
 // outbound client, which a queued delivery (Deliver) and a test delivery (TestSend) both send
-// through. receivers holds back only the queued ones: a person waits for a test or a Redelivery.
+// through. receivers holds back the queued ones, a Redelivery included; a person waits for a test.
 // now is the Instance clock.
 func New(bus *events.Bus, cipher *secrets.Cipher, lic Licensing, client webhook.Doer, receivers *httpcall.Receivers, now func() time.Time) *Module {
 	return &Module{bus: bus, cipher: cipher, lic: lic, client: client, receivers: receivers, now: now}
@@ -207,7 +223,7 @@ func (m *Module) RotateSecret(ctx context.Context, s *ent.Scoped, id int64) (Sec
 	if err != nil {
 		return SecretRotation{}, db.NotFoundAs(err, ErrNotFound)
 	}
-	rotation.Endpoint, err = m.open(ctx, s, row)
+	rotation.Endpoint, err = m.openCounted(ctx, s, row)
 	return rotation, err
 }
 
@@ -268,7 +284,7 @@ func (m *Module) TestSend(ctx context.Context, s *ent.Scoped, id int64, in TestS
 		return TestResult{}, err
 	}
 	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
-		if err := m.saveAttempt(ctx, ts, saved{endpoint: id, deliveryID: deliveryID, eventType: eventType, origin: webhookattemptorigin.Test, result: res}); err != nil {
+		if err := m.saveAttempts(ctx, ts, saved{endpoint: id, deliveryID: deliveryID, eventType: eventType, origin: webhookattemptorigin.Test, result: res}); err != nil {
 			return err
 		}
 		return m.recordTest(ctx, ts, e, eventType, res)
@@ -285,16 +301,18 @@ type saved struct {
 	result                TestResult
 }
 
-func (m *Module) saveAttempt(ctx context.Context, s *ent.Scoped, a saved) error {
-	create := s.WebhookAttempt().Create().SetWebhookEndpointID(a.endpoint).SetDeliveryID(a.deliveryID).
-		SetEventType(a.eventType).SetOrigin(a.origin).SetCreatedAt(m.now())
-	if a.result.Status != 0 {
-		create.SetHTTPStatus(a.result.Status)
-	}
-	if a.result.Kind != "" {
-		create.SetErrorKind(a.result.Kind)
-	}
-	return create.Exec(ctx)
+func (m *Module) saveAttempts(ctx context.Context, s *ent.Scoped, attempts ...saved) error {
+	return s.WebhookAttempt().CreateBulk(lo.Map(attempts, func(a saved, _ int) *ent.WebhookAttemptScopedCreate {
+		create := s.WebhookAttempt().Create().SetWebhookEndpointID(a.endpoint).SetDeliveryID(a.deliveryID).
+			SetEventType(a.eventType).SetOrigin(a.origin).SetCreatedAt(m.now())
+		if a.result.Status != 0 {
+			create.SetHTTPStatus(a.result.Status)
+		}
+		if a.result.Kind != "" {
+			create.SetErrorKind(a.result.Kind)
+		}
+		return create
+	})...).Exec(ctx)
 }
 
 // send delivers body to the endpoint, naming the API version the endpoint pins in Sphericon-Version
@@ -345,8 +363,24 @@ func urlName(raw string) string {
 	return u.Scheme + "://" + u.Host
 }
 
-// open is the Endpoint of e with its secret and its health (HealthOf), read from s when e was read
-// without it.
+// openCounted is open with the number of the deliveries that wait for the endpoint, which only an answer
+// about one endpoint counts.
+func (m *Module) openCounted(ctx context.Context, s *ent.Scoped, e *ent.WebhookEndpoint) (Endpoint, error) {
+	opened, err := m.open(ctx, s, e)
+	if err != nil {
+		return Endpoint{}, err
+	}
+	waiting, err := s.WebhookDelivery().Query().
+		Where(webhookdelivery.WebhookEndpointID(e.ID), webhookdelivery.WaitStateNotNil()).Count(ctx)
+	if err != nil {
+		return Endpoint{}, err
+	}
+	opened.WaitingDeliveries = &waiting
+	return opened, nil
+}
+
+// open is the Endpoint of e with its secret, its health (HealthOf) and the API tokens it leaves out, read
+// from s when e was read without them.
 func (m *Module) open(ctx context.Context, s *ent.Scoped, e *ent.WebhookEndpoint) (Endpoint, error) {
 	if e.Edges.Health == nil {
 		health, err := s.WebhookEndpointHealth().Query().Where(webhookendpointhealth.WebhookEndpointID(e.ID)).Only(ctx)
@@ -359,7 +393,11 @@ func (m *Module) open(ctx context.Context, s *ent.Scoped, e *ent.WebhookEndpoint
 	if err != nil {
 		return Endpoint{}, err
 	}
-	return Endpoint{WebhookEndpoint: e, Secret: secret, PreviousSecret: previous}, nil
+	excluded, err := excludedTokens(ctx, s, e)
+	if err != nil {
+		return Endpoint{}, err
+	}
+	return Endpoint{WebhookEndpoint: e, Secret: secret, PreviousSecret: previous, PausedUntil: m.pausedUntil(e), ExcludedAPITokenIDs: excluded}, nil
 }
 
 // secretsOf opens the endpoint's signing secret and, while a rotation's overlap runs by the
@@ -418,9 +456,9 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (End
 		return Endpoint{}, err
 	}
 	var e *ent.WebhookEndpoint
-	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(ts *ent.WorkspaceLocked) error {
+	err = m.bus.WithinWorkspaceLockOneEntryTx(ctx, s, func(ts *ent.WorkspaceLocked) (*ent.AuditChange, error) {
 		if err := in.Guard(ctx, ts); err != nil {
-			return err
+			return nil, err
 		}
 		create := ts.WebhookEndpoint().Create().
 			SetURL(in.URL).
@@ -432,21 +470,24 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (End
 		}
 		var err error
 		if e, err = create.Save(ctx); err != nil {
-			return err
+			return nil, err
 		}
-		e.Edges.Health, err = ts.WebhookEndpointHealth().Create().SetWebhookEndpointID(e.ID).Save(ctx)
-		return err
+		if e.Edges.Health, err = ts.WebhookEndpointHealth().Create().SetWebhookEndpointID(e.ID).Save(ctx); err != nil {
+			return nil, err
+		}
+		return excludeTokens(ctx, ts, e, in.ExcludedAPITokenIDs)
 	})
 	if err != nil {
 		return Endpoint{}, err
 	}
-	return m.open(ctx, s, e)
+	return m.openCounted(ctx, s, e)
 }
 
 // Update applies the set fields, a URL trimmed, conditional on the revision the edit was made on
 // (ADR 0119): an endpoint that moved past it is ErrRevisionChanged. An unknown id is ErrNotFound.
-// A set Enabled adds the owner's move of the endpoint's health to the edit (toggle). The guard runs
-// first in the write's transaction.
+// A set Enabled adds the owner's move of the endpoint's health to the edit (toggle). A set list of API
+// tokens to leave out joins the endpoint's Audit entry (excludeTokens). The guard runs first in the
+// write's transaction.
 func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateInput) (Endpoint, error) {
 	if in.Guard == nil {
 		return Endpoint{}, ErrUnguarded
@@ -462,32 +503,96 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 	if err := m.checkTypes(types); err != nil {
 		return Endpoint{}, err
 	}
-	enabled, toggles := in.Enabled.Get()
 	var e *ent.WebhookEndpoint
 	err := retryHealth(ctx, func() error {
-		return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
+		return m.bus.WithinWorkspaceLockOneEntryTx(ctx, s, func(l *ent.WorkspaceLocked) (*ent.AuditChange, error) {
 			if err := in.Guard(ctx, l); err != nil {
-				return err
+				return nil, err
 			}
-			edit := l.WebhookEndpoint().EditAt(id, in.Revision)
-			in.URL.ApplySet(edit.SetURL)
-			in.EventTypes.ApplySet(edit.SetEventTypes)
 			var err error
-			if toggles {
-				e, err = m.toggle(ctx, l.Scope(), edit, id, in.Revision, enabled)
-			} else {
-				e, err = edit.Refusing(ErrNotFound, ErrRevisionChanged).Save(ctx)
+			if e, err = m.edit(ctx, l, id, in); err != nil {
+				return nil, err
 			}
+			to, sent := in.ExcludedAPITokenIDs.Get()
+			if !sent {
+				return nil, in.Authority.over(e.EventTypes)
+			}
+			change, err := excludeTokens(ctx, l, e, to)
 			if err != nil {
-				return err
+				return nil, err
 			}
-			return in.Authority.over(e.EventTypes)
+			return change, in.Authority.over(e.EventTypes)
 		})
 	})
 	if err != nil {
 		return Endpoint{}, db.NotFoundAs(err, ErrNotFound)
 	}
-	return m.open(ctx, s, e)
+	return m.openCounted(ctx, s, e)
+}
+
+// edit writes the set fields of the endpoint's own row, in the transaction of Update, and what follows
+// from them: the move of the endpoint's health and the end of the pause of a URL it leaves.
+func (m *Module) edit(ctx context.Context, l *ent.WorkspaceLocked, id int64, in UpdateInput) (*ent.WebhookEndpoint, error) {
+	enabled, toggles := in.Enabled.Get()
+	moved, err := urlChanges(ctx, l.Scope(), id, in.URL)
+	if err != nil {
+		return nil, err
+	}
+	relisted, err := listChanges(ctx, l.Scope(), id, in.ExcludedAPITokenIDs)
+	if err != nil {
+		return nil, err
+	}
+	edit := l.WebhookEndpoint().EditAt(id, in.Revision)
+	// The list is in rows of its own: a change of it writes the endpoint's row too, which holds the edit to
+	// the revision it was made on and moves it (ADR 0119).
+	if relisted {
+		edit.SetUpdatedAt(m.now())
+	}
+	// A new URL starts without the old one's pause (ADR 0418): the generation tells the replicas.
+	if moved {
+		edit.AddHealthGeneration(1)
+	}
+	in.URL.ApplySet(edit.SetURL)
+	in.EventTypes.ApplySet(edit.SetEventTypes)
+	var e *ent.WebhookEndpoint
+	if toggles {
+		e, err = m.toggle(ctx, l.Scope(), edit, id, in.Revision, enabled)
+	} else {
+		e, err = edit.Refusing(ErrNotFound, ErrRevisionChanged).Save(ctx)
+	}
+	if err != nil {
+		return nil, err
+	}
+	if moved {
+		// An enable in the same edit has queued what waits already.
+		if err := m.startAnew(ctx, l.Scope(), e, toggles && enabled); err != nil {
+			return nil, err
+		}
+	}
+	return e, nil
+}
+
+// urlChanges reports whether an edit that sends a URL gives the endpoint of id another one. An endpoint
+// that is gone changes nothing: the edit's write refuses it.
+func urlChanges(ctx context.Context, ts *ent.Scoped, id int64, sent patch.Field[string]) (bool, error) {
+	to, ok := sent.Get()
+	if !ok {
+		return false, nil
+	}
+	moves, err := ts.WebhookEndpoint().Query().Where(webhookendpoint.ID(id), webhookendpoint.URLNEQ(to)).Exist(ctx)
+	return moves, err
+}
+
+// startAnew ends the pause of an endpoint that was given a new URL and, while it is enabled, queues
+// what waits for it, unless queued says that is done.
+func (m *Module) startAnew(ctx context.Context, ts *ent.Scoped, e *ent.WebhookEndpoint, queued bool) error {
+	if err := endPause(ctx, ts, e.ID); err != nil {
+		return err
+	}
+	if queued || !IsEnabled(e) {
+		return nil
+	}
+	return m.bus.EnqueueIn(ctx, ts, RequeueArgs{WorkspaceID: e.WorkspaceID, EndpointID: e.ID}, nil)
 }
 
 // over is nil when the caller may receive every type of the endpoint's resulting filter.
@@ -532,7 +637,7 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (Endpoint, er
 	if err != nil {
 		return Endpoint{}, db.NotFoundAs(err, ErrNotFound)
 	}
-	return m.open(ctx, s, e)
+	return m.openCounted(ctx, s, e)
 }
 
 // List returns one page of the Workspace's endpoints, ascending by id.
@@ -544,9 +649,9 @@ func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, s
 	return page.MapErr(func(e *ent.WebhookEndpoint) (Endpoint, error) { return m.open(ctx, s, e) })
 }
 
-// listQuery is the endpoints a search lets through, with their health.
+// listQuery is the endpoints a search lets through, with their health and the API tokens they leave out.
 func listQuery(s *ent.Scoped, search string) *ent.WebhookEndpointQuery {
-	q := s.WebhookEndpoint().Query().WithHealth()
+	q := s.WebhookEndpoint().Query().WithHealth().WithTokenExclusions()
 	if search != "" {
 		q.Where(webhookendpoint.URLContainsFold(search))
 	}

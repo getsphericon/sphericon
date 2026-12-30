@@ -211,8 +211,8 @@ const (
 // contracts with Write.
 var Tables = []Table{
 	ExternalScopes, ExternalOrganizationScopes, ExternalPermissions, SitePermissions, GrantPermissions,
-	Permissions, StaffPermissions, TokenScopes, OrganizationTokenScopes, UserScopes, SystemEventActions, SystemEventCatalogue, ReservedActionPrefixes, InstanceActivityActions, WebhookOperationalActions, AuditActions, ProblemCodes, ProblemStatuses, CollectStatuses, APIVersions, ConditionCombinators, ConditionAttributes, ConditionLineKeys, ConditionOperators,
-	AutomationWarnings, FormObservations, OnsiteFormRules, TrackingOutcomes, AttentionReportKinds, AttentionWebhookKinds, ErasureKinds, OperationEffects, Weekdays, DateRecurrences, DateFieldKinds, WaitUntilForms, AwaitsKinds,
+	Permissions, StaffPermissions, TokenScopes, OrganizationTokenScopes, UserScopes, SystemEventActions, SystemEventCatalogue, SystemEventProperties, ReservedActionPrefixes, InstanceActivityActions, WebhookOperationalActions, AuditActions, ProblemCodes, ProblemStatuses, CollectStatuses, APIVersions, ConditionCombinators, ConditionAttributes, ConditionLineKeys, ConditionOperators,
+	AutomationWarnings, FormObservations, OnsiteFormRules, TrackingOutcomes, AttentionReportKinds, AttentionWebhookKinds, ChangeSourceKinds, ErasureKinds, OperationEffects, Weekdays, DateRecurrences, DateFieldKinds, WaitUntilForms, AwaitsKinds,
 	ConditionKinds, SiteRateLimits, ExternalDeprecations, ExternalIdempotent,
 	StaffRateLimits, StaffPermissionsMap, SiteLinks, APILinks,
 	sendingWebhookData, contactWebhookData, orchestrationWebhookData,

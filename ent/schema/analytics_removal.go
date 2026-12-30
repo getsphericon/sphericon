@@ -10,19 +10,20 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/analyticsremovalkind"
 )
 
-// AnalyticsRemoval is the record of a row Postgres removed that the Analytics store applies to its
-// copy (ADR 0347): an Erasure of a Contact, a Workspace's final erasure, or a hard delete of an
-// Event, an Order or an Order movement (the WrittenXID hook records those on every client). It names
-// the Workspace, what was removed (the kind) and its id, none for a whole Workspace. It is written in
-// the transaction of the removal and stamped by WrittenXIDMixin, so the store's loader reads it up to
-// the same horizon as the rows. A job prunes it after 30 days: a file older than the oldest one kept
-// is rebuilt. Neither id is a key: the row and the Workspace are gone.
+// AnalyticsRemoval is the record of a row Postgres removed that the readers of the write stamp apply
+// to their copies, the Analytics store (ADR 0347) and a Warehouse feed (ADR 0417): an Erasure of a
+// Contact, a Workspace's final erasure, or a hard delete of an Event, an Order, an Order movement or a
+// Tag (analyticsstore.Hook records those on the application's client). It names the Workspace, what was removed (the
+// kind) and its id, none for a whole Workspace. It is written in the transaction of the removal and
+// stamped by WrittenXIDMixin, so a reader reads it up to the same horizon as the rows. A job prunes
+// it after 30 days: a copy older than the oldest one kept is rebuilt. Neither id is a key: the row
+// and the Workspace are gone.
 type AnalyticsRemoval struct {
 	ent.Schema
 }
 
 func (AnalyticsRemoval) Annotations() []schema.Annotation {
-	return []schema.Annotation{entsql.Annotation{Table: "analytics_removals"}}
+	return []schema.Annotation{entsql.Annotation{Table: "analytics_removals"}, FeedRead{}}
 }
 
 func (AnalyticsRemoval) Mixin() []ent.Mixin {

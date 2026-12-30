@@ -2,107 +2,108 @@ import { http, HttpResponse } from 'msw'
 import { expect, onTestFinished, test } from 'vitest'
 
 import type { SiteCompleteConnectionOAuthInput } from '../../generated/site-orval/models.ts'
-import {
-  getSiteConnectionsCatalogMockHandler,
-  getSiteConnectionsCreateOAuthAttemptCompletionMockHandler,
-} from '../../generated/site-orval/site-connections/site-connections.msw.ts'
 import { getSiteConnectionsCreateOAuthAttemptCompletionUrl } from '../../generated/site-orval/site-connections/site-connections.ts'
 import { Route } from '../../routes/oauth/provider.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { testId } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { connection } from '../../test/sendingProviders.ts'
 import { worker } from '../../test/worker.ts'
-import { clearStoreOAuth, rememberStoreOAuth } from '../../utils/storeOAuth.ts'
+import { clearOAuthDraft, readOAuthDraft, rememberOAuthDraft } from '../../utils/oauthDraft.ts'
 import { ProviderOAuthPage } from './provider.tsx'
 
-test('an interrupted authorization can return to Data sources and restart setup', async () => {
-  const { screen } = await renderWithRouter(
-    <ProviderOAuthPage />,
-    withSearch(routeMount(Route), { state: '101.attempt', error: 'access_denied' }),
-  )
-  await expect.element(screen.getByText('The authorization was not saved')).toBeVisible()
-  await expect
-    .element(screen.getByRole('button', { name: 'Save authorization' }))
-    .not.toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('link', { name: 'Back to Data sources' }))
-    .toHaveAttribute('href', '/workspaces/101/settings/data-sources')
-  await expectAccessible()
-})
+// The state of an authorization, as StartOAuth writes it: the Workspace, the Connection authorized
+// again (0 for a new one), a nonce and the Provider. Nothing else says where it was started from.
+const AGAIN = '101.45.MFRGGZDFMZTWQ2LK.example-ads'
+const NEW = '101.0.MFRGGZDFMZTWQ2LK.example-ads'
+const SERVICE = '/workspaces/101/settings/integrations/example-ads'
 
-test('a successful authorization returns the member to the Data source', async () => {
-  const id = testId(45)
-  worker.use(getSiteConnectionsCatalogMockHandler([]))
-  const callbackQuery = 'state=101.attempt&code=provider%2fcode&note=one+two'
+const saved = connection(45, 'example-ads')
+
+// Answers the completion of any authorization with the saved Connection, and returns what was sent.
+function serveCompletion() {
+  const sent: SiteCompleteConnectionOAuthInput[] = []
   worker.use(
     http.post<{ workspaceId: string }, SiteCompleteConnectionOAuthInput>(
       getSiteConnectionsCreateOAuthAttemptCompletionUrl(':workspaceId'),
       async ({ request }) => {
-        expect(await request.json()).toEqual({ callbackQuery })
-        return HttpResponse.json({
-          id,
-          name: 'Test store',
-          providerId: 'store-provider',
-          settingsVersion: 1,
-          paused: false,
-          managed: false,
-          canChangeAuthorization: true,
-          canSetPause: true,
-          canDelete: true,
-          revision: 1,
-        })
+        sent.push(await request.json())
+        return HttpResponse.json(saved)
       },
     ),
   )
+  return sent
+}
+
+test.each([
+  {
+    name: 'of a Connection authorized again leads back to it',
+    state: AGAIN,
+    link: 'Open the connection',
+    href: `${SERVICE}/connections/45`,
+  },
+  {
+    name: 'of a new Connection leads to its service',
+    state: NEW,
+    link: 'Continue setup',
+    href: SERVICE,
+  },
+  {
+    name: 'whose state does not say where it began leads to Integrations',
+    state: '101.attempt',
+    link: 'Back to Integrations',
+    href: '/workspaces/101/settings/integrations',
+  },
+])('a refused authorization $name', async ({ state, link, href }) => {
+  const { screen } = await renderWithRouter(
+    <ProviderOAuthPage />,
+    withSearch(routeMount(Route), { state, error: 'access_denied' }),
+  )
+
+  await expect.element(screen.getByText('The authorization was not saved')).toBeVisible()
+  await expect
+    .element(screen.getByRole('button', { name: 'Save authorization' }))
+    .not.toBeInTheDocument()
+  await expect.element(screen.getByRole('link', { name: link })).toHaveAttribute('href', href)
+  await expectAccessible()
+})
+
+test.each([
+  { name: 'authorized again', state: AGAIN },
+  { name: 'made by it', state: NEW },
+])('a finished authorization leads to the Connection $name', async ({ state }) => {
+  // The Provider's query goes to the server as it came, for its signature to be verified.
+  const callbackQuery = `state=${state}&code=provider%2fcode&note=one+two`
+  const sent = serveCompletion()
   const { screen } = await renderWithRouter(<ProviderOAuthPage />, {
     route: Route,
     initialPath: `/oauth/provider?${callbackQuery}`,
   })
+
   await screen.getByRole('button', { name: 'Save authorization' }).click()
+
+  await expect.element(screen.getByText('Authorization saved')).toBeVisible()
   await expect
-    .element(screen.getByRole('link', { name: 'Open store connections' }))
-    .toHaveAttribute('href', '/workspaces/101/settings/data-sources/platforms/store-provider')
+    .element(screen.getByRole('link', { name: 'Open the connection' }))
+    .toHaveAttribute('href', `${SERVICE}/connections/${saved.id}`)
+  expect(sent).toEqual([{ callbackQuery }])
   await expectAccessible()
 })
 
-test('an authorization started from Ad platforms returns there', async () => {
-  rememberStoreOAuth('101', 'https://ads.example.com/authorize?state=101.attempt', {
-    providerId: 'fixture-ad-platform',
-    page: 'adPlatforms',
+test('a finished authorization drops what the tab kept for a retry', async () => {
+  rememberOAuthDraft('101', `https://ads.example.com/authorize?state=${NEW}`, {
+    providerId: 'example-ads',
+    draft: { name: 'Brand account', account: 'example-advertiser' },
   })
-  onTestFinished(() => clearStoreOAuth('101'))
+  onTestFinished(() => clearOAuthDraft('101'))
+  serveCompletion()
   const { screen } = await renderWithRouter(
     <ProviderOAuthPage />,
-    withSearch(routeMount(Route), { state: '101.attempt', error: 'access_denied' }),
-  )
-
-  await expect
-    .element(screen.getByRole('link', { name: 'Open ad platforms' }))
-    .toHaveAttribute('href', '/workspaces/101/settings/ad-platforms')
-})
-
-test('a saved authorization started from Ad platforms still returns there', async () => {
-  rememberStoreOAuth('101', 'https://ads.example.com/authorize?state=101.attempt', {
-    providerId: 'fixture-ad-platform',
-    page: 'adPlatforms',
-  })
-  onTestFinished(() => clearStoreOAuth('101'))
-  worker.use(
-    getSiteConnectionsCatalogMockHandler([]),
-    getSiteConnectionsCreateOAuthAttemptCompletionMockHandler(
-      connection(45, 'fixture-ad-platform'),
-    ),
-  )
-  const { screen } = await renderWithRouter(
-    <ProviderOAuthPage />,
-    withSearch(routeMount(Route), { state: '101.attempt', code: 'code' }),
+    withSearch(routeMount(Route), { state: NEW, code: 'code' }),
   )
 
   await screen.getByRole('button', { name: 'Save authorization' }).click()
 
   await expect.element(screen.getByText('Authorization saved')).toBeVisible()
-  await expect.element(screen.getByRole('heading', { name: 'Account authorization' })).toBeVisible()
-  await expect.element(screen.getByRole('link', { name: 'Open ad platforms' })).toBeVisible()
+  expect(readOAuthDraft('101')).toBeUndefined()
 })

@@ -79,7 +79,7 @@ type grantDesk struct {
 	account siteapi.EntityID
 }
 
-func newGrantDesk(t *testing.T, reply func(*testing.T, *http.Request) (*http.Response, error)) *grantDesk {
+func newGrantDesk(t *testing.T, reply func(*testing.T, *http.Request) (*http.Response, error), wrap ...func(providerexec.Executor) providerexec.Executor) *grantDesk {
 	t.Helper()
 	store := &heldGrants{shopify: shopify.New(&http.Client{Transport: connectionCheckTransport(func(req *http.Request) (*http.Response, error) {
 		return reply(t, req)
@@ -87,7 +87,11 @@ func newGrantDesk(t *testing.T, reply func(*testing.T, *http.Request) (*http.Res
 	registry := providerexec.NewRegistry()
 	require.NoError(t, registry.Register(store.Provider()))
 	clock := testhelper.NewClock(time.Now())
-	env := testhelper.Setup(t, testhelper.Committed(), testhelper.WithClock(clock.Now), testhelper.WithProviderExecutor(registry),
+	executor := providerexec.Executor(registry)
+	for _, around := range wrap {
+		executor = around(executor)
+	}
+	env := testhelper.Setup(t, testhelper.Committed(), testhelper.WithClock(clock.Now), testhelper.WithProviderExecutor(executor),
 		testhelper.WithConfig(func(cfg *config.Config) {
 			cfg.AppURL = origin.HTTPS("app.example.com")
 			cfg.ProviderOAuthApps = config.ProviderOAuthApps{"shopify": {ClientID: "fixture-app", ClientSecret: shopifyFixtureSecret}}
@@ -98,7 +102,7 @@ func newGrantDesk(t *testing.T, reply func(*testing.T, *http.Request) (*http.Res
 // authorize goes through the authorization of the store as actor: of the account once there is one.
 func (d *grantDesk) authorize(ctx context.Context, actor *siteapi.Client, workspace, account siteapi.EntityID) (*siteapi.ConnectionResource, error) {
 	d.t.Helper()
-	input := &siteapi.SiteStartConnectionOAuthInput{ProviderID: "shopify", Name: "Store account", Account: shopifyFixtureShop}
+	input := &siteapi.SiteStartConnectionOAuthInput{ProviderID: "shopify", Name: "Store account", Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"shop": shopifyFixtureShop})}
 	if account != "" {
 		input = &siteapi.SiteStartConnectionOAuthInput{ProviderID: "shopify", ConnectionID: siteapi.NewOptEntityID(account)}
 	}
@@ -377,4 +381,43 @@ func TestSiteNoSubscriptionStartsWhileTheAccessIsRevoked(t *testing.T) {
 	for _, topic := range topics {
 		assert.Equal(t, siteapi.TopicSubscriptionStateInactive, topic.State)
 	}
+}
+
+// deprecatedProviders is an executor whose manifests can turn deprecated, which leaves no OAuth setup.
+type deprecatedProviders struct {
+	providerexec.Executor
+
+	deprecated *atomic.Bool
+}
+
+func (p deprecatedProviders) ListProviders(ctx context.Context) ([]*v1.ProviderManifest, error) {
+	manifests, err := p.Executor.ListProviders(ctx)
+	if p.deprecated.Load() {
+		for _, manifest := range manifests {
+			manifest.Maturity = v1.Maturity_MATURITY_DEPRECATED
+		}
+	}
+	return manifests, err
+}
+
+// The console offers the check of an authorized account (canCheck), so one that cannot refresh its grant
+// for want of the Provider's OAuth setup says it could not ask.
+func TestSiteCheckOfAnExpiredGrantWithoutOAuthSetupIsNotRefused(t *testing.T) {
+	deprecated := &atomic.Bool{}
+	d := newGrantDesk(t, (&storeOAuthFixture{}).reply, func(executor providerexec.Executor) providerexec.Executor {
+		return deprecatedProviders{Executor: executor, deprecated: deprecated}
+	})
+	d.connect()
+	d.clock.Advance(time.Hour)
+	deprecated.Store(true)
+	// The catalog asks the executor anew.
+	_, err := d.owner.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceID: acme()})
+	require.NoError(t, err)
+
+	read, err := d.owner.SiteConnectionsGet(t.Context(), siteapi.SiteConnectionsGetParams{WorkspaceID: acme(), ConnectionID: d.account})
+	require.NoError(t, err)
+	assert.True(t, read.CanCheck)
+	access, err := d.check(t.Context())
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.ConnectionCheckStateUnknown, access)
 }

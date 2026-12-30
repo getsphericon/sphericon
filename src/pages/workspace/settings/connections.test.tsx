@@ -34,7 +34,7 @@ import { getSiteEventSourcesListMockHandler } from '../../../generated/site-orva
 import { getSiteInstanceGetReleaseMockHandler } from '../../../generated/site-orval/site-instance/site-instance.msw.ts'
 import { getSiteIntegrationsListMockHandler } from '../../../generated/site-orval/site-integrations/site-integrations.msw.ts'
 import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
-import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform.tsx'
+import { Route as connectionRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId_/connections/$connectionId.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
@@ -46,11 +46,11 @@ import {
 } from '../../../test/payloads.ts'
 import type { Screen } from '../../../test/renderWithProviders.tsx'
 import { renderApp, renderWithRouter } from '../../../test/renderWithRouter.tsx'
-import { routeMount, withSearch } from '../../../test/routeMount.ts'
+import { routeMount } from '../../../test/routeMount.ts'
 import { connection as connectionPayload } from '../../../test/sendingProviders.ts'
 import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
-import { PlatformSourcePage } from './platform-source.tsx'
+import { IntegrationConnectionPage } from './integration-connection.tsx'
 import { SendingProviderPage } from './sending-provider.tsx'
 
 const vonage: SiteProviderCatalogEntry = siteProvider({
@@ -160,6 +160,7 @@ test('pauses an account and shows senders that block deletion', async () => {
       getSiteConnectionsPauseUrl(':workspaceId', ':connectionId'),
       () => {
         connection.paused = true
+        connection.status = 'paused'
         return HttpResponse.json(connection)
       },
     ),
@@ -414,6 +415,10 @@ test('shows operator management and only permits the controls granted to the wor
     canChangeAuthorization: false,
     canSetPause: false,
     canDelete: false,
+    canCheck: false,
+    senderChannels: [],
+    senderBlockedBy: null,
+    troubles: [],
     revision: 1,
   })
   worker.use(
@@ -437,6 +442,9 @@ test('shows operator management and only permits the controls granted to the wor
   await actions.click()
   await expect
     .element(screen.getByRole('menuitem', { name: 'Pause all uses' }))
+    .not.toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('menuitem', { name: 'Test connection' }))
     .not.toBeInTheDocument()
   await screen.getByRole('menuitem', { name: 'Review uses' }).click()
   const review = screen.getByRole('dialog', { name: 'Review uses' })
@@ -516,13 +524,12 @@ test('configures and runs an import-only Data source using its declared customer
     }),
   )
   const { screen } = await renderWithRouter(
-    <PlatformSourcePage />,
-    withSearch(
-      routeMount(platformRoute, { workspaceId: workspace.id, platform: store.providerId }),
-      {
-        connectionId: JSON.stringify(store.id),
-      },
-    ),
+    <IntegrationConnectionPage />,
+    routeMount(connectionRoute, {
+      workspaceId: workspace.id,
+      providerId: store.providerId,
+      connectionId: store.id,
+    }),
   )
   await screen.getByRole('button', { name: 'People' }).click()
   const dialog = screen.getByRole('dialog', { name: 'People' })
@@ -597,13 +604,12 @@ test('runs a declared historical Event stream without a subscription', async () 
     }),
   )
   const { screen } = await renderWithRouter(
-    <PlatformSourcePage />,
-    withSearch(
-      routeMount(platformRoute, { workspaceId: workspace.id, platform: connection.providerId }),
-      {
-        connectionId: JSON.stringify(connection.id),
-      },
-    ),
+    <IntegrationConnectionPage />,
+    routeMount(connectionRoute, {
+      workspaceId: workspace.id,
+      providerId: connection.providerId,
+      connectionId: connection.id,
+    }),
   )
   await screen.getByRole('button', { name: 'Ticket closures' }).click()
   const dialog = screen.getByRole('dialog', { name: 'Ticket closures' })

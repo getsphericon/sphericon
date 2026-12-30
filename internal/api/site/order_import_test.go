@@ -121,7 +121,7 @@ func connectShopifyImport(t *testing.T, owner *siteapi.Client, workspace siteapi
 	ctx := t.Context()
 	// test writes: start the OAuth authorization whose completed Connection owns the import.
 	start, err := owner.SiteConnectionsCreateOAuthAttempt(ctx, &siteapi.SiteStartConnectionOAuthInput{
-		ProviderID: provider, Name: shop, Account: shop, ConnectionID: id,
+		ProviderID: provider, Name: shop, Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"shop": shop}), ConnectionID: id,
 	}, siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceID: workspace})
 	require.NoError(t, err)
 	redirect, err := url.Parse(start.AuthorizationURL)

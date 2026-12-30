@@ -1630,3 +1630,44 @@
   provider_sandbox: false
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
+# Initech: what holds its stores of each status.
+- id: 985950
+  connection_id: 985950
+  workspace_id: 3
+  provider_sandbox: false
+  created_at: '{{daysAgo 40}}'
+  updated_at: '{{daysAgo 40}}'
+- id: 4203000
+  connection_id: 4203000
+  workspace_id: 3
+  provider_sandbox: false
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4203001
+  connection_id: 4203001
+  workspace_id: 3
+  provider_sandbox: false
+  provider_refused_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4203002
+  connection_id: 4203002
+  workspace_id: 3
+  provider_sandbox: false
+  settings_fault: unreadable
+  settings_stopped_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4203003
+  connection_id: 4203003
+  workspace_id: 3
+  provider_sandbox: false
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4203004
+  connection_id: 4203004
+  workspace_id: 3
+  provider_sandbox: false
+  provider_refused_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'

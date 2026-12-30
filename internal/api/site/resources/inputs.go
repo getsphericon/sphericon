@@ -42,6 +42,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	"github.com/getsphericon/sphericon/internal/domain/insights/dataexport"
+	"github.com/getsphericon/sphericon/internal/domain/insights/warehousefeeds"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
@@ -99,6 +100,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
+	"github.com/getsphericon/sphericon/internal/vocabulary/warehousefeedstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptoutcome"
 	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappmessage"
 	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
@@ -192,6 +194,13 @@ type Inputs interface {
 	// goverter:map StatementAccepted Stated
 	// goverter:ignore UserID
 	AdAudienceStatement(source *siteapi.SiteAdAudienceStatement) adaudiences.Statement
+	// ConnectionID comes from the path.
+	// goverter:ignore ConnectionID
+	WarehouseFeedTurnOn(source *siteapi.SiteTurnOnWarehouseFeedInput) warehousefeeds.TurnOnInput
+	// goverter:enum:transform value
+	WarehouseFeedInterval(source siteapi.SiteWarehouseFeedInterval) warehousefeedstate.Interval
+	// goverter:enum:transform value
+	WarehouseFeedTable(source siteapi.SiteWarehouseFeedTableName) warehousefeedstate.Table
 
 	// goverter:ignore Platform
 	// goverter:map ServerOnly.Value ServerOnly
@@ -221,7 +230,14 @@ type Inputs interface {
 	WebhookAttemptOutcomeIn(source siteapi.WebhookAttemptOutcome) webhookattemptoutcome.Outcome
 
 	// goverter:ignore Page
+	// goverter:map Purpose Purposes
+	// goverter:map Sort Sort | onsiteFormsSortIn
 	OnsiteFormList(source siteapi.SiteOnsiteFormsListParams) onsiteforms.ListInput
+
+	// goverter:enum:transform value
+	OnsiteFormPurpose(source siteapi.SiteOnsiteFormPurpose) onsiteformdef.Purpose
+	// goverter:enum:transform value
+	OnsiteFormsSort(source siteapi.SiteOnsiteFormsSort) onsiteforms.Sort
 
 	// goverter:enum:transform value
 	OnsiteFormFormat(source siteapi.SiteOnsiteFormFormat) onsiteformdef.Format
@@ -274,7 +290,7 @@ type Inputs interface {
 	// goverter:map Dependencies.Value Dependencies
 	ConnectionOptions(input *siteapi.ConnectionOptionsInput) connections.SenderOptionsInput
 	// goverter:map ConnectionID ConnectionID | entityIDIn
-	// goverter:map Settings.Value Settings
+	// goverter:map Authorization.Value Authorization
 	ConnectionOAuth(input *siteapi.SiteStartConnectionOAuthInput) connections.OAuthStartInput
 
 	// goverter:map Authorization.Value Authorization
@@ -688,6 +704,7 @@ type Inputs interface {
 	// goverter:ignore Authority
 	WebhookTest(source *siteapi.TestWebhookInput) webhookendpoints.TestSendInput
 	// goverter:map EventTypes | webhookEventTypesPatch
+	// goverter:map ExcludedAPITokenIds ExcludedAPITokenIDs | entityIDsPatch
 	// goverter:ignore Authority Guard
 	WebhookUpdate(source *siteapi.SiteUpdateWebhookInput) webhookendpoints.UpdateInput
 
@@ -993,6 +1010,12 @@ func entityKeyPtrIn(id siteapi.EntityID) *int64 {
 	key := convert.Key(id)
 	return &key
 }
+
+// entityIDsPatch is a list of ids an update may send: an absent one keeps, an empty one clears.
+func entityIDsPatch(ids []siteapi.EntityID) patch.Field[[]int64] {
+	return convert.ListPatch(convert.Keys(ids))
+}
+
 func entityIDPtrIn(o siteapi.OptEntityID) *int64                     { return convert.KeyPtr[siteapi.EntityID](o) }
 func nilStringPtrIn(o siteapi.OptNilString) *string                  { return o.Ptr() }
 func nilEmailPatch(o siteapi.OptNilEmailAddress) patch.Field[string] { return convert.StringPatch(o) }
@@ -1888,6 +1911,11 @@ func enrollmentProgressStateIn(c Inputs, o siteapi.OptEnrollmentProgressState) r
 // automationsSortIn is what the Automation list is ordered by: empty for the default.
 func automationsSortIn(c Inputs, o siteapi.OptSiteAutomationsSort) automations.Sort {
 	return convert.Via(o, c.AutomationsSort)
+}
+
+// onsiteFormsSortIn is what the On-site form list is ordered by: empty for the default.
+func onsiteFormsSortIn(c Inputs, o siteapi.OptSiteOnsiteFormsSort) onsiteforms.Sort {
+	return convert.Via(o, c.OnsiteFormsSort)
 }
 
 // contactsSortIn is what the Contacts list is ordered by: empty for the default.

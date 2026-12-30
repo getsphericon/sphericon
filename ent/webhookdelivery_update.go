@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookwait"
 )
 
 // WebhookDeliveryUpdate is the builder for updating WebhookDelivery entities.
@@ -32,6 +33,26 @@ func (_u *WebhookDeliveryUpdate) Where(ps ...predicate.WebhookDelivery) *Webhook
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *WebhookDeliveryUpdate) SetUpdatedAt(v time.Time) *WebhookDeliveryUpdate {
 	_u.mutation.SetUpdatedAt(v)
+	return _u
+}
+
+// SetWaitState sets the "wait_state" field.
+func (_u *WebhookDeliveryUpdate) SetWaitState(v webhookwait.State) *WebhookDeliveryUpdate {
+	_u.mutation.SetWaitState(v)
+	return _u
+}
+
+// SetNillableWaitState sets the "wait_state" field if the given value is not nil.
+func (_u *WebhookDeliveryUpdate) SetNillableWaitState(v *webhookwait.State) *WebhookDeliveryUpdate {
+	if v != nil {
+		_u.SetWaitState(*v)
+	}
+	return _u
+}
+
+// ClearWaitState clears the value of the "wait_state" field.
+func (_u *WebhookDeliveryUpdate) ClearWaitState() *WebhookDeliveryUpdate {
+	_u.mutation.ClearWaitState()
 	return _u
 }
 
@@ -78,6 +99,11 @@ func (_u *WebhookDeliveryUpdate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *WebhookDeliveryUpdate) check() error {
+	if v, ok := _u.mutation.WaitState(); ok {
+		if err := webhookdelivery.WaitStateValidator(v); err != nil {
+			return &ValidationError{Name: "wait_state", err: fmt.Errorf(`ent: validator failed for field "WebhookDelivery.wait_state": %w`, err)}
+		}
+	}
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "WebhookDelivery.workspace"`)
 	}
@@ -108,6 +134,12 @@ func (_u *WebhookDeliveryUpdate) sqlSave(ctx context.Context) (_node int, err er
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(webhookdelivery.FieldUpdatedAt, field.TypeTime, value)
 	}
+	if value, ok := _u.mutation.WaitState(); ok {
+		_spec.SetField(webhookdelivery.FieldWaitState, field.TypeEnum, value)
+	}
+	if _u.mutation.WaitStateCleared() {
+		_spec.ClearField(webhookdelivery.FieldWaitState, field.TypeEnum)
+	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -133,6 +165,26 @@ type WebhookDeliveryUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *WebhookDeliveryUpdateOne) SetUpdatedAt(v time.Time) *WebhookDeliveryUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
+	return _u
+}
+
+// SetWaitState sets the "wait_state" field.
+func (_u *WebhookDeliveryUpdateOne) SetWaitState(v webhookwait.State) *WebhookDeliveryUpdateOne {
+	_u.mutation.SetWaitState(v)
+	return _u
+}
+
+// SetNillableWaitState sets the "wait_state" field if the given value is not nil.
+func (_u *WebhookDeliveryUpdateOne) SetNillableWaitState(v *webhookwait.State) *WebhookDeliveryUpdateOne {
+	if v != nil {
+		_u.SetWaitState(*v)
+	}
+	return _u
+}
+
+// ClearWaitState clears the value of the "wait_state" field.
+func (_u *WebhookDeliveryUpdateOne) ClearWaitState() *WebhookDeliveryUpdateOne {
+	_u.mutation.ClearWaitState()
 	return _u
 }
 
@@ -192,6 +244,11 @@ func (_u *WebhookDeliveryUpdateOne) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *WebhookDeliveryUpdateOne) check() error {
+	if v, ok := _u.mutation.WaitState(); ok {
+		if err := webhookdelivery.WaitStateValidator(v); err != nil {
+			return &ValidationError{Name: "wait_state", err: fmt.Errorf(`ent: validator failed for field "WebhookDelivery.wait_state": %w`, err)}
+		}
+	}
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "WebhookDelivery.workspace"`)
 	}
@@ -238,6 +295,12 @@ func (_u *WebhookDeliveryUpdateOne) sqlSave(ctx context.Context) (_node *Webhook
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(webhookdelivery.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.WaitState(); ok {
+		_spec.SetField(webhookdelivery.FieldWaitState, field.TypeEnum, value)
+	}
+	if _u.mutation.WaitStateCleared() {
+		_spec.ClearField(webhookdelivery.FieldWaitState, field.TypeEnum)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &WebhookDelivery{config: _u.config}

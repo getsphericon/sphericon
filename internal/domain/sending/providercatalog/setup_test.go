@@ -2,6 +2,7 @@ package providercatalog_test
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"testing"
 	"testing/synctest"
@@ -10,8 +11,9 @@ import (
 	providerexec "github.com/getsphericon/integrations"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
+	"github.com/getsphericon/integrations/providers/onesignal"
+	"github.com/getsphericon/integrations/providers/segment"
 	"github.com/getsphericon/integrations/providers/ses"
-	"github.com/getsphericon/integrations/providers/vkads"
 	"github.com/getsphericon/integrations/providers/vonage"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/require"
@@ -19,6 +21,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
+	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -131,6 +134,70 @@ func (s *slowCatalog) ListProviders(ctx context.Context) ([]*integrationv1.Provi
 	return []*integrationv1.ProviderManifest{vonage.New(nil, "").Manifest}, nil
 }
 
+// A console page left while the catalog was read was logged as a fault of the server: the module
+// answered that the catalog is unavailable, and not that the request was canceled.
+func TestAnUnavailableCatalogKeepsItsCause(t *testing.T) {
+	account := string(vonage.ID)
+	for name, call := range map[string]func(ctx context.Context, catalog *providercatalog.Module) error{
+		"the catalog": func(ctx context.Context, catalog *providercatalog.Module) error {
+			_, err := catalog.Entries(ctx)
+			return err
+		},
+		"a sender's options": func(ctx context.Context, catalog *providercatalog.Module) error {
+			_, err := catalog.SenderOptions(ctx, &integrationv1.ListOptionsRequest{ProviderId: account})
+			return err
+		},
+		"consent forms": func(ctx context.Context, catalog *providercatalog.Module) error {
+			_, err := catalog.ConsentForms(ctx, &integrationv1.ListConsentFormsRequest{ProviderId: account})
+			return err
+		},
+		"an authorization": func(ctx context.Context, catalog *providercatalog.Module) error {
+			_, err := catalog.OAuth(ctx, &integrationv1.OAuthRequest{ProviderId: account})
+			return err
+		},
+		"a topic subscription": func(ctx context.Context, catalog *providercatalog.Module) error {
+			_, err := catalog.SetTopicSubscription(ctx, &integrationv1.TopicSubscriptionRequest{ProviderId: account})
+			return err
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			router, err := providerexecutor.New(&canceledExecutor{executorFixture{manifest: vonage.New(nil, "").Manifest}}, nil, providerexecutor.Policy{Now: time.Now})
+			require.NoError(t, err)
+			catalog := providercatalog.New(router)
+			_, err = catalog.Entries(t.Context())
+			require.NoError(t, err)
+			ctx, leave := context.WithCancel(t.Context())
+			leave()
+
+			err = call(ctx, catalog)
+
+			require.ErrorIs(t, err, context.Canceled)
+			refusal, ok := errors.AsType[*validation.RefusalError](err)
+			require.True(t, ok)
+			require.Equal(t, validation.KindUnavailable, refusal.Kind())
+		})
+	}
+}
+
+// canceledExecutor answers each operation as an executor whose caller left.
+type canceledExecutor struct{ executorFixture }
+
+func (*canceledExecutor) ListOptions(ctx context.Context, _ *integrationv1.ListOptionsRequest) (*integrationv1.ListOptionsResponse, error) {
+	return nil, ctx.Err()
+}
+
+func (*canceledExecutor) ListConsentForms(ctx context.Context, _ *integrationv1.ListConsentFormsRequest) (*integrationv1.ListConsentFormsResponse, error) {
+	return nil, ctx.Err()
+}
+
+func (*canceledExecutor) OAuth(ctx context.Context, _ *integrationv1.OAuthRequest) (*integrationv1.OAuthResponse, error) {
+	return nil, ctx.Err()
+}
+
+func (*canceledExecutor) SetTopicSubscription(ctx context.Context, _ *integrationv1.TopicSubscriptionRequest) (*integrationv1.TopicSubscriptionResponse, error) {
+	return nil, ctx.Err()
+}
+
 func TestPeriodicQuotaFollowsSelectedManifest(t *testing.T) {
 	embedded := &executorFixture{manifest: ses.New(nil).Manifest}
 	remote := &executorFixture{manifest: proto.CloneOf(embedded.manifest)}
@@ -182,12 +249,12 @@ func TestAnAccountWithKeysIsSetUpByItsSchema(t *testing.T) {
 		manifest *integrationv1.ProviderManifest
 		status   providercatalog.SetupStatus
 	}{
-		"VK Ads": {vkads.New(nil).Manifest, providercatalog.SetupAccountSchema},
 		"an Ad platform": {manifest(func(m *integrationv1.ProviderManifest) {
 			m.DataSource, m.AdAudiences = nil, &integrationv1.AdAudienceDefinition{MinimumMembers: 1}
 		}), providercatalog.SetupAccountSchema},
-		"neither a Data source nor an Ad platform": {manifest(func(m *integrationv1.ProviderManifest) { m.DataSource = nil }), providercatalog.SetupUnsupportedProvider},
-		"a Data source": {manifest(func(*integrationv1.ProviderManifest) {}), providercatalog.SetupAccountSchema},
+		"a database of a Warehouse feed":           {(&integrationstest.Warehouse{}).Manifest(), providercatalog.SetupAccountSchema},
+		"neither a Data source nor an Ad platform": {manifest(func(m *integrationv1.ProviderManifest) { m.DataSource = nil }), providercatalog.SetupAccountSchema},
+		"a Data source":                            {manifest(func(*integrationv1.ProviderManifest) {}), providercatalog.SetupAccountSchema},
 		"a Provider that sends": {manifest(func(m *integrationv1.ProviderManifest) {
 			m.Capabilities = []integrationv1.Capability{integrationv1.Capability_CAPABILITY_EMAIL_SEND}
 		}), providercatalog.SetupUnsupportedProvider},
@@ -197,6 +264,10 @@ func TestAnAccountWithKeysIsSetUpByItsSchema(t *testing.T) {
 		"a Provider with topics": {manifest(func(m *integrationv1.ProviderManifest) {
 			m.DataSource.SubscriptionTopics = []*integrationv1.SubscriptionTopic{{Id: "leads"}}
 		}), providercatalog.SetupUnsupportedProvider},
+		"a Warehouse feed beside an authorization of a Member": {manifest(func(m *integrationv1.ProviderManifest) {
+			m.DataSource, m.Capabilities = nil, []integrationv1.Capability{integrationv1.Capability_CAPABILITY_WAREHOUSE_FEED}
+			m.Oauth.Grant = integrationv1.OAuthGrant_O_AUTH_GRANT_UNSPECIFIED
+		}), providercatalog.SetupOAuth},
 		"a setting with options of the account": {manifest(func(m *integrationv1.ProviderManifest) {
 			m.AccountSchemaJson = strings.Replace(m.GetAccountSchemaJson(), `"title":"Client ID"`, `"title":"Client ID","x-options":{"source":"clients"}`, 1)
 		}), providercatalog.SetupUnsupportedProvider},
@@ -208,6 +279,109 @@ func TestAnAccountWithKeysIsSetUpByItsSchema(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			_, status := providercatalog.ManifestSetup(tc.manifest)
 			require.Equal(t, tc.status, status)
+		})
+	}
+}
+
+// What sends is among the Sending providers and not among the integrations (ADR 0422), so the catalog
+// says so of a Provider the app cannot send through as well: one of a Channel the app does not have,
+// and one whose setup it cannot take.
+func TestTheCatalogSaysWhichProvidersSend(t *testing.T) {
+	for name, tc := range map[string]struct {
+		manifest *integrationv1.ProviderManifest
+		sends    bool
+	}{
+		"text messages":      {vonage.New(nil, "").Manifest, true},
+		"push notifications": {onesignal.New(nil).Manifest, true},
+		"WhatsApp without its templates": {&integrationv1.ProviderManifest{
+			ProviderId: "fixture-whatsapp", DisplayName: "Fixture WhatsApp", SettingsVersion: 1, SettingsVersionsRead: []uint32{1},
+			Capabilities: []integrationv1.Capability{integrationv1.Capability_CAPABILITY_WHATSAPP_SEND},
+		}, true},
+		"a setup of a later release": {&integrationv1.ProviderManifest{
+			ProviderId: "fixture-email", DisplayName: "Fixture email", SettingsVersion: 1, SettingsVersionsRead: []uint32{1},
+			Capabilities:         []integrationv1.Capability{integrationv1.Capability_CAPABILITY_EMAIL_SEND, 100},
+			RequiredCapabilities: []integrationv1.Capability{100},
+		}, true},
+		"an Ad platform":           {(&integrationstest.AdPlatform{}).Manifest(), false},
+		"a customer data platform": {segment.New().Manifest, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			entries, err := catalogOf(t, tc.manifest).Entries(t.Context())
+			require.NoError(t, err)
+			sends := lo.Map(entries, func(e providercatalog.Entry, _ int) bool { return e.Sends })
+			require.Equal(t, []bool{tc.sends}, sends)
+		})
+	}
+}
+
+// Every Capability of the contract says whether it sends: one a later release of the integrations
+// module adds fails here until it is placed, and makes no Provider an integration by being unknown.
+func TestEveryCapabilitySaysWhetherItSends(t *testing.T) {
+	sending := map[integrationv1.Capability]bool{
+		integrationv1.Capability_CAPABILITY_UNSPECIFIED:        false,
+		integrationv1.Capability_CAPABILITY_SMS_SEND:           true,
+		integrationv1.Capability_CAPABILITY_DELIVERY_CALLBACK:  false,
+		integrationv1.Capability_CAPABILITY_TELEGRAM_BOT:       true,
+		integrationv1.Capability_CAPABILITY_EMAIL_SEND:         true,
+		integrationv1.Capability_CAPABILITY_WHATSAPP_SEND:      true,
+		integrationv1.Capability_CAPABILITY_HOOK_SETUP:         false,
+		integrationv1.Capability_CAPABILITY_MOBILE_PUSH_SEND:   true,
+		integrationv1.Capability_CAPABILITY_WHATSAPP_TEMPLATES: false,
+		integrationv1.Capability_CAPABILITY_WAREHOUSE_FEED:     false,
+	}
+	for number, name := range integrationv1.Capability_name {
+		t.Run(name, func(t *testing.T) {
+			capability := integrationv1.Capability(number)
+			require.Contains(t, sending, capability)
+			entries, err := catalogOf(t, &integrationv1.ProviderManifest{
+				ProviderId: "fixture-service", DisplayName: "Fixture service", SettingsVersion: 1, SettingsVersionsRead: []uint32{1},
+				Capabilities: []integrationv1.Capability{capability},
+			}).Entries(t.Context())
+			require.NoError(t, err)
+			sends := lo.Map(entries, func(e providercatalog.Entry, _ int) bool { return e.Sends })
+			require.Equal(t, []bool{sending[capability]}, sends)
+		})
+	}
+}
+
+// A service is used through a Connection by what its manifest declares, whatever holds the setup back
+// on this Instance (ADR 0422).
+func TestTheCatalogSaysWhichServicesTakeConnections(t *testing.T) {
+	change := func(manifest *integrationv1.ProviderManifest, change func(*integrationv1.ProviderManifest)) *integrationv1.ProviderManifest {
+		changed := proto.CloneOf(manifest)
+		change(changed)
+		return changed
+	}
+	feed := (&integrationstest.KeyedFeed{}).Manifest()
+	for name, tc := range map[string]struct {
+		manifest *integrationv1.ProviderManifest
+		takes    bool
+	}{
+		"an Ad platform":          {(&integrationstest.AdPlatform{}).Manifest(), true},
+		"a Data source with keys": {feed, true},
+		"an authorization the operator has not set up": {change(feed, func(m *integrationv1.ProviderManifest) {
+			m.Oauth.Grant = integrationv1.OAuthGrant_O_AUTH_GRANT_UNSPECIFIED
+		}), true},
+		"a setup of a later release": {change(feed, func(m *integrationv1.ProviderManifest) {
+			m.RequiredCapabilities = []integrationv1.Capability{100}
+		}), true},
+		"a Data source with no account": {&integrationv1.ProviderManifest{
+			ProviderId: "fixture-callbacks", DisplayName: "Fixture callbacks", SettingsVersion: 1, SettingsVersionsRead: []uint32{1},
+			DataSource: &integrationv1.DataSourceDefinition{ReceiveEvents: &integrationv1.EventReception{
+				Mode: integrationv1.EventReceptionMode_EVENT_RECEPTION_MODE_DIRECT,
+			}},
+		}, true},
+		"a customer data platform": {segment.New().Manifest, false},
+		"a guide": {&integrationv1.ProviderManifest{
+			ProviderId: "fixture-guide", DisplayName: "Fixture guide", DataSource: &integrationv1.DataSourceDefinition{},
+		}, false},
+		"what only sends": {vonage.New(nil, "").Manifest, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			entries, err := catalogOf(t, tc.manifest).Entries(t.Context())
+			require.NoError(t, err)
+			takes := lo.Map(entries, func(e providercatalog.Entry, _ int) bool { return e.TakesConnections })
+			require.Equal(t, []bool{tc.takes}, takes)
 		})
 	}
 }

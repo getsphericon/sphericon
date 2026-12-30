@@ -207,6 +207,27 @@ func TestExternalIntegrationsUpdateKeepsCredentialsAndRedacts(t *testing.T) {
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 }
 
+// /api and MCP refuse a move to a paused Connection as they refuse a creation on one.
+func TestExternalIntegrationsUpdateRefusesAMoveToAPausedConnection(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
+	id := entityIDString(fixtures.IntegrationAcmeSmtpLoginID)
+	other := smtpAccount(t, c, "smtp")
+	// test writes: the pause is what the move is refused by.
+	_, err := c.ConnectionsPause(ctx, externalapi.ConnectionsPauseParams{ConnectionID: other})
+	require.NoError(t, err)
+
+	_, err = c.IntegrationsUpdate(ctx, &externalapi.UpdateIntegrationInput{Config: externalapi.NewOptIntegrationConfigInput(
+		externalapi.IntegrationConfigInput{OneOf: externalapi.NewGenericConfigInputIntegrationConfigInputSum(
+			genericSender("smtp", other, "news@codebasics.dev"),
+		)},
+	)}, updateParams(ctx, t, env, id))
+
+	problem := testhelper.ExternalRefusal(t, err, http.StatusConflict)
+	assert.Contains(t, problem.Detail.Or(""), "paused")
+}
+
 // Another Workspace's Integration is invisible and untouchable through this token.
 func TestExternalIntegrationsAreWorkspaceIsolated(t *testing.T) {
 	env := testhelper.Setup(t)

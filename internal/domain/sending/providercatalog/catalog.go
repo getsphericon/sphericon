@@ -34,6 +34,13 @@ var (
 	errEventSourceUnknown = validation.InvalidReference("unknown event source platform", i18n.ErrorsProviderSetupUnsupported)
 )
 
+// unavailable is errCatalogUnavailable with its cause, nil when an answer came and could not be used.
+// The cause tells a service that failed from a client that left, whose request cut the call, and from
+// a call put off.
+func unavailable(cause error) error {
+	return errors.Join(errCatalogUnavailable, cause)
+}
+
 type Module struct {
 	logos     atomic.Pointer[map[string][]byte]
 	executor  providerexecutor.Providers
@@ -115,7 +122,14 @@ type Entry struct {
 	UseSchemas map[Capability]string
 	// SendingChannels are the Channels the Provider sends on, in the Channels' order: the ones its use
 	// schemas are for.
-	SendingChannels   []channels.Channel
+	SendingChannels []channels.Channel
+	// Sends is a Provider that sends messages, whether or not the app can send through it: one is among
+	// the Sending providers, and any other among the integrations (ADR 0422).
+	Sends bool
+	// TakesConnections is a Provider used through a Connection for what it does besides sending,
+	// whatever holds its setup back now (ADR 0422): the operator's OAuth app, an upgrade, a Role.
+	// Whether an account can be connected on this Instance is CanConnectAccount.
+	TakesConnections  bool
 	SendersPerAccount SendersPerAccount
 	AccountNoun       string
 	AccountNounPlural string
@@ -174,6 +188,13 @@ func AccountCapabilities(manifest *integrationv1.ProviderManifest) []integration
 	return slices.DeleteFunc(capabilities, func(capability integrationv1.Capability) bool {
 		return capability == integrationv1.Capability_CAPABILITY_DELIVERY_CALLBACK
 	})
+}
+
+// WarehouseFeedAlone says whether the Provider offers a Warehouse feed and nothing else, so that whoever connects an
+// account of it wants a feed.
+func WarehouseFeedAlone(manifest *integrationv1.ProviderManifest) bool {
+	return slices.Equal(manifest.GetCapabilities(), []integrationv1.Capability{integrationv1.Capability_CAPABILITY_WAREHOUSE_FEED}) &&
+		manifest.GetDataSource() == nil && manifest.GetAdAudiences() == nil
 }
 
 // sendingChannels are the Channels the use schemas are for, in the Channels' order: what the
@@ -267,9 +288,26 @@ func (m *Module) Entries(ctx context.Context) ([]Entry, error) {
 	return m.entries(ctx, true)
 }
 
+// ObservedEntries is Entries as the executor last showed them, asking it nothing: what a read of
+// Connections judges them by.
+func (m *Module) ObservedEntries(ctx context.Context) ([]Entry, error) {
+	return m.entries(ctx, false)
+}
+
 // TakesAdAudiences reports an Ad platform whose accounts the app can set up (ADR 0402).
 func (e Entry) TakesAdAudiences() bool {
 	return e.AdAudiences != nil && (e.Setup == SetupOAuth || e.Setup == SetupAccountSchema)
+}
+
+// TakesWarehouseFeed reports a Provider whose accounts are databases a Warehouse feed writes into (ADR 0417).
+func (e Entry) TakesWarehouseFeed() bool {
+	return slices.Contains(e.Capabilities, CapabilityWarehouseFeed)
+}
+
+// CanConnectAccount reports a Provider whose account a Member can connect on this Instance: one that
+// is authorized by OAuth, or whose account schema connectsAccount takes.
+func (e Entry) CanConnectAccount() bool {
+	return e.Setup == SetupOAuth || e.Setup == SetupAccountSchema && e.settings.ConnectsAccount
 }
 
 // EventSourceAvailable reports whether this app can accept the source's forwarded events.
@@ -290,8 +328,7 @@ func (m *Module) SetupEntries(ctx context.Context, role memberrole.Role) ([]Entr
 	for i := range entries {
 		entry := &entries[i]
 		entry.CanAddEventSourceInput = canAddInput && entry.EventSourceAvailable()
-		entry.CanAuthorizeAccount = canAuthorize && (entry.Setup == SetupOAuth ||
-			entry.Setup == SetupAccountSchema && (entry.DataSource != nil || entry.AdAudiences != nil) && !entry.settings.AccountFree)
+		entry.CanAuthorizeAccount = canAuthorize && entry.CanConnectAccount()
 		entry.CanCreateConnection = canAuthorize && entry.Setup == SetupAccountSchema && entry.settings.AccountFree
 		if entry.settings.Account == nil || entry.AccountSchema == "" {
 			continue
@@ -300,7 +337,7 @@ func (m *Module) SetupEntries(ctx context.Context, role memberrole.Role) ([]Entr
 			if field.WriteOnly {
 				entry.AccountSchema, err = sjson.Delete(entry.AccountSchema, "properties."+name+".default")
 				if err != nil {
-					return nil, errCatalogUnavailable
+					return nil, unavailable(err)
 				}
 			}
 		}
@@ -311,7 +348,7 @@ func (m *Module) SetupEntries(ctx context.Context, role memberrole.Role) ([]Entr
 func (m *Module) entries(ctx context.Context, refresh bool) ([]Entry, error) {
 	if refresh {
 		if _, err := m.executor.Refresh(ctx); err != nil {
-			return nil, errCatalogUnavailable
+			return nil, unavailable(err)
 		}
 	}
 	observations := m.executor.Observations(ctx)
@@ -409,6 +446,8 @@ func (m *Module) entry(ctx context.Context, observation providerexecutor.Observa
 		AccountSchema:       accountJSON,
 		UseSchemas:          uses,
 		SendingChannels:     sendingChannels(uses),
+		Sends:               sends(manifest),
+		TakesConnections:    takesConnections(manifest),
 		SendersPerAccount:   sendersPerAccount,
 		AccountNoun:         noun,
 		AccountNounPlural:   nounPlural,
@@ -478,14 +517,29 @@ func (m *Module) AccountSetup(ctx context.Context, provider providers.ID) (Setup
 	if err != nil {
 		return Setup{}, err
 	}
-	entry := m.entry(ctx, observation, false, nil)
-	if entry.Setup == SetupExecutorUnavailable {
+	return m.entry(ctx, observation, false, nil).accountSetup()
+}
+
+// accountSetup is what AccountSetup answers of the Provider of the entry.
+func (e Entry) accountSetup() (Setup, error) {
+	if e.Setup == SetupExecutorUnavailable {
 		return Setup{}, errCatalogUnavailable
 	}
-	if entry.Setup != SetupAccountSchema {
+	if e.Setup != SetupAccountSchema {
 		return Setup{}, ErrSetupUnsupported
 	}
-	return *entry.settings, nil
+	return *e.settings, nil
+}
+
+// RequireAccountCheck is the refusal the check of an account holding settings of the entry's Provider
+// meets, by AccountSetup and Setup.RequireAccountCheck, without asking the executor. The zero Entry, of
+// a Provider whose manifest cannot be read, is refused as unsupported too.
+func (e Entry) RequireAccountCheck() error {
+	setup, err := e.accountSetup()
+	if err != nil {
+		return err
+	}
+	return setup.RequireAccountCheck()
 }
 
 // Maturity is how far an adapter is along, as the catalog names it.
@@ -537,6 +591,8 @@ const (
 	CapabilityTelegramBot       Capability = "telegramBot"
 	CapabilityEmailSend         Capability = "emailSend"
 	CapabilityWhatsAppSend      Capability = "whatsappSend"
+	// CapabilityWarehouseFeed is a database of the customer's own that takes a Warehouse feed (ADR 0417).
+	CapabilityWarehouseFeed Capability = "warehouseFeed"
 )
 
 var capabilityNames = map[integrationv1.Capability]Capability{
@@ -546,6 +602,7 @@ var capabilityNames = map[integrationv1.Capability]Capability{
 	integrationv1.Capability_CAPABILITY_TELEGRAM_BOT:      CapabilityTelegramBot,
 	integrationv1.Capability_CAPABILITY_EMAIL_SEND:        CapabilityEmailSend,
 	integrationv1.Capability_CAPABILITY_WHATSAPP_SEND:     CapabilityWhatsAppSend,
+	integrationv1.Capability_CAPABILITY_WAREHOUSE_FEED:    CapabilityWarehouseFeed,
 }
 
 // CapabilityName is the public name of a Capability the app understands.
@@ -599,7 +656,7 @@ func readManifest(manifest *integrationv1.ProviderManifest) manifestReading {
 		ProviderID:          ManifestID(manifest),
 		Account:             account,
 		DataSource:          manifest.GetDataSource(),
-		AdPlatform:          manifest.GetAdAudiences() != nil,
+		ConnectsAccount:     connectsAccount(manifest),
 		AccountFree:         connectionDataSource(manifest) && !sends(manifest) && manifest.GetOauth() == nil && manifest.GetAccountSchemaJson() == "",
 		Keyed:               keyedAccount(manifest),
 		SMS:                 sms,
@@ -607,6 +664,7 @@ func readManifest(manifest *integrationv1.ProviderManifest) manifestReading {
 		VersionsRead:        manifest.GetSettingsVersionsRead(),
 		DeliveryCallbacks:   slices.Contains(capabilitiesOf(manifest), integrationv1.Capability_CAPABILITY_DELIVERY_CALLBACK),
 		AccountCapabilities: AccountCapabilities(manifest),
+		WarehouseFeedAlone:  WarehouseFeedAlone(manifest),
 		// WhatsApp alone has such callbacks: a number takes an address of its own for its messages only.
 		SenderCallbacksByAccount: offersWhatsApp(manifest) && slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_DELIVERY_CALLBACK),
 		DisplayName:              manifest.GetDisplayName(),
@@ -699,7 +757,7 @@ func setupStatus(manifest *integrationv1.ProviderManifest) SetupStatus {
 	if connectionDataSource(manifest) && !sends(manifest) && manifest.GetSettingsVersion() != 0 {
 		return SetupAccountSchema
 	}
-	if manifest.GetAdAudiences() != nil && !sends(manifest) && manifest.GetSettingsVersion() != 0 && manifest.GetAccountSchemaJson() != "" {
+	if connectsAccount(manifest) && manifest.GetSettingsVersion() != 0 {
 		return SetupAccountSchema
 	}
 	if sends(manifest) {
@@ -747,7 +805,7 @@ func adAudiencesOf(manifest *integrationv1.ProviderManifest) *AdAudiences {
 
 // oauthSetup is how an account is set up whose operations take a token: a Member authorizes it on the
 // Provider's site, or enters its own keys as the settings of any account. An account with keys
-// imports and keeps Ad audiences: nothing else of the app replaces a token the Provider ends early (ADR 0401).
+// takes no events and no topic subscriptions: nothing there replaces a token the Provider ends early (ADR 0401).
 func oauthSetup(manifest *integrationv1.ProviderManifest) SetupStatus {
 	switch {
 	case manifest.GetSettingsVersion() == 0:
@@ -756,7 +814,7 @@ func oauthSetup(manifest *integrationv1.ProviderManifest) SetupStatus {
 		return SetupOAuth
 	case !keyedAccount(manifest):
 		return SetupUpgradeRequired
-	case sends(manifest) || !connectionDataSource(manifest) && manifest.GetAdAudiences() == nil ||
+	case sends(manifest) || !connectsAccount(manifest) ||
 		len(manifest.GetDataSource().GetSubscriptionTopics()) != 0 || manifest.GetDataSource().GetReceiveEvents() != nil:
 		return SetupUnsupportedProvider
 	default:
@@ -773,11 +831,43 @@ func connectionDataSource(manifest *integrationv1.ProviderManifest) bool {
 		len(definition.GetImportStreams()) != 0 || len(definition.GetSubscriptionTopics()) != 0
 }
 
-// sends is whether the Provider offers a sending Capability: what it sends is its Capabilities', not its id's.
+// connectsAccount is the one rule that says whether an account of the Provider is connected and
+// checked (ADR 0422): the Provider authorizes by OAuth or has an account schema, and does not send.
+// One that sends and also gives data or takes Ad audiences is connected and checked for those too.
+func connectsAccount(manifest *integrationv1.ProviderManifest) bool {
+	authorizes := manifest.GetOauth() != nil || manifest.GetAccountSchemaJson() != ""
+	onlySends := sends(manifest) && manifest.GetDataSource() == nil && manifest.GetAdAudiences() == nil
+	return authorizes && !onlySends
+}
+
+// takesConnections is what Entry.TakesConnections says of the manifest: its account is connected, or
+// its Data source works through a Connection that needs no account.
+func takesConnections(manifest *integrationv1.ProviderManifest) bool {
+	return connectsAccount(manifest) || connectionDataSource(manifest)
+}
+
+// sends is whether the Provider declares a sending Capability: what it sends is its Capabilities', not
+// its id's.
 func sends(manifest *integrationv1.ProviderManifest) bool {
-	return slices.ContainsFunc(sendingCapabilities, func(capability integrationv1.Capability) bool {
-		return slices.Contains(capabilitiesOf(manifest), capability)
-	})
+	return slices.ContainsFunc(manifest.GetCapabilities(), isSending)
+}
+
+// isSending is whether the Capability sends messages. A Channel the app does not send on counts too,
+// since its Provider is no outside service that only gives or takes data. The switch names every
+// Capability of the contract (review rule 19), so one a later release adds is placed by whoever takes it.
+func isSending(capability integrationv1.Capability) bool {
+	switch capability {
+	case integrationv1.Capability_CAPABILITY_EMAIL_SEND, integrationv1.Capability_CAPABILITY_SMS_SEND,
+		integrationv1.Capability_CAPABILITY_TELEGRAM_BOT, integrationv1.Capability_CAPABILITY_WHATSAPP_SEND,
+		integrationv1.Capability_CAPABILITY_MOBILE_PUSH_SEND:
+		return true
+	case integrationv1.Capability_CAPABILITY_UNSPECIFIED, integrationv1.Capability_CAPABILITY_DELIVERY_CALLBACK,
+		integrationv1.Capability_CAPABILITY_HOOK_SETUP, integrationv1.Capability_CAPABILITY_WHATSAPP_TEMPLATES,
+		integrationv1.Capability_CAPABILITY_WAREHOUSE_FEED:
+		return false
+	}
+	// A number of a later contract, which this release cannot read.
+	return false
 }
 
 func httpsURL(raw string) string {

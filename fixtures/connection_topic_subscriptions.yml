@@ -56,3 +56,32 @@
   callback_url: https://app.example.com/hooks/connections/fixture-globex-order-key
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# Initech paused refused store: a subscription the Provider refused, and one to a topic its adapter does
+# not offer (connection_status_test.go).
+- id: 4307001
+  workspace_id: 3
+  connection_id: 4203004
+  topic_id: orders
+  display_name: Orders
+  desired_active: true
+  active: false
+  subscription_state: failed
+  issue: temporarily_unavailable
+  registered_at: '{{daysAgo 1}}'
+  callback_key: fixture-status-failed-key
+  callback_url: https://app.example.com/hooks/connections/fixture-status-failed-key
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 4307002
+  workspace_id: 3
+  connection_id: 4203004
+  topic_id: retired
+  display_name: Retired
+  desired_active: true
+  active: true
+  subscription_state: active
+  registered_at: '{{daysAgo 1}}'
+  callback_key: fixture-status-retired-key
+  callback_url: https://app.example.com/hooks/connections/fixture-status-retired-key
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

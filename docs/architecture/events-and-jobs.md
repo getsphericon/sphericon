@@ -81,6 +81,7 @@ guarantee of its own:
 - `TryWithinWorkspaceLockTx`: the lock that does not wait (ADR 0169), a function over the raw client;
 - `WithinSnapshotTx`: read-only, one snapshot (ADR 0064); nothing is published or queued in it;
 - `WithinOneEntryTx`: one Audit entry for one action;
+- `WithinWorkspaceLockOneEntryTx`: one Audit entry for one action, holding the Workspace's lock;
 - `WithinHandOverTx`: a hand-over between two Workspaces;
 - `WithinWorkspacePurgeTx`: the last transaction of a Workspace's erase, the only one
   `PurgeWorkspaceJobsIn` works in;

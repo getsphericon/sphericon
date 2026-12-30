@@ -25,10 +25,12 @@ function sheetFor(doc: Document): CSSStyleSheet {
     .form-extra { position: absolute; left: -10000px; }
     .form-url-button { display: inline-block; padding: 2px 8px; }
     .form-url-button, button[type="submit"] { background: var(--sph-accent); color: var(--sph-accent-text); }
-    dialog[data-format="slide-in"] { position: fixed; inset: auto 16px 16px auto; margin: 0; }
-    dialog[data-format="bar"] { position: fixed; inset: 0 0 auto; width: auto; margin: 0; }
+    /* What is fixed to the window stands over the site's own header: a dialog shown without its modal
+       state takes no place in the top layer. */
+    dialog[data-format="slide-in"] { position: fixed; inset: auto 16px 16px auto; margin: 0; z-index: 2147483647; }
+    dialog[data-format="bar"] { position: fixed; inset: 0 0 auto; width: auto; margin: 0; z-index: 2147483647; }
     dialog[data-format="embedded"] { position: static; margin: 0; }
-    [data-teaser] { position: fixed; inset: auto 16px 16px auto; }
+    [data-teaser] { position: fixed; inset: auto 16px 16px auto; z-index: 2147483647; }
   `)
   sheets.set(doc, sheet)
   return sheet
@@ -39,14 +41,13 @@ export function renderForm(
   {
     format: requested,
     mount,
-    teaser,
-    canOpen,
+    onTeaserClick,
     onOpen,
   }: {
     format: SiteOnsiteFormFormat
     mount: HTMLElement
-    teaser?: boolean
-    canOpen?: () => boolean
+    /** Puts a Teaser before the form. It stays on the page until its one click is answered. */
+    onTeaserClick?: ((answer: (opens: boolean) => void) => void) | undefined
     onOpen?: () => void
   },
   submission: FormSubmission,
@@ -90,7 +91,7 @@ export function renderForm(
     void filling?.show()
     onOpen?.()
   }
-  if (teaser) {
+  if (onTeaserClick) {
     const button = doc.createElement('button')
     button.type = 'button'
     button.dataset.teaser = ''
@@ -98,12 +99,14 @@ export function renderForm(
     button.addEventListener(
       'click',
       () => {
-        button.remove()
-        if (canOpen?.()) {
-          open()
-        } else {
-          dialog.dispatchEvent(new Event('close'))
-        }
+        onTeaserClick((opens) => {
+          button.remove()
+          if (opens) {
+            open()
+          } else {
+            dialog.dispatchEvent(new Event('close'))
+          }
+        })
       },
       { once: true },
     )

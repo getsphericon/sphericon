@@ -6,7 +6,8 @@ import { useTranslation } from 'react-i18next'
 import { DataTable } from '../../../components/DataTable.tsx'
 import { DayChip } from '../../../components/DateFilters.tsx'
 import { EventActionCell } from '../../../components/EventActionName.tsx'
-import { PageHeader } from '../../../components/PageHeader.tsx'
+import { TabbedPage } from '../../../components/PageTabs.tsx'
+import { usePeopleReportTabs } from '../../../components/pageTabSets.ts'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { RelativeTime } from '../../../components/RelativeTime.tsx'
 import { RowLink } from '../../../components/RowLink.tsx'
@@ -18,9 +19,9 @@ import { Route as history } from '../../../routes/workspaces/$workspaceId/contac
 export function RecentActivityPage() {
   const { t } = useTranslation()
   const { day } = Route.useSearch()
+  const tabs = usePeopleReportTabs()
   return (
-    <>
-      <PageHeader title={t(($) => $.recentActivity.title)} />
+    <TabbedPage tabs={tabs}>
       <QueryBoundary
         key={day}
         fallback={<TableSkeleton />}
@@ -28,7 +29,7 @@ export function RecentActivityPage() {
       >
         <RecentActivity />
       </QueryBoundary>
-    </>
+    </TabbedPage>
   )
 }
 

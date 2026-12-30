@@ -18,15 +18,22 @@ type editorBlock struct {
 // EditorRules exports the publication schema's authoring constraints for the console.
 func EditorRules() ([]byte, error) {
 	rules := struct {
-		MaxBlocks int                    `json:"maxBlocks"`
-		Markup    string                 `json:"markup"`
-		Slots     map[Step][]string      `json:"slots"`
-		Blocks    map[string]editorBlock `json:"blocks"`
+		MaxBlocks int    `json:"maxBlocks"`
+		Markup    string `json:"markup"`
+		// SignupFormats are the formats that ask for an answer whatever their blocks.
+		SignupFormats []Format               `json:"signupFormats"`
+		Slots         map[Step][]string      `json:"slots"`
+		Blocks        map[string]editorBlock `json:"blocks"`
 	}{
 		MaxBlocks: stepMaxBlocks,
 		Markup:    markup.String(),
 		Slots:     map[Step][]string{},
 		Blocks:    map[string]editorBlock{},
+	}
+	for _, format := range formatOrder.Values() {
+		if Format(format).RequiresSignup() {
+			rules.SignupFormats = append(rules.SignupFormats, Format(format))
+		}
 	}
 	for _, block := range blocks() {
 		if block.capture {

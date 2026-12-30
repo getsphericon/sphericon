@@ -172,7 +172,7 @@ func (m *Module) commitReconciliation(ctx context.Context, s *ent.Scoped, read *
 		if err != nil {
 			return err
 		}
-		held, err := importHeld(ctx, ts, current)
+		held, err := streamsHeld(ctx, ts, current)
 		if err != nil {
 			return err
 		}
@@ -291,7 +291,7 @@ func (m *Module) failReconciliation(ctx context.Context, s *ent.Scoped, read *re
 		if asked {
 			return writeReconciliation(ctx, ts, id, streamID, &window, m.now().Add(throttled.Wait))
 		}
-		if err := m.recordReconciliationFailure(ctx, ts, read.target, read.started, syncErrorCode(cause)); err != nil {
+		if err := m.recordReconciliationFailure(ctx, ts, read.target, read.started, FailureCode(cause)); err != nil {
 			return err
 		}
 		window.Failures++

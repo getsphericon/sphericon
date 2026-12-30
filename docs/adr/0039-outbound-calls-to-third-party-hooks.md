@@ -16,6 +16,10 @@ status: accepted
 > holds back every queued call to its receiver, not the one it answered, and one receiver takes at most half of a
 > queue's workers.
 
+> **Amended by [[0418-a-webhook-delivery-that-waits-is-kept-until-its-turn]]:** a Webhook
+> delivery is given up 72 hours after it was kept, with no request later than that, and one whose endpoint
+> is disabled waits for it to be enabled. A `503` with `Retry-After` pauses the receiver, and is still a failure.
+
 > **Amended by [[0161-an-http-steps-json-response-is-kept-for-later-steps]]:** a named HTTP step's
 > JSON response is kept on the Enrollment for later Steps as `http.<name>`.
 

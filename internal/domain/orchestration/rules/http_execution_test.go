@@ -4,6 +4,7 @@ import (
 	"context"
 	"io"
 	"net/http"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -19,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
+	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
@@ -174,4 +176,36 @@ func TestHTTPExecutionHoldsACallBackWhileItsReceiverIsPaused(t *testing.T) {
 	assert.Greater(t, held.Wait, 2*time.Minute)
 	stored := env.Unscoped.RuleFiring.GetX(t.Context(), fixtures.RuleFiringHTTPPendingID)
 	assert.Equal(t, []ruleaction.Result{{Type: ruleaction.HTTP, Status: ruleaction.Pending}}, stored.Results)
+}
+
+// recorded is a receiver that keeps the webhook id of each call.
+type recorded struct {
+	webhook.Doer
+
+	ids []string
+}
+
+func (r *recorded) Do(req *http.Request) (*http.Response, error) {
+	r.ids = append(r.ids, req.Header.Get("Webhook-Id"))
+	return r.Doer.Do(req)
+}
+
+// A 503 with a Retry-After pauses the receiver as a 429 does: the call that got it is a failure and
+// spends its attempt, and the next one is not made until the pause is over (ADR 0418).
+func TestHTTPExecutionHoldsACallBackAfterA503WithRetryAfter(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.DB.Scoped(fixtures.AcmeID)
+	receiver := &recorded{Doer: httpResponse{status: http.StatusServiceUnavailable, retryAfter: "120"}}
+	execution := rules.NewHTTPExecution(rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), executionNow), receiver, httpcall.NewReceivers(executionNow))
+	in := rules.ExecuteHTTPInput{FiringID: fixtures.RuleFiringHTTPPendingID, Index: 0, Attempt: executionAttempt()}
+	failed := execution.ExecuteHTTP(t.Context(), s, in)
+	require.ErrorContains(t, failed.Err, "status 503")
+	require.Zero(t, failed.Wait, "it spends its attempt")
+	sent := slices.Clone(receiver.ids)
+
+	held := execution.ExecuteHTTP(t.Context(), s, in)
+
+	require.NotEmpty(t, sent)
+	assert.Equal(t, sent, receiver.ids)
+	assert.Greater(t, held.Wait, 2*time.Minute)
 }

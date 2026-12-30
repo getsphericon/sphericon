@@ -27,6 +27,19 @@ var formatOrder = closedset.Order[Format]{
 // Values is every format, as an ent enum column takes them.
 func (Format) Values() []string { return formatOrder.Values() }
 
+// RequiresSignup reports whether a form of the format must ask for an answer. A popup must; another
+// format may also show a notice with no answer control (ADR 0085).
+func (f Format) RequiresSignup() bool { return f == FormatPopup }
+
+// Purpose is what a version's content does, read from its blocks: it asks the visitor for an answer,
+// or only shows a notice.
+type Purpose string
+
+const (
+	PurposeCapture Purpose = "capture"
+	PurposeNotice  Purpose = "notice"
+)
+
 // FigureDevice is the kind of device an interaction of a form was accepted from, as the daily figures
 // count it: Device's members, and unknown for one that tells neither.
 //

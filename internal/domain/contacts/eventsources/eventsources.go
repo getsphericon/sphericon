@@ -64,6 +64,33 @@ type InputView struct {
 	PreviousKey     *PreviousKey
 }
 
+// InputState is where an input is in its life. The values are the contract's
+// `SiteEventSourceInputState`.
+type InputState string
+
+// The members of InputState.
+const (
+	// InputActive takes deliveries.
+	InputActive InputState = "active"
+	// InputDisabled refuses deliveries and keeps its Keys.
+	InputDisabled InputState = "disabled"
+	// InputArchived is out of use with no Key until it is restored.
+	InputArchived InputState = "archived"
+)
+
+// State is the one state of the two facts stored: an archived input that was disabled is disabled
+// again once restored.
+func (v InputView) State() InputState {
+	switch {
+	case v.ArchivedAt != nil:
+		return InputArchived
+	case !v.Enabled:
+		return InputDisabled
+	default:
+		return InputActive
+	}
+}
+
 // Issued contains safe metadata and, when a Key was issued, its one-time secret.
 type Issued struct {
 	Source InputView

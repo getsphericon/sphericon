@@ -94,7 +94,8 @@ func (m *Module) ConfigureReception(ctx context.Context, s *ent.Scoped, id int64
 	var renewed []topicCall
 	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
 		ts := l.Scope()
-		current, err := readConnection(ctx, ts, id, []string{connection.FieldReceptionKey, connection.FieldReceptionVerificationEncrypted, connection.FieldManaged, connection.FieldCanChangeAuthorization})
+		// Held before its subscriptions are written, as a replaced authorization does (RenewCredentials).
+		current, err := lockConnection(ctx, ts, id)
 		if err != nil {
 			return err
 		}

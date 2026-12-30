@@ -18,21 +18,25 @@ import (
 // The rules of a delivery are the endpoint's (ADR 0107): which endpoints an event goes to, and
 // whether a queued delivery still goes out and with which secret. The delivery job only sends.
 
-// Subscriptions reads which endpoints receive an event, and keeps the delivery of it to each, for
-// the dispatcher that queues their deliveries. It needs nothing but the scope it is given and the
-// Instance clock.
+// Subscriptions reads which endpoints receive an event, and keeps and queues the delivery of it to each,
+// for the dispatcher of the events.
 type Subscriptions struct {
+	bus *events.Bus
 	now func() time.Time
 }
 
-// NewSubscriptions builds the dispatcher's reader of endpoint subscriptions; now is the Instance
-// clock, which dates the deliveries it keeps.
-func NewSubscriptions(now func() time.Time) *Subscriptions { return &Subscriptions{now: now} }
+// NewSubscriptions builds the dispatcher's reader of endpoint subscriptions over the bus that queues
+// the deliveries; now is the Instance clock, which dates the ones it keeps.
+func NewSubscriptions(bus *events.Bus, now func() time.Time) *Subscriptions {
+	return &Subscriptions{bus: bus, now: now}
+}
 
 // Subscribed returns the Workspace's enabled endpoints that receive the delivery. A filter that
-// names no Event receives ordinary live Events. An operational event requires explicit selection.
+// names no Event receives ordinary live Events. An operational event requires explicit selection. An
+// endpoint that names the API token that made the change is not among them, whatever its filter (ADR 0420):
+// the choice is made here, before a delivery is kept, so what it leaves out counts and waits nowhere.
 func (*Subscriptions) Subscribed(ctx context.Context, s *ent.Scoped, delivery events.WebhookDelivery) ([]*ent.WebhookEndpoint, error) {
-	endpoints, err := s.WebhookEndpoint().Query().Where(webhookendpoint.DisabledAtIsNil()).All(ctx)
+	endpoints, err := hearing(s.WebhookEndpoint().Query().Where(webhookendpoint.DisabledAtIsNil()), delivery.ChangeSource).All(ctx)
 	if err != nil {
 		return nil, err
 	}

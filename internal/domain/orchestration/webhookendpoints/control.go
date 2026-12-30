@@ -12,7 +12,8 @@ import (
 // toggle is the owner's enable or disable that an Update adds to its edit: the machine moves the
 // endpoint's health and its write saves the edit with the move's columns, conditional on the health
 // read here. Enable increments the durable generation even when already healthy: it is an explicit
-// reset.
+// reset, it ends the pause of the receiver for every endpoint of its URL, and it queues what waits for the
+// endpoint (Requeue).
 func (m *Module) toggle(ctx context.Context, ts *ent.Scoped, edit *ent.WebhookEndpointScopedUpdateOne, id int64, revision *int64, enabled bool) (*ent.WebhookEndpoint, error) {
 	before, err := withHealth(ctx, ts, id)
 	if err != nil {
@@ -40,6 +41,7 @@ func (m *Module) toggle(ctx context.Context, ts *ent.Scoped, edit *ent.WebhookEn
 			// An enable starts a new run: the failures of the one before it go.
 			run := atRun(ts, before)
 			clearFailures(run)
+			clearPause(run)
 			err = swapRun(ctx, run)
 			return err == nil, err
 		}},
@@ -55,5 +57,12 @@ func (m *Module) toggle(ctx context.Context, ts *ent.Scoped, edit *ent.WebhookEn
 	if err := machine.FireCtx(ctx, change.Trigger); err != nil {
 		return nil, err
 	}
-	return saved, nil
+	if !enabled {
+		return saved, nil
+	}
+	if err := m.endPauseOfOthers(ctx, ts, saved); err != nil {
+		return nil, err
+	}
+	// What waits goes out, a delivery that waits for its next try included (ADR 0418).
+	return saved, m.bus.EnqueueIn(ctx, ts, RequeueArgs{WorkspaceID: saved.WorkspaceID, EndpointID: id, Retries: true}, nil)
 }

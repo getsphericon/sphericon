@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/changesource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -198,6 +199,25 @@ func recordRefusalAroundEnrollment(t *testing.T, env *testhelper.TestEnv, s *ent
 		*now = now.Add(time.Minute)
 		enrollInOptOutSequence(t, env, s, fixtures.ContactAliceID, scopedExitEligibilityEntry, *now)
 	}
+}
+
+// The exit is applied in the transaction of the opt-out, so it is part of the change of the API token that
+// recorded it, by which a Webhook endpoint leaves both out (ADR 0420).
+func TestAnExitAppliedWithAnOptOutCarriesTheTokenOfItsRequest(t *testing.T) {
+	now := time.Now()
+	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }))
+	// test writes: start the Enrollment the opt-out ends.
+	enrollInOptOutSequence(t, env, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID, scopedExitReturnEntry, now)
+	now = now.Add(time.Minute)
+
+	// test writes: record the opt-out through the API.
+	_, err := env.ExternalScoped(t, apitokens.ScopeContactsWrite).UnsubscribesCreate(t.Context(),
+		aliceOptOutInput(sendingsource.Topic(fixtures.TopicScopedEmailExitID)), externalapi.UnsubscribesCreateParams{})
+
+	require.NoError(t, err)
+	sources := lo.Uniq(lo.Map(env.QueuedEnvelopes(t, systemevent.AutomationExited), func(e events.Envelope, _ int) events.ChangeSource { return e.ChangeSource }))
+	token := env.ScopedToken(t, fixtures.AcmeID, apitokens.ScopeContactsWrite)
+	assert.Equal(t, []events.ChangeSource{{Kind: changesource.APIToken, APITokenID: token.ID}}, sources)
 }
 
 func TestReturningToATopicRestoresLaterEmailWithoutRevivingAnExitedEnrollment(t *testing.T) {

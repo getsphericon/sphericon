@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookwait"
 )
 
 // Mutation represents an operation that mutates the WebhookDelivery nodes in the graph.
@@ -21,6 +22,7 @@ type Mutation struct {
 	delivery_id             *string
 	event_type              *string
 	body                    *[]byte
+	wait_state              *webhookwait.State
 	clearedFields           map[string]struct{}
 	workspace               *int64
 	clearedworkspace        bool
@@ -210,6 +212,38 @@ func (m *Mutation) ResetBody() {
 	m.body = nil
 }
 
+// SetWaitState sets the "wait_state" field.
+func (m *Mutation) SetWaitState(w webhookwait.State) {
+	m.wait_state = &w
+}
+
+// WaitState returns the value of the "wait_state" field in the mutation.
+func (m *Mutation) WaitState() (r webhookwait.State, exists bool) {
+	v := m.wait_state
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearWaitState clears the value of the "wait_state" field.
+func (m *Mutation) ClearWaitState() {
+	m.wait_state = nil
+	m.clearedFields[FieldWaitState] = struct{}{}
+}
+
+// WaitStateCleared returns if the "wait_state" field was cleared in this mutation.
+func (m *Mutation) WaitStateCleared() bool {
+	_, ok := m.clearedFields[FieldWaitState]
+	return ok
+}
+
+// ResetWaitState resets all changes to the "wait_state" field.
+func (m *Mutation) ResetWaitState() {
+	m.wait_state = nil
+	delete(m.clearedFields, FieldWaitState)
+}
+
 // ClearWorkspace clears the "workspace" edge to the Workspace entity.
 func (m *Mutation) ClearWorkspace() {
 	m.clearedworkspace = true
@@ -325,7 +359,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 8)
+	fields := make([]string, 0, 9)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -349,6 +383,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.body != nil {
 		fields = append(fields, FieldBody)
+	}
+	if m.wait_state != nil {
+		fields = append(fields, FieldWaitState)
 	}
 	return fields
 }
@@ -374,6 +411,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.EventType()
 	case FieldBody:
 		return m.Body()
+	case FieldWaitState:
+		return m.WaitState()
 	}
 	return nil, false
 }
@@ -446,6 +485,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetBody(v)
 		return nil
+	case FieldWaitState:
+		v, ok := value.(webhookwait.State)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWaitState(v)
+		return nil
 	}
 	return fmt.Errorf("unknown WebhookDelivery field %s", name)
 }
@@ -482,6 +528,9 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldContactID) {
 		fields = append(fields, FieldContactID)
 	}
+	if m.FieldCleared(FieldWaitState) {
+		fields = append(fields, FieldWaitState)
+	}
 	return fields
 }
 
@@ -498,6 +547,9 @@ func (m *Mutation) ClearField(name string) error {
 	switch name {
 	case FieldContactID:
 		m.ClearContactID()
+		return nil
+	case FieldWaitState:
+		m.ClearWaitState()
 		return nil
 	}
 	return fmt.Errorf("unknown WebhookDelivery nullable field %s", name)
@@ -530,6 +582,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldBody:
 		m.ResetBody()
+		return nil
+	case FieldWaitState:
+		m.ResetWaitState()
 		return nil
 	}
 	return fmt.Errorf("unknown WebhookDelivery field %s", name)

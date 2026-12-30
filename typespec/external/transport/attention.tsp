@@ -78,6 +78,17 @@ enum AttentionKind {
   /** A Webhook endpoint is disabled, whether its deliveries turned it off or a member did */
   webhookDisabled,
 
+  /** An enabled Webhook endpoint has a delivery that has waited for its turn for more than 24 hours.
+   * One still waiting 72 hours after its event is given up. `since` is when the oldest of them was
+   * kept (ADR 0418). */
+  webhookDeliveriesLate,
+
+  /** A Warehouse feed has a table whose loads stopped until its Connection is authorized again, or
+   * failed for the last 3 hours. The customer's database keeps what it has and lacks what was written
+   * since. The item is about the Connection, and `since` is when the first of the failures that go on
+   * was (ADR 0417). */
+  warehouseFeedFailing,
+
   /** A verified Sending domain whose last DMARC lookup found no published record: it is not
    * bulk-ready (ADR 0012), and Gmail and Yahoo reject or spam-folder bulk mail from it */
   sendingDomainNotBulkReady,

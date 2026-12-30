@@ -7,7 +7,8 @@ import { useTranslation } from 'react-i18next'
 import { CenteredEmptyState } from '../../../components/CenteredEmptyState.tsx'
 import { ChartFigure } from '../../../components/ChartFigure.tsx'
 import { Icon } from '../../../components/Icon.tsx'
-import { PageHeader } from '../../../components/PageHeader.tsx'
+import { TabbedPage } from '../../../components/PageTabs.tsx'
+import { usePeopleReportTabs } from '../../../components/pageTabSets.ts'
 import { StatCard } from '../../../components/StatCard.tsx'
 import { getSiteAnalyticsNewPeopleSuspenseQueryOptions } from '../../../generated/site-orval/site-analytics/site-analytics.ts'
 import { useAnalyticsPeriod } from '../../../hooks/useAnalyticsPeriod.ts'
@@ -19,14 +20,13 @@ import { ReportBoundary } from './ReportBoundary.tsx'
 
 // NewPeoplePage is the New people report: the Contacts created over the period, by Contact source.
 export function NewPeoplePage() {
-  const { t } = useTranslation()
+  const tabs = usePeopleReportTabs()
   return (
-    <>
-      <PageHeader title={t(($) => $.analytics.nav.newPeople)} />
+    <TabbedPage tabs={tabs}>
       <ReportBoundary>
         <NewPeopleReport />
       </ReportBoundary>
-    </>
+    </TabbedPage>
   )
 }
 

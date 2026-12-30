@@ -26,6 +26,11 @@ export function createAppRouter(queryClient: QueryClient, history: RouterHistory
 export type AppRouter = ReturnType<typeof createAppRouter>
 
 declare module '@tanstack/react-router' {
+  interface HistoryState {
+    // The address of the link that takes the focus after this navigation (AppRoot).
+    returnFocusTo?: string
+  }
+
   interface StaticDataRouteOption {
     providesMain?: boolean
     // The page is one a recipient opens, so it is in the browser's language (ADR 0381).

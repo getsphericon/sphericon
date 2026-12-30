@@ -13,6 +13,7 @@ import {
 } from '../../generated/site-orval/site-join-domains/site-join-domains.msw.ts'
 import {
   getSiteJoinDomainsCreateUrl,
+  getSiteJoinDomainsListUrl,
   getSiteJoinDomainsVerifyUrl,
   getSiteJoinDomainsRemoveUrl,
   getSiteDomainJoinSetUrl,
@@ -49,33 +50,35 @@ function domain(over: Partial<SiteJoinDomainResource> = {}): SiteJoinDomainResou
   }
 }
 
-test('shows a pending domain with the record to publish and a verified one without', async () => {
-  worker.use(
-    getSiteJoinDomainsListMockHandler([
-      domain(),
-      domain({
-        id: testId(2),
-        domain: 'eu.acme.com',
-        verified: true,
-        record: { type: 'TXT', host: '_sphericon-join.eu.acme.com', value: 'sphericon-join=def' },
-        verifiedAt: '2026-03-04T10:00:00Z',
-      }),
-    ]),
-  )
+const VERIFIED = domain({
+  id: testId(2),
+  domain: 'eu.acme.com',
+  verified: true,
+  record: { type: 'TXT', host: '_sphericon-join.eu.acme.com', value: 'sphericon-join=def' },
+  verifiedAt: '2026-03-04T10:00:00Z',
+})
+
+test('lists the domains with their status, and a pending one opens the record to publish', async () => {
+  worker.use(getSiteJoinDomainsListMockHandler([domain(), VERIFIED]))
   const { screen } = await renderWithRouter(<JoinDomainsSection workspaceId={WORKSPACE_ID} />)
 
-  // One Host field: the verified domain shows no record, and a locator matching two would fail.
+  await expect
+    .element(screen.getByRole('row', { name: /eu.acme.com/ }).getByText('Verified'))
+    .toBeVisible()
+  await expect.element(screen.getByText('Waiting for DNS')).toBeVisible()
+  await expect.element(screen.getByLabelText('Host', { exact: true })).not.toBeInTheDocument()
+
+  // One chevron: a verified domain has nothing left to do, and a locator matching two would fail.
+  await screen.getByRole('button', { name: 'Expand row' }).click()
   await expect
     .element(screen.getByLabelText('Host', { exact: true }))
     .toHaveValue('_sphericon-join.acme.com')
-  await expectAccessible()
   await expect
     .element(screen.getByLabelText('Value', { exact: true }))
     .toHaveValue('sphericon-join=abc')
-  await expect.element(screen.getByRole('button', { name: 'Copy Value' })).toBeInTheDocument()
-  await expect.element(screen.getByText('Waiting for DNS', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText(/^Not checked yet/)).toBeInTheDocument()
-  await expect.element(screen.getByText('Verified', { exact: true })).toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Copy Value' })).toBeVisible()
+  await expect.element(screen.getByText(/^Not checked yet/)).toBeVisible()
+  await expectAccessible()
 })
 
 test('says when a pending domain was last checked', async () => {
@@ -84,7 +87,8 @@ test('says when a pending domain was last checked', async () => {
   )
   const { screen } = await renderWithRouter(<JoinDomainsSection workspaceId={WORKSPACE_ID} />)
 
-  await expect.element(screen.getByText(/^Checked .*: not verified yet/)).toBeInTheDocument()
+  await screen.getByRole('button', { name: 'Expand row' }).click()
+  await expect.element(screen.getByText(/^Checked .*: not verified yet/)).toBeVisible()
 })
 
 const ACCESS = `${TEAM}/access`
@@ -110,13 +114,19 @@ test('Add leads to the address of a new Join domain', async () => {
   expect(router.state.location.pathname).toBe(NEW)
 })
 
-test('adds a domain and closes the dialog', async () => {
+test('adds a domain, then shows its record under its row', async () => {
   const bodies: unknown[] = []
+  let listed: SiteJoinDomainResource[] = []
   serveTeam()
   worker.use(
+    http.get(getSiteJoinDomainsListUrl(':workspaceId'), () => HttpResponse.json(listed)),
     http.post<{ workspaceId: string }, SiteAddJoinDomainInput>(
       getSiteJoinDomainsCreateUrl(':workspaceId'),
-      recording(bodies, domain(), 201),
+      async ({ request }) => {
+        bodies.push(await request.json())
+        listed = [domain()]
+        return HttpResponse.json(domain(), { status: 201 })
+      },
     ),
   )
   const { screen, router } = await renderTeam(NEW)
@@ -130,6 +140,9 @@ test('adds a domain and closes the dialog', async () => {
   await expect.poll(() => bodies).toEqual([{ domain: ' acme.com ' }])
   await expect.element(dialog).not.toBeInTheDocument()
   expect(router.state.location.pathname).toBe(ACCESS)
+  await expect
+    .element(screen.getByLabelText('Value', { exact: true }))
+    .toHaveValue('sphericon-join=abc')
 })
 
 test.each<{ permissions: Permission[] }>([
@@ -146,23 +159,25 @@ test.each<{ permissions: Permission[] }>([
   await expect.element(dialog.getByLabelText(/^Domain/)).not.toBeInTheDocument()
 })
 
-test('verifies a pending domain', async () => {
-  let verified = false
+test('verifies a pending domain, whose record then closes', async () => {
+  let listed = domain()
   worker.use(
-    getSiteJoinDomainsListMockHandler([domain()]),
+    http.get(getSiteJoinDomainsListUrl(':workspaceId'), () => HttpResponse.json([listed])),
     http.post<{ workspaceId: string; joinDomainId: string }>(
       getSiteJoinDomainsVerifyUrl(':workspaceId', ':joinDomainId'),
       () => {
-        verified = true
-        return HttpResponse.json(domain({ verified: true }))
+        listed = domain({ verified: true, verifiedAt: '2026-03-04T10:00:00Z' })
+        return HttpResponse.json(listed)
       },
     ),
   )
   const { screen } = await renderWithRouter(<JoinDomainsSection workspaceId={WORKSPACE_ID} />)
 
+  await screen.getByRole('button', { name: 'Expand row' }).click()
   await screen.getByRole('button', { name: 'Verify' }).click()
 
-  await expect.poll(() => verified).toBe(true)
+  await expect.element(screen.getByText('Verified', { exact: true })).toBeVisible()
+  await expect.element(screen.getByLabelText('Value', { exact: true })).not.toBeInTheDocument()
 })
 
 test('removes a domain after confirmation', async () => {
@@ -189,7 +204,18 @@ test('removes a domain after confirmation', async () => {
   await expect.poll(() => removed).toBe(true)
 })
 
-test('shows the domain join switch as stored', async () => {
+test('shows the domain join switch as stored, and that whoever turned it on is told of joins', async () => {
+  worker.use(
+    getSiteJoinDomainsListMockHandler([]),
+    getSiteDomainJoinGetMockHandler({ enabled: true, notifyMe: true, revision: 1 }),
+  )
+  const { screen } = await renderWithRouter(<JoinDomainsSection workspaceId={WORKSPACE_ID} />)
+
+  await expect.element(screen.getByRole('switch')).toBeChecked()
+  await expect.element(screen.getByText(/^Whoever turned it on gets an email/)).toBeVisible()
+})
+
+test('says nothing of emails when whoever turned domain join on asked for none', async () => {
   worker.use(
     getSiteJoinDomainsListMockHandler([]),
     getSiteDomainJoinGetMockHandler({ enabled: true, notifyMe: false, revision: 1 }),
@@ -197,48 +223,63 @@ test('shows the domain join switch as stored', async () => {
   const { screen } = await renderWithRouter(<JoinDomainsSection workspaceId={WORKSPACE_ID} />)
 
   await expect.element(screen.getByRole('switch')).toBeChecked()
-  // The Workspace kept the choice with the switch, and it is not asked again while it is on.
   await expect
-    .element(screen.getByRole('checkbox', { name: 'Tell me when someone joins' }))
-    .not.toBeChecked()
-  await expect
-    .element(screen.getByRole('checkbox', { name: 'Tell me when someone joins' }))
-    .toBeDisabled()
+    .element(screen.getByText(/^Whoever turned it on gets an email/))
+    .not.toBeInTheDocument()
 })
 
-test('switches domain join on', async () => {
-  const bodies: unknown[] = []
+// Records what the switch writes, from the state given.
+function recordJoin(bodies: unknown[], enabled: boolean) {
   worker.use(
     getSiteJoinDomainsListMockHandler([]),
+    getSiteDomainJoinGetMockHandler({ enabled, notifyMe: true, revision: 1 }),
     http.put<{ workspaceId: string }, SiteSetDomainJoinInput>(
       getSiteDomainJoinSetUrl(':workspaceId'),
-      recording(bodies, { enabled: true }),
+      recording(bodies, { enabled: !enabled, notifyMe: true, revision: 2 }),
     ),
   )
+}
+
+test('turning domain join on asks "Tell me when someone joins", ticked, before it writes', async () => {
+  const bodies: unknown[] = []
+  recordJoin(bodies, false)
   const { screen } = await renderWithRouter(<JoinDomainsSection workspaceId={WORKSPACE_ID} />)
 
   await screen.getByRole('switch').click()
+  const dialog = screen.getByRole('dialog', { name: 'Turn on domain access' })
+  await expect
+    .element(dialog.getByRole('checkbox', { name: /^Tell me when someone joins/ }))
+    .toBeChecked()
+  await expectAccessible()
+  expect(bodies).toEqual([])
+  await dialog.getByRole('button', { name: 'Turn on' }).click()
 
   await expect.poll(() => bodies).toEqual([{ enabled: true, notifyMe: true }])
+  await expect.element(dialog).not.toBeInTheDocument()
 })
 
-test('asks "Tell me when someone joins" ticked, and sends it unticked when the person unticks it', async () => {
+test('turning domain join on sends the unticked choice', async () => {
   const bodies: unknown[] = []
-  worker.use(
-    getSiteJoinDomainsListMockHandler([]),
-    http.put<{ workspaceId: string }, SiteSetDomainJoinInput>(
-      getSiteDomainJoinSetUrl(':workspaceId'),
-      recording(bodies, { enabled: true }),
-    ),
-  )
+  recordJoin(bodies, false)
   const { screen } = await renderWithRouter(<JoinDomainsSection workspaceId={WORKSPACE_ID} />)
 
-  const box = screen.getByRole('checkbox', { name: 'Tell me when someone joins' })
-  await expect.element(box).toBeChecked()
-  await box.click()
   await screen.getByRole('switch').click()
+  const dialog = screen.getByRole('dialog', { name: 'Turn on domain access' })
+  await dialog.getByRole('checkbox', { name: /^Tell me when someone joins/ }).click()
+  await dialog.getByRole('button', { name: 'Turn on' }).click()
 
   await expect.poll(() => bodies).toEqual([{ enabled: true, notifyMe: false }])
+})
+
+test('turning domain join off writes at once', async () => {
+  const bodies: unknown[] = []
+  recordJoin(bodies, true)
+  const { screen } = await renderWithRouter(<JoinDomainsSection workspaceId={WORKSPACE_ID} />)
+
+  await expect.element(screen.getByRole('switch')).toBeChecked()
+  await screen.getByRole('switch').click()
+
+  await expect.poll(() => bodies).toEqual([{ enabled: false, notifyMe: true }])
 })
 
 test('a success that arrives after the person left does not pull them back', async () => {

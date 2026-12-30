@@ -15,6 +15,10 @@ build: [3577, 3589, 3590, 3591, 3928, 4092]
 > **Amended by [[0408-a-provider-says-why-it-did-not-answer-and-how-long-to-wait]]:** a throttled call
 > waits as long as the service asks, from 30 seconds to 6 hours.
 
+> **Amended by [[0417-a-warehouse-feed-writes-a-workspaces-data-into-the-customers-own-database]]:** an account of a Provider that takes a Warehouse
+> feed is a server of the customer's own, so one that does not answer pauses its account and never the Provider. An executor that cannot be reached
+> still pauses it. The feeds have a queue of their own, and the share does not hold there.
+
 Amends [[0293-one-provider-implementation-runs-embedded-or-over-grpc]] (bounded concurrency and
 isolated queues) and [[0023-send-rate-limit-per-integration]] (the wait of a send that found no place).
 

@@ -18,17 +18,19 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
-// keptFor keeps in Initech the delivery of an event that names the Contact, and returns the
+// keptFor keeps in Initech the delivery of an event that names the Contact, and returns the ids of the
 // endpoints it is kept for.
 func keptFor(t *testing.T, env *testhelper.TestEnv, name string, contactID int64) []int64 {
 	t.Helper()
 	// test writes: the keeping of a delivery is the operation under test
-	endpoints, err := webhookendpoints.NewSubscriptions(time.Now).Keep(t.Context(), env.DB.Scoped(fixtures.InitechID), events.WebhookDelivery{
+	err := webhookendpoints.NewSubscriptions(env.Bus, time.Now).Keep(t.Context(), env.DB.Scoped(fixtures.InitechID), events.WebhookDelivery{
 		Name: name, ID: "evt-contact", ContactID: contactID,
 		Body: func(context.Context) ([]byte, error) { return []byte("{}"), nil },
 	})
 	require.NoError(t, err)
-	return lo.Map(endpoints, func(e *ent.WebhookEndpoint, _ int) int64 { return e.ID })
+	kept, err := env.DB.Scoped(fixtures.InitechID).WebhookDelivery().Query().Where(webhookdelivery.DeliveryID("evt-contact")).All(t.Context())
+	require.NoError(t, err)
+	return lo.Map(kept, func(d *ent.WebhookDelivery, _ int) int64 { return d.WebhookEndpointID })
 }
 
 // Nothing about an erased Contact is kept, so nothing about it is sent (ADR 0021). A Contact of
@@ -38,12 +40,9 @@ func TestADeliveryIsKeptOnlyWhileItsContactExists(t *testing.T) {
 
 	erased := keptFor(t, env, systemevent.ContactCreated, 999999)
 	foreign := keptFor(t, env, systemevent.ContactCreated, fixtures.ContactAliceID)
-	nothingKept, err := env.DB.Scoped(fixtures.InitechID).WebhookDelivery().Query().Where(webhookdelivery.DeliveryID("evt-contact")).All(t.Context())
-	require.NoError(t, err)
 	existing := keptFor(t, env, systemevent.ContactCreated, fixtures.ContactErasableID)
 
 	assert.Empty(t, erased, "an erased Contact")
 	assert.Empty(t, foreign, "a Contact of another Workspace")
-	assert.Empty(t, nothingKept)
 	assert.Equal(t, []int64{fixtures.WebhookInitechID}, existing)
 }

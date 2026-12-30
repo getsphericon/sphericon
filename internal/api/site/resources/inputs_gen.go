@@ -36,6 +36,7 @@ import (
 	workspaces "github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	auditlog "github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	dataexport "github.com/getsphericon/sphericon/internal/domain/insights/dataexport"
+	warehousefeeds "github.com/getsphericon/sphericon/internal/domain/insights/warehousefeeds"
 	automations "github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	broadcasts "github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	onsiteforms "github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
@@ -86,6 +87,7 @@ import (
 	trackingcall "github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
 	trackingconsent "github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
 	trackingdecision "github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
+	warehousefeedstate "github.com/getsphericon/sphericon/internal/vocabulary/warehousefeedstate"
 	webhookattemptoutcome "github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptoutcome"
 	whatsappmessage "github.com/getsphericon/sphericon/internal/vocabulary/whatsappmessage"
 	localcalendar "github.com/getsphericon/sphericon/libs/calendar/localcalendar"
@@ -395,6 +397,18 @@ func (c *InputsImpl) AuditActionIn(source site.AuditAction) auditaction.Action {
 		auditactionAction = auditaction.UserSecondFactorReset
 	case site.AuditActionUserSignOutEverywhere:
 		auditactionAction = auditaction.UserSignOutEverywhere
+	case site.AuditActionWarehouseFeedEnable:
+		auditactionAction = auditaction.WarehouseFeedEnable
+	case site.AuditActionWarehouseFeedPause:
+		auditactionAction = auditaction.WarehouseFeedPause
+	case site.AuditActionWarehouseFeedResume:
+		auditactionAction = auditaction.WarehouseFeedResume
+	case site.AuditActionWarehouseFeedStartOver:
+		auditactionAction = auditaction.WarehouseFeedStartOver
+	case site.AuditActionWarehouseFeedTurnOff:
+		auditactionAction = auditaction.WarehouseFeedTurnOff
+	case site.AuditActionWarehouseFeedUpdate:
+		auditactionAction = auditaction.WarehouseFeedUpdate
 	case site.AuditActionWebhookEndpointCreate:
 		auditactionAction = auditaction.WebhookEndpointCreate
 	case site.AuditActionWebhookEndpointDelete:
@@ -799,8 +813,7 @@ func (c *InputsImpl) ConnectionOAuth(source *site.SiteStartConnectionOAuthInput)
 	var connectionsOAuthStartInput connections.OAuthStartInput
 	if source != nil {
 		connectionsOAuthStartInput.ProviderID = providerIDIn((*source).ProviderID)
-		connectionsOAuthStartInput.Account = (*source).Account
-		connectionsOAuthStartInput.Settings = c.siteapiConnectionSettingsToMapStringString((*source).Settings.Value)
+		connectionsOAuthStartInput.Authorization = c.siteapiConnectionSettingsToMapStringString((*source).Authorization.Value)
 		connectionsOAuthStartInput.Name = (*source).Name
 		connectionsOAuthStartInput.ConnectionID = entityIDIn((*source).ConnectionID)
 	}
@@ -1902,6 +1915,14 @@ func (c *InputsImpl) OnsiteFormList(source site.SiteOnsiteFormsListParams) onsit
 	// onsiteformsListInput.Page: ignore
 	onsiteformsListInput.Search = stringIn(source.Search)
 	onsiteformsListInput.Archived = boolIn(source.Archived)
+	if source.Purpose != nil {
+		onsiteformsListInput.Purposes = make([]onsiteformdef.Purpose, len(source.Purpose))
+		for i := 0; i < len(source.Purpose); i++ {
+			onsiteformsListInput.Purposes[i] = c.OnsiteFormPurpose(source.Purpose[i])
+		}
+	}
+	onsiteformsListInput.Sort = onsiteFormsSortIn(c, source.Sort)
+	onsiteformsListInput.Direction = sortDirectionIn(c, source.Direction)
 	return onsiteformsListInput
 }
 func (c *InputsImpl) OnsiteFormPriority(source site.SiteOnsiteFormPriority) onsiteformdef.Priority {
@@ -1917,6 +1938,18 @@ func (c *InputsImpl) OnsiteFormPriority(source site.SiteOnsiteFormPriority) onsi
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return onsiteformdefPriority
+}
+func (c *InputsImpl) OnsiteFormPurpose(source site.SiteOnsiteFormPurpose) onsiteformdef.Purpose {
+	var onsiteformdefPurpose onsiteformdef.Purpose
+	switch source {
+	case site.SiteOnsiteFormPurposeCapture:
+		onsiteformdefPurpose = onsiteformdef.PurposeCapture
+	case site.SiteOnsiteFormPurposeNotice:
+		onsiteformdefPurpose = onsiteformdef.PurposeNotice
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return onsiteformdefPurpose
 }
 func (c *InputsImpl) OnsiteFormURLMatch(source site.SiteOnsiteFormURLMatch) onsiteformdef.URLMatch {
 	var onsiteformdefURLMatch onsiteformdef.URLMatch
@@ -1945,6 +1978,16 @@ func (c *InputsImpl) OnsiteFormVisit(source site.FormVisitKind) onsiteformdef.Vi
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return onsiteformdefVisit
+}
+func (c *InputsImpl) OnsiteFormsSort(source site.SiteOnsiteFormsSort) onsiteforms.Sort {
+	var onsiteformsSort onsiteforms.Sort
+	switch source {
+	case site.SiteOnsiteFormsSortPriority:
+		onsiteformsSort = onsiteforms.SortPriority
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return onsiteformsSort
 }
 func (c *InputsImpl) OptionalConsentAcceptance(source *site.SiteOptionalConsentAcceptance) consentrecords.SetOptionalConsentInput {
 	var consentrecordsSetOptionalConsentInput consentrecords.SetOptionalConsentInput
@@ -3188,6 +3231,56 @@ func (c *InputsImpl) WaitUntilTimeOfDayIn(source site.WaitUntilTimeOfDayInput) a
 	}
 	return automationstepTimeOfDay
 }
+func (c *InputsImpl) WarehouseFeedInterval(source site.SiteWarehouseFeedInterval) warehousefeedstate.Interval {
+	var warehousefeedstateInterval warehousefeedstate.Interval
+	switch source {
+	case site.SiteWarehouseFeedInterval12h:
+		warehousefeedstateInterval = warehousefeedstate.Every12Hours
+	case site.SiteWarehouseFeedInterval1h:
+		warehousefeedstateInterval = warehousefeedstate.EveryHour
+	case site.SiteWarehouseFeedInterval24h:
+		warehousefeedstateInterval = warehousefeedstate.Every24Hours
+	case site.SiteWarehouseFeedInterval30m:
+		warehousefeedstateInterval = warehousefeedstate.Every30Minutes
+	case site.SiteWarehouseFeedInterval3h:
+		warehousefeedstateInterval = warehousefeedstate.Every3Hours
+	case site.SiteWarehouseFeedInterval6h:
+		warehousefeedstateInterval = warehousefeedstate.Every6Hours
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return warehousefeedstateInterval
+}
+func (c *InputsImpl) WarehouseFeedTable(source site.SiteWarehouseFeedTableName) warehousefeedstate.Table {
+	var warehousefeedstateTable warehousefeedstate.Table
+	switch source {
+	case site.SiteWarehouseFeedTableNameAutomations:
+		warehousefeedstateTable = warehousefeedstate.Automations
+	case site.SiteWarehouseFeedTableNameBroadcasts:
+		warehousefeedstateTable = warehousefeedstate.Broadcasts
+	case site.SiteWarehouseFeedTableNameContacts:
+		warehousefeedstateTable = warehousefeedstate.Contacts
+	case site.SiteWarehouseFeedTableNameEvents:
+		warehousefeedstateTable = warehousefeedstate.Events
+	case site.SiteWarehouseFeedTableNameOrderMovements:
+		warehousefeedstateTable = warehousefeedstate.OrderMovements
+	case site.SiteWarehouseFeedTableNameOrders:
+		warehousefeedstateTable = warehousefeedstate.Orders
+	case site.SiteWarehouseFeedTableNameTags:
+		warehousefeedstateTable = warehousefeedstate.Tags
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return warehousefeedstateTable
+}
+func (c *InputsImpl) WarehouseFeedTurnOn(source *site.SiteTurnOnWarehouseFeedInput) warehousefeeds.TurnOnInput {
+	var warehousefeedsTurnOnInput warehousefeeds.TurnOnInput
+	if source != nil {
+		// warehousefeedsTurnOnInput.ConnectionID: ignore
+		warehousefeedsTurnOnInput.Interval = c.WarehouseFeedInterval((*source).Interval)
+	}
+	return warehousefeedsTurnOnInput
+}
 func (c *InputsImpl) WebhookAttemptOutcomeIn(source site.WebhookAttemptOutcome) webhookattemptoutcome.Outcome {
 	var webhookattemptoutcomeOutcome webhookattemptoutcome.Outcome
 	switch source {
@@ -3212,6 +3305,12 @@ func (c *InputsImpl) WebhookCreate(source *site.CreateWebhookInput) webhookendpo
 		webhookendpointsCreateInput.URL = (*source).URL
 		webhookendpointsCreateInput.EventTypes = webhookEventTypesIn(c, (*source).EventTypes)
 		webhookendpointsCreateInput.Enabled = boolPtrIn((*source).Enabled)
+		if (*source).ExcludedAPITokenIds != nil {
+			webhookendpointsCreateInput.ExcludedAPITokenIDs = make([]int64, len((*source).ExcludedAPITokenIds))
+			for i := 0; i < len((*source).ExcludedAPITokenIds); i++ {
+				webhookendpointsCreateInput.ExcludedAPITokenIDs[i] = EntityKey((*source).ExcludedAPITokenIds[i])
+			}
+		}
 		// webhookendpointsCreateInput.Authority: ignore
 		// webhookendpointsCreateInput.Guard: ignore
 	}
@@ -3232,6 +3331,7 @@ func (c *InputsImpl) WebhookUpdate(source *site.SiteUpdateWebhookInput) webhooke
 		webhookendpointsUpdateInput.URL = stringPatch((*source).URL)
 		webhookendpointsUpdateInput.EventTypes = webhookEventTypesPatch(c, (*source).EventTypes)
 		webhookendpointsUpdateInput.Enabled = boolPatch((*source).Enabled)
+		webhookendpointsUpdateInput.ExcludedAPITokenIDs = entityIDsPatch((*source).ExcludedAPITokenIds)
 		// webhookendpointsUpdateInput.Authority: ignore
 		// webhookendpointsUpdateInput.Guard: ignore
 	}

@@ -68,11 +68,15 @@ const account: ConnectionDetails = {
   canChangeAuthorization: true,
   canSetPause: true,
   canDelete: true,
+  canCheck: true,
+  senderChannels: ['email', 'sms'],
+  senderBlockedBy: null,
+  troubles: [],
   revision: 1,
 
   ...noProviderLimit(),
   standing: standing(),
-  needsAttention: false,
+  status: 'working',
   waitingDeliveries: 0,
 }
 

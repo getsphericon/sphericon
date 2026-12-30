@@ -28,6 +28,8 @@ list. Check on return and on a route change if stale. Count cache age toward the
 This bounds ordinary discovery delay without a persistent connection. Offline or suspended
 tabs can take longer. With missing or expired configuration, suspend tracking and new displays,
 retry with backoff and keep an open form intact. A failed refresh is not a withdrawal.
+A click on a Teaser made meanwhile waits for the next configuration, and for a personal audience's answer
+under it. The form then opens if it is still live and the visitor still qualifies, and its Teaser goes if not.
 
 ## Tracker consent
 
@@ -44,9 +46,26 @@ guide. Apply changes to installed SDKs on refresh.
 - Expose `setTrackerConsent(state)`, `getTrackerConsent()` and `onTrackerConsentChange(callback)`.
   Accept `_spq.push(['setTrackerConsent', 'granted'])` and the other two states. No second
   default in `init`. Report effective state changes, including a changed Workspace default.
-- During initial configuration loading only, hold calls in page memory until the policy is
+- During initial configuration loading, hold calls in page memory until the policy is
   known. Replay in order only those allowed at call time under that policy. Drop them on
   timeout or refusal. Never replay activity from before a grant while waiting for the banner.
+- Once the configuration has expired or its refresh has failed, hold the calls that the site's choice and the
+  last known policy allow at call time, in a hidden tab too. Replay them in order, each with the time and the
+  Visitor of its call, once the refreshed configuration still permits tracking. Drop them on a withdrawal or
+  without a grant. A call that only the Workspace default allowed is dropped too when the refreshed default
+  requires consent, even if the site has granted since.
+- Hold at most 100 calls, the oldest Events dropped first, and store none before the grant is confirmed.
+- A Form observation not yet delivered when the configuration is refreshed waits in page memory, as
+  unsent Events and Identifies do, one made during the refresh or after it failed included. It leaves once the refreshed
+  configuration still permits tracking, and is dropped without a grant.
+- A close or a submit made in the same time is kept for the tab session at once. It moves to `localStorage`,
+  with the time and the visit of its moment, once the refreshed configuration still grants, and is dropped
+  from the wait on a withdrawal.
+- A form submitted in the same time waits for the refreshed configuration, 5 seconds at most and only
+  while the page is visible: the browser may freeze or close a hidden one. Once it still grants, the submit
+  names the Visitor and the page of its moment. Without an answer in that time or without a grant, and after a
+  withdrawal even if consent is granted anew, the form is sent without them: a submit is never lost, refused or
+  sent twice for want of a configuration.
 - In `pending`, leave prior identifiers and persisted events untouched and unread. In `denied`,
   clear the Visitor cookie, local queue, in-memory identifiers, tokens and unsent events,
   cancel retries and propagate withdrawal to other tabs of this site and Workspace. A later

@@ -11,7 +11,8 @@ import { MissingPermission } from './MissingPermission.tsx'
 // Without `allowed` it says so in place of its body. `pending` refuses closing while a write whose
 // answer only the dialog shows is in flight. `sent` says its form is sent, so closing replaces the
 // history entry and Back does not return to it. `ownSearch` names the dialog's own search params,
-// which closing drops. The body gets `close` for its Cancel and for the
+// which closing drops. `returnFocus` gives the focus, on close, back to the link of the list that
+// leads here, the row of the record. The body gets `close` for its Cancel and for the
 // success of its write.
 export function RoutedDialog({
   list,
@@ -22,6 +23,7 @@ export function RoutedDialog({
   pending = false,
   sent = false,
   ownSearch,
+  returnFocus = false,
   children,
 }: {
   list: FileRouteTypes['to']
@@ -32,9 +34,10 @@ export function RoutedDialog({
   pending?: boolean
   sent?: boolean
   ownSearch?: string[]
+  returnFocus?: boolean
   children: (close: ReturnType<typeof useCloseDialog>) => ReactNode
 }) {
-  const close = useCloseDialog(list, ownSearch)
+  const close = useCloseDialog(list, { ownSearch, returnFocus })
   return (
     <Modal
       opened

@@ -90,7 +90,7 @@ func TestSiteCustomerImportPreservesSuppressionAndUsesSavedFields(t *testing.T) 
 			bounced := testhelper.EID[siteapi.EntityID](fixtures.ContactBouncedID)
 
 			start, err := owner.SiteConnectionsCreateOAuthAttempt(ctx, &siteapi.SiteStartConnectionOAuthInput{
-				ProviderID: provider, Name: "Customer store", Account: shopifyFixtureShop,
+				ProviderID: provider, Name: "Customer store", Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"shop": shopifyFixtureShop}),
 			}, siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceID: acme})
 			require.NoError(t, err)
 			redirect, err := url.Parse(start.AuthorizationURL)

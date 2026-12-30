@@ -14,6 +14,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -110,7 +111,7 @@ func TestWorkspaceSupportDeskLifecycle(t *testing.T) {
 			require.Empty(t, recorded1)
 
 			deliver(target, live, http.StatusNoContent)
-			env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{}, jobs.EvaluateTriggerArgs{}, jobs.WebhookEventArgs{}, jobs.DeliverWebhookArgs{})
+			env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{}, jobs.EvaluateTriggerArgs{}, jobs.WebhookEventArgs{}, webhookendpoints.DeliverArgs{})
 			recorded2 := closures(siteapi.NewOptEntityID(person))
 			require.Equal(t, []string{`"live"`}, closureTickets(recorded2))
 			desk.SetCallbackAvailable(false)
@@ -119,7 +120,7 @@ func TestWorkspaceSupportDeskLifecycle(t *testing.T) {
 			require.Equal(t, []string{`"live"`}, closureTickets(recorded3))
 			desk.SetCallbackAvailable(true)
 			deliver(target, live, http.StatusNoContent)
-			env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{}, jobs.EvaluateTriggerArgs{}, jobs.WebhookEventArgs{}, jobs.DeliverWebhookArgs{})
+			env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{}, jobs.EvaluateTriggerArgs{}, jobs.WebhookEventArgs{}, webhookendpoints.DeliverArgs{})
 			recorded4 := closures(siteapi.NewOptEntityID(person))
 			require.Equal(t, []string{`"live"`}, closureTickets(recorded4))
 			require.EqualValues(t, 1, received.Load())
@@ -143,7 +144,7 @@ func TestWorkspaceSupportDeskLifecycle(t *testing.T) {
 			recorded9 := closures(siteapi.NewOptEntityID(historyPerson))
 			assert.Equal(t, history, recorded9)
 			assert.EqualValues(t, 2, segmentCount())
-			env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{}, jobs.WebhookEventArgs{}, jobs.DeliverWebhookArgs{})
+			env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{}, jobs.WebhookEventArgs{}, webhookendpoints.DeliverArgs{})
 			enrolled, err := owner.SiteEnrollmentsList(ctx, siteapi.SiteEnrollmentsListParams{WorkspaceID: workspace, AutomationID: automationID})
 			require.NoError(t, err)
 			assert.Equal(t, []siteapi.EntityID{person}, lo.Map(enrolled.Items, func(item siteapi.EnrollmentResource, _ int) siteapi.EntityID {

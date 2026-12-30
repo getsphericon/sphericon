@@ -1,9 +1,7 @@
 import { Alert, Stack } from '@mantine/core'
 import { useIsMutating, useSuspenseQuery } from '@tanstack/react-query'
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { OneTimeSecret } from '../../../components/OneTimeSecret.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { RoutedDialog } from '../../../components/RoutedDialog.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
@@ -23,20 +21,20 @@ import {
   useSiteEventSourcesAddInput,
 } from '../../../generated/site-orval/site-event-sources/site-event-sources.ts'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
-import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform.tsx'
-import { Route as newRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/platforms/$platform/inputs/new.tsx'
-import { dataSourceEntry } from '../../../utils/catalogEntry.ts'
+import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId.tsx'
+import { Route as newRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId/inputs/new.tsx'
+import { catalogEntry } from '../../../utils/catalogEntry.ts'
 import { can } from '../../../utils/permissions.ts'
 import { workspaceOptions } from '../../../utils/workspace.ts'
 import { ProviderSetupNotice } from './ProviderSetupNotice.tsx'
+import { useShowIssuedKey } from './useShowIssuedKey.ts'
 
 // The dialog of a new input over its platform's page, at an address of its own (ADR 0348). The new
-// Key stays in the dialog's state, so a reload of the address is an empty form.
+// Key is shown by the page's dialog of issued Keys, which takes this one's place.
 export function NewPlatformInputModal() {
   const { t } = useTranslation()
-  const { workspaceId, platform } = newRoute.useParams()
+  const { workspaceId, providerId: platform } = newRoute.useParams()
   const { data: workspace } = useSuspenseQuery(workspaceOptions(workspaceId))
-  const [issuedKey, setIssuedKey] = useState<string | null>(null)
   // The Key is shown once, so the dialog stays until the create is answered.
   const pending = useIsMutating({ mutationKey: getSiteEventSourcesAddInputMutationKey() }) > 0
 
@@ -46,26 +44,21 @@ export function NewPlatformInputModal() {
       title={t(($) => $.settings.eventSources.addConnection)}
       allowed={can(workspace, 'event_sources:manage')}
       pending={pending}
-      // Closing after the write replaces the entry of the sent form.
-      sent={issuedKey !== null}
     >
-      {(close) =>
-        issuedKey === null ? (
-          <QueryBoundary
-            fallback={<BlockSkeleton />}
-            errorTitle={t(($) => $.settings.providerCatalog.loadError)}
-          >
-            <NewPlatformInput
-              workspaceId={workspaceId}
-              platform={platform}
-              onIssued={setIssuedKey}
-              onCancel={() => close()}
-            />
-          </QueryBoundary>
-        ) : (
-          <OneTimeSecret title={t(($) => $.settings.eventSources.keyNotice)} value={issuedKey} />
-        )
-      }
+      {(close) => (
+        <QueryBoundary
+          fallback={<BlockSkeleton />}
+          errorTitle={t(($) => $.settings.providerCatalog.loadError)}
+        >
+          <NewPlatformInput
+            workspaceId={workspaceId}
+            platform={platform}
+            // Closing after the write replaces the entry of the sent form.
+            onSent={() => close({ replace: true })}
+            onCancel={() => close()}
+          />
+        </QueryBoundary>
+      )}
     </RoutedDialog>
   )
 }
@@ -74,21 +67,22 @@ export function NewPlatformInputModal() {
 function NewPlatformInput({
   workspaceId,
   platform,
-  onIssued,
+  onSent,
   onCancel,
 }: {
   workspaceId: string
   platform: string
-  onIssued: (key: string) => void
+  onSent: () => void
   onCancel: () => void
 }) {
   const actionFeedback = useMutationFeedback()
+  const showKey = useShowIssuedKey()
 
   const { t } = useTranslation()
   const { data: catalog } = useSuspenseQuery(
     getSiteConnectionsCatalogSuspenseQueryOptions(workspaceId),
   )
-  const entry = dataSourceEntry(catalog, platform)
+  const entry = catalogEntry(catalog, platform)
   const defaultValues: SiteCreateEventSourceInput = { name: '', serverOnly: false }
   const form = useAppForm({
     defaultValues,
@@ -100,7 +94,8 @@ function NewPlatformInput({
   })
   const add = useSiteEventSourcesAddInput({
     mutation: {
-      onSuccess: ({ key }) => onIssued(key),
+      gcTime: 0,
+      onSuccess: showKey,
       onError: (error) =>
         actionFeedback.error(
           error,
@@ -110,13 +105,12 @@ function NewPlatformInput({
     },
   })
   async function save(value: SiteCreateEventSourceInput) {
-    await add.mutateAsync({ workspaceId, platform, data: value })
+    await add.mutateAsync({ workspaceId, platform, data: value }, { onSuccess: onSent })
   }
 
   if (!entry?.canAddEventSourceInput) {
-    const setup = entry?.eventSourceSetup
-    return setup && setup !== 'guideOnly' ? (
-      <ProviderSetupNotice entry={entry} eventSource />
+    return entry ? (
+      <ProviderSetupNotice entry={entry} task="eventSource" />
     ) : (
       <Alert>{t(($) => $.settings.eventSources.platformNotFound)}</Alert>
     )

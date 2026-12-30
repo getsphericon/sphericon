@@ -70,6 +70,8 @@ func failureKindOf(k webhookerror.Kind) runstate.FailureKind {
 		return runstate.FailureKindProtocol
 	case webhookerror.Network:
 		return runstate.FailureKindNetwork
+	case webhookerror.Expired:
+		// Only a kept Webhook delivery expires: an HTTP step has none.
 	}
 	panic("automations: unknown delivery error kind " + string(k))
 }
@@ -114,7 +116,8 @@ func machineOf(s *ent.Scoped, which predicate.AutomationRun, read func(context.C
 				SetEndedAt(endedAt).
 				ClearResumeAt().
 				ClearDeferredSince().
-				ClearDeferralCause()
+				ClearDeferralCause().
+				ClearQueueAt()
 			if extra != nil {
 				extra(u)
 			}
@@ -313,20 +316,23 @@ func stale(err error) bool {
 }
 
 // advanceRun moves an active Enrollment standing on the Step of the id from to the Step of the id
-// to, parking it until resumeAt (nil: no wait). It is a compare-and-swap on `active` and on the
+// to, where it stands as on says. It is a compare-and-swap on `active` and on the
 // current Step, so a step cannot overwrite an exit and a job delivered twice cannot move the
 // Enrollment twice: lifecycle.ErrInvalidTransition when the Enrollment is no longer active or no
 // longer on from.
-func advanceRun(ctx context.Context, s *ent.Scoped, runID int64, from, to automationstep.ID, resumeAt *time.Time) error {
+func advanceRun(ctx context.Context, s *ent.Scoped, runID int64, from, to automationstep.ID, on footing) error {
 	u := s.AutomationRun().Update().
 		Where(automationrun.ID(runID), automationrun.ProgressStateEQ(runstate.ProgressStateActive), automationrun.CurrentStepID(from)).
-		SetCurrentStepID(to).
-		ClearDeferredSince().
-		ClearDeferralCause()
-	if resumeAt != nil {
-		u.SetResumeAt(*resumeAt)
+		SetCurrentStepID(to)
+	if on.resumeAt != nil {
+		u.SetResumeAt(*on.resumeAt)
 	} else {
 		u.ClearResumeAt()
+	}
+	if on.turn != nil {
+		on.turn.arrive(u)
+	} else {
+		u.ClearDeferredSince().ClearDeferralCause().ClearQueueAt()
 	}
 	n, err := u.Save(ctx)
 	if err != nil {
@@ -343,18 +349,22 @@ type deferral struct {
 	since time.Time
 	cause deferralcause.Cause
 	until time.Time
+	// own says the wait is the recipient's own and not one of its account.
+	own bool
 }
 
 // deferRun records on an active Enrollment standing on the Step of the id step that its send waits,
 // as d says: the Step is held until d.until (resume_at). It is a compare-and-swap on `active` and on
 // the Step, lifecycle.ErrInvalidTransition when the Enrollment is no longer there. The move off the
-// Step clears it (advanceRun, machine).
+// Step clears it (advanceRun, machine). It takes the Enrollment out of the backlog: what follows the
+// Deferral (queueAgain) puts it back where it gets no job.
 func deferRun(ctx context.Context, s *ent.Scoped, runID int64, step automationstep.ID, d deferral) error {
 	n, err := s.AutomationRun().Update().
 		Where(automationrun.ID(runID), automationrun.ProgressStateEQ(runstate.ProgressStateActive), automationrun.CurrentStepID(step)).
 		SetDeferredSince(d.since).
 		SetDeferralCause(d.cause).
 		SetResumeAt(d.until).
+		ClearQueueAt().
 		Save(ctx)
 	if err != nil {
 		return err
