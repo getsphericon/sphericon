@@ -1,12 +1,9 @@
 ---
-status: accepted
 build: [1793, 1794, 1795, 1796]
 terms: [Personal frequency cap]
 ---
 
 # A person may cap their own Destination at one marketing message a week
-
-> **Amended by [[0215-facts-are-never-deleted-by-age]]:** every Event is kept, so there is no evidentiary class.
 
 > **Amended by [[0121-a-preference-page-per-destination-and-only-the-person-lifts-a-refusal]]:**
 > clearing the cap takes the proof value only the page's verification constructs; a Merge records the
@@ -43,7 +40,7 @@ and claim of an Outbound message (ADR 0137, 0178).
   the Frequency cap.
 - **Setting it narrows, clearing it widens** (ADR 0121): anyone may set it (the person from any link
   however old, a member, the API, MCP), and only the person clears it, on fresh proof of the address.
-  The contract has no operation that clears it. Each change is an evidentiary Event
+  The contract has no operation that clears it. Each change is an Event
   (`<channel>.frequency_reduced`, `<channel>.frequency_restored`).
 - **It goes with the Destination**: an Erasure clears it (ADR 0021), and a Merge keeps it, since it is
   the Destination's, not the Contact's (ADR 0128); being a narrowing, it is also recorded again on the

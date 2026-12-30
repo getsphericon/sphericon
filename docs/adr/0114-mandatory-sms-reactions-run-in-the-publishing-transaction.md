@@ -1,10 +1,4 @@
----
-status: accepted
----
-
 # Mandatory SMS and Telegram consent reactions run in the publishing transaction
-
-> **Amended by [[0215-facts-are-never-deleted-by-age]]:** a receipt ends after 30 days, a constant, not with an Event window.
 
 > **Ordered by [[0154-consent-observations-apply-in-the-order-they-occurred]]:** distinct
 > observations apply in the order they occurred, an older one only joins the history, a tie goes to
@@ -61,7 +55,8 @@ subscriber. Mandatory changes retain their transaction and table ownership.
   number after its Suppression was lifted.
 - **Deduplication is not a personal event archive.** Preserve only the receipt identity needed
   to reject redelivery. It must not retain the raw personal envelope, Contact id, Destination or
-  provider message reference that Erasure removes. Consumer jobs retain their own existing
+  provider message reference that Erasure removes. A receipt ends after 30 days, whatever its
+  Workspace (ADR 0215). Consumer jobs retain their own existing
   Erasure rules, and anonymous accounting work follows ADRs 0113 and 0115.
 - **The interface is the test surface.** Test publication with actual subscribers and database
   writes: a stop is effective before asynchronous work runs, a failure rolls every change back,

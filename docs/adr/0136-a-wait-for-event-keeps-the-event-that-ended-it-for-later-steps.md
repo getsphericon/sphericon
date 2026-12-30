@@ -1,5 +1,4 @@
 ---
-status: accepted
 build: [1619, 1620, 1621, 1624]
 ---
 
@@ -7,8 +6,6 @@ build: [1619, 1620, 1621, 1624]
 
 > **Amended by [[0391-an-email-is-personalized-by-its-variables-and-its-text-holds-no-liquid]]:** an
 > email names a property of an Event by a variable, never by a tag typed into its text.
-
-> **Amended by [[0215-facts-are-never-deleted-by-age]]:** there is no Event retention; the copy is still cleared when its Enrollment ends.
 
 > **Amended by [[0180-a-property-test-runs-in-postgres-as-one-sql-json-path]]:** an `awaited` copy is tested in Postgres as an SQL/JSON path, not folded in
 > memory. **Amended by [[0181-a-conditions-shape-is-typed-by-the-place-it-is-used]]:** the test is a property leaf whose subject is `awaited` with the Wait
@@ -55,7 +52,7 @@ a deleted Score renders nothing (ADR 0129).
   matcher's filter (ADR 0133) refuse it, as they refuse the tests of an Enrollment's own messages.
 - **The copy lives as long as the Enrollment runs.** It is cleared when the Enrollment ends: nothing
   reads it after, and an awaited `email.replied` or `sms.received` holds the person's own words, which
-  an Enrollment row, kept for reports, must not outlive Retention with. Its properties are untrusted
+  an Enrollment row, kept for reports, must not go on holding. Its properties are untrusted
   (ADR 0132), and the Enrollment resource returns them so marked. Each Enrollment of a Contact
   enrolled again has its own (ADR 0127), a Merge moves it with its Enrollment (ADR 0128), and an
   Erasure deletes it with the Enrollment.

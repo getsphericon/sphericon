@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # The configuration is the process environment, read by one library
 
 > **Refined by [[0400-an-edition-is-a-module-outside-this-repository]]:** the reference of an Edition's variables,
@@ -11,8 +7,6 @@ status: accepted
 > variable, two variables are renamed, and a `SPHERICON_` variable nothing reads is a warning.
 
 > The `DO_NOT_TRACK` boolean below is now named `SPHERICON_DO_NOT_TRACK`.
-
-> **Amended by [[0215-facts-are-never-deleted-by-age]]:** `SPHERICON_EVENTS_RETENTION` and `SPHERICON_MESSAGES_RETENTION` are removed; the duration format stands.
 
 > **Amended by [[0376-an-instance-can-make-its-own-keys]]:** the encryption key and the JWT secret can also come
 > from files the Instance wrote itself.
@@ -60,8 +54,7 @@ The project is greenfield: no Instance depends on the variables' names or format
   Edition) from the same tags and the fields' doc
   comments, between markers in a hand-written page (`mise run generate:configdoc`).
 - **The variables' contract changes with it:** the retention and live-window variables are Go
-  durations (`SPHERICON_EVENTS_RETENTION=9600h` for 400 days, `SPHERICON_MESSAGES_RETENTION`,
-  `SPHERICON_UNVERIFIED_USER_RETENTION`, `SPHERICON_EVENT_LIVE_WINDOW`,
+  durations (`SPHERICON_UNVERIFIED_USER_RETENTION`, `SPHERICON_EVENT_LIVE_WINDOW`,
   `SPHERICON_TEST_INBOX_RETENTION`); lists are comma-separated; the System sender's display name
   is `SPHERICON_SYSTEM_EMAIL_FROM_NAME` beside a bare `SPHERICON_SYSTEM_EMAIL_FROM`; `DO_NOT_TRACK`
   is a boolean; a free-form value is taken as written (no trimming, lowercasing or trailing-slash

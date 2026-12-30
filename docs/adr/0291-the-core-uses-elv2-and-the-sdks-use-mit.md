@@ -1,5 +1,4 @@
 ---
-status: accepted
 build: done
 ---
 
@@ -7,8 +6,6 @@ build: done
 
 > **Refined by [[0400-an-edition-is-a-module-outside-this-repository]]:** `ee/` and its license left this
 > repository.
-
-> Amends [[0014-open-core-boundary]] for licensing only.
 
 The core remains free for an organization running its own marketing. AGPLv3 allows a third
 party to sell access to an unchanged deployment. We want to reserve the right to provide

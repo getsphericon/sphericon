@@ -23,7 +23,7 @@ build: [3540]
 Workspaces sending to the EU need Art. 17 erasure and Art. 15/20 export. Competitors split (Mailchimp
 anonymizes reports, Klaviyo keeps a contact-info record, Customer.io suppresses hashed identifiers,
 Segment propagates asynchronously); we pick the smallest mechanism consistent with ADR 0001 and the
-Event model. Both are **AGPL core** (table-stakes for EU senders); data residency
+Event model. Both are **core** (table-stakes for EU senders); data residency
 is a separate backlog item. No Event is deleted by age (ADR 0215); this ADR adds the per-person path.
 
 ## Decisions

@@ -18,7 +18,7 @@ Workspace's allowance does so in a separate service that is not part of this rep
 the Staff surface (ADR 0008, 0026). A self-hosted install has no such service and sees none of
 it. This ADR fixes the boundary: what crosses it, and in which direction.
 
-It is unrelated to the **EE license key** (ADR 0014, mechanism (a)): an offline runtime key and an
+It is unrelated to the **License key** (ADR 0014): an offline runtime key and an
 external service have different lifecycles, and the two are not unified into one "entitlement".
 
 ## Decisions
@@ -85,7 +85,7 @@ external service have different lifecycles, and the two are not unified into one
 ## Consequences
 
 - A self-hosted install has no Staff surface (ADR 0008), so it has no external reads, no Staff member
-  hold and no account link. The AGPL core gains only a generalized "is sending frozen, and why"
+  hold and no account link. The core gains only a generalized "is sending frozen, and why"
   check, which already existed for suspension.
 - The coupling is exactly two contracts: read usage and new Workspaces, write holds. Nothing
   commercial crosses it, and nothing commercial is described in this repository.
