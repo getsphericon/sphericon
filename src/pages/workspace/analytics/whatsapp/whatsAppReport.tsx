@@ -2,7 +2,8 @@ import { SimpleGrid, Stack, Text } from '@mantine/core'
 import { useSuspenseQueries } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import { PageHeader } from '../../../../components/PageHeader.tsx'
+import { TabbedPage } from '../../../../components/PageTabs.tsx'
+import { useChannelReportTabs } from '../../../../components/pageTabSets.ts'
 import { StatCard } from '../../../../components/StatCard.tsx'
 import type { SiteAnalyticsRevenue } from '../../../../generated/site-orval/models.ts'
 import {
@@ -25,18 +26,13 @@ import { UndeliveredCodes } from '../UndeliveredCodes.tsx'
 // over the period, with the one before it under every figure. A read is WhatsApp's own figure, no
 // open, and has no rate: a person can switch read receipts off, which the page says in one line.
 export function WhatsAppReportPage() {
-  const { t } = useTranslation()
+  const tabs = useChannelReportTabs()
   return (
-    <>
-      <PageHeader
-        title={t(($) => $.analytics.report.title, {
-          channel: t(($) => $.analytics.channels.whatsapp),
-        })}
-      />
+    <TabbedPage tabs={tabs}>
       <ReportBoundary>
         <WhatsAppReport />
       </ReportBoundary>
-    </>
+    </TabbedPage>
   )
 }
 

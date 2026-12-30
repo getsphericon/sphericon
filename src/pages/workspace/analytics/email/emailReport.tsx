@@ -5,7 +5,8 @@ import { useTranslation } from 'react-i18next'
 import { hasOpens } from '../../../../components/openFigure/hasOpens.ts'
 import { MachineOpensLine } from '../../../../components/openFigure/MachineOpensLine.tsx'
 import { EmailEngagementChart } from '../../../../components/openFigure/OpenFigureChart.tsx'
-import { PageHeader } from '../../../../components/PageHeader.tsx'
+import { TabbedPage } from '../../../../components/PageTabs.tsx'
+import { useChannelReportTabs } from '../../../../components/pageTabSets.ts'
 import { AnchorLink } from '../../../../components/RouterLink.tsx'
 import { getSiteAnalyticsEmailReportSuspenseQueryOptions } from '../../../../generated/site-orval/site-analytics/site-analytics.ts'
 import { useAnalyticsPeriod } from '../../../../hooks/useAnalyticsPeriod.ts'
@@ -20,18 +21,13 @@ import { ClickFigures, SurfaceFigures } from '../SharedFigures.tsx'
 // EmailReportPage is the email report (ADR 0211): what the Workspace's emails did over the period,
 // with the one before it under every figure. Opens by hour and Deliverability are its pages.
 export function EmailReportPage() {
-  const { t } = useTranslation()
+  const tabs = useChannelReportTabs()
   return (
-    <>
-      <PageHeader
-        title={t(($) => $.analytics.report.title, {
-          channel: t(($) => $.analytics.channels.email),
-        })}
-      />
+    <TabbedPage tabs={tabs}>
       <ReportBoundary>
         <EmailReport />
       </ReportBoundary>
-    </>
+    </TabbedPage>
   )
 }
 

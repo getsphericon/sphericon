@@ -76,8 +76,7 @@ export default interface Resources {
       "subjectId": "Subject ID",
       "time": "Time",
       "timelineEmpty": "No activity in the last 30 days",
-      "timelineTitle": "Activity over the last 30 days",
-      "title": "Activity"
+      "timelineTitle": "Activity over the last 30 days"
     },
     "adAudiences": {
       "connection": "Connection",
@@ -256,6 +255,7 @@ export default interface Resources {
       },
       "loadError": "Failed to load analytics",
       "nav": {
+        "channels": "Channels",
         "clicksByLink": "Clicks by link",
         "deliverability": "Deliverability",
         "events": "Events",
@@ -3580,7 +3580,13 @@ export default interface Resources {
       "webhooks": "A webhook sends events to your server as they happen, such as a delivery"
     },
     "pageTabs": {
+      "eventsFeed": "Feed",
+      "eventsFeedTitle": "Event feed",
+      "eventsReport": "Report",
+      "newPeople": "New",
+      "recentlyActive": "Recently active",
       "sent": "Sent",
+      "subscribedPeople": "Subscribed",
       "testInbox": "Test inbox"
     },
     "pageTitles": {
@@ -3715,8 +3721,7 @@ export default interface Resources {
     "recentActivity": {
       "contact": "Contact",
       "day": "Report day",
-      "empty": "No contacts acted on this day",
-      "title": "Recent activity"
+      "empty": "No contacts acted on this day"
     },
     "remoteImages": {
       "hidden": "Loading external images can record an open.",

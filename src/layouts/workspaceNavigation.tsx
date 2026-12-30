@@ -12,20 +12,19 @@ import {
   IconTag,
   IconUsers,
 } from '@tabler/icons-react'
-import { useMatch } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Icon } from '../components/Icon.tsx'
-import { useMessagesTabs } from '../components/pageTabSets.ts'
+import {
+  useChannelReportTabs,
+  useEventsTabs,
+  useMessagesTabs,
+  usePeopleReportTabs,
+} from '../components/pageTabSets.ts'
 import type { PageTabSet } from '../components/pageTabSets.ts'
-import { useAnalyticsChannelNames } from '../hooks/useAnalyticsChannelNames.ts'
+import { useCarriedPeriod } from '../hooks/useCarriedPeriod.ts'
 import { Route as clicksByLinkRoute } from '../routes/workspaces/$workspaceId/analytics/clicks-by-link.tsx'
-import { Route as eventsRoute } from '../routes/workspaces/$workspaceId/analytics/events.tsx'
-import { Route as newPeopleRoute } from '../routes/workspaces/$workspaceId/analytics/new-people.tsx'
-import { Route as recentActivityRoute } from '../routes/workspaces/$workspaceId/analytics/recent-activity.tsx'
-import { Route as analyticsRoute } from '../routes/workspaces/$workspaceId/analytics/route.tsx'
-import { Route as subscribedPeopleRoute } from '../routes/workspaces/$workspaceId/analytics/subscribed-people.tsx'
 import { Route as summaryRoute } from '../routes/workspaces/$workspaceId/analytics/summary.tsx'
 import { Route as automationsRoute } from '../routes/workspaces/$workspaceId/automations.tsx'
 import { Route as brandKitRoute } from '../routes/workspaces/$workspaceId/brand-kit.tsx'
@@ -41,8 +40,6 @@ import { Route as suppressionsRoute } from '../routes/workspaces/$workspaceId/su
 import { Route as tagsRoute } from '../routes/workspaces/$workspaceId/tags/index.tsx'
 import { Route as templatesRoute } from '../routes/workspaces/$workspaceId/templates/index.tsx'
 import { Route as topicsRoute } from '../routes/workspaces/$workspaceId/topics.tsx'
-import { analyticsChannels, analyticsReportRoutes } from '../utils/analyticsReports.ts'
-import { reportPeriodOf } from '../utils/reportPeriod.ts'
 import { resourceIcons } from '../utils/resourceIcons.ts'
 import type { WorkspaceNavPage, WorkspaceNavSearch } from './WorkspaceNavLink.tsx'
 
@@ -66,16 +63,13 @@ function tabbed({ title, tabs }: PageTabSet): WorkspaceNavPage {
 // A Channel adds a tab and no entry (ADR 0423).
 export function useWorkspaceNavigation(): WorkspaceNavEntry[] {
   const { t } = useTranslation()
-  const channelNames = useAnalyticsChannelNames()
   const messages = useMessagesTabs()
+  const channelReports = useChannelReportTabs()
+  const peopleReports = usePeopleReportTabs()
+  const events = useEventsTabs()
   // The analytics period rides along from one report to the next; outside analytics it is the
   // default.
-  const search = useMatch({
-    from: analyticsRoute.id,
-    shouldThrow: false,
-    select: (match) => match.search,
-  })
-  const period = search && reportPeriodOf(search)
+  const period = useCarriedPeriod()
 
   // Everything that describes or selects the people a workspace talks to.
   const people = [
@@ -123,21 +117,13 @@ export function useWorkspaceNavigation(): WorkspaceNavEntry[] {
     { route: brandKitRoute, label: t(($) => $.nav.brandKit), icon: <Icon icon={IconPalette} /> },
   ]
 
-  // The reports, grouped by what they measure; every link carries the chosen window. A Channel's
-  // report is current on its pages too (email's Opens by hour and Deliverability), which it links.
-  // The Channels' reports come from their table, in the contract's order, so a Channel the contract
-  // gains has its entry once it has its report.
+  // The reports, grouped by what they measure; every link carries the chosen window.
   const reports = [
     { route: summaryRoute, label: t(($) => $.analytics.nav.summary) },
-    { route: newPeopleRoute, label: t(($) => $.analytics.nav.newPeople) },
-    { route: subscribedPeopleRoute, label: t(($) => $.analytics.nav.subscribedPeople) },
-    ...analyticsChannels.map((channel) => ({
-      route: analyticsReportRoutes[channel],
-      label: channelNames[channel],
-    })),
+    tabbed(channelReports),
+    tabbed(peopleReports),
     { route: clicksByLinkRoute, label: t(($) => $.analytics.nav.clicksByLink) },
-    { route: recentActivityRoute, label: t(($) => $.recentActivity.title) },
-    { route: eventsRoute, label: t(($) => $.analytics.nav.events) },
+    tabbed(events),
   ]
 
   // What went out and what came in.

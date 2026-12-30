@@ -76,8 +76,7 @@
     "subjectId": "ID del sujeto",
     "time": "Hora",
     "timelineEmpty": "Sin actividad en los últimos 30 días",
-    "timelineTitle": "Actividad de los últimos 30 días",
-    "title": "Actividad"
+    "timelineTitle": "Actividad de los últimos 30 días"
   },
   "adAudiences": {
     "connection": "Conexión",
@@ -260,6 +259,7 @@
     },
     "loadError": "No se pudo cargar la analítica",
     "nav": {
+      "channels": "Canales",
       "clicksByLink": "Clics por enlace",
       "deliverability": "Entregabilidad",
       "events": "Eventos",
@@ -3752,7 +3752,13 @@
     "webhooks": "Un webhook envía eventos a tu servidor al momento, como una entrega"
   },
   "pageTabs": {
+    "eventsFeed": "Cronología",
+    "eventsFeedTitle": "Cronología de eventos",
+    "eventsReport": "Informe",
+    "newPeople": "Nuevas",
+    "recentlyActive": "Activas recientemente",
     "sent": "Enviados",
+    "subscribedPeople": "Suscritas",
     "testInbox": "Buzón de prueba"
   },
   "pageTitles": {
@@ -3887,8 +3893,7 @@
   "recentActivity": {
     "contact": "Contacto",
     "day": "Día del informe",
-    "empty": "Ningún contacto hizo nada este día",
-    "title": "Actividad reciente"
+    "empty": "Ningún contacto hizo nada este día"
   },
   "remoteImages": {
     "hidden": "Cargar imágenes externas puede registrar una apertura.",
