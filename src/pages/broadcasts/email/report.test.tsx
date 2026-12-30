@@ -205,7 +205,7 @@ test('with an empty Results list invites who may change it to add one', async ()
 
   await expect
     .element(screen.getByRole('link', { name: 'Add Result' }))
-    .toHaveAttribute('href', '/workspaces/101/settings/results/new')
+    .toHaveAttribute('href', '/workspaces/101/analytics/results/new')
   await expect.element(screen.getByText('Results after a click')).not.toBeInTheDocument()
 })
 

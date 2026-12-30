@@ -264,6 +264,11 @@ func WorkspacesWorkspaceIdAnalyticsClicksByLink(workspaceId string) applink.Link
 	return applink.NewEndpoint("/workspaces/{workspaceId}/analytics/clicks-by-link").Link(workspaceId)
 }
 
+// WorkspacesWorkspaceIdAnalyticsControlGroup is the link of the app's page /workspaces/$workspaceId/analytics/control-group.
+func WorkspacesWorkspaceIdAnalyticsControlGroup(workspaceId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/analytics/control-group").Link(workspaceId)
+}
+
 // WorkspacesWorkspaceIdAnalyticsEmail is the link of the app's page /workspaces/$workspaceId/analytics/email.
 func WorkspacesWorkspaceIdAnalyticsEmail(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/analytics/email").Link(workspaceId)
@@ -292,6 +297,16 @@ func WorkspacesWorkspaceIdAnalyticsNewPeople(workspaceId string) applink.Link {
 // WorkspacesWorkspaceIdAnalyticsRecentActivity is the link of the app's page /workspaces/$workspaceId/analytics/recent-activity.
 func WorkspacesWorkspaceIdAnalyticsRecentActivity(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/analytics/recent-activity").Link(workspaceId)
+}
+
+// WorkspacesWorkspaceIdAnalyticsResults is the link of the app's page /workspaces/$workspaceId/analytics/results.
+func WorkspacesWorkspaceIdAnalyticsResults(workspaceId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/analytics/results").Link(workspaceId)
+}
+
+// WorkspacesWorkspaceIdAnalyticsResultsNew is the link of the app's page /workspaces/$workspaceId/analytics/results/new.
+func WorkspacesWorkspaceIdAnalyticsResultsNew(workspaceId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/analytics/results/new").Link(workspaceId)
 }
 
 // WorkspacesWorkspaceIdAnalyticsSms is the link of the app's page /workspaces/$workspaceId/analytics/sms.
@@ -632,11 +647,6 @@ func WorkspacesWorkspaceIdSettingsDomainsNew(workspaceId string) applink.Link {
 // WorkspacesWorkspaceIdSettingsPrivacy is the link of the app's page /workspaces/$workspaceId/settings/privacy.
 func WorkspacesWorkspaceIdSettingsPrivacy(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/privacy").Link(workspaceId)
-}
-
-// WorkspacesWorkspaceIdSettingsResultsNew is the link of the app's page /workspaces/$workspaceId/settings/results/new.
-func WorkspacesWorkspaceIdSettingsResultsNew(workspaceId string) applink.Link {
-	return applink.NewEndpoint("/workspaces/{workspaceId}/settings/results/new").Link(workspaceId)
 }
 
 // WorkspacesWorkspaceIdSettingsSecurity is the link of the app's page /workspaces/$workspaceId/settings/security.

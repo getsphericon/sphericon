@@ -9,7 +9,7 @@ import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import type { SiteWorkspaceResource } from '../../../generated/site-orval/models.ts'
 import { workspaceOptions } from '../../../utils/workspace.ts'
 
-// SettingsFrame is the chrome every settings page shares: its title, with the page's add control
+// SettingsFrame is the chrome every settings page shares, and Results and the Control group in Analytics: its title, with the page's add control
 // (an AddButton) beside it, or the pages it is under when it is of one resource (its `logo` and `trail`), then the loaded workspace handed to `children` (or the load error / spinner while
 // it is not there).
 export function SettingsFrame({

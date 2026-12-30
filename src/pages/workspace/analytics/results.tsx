@@ -1,13 +1,14 @@
-import { Box, Button, EmptyState, Group, Menu, Modal, Stack, Text } from '@mantine/core'
+import { Button, EmptyState, Group, Menu, Modal, Stack, Text } from '@mantine/core'
 import { IconArrowDown, IconArrowUp, IconPencil, IconTrash } from '@tabler/icons-react'
 import { useQuery } from '@tanstack/react-query'
+import { Outlet } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../../components/DataTable.tsx'
 import { Icon } from '../../../components/Icon.tsx'
 import { matcherDraft } from '../../../components/matcher/matcherDraft.ts'
-import { AddButtonLink, EmptyAddLink, PageHeader } from '../../../components/PageHeader.tsx'
+import { AddButtonLink, EmptyAddLink } from '../../../components/PageHeader.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { StillCounting } from '../../../components/results/StillCounting.tsx'
 import { whileCounting } from '../../../components/results/whileCounting.ts'
@@ -31,45 +32,55 @@ import {
 import { useDeleteResource } from '../../../hooks/useDeleteResource.ts'
 import { useEventActionLabel } from '../../../hooks/useEventActionLabel.ts'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
-import { Route as newResultRoute } from '../../../routes/workspaces/$workspaceId/settings/_general/results/new.tsx'
+import { Route as resultsRoute } from '../../../routes/workspaces/$workspaceId/analytics/results.tsx'
+import { Route as newResultRoute } from '../../../routes/workspaces/$workspaceId/analytics/results/new.tsx'
 import { maxItemsOf } from '../../../utils/bounds.ts'
 import { can } from '../../../utils/permissions.ts'
+import { SettingsFrame } from '../settings/SettingsFrame.tsx'
 import { ResultForm } from './ResultForm.tsx'
 
 const MAX_RESULTS = maxItemsOf(SiteWorkspaceResultList.shape.items)
 
-// The Workspace's Results list (ADR 0404): the Events it counts as what its messages are for, in the
-// order they matter. No figure is here; the reports show them.
-export function ResultsSection({ workspace }: { workspace: SiteWorkspaceResource }) {
+// ResultsPage is the Workspace's Results list (ADR 0404): the Events it counts as what its messages
+// are for, in the order they matter. No figure is here; the reports show them.
+export function ResultsPage() {
   const { t } = useTranslation()
-  const workspaceId = workspace.id
-  const manage = can(workspace, 'results:manage')
+  const { workspaceId } = resultsRoute.useParams()
   // The header stands while the list loads or fails; a full list takes its Add away.
   const { data } = useQuery(getSiteWorkspaceResultsListQueryOptions(workspaceId))
   const full = (data?.items.length ?? 0) >= MAX_RESULTS
 
   return (
-    <Box>
-      <PageHeader order={2} title={t(($) => $.settings.results.title)}>
-        {manage && !full ? (
+    <SettingsFrame
+      workspaceId={workspaceId}
+      title={t(($) => $.settings.results.title)}
+      renderAdd={(workspace) =>
+        can(workspace, 'results:manage') && !full ? (
           <AddButtonLink
-            variant="default"
             label={t(($) => $.settings.results.add)}
             to={newResultRoute.to}
             params={{ workspaceId }}
+            search
           />
-        ) : null}
-      </PageHeader>
-      <Text variant="description" c="dimmed" size="sm" mb="sm">
-        {t(($) => $.settings.results.description)}
-      </Text>
-      <QueryBoundary
-        fallback={<TableSkeleton />}
-        errorTitle={t(($) => $.settings.results.loadError)}
-      >
-        <ResultsList workspace={workspace} />
-      </QueryBoundary>
-    </Box>
+        ) : null
+      }
+    >
+      {(workspace) => (
+        <>
+          <Text variant="description" c="dimmed" size="sm">
+            {t(($) => $.settings.results.description)}
+          </Text>
+          <QueryBoundary
+            fallback={<TableSkeleton />}
+            errorTitle={t(($) => $.settings.results.loadError)}
+          >
+            <ResultsList workspace={workspace} />
+          </QueryBoundary>
+          {/* The Add dialog, at an address of its own (ADR 0348). */}
+          <Outlet />
+        </>
+      )}
+    </SettingsFrame>
   )
 }
 
@@ -200,6 +211,7 @@ function ResultsList({ workspace }: { workspace: SiteWorkspaceResource }) {
                   label={t(($) => $.settings.results.add)}
                   to={newResultRoute.to}
                   params={{ workspaceId }}
+                  search
                 />
               </EmptyState.Actions>
             ) : null}
@@ -243,6 +255,7 @@ function Suggestions({ workspaceId }: { workspaceId: string }) {
             key={JSON.stringify(matcher)}
             to={newResultRoute.to}
             params={{ workspaceId }}
+            search
             state={{ resultSuggestion: matcher }}
             resetScroll={false}
             variant="default"

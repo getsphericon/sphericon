@@ -25,6 +25,8 @@ import {
 import type { PageTabSet } from '../components/pageTabSets.ts'
 import { useCarriedPeriod } from '../hooks/useCarriedPeriod.ts'
 import { Route as clicksByLinkRoute } from '../routes/workspaces/$workspaceId/analytics/clicks-by-link.tsx'
+import { Route as controlGroupRoute } from '../routes/workspaces/$workspaceId/analytics/control-group.tsx'
+import { Route as resultsRoute } from '../routes/workspaces/$workspaceId/analytics/results.tsx'
 import { Route as summaryRoute } from '../routes/workspaces/$workspaceId/analytics/summary.tsx'
 import { Route as automationsRoute } from '../routes/workspaces/$workspaceId/automations.tsx'
 import { Route as brandKitRoute } from '../routes/workspaces/$workspaceId/brand-kit.tsx'
@@ -124,6 +126,8 @@ export function useWorkspaceNavigation(): WorkspaceNavEntry[] {
     tabbed(peopleReports),
     { route: clicksByLinkRoute, label: t(($) => $.analytics.nav.clicksByLink) },
     tabbed(events),
+    { route: resultsRoute, label: t(($) => $.settings.results.title) },
+    { route: controlGroupRoute, label: t(($) => $.settings.controlGroup.title) },
   ]
 
   // What went out and what came in.

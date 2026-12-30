@@ -14,12 +14,14 @@ import {
   getSiteWorkspacesGetControlGroupReportMockHandler,
 } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { getSiteWorkspacesUpdateControlGroupUrl } from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
+import { Route as controlGroupRoute } from '../../../routes/workspaces/$workspaceId/analytics/control-group.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../../test/payloads.ts'
 import { recording } from '../../../test/recording.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
+import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
-import { ControlGroupSection } from './ControlGroupSection.tsx'
+import { ControlGroupPage } from './controlGroup.tsx'
 
 const workspace = (permissions: Permission[]): SiteWorkspaceResource =>
   workspacePayload({
@@ -28,6 +30,8 @@ const workspace = (permissions: Permission[]): SiteWorkspaceResource =>
     permissions,
     role: 'admin',
   })
+
+const ROUTE = routeMount(controlGroupRoute, { workspaceId: '101' })
 
 const off: SiteControlGroupResource = { enabled: false, share: 5, startedAt: null, revision: 4 }
 
@@ -96,9 +100,7 @@ test('revenue:configure turns the control group on at the share it chooses', asy
     ),
   )
 
-  const { screen } = await renderWithRouter(
-    <ControlGroupSection workspace={workspace(['revenue:configure'])} />,
-  )
+  const { screen } = await renderWithRouter(<ControlGroupPage />, ROUTE)
 
   await expect
     .element(
@@ -121,7 +123,7 @@ test('every member reads the report of each period, and a member changes nothing
     getSiteWorkspacesGetControlGroupReportMockHandler({ periods: [march] }),
   )
 
-  const { screen } = await renderWithRouter(<ControlGroupSection workspace={workspace([])} />)
+  const { screen } = await renderWithRouter(<ControlGroupPage />, ROUTE)
 
   await expect.element(screen.getByText('The control group is off')).toBeInTheDocument()
   await expect.element(screen.getByText(/10% held back/)).toBeInTheDocument()
@@ -138,7 +140,7 @@ test('each period has a row for every Result, in the order the report gives them
     getSiteWorkspacesGetControlGroupReportMockHandler({ periods: [marchWithResults] }),
   )
 
-  const { screen } = await renderWithRouter(<ControlGroupSection workspace={workspace([])} />)
+  const { screen } = await renderWithRouter(<ControlGroupPage />, ROUTE)
 
   // The header and the four figures of Contacts and Orders come first.
   await expect
@@ -166,9 +168,7 @@ test('a reset before 30 days says the period is short, then draws a new group', 
     ),
   )
 
-  const { screen } = await renderWithRouter(
-    <ControlGroupSection workspace={workspace(['revenue:configure'])} />,
-  )
+  const { screen } = await renderWithRouter(<ControlGroupPage />, ROUTE)
 
   await screen.getByRole('button', { name: 'Reset group' }).click()
   const dialog = screen.getByRole('dialog')

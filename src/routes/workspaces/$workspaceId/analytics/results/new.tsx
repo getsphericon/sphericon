@@ -1,8 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-import type { ResultMatcher } from '../../../../../../generated/site-orval/models.ts'
-import { i18n } from '../../../../../../i18n.ts'
-import { workspacePageHead } from '../../../../../../utils/pageHead.ts'
+import type { ResultMatcher } from '../../../../../generated/site-orval/models.ts'
+import { i18n } from '../../../../../i18n.ts'
+import { workspacePageHead } from '../../../../../utils/pageHead.ts'
 
 declare module '@tanstack/react-router' {
   interface HistoryState {
@@ -11,7 +11,7 @@ declare module '@tanstack/react-router' {
   }
 }
 
-export const Route = createFileRoute('/workspaces/$workspaceId/settings/_general/results/new')({
+export const Route = createFileRoute('/workspaces/$workspaceId/analytics/results/new')({
   head: (context) =>
     workspacePageHead(
       context,

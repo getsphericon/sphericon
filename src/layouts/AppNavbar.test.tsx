@@ -2,6 +2,7 @@ import { Outlet } from '@tanstack/react-router'
 import { expect, test } from 'vitest'
 
 import { Route as eventFeedRoute } from '../routes/workspaces/$workspaceId/activity.tsx'
+import { Route as controlGroupRoute } from '../routes/workspaces/$workspaceId/analytics/control-group.tsx'
 import { Route as opensByHourRoute } from '../routes/workspaces/$workspaceId/analytics/email/opens-by-hour.tsx'
 import { Route as newPeopleRoute } from '../routes/workspaces/$workspaceId/analytics/new-people.tsx'
 import { Route as telegramReportRoute } from '../routes/workspaces/$workspaceId/analytics/telegram.tsx'
@@ -19,7 +20,7 @@ import { AppNavbar } from './AppNavbar.tsx'
 const render = async (mount: ReturnType<typeof routeMount>) =>
   renderWithRouter(<AppNavbar workspaceId="1" />, mount)
 
-test('a Channel adds no entry', async () => {
+test('a Channel adds no entry, and Analytics ends with Results and the Control group', async () => {
   const { screen } = await render(routeMount(overviewRoute, { workspaceId: '1' }))
   await screen.getByRole('button', { name: 'Analytics' }).click()
 
@@ -29,6 +30,8 @@ test('a Channel adds no entry', async () => {
     ['People', 'new-people'],
     ['Clicks by link', 'clicks-by-link'],
     ['Events', 'events'],
+    ['Results', 'results'],
+    ['Control group', 'control-group'],
   ] as const
   await Promise.all(
     reports.map(async ([name, path]) => {
@@ -74,6 +77,11 @@ test.each([
     page: 'the Test inbox',
     mount: routeMount(capturedMessagesRoute, { workspaceId: '1' }),
     entry: 'Messages',
+  },
+  {
+    page: 'the Control group',
+    mount: routeMount(controlGroupRoute, { workspaceId: '1' }),
+    entry: 'Control group',
   },
   { page: 'Rules', mount: routeMount(rulesRoute, { workspaceId: '1' }), entry: 'Rules' },
 ])('on $page the entry $entry is lit', async ({ mount, entry }) => {
