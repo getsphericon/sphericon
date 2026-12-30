@@ -1,11 +1,8 @@
 ---
-status: accepted
 build: [2469, 2470, 2471]
 ---
 
 # A Condition tests a Contact's Orders and their lines
-
-> **Amended by [[0215-facts-are-never-deleted-by-age]]:** order Events no longer expire; the conditions keep reading Orders.
 
 > **Amended by [[0180-a-property-test-runs-in-postgres-as-one-sql-json-path]]:** a line filter is the Event filter's grammar over the line's keys, with every
 > operator under `and`, `or` and `not`, run as one SQL/JSON path.
@@ -20,8 +17,8 @@ build: [2469, 2470, 2471]
 ## Context
 
 A Workspace's shop reports purchases through order Events (ADR 0064), and an Order is the read model of
-them: its purchase amount, currency, refunds and cancellation, kept as long as the reports need it,
-independently of Event retention. No Condition reads it. "Bought in the last 90 days", "spent more than
+them: its purchase amount, currency, refunds and cancellation, kept as long as the reports need it.
+No Condition reads it. "Bought in the last 90 days", "spent more than
 500", "has not ordered since spring" and "bought product Y" can only be approximated by counting order
 Events: a count of `Order Completed` neither nets refunds nor drops a cancelled Order, and an Order
 keeps no lines at all: the `products` of the spec live only in the Event's properties, a list that a

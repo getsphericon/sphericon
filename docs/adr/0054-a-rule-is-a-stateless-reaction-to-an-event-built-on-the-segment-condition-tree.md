@@ -49,7 +49,7 @@ A Workspace could react to an Event only by building an Automation: a sequence w
 Enrollment, a version and a once-ever fence, even to "tag a Contact who clicked this link" or "tell
 the CRM". A **Rule** is the light primitive for that: when any of its Trigger events is recorded for
 a Contact and its Condition holds, its Actions run at once. Anything with a delay, an email or a
-sequence stays an Automation. The Rule belongs to the core (AGPL), like Segment and Automation.
+sequence stays an Automation. The Rule belongs to the core, like Segment and Automation.
 
 ## Decisions
 

@@ -1,5 +1,4 @@
 ---
-status: accepted
 build: [1963, 1964, 1965, 1966, 1967, 1968, 1969, 1970, 1971]
 ---
 
@@ -91,9 +90,6 @@ Two stricter rules were weighed and rejected:
     `integrations`' choice.** The Outbound send reads both and hands the signer the domain's key and
     the Resolver the selected row. `infra/dkimstate` goes. `infra/messaging` builds and signs from
     what it is given.
-  - **The core reaches Edition-owned Export data through Edition ports (ADR 0014).** The Audit
-    entries and Erasures modules fetch their respective streams. The core keeps the Export and
-    Audit license checks and the public cursor and row formats.
   - **Workspace erase may name Workspace-owned tables of either edition to remove their rows.**
     ADR 0110 already grants the scoped deletion. Its predicates and scoped clients fall under the
     same exception to the read rule.

@@ -41,7 +41,7 @@ not the detector policy on top of it.
 ### Rate computation is core and user-facing; thresholds are EE
 
 A deliverability _number_ is useful to everyone — a self-hoster on their own domain needs it to
-avoid torching their own reputation — so the **rate computation lives in the AGPL core** and is
+avoid torching their own reputation — so the **rate computation lives in the core** and is
 shown on the workspace dashboard. It is a _deliverability_ signal, **not** a usage metric, so
 it does **not** enter the Usage snapshot (ADR 0009 materializes only usage figures). What is EE is the **auto-suspension policy** — the numeric thresholds and the
 minimum-volume floor that turn a rate into a freeze decision (ADR 0007's detector). A

@@ -1,12 +1,9 @@
 ---
-status: accepted
 build: none
 terms: [Merge]
 ---
 
 # Two Contacts of one person are merged by a deliberate act
-
-> **Amended by [[0215-facts-are-never-deleted-by-age]]:** every Event is kept, so there is no evidentiary class: `contact.merged` is kept like any other.
 
 > **Amended by [[0121-a-preference-page-per-destination-and-only-the-person-lifts-a-refusal]]:** a
 > Personal frequency cap (ADR 0190) is a narrowing and travels to the kept Destination as a refusal
@@ -97,7 +94,7 @@ failing: an On-site form does not attach a phone another Contact holds and still
 
 ### What it records
 
-- **One evidentiary System event, `contact.merged`**, on the survivor: the merged Contact's id, the
+- **One System event, `contact.merged`**, on the survivor: the merged Contact's id, the
   door of the act (a User or an API token, and which), when, and which slots dropped a key, never
   the key itself. It holds no address or number, so it stays proof without personal data, as
   `contact.erased` does (ADR 0021). Webhook endpoints receive it, so a customer's own copy can
@@ -119,7 +116,7 @@ failing: an On-site form does not attach a phone another Contact holds and still
 - A Duplicate candidate is a stored pair with its cause and a dismissed state.
 - The contract and MCP gain the merge and the candidates; the Permission catalogue gains
   `contacts:merge`.
-- `contact.merged` joins the evidentiary System events and the Webhook event catalogue; opt-outs
+- `contact.merged` joins the System events and the Webhook event catalogue; opt-outs
   gain the provenance `merge`; a Contact gains its former keys.
 - An Erasure or a Data export of the survivor covers what was merged into it.
 

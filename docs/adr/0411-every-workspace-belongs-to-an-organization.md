@@ -1,5 +1,4 @@
 ---
-status: accepted
 build: [4123, 4128, 4129, 4130, 4131, 4132, 4133, 4134, 4135, 4136, 4137, 4138, 4139, 4140, 4144]
 terms: [Organization Owner, Billing member, Organization audit log]
 ---
@@ -9,7 +8,6 @@ terms: [Organization Owner, Billing member, Organization audit log]
 > Amends [[0004-multi-user-workspaces-via-membership]] (access has a second level above the Membership),
 > [[0009-usage-metering-and-operator-holds]] (who opens the Account link, and what a Staff hold is set on),
 > [[0011-deliverability-rate-metrics]] ("no sub-accounts": the tenant stays the Workspace, and it now has a group above it),
-> [[0014-open-core-boundary]] (what is free),
 > [[0043-workspaces-have-no-slug-and-are-deleted-softly]] (who creates a Workspace, and the name of the first one),
 > [[0050-a-user-deletes-themself-at-once-and-the-audit-log-keeps-their-name]] (when a User may delete themself),
 > [[0317-the-team-page-admits-people-by-invitations-a-join-link-and-join-domains]] (an Invitation to several Workspaces, and

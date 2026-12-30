@@ -1,16 +1,14 @@
 ---
-status: accepted
 build: [2882]
 ---
 
 # Moving from another platform is not the app's, and a CSV import waits for every column
 
-> Amends [[0014-open-core-boundary]] (importers named by platform) and
-> [[0138-contacts-come-in-by-a-mapped-csv-import-and-leave-by-a-streamed-csv-export]] (a header the app does not know is ignored).
+> Amends [[0138-contacts-come-in-by-a-mapped-csv-import-and-leave-by-a-streamed-csv-export]] (a header the app does not know is ignored).
 
 ## Context
 
-ADR 0014 promised importers for four named platforms in the core. Each would follow another product's export
+The core was to have importers for four named platforms. Each would follow another product's export
 format, which changes without notice, for an act a Workspace does once.
 
 The CSV import proposes a mapping from the headers it knows and ignores the rest. A column such as `Status`,

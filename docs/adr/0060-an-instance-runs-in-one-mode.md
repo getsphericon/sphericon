@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # An Instance runs in one Mode, and the Mode, not a flag, decides what differs
 
 > **Refined by [[0400-an-edition-is-a-module-outside-this-repository]]:** the program of this repository is
@@ -43,7 +39,7 @@ other value stops the start.
   the Staff console. `SPHERICON_DO_NOT_TRACK=1` switches off both the automatic Release check and the
   Telemetry report ([[0032-instance-telemetry-report-and-release-check]]).
 - **The Staff surface needs both** the `saas` Mode and the `staff` feature of the License key
-  ([[0026-operator-console-and-abuse-detector]]). Audit log, Export streams and advanced retention
+  ([[0026-operator-console-and-abuse-detector]]). The Audit log and its retention
   depend on the key alone.
 - **The Mode is not in the API or the UI of a production Instance.** The client already reads
   capabilities (a locked Telemetry setting, `signup_closed`, a 404 on the Staff routes), and the word

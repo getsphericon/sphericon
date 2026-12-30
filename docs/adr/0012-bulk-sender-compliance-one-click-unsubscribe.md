@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Bulk-sender compliance: RFC 8058 one-click unsubscribe & DMARC readiness
 
 > **Amended by [[0279-the-token-of-a-mailed-link-is-sealed]]:**
@@ -71,7 +67,7 @@ itself, in the message, before handing it to any provider.
 
 This ADR covers the two forks still open after ADR 0011 settled the complaint-rate metric:
 one-click unsubscribe (RFC 8058) and DMARC posture. Both are table-stakes deliverability that a
-self-hoster sending bulk to Gmail needs identically to SaaS, so both are **AGPL core**, no EE
+self-hoster sending bulk to Gmail needs identically to SaaS, so both are **core**, no EE
 split.
 
 ## Decisions

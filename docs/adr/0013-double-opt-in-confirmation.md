@@ -1,5 +1,4 @@
 ---
-status: accepted
 build: [1500, 1604]
 ---
 
@@ -50,7 +49,7 @@ build: [1500, 1604]
 EU regulation requires, for many acquisition flows, a _confirmed_ opt-in: the contact must
 actively confirm before marketing may flow, and the sender must be able to **demonstrate** that
 consent (GDPR Art. 7). This is table-stakes for anyone sending to the EU — self-hosters included
-— so it is **AGPL core**. Unlike ADRs 0011/0012 it needs no MIME/DKIM changes and ships
+— so it is **core**. Unlike ADRs 0011/0012 it needs no MIME/DKIM changes and ships
 independently.
 
 The hard part is polarity. The consent model (ADR 0001) is deliberately **subtractive**:

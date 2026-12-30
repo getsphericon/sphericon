@@ -6,7 +6,7 @@ sending reputation. We model this as a reversible `suspended` state on Workspace
 login, dashboard/API reads, and `/collect` tracking — a reputation-protection measure, not a
 lockout, so the owner can still see the notice and appeal.
 
-The **enforcement** lives in the **AGPL core** because the send path (in the binary) is the
+The **enforcement** lives in the **core** because the send path (in the binary) is the
 only reliable choke point — a SaaS-layer gate in front of core would be bypassed by anything
 calling the send path directly. So the core ships the mechanism: the `suspended` state with
 its attribution fields (actor + reason), the send-path refusal, an owner-facing notice on

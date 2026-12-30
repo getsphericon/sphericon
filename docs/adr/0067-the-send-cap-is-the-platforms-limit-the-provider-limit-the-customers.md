@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # The Send cap is the platform's limit, the Provider limit is the customer's
 
 > **Amended by [[0406-broadcasts-leave-a-tenth-of-a-maximum-per-24-hours-free]]:** the Send cap is a rolling count by the hour, not a token bucket, and a Broadcast leaves its last
@@ -80,7 +76,7 @@ So there are two limits with two owners, and each gets its own name.
   platform's own Staff run the console, so there is nothing to mediate, and an expiring cap fails
   open; rejected.
 - **The core derives the cap from the Tracking domain's state**: policy of the hosted offering
-  written into the AGPL core; rejected.
+  written into the core; rejected.
 - **A Send cap per Integration**: spread over as many Integrations as the Workspace adds; rejected.
 - **A Send cap on every Instance with the Enterprise features**: the self-hosted operator does not
   need to limit its own sending, and an Instance default it could not override per Workspace
