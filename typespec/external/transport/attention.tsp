@@ -99,7 +99,7 @@ enum AttentionKind {
 
   /** An enabled email Integration that reports deliveries sent at least 20 emails from seven days ago
    * through 24 hours ago, but received no Delivery notice in the last seven days. Callbacks may not
-   * be arriving, or the provider may have delivery events disabled (ADR 0284). */
+   * be arriving, or the provider may have delivery events disabled. */
   integrationSilentIngestHook,
 
   /** A WhatsApp Integration received, in the last seven days, a message without the number of a person

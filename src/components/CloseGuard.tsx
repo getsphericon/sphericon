@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import { UnsavedChangesDialog } from './LeaveDialog.tsx'
 
-// CloseGuard asks before the person closes the Modal around it with `unsaved` edits (ADR 0372):
+// CloseGuard asks before the person closes the Modal around it with `unsaved` edits:
 // the close button, Escape, a click outside and a Cancel made by `useModalCloseGuard()`. A write
 // closes its modal by setting `opened`, which Mantine asks no guard about. Outside a modal it does
 // nothing. SaveForm renders it for every form; an input outside a form renders it itself.

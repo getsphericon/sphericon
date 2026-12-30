@@ -151,7 +151,7 @@ function CreateBroadcastBody() {
     }
   }
   // Every Channel can be picked: a draft is written before its Channel can send, and its editor
-  // opens the sender's setup (ADR 0299). The Channels that can send come first, and each that
+  // opens the sender's setup (ADR 0298). The Channels that can send come first, and each that
   // cannot yet shows grey: one flat list, no group headings.
   const channels = BROADCAST_CHANNELS.toSorted((a, b) => Number(sendable(b)) - Number(sendable(a)))
 

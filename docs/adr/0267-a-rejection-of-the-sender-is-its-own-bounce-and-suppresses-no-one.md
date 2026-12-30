@@ -11,7 +11,7 @@ build: [2812, 2813, 2814, 2815]
 > Amends [[0011-deliverability-rate-metrics]] (not every permanent bounce counts in the Bounce rate, and
 > the core raises a Needs attention item about rejected mail),
 > [[0186-a-run-of-soft-bounces-suppresses-a-destination]] (which codes are the recipient's) and
-> [[0073-the-overview-leads-with-what-needs-attention]] (a new item).
+> [[0209-needs-attention-is-a-page-with-an-entry-in-the-navigation]] (a new item).
 
 ## Context
 

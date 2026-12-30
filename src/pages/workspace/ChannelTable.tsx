@@ -77,7 +77,7 @@ function PerRecipientFigure({
 // ChannelTable is the overview's table of Channels (ADR 0211): a row per Channel with what every
 // Channel has, each figure with the previous period under it, and the totals of the counts with no
 // rate, since a rate over several Channels moves with their mix. Each Channel's name leads to its
-// report. Once the Workspace has sent its first Order, the row leads with its revenue (ADR 0262):
+// report. Once the Workspace has sent its first Order, the row leads with its revenue, which is what the sends are for:
 // the revenue credited through the Channel (the split RevenueBlock reads too), with the credited
 // total under it, and the Revenue per recipient of its send cohort, which has no total. The send
 // cohort's size, tracked, is the Channel report's: the table shows no column of it.

@@ -112,7 +112,7 @@ A console form is `@tanstack/react-form` through `src/forms` (ADR 0205): `useApp
 Mantine inputs once (`createFormHook`), `SaveForm` submits the form and disables it while its write
 is pending. A write of a form is its submit: the form's async submit validator makes it
 (`refusedBy`), and a refusal comes back as field errors the library holds, under the fields they name. Every form has one validation mode, set once
-in `useAppForm` (ADR 0228): quiet until the first submit, then checked on each change; the schema is
+in `useAppForm`: quiet until the first submit, then checked on each change; the schema is
 the form's `onDynamic` validator, and no form or field sets a timing of its own. No layer converts between the API and a form (ADR 0206). Use the generated write schema and
 initialize the editable values from the read or from the create defaults. The server trims text,
 fills its defaults and names refused fields as the form does (`entries[1].name`).

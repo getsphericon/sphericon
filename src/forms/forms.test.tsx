@@ -342,7 +342,7 @@ function Evidence({ submitters }: { submitters: unknown[] }) {
   )
 }
 
-// ADR 0228: one validation mode for every form, quiet until the first submit, then on each change.
+// ADR 0205: one validation mode for every form, quiet until the first submit, then on each change.
 test('leaving a field with a mistake before the first submit shows no error', async () => {
   const screen = await renderWithProviders(<Evidence submitters={[]} />)
   const wording = screen.getByLabelText('Wording')

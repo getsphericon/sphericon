@@ -493,7 +493,7 @@ func (m *UseCase) integrationsWithoutInboundAdapter(ctx context.Context, s *ent.
 }
 
 // integrationsWithSilentIngestHooks reads the enabled email Integrations whose configured source
-// reports deliveries and has stopped sending notices (ADR 0284).
+// reports deliveries and has stopped sending notices.
 func (m *UseCase) integrationsWithSilentIngestHooks(ctx context.Context, s *ent.Scoped, _ at) ([]Item, error) {
 	integs, err := m.integrations.SilentIngestHooks(ctx, s)
 	if err != nil {

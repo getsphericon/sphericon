@@ -3,7 +3,7 @@ import { useRef } from 'react'
 
 import { submitForm } from './submitForm.ts'
 
-// A form with more than one write (a Broadcast's Save, its review and its Send, ADR 0228): each is
+// A form with more than one write (a Broadcast's Save, its review and its Send, ADR 0205): each is
 // a submit of the form that names its action in the submit's meta, `submit(form, { action })`, and
 // a plain Save names none.
 //

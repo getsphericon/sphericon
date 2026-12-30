@@ -1074,7 +1074,7 @@ test('a rejected test send shows the error toast', async () => {
   await expect.element(screen.getByText(SEND_FAILED)).toBeInTheDocument()
 })
 
-// The Send is the form's submit (ADR 0228): a refusal of the write itself that names a field lands
+// The Send is the form's submit (ADR 0205): a refusal of the write itself that names a field lands
 // on it as a refused Save's does, after the review passed and the confirmation was answered.
 test("a Send now refused at a field shows in the closed To row's place, with no toast", async () => {
   serve('draft')

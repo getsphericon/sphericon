@@ -7,7 +7,7 @@ rules and render them with Mantine; its components are not used. How a screen is
 [Frontend](../architecture/frontend.md).
 
 When they disagree, the order is the library's default, then Cloudscape, then a rule of our own
-(ADR 0252). The libraries are Mantine (with `@mantine/data-grid`), TanStack Form, TanStack Router
+(ADR 0091). The libraries are Mantine (with `@mantine/data-grid`), TanStack Form, TanStack Router
 and TanStack Query. No code of ours is layered over them to meet Cloudscape: a screen never changes
 a component's default behavior or look, and the app adds no behavior a library lacks. The rule then
 keeps the library's default and says so.
@@ -89,7 +89,7 @@ tables and controls use the width their layout provides.
   description, and the link its fallback for a console without a help panel, which this one is
   ([help system](https://cloudscape.design/patterns/general/help-system/)). A section has none,
   except on API access: its API tokens and Personal tokens each say under their header whose a token
-  is and when it ends (ADR 0220), as the two are easy to mistake for each other.
+  is and when it ends (ADR 0423), as the two are easy to mistake for each other.
 - A page that opens with a collection (a Channel's providers, Webhooks, Sending domains) puts that collection's Add
   in the page's own header (`SettingsFrame`'s `renderAdd`); the collection draws no section header
   under it, so a second title never sits right under the page's with the Add beside it instead of
@@ -131,14 +131,14 @@ tables and controls use the width their layout provides.
   that asks only what it cannot be without, or cannot change later: its name, a Broadcast's
   Channel (a `Select` with none picked, since it cannot change later; the Channels that can send
   are grouped first, and one without a provider can still be picked, its editor setting one up,
-  ADR 0299). Create makes the draft and opens its editor, where everything else is set, a
+  ADR 0298). Create makes the draft and opens its editor, where everything else is set, a
   Broadcast's audience included (ADR 0202); there is no create page that repeats the editor.
 - A text about the whole page or form (what it is for, what can't be changed once it is created)
   is a description under the title (Cloudscape's form header), not an info alert: Cloudscape keeps
   the info alert from replacing regular content. A text about one field is that field's
   `description`. An alert is for a state the person has to know about now (an error, a missing
   prerequisite of the page or its main action), in the component's default variant, and above the
-  page only for a state of the whole Workspace (ADR 0275); a note about one control is an `InlineHint` under
+  page only for a state of the whole Workspace (ADR 0209); a note about one control is an `InlineHint` under
   it ("Disabled actions").
 - **A page of one resource** has, at the right of its title: Publish, the filled action of its
   state, then Revert (while a draft is pending), then Edit (`EditLink`) and its menu as one split
@@ -156,7 +156,7 @@ tables and controls use the width their layout provides.
   the menu then holds it alone.
   Publish opens its review; Revert, Deactivate and the menu's destructive items ask first as
   "Deleting" says; only a move (Edit, View, the report) and a read (an export) act on the click.
-- **The path to a page** is in the shell's header on every page (ADR 0353, ADR 0395): the overview
+- **The path to a page** is in the shell's header on every page: the overview
   first in a Workspace, then the pages this one is under, then the page itself, as in Cloudscape. The
   shell gives the first and `PageHeader` the last, from its title. A page under a list (a resource's
   page, its edit page and report, a create page, a page of Settings under another) passes the links
@@ -264,7 +264,7 @@ a Webhook endpoint) takes the typed one. A confirmation's button is the ordinary
 
 A console form is a TanStack form (ADR 0205): `useAppForm` with the bound Mantine fields of
 `src/forms`, its schema the contract's write as generated, and its values that write's as they are
-(ADR 0206). The validation timing is one for every form (ADR 0228), set in `useAppForm`, and the
+(ADR 0206). The validation timing is one for every form (ADR 0205), set in `useAppForm`, and the
 page writes nothing for it.
 
 - A form is quiet until its first submit: leaving a field shows no error, so no error can move a
@@ -275,7 +275,7 @@ page writes nothing for it.
   that field. An error with no field (a Permission) is an `ApiErrorAlert` above the submit button,
   or a toast. No "fix all errors" banner.
 - A failed submit focuses nothing and scrolls nowhere: each error shows under its field. TanStack
-  Form's default, kept over Cloudscape, which focuses the top-most error (ADR 0252).
+  Form's default, kept over Cloudscape, which focuses the top-most error (ADR 0091).
 - The submit button stays enabled: it is how the person finds what is missing. It is disabled only
   when a prerequisite is missing, in a confirmation modal, or while its Save is pending ("Editors").
 - Put the format in the field's constraint text, not in the error, and not as a placeholder
@@ -296,7 +296,7 @@ page writes nothing for it.
   Automation's exit events). The focus goes to the Remove of the row now in the removed one's place,
   or of the row now last when the last one went, or to Add when no Remove can take it: no row is
   left, or the only one left cannot be removed. A single optional item, such as the goal event, gives
-  it to its Add (`useRowRemoval` in `src/forms`). The reason for this code over the library (ADR 0252)
+  it to its Add (`useRowRemoval` in `src/forms`). The reason for this code over the library (ADR 0091)
   is [WCAG 2.4.3, Focus Order](https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html): the
   focus would fall to the page's body, and a keyboard user would start again from the top. After Add
   the focus stays on Add, the browser's default, kept over Cloudscape, which
@@ -321,7 +321,7 @@ How it is written (the Contact's create modal and edit page, `src/pages/contacts
 - **The submit.** The form is rendered in `SaveForm` (`src/forms`), whose submit is `submitForm`: the
   form's `handleSubmit`, after a sync validation that takes the last refusal off the fields (a list
   refused as a whole changes only through its rows, and would otherwise never be sent again). The
-  write is made by the form's async submit validator, never by `onSubmit` (ADR 0228):
+  write is made by the form's async submit validator, never by `onSubmit` (ADR 0205):
   `onSubmitAsync: async ({ value, formApi }): Promise<Refused> => refusedBy(formApi, save(value))`,
   where `save` is the mutation's `mutateAsync`. The form shows field and form-wide errors.
   Actions outside forms use one error notification.
@@ -345,7 +345,7 @@ How it is written (the Contact's create modal and edit page, `src/pages/contacts
   until the field's next change (a list's, the next submit); only a message with no field on screen
   at or above its path is the toast. A part of a
   form taken through `withForm` names `onSubmitAsync: submitRefusals` in its validators, for the type.
-- **A field does not bind its blur.** Nothing is checked then (ADR 0228), and TanStack Form takes a
+- **A field does not bind its blur.** Nothing is checked then (ADR 0205), and TanStack Form takes a
   refusal off a field at its blur, before the person has changed anything.
 - **Every field the form renders shows its error**, or a refusal of it is lost: no toast, no
   message. A Mantine input takes it as `error`; a field no input draws (a list's rows, an editor
@@ -377,7 +377,7 @@ How it is written (the Contact's create modal and edit page, `src/pages/contacts
 - A switch says that the change is already made, so a form that ends with Save has none: link
   tracking of an SMS (`SmsContentEditor`) is a checkbox, and "Require confirmed opt-in"
   (`ConfirmedOptInSection`), which is written without a Save, is a switch. The one exception is the
-  Condition builder's "Negate group", the switch its library draws (ADR 0252).
+  Condition builder's "Negate group", the switch its library draws (ADR 0091).
 - A `SegmentedControl` changes what is on screen: the figures of a report by step or by version
   (`AutomationReport`), or the fields that follow it, as "Now" and "At a time" of a Broadcast's Send
   (`BroadcastEditor`).
@@ -454,7 +454,7 @@ is ADR 0068: the User's, or the browser's while they chose none.
   the grid's own toolbar. The grid's footer shows the range and total, and its pagination. The
   total stays there, the grid's default, and not next to the title in parentheses, where
   Cloudscape puts it ([Table](https://cloudscape.design/components/table/?tabId=usage), item
-  counter): `DataGrid.RowCount` renders only inside the grid (ADR 0252).
+  counter): `DataGrid.RowCount` renders only inside the grid (ADR 0091).
 - The one list the contract pages by cursor, the `/ui-staff` job list (River returns jobs only by
   cursor), is a `CursorTable`, which has no pagination: Load more beneath
   the rows loads the next page below them, spins while it loads, and shows a failed page's alert
@@ -701,7 +701,7 @@ and no Save is pending: a pending Save carries the changes, and once it succeeds
 to them.
 
 A modal asks the same question before Cancel, the close button, Escape or a click outside drops its
-edits (ADR 0372), a form of one field included, and closes at once when nothing changed. It is
+edits, a form of one field included, and closes at once when nothing changed. It is
 Mantine's close guard (`useModalCloseGuard`), which `CloseGuard` (`src/components/CloseGuard.tsx`)
 sets: `SaveForm` renders it, so a form in any `Modal` has it, and an input outside a form renders it
 itself. A Cancel is `useModalCloseGuard()`, as `FormActions`' is, so that it asks what the close

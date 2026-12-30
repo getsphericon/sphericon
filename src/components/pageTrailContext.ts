@@ -9,6 +9,6 @@ export interface PageTrailShell {
   home?: ReactElement | undefined
 }
 
-// What the shell gives to the path to the page (ADR 0353, ADR 0395). DashboardShell provides it; a
+// What the shell gives to the path to the page. DashboardShell provides it; a
 // page outside a shell (sign-in, a public page) has none.
 export const PageTrailContext = createContext<PageTrailShell | null>(null)

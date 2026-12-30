@@ -17,7 +17,7 @@ interface PageTab {
 }
 
 // The pages that share one entry of the navigation (ADR 0423): the entry's name, which heads each
-// of them and ends their path (ADR 0395), and a tab for each. The entry opens the first.
+// of them and ends their path, and a tab for each. The entry opens the first.
 export interface PageTabSet {
   title: string
   tabs: [PageTab, ...PageTab[]]

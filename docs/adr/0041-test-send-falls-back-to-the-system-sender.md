@@ -8,9 +8,6 @@ status: accepted
 > Broadcast is rendered as the marketing send with every token inert, and its result names the
 > sender that made it, so the editor explains the System sender's From only when it was used.
 
-> **Amended by [ADR 0227](0227-the-setup-checklist-covers-basic-workspace-setup.md):**
-> the Setup checklist tracks an Integration and a Contact.
-
 ADR 0010 makes a verified Sending domain the only way to send and ADR 0015 puts the Test send behind
 that gate, so a new Workspace cannot see one email until its DNS has propagated, which no one in
 sphericon controls. Resend lets a new account send from a shared test address to its owner first, and

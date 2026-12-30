@@ -27,7 +27,7 @@ function UnfinishedChecklist({ workspaceId }: { workspaceId: string }) {
 // OverviewPage is the Workspace's landing page, ordered by how many Workspaces a block applies to:
 // the Setup checklist until it is finished, what is going out and what went out, then the last 30
 // days: the Channels, the audience, and the revenue once the Workspace sends Orders. It answers how
-// things are now and picks no dates (ADR 0394). A block with nothing to show is not there.
+// things are now and picks no dates (ADR 0377). A block with nothing to show is not there.
 export function OverviewPage() {
   const { t } = useTranslation()
   const { workspaceId } = overviewRoute.useParams()

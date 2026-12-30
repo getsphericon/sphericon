@@ -28,7 +28,7 @@ function NewTabLabel({ children }: { children: ReactNode }) {
 }
 
 // Sender setup is a page of its own and opens in a new tab, so the unsaved draft in this one stays
-// as it is (ADR 0299). The sender it makes shows in the editor's list when the person returns: the
+// as it is (ADR 0298). The sender it makes shows in the editor's list when the person returns: the
 // list is read again when the window regains focus (editorSendersOptions).
 export function EditorSenderSetup({
   channel,

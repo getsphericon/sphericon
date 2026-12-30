@@ -9,8 +9,7 @@ terms: [Built-in provider]
 Amends [[0254-a-providers-inbound-callbacks-are-parsed-by-its-go-adapter]],
 [[0058-a-test-inbox-is-a-provider-the-send-path-does-not-know]],
 [[0297-settings-group-provider-uses-by-task]],
-[[0298-the-first-real-send-completes-setup]],
-[[0299-sending-setup-has-a-page-of-its-own]] and
+[[0298-the-first-real-send-completes-setup]] and
 [[0306-retrying-sender-setup-keeps-the-saved-account]].
 
 The contract, the backend and the console grew a typed config kind per Provider: a sender's fields

@@ -1,67 +1,45 @@
 ---
-status: accepted
-build: none
+build: [2405, 2406]
 ---
 
 # A console form is a TanStack form, and its save blocks
 
-> Amends [[0203-a-console-form-edits-the-site-resource-as-it-is]] (its update's `revision`, its
-> validation on blur) and [[0119-an-edit-names-the-revision-it-was-made-on]] for `/site`: the server compares no
-> revision a console write carries, and the last write wins. `/api` and MCP keep the ADR as it is, and so does the revision a
-> review is computed on, which Send, Schedule and Publish name.
-
-> **Amended by [[0415-the-console-edits-a-contacts-custom-fields-as-changes]]:** a Contact's update
-> carries only the Custom fields a Member changed, by key.
-
-The console's forms run on `@mantine/form` under an engine of their own: `defineResource`,
-`defineEditForm` and `defineModalEditor` build the pages, and an editor session (`src/editing/`, an
-xstate machine) keeps three contents, a base revision, edits made during a Save, a changed-resource
-notice and its two ways out. A page cannot be read without the engine, a form's validation timing
-and focus are hand-written in `useSchemaForm`, and each conversion between the API and a form is a
-layer of its own.
+The console's forms ran on `@mantine/form` under an engine of our own, with an editor session (an xstate machine) that kept
+three contents, a base revision, the edits made during a Save and a notice of a changed resource. A page could not be read
+without the engine, and validation timing and focus were written by hand.
 
 ## Decisions
 
-- **Forms are `@tanstack/react-form`**, with the Mantine inputs bound once by `createFormHook`. Its
-  schema runs through the library's `onBlur` validator. During first input a field stays quiet.
-  Leaving a changed field shows its error. Submitting shows errors on all fields, including
-  untouched ones. After Save, an Automation panel uses TanStack Form's default revalidation on
-  change so correcting a field cannot move the next canvas control under a press. A refusal
-  from the server shows as soon as it arrives.
-
-  A field that was never edited skips blur validation. A pointer press on Submit also leaves
-  validation to the submit itself, since inserting an error while the button is pressed can
-  move it before the click lands ([#2284](https://github.com/getsphericon/sphericon/issues/2284)).
-
-- **No engine.** A page writes its query, its form, its mutation and its buttons in the open. A
-  shared piece is a component or a plain function, never a hook that loads, saves and navigates.
-- **A save blocks.** The form is disabled while its write is pending. After it succeeds the form
-  is reset to the resource the server answered, which makes it clean for the leave warning and
-  shows what the server normalized.
-- **The last write wins on `/site`.** A console write may carry the revision of the read it edits,
-  since its body is that read with its edits (ADR 0206, `@takesTheRead`), and the server ignores it;
-  the row's revision still moves for `/api` and MCP. An operation over what a review showed
-  (Send, Schedule, Publish) still names the revision the review approved.
-- **An operation is a mutation** (Publish, Revert, Send now, Schedule): its button waits while the
-  form is dirty or a write is pending.
-
-## Consequences
-
-- `src/resources/defineResource.tsx`, `resourceEditor.ts`, `src/editing/` with `ChangedNotice`,
-  `src/resources/schemaForm.ts` and `@mantine/form` go, and `xstate` with `@xstate/react` leave the
-  app (`packages/analytics` keeps its own). The Automation canvas saves the same way.
-- `docs/standards/ui.md` loses "Editor sessions" and its validation-timing and focus rules.
-- A `revision_changed` refusal no longer reaches the console; a write that fails otherwise is a toast
-  and a read of the shown queries again (`src/queryClient.ts`).
+- **Forms are `@tanstack/react-form`**, with the Mantine inputs bound once by `createFormHook`.
+- **No engine.** A page writes its query, its form, its mutation and its buttons in the open. A shared piece is a component
+  or a plain function, never a hook that loads, saves and navigates.
+- **A save blocks.** The form is disabled while its write is pending. After it succeeds the form is reset to the resource the
+  server answered, which makes it clean for the leave warning and shows what the server normalized.
+- **The last write wins on the console's API.** The server compares no revision an ordinary Save carries. `/api` and MCP
+  keep the check of ADR 0119, and an operation over what a review showed (Send, Schedule, Publish) still names the
+  revision the review approved. A Contact's Custom fields, often written by a machine, are sent as changes by key
+  (ADR 0415).
+- **One validation mode for every form: quiet until the first submit, then checked on each change.** It is TanStack Form's
+  revalidation logic, set once in `useAppForm`; no form, field or page sets a timing of its own. Submit checks every field
+  and shows all errors, untouched fields included.
+- **Every write of a form is its submit.** Save, a Broadcast's Send and its review submit the same form and name the action
+  in the submit's meta. A refusal from the server is the form's async submit error, at the paths the server wrote, so the
+  library holds and clears it.
 
 ## Considered options
 
-- **Keep `@mantine/form` and remove only the engine.** Every page is rewritten either way; TanStack
-  Form gives per-field validators with async debounce, linked fields, listeners, typed field names
-  and server errors from submit as documented features, where `@mantine/form` leaves them to the
-  page.
-- **Keep revisions and show a conflict.** The notice, its two ways out and the base-revision
-  bookkeeping are most of the editor session; a console edited by one team at a time rarely meets a
-  conflict, and `/api` and MCP, where a script overwrites a person unseen, keep the check.
-- **Let edits continue during a save.** It is what made three contents necessary; a save takes a
-  moment, and a blocked form is simpler to reason about and to test.
+- **Keep `@mantine/form` and remove only the engine.** Every page is rewritten either way, and TanStack Form documents what
+  `@mantine/form` leaves to the page: async validators, linked fields, typed field names, server errors from submit.
+- **Keep revisions and show a conflict.** The notice and the base revision were most of the editor session, and a console
+  edited by one team at a time rarely meets a conflict. A script that overwrites a person unseen is another matter, hence
+  `/api`.
+- **Let edits continue during a save.** It is what made three contents necessary, and a save takes a moment.
+- **Validate a field when it loses focus.** We did this and dropped it: an error that appears under a field can move Save while
+  the mouse is down on it, so the press lands elsewhere
+  ([#2284](https://github.com/getsphericon/sphericon/issues/2284)). Guessing the press from the DOM left stale errors.
+- **Validate on blur and reserve the space under each field.** It changes every form's layout and leaves a gap under every
+  field, to keep a timing the library does not need.
+
+## Consequences
+
+- A person who leaves a field with a mistake before the first submit sees nothing until they press Save.

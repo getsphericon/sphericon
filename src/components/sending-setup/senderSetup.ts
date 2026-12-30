@@ -11,7 +11,7 @@ export function senderSetupOptions(workspaceId: string) {
 }
 
 // The senders a Broadcast or an Automation step offers. A sender is made in another tab (the
-// editor opens sender setup there, ADR 0299), and the person comes back to the editor within the
+// editor opens sender setup there, ADR 0298), and the person comes back to the editor within the
 // 30 seconds a read stays fresh, so the list is read again whenever the window regains focus,
 // whatever its age: `'always'` turns the library's default, which skips a fresh read, for this list.
 export function editorSendersOptions(workspaceId: string) {

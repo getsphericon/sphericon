@@ -236,7 +236,7 @@ function PersonalTokenCreate({
 
 // PersonalTokensSection lists the Personal tokens the caller may see (their own, or everyone's with
 // members:manage, which the server decides) and mints one of the caller's own (ADR 0061). Under its
-// header a line says whose a Personal token is and when it ends (ADR 0220).
+// header a line says whose a Personal token is and when it ends (ADR 0423).
 export function PersonalTokensSection({ workspace }: { workspace: SiteWorkspaceResource }) {
   const actionFeedback = useMutationFeedback()
 

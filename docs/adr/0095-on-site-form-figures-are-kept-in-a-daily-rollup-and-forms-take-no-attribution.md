@@ -42,6 +42,6 @@ ticket (getsphericon/sphericon#959); the maintainer asked for best practice.
 - **Per version:** the form's page filters the figures by version, all versions by default, so an
   author sees what a change did.
 - **Where:** the form's page shows totals, a daily chart and the device and version splits; the
-  forms list shows views, submit rate and new Contacts. The Overview gains nothing (ADR 0073).
+  forms list shows views, submit rate and new Contacts. The Overview gains nothing.
 - **No step funnel yet.** A drop-off per step of a multistep form needs an Event per step reached,
   which ADR 0086 did not add.

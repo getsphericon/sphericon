@@ -48,7 +48,7 @@ view within a task. A direct link must open the same task on the same record aft
 reload. An unknown ID must never select another record. A repair linked from Needs
 attention has an address even when the repair takes one field.
 
-Keep a short choice, rename or confirmation in a dialog. The Provider picker (ADR 0299)
+Keep a short choice, rename or confirmation in a dialog. The Provider picker (ADR 0298)
 and the name and immutable choices that create a draft (ADR 0202) fit here. Creating
 the draft opens its editor.
 

@@ -39,7 +39,7 @@ missing address is a fault in the email itself.
 - **An address is non-empty text after trimming**, several lines in free form. A PO box or a virtual
   office is fine; nothing is geocoded or checked further.
 - **The earlier signs help, they do not decide**: a Content check (ADR 0130) shows the missing address in
-  the editor before Schedule or Publish; Needs attention (ADR 0073) shows it while the Workspace has an
+  the editor before Schedule or Publish; Needs attention (ADR 0209) shows it while the Workspace has an
   email Integration and no address; the external `GET /workspace` returns `postalAddress`, read-only, so
   an agent sees the gap before it asks for a send. Only a person sets the address, in the console: an
   agent has no address of the business to give.

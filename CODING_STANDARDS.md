@@ -595,7 +595,7 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`docs
   `defaultProps`, `styles`, or a `variant` of ours), so every screen has it; `styles` on a screen is
   a lint error.
   The one exception is a third-party component that takes no Mantine props and whose documentation
-  styles it with a class (BlockNote's view of the message editor, ADRs 0201 and 0218; Tiptap's view
+  styles it with a class (BlockNote's view of the message editor, ADR 0218; Tiptap's view
   in the Telegram text editor, whose `.ProseMirror` Mantine's RichTextEditor documents styling so): it gets a CSS module next
   to the one component that renders it, `src/components/<Component>.module.css` or the Email editor’s `libs/email-editor/editor/EmailBlocksEditor.module.css`, the way Mantine
   documents CSS modules, imported by name and typed by a sibling `<Component>.module.d.css.ts`. The module holds only what no Mantine prop and no variable of the library

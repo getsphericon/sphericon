@@ -3,7 +3,7 @@ import type { Locator } from 'vitest/browser'
 
 import type { Screen } from './renderWithProviders.tsx'
 
-// The four ways a person closes a modal form (ADR 0372), as `test.each` rows.
+// The four ways a person closes a modal form, as `test.each` rows.
 export const WAYS_TO_CLOSE: [string, (screen: Screen, dialog: Locator) => Promise<void>][] = [
   ['Cancel', async (_, dialog) => dialog.getByRole('button', { name: 'Cancel' }).click()],
   ['the close button', async (_, dialog) => dialog.getByRole('button', { name: 'Close' }).click()],

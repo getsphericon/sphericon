@@ -13,8 +13,8 @@ status: accepted
 > the tracker's web push reports carry the Identity token as the start link request does, and `reset`
 > releases the browser's web push Binding to the new Visitor.
 
-> Amends [[0002-one-contact-identity-absorb-the-tracking-profile]] (Identify moves a Visitor only
-> with a proof), [[0006-custom-fields-are-declared-by-use]] (the collect key declares none),
+> Amends [[0002-unified-contact-identity]] (Identify moves a Visitor only
+> with a proof), [[0006-custom-fields-not-traits]] (the collect key declares none),
 > [[0072-identify-writes-a-contacts-core-attributes]] (a claim only fills),
 > [[0075-destinations-are-contact-attributes-or-bindings]] and
 > [[0076-presets-parse-inbound-and-the-core-reads-what-it-means]] (a Visitor's Binding reaches no

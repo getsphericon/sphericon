@@ -1,18 +1,8 @@
 ---
-status: accepted
 build: [4356, 4357, 4358, 4360]
 ---
 
 # The menu keeps one place for each thing, and a Channel adds no entry
-
-Amends [[0297-settings-group-provider-uses-by-task]] (the settings menu),
-[[0211-workspace-analytics-are-per-channel]] (the entries of the Channel reports),
-[[0199-live-events-and-recent-activity]] (the entries of Live Events and Recent activity) and
-[[0163-a-workspaces-control-group-receives-no-marketing]] (where the Control group is switched on). Builds on
-[[0422-every-outside-service-that-does-not-send-is-an-integration]] and
-[[0352-the-sidebar-reads-from-the-workspace-to-the-person]].
-
-## Context
 
 The main menu had 12 entries and the settings 12 pages, and one subject was in several of them. Consent was in People, in
 General and in Privacy and consent. Results and the Control group with its report were in the general settings, away from
@@ -70,8 +60,14 @@ below, it is of the tools whose place for the thing was found.
 | Sending   | Sending providers, Domains, Sending rules, Topics           |
 | Connect   | Data sources, Integrations, AI agents, API access, Webhooks |
 
-- **The groups have headings.** ADR 0220 and ADR 0297 refused them for a short list in the order of the first setup. The
-  list is no longer short, and the Setup checklist gives that order.
+- **The groups have headings.** The list is no longer short, and the order of the first setup is the Setup checklist's to give
+  (ADR 0298).
+- **Domains is an entry of its own**, a page with the Sending domains and the Tracking domain. Both are DNS records a person adds in
+  one sitting at their registrar. A Sending domain is the sending identity whatever the Integration (ADR 0010), and as
+  a section below a table on the Email page it was hidden.
+- **API access is one page** with the Workspace's API tokens and the member's own Personal tokens, each saying whose it is and when it
+  ends. A Personal token belongs to a Membership, so it cannot leave the Workspace's settings.
+- **AI agents is named for what a person connects**, not for the protocol.
 - **Sending rules is a page**: the Frequency caps, the Send window and the Send cap, from General.
 - **The Consent statement and the Engagement tracking default are in Privacy and consent**, from General.
 - **Topics are in Sending.** A Topic groups what is sent and is never an audience. Five tools keep them in the settings, two
@@ -79,12 +75,15 @@ below, it is of the tools whose place for the thing was found.
 
 ### Addresses
 
-`analytics/results`, `analytics/control-group`, `settings/sending-rules` and `settings/topics` replace the old ones, with no
-redirect ([[0330-every-url-follows-resource-routing]]). A tab is a link to the address its page has now. Permissions do not
-change.
+A tab is a link to the address of its page. A page that moves takes a new address with no redirect
+([[0330-every-url-follows-resource-routing]]).
 
 ## Considered options
 
+- **A flat settings menu in the order of the first setup, with no headings.** We did this and dropped it once the list
+  grew.
+- **A group of the settings named for developers** (Tracking, API access, Webhooks). Rejected: the person who pastes the snippet, the
+  API token and the agent's address is often the only one there.
 - **Every page in sight under headings**, as two of the tools read have it. Rejected: 24 rows that scroll in most windows,
   with Settings out of sight.
 - **A short menu with the second level as tabs on the page and the settings as cards.** Rejected: a Channel's report has two
@@ -96,6 +95,4 @@ change.
 
 ## Consequences
 
-- A link that led to a section of General leads to its new page: the Consent statement's in Needs attention, in the
-  confirmation of a delivery and in a refused Publish; and the invitations to add a Result.
 - The comparison rests on the tools' own documentation, much of it read as search excerpts. No user was asked or watched.

@@ -189,8 +189,8 @@ The rest of this file is for maintainers and the agents they run: how work lands
   The rule is about the hosted offering's own billing: a payment or billing service of the customer's,
   connected as a Data source to report its customers' events, is an ordinary Provider.
 - ADR numbers are unique (`mise run check:adr`). Take the next free number when you add an ADR,
-  and re-check after rebasing onto `main`: parallel branches pick the same one. A new ADR says whether it
-  is built (`build:` in its front matter, `docs/agents/domain.md`).
+  and re-check after rebasing onto `main`: parallel branches pick the same one. Whether a decision
+  needs an ADR, how one is changed or deleted and its `build:` field are in `docs/agents/domain.md`.
 - After changing TypeSpec or `ent/schema`, run `mise run generate` and commit the generated output.
 - Coding standards (tests, plain-table schema, no custom CSS, theming, lint) are in
   `CODING_STANDARDS.md`: read it before writing code. The numbered review rules every change is

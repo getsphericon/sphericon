@@ -66,7 +66,7 @@ function HoldAction({
 }
 
 // HoldBanner tells every member that outbound sending is held (ADR 0009): each setter's message as
-// given, which says why and what happens next (ADR 0275), with the button to resolve it when the
+// given, which says why and what happens next (ADR 0209), with the button to resolve it when the
 // setter gave an address. A hold of the Organization (ADR 0411) stands beside the Workspace's own:
 // its address comes only to a person with a role in the Organization, and Owners and Admins are
 // told which Organization Owners to turn to. The banner is deliberately not the suspension one:

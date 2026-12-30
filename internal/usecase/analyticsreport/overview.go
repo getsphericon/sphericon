@@ -62,7 +62,7 @@ type OverviewChannel struct {
 // ChannelFigures is what every Channel has of a period: Sent, every message sent through a
 // surface; Tracked and Clicked, its send cohort (ADR 0120) with ClickRate clicked over tracked;
 // Unsubscribed, the Channel's <channel>.unsubscribed Events; and RevenuePerRecipient, what the send
-// cohort earned over its tracked messages (ADR 0262).
+// cohort earned over its tracked messages (ADR 0191).
 type ChannelFigures struct {
 	Sent, Tracked, Clicked int
 	ClickRate              float32
@@ -185,8 +185,8 @@ func liveChannels(ctx context.Context, s *ent.Scoped) ([]channels.Channel, error
 	return live, err
 }
 
-// cohortPerRecipient is the Revenue per recipient of the Channel ch's send cohort of the window w
-// (ADR 0262): the revenue credited to clicks of its tracked Broadcast and Automation messages sent
+// cohortPerRecipient is the Revenue per recipient of the Channel ch's send cohort of the window w:
+// the revenue credited to clicks of its tracked Broadcast and Automation messages sent
 // in w, whenever its Movements are dated, over the same messages, both sides selected by the one
 // list of predicates, as an Automation's period is (ADR 0191). The tracked messages are the row's
 // Tracked; their last send time closes the credit.

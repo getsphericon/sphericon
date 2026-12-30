@@ -33,7 +33,7 @@ func (IntegrationProviderState) Fields() []ent.Field {
 		field.Int64("integration_id").
 			Unique().
 			Immutable(),
-		// Receipt time of the most recent accepted Delivery notice for this Integration (ADR 0284).
+		// Receipt time of the most recent accepted Delivery notice for this Integration.
 		field.Time("last_delivery_notice_at").
 			Annotations(Attribute(reasonLatest)).
 			Optional().

@@ -5,9 +5,6 @@ build: [2437, 2438, 2439, 2440]
 
 # An Integration may take no events, and a generic source declares what it sends
 
-> **Amended by [[0284-an-ingest-hook-that-goes-quiet-needs-attention]]:**
-> an Ingest hook that goes quiet Needs attention.
-
 > Amends [[0037-inbound-provider-callbacks-are-presets-on-an-integration]] (an Integration may have
 > no Preset), [[0185-the-complaint-rate-counts-mail-to-providers-that-report-complaints]] and
 > [[0186-a-run-of-soft-bounces-suppresses-a-destination]] (what a source reports is decided when its
@@ -69,4 +66,4 @@ What `generic` carries is known only to whoever forwards it.
 - The Complaint rate stops reading which Presets report complaints when the app starts, and reads
   the mark each Event carries.
 - A Preset of the Self-hoster's may let its source declare too.
-- An Ingest hook that goes quiet after its Preset is set is not caught by this decision.
+- An Ingest hook that goes quiet after its Preset is set is caught by Needs attention, not here (ADR 0209).

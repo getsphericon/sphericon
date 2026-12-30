@@ -76607,7 +76607,7 @@ type SiteAnalyticsChannelFigures struct {
 	ClickRate float32 `json:"clickRate"`
 	// People who unsubscribed from the Channel in the period (`<channel>.unsubscribed`).
 	Unsubscribed int32 `json:"unsubscribed"`
-	// What the send cohort earned (ADR 0262): the revenue credited to clicks of the tracked messages sent
+	// What the send cohort earned (ADR 0191): the revenue credited to clicks of the tracked messages sent
 	// in the period, whenever it was paid, over the same messages.
 	RevenuePerRecipient RevenuePerRecipient `json:"revenuePerRecipient"`
 }

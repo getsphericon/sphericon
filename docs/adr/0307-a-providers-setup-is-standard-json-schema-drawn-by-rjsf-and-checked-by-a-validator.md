@@ -8,9 +8,8 @@ build: [3146, 3147, 3148, 3149]
 > Builds on [[0066-the-app-covers-every-capability-a-user-has]] (a dynamic schema is drawn by a
 > ready-made library), [[0205-a-console-form-is-a-tanstack-form-and-its-save-blocks]],
 > [[0206-the-site-contract-takes-a-console-forms-values-as-they-are]],
-> [[0228-a-form-shows-its-errors-after-its-first-submit]],
 > [[0293-one-provider-implementation-runs-embedded-or-over-grpc]] and
-> [[0299-sending-setup-has-a-page-of-its-own]].
+> [[0298-the-first-real-send-completes-setup]].
 >
 > Amends [[0305-the-console-reads-business-decisions-and-submits-one-operation]]: its paragraph on
 > installed Providers (the server exposing ordered, typed fields with their labels, requirements,
@@ -67,8 +66,8 @@ other way: a ready-made library draws a dynamic schema.
   for a Connection, the sender's settings for an SMS sender), as the Preset params form was: a `div`
   instead of a nested `form`, `formData` and `onChange` bound to the field, the field's submit
   validator calling RJSF's `validateForm`, RJSF's error list off, server refusals passed in as
-  `extraErrors`. The rest of the step stays a TanStack form (ADR 0205). Validation timing follows ADR
-  0228: RJSF's `liveValidate` is off until the step's first submit, then `'onChange'`, set once in the
+  `extraErrors`. The rest of the step stays a TanStack form (ADR 0205), whose validation
+  timing holds here too: RJSF's `liveValidate` is off until the step's first submit, then `'onChange'`, set once in the
   component the shared form setup binds (`SchemaField`). What the library does, checked in the page
   tests, differs from the plan in four places. The Mantine theme's object template already draws a
   refusal of the whole object, so none is drawn by hand. In 7.0.0-beta.5 `extraErrors` block a
@@ -78,7 +77,7 @@ other way: a ready-made library draws a dynamic schema.
   defaults in without calling `onChange`, so a new form's field starts from the schema's defaults,
   and an editing form drops them. And a submit stops at the fields of the step's own schema before
   it asks the field's validator, so the component has RJSF validate on each submit it counts.
-  Fields shown up front and fields under Advanced settings (ADR 0299) are two RJSF forms of the
+  Fields shown up front and fields under Advanced settings (ADR 0298) are two RJSF forms of the
   same schema over the same field.
 - **The uiSchema is generated from the schema, never written per Provider**: `writeOnly` gives the
   password widget (RJSF does not read `writeOnly`), `examples` gives our known-values widget,

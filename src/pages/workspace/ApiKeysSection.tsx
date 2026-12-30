@@ -267,7 +267,7 @@ function TokenCreate({
 
 // ApiKeysSection lists the API tokens to every member; creating, renaming and revoking one is
 // offered only with `canManage` (tokens:manage), as the API refuses everyone else. Under its header
-// a line says whose an API token is and when it ends (ADR 0220), as the Personal tokens' does.
+// a line says whose an API token is and when it ends (ADR 0423), as the Personal tokens' does.
 export function ApiKeysSection({
   workspaceId,
   canManage,

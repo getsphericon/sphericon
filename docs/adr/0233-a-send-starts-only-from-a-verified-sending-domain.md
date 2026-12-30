@@ -10,7 +10,7 @@ build: [2455, 2456, 2457, 2458]
 
 An email Integration is saved with any From, and a Broadcast saved with no From of its own sends
 from the Integration's. Nothing checked that From before the send: a Workspace that connected its
-provider, added its Contacts and finished the Setup checklist ([[0227-the-setup-checklist-covers-basic-workspace-setup]])
+provider, added its Contacts and finished the Setup checklist of the time
 could schedule a Broadcast that was held at its send time for `unverified_domain`. The Broadcast
 form even told it that the Integration's From would be used until a domain was verified.
 
@@ -18,7 +18,7 @@ form even told it that the Integration's From would be used until a domain was v
 
 - **An email Integration may be saved with a From on no verified Sending domain.** The settings
   are set up in their order, the provider first and the domain after
-  ([[0220-the-settings-sidebar-is-flat-and-ordered-by-first-setup]]).
+  ([[0298-the-first-real-send-completes-setup]]).
 - **A send does not start without one.** Sending or scheduling a Broadcast, publishing a Broadcast
   series and publishing an Automation are refused, like a Transactional request already is, while
   the From they would send from (their own, else the Integration's; an Automation's send step has

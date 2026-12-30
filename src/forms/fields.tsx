@@ -45,7 +45,7 @@ import { useBoundField } from './useBoundField.ts'
 // The Mantine inputs bound to a field of a TanStack form (ADR 0205), so that a page names a field
 // and its label and wires nothing else. Each takes its value, its change and its error from the
 // field of the `form.AppField` it is rendered in, and every other prop as Mantine has it. None tells
-// the field of its blur: no form checks anything then (ADR 0228), and TanStack Form would take a
+// the field of its blur: no form checks anything then (ADR 0205), and TanStack Form would take a
 // refusal off the field, which stays until the field changes.
 // None takes a pending state: a form blocked by its Save is a `<fieldset disabled>` (Mantine
 // `Fieldset`) around it, which disables every input inside.

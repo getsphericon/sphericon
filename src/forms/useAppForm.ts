@@ -36,7 +36,7 @@ import { SchemaField } from './SchemaField.tsx'
 // create and an edit) takes the form through withForm. A form a person can leave half-typed renders
 // `<form.AppForm><form.LeaveGuard …/></form.AppForm>`.
 //
-// Every form has one validation mode (ADR 0228): quiet until the first submit, then checked on each
+// Every form has one validation mode (ADR 0205): quiet until the first submit, then checked on each
 // change. It is TanStack Form's own revalidation logic, set here for all, so a form's schema is its
 // `validators: { onDynamic }` and no form, field or page sets a timing of its own.
 const {
