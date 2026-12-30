@@ -19,7 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/businesseventprocessing"
-	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 )
 
@@ -66,7 +66,7 @@ func TestASyncedEventOfSomeoneNewIsNewsFromTheConnectionOn(t *testing.T) {
 	recent := testNow.Add(-time.Hour)
 	imported := lead("new@example.com", "", recent)
 	imported.LiveSince = nil
-	byEmail := person{Email: "new@example.com", Source: contactsource.DataSource}
+	byEmail := person{Email: "new@example.com", CreatedVia: createdvia.DataSource}
 	for name, tc := range map[string]struct {
 		item     eventrecording.SyncedEvent
 		created  []person
@@ -74,7 +74,7 @@ func TestASyncedEventOfSomeoneNewIsNewsFromTheConnectionOn(t *testing.T) {
 		live     []string
 	}{
 		"by email":                     {lead("new@example.com", "", recent), []person{byEmail}, true, []string{leadAction}},
-		"by phone alone":               {lead("", "+1 415 555 0199", recent), []person{{Phone: "+14155550199", Source: contactsource.DataSource}}, true, []string{leadAction}},
+		"by phone alone":               {lead("", "+1 415 555 0199", recent), []person{{Phone: "+14155550199", CreatedVia: createdvia.DataSource}}, true, []string{leadAction}},
 		"by a phone nobody can read":   {lead("", "555", recent), []person{}, false, []string{}},
 		"read after the live window":   {lead("new@example.com", "", testNow.Add(-liveWindow-time.Hour)), []person{byEmail}, true, []string{}},
 		"at the connection itself":     {lead("new@example.com", "", connectedAt), []person{byEmail}, true, []string{}},
@@ -114,7 +114,7 @@ func TestASyncedEventBringsWhatTheServiceSaysOfItsPersonOnce(t *testing.T) {
 	require.NoError(t, err)
 	created, err := env.Unscoped.Contact.Get(t.Context(), newestContact(t, env))
 	require.NoError(t, err)
-	assert.Equal(t, person{Email: "new@example.com", Phone: "+14155550199", Source: contactsource.DataSource}, personOf(created))
+	assert.Equal(t, person{Email: "new@example.com", Phone: "+14155550199", CreatedVia: createdvia.DataSource}, personOf(created))
 	assert.Equal(t, []string{"Ada", "Byron"}, []string{lo.FromPtr(created.FirstName), lo.FromPtr(created.LastName)})
 
 	item.Identify.GetIdentify().TraitsJson = []byte(`{"firstName":"Changed"}`)
@@ -177,7 +177,7 @@ func TestASyncedEventOfAPersonCreatedMeanwhileIsTheirs(t *testing.T) {
 	var winner int64
 	release := env.HoldOpen(t, acme, func(ts *ent.Scoped) error {
 		// test writes: the other request's Contact in flight is the hold the Event meets
-		c, err := ts.Contact().Create().SetSubjectID("new-1").SetSource(contactsource.DataSource).Save(t.Context())
+		c, err := ts.Contact().Create().SetSubjectID("new-1").SetCreatedVia(createdvia.DataSource).Save(t.Context())
 		if err == nil {
 			winner = c.ID
 		}
@@ -232,7 +232,7 @@ func TestAnOrderNamesThePhoneItsBuyerWasCreatedWithout(t *testing.T) {
 
 // An order that names its buyer by a phone alone follows the rule of an Event (ADR 0399).
 func TestAnOrderNamesItsBuyerByAPhone(t *testing.T) {
-	buyer := []person{{Phone: "+14155550199", Source: contactsource.DataSource}}
+	buyer := []person{{Phone: "+14155550199", CreatedVia: createdvia.DataSource}}
 	for name, tc := range map[string]struct {
 		phone      string
 		historical bool

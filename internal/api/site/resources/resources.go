@@ -125,7 +125,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/consentdecision"
-	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
 	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
 	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
@@ -2012,7 +2012,7 @@ type Converter interface {
 	// goverter:enum:transform value
 	CapturedMessageSurfaceToResource(source capturedsurface.Surface) siteapi.CapturedMessageSurface
 	// goverter:enum:transform value
-	ContactExportSourceToResource(source contactsource.Source) siteapi.ContactExportSource
+	ContactCreatedViaToResource(via createdvia.Via) siteapi.ContactCreatedVia
 	// goverter:enum:transform value
 	HoldReasonToResource(source holdreason.Reason) siteapi.HoldReason
 	// goverter:enum:transform value

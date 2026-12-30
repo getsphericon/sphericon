@@ -14,7 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
-	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 )
 
@@ -130,7 +130,7 @@ func TestAContactsTimeZoneChangedDuringAWaitUntilDoesNotMoveIt(t *testing.T) {
 
 	held := env.Unscoped.Contact.GetX(ctx, fixtures.ContactJlWaitUntilLiamID)
 	// test writes: the change of the Contact's time zone during the wait is the operation under test: it must not move the due moment.
-	_, err := testhelper.Module[*contacts.Module](env).Update(ctx, env.DB.Scoped(fixtures.JlWaitUntilID), held.ID, contacts.UpdateInput{Origin: contactsource.Manual, Revision: new(held.Revision), TimeZone: patch.Set("Asia/Tokyo")})
+	_, err := testhelper.Module[*contacts.Module](env).Update(ctx, env.DB.Scoped(fixtures.JlWaitUntilID), held.ID, contacts.UpdateInput{Origin: createdvia.Manual, Revision: new(held.Revision), TimeZone: patch.Set("Asia/Tokyo")})
 	require.NoError(t, err)
 	clock.Set(monday)
 	env.RunQueuedSteps(t, stepper)

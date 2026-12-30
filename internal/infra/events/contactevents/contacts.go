@@ -15,7 +15,7 @@ type ContactCreated struct {
 	WorkspaceID int64  `json:"workspaceId"`
 	ContactID   int64  `json:"contactId"`
 	Email       string `json:"email"`
-	Source      string `json:"source,omitempty"`
+	CreatedVia  string `json:"createdVia,omitempty"`
 }
 
 func (*ContactCreated) EventName() string  { return systemevent.ContactCreated }
@@ -23,7 +23,7 @@ func (*ContactCreated) EventVersion() int  { return 1 }
 func (e *ContactCreated) Workspace() int64 { return e.WorkspaceID }
 func (e *ContactCreated) Project() events.Projection {
 	props := map[string]any{}
-	events.SetNonZero(props, "source", e.Source)
+	events.SetNonZero(props, "createdVia", e.CreatedVia)
 	return events.Projection{Subject: e.Email, Action: systemevent.ContactCreated, Email: e.Email, ContactID: e.ContactID, Properties: props}
 }
 

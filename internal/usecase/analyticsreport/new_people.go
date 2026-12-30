@@ -8,11 +8,11 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
-	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 )
 
 // NewPeople is the New people report: the Contacts created in the window, per Report day and
-// by Contact source.
+// by Created via.
 type NewPeople struct {
 	// Total is every Contact that signed up in the window: an imported Contact is shown in its
 	// series but is no sign-up of the window (ADR 0138).
@@ -41,16 +41,16 @@ func (m *UseCase) NewPeople(ctx context.Context, s *ent.Scoped, p reportday.Peri
 
 func newPeopleIn(ctx context.Context, s *ent.Scoped, days reportday.Window) (*NewPeople, error) {
 	var rows []struct {
-		Day    string               `sql:"day"`
-		Source contactsource.Source `sql:"source"`
-		Count  int                  `sql:"count"`
+		Day        string         `sql:"day"`
+		CreatedVia createdvia.Via `sql:"source"`
+		Count      int            `sql:"count"`
 	}
 	err := s.Contact().Query().
 		Where(contact.CreatedAtGTE(days.Since), contact.CreatedAtLT(days.Until)).
 		Modify(func(sel *sql.Selector) {
-			sel.Select(sel.C(contact.FieldSource), sql.As(sql.Count("*"), "count")).
+			sel.Select(sel.C(contact.FieldCreatedVia), sql.As(sql.Count("*"), "count")).
 				AppendSelectExprAs(reportday.Label(sel.C(contact.FieldCreatedAt), days.Loc), "day").
-				GroupBy("day", sel.C(contact.FieldSource))
+				GroupBy("day", sel.C(contact.FieldCreatedVia))
 		}).
 		Scan(ctx, &rows)
 	if err != nil {
@@ -60,25 +60,25 @@ func newPeopleIn(ctx context.Context, s *ent.Scoped, days reportday.Window) (*Ne
 	report := &NewPeople{}
 	for _, r := range rows {
 		p := byDay[r.Day]
-		switch r.Source {
-		case contactsource.Manual:
+		switch r.CreatedVia {
+		case createdvia.Manual:
 			p.Manual += r.Count
 			report.Total += r.Count
-		case contactsource.API:
+		case createdvia.API:
 			p.API += r.Count
 			report.Total += r.Count
-		case contactsource.Tracker, contactsource.OnsiteForm:
+		case createdvia.Tracker, createdvia.OnsiteForm:
 			p.Tracker += r.Count
 			report.Total += r.Count
-		case contactsource.DataSource:
+		case createdvia.DataSource:
 			// A service reporting a person does not establish a sign-up in this window.
 			p.DataSource += r.Count
-		case contactsource.Import:
+		case createdvia.Import:
 			p.Import += r.Count
-		case contactsource.EventSource:
+		case createdvia.EventSource:
 			p.EventSource += r.Count
 			report.Total += r.Count
-		case contactsource.Instance:
+		case createdvia.Instance:
 			// An Internal Contact stands for one of the Instance's Users, never a new person.
 		}
 		byDay[r.Day] = p

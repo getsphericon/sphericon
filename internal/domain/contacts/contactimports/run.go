@@ -27,7 +27,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
-	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
 )
 
@@ -505,7 +505,7 @@ type readRecord struct {
 // add counts the outcome of a row the intake was given: a refusal reports the row, a written row
 // counts as created (by the intake, or by a try of this batch cut short) or updated (left as it was
 // when only new Contacts are added) and is reported when it dropped values, its keys named two
-// Contacts or, when it was not left as it was, its address looks like a typo (ADR 0238). A Contact of the source import above the checkpoint's floor was made by this batch, on
+// Contacts or, when it was not left as it was, its address looks like a typo (ADR 0238). A Contact created via import above the checkpoint's floor was made by this batch, on
 // this try or on one cut short before its checkpoint, and counts as created the first time the
 // batch names it. An error that is no refusal is returned.
 func (t *tally) add(b batchRun, r readRecord, item batch.Item[contacts.Result]) error {
@@ -520,7 +520,7 @@ func (t *tally) add(b batchRun, r readRecord, item batch.Item[contacts.Result]) 
 	}
 	res := item.Value
 	id := res.Contact.ID
-	if res.Created || (res.Contact.Source == contactsource.Import && id > b.imp.CheckpointContactFloor && !t.seen[id]) {
+	if res.Created || (res.Contact.CreatedVia == createdvia.Import && id > b.imp.CheckpointContactFloor && !t.seen[id]) {
 		t.created++
 	} else {
 		t.updated++

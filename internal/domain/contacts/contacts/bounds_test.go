@@ -11,7 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 )
 
 // The module holds the names to the contract's length itself (ADR 0107): not every caller comes
@@ -23,9 +23,9 @@ func TestANamePastTheLimitIsRefusedOnEveryWrite(t *testing.T) {
 	long := strings.Repeat("n", 256)
 
 	// test writes: the create's own refusal is under test.
-	_, created := m.Create(ctx, s, contactsource.Manual, contacts.CreateInput{FirstName: new(long)})
-	_, updated := m.Update(ctx, s, fixtures.ContactAliceID, contacts.UpdateInput{Origin: contactsource.Manual, LastName: patch.Set(long)})
-	_, upserted := m.Upsert(ctx, s, contactsource.API, contacts.UpsertInput{Email: new(fixtures.ContactAliceEmail), FirstName: patch.Set(long)})
+	_, created := m.Create(ctx, s, createdvia.Manual, contacts.CreateInput{FirstName: new(long)})
+	_, updated := m.Update(ctx, s, fixtures.ContactAliceID, contacts.UpdateInput{Origin: createdvia.Manual, LastName: patch.Set(long)})
+	_, upserted := m.Upsert(ctx, s, createdvia.API, contacts.UpsertInput{Email: new(fixtures.ContactAliceEmail), FirstName: patch.Set(long)})
 
 	for _, err := range []error{created, updated, upserted} {
 		require.ErrorIs(t, err, validation.ErrTooLong)

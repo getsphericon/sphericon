@@ -21,7 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -41,7 +41,7 @@ func TestBusWithinTxCommitsStateAndEvent(t *testing.T) {
 	var created *ent.Contact
 	err := env.Bus.WithinTx(ctx, func(tx *ent.Client) error {
 		// test writes: transaction commit and rollback through the bus is the subject
-		c, err := testhelper.UnscopedOf(tx).Contact.Create().SetSource(contactsource.Manual).
+		c, err := testhelper.UnscopedOf(tx).Contact.Create().SetCreatedVia(createdvia.Manual).
 			SetWorkspaceID(fixtures.AcmeID).
 			SetEmail("bus-commit@example.com").
 			Save(ctx)
@@ -71,7 +71,7 @@ func TestBusWithinTxRollsBackBoth(t *testing.T) {
 	boom := errors.New("boom")
 	err := env.Bus.WithinTx(ctx, func(tx *ent.Client) error {
 		// test writes: transaction commit and rollback through the bus is the subject
-		if _, err := testhelper.UnscopedOf(tx).Contact.Create().SetSource(contactsource.Manual).
+		if _, err := testhelper.UnscopedOf(tx).Contact.Create().SetCreatedVia(createdvia.Manual).
 			SetWorkspaceID(fixtures.AcmeID).
 			SetEmail("bus-rollback@example.com").
 			Save(ctx); err != nil {

@@ -57,6 +57,7 @@ type Converter interface {
 	// goverter:map WrittenXid Version
 	// goverter:map CustomFields CustomFields | object
 	// goverter:map Edges.Tags TagIds | tagIDs
+	// goverter:map CreatedVia Source
 	Contact(source *ent.Contact) (*v1.WarehouseContact, error)
 	// goverter:map Version | givenVersion
 	// goverter:context version

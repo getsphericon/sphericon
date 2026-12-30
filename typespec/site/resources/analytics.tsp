@@ -226,7 +226,7 @@ model SiteNewPeoplePoint {
   `import`: int32;
 }
 
-/** New people: Contacts created in the selected range, per step and by Contact source */
+/** New people: Contacts created in the selected range, per step and by Created via */
 model SiteNewPeopleReport {
   /** Sign-ups within the range, excluding Contacts supplied by CSV imports and connected Data sources */
   total: int32;
@@ -538,7 +538,7 @@ namespace SiteAnalytics {
     ...SiteReportDates,
   ): SiteAnalyticsResult | SiteErrorResponse;
 
-  /** New people report: Contacts created per step, split by Contact source */
+  /** New people report: Contacts created per step, split by Created via */
   @get
   @route("/new-people")
   @requiresPermissions(#[])

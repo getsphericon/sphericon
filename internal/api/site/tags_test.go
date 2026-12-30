@@ -17,7 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/contactbounds"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -246,7 +246,7 @@ func TestSiteBulkTagApplicationsReachMoreContactsThanOneBatch(t *testing.T) {
 	builders := make([]*ent.ContactScopedCreate, many)
 	for i := range builders {
 		// test writes: more Contacts than one batch takes, which no fixture has
-		builders[i] = initech.Create().SetSource(contactsource.Manual).SetEmail(emailaddress.Address(fmt.Sprintf("many-%d@example.com", i))).SetCountry("PT")
+		builders[i] = initech.Create().SetCreatedVia(createdvia.Manual).SetEmail(emailaddress.Address(fmt.Sprintf("many-%d@example.com", i))).SetCountry("PT")
 	}
 	// test writes: more Contacts than one batch takes, which no fixture has
 	created, err := initech.CreateBulk(builders...).Save(ctx)

@@ -33,7 +33,7 @@ const (
 	ColumnBirthday        Column = "birthday"
 	ColumnCity            Column = "city"
 	ColumnAvatar          Column = "avatar"
-	ColumnSource          Column = "source"
+	ColumnCreatedVia      Column = "createdVia"
 	ColumnCreatedAt       Column = "createdAt"
 	ColumnUpdatedAt       Column = "updatedAt"
 	ColumnCustomFields    Column = "customFields"
@@ -94,11 +94,11 @@ var attributes = map[Column]attribute{
 		}
 		return c.Birthday.Format(time.DateOnly)
 	},
-	ColumnCity:      func(c *ent.Contact) string { return lo.FromPtr(c.City) },
-	ColumnAvatar:    func(c *ent.Contact) string { return lo.FromPtr(c.Avatar) },
-	ColumnSource:    func(c *ent.Contact) string { return string(c.Source) },
-	ColumnCreatedAt: func(c *ent.Contact) string { return stamp(c.CreatedAt) },
-	ColumnUpdatedAt: func(c *ent.Contact) string { return stamp(c.UpdatedAt) },
+	ColumnCity:       func(c *ent.Contact) string { return lo.FromPtr(c.City) },
+	ColumnAvatar:     func(c *ent.Contact) string { return lo.FromPtr(c.Avatar) },
+	ColumnCreatedVia: func(c *ent.Contact) string { return string(c.CreatedVia) },
+	ColumnCreatedAt:  func(c *ent.Contact) string { return stamp(c.CreatedAt) },
+	ColumnUpdatedAt:  func(c *ent.Contact) string { return stamp(c.UpdatedAt) },
 	ColumnTags: func(c *ent.Contact) string {
 		return csvfile.List(lo.Map(c.Edges.Tags, func(t *ent.Tag, _ int) string { return t.Name }))
 	},
@@ -138,7 +138,7 @@ func newLayout(ctx context.Context, s *ent.Scoped, cols []Column) (layout, error
 	for _, col := range cols {
 		switch col {
 		case ColumnSubjectID, ColumnEmail, ColumnPhone, ColumnFirstName, ColumnLastName, ColumnTimeZone,
-			ColumnCountry, ColumnLocale, ColumnBirthday, ColumnCity, ColumnAvatar, ColumnSource,
+			ColumnCountry, ColumnLocale, ColumnBirthday, ColumnCity, ColumnAvatar, ColumnCreatedVia,
 			ColumnCreatedAt, ColumnUpdatedAt, ColumnTags:
 			attr := attributes[col]
 			l.tags = l.tags || col == ColumnTags

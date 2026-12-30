@@ -907,6 +907,8 @@ func (c *InputsImpl) ContactCsvColumn(source site.ContactCsvColumn) contactsexpo
 		contactsexportColumn = contactsexport.ColumnCountry
 	case site.ContactCsvColumnCreatedAt:
 		contactsexportColumn = contactsexport.ColumnCreatedAt
+	case site.ContactCsvColumnCreatedVia:
+		contactsexportColumn = contactsexport.ColumnCreatedVia
 	case site.ContactCsvColumnCustomFields:
 		contactsexportColumn = contactsexport.ColumnCustomFields
 	case site.ContactCsvColumnEmail:
@@ -923,8 +925,6 @@ func (c *InputsImpl) ContactCsvColumn(source site.ContactCsvColumn) contactsexpo
 		contactsexportColumn = contactsexport.ColumnPhone
 	case site.ContactCsvColumnSMSChannel:
 		contactsexportColumn = contactsexport.ColumnSMSChannel
-	case site.ContactCsvColumnSource:
-		contactsexportColumn = contactsexport.ColumnSource
 	case site.ContactCsvColumnSubjectID:
 		contactsexportColumn = contactsexport.ColumnSubjectID
 	case site.ContactCsvColumnTags:

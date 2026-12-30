@@ -22688,6 +22688,91 @@ func (s *ContactConsent) SetTopics(val []ConsentTopic) {
 	s.Topics = val
 }
 
+// How the contact first came to exist.
+// Ref: #/components/schemas/ContactCreatedVia
+type ContactCreatedVia string
+
+const (
+	ContactCreatedViaManual      ContactCreatedVia = "manual"
+	ContactCreatedViaAPI         ContactCreatedVia = "api"
+	ContactCreatedViaTracker     ContactCreatedVia = "tracker"
+	ContactCreatedViaImport      ContactCreatedVia = "import"
+	ContactCreatedViaInstance    ContactCreatedVia = "instance"
+	ContactCreatedViaEventSource ContactCreatedVia = "event_source"
+	ContactCreatedViaOnsiteForm  ContactCreatedVia = "onsite_form"
+	ContactCreatedViaDataSource  ContactCreatedVia = "data_source"
+)
+
+// AllValues returns all ContactCreatedVia values.
+func (ContactCreatedVia) AllValues() []ContactCreatedVia {
+	return []ContactCreatedVia{
+		ContactCreatedViaManual,
+		ContactCreatedViaAPI,
+		ContactCreatedViaTracker,
+		ContactCreatedViaImport,
+		ContactCreatedViaInstance,
+		ContactCreatedViaEventSource,
+		ContactCreatedViaOnsiteForm,
+		ContactCreatedViaDataSource,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ContactCreatedVia) MarshalText() ([]byte, error) {
+	switch s {
+	case ContactCreatedViaManual:
+		return []byte(s), nil
+	case ContactCreatedViaAPI:
+		return []byte(s), nil
+	case ContactCreatedViaTracker:
+		return []byte(s), nil
+	case ContactCreatedViaImport:
+		return []byte(s), nil
+	case ContactCreatedViaInstance:
+		return []byte(s), nil
+	case ContactCreatedViaEventSource:
+		return []byte(s), nil
+	case ContactCreatedViaOnsiteForm:
+		return []byte(s), nil
+	case ContactCreatedViaDataSource:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ContactCreatedVia) UnmarshalText(data []byte) error {
+	switch ContactCreatedVia(data) {
+	case ContactCreatedViaManual:
+		*s = ContactCreatedViaManual
+		return nil
+	case ContactCreatedViaAPI:
+		*s = ContactCreatedViaAPI
+		return nil
+	case ContactCreatedViaTracker:
+		*s = ContactCreatedViaTracker
+		return nil
+	case ContactCreatedViaImport:
+		*s = ContactCreatedViaImport
+		return nil
+	case ContactCreatedViaInstance:
+		*s = ContactCreatedViaInstance
+		return nil
+	case ContactCreatedViaEventSource:
+		*s = ContactCreatedViaEventSource
+		return nil
+	case ContactCreatedViaOnsiteForm:
+		*s = ContactCreatedViaOnsiteForm
+		return nil
+	case ContactCreatedViaDataSource:
+		*s = ContactCreatedViaDataSource
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 type ContactDataExportsCreateOK struct {
 	Data io.Reader
 }
@@ -22980,7 +23065,7 @@ type ContactExportContact struct {
 	// Typed custom field values keyed by the field's machine key.
 	CustomFields NilJSONObject `json:"customFields"`
 	// The door the contact came through.
-	Source ContactExportSource `json:"source"`
+	CreatedVia ContactCreatedVia `json:"createdVia"`
 	// Creation timestamp.
 	CreatedAt Timestamp `json:"createdAt"`
 	// Last update timestamp.
@@ -23052,9 +23137,9 @@ func (s *ContactExportContact) GetCustomFields() NilJSONObject {
 	return s.CustomFields
 }
 
-// GetSource returns the value of Source.
-func (s *ContactExportContact) GetSource() ContactExportSource {
-	return s.Source
+// GetCreatedVia returns the value of CreatedVia.
+func (s *ContactExportContact) GetCreatedVia() ContactCreatedVia {
+	return s.CreatedVia
 }
 
 // GetCreatedAt returns the value of CreatedAt.
@@ -23132,9 +23217,9 @@ func (s *ContactExportContact) SetCustomFields(val NilJSONObject) {
 	s.CustomFields = val
 }
 
-// SetSource sets the value of Source.
-func (s *ContactExportContact) SetSource(val ContactExportSource) {
-	s.Source = val
+// SetCreatedVia sets the value of CreatedVia.
+func (s *ContactExportContact) SetCreatedVia(val ContactCreatedVia) {
+	s.CreatedVia = val
 }
 
 // SetCreatedAt sets the value of CreatedAt.
@@ -23819,91 +23904,6 @@ func (s *ContactExportOutboundMessage) SetTemplateID(val NilEntityID) {
 // SetCreatedAt sets the value of CreatedAt.
 func (s *ContactExportOutboundMessage) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
-}
-
-// How the contact first came to exist.
-// Ref: #/components/schemas/ContactExportSource
-type ContactExportSource string
-
-const (
-	ContactExportSourceManual      ContactExportSource = "manual"
-	ContactExportSourceAPI         ContactExportSource = "api"
-	ContactExportSourceTracker     ContactExportSource = "tracker"
-	ContactExportSourceImport      ContactExportSource = "import"
-	ContactExportSourceInstance    ContactExportSource = "instance"
-	ContactExportSourceEventSource ContactExportSource = "event_source"
-	ContactExportSourceOnsiteForm  ContactExportSource = "onsite_form"
-	ContactExportSourceDataSource  ContactExportSource = "data_source"
-)
-
-// AllValues returns all ContactExportSource values.
-func (ContactExportSource) AllValues() []ContactExportSource {
-	return []ContactExportSource{
-		ContactExportSourceManual,
-		ContactExportSourceAPI,
-		ContactExportSourceTracker,
-		ContactExportSourceImport,
-		ContactExportSourceInstance,
-		ContactExportSourceEventSource,
-		ContactExportSourceOnsiteForm,
-		ContactExportSourceDataSource,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s ContactExportSource) MarshalText() ([]byte, error) {
-	switch s {
-	case ContactExportSourceManual:
-		return []byte(s), nil
-	case ContactExportSourceAPI:
-		return []byte(s), nil
-	case ContactExportSourceTracker:
-		return []byte(s), nil
-	case ContactExportSourceImport:
-		return []byte(s), nil
-	case ContactExportSourceInstance:
-		return []byte(s), nil
-	case ContactExportSourceEventSource:
-		return []byte(s), nil
-	case ContactExportSourceOnsiteForm:
-		return []byte(s), nil
-	case ContactExportSourceDataSource:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *ContactExportSource) UnmarshalText(data []byte) error {
-	switch ContactExportSource(data) {
-	case ContactExportSourceManual:
-		*s = ContactExportSourceManual
-		return nil
-	case ContactExportSourceAPI:
-		*s = ContactExportSourceAPI
-		return nil
-	case ContactExportSourceTracker:
-		*s = ContactExportSourceTracker
-		return nil
-	case ContactExportSourceImport:
-		*s = ContactExportSourceImport
-		return nil
-	case ContactExportSourceInstance:
-		*s = ContactExportSourceInstance
-		return nil
-	case ContactExportSourceEventSource:
-		*s = ContactExportSourceEventSource
-		return nil
-	case ContactExportSourceOnsiteForm:
-		*s = ContactExportSourceOnsiteForm
-		return nil
-	case ContactExportSourceDataSource:
-		*s = ContactExportSourceDataSource
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
 }
 
 // A suppression of a channel destination.

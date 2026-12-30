@@ -529,7 +529,7 @@ test('the period shows a row per Channel, each figure with the previous period a
   expect(label.element().parentElement?.textContent).toMatch(/^New contacts7Previous 30 days: 0/)
 })
 
-test('the Contacts card shows the new Contacts by source and links to the report', async () => {
+test('the Contacts card shows the new Contacts by Created via and links to the report', async () => {
   worker.use(
     getSiteAnalyticsOverviewMockHandler({
       ...overview,

@@ -92,15 +92,16 @@ Contacts are harmless. There is no separate tracking "profile": this entity is b
 behavioral identity and the marketing audience member.
 _Avoid_: Profile, tracking profile, lead, subscriber, user, recipient
 
-**Contact source**:
-How a Contact first came to exist in the Workspace: created by hand (`manual`), through the
-external API, the batch upsert included (`api`), by a **CSV import** (`import`), identified by the
-tracker (`tracker`), by a **Form submit** (`onsite_form`), through an **Event source**
-(`event_source`), by a **Business event** of a connected service or an Event the external API records
-(`data_source`), or by the Instance as an **Internal Contact** (`instance`). An
-Sender's ingest hook never creates a Contact. Set once at creation and never changed, even when the same person later arrives through another door. A Contact that
-predates the field has no source. Not a **Sending source** (the unsubscribe scope).
-_Avoid_: Origin, channel, acquisition source
+**Created via**:
+What a Contact was created through, how it first came to exist in the Workspace: created by hand
+(`manual`), through the external API, the batch upsert included (`api`), by a **CSV import**
+(`import`), identified by the tracker (`tracker`), by a **Form submit** (`onsite_form`), through an
+**Event source** (`event_source`), by a **Business event** of a connected service or an Event the
+external API records (`data_source`), or by the Instance as an **Internal Contact** (`instance`). An
+Sender's ingest hook never creates a Contact. Set once at creation and never changed, even when the
+same person later arrives through another door. A Contact that predates the field has none. Not a
+**Sending source** (the unsubscribe scope).
+_Avoid_: Source (where a person came from), origin, channel
 
 **Internal Contact**:
 A Contact through which the Instance records what one of its own Users did, referring to that User
@@ -534,7 +535,7 @@ unsubscribed from _everything_ → never; (3) (C, D) unsubscribed from S → nev
 (5) (C, D) has no Confirmation where one is required → never; (6) on email, D is not a **Verified address** while the
 Workspace requires one → never (these two positive layers are evaluated last, so the negatives always dominate);
 (7) otherwise, send. A Confirmation is always required on SMS and
-WhatsApp, and on email for a Contact whose Contact source is `data_source`; on Telegram and web push
+WhatsApp, and on email for a Contact created via `data_source`; on Telegram and web push
 the Binding is the opt-in (the person started the bot or allowed notifications), and on mobile
 push the external push service holds it; on `site` none is required. The rule has a mode, named by the message: a marketing
 message meets every layer with its Sending source; a Transactional message (email only) skips

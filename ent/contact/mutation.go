@@ -10,7 +10,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
@@ -35,7 +35,7 @@ type Mutation struct {
 	birthday            *time.Time
 	city                *string
 	avatar              *string
-	source              *contactsource.Source
+	created_via         *createdvia.Via
 	custom_fields       *map[string]interface{}
 	clearedFields       map[string]struct{}
 	workspace           *int64
@@ -599,23 +599,23 @@ func (m *Mutation) ResetAvatar() {
 	delete(m.clearedFields, FieldAvatar)
 }
 
-// SetSource sets the "source" field.
-func (m *Mutation) SetSource(c contactsource.Source) {
-	m.source = &c
+// SetCreatedVia sets the "created_via" field.
+func (m *Mutation) SetCreatedVia(c createdvia.Via) {
+	m.created_via = &c
 }
 
-// Source returns the value of the "source" field in the mutation.
-func (m *Mutation) Source() (r contactsource.Source, exists bool) {
-	v := m.source
+// CreatedVia returns the value of the "created_via" field in the mutation.
+func (m *Mutation) CreatedVia() (r createdvia.Via, exists bool) {
+	v := m.created_via
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ResetSource resets all changes to the "source" field.
-func (m *Mutation) ResetSource() {
-	m.source = nil
+// ResetCreatedVia resets all changes to the "created_via" field.
+func (m *Mutation) ResetCreatedVia() {
+	m.created_via = nil
 }
 
 // SetCustomFields sets the "custom_fields" field.
@@ -1168,8 +1168,8 @@ func (m *Mutation) Fields() []string {
 	if m.avatar != nil {
 		fields = append(fields, FieldAvatar)
 	}
-	if m.source != nil {
-		fields = append(fields, FieldSource)
+	if m.created_via != nil {
+		fields = append(fields, FieldCreatedVia)
 	}
 	if m.custom_fields != nil {
 		fields = append(fields, FieldCustomFields)
@@ -1216,8 +1216,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.City()
 	case FieldAvatar:
 		return m.Avatar()
-	case FieldSource:
-		return m.Source()
+	case FieldCreatedVia:
+		return m.CreatedVia()
 	case FieldCustomFields:
 		return m.CustomFields()
 	}
@@ -1355,12 +1355,12 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetAvatar(v)
 		return nil
-	case FieldSource:
-		v, ok := value.(contactsource.Source)
+	case FieldCreatedVia:
+		v, ok := value.(createdvia.Via)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetSource(v)
+		m.SetCreatedVia(v)
 		return nil
 	case FieldCustomFields:
 		v, ok := value.(map[string]interface{})
@@ -1577,8 +1577,8 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldAvatar:
 		m.ResetAvatar()
 		return nil
-	case FieldSource:
-		m.ResetSource()
+	case FieldCreatedVia:
+		m.ResetCreatedVia()
 		return nil
 	case FieldCustomFields:
 		m.ResetCustomFields()

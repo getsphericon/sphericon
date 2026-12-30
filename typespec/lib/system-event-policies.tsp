@@ -258,7 +258,7 @@ const contactCreatedPolicy = #{
   identity: "linked",
   erasure: "anonymize",
   anonymousProperties: #[],
-  filterKeys: #["source"],
+  filterKeys: #["createdVia"],
   uses: #{ ...reactionUses, result: true },
 };
 

@@ -32,7 +32,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/teammembers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
-	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
@@ -191,7 +191,7 @@ func TestARunStoppedMidFileResumesWithTheCountsOfAnUninterruptedRun(t *testing.T
 	env.TryPerformEnqueuedJobs(t, contactimports.RunArgs{})
 	done, err := imports.Get(ctx, acme, id)
 	require.NoError(t, err)
-	made, err := acme.Contact().Query().Where(contact.SourceEQ(contactsource.Import)).Select(contact.FieldEmail).Strings(ctx)
+	made, err := acme.Contact().Query().Where(contact.CreatedViaEQ(createdvia.Import)).Select(contact.FieldEmail).Strings(ctx)
 	require.NoError(t, err)
 	slices.Sort(made)
 

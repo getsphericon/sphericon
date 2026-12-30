@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
-	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -109,7 +109,7 @@ func TestSetMakesTheNamedTagsTheContactsCompleteSet(t *testing.T) {
 	m := tags.New()
 	ctx := t.Context()
 	set := func(contactID int64, names []string) error {
-		_, err := testhelper.Module[*contacts.Module](env).Update(ctx, acme, contactID, contacts.UpdateInput{Origin: contactsource.Manual, Tags: patch.Set(names)})
+		_, err := testhelper.Module[*contacts.Module](env).Update(ctx, acme, contactID, contacts.UpdateInput{Origin: createdvia.Manual, Tags: patch.Set(names)})
 		return err
 	}
 

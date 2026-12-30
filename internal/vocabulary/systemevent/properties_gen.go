@@ -9,7 +9,7 @@ var properties = map[string][]Property{
 	AutomationFailed:                  {{Key: "automationId", Type: PropertyInteger}, {Key: "automationVersion", Type: PropertyInteger}, {Key: "enrollmentId", Type: PropertyText}, {Key: "failureKind", Type: PropertyText}, {Key: "stepId", Type: PropertyText}},
 	AutomationGoalReached:             {{Key: "automationId", Type: PropertyInteger}, {Key: "automationVersion", Type: PropertyInteger}, {Key: "decidingAction", Type: PropertyText}, {Key: "enrollmentId", Type: PropertyText}, {Key: "stepId", Type: PropertyText}},
 	ContactConsentSuperseded:          {{Key: "channel", Type: PropertyText}, {Key: "integrationId", Type: PropertyInteger}, {Key: "observation", Type: PropertyText}, {Key: "provenance", Type: PropertyText}, {Key: "scope", Type: PropertyText}, {Key: "via", Type: PropertyText}},
-	ContactCreated:                    {{Key: "source", Type: PropertyText}},
+	ContactCreated:                    {{Key: "createdVia", Type: PropertyText}},
 	ContactErased:                     {{Key: "identifierKind", Type: PropertyText}, {Key: "requesterId", Type: PropertyInteger}, {Key: "requesterKind", Type: PropertyText}},
 	ContactFieldChanged:               {{Key: "coreField", Type: PropertyText}, {Key: "customFieldKey", Type: PropertyText}, {Key: "fieldKind", Type: PropertyText}, {Key: "newValue", Type: PropertyText}, {Key: "operation", Type: PropertyText}},
 	ContactOptOutsCarried:             {{Key: "channel", Type: PropertyText}, {Key: "sources", Type: PropertyObjects}, {Key: "via", Type: PropertyText}},

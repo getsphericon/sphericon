@@ -10,7 +10,7 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 )
 
 func TestContactsCreatedThroughTheExternalAPICarryTheAPISource(t *testing.T) {
@@ -29,6 +29,6 @@ func TestContactsCreatedThroughTheExternalAPICarryTheAPISource(t *testing.T) {
 	require.NoError(t, err)
 	batch, err := env.Unscoped.Contact.Query().Where(contact.Email("source-batch@example.com")).Only(ctx)
 	require.NoError(t, err)
-	assert.Equal(t, contactsource.API, single.Source)
-	assert.Equal(t, contactsource.API, batch.Source)
+	assert.Equal(t, createdvia.API, single.CreatedVia)
+	assert.Equal(t, createdvia.API, batch.CreatedVia)
 }

@@ -170,7 +170,7 @@ type Invoker interface {
 	SiteAnalyticsEvents(ctx context.Context, params SiteAnalyticsEventsParams, options ...RequestOption) (*SiteAnalyticsEvents, error)
 	// SiteAnalyticsNewPeople invokes SiteAnalytics_newPeople operation.
 	//
-	// New people report: Contacts created per step, split by Contact source.
+	// New people report: Contacts created per step, split by Created via.
 	//
 	// GET /workspaces/{workspaceId}/analytics/new-people
 	SiteAnalyticsNewPeople(ctx context.Context, params SiteAnalyticsNewPeopleParams, options ...RequestOption) (*SiteNewPeopleReport, error)
@@ -5988,7 +5988,7 @@ func (c *Client) sendSiteAnalyticsEvents(ctx context.Context, params SiteAnalyti
 
 // SiteAnalyticsNewPeople invokes SiteAnalytics_newPeople operation.
 //
-// New people report: Contacts created per step, split by Contact source.
+// New people report: Contacts created per step, split by Created via.
 //
 // GET /workspaces/{workspaceId}/analytics/new-people
 func (c *Client) SiteAnalyticsNewPeople(ctx context.Context, params SiteAnalyticsNewPeopleParams, options ...RequestOption) (*SiteNewPeopleReport, error) {

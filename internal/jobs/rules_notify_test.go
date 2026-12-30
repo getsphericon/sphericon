@@ -28,7 +28,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 	"github.com/getsphericon/sphericon/internal/usecase/teammembers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
-	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 )
@@ -62,7 +62,7 @@ func notifyRule(t *testing.T, env *testhelper.TestEnv, members []int64, text str
 func notifyContact(t *testing.T, env *testhelper.TestEnv, email, name string) int64 {
 	t.Helper()
 	// test writes: the Contact a Rule's Notice is about
-	c, err := testhelper.Module[*contacts.Module](env).Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), contactsource.API,
+	c, err := testhelper.Module[*contacts.Module](env).Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), createdvia.API,
 		contacts.CreateInput{Email: &email, FirstName: &name})
 	require.NoError(t, err)
 	return c.Contact.ID
@@ -129,7 +129,7 @@ func TestAnImportedFieldIsInertInTheNotice(t *testing.T) {
 	notifyRule(t, env, notifyMembers[:1], "Site: {{ stripe.custom.site }}")
 	email := "lead@example.org"
 	// test writes: the Contact the Rule's Notice is about, with the field an import would write
-	created, err := testhelper.Module[*contacts.Module](env).Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), contactsource.API,
+	created, err := testhelper.Module[*contacts.Module](env).Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), createdvia.API,
 		contacts.CreateInput{Email: &email, CustomFields: map[string]any{"stripe.custom.site": "https://evil.example"}})
 	require.NoError(t, err)
 

@@ -55,7 +55,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/kernel/destkey"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
-	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
@@ -413,7 +413,7 @@ func contactRef(s *sql.Selector) ref {
 		workspace:   func(b *sql.Builder) { b.WriteString(s.C(contact.FieldWorkspaceID)) },
 		destination: func(b *sql.Builder) { b.WriteString(s.C(contact.FieldEmail)) },
 		contact:     contactID(s),
-		dataSource:  sql.EQ(s.C(contact.FieldSource), string(contactsource.DataSource)),
+		dataSource:  sql.EQ(s.C(contact.FieldCreatedVia), string(createdvia.DataSource)),
 	}
 }
 
@@ -586,7 +586,7 @@ func dataSourceDestination(r ref) *sql.Predicate {
 	table := sql.Table(contact.Table)
 	sub := sql.Select(table.C(contact.FieldID)).From(table)
 	return sql.Exists(sub.Where(sql.And(
-		sql.EQ(table.C(contact.FieldSource), string(contactsource.DataSource)),
+		sql.EQ(table.C(contact.FieldCreatedVia), string(createdvia.DataSource)),
 		r.inWorkspace(func() string { return table.C(contact.FieldWorkspaceID) }),
 		// raw sql: the destination may be a bound value or a correlated column.
 		sql.P(func(b *sql.Builder) { b.WriteString(table.C(contact.FieldEmail)).WriteString(" = "); r.destination(b) }),

@@ -9,7 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
-	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 )
 
 var _ = db.Declare(
@@ -18,7 +18,7 @@ var _ = db.Declare(
 
 // InternalContacts manages the Internal Contacts of a Workspace (ADR 0231): the Contacts through
 // which the Instance records what one of its own Users did, each referring to its User by a
-// foreign key, with no subject_id and Contact source instance.
+// foreign key, with no subject_id and created via instance.
 type InternalContacts struct{}
 
 // NewInternalContacts builds the Internal Contact operations.
@@ -39,12 +39,12 @@ func (*InternalContacts) ResolveIn(ctx context.Context, s *ent.Scoped, userID in
 	}
 	c, err = s.Contact().Create().
 		SetUserID(userID).
-		SetSource(contactsource.Instance).
+		SetCreatedVia(createdvia.Instance).
 		Save(ctx)
 	if err != nil {
 		return 0, err
 	}
-	intakemetrics.ContactWriteIn(ctx, s, intakemetrics.OpCreated, contactsource.Instance)
+	intakemetrics.ContactWriteIn(ctx, s, intakemetrics.OpCreated, createdvia.Instance)
 	return c.ID, nil
 }
 

@@ -1058,7 +1058,7 @@ export const getSiteAnalyticsNewPeopleUrl = (workspaceId: EntityId,
 }
 
 /**
- * New people report: Contacts created per step, split by Contact source
+ * New people report: Contacts created per step, split by Created via
  */
 export const siteAnalyticsNewPeople = async (workspaceId: EntityId,
     params?: SiteAnalyticsNewPeopleParams, options?: RequestInit): Promise<SiteNewPeopleReport> => {
@@ -1125,7 +1125,7 @@ export type SiteAnalyticsNewPeopleQueryResult = NonNullable<Awaited<ReturnType<t
 export type SiteAnalyticsNewPeopleQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** New people report: Contacts created per step, split by Contact source */
+/** New people report: Contacts created per step, split by Created via */
 export function useSiteAnalyticsNewPeople<TData = Awaited<ReturnType<typeof siteAnalyticsNewPeople>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: EntityId,
     params: undefined |  SiteAnalyticsNewPeopleParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsNewPeople>>, TError, TData>> & Pick<
@@ -1137,7 +1137,7 @@ export function useSiteAnalyticsNewPeople<TData = Awaited<ReturnType<typeof site
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsNewPeople>>, TError> }
-/** New people report: Contacts created per step, split by Contact source */
+/** New people report: Contacts created per step, split by Created via */
 export function useSiteAnalyticsNewPeople<TData = Awaited<ReturnType<typeof siteAnalyticsNewPeople>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: EntityId,
     params?: SiteAnalyticsNewPeopleParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsNewPeople>>, TError, TData>> & Pick<
@@ -1149,13 +1149,13 @@ export function useSiteAnalyticsNewPeople<TData = Awaited<ReturnType<typeof site
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsNewPeople>>, TError> }
-/** New people report: Contacts created per step, split by Contact source */
+/** New people report: Contacts created per step, split by Created via */
 export function useSiteAnalyticsNewPeople<TData = Awaited<ReturnType<typeof siteAnalyticsNewPeople>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: EntityId,
     params?: SiteAnalyticsNewPeopleParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsNewPeople>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsNewPeople>>, TError> }
-/** New people report: Contacts created per step, split by Contact source */
+/** New people report: Contacts created per step, split by Created via */
 export function useSiteAnalyticsNewPeople<TData = Awaited<ReturnType<typeof siteAnalyticsNewPeople>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: EntityId,
     params?: SiteAnalyticsNewPeopleParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsNewPeople>>, TError, TData>>, fetch?: RequestInit}
@@ -1197,25 +1197,25 @@ export type SiteAnalyticsNewPeopleSuspenseQueryResult = NonNullable<Awaited<Retu
 export type SiteAnalyticsNewPeopleSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
-/** New people report: Contacts created per step, split by Contact source */
+/** New people report: Contacts created per step, split by Created via */
 export function useSiteAnalyticsNewPeopleSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsNewPeople>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: EntityId,
     params: undefined |  SiteAnalyticsNewPeopleParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsNewPeople>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsNewPeople>>, TError> }
-/** New people report: Contacts created per step, split by Contact source */
+/** New people report: Contacts created per step, split by Created via */
 export function useSiteAnalyticsNewPeopleSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsNewPeople>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: EntityId,
     params?: SiteAnalyticsNewPeopleParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsNewPeople>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsNewPeople>>, TError> }
-/** New people report: Contacts created per step, split by Contact source */
+/** New people report: Contacts created per step, split by Created via */
 export function useSiteAnalyticsNewPeopleSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsNewPeople>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: EntityId,
     params?: SiteAnalyticsNewPeopleParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsNewPeople>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
   ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsNewPeople>>, TError> }
-/** New people report: Contacts created per step, split by Contact source */
+/** New people report: Contacts created per step, split by Created via */
 export function useSiteAnalyticsNewPeopleSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsNewPeople>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
  workspaceId: EntityId,
     params?: SiteAnalyticsNewPeopleParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsNewPeople>>, TError, TData>>, fetch?: RequestInit}

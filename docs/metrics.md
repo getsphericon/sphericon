@@ -35,7 +35,7 @@ Contact (ADR 0018).
   call is outside the contract: a batch over its limit, a field of the wrong shape, a body over its
   cap or one that is no JSON, refused before any module reads it too) or `failed` (the Instance could
   not store it). A rolled-back write counts as refused `failed` and never as written.
-- `op` is `created`, `updated`, `merged` or `erased`. `origin` is the Contact source of the door the
+- `op` is `created`, `updated`, `merged` or `erased`. `origin` is the Created via of the door the
   write came through: `manual` (the console), `api`, `tracker`, `import`, `event_source` or
   `instance` (the Instance's own work, a Workspace's erase and a User's Internal Contacts
   included). An edit that changes nothing is no write, and `merged` stays at 0 until the Instance can

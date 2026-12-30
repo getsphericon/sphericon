@@ -10,7 +10,7 @@ import (
 	"entgo.io/ent/schema/index"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/contactindex"
-	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
@@ -82,10 +82,12 @@ func (Contact) Fields() []ent.Field {
 		field.String("avatar").
 			Optional().
 			Nillable(),
-		// How the Contact first came to exist (GLOSSARY: Contact source). Set once at
-		// creation and never rewritten.
-		field.Enum("source").
-			GoType(contactsource.Source("")).
+		// What the Contact was created through (GLOSSARY: Created via). Set once at
+		// creation and never rewritten. The column keeps its name: during an Upgrade and after
+		// a rollback two releases read it, and a rule of consent depends on it (ADR 0425).
+		field.Enum("created_via").
+			StorageKey("source").
+			GoType(createdvia.Via("")).
 			Immutable(),
 		// Typed Custom field values keyed by the field's machine key. The typed
 		// definitions live in CustomField; values are widened to any to carry

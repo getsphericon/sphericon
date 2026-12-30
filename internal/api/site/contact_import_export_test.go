@@ -24,7 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
-	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
 	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
@@ -148,7 +148,7 @@ func TestAnExportImportsIntoAnotherWorkspaceAsItIs(t *testing.T) {
 	assert.Equal(t, customfieldtype.Bool, types["is_trial"])
 	alice := contacts[fixtures.ContactAliceEmail]
 	require.NotNil(t, alice)
-	assert.Equal(t, contactsource.Import, alice.Source)
+	assert.Equal(t, createdvia.Import, alice.CreatedVia)
 	assert.Equal(t, "Smith", lo.FromPtr(alice.LastName))
 	assert.Subset(t, lo.Map(alice.Edges.Tags, func(tg *ent.Tag, _ int) string { return tg.Name }), []string{"vip", "newsletter"})
 	subject := contacts["export.subject@example.com"]
@@ -188,7 +188,7 @@ func proposedKinds(t *testing.T, imp *siteapi.SiteContactImport) map[string]csvi
 }
 
 // Every header an export writes is proposed as what it means, or deliberately ignored: the
-// Contact's source and timestamps and each Channel's state are the exporting Workspace's own, and
+// Contact's Created via and timestamps and each Channel's state are the exporting Workspace's own, and
 // Telegram has no Confirmation an import records.
 func TestEveryHeaderOfAnExportIsProposed(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -204,7 +204,7 @@ func TestEveryHeaderOfAnExportIsProposed(t *testing.T) {
 		string(siteapi.ContactCsvColumnSubjectID): csvimport.KindKey, string(siteapi.ContactCsvColumnEmail): csvimport.KindKey, string(siteapi.ContactCsvColumnPhone): csvimport.KindKey,
 		string(siteapi.ContactCsvColumnFirstName): csvimport.KindAttribute, string(siteapi.ContactCsvColumnLastName): csvimport.KindAttribute, string(siteapi.ContactCsvColumnTimeZone): csvimport.KindAttribute, string(siteapi.ContactCsvColumnCountry): csvimport.KindAttribute,
 		string(siteapi.ContactCsvColumnLocale): csvimport.KindAttribute, string(siteapi.ContactCsvColumnBirthday): csvimport.KindAttribute, string(siteapi.ContactCsvColumnCity): csvimport.KindAttribute, string(siteapi.ContactCsvColumnAvatar): csvimport.KindAttribute,
-		string(siteapi.ContactCsvColumnSource): csvimport.KindIgnore, string(siteapi.ContactCsvColumnCreatedAt): csvimport.KindIgnore, string(siteapi.ContactCsvColumnUpdatedAt): csvimport.KindIgnore,
+		string(siteapi.ContactCsvColumnCreatedVia): csvimport.KindIgnore, string(siteapi.ContactCsvColumnCreatedAt): csvimport.KindIgnore, string(siteapi.ContactCsvColumnUpdatedAt): csvimport.KindIgnore,
 		"customFields.courses_completed": csvimport.KindNewCustomField, "customFields.is_trial": csvimport.KindNewCustomField,
 		"customFields.plan": csvimport.KindNewCustomField, "customFields.renewal_on": csvimport.KindNewCustomField,
 		"customFields.signup_source": csvimport.KindNewCustomField, "customFields.trial_ends_at": csvimport.KindNewCustomField,

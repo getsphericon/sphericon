@@ -27,7 +27,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
-	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
@@ -40,7 +40,7 @@ func changeEmail(t *testing.T, env *testhelper.TestEnv, id int64, to string) {
 	s := env.DB.Scoped(fixtures.CarrierID)
 	// test writes: the change of address is the operation under test, made through the console's update
 	_, err := testhelper.Module[*contacts.Module](env).Update(t.Context(), s, id, contacts.UpdateInput{
-		Origin: contactsource.Manual, Revision: new(testhelper.ContactRevisionIn(t.Context(), t, s, id)), Email: patch.Set(to),
+		Origin: createdvia.Manual, Revision: new(testhelper.ContactRevisionIn(t.Context(), t, s, id)), Email: patch.Set(to),
 	})
 	require.NoError(t, err)
 }
@@ -125,13 +125,13 @@ func TestAPhoneChangeCarriesNoConfirmationAndAFilledOrClearedAddressCarriesNone(
 	m := testhelper.Module[*contacts.Module](env)
 	id := int64(fixtures.ContactCarryPhoneID)
 
-	_, err := m.Update(t.Context(), s, id, contacts.UpdateInput{Origin: contactsource.Manual, Revision: new(testhelper.ContactRevisionIn(t.Context(), t, s, id)), Phone: patch.Set("+14155573002")})
+	_, err := m.Update(t.Context(), s, id, contacts.UpdateInput{Origin: createdvia.Manual, Revision: new(testhelper.ContactRevisionIn(t.Context(), t, s, id)), Phone: patch.Set("+14155573002")})
 	require.NoError(t, err)
 	got := confirmedAs(t, env, channels.SMS, "+14155573002")
 	assert.Empty(t, got, "a phone's Confirmation is not carried")
 
 	// The address is cleared, then filled again: neither carries.
-	_, err = m.Update(t.Context(), s, id, contacts.UpdateInput{Origin: contactsource.Manual, Revision: new(testhelper.ContactRevisionIn(t.Context(), t, s, id)), Email: patch.Clear[string]()})
+	_, err = m.Update(t.Context(), s, id, contacts.UpdateInput{Origin: createdvia.Manual, Revision: new(testhelper.ContactRevisionIn(t.Context(), t, s, id)), Email: patch.Clear[string]()})
 	require.NoError(t, err)
 	changeEmail(t, env, id, "filled@carried.example.com")
 	got = confirmedAs(t, env, channels.Email, "filled@carried.example.com")
@@ -217,7 +217,7 @@ func TestAnOptOutOfEverythingCommittingWithTheChangeOfAddressIsNotMissedByTheCar
 	errs := env.QueueBehind(t, release, testhelper.Writer{Name: "change of address", Run: func() error {
 		// test writes: the change of address is the operation under test, racing the opt-out
 		_, err := testhelper.Module[*contacts.Module](env).Update(t.Context(), s, id, contacts.UpdateInput{
-			Origin: contactsource.Manual, Revision: &revision, Email: patch.Set(to),
+			Origin: createdvia.Manual, Revision: &revision, Email: patch.Set(to),
 		})
 		return err
 	}})

@@ -93,7 +93,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
-	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
 	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
@@ -1847,7 +1847,7 @@ type Converter interface {
 	// goverter:enum:transform value
 	CapturedMessageSurfaceToResource(source capturedsurface.Surface) externalapi.CapturedMessageSurface
 	// goverter:enum:transform value
-	ContactExportSourceToResource(source contactsource.Source) externalapi.ContactExportSource
+	ContactCreatedViaToResource(via createdvia.Via) externalapi.ContactCreatedVia
 	// goverter:enum:transform value
 	OptOutViaToResource(source unsubscribevia.Via) externalapi.OptOutVia
 	// goverter:enum:transform value

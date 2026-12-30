@@ -7610,7 +7610,7 @@
     "/workspaces/{workspaceId}/analytics/new-people": {
       "get": {
         "operationId": "SiteAnalytics_newPeople",
-        "description": "New people report: Contacts created per step, split by Contact source",
+        "description": "New people report: Contacts created per step, split by Created via",
         "parameters": [
           {
             "name": "workspaceId",
@@ -38080,10 +38080,10 @@
       },
       "ContactCreatedEventProperties": {
         "type": "object",
-        "required": ["source"],
+        "required": ["createdVia"],
         "properties": {
-          "source": {
-            "$ref": "#/components/schemas/ContactExportSource",
+          "createdVia": {
+            "$ref": "#/components/schemas/ContactCreatedVia",
             "description": "How the Contact first came to exist."
           }
         }
@@ -38120,7 +38120,7 @@
           "identity": "linked",
           "erasure": "anonymize",
           "anonymousProperties": [],
-          "filterKeys": ["source"],
+          "filterKeys": ["createdVia"],
           "uses": {
             "history": true,
             "count": true,
@@ -38133,6 +38133,20 @@
             "result": true
           }
         }
+      },
+      "ContactCreatedVia": {
+        "type": "string",
+        "enum": [
+          "manual",
+          "api",
+          "tracker",
+          "import",
+          "instance",
+          "event_source",
+          "onsite_form",
+          "data_source"
+        ],
+        "description": "How the contact first came to exist"
       },
       "ContactCsvColumn": {
         "type": "string",
@@ -38148,7 +38162,7 @@
           "subjectId",
           "email",
           "phone",
-          "source",
+          "createdVia",
           "createdAt",
           "updatedAt",
           "customFields",
@@ -38346,7 +38360,7 @@
           "city",
           "avatar",
           "customFields",
-          "source",
+          "createdVia",
           "createdAt",
           "updatedAt"
         ],
@@ -38498,8 +38512,8 @@
             "description": "Typed custom field values keyed by the field's machine key",
             "x-untrusted": true
           },
-          "source": {
-            "$ref": "#/components/schemas/ContactExportSource",
+          "createdVia": {
+            "$ref": "#/components/schemas/ContactCreatedVia",
             "description": "The door the contact came through"
           },
           "createdAt": {
@@ -38615,7 +38629,7 @@
               "customFields": {
                 "plan": "pro"
               },
-              "source": "api",
+              "createdVia": "api",
               "createdAt": "2026-03-01T10:00:00Z",
               "updatedAt": "2026-03-14T09:30:00Z"
             },
@@ -39075,20 +39089,6 @@
           }
         },
         "description": "Delivery metadata of one outbound message; the rendered message is not included"
-      },
-      "ContactExportSource": {
-        "type": "string",
-        "enum": [
-          "manual",
-          "api",
-          "tracker",
-          "import",
-          "instance",
-          "event_source",
-          "onsite_form",
-          "data_source"
-        ],
-        "description": "How the contact first came to exist"
       },
       "ContactExportSuppression": {
         "type": "object",
@@ -60898,7 +60898,7 @@
             "description": "One point per step in the range, oldest first"
           }
         },
-        "description": "New people: Contacts created in the selected range, per step and by Contact source"
+        "description": "New people: Contacts created in the selected range, per step and by Created via"
       },
       "SiteNewWorkspaceOrganization": {
         "type": "object",

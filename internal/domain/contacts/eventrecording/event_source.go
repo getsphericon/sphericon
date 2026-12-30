@@ -11,7 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/batch"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
-	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 )
 
@@ -45,7 +45,7 @@ func (m *Module) RecordFromSource(ctx context.Context, s *ent.Scoped, delivery S
 	}
 	return m.recordDelivered(ctx, s, delivery, in, func(itemCtx context.Context, ts *ent.Scoped, collected *events.CollectedEvent) error {
 		if claim != nil {
-			if _, err := m.contacts.UpsertIn(itemCtx, ts, contactsource.EventSource, *claim); err != nil {
+			if _, err := m.contacts.UpsertIn(itemCtx, ts, createdvia.EventSource, *claim); err != nil {
 				return err
 			}
 		}

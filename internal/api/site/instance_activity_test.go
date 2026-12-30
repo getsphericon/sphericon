@@ -29,7 +29,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/unverifieduserprune"
-	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -85,7 +85,7 @@ func TestInstanceActivityRecordsSignUpStartOnlyOnce(t *testing.T) {
 	row, err := env.Unscoped.Contact.Get(t.Context(), testhelper.Key(id))
 	require.NoError(t, err)
 	assert.Equal(t, usr.ID, lo.FromPtr(row.UserID), "the Internal Contact refers to its User")
-	assert.Equal(t, contactsource.Instance, row.Source)
+	assert.Equal(t, createdvia.Instance, row.CreatedVia)
 	assert.Nil(t, row.SubjectID)
 	assert.True(t, start.Email.IsNull())
 	assert.True(t, usr.CreatedAt.Truncate(time.Second).Equal(time.Time(start.OccurredAt)))

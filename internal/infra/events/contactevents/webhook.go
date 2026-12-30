@@ -10,13 +10,13 @@ import (
 // models describe it (the bus's WebhookShaped).
 
 type contactCreatedData struct {
-	ContactID string `json:"contactId"`
-	Email     string `json:"email"`
-	Source    string `json:"source,omitempty"`
+	ContactID  string `json:"contactId"`
+	Email      string `json:"email"`
+	CreatedVia string `json:"createdVia,omitempty"`
 }
 
 func (e *ContactCreated) WebhookShape() any {
-	return contactCreatedData{ContactID: events.PublicID(e.ContactID), Email: e.Email, Source: e.Source}
+	return contactCreatedData{ContactID: events.PublicID(e.ContactID), Email: e.Email, CreatedVia: e.CreatedVia}
 }
 
 func (e *ContactErased) WebhookShape() any {

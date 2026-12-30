@@ -7,7 +7,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
-	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
@@ -35,7 +35,7 @@ func (h *Handlers) ContactsList(ctx context.Context, params externalapi.Contacts
 }
 
 func (h *Handlers) ContactsCreate(ctx context.Context, req *externalapi.CreateContactInput, _ externalapi.ContactsCreateParams) (*externalapi.ContactResourceHeaders, error) {
-	c, err := h.Contacts.Create(ctx, auth.TokenScoped(ctx), contactsource.API, inputs.ContactCreate(req))
+	c, err := h.Contacts.Create(ctx, auth.TokenScoped(ctx), createdvia.API, inputs.ContactCreate(req))
 	if err != nil {
 		return nil, err
 	}
@@ -62,7 +62,7 @@ func (h *Handlers) ContactsUpdate(ctx context.Context, req *externalapi.UpdateCo
 	if err != nil {
 		return nil, err
 	}
-	in.Origin = contactsource.API
+	in.Origin = createdvia.API
 	c, err := h.Contacts.Update(ctx, auth.TokenScoped(ctx), id, in)
 	if err != nil {
 		return nil, err
@@ -119,7 +119,7 @@ func (h *Handlers) ContactsBatchUpsert(ctx context.Context, req *externalapi.Ups
 	if req.Backfill.Or(false) {
 		upsert = h.ContactIntake.BackfillBatch
 	}
-	upserted, err := upsert(ctx, auth.TokenScoped(ctx), contactsource.API, rows)
+	upserted, err := upsert(ctx, auth.TokenScoped(ctx), createdvia.API, rows)
 	if err != nil {
 		return nil, err
 	}

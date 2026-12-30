@@ -2917,7 +2917,7 @@ func ScopedEntities() []*ScopedEntity {
 				if src.Avatar != nil {
 					b.SetAvatar(*src.Avatar)
 				}
-				b.SetSource(src.Source)
+				b.SetCreatedVia(src.CreatedVia)
 				if !reflect.ValueOf(src.CustomFields).IsZero() {
 					b.SetCustomFields(src.CustomFields)
 				}

@@ -80,7 +80,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/trackingattempts/trackingattemptsunchecked"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
-	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
 )
@@ -349,7 +349,7 @@ func (u *UseCase) EraseInternalIn(ctx context.Context, tx *ent.Client, userIDs .
 		}
 		for _, c := range held {
 			s := events.Unaudited(tx.Scoped(c.WorkspaceID))
-			if err := u.erase(ctx, s, subj, Requester{Kind: contactevents.RequestedByUser, ID: id}, contactsource.Instance); err != nil {
+			if err := u.erase(ctx, s, subj, Requester{Kind: contactevents.RequestedByUser, ID: id}, createdvia.Instance); err != nil {
 				return err
 			}
 		}
@@ -362,7 +362,7 @@ func (u *UseCase) EraseInternalIn(ctx context.Context, tx *ent.Client, userIDs .
 // A Contact it erases is counted as erased from origin, the door the Erasure came through, once the
 // transaction committed (ADR 0260); an Erasure that finds no Contact, an address or a visitor id
 // alone, counts none.
-func (u *UseCase) erase(ctx context.Context, s *ent.Scoped, subj subject, by Requester, origin contactsource.Source) error {
+func (u *UseCase) erase(ctx context.Context, s *ent.Scoped, subj subject, by Requester, origin createdvia.Via) error {
 	if err := u.holdDeliveries(ctx, s, subj); err != nil {
 		return err
 	}
@@ -385,12 +385,12 @@ func (u *UseCase) erase(ctx context.Context, s *ent.Scoped, subj subject, by Req
 // originOf is the door an Erasure the requester asked for came through: a User's through the
 // console, an API token's through the external API or an Agent connection. A requester of another
 // kind has no door to count the Erasure under, and is refused.
-func originOf(by Requester) (contactsource.Source, error) {
+func originOf(by Requester) (createdvia.Via, error) {
 	switch by.Kind {
 	case contactevents.RequestedByAPIToken:
-		return contactsource.API, nil
+		return createdvia.API, nil
 	case contactevents.RequestedByUser:
-		return contactsource.Manual, nil
+		return createdvia.Manual, nil
 	}
 	return "", fmt.Errorf("contacterasure: no origin for a requester of kind %q", by.Kind)
 }

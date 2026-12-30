@@ -46,7 +46,7 @@ import {
   ContactAttribute,
   ContactCoreField,
   ContactEventFieldKind,
-  ContactExportSource,
+  ContactCreatedVia,
   ContactFieldOperation,
   EngagementTrackingChannel,
   EngagementTrackingState,
@@ -740,7 +740,7 @@ export function EventFilterBuilder({
       values.operation = Object.values(ContactFieldOperation)
     }
     if (action === SystemEventAction.contactcreated) {
-      values.source = Object.values(ContactExportSource)
+      values.createdVia = Object.values(ContactCreatedVia)
     }
     return values
   }, [action, tags.data, fields.data])

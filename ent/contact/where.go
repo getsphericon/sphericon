@@ -8,7 +8,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/predicate"
-	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
@@ -1172,34 +1172,34 @@ func AvatarContainsFold(v string) predicate.Contact {
 	return predicate.Contact(sql.FieldContainsFold(FieldAvatar, v))
 }
 
-// SourceEQ applies the EQ predicate on the "source" field.
-func SourceEQ(v contactsource.Source) predicate.Contact {
+// CreatedViaEQ applies the EQ predicate on the "created_via" field.
+func CreatedViaEQ(v createdvia.Via) predicate.Contact {
 	vc := v
-	return predicate.Contact(sql.FieldEQ(FieldSource, vc))
+	return predicate.Contact(sql.FieldEQ(FieldCreatedVia, vc))
 }
 
-// SourceNEQ applies the NEQ predicate on the "source" field.
-func SourceNEQ(v contactsource.Source) predicate.Contact {
+// CreatedViaNEQ applies the NEQ predicate on the "created_via" field.
+func CreatedViaNEQ(v createdvia.Via) predicate.Contact {
 	vc := v
-	return predicate.Contact(sql.FieldNEQ(FieldSource, vc))
+	return predicate.Contact(sql.FieldNEQ(FieldCreatedVia, vc))
 }
 
-// SourceIn applies the In predicate on the "source" field.
-func SourceIn(vs ...contactsource.Source) predicate.Contact {
+// CreatedViaIn applies the In predicate on the "created_via" field.
+func CreatedViaIn(vs ...createdvia.Via) predicate.Contact {
 	v := make([]any, len(vs))
 	for i := range v {
 		v[i] = vs[i]
 	}
-	return predicate.Contact(sql.FieldIn(FieldSource, v...))
+	return predicate.Contact(sql.FieldIn(FieldCreatedVia, v...))
 }
 
-// SourceNotIn applies the NotIn predicate on the "source" field.
-func SourceNotIn(vs ...contactsource.Source) predicate.Contact {
+// CreatedViaNotIn applies the NotIn predicate on the "created_via" field.
+func CreatedViaNotIn(vs ...createdvia.Via) predicate.Contact {
 	v := make([]any, len(vs))
 	for i := range v {
 		v[i] = vs[i]
 	}
-	return predicate.Contact(sql.FieldNotIn(FieldSource, v...))
+	return predicate.Contact(sql.FieldNotIn(FieldCreatedVia, v...))
 }
 
 // CustomFieldsIsNil applies the IsNil predicate on the "custom_fields" field.

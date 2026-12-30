@@ -90,7 +90,7 @@ type Handler interface {
 	SiteAnalyticsEvents(ctx context.Context, params SiteAnalyticsEventsParams) (*SiteAnalyticsEvents, error)
 	// SiteAnalyticsNewPeople implements SiteAnalytics_newPeople operation.
 	//
-	// New people report: Contacts created per step, split by Contact source.
+	// New people report: Contacts created per step, split by Created via.
 	//
 	// GET /workspaces/{workspaceId}/analytics/new-people
 	SiteAnalyticsNewPeople(ctx context.Context, params SiteAnalyticsNewPeopleParams) (*SiteNewPeopleReport, error)

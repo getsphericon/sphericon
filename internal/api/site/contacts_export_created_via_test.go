@@ -12,14 +12,14 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func TestSiteContactsExportShowsTheEventSourceContactSource(t *testing.T) {
+func TestSiteContactsExportShowsTheEventSourceCreatedVia(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	res, err := env.SiteActor(t, fixtures.GothamOwnerGusEmail).SiteContactDataExportsCreate(t.Context(), siteapi.SiteContactDataExportsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GothamID), ContactID: testhelper.EID[siteapi.EntityID](fixtures.ContactGothamEventSourceID)})
 	require.NoError(t, err)
 	doc := readSiteExport(t, res)
 
-	assert.Equal(t, siteapi.ContactExportSourceEventSource, doc.Contact.Source)
+	assert.Equal(t, siteapi.ContactCreatedViaEventSource, doc.Contact.CreatedVia)
 }
 
 // An Event source's anonymousId is a Visitor apart from the tracker's of the same text, and the export

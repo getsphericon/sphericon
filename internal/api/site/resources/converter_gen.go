@@ -103,7 +103,7 @@ import (
 	closedset "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 	conditiontree "github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	consentdecision "github.com/getsphericon/sphericon/internal/vocabulary/consentdecision"
-	contactsource "github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	createdvia "github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 	csvimport "github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
 	customerimportmode "github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
 	customfieldtype "github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
@@ -3249,6 +3249,30 @@ func (c *ConverterImpl) ContactCreateWarning(source contacts.Warning) site.SiteC
 	}
 	return siteapiSiteContactCreateWarning
 }
+func (c *ConverterImpl) ContactCreatedViaToResource(source createdvia.Via) site.ContactCreatedVia {
+	var siteapiContactCreatedVia site.ContactCreatedVia
+	switch source {
+	case createdvia.API:
+		siteapiContactCreatedVia = site.ContactCreatedViaAPI
+	case createdvia.DataSource:
+		siteapiContactCreatedVia = site.ContactCreatedViaDataSource
+	case createdvia.EventSource:
+		siteapiContactCreatedVia = site.ContactCreatedViaEventSource
+	case createdvia.Import:
+		siteapiContactCreatedVia = site.ContactCreatedViaImport
+	case createdvia.Instance:
+		siteapiContactCreatedVia = site.ContactCreatedViaInstance
+	case createdvia.Manual:
+		siteapiContactCreatedVia = site.ContactCreatedViaManual
+	case createdvia.OnsiteForm:
+		siteapiContactCreatedVia = site.ContactCreatedViaOnsiteForm
+	case createdvia.Tracker:
+		siteapiContactCreatedVia = site.ContactCreatedViaTracker
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiContactCreatedVia
+}
 func (c *ConverterImpl) ContactCreationToResource(source contacts.Creation) site.SiteCreatedContact {
 	var siteapiSiteCreatedContact site.SiteCreatedContact
 	var pInt64 *int64
@@ -3440,30 +3464,6 @@ func (c *ConverterImpl) ContactErasuresListPage(source pagination.Page[site.Site
 	siteapiSiteContactErasuresListOK.TotalItems = count(source.TotalItems)
 	siteapiSiteContactErasuresListOK.TotalPages = count(source.TotalPages)
 	return &siteapiSiteContactErasuresListOK
-}
-func (c *ConverterImpl) ContactExportSourceToResource(source contactsource.Source) site.ContactExportSource {
-	var siteapiContactExportSource site.ContactExportSource
-	switch source {
-	case contactsource.API:
-		siteapiContactExportSource = site.ContactExportSourceAPI
-	case contactsource.DataSource:
-		siteapiContactExportSource = site.ContactExportSourceDataSource
-	case contactsource.EventSource:
-		siteapiContactExportSource = site.ContactExportSourceEventSource
-	case contactsource.Import:
-		siteapiContactExportSource = site.ContactExportSourceImport
-	case contactsource.Instance:
-		siteapiContactExportSource = site.ContactExportSourceInstance
-	case contactsource.Manual:
-		siteapiContactExportSource = site.ContactExportSourceManual
-	case contactsource.OnsiteForm:
-		siteapiContactExportSource = site.ContactExportSourceOnsiteForm
-	case contactsource.Tracker:
-		siteapiContactExportSource = site.ContactExportSourceTracker
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return siteapiContactExportSource
 }
 func (c *ConverterImpl) ContactImportConsentChannel(source channels.Channel) site.ContactImportConsentChannel {
 	var siteapiContactImportConsentChannel site.ContactImportConsentChannel
@@ -3962,7 +3962,7 @@ func (c *ConverterImpl) ContactToExport(source *ent.Contact) site.ContactExportC
 		siteapiContactExportContact.City = site.NewNilStringFromPtr((*source).City)
 		siteapiContactExportContact.Avatar = site.NewNilStringFromPtr((*source).Avatar)
 		siteapiContactExportContact.CustomFields = jsonObject((*source).CustomFields)
-		siteapiContactExportContact.Source = c.ContactExportSourceToResource((*source).Source)
+		siteapiContactExportContact.CreatedVia = c.ContactCreatedViaToResource((*source).CreatedVia)
 		siteapiContactExportContact.CreatedAt = timestamp((*source).CreatedAt)
 		siteapiContactExportContact.UpdatedAt = timestamp((*source).UpdatedAt)
 	}

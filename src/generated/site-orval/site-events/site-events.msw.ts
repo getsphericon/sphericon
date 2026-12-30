@@ -25,8 +25,8 @@ import {
   ConfirmationProvenance,
   ConsentReturnVia,
   ContactCoreField,
+  ContactCreatedVia,
   ContactEventFieldKind,
-  ContactExportSource,
   ContactFieldOperation,
   EnrollmentExitReason,
   EnrollmentFailureKind,
@@ -108,7 +108,7 @@ export const getSiteEventsListResponseOnsiteFormClickedHistoryEventMock = (overr
 
 export const getSiteEventsListResponseOnsiteFormSubmittedHistoryEventMock = (overrideResponse: Partial<OnsiteFormSubmittedHistoryEvent> = {}): OnsiteFormSubmittedHistoryEvent => ({...{action: faker.helpers.arrayElement(['onsite_form.submitted'] as const), channel: null, properties: faker.helpers.arrayElement([{...(faker.datatype.boolean() ? {formName: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {version: faker.number.int()} : {}), ...(faker.datatype.boolean() ? {step: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {device: faker.string.alpha({length: {min: 10, max: 20}})} : {}), formId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), versionId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$")},null,]), ...(faker.datatype.boolean() ? {redacted: faker.datatype.boolean()} : {})}, ...overrideResponse});
 
-export const getSiteEventsListResponseContactCreatedHistoryEventMock = (overrideResponse: Partial<ContactCreatedHistoryEvent> = {}): ContactCreatedHistoryEvent => ({...{action: faker.helpers.arrayElement(['contact.created'] as const), channel: null, properties: faker.helpers.arrayElement([{source: faker.helpers.arrayElement(Object.values(ContactExportSource))},null,]), ...(faker.datatype.boolean() ? {redacted: faker.datatype.boolean()} : {})}, ...overrideResponse});
+export const getSiteEventsListResponseContactCreatedHistoryEventMock = (overrideResponse: Partial<ContactCreatedHistoryEvent> = {}): ContactCreatedHistoryEvent => ({...{action: faker.helpers.arrayElement(['contact.created'] as const), channel: null, properties: faker.helpers.arrayElement([{createdVia: faker.helpers.arrayElement(Object.values(ContactCreatedVia))},null,]), ...(faker.datatype.boolean() ? {redacted: faker.datatype.boolean()} : {})}, ...overrideResponse});
 
 export const getSiteEventsListResponseContactErasedHistoryEventMock = (overrideResponse: Partial<ContactErasedHistoryEvent> = {}): ContactErasedHistoryEvent => ({...{action: faker.helpers.arrayElement(['contact.erased'] as const), channel: null, properties: faker.helpers.arrayElement([{identifierKind: faker.helpers.arrayElement(Object.values(ErasureIdentifierKind)), requesterKind: faker.helpers.arrayElement(Object.values(ErasureRequesterKind)), requesterId: faker.number.int()},null,]), ...(faker.datatype.boolean() ? {redacted: faker.datatype.boolean()} : {})}, ...overrideResponse});
 

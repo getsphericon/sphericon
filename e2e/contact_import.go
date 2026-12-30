@@ -98,7 +98,7 @@ func (w *Workspace) importCSV(file string, mapped func(*siteapi.ContactImportMap
 func (w *Workspace) RequireImported(email string, tags ...string) {
 	w.t.Helper()
 	doc := w.exportedContact(email)
-	require.Equal(w.t, externalapi.ContactExportSourceImport, doc.Contact.Source, "%s came from the import", email)
+	require.Equal(w.t, externalapi.ContactCreatedViaImport, doc.Contact.CreatedVia, "%s came from the import", email)
 	names := lo.Map(doc.Tags, func(t externalapi.ContactExportTag, _ int) string { return t.Name })
 	require.Subset(w.t, names, tags, "%s carries the import's Tags", email)
 }

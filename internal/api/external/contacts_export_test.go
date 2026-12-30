@@ -144,8 +144,9 @@ func TestExternalContactsExportMembersCoverEveryStoredColumn(t *testing.T) {
 	// The User an Internal Contact refers to is the Instance's own, never shown to a customer's API
 	// or export (ADR 0231).
 	// The transaction id that a Warehouse feed reads the table by (ADR 0417) is storage bookkeeping.
-	covered(reflect.TypeFor[externalapi.ContactExportContact](), contact.Columns, "workspace_id", contact.FieldRevision, contact.FieldUserID,
-		contact.FieldWrittenXid)
+	// The column of Created via is named `source` (ADR 0425).
+	coveredAs(reflect.TypeFor[externalapi.ContactExportContact](), contact.Columns, map[string]string{contact.FieldCreatedVia: "createdVia"},
+		"workspace_id", contact.FieldRevision, contact.FieldUserID, contact.FieldWrittenXid)
 	// The name's key is the name lower-cased (tagname): the name itself is exported.
 	covered(reflect.TypeFor[externalapi.ContactExportTag](), tag.Columns, "workspace_id", "updated_at", tag.FieldNameKey)
 	// The Event source a Visitor belongs to is shown as its namespace: tracker, segment or rudderstack.

@@ -273,13 +273,13 @@ func assertLiveContactEnrollments(t *testing.T, env *testhelper.TestEnv, deliver
 			knownEnrollments = append(knownEnrollments, enrollment.ContactID)
 			continue
 		}
-		// test writes: read the new Contact's source and the event attributed to it.
+		// test writes: read what the new Contact was created through and the event attributed to it.
 		exported, err := owner.SiteContactDataExportsCreate(ctx, siteapi.SiteContactDataExportsCreateParams{
 			WorkspaceID: acme(), ContactID: enrollment.ContactID,
 		})
 		require.NoError(t, err)
 		doc := readSiteExport(t, exported)
-		assert.Equal(t, siteapi.ContactExportSource("data_source"), doc.Contact.Source)
+		assert.Equal(t, siteapi.ContactCreatedVia("data_source"), doc.Contact.CreatedVia)
 		newSubjects = append(newSubjects, doc.Contact.SubjectID.Value)
 	}
 	assert.ElementsMatch(t, []string{"desk-new-person", "desk-identified-person"}, newSubjects)
