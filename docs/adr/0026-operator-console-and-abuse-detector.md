@@ -8,13 +8,6 @@ status: accepted
 > Workspaces, the service endpoints and the Abuse detector are an Edition's, in a module outside this
 > repository. `ee/` below is that module.
 
-> **Amended by [[0392-a-variable-is-for-what-an-operator-knows-better-than-the-product]]:** the abuse detector's limits, the longest
-> Staff hold (now 32 days), the Staff session's lifetime and the service endpoints' rate limit have no variable.
-
-> **Amended by [[0273-the-deliverability-warning-is-the-cores-and-staff-see-who-to-look-at]]:**
-> the warning tier is a core item of Needs attention; the detector only freezes, and Staff see three
-> more signals in the Workspace list.
-
 > **Amended by [[0060-an-instance-runs-in-one-mode]]:** the Staff surface needs the `saas` Mode as
 > well as the `staff` license feature; in `selfhosted` it is off even with the key.
 >
@@ -94,7 +87,7 @@ password, no cookie, no TOTP, no console access.
   license); an address equal to the public `PORT` (or `SPHERICON_METRICS_ADDR`) is a
   configuration error and a bind failure is fatal. The public port answers 404 for `/service`. The
   network boundary is the first control and the credential the second.
-- Rate limited per credential (`SPHERICON_RATE_LIMIT_SERVICE_PER_MINUTE`) and per client address on failed
+- Rate limited per credential and per client address on failed
   authentication, by the machinery of [[0025-rate-limiting-hybrid-store-workspace-key]].
 - **Audit actor.** A write made under a credential is recorded with actor kind `service`, the
   credential's id and its name, in the manner of an API token. Like a Staff member it is staff of the
@@ -107,7 +100,7 @@ password, no cookie, no TOTP, no console access.
 ### Console v1 shows metadata only
 
 Workspace list and search by Workspace id, suspension state (actor, reason, time), Complaint and Bounce
-rates, send volume, the Audit log. Actions: suspend with a reason, unsuspend, set or clear the
+rates, send volume, the signals of a Workspace worth a look (ADR 0273), the Audit log. Actions: suspend with a reason, unsuspend, set or clear the
 detector exemption. No Contacts, content or Events; impersonation stays deferred (ADR 0008).
 
 ### Actor attribution
@@ -119,20 +112,14 @@ id. Staff member becomes a kind of actor in `ee/audit`.
 ### Detector
 
 An hourly river job registered through `Edition.Jobs()`, per (Workspace, Sending domain), over a
-trailing 24-hour window and a minimum of 1000 sent in it (below that the rate is undefined,
-[[0011-deliverability-rate-metrics]]). Two tiers, modelled on the review/pause split of Amazon SES:
-
-| Tier   | Complaint rate | Bounce rate | Effect                                 |
-| ------ | -------------- | ----------- | -------------------------------------- |
-| Warn   | ≥ 0.1%         | ≥ 5%        | notify owners only, nothing frozen     |
-| Freeze | ≥ 0.3%         | ≥ 10%       | suspend the whole Workspace (`system`) |
+trailing 24-hour window. It suspends the whole Workspace (`system`) at a Complaint rate of 0.3% or a
+Bounce rate of 10% ([[0011-deliverability-rate-metrics]]), each from 1,000 messages in its denominator.
+The warning below these limits is the core's
+([[0273-the-deliverability-warning-is-the-cores-and-staff-see-who-to-look-at]]).
 
 Any breach on any domain freezes the Workspace, because the hold is source-level (ADR 0007).
-Limits and the volume floor are EE configuration with these defaults (env, one row each in
-`docs/self-hosting.md`).
-
-The warning is a computed status, not a stored state; the detector stores only when it last
-notified, so each episode sends one email per tier, not one per hour.
+The limits and the volume floor are constants
+([[0392-a-variable-is-for-what-an-operator-knows-better-than-the-product]]).
 
 ### No loop after unsuspend
 
@@ -147,14 +134,12 @@ console with its rates and can still be suspended by hand.
 
 ### Notices and appeal
 
-Warning and freeze emails go from the platform sender (`SMTP_*`), not the Workspace's Integration
+The freeze email goes from the platform sender (`SMTP_*`), not the Workspace's Integration
 (which is held), to every owner. The `/site` banner shows the reason and a support contact
 (`SPHERICON_SUPPORT_EMAIL`). Appeal is an email; there is no in-app form or ticketing.
 
 ## Considered options
 
-- **Detector writes a stored `warning` state** (rejected): a second Workspace state beside
-  `suspended` for what is a function of the rates.
 - **Detector auto-unsuspends once rates recover** (rejected): the unfreeze decision stays human,
   or one flapping sender oscillates and torches the shared reputation.
 - **Separate license features for console and detector** (rejected): no customer wants one
@@ -165,7 +150,7 @@ Warning and freeze emails go from the platform sender (`SMTP_*`), not the Worksp
 ## Consequences
 
 - Core keeps the mechanism and the CLI; a self-hoster is unaffected.
-- The Audit schema and `suspended_by` change; `cleared_at`, the exemption flag and the last-notified
-  marker are new Workspace fields (migration).
+- The Audit schema and `suspended_by` change; `cleared_at` and the exemption flag are new Workspace fields
+  (migration).
 - Console UI code ships in the open bundle but is inert without the license; the closed part is the
   `ee/` backend.

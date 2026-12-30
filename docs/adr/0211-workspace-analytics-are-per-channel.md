@@ -24,9 +24,7 @@ build: [2209, 2210, 2211, 2212, 2213, 2214, 2215, 2216]
 > **Amended by [[0191-revenue-per-recipient-is-attributed-revenue-over-the-same-tracked-messages]]:** the Channels table leads with revenue and Revenue per recipient, and shows no tracked column.
 
 > Applies [[0210-a-broadcasts-pages-and-contract-are-per-channel]] to the analytics section and the
-> Workspace overview. Amends [[0053-delivery-and-engagement-events-cover-every-send]] (the overview's open and click
-> rates become a Channel's), [[0011-deliverability-rate-metrics]] (the overview no longer shows the Sending
-> domains' rates) and [[0077-consent-on-the-new-channels]] (a Telegram return by `/start` records
+> Workspace overview. Amends [[0077-consent-on-the-new-channels]] (a Telegram return by `/start` records
 > an Event, and the SMS and Telegram consent Events are kept).
 
 ## Context
@@ -79,12 +77,11 @@ click-to-open can exceed 1 (#2206, fixed on its own by restricting the cohort to
   count in the previous totals. The previous period stays beside every figure (ADR 0377). Its daily series is the sent of
   each Channel per Report day, stacked, with the clicked. Delivered is not among the shared figures,
   since Telegram has none; a delivery failure is the report of the Channel that has one.
-- **The overview drops what belongs to one Channel.** The Sending domains' rates leave it for the
-  email report's Deliverability page; ADR 0011's rule that the core sets no limit and raises no
-  Needs attention item for them stands. Its Contacts block keeps the total and the new Contacts; the
-  unsubscribed, which meant unsubscribed from email, moves to Subscribed people. The analytics
-  section's own Contacts and Automations blocks go: the overview has the total, New people the new
-  Contacts, and the overview's Sends the live Automations.
+- **The overview drops what belongs to one Channel.** The Sending domains' rates leave it for the email
+  report's Deliverability page. Its Contacts block keeps the total and the new Contacts; the unsubscribed,
+  which meant unsubscribed from email, moves to Subscribed people. The analytics section's own Contacts and
+  Automations blocks go: the overview has the total, New people the new Contacts, and the overview's Sends the
+  live Automations.
 - **Subscribed people is per Channel.** For each Channel: the current number, the Contacts a
   marketing Broadcast on it would reach now, counted by the Broadcast audience's predicate (ADR
   0149), so the Destination, consent, a Channel stop and Suppression all count; on Telegram, whose

@@ -9,8 +9,6 @@ build: [1786, 1787, 1788, 1789, 1790]
 > Broadcast's and the analytics' human opens and a count of Events beside an Automation's; the
 > console marks a figure from its `confidence` and warns wherever an editor tests an open.
 
-> Amends [[0053-delivery-and-engagement-events-cover-every-send]] (how an open figure is shown).
-
 ## Context
 
 An open is the weakest signal the app records. Apple Mail Privacy Protection loads the pixel without

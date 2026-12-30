@@ -10,8 +10,6 @@ status: accepted
 > **Amended by [[0276-a-topic-is-an-optional-sending-source-over-several-senders]]:** a Topic is a Sending source a
 > Workspace may author, over several senders; it is optional, and any opt-out that covers a message stops it.
 
-> **Amended by [[0186-a-run-of-soft-bounces-suppresses-a-destination]]:** a run of soft bounces is a reason of Suppression (`soft_bounce_run`).
-
 A Contact has no "subscribed/unsubscribed" status. Whether a message on channel C from
 sending source S may reach destination D (the channel-specific address — email, phone,
 messenger id) is decided in layers: (1) (C, D) in the **Suppression** list → never;
@@ -33,7 +31,8 @@ require for GDPR erasure — the opt-out is the minimum data retained to honor t
 A contact flag would silently re-enable mailing to someone who unsubscribed the moment they
 are deleted and re-imported.
 
-Suppression is global and a compliance ratchet (bounce/complaint do not auto-clear);
+Suppression is global and a compliance ratchet (a hard bounce, a complaint or a Soft bounce
+run, ADR 0186, does not auto-clear);
 Unsubscribe is per-(channel, destination, sending source) and toggleable. The two stay
 separate concepts (not one table) despite both being destination-keyed opt-outs.
 

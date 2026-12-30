@@ -1,30 +1,14 @@
 ---
 build: none
-terms: [Content check, Feedback-ID]
+terms: [Feedback-ID]
 ---
 
 # Deliverability is observed through Feedback-IDs, Gmail's Postmaster data and content checks
 
-> **Amended by [[0185-the-complaint-rate-counts-mail-to-providers-that-report-complaints]]:** Gmail's spam rate is shown beside the Workspace's Complaint rate, which leaves Gmail out.
-
-> **Amended by [[0188-content-checks-flag-placeholders-hidden-text-and-no-reply-senders]]:** the 102 KB rule goes; reserved example hosts, hidden text, invisible characters and no-reply senders are Content checks.
-
-> **Amended by [[0132-what-an-injected-agent-could-do-is-bounded-by-origin-marks-an-egress-lock-and-review]]:**
-> the list of link hosts, with the new ones marked, joins the Content checks at Schedule and Publish.
-
-> **Extended by [[0152-a-broadcast-tests-its-variants-on-a-share-and-sends-the-winner-to-the-rest]]:**
-> a Broadcast's content is its Variants, and the Content checks run on each Variant.
-
-> **Facts refreshed December 2026:** Google states "Starting November 2025, Gmail is ramping up its
-> enforcement on non-compliant traffic" and that non-compliant messages "might be rejected or delivered
-> to recipients' spam folders" ([Google](https://support.google.com/a/answer/14229414)); the rest of
-> the refresh is in ADR 0012. Yahoo's best practices set no volume threshold, and Microsoft's post is
-> not settled on Junk against rejection, so this ADR states neither provider's enforcement.
-
-A Workspace sees its deliverability through its own figures: the Complaint rate and the bounce rate
-per Sending domain (ADR 0011), computed from the `email.complained`, `email.bounced` and
-`email.delivered` Events its Integrations' Ingest hooks bring back. Three views it lacks are common
-in the field:
+A Workspace sees its deliverability through its own figures: the Complaint rate and the Bounce rate per
+Sending domain (ADR 0011), computed from the Delivery notices its Integrations' Ingest hooks bring back. The
+Complaint rate leaves Gmail out, since Gmail reports no complaint per message (ADR 0185). Three views it lacks
+are common in the field:
 
 - **Gmail's own view.** Gmail sends no per-message complaint to senders. It reports aggregates in
   Postmaster Tools: a domain's spam rate, its compliance with Gmail's sender requirements and, by
@@ -103,11 +87,11 @@ requirements, `COMPLIANT` or `NEEDS_WORK`, per requirement. The read scope is
 
 ### Content checks
 
-- **An email is checked against fixed rules, never scored.** The rules: rendered HTML over 102 KB,
-  which Gmail clips; a message of images with no text; a link or an image not on `https`; a link
-  through a URL shortener; an image with no `alt`; a merge tag that renders empty or fails for the
-  preview Contact.
-- **They are warnings, never holds.** They show in the editor, and at Schedule of a Broadcast and
+- **An email is checked against fixed rules, never scored.** The rules that read the message are in
+  [[0188-content-checks-flag-placeholders-hidden-text-and-no-reply-senders]]. Two more: a merge tag that
+  renders empty or fails for the preview Contact, and the list of the hosts the message links to, with the
+  new ones marked ([[0132-what-an-injected-agent-could-do-is-bounded-by-origin-marks-an-egress-lock-and-review]]).
+- **They are warnings, never holds.** They run on each Variant of a Broadcast. They show in the editor, and at Schedule of a Broadcast and
   Publish of an Automation; a Template, which a Transactional send uses, shows them in its editor and
   when it is saved. A merge tag is checked with the sample merge data a Test send uses. They are not
   the checks that hold a Broadcast, which stay as they are; ADR 0012's missing-DMARC warning stands
