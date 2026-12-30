@@ -51,6 +51,65 @@ type Handler interface {
 	//
 	// POST /workspaces/{workspaceId}/segments/{segmentId}/ad-audiences
 	SiteAdAudiencesTurnOn(ctx context.Context, req *SiteTurnOnAdAudienceInput, params SiteAdAudiencesTurnOnParams) (*SiteAdAudienceResource, error)
+	// SiteAdSpendDeleteMany implements SiteAdSpend_deleteMany operation.
+	//
+	// Delete rows of ad spend. Refused with 409 while a row of an entry by hand is among them: the entry
+	// is changed or removed whole.
+	//
+	// POST /workspaces/{workspaceId}/ad-spend/delete
+	SiteAdSpendDeleteMany(ctx context.Context, req *SiteDeleteAdSpendInput, params SiteAdSpendDeleteManyParams) error
+	// SiteAdSpendEntriesCreate implements SiteAdSpendEntries_create operation.
+	//
+	// Enter what a campaign spent over a period. Refused with 409 when an entry of the campaign has one of
+	// the days.
+	//
+	// POST /workspaces/{workspaceId}/ad-spend-entries
+	SiteAdSpendEntriesCreate(ctx context.Context, req *SiteAdSpendEntryInput, params SiteAdSpendEntriesCreateParams) (*SiteCreatedAdSpendEntry, error)
+	// SiteAdSpendEntriesDelete implements SiteAdSpendEntries_delete operation.
+	//
+	// Remove an entry with every day of it.
+	//
+	// DELETE /workspaces/{workspaceId}/ad-spend-entries/{entryId}
+	SiteAdSpendEntriesDelete(ctx context.Context, params SiteAdSpendEntriesDeleteParams) error
+	// SiteAdSpendEntriesGet implements SiteAdSpendEntries_get operation.
+	//
+	// Read an entry as it was made.
+	//
+	// GET /workspaces/{workspaceId}/ad-spend-entries/{entryId}
+	SiteAdSpendEntriesGet(ctx context.Context, params SiteAdSpendEntriesGetParams) (*SiteAdSpendEntryResource, error)
+	// SiteAdSpendEntriesPreview implements SiteAdSpendEntries_preview operation.
+	//
+	// Check an entry before it is kept, and say where else spend of its campaign is held on its days.
+	// Nothing is kept.
+	//
+	// POST /workspaces/{workspaceId}/ad-spend-entries/preview
+	SiteAdSpendEntriesPreview(ctx context.Context, req *SiteAdSpendEntryInput, params SiteAdSpendEntriesPreviewParams) (*SiteAdSpendEntryPreview, error)
+	// SiteAdSpendEntriesUpdate implements SiteAdSpendEntries_update operation.
+	//
+	// Correct an entry: its days are spread anew.
+	//
+	// PUT /workspaces/{workspaceId}/ad-spend-entries/{entryId}
+	SiteAdSpendEntriesUpdate(ctx context.Context, req *SiteAdSpendEntryInput, params SiteAdSpendEntriesUpdateParams) error
+	// SiteAdSpendList implements SiteAdSpend_list operation.
+	//
+	// List the Workspace's ad spend, the latest day first.
+	//
+	// GET /workspaces/{workspaceId}/ad-spend
+	SiteAdSpendList(ctx context.Context, params SiteAdSpendListParams) (*SiteAdSpendListOK, error)
+	// SiteAdSpendLoadFile implements SiteAdSpend_loadFile operation.
+	//
+	// Keep the right rows of a CSV file of ad spend, each in place of the one a file gave before for its
+	// account, campaign and day. The wrong rows are left out and told.
+	//
+	// POST /workspaces/{workspaceId}/ad-spend/load-file
+	SiteAdSpendLoadFile(ctx context.Context, req SiteAdSpendLoadFileReq, params SiteAdSpendLoadFileParams) (*SiteAdSpendFile, error)
+	// SiteAdSpendPreviewFile implements SiteAdSpend_previewFile operation.
+	//
+	// Read a CSV file of ad spend and say what it holds. Nothing is kept. The file is UTF-8, its cells
+	// separated by commas, semicolons or tabs, with a header row that names its columns.
+	//
+	// POST /workspaces/{workspaceId}/ad-spend/preview-file
+	SiteAdSpendPreviewFile(ctx context.Context, req SiteAdSpendPreviewFileReq, params SiteAdSpendPreviewFileParams) (*SiteAdSpendFile, error)
 	// SiteAgentConnectionsDelete implements SiteAgentConnections_delete operation.
 	//
 	// Revoke an Agent connection: the caller's own, or anyone's with members:manage.

@@ -167,6 +167,8 @@ func (s *APITokenPage) SetTotalPages(val int32) {
 type APITokenScope string
 
 const (
+	APITokenScopeAdSpendRead           APITokenScope = "ad_spend:read"
+	APITokenScopeAdSpendWrite          APITokenScope = "ad_spend:write"
 	APITokenScopeAnalyticsRead         APITokenScope = "analytics:read"
 	APITokenScopeAttentionRead         APITokenScope = "attention:read"
 	APITokenScopeContactsRead          APITokenScope = "contacts:read"
@@ -219,6 +221,8 @@ const (
 // AllValues returns all APITokenScope values.
 func (APITokenScope) AllValues() []APITokenScope {
 	return []APITokenScope{
+		APITokenScopeAdSpendRead,
+		APITokenScopeAdSpendWrite,
 		APITokenScopeAnalyticsRead,
 		APITokenScopeAttentionRead,
 		APITokenScopeContactsRead,
@@ -272,6 +276,10 @@ func (APITokenScope) AllValues() []APITokenScope {
 // MarshalText implements encoding.TextMarshaler.
 func (s APITokenScope) MarshalText() ([]byte, error) {
 	switch s {
+	case APITokenScopeAdSpendRead:
+		return []byte(s), nil
+	case APITokenScopeAdSpendWrite:
+		return []byte(s), nil
 	case APITokenScopeAnalyticsRead:
 		return []byte(s), nil
 	case APITokenScopeAttentionRead:
@@ -374,6 +382,12 @@ func (s APITokenScope) MarshalText() ([]byte, error) {
 // UnmarshalText implements encoding.TextUnmarshaler.
 func (s *APITokenScope) UnmarshalText(data []byte) error {
 	switch APITokenScope(data) {
+	case APITokenScopeAdSpendRead:
+		*s = APITokenScopeAdSpendRead
+		return nil
+	case APITokenScopeAdSpendWrite:
+		*s = APITokenScopeAdSpendWrite
+		return nil
 	case APITokenScopeAnalyticsRead:
 		*s = APITokenScopeAnalyticsRead
 		return nil
@@ -780,6 +794,447 @@ func (s *AccountCallback) SetURL(val OptString) {
 // SetVerifyToken sets the value of VerifyToken.
 func (s *AccountCallback) SetVerifyToken(val OptString) {
 	s.VerifyToken = val
+}
+
+type AdCampaignName string
+
+type AdPlatformID string
+
+// Per-row result of an ad spend batch, in request order.
+// Ref: #/components/schemas/AdSpendBatchItemResult
+type AdSpendBatchItemResult struct {
+	// Zero-based position of the row in the request.
+	Index int32 `json:"index"`
+	// Saved when the row is kept, new or in place of the one before; failed when it was refused.
+	Status AdSpendBatchStatus `json:"status"`
+	// Why a `failed` row was refused, shaped like the problem the row alone would have been answered with:
+	// its `code`, `status`, `detail` and `errors`, whose pointers are into the request (`/rows/1/spend`).
+	// Null when the row is kept.
+	Error NilProblemDetails `json:"error"`
+}
+
+// GetIndex returns the value of Index.
+func (s *AdSpendBatchItemResult) GetIndex() int32 {
+	return s.Index
+}
+
+// GetStatus returns the value of Status.
+func (s *AdSpendBatchItemResult) GetStatus() AdSpendBatchStatus {
+	return s.Status
+}
+
+// GetError returns the value of Error.
+func (s *AdSpendBatchItemResult) GetError() NilProblemDetails {
+	return s.Error
+}
+
+// SetIndex sets the value of Index.
+func (s *AdSpendBatchItemResult) SetIndex(val int32) {
+	s.Index = val
+}
+
+// SetStatus sets the value of Status.
+func (s *AdSpendBatchItemResult) SetStatus(val AdSpendBatchStatus) {
+	s.Status = val
+}
+
+// SetError sets the value of Error.
+func (s *AdSpendBatchItemResult) SetError(val NilProblemDetails) {
+	s.Error = val
+}
+
+// Outcome of one row of an ad spend batch.
+// Ref: #/components/schemas/AdSpendBatchStatus
+type AdSpendBatchStatus string
+
+const (
+	AdSpendBatchStatusSaved  AdSpendBatchStatus = "saved"
+	AdSpendBatchStatusFailed AdSpendBatchStatus = "failed"
+)
+
+// AllValues returns all AdSpendBatchStatus values.
+func (AdSpendBatchStatus) AllValues() []AdSpendBatchStatus {
+	return []AdSpendBatchStatus{
+		AdSpendBatchStatusSaved,
+		AdSpendBatchStatusFailed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AdSpendBatchStatus) MarshalText() ([]byte, error) {
+	switch s {
+	case AdSpendBatchStatusSaved:
+		return []byte(s), nil
+	case AdSpendBatchStatusFailed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AdSpendBatchStatus) UnmarshalText(data []byte) error {
+	switch AdSpendBatchStatus(data) {
+	case AdSpendBatchStatusSaved:
+		*s = AdSpendBatchStatusSaved
+		return nil
+	case AdSpendBatchStatusFailed:
+		*s = AdSpendBatchStatusFailed
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type AdSpendCount int64
+
+// AdSpendDeleteNoContent is response for AdSpendDelete operation.
+type AdSpendDeleteNoContent struct{}
+
+// What one campaign spent on one day. The account, the campaign and the day name the row: sent again,
+// it replaces the one before whole.
+// Ref: #/components/schemas/AdSpendInput
+type AdSpendInput struct {
+	// The ad account, when you know it. It is a part of the row's name: send it always or never.
+	AccountID OptNilAdPlatformID `json:"accountId"`
+	// The campaign's id at its platform, which names the campaign. Send it whenever you know it: a
+	// campaign can be renamed.
+	CampaignID OptNilAdPlatformID `json:"campaignId"`
+	// The campaign's name. Without `campaignId` it names the campaign, letter for letter: a row with an id
+	// and the same name is the same campaign, and the one sent last replaces the other. A name that
+	// several ids have that day is refused.
+	CampaignName OptNilAdCampaignName `json:"campaignName"`
+	// The day, in the ad account's own time zone.
+	Day time.Time `json:"day"`
+	// The currency of `spend`.
+	Currency CurrencyCode `json:"currency"`
+	// What the campaign spent that day, a decimal in the main unit of the currency with no more places
+	// than the currency has: `12.50` for USD, `1250` for JPY. Never negative.
+	Spend MoneyAmount `json:"spend"`
+	// How often the ads were shown; unknown when omitted.
+	Impressions OptNilAdSpendCount `json:"impressions"`
+	// How often the ads were clicked; unknown when omitted.
+	Clicks OptNilAdSpendCount `json:"clicks"`
+}
+
+// GetAccountID returns the value of AccountID.
+func (s *AdSpendInput) GetAccountID() OptNilAdPlatformID {
+	return s.AccountID
+}
+
+// GetCampaignID returns the value of CampaignID.
+func (s *AdSpendInput) GetCampaignID() OptNilAdPlatformID {
+	return s.CampaignID
+}
+
+// GetCampaignName returns the value of CampaignName.
+func (s *AdSpendInput) GetCampaignName() OptNilAdCampaignName {
+	return s.CampaignName
+}
+
+// GetDay returns the value of Day.
+func (s *AdSpendInput) GetDay() time.Time {
+	return s.Day
+}
+
+// GetCurrency returns the value of Currency.
+func (s *AdSpendInput) GetCurrency() CurrencyCode {
+	return s.Currency
+}
+
+// GetSpend returns the value of Spend.
+func (s *AdSpendInput) GetSpend() MoneyAmount {
+	return s.Spend
+}
+
+// GetImpressions returns the value of Impressions.
+func (s *AdSpendInput) GetImpressions() OptNilAdSpendCount {
+	return s.Impressions
+}
+
+// GetClicks returns the value of Clicks.
+func (s *AdSpendInput) GetClicks() OptNilAdSpendCount {
+	return s.Clicks
+}
+
+// SetAccountID sets the value of AccountID.
+func (s *AdSpendInput) SetAccountID(val OptNilAdPlatformID) {
+	s.AccountID = val
+}
+
+// SetCampaignID sets the value of CampaignID.
+func (s *AdSpendInput) SetCampaignID(val OptNilAdPlatformID) {
+	s.CampaignID = val
+}
+
+// SetCampaignName sets the value of CampaignName.
+func (s *AdSpendInput) SetCampaignName(val OptNilAdCampaignName) {
+	s.CampaignName = val
+}
+
+// SetDay sets the value of Day.
+func (s *AdSpendInput) SetDay(val time.Time) {
+	s.Day = val
+}
+
+// SetCurrency sets the value of Currency.
+func (s *AdSpendInput) SetCurrency(val CurrencyCode) {
+	s.Currency = val
+}
+
+// SetSpend sets the value of Spend.
+func (s *AdSpendInput) SetSpend(val MoneyAmount) {
+	s.Spend = val
+}
+
+// SetImpressions sets the value of Impressions.
+func (s *AdSpendInput) SetImpressions(val OptNilAdSpendCount) {
+	s.Impressions = val
+}
+
+// SetClicks sets the value of Clicks.
+func (s *AdSpendInput) SetClicks(val OptNilAdSpendCount) {
+	s.Clicks = val
+}
+
+// Where a row of ad spend came from.
+// Ref: #/components/schemas/AdSpendOrigin
+type AdSpendOrigin string
+
+const (
+	AdSpendOriginFile   AdSpendOrigin = "file"
+	AdSpendOriginAPI    AdSpendOrigin = "api"
+	AdSpendOriginManual AdSpendOrigin = "manual"
+)
+
+// AllValues returns all AdSpendOrigin values.
+func (AdSpendOrigin) AllValues() []AdSpendOrigin {
+	return []AdSpendOrigin{
+		AdSpendOriginFile,
+		AdSpendOriginAPI,
+		AdSpendOriginManual,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AdSpendOrigin) MarshalText() ([]byte, error) {
+	switch s {
+	case AdSpendOriginFile:
+		return []byte(s), nil
+	case AdSpendOriginAPI:
+		return []byte(s), nil
+	case AdSpendOriginManual:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AdSpendOrigin) UnmarshalText(data []byte) error {
+	switch AdSpendOrigin(data) {
+	case AdSpendOriginFile:
+		*s = AdSpendOriginFile
+		return nil
+	case AdSpendOriginAPI:
+		*s = AdSpendOriginAPI
+		return nil
+	case AdSpendOriginManual:
+		*s = AdSpendOriginManual
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A page of the Workspace's ad spend, the latest day first, with the exact totals of the list.
+// Ref: #/components/schemas/AdSpendPage
+type AdSpendPage struct {
+	// The items of the page, in the order of the list.
+	Items []AdSpendResource `json:"items"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *AdSpendPage) GetItems() []AdSpendResource {
+	return s.Items
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *AdSpendPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *AdSpendPage) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *AdSpendPage) SetItems(val []AdSpendResource) {
+	s.Items = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *AdSpendPage) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *AdSpendPage) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// What one advertising campaign spent on one day, as one origin gave it.
+// Ref: #/components/schemas/AdSpendResource
+type AdSpendResource struct {
+	// Unique identifier: it stays when the row is sent again.
+	ID EntityID `json:"id"`
+	// Where the row came from. Rows of two origins stand side by side.
+	Origin AdSpendOrigin `json:"origin"`
+	// The ad account; null when the origin named none.
+	AccountID NilString `json:"accountId"`
+	// The campaign's id at its platform; null when the origin gave only the name.
+	CampaignID NilString `json:"campaignId"`
+	// The campaign's name; null when the origin gave only the id.
+	CampaignName NilString `json:"campaignName"`
+	// The day, in the ad account's own time zone.
+	Day time.Time `json:"day"`
+	// The currency of `spend`.
+	Currency CurrencyCode `json:"currency"`
+	// What the campaign spent that day.
+	Spend MoneyAmount `json:"spend"`
+	// How often the ads were shown; null when unknown.
+	Impressions NilInt64 `json:"impressions"`
+	// How often the ads were clicked; null when unknown.
+	Clicks NilInt64 `json:"clicks"`
+	// Creation timestamp.
+	CreatedAt Timestamp `json:"createdAt"`
+	// Last update timestamp.
+	UpdatedAt Timestamp `json:"updatedAt"`
+}
+
+// GetID returns the value of ID.
+func (s *AdSpendResource) GetID() EntityID {
+	return s.ID
+}
+
+// GetOrigin returns the value of Origin.
+func (s *AdSpendResource) GetOrigin() AdSpendOrigin {
+	return s.Origin
+}
+
+// GetAccountID returns the value of AccountID.
+func (s *AdSpendResource) GetAccountID() NilString {
+	return s.AccountID
+}
+
+// GetCampaignID returns the value of CampaignID.
+func (s *AdSpendResource) GetCampaignID() NilString {
+	return s.CampaignID
+}
+
+// GetCampaignName returns the value of CampaignName.
+func (s *AdSpendResource) GetCampaignName() NilString {
+	return s.CampaignName
+}
+
+// GetDay returns the value of Day.
+func (s *AdSpendResource) GetDay() time.Time {
+	return s.Day
+}
+
+// GetCurrency returns the value of Currency.
+func (s *AdSpendResource) GetCurrency() CurrencyCode {
+	return s.Currency
+}
+
+// GetSpend returns the value of Spend.
+func (s *AdSpendResource) GetSpend() MoneyAmount {
+	return s.Spend
+}
+
+// GetImpressions returns the value of Impressions.
+func (s *AdSpendResource) GetImpressions() NilInt64 {
+	return s.Impressions
+}
+
+// GetClicks returns the value of Clicks.
+func (s *AdSpendResource) GetClicks() NilInt64 {
+	return s.Clicks
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *AdSpendResource) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *AdSpendResource) GetUpdatedAt() Timestamp {
+	return s.UpdatedAt
+}
+
+// SetID sets the value of ID.
+func (s *AdSpendResource) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetOrigin sets the value of Origin.
+func (s *AdSpendResource) SetOrigin(val AdSpendOrigin) {
+	s.Origin = val
+}
+
+// SetAccountID sets the value of AccountID.
+func (s *AdSpendResource) SetAccountID(val NilString) {
+	s.AccountID = val
+}
+
+// SetCampaignID sets the value of CampaignID.
+func (s *AdSpendResource) SetCampaignID(val NilString) {
+	s.CampaignID = val
+}
+
+// SetCampaignName sets the value of CampaignName.
+func (s *AdSpendResource) SetCampaignName(val NilString) {
+	s.CampaignName = val
+}
+
+// SetDay sets the value of Day.
+func (s *AdSpendResource) SetDay(val time.Time) {
+	s.Day = val
+}
+
+// SetCurrency sets the value of Currency.
+func (s *AdSpendResource) SetCurrency(val CurrencyCode) {
+	s.Currency = val
+}
+
+// SetSpend sets the value of Spend.
+func (s *AdSpendResource) SetSpend(val MoneyAmount) {
+	s.Spend = val
+}
+
+// SetImpressions sets the value of Impressions.
+func (s *AdSpendResource) SetImpressions(val NilInt64) {
+	s.Impressions = val
+}
+
+// SetClicks sets the value of Clicks.
+func (s *AdSpendResource) SetClicks(val NilInt64) {
+	s.Clicks = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *AdSpendResource) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *AdSpendResource) SetUpdatedAt(val Timestamp) {
+	s.UpdatedAt = val
 }
 
 // One Channel's results, with the figures that Channel has.
@@ -4950,6 +5405,11 @@ const (
 	AuditActionWebhookEndpointCreate                      AuditAction = "webhook_endpoint.create"
 	AuditActionWebhookEndpointUpdate                      AuditAction = "webhook_endpoint.update"
 	AuditActionWebhookEndpointDelete                      AuditAction = "webhook_endpoint.delete"
+	AuditActionAdSpendImport                              AuditAction = "ad_spend.import"
+	AuditActionAdSpendDelete                              AuditAction = "ad_spend.delete"
+	AuditActionAdSpendEntryCreate                         AuditAction = "ad_spend_entry.create"
+	AuditActionAdSpendEntryUpdate                         AuditAction = "ad_spend_entry.update"
+	AuditActionAdSpendEntryDelete                         AuditAction = "ad_spend_entry.delete"
 	AuditActionWorkspaceResultCreate                      AuditAction = "workspace_result.create"
 	AuditActionWorkspaceResultUpdate                      AuditAction = "workspace_result.update"
 	AuditActionWorkspaceResultDelete                      AuditAction = "workspace_result.delete"
@@ -5113,6 +5573,11 @@ func (AuditAction) AllValues() []AuditAction {
 		AuditActionWebhookEndpointCreate,
 		AuditActionWebhookEndpointUpdate,
 		AuditActionWebhookEndpointDelete,
+		AuditActionAdSpendImport,
+		AuditActionAdSpendDelete,
+		AuditActionAdSpendEntryCreate,
+		AuditActionAdSpendEntryUpdate,
+		AuditActionAdSpendEntryDelete,
 		AuditActionWorkspaceResultCreate,
 		AuditActionWorkspaceResultUpdate,
 		AuditActionWorkspaceResultDelete,
@@ -5431,6 +5896,16 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 	case AuditActionWebhookEndpointUpdate:
 		return []byte(s), nil
 	case AuditActionWebhookEndpointDelete:
+		return []byte(s), nil
+	case AuditActionAdSpendImport:
+		return []byte(s), nil
+	case AuditActionAdSpendDelete:
+		return []byte(s), nil
+	case AuditActionAdSpendEntryCreate:
+		return []byte(s), nil
+	case AuditActionAdSpendEntryUpdate:
+		return []byte(s), nil
+	case AuditActionAdSpendEntryDelete:
 		return []byte(s), nil
 	case AuditActionWorkspaceResultCreate:
 		return []byte(s), nil
@@ -5910,6 +6385,21 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 		return nil
 	case AuditActionWebhookEndpointDelete:
 		*s = AuditActionWebhookEndpointDelete
+		return nil
+	case AuditActionAdSpendImport:
+		*s = AuditActionAdSpendImport
+		return nil
+	case AuditActionAdSpendDelete:
+		*s = AuditActionAdSpendDelete
+		return nil
+	case AuditActionAdSpendEntryCreate:
+		*s = AuditActionAdSpendEntryCreate
+		return nil
+	case AuditActionAdSpendEntryUpdate:
+		*s = AuditActionAdSpendEntryUpdate
+		return nil
+	case AuditActionAdSpendEntryDelete:
+		*s = AuditActionAdSpendEntryDelete
 		return nil
 	case AuditActionWorkspaceResultCreate:
 		*s = AuditActionWorkspaceResultCreate
@@ -51329,6 +51819,279 @@ func (o OptName) Ptr() *Name {
 	return &v
 }
 
+// NewOptNilAdCampaignName returns new OptNilAdCampaignName with value set to v.
+func NewOptNilAdCampaignName(v AdCampaignName) OptNilAdCampaignName {
+	return OptNilAdCampaignName{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilAdCampaignName is optional nullable AdCampaignName.
+type OptNilAdCampaignName struct {
+	Value AdCampaignName
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilAdCampaignName was set.
+func (o OptNilAdCampaignName) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilAdCampaignName) Reset() {
+	var v AdCampaignName
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilAdCampaignName) SetTo(v AdCampaignName) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilAdCampaignName) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilAdCampaignName) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v AdCampaignName
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilAdCampaignName) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilAdCampaignName) Get() (v AdCampaignName, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilAdCampaignName) Or(d AdCampaignName) AdCampaignName {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilAdCampaignNameFromPtr returns new OptNilAdCampaignName with value set to *v.
+//
+// A nil v is an explicit null: the result is set and null. Use the zero
+// OptNilAdCampaignName for a value omitted from the payload.
+func NewOptNilAdCampaignNameFromPtr(v *AdCampaignName) OptNilAdCampaignName {
+	if v == nil {
+		return OptNilAdCampaignName{
+			Set:  true,
+			Null: true,
+		}
+	}
+	return NewOptNilAdCampaignName(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
+func (o OptNilAdCampaignName) Ptr() *AdCampaignName {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptNilAdPlatformID returns new OptNilAdPlatformID with value set to v.
+func NewOptNilAdPlatformID(v AdPlatformID) OptNilAdPlatformID {
+	return OptNilAdPlatformID{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilAdPlatformID is optional nullable AdPlatformID.
+type OptNilAdPlatformID struct {
+	Value AdPlatformID
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilAdPlatformID was set.
+func (o OptNilAdPlatformID) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilAdPlatformID) Reset() {
+	var v AdPlatformID
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilAdPlatformID) SetTo(v AdPlatformID) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilAdPlatformID) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilAdPlatformID) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v AdPlatformID
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilAdPlatformID) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilAdPlatformID) Get() (v AdPlatformID, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilAdPlatformID) Or(d AdPlatformID) AdPlatformID {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilAdPlatformIDFromPtr returns new OptNilAdPlatformID with value set to *v.
+//
+// A nil v is an explicit null: the result is set and null. Use the zero
+// OptNilAdPlatformID for a value omitted from the payload.
+func NewOptNilAdPlatformIDFromPtr(v *AdPlatformID) OptNilAdPlatformID {
+	if v == nil {
+		return OptNilAdPlatformID{
+			Set:  true,
+			Null: true,
+		}
+	}
+	return NewOptNilAdPlatformID(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
+func (o OptNilAdPlatformID) Ptr() *AdPlatformID {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptNilAdSpendCount returns new OptNilAdSpendCount with value set to v.
+func NewOptNilAdSpendCount(v AdSpendCount) OptNilAdSpendCount {
+	return OptNilAdSpendCount{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilAdSpendCount is optional nullable AdSpendCount.
+type OptNilAdSpendCount struct {
+	Value AdSpendCount
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilAdSpendCount was set.
+func (o OptNilAdSpendCount) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilAdSpendCount) Reset() {
+	var v AdSpendCount
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilAdSpendCount) SetTo(v AdSpendCount) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilAdSpendCount) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilAdSpendCount) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v AdSpendCount
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilAdSpendCount) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilAdSpendCount) Get() (v AdSpendCount, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilAdSpendCount) Or(d AdSpendCount) AdSpendCount {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilAdSpendCountFromPtr returns new OptNilAdSpendCount with value set to *v.
+//
+// A nil v is an explicit null: the result is set and null. Use the zero
+// OptNilAdSpendCount for a value omitted from the payload.
+func NewOptNilAdSpendCountFromPtr(v *AdSpendCount) OptNilAdSpendCount {
+	if v == nil {
+		return OptNilAdSpendCount{
+			Set:  true,
+			Null: true,
+		}
+	}
+	return NewOptNilAdSpendCount(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
+func (o OptNilAdSpendCount) Ptr() *AdSpendCount {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptNilClientEventID returns new OptNilClientEventID with value set to v.
 func NewOptNilClientEventID(v ClientEventID) OptNilClientEventID {
 	return OptNilClientEventID{
@@ -80066,6 +80829,40 @@ func (s *UpdateWorkspaceResultInput) SetName(val OptName) {
 // SetMatcher sets the value of Matcher.
 func (s *UpdateWorkspaceResultInput) SetMatcher(val OptResultMatcherInput) {
 	s.Matcher = val
+}
+
+// Request body for keeping ad spend in batch.
+// Ref: #/components/schemas/UpsertAdSpendInput
+type UpsertAdSpendInput struct {
+	// The rows to keep, at most 1000.
+	Rows []AdSpendInput `json:"rows"`
+}
+
+// GetRows returns the value of Rows.
+func (s *UpsertAdSpendInput) GetRows() []AdSpendInput {
+	return s.Rows
+}
+
+// SetRows sets the value of Rows.
+func (s *UpsertAdSpendInput) SetRows(val []AdSpendInput) {
+	s.Rows = val
+}
+
+// Per-row results of an ad spend batch.
+// Ref: #/components/schemas/UpsertAdSpendResult
+type UpsertAdSpendResult struct {
+	// One result per request row, in request order.
+	Results []AdSpendBatchItemResult `json:"results"`
+}
+
+// GetResults returns the value of Results.
+func (s *UpsertAdSpendResult) GetResults() []AdSpendBatchItemResult {
+	return s.Results
+}
+
+// SetResults sets the value of Results.
+func (s *UpsertAdSpendResult) SetResults(val []AdSpendBatchItemResult) {
+	s.Results = val
 }
 
 // One contact to upsert, matched by its alias keys (subject id, email, phone). `subjectId` fills only

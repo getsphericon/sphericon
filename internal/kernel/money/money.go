@@ -35,6 +35,10 @@ func Codes() []string {
 	return slices.Sorted(slices.Values(currency.GetCurrencyCodes()))
 }
 
+// maxLength is the most characters an accepted number is written with. Reading a number takes the
+// square of its length, so a longer one is refused before it is read.
+const maxLength = 64
+
 // Amount is an exact, signed sum of money and the currency it is in. The zero Amount is no money in
 // no currency, what a Workspace with no Reporting currency has earned. Two equal amounts are
 // deeply equal.
@@ -95,6 +99,25 @@ func (a Amount) Plus(b Amount) Amount {
 	return New(a.value.Add(b.value), a.currency)
 }
 
+// Split is the nonnegative amount in n parts as even as the currency lets them be: no two differ by
+// more than its smallest unit, the larger ones come first, and together they are the amount.
+func (a Amount) Split(n int) []Amount {
+	places, _ := currency.GetDigits(a.currency)
+	// A value stored with more places than its currency has now is split at the places it has.
+	exponent := min(-int32(places), a.value.Exponent())
+	whole, rest := a.value.QuoRem(decimal.NewFromInt(int64(n)), -exponent)
+	unit := decimal.New(1, exponent)
+	parts := make([]Amount, n)
+	for i := range parts {
+		part := whole
+		if rest.IsPositive() {
+			part, rest = part.Add(unit), rest.Sub(unit)
+		}
+		parts[i] = New(part, a.currency)
+	}
+	return parts
+}
+
 // String is the amount as the API writes it: a decimal in the main unit with all the places its
 // currency has, "1234.00" for USD and "1234" for JPY. A value with more places, stored while the
 // currency had them, keeps them.
@@ -132,6 +155,9 @@ func shortest(d decimal.Decimal) (coefficient string, exponent int64) {
 }
 
 func nonnegative(number any) (decimal.Decimal, error) {
+	if n, ok := number.(json.Number); ok && len(n) > maxLength {
+		return decimal.Decimal{}, i18n.Error(i18n.ErrorsMoneyTooLarge, nil)
+	}
 	text, err := TextOf(number)
 	if err != nil {
 		return decimal.Decimal{}, err

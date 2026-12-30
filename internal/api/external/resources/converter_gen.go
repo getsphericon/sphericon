@@ -67,6 +67,7 @@ import (
 	segmentuses "github.com/getsphericon/sphericon/internal/usecase/segmentuses"
 	teammembers "github.com/getsphericon/sphericon/internal/usecase/teammembers"
 	workspaceview "github.com/getsphericon/sphericon/internal/usecase/workspaceview"
+	adspendorigin "github.com/getsphericon/sphericon/internal/vocabulary/adspendorigin"
 	apiversion "github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
 	auditaction "github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	authorkind "github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
@@ -198,6 +199,53 @@ func (c *ConverterImpl) AccountCallbackToResource(source integrations.AccountCal
 	externalapiAccountCallback.URL = optNonEmpty(source.URL)
 	externalapiAccountCallback.VerifyToken = optNonEmpty(source.VerifyToken)
 	return externalapiAccountCallback
+}
+func (c *ConverterImpl) AdSpendOriginToResource(source adspendorigin.Origin) external.AdSpendOrigin {
+	var externalapiAdSpendOrigin external.AdSpendOrigin
+	switch source {
+	case adspendorigin.API:
+		externalapiAdSpendOrigin = external.AdSpendOriginAPI
+	case adspendorigin.File:
+		externalapiAdSpendOrigin = external.AdSpendOriginFile
+	case adspendorigin.Manual:
+		externalapiAdSpendOrigin = external.AdSpendOriginManual
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiAdSpendOrigin
+}
+func (c *ConverterImpl) AdSpendPage(source pagination.Page[*ent.AdSpend]) *external.AdSpendPage {
+	var externalapiAdSpendPage external.AdSpendPage
+	externalapiAdSpendPage.Items = make([]external.AdSpendResource, len(source.Items))
+	for i := 0; i < len(source.Items); i++ {
+		externalapiAdSpendPage.Items[i] = c.AdSpendToResource(source.Items[i])
+	}
+	externalapiAdSpendPage.TotalItems = count(source.TotalItems)
+	externalapiAdSpendPage.TotalPages = count(source.TotalPages)
+	return &externalapiAdSpendPage
+}
+func (c *ConverterImpl) AdSpendToResource(source *ent.AdSpend) external.AdSpendResource {
+	var externalapiAdSpendResource external.AdSpendResource
+	if source != nil {
+		externalapiAdSpendResource.ID = EntityID((*source).ID)
+		externalapiAdSpendResource.Origin = c.AdSpendOriginToResource((*source).Origin)
+		externalapiAdSpendResource.AccountID = adSpendText((*source).AccountID)
+		externalapiAdSpendResource.CampaignID = adSpendText((*source).CampaignID)
+		externalapiAdSpendResource.CampaignName = adSpendText((*source).CampaignName)
+		externalapiAdSpendResource.Day = adSpendDay((*source).Day)
+		externalapiAdSpendResource.Currency = external.CurrencyCode((*source).Currency)
+		externalapiAdSpendResource.Spend = adSpendAmount(source)
+		externalapiAdSpendResource.Impressions = adSpendCount((*source).Impressions)
+		externalapiAdSpendResource.Clicks = adSpendCount((*source).Clicks)
+		externalapiAdSpendResource.CreatedAt = timestamp((*source).CreatedAt)
+		externalapiAdSpendResource.UpdatedAt = timestamp((*source).UpdatedAt)
+	}
+	return externalapiAdSpendResource
+}
+func (c *ConverterImpl) AdSpendUpserted(source batch.Result[struct{}], context context.Context) external.UpsertAdSpendResult {
+	var externalapiUpsertAdSpendResult external.UpsertAdSpendResult
+	externalapiUpsertAdSpendResult.Results = adSpendBatchResults(source.Items, context)
+	return externalapiUpsertAdSpendResult
 }
 func (c *ConverterImpl) AddressToResource(source postaladdress.Address) external.PostalAddress {
 	var externalapiPostalAddress external.PostalAddress
@@ -674,6 +722,16 @@ func (c *ConverterImpl) AuditAction(source auditaction.Action) external.AuditAct
 		externalapiAuditAction = external.AuditActionAdAudienceTakeVersion
 	case auditaction.AdAudienceTurnOff:
 		externalapiAuditAction = external.AuditActionAdAudienceTurnOff
+	case auditaction.AdSpendDelete:
+		externalapiAuditAction = external.AuditActionAdSpendDelete
+	case auditaction.AdSpendEntryCreate:
+		externalapiAuditAction = external.AuditActionAdSpendEntryCreate
+	case auditaction.AdSpendEntryDelete:
+		externalapiAuditAction = external.AuditActionAdSpendEntryDelete
+	case auditaction.AdSpendEntryUpdate:
+		externalapiAuditAction = external.AuditActionAdSpendEntryUpdate
+	case auditaction.AdSpendImport:
+		externalapiAuditAction = external.AuditActionAdSpendImport
 	case auditaction.AuditLogExport:
 		externalapiAuditAction = external.AuditActionAuditLogExport
 	case auditaction.AutomationArchive:

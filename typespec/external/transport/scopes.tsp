@@ -29,6 +29,11 @@ extern dec grantedWith(
  * so a connector can never mint further credentials. */
 @grantable
 enum GrantableScope {
+  adSpendRead: "ad_spend:read",
+
+  @grantedWith(Permission.adSpendManage)
+  adSpendWrite: "ad_spend:write",
+
   analyticsRead: "analytics:read",
   attentionRead: "attention:read",
   contactsRead: "contacts:read",

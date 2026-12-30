@@ -1660,6 +1660,16 @@ a place in the Control group is not in it. A Member turns it on by stating that 
 advertising (ADR 0402).
 _Avoid_: Audience (alone), custom audience, retargeting list, ad segment
 
+**Ad spend**:
+What an advertising campaign cost on one day, with its impressions and clicks where they are known. A row is
+named by its **origin** (a file, the external API or an entry by hand), its ad account, its campaign and its day, which is
+the ad account's own; sent again, it replaces the one before. The campaign is named by its ID at its **Ad platform**, or by
+its exact name where the origin knows no ID; within one origin, a row with only the name and one with an ID and the same
+name are the same campaign. Two origins never replace each other's rows, so the same spend given
+through two of them counts twice. A Member with the Permission `ad_spend:manage` enters by hand what a campaign spent over a period, an **entry**, and its
+amount is spread evenly over the days (ADR 0427).
+_Avoid_: Ad cost, budget (that is what a campaign may spend), marketing expense
+
 **Warehouse feed**:
 A continuous copy of a Workspace's data in a database of the customer's own, such as ClickHouse or BigQuery,
 written by the app through a **Connection** for the customer's reports. It carries Events, Contacts, Orders

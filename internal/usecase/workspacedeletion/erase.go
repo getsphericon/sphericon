@@ -7,6 +7,8 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/adaudience"
+	"github.com/getsphericon/sphericon/ent/adspend"
+	"github.com/getsphericon/sphericon/ent/adspendentry"
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/attentionbaseline"
 	"github.com/getsphericon/sphericon/ent/attentionitem"
@@ -419,6 +421,9 @@ func (m *UseCase) eraseSteps() []eraseStep {
 		stepOf((*ent.Scoped).ContactImportChunk, contactimportchunk.IDIn),
 		stepOf((*ent.Scoped).ContactImportReportRow, contactimportreportrow.IDIn),
 		stepOf((*ent.Scoped).ContactImport, contactimport.IDIn),
+		// The rows of an entry before it.
+		stepOf((*ent.Scoped).AdSpend, adspend.IDIn),
+		stepOf((*ent.Scoped).AdSpendEntry, adspendentry.IDIn),
 		m.imageStep(),
 		keptStepOf((*ent.Scoped).Broadcast, (*ent.BroadcastScoped).QueryWithArchived, (*ent.BroadcastScoped).Purge, broadcast.IDIn),
 		keptStepOf((*ent.Scoped).Automation, (*ent.AutomationScoped).QueryWithArchived, (*ent.AutomationScoped).Purge, automation.IDIn),

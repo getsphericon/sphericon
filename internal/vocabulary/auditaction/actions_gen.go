@@ -162,6 +162,11 @@ const (
 	WebhookEndpointCreate                      Action = "webhook_endpoint.create"
 	WebhookEndpointUpdate                      Action = "webhook_endpoint.update"
 	WebhookEndpointDelete                      Action = "webhook_endpoint.delete"
+	AdSpendImport                              Action = "ad_spend.import"
+	AdSpendDelete                              Action = "ad_spend.delete"
+	AdSpendEntryCreate                         Action = "ad_spend_entry.create"
+	AdSpendEntryUpdate                         Action = "ad_spend_entry.update"
+	AdSpendEntryDelete                         Action = "ad_spend_entry.delete"
 	WorkspaceResultCreate                      Action = "workspace_result.create"
 	WorkspaceResultUpdate                      Action = "workspace_result.update"
 	WorkspaceResultDelete                      Action = "workspace_result.delete"
@@ -324,6 +329,11 @@ var Actions = []Action{
 	WebhookEndpointCreate,
 	WebhookEndpointUpdate,
 	WebhookEndpointDelete,
+	AdSpendImport,
+	AdSpendDelete,
+	AdSpendEntryCreate,
+	AdSpendEntryUpdate,
+	AdSpendEntryDelete,
 	WorkspaceResultCreate,
 	WorkspaceResultUpdate,
 	WorkspaceResultDelete,

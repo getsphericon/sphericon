@@ -25,6 +25,8 @@ const (
 var Kinds = map[string]Kind{
 	"APIToken":                      {Table: "api_tokens", Kind: schema.Kind{WorkspaceOwned: true}},
 	"AdAudience":                    {Table: "ad_audiences", Kind: schema.Kind{WorkspaceOwned: true}},
+	"AdSpend":                       {Table: "ad_spend", Kind: schema.Kind{WorkspaceOwned: true, Streamed: true}},
+	"AdSpendEntry":                  {Table: "ad_spend_entries", Kind: schema.Kind{WorkspaceOwned: true}},
 	"AnalyticsRemoval":              {Table: "analytics_removals", Kind: schema.Kind{Streamed: true}},
 	"AttentionBaseline":             {Table: "attention_baselines", Kind: schema.Kind{WorkspaceOwned: true, Singleton: true}},
 	"AttentionItem":                 {Table: "attention_items", Kind: schema.Kind{WorkspaceOwned: true}},

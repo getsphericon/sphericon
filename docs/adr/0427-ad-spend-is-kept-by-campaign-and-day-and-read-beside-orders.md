@@ -1,5 +1,5 @@
 ---
-build: [4395, 4396, 4397, 4398]
+build: [4395, 4396, 4397, 4398, 4428]
 ---
 
 # Ad spend is kept by campaign and day, and read beside Orders
@@ -18,6 +18,14 @@ platform. A blogger or a billboard has no platform at all, and an agency's fee i
 - **One row for each origin, ad account, campaign and day**: the campaign's ID and name, the currency, the spend as an
   exact decimal ([[0405-money-is-an-exact-decimal-in-the-currencys-main-unit]]), impressions and clicks. The origin is a
   Connection, a file, the API or a Member's entry. The day is the ad account's own.
+- **A campaign goes by its ID, else by its exact name.** Within one origin, account and day, a row with only the name and a
+  row with an ID and that name are one campaign, so one replaces the other. A name that several IDs have is refused,
+  and so is such a pair among entries by hand, as entries that overlap.
+- **Origins and accounts add up.** The same spend given to two of them counts twice, so the preview of a file and the form of
+  an entry warn the person when another origin or account holds spend of the campaign on those days.
+- **Writing it takes the Permission `ad_spend:manage`**, which an owner and an admin hold; reading it is any Member's. The
+  scope `ad_spend:write` is granted only by a person who holds it
+  ([[0061-access-to-an-operation-is-declared-in-the-contract]]).
 - **It comes from four doors**: a Connection of an ad platform, a CSV file, the external API, and an entry by hand for a
   campaign and a period, spread evenly over its days. The last three need no adapter, so any platform works from the start.
 - **A Connection reads each day anew the last 30 days**, since platforms correct their figures. A row sent again replaces

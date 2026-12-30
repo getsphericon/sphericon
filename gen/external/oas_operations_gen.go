@@ -6,6 +6,9 @@ package externalapi
 type OperationName = string
 
 const (
+	AdSpendBatchUpsertOperation                 OperationName = "AdSpendBatchUpsert"
+	AdSpendDeleteOperation                      OperationName = "AdSpendDelete"
+	AdSpendListOperation                        OperationName = "AdSpendList"
 	AnalyticsOverviewGetOperation               OperationName = "AnalyticsOverviewGet"
 	AttentionGetOperation                       OperationName = "AttentionGet"
 	AuditEntriesListOperation                   OperationName = "AuditEntriesList"

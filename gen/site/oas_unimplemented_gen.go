@@ -77,6 +77,92 @@ func (UnimplementedHandler) SiteAdAudiencesTurnOn(ctx context.Context, req *Site
 	return r, ht.ErrNotImplemented
 }
 
+// SiteAdSpendDeleteMany implements SiteAdSpend_deleteMany operation.
+//
+// Delete rows of ad spend. Refused with 409 while a row of an entry by hand is among them: the entry
+// is changed or removed whole.
+//
+// POST /workspaces/{workspaceId}/ad-spend/delete
+func (UnimplementedHandler) SiteAdSpendDeleteMany(ctx context.Context, req *SiteDeleteAdSpendInput, params SiteAdSpendDeleteManyParams) error {
+	return ht.ErrNotImplemented
+}
+
+// SiteAdSpendEntriesCreate implements SiteAdSpendEntries_create operation.
+//
+// Enter what a campaign spent over a period. Refused with 409 when an entry of the campaign has one of
+// the days.
+//
+// POST /workspaces/{workspaceId}/ad-spend-entries
+func (UnimplementedHandler) SiteAdSpendEntriesCreate(ctx context.Context, req *SiteAdSpendEntryInput, params SiteAdSpendEntriesCreateParams) (r *SiteCreatedAdSpendEntry, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteAdSpendEntriesDelete implements SiteAdSpendEntries_delete operation.
+//
+// Remove an entry with every day of it.
+//
+// DELETE /workspaces/{workspaceId}/ad-spend-entries/{entryId}
+func (UnimplementedHandler) SiteAdSpendEntriesDelete(ctx context.Context, params SiteAdSpendEntriesDeleteParams) error {
+	return ht.ErrNotImplemented
+}
+
+// SiteAdSpendEntriesGet implements SiteAdSpendEntries_get operation.
+//
+// Read an entry as it was made.
+//
+// GET /workspaces/{workspaceId}/ad-spend-entries/{entryId}
+func (UnimplementedHandler) SiteAdSpendEntriesGet(ctx context.Context, params SiteAdSpendEntriesGetParams) (r *SiteAdSpendEntryResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteAdSpendEntriesPreview implements SiteAdSpendEntries_preview operation.
+//
+// Check an entry before it is kept, and say where else spend of its campaign is held on its days.
+// Nothing is kept.
+//
+// POST /workspaces/{workspaceId}/ad-spend-entries/preview
+func (UnimplementedHandler) SiteAdSpendEntriesPreview(ctx context.Context, req *SiteAdSpendEntryInput, params SiteAdSpendEntriesPreviewParams) (r *SiteAdSpendEntryPreview, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteAdSpendEntriesUpdate implements SiteAdSpendEntries_update operation.
+//
+// Correct an entry: its days are spread anew.
+//
+// PUT /workspaces/{workspaceId}/ad-spend-entries/{entryId}
+func (UnimplementedHandler) SiteAdSpendEntriesUpdate(ctx context.Context, req *SiteAdSpendEntryInput, params SiteAdSpendEntriesUpdateParams) error {
+	return ht.ErrNotImplemented
+}
+
+// SiteAdSpendList implements SiteAdSpend_list operation.
+//
+// List the Workspace's ad spend, the latest day first.
+//
+// GET /workspaces/{workspaceId}/ad-spend
+func (UnimplementedHandler) SiteAdSpendList(ctx context.Context, params SiteAdSpendListParams) (r *SiteAdSpendListOK, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteAdSpendLoadFile implements SiteAdSpend_loadFile operation.
+//
+// Keep the right rows of a CSV file of ad spend, each in place of the one a file gave before for its
+// account, campaign and day. The wrong rows are left out and told.
+//
+// POST /workspaces/{workspaceId}/ad-spend/load-file
+func (UnimplementedHandler) SiteAdSpendLoadFile(ctx context.Context, req SiteAdSpendLoadFileReq, params SiteAdSpendLoadFileParams) (r *SiteAdSpendFile, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteAdSpendPreviewFile implements SiteAdSpend_previewFile operation.
+//
+// Read a CSV file of ad spend and say what it holds. Nothing is kept. The file is UTF-8, its cells
+// separated by commas, semicolons or tabs, with a header row that names its columns.
+//
+// POST /workspaces/{workspaceId}/ad-spend/preview-file
+func (UnimplementedHandler) SiteAdSpendPreviewFile(ctx context.Context, req SiteAdSpendPreviewFileReq, params SiteAdSpendPreviewFileParams) (r *SiteAdSpendFile, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteAgentConnectionsDelete implements SiteAgentConnections_delete operation.
 //
 // Revoke an Agent connection: the caller's own, or anyone's with members:manage.

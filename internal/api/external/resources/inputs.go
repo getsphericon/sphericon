@@ -9,6 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/organizationpeople"
+	"github.com/getsphericon/sphericon/internal/domain/sending/adspend"
 	"github.com/getsphericon/sphericon/internal/usecase/teammembers"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
@@ -452,6 +453,20 @@ type Inputs interface {
 	SegmentPreview(source *externalapi.PreviewSegmentInput) (segmentpreview.Input, error)
 
 	TopicCreate(source *externalapi.CreateTopicInput) topics.CreateInput
+
+	// goverter:map From | adSpendDayPtrIn
+	// goverter:map To | adSpendDayPtrIn
+	// goverter:ignore Search Origins
+	AdSpendListFilter(source externalapi.AdSpendListParams) adspend.ListFilter
+	// goverter:map AccountID | adPlatformIDIn
+	// goverter:map CampaignID | adPlatformIDIn
+	// goverter:map CampaignName | adCampaignNameIn
+	// goverter:map Spend | adSpendAmountIn
+	// goverter:map Impressions | adSpendCountIn
+	// goverter:map Clicks | adSpendCountIn
+	// goverter:map Day | adSpendDayIn
+	AdSpendRow(source externalapi.AdSpendInput) adspend.Row
+	AdSpendRows(source []externalapi.AdSpendInput) []adspend.Row
 	// goverter:map Matcher | resultMatcherIn
 	WorkspaceResultCreate(source *externalapi.CreateWorkspaceResultInput) (workspaceresults.CreateInput, error)
 	// goverter:map Matcher | resultMatcherPatch
@@ -751,9 +766,20 @@ func maxPerSecondPatch(o externalapi.OptNilMaxPerSecond) patch.Field[int] { retu
 func maxPerDayPatch(o externalapi.OptNilMaxPerDay) patch.Field[int]       { return convert.IntPatch(o) }
 func stringIn(o externalapi.OptString) string                             { return o.Or("") }
 
-func emailIn(o externalapi.OptEmailAddress) string          { return string(o.Or("")) }
-func signingSecretIn(o externalapi.OptSigningSecret) string { return string(o.Or("")) }
-func stringPtrIn(o externalapi.OptString) *string           { return o.Ptr() }
+func emailIn(o externalapi.OptEmailAddress) string               { return string(o.Or("")) }
+func signingSecretIn(o externalapi.OptSigningSecret) string      { return string(o.Or("")) }
+func stringPtrIn(o externalapi.OptString) *string                { return o.Ptr() }
+func adSpendDayPtrIn(o externalapi.OptDate) *time.Time           { return o.Ptr() }
+func adPlatformIDIn(o externalapi.OptNilAdPlatformID) string     { return string(o.Or("")) }
+func adCampaignNameIn(o externalapi.OptNilAdCampaignName) string { return string(o.Or("")) }
+func adSpendCountIn(o externalapi.OptNilAdSpendCount) *int64     { return (*int64)(o.Ptr()) }
+
+// adSpendDayIn is a calendar day, midnight UTC of it as it was decoded.
+func adSpendDayIn(t time.Time) time.Time { return t }
+
+// adSpendAmountIn is an amount as it was written: the module reads it in its currency.
+func adSpendAmountIn(a externalapi.MoneyAmount) json.Number { return json.Number(a) }
+
 func entityKeyPtrIn(id externalapi.EntityID) *int64 {
 	key := convert.Key(id)
 	return &key

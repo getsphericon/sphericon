@@ -5,6 +5,7 @@ package i18n
 // The messages of the catalog, one id per key. Add a message to locales/en.json and run
 // `mise run generate`.
 var (
+	AdSpendWrongCell                                      = ID{key: "ad_spend.wrong_cell"}
 	BlocksAddressEmpty                                    = ID{key: "blocks.address_empty"}
 	BlocksAddressNotAbsolute                              = ID{key: "blocks.address_not_absolute"}
 	BlocksAddressUnsafe                                   = ID{key: "blocks.address_unsafe"}
@@ -273,6 +274,23 @@ var (
 	ErrorsAdAudienceStatementRequired                     = ID{key: "errors.ad_audience_statement_required"}
 	ErrorsAdAudienceStopped                               = ID{key: "errors.ad_audience_stopped"}
 	ErrorsAdAudienceVersionChanged                        = ID{key: "errors.ad_audience_version_changed"}
+	ErrorsAdSpendAmbiguous                                = ID{key: "errors.ad_spend_ambiguous"}
+	ErrorsAdSpendAmount                                   = ID{key: "errors.ad_spend_amount"}
+	ErrorsAdSpendCampaignRequired                         = ID{key: "errors.ad_spend_campaign_required"}
+	ErrorsAdSpendCellCount                                = ID{key: "errors.ad_spend_cell_count"}
+	ErrorsAdSpendColumnMissing                            = ID{key: "errors.ad_spend_column_missing"}
+	ErrorsAdSpendColumnRepeated                           = ID{key: "errors.ad_spend_column_repeated"}
+	ErrorsAdSpendDaysTaken                                = ID{key: "errors.ad_spend_days_taken"}
+	ErrorsAdSpendEntryNotFound                            = ID{key: "errors.ad_spend_entry_not_found"}
+	ErrorsAdSpendNotDate                                  = ID{key: "errors.ad_spend_not_date"}
+	ErrorsAdSpendNotFound                                 = ID{key: "errors.ad_spend_not_found"}
+	ErrorsAdSpendNotNumber                                = ID{key: "errors.ad_spend_not_number"}
+	ErrorsAdSpendNotWhole                                 = ID{key: "errors.ad_spend_not_whole"}
+	ErrorsAdSpendPeriodReversed                           = ID{key: "errors.ad_spend_period_reversed"}
+	ErrorsAdSpendPeriodTooLong                            = ID{key: "errors.ad_spend_period_too_long"}
+	ErrorsAdSpendRepeated                                 = ID{key: "errors.ad_spend_repeated"}
+	ErrorsAdSpendRowOfEntry                               = ID{key: "errors.ad_spend_row_of_entry"}
+	ErrorsAdSpendTooManyRows                              = ID{key: "errors.ad_spend_too_many_rows"}
 	ErrorsAgentConnectionNotFound                         = ID{key: "errors.agent_connection_not_found"}
 	ErrorsAlreadyMember                                   = ID{key: "errors.already_member"}
 	ErrorsApiTokenRequired                                = ID{key: "errors.api_token_required"}
@@ -696,6 +714,7 @@ var (
 	ErrorsPasswordRequired                                = ID{key: "errors.password_required"}
 	ErrorsPatternMismatch                                 = ID{key: "errors.pattern_mismatch"}
 	ErrorsPermissionAdAudiencesManage                     = ID{key: "errors.permission.ad_audiences_manage"}
+	ErrorsPermissionAdSpendManage                         = ID{key: "errors.permission.ad_spend_manage"}
 	ErrorsPermissionAuditConfigure                        = ID{key: "errors.permission.audit_configure"}
 	ErrorsPermissionAuditRead                             = ID{key: "errors.permission.audit_read"}
 	ErrorsPermissionBrandKitManage                        = ID{key: "errors.permission.brand_kit_manage"}

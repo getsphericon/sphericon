@@ -46,6 +46,8 @@ func (s *APIKeyAuth) SetRoles(val []string) {
 type APITokenScope string
 
 const (
+	APITokenScopeAdSpendRead           APITokenScope = "ad_spend:read"
+	APITokenScopeAdSpendWrite          APITokenScope = "ad_spend:write"
 	APITokenScopeAnalyticsRead         APITokenScope = "analytics:read"
 	APITokenScopeAttentionRead         APITokenScope = "attention:read"
 	APITokenScopeContactsRead          APITokenScope = "contacts:read"
@@ -98,6 +100,8 @@ const (
 // AllValues returns all APITokenScope values.
 func (APITokenScope) AllValues() []APITokenScope {
 	return []APITokenScope{
+		APITokenScopeAdSpendRead,
+		APITokenScopeAdSpendWrite,
 		APITokenScopeAnalyticsRead,
 		APITokenScopeAttentionRead,
 		APITokenScopeContactsRead,
@@ -151,6 +155,10 @@ func (APITokenScope) AllValues() []APITokenScope {
 // MarshalText implements encoding.TextMarshaler.
 func (s APITokenScope) MarshalText() ([]byte, error) {
 	switch s {
+	case APITokenScopeAdSpendRead:
+		return []byte(s), nil
+	case APITokenScopeAdSpendWrite:
+		return []byte(s), nil
 	case APITokenScopeAnalyticsRead:
 		return []byte(s), nil
 	case APITokenScopeAttentionRead:
@@ -253,6 +261,12 @@ func (s APITokenScope) MarshalText() ([]byte, error) {
 // UnmarshalText implements encoding.TextUnmarshaler.
 func (s *APITokenScope) UnmarshalText(data []byte) error {
 	switch APITokenScope(data) {
+	case APITokenScopeAdSpendRead:
+		*s = APITokenScopeAdSpendRead
+		return nil
+	case APITokenScopeAdSpendWrite:
+		*s = APITokenScopeAdSpendWrite
+		return nil
 	case APITokenScopeAnalyticsRead:
 		*s = APITokenScopeAnalyticsRead
 		return nil
@@ -628,6 +642,60 @@ func (s *AccountOptionsLookup) SetSearch(val OptString) {
 // SetPageToken sets the value of PageToken.
 func (s *AccountOptionsLookup) SetPageToken(val OptString) {
 	s.PageToken = val
+}
+
+type AdCampaignName string
+
+type AdPlatformID string
+
+// Where a row of ad spend came from (ADR 0427): a file, the external API or an entry by hand.
+// Ref: #/components/schemas/AdSpendOrigin
+type AdSpendOrigin string
+
+const (
+	AdSpendOriginFile   AdSpendOrigin = "file"
+	AdSpendOriginAPI    AdSpendOrigin = "api"
+	AdSpendOriginManual AdSpendOrigin = "manual"
+)
+
+// AllValues returns all AdSpendOrigin values.
+func (AdSpendOrigin) AllValues() []AdSpendOrigin {
+	return []AdSpendOrigin{
+		AdSpendOriginFile,
+		AdSpendOriginAPI,
+		AdSpendOriginManual,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AdSpendOrigin) MarshalText() ([]byte, error) {
+	switch s {
+	case AdSpendOriginFile:
+		return []byte(s), nil
+	case AdSpendOriginAPI:
+		return []byte(s), nil
+	case AdSpendOriginManual:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AdSpendOrigin) UnmarshalText(data []byte) error {
+	switch AdSpendOrigin(data) {
+	case AdSpendOriginFile:
+		*s = AdSpendOriginFile
+		return nil
+	case AdSpendOriginAPI:
+		*s = AdSpendOriginAPI
+		return nil
+	case AdSpendOriginManual:
+		*s = AdSpendOriginManual
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // Request body for applying a tag to a contact.
@@ -1711,6 +1779,11 @@ const (
 	AuditActionWebhookEndpointCreate                      AuditAction = "webhook_endpoint.create"
 	AuditActionWebhookEndpointUpdate                      AuditAction = "webhook_endpoint.update"
 	AuditActionWebhookEndpointDelete                      AuditAction = "webhook_endpoint.delete"
+	AuditActionAdSpendImport                              AuditAction = "ad_spend.import"
+	AuditActionAdSpendDelete                              AuditAction = "ad_spend.delete"
+	AuditActionAdSpendEntryCreate                         AuditAction = "ad_spend_entry.create"
+	AuditActionAdSpendEntryUpdate                         AuditAction = "ad_spend_entry.update"
+	AuditActionAdSpendEntryDelete                         AuditAction = "ad_spend_entry.delete"
 	AuditActionWorkspaceResultCreate                      AuditAction = "workspace_result.create"
 	AuditActionWorkspaceResultUpdate                      AuditAction = "workspace_result.update"
 	AuditActionWorkspaceResultDelete                      AuditAction = "workspace_result.delete"
@@ -1874,6 +1947,11 @@ func (AuditAction) AllValues() []AuditAction {
 		AuditActionWebhookEndpointCreate,
 		AuditActionWebhookEndpointUpdate,
 		AuditActionWebhookEndpointDelete,
+		AuditActionAdSpendImport,
+		AuditActionAdSpendDelete,
+		AuditActionAdSpendEntryCreate,
+		AuditActionAdSpendEntryUpdate,
+		AuditActionAdSpendEntryDelete,
 		AuditActionWorkspaceResultCreate,
 		AuditActionWorkspaceResultUpdate,
 		AuditActionWorkspaceResultDelete,
@@ -2192,6 +2270,16 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 	case AuditActionWebhookEndpointUpdate:
 		return []byte(s), nil
 	case AuditActionWebhookEndpointDelete:
+		return []byte(s), nil
+	case AuditActionAdSpendImport:
+		return []byte(s), nil
+	case AuditActionAdSpendDelete:
+		return []byte(s), nil
+	case AuditActionAdSpendEntryCreate:
+		return []byte(s), nil
+	case AuditActionAdSpendEntryUpdate:
+		return []byte(s), nil
+	case AuditActionAdSpendEntryDelete:
 		return []byte(s), nil
 	case AuditActionWorkspaceResultCreate:
 		return []byte(s), nil
@@ -2671,6 +2759,21 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 		return nil
 	case AuditActionWebhookEndpointDelete:
 		*s = AuditActionWebhookEndpointDelete
+		return nil
+	case AuditActionAdSpendImport:
+		*s = AuditActionAdSpendImport
+		return nil
+	case AuditActionAdSpendDelete:
+		*s = AuditActionAdSpendDelete
+		return nil
+	case AuditActionAdSpendEntryCreate:
+		*s = AuditActionAdSpendEntryCreate
+		return nil
+	case AuditActionAdSpendEntryUpdate:
+		*s = AuditActionAdSpendEntryUpdate
+		return nil
+	case AuditActionAdSpendEntryDelete:
+		*s = AuditActionAdSpendEntryDelete
 		return nil
 	case AuditActionWorkspaceResultCreate:
 		*s = AuditActionWorkspaceResultCreate
@@ -35249,6 +35352,8 @@ func (s *GenericAttachmentSettingsKind) UnmarshalText(data []byte) error {
 type GrantableScope string
 
 const (
+	GrantableScopeAdSpendRead         GrantableScope = "ad_spend:read"
+	GrantableScopeAdSpendWrite        GrantableScope = "ad_spend:write"
 	GrantableScopeAnalyticsRead       GrantableScope = "analytics:read"
 	GrantableScopeAttentionRead       GrantableScope = "attention:read"
 	GrantableScopeContactsRead        GrantableScope = "contacts:read"
@@ -35284,6 +35389,8 @@ const (
 // AllValues returns all GrantableScope values.
 func (GrantableScope) AllValues() []GrantableScope {
 	return []GrantableScope{
+		GrantableScopeAdSpendRead,
+		GrantableScopeAdSpendWrite,
 		GrantableScopeAnalyticsRead,
 		GrantableScopeAttentionRead,
 		GrantableScopeContactsRead,
@@ -35320,6 +35427,10 @@ func (GrantableScope) AllValues() []GrantableScope {
 // MarshalText implements encoding.TextMarshaler.
 func (s GrantableScope) MarshalText() ([]byte, error) {
 	switch s {
+	case GrantableScopeAdSpendRead:
+		return []byte(s), nil
+	case GrantableScopeAdSpendWrite:
+		return []byte(s), nil
 	case GrantableScopeAnalyticsRead:
 		return []byte(s), nil
 	case GrantableScopeAttentionRead:
@@ -35388,6 +35499,12 @@ func (s GrantableScope) MarshalText() ([]byte, error) {
 // UnmarshalText implements encoding.TextUnmarshaler.
 func (s *GrantableScope) UnmarshalText(data []byte) error {
 	switch GrantableScope(data) {
+	case GrantableScopeAdSpendRead:
+		*s = GrantableScopeAdSpendRead
+		return nil
+	case GrantableScopeAdSpendWrite:
+		*s = GrantableScopeAdSpendWrite
+		return nil
 	case GrantableScopeAnalyticsRead:
 		*s = GrantableScopeAnalyticsRead
 		return nil
@@ -65613,6 +65730,7 @@ const (
 	PermissionWorkspaceUpdate       Permission = "workspace:update"
 	PermissionWorkspaceTimezone     Permission = "workspace:timezone"
 	PermissionRevenueConfigure      Permission = "revenue:configure"
+	PermissionAdSpendManage         Permission = "ad_spend:manage"
 	PermissionBrandKitManage        Permission = "brand_kit:manage"
 	PermissionJoinDomainsManage     Permission = "join_domains:manage"
 	PermissionTrackingDomainsManage Permission = "tracking_domains:manage"
@@ -65645,6 +65763,7 @@ func (Permission) AllValues() []Permission {
 		PermissionWorkspaceUpdate,
 		PermissionWorkspaceTimezone,
 		PermissionRevenueConfigure,
+		PermissionAdSpendManage,
 		PermissionBrandKitManage,
 		PermissionJoinDomainsManage,
 		PermissionTrackingDomainsManage,
@@ -65694,6 +65813,8 @@ func (s Permission) MarshalText() ([]byte, error) {
 	case PermissionWorkspaceTimezone:
 		return []byte(s), nil
 	case PermissionRevenueConfigure:
+		return []byte(s), nil
+	case PermissionAdSpendManage:
 		return []byte(s), nil
 	case PermissionBrandKitManage:
 		return []byte(s), nil
@@ -65774,6 +65895,9 @@ func (s *Permission) UnmarshalText(data []byte) error {
 	case PermissionRevenueConfigure:
 		*s = PermissionRevenueConfigure
 		return nil
+	case PermissionAdSpendManage:
+		*s = PermissionAdSpendManage
+		return nil
 	case PermissionBrandKitManage:
 		*s = PermissionBrandKitManage
 		return nil
@@ -65818,6 +65942,8 @@ func (s *Permission) UnmarshalText(data []byte) error {
 type PersonalScope string
 
 const (
+	PersonalScopeAdSpendRead           PersonalScope = "ad_spend:read"
+	PersonalScopeAdSpendWrite          PersonalScope = "ad_spend:write"
 	PersonalScopeAnalyticsRead         PersonalScope = "analytics:read"
 	PersonalScopeAttentionRead         PersonalScope = "attention:read"
 	PersonalScopeContactsRead          PersonalScope = "contacts:read"
@@ -65864,6 +65990,8 @@ const (
 // AllValues returns all PersonalScope values.
 func (PersonalScope) AllValues() []PersonalScope {
 	return []PersonalScope{
+		PersonalScopeAdSpendRead,
+		PersonalScopeAdSpendWrite,
 		PersonalScopeAnalyticsRead,
 		PersonalScopeAttentionRead,
 		PersonalScopeContactsRead,
@@ -65911,6 +66039,10 @@ func (PersonalScope) AllValues() []PersonalScope {
 // MarshalText implements encoding.TextMarshaler.
 func (s PersonalScope) MarshalText() ([]byte, error) {
 	switch s {
+	case PersonalScopeAdSpendRead:
+		return []byte(s), nil
+	case PersonalScopeAdSpendWrite:
+		return []byte(s), nil
 	case PersonalScopeAnalyticsRead:
 		return []byte(s), nil
 	case PersonalScopeAttentionRead:
@@ -66001,6 +66133,12 @@ func (s PersonalScope) MarshalText() ([]byte, error) {
 // UnmarshalText implements encoding.TextUnmarshaler.
 func (s *PersonalScope) UnmarshalText(data []byte) error {
 	switch PersonalScope(data) {
+	case PersonalScopeAdSpendRead:
+		*s = PersonalScopeAdSpendRead
+		return nil
+	case PersonalScopeAdSpendWrite:
+		*s = PersonalScopeAdSpendWrite
+		return nil
 	case PersonalScopeAnalyticsRead:
 		*s = PersonalScopeAnalyticsRead
 		return nil
@@ -76442,6 +76580,627 @@ type SiteAdAudiencesLeaveNoContent struct{}
 // SiteAdAudiencesTurnOffNoContent is response for SiteAdAudiencesTurnOff operation.
 type SiteAdAudiencesTurnOffNoContent struct{}
 
+// SiteAdSpendDeleteManyNoContent is response for SiteAdSpendDeleteMany operation.
+type SiteAdSpendDeleteManyNoContent struct{}
+
+// A place, an origin and an ad account of it, that holds spend of the same campaigns on the same days
+// already. Spend of two places is added up, so one spend given to both counts twice (ADR 0427).
+// Ref: #/components/schemas/SiteAdSpendElsewhere
+type SiteAdSpendElsewhere struct {
+	Origin AdSpendOrigin `json:"origin"`
+	// The ad account; null for the rows of none.
+	AccountID NilString `json:"accountId"`
+	// The first campaigns, in alphabetical order: the name of each, or its id where it has no name.
+	Campaigns []string `json:"campaigns"`
+	// How many campaigns there are beyond those.
+	MoreCampaigns int32 `json:"moreCampaigns"`
+}
+
+// GetOrigin returns the value of Origin.
+func (s *SiteAdSpendElsewhere) GetOrigin() AdSpendOrigin {
+	return s.Origin
+}
+
+// GetAccountID returns the value of AccountID.
+func (s *SiteAdSpendElsewhere) GetAccountID() NilString {
+	return s.AccountID
+}
+
+// GetCampaigns returns the value of Campaigns.
+func (s *SiteAdSpendElsewhere) GetCampaigns() []string {
+	return s.Campaigns
+}
+
+// GetMoreCampaigns returns the value of MoreCampaigns.
+func (s *SiteAdSpendElsewhere) GetMoreCampaigns() int32 {
+	return s.MoreCampaigns
+}
+
+// SetOrigin sets the value of Origin.
+func (s *SiteAdSpendElsewhere) SetOrigin(val AdSpendOrigin) {
+	s.Origin = val
+}
+
+// SetAccountID sets the value of AccountID.
+func (s *SiteAdSpendElsewhere) SetAccountID(val NilString) {
+	s.AccountID = val
+}
+
+// SetCampaigns sets the value of Campaigns.
+func (s *SiteAdSpendElsewhere) SetCampaigns(val []string) {
+	s.Campaigns = val
+}
+
+// SetMoreCampaigns sets the value of MoreCampaigns.
+func (s *SiteAdSpendElsewhere) SetMoreCampaigns(val int32) {
+	s.MoreCampaigns = val
+}
+
+// SiteAdSpendEntriesDeleteNoContent is response for SiteAdSpendEntriesDelete operation.
+type SiteAdSpendEntriesDeleteNoContent struct{}
+
+// SiteAdSpendEntriesUpdateNoContent is response for SiteAdSpendEntriesUpdate operation.
+type SiteAdSpendEntriesUpdateNoContent struct{}
+
+// What a campaign spent over a period, as a Member enters it (ADR 0427).
+// Ref: #/components/schemas/SiteAdSpendEntryInput
+type SiteAdSpendEntryInput struct {
+	CampaignName AdCampaignName `json:"campaignName"`
+	// The campaign's id at its platform, empty when the Member does not give it.
+	CampaignID AdPlatformID `json:"campaignId"`
+	FirstDay   time.Time    `json:"firstDay"`
+	// The last day of the period, which counts in it: at most 366 days.
+	LastDay  time.Time    `json:"lastDay"`
+	Currency CurrencyCode `json:"currency"`
+	// The whole amount of the period, which is spread evenly over its days.
+	Spend MoneyAmount `json:"spend"`
+}
+
+// GetCampaignName returns the value of CampaignName.
+func (s *SiteAdSpendEntryInput) GetCampaignName() AdCampaignName {
+	return s.CampaignName
+}
+
+// GetCampaignID returns the value of CampaignID.
+func (s *SiteAdSpendEntryInput) GetCampaignID() AdPlatformID {
+	return s.CampaignID
+}
+
+// GetFirstDay returns the value of FirstDay.
+func (s *SiteAdSpendEntryInput) GetFirstDay() time.Time {
+	return s.FirstDay
+}
+
+// GetLastDay returns the value of LastDay.
+func (s *SiteAdSpendEntryInput) GetLastDay() time.Time {
+	return s.LastDay
+}
+
+// GetCurrency returns the value of Currency.
+func (s *SiteAdSpendEntryInput) GetCurrency() CurrencyCode {
+	return s.Currency
+}
+
+// GetSpend returns the value of Spend.
+func (s *SiteAdSpendEntryInput) GetSpend() MoneyAmount {
+	return s.Spend
+}
+
+// SetCampaignName sets the value of CampaignName.
+func (s *SiteAdSpendEntryInput) SetCampaignName(val AdCampaignName) {
+	s.CampaignName = val
+}
+
+// SetCampaignID sets the value of CampaignID.
+func (s *SiteAdSpendEntryInput) SetCampaignID(val AdPlatformID) {
+	s.CampaignID = val
+}
+
+// SetFirstDay sets the value of FirstDay.
+func (s *SiteAdSpendEntryInput) SetFirstDay(val time.Time) {
+	s.FirstDay = val
+}
+
+// SetLastDay sets the value of LastDay.
+func (s *SiteAdSpendEntryInput) SetLastDay(val time.Time) {
+	s.LastDay = val
+}
+
+// SetCurrency sets the value of Currency.
+func (s *SiteAdSpendEntryInput) SetCurrency(val CurrencyCode) {
+	s.Currency = val
+}
+
+// SetSpend sets the value of Spend.
+func (s *SiteAdSpendEntryInput) SetSpend(val MoneyAmount) {
+	s.Spend = val
+}
+
+// What to know of an entry before it is kept.
+// Ref: #/components/schemas/SiteAdSpendEntryPreview
+type SiteAdSpendEntryPreview struct {
+	// The first places that hold spend of the campaign on days of the period already.
+	Elsewhere []SiteAdSpendElsewhere `json:"elsewhere"`
+}
+
+// GetElsewhere returns the value of Elsewhere.
+func (s *SiteAdSpendEntryPreview) GetElsewhere() []SiteAdSpendElsewhere {
+	return s.Elsewhere
+}
+
+// SetElsewhere sets the value of Elsewhere.
+func (s *SiteAdSpendEntryPreview) SetElsewhere(val []SiteAdSpendElsewhere) {
+	s.Elsewhere = val
+}
+
+// An entry of ad spend by hand (ADR 0427).
+// Ref: #/components/schemas/SiteAdSpendEntryResource
+type SiteAdSpendEntryResource struct {
+	// Unique identifier.
+	ID           EntityID `json:"id"`
+	CampaignName string   `json:"campaignName"`
+	// Empty when the Member gave none.
+	CampaignID string       `json:"campaignId"`
+	FirstDay   time.Time    `json:"firstDay"`
+	LastDay    time.Time    `json:"lastDay"`
+	Currency   CurrencyCode `json:"currency"`
+	Spend      MoneyAmount  `json:"spend"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteAdSpendEntryResource) GetID() EntityID {
+	return s.ID
+}
+
+// GetCampaignName returns the value of CampaignName.
+func (s *SiteAdSpendEntryResource) GetCampaignName() string {
+	return s.CampaignName
+}
+
+// GetCampaignID returns the value of CampaignID.
+func (s *SiteAdSpendEntryResource) GetCampaignID() string {
+	return s.CampaignID
+}
+
+// GetFirstDay returns the value of FirstDay.
+func (s *SiteAdSpendEntryResource) GetFirstDay() time.Time {
+	return s.FirstDay
+}
+
+// GetLastDay returns the value of LastDay.
+func (s *SiteAdSpendEntryResource) GetLastDay() time.Time {
+	return s.LastDay
+}
+
+// GetCurrency returns the value of Currency.
+func (s *SiteAdSpendEntryResource) GetCurrency() CurrencyCode {
+	return s.Currency
+}
+
+// GetSpend returns the value of Spend.
+func (s *SiteAdSpendEntryResource) GetSpend() MoneyAmount {
+	return s.Spend
+}
+
+// SetID sets the value of ID.
+func (s *SiteAdSpendEntryResource) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetCampaignName sets the value of CampaignName.
+func (s *SiteAdSpendEntryResource) SetCampaignName(val string) {
+	s.CampaignName = val
+}
+
+// SetCampaignID sets the value of CampaignID.
+func (s *SiteAdSpendEntryResource) SetCampaignID(val string) {
+	s.CampaignID = val
+}
+
+// SetFirstDay sets the value of FirstDay.
+func (s *SiteAdSpendEntryResource) SetFirstDay(val time.Time) {
+	s.FirstDay = val
+}
+
+// SetLastDay sets the value of LastDay.
+func (s *SiteAdSpendEntryResource) SetLastDay(val time.Time) {
+	s.LastDay = val
+}
+
+// SetCurrency sets the value of Currency.
+func (s *SiteAdSpendEntryResource) SetCurrency(val CurrencyCode) {
+	s.Currency = val
+}
+
+// SetSpend sets the value of Spend.
+func (s *SiteAdSpendEntryResource) SetSpend(val MoneyAmount) {
+	s.Spend = val
+}
+
+// What a file of ad spend holds: the rows that are right, and the ones that are not (ADR 0427).
+// Ref: #/components/schemas/SiteAdSpendFile
+type SiteAdSpendFile struct {
+	// How many rows are right.
+	RightRows int32 `json:"rightRows"`
+	// How many rows are wrong.
+	WrongRows int32 `json:"wrongRows"`
+	// The first wrong rows, in the order of the file.
+	Wrong []SiteAdSpendWrongRow `json:"wrong"`
+	// The first day of the right rows; null with none.
+	FirstDay NilDate `json:"firstDay"`
+	// The last day of the right rows; null with none.
+	LastDay NilDate `json:"lastDay"`
+	// What the right rows spent, by currency.
+	Totals []SiteAdSpendTotal `json:"totals"`
+	// The columns of the file that hold nothing of ad spend, as its header names them.
+	IgnoredColumns []string `json:"ignoredColumns"`
+	// The first places, besides a file's rows of the same account, that hold spend of the right rows'
+	// campaigns on their days already. Only the preview says it: a load gives none.
+	Elsewhere []SiteAdSpendElsewhere `json:"elsewhere"`
+}
+
+// GetRightRows returns the value of RightRows.
+func (s *SiteAdSpendFile) GetRightRows() int32 {
+	return s.RightRows
+}
+
+// GetWrongRows returns the value of WrongRows.
+func (s *SiteAdSpendFile) GetWrongRows() int32 {
+	return s.WrongRows
+}
+
+// GetWrong returns the value of Wrong.
+func (s *SiteAdSpendFile) GetWrong() []SiteAdSpendWrongRow {
+	return s.Wrong
+}
+
+// GetFirstDay returns the value of FirstDay.
+func (s *SiteAdSpendFile) GetFirstDay() NilDate {
+	return s.FirstDay
+}
+
+// GetLastDay returns the value of LastDay.
+func (s *SiteAdSpendFile) GetLastDay() NilDate {
+	return s.LastDay
+}
+
+// GetTotals returns the value of Totals.
+func (s *SiteAdSpendFile) GetTotals() []SiteAdSpendTotal {
+	return s.Totals
+}
+
+// GetIgnoredColumns returns the value of IgnoredColumns.
+func (s *SiteAdSpendFile) GetIgnoredColumns() []string {
+	return s.IgnoredColumns
+}
+
+// GetElsewhere returns the value of Elsewhere.
+func (s *SiteAdSpendFile) GetElsewhere() []SiteAdSpendElsewhere {
+	return s.Elsewhere
+}
+
+// SetRightRows sets the value of RightRows.
+func (s *SiteAdSpendFile) SetRightRows(val int32) {
+	s.RightRows = val
+}
+
+// SetWrongRows sets the value of WrongRows.
+func (s *SiteAdSpendFile) SetWrongRows(val int32) {
+	s.WrongRows = val
+}
+
+// SetWrong sets the value of Wrong.
+func (s *SiteAdSpendFile) SetWrong(val []SiteAdSpendWrongRow) {
+	s.Wrong = val
+}
+
+// SetFirstDay sets the value of FirstDay.
+func (s *SiteAdSpendFile) SetFirstDay(val NilDate) {
+	s.FirstDay = val
+}
+
+// SetLastDay sets the value of LastDay.
+func (s *SiteAdSpendFile) SetLastDay(val NilDate) {
+	s.LastDay = val
+}
+
+// SetTotals sets the value of Totals.
+func (s *SiteAdSpendFile) SetTotals(val []SiteAdSpendTotal) {
+	s.Totals = val
+}
+
+// SetIgnoredColumns sets the value of IgnoredColumns.
+func (s *SiteAdSpendFile) SetIgnoredColumns(val []string) {
+	s.IgnoredColumns = val
+}
+
+// SetElsewhere sets the value of Elsewhere.
+func (s *SiteAdSpendFile) SetElsewhere(val []SiteAdSpendElsewhere) {
+	s.Elsewhere = val
+}
+
+// Paginated response.
+type SiteAdSpendListOK struct {
+	// List of items.
+	Items []SiteAdSpendResource `json:"items"`
+	// Page number (1-based).
+	Page int32 `json:"page"`
+	// Page size.
+	PageSize int32 `json:"pageSize"`
+	// Total number of elements.
+	TotalItems int32 `json:"totalItems"`
+	// Total number of pages.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *SiteAdSpendListOK) GetItems() []SiteAdSpendResource {
+	return s.Items
+}
+
+// GetPage returns the value of Page.
+func (s *SiteAdSpendListOK) GetPage() int32 {
+	return s.Page
+}
+
+// GetPageSize returns the value of PageSize.
+func (s *SiteAdSpendListOK) GetPageSize() int32 {
+	return s.PageSize
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *SiteAdSpendListOK) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *SiteAdSpendListOK) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *SiteAdSpendListOK) SetItems(val []SiteAdSpendResource) {
+	s.Items = val
+}
+
+// SetPage sets the value of Page.
+func (s *SiteAdSpendListOK) SetPage(val int32) {
+	s.Page = val
+}
+
+// SetPageSize sets the value of PageSize.
+func (s *SiteAdSpendListOK) SetPageSize(val int32) {
+	s.PageSize = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *SiteAdSpendListOK) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *SiteAdSpendListOK) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+type SiteAdSpendLoadFileReq struct {
+	Data io.Reader
+}
+
+// Read reads data from the Data reader.
+//
+// Kept to satisfy the io.Reader interface.
+func (s SiteAdSpendLoadFileReq) Read(p []byte) (n int, err error) {
+	if s.Data == nil {
+		return 0, io.EOF
+	}
+	return s.Data.Read(p)
+}
+
+type SiteAdSpendPreviewFileReq struct {
+	Data io.Reader
+}
+
+// Read reads data from the Data reader.
+//
+// Kept to satisfy the io.Reader interface.
+func (s SiteAdSpendPreviewFileReq) Read(p []byte) (n int, err error) {
+	if s.Data == nil {
+		return 0, io.EOF
+	}
+	return s.Data.Read(p)
+}
+
+// What one campaign spent on one day, as one origin gave it (ADR 0427).
+// Ref: #/components/schemas/SiteAdSpendResource
+type SiteAdSpendResource struct {
+	// Unique identifier.
+	ID     EntityID      `json:"id"`
+	Origin AdSpendOrigin `json:"origin"`
+	// The ad account; null when the origin named none.
+	AccountID NilString `json:"accountId"`
+	// The campaign's id at its platform; null when the origin gave only the name.
+	CampaignID NilString `json:"campaignId"`
+	// The campaign's name; null when the origin gave only the id.
+	CampaignName NilString `json:"campaignName"`
+	// The day, in the ad account's own time zone.
+	Day      time.Time    `json:"day"`
+	Currency CurrencyCode `json:"currency"`
+	Spend    MoneyAmount  `json:"spend"`
+	// Null when unknown.
+	Impressions NilInt64 `json:"impressions"`
+	// Null when unknown.
+	Clicks NilInt64 `json:"clicks"`
+	// The entry by hand the row is a day of; null on a row of any other origin.
+	EntryID NilEntityID `json:"entryId"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteAdSpendResource) GetID() EntityID {
+	return s.ID
+}
+
+// GetOrigin returns the value of Origin.
+func (s *SiteAdSpendResource) GetOrigin() AdSpendOrigin {
+	return s.Origin
+}
+
+// GetAccountID returns the value of AccountID.
+func (s *SiteAdSpendResource) GetAccountID() NilString {
+	return s.AccountID
+}
+
+// GetCampaignID returns the value of CampaignID.
+func (s *SiteAdSpendResource) GetCampaignID() NilString {
+	return s.CampaignID
+}
+
+// GetCampaignName returns the value of CampaignName.
+func (s *SiteAdSpendResource) GetCampaignName() NilString {
+	return s.CampaignName
+}
+
+// GetDay returns the value of Day.
+func (s *SiteAdSpendResource) GetDay() time.Time {
+	return s.Day
+}
+
+// GetCurrency returns the value of Currency.
+func (s *SiteAdSpendResource) GetCurrency() CurrencyCode {
+	return s.Currency
+}
+
+// GetSpend returns the value of Spend.
+func (s *SiteAdSpendResource) GetSpend() MoneyAmount {
+	return s.Spend
+}
+
+// GetImpressions returns the value of Impressions.
+func (s *SiteAdSpendResource) GetImpressions() NilInt64 {
+	return s.Impressions
+}
+
+// GetClicks returns the value of Clicks.
+func (s *SiteAdSpendResource) GetClicks() NilInt64 {
+	return s.Clicks
+}
+
+// GetEntryID returns the value of EntryID.
+func (s *SiteAdSpendResource) GetEntryID() NilEntityID {
+	return s.EntryID
+}
+
+// SetID sets the value of ID.
+func (s *SiteAdSpendResource) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetOrigin sets the value of Origin.
+func (s *SiteAdSpendResource) SetOrigin(val AdSpendOrigin) {
+	s.Origin = val
+}
+
+// SetAccountID sets the value of AccountID.
+func (s *SiteAdSpendResource) SetAccountID(val NilString) {
+	s.AccountID = val
+}
+
+// SetCampaignID sets the value of CampaignID.
+func (s *SiteAdSpendResource) SetCampaignID(val NilString) {
+	s.CampaignID = val
+}
+
+// SetCampaignName sets the value of CampaignName.
+func (s *SiteAdSpendResource) SetCampaignName(val NilString) {
+	s.CampaignName = val
+}
+
+// SetDay sets the value of Day.
+func (s *SiteAdSpendResource) SetDay(val time.Time) {
+	s.Day = val
+}
+
+// SetCurrency sets the value of Currency.
+func (s *SiteAdSpendResource) SetCurrency(val CurrencyCode) {
+	s.Currency = val
+}
+
+// SetSpend sets the value of Spend.
+func (s *SiteAdSpendResource) SetSpend(val MoneyAmount) {
+	s.Spend = val
+}
+
+// SetImpressions sets the value of Impressions.
+func (s *SiteAdSpendResource) SetImpressions(val NilInt64) {
+	s.Impressions = val
+}
+
+// SetClicks sets the value of Clicks.
+func (s *SiteAdSpendResource) SetClicks(val NilInt64) {
+	s.Clicks = val
+}
+
+// SetEntryID sets the value of EntryID.
+func (s *SiteAdSpendResource) SetEntryID(val NilEntityID) {
+	s.EntryID = val
+}
+
+// What the right rows of a file spent in one currency.
+// Ref: #/components/schemas/SiteAdSpendTotal
+type SiteAdSpendTotal struct {
+	Currency CurrencyCode `json:"currency"`
+	Spend    MoneyAmount  `json:"spend"`
+}
+
+// GetCurrency returns the value of Currency.
+func (s *SiteAdSpendTotal) GetCurrency() CurrencyCode {
+	return s.Currency
+}
+
+// GetSpend returns the value of Spend.
+func (s *SiteAdSpendTotal) GetSpend() MoneyAmount {
+	return s.Spend
+}
+
+// SetCurrency sets the value of Currency.
+func (s *SiteAdSpendTotal) SetCurrency(val CurrencyCode) {
+	s.Currency = val
+}
+
+// SetSpend sets the value of Spend.
+func (s *SiteAdSpendTotal) SetSpend(val MoneyAmount) {
+	s.Spend = val
+}
+
+// A row of a file of ad spend that is not kept, and why.
+// Ref: #/components/schemas/SiteAdSpendWrongRow
+type SiteAdSpendWrongRow struct {
+	// The line of the file, its header the first.
+	Line int32 `json:"line"`
+	// Why the row is refused, in the console's language.
+	Reason string `json:"reason"`
+}
+
+// GetLine returns the value of Line.
+func (s *SiteAdSpendWrongRow) GetLine() int32 {
+	return s.Line
+}
+
+// GetReason returns the value of Reason.
+func (s *SiteAdSpendWrongRow) GetReason() string {
+	return s.Reason
+}
+
+// SetLine sets the value of Line.
+func (s *SiteAdSpendWrongRow) SetLine(val int32) {
+	s.Line = val
+}
+
+// SetReason sets the value of Reason.
+func (s *SiteAdSpendWrongRow) SetReason(val string) {
+	s.Reason = val
+}
+
 // Request body for adding a Join domain.
 // Ref: #/components/schemas/SiteAddJoinDomainInput
 type SiteAddJoinDomainInput struct {
@@ -86813,6 +87572,22 @@ func (s *SiteCreateWorkspaceInput) SetOrganizationName(val OptName) {
 	s.OrganizationName = val
 }
 
+// The ID of the entry made in the console.
+// Ref: #/components/schemas/SiteCreatedAdSpendEntry
+type SiteCreatedAdSpendEntry struct {
+	ID EntityID `json:"id"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteCreatedAdSpendEntry) GetID() EntityID {
+	return s.ID
+}
+
+// SetID sets the value of ID.
+func (s *SiteCreatedAdSpendEntry) SetID(val EntityID) {
+	s.ID = val
+}
+
 // A created contact, with what of its email address is worth a look.
 // Ref: #/components/schemas/SiteCreatedContact
 type SiteCreatedContact struct {
@@ -87418,6 +88193,22 @@ func (s *SiteDataSourceSummary) SetCanViewLiveEvents(val bool) {
 // SetConnectionActivity sets the value of ConnectionActivity.
 func (s *SiteDataSourceSummary) SetConnectionActivity(val []SiteConnectionActivity) {
 	s.ConnectionActivity = val
+}
+
+// The rows of ad spend to delete, a page of the list at most.
+// Ref: #/components/schemas/SiteDeleteAdSpendInput
+type SiteDeleteAdSpendInput struct {
+	Ids []EntityID `json:"ids"`
+}
+
+// GetIds returns the value of Ids.
+func (s *SiteDeleteAdSpendInput) GetIds() []EntityID {
+	return s.Ids
+}
+
+// SetIds sets the value of Ids.
+func (s *SiteDeleteAdSpendInput) SetIds(val []EntityID) {
+	s.Ids = val
 }
 
 // A Workspace in its deletion window, as an Owner of it sees it (ADR 0043): frozen and hidden,

@@ -17,6 +17,7 @@ export default defineConfig({
       'pageConcepts.*',
       'adAudiences.explanation.*',
       'adAudiences.status.*',
+      'adSpend.origins.*',
       'analytics.range.*',
       'attention.kinds.*',
       'auditActions.*',

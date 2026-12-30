@@ -8,6 +8,8 @@ type Scope string
 
 // The values of the contract's ApiTokenScope enum, in its order.
 const (
+	ScopeAdSpendRead           Scope = "ad_spend:read"
+	ScopeAdSpendWrite          Scope = "ad_spend:write"
 	ScopeAnalyticsRead         Scope = "analytics:read"
 	ScopeAttentionRead         Scope = "attention:read"
 	ScopeContactsRead          Scope = "contacts:read"
@@ -59,6 +61,8 @@ const (
 
 // Scopes is the whole vocabulary: a token is minted with scopes from it only.
 var Scopes = []Scope{
+	ScopeAdSpendRead,
+	ScopeAdSpendWrite,
 	ScopeAnalyticsRead,
 	ScopeAttentionRead,
 	ScopeContactsRead,

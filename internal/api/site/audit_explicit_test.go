@@ -241,6 +241,22 @@ func eraseSegmentAndSelection(t *testing.T, env *testhelper.TestEnv) {
 	env.PerformEnqueuedJobs(t, bulkerasure.RunArgs{})
 }
 
+// importContactsAndAdSpend walks the import of Contacts, the import of ad spend and the deletion of a
+// row of it.
+func importContactsAndAdSpend(t *testing.T, env *testhelper.TestEnv, owner *siteapi.Client) {
+	t.Helper()
+	// test writes: the contact import is one of the explicit audit paths the test walks
+	_, err := env.ExternalAnchor(t).ContactsBatchUpsert(t.Context(), &externalapi.UpsertContactsInput{
+		Contacts: []externalapi.UpsertContactInput{{Email: externalapi.NewOptNilEmailAddress("explicit.import@example.org")}}}, externalapi.ContactsBatchUpsertParams{})
+	require.NoError(t, err)
+
+	loadSpend(t, env.SiteActor(t, fixtures.InitechOwnerOlgaEmail), "day,campaign,currency,spend\n2026-03-01,Brand,USD,1\n",
+		siteapi.ContactImportDateFormatYyyyMinusMmMinusDd, siteapi.ContactImportDecimalSeparatorPoint)
+	// test writes: the deletion of ad spend is one of the explicit audit paths the test walks
+	require.NoError(t, owner.SiteAdSpendDeleteMany(t.Context(), &siteapi.SiteDeleteAdSpendInput{Ids: []siteapi.EntityID{idStr(fixtures.AdSpendOfAFileID)}},
+		siteapi.SiteAdSpendDeleteManyParams{WorkspaceID: idStr(fixtures.AcmeID)}))
+}
+
 // Every explicit path is driven here, and the actions that reached the log are exactly
 // events.ExplicitAuditActions.
 func TestExplicitAuditPathsAreAllListed(t *testing.T) {
@@ -335,10 +351,7 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 		siteapi.SiteWorkspacesUpdateControlGroupParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 
-	// test writes: the contact import is one of the explicit audit paths the test walks
-	_, err = env.ExternalAnchor(t).ContactsBatchUpsert(ctx, &externalapi.UpsertContactsInput{ // contact.import
-		Contacts: []externalapi.UpsertContactInput{{Email: externalapi.NewOptNilEmailAddress("explicit.import@example.org")}}}, externalapi.ContactsBatchUpsertParams{})
-	require.NoError(t, err)
+	importContactsAndAdSpend(t, env, owner) // contact.import, ad_spend.import, ad_spend.delete
 
 	_, err = owner.SiteContactDataExportsCreate(ctx, siteapi.SiteContactDataExportsCreateParams{ // contact.export
 		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ContactID: testhelper.EID[siteapi.EntityID](fixtures.ContactExportSubjectID)})

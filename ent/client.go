@@ -16,6 +16,8 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/ent/adaudience"
+	"github.com/getsphericon/sphericon/ent/adspend"
+	"github.com/getsphericon/sphericon/ent/adspendentry"
 	"github.com/getsphericon/sphericon/ent/analyticsremoval"
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/attentionbaseline"
@@ -187,6 +189,10 @@ type Client struct {
 	APIToken *APITokenClient
 	// AdAudience is the client for interacting with the AdAudience builders.
 	AdAudience *AdAudienceClient
+	// AdSpend is the client for interacting with the AdSpend builders.
+	AdSpend *AdSpendClient
+	// AdSpendEntry is the client for interacting with the AdSpendEntry builders.
+	AdSpendEntry *AdSpendEntryClient
 	// AnalyticsRemoval is the client for interacting with the AnalyticsRemoval builders.
 	AnalyticsRemoval *AnalyticsRemovalClient
 	// AttentionBaseline is the client for interacting with the AttentionBaseline builders.
@@ -514,6 +520,8 @@ func (c *Client) init() {
 	c.Schema = migrate.NewSchema(c.driver)
 	c.APIToken = NewAPITokenClient(c.config)
 	c.AdAudience = NewAdAudienceClient(c.config)
+	c.AdSpend = NewAdSpendClient(c.config)
+	c.AdSpendEntry = NewAdSpendEntryClient(c.config)
 	c.AnalyticsRemoval = NewAnalyticsRemovalClient(c.config)
 	c.AttentionBaseline = NewAttentionBaselineClient(c.config)
 	c.AttentionItem = NewAttentionItemClient(c.config)
@@ -765,6 +773,8 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		config:                        cfg,
 		APIToken:                      NewAPITokenClient(cfg),
 		AdAudience:                    NewAdAudienceClient(cfg),
+		AdSpend:                       NewAdSpendClient(cfg),
+		AdSpendEntry:                  NewAdSpendEntryClient(cfg),
 		AnalyticsRemoval:              NewAnalyticsRemovalClient(cfg),
 		AttentionBaseline:             NewAttentionBaselineClient(cfg),
 		AttentionItem:                 NewAttentionItemClient(cfg),
@@ -943,6 +953,8 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		config:                        cfg,
 		APIToken:                      NewAPITokenClient(cfg),
 		AdAudience:                    NewAdAudienceClient(cfg),
+		AdSpend:                       NewAdSpendClient(cfg),
+		AdSpendEntry:                  NewAdSpendEntryClient(cfg),
 		AnalyticsRemoval:              NewAnalyticsRemovalClient(cfg),
 		AttentionBaseline:             NewAttentionBaselineClient(cfg),
 		AttentionItem:                 NewAttentionItemClient(cfg),
@@ -1129,18 +1141,19 @@ func (c *Client) Close() error {
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
-		c.APIToken, c.AdAudience, c.AnalyticsRemoval, c.AttentionBaseline,
-		c.AttentionItem, c.AuditEntry, c.AuthAttempt, c.Automation, c.AutomationAuthor,
-		c.AutomationOccurrenceCursor, c.AutomationRun, c.AutomationSkippedEntry,
-		c.AutomationStepRecord, c.AutomationVersion, c.Binding, c.BootstrapSpend,
-		c.BrandKit, c.Broadcast, c.BroadcastAuthor, c.BroadcastRecipient,
-		c.BroadcastVariant, c.BusinessEventDelivery, c.CapturedMessage, c.Confirmation,
-		c.Connection, c.ConnectionImportStream, c.ConnectionLimiter,
-		c.ConnectionProviderState, c.ConnectionSyncRun, c.ConnectionSystemState,
-		c.ConnectionTopicSubscription, c.ConsentRecord, c.ConsentStamp, c.Contact,
-		c.ContactDate, c.ContactImport, c.ContactImportChunk, c.ContactImportReportRow,
-		c.ContactTag, c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap,
-		c.DownloadLink, c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
+		c.APIToken, c.AdAudience, c.AdSpend, c.AdSpendEntry, c.AnalyticsRemoval,
+		c.AttentionBaseline, c.AttentionItem, c.AuditEntry, c.AuthAttempt,
+		c.Automation, c.AutomationAuthor, c.AutomationOccurrenceCursor,
+		c.AutomationRun, c.AutomationSkippedEntry, c.AutomationStepRecord,
+		c.AutomationVersion, c.Binding, c.BootstrapSpend, c.BrandKit, c.Broadcast,
+		c.BroadcastAuthor, c.BroadcastRecipient, c.BroadcastVariant,
+		c.BusinessEventDelivery, c.CapturedMessage, c.Confirmation, c.Connection,
+		c.ConnectionImportStream, c.ConnectionLimiter, c.ConnectionProviderState,
+		c.ConnectionSyncRun, c.ConnectionSystemState, c.ConnectionTopicSubscription,
+		c.ConsentRecord, c.ConsentStamp, c.Contact, c.ContactDate, c.ContactImport,
+		c.ContactImportChunk, c.ContactImportReportRow, c.ContactTag,
+		c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap, c.DownloadLink,
+		c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
 		c.EmailTemplateTransactionalUse, c.EngagementTrackingConsent, c.Event,
 		c.EventJournalEntry, c.EventReceipt, c.EventSource, c.EventSourceIdentify,
 		c.EventSourceInput, c.EventSourceKey, c.FrequencyCap, c.FrequencyCount,
@@ -1179,18 +1192,19 @@ func (c *Client) Use(hooks ...Hook) {
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
-		c.APIToken, c.AdAudience, c.AnalyticsRemoval, c.AttentionBaseline,
-		c.AttentionItem, c.AuditEntry, c.AuthAttempt, c.Automation, c.AutomationAuthor,
-		c.AutomationOccurrenceCursor, c.AutomationRun, c.AutomationSkippedEntry,
-		c.AutomationStepRecord, c.AutomationVersion, c.Binding, c.BootstrapSpend,
-		c.BrandKit, c.Broadcast, c.BroadcastAuthor, c.BroadcastRecipient,
-		c.BroadcastVariant, c.BusinessEventDelivery, c.CapturedMessage, c.Confirmation,
-		c.Connection, c.ConnectionImportStream, c.ConnectionLimiter,
-		c.ConnectionProviderState, c.ConnectionSyncRun, c.ConnectionSystemState,
-		c.ConnectionTopicSubscription, c.ConsentRecord, c.ConsentStamp, c.Contact,
-		c.ContactDate, c.ContactImport, c.ContactImportChunk, c.ContactImportReportRow,
-		c.ContactTag, c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap,
-		c.DownloadLink, c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
+		c.APIToken, c.AdAudience, c.AdSpend, c.AdSpendEntry, c.AnalyticsRemoval,
+		c.AttentionBaseline, c.AttentionItem, c.AuditEntry, c.AuthAttempt,
+		c.Automation, c.AutomationAuthor, c.AutomationOccurrenceCursor,
+		c.AutomationRun, c.AutomationSkippedEntry, c.AutomationStepRecord,
+		c.AutomationVersion, c.Binding, c.BootstrapSpend, c.BrandKit, c.Broadcast,
+		c.BroadcastAuthor, c.BroadcastRecipient, c.BroadcastVariant,
+		c.BusinessEventDelivery, c.CapturedMessage, c.Confirmation, c.Connection,
+		c.ConnectionImportStream, c.ConnectionLimiter, c.ConnectionProviderState,
+		c.ConnectionSyncRun, c.ConnectionSystemState, c.ConnectionTopicSubscription,
+		c.ConsentRecord, c.ConsentStamp, c.Contact, c.ContactDate, c.ContactImport,
+		c.ContactImportChunk, c.ContactImportReportRow, c.ContactTag,
+		c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap, c.DownloadLink,
+		c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
 		c.EmailTemplateTransactionalUse, c.EngagementTrackingConsent, c.Event,
 		c.EventJournalEntry, c.EventReceipt, c.EventSource, c.EventSourceIdentify,
 		c.EventSourceInput, c.EventSourceKey, c.FrequencyCap, c.FrequencyCount,
@@ -1232,6 +1246,10 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.APIToken.mutate(ctx, m)
 	case *AdAudienceMutation:
 		return c.AdAudience.mutate(ctx, m)
+	case *AdSpendMutation:
+		return c.AdSpend.mutate(ctx, m)
+	case *AdSpendEntryMutation:
+		return c.AdSpendEntry.mutate(ctx, m)
 	case *AnalyticsRemovalMutation:
 		return c.AnalyticsRemoval.mutate(ctx, m)
 	case *AttentionBaselineMutation:
@@ -1990,6 +2008,336 @@ func (c *AdAudienceClient) mutate(ctx context.Context, m *AdAudienceMutation) (V
 		return (&AdAudienceDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown AdAudience mutation op: %q", m.Op())
+	}
+}
+
+// AdSpendClient is a client for the AdSpend schema.
+type AdSpendClient struct {
+	config
+}
+
+// NewAdSpendClient returns a client for the AdSpend from the given config.
+func NewAdSpendClient(c config) *AdSpendClient {
+	return &AdSpendClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `adspend.Hooks(f(g(h())))`.
+func (c *AdSpendClient) Use(hooks ...Hook) {
+	c.hooks.AdSpend = append(c.hooks.AdSpend, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `adspend.Intercept(f(g(h())))`.
+func (c *AdSpendClient) Intercept(interceptors ...Interceptor) {
+	c.inters.AdSpend = append(c.inters.AdSpend, interceptors...)
+}
+
+// Create returns a builder for creating a AdSpend entity.
+func (c *AdSpendClient) Create() *AdSpendCreate {
+	mutation := newAdSpendMutation(c.config, OpCreate)
+	return &AdSpendCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of AdSpend entities.
+func (c *AdSpendClient) CreateBulk(builders ...*AdSpendCreate) *AdSpendCreateBulk {
+	return &AdSpendCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *AdSpendClient) MapCreateBulk(slice any, setFunc func(*AdSpendCreate, int)) *AdSpendCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &AdSpendCreateBulk{err: fmt.Errorf("calling to AdSpendClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*AdSpendCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &AdSpendCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for AdSpend.
+func (c *AdSpendClient) Update() *AdSpendUpdate {
+	mutation := newAdSpendMutation(c.config, OpUpdate)
+	return &AdSpendUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *AdSpendClient) UpdateOne(_m *AdSpend) *AdSpendUpdateOne {
+	mutation := newAdSpendMutation(c.config, OpUpdateOne, withAdSpend(_m))
+	return &AdSpendUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *AdSpendClient) UpdateOneID(id int64) *AdSpendUpdateOne {
+	mutation := newAdSpendMutation(c.config, OpUpdateOne, withAdSpendID(id))
+	return &AdSpendUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for AdSpend.
+func (c *AdSpendClient) Delete() *AdSpendDelete {
+	mutation := newAdSpendMutation(c.config, OpDelete)
+	return &AdSpendDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *AdSpendClient) DeleteOne(_m *AdSpend) *AdSpendDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *AdSpendClient) DeleteOneID(id int64) *AdSpendDeleteOne {
+	builder := c.Delete().Where(adspend.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &AdSpendDeleteOne{builder}
+}
+
+// Query returns a query builder for AdSpend.
+func (c *AdSpendClient) Query() *AdSpendQuery {
+	return &AdSpendQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeAdSpend},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a AdSpend entity by its id.
+func (c *AdSpendClient) Get(ctx context.Context, id int64) (*AdSpend, error) {
+	return c.Query().Where(adspend.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *AdSpendClient) GetX(ctx context.Context, id int64) *AdSpend {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a AdSpend.
+func (c *AdSpendClient) QueryWorkspace(_m *AdSpend) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(adspend.Table, adspend.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, adspend.WorkspaceTable, adspend.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryEntry queries the entry edge of a AdSpend.
+func (c *AdSpendClient) QueryEntry(_m *AdSpend) *AdSpendEntryQuery {
+	query := (&AdSpendEntryClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(adspend.Table, adspend.FieldID, id),
+			sqlgraph.To(adspendentry.Table, adspendentry.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, adspend.EntryTable, adspend.EntryColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *AdSpendClient) Hooks() []Hook {
+	return c.hooks.AdSpend
+}
+
+// Interceptors returns the client interceptors.
+func (c *AdSpendClient) Interceptors() []Interceptor {
+	return c.inters.AdSpend
+}
+
+func (c *AdSpendClient) mutate(ctx context.Context, m *AdSpendMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&AdSpendCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&AdSpendUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&AdSpendUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&AdSpendDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown AdSpend mutation op: %q", m.Op())
+	}
+}
+
+// AdSpendEntryClient is a client for the AdSpendEntry schema.
+type AdSpendEntryClient struct {
+	config
+}
+
+// NewAdSpendEntryClient returns a client for the AdSpendEntry from the given config.
+func NewAdSpendEntryClient(c config) *AdSpendEntryClient {
+	return &AdSpendEntryClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `adspendentry.Hooks(f(g(h())))`.
+func (c *AdSpendEntryClient) Use(hooks ...Hook) {
+	c.hooks.AdSpendEntry = append(c.hooks.AdSpendEntry, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `adspendentry.Intercept(f(g(h())))`.
+func (c *AdSpendEntryClient) Intercept(interceptors ...Interceptor) {
+	c.inters.AdSpendEntry = append(c.inters.AdSpendEntry, interceptors...)
+}
+
+// Create returns a builder for creating a AdSpendEntry entity.
+func (c *AdSpendEntryClient) Create() *AdSpendEntryCreate {
+	mutation := newAdSpendEntryMutation(c.config, OpCreate)
+	return &AdSpendEntryCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of AdSpendEntry entities.
+func (c *AdSpendEntryClient) CreateBulk(builders ...*AdSpendEntryCreate) *AdSpendEntryCreateBulk {
+	return &AdSpendEntryCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *AdSpendEntryClient) MapCreateBulk(slice any, setFunc func(*AdSpendEntryCreate, int)) *AdSpendEntryCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &AdSpendEntryCreateBulk{err: fmt.Errorf("calling to AdSpendEntryClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*AdSpendEntryCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &AdSpendEntryCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for AdSpendEntry.
+func (c *AdSpendEntryClient) Update() *AdSpendEntryUpdate {
+	mutation := newAdSpendEntryMutation(c.config, OpUpdate)
+	return &AdSpendEntryUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *AdSpendEntryClient) UpdateOne(_m *AdSpendEntry) *AdSpendEntryUpdateOne {
+	mutation := newAdSpendEntryMutation(c.config, OpUpdateOne, withAdSpendEntry(_m))
+	return &AdSpendEntryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *AdSpendEntryClient) UpdateOneID(id int64) *AdSpendEntryUpdateOne {
+	mutation := newAdSpendEntryMutation(c.config, OpUpdateOne, withAdSpendEntryID(id))
+	return &AdSpendEntryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for AdSpendEntry.
+func (c *AdSpendEntryClient) Delete() *AdSpendEntryDelete {
+	mutation := newAdSpendEntryMutation(c.config, OpDelete)
+	return &AdSpendEntryDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *AdSpendEntryClient) DeleteOne(_m *AdSpendEntry) *AdSpendEntryDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *AdSpendEntryClient) DeleteOneID(id int64) *AdSpendEntryDeleteOne {
+	builder := c.Delete().Where(adspendentry.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &AdSpendEntryDeleteOne{builder}
+}
+
+// Query returns a query builder for AdSpendEntry.
+func (c *AdSpendEntryClient) Query() *AdSpendEntryQuery {
+	return &AdSpendEntryQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeAdSpendEntry},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a AdSpendEntry entity by its id.
+func (c *AdSpendEntryClient) Get(ctx context.Context, id int64) (*AdSpendEntry, error) {
+	return c.Query().Where(adspendentry.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *AdSpendEntryClient) GetX(ctx context.Context, id int64) *AdSpendEntry {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a AdSpendEntry.
+func (c *AdSpendEntryClient) QueryWorkspace(_m *AdSpendEntry) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(adspendentry.Table, adspendentry.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, adspendentry.WorkspaceTable, adspendentry.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryRows queries the rows edge of a AdSpendEntry.
+func (c *AdSpendEntryClient) QueryRows(_m *AdSpendEntry) *AdSpendQuery {
+	query := (&AdSpendClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(adspendentry.Table, adspendentry.FieldID, id),
+			sqlgraph.To(adspend.Table, adspend.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, adspendentry.RowsTable, adspendentry.RowsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *AdSpendEntryClient) Hooks() []Hook {
+	return c.hooks.AdSpendEntry
+}
+
+// Interceptors returns the client interceptors.
+func (c *AdSpendEntryClient) Interceptors() []Interceptor {
+	return c.inters.AdSpendEntry
+}
+
+func (c *AdSpendEntryClient) mutate(ctx context.Context, m *AdSpendEntryMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&AdSpendEntryCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&AdSpendEntryUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&AdSpendEntryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&AdSpendEntryDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown AdSpendEntry mutation op: %q", m.Op())
 	}
 }
 
@@ -30755,6 +31103,38 @@ func (c *WorkspaceClient) QueryAdAudiences(_m *Workspace) *AdAudienceQuery {
 	return query
 }
 
+// QueryAdSpend queries the ad_spend edge of a Workspace.
+func (c *WorkspaceClient) QueryAdSpend(_m *Workspace) *AdSpendQuery {
+	query := (&AdSpendClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(adspend.Table, adspend.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.AdSpendTable, workspace.AdSpendColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryAdSpendEntries queries the ad_spend_entries edge of a Workspace.
+func (c *WorkspaceClient) QueryAdSpendEntries(_m *Workspace) *AdSpendEntryQuery {
+	query := (&AdSpendEntryClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(adspendentry.Table, adspendentry.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.AdSpendEntriesTable, workspace.AdSpendEntriesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryWarehouseFeeds queries the warehouse_feeds edge of a Workspace.
 func (c *WorkspaceClient) QueryWarehouseFeeds(_m *Workspace) *WarehouseFeedQuery {
 	query := (&WarehouseFeedClient{config: c.config}).Query()
@@ -31257,13 +31637,13 @@ func (c *WorkspaceStandingClient) mutate(ctx context.Context, m *WorkspaceStandi
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		APIToken, AdAudience, AnalyticsRemoval, AttentionBaseline, AttentionItem,
-		AuditEntry, AuthAttempt, Automation, AutomationAuthor,
-		AutomationOccurrenceCursor, AutomationRun, AutomationSkippedEntry,
-		AutomationStepRecord, AutomationVersion, Binding, BootstrapSpend, BrandKit,
-		Broadcast, BroadcastAuthor, BroadcastRecipient, BroadcastVariant,
-		BusinessEventDelivery, CapturedMessage, Confirmation, Connection,
-		ConnectionImportStream, ConnectionLimiter, ConnectionProviderState,
+		APIToken, AdAudience, AdSpend, AdSpendEntry, AnalyticsRemoval,
+		AttentionBaseline, AttentionItem, AuditEntry, AuthAttempt, Automation,
+		AutomationAuthor, AutomationOccurrenceCursor, AutomationRun,
+		AutomationSkippedEntry, AutomationStepRecord, AutomationVersion, Binding,
+		BootstrapSpend, BrandKit, Broadcast, BroadcastAuthor, BroadcastRecipient,
+		BroadcastVariant, BusinessEventDelivery, CapturedMessage, Confirmation,
+		Connection, ConnectionImportStream, ConnectionLimiter, ConnectionProviderState,
 		ConnectionSyncRun, ConnectionSystemState, ConnectionTopicSubscription,
 		ConsentRecord, ConsentStamp, Contact, ContactDate, ContactImport,
 		ContactImportChunk, ContactImportReportRow, ContactTag, ControlGroupPeriod,
@@ -31296,13 +31676,13 @@ type (
 		WhatsAppUserKey, Workspace, WorkspaceResult, WorkspaceStanding []ent.Hook
 	}
 	inters struct {
-		APIToken, AdAudience, AnalyticsRemoval, AttentionBaseline, AttentionItem,
-		AuditEntry, AuthAttempt, Automation, AutomationAuthor,
-		AutomationOccurrenceCursor, AutomationRun, AutomationSkippedEntry,
-		AutomationStepRecord, AutomationVersion, Binding, BootstrapSpend, BrandKit,
-		Broadcast, BroadcastAuthor, BroadcastRecipient, BroadcastVariant,
-		BusinessEventDelivery, CapturedMessage, Confirmation, Connection,
-		ConnectionImportStream, ConnectionLimiter, ConnectionProviderState,
+		APIToken, AdAudience, AdSpend, AdSpendEntry, AnalyticsRemoval,
+		AttentionBaseline, AttentionItem, AuditEntry, AuthAttempt, Automation,
+		AutomationAuthor, AutomationOccurrenceCursor, AutomationRun,
+		AutomationSkippedEntry, AutomationStepRecord, AutomationVersion, Binding,
+		BootstrapSpend, BrandKit, Broadcast, BroadcastAuthor, BroadcastRecipient,
+		BroadcastVariant, BusinessEventDelivery, CapturedMessage, Confirmation,
+		Connection, ConnectionImportStream, ConnectionLimiter, ConnectionProviderState,
 		ConnectionSyncRun, ConnectionSystemState, ConnectionTopicSubscription,
 		ConsentRecord, ConsentStamp, Contact, ContactDate, ContactImport,
 		ContactImportChunk, ContactImportReportRow, ContactTag, ControlGroupPeriod,

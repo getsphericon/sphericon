@@ -50,6 +50,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
 	"github.com/getsphericon/sphericon/internal/domain/sending/adaudiences"
+	"github.com/getsphericon/sphericon/internal/domain/sending/adspend"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -75,6 +76,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	"github.com/getsphericon/sphericon/internal/usecase/userdeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
+	"github.com/getsphericon/sphericon/internal/vocabulary/adspendorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -929,6 +931,20 @@ type Inputs interface {
 	// The session a link is followed in is the request's, which the handler sets.
 	// goverter:ignore Session
 	ContactImportReport(source siteapi.SiteContactImportsReportParams) contactimports.ReportInput
+	// goverter:map Origin Origins
+	// goverter:ignore From To
+	AdSpendListFilter(source siteapi.SiteAdSpendListParams) adspend.ListFilter
+	// goverter:enum:transform value
+	AdSpendOriginIn(source siteapi.AdSpendOrigin) adspendorigin.Origin
+	// goverter:map Spend | adSpendAmountIn
+	// goverter:map FirstDay | adSpendDayIn
+	// goverter:map LastDay | adSpendDayIn
+	AdSpendEntry(source *siteapi.SiteAdSpendEntryInput) adspend.EntryInput
+	// The file is the request's body, which the handler sets.
+	// goverter:ignore File
+	AdSpendFilePreview(source siteapi.SiteAdSpendPreviewFileParams) adspend.FileInput
+	// goverter:ignore File
+	AdSpendFileLoad(source siteapi.SiteAdSpendLoadFileParams) adspend.FileInput
 	// goverter:enum:transform value
 	ContactImportDateFormatIn(source siteapi.ContactImportDateFormat) csvimport.DateFormat
 	// goverter:enum:transform value
@@ -1030,6 +1046,12 @@ func stringPtrIn(o siteapi.OptString) *string                         { return o
 
 // contactSearchIn is the search a list of a Segment's Contacts is narrowed to.
 func contactSearchIn(o siteapi.OptString) contacts.Filter { return contacts.Filter{Search: o.Or("")} }
+
+// adSpendDayIn is a calendar day, midnight UTC of it as it was decoded.
+func adSpendDayIn(t time.Time) time.Time { return t }
+
+// adSpendAmountIn is an amount as it was written: the module reads it in its currency.
+func adSpendAmountIn(a siteapi.MoneyAmount) json.Number { return json.Number(a) }
 
 func entityKeyPtrIn(id siteapi.EntityID) *int64 {
 	key := convert.Key(id)

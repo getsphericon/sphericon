@@ -494,10 +494,12 @@ type fileBody struct {
 }
 
 // fileBodies are the /ui operations whose body is a file, by the contract's operation name: the
-// upload of a CSV import's file (ADR 0138) and of a picture to a Workspace's image library (ADR
-// 0078). Each has its own cap and a timeout that fits it (Timeouts).
+// upload of a CSV import's file (ADR 0138), of a file of ad spend (ADR 0427) and of a picture to a
+// Workspace's image library (ADR 0078). Each has its own cap and a timeout that fits it (Timeouts).
 var fileBodies = map[siteapi.OperationName]fileBody{
 	siteapi.SiteContactImportsCreateOperation: {limit: func(l config.BodyLimits) int64 { return l.CSVImport }},
+	siteapi.SiteAdSpendPreviewFileOperation:   {limit: func(l config.BodyLimits) int64 { return l.CSVImport }},
+	siteapi.SiteAdSpendLoadFileOperation:      {limit: func(l config.BodyLimits) int64 { return l.CSVImport }},
 	siteapi.SiteImagesCreateOperation:         {limit: func(l config.BodyLimits) int64 { return l.Image }},
 }
 

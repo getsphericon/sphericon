@@ -70,6 +70,7 @@ import "./transport/sending-rules.tsp";
 import "./transport/control-group.tsp";
 import "./resources/contacts.tsp";
 import "./resources/segments.tsp";
+import "./resources/ad-spend.tsp";
 import "./resources/topics.tsp";
 import "./resources/workspace-results.tsp";
 import "./resources/tags.tsp";

@@ -8,6 +8,30 @@ import (
 
 // Handler handles operations described by OpenAPI v3 specification.
 type Handler interface {
+	// AdSpendBatchUpsert implements AdSpendBatch_upsert operation.
+	//
+	// Keep what advertising campaigns spent, up to 1000 rows of a campaign and a day. A row you send again
+	// replaces the one before, so send the last days again whenever the platform corrects them. A day the
+	// platform no longer reports is sent as a row that spent `0`.
+	//
+	// A row that is refused does not stop the others. Two rows of one request for the same account,
+	// campaign and day are both refused: add up what they spent first.
+	//
+	// POST /ad-spend/batch
+	AdSpendBatchUpsert(ctx context.Context, req *UpsertAdSpendInput, params AdSpendBatchUpsertParams) (*UpsertAdSpendResult, error)
+	// AdSpendDelete implements AdSpend_delete operation.
+	//
+	// Delete one row of ad spend. A row of an entry made by hand is refused with 409: a member changes the
+	// entry in the console.
+	//
+	// DELETE /ad-spend/{adSpendId}
+	AdSpendDelete(ctx context.Context, params AdSpendDeleteParams) error
+	// AdSpendList implements AdSpend_list operation.
+	//
+	// List what advertising campaigns spent, a row for a campaign and a day, the latest day first.
+	//
+	// GET /ad-spend
+	AdSpendList(ctx context.Context, params AdSpendListParams) (*AdSpendPage, error)
 	// AnalyticsOverviewGet implements AnalyticsOverview_get operation.
 	//
 	// Read how the Workspace did over a period and over as many days just before it: Contacts, revenue,

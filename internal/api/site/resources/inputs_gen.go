@@ -45,6 +45,7 @@ import (
 	webhookendpoints "github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	workspaceresults "github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
 	adaudiences "github.com/getsphericon/sphericon/internal/domain/sending/adaudiences"
+	adspend "github.com/getsphericon/sphericon/internal/domain/sending/adspend"
 	connections "github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	frequencycap "github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	integrations "github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -64,6 +65,7 @@ import (
 	unsubscriberecording "github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	userdeletion "github.com/getsphericon/sphericon/internal/usecase/userdeletion"
 	workspaceview "github.com/getsphericon/sphericon/internal/usecase/workspaceview"
+	adspendorigin "github.com/getsphericon/sphericon/internal/vocabulary/adspendorigin"
 	auditaction "github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	automationstep "github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	channels "github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -124,6 +126,59 @@ func (c *InputsImpl) AdAudienceTurnOn(source *site.SiteTurnOnAdAudienceInput) ad
 	}
 	return adaudiencesTurnOnInput
 }
+func (c *InputsImpl) AdSpendEntry(source *site.SiteAdSpendEntryInput) adspend.EntryInput {
+	var adspendEntryInput adspend.EntryInput
+	if source != nil {
+		adspendEntryInput.CampaignName = string((*source).CampaignName)
+		adspendEntryInput.CampaignID = string((*source).CampaignID)
+		adspendEntryInput.FirstDay = adSpendDayIn((*source).FirstDay)
+		adspendEntryInput.LastDay = adSpendDayIn((*source).LastDay)
+		adspendEntryInput.Currency = string((*source).Currency)
+		adspendEntryInput.Spend = adSpendAmountIn((*source).Spend)
+	}
+	return adspendEntryInput
+}
+func (c *InputsImpl) AdSpendFileLoad(source site.SiteAdSpendLoadFileParams) adspend.FileInput {
+	var adspendFileInput adspend.FileInput
+	// adspendFileInput.File: ignore
+	adspendFileInput.DateFormat = c.ContactImportDateFormatIn(source.DateFormat)
+	adspendFileInput.DecimalSeparator = c.ContactImportDecimalSeparatorIn(source.DecimalSeparator)
+	return adspendFileInput
+}
+func (c *InputsImpl) AdSpendFilePreview(source site.SiteAdSpendPreviewFileParams) adspend.FileInput {
+	var adspendFileInput adspend.FileInput
+	// adspendFileInput.File: ignore
+	adspendFileInput.DateFormat = c.ContactImportDateFormatIn(source.DateFormat)
+	adspendFileInput.DecimalSeparator = c.ContactImportDecimalSeparatorIn(source.DecimalSeparator)
+	return adspendFileInput
+}
+func (c *InputsImpl) AdSpendListFilter(source site.SiteAdSpendListParams) adspend.ListFilter {
+	var adspendListFilter adspend.ListFilter
+	adspendListFilter.Search = stringIn(source.Search)
+	if source.Origin != nil {
+		adspendListFilter.Origins = make([]adspendorigin.Origin, len(source.Origin))
+		for i := 0; i < len(source.Origin); i++ {
+			adspendListFilter.Origins[i] = c.AdSpendOriginIn(source.Origin[i])
+		}
+	}
+	// adspendListFilter.From: ignore
+	// adspendListFilter.To: ignore
+	return adspendListFilter
+}
+func (c *InputsImpl) AdSpendOriginIn(source site.AdSpendOrigin) adspendorigin.Origin {
+	var adspendoriginOrigin adspendorigin.Origin
+	switch source {
+	case site.AdSpendOriginAPI:
+		adspendoriginOrigin = adspendorigin.API
+	case site.AdSpendOriginFile:
+		adspendoriginOrigin = adspendorigin.File
+	case site.AdSpendOriginManual:
+		adspendoriginOrigin = adspendorigin.Manual
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return adspendoriginOrigin
+}
 func (c *InputsImpl) ApplyTagStepIn(source site.ApplyTagStepInput) automationstep.ApplyTag {
 	var automationstepApplyTag automationstep.ApplyTag
 	automationstepApplyTag.Tag = source.Tag
@@ -148,6 +203,16 @@ func (c *InputsImpl) AuditActionIn(source site.AuditAction) auditaction.Action {
 		auditactionAction = auditaction.AdAudienceTakeVersion
 	case site.AuditActionAdAudienceTurnOff:
 		auditactionAction = auditaction.AdAudienceTurnOff
+	case site.AuditActionAdSpendDelete:
+		auditactionAction = auditaction.AdSpendDelete
+	case site.AuditActionAdSpendEntryCreate:
+		auditactionAction = auditaction.AdSpendEntryCreate
+	case site.AuditActionAdSpendEntryDelete:
+		auditactionAction = auditaction.AdSpendEntryDelete
+	case site.AuditActionAdSpendEntryUpdate:
+		auditactionAction = auditaction.AdSpendEntryUpdate
+	case site.AuditActionAdSpendImport:
+		auditactionAction = auditaction.AdSpendImport
 	case site.AuditActionAuditLogExport:
 		auditactionAction = auditaction.AuditLogExport
 	case site.AuditActionAutomationArchive:
@@ -2191,6 +2256,10 @@ func (c *InputsImpl) PathStepInputType(source site.PathStepInputSumType) site.Au
 func (c *InputsImpl) PersonalScope(source site.PersonalScope) tokenscope.PersonalScope {
 	var tokenscopePersonalScope tokenscope.PersonalScope
 	switch source {
+	case site.PersonalScopeAdSpendRead:
+		tokenscopePersonalScope = tokenscope.PersonalScopeAdSpendRead
+	case site.PersonalScopeAdSpendWrite:
+		tokenscopePersonalScope = tokenscope.PersonalScopeAdSpendWrite
 	case site.PersonalScopeAnalyticsRead:
 		tokenscopePersonalScope = tokenscope.PersonalScopeAnalyticsRead
 	case site.PersonalScopeAttentionRead:

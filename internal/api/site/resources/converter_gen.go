@@ -50,6 +50,7 @@ import (
 	webhookendpoints "github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	workspaceresults "github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
 	adaudiences "github.com/getsphericon/sphericon/internal/domain/sending/adaudiences"
+	adspend "github.com/getsphericon/sphericon/internal/domain/sending/adspend"
 	confirmationrequests "github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	connections "github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	frequencycap "github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
@@ -74,6 +75,7 @@ import (
 	messaging "github.com/getsphericon/sphericon/internal/infra/messaging"
 	contenthosts "github.com/getsphericon/sphericon/internal/kernel/contenthosts"
 	emailrender "github.com/getsphericon/sphericon/internal/kernel/emailrender"
+	money "github.com/getsphericon/sphericon/internal/kernel/money"
 	narrow "github.com/getsphericon/sphericon/internal/kernel/narrow"
 	origin "github.com/getsphericon/sphericon/internal/kernel/origin"
 	pagination "github.com/getsphericon/sphericon/internal/kernel/pagination"
@@ -94,6 +96,7 @@ import (
 	unsubscriberecording "github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	workspaceview "github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 	adaudiencestate "github.com/getsphericon/sphericon/internal/vocabulary/adaudiencestate"
+	adspendorigin "github.com/getsphericon/sphericon/internal/vocabulary/adspendorigin"
 	auditaction "github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	authorkind "github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
 	automationstep "github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
@@ -273,6 +276,131 @@ func (c *ConverterImpl) AdAudienceWantedToResource(source adaudiencestate.Wanted
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiSiteAdAudienceWanted
+}
+func (c *ConverterImpl) AdSpendElsewhere(source []adspend.Elsewhere) []site.SiteAdSpendElsewhere {
+	var siteapiSiteAdSpendElsewhereList []site.SiteAdSpendElsewhere
+	siteapiSiteAdSpendElsewhereList = make([]site.SiteAdSpendElsewhere, len(source))
+	for i := 0; i < len(source); i++ {
+		siteapiSiteAdSpendElsewhereList[i] = c.AdSpendPlace(source[i])
+	}
+	return siteapiSiteAdSpendElsewhereList
+}
+func (c *ConverterImpl) AdSpendEntryCreated(source *ent.AdSpendEntry) site.SiteCreatedAdSpendEntry {
+	var siteapiSiteCreatedAdSpendEntry site.SiteCreatedAdSpendEntry
+	if source != nil {
+		siteapiSiteCreatedAdSpendEntry.ID = EntityID((*source).ID)
+	}
+	return siteapiSiteCreatedAdSpendEntry
+}
+func (c *ConverterImpl) AdSpendEntryToResource(source *ent.AdSpendEntry) site.SiteAdSpendEntryResource {
+	var siteapiSiteAdSpendEntryResource site.SiteAdSpendEntryResource
+	if source != nil {
+		siteapiSiteAdSpendEntryResource.ID = EntityID((*source).ID)
+		siteapiSiteAdSpendEntryResource.CampaignName = (*source).CampaignName
+		siteapiSiteAdSpendEntryResource.CampaignID = (*source).CampaignID
+		siteapiSiteAdSpendEntryResource.FirstDay = adSpendDay((*source).FirstDay)
+		siteapiSiteAdSpendEntryResource.LastDay = adSpendDay((*source).LastDay)
+		siteapiSiteAdSpendEntryResource.Currency = site.CurrencyCode((*source).Currency)
+		siteapiSiteAdSpendEntryResource.Spend = adSpendEntryAmount(source)
+	}
+	return siteapiSiteAdSpendEntryResource
+}
+func (c *ConverterImpl) AdSpendFileToResource(source adspend.File) site.SiteAdSpendFile {
+	var siteapiSiteAdSpendFile site.SiteAdSpendFile
+	siteapiSiteAdSpendFile.RightRows = count(source.RightRows)
+	siteapiSiteAdSpendFile.WrongRows = count(source.WrongRows)
+	siteapiSiteAdSpendFile.Wrong = c.AdSpendWrongRows(source.Wrong)
+	siteapiSiteAdSpendFile.FirstDay = site.NewNilDateFromPtr(source.FirstDay)
+	siteapiSiteAdSpendFile.LastDay = site.NewNilDateFromPtr(source.LastDay)
+	siteapiSiteAdSpendFile.Totals = c.AdSpendTotals(source.Totals)
+	siteapiSiteAdSpendFile.IgnoredColumns = make([]string, len(source.Ignored))
+	for i := 0; i < len(source.Ignored); i++ {
+		siteapiSiteAdSpendFile.IgnoredColumns[i] = source.Ignored[i]
+	}
+	siteapiSiteAdSpendFile.Elsewhere = c.AdSpendElsewhere(source.Elsewhere)
+	return siteapiSiteAdSpendFile
+}
+func (c *ConverterImpl) AdSpendListPage(source pagination.Page[*ent.AdSpend]) *site.SiteAdSpendListOK {
+	var siteapiSiteAdSpendListOK site.SiteAdSpendListOK
+	siteapiSiteAdSpendListOK.Items = make([]site.SiteAdSpendResource, len(source.Items))
+	for i := 0; i < len(source.Items); i++ {
+		siteapiSiteAdSpendListOK.Items[i] = c.AdSpendToResource(source.Items[i])
+	}
+	siteapiSiteAdSpendListOK.Page = count(source.Page)
+	siteapiSiteAdSpendListOK.PageSize = count(source.PageSize)
+	siteapiSiteAdSpendListOK.TotalItems = count(source.TotalItems)
+	siteapiSiteAdSpendListOK.TotalPages = count(source.TotalPages)
+	return &siteapiSiteAdSpendListOK
+}
+func (c *ConverterImpl) AdSpendOriginToResource(source adspendorigin.Origin) site.AdSpendOrigin {
+	var siteapiAdSpendOrigin site.AdSpendOrigin
+	switch source {
+	case adspendorigin.API:
+		siteapiAdSpendOrigin = site.AdSpendOriginAPI
+	case adspendorigin.File:
+		siteapiAdSpendOrigin = site.AdSpendOriginFile
+	case adspendorigin.Manual:
+		siteapiAdSpendOrigin = site.AdSpendOriginManual
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiAdSpendOrigin
+}
+func (c *ConverterImpl) AdSpendPlace(source adspend.Elsewhere) site.SiteAdSpendElsewhere {
+	var siteapiSiteAdSpendElsewhere site.SiteAdSpendElsewhere
+	siteapiSiteAdSpendElsewhere.Origin = c.AdSpendOriginToResource(source.Origin)
+	siteapiSiteAdSpendElsewhere.AccountID = adSpendText(source.AccountID)
+	siteapiSiteAdSpendElsewhere.Campaigns = make([]string, len(source.Campaigns))
+	for i := 0; i < len(source.Campaigns); i++ {
+		siteapiSiteAdSpendElsewhere.Campaigns[i] = source.Campaigns[i]
+	}
+	siteapiSiteAdSpendElsewhere.MoreCampaigns = count(source.MoreCampaigns)
+	return siteapiSiteAdSpendElsewhere
+}
+func (c *ConverterImpl) AdSpendToResource(source *ent.AdSpend) site.SiteAdSpendResource {
+	var siteapiSiteAdSpendResource site.SiteAdSpendResource
+	if source != nil {
+		siteapiSiteAdSpendResource.ID = EntityID((*source).ID)
+		siteapiSiteAdSpendResource.Origin = c.AdSpendOriginToResource((*source).Origin)
+		siteapiSiteAdSpendResource.AccountID = adSpendText((*source).AccountID)
+		siteapiSiteAdSpendResource.CampaignID = adSpendText((*source).CampaignID)
+		siteapiSiteAdSpendResource.CampaignName = adSpendText((*source).CampaignName)
+		siteapiSiteAdSpendResource.Day = adSpendDay((*source).Day)
+		siteapiSiteAdSpendResource.Currency = site.CurrencyCode((*source).Currency)
+		siteapiSiteAdSpendResource.Spend = adSpendAmount(source)
+		siteapiSiteAdSpendResource.Impressions = adSpendCount((*source).Impressions)
+		siteapiSiteAdSpendResource.Clicks = adSpendCount((*source).Clicks)
+		siteapiSiteAdSpendResource.EntryID = nilEntityID((*source).AdSpendEntryID)
+	}
+	return siteapiSiteAdSpendResource
+}
+func (c *ConverterImpl) AdSpendTotal(source money.Amount) site.SiteAdSpendTotal {
+	var siteapiSiteAdSpendTotal site.SiteAdSpendTotal
+	siteapiSiteAdSpendTotal.Currency = adSpendTotalCurrency(source)
+	siteapiSiteAdSpendTotal.Spend = moneyAmount(source)
+	return siteapiSiteAdSpendTotal
+}
+func (c *ConverterImpl) AdSpendTotals(source []money.Amount) []site.SiteAdSpendTotal {
+	var siteapiSiteAdSpendTotalList []site.SiteAdSpendTotal
+	siteapiSiteAdSpendTotalList = make([]site.SiteAdSpendTotal, len(source))
+	for i := 0; i < len(source); i++ {
+		siteapiSiteAdSpendTotalList[i] = c.AdSpendTotal(source[i])
+	}
+	return siteapiSiteAdSpendTotalList
+}
+func (c *ConverterImpl) AdSpendWrongRow(source adspend.WrongRow) site.SiteAdSpendWrongRow {
+	var siteapiSiteAdSpendWrongRow site.SiteAdSpendWrongRow
+	siteapiSiteAdSpendWrongRow.Line = count(source.Line)
+	siteapiSiteAdSpendWrongRow.Reason = adSpendReason(source.Why)
+	return siteapiSiteAdSpendWrongRow
+}
+func (c *ConverterImpl) AdSpendWrongRows(source []adspend.WrongRow) []site.SiteAdSpendWrongRow {
+	var siteapiSiteAdSpendWrongRowList []site.SiteAdSpendWrongRow
+	siteapiSiteAdSpendWrongRowList = make([]site.SiteAdSpendWrongRow, len(source))
+	for i := 0; i < len(source); i++ {
+		siteapiSiteAdSpendWrongRowList[i] = c.AdSpendWrongRow(source[i])
+	}
+	return siteapiSiteAdSpendWrongRowList
 }
 func (c *ConverterImpl) AddressToResource(source postaladdress.Address) site.SitePostalAddress {
 	var siteapiSitePostalAddress site.SitePostalAddress
@@ -869,6 +997,16 @@ func (c *ConverterImpl) AuditAction(source auditaction.Action) site.AuditAction 
 		siteapiAuditAction = site.AuditActionAdAudienceTakeVersion
 	case auditaction.AdAudienceTurnOff:
 		siteapiAuditAction = site.AuditActionAdAudienceTurnOff
+	case auditaction.AdSpendDelete:
+		siteapiAuditAction = site.AuditActionAdSpendDelete
+	case auditaction.AdSpendEntryCreate:
+		siteapiAuditAction = site.AuditActionAdSpendEntryCreate
+	case auditaction.AdSpendEntryDelete:
+		siteapiAuditAction = site.AuditActionAdSpendEntryDelete
+	case auditaction.AdSpendEntryUpdate:
+		siteapiAuditAction = site.AuditActionAdSpendEntryUpdate
+	case auditaction.AdSpendImport:
+		siteapiAuditAction = site.AuditActionAdSpendImport
 	case auditaction.AuditLogExport:
 		siteapiAuditAction = site.AuditActionAuditLogExport
 	case auditaction.AutomationArchive:
@@ -7061,6 +7199,8 @@ func (c *ConverterImpl) PermissionToResource(source memberships.Permission) site
 	switch source {
 	case memberships.PermAdAudiencesManage:
 		siteapiPermission = site.PermissionAdAudiencesManage
+	case memberships.PermAdSpendManage:
+		siteapiPermission = site.PermissionAdSpendManage
 	case memberships.PermAuditConfigure:
 		siteapiPermission = site.PermissionAuditConfigure
 	case memberships.PermAuditRead:
@@ -7129,6 +7269,10 @@ func (c *ConverterImpl) PermissionsToResources(source []memberships.Permission) 
 func (c *ConverterImpl) PersonalScopeToResource(source tokenscope.PersonalScope) site.PersonalScope {
 	var siteapiPersonalScope site.PersonalScope
 	switch source {
+	case tokenscope.PersonalScopeAdSpendRead:
+		siteapiPersonalScope = site.PersonalScopeAdSpendRead
+	case tokenscope.PersonalScopeAdSpendWrite:
+		siteapiPersonalScope = site.PersonalScopeAdSpendWrite
 	case tokenscope.PersonalScopeAnalyticsRead:
 		siteapiPersonalScope = site.PersonalScopeAnalyticsRead
 	case tokenscope.PersonalScopeAttentionRead:

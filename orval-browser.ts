@@ -5,11 +5,17 @@ import { z } from 'zod'
 // Orval otherwise treats the OpenAPI 3.2 CSV upload as text and Zod's default
 // email rule excludes internationalized domains accepted by the server (ADR 0244).
 const browserInput = defineTransformer((document) => {
-  const upload = document.paths?.['/workspaces/{workspaceId}/contact-imports']?.post?.requestBody
-  if (upload && 'content' in upload) {
-    const csv = upload.content['text/csv']
-    if (csv) {
-      csv.schema = { type: 'string', format: 'binary' }
+  for (const path of [
+    '/workspaces/{workspaceId}/contact-imports',
+    '/workspaces/{workspaceId}/ad-spend/preview-file',
+    '/workspaces/{workspaceId}/ad-spend/load-file',
+  ]) {
+    const upload = document.paths?.[path]?.post?.requestBody
+    if (upload && 'content' in upload) {
+      const csv = upload.content['text/csv']
+      if (csv) {
+        csv.schema = { type: 'string', format: 'binary' }
+      }
     }
   }
   const logo =

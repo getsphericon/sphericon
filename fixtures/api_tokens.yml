@@ -15,7 +15,7 @@
   name: Contract fuzzing token
   prefix: contractfz01
   secret_hash: '{{secretHash "contract-token-secret-000000000000000000"}}'
-  scopes: '["contacts:read","contacts:write","contacts:export","contacts:import","contacts:erase","suppressions:write","segments:read","segments:write","topics:read","topics:write","results:read","results:write","events:read","events:write","broadcasts:read","broadcasts:write","automations:read","automations:write","enrollments:read","messages:read","templates:read","templates:write","webhooks:read","webhooks:write","webhooks:rotate","webhooks:test","custom_fields:read","sending_domains:read","sending_domains:write","integrations:read","integrations:write","emails:send","broadcasts:send","automations:publish","mcp:send","tokens:read","tokens:write","audit:read","captured_messages:read","captured_messages:write"]'
+  scopes: '["contacts:read","contacts:write","contacts:export","contacts:import","contacts:erase","suppressions:write","segments:read","segments:write","topics:read","topics:write","results:read","results:write","ad_spend:read","ad_spend:write","events:read","events:write","broadcasts:read","broadcasts:write","automations:read","automations:write","enrollments:read","messages:read","templates:read","templates:write","webhooks:read","webhooks:write","webhooks:rotate","webhooks:test","custom_fields:read","sending_domains:read","sending_domains:write","integrations:read","integrations:write","emails:send","broadcasts:send","automations:publish","mcp:send","tokens:read","tokens:write","audit:read","captured_messages:read","captured_messages:write"]'
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -242,11 +242,11 @@
   api_version: "RAW='2026-12-10'"
 # Scoped tokens (ids from 905000, "scoped" in the name) that testhelper's ScopedBearerFor hands out,
 # one per Workspace and scope set.
-- id: 905000 # key: [1, "", 0, "", ["analytics:read", "attention:read", "audit:read", "automations:publish", "automations:read", "automations:write", "broadcasts:read", "broadcasts:send", "broadcasts:write", "captured_messages:read", "captured_messages:write", "confirmations:send", "contacts:erase", "contacts:export", "contacts:import", "contacts:read", "contacts:write", "custom_fields:read", "custom_fields:write", "emails:send", "enrollments:read", "events:read", "events:write", "integrations:read", "integrations:write", "mcp:persistent_approval", "mcp:send", "messages:read", "results:read", "results:write", "segments:read", "segments:write", "sending_domains:read", "sending_domains:write", "suppressions:write", "templates:read", "templates:write", "tokens:read", "tokens:write", "topics:read", "topics:write", "tracking_domains:read", "tracking_domains:write", "webhooks:read", "webhooks:rotate", "webhooks:test", "webhooks:write"]]
-  name: 'scoped analytics:read,attention:read,audit:read,automations:publish,automations:read,automations:write,broadcasts:read,broadcasts:send,broadcasts:write,captured_messages:read,captured_messages:write,confirmations:send,contacts:erase,contacts:export,contacts:import,contacts:read,contacts:write,custom_fields:read,custom_fields:write,emails:send,enrollments:read,events:read,events:write,integrations:read,integrations:write,mcp:persistent_approval,mcp:send,messages:read,results:read,results:write,segments:read,segments:write,sending_domains:read,sending_domains:write,suppressions:write,templates:read,templates:write,tokens:read,tokens:write,topics:read,topics:write,tracking_domains:read,tracking_domains:write,webhooks:read,webhooks:rotate,webhooks:test,webhooks:write'
+- id: 905000 # key: [1, "", 0, "", ["ad_spend:read", "ad_spend:write", "analytics:read", "attention:read", "audit:read", "automations:publish", "automations:read", "automations:write", "broadcasts:read", "broadcasts:send", "broadcasts:write", "captured_messages:read", "captured_messages:write", "confirmations:send", "contacts:erase", "contacts:export", "contacts:import", "contacts:read", "contacts:write", "custom_fields:read", "custom_fields:write", "emails:send", "enrollments:read", "events:read", "events:write", "integrations:read", "integrations:write", "mcp:persistent_approval", "mcp:send", "messages:read", "results:read", "results:write", "segments:read", "segments:write", "sending_domains:read", "sending_domains:write", "suppressions:write", "templates:read", "templates:write", "tokens:read", "tokens:write", "topics:read", "topics:write", "tracking_domains:read", "tracking_domains:write", "webhooks:read", "webhooks:rotate", "webhooks:test", "webhooks:write"]]
+  name: 'scoped ad_spend:read,ad_spend:write,analytics:read,attention:read,audit:read,automations:publish,automations:read,automations:write,broadcasts:read,broadcasts:send,broadcasts:write,captured_messages:read,captured_messages:write,confirmations:send,contacts:erase,contacts:export,contacts:import,contacts:read,contacts:write,custom_fields:read,custom_fields:write,emails:send,enrollments:read,events:read,events:write,integrations:read,integrations:write,mcp:persistent_approval,mcp:send,messages:read,results:read,results:write,segments:read,segments:write,sending_domains:read,sending_domains:write,suppressions:write,templates:read,templates:write,tokens:read,tokens:write,topics:read,topics:write,tracking_domains:read,tracking_domains:write,webhooks:read,webhooks:rotate,webhooks:test,webhooks:write'
   prefix: sc0000905000
   secret_hash: '{{secretHash "scoped-token-secret-00000000000000905000"}}'
-  scopes: '["analytics:read","attention:read","audit:read","automations:publish","automations:read","automations:write","broadcasts:read","broadcasts:send","broadcasts:write","captured_messages:read","captured_messages:write","confirmations:send","contacts:erase","contacts:export","contacts:import","contacts:read","contacts:write","custom_fields:read","custom_fields:write","emails:send","enrollments:read","events:read","events:write","integrations:read","integrations:write","mcp:persistent_approval","mcp:send","messages:read","results:read","results:write","segments:read","segments:write","sending_domains:read","sending_domains:write","suppressions:write","templates:read","templates:write","tokens:read","tokens:write","topics:read","topics:write","tracking_domains:read","tracking_domains:write","webhooks:read","webhooks:rotate","webhooks:test","webhooks:write"]'
+  scopes: '["ad_spend:read","ad_spend:write","analytics:read","attention:read","audit:read","automations:publish","automations:read","automations:write","broadcasts:read","broadcasts:send","broadcasts:write","captured_messages:read","captured_messages:write","confirmations:send","contacts:erase","contacts:export","contacts:import","contacts:read","contacts:write","custom_fields:read","custom_fields:write","emails:send","enrollments:read","events:read","events:write","integrations:read","integrations:write","mcp:persistent_approval","mcp:send","messages:read","results:read","results:write","segments:read","segments:write","sending_domains:read","sending_domains:write","suppressions:write","templates:read","templates:write","tokens:read","tokens:write","topics:read","topics:write","tracking_domains:read","tracking_domains:write","webhooks:read","webhooks:rotate","webhooks:test","webhooks:write"]'
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -3146,11 +3146,11 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   api_version: "RAW='2026-12-10'"
-- id: 949925 # key: [1, "", 0, "", ["analytics:read", "attention:read", "automations:read", "automations:write", "broadcasts:read", "broadcasts:write", "contacts:export", "contacts:read", "contacts:write", "custom_fields:read", "custom_fields:write", "enrollments:read", "events:read", "events:write", "integrations:read", "messages:read", "results:read", "results:write", "segments:read", "segments:write", "sending_domains:read", "suppressions:write", "templates:read", "templates:write", "topics:read", "topics:write", "tracking_domains:read", "webhooks:read", "webhooks:rotate", "webhooks:test"]]
-  name: 'scoped analytics:read,attention:read,automations:read,automations:write,broadcasts:read,broadcasts:write,contacts:export,contacts:read,contacts:write,custom_fields:read,custom_fields:write,enrollments:read,events:read,events:write,integrations:read,messages:read,results:read,results:write,segments:read,segments:write,sending_domains:read,suppressions:write,templates:read,templates:write,topics:read,topics:write,tracking_domains:read,webhooks:read,webhooks:rotate,webhooks:test'
+- id: 949925 # key: [1, "", 0, "", ["ad_spend:read", "ad_spend:write", "analytics:read", "attention:read", "automations:read", "automations:write", "broadcasts:read", "broadcasts:write", "contacts:export", "contacts:read", "contacts:write", "custom_fields:read", "custom_fields:write", "enrollments:read", "events:read", "events:write", "integrations:read", "messages:read", "results:read", "results:write", "segments:read", "segments:write", "sending_domains:read", "suppressions:write", "templates:read", "templates:write", "topics:read", "topics:write", "tracking_domains:read", "webhooks:read", "webhooks:rotate", "webhooks:test"]]
+  name: 'scoped ad_spend:read,ad_spend:write,analytics:read,attention:read,automations:read,automations:write,broadcasts:read,broadcasts:write,contacts:export,contacts:read,contacts:write,custom_fields:read,custom_fields:write,enrollments:read,events:read,events:write,integrations:read,messages:read,results:read,results:write,segments:read,segments:write,sending_domains:read,suppressions:write,templates:read,templates:write,topics:read,topics:write,tracking_domains:read,webhooks:read,webhooks:rotate,webhooks:test'
   prefix: 'sc0000949925'
   secret_hash: '{{secretHash "scoped-token-secret-00000000000000949925"}}'
-  scopes: '["analytics:read","attention:read","automations:read","automations:write","broadcasts:read","broadcasts:write","contacts:export","contacts:read","contacts:write","custom_fields:read","custom_fields:write","enrollments:read","events:read","events:write","integrations:read","messages:read","results:read","results:write","segments:read","segments:write","sending_domains:read","suppressions:write","templates:read","templates:write","topics:read","topics:write","tracking_domains:read","webhooks:read","webhooks:rotate","webhooks:test"]'
+  scopes: '["ad_spend:read","ad_spend:write","analytics:read","attention:read","automations:read","automations:write","broadcasts:read","broadcasts:write","contacts:export","contacts:read","contacts:write","custom_fields:read","custom_fields:write","enrollments:read","events:read","events:write","integrations:read","messages:read","results:read","results:write","segments:read","segments:write","sending_domains:read","suppressions:write","templates:read","templates:write","topics:read","topics:write","tracking_domains:read","webhooks:read","webhooks:rotate","webhooks:test"]'
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -3659,6 +3659,42 @@
   secret_hash: '{{secretHash "scoped-token-secret-00000000000000949990"}}'
   scopes: '["broadcasts:read","broadcasts:write"]'
   workspace_id: 977700
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+- id: 949991 # key: [1, "", 0, "", ["ad_spend:read"]]
+  name: 'scoped ad_spend:read'
+  prefix: 'sc0000949991'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000949991"}}'
+  scopes: '["ad_spend:read"]'
+  workspace_id: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+- id: 949992 # key: [1, "", 0, "", ["ad_spend:write"]]
+  name: 'scoped ad_spend:write'
+  prefix: 'sc0000949992'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000949992"}}'
+  scopes: '["ad_spend:write"]'
+  workspace_id: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+- id: 949993 # key: [1, "", 0, "", ["ad_spend:read", "ad_spend:write"]]
+  name: 'scoped ad_spend:read,ad_spend:write'
+  prefix: 'sc0000949993'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000949993"}}'
+  scopes: '["ad_spend:read","ad_spend:write"]'
+  workspace_id: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+- id: 949994 # key: [3, "", 0, "", ["ad_spend:read", "ad_spend:write"]]
+  name: 'scoped ad_spend:read,ad_spend:write'
+  prefix: 'sc0000949994'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000949994"}}'
+  scopes: '["ad_spend:read","ad_spend:write"]'
+  workspace_id: 3
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   api_version: "RAW='2026-12-10'"

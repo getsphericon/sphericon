@@ -566,6 +566,7 @@ const (
 	RoleOf_{{ $N }}ScopedCreateBulk_Exec              = RoleStep
 	{{- if $n.UpsertEnabled }}
 	RoleOf_{{ $N }}ScopedCreateBulk_OnConflictColumns = RoleStart
+	RoleOf_{{ $N }}ScopedCreateBulk_OnConflictColumnsWhere = RoleStart
 	{{- end }}
 )
 
@@ -766,7 +767,13 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *{{ $N }}ScopedCreateBulk) OnConflictColumns(columns ...string) *{{ $N }}ScopedUpsertBulk {
-	return &{{ $N }}ScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *{{ $N }}ScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *{{ $N }}ScopedUpsertBulk {
+	return &{{ $N }}ScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.

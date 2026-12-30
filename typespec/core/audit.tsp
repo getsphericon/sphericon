@@ -450,6 +450,21 @@ enum AuditAction {
   /** Deleted a webhook endpoint */
   webhookEndpointDelete: "webhook_endpoint.delete",
 
+  /** Loaded a file of ad spend, or sent rows of it through the API */
+  adSpendImport: "ad_spend.import",
+
+  /** Deleted rows of ad spend */
+  adSpendDelete: "ad_spend.delete",
+
+  /** Entered by hand what a campaign spent over a period */
+  adSpendEntryCreate: "ad_spend_entry.create",
+
+  /** Corrected an entry of ad spend */
+  adSpendEntryUpdate: "ad_spend_entry.update",
+
+  /** Removed an entry of ad spend */
+  adSpendEntryDelete: "ad_spend_entry.delete",
+
   /** Added a Result to the Results list */
   workspaceResultCreate: "workspace_result.create",
 

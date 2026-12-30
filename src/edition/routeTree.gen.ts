@@ -75,6 +75,7 @@ import { Route as OrganizationsOrganizationIdPeopleBillingMemberRouteImport } fr
 import { Route as OrganizationsOrganizationIdPeopleNewRouteImport } from './../routes/organizations/$organizationId/people/new.tsx'
 import { Route as OrganizationsOrganizationIdTokensNewRouteImport } from './../routes/organizations/$organizationId/tokens/new.tsx'
 import { Route as WorkspacesWorkspaceIdAnalyticsIndexRouteImport } from './../routes/workspaces/$workspaceId/analytics/index.tsx'
+import { Route as WorkspacesWorkspaceIdAnalyticsAdSpendRouteImport } from './../routes/workspaces/$workspaceId/analytics/ad-spend.tsx'
 import { Route as WorkspacesWorkspaceIdAnalyticsClicksByLinkRouteImport } from './../routes/workspaces/$workspaceId/analytics/clicks-by-link.tsx'
 import { Route as WorkspacesWorkspaceIdAnalyticsControlGroupRouteImport } from './../routes/workspaces/$workspaceId/analytics/control-group.tsx'
 import { Route as WorkspacesWorkspaceIdAnalyticsEventsRouteImport } from './../routes/workspaces/$workspaceId/analytics/events.tsx'
@@ -115,6 +116,8 @@ import { Route as WorkspacesWorkspaceIdSuppressionsNewRouteImport } from './../r
 import { Route as WorkspacesWorkspaceIdTagsIndexRouteImport } from './../routes/workspaces/$workspaceId/tags/index.tsx'
 import { Route as WorkspacesWorkspaceIdTemplatesIndexRouteImport } from './../routes/workspaces/$workspaceId/templates/index.tsx'
 import { Route as WorkspacesWorkspaceIdTemplatesNewRouteImport } from './../routes/workspaces/$workspaceId/templates/new.tsx'
+import { Route as WorkspacesWorkspaceIdAnalyticsAdSpendImportRouteImport } from './../routes/workspaces/$workspaceId/analytics/ad-spend/import.tsx'
+import { Route as WorkspacesWorkspaceIdAnalyticsAdSpendNewRouteImport } from './../routes/workspaces/$workspaceId/analytics/ad-spend/new.tsx'
 import { Route as WorkspacesWorkspaceIdAnalyticsEmailIndexRouteImport } from './../routes/workspaces/$workspaceId/analytics/email/index.tsx'
 import { Route as WorkspacesWorkspaceIdAnalyticsEmailDeliverabilityRouteImport } from './../routes/workspaces/$workspaceId/analytics/email/deliverability.tsx'
 import { Route as WorkspacesWorkspaceIdAnalyticsEmailOpensByHourRouteImport } from './../routes/workspaces/$workspaceId/analytics/email/opens-by-hour.tsx'
@@ -164,6 +167,7 @@ import { Route as WorkspacesWorkspaceIdTelegramBroadcastsBroadcastIdReportRouteI
 import { Route as WorkspacesWorkspaceIdTemplatesTemplateIdEditRouteImport } from './../routes/workspaces/$workspaceId/templates/$templateId/edit.tsx'
 import { Route as WorkspacesWorkspaceIdWhatsappBroadcastsBroadcastIdEditRouteImport } from './../routes/workspaces/$workspaceId/whatsapp-broadcasts/$broadcastId/edit.tsx'
 import { Route as WorkspacesWorkspaceIdWhatsappBroadcastsBroadcastIdReportRouteImport } from './../routes/workspaces/$workspaceId/whatsapp-broadcasts/$broadcastId/report.tsx'
+import { Route as WorkspacesWorkspaceIdAnalyticsAdSpendEntriesEntryIdRouteImport } from './../routes/workspaces/$workspaceId/analytics/ad-spend/entries/$entryId.tsx'
 import { Route as WorkspacesWorkspaceIdAutomationsAutomationIdEnrollmentsEnrollmentIdRouteImport } from './../routes/workspaces/$workspaceId/automations_/$automationId/enrollments/$enrollmentId.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsApiKeysApiTokensNewRouteImport } from './../routes/workspaces/$workspaceId/settings/api-keys/api-tokens/new.tsx'
 import { Route as WorkspacesWorkspaceIdSettingsApiKeysPersonalTokensNewRouteImport } from './../routes/workspaces/$workspaceId/settings/api-keys/personal-tokens/new.tsx'
@@ -716,6 +720,16 @@ const WorkspacesWorkspaceIdAnalyticsIndexRoute =
     path: '/',
     getParentRoute: () => WorkspacesWorkspaceIdAnalyticsRouteRoute,
   } as any)
+const WorkspacesWorkspaceIdAnalyticsAdSpendRoute =
+  WorkspacesWorkspaceIdAnalyticsAdSpendRouteImport.update({
+    id: '/ad-spend',
+    path: '/ad-spend',
+    getParentRoute: () => WorkspacesWorkspaceIdAnalyticsRouteRoute,
+  } as any).lazy(() =>
+    import('./../routes/workspaces/$workspaceId/analytics/ad-spend.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
 const WorkspacesWorkspaceIdAnalyticsClicksByLinkRoute =
   WorkspacesWorkspaceIdAnalyticsClicksByLinkRouteImport.update({
     id: '/clicks-by-link',
@@ -1109,6 +1123,26 @@ const WorkspacesWorkspaceIdTemplatesNewRoute =
     getParentRoute: () => WorkspacesWorkspaceIdRouteRoute,
   } as any).lazy(() =>
     import('./../routes/workspaces/$workspaceId/templates/new.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
+const WorkspacesWorkspaceIdAnalyticsAdSpendImportRoute =
+  WorkspacesWorkspaceIdAnalyticsAdSpendImportRouteImport.update({
+    id: '/import',
+    path: '/import',
+    getParentRoute: () => WorkspacesWorkspaceIdAnalyticsAdSpendRoute,
+  } as any).lazy(() =>
+    import('./../routes/workspaces/$workspaceId/analytics/ad-spend/import.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
+const WorkspacesWorkspaceIdAnalyticsAdSpendNewRoute =
+  WorkspacesWorkspaceIdAnalyticsAdSpendNewRouteImport.update({
+    id: '/new',
+    path: '/new',
+    getParentRoute: () => WorkspacesWorkspaceIdAnalyticsAdSpendRoute,
+  } as any).lazy(() =>
+    import('./../routes/workspaces/$workspaceId/analytics/ad-spend/new.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1602,6 +1636,16 @@ const WorkspacesWorkspaceIdWhatsappBroadcastsBroadcastIdReportRoute =
       (d) => d.Route,
     ),
   )
+const WorkspacesWorkspaceIdAnalyticsAdSpendEntriesEntryIdRoute =
+  WorkspacesWorkspaceIdAnalyticsAdSpendEntriesEntryIdRouteImport.update({
+    id: '/entries/$entryId',
+    path: '/entries/$entryId',
+    getParentRoute: () => WorkspacesWorkspaceIdAnalyticsAdSpendRoute,
+  } as any).lazy(() =>
+    import('./../routes/workspaces/$workspaceId/analytics/ad-spend/entries/$entryId.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
 const WorkspacesWorkspaceIdAutomationsAutomationIdEnrollmentsEnrollmentIdRoute =
   WorkspacesWorkspaceIdAutomationsAutomationIdEnrollmentsEnrollmentIdRouteImport.update(
     {
@@ -1832,6 +1876,7 @@ export interface FileRoutesByFullPath {
   '/organizations/$organizationId/people/billing-member': typeof OrganizationsOrganizationIdPeopleBillingMemberRoute
   '/organizations/$organizationId/people/new': typeof OrganizationsOrganizationIdPeopleNewRoute
   '/organizations/$organizationId/tokens/new': typeof OrganizationsOrganizationIdTokensNewRoute
+  '/workspaces/$workspaceId/analytics/ad-spend': typeof WorkspacesWorkspaceIdAnalyticsAdSpendRouteWithChildren
   '/workspaces/$workspaceId/analytics/clicks-by-link': typeof WorkspacesWorkspaceIdAnalyticsClicksByLinkRoute
   '/workspaces/$workspaceId/analytics/control-group': typeof WorkspacesWorkspaceIdAnalyticsControlGroupRoute
   '/workspaces/$workspaceId/analytics/events': typeof WorkspacesWorkspaceIdAnalyticsEventsRoute
@@ -1872,6 +1917,8 @@ export interface FileRoutesByFullPath {
   '/workspaces/$workspaceId/segments/': typeof WorkspacesWorkspaceIdSegmentsIndexRoute
   '/workspaces/$workspaceId/tags/': typeof WorkspacesWorkspaceIdTagsIndexRoute
   '/workspaces/$workspaceId/templates/': typeof WorkspacesWorkspaceIdTemplatesIndexRoute
+  '/workspaces/$workspaceId/analytics/ad-spend/import': typeof WorkspacesWorkspaceIdAnalyticsAdSpendImportRoute
+  '/workspaces/$workspaceId/analytics/ad-spend/new': typeof WorkspacesWorkspaceIdAnalyticsAdSpendNewRoute
   '/workspaces/$workspaceId/analytics/email/deliverability': typeof WorkspacesWorkspaceIdAnalyticsEmailDeliverabilityRoute
   '/workspaces/$workspaceId/analytics/email/opens-by-hour': typeof WorkspacesWorkspaceIdAnalyticsEmailOpensByHourRoute
   '/workspaces/$workspaceId/analytics/results/new': typeof WorkspacesWorkspaceIdAnalyticsResultsNewRoute
@@ -1921,6 +1968,7 @@ export interface FileRoutesByFullPath {
   '/workspaces/$workspaceId/settings/': typeof WorkspacesWorkspaceIdSettingsGeneralIndexRoute
   '/workspaces/$workspaceId/settings/integrations/': typeof WorkspacesWorkspaceIdSettingsIntegrationsIndexRoute
   '/workspaces/$workspaceId/settings/team/': typeof WorkspacesWorkspaceIdSettingsTeamIndexRoute
+  '/workspaces/$workspaceId/analytics/ad-spend/entries/$entryId': typeof WorkspacesWorkspaceIdAnalyticsAdSpendEntriesEntryIdRoute
   '/workspaces/$workspaceId/automations/$automationId/enrollments/$enrollmentId': typeof WorkspacesWorkspaceIdAutomationsAutomationIdEnrollmentsEnrollmentIdRoute
   '/workspaces/$workspaceId/settings/api-keys/api-tokens/new': typeof WorkspacesWorkspaceIdSettingsApiKeysApiTokensNewRoute
   '/workspaces/$workspaceId/settings/api-keys/personal-tokens/new': typeof WorkspacesWorkspaceIdSettingsApiKeysPersonalTokensNewRoute
@@ -1995,6 +2043,7 @@ export interface FileRoutesByTo {
   '/organizations/$organizationId/people/billing-member': typeof OrganizationsOrganizationIdPeopleBillingMemberRoute
   '/organizations/$organizationId/people/new': typeof OrganizationsOrganizationIdPeopleNewRoute
   '/organizations/$organizationId/tokens/new': typeof OrganizationsOrganizationIdTokensNewRoute
+  '/workspaces/$workspaceId/analytics/ad-spend': typeof WorkspacesWorkspaceIdAnalyticsAdSpendRouteWithChildren
   '/workspaces/$workspaceId/analytics/clicks-by-link': typeof WorkspacesWorkspaceIdAnalyticsClicksByLinkRoute
   '/workspaces/$workspaceId/analytics/control-group': typeof WorkspacesWorkspaceIdAnalyticsControlGroupRoute
   '/workspaces/$workspaceId/analytics/events': typeof WorkspacesWorkspaceIdAnalyticsEventsRoute
@@ -2033,6 +2082,8 @@ export interface FileRoutesByTo {
   '/workspaces/$workspaceId/segments': typeof WorkspacesWorkspaceIdSegmentsIndexRoute
   '/workspaces/$workspaceId/tags': typeof WorkspacesWorkspaceIdTagsIndexRoute
   '/workspaces/$workspaceId/templates': typeof WorkspacesWorkspaceIdTemplatesIndexRoute
+  '/workspaces/$workspaceId/analytics/ad-spend/import': typeof WorkspacesWorkspaceIdAnalyticsAdSpendImportRoute
+  '/workspaces/$workspaceId/analytics/ad-spend/new': typeof WorkspacesWorkspaceIdAnalyticsAdSpendNewRoute
   '/workspaces/$workspaceId/analytics/email/deliverability': typeof WorkspacesWorkspaceIdAnalyticsEmailDeliverabilityRoute
   '/workspaces/$workspaceId/analytics/email/opens-by-hour': typeof WorkspacesWorkspaceIdAnalyticsEmailOpensByHourRoute
   '/workspaces/$workspaceId/analytics/results/new': typeof WorkspacesWorkspaceIdAnalyticsResultsNewRoute
@@ -2082,6 +2133,7 @@ export interface FileRoutesByTo {
   '/workspaces/$workspaceId/settings': typeof WorkspacesWorkspaceIdSettingsGeneralIndexRoute
   '/workspaces/$workspaceId/settings/integrations': typeof WorkspacesWorkspaceIdSettingsIntegrationsIndexRoute
   '/workspaces/$workspaceId/settings/team': typeof WorkspacesWorkspaceIdSettingsTeamIndexRoute
+  '/workspaces/$workspaceId/analytics/ad-spend/entries/$entryId': typeof WorkspacesWorkspaceIdAnalyticsAdSpendEntriesEntryIdRoute
   '/workspaces/$workspaceId/automations/$automationId/enrollments/$enrollmentId': typeof WorkspacesWorkspaceIdAutomationsAutomationIdEnrollmentsEnrollmentIdRoute
   '/workspaces/$workspaceId/settings/api-keys/api-tokens/new': typeof WorkspacesWorkspaceIdSettingsApiKeysApiTokensNewRoute
   '/workspaces/$workspaceId/settings/api-keys/personal-tokens/new': typeof WorkspacesWorkspaceIdSettingsApiKeysPersonalTokensNewRoute
@@ -2165,6 +2217,7 @@ export interface FileRoutesById {
   '/organizations/$organizationId/people/billing-member': typeof OrganizationsOrganizationIdPeopleBillingMemberRoute
   '/organizations/$organizationId/people/new': typeof OrganizationsOrganizationIdPeopleNewRoute
   '/organizations/$organizationId/tokens/new': typeof OrganizationsOrganizationIdTokensNewRoute
+  '/workspaces/$workspaceId/analytics/ad-spend': typeof WorkspacesWorkspaceIdAnalyticsAdSpendRouteWithChildren
   '/workspaces/$workspaceId/analytics/clicks-by-link': typeof WorkspacesWorkspaceIdAnalyticsClicksByLinkRoute
   '/workspaces/$workspaceId/analytics/control-group': typeof WorkspacesWorkspaceIdAnalyticsControlGroupRoute
   '/workspaces/$workspaceId/analytics/events': typeof WorkspacesWorkspaceIdAnalyticsEventsRoute
@@ -2205,6 +2258,8 @@ export interface FileRoutesById {
   '/workspaces/$workspaceId/segments/': typeof WorkspacesWorkspaceIdSegmentsIndexRoute
   '/workspaces/$workspaceId/tags/': typeof WorkspacesWorkspaceIdTagsIndexRoute
   '/workspaces/$workspaceId/templates/': typeof WorkspacesWorkspaceIdTemplatesIndexRoute
+  '/workspaces/$workspaceId/analytics/ad-spend/import': typeof WorkspacesWorkspaceIdAnalyticsAdSpendImportRoute
+  '/workspaces/$workspaceId/analytics/ad-spend/new': typeof WorkspacesWorkspaceIdAnalyticsAdSpendNewRoute
   '/workspaces/$workspaceId/analytics/email/deliverability': typeof WorkspacesWorkspaceIdAnalyticsEmailDeliverabilityRoute
   '/workspaces/$workspaceId/analytics/email/opens-by-hour': typeof WorkspacesWorkspaceIdAnalyticsEmailOpensByHourRoute
   '/workspaces/$workspaceId/analytics/results/new': typeof WorkspacesWorkspaceIdAnalyticsResultsNewRoute
@@ -2254,6 +2309,7 @@ export interface FileRoutesById {
   '/workspaces/$workspaceId/settings/_general/': typeof WorkspacesWorkspaceIdSettingsGeneralIndexRoute
   '/workspaces/$workspaceId/settings/integrations/': typeof WorkspacesWorkspaceIdSettingsIntegrationsIndexRoute
   '/workspaces/$workspaceId/settings/team/': typeof WorkspacesWorkspaceIdSettingsTeamIndexRoute
+  '/workspaces/$workspaceId/analytics/ad-spend/entries/$entryId': typeof WorkspacesWorkspaceIdAnalyticsAdSpendEntriesEntryIdRoute
   '/workspaces/$workspaceId/automations_/$automationId/enrollments/$enrollmentId': typeof WorkspacesWorkspaceIdAutomationsAutomationIdEnrollmentsEnrollmentIdRoute
   '/workspaces/$workspaceId/settings/api-keys/api-tokens/new': typeof WorkspacesWorkspaceIdSettingsApiKeysApiTokensNewRoute
   '/workspaces/$workspaceId/settings/api-keys/personal-tokens/new': typeof WorkspacesWorkspaceIdSettingsApiKeysPersonalTokensNewRoute
@@ -2337,6 +2393,7 @@ export interface FileRouteTypes {
     | '/organizations/$organizationId/people/billing-member'
     | '/organizations/$organizationId/people/new'
     | '/organizations/$organizationId/tokens/new'
+    | '/workspaces/$workspaceId/analytics/ad-spend'
     | '/workspaces/$workspaceId/analytics/clicks-by-link'
     | '/workspaces/$workspaceId/analytics/control-group'
     | '/workspaces/$workspaceId/analytics/events'
@@ -2377,6 +2434,8 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/segments/'
     | '/workspaces/$workspaceId/tags/'
     | '/workspaces/$workspaceId/templates/'
+    | '/workspaces/$workspaceId/analytics/ad-spend/import'
+    | '/workspaces/$workspaceId/analytics/ad-spend/new'
     | '/workspaces/$workspaceId/analytics/email/deliverability'
     | '/workspaces/$workspaceId/analytics/email/opens-by-hour'
     | '/workspaces/$workspaceId/analytics/results/new'
@@ -2426,6 +2485,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/settings/'
     | '/workspaces/$workspaceId/settings/integrations/'
     | '/workspaces/$workspaceId/settings/team/'
+    | '/workspaces/$workspaceId/analytics/ad-spend/entries/$entryId'
     | '/workspaces/$workspaceId/automations/$automationId/enrollments/$enrollmentId'
     | '/workspaces/$workspaceId/settings/api-keys/api-tokens/new'
     | '/workspaces/$workspaceId/settings/api-keys/personal-tokens/new'
@@ -2500,6 +2560,7 @@ export interface FileRouteTypes {
     | '/organizations/$organizationId/people/billing-member'
     | '/organizations/$organizationId/people/new'
     | '/organizations/$organizationId/tokens/new'
+    | '/workspaces/$workspaceId/analytics/ad-spend'
     | '/workspaces/$workspaceId/analytics/clicks-by-link'
     | '/workspaces/$workspaceId/analytics/control-group'
     | '/workspaces/$workspaceId/analytics/events'
@@ -2538,6 +2599,8 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/segments'
     | '/workspaces/$workspaceId/tags'
     | '/workspaces/$workspaceId/templates'
+    | '/workspaces/$workspaceId/analytics/ad-spend/import'
+    | '/workspaces/$workspaceId/analytics/ad-spend/new'
     | '/workspaces/$workspaceId/analytics/email/deliverability'
     | '/workspaces/$workspaceId/analytics/email/opens-by-hour'
     | '/workspaces/$workspaceId/analytics/results/new'
@@ -2587,6 +2650,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/settings'
     | '/workspaces/$workspaceId/settings/integrations'
     | '/workspaces/$workspaceId/settings/team'
+    | '/workspaces/$workspaceId/analytics/ad-spend/entries/$entryId'
     | '/workspaces/$workspaceId/automations/$automationId/enrollments/$enrollmentId'
     | '/workspaces/$workspaceId/settings/api-keys/api-tokens/new'
     | '/workspaces/$workspaceId/settings/api-keys/personal-tokens/new'
@@ -2669,6 +2733,7 @@ export interface FileRouteTypes {
     | '/organizations/$organizationId/people/billing-member'
     | '/organizations/$organizationId/people/new'
     | '/organizations/$organizationId/tokens/new'
+    | '/workspaces/$workspaceId/analytics/ad-spend'
     | '/workspaces/$workspaceId/analytics/clicks-by-link'
     | '/workspaces/$workspaceId/analytics/control-group'
     | '/workspaces/$workspaceId/analytics/events'
@@ -2709,6 +2774,8 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/segments/'
     | '/workspaces/$workspaceId/tags/'
     | '/workspaces/$workspaceId/templates/'
+    | '/workspaces/$workspaceId/analytics/ad-spend/import'
+    | '/workspaces/$workspaceId/analytics/ad-spend/new'
     | '/workspaces/$workspaceId/analytics/email/deliverability'
     | '/workspaces/$workspaceId/analytics/email/opens-by-hour'
     | '/workspaces/$workspaceId/analytics/results/new'
@@ -2758,6 +2825,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/settings/_general/'
     | '/workspaces/$workspaceId/settings/integrations/'
     | '/workspaces/$workspaceId/settings/team/'
+    | '/workspaces/$workspaceId/analytics/ad-spend/entries/$entryId'
     | '/workspaces/$workspaceId/automations_/$automationId/enrollments/$enrollmentId'
     | '/workspaces/$workspaceId/settings/api-keys/api-tokens/new'
     | '/workspaces/$workspaceId/settings/api-keys/personal-tokens/new'
@@ -3267,6 +3335,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspacesWorkspaceIdAnalyticsIndexRouteImport
       parentRoute: typeof WorkspacesWorkspaceIdAnalyticsRouteRoute
     }
+    '/workspaces/$workspaceId/analytics/ad-spend': {
+      id: '/workspaces/$workspaceId/analytics/ad-spend'
+      path: '/ad-spend'
+      fullPath: '/workspaces/$workspaceId/analytics/ad-spend'
+      preLoaderRoute: typeof WorkspacesWorkspaceIdAnalyticsAdSpendRouteImport
+      parentRoute: typeof WorkspacesWorkspaceIdAnalyticsRouteRoute
+    }
     '/workspaces/$workspaceId/analytics/clicks-by-link': {
       id: '/workspaces/$workspaceId/analytics/clicks-by-link'
       path: '/clicks-by-link'
@@ -3546,6 +3621,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/workspaces/$workspaceId/templates/new'
       preLoaderRoute: typeof WorkspacesWorkspaceIdTemplatesNewRouteImport
       parentRoute: typeof WorkspacesWorkspaceIdRouteRoute
+    }
+    '/workspaces/$workspaceId/analytics/ad-spend/import': {
+      id: '/workspaces/$workspaceId/analytics/ad-spend/import'
+      path: '/import'
+      fullPath: '/workspaces/$workspaceId/analytics/ad-spend/import'
+      preLoaderRoute: typeof WorkspacesWorkspaceIdAnalyticsAdSpendImportRouteImport
+      parentRoute: typeof WorkspacesWorkspaceIdAnalyticsAdSpendRoute
+    }
+    '/workspaces/$workspaceId/analytics/ad-spend/new': {
+      id: '/workspaces/$workspaceId/analytics/ad-spend/new'
+      path: '/new'
+      fullPath: '/workspaces/$workspaceId/analytics/ad-spend/new'
+      preLoaderRoute: typeof WorkspacesWorkspaceIdAnalyticsAdSpendNewRouteImport
+      parentRoute: typeof WorkspacesWorkspaceIdAnalyticsAdSpendRoute
     }
     '/workspaces/$workspaceId/analytics/email/': {
       id: '/workspaces/$workspaceId/analytics/email/'
@@ -3890,6 +3979,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspacesWorkspaceIdWhatsappBroadcastsBroadcastIdReportRouteImport
       parentRoute: typeof WorkspacesWorkspaceIdRouteRoute
     }
+    '/workspaces/$workspaceId/analytics/ad-spend/entries/$entryId': {
+      id: '/workspaces/$workspaceId/analytics/ad-spend/entries/$entryId'
+      path: '/entries/$entryId'
+      fullPath: '/workspaces/$workspaceId/analytics/ad-spend/entries/$entryId'
+      preLoaderRoute: typeof WorkspacesWorkspaceIdAnalyticsAdSpendEntriesEntryIdRouteImport
+      parentRoute: typeof WorkspacesWorkspaceIdAnalyticsAdSpendRoute
+    }
     '/workspaces/$workspaceId/automations_/$automationId/enrollments/$enrollmentId': {
       id: '/workspaces/$workspaceId/automations_/$automationId/enrollments/$enrollmentId'
       path: '/automations/$automationId/enrollments/$enrollmentId'
@@ -4152,6 +4248,27 @@ const OrganizationsOrganizationIdRouteRouteWithChildren =
     OrganizationsOrganizationIdRouteRouteChildren,
   )
 
+interface WorkspacesWorkspaceIdAnalyticsAdSpendRouteChildren {
+  WorkspacesWorkspaceIdAnalyticsAdSpendImportRoute: typeof WorkspacesWorkspaceIdAnalyticsAdSpendImportRoute
+  WorkspacesWorkspaceIdAnalyticsAdSpendNewRoute: typeof WorkspacesWorkspaceIdAnalyticsAdSpendNewRoute
+  WorkspacesWorkspaceIdAnalyticsAdSpendEntriesEntryIdRoute: typeof WorkspacesWorkspaceIdAnalyticsAdSpendEntriesEntryIdRoute
+}
+
+const WorkspacesWorkspaceIdAnalyticsAdSpendRouteChildren: WorkspacesWorkspaceIdAnalyticsAdSpendRouteChildren =
+  {
+    WorkspacesWorkspaceIdAnalyticsAdSpendImportRoute:
+      WorkspacesWorkspaceIdAnalyticsAdSpendImportRoute,
+    WorkspacesWorkspaceIdAnalyticsAdSpendNewRoute:
+      WorkspacesWorkspaceIdAnalyticsAdSpendNewRoute,
+    WorkspacesWorkspaceIdAnalyticsAdSpendEntriesEntryIdRoute:
+      WorkspacesWorkspaceIdAnalyticsAdSpendEntriesEntryIdRoute,
+  }
+
+const WorkspacesWorkspaceIdAnalyticsAdSpendRouteWithChildren =
+  WorkspacesWorkspaceIdAnalyticsAdSpendRoute._addFileChildren(
+    WorkspacesWorkspaceIdAnalyticsAdSpendRouteChildren,
+  )
+
 interface WorkspacesWorkspaceIdAnalyticsResultsRouteChildren {
   WorkspacesWorkspaceIdAnalyticsResultsNewRoute: typeof WorkspacesWorkspaceIdAnalyticsResultsNewRoute
 }
@@ -4168,6 +4285,7 @@ const WorkspacesWorkspaceIdAnalyticsResultsRouteWithChildren =
   )
 
 interface WorkspacesWorkspaceIdAnalyticsRouteRouteChildren {
+  WorkspacesWorkspaceIdAnalyticsAdSpendRoute: typeof WorkspacesWorkspaceIdAnalyticsAdSpendRouteWithChildren
   WorkspacesWorkspaceIdAnalyticsClicksByLinkRoute: typeof WorkspacesWorkspaceIdAnalyticsClicksByLinkRoute
   WorkspacesWorkspaceIdAnalyticsControlGroupRoute: typeof WorkspacesWorkspaceIdAnalyticsControlGroupRoute
   WorkspacesWorkspaceIdAnalyticsEventsRoute: typeof WorkspacesWorkspaceIdAnalyticsEventsRoute
@@ -4187,6 +4305,8 @@ interface WorkspacesWorkspaceIdAnalyticsRouteRouteChildren {
 
 const WorkspacesWorkspaceIdAnalyticsRouteRouteChildren: WorkspacesWorkspaceIdAnalyticsRouteRouteChildren =
   {
+    WorkspacesWorkspaceIdAnalyticsAdSpendRoute:
+      WorkspacesWorkspaceIdAnalyticsAdSpendRouteWithChildren,
     WorkspacesWorkspaceIdAnalyticsClicksByLinkRoute:
       WorkspacesWorkspaceIdAnalyticsClicksByLinkRoute,
     WorkspacesWorkspaceIdAnalyticsControlGroupRoute:

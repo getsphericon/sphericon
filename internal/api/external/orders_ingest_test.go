@@ -2,6 +2,7 @@ package external_test
 
 import (
 	"net/http"
+	"strings"
 	"testing"
 	"time"
 
@@ -96,6 +97,7 @@ func TestAChangeWithoutACurrencyBeforeItsOrderIsCheckedAsANumber(t *testing.T) {
 
 	require.NoError(t, refund(`10.5`), "a number is a total")
 	testhelper.ExternalRefusal(t, refund(`"10"`), http.StatusBadRequest, "a string is not")
+	testhelper.ExternalRefusal(t, refund("1."+strings.Repeat("0", 64)), http.StatusBadRequest, "nor is a number of endless digits")
 }
 
 func TestTheBatchReportsAnOrderRefusalPerItemAndTakesTheOthers(t *testing.T) {
