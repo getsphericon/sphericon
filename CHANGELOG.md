@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.30.2](https://github.com/getsphericon/sphericon/compare/v0.30.1...v0.30.2) (2026-12-30)
+
+
+### Bug Fixes
+
+* **console:** answer an unknown address under a list with a whole not-found page ([#4378](https://github.com/getsphericon/sphericon/issues/4378)) ([bea3601](https://github.com/getsphericon/sphericon/commit/bea3601a61c6ddd7b6e26e8816b758471f20a0fd))
+* **contacts:** keep the digits of numbers in the Events an Erasure rewrites ([#4377](https://github.com/getsphericon/sphericon/issues/4377)) ([7ede66e](https://github.com/getsphericon/sphericon/commit/7ede66ed0f4ea7cb0f37cf3ea86a911e9094b998)), refs [#4349](https://github.com/getsphericon/sphericon/issues/4349)
+* **identity:** ask the invitations module whether a pending sign-up's Invitation still admits ([#4375](https://github.com/getsphericon/sphericon/issues/4375)) ([949e2fe](https://github.com/getsphericon/sphericon/commit/949e2fe01653952d26bf600921afcda3c754d067))
+* **identity:** read the User and the Membership again where an unlink and a Personal token are written ([#4376](https://github.com/getsphericon/sphericon/issues/4376)) ([71e384b](https://github.com/getsphericon/sphericon/commit/71e384b26c82640ce72b0e1ee68791ab812da4a2))
+* **identity:** refuse a step of an ended session with 401, and let a Second factor reset wait its turn ([#4386](https://github.com/getsphericon/sphericon/issues/4386)) ([67cba30](https://github.com/getsphericon/sphericon/commit/67cba306f37b12a2830134700560bbfd3fe52700))
+* **integrations:** say what a service is used for, what needs setup, and what is an input ([#4379](https://github.com/getsphericon/sphericon/issues/4379)) ([716c315](https://github.com/getsphericon/sphericon/commit/716c3156746bcb378dcee8b5793a1970ca4b3b28))
+
 ## [0.30.1](https://github.com/getsphericon/sphericon/compare/v0.30.0...v0.30.1) (2026-12-30)
 
 
