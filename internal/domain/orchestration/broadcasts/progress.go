@@ -47,7 +47,7 @@ type Limit string
 const (
 	// LimitSendCap is the Workspace's Send cap (ADR 0067).
 	LimitSendCap Limit = "send_cap"
-	// LimitProviderLimit is the Integration's Provider limit (ADR 0023).
+	// LimitProviderLimit is the Connection's Provider limit (ADR 0023, ADR 0327).
 	LimitProviderLimit Limit = "provider_limit"
 	// LimitLocalTime is the last due moment of a Local-time schedule (ADR 0157): the Recipients'
 	// own time sets when the send ends.

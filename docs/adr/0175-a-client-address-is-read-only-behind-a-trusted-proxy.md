@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # A client address is read only behind a trusted proxy
 
 ## Context

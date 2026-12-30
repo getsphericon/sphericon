@@ -79,8 +79,8 @@ type PasswordReset struct {
 // Workspace (Naming does, ADR 0411), records `user.email_verify` in the Audit log of each
 // Workspace the User is in and returns the User.
 // The address was just proven, so it is a domain-join step (ADR 0051): a verified Join domain equal
-// to its domain, with the switch on, makes the User a `member` of that Workspace before the first
-// Workspace is created. The Sign-up is complete, so it publishes identityevents.UserSignedUp, which
+// to its domain, with the switch on, makes the User a `member` of that Workspace. The Sign-up is
+// complete, so it publishes identityevents.UserSignedUp, which
 // welcomes the User. Landing is where the User goes next: the joined Workspace, nil when they joined none.
 // users.ErrAlreadyVerified when the User is no longer Unverified (a used link),
 // users.ErrVerifyLinkInvalid when the stored password was replaced since the link was read.

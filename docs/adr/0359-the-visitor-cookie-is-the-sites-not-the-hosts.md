@@ -1,5 +1,4 @@
 ---
-status: accepted
 build: done
 terms: [Visitor, Tracker consent]
 ---

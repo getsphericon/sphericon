@@ -61,8 +61,7 @@ server checks the values with a standard validator
 ([[0307-a-providers-setup-is-standard-json-schema-drawn-by-rjsf-and-checked-by-a-validator]]).
 
 One submission calls one server operation. When a person supplies an account and its
-first sender together, the server coordinates the writes and reports the outcome
-(ADR 0306, #3141). When choosing a number requires a saved account, saving the account and
+first sender together, the server saves both or neither (ADR 0306, #3141). When choosing a number requires a saved account, saving the account and
 choosing the number are separate tasks. The second has an address the person can return to.
 
 This gives the console more specific contracts to maintain. In return each page can

@@ -1,10 +1,10 @@
 // Package workspacedeletion is the use case of the Workspace deletion cycle's erase (ADR 0043,
-// ADR 0102): erasing a deleted Workspace once its window has passed. Deleting one checks its typed name
-// and the Instance activity destination, so it is the module's (workspaces.Module.Delete, ADR 0110),
-// and the Memberships answer it, as they list the deleted ones an Owner may restore, with whether
-// its Owner is its only one (memberships.Module.DeleteWorkspace, Deleted). Restoring one answers
-// the Workspace summary its Owner reads, so it is internal/usecase/workspaceview's. The cycle's
-// table, the window with the erase date and the Workspaces past it are the Workspace's own
+// ADR 0102): erasing a deleted Workspace once its window has passed. Deleting one also clears the
+// Instance activity destination, so it is internal/usecase/workspaceview's, and the Memberships list
+// the deleted ones an Owner may restore, with whether its Owner is its only one
+// (memberships.Module.Deleted). Restoring one answers the Workspace summary its Owner reads, so it
+// is workspaceview's too. The cycle's table, the window with the erase date and the Workspaces past
+// it are the Workspace's own
 // (workspaces.DeletionCycle, workspaces.EraseDate, workspaces.Module.DueForErase), and its erase
 // move is the module's unchecked operation (workspacesunchecked.Module.TombstoneIn, ADR 0110), which
 // keeps the window and finishes a Workspace no longer pending deletion as a no-op: the erase

@@ -49,7 +49,7 @@ in-app event without consent.
   again. Tracker consent never grants a send (ADR 0296).
 - **Send-eligibility has its negative layers and no positive one.** Suppression (a manual ban only: nothing
   bounces), an `everything` Unsubscribe, a source Unsubscribe and the Control group apply, keyed by (`site`,
-  Contact). No Confirmation is required, as on email under single opt-in. Consent stays per Channel: an email
+  Contact). No Confirmation is required, as on email for a Contact the customer brought. Consent stays per Channel: an email
   opt-out, of everything or of a Topic, leaves `site` alone. The legal basis is the Workspace's: the `site`
   Sender's setup and the integration guide say that in the EU an Inbox is electronic mail for direct marketing.
 - **Every Site message carries its opt-out.** It is a link to the Preference page of (`site`, Contact). The SDK
@@ -90,7 +90,7 @@ in-app event without consent.
   strictly necessary exemption to advertising, and each request reads the token from the device.
 - **Show without measuring until a grant.** The same access for the same advertising purpose.
 - **A Confirmation on `site`.** Every audience starts empty until the customer imports consent, and
-  no product found gates in-app messages so; email under single opt-in needs none either.
+  no product found gates in-app messages so; email asks for none of a Contact the customer brought either.
 - **The opt-out left to the customer's own settings**, as most products do. A soft opt-in needs one
   on each message, and a Workspace would ship messages with none.
 - **A delivered message kept until its Expiry after an opt-out**, as products do. A Display still

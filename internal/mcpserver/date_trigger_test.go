@@ -17,7 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 )
 
-// A birthday written through an Agent connection without mcp:send is send-locked (ADR 0132 as amended by
+// A birthday written through an Agent connection without mcp:send is send-locked (ADR 0132,
 // ADR 0126): its occurrence enrolls no one and is skipped as `send_locked`; written through one with
 // mcp:send, it enrolls the Contact.
 func TestABirthdayWrittenThroughAnAgentConnectionStartsASendOnlyWithMCPSend(t *testing.T) {

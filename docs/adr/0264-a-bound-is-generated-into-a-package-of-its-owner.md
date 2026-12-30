@@ -1,5 +1,4 @@
 ---
-status: accepted
 build: [2759, 2769]
 ---
 

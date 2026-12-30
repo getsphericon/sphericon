@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # An Invitation link verifies an address but proves nothing
 
 > Amends [[0030-email-verification-gates-access]] (what the Invitation link stands for) and

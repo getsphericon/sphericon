@@ -164,7 +164,7 @@ type EnrollOnRuleInput struct {
 // which skip one whose Event's chain already passed through the Automation (Event.Chain, `cycle`):
 // its own Tag or lifecycle Event never enrolls the Contact again. An open or click of the
 // Automation's own message carries no chain: it runs the same checks, and one active Enrollment at
-// a time and the Entry policy bound it (ADR 0053 as amended, ADR 0127). The Event's OccurredAt is
+// a time and the Entry policy bound it (ADR 0053, ADR 0127). The Event's OccurredAt is
 // when it occurred, which
 // an Event without one does not say, so it is refused. Every Enrollment it makes copies the stored
 // Event's action and properties, read once (originOf, #752). An Event a write through an Agent connection

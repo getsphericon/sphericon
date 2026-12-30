@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Archive is not Discard
 
 ADR 0049 made Discard the one mechanism behind both what the UI calls Archive (a Broadcast, an

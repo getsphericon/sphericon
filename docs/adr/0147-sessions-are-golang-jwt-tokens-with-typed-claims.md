@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Sessions are golang-jwt tokens with typed claims
 
 > Amends [[0020-session-expiry-epoch-and-two-step-login]] (the library a session is signed and

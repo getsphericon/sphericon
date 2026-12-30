@@ -49,7 +49,7 @@ type Config struct {
 	IsDev bool
 
 	// Telemetry is false in the saas Mode, which sends no Telemetry report and locks the setting
-	// off (ADR 0032, 0060). Nil in selfhosted leaves the decision to the Instance's Owner.
+	// off (ADR 0032, 0060). Nil in selfhosted leaves the decision to a Staff member.
 	Telemetry *bool
 	// ReleaseCheck is the Mode's default for the daily Release check (ADR 0032): on in
 	// selfhosted and off in saas (ADR 0060). SPHERICON_DO_NOT_TRACK overrides it.

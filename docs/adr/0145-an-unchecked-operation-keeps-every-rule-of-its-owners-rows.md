@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # An unchecked operation keeps every rule of its owner's rows
 
 > Refines [[0110-an-unchecked-operation-lives-where-only-a-use-case-can-import-it]]: it said an

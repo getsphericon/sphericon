@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # A date without an offset is read in the Workspace time zone
 
 A datetime Custom field (#817) receives values in three ISO forms: a date-time with an offset

@@ -103,7 +103,7 @@ Sending window; an Automation's send is deferred in both cases first.
 
 - **Counting the Outbound messages by their Destination.** A message holds one Destination while it
   may reach several, and the claim's time is rewritten.
-- **A token bucket, as the Send cap has.** A bucket cannot hand back the place of a message that
+- **A token bucket.** A bucket cannot hand back the place of a message that
   failed or was skipped.
 - **The cap before Send-eligibility.** A temporary Outcome would hide a final one: an unsubscribed
   Contact's Automation would wait a period before it exits.

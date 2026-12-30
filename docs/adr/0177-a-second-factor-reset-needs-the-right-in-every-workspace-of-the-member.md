@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # A Second factor reset needs the right in every Workspace of the member
 
 > Amends [[0020-session-expiry-epoch-and-two-step-login]] (who may reset a member's Second factor,

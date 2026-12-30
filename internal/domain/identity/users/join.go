@@ -45,7 +45,8 @@ func NewJoining(bus *events.Bus, members *memberships.Module, domains *joindomai
 // of the Workspace that row names, decides on the facts with DecideJoin and, on a join,
 // creates a `member` Membership with source `domain` and records `membership.domain_join`
 // with the system as the actor and the joiner as target, in the bus transaction tx is bound to.
-// It returns the joined Workspace, nil when nothing was joined. Nothing is mailed.
+// It returns the joined Workspace, nil when nothing was joined. The joiner is not mailed; the
+// member who turned Domain join on may be, by a Notice of the Audit entry (ADR 0317).
 func (a *Joining) ApplyDomainJoinIn(ctx context.Context, tx *ent.Client, u *ent.User) (*ent.Workspace, error) {
 	domain := u.Email.Domain()
 	if domain == "" {

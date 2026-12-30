@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # The Send cap a Workspace starts with belongs to suspension
 
 > Amends [[0067-the-send-cap-is-the-platforms-limit-the-provider-limit-the-customers]] (where the

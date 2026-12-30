@@ -1,15 +1,10 @@
 ---
-status: accepted
 build: [2421]
 ---
 
 # A failed verification mail is requested again, never recovered
 
-> Amends [[0223-sign-up-shows-when-verification-mail-can-be-requested-again]]: replaces its
-> "Recovering verification mail" section. Amends [[0105-a-notice-is-a-reaction-to-a-domain-event-and-an-event-need-not-belong-to-a-workspace]]:
-> withdraws the amendment that queues Sign-up verification mail without a System sender.
-
-ADR 0223 kept a failed verification Notice in the job queue for its 30-day retention so that an
+ADR 0223 first kept a failed verification Notice in the job queue for its 30-day retention so that an
 operator could requeue it after repairing the System sender. That made the queue the store of the
 Notice's state: the send job was snoozed to outlive its failure, its outcome was kept in the job's
 metadata, and a recovery command read the queue's rows to decide what to send again. The person
@@ -23,9 +18,8 @@ publishes.
   After that, or on a permanent failure, the send ends, and nothing sends that Notice later.
 - The person asks for a new link from Sign-up. The waits and limits of ADR 0223 are unchanged. No
   operator recovery requeues an old Notice, and there is no `sphericon verification-mail recover`.
-- With no System sender, no verification Notice is queued, as with every other Notice. An Instance
-  that requires email verification (`saas`) does not start without a system email provider
-  (ADR 0060), so a person who must verify always has a sender.
+- With no System sender, no verification Notice is queued, as with every other Notice. The start does not refuse a `saas` Instance
+  that has none (ADR 0172), so the alert below is what tells the operator.
 - A missing System sender or a configuration refusal still raises the
   `SphericonVerificationMailSenderConfiguration` alert: the operator repairs the sender, and links
   requested after the repair go out.

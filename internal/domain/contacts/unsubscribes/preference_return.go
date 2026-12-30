@@ -27,7 +27,7 @@ var errPreferenceHolderMissing = fmt.Errorf("%w: destination has no contact", li
 var ErrPreferenceSourceUnavailable = validation.InvalidReference("preference page: source not offered", i18n.ErrorsSendingSourceInvalid)
 
 // SupportsSourceReturn reports whether a person can return to one source of the Channel: email and
-// Telegram can, and an SMS opt-out is lifted only as a whole (LiftSMS).
+// Telegram can, and an SMS opt-out is lifted only as a whole.
 func SupportsSourceReturn(channel channels.Channel) bool {
 	return channel == channels.Email || channel == channels.Telegram
 }

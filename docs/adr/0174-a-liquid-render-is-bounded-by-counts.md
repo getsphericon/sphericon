@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # A Liquid render is bounded by counts
 
 ## Context

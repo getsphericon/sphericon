@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # A User time zone is for display and mail, never for reports
 
 The app showed every time in the browser's zone, and the one email to a User that carries a time,

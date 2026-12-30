@@ -232,7 +232,7 @@ func (m *Module) reopen(ctx context.Context, s *ent.Scoped, k Key, via unsubscri
 }
 
 // takeOver is a later opt-out by another route than an API token's, of a (Channel, Destination,
-// Sending source) an `api` opt-out stands for already (ADR 0270, amended by ADR 0277): the person
+// Sending source) an `api` opt-out stands for already (ADR 0270, ADR 0277): the person
 // refused in their own hand, so the standing opt-out takes the later one's `via` and the customer's
 // server no longer lifts it. Any `via` but `api` takes over, whatever it is; an `api` one never
 // takes over another, and nothing else about the row changes. It is no new opt-out, so the caller

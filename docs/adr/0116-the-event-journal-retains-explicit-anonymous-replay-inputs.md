@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # The event journal retains explicit anonymous replay inputs
 
 River jobs deliver events, but their retention is not a history of accepted facts, and the Event

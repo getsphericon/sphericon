@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # `sphericon upgrade` swaps the binary and migrates first; `sphericon version` names the build
 
 One command upgrades a bare-binary Instance, and `helm upgrade` upgrades one on Kubernetes. Both

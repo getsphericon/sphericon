@@ -80,7 +80,7 @@ func TestAnIgnoredCallWithoutAMessageIDAnswers200AndShowsAsIgnored(t *testing.T)
 	}
 }
 
-// A live Event older than the live window is history (ADR 0044 as amended by ADR 0236): recorded,
+// A live Event older than the live window is history (ADR 0044, ADR 0236): recorded,
 // seen by Segments, and starting nothing.
 func TestATrackOlderThanTheLiveWindowIsABackfillThatEnrollsNoAutomation(t *testing.T) {
 	env := setup(t)

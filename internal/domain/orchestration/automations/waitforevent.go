@@ -157,7 +157,7 @@ func checkStepNamesHeld(ctx context.Context, s *ent.Scoped, automationID int64, 
 
 // checkAwaitedEndings refuses, naming its matcher, or its engagement when it awaits an open or a
 // click, a Wait for event that awaits an action an exit or the goal of the definition matches with no
-// filter (ADR 0124 as amended by ADR 0133): every such Event ends the Enrollment first, so `arrived`
+// filter (ADR 0124, ADR 0133): every such Event ends the Enrollment first, so `arrived`
 // could never be taken. One with a filter is allowed, since an Event it does not match still arrives.
 // A scoped opt-out exit can also miss an Event.
 func checkAwaitedEndings(def definition) error {

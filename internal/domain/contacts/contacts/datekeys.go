@@ -17,7 +17,7 @@ import (
 // The dates a Contact holds (ContactDate, ADR 0126): a row for each, its birthday and each Custom
 // field value that is a date, by the key the date scheduler's band finds it by
 // (datetrigger.Holder.Keys), with when the write that set the key was made and whether it came
-// through an Agent connection without mcp:send (ADR 0132 as amended by ADR 0126). Every writer of a
+// through an Agent connection without mcp:send (ADR 0132, ADR 0126). Every writer of a
 // Contact keeps them from the row it wrote, in its transaction (keepDates).
 
 // The unique constraint of a Contact's dates (ADR 0106): no client can break it.
@@ -39,7 +39,7 @@ func DatesOf(c *ent.Contact) datetrigger.Holder {
 // keepDates keeps the dates of the Contact once a write in ctx took it from before (nil for a
 // Contact the write made) to after, in the transaction s is bound to. A field whose stored value
 // the write changed gets a new row, written now and send-locked when ctx carries the mark, even
-// when its key stays the same (ADR 0132 as amended by ADR 0126: a write of the field without the
+// when its key stays the same (ADR 0132, ADR 0126: a write of the field without the
 // mark lifts it); a field that no longer holds a date loses its row; a field whose value is as it
 // was keeps its row, its write time and its send lock.
 func (m *Module) keepDates(ctx context.Context, s *ent.Scoped, before, after *ent.Contact) error {

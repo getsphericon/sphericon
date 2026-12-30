@@ -92,7 +92,7 @@ type Door struct {
 	// Namespace is the space of the door's client event ids ("" = events.SourceAPI).
 	Namespace string
 	// LateAsBackfill records a live Event older than the live window as a Backfill instead of
-	// refusing it (ADR 0044, amended by ADR 0236).
+	// refusing it (ADR 0044, ADR 0236).
 	LateAsBackfill bool
 	// ReceivedAt fixes the live window at the receipt of a durable delivery.
 	ReceivedAt time.Time

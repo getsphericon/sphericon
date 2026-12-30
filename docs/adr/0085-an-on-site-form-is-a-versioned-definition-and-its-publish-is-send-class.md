@@ -34,8 +34,7 @@ The map keeps only the first role.
   overrides, styles copied at authoring as ADR 0003 copies a Template), the display rules, the
   audience, the frequency, the Placement and the schedule. The name, the Format, the status and
   archiving stay on the form. The Events of a form name the version that was shown.
-- **Publish is send-class,** under a scope of its own (`onsite_forms:publish`, and `mcp:send` over
-  MCP), though nothing is sent. A live form puts content in front of the public on the customer's
+- **Publish is send-class,** under a Permission of its own (`onsite_forms:publish`), though nothing is sent. A live form puts content in front of the public on the customer's
   site and records Contacts and their consent; a half-edited live popup is seen by every visitor
   at once. ADR 0065's rule, that a token without a send scope cannot change what an armed surface
   does, covers it for the same reason.

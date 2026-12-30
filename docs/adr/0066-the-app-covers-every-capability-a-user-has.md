@@ -1,7 +1,6 @@
 # The app covers every capability a User has, through a form
 
-sphericon is operated by agents first (ADR 0016), and the app had started to lean on that: an
-Integration's Preset params were a JSON editor "for support" because agents are the primary
+sphericon is operated by agents first (ADR 0016), and the app had started to lean on that: an Integration's provider settings were a JSON editor "for support" because agents are the primary
 interface, an archived Integration or Sending domain could be archived but not restored, and an
 Automation's HTTP step took its headers as free text and could not be dry-run as a Rule's action
 can. A person who runs sphericon without an agent met each of these as a wall.
@@ -18,9 +17,8 @@ can. A person who runs sphericon without an agent met each of these as a wall.
 - **Free text stays text.** A value that is text or code by nature, with no structure known in
   advance (a Liquid template, an HTTP body, HTML source), may be a text or code editor.
 - **Instance configuration is outside.** What the Self-hoster sets in files and environment
-  variables (Preset files, the Instance's settings) is configuration of the installation, not a
-  capability of a User; the app shows it read-only where the work needs it, as it shows a Preset's
-  params schema.
+  variables is configuration of the installation, not a
+  capability of a User; the app shows it read-only where the work needs it.
 
 ## Considered options
 
@@ -32,7 +30,8 @@ reviewer would not check it; it is rule 16 of `docs/standards/review-rules.md`.
 ## Consequences
 
 Each new capability costs its screen in the same change. A dynamic schema is rendered with a ready-made library
-(rule 3) rather than narrowed to what a hand-written form can draw: Preset params stay full JSON Schema 2020-12
-and the app renders them with react-jsonschema-form's Mantine theme. A gap may also be closed by removing the
+(rule 3) rather than narrowed to what a hand-written form can draw: a Provider's settings stay full JSON Schema 2020-12
+and the app renders them with react-jsonschema-form's Mantine theme
+([[0307-a-providers-setup-is-standard-json-schema-drawn-by-rjsf-and-checked-by-a-validator]]). A gap may also be closed by removing the
 capability: nobody comes back to an archived Integration or Sending domain, so its restore went instead of
 getting a screen ([[0097-a-deleted-integration-or-sending-domain-is-never-restored]]).

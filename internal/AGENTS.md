@@ -217,8 +217,7 @@ an Ingest hook's facts (built with `New` over `Module[*integrations.Ingest](env)
 changes), and `internal/domain/sending/connections` what a stream's Reconciliation reads, records, repeats and puts
 off (the surfaces keep how a stream and its runs read to a member). A check that needs nothing above its owner moves into the owner the same way
 (ADR 0110): `internal/domain/sending/sendingdomains` holds the Sending domain checks (`Verify`,
-`Recheck`). `internal/domain/identity/workspaces` holds the check of the typed name when
-it deletes a Workspace (`Module.Delete`). The use case is built from the container like a
+`Recheck`). The use case is built from the container like a
 module, so the API tests reach it through the actors, and a direct test reads it with `Module` and
 builds it with `New` as it does a module (above). A test that races the Workspace lock reads it
 from a committed env (`Committed`) and runs its writers with `env.QueueBehindWorkspaceLock`.

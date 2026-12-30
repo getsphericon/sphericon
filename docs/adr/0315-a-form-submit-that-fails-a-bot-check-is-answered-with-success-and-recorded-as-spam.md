@@ -1,5 +1,4 @@
 ---
-status: accepted
 build: [3270, 3271, 3272]
 ---
 

@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # A Sign-up survey is an opt-in Instance setting with its own table
 
 The project cannot see who signs up: their role, the size of their company, what they want to do

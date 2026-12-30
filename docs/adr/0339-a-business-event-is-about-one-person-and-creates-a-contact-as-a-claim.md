@@ -50,7 +50,7 @@ such as a company's deal or an account's subscription.
 - Proven trust for a signed delivery. Rejected: a ticket carrying another Contact's subject_id
   and a new email would replace that Contact's address.
 - Let the adapter declare which fields its service verifies. Deferred until a service needs it.
-- Let a Contact from a Data source receive marketing email under single opt-in, as Contacts from
+- Let a Contact from a Data source receive marketing email without a Confirmation, as Contacts from
   the tracker or the API do. Rejected: the person gave the address for something else. Platforms
   that create such people as not marketable until a consent is recorded were followed, not those
   that mail them by default.

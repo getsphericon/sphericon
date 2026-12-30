@@ -1,5 +1,4 @@
 ---
-status: accepted
 build: none
 ---
 
@@ -27,8 +26,8 @@ row?"; a write that arms work must ask the reverse, "is every row this work will
   work it arms, and refuses when one is gone.** Those rows are the Integration the work sends through,
   by its Send route, as Schedule reads it today, and the Sending domain of the From that Integration
   sends with, which nothing reads at arming today. A discarded Sending domain is refused, naming it,
-  as a removal names the users that block it. An unverified one stays what it is today, a Hold at
-  send time and not a refusal: its DNS may still come.
+  as a removal names the users that block it. An unverified one is refused too, by the send's own gate
+  ([[0233-a-send-starts-only-from-a-verified-sending-domain]]).
 - **The other dependencies keep their own checks.** A Segment that is archived is already refused at
   Schedule; an Automation an Enroll targets is checked at Publish (ADR 0125). The Tags and Custom fields
   a Condition names are Definition use: a Condition that names a missing Custom field fails its own
@@ -71,7 +70,7 @@ row?"; a write that arms work must ask the reverse, "is every row this work will
   forgot its domain, and Send checked nothing.
 - **Leaving it to the send's Hold.** The work holds, but a person was told it was scheduled; a refusal
   at the write is the truth while it can still be fixed.
-- **Refusing an unverified Sending domain at arming.** Its record may be on its way; ADR 0010 makes it
-  a Hold, which lifts by itself.
+- **Leaving an unverified Sending domain to a Hold**, as its record may be on its way. We decided this and dropped
+  it: a send was accepted and then held at its time (ADR 0233).
 - **Locking every row the work will use.** ADR 0099 and ADR 0108 rejected it: a Sending domain is found
   by an address's domain, not by a key.

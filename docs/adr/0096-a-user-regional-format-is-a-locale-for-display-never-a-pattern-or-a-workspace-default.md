@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # A User Regional format is a locale for display, never a pattern or a Workspace default
 
 Every date, time and number the app shows was written in the Instance's language: an `en` Instance

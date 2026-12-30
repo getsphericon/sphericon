@@ -1,5 +1,4 @@
 ---
-status: accepted
 build: done
 ---
 
@@ -29,8 +28,8 @@ create the Contact of someone new.
 - **A live Event of someone new creates the Contact**, in the transaction that records the Event, with
   the keys the Event carries. A repeat of an accepted Event creates none.
 - **The Contact is a claim without consent**, as one a Business event creates: its Contact source is
-  `data_source`, so it gets no marketing email until it has a Confirmation of any provenance, even
-  under single opt-in. The consent the customer collected is recorded with the Contact in
+  `data_source`, so it gets no marketing email until it has a Confirmation of any provenance, beside the Verified address
+  a Workspace may ask for ([[0428-marketing-email-goes-only-to-a-verified-address]]). The consent the customer collected is recorded with the Contact in
   `POST /contacts/batch` or through `POST /confirmations`.
 - **A key that cannot be used is left out when another names the person**: an email at a domain that
   cannot receive mail (ADR 0117) and a phone that is no international number. When it is the only
@@ -44,7 +43,7 @@ create the Contact of someone new.
   Segments late and Automations never, and a link by email is what ADR 0002 left behind.
 - **Refuse an Event of an unknown person.** Honest, but every integrator would write the same upsert
   before the first Event of each person.
-- **The Contact source `api`.** Under single opt-in it would make a person mailable because they did
+- **The Contact source `api`.** Marketing email asks no Confirmation of such a Contact, so it would make a person mailable because they did
   something, which nobody consented to by doing it.
 - **Fill the missing keys of the Contact found.** An Event says what happened; one with a mistyped
   email would then change who a person is.

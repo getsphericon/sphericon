@@ -1,5 +1,5 @@
 // Package workspaces owns the Workspace (ADR 0043, ADR 0102): the tenant every other row belongs
-// to, its settings, whether it is live, its deletion (checked by its typed name, ADR 0110) and the
+// to, its settings, whether it is live, its deletion and the
 // deletion window with the erase date. It sits at the bottom of identity, so every module can read
 // a Workspace's settings and its window.
 //

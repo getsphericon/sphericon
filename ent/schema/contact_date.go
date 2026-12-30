@@ -59,8 +59,8 @@ func (ContactDate) Fields() []ent.Field {
 		field.Time("written_at").
 			Annotations(Attribute("a fact of the write that set the value, fixed with the row; the date scheduler compares it with an occurrence's moment")).
 			Immutable(),
-		// The write that set the value came through an Agent connection without mcp:send (ADR 0132 as
-		// amended by ADR 0126): an occurrence of a date Trigger on it enrolls no one. A write of
+		// The write that set the value came through an Agent connection without mcp:send (ADR 0132,
+		// ADR 0126): an occurrence of a date Trigger on it enrolls no one. A write of
 		// another value without the mark replaces the row, and lifts it.
 		field.Bool("send_locked").
 			Annotations(Attribute("a fact of the write that set the value, fixed with the row, which a write of another value replaces")).

@@ -198,7 +198,7 @@ type Projection struct {
 	// AutomationID is the Automation the Event came from (→ events.automation_id): the one whose
 	// email it is about, or whose Enrollment of the Contact began or ended; 0 for any other Event.
 	// An author filters a Trigger by it to leave the Automation's own Events out; the cycle guard
-	// reads the chain (Envelope.Automations), not this (ADR 0053 as amended, ADR 0127).
+	// reads the chain (Envelope.Automations), not this (ADR 0053, ADR 0127).
 	AutomationID int64
 	// AutomationStep is the version and the Step id of the Automation message an open or a click
 	// is about (→ events.automation_version_id, events.automation_step_id, ADR 0122), nil for any

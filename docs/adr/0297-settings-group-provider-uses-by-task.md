@@ -22,8 +22,8 @@ supply both orders and live events. So each task is exposed where people start i
   consent. CSV import stays in Contacts. What else is a Data source, and what is an Integration, is ADR 0422's.
 - **A connection status is claimed only when it can be observed.** A guide to a scenario that sends Events through the HTTP API
   shows none, since its Events are not told apart from other API calls.
-- **The confirmed opt-in policy is in Privacy and consent**, with its confirmation email (ADR 0013). It is the Workspace's
-  consent rule, about email only: under Sending providers it read as a setting of every Channel. Every member sees whether it
+- **The switch that asks for a Verified address is in Privacy and consent**, with the confirmation email
+  ([[0428-marketing-email-goes-only-to-a-verified-address]]). It is the Workspace's rule about email only: under Sending providers it read as a setting of every Channel. Every member sees whether it
   is on.
 
 The menu these pages stand in is ADR 0423.

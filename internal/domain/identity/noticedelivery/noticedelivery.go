@@ -1,5 +1,5 @@
 // Package noticedelivery is Notice delivery (GLOSSARY, ADR 0105), a domain module of identity
-// without a table (ADR 0112, amended by #1362): what sphericon
+// without a table (ADR 0112): what sphericon
 // tells a person on its own behalf when one of its domain events says something happened that they
 // must know of. A User is sent their account's links and notices (a verification link, a password
 // reset, a deleted Passkey, a Second factor reset, …), a Member their Workspace's invitation and

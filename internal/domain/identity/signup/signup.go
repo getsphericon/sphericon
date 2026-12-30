@@ -141,8 +141,8 @@ type SignUpConfig struct {
 //  4. a repeated Sign-up of an Unverified address replaces its password, which ends every
 //     earlier link and every earlier Sign-up browser;
 //  5. with verification off there is no mail to tell the owner, so a Taken address is the
-//     answer (the one exception, ADR 0031), and the User is Verified at once with its first
-//     Workspace.
+//     answer (the one exception, ADR 0031), and the User is Verified at once. Its first
+//     Workspace comes when it names its Organization (ADR 0411).
 func (m *Registration) SignUp(ctx context.Context, in SignUpInput) (SignUpResult, error) {
 	cfg := m.signUp
 	// A Join link is an Owner's allowance that opens a closed sign-up (ADR 0317): it is read here

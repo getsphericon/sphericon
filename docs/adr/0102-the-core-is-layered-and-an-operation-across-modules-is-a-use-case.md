@@ -4,10 +4,6 @@ build: [2768]
 
 # The core is layered, and an operation across modules is a use case
 
-> Amends [[0016-mcp-surface-projection-of-external-api]]: its "Use-case modules" item called every domain
-> package a use-case module. A use case is now only an operation no domain module can own; a package that owns
-> one domain's rows is a domain module.
-
 ## Context
 
 `easement.yml` ordered only the outside of the backend: the contract, the wiring, the API surfaces, the

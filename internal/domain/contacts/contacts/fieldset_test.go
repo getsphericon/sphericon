@@ -78,7 +78,7 @@ func TestSettingAFieldRefusesWhatTheCatalogueOrTheTypeDoesNotTake(t *testing.T) 
 }
 
 // A write of a datetime field without the send-lock mark lifts the mark an earlier write of it made
-// through an Agent connection without mcp:send (ADR 0132 as amended by ADR 0126).
+// through an Agent connection without mcp:send (ADR 0132, ADR 0126).
 func TestSettingADateFieldLiftsTheSendLockOfAnEarlierWrite(t *testing.T) {
 	env := testhelper.Setup(t)
 	acme := env.DB.Scoped(fixtures.AcmeID)

@@ -1,5 +1,4 @@
 ---
-status: accepted
 build: [2455, 2456, 2457, 2458]
 ---
 

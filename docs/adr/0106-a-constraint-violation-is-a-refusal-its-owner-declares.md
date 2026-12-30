@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # A constraint violation is a refusal its owner declares
 
 ## Context

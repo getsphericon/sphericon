@@ -87,8 +87,7 @@ not a part of an activity.
 - `contact.created` carries Contact source. Only creation records it. Welcome after
   double opt-in uses `email.confirmed` with `provenance = double_opt_in`.
   `email.confirmed` replaces `marketing.confirmed`. Keep `sms.confirmed` separate
-  so the action alone specifies which permission the person gave. Keep carried and
-  grandfathered consent as history. A return to all email through fresh proof can
+  so the action alone specifies which permission the person gave. Keep carried consent as history. A return to all email through fresh proof can
   record both the return and Confirmation. Only the latter establishes the proof.
 - Keep a Channel's unsubscribe, return, Binding and engagement tracking decisions
   distinct. Use typed scope, source id where applicable, origin and observation time.
@@ -162,8 +161,7 @@ Apply ADRs 0021, 0116, 0120 and 0215 to every new variant. Delete personal profi
 inbound, form and Enrollment detail on Erasure. Retain only explicitly anonymous delivery
 and aggregate evidence. Strip Contact, Enrollment and device references from retained
 facts. Never restore identifying data on replay. Preserve special downstream erasure
-instructions separately from the anonymous `contact.erased` Event. Drop queued personal
-deliveries on Erasure. Require a decision about each property before a variant ships.
+instructions separately from the anonymous `contact.erased` Event. Queued deliveries are left to their workers (ADR 0021). Require a decision about each property before a variant ships.
 
 ## Check the boundaries
 

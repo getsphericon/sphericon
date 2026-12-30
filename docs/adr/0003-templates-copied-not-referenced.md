@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Templates are copied at author time, never referenced (marketing)
 
 > Scope: this decision governs **marketing** sends (Broadcast, Automation step). The later

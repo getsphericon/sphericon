@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Ent diffs, goose applies, Squawk lints, CI guards immutability
 
 Migrations had two runners: the Atlas CLI in development (`atlas_schema_revisions`) and goose in

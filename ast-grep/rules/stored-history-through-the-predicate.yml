@@ -3,7 +3,7 @@ language: Go
 severity: error
 message: "rule 6: the stored Event's history flag (events.backfill) is read or written outside the one predicate; fix: read it through events.IsHistory (an envelope), events.Live() (a query) or events.WasHistory (a stored Event), and set it only from the envelope's Cause (events.WithCause)"
 note: >-
-  Whether an Event is history, never a trigger, is one predicate (ADR 0138 as amended): the cause on
+  Whether an Event is history, never a trigger, is one predicate (ADR 0138): the cause on
   its envelope (events.Cause), read by events.IsHistory, and stored as events.backfill, read by
   events.Live and events.WasHistory (internal/infra/events/history.go). Enrollment, the Rules and
   their dry run, exits and goals, Wait for event and Webhook delivery read only that predicate, so a

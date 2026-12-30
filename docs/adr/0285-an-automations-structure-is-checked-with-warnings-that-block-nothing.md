@@ -1,5 +1,4 @@
 ---
-status: accepted
 build: [2886, 2887, 2888]
 ---
 

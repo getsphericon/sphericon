@@ -831,7 +831,7 @@ func defaultName(c RedactedConfig) string {
 
 // prepareDefault chooses the Channel's first Integration or a requested default, and clears any
 // previous default in the same locked transaction. A Built-in provider's sender is the default only
-// when asked (ADR 0058 as amended by ADR 0319).
+// when asked (ADR 0058, ADR 0319).
 func prepareDefault(ctx context.Context, wl *ent.WorkspaceLocked, builtIn bool, channel channels.Channel, asked bool) (bool, error) {
 	if !asked && !builtIn {
 		// A Built-in provider's sender is not the default by itself, so it does not keep the first

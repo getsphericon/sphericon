@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # A report day is a day in the Workspace time zone, computed live
 
 Every analytics report counts by **Report day**, a calendar day in the Workspace time zone (UTC until

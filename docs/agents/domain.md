@@ -58,8 +58,6 @@ lists of kinds) is left to the code.
 - **A number never changes and is never given to another decision**, since code cites ADRs by number. git keeps the history.
 - **There is no `status:`.** An ADR that is here holds.
 
-Older ADRs still carry a `status:` and "Amended by" notes. Fold them into the text of an ADR you change.
-
 ## An ADR says whether it is built
 
 An ADR's front matter carries `build:`:

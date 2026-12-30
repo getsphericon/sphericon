@@ -16,7 +16,8 @@ import (
 // channel, destination) (ADR 0013, 0077). It is the positive mirror of Unsubscribe: presence means
 // "confirmed", and it is keyed by destination — not by contact — so the eligibility gate is a
 // single fast lookup symmetric with the negative layers. The source of truth is the immutable
-// marketing.confirmed Event; this row is the projection, so there is no "confirmed" flag on the
+// Channel's own Event (email.confirmed and its like); this row is the projection, so there is no
+// "confirmed" flag on the
 // Contact (ADR 0001/0011 pattern).
 //
 // Marketing email requires it when the Workspace uses confirmed opt-in or the Contact came from
@@ -55,7 +56,7 @@ func (Confirmation) Fields() []ent.Field {
 		// Confirmation that followed its Contact to a new address, the weakest of all (ADR 0274).
 		field.Enum("provenance").
 			GoType(provenance.Confirmation("")),
-		// The evidence of an imported Confirmation, as its marketing.confirmed Event carries it
+		// The evidence of an imported Confirmation, as its Event carries it
 		// (ADR 0077): the consent wording the person was shown, where it was collected, and the
 		// brand it was given to. Null on a Confirmation that carries none (a double opt-in, a
 		// keyword).

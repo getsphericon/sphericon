@@ -246,7 +246,7 @@ func (m *Module) sendEmailTest(ctx context.Context, s *ent.Scoped, req TestReque
 
 // SendTest sends one message for an author to preview. The author names the
 // address, so it skips Send-eligibility; it is the mail a marketing send of a Broadcast makes (ADR
-// 0256), its unsubscribe footer, links and pixel inert, and it records no Outbound message and no email.sent Event — but it still passes the
+// 0256), its unsubscribe footer, links and pixel inert, and it records no Outbound message and no message.sent Event — but it still passes the
 // Workspace freeze and the Sending-domain gate and is DKIM-signed like any send: a
 // suspended Workspace sends nothing, test or not (ADR 0015). Outcomes are Sent,
 // Failed (the content did not render) or Held; there is no replay.

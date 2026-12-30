@@ -1,5 +1,4 @@
 ---
-status: accepted
 build: [2608, 2625, 2626]
 ---
 

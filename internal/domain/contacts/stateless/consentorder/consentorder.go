@@ -64,7 +64,7 @@ func Stronger(a, b provenance.Confirmation) bool {
 }
 
 // TakesOver reports whether a later opt-out of a Sending source takes over the `via` of the one
-// standing (ADR 0270, amended by ADR 0277): the person refused in their own hand, so an opt-out an
+// standing (ADR 0270, ADR 0277): the person refused in their own hand, so an opt-out an
 // API token recorded gives its `via` to a later one by any other route, and no opt-out takes over
 // another. standing and incoming are the `via` of each.
 func TakesOver(standing, incoming unsubscribevia.Via) bool {

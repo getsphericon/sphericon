@@ -569,7 +569,7 @@ components:
   # that more than one use case runs, is a package of the highest context it touches with no owner
   # of its own (orchestration's reachbackunchecked, a refusal's reach-back); one that composes
   # another unchecked operation is named in that one's `allow_importers`, which still lets no caller
-  # but a use case reach it, since it is fenced the same way (ADR 0110, amended).
+  # but a use case reach it, since it is fenced the same way (ADR 0110).
   domain-identity-unchecked:
     in: ['internal/domain/identity/**/*unchecked']
     priority: 1

@@ -8,7 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 )
 
-// Cause is what brought an event in, when it was not a live happening (ADR 0138 as amended): an
+// Cause is what brought an event in, when it was not a live happening (ADR 0138): an
 // import job, or a Backfill. It travels on the envelope (Envelope.Cause), stamped from the context
 // it was published in (WithCause), and it is not CausedBy, which names a Rule's Action. An event
 // that is History is recorded but is never a trigger: it enrolls no one, fires no Rule, ends no
