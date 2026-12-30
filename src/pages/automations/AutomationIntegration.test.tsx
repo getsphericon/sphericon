@@ -75,7 +75,7 @@ async function editing(steps: AutomationStep[]) {
 // Opens the email step of the subject and returns its Integration picker.
 async function integrationPickerOf(screen: Screen, subject: string) {
   await nodeButton(screen, 'Send email', subject).click()
-  return screen.getByRole('combobox', { name: 'Integration' })
+  return screen.getByRole('combobox', { name: 'Sender' })
 }
 
 test('each email step picks its own Integration among the email ones, and saves it with the step', async () => {

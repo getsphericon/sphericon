@@ -151,7 +151,7 @@ func TestBroadcastTestSendOfAnIntegrationThatCannotSendIsHeldNotSentThroughTheDe
 			_, err := broadcastTestVia(env, via, id)
 
 			require.ErrorIs(t, err, outboundmessages.ErrHeld)
-			require.ErrorContains(t, err, "no integration of the channel can send: the one named is disabled, archived or of another channel, or the channel has no default")
+			require.ErrorContains(t, err, "no sender of the channel can send: the one named is disabled, archived or of another channel, or the channel has no default")
 			assert.Empty(t, env.CustomerMail.Messages())
 			assert.Empty(t, env.SystemMail.Messages())
 		})
@@ -194,7 +194,7 @@ func TestBroadcastTestSendWithoutAVerifiedDomainDoesNotFallBackToTheSystemSender
 	_, err := globexBroadcastTestVia(env, fixtures.OwnerJaneEmail, perIntegration{}, idOf(missingIntegrationID))
 
 	require.ErrorIs(t, err, outboundmessages.ErrHeld)
-	require.ErrorContains(t, err, "no integration of the channel can send: the one named is disabled, archived or of another channel, or the channel has no default")
+	require.ErrorContains(t, err, "no sender of the channel can send: the one named is disabled, archived or of another channel, or the channel has no default")
 	assert.Empty(t, env.SystemMail.Messages())
 }
 
@@ -213,7 +213,7 @@ func TestBroadcastTestSendItsIntegrationsProviderDoesNotTakeIsRefused(t *testing
 	require.ErrorIs(t, err, unreachable)
 	shown, ok := validation.Shown(err)
 	assert.True(t, ok)
-	assert.Equal(t, "the test send was not sent: the integration's provider did not accept it: check the integration's settings and try again", shown)
+	assert.Equal(t, "the test send was not sent: the sender's provider did not accept it: check the sender's settings and try again", shown)
 }
 
 // A System sender that fails is the Instance's fault, not the author's: the error is no refusal.

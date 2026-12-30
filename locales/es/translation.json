@@ -389,7 +389,7 @@
       "eventSources": "Abrir las fuentes de eventos",
       "inbound": "Configurar su adaptador de entrada",
       "postalAddress": "Indicar la dirección postal",
-      "sender": "Abrir la integración",
+      "sender": "Abrir el remitente",
       "suppressions": "Revisar las supresiones",
       "webhooks": "Abrir los endpoints de webhook"
     },
@@ -430,25 +430,25 @@
         "title": "{{name}} ya no ofrece la importación «{{stream}}»"
       },
       "connectionProviderProbation": {
-        "detail_one": "Sus integraciones siguen enviando, pero si la tasa de rebotes o de quejas sigue siendo alta, el proveedor puede suspender la cuenta. Mantén bajos los rebotes y las quejas.",
-        "detail_many": "Sus integraciones siguen enviando, pero si la tasa de rebotes o de quejas de alguna sigue siendo alta, el proveedor puede suspenderla. Mantén bajos los rebotes y las quejas.",
-        "detail_other": "Sus integraciones siguen enviando, pero si la tasa de rebotes o de quejas de alguna sigue siendo alta, el proveedor puede suspenderla. Mantén bajos los rebotes y las quejas.",
+        "detail_one": "Sus remitentes siguen enviando, pero si la tasa de rebotes o de quejas sigue siendo alta, el proveedor puede suspender la cuenta. Mantén bajos los rebotes y las quejas.",
+        "detail_many": "Sus remitentes siguen enviando, pero si la tasa de rebotes o de quejas de alguna cuenta sigue siendo alta, el proveedor puede suspenderla. Mantén bajos los rebotes y las quejas.",
+        "detail_other": "Sus remitentes siguen enviando, pero si la tasa de rebotes o de quejas de alguna cuenta sigue siendo alta, el proveedor puede suspenderla. Mantén bajos los rebotes y las quejas.",
         "title_one": "Tu proveedor ha puesto en revisión la cuenta de {{name}}",
         "title_many": "Tus proveedores han puesto en revisión las cuentas de {{count, number}} de conexiones",
         "title_other": "Tus proveedores han puesto en revisión las cuentas de {{count, number}} conexiones"
       },
       "connectionProviderRefused": {
-        "detail_one": "No se envía nada a través de sus integraciones hasta que se vuelva a guardar con credenciales válidas",
-        "detail_many": "No se envía nada a través de sus integraciones hasta que cada una se vuelva a guardar con credenciales válidas",
-        "detail_other": "No se envía nada a través de sus integraciones hasta que cada una se vuelva a guardar con credenciales válidas",
+        "detail_one": "No se envía nada a través de sus remitentes hasta que se vuelva a guardar la conexión con credenciales válidas",
+        "detail_many": "No se envía nada a través de sus remitentes hasta que cada conexión se vuelva a guardar con credenciales válidas",
+        "detail_other": "No se envía nada a través de sus remitentes hasta que cada conexión se vuelva a guardar con credenciales válidas",
         "title_one": "El proveedor de {{name}} rechazó sus credenciales o su cuenta",
         "title_many": "Los proveedores rechazaron las credenciales de {{count, number}} de conexiones",
         "title_other": "Los proveedores rechazaron las credenciales de {{count, number}} conexiones"
       },
       "connectionProviderSandbox": {
-        "detail_one": "Sus integraciones solo envían a direcciones verificadas en el proveedor. Solicita al proveedor acceso de producción para enviar a tus contactos.",
-        "detail_many": "Sus integraciones solo envían a direcciones verificadas en el proveedor. Solicita al proveedor acceso de producción para enviar a tus contactos.",
-        "detail_other": "Sus integraciones solo envían a direcciones verificadas en el proveedor. Solicita al proveedor acceso de producción para enviar a tus contactos.",
+        "detail_one": "Sus remitentes solo envían a direcciones verificadas en el proveedor. Solicita al proveedor acceso de producción para enviar a tus contactos.",
+        "detail_many": "Sus remitentes solo envían a direcciones verificadas en el proveedor. Solicita al proveedor acceso de producción para enviar a tus contactos.",
+        "detail_other": "Sus remitentes solo envían a direcciones verificadas en el proveedor. Solicita al proveedor acceso de producción para enviar a tus contactos.",
         "title_one": "{{name}} está en el entorno de pruebas de su proveedor",
         "title_many": "{{count, number}} de conexiones están en el entorno de pruebas de su proveedor",
         "title_other": "{{count, number}} conexiones están en el entorno de pruebas de su proveedor"
@@ -462,17 +462,17 @@
         "title_other": "{{count, number}} conexiones: los proveedores no responden"
       },
       "connectionProviderStopped": {
-        "detail_one": "No se envía nada a través de sus integraciones hasta que el proveedor restablezca la cuenta. Resuélvelo con el proveedor.",
-        "detail_many": "No se envía nada a través de sus integraciones hasta que los proveedores restablezcan las cuentas. Resuélvelo con cada proveedor.",
-        "detail_other": "No se envía nada a través de sus integraciones hasta que los proveedores restablezcan las cuentas. Resuélvelo con cada proveedor.",
+        "detail_one": "No se envía nada a través de sus remitentes hasta que el proveedor restablezca la cuenta. Resuélvelo con el proveedor.",
+        "detail_many": "No se envía nada a través de sus remitentes hasta que los proveedores restablezcan las cuentas. Resuélvelo con cada proveedor.",
+        "detail_other": "No se envía nada a través de sus remitentes hasta que los proveedores restablezcan las cuentas. Resuélvelo con cada proveedor.",
         "title_one": "Tu proveedor ha suspendido la cuenta de {{name}}",
         "title_many": "Tus proveedores han suspendido las cuentas de {{count, number}} de conexiones",
         "title_other": "Tus proveedores han suspendido las cuentas de {{count, number}} conexiones"
       },
       "connectionSettingsUnusable": {
-        "detail_one": "No se envía nada a través de sus integraciones hasta que reciba una nueva autorización",
-        "detail_many": "No se envía nada a través de sus integraciones hasta que cada una reciba una nueva autorización",
-        "detail_other": "No se envía nada a través de sus integraciones hasta que cada una reciba una nueva autorización",
+        "detail_one": "No se envía nada a través de sus remitentes hasta que la conexión reciba una nueva autorización",
+        "detail_many": "No se envía nada a través de sus remitentes hasta que cada conexión reciba una nueva autorización",
+        "detail_other": "No se envía nada a través de sus remitentes hasta que cada conexión reciba una nueva autorización",
         "title_one": "Los ajustes de {{name}} no se pueden usar",
         "title_many": "Los ajustes de {{count, number}} de conexiones no se pueden usar",
         "title_other": "Los ajustes de {{count, number}} conexiones no se pueden usar"
@@ -500,36 +500,36 @@
         "title": "Sin entregas de {{platform}} ({{input}}) desde hace un día"
       },
       "integrationNoInboundAdapter": {
-        "detail_one": "Esta integración no informa de rebotes ni quejas, así que esas direcciones no se suprimen. Configura su adaptador de entrada para recibirlos.",
-        "detail_many": "Estas integraciones no informan de rebotes ni quejas, así que esas direcciones no se suprimen. Configura sus adaptadores de entrada para recibirlos.",
-        "detail_other": "Estas integraciones no informan de rebotes ni quejas, así que esas direcciones no se suprimen. Configura sus adaptadores de entrada para recibirlos.",
+        "detail_one": "Este remitente no informa de rebotes ni quejas, así que esas direcciones no se suprimen. Configura su adaptador de entrada para recibirlos.",
+        "detail_many": "Estos remitentes no informan de rebotes ni quejas, así que esas direcciones no se suprimen. Configura sus adaptadores de entrada para recibirlos.",
+        "detail_other": "Estos remitentes no informan de rebotes ni quejas, así que esas direcciones no se suprimen. Configura sus adaptadores de entrada para recibirlos.",
         "title_one": "{{name}} no tiene adaptador de entrada",
-        "title_many": "{{count, number}} de integraciones no tienen adaptador de entrada",
-        "title_other": "{{count, number}} integraciones no tienen adaptador de entrada"
+        "title_many": "{{count, number}} de remitentes no tienen adaptador de entrada",
+        "title_other": "{{count, number}} remitentes no tienen adaptador de entrada"
       },
       "integrationNumberlessMessages": {
         "detail_one": "Mantén activada la libreta de contactos del portfolio comercial en Meta Business Suite: sin ella, los webhooks pierden los números de personas que ya conoces",
         "detail_many": "Mantén activada la libreta de contactos de cada portfolio comercial en Meta Business Suite: sin ella, los webhooks pierden los números de personas que ya conoces",
         "detail_other": "Mantén activada la libreta de contactos de cada portfolio comercial en Meta Business Suite: sin ella, los webhooks pierden los números de personas que ya conoces",
         "title_one": "{{name}} recibe mensajes sin el número",
-        "title_many": "{{count, number}} integraciones reciben mensajes sin el número",
-        "title_other": "{{count, number}} integraciones reciben mensajes sin el número"
+        "title_many": "{{count, number}} de remitentes reciben mensajes sin el número",
+        "title_other": "{{count, number}} remitentes reciben mensajes sin el número"
       },
       "integrationProviderRefused": {
-        "detail_one": "No se envía nada por esta integración hasta que se vuelva a guardar",
-        "detail_many": "No se envía nada por estas integraciones hasta que se vuelva a guardar cada una",
-        "detail_other": "No se envía nada por estas integraciones hasta que se vuelva a guardar cada una",
+        "detail_one": "No se envía nada por este remitente hasta que se vuelva a guardar",
+        "detail_many": "No se envía nada por estos remitentes hasta que se vuelva a guardar cada uno",
+        "detail_other": "No se envía nada por estos remitentes hasta que se vuelva a guardar cada uno",
         "title_one": "El proveedor rechazó {{name}}",
-        "title_many": "Los proveedores rechazaron {{count, number}} integraciones",
-        "title_other": "Los proveedores rechazaron {{count, number}} integraciones"
+        "title_many": "Los proveedores rechazaron {{count, number}} de remitentes",
+        "title_other": "Los proveedores rechazaron {{count, number}} remitentes"
       },
       "integrationSilentIngestHook": {
         "detail_one": "Puede que falten callbacks o que los eventos de entrega estén desactivados en el proveedor",
         "detail_many": "Puede que falten callbacks o que los eventos de entrega estén desactivados en los proveedores",
         "detail_other": "Puede que falten callbacks o que los eventos de entrega estén desactivados en los proveedores",
         "title_one": "{{name}} no ha recibido avisos de entrega recientes",
-        "title_many": "{{count, number}} de integraciones no han recibido avisos de entrega recientes",
-        "title_other": "{{count, number}} integraciones no han recibido avisos de entrega recientes"
+        "title_many": "{{count, number}} de remitentes no han recibido avisos de entrega recientes",
+        "title_other": "{{count, number}} remitentes no han recibido avisos de entrega recientes"
       },
       "mailboxProviderRejectsSendingDomain": {
         "detail": "Las direcciones no se suprimen. Se rechazaron {{rejections, number}} mensajes; el código más frecuente es {{code}} y la última respuesta es: {{answer}}. Revisa los registros DNS del dominio.",
@@ -699,13 +699,13 @@
     "instanceStaffInvitationCreate": "Invitación del personal creada",
     "instanceStaffInvitationReissue": "Invitación del personal emitida de nuevo",
     "instanceStaffMemberDisable": "Cuenta del personal deshabilitada",
-    "integrationCreate": "Integración creada",
-    "integrationDelete": "Integración eliminada",
-    "integrationDiscard": "Integración eliminada",
-    "integrationKeyRotationCreate": "Clave de webhook de una integración rotada",
-    "integrationKeyRotationDelete": "Rotación de clave de webhook de una integración finalizada",
-    "integrationKeyRotationUpdate": "Rotación de clave de webhook de una integración modificada",
-    "integrationUpdate": "Integración modificada",
+    "integrationCreate": "Remitente creado",
+    "integrationDelete": "Remitente eliminado",
+    "integrationDiscard": "Remitente eliminado",
+    "integrationKeyRotationCreate": "Clave de webhook de un remitente rotada",
+    "integrationKeyRotationDelete": "Rotación de clave de webhook de un remitente finalizada",
+    "integrationKeyRotationUpdate": "Rotación de clave de webhook de un remitente modificada",
+    "integrationUpdate": "Remitente modificado",
     "invitationAccept": "Invitación aceptada",
     "invitationCreate": "Persona invitada",
     "invitationRevoke": "Invitación revocada",
@@ -996,8 +996,8 @@
     "holdDetails": {
       "content_refused": "El proveedor rechazó su contenido.",
       "high_bounces": "Demasiados de sus mensajes rebotaron.",
-      "no_connection": "La integración que usa no tiene conexión, así que no hay ninguna cuenta desde la que enviar.",
-      "no_integration": "Ninguna integración puede enviarlo: la que usa está desactivada o archivada, o no hay una predeterminada.",
+      "no_connection": "El remitente que usa no tiene conexión, así que no hay ninguna cuenta desde la que enviar.",
+      "no_integration": "Ningún remitente puede enviarlo: el que usa está desactivado o archivado, o no hay uno predeterminado.",
       "provider_refused": "El proveedor rechazó las credenciales o la cuenta de la conexión.",
       "provider_stopped": "Tu proveedor de correo ha dejado de enviar desde la cuenta de la conexión.",
       "settings_unusable": "Los ajustes guardados de la conexión no se pueden usar.",
@@ -1028,9 +1028,9 @@
     "insertStepAtEnd": "Añadir un paso al final",
     "insertStepAtEndOf": "Añadir un paso al final de {{path}}",
     "insertStepBefore": "Añadir un paso antes de {{step}}",
-    "integrationDefault": "Predeterminada del espacio de trabajo",
-    "integrationDeleted": "{{name}} (eliminada)",
-    "integrationLabel": "Integración",
+    "integrationDefault": "Predeterminado del espacio de trabajo",
+    "integrationDeleted": "{{name}} (eliminado)",
+    "integrationLabel": "Remitente",
     "keptReadOnly": "Esta versión contiene un paso de un tipo que este editor no conoce. Se muestra en solo lectura; al publicarla o revertirla se conserva.",
     "keptReadOnlyTitle": "Versión de solo lectura",
     "leaveMessage": "Los cambios de esta automatización no se han guardado",
@@ -2983,11 +2983,11 @@
   "holdReasons": {
     "content_refused": "El proveedor rechazó suficientes SMS por su contenido como para pausar esta campaña. Revisa las cifras y después continúa o cancela la campaña.",
     "high_bounces": "Al menos 10 de sus mensajes tuvieron un rebote permanente y son al menos el 5 % de lo que ha enviado. Revisa la lista y después continúa la campaña o cancélala.",
-    "no_connection": "La integración que usa no tiene conexión y su proveedor no es integrado, así que no hay ninguna cuenta desde la que enviar. Asocia una conexión a la integración para reanudar.",
-    "no_integration": "Ninguna integración de correo puede enviarlo: la que usa está desactivada o archivada, o el espacio de trabajo no tiene una predeterminada. Elige una integración que envíe o fija una predeterminada para reanudar.",
-    "provider_refused": "El proveedor rechazó las credenciales o la cuenta de la conexión, por ejemplo un token de bot o una clave de API revocados, una cuenta suspendida o un remitente que la cuenta no puede usar. Todas las integraciones que usan la conexión esperan: vuelve a guardar la conexión con credenciales válidas para reanudar.",
+    "no_connection": "El remitente que usa no tiene conexión y su proveedor no es integrado, así que no hay ninguna cuenta desde la que enviar. Asocia una conexión al remitente para reanudar.",
+    "no_integration": "Ningún remitente de correo puede enviarlo: el que usa está desactivado o archivado, o el espacio de trabajo no tiene uno predeterminado. Elige un remitente activado o fija uno predeterminado para reanudar.",
+    "provider_refused": "El proveedor rechazó las credenciales o la cuenta de la conexión, por ejemplo un token de bot o una clave de API revocados, una cuenta suspendida o una dirección o un número desde los que la cuenta no puede enviar. Todos los remitentes que usan la conexión esperan: vuelve a guardar la conexión con credenciales válidas para reanudar.",
     "provider_stopped": "Tu proveedor de correo ha dejado de enviar desde la cuenta de la conexión. Resuélvelo con el proveedor: el envío se reanuda solo cuando el proveedor restablece la cuenta.",
-    "settings_unusable": "Los ajustes guardados de la conexión no se pueden usar. Todas las integraciones que usan la conexión esperan: vuelve a autorizar la conexión para reanudar.",
+    "settings_unusable": "Los ajustes guardados de la conexión no se pueden usar. Todos los remitentes que usan la conexión esperan: vuelve a autorizar la conexión para reanudar.",
     "staff_hold": "El correo saliente está retenido en este espacio de trabajo. El aviso de la parte superior de la página explica cómo resolverlo.",
     "template_unavailable": "Meta no permite enviar su plantilla de WhatsApp.",
     "unverified_domain": "El dominio de envío no está verificado. Publica su registro DKIM y verifica el dominio para reanudar.",
@@ -3327,7 +3327,7 @@
     "sendDescription": "Apruebas cada envío en la aplicación que conectas o aquí, en Sphericon.",
     "sendTitle": "El envío requiere tu autorización",
     "setupCheckbox": "Permitir también cambiar la configuración de envío ({{scopes, list}})",
-    "setupDescription": "Esta aplicación también ha pedido añadir y cambiar dominios de envío e integraciones, incluidas las credenciales del proveedor que guarda una integración, y endpoints de webhook, que envían los eventos del espacio de trabajo a una dirección externa. Está desactivado salvo que lo permitas aquí.",
+    "setupDescription": "Esta aplicación también ha pedido añadir y cambiar dominios de envío, remitentes e integraciones, incluidas las credenciales de sus proveedores, y endpoints de webhook, que envían los eventos del espacio de trabajo a una dirección externa. Está desactivado salvo que lo permitas aquí.",
     "setupTitle": "Cambiar la configuración de envío requiere tu autorización",
     "targetLabel": "Espacio de trabajo u organización",
     "title": "Conectar {{client}} con Sphericon",
@@ -4860,13 +4860,13 @@
           "free": "El endpoint de callback está disponible",
           "held": "Otra ruta ocupa el endpoint de callback. Libéralo en el proveedor antes de registrarlo aquí.",
           "manual": "Define la URL de callback en los ajustes del proveedor",
-          "owned": "El proveedor envía callbacks a esta integración",
+          "owned": "El proveedor envía callbacks a este remitente",
           "unavailable": "Este remitente no admite un endpoint de callback",
           "unknown": "No se pudo confirmar el endpoint de callback. Vuelve a comprobarlo antes de cambiarlo."
         },
         "register": "Registrar callback",
         "release": "Liberar callback",
-        "releaseBody": "El proveedor dejará de enviar callbacks a esta integración hasta que el endpoint se registre de nuevo.",
+        "releaseBody": "El proveedor dejará de enviar callbacks a este remitente hasta que el endpoint se registre de nuevo",
         "releaseTitle": "Liberar endpoint de callback",
         "updateError": "No se pudo actualizar el endpoint de callback"
       },
@@ -4903,7 +4903,7 @@
       },
       "saved": "Proveedor guardado",
       "senderHeld": {
-        "body": "{{provider}} rechazó este remitente. Corrígelo en el proveedor y vuelve a guardar la integración.",
+        "body": "{{provider}} rechazó este remitente. Corrígelo en el proveedor y vuelve a guardar el remitente.",
         "title": "Envío retenido"
       },
       "senderStatus": {
@@ -4938,8 +4938,8 @@
           "title": "{{field}} no encontrado"
         },
         "settingsOutdated": {
-          "body": "Los ajustes guardados son de una versión antigua que el proveedor ya no lee, así que no se envía nada a través de esta integración. Edítala, rellena los ajustes y guarda.",
-          "title": "Vuelve a configurarla"
+          "body": "Los ajustes guardados son de una versión antigua que el proveedor ya no lee, así que no se envía nada a través de este remitente. Edítalo, rellena los ajustes y guarda.",
+          "title": "Vuelve a configurarlo"
         }
       },
       "whatsappContactBook": "Mantén activada la libreta de contactos de tu portfolio comercial en Meta Business Suite. Sin ella, los webhooks pierden los números de las personas con nombre de usuario."
@@ -5127,6 +5127,7 @@
         "pattern": "{{field}} tiene caracteres o un formato no permitidos. Cópialo de nuevo desde el proveedor.",
         "required": "{{field}} es obligatorio. Rellénalo."
       },
+      "forbidden": "Pide a quien pueda gestionar las integraciones en este espacio de trabajo que conecte este proveedor",
       "loadError": "No se pudieron cargar los proveedores instalados",
       "problems": {
         "doesNotCompile": "la descripción de sus ajustes no es válida, así que Sphericon no puede leerla",
@@ -5252,8 +5253,8 @@
       "envelopeRecommended": "MAIL FROM recomendado: {{domain}}",
       "envelopes": "SPF",
       "envelopeSetAtProvider": "El sobre y su SPF se configuran en el proveedor",
-      "envelopesHint": "SPF se comprueba en el dominio del sobre (MAIL FROM) con el que envía cada integración de correo, no en este dominio, así que no necesita un registro SPF propio. Nunca retiene un envío.",
-      "envelopesNone": "Ninguna integración de correo envía aún el correo de este dominio",
+      "envelopesHint": "SPF se comprueba en el dominio del sobre (MAIL FROM) que usa cada remitente de correo, no en este dominio, así que no necesita un registro SPF propio. Nunca retiene un envío.",
+      "envelopesNone": "Ningún remitente de correo envía aún el correo de este dominio",
       "envelopeUnknown": "No se conoce la configuración MAIL FROM del proveedor.",
       "envelopeUnknownPermission": "No se conoce la configuración MAIL FROM del proveedor. Comprueba que sus credenciales tengan {{permission}} y que este dominio esté configurado en el proveedor.",
       "loadError": "Error al cargar los dominios de envío",
@@ -5294,7 +5295,7 @@
     },
     "sendingProviders": {
       "account": {
-        "accessConfigured": "Las credenciales están guardadas. Pide a quien gestione las integraciones que compruebe el acceso.",
+        "accessConfigured": "Las credenciales están guardadas. Pide a quien gestione los remitentes que compruebe el acceso.",
         "accessHeading": "Acceso",
         "accessRefused": "Acceso rechazado",
         "accessUnconfirmed": "No se pudo confirmar el acceso",
@@ -5317,7 +5318,7 @@
         "standing": {
           "heading": "Lo que dice el proveedor",
           "probation": {
-            "body": "El proveedor ha puesto la cuenta en revisión. El correo de sus integraciones sigue saliendo, pero si la tasa de rebotes o de quejas sigue alta, el proveedor puede detener la cuenta.",
+            "body": "El proveedor ha puesto la cuenta en revisión. El correo de sus remitentes sigue saliendo, pero si la tasa de rebotes o de quejas sigue alta, el proveedor puede detener la cuenta.",
             "title": "En revisión"
           },
           "quotaUnavailable": {
@@ -5326,7 +5327,7 @@
             "title": "Cuota sin leer"
           },
           "refused": {
-            "body": "El proveedor rechazó las credenciales guardadas o la cuenta, por ejemplo, un token o una clave revocados o una cuenta suspendida. Lo que pasa por ella está retenido. Para reanudar, reemplaza las credenciales o, en una integración de envío, guárdala de nuevo cuando la cuenta funcione.",
+            "body": "El proveedor rechazó las credenciales guardadas o la cuenta, por ejemplo, un token o una clave revocados o una cuenta suspendida. Lo que pasa por ella está retenido. Para reanudar, reemplaza las credenciales o, en una cuenta que envía, introduce de nuevo las mismas cuando la cuenta funcione.",
             "title": "Credenciales rechazadas"
           },
           "sandbox": {
@@ -5345,7 +5346,7 @@
             "title": "No responde"
           },
           "stopped": {
-            "body": "El proveedor ha pausado el envío desde esta cuenta, así que el correo de todas sus integraciones está retenido y no se pierde nada. Resuelve el problema con el proveedor: el envío se reanuda solo cuando rehabilite la cuenta, ya que se comprueba cada hora.",
+            "body": "El proveedor ha pausado el envío desde esta cuenta, así que el correo de todos sus remitentes está retenido y no se pierde nada. Resuelve el problema con el proveedor: el envío se reanuda solo cuando rehabilite la cuenta, ya que se comprueba cada hora.",
             "title": "Detenida"
           }
         },
@@ -5367,7 +5368,7 @@
       "connect": {
         "accountName": "Nombre de la cuenta",
         "accountNameHint": "Cómo aparece esta cuenta en la lista. Al principio es el nombre del proveedor.",
-        "forbidden": "Pide a quien pueda gestionar las integraciones en este espacio de trabajo que conecte este proveedor.",
+        "forbidden": "Pide a quien pueda gestionar los remitentes en este espacio de trabajo que conecte este proveedor",
         "submit": "Conectar"
       },
       "connected": "Conectado",

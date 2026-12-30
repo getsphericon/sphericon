@@ -385,7 +385,7 @@
       "eventSources": "Open event sources",
       "inbound": "Set its inbound adapter",
       "postalAddress": "Set the postal address",
-      "sender": "Open the integration",
+      "sender": "Open the sender",
       "suppressions": "Review suppressions",
       "webhooks": "Open webhook endpoints"
     },
@@ -421,20 +421,20 @@
         "title": "{{name}} no longer offers the import “{{stream}}”"
       },
       "connectionProviderProbation": {
-        "detail_one": "Its integrations still send, but if the bounce or complaint rate stays high, the provider may stop the account. Keep bounces and complaints low.",
-        "detail_other": "Their integrations still send, but if the bounce or complaint rate of one stays high, the provider may stop it. Keep bounces and complaints low.",
+        "detail_one": "Its senders still send, but if the bounce or complaint rate stays high, the provider may stop the account. Keep bounces and complaints low.",
+        "detail_other": "Their senders still send, but if the bounce or complaint rate of one account stays high, the provider may stop it. Keep bounces and complaints low.",
         "title_one": "Your provider has put the account of {{name}} under review",
         "title_other": "Your providers have put the accounts of {{count, number}} connections under review"
       },
       "connectionProviderRefused": {
-        "detail_one": "Nothing sends through its integrations until it is saved again with working credentials",
-        "detail_other": "Nothing sends through their integrations until each is saved again with working credentials",
+        "detail_one": "Nothing sends through its senders until the connection is saved again with working credentials",
+        "detail_other": "Nothing sends through their senders until each connection is saved again with working credentials",
         "title_one": "The credentials or account of {{name}} were refused by its provider",
         "title_other": "The credentials of {{count, number}} connections were refused by their providers"
       },
       "connectionProviderSandbox": {
-        "detail_one": "Its integrations send only to addresses verified with the provider. Request production access from the provider to send to your contacts.",
-        "detail_other": "Their integrations send only to addresses verified with the provider. Request production access from the provider to send to your contacts.",
+        "detail_one": "Its senders send only to addresses verified with the provider. Request production access from the provider to send to your contacts.",
+        "detail_other": "Their senders send only to addresses verified with the provider. Request production access from the provider to send to your contacts.",
         "title_one": "{{name}} is in its provider's sandbox",
         "title_other": "{{count, number}} connections are in their provider's sandbox"
       },
@@ -445,14 +445,14 @@
         "title_other": "{{count, number}} connections: the providers do not answer"
       },
       "connectionProviderStopped": {
-        "detail_one": "Nothing sends through its integrations until the provider reinstates the account. Resolve it with the provider.",
-        "detail_other": "Nothing sends through their integrations until the providers reinstate the accounts. Resolve it with each provider.",
+        "detail_one": "Nothing sends through its senders until the provider reinstates the account. Resolve it with the provider.",
+        "detail_other": "Nothing sends through their senders until the providers reinstate the accounts. Resolve it with each provider.",
         "title_one": "Your provider has stopped the account of {{name}}",
         "title_other": "Your providers have stopped the accounts of {{count, number}} connections"
       },
       "connectionSettingsUnusable": {
-        "detail_one": "Nothing sends through its integrations until it gets a new authorization",
-        "detail_other": "Nothing sends through their integrations until each gets a new authorization",
+        "detail_one": "Nothing sends through its senders until the connection gets a new authorization",
+        "detail_other": "Nothing sends through their senders until each connection gets a new authorization",
         "title_one": "The settings of {{name}} cannot be used",
         "title_other": "The settings of {{count, number}} connections cannot be used"
       },
@@ -478,28 +478,28 @@
         "title": "No deliveries from {{platform}} ({{input}}) for a day"
       },
       "integrationNoInboundAdapter": {
-        "detail_one": "No bounces or complaints come back from this integration, so they are not suppressed. Set its inbound adapter to receive them.",
-        "detail_other": "No bounces or complaints come back from these integrations, so they are not suppressed. Set their inbound adapters to receive them.",
+        "detail_one": "No bounces or complaints come back from this sender, so they are not suppressed. Set its inbound adapter to receive them.",
+        "detail_other": "No bounces or complaints come back from these senders, so they are not suppressed. Set their inbound adapters to receive them.",
         "title_one": "{{name}} has no inbound adapter",
-        "title_other": "{{count, number}} integrations have no inbound adapter"
+        "title_other": "{{count, number}} senders have no inbound adapter"
       },
       "integrationNumberlessMessages": {
         "detail_one": "Keep the contact book of the business portfolio on in Meta Business Suite: without it webhooks lose the numbers of people you know",
         "detail_other": "Keep the contact book of each business portfolio on in Meta Business Suite: without it webhooks lose the numbers of people you know",
         "title_one": "{{name}} receives messages without the number",
-        "title_other": "{{count, number}} integrations receive messages without the number"
+        "title_other": "{{count, number}} senders receive messages without the number"
       },
       "integrationProviderRefused": {
-        "detail_one": "Nothing sends through this integration until it is saved again",
-        "detail_other": "Nothing sends through these integrations until each is saved again",
+        "detail_one": "Nothing sends through this sender until it is saved again",
+        "detail_other": "Nothing sends through these senders until each is saved again",
         "title_one": "The provider refused {{name}}",
-        "title_other": "The provider refused {{count, number}} integrations"
+        "title_other": "The provider refused {{count, number}} senders"
       },
       "integrationSilentIngestHook": {
         "detail_one": "Callbacks may be missing, or delivery events may be disabled at the provider",
         "detail_other": "Callbacks may be missing, or delivery events may be disabled at the providers",
         "title_one": "{{name}} has received no recent delivery notices",
-        "title_other": "{{count, number}} integrations have received no recent delivery notices"
+        "title_other": "{{count, number}} senders have received no recent delivery notices"
       },
       "mailboxProviderRejectsSendingDomain": {
         "detail": "The addresses are not suppressed. {{rejections, number}} messages were rejected; the most frequent code is {{code}} and the latest answer is: {{answer}}. Check the DNS records of the domain.",
@@ -655,13 +655,13 @@
     "instanceStaffInvitationCreate": "Created a Staff invitation",
     "instanceStaffInvitationReissue": "Reissued a Staff invitation",
     "instanceStaffMemberDisable": "Disabled a Staff account",
-    "integrationCreate": "Created an integration",
-    "integrationDelete": "Deleted an integration",
-    "integrationDiscard": "Deleted an integration",
-    "integrationKeyRotationCreate": "Rotated an integration's hook key",
-    "integrationKeyRotationDelete": "Ended an integration's hook key rotation",
-    "integrationKeyRotationUpdate": "Changed an integration's hook key rotation",
-    "integrationUpdate": "Changed an integration",
+    "integrationCreate": "Created a sender",
+    "integrationDelete": "Deleted a sender",
+    "integrationDiscard": "Deleted a sender",
+    "integrationKeyRotationCreate": "Rotated a sender's hook key",
+    "integrationKeyRotationDelete": "Ended a sender's hook key rotation",
+    "integrationKeyRotationUpdate": "Changed a sender's hook key rotation",
+    "integrationUpdate": "Changed a sender",
     "invitationAccept": "Accepted an invitation",
     "invitationCreate": "Invited a person",
     "invitationRevoke": "Revoked an invitation",
@@ -949,8 +949,8 @@
     "holdDetails": {
       "content_refused": "The provider refused its content.",
       "high_bounces": "Too many of its messages bounced.",
-      "no_connection": "The integration it uses has no connection, so there is no account to send through.",
-      "no_integration": "No integration can send it: the one it uses is disabled or archived, or there is no default.",
+      "no_connection": "The sender it uses has no connection, so there is no account to send through.",
+      "no_integration": "No sender can send it: the one it uses is disabled or archived, or there is no default.",
       "provider_refused": "The provider refused the connection's credentials or account.",
       "provider_stopped": "Your email provider has stopped sending from the connection's account.",
       "settings_unusable": "The stored settings of the connection cannot be used.",
@@ -983,7 +983,7 @@
     "insertStepBefore": "Add a step before {{step}}",
     "integrationDefault": "Workspace default",
     "integrationDeleted": "{{name}} (deleted)",
-    "integrationLabel": "Integration",
+    "integrationLabel": "Sender",
     "keptReadOnly": "This version holds a step of a kind this editor does not know. It is shown read-only; publishing or reverting it keeps it.",
     "keptReadOnlyTitle": "Read-only version",
     "leaveMessage": "Your changes to this automation are not saved",
@@ -2904,11 +2904,11 @@
   "holdReasons": {
     "content_refused": "The provider refused enough texts for their content to pause this broadcast. Review the figures, then continue or cancel the broadcast.",
     "high_bounces": "At least 10 of its messages bounced hard, and they are at least 5% of what it has sent. Check the list, then continue the broadcast or cancel it.",
-    "no_connection": "The integration it uses has no connection, and its provider is not a built-in one, so there is no account to send through. Attach a connection to the integration to resume.",
-    "no_integration": "No email integration can send it: the one it uses is disabled or archived, or the workspace has no default. Choose an integration that sends, or set a default, to resume.",
-    "provider_refused": "The provider refused the connection's credentials or account, for example a revoked bot token or API key, a suspended account or a sender the account cannot use. Every integration through the connection waits: save the connection again with working credentials to resume.",
+    "no_connection": "The sender it uses has no connection, and its provider is not a built-in one, so there is no account to send through. Attach a connection to the sender to resume.",
+    "no_integration": "No email sender can send it: the one it uses is disabled or archived, or the workspace has no default. Choose a sender that is enabled, or set a default, to resume.",
+    "provider_refused": "The provider refused the connection's credentials or account, for example a revoked bot token or API key, a suspended account, or an address or number the account cannot send from. Every sender through the connection waits: save the connection again with working credentials to resume.",
     "provider_stopped": "Your email provider has stopped sending from the connection's account. Resolve it with the provider: sending resumes on its own once the provider reinstates the account.",
-    "settings_unusable": "The stored settings of the connection cannot be used. Every integration through the connection waits: authorize the connection again to resume.",
+    "settings_unusable": "The stored settings of the connection cannot be used. Every sender through the connection waits: authorize the connection again to resume.",
     "staff_hold": "Outbound email is on hold for this workspace. The notice at the top of the page says how to resolve it.",
     "template_unavailable": "Meta does not let its WhatsApp template be sent.",
     "unverified_domain": "The sending domain is not verified. Publish its DKIM record and verify the domain to resume.",
@@ -3242,7 +3242,7 @@
     "sendDescription": "You approve each send in the app you connect, or do it here in Sphericon.",
     "sendTitle": "Sending is opt-in",
     "setupCheckbox": "Also allow changing sending setup ({{scopes, list}})",
-    "setupDescription": "This app also asked to add and change sending domains and integrations, including the provider credentials an integration holds, and webhook endpoints, which send the workspace's events to an address outside it. That is off unless you allow it here.",
+    "setupDescription": "This app also asked to add and change sending domains, senders and integrations, including their provider credentials, and webhook endpoints, which send the workspace's events to an address outside it. That is off unless you allow it here.",
     "setupTitle": "Changing sending setup is opt-in",
     "targetLabel": "Workspace or organization",
     "title": "Connect {{client}} to Sphericon",
@@ -4749,13 +4749,13 @@
           "free": "The callback endpoint is available",
           "held": "Another route holds the callback endpoint. Free it at the provider before registering it here.",
           "manual": "Set the callback URL in the provider's settings",
-          "owned": "The provider sends callbacks to this integration",
+          "owned": "The provider sends callbacks to this sender",
           "unavailable": "This sender does not support a callback endpoint",
           "unknown": "The callback endpoint could not be confirmed. Check again before changing it."
         },
         "register": "Register callback",
         "release": "Release callback",
-        "releaseBody": "The provider will stop sending callbacks to this integration until the endpoint is registered again.",
+        "releaseBody": "The provider will stop sending callbacks to this sender until the endpoint is registered again",
         "releaseTitle": "Release callback endpoint",
         "updateError": "Could not update the callback endpoint"
       },
@@ -4792,7 +4792,7 @@
       },
       "saved": "Provider saved",
       "senderHeld": {
-        "body": "{{provider}} refused this sender. Fix it at the provider, then save the integration again.",
+        "body": "{{provider}} refused this sender. Fix it at the provider, then save the sender again.",
         "title": "Sending held"
       },
       "senderStatus": {
@@ -4826,7 +4826,7 @@
           "title": "{{field}} not found"
         },
         "settingsOutdated": {
-          "body": "The saved settings are of an older version that the provider no longer reads, so nothing is sent through this integration. Edit it, fill in the settings and save.",
+          "body": "The saved settings are of an older version that the provider no longer reads, so nothing is sent through this sender. Edit it, fill in the settings and save.",
           "title": "Set up again"
         }
       },
@@ -5012,6 +5012,7 @@
         "pattern": "{{field}} has characters or a form it may not have. Copy it again from the provider.",
         "required": "{{field}} is required. Fill it in."
       },
+      "forbidden": "Ask someone who can manage integrations in this workspace to connect this provider",
       "loadError": "Could not load installed providers",
       "problems": {
         "doesNotCompile": "its settings description is not valid, so Sphericon cannot read it",
@@ -5135,8 +5136,8 @@
       "envelopeRecommended": "Recommended MAIL FROM: {{domain}}",
       "envelopes": "SPF",
       "envelopeSetAtProvider": "The envelope and its SPF are configured at the provider",
-      "envelopesHint": "SPF is checked on the envelope (MAIL FROM) domain each email integration sends with, not on this domain, so it needs no SPF record of its own. It never holds a send.",
-      "envelopesNone": "No email integration sends this domain's mail yet",
+      "envelopesHint": "SPF is checked on the envelope (MAIL FROM) domain each email sender uses, not on this domain, so it needs no SPF record of its own. It never holds a send.",
+      "envelopesNone": "No email sender is used for this domain's mail yet",
       "envelopeUnknown": "The provider’s MAIL FROM configuration is unknown.",
       "envelopeUnknownPermission": "The provider’s MAIL FROM configuration is unknown. Check that its credentials have {{permission}} and that this domain is configured at the provider.",
       "loadError": "Failed to load sending domains",
@@ -5177,7 +5178,7 @@
     },
     "sendingProviders": {
       "account": {
-        "accessConfigured": "Credentials are saved. Ask someone who manages integrations to check access.",
+        "accessConfigured": "Credentials are saved. Ask someone who manages senders to check access.",
         "accessHeading": "Access",
         "accessRefused": "Access refused",
         "accessUnconfirmed": "Access could not be confirmed",
@@ -5200,7 +5201,7 @@
         "standing": {
           "heading": "What the provider says",
           "probation": {
-            "body": "The provider has put the account under review. Mail through its integrations still goes out, but if its bounce or complaint rate stays high, the provider may stop the account.",
+            "body": "The provider has put the account under review. Mail through its senders still goes out, but if its bounce or complaint rate stays high, the provider may stop the account.",
             "title": "Under review"
           },
           "quotaUnavailable": {
@@ -5209,7 +5210,7 @@
             "title": "Quota unread"
           },
           "refused": {
-            "body": "The provider refused the saved credentials or the account, for example a revoked token or key or a suspended account. What goes through it is on hold. To resume, replace the credentials, or, for a sending integration, save it again once the account works.",
+            "body": "The provider refused the saved credentials or the account, for example a revoked token or key or a suspended account. What goes through it is on hold. To resume, replace the credentials, or, for an account that sends, enter the same ones again once the account works.",
             "title": "Credentials refused"
           },
           "sandbox": {
@@ -5228,7 +5229,7 @@
             "title": "Not answering"
           },
           "stopped": {
-            "body": "The provider has paused sending from this account, so mail through all its integrations is on hold and nothing is lost. Resolve the issue with the provider: sending resumes on its own once it reinstates the account, as the account is checked hourly.",
+            "body": "The provider has paused sending from this account, so mail through all its senders is on hold and nothing is lost. Resolve the issue with the provider: sending resumes on its own once it reinstates the account, as the account is checked hourly.",
             "title": "Stopped"
           }
         },
@@ -5250,7 +5251,7 @@
       "connect": {
         "accountName": "Account name",
         "accountNameHint": "How this account is listed. It starts as the Provider's name.",
-        "forbidden": "Ask someone who can manage integrations in this workspace to connect this provider.",
+        "forbidden": "Ask someone who can manage senders in this workspace to connect this provider",
         "submit": "Connect"
       },
       "connected": "Connected",

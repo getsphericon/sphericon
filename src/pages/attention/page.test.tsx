@@ -532,7 +532,7 @@ test('grouped broadcasts link each by its name, and differ by what holds them', 
     .toHaveAttribute('href', '/workspaces/101/settings/domains')
   await expect.element(screen.getByText('Autumn launch is on hold', { exact: true })).toBeVisible()
   await screen.getByRole('button', { name: 'Autumn launch is on hold' }).click()
-  await expect.element(screen.getByText(/^No email integration can send it/)).toBeVisible()
+  await expect.element(screen.getByText(/^No email sender can send it/)).toBeVisible()
   await expect
     .element(screen.getByRole('link', { name: 'Open the broadcast' }))
     .toHaveAttribute('href', reportHref(router, 'email', testId(14)))

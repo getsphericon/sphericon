@@ -151,8 +151,8 @@ func TestARefusalOfOneIntegrationNamesIt(t *testing.T) {
 	msgs := env.SystemMail.Messages()
 	require.Equal(t, []string{fixtures.OwnerJohnEmail}, testhelper.MailRecipients(msgs))
 	name := reload(t, s, fixtures.IntegrationAcmeDefaultID).Name
-	assert.Equal(t, "Action required: the integration "+name+" stopped sending in Acme", msgs[0].Subject)
-	assert.Contains(t, msgs[0].Text, "refused the integration "+name+" of the connection")
+	assert.Equal(t, "Action required: the sender "+name+" stopped sending in Acme", msgs[0].Subject)
+	assert.Contains(t, msgs[0].Text, "refused the sender "+name+" of the connection")
 }
 
 func TestEveryOwnerIsTold(t *testing.T) {
@@ -469,8 +469,8 @@ func TestARefusalOfOneIntegrationIsWordedOfTheIntegration(t *testing.T) {
 	senderRefused(t, env, s, fixtures.IntegrationAcmeDefaultID)
 
 	msgs := env.SystemMail.Messages()
-	require.Equal(t, []string{"Action required: the integration " + name + " stopped sending in Acme"}, subjects(msgs))
-	assert.True(t, strings.HasPrefix(msgs[0].Text, "The provider refused the integration "+name+" of the connection "))
+	require.Equal(t, []string{"Action required: the sender " + name + " stopped sending in Acme"}, subjects(msgs))
+	assert.True(t, strings.HasPrefix(msgs[0].Text, "The provider refused the sender "+name+" of the connection "))
 	assert.NotContains(t, msgs[0].Text, "not affected")
 	assert.NotContains(t, msgs[0].Text, "ail ")
 }
@@ -583,7 +583,7 @@ func TestTheResumptionPromisesNoMoreThanIsTrue(t *testing.T) {
 
 	msgs := env.SystemMail.Messages()
 	resumed := msgs[len(msgs)-1]
-	assert.Contains(t, resumed.Text, "An integration the provider refused on its own stays on hold")
+	assert.Contains(t, resumed.Text, "A sender the provider refused on its own stays on hold")
 	assert.Contains(t, resumed.Text, "the provider may stop the account.")
 }
 
