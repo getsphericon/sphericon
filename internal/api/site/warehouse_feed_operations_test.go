@@ -164,6 +164,43 @@ func TestSiteWarehouseFeedStartsNoSecondLoadWhileOneRuns(t *testing.T) {
 	d.assertInStep()
 }
 
+// A load asked for while one runs has what was written since that one began.
+func TestSiteWarehouseFeedLoadsAgainWhenAskedDuringALoad(t *testing.T) {
+	for name, answered := range map[string]func(d *feedDriver){
+		"that is answered": (*feedDriver).back,
+		"that fails":       (*feedDriver).away,
+	} {
+		t.Run(name, func(t *testing.T) {
+			d := newFeedDriver(t)
+			connection := d.started()
+			d.do("load now", connection)
+			var added int64
+
+			out := d.loadDuring(func() {
+				d.clock.Advance(time.Second)
+				added = d.record(plain).ID
+				d.settle()
+				d.do("load now", connection)
+				d.work()
+				assert.NotContains(t, d.rows(), added, "no second load beside the first")
+				answered(d)
+			})
+			require.NoError(t, out.Err)
+			assert.True(t, out.Yield, "the next call follows at once")
+			assert.True(t, d.feed(connection).Value.Loading)
+			require.NotContains(t, d.rows(), added)
+
+			d.back()
+			out = d.step(t.Context())
+			require.NoError(t, out.Err)
+			assert.False(t, out.Yield)
+			assert.Contains(t, d.rows(), added)
+			d.assertInStep()
+			assert.True(t, d.table(connection).Error.Null)
+		})
+	}
+}
+
 func TestSiteWarehouseFeedLoadsNowWhatFailed(t *testing.T) {
 	d := newFeedDriver(t)
 	connection := d.started()

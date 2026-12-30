@@ -20,9 +20,10 @@ import (
 // fail records why the load failed, and when it is tried again from where the last answered call left off: after
 // a pause that grows (feedretry), or not before someone acts. A call nobody answered keeps its lease, and no
 // try comes before that ends. A failure under an authorization that was replaced meanwhile, or of a Connection
-// that takes no calls any more, says nothing of the next try, so it is forgotten.
-func (m *Module) fail(ctx context.Context, s *ent.Scoped, c *claim, code syncrun.ErrorCode) error {
-	return m.settle(ctx, s, c, func(ts *ent.Scoped, row *ent.WarehouseFeedTable) error {
+// that takes no calls any more, says nothing of the next try, so it is forgotten. again says that the next try
+// is due at once.
+func (m *Module) fail(ctx context.Context, s *ent.Scoped, c *claim, code syncrun.ErrorCode) (again bool, err error) {
+	err = m.settle(ctx, s, c, func(ts *ent.Scoped, row *ent.WarehouseFeedTable) error {
 		stands, err := m.connections.StillCalled(ctx, ts, row.Edges.Feed.ConnectionID, c.authorization)
 		if err != nil {
 			return err
@@ -37,19 +38,26 @@ func (m *Module) fail(ctx context.Context, s *ent.Scoped, c *claim, code syncrun
 		if err := m.connections.RecordFeedCall(ctx, ts, c.table(), call); err != nil {
 			return err
 		}
-		return m.keepFailure(ctx, ts, c, row, code)
+		// A load asked for while the call ran is still to be made. One of a table that stops is not.
+		asked := c.askedSince(row) && !feedretry.Stops(code)
+		again = asked && !c.handed
+		return m.keepFailure(ctx, ts, c, row, code, asked)
 	})
+	return again && err == nil, err
 }
 
-// keepFailure ends the load, one a Member asked for too: the next try is the one after the pause, or the load of
-// the interval when that comes sooner.
-func (m *Module) keepFailure(ctx context.Context, s *ent.Scoped, c *claim, row *ent.WarehouseFeedTable, code syncrun.ErrorCode) error {
+// keepFailure ends the load, one a Member asked for before the call too: the next try is the one after the pause,
+// or the load of the interval when that comes sooner. asked says that the Member's is yet to come.
+func (m *Module) keepFailure(ctx context.Context, s *ent.Scoped, c *claim, row *ent.WarehouseFeedTable, code syncrun.ErrorCode, asked bool) error {
 	now, failures := m.now(), row.Failures+1
 	next := now.Add(feedretry.Pause(failures, row.Edges.Feed.LoadInterval.Duration()))
 	if row.NextLoadAt.After(now) && row.NextLoadAt.Before(next) {
 		next = row.NextLoadAt
 	}
-	update := claimed(s, c).SetErrorCode(code).SetFailures(failures).ClearExtraLoadAt()
+	update := claimed(s, c).SetErrorCode(code).SetFailures(failures)
+	if !asked {
+		update.ClearExtraLoadAt()
+	}
 	if row.FailingSince == nil {
 		update.SetFailingSince(now)
 	}

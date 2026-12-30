@@ -26,7 +26,8 @@ var (
 )
 
 // LoadNow makes the load of every table due at once, and leaves that of the interval when it was. One that
-// is due or under way already is the load asked for. A table that a failure stopped waits for a new
+// is due already is the load asked for. One that is under way may lack what was written since it began, so
+// another follows it (claim.askedSince). A table that a failure stopped waits for a new
 // authorization (GoOn), and with no other left the call is refused.
 func (m *Module) LoadNow(ctx context.Context, s *ent.Scoped, connectionID int64) (Feed, error) {
 	return m.change(ctx, s, connectionID, func(ts *ent.Scoped, account *ent.Connection, row *ent.WarehouseFeed) (*change, error) {
@@ -44,8 +45,11 @@ func (m *Module) LoadNow(ctx context.Context, s *ent.Scoped, connectionID int64)
 		now := m.now()
 		err = ts.WarehouseFeedTable().Update().
 			Where(
-				warehousefeedtable.FeedID(row.ID), warehousefeedtable.StoppedAtIsNil(), warehousefeedtable.NextLoadAtGT(now),
-				warehousefeedtable.Or(warehousefeedtable.ExtraLoadAtIsNil(), warehousefeedtable.ExtraLoadAtGT(now)),
+				warehousefeedtable.FeedID(row.ID), warehousefeedtable.StoppedAtIsNil(),
+				warehousefeedtable.Or(warehousefeedtable.LeaseEndsAtGT(now), warehousefeedtable.And(
+					warehousefeedtable.NextLoadAtGT(now),
+					warehousefeedtable.Or(warehousefeedtable.ExtraLoadAtIsNil(), warehousefeedtable.ExtraLoadAtGT(now)),
+				)),
 			).
 			SetExtraLoadAt(now).Exec(ctx)
 		if err != nil {

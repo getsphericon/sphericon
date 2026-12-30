@@ -93,6 +93,12 @@ func (c *claim) table() connections.FeedTable {
 	return connections.FeedTable{ConnectionID: c.row.Edges.Feed.ConnectionID, Table: c.row.TableName}
 }
 
+// askedSince says whether a Member asked for a load since the table, as row has it now, was claimed. The call may
+// lack what was written before they did, so it is not the load they asked for.
+func (c *claim) askedSince(row *ent.WarehouseFeedTable) bool {
+	return row.ExtraLoadAt != nil && (c.row.ExtraLoadAt == nil || !row.ExtraLoadAt.Equal(*c.row.ExtraLoadAt))
+}
+
 // answer is what a call that was answered did. code is empty for one that loaded what it was given.
 type answer struct {
 	code syncrun.ErrorCode
@@ -122,7 +128,8 @@ func (m *Module) Load(ctx context.Context, s *ent.Scoped, tableID int64) jobrun.
 				return jobrun.Outcome{Err: err}
 			}
 		}
-		return jobrun.Outcome{Err: m.fail(ctx, s, c, result.code)}
+		again, err := m.fail(ctx, s, c, result.code)
+		return jobrun.Outcome{Err: err, Yield: again && err == nil}
 	case callErr == nil:
 		more, err := m.advance(ctx, s, c, result.load)
 		return jobrun.Outcome{Err: err, Yield: more && err == nil}
@@ -150,7 +157,8 @@ func (m *Module) Load(ctx context.Context, s *ent.Scoped, tableID int64) jobrun.
 		// A row the contract does not take, whichever executor runs.
 		code = syncrun.RecordsRejected
 	}
-	return jobrun.Outcome{Err: m.fail(ctx, s, c, code)}
+	_, err = m.fail(ctx, s, c, code) // The next try waits for the end of the lease.
+	return jobrun.Outcome{Err: err}
 }
 
 // claim takes the table for the call due, or answers nil: nothing is due, another job has it, or its
@@ -242,7 +250,7 @@ func (m *Module) loadAs(ctx context.Context, s *ent.Scoped, c *claim, target *v1
 	if err != nil {
 		return answer{}, err
 	}
-	if target.Reload = l.part(c.row.Reload); target.Reload != nil {
+	if target.Reload = l.part(c.row.Reload); target.GetReload() != nil {
 		// The views stay over the present table until the swap, which names them.
 		target.Views = nil
 	}
@@ -435,7 +443,7 @@ func claimed(s *ent.Scoped, c *claim) *ent.WarehouseFeedTableScopedUpdate {
 
 // advance moves the table past what the database took, and says whether more is to be loaded now: until a pass
 // has sent all that changed, the next step follows at once. Only after the first load of a table sent whole it
-// does not: the next run has everything anyway.
+// does not: the next run has everything anyway. A load asked for meanwhile follows at once too.
 func (m *Module) advance(ctx context.Context, s *ent.Scoped, c *claim, l *load) (more bool, err error) {
 	err = m.settle(ctx, s, c, func(ts *ent.Scoped, row *ent.WarehouseFeedTable) error {
 		following := l.state == warehousefeedstate.LoadFollowing
@@ -455,6 +463,9 @@ func (m *Module) advance(ctx context.Context, s *ent.Scoped, c *claim, l *load) 
 		switch {
 		case !more:
 			m.schedule(update, row)
+			if more = c.askedSince(row); !more {
+				update.ClearExtraLoadAt()
+			}
 		case !row.NextLoadAt.After(now):
 			update.SetNextLoadAt(now)
 		}
@@ -476,10 +487,9 @@ func (m *Module) advance(ctx context.Context, s *ent.Scoped, c *claim, l *load) 
 	return more && err == nil, err
 }
 
-// schedule ends the load of row. The next one is an interval away, unless that of the interval was not due
+// schedule sets the load of row that follows this one an interval away, unless that of the interval was not due
 // yet: it then stays when it was.
 func (m *Module) schedule(update *ent.WarehouseFeedTableScopedUpdate, row *ent.WarehouseFeedTable) {
-	update.ClearExtraLoadAt()
 	if now := m.now(); !row.NextLoadAt.After(now) {
 		update.SetNextLoadAt(now.Add(row.Edges.Feed.LoadInterval.Duration()))
 	}

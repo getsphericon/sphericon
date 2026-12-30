@@ -70,7 +70,7 @@ func (d *feedDriver) startedOver() siteapi.EntityID {
 func (d *feedDriver) step(ctx context.Context) jobrun.Outcome {
 	d.t.Helper()
 	table, err := d.scope().WarehouseFeedTable().Query().
-		Where(warehousefeedtable.TableNameEQ(warehousefeedstate.Events)).Only(d.t.Context())
+		Where(warehousefeedtable.TableNameEQ(warehousefeedstate.Events)).Only(ctx)
 	require.NoError(d.t, err)
 	// test writes: one call of a load that starts over is the operation under test
 	return testhelper.Module[*warehousefeeds.Module](d.env).Load(ctx, d.scope(), table.ID)
