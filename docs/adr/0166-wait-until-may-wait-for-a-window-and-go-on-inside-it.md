@@ -5,8 +5,6 @@ build: [1476]
 
 # Wait until may wait for a window, and go on at once inside it
 
-> Amends [[0126-an-automation-starts-on-a-date-and-waits-until-a-local-time]] (the window it queued).
-
 ## Context
 
 Wait until holds an Enrollment until the next local time of day, on chosen weekdays, or until a date a

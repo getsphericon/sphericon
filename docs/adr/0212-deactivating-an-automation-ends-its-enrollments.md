@@ -12,8 +12,7 @@ build: [1436]
 > Deactivate also ends the live Site messages the Automation sent.
 
 > Amends [[0150-a-sending-broadcast-is-cancelled-and-a-deactivated-automation-may-end-its-enrollments]]
-> (Deactivate chooses what happens to the Enrollments in flight) and, through it,
-> [[0065-a-live-automation-or-rule-changes-only-by-publish]].
+> (Deactivate chooses what happens to the Enrollments in flight).
 
 ## Context
 

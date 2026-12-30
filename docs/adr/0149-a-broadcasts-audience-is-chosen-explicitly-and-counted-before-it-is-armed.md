@@ -3,8 +3,7 @@
 > **Amended by [[0272-a-broadcasts-review-answers-all-that-schedule-would-say]]:**
 > the Broadcast's review carries the count too.
 
-> Amends [[0065-a-live-automation-or-rule-changes-only-by-publish]] (what Schedule answers) and
-> [[0135-a-broadcast-series-makes-an-ordinary-broadcast-at-each-occurrence]] (a series' audience).
+> Amends [[0135-a-broadcast-series-makes-an-ordinary-broadcast-at-each-occurrence]] (a series' audience).
 
 > **Amended by [[0152-a-broadcast-tests-its-variants-on-a-share-and-sends-the-winner-to-the-rest]]:**
 > the count of a Split test also gives the size of its test share.

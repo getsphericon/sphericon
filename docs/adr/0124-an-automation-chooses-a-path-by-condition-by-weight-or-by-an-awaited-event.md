@@ -1,36 +1,8 @@
 ---
-status: accepted
 build: [1545, 1558, 1561, 1562, 1563, 1564, 1565, 1567, 1615, 1616, 1617, 1618, 1622, 1623, 1625]
 ---
 
 # An Automation chooses a path by Condition, by weight or by an awaited Event
-
-> **Amended by [[0363-a-site-message-records-a-view-and-a-click-and-only-the-click-starts-anything]]:**
-> a Wait for event may await a view of the Enrollment's own Site message.
-
-> **Amended by [[0192-a-splits-paths-are-compared-with-its-first-by-a-test-that-may-be-read-at-any-time]]:**
-> the report compares each path of a Split with the first on its goal rate within a Conversion
-> window, by a test that may be read at any time; still no path is picked for the author.
-
-> **Amended by [[0180-a-property-test-runs-in-postgres-as-one-sql-json-path]]:** a Wait for event awaits Event matchers (an action and an optional filter,
-> as a Trigger's); its optional Condition is an Automation Condition, as a Branch path's, and the
-> arriving Event's properties are tested by the matcher's filter.
-
-> **Amended by [[0136-a-wait-for-event-keeps-the-event-that-ended-it-for-later-steps]]:**
-> a Wait for event has a name and keeps the Event it arrived on, for later Steps and Branches.
-
-> **Amended by [[0133-a-trigger-exit-or-goal-matches-an-event-by-its-action-and-properties]]:**
-> a Wait for event is refused only when it awaits an action an exit or goal matches with no filter.
-
-> **Amended by [[0131-email-replies-arrive-through-the-providers-inbound-route]]:**
-> exit on a reply is decided, as an option of the Automation version.
-
-> **Amended by [[0126-an-automation-starts-on-a-date-and-waits-until-a-local-time]]:** in a
-> date-triggered Automation a Split's hash also takes the anniversary year, so it draws again each
-> year.
-
-> **Amended by [[0127-an-automation-may-enroll-a-contact-again-one-enrollment-at-a-time]]:** when Contacts
-> are enrolled again, a Split's hash also takes the Enrollment's ordinal.
 
 ADR 0122 gave an Automation one way to fork: a Branch with a Condition and two paths, `yes` and
 `no`, that rejoin. Three more forks are common in marketing automation and were left out of it. One
@@ -38,10 +10,8 @@ is a choice among more than two paths: new, active and lapsed customers each get
 is a random split that tests one path against another. One is a wait that ends early when something
 happens: "wait up to three days for a purchase, then remind".
 
-Notifuse's journeys have the first two as nodes of a free graph: `branch` with named paths and a
-default, and `ab_test` with weights and a hash of the contact and the node. They have no wait for an
-Event, only a fixed `delay`. This decision keeps ADR 0122's structured tree: every new fork is a Step
-whose nested paths rejoin after it.
+This decision keeps ADR 0122's structured tree: every new fork is a Step whose nested paths rejoin
+after it.
 
 ## Decision
 
@@ -71,14 +41,18 @@ whose nested paths rejoin after it.
 - **A Split is a Step with two or more paths, each with a weight.** Weights are whole numbers of
   at least 1 that sum to 100. The paths rejoin after the Split, and a path may be empty: that is a
   holdout group, sent nothing.
-- **The path is chosen by a hash of the Contact's id and the Split's Step id, mod 100, against the
-  running total of the weights.** The choice is deterministic: the same Contact at the same Split
-  lands on the same path, with no random state. The path taken is recorded on the Enrollment, as a
-  Branch's is. A new version with other weights changes only the Enrollments that begin on it.
+- **The path is chosen by a hash of the Contact, the Split's Step and which Enrollment of the Contact this is,
+  against the running total of the weights.** The choice is deterministic, with no random state, and a Split
+  draws again for each Enrollment: by its ordinal, or by the anniversary year in a date-triggered Automation,
+  so a Contact in a holdout is not left in it for good (ADR 0126, ADR 0127). The path taken is recorded on the
+  Enrollment, as a Branch's is. A new version with other weights changes only the Enrollments that begin on
+  it.
 - **A content variant is a Split with one send Step in each path.** A send Step has no variants of
   its own.
-- **No winner is picked automatically.** The report shows each path's figures, and the author
-  publishes a version without the losing paths.
+- **No winner is picked automatically.** The report shows each path's figures and compares each path
+  with the first by a test that may be read at any time
+  ([[0192-a-splits-paths-are-compared-with-its-first-by-a-test-that-may-be-read-at-any-time]]), and the
+  author publishes a version without the losing paths.
 
 ### A Wait for event waits for an Event, with a timeout
 
@@ -88,10 +62,14 @@ whose nested paths rejoin after it.
   never waits forever, and an Automation is archived only once none of its Enrollments is active. The
   path is part of the Step, not of a Branch after it: whether the Event arrived is decided once and
   recorded on the Enrollment, never evaluated again.
-- **It waits for one of two things.** Either an Event of one of the actions it names, with an
-  optional Condition that reads the Event's properties as a Rule reads its triggering Event's. Or an
-  open or click of the message a named send Step sent to this Enrollment, the test of ADR 0122, with
-  the same limit: the send Step must be able to come before the Wait for event.
+- **It waits for one of two things.** Either an Event that one of its matchers matches, by its action
+  and an optional filter on its properties, as a Trigger's
+  ([[0133-a-trigger-exit-or-goal-matches-an-event-by-its-action-and-properties]]); an optional
+  Condition then tests the Contact. Or an open or click of the message a named send Step sent to this
+  Enrollment, or a view of its Site message, the test of ADR 0122, with the same limit: the send Step
+  must be able to come before the Wait for event.
+- **It has a name and keeps the Event it arrived on**, for later Steps and Branches
+  ([[0136-a-wait-for-event-keeps-the-event-that-ended-it-for-later-steps]]).
 - **Its Condition reads unknown as no match, as a Rule's does.** A test of engagement history that is
   unknown for an untracked Destination (ADR 0123) and makes the Condition unknown leaves that Event
   uncounted, so the wait goes on. The test of the Enrollment's own messages is refused in it, as in a
@@ -101,8 +79,8 @@ whose nested paths rejoin after it.
   reached the Step, by the time it occurred. Any open or click of the awaited message counts,
   including one before the Enrollment reached the Step: a message is often opened in the seconds
   between the send and the Step that waits for it.
-- **An exit or goal Event of the version cannot be awaited.** It ends the Enrollment first, so
-  `arrived` would never be taken; a save that awaits one is refused.
+- **An action that an exit or the goal of the version matches with no filter cannot be awaited.** Its
+  Event ends the Enrollment first, so `arrived` would never be taken; a save that awaits it is refused.
 - **The arrival and the timeout race, and the first to commit wins.** Each moves the Enrollment off
   the Step only if it still stands there. When the timeout fires, it first looks for a matching Event
   already recorded that occurred within the window; one found takes `arrived`. An Event recorded
@@ -130,23 +108,9 @@ whose nested paths rejoin after it.
   event; an Enrollment stays on the version it began on (ADR 0065).
 - **Limits count the Steps of every path**, as in ADR 0122; nesting has no limit of its own.
 
-## Consequences
-
-- The version's Step tree gains two Step kinds and paths with ids; the contract, MCP, the editor and
-  the canvas follow. A Branch's `yes` and `no` become a list of paths.
-- The Enrollment records the path id taken at each Branch, Split and Wait for event, and stores the
-  deadline of a Wait for event.
-- An Event recorded for a Contact also wakes that Contact's Enrollments that wait for its action,
-  beside ending the ones it exits or completes.
-- The Removal check reads the Conditions of a Branch's paths and of a Wait for event as Definition
-  use.
-- Not in this decision, each for its own: an exit on a reply, which needs inbound mail (ADR 0012);
-  repeat Enrollment; rendering the awaited Event's properties in later Steps; and waits until a
-  calendar time.
-
 ## Considered options
 
-- **A free graph** (Notifuse's journeys). It is rejected for the reasons in ADR 0122.
+- **A free graph.** Rejected for the reasons in ADR 0122.
 - **N-way as its own Step kind beside a two-path Branch.** It would give two Step kinds with the
   same chooser and differing only in how many paths they have.
 - **Skipping a path whose Condition is unknown and testing the next one.** A later path's meaning
@@ -155,8 +119,7 @@ whose nested paths rejoin after it.
   well, and covers content with one send in each path.
 - **A random draw stored on the Enrollment.** It works too, but the hash needs no random source,
   can be checked in a test and gives the same answer to the same Contact.
-- **Picking an A/B winner automatically.** It needs a stopping rule and a significance test, and it
-  would change what a live version sends without a Publish (ADR 0065).
+- **Picking an A/B winner automatically.** It would change what a live version sends without a Publish (ADR 0065).
 - **A Wait for event followed by a Branch on whether it arrived.** The wait ends knowing the answer;
   asking it again in a Branch would evaluate it a second time and split one decision into two Steps.
 - **Waiting for a Condition to become true.** It needs the Condition evaluated again on every change
