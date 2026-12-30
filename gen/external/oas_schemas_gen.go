@@ -81560,6 +81560,8 @@ const (
 	WarehouseFeedTableNameTags           WarehouseFeedTableName = "tags"
 	WarehouseFeedTableNameOrders         WarehouseFeedTableName = "orders"
 	WarehouseFeedTableNameOrderMovements WarehouseFeedTableName = "order_movements"
+	WarehouseFeedTableNameBroadcasts     WarehouseFeedTableName = "broadcasts"
+	WarehouseFeedTableNameAutomations    WarehouseFeedTableName = "automations"
 )
 
 // AllValues returns all WarehouseFeedTableName values.
@@ -81570,6 +81572,8 @@ func (WarehouseFeedTableName) AllValues() []WarehouseFeedTableName {
 		WarehouseFeedTableNameTags,
 		WarehouseFeedTableNameOrders,
 		WarehouseFeedTableNameOrderMovements,
+		WarehouseFeedTableNameBroadcasts,
+		WarehouseFeedTableNameAutomations,
 	}
 }
 
@@ -81585,6 +81589,10 @@ func (s WarehouseFeedTableName) MarshalText() ([]byte, error) {
 	case WarehouseFeedTableNameOrders:
 		return []byte(s), nil
 	case WarehouseFeedTableNameOrderMovements:
+		return []byte(s), nil
+	case WarehouseFeedTableNameBroadcasts:
+		return []byte(s), nil
+	case WarehouseFeedTableNameAutomations:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -81608,6 +81616,12 @@ func (s *WarehouseFeedTableName) UnmarshalText(data []byte) error {
 		return nil
 	case WarehouseFeedTableNameOrderMovements:
 		*s = WarehouseFeedTableNameOrderMovements
+		return nil
+	case WarehouseFeedTableNameBroadcasts:
+		*s = WarehouseFeedTableNameBroadcasts
+		return nil
+	case WarehouseFeedTableNameAutomations:
+		*s = WarehouseFeedTableNameAutomations
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

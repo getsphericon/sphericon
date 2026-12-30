@@ -21,6 +21,8 @@ enum SiteWarehouseFeedTableName {
   tags,
   orders,
   order_movements,
+  broadcasts,
+  automations,
 }
 
 /** How far a table has come: `first` until the whole history is in it, then `following`. `again` while the whole history is loaded into a new table beside it, which takes its place once it is full. */

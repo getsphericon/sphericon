@@ -51822,6 +51822,10 @@ func (s SiteWarehouseFeedTableName) Validate() error {
 		return nil
 	case "order_movements":
 		return nil
+	case "broadcasts":
+		return nil
+	case "automations":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}

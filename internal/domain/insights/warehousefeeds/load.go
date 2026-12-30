@@ -11,6 +11,7 @@ import (
 	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/riverqueue/river"
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
@@ -211,7 +212,7 @@ func (m *Module) call(ctx context.Context, s *ent.Scoped, c *claim) (answer, err
 	return m.connections.CallAs(ctx, s, binding, func(as connections.AccountBinding) (answer, bool, error) {
 		result, err := m.loadAs(ctx, s, c, &v1.WarehouseTableTarget{
 			ProviderId: string(as.ProviderID), SettingsVersion: as.Version, Credentials: as.Credentials, Oauth: as.OAuth,
-			Feed: feed, Table: contractOf(c.row.TableName),
+			Feed: feed, Table: contractOf(c.row.TableName), Views: viewsOf(c.row.TableName),
 		})
 		return result, result.code == syncrun.AuthorizationRejected, err
 	})
@@ -226,7 +227,10 @@ func (m *Module) loadAs(ctx context.Context, s *ent.Scoped, c *claim, target *v1
 	if err != nil {
 		return answer{}, err
 	}
-	target.Reload = l.part(c.row.Reload)
+	if target.Reload = l.part(c.row.Reload); target.Reload != nil {
+		// The views stay over the present table until the swap, which names them.
+		target.Views = nil
+	}
 	// The deadline is set before the lease, so the lease ends later however long either takes.
 	ctx, cancel := context.WithTimeout(ctx, callLimit)
 	defer cancel()
@@ -294,7 +298,7 @@ func (m *Module) prepare(ctx context.Context, s *ent.Scoped, row *ent.WarehouseF
 	l.before, l.preparedAt = before, preparedAt
 	l.removed, err = m.removals.List(ctx, s, analyticsstore.Span{
 		After: l.removedTo, Before: before, Limit: callRemovals,
-	}, []analyticsremovalkind.Kind{analyticsremovalkind.Contact, l.table.removed})
+	}, lo.Compact([]analyticsremovalkind.Kind{analyticsremovalkind.Contact, l.table.removed}))
 	if err != nil {
 		return nil, err
 	}

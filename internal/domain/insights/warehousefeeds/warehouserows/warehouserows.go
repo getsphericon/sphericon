@@ -60,6 +60,10 @@ type Converter interface {
 	Contact(source *ent.Contact) (*v1.WarehouseContact, error)
 	// goverter:ignore Version
 	Tag(source *ent.Tag) *v1.WarehouseTag
+	// goverter:ignore Version
+	Broadcast(source *ent.Broadcast) *v1.WarehouseBroadcast
+	// goverter:ignore Version
+	Automation(source *ent.Automation) *v1.WarehouseAutomation
 }
 
 // Version is a transaction's id, which stays far below the bound for as long as a Postgres server lives.

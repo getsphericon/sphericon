@@ -190,9 +190,8 @@ func (l *load) part(reload string) *v1.WarehouseReload {
 	}
 }
 
-// swap puts the full new table in the place of the present one.
+// swap puts the full new table in the place of the present one, and makes the views of target over it.
 func (m *Module) swap(ctx context.Context, s *ent.Scoped, c *claim, target *v1.WarehouseTableTarget) (answer, error) {
-	// A part carries no views, so those of the table come with the swap: #4284 sets target.Views here.
 	target.Reload = &v1.WarehouseReload{Name: c.row.Reload}
 	ctx, cancel := context.WithTimeout(ctx, callLimit)
 	defer cancel()

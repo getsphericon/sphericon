@@ -21,6 +21,12 @@ extern dec mcp(
 /** The property carries text a caller wrote, which an MCP client must treat as data (ADR 0016), as `x-untrusted` */
 extern dec untrusted(target: Reflection.ModelProperty);
 
+/**
+ * The property of a System event holds a person's address or phone, as `x-contact-address`: a
+ * Warehouse feed leaves it out, since those go in its `contacts` table alone (ADR 0417)
+ */
+extern dec contactAddress(target: Reflection.ModelProperty);
+
 /** A User withheld by the Two-factor requirement may still call the operation in the Workspace (ADR 0020), as `x-allowed-while-withheld` */
 extern dec allowedWhileWithheld(target: Reflection.Operation);
 

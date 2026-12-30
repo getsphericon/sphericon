@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/warehousefeedstate"
 )
 
@@ -441,6 +442,31 @@ func TestSiteWarehouseFeedMakesADroppedTableAgainByHand(t *testing.T) {
 	}
 	d.work()
 
+	d.assertInStep()
+	d.assertFollowing(connection)
+}
+
+func TestSiteWarehouseFeedStartsOverWithItsViewsAndItsNames(t *testing.T) {
+	d := newFeedDriver(t)
+	connection := d.started()
+	standing := d.database().Tables()
+	clicked := viewName(systemevent.MessageClicked)
+	clicks, broadcasts, automations := d.rowsByID(clicked), d.named("broadcasts"), d.named("automations")
+	require.NotEmpty(t, clicks)
+	d.database().Drop("events")
+	d.database().Drop(clicked)
+	require.NotEmpty(t, broadcasts)
+	// test writes: the Broadcast renamed before the load is what the new table must say
+	require.NoError(t, d.scope().Broadcast().UpdateOneID(fixtures.BroadcastInitechID).SetName("Renamed newsletter").Exec(t.Context()))
+	broadcasts[fixtures.BroadcastInitechID] = "Renamed newsletter"
+
+	d.do("start over", connection)
+	d.work()
+
+	assert.Equal(t, standing, d.database().Tables())
+	assert.Equal(t, clicks, d.rowsByID(clicked))
+	assert.Equal(t, broadcasts, d.named("broadcasts"))
+	assert.Equal(t, automations, d.named("automations"))
 	d.assertInStep()
 	d.assertFollowing(connection)
 }

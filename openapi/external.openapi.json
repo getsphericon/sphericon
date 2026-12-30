@@ -50605,7 +50605,8 @@
             "format": "int64"
           },
           "destination": {
-            "type": "string"
+            "type": "string",
+            "x-contact-address": true
           },
           "integrationId": {
             "type": "integer",
@@ -63992,7 +63993,8 @@
             "type": "string"
           },
           "destination": {
-            "type": "string"
+            "type": "string",
+            "x-contact-address": true
           },
           "integrationId": {
             "type": "integer",
@@ -64542,7 +64544,8 @@
             "$ref": "#/components/schemas/MessageDeliveryChannel"
           },
           "destination": {
-            "type": "string"
+            "type": "string",
+            "x-contact-address": true
           },
           "integrationId": {
             "type": "integer",
@@ -64956,7 +64959,8 @@
             "$ref": "#/components/schemas/ChannelStateChannel"
           },
           "destination": {
-            "type": "string"
+            "type": "string",
+            "x-contact-address": true
           },
           "integrationId": {
             "type": "integer",
@@ -65245,7 +65249,8 @@
             "format": "int64"
           },
           "destination": {
-            "type": "string"
+            "type": "string",
+            "x-contact-address": true
           },
           "integrationId": {
             "type": "integer",
@@ -76015,7 +76020,8 @@
             "type": "string"
           },
           "destination": {
-            "type": "string"
+            "type": "string",
+            "x-contact-address": true
           },
           "integrationId": {
             "type": "integer",
@@ -76367,7 +76373,8 @@
             "format": "int64"
           },
           "destination": {
-            "type": "string"
+            "type": "string",
+            "x-contact-address": true
           },
           "topicId": {
             "type": "integer",
@@ -79816,7 +79823,15 @@
       },
       "WarehouseFeedTableName": {
         "type": "string",
-        "enum": ["events", "contacts", "tags", "orders", "order_movements"],
+        "enum": [
+          "events",
+          "contacts",
+          "tags",
+          "orders",
+          "order_movements",
+          "broadcasts",
+          "automations"
+        ],
         "description": "A table of a Warehouse feed, by the name it has in the customer's database."
       },
       "WebhookAttemptOrigin": {
@@ -81686,11 +81701,13 @@
         "properties": {
           "oldPhone": {
             "type": "string",
-            "description": "The number the person had before, in E.164"
+            "description": "The number the person had before, in E.164",
+            "x-contact-address": true
           },
           "newPhone": {
             "type": "string",
-            "description": "The number the person has now, absent when WhatsApp did not tell it"
+            "description": "The number the person has now, absent when WhatsApp did not tell it",
+            "x-contact-address": true
           }
         }
       },

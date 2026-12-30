@@ -22635,6 +22635,8 @@ export const SiteWarehouseFeedTableName = {
   tags: 'tags',
   orders: 'orders',
   order_movements: 'order_movements',
+  broadcasts: 'broadcasts',
+  automations: 'automations',
 } as const;
 
 /**

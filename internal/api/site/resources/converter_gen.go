@@ -10409,6 +10409,10 @@ func (c *ConverterImpl) WarehouseFeedSyncRunsListPage(source pagination.Page[con
 func (c *ConverterImpl) WarehouseFeedTableNameToResource(source warehousefeedstate.Table) site.SiteWarehouseFeedTableName {
 	var siteapiSiteWarehouseFeedTableName site.SiteWarehouseFeedTableName
 	switch source {
+	case warehousefeedstate.Automations:
+		siteapiSiteWarehouseFeedTableName = site.SiteWarehouseFeedTableNameAutomations
+	case warehousefeedstate.Broadcasts:
+		siteapiSiteWarehouseFeedTableName = site.SiteWarehouseFeedTableNameBroadcasts
 	case warehousefeedstate.Contacts:
 		siteapiSiteWarehouseFeedTableName = site.SiteWarehouseFeedTableNameContacts
 	case warehousefeedstate.Events:

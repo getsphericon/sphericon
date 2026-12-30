@@ -106,9 +106,11 @@ model WhatsappReturnEventProperties {
 
 model WhatsappNumberChangeEventProperties {
   /** The number the person had before, in E.164 */
+  @contactAddress
   oldPhone: string;
 
   /** The number the person has now, absent when WhatsApp did not tell it */
+  @contactAddress
   newPhone?: string;
 }
 
@@ -260,7 +262,10 @@ model EmailOptOutEventProperties {
 
 model ChannelSentEventProperties {
   ...MessageReferenceEventProperties;
+
+  @contactAddress
   destination: string;
+
   integrationId?: int64;
   surface?: string;
   sendingSource?: string;
@@ -276,7 +281,10 @@ enum MessageDeliveryChannel {
 model MessageDeliveryEventProperties {
   ...EmailDeliveryEventProperties;
   channel: MessageDeliveryChannel;
+
+  @contactAddress
   destination?: string;
+
   integrationId?: int64;
   errorCode?: string;
 }
@@ -300,7 +308,10 @@ model MessageClickEventProperties {
   ...AutomationMessageEventProperties;
   channel: ChannelStateChannel;
   url?: string;
+
+  @contactAddress
   destination?: string;
+
   integrationId?: int64;
   enrollmentId?: int64;
   surface?: string;
@@ -325,7 +336,10 @@ model SmsOptOutEventProperties {
 
 model TelegramOptOutEventProperties {
   ...SmsOptOutEventProperties;
+
+  @contactAddress
   destination: string;
+
   integrationId?: int64;
   scope?: string;
 }
@@ -344,7 +358,10 @@ model TelegramReturnEventProperties {
   source: SendingSourceKind;
   via?: ConsentReturnVia;
   integrationId?: int64;
+
+  @contactAddress
   destination: string;
+
   topicId?: int64;
   automationId?: int64;
 }
@@ -402,7 +419,10 @@ model MessageOutcomeEventProperties {
   ...AutomationMessageEventProperties;
   enrollmentId?: int64;
   channel?: ChannelStateChannel;
+
+  @contactAddress
   destination?: string;
+
   integrationId?: int64;
   surface?: string;
   sendingSource?: string;
@@ -654,7 +674,10 @@ model MessageReadEventProperties {
   ...MessageReferenceEventProperties;
   ...AutomationMessageEventProperties;
   enrollmentId?: int64;
+
+  @contactAddress
   destination?: string;
+
   integrationId?: int64;
   providerMessageId?: string;
   surface?: string;
