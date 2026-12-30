@@ -56,6 +56,10 @@ type Table string
 const (
 	// Events is the Events of the Workspace.
 	Events Table = "events"
+	// Contacts is the people as they are now.
+	Contacts Table = "contacts"
+	// Tags is the names of the Tags, by the ids the rows of Contacts carry.
+	Tags Table = "tags"
 	// Orders is the Orders of the Workspace, without an amount.
 	Orders Table = "orders"
 	// OrderMovements is the changes of the Orders' revenue, which revenue is the sum of (ADR 0064).
@@ -66,7 +70,7 @@ const (
 	Automations Table = "automations"
 )
 
-var tables = closedset.Order[Table]{Events: 0, Orders: 1, OrderMovements: 2, Broadcasts: 3, Automations: 4}
+var tables = closedset.Order[Table]{Events: 0, Contacts: 1, Tags: 2, Orders: 3, OrderMovements: 4, Broadcasts: 5, Automations: 6}
 
 // Values is every Table, as an ent enum column takes them.
 func (Table) Values() []string { return tables.Values() }

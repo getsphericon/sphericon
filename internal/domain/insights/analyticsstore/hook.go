@@ -21,10 +21,11 @@ type row struct {
 	WorkspaceID int64 `json:"workspace_id"`
 }
 
-// Hook is the ent hook of the application's client (Client.Use): a hard delete of an Event, an Order
-// or an Order movement, the rows the store loads, records one removal for each row it deletes, in the
-// transaction of the delete (one the hook opens when the delete runs in none), so the store's copy
-// drops the row too: its loader reads only what is written, and a delete writes nothing to read.
+// Hook is the ent hook of the application's client (Client.Use): a hard delete of an Event, an Order,
+// an Order movement or a Tag, the rows the store or a Warehouse feed (ADR 0417) copies, records one
+// removal for each row it deletes, in the transaction of the delete (one the hook opens when the delete
+// runs in none), so the copy drops the row too: its loader reads only what is written or still there,
+// and a delete writes nothing to read.
 // The deletes of a Workspace's final erasure record none (ErasingWorkspace). The hook reads the rows
 // a delete matches across Workspaces on the client of the mutation, which is why this package is on
 // the list of the packages that do so in docs/architecture/workspace-scoping.md.
@@ -59,7 +60,7 @@ type scanner interface {
 	Scan(ctx context.Context, v any) error
 }
 
-// removal is, for a delete of a row the store loads, the kind of its removal, the client of the
+// removal is, for a delete of a row that is copied, the kind of its removal, the client of the
 // mutation and the read of the rows the delete matches; ok is false for any other mutation.
 func removal(m entgo.Mutation) (kind analyticsremovalkind.Kind, client *ent.Client, matched scanner, ok bool) {
 	switch mu := m.(type) {
@@ -72,6 +73,9 @@ func removal(m entgo.Mutation) (kind analyticsremovalkind.Kind, client *ent.Clie
 	case *ent.OrderMovementMutation:
 		q := ent.NewUnscoped(mu.Client()).OrderMovement.Query().Where(mu.Predicates()...)
 		return analyticsremovalkind.OrderMovement, mu.Client(), q.Select("id", "workspace_id"), true
+	case *ent.TagMutation:
+		q := ent.NewUnscoped(mu.Client()).Tag.Query().Where(mu.Predicates()...)
+		return analyticsremovalkind.Tag, mu.Client(), q.Select("id", "workspace_id"), true
 	}
 	return "", nil, nil, false
 }

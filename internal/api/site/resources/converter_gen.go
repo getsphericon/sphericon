@@ -10378,12 +10378,16 @@ func (c *ConverterImpl) WarehouseFeedSyncRunsListPage(source pagination.Page[con
 func (c *ConverterImpl) WarehouseFeedTableNameToResource(source warehousefeedstate.Table) site.SiteWarehouseFeedTableName {
 	var siteapiSiteWarehouseFeedTableName site.SiteWarehouseFeedTableName
 	switch source {
+	case warehousefeedstate.Contacts:
+		siteapiSiteWarehouseFeedTableName = site.SiteWarehouseFeedTableNameContacts
 	case warehousefeedstate.Events:
 		siteapiSiteWarehouseFeedTableName = site.SiteWarehouseFeedTableNameEvents
 	case warehousefeedstate.OrderMovements:
 		siteapiSiteWarehouseFeedTableName = site.SiteWarehouseFeedTableNameOrderMovements
 	case warehousefeedstate.Orders:
 		siteapiSiteWarehouseFeedTableName = site.SiteWarehouseFeedTableNameOrders
+	case warehousefeedstate.Tags:
+		siteapiSiteWarehouseFeedTableName = site.SiteWarehouseFeedTableNameTags
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
