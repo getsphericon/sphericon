@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -20,7 +20,7 @@ import (
 )
 
 func TestBuiltInDataSourcesWorkWithAnEmptyExternalCatalog(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithProviderExecutor(providerexec.NewRegistry()))
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(integrationexecutor.NewRegistry()))
 	ctx := t.Context()
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)

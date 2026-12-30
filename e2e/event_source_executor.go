@@ -13,8 +13,8 @@ import (
 	"strings"
 	"sync/atomic"
 
-	providerexec "github.com/getsphericon/integrations"
 	"github.com/getsphericon/integrations/examples/examplecdp"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -40,7 +40,7 @@ func startEventSourceExecutor() (_ *eventSourceExecutor, execution, cache string
 		return nil, "", "", nil, err
 	}
 	fixture := new(eventSourceExecutor)
-	registry := providerexec.NewRegistry()
+	registry := integrationexecutor.NewRegistry()
 	removeDir := func() { cleanup.Report("remove the Event source executor files", os.RemoveAll(dir)) }
 	stop := removeDir
 	defer func() {
@@ -92,9 +92,9 @@ func startEventSourceExecutor() (_ *eventSourceExecutor, execution, cache string
 
 // Each service offers the same Provider. Taking the selected service offline
 // leaves the other available, so an outage can reveal unintended fallback.
-func serveEventSourceExecutor(registry *providerexec.Registry, options ...grpc.ServerOption) (transport *httptest.Server, stop func()) {
+func serveEventSourceExecutor(registry *integrationexecutor.Registry, options ...grpc.ServerOption) (transport *httptest.Server, stop func()) {
 	server := grpc.NewServer(options...)
-	providerexec.RegisterServer(server, registry)
+	integrationexecutor.RegisterServer(server, registry)
 	transport = httptest.NewUnstartedServer(server)
 	transport.EnableHTTP2 = true
 	transport.StartTLS()

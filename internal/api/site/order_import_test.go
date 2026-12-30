@@ -11,6 +11,7 @@ import (
 	"time"
 
 	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/providers/shopify"
 	"github.com/samber/lo"
@@ -146,7 +147,7 @@ func TestSiteOrderImportResumesAndCountsEachStoreOnce(t *testing.T) {
 			provider := scenario.provider
 			fixture := &orderImportFixture{}
 			clock := testhelper.NewClock(time.Now())
-			registry := providerexec.NewRegistry()
+			registry := integrationexecutor.NewRegistry()
 			require.NoError(t, registry.Register(remoteStore{id: provider, shopify: shopify.New(&http.Client{Transport: connectionCheckTransport(func(req *http.Request) (*http.Response, error) {
 				return fixture.reply(t, req)
 			})})}.Provider()))

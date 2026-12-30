@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/providers/vonage"
 	"github.com/stretchr/testify/assert"
@@ -20,7 +21,7 @@ type senderOptionProvider struct{}
 
 func (p senderOptionProvider) Provider() providerexec.Provider {
 	// An empty Registry answers what no test asks of it as unsupported.
-	return providerexec.Provider{Manifest: p.Manifest(), Options: p, SMS: providerexec.NewRegistry(), Callbacks: providerexec.NewRegistry(), Connection: providerexec.NewRegistry()}
+	return providerexec.Provider{Manifest: p.Manifest(), Options: p, SMS: integrationexecutor.NewRegistry(), Callbacks: integrationexecutor.NewRegistry(), Connection: integrationexecutor.NewRegistry()}
 }
 
 func (senderOptionProvider) Manifest() *integrationv1.ProviderManifest {
@@ -46,7 +47,7 @@ func (senderOptionProvider) ListOptions(_ context.Context, req *integrationv1.Li
 }
 
 func TestSiteSenderOptionsRejectsSelectionAfterDependencyChange(t *testing.T) {
-	registry := providerexec.NewRegistry()
+	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(senderOptionProvider{}.Provider()))
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry))
 	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
@@ -90,7 +91,7 @@ func TestSiteSenderOptionsRejectsSelectionAfterDependencyChange(t *testing.T) {
 }
 
 func TestSiteSenderOptionsLookupChecksItsDependencies(t *testing.T) {
-	registry := providerexec.NewRegistry()
+	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(senderOptionProvider{}.Provider()))
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry))
 	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
@@ -156,7 +157,7 @@ type directoryProvider struct{}
 
 func (p directoryProvider) Provider() providerexec.Provider {
 	// An empty Registry answers what no test asks of it as unsupported.
-	return providerexec.Provider{Manifest: p.Manifest(), Connection: p, Options: p, Email: providerexec.NewRegistry()}
+	return providerexec.Provider{Manifest: p.Manifest(), Connection: p, Options: p, Email: integrationexecutor.NewRegistry()}
 }
 
 func (directoryProvider) Manifest() *integrationv1.ProviderManifest {
@@ -226,7 +227,7 @@ func (directoryProvider) CheckConnection(_ context.Context, req *integrationv1.C
 }
 
 func TestSiteDirectorySenderUsesSchemaAndExactAccountOptions(t *testing.T) {
-	registry := providerexec.NewRegistry()
+	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(directoryProvider{}.Provider()))
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry))
 	actor := env.SiteActor(t, fixtures.AdminAliceEmail)

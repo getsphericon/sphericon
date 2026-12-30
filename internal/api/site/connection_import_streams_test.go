@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	"github.com/getsphericon/integrations/providers/shopify"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -21,7 +21,7 @@ import (
 func TestSiteConnectionEditDuringAnImportLeavesTheStreamsAlone(t *testing.T) {
 	clock := testhelper.NewClock(time.Now())
 	upstream := &orderImportFixture{importedAt: clock.Now().Add(-24 * time.Hour)}
-	registry := providerexec.NewRegistry()
+	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(shopify.New(&http.Client{Transport: connectionCheckTransport(func(req *http.Request) (*http.Response, error) {
 		return upstream.reply(t, req)
 	})})))

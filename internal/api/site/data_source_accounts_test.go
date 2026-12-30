@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"testing"
 
-	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -19,7 +19,7 @@ func TestSiteDataSourceAccountUsesDeclaredCredentials(t *testing.T) {
 	for _, mode := range []string{"embedded", "grpc"} {
 		t.Run(mode, func(t *testing.T) {
 			source := integrationstest.AccountFeed{}
-			registry := providerexec.NewRegistry()
+			registry := integrationexecutor.NewRegistry()
 			require.NoError(t, registry.Register(source.Provider()))
 			require.NoError(t, registry.Register(integrationstest.AccountFeed{AccountFree: true}.Provider()))
 			env := testhelper.Setup(t, testhelper.WithProviderExecutor(connectionCheckExecutor(t, registry, mode)))

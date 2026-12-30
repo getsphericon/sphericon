@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	providerexec "github.com/getsphericon/integrations"
 	"github.com/getsphericon/integrations/examples/examplecdp"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/providers/segment"
 	"github.com/samber/lo"
@@ -26,7 +26,7 @@ import (
 
 func TestAnInstalledEventSourceUsesItsPermanentPlatformID(t *testing.T) {
 	ctx := t.Context()
-	registry := &renamableEventSourceCatalog{Registry: providerexec.NewRegistry()}
+	registry := &renamableEventSourceCatalog{Registry: integrationexecutor.NewRegistry()}
 	require.NoError(t, registry.Register(examplecdp.New()))
 	require.NoError(t, registry.Register(segment.New()))
 	clock := testhelper.NewClock(time.Now())
@@ -167,7 +167,7 @@ func TestAnInstalledEventSourceUsesItsPermanentPlatformID(t *testing.T) {
 }
 
 type renamableEventSourceCatalog struct {
-	*providerexec.Registry
+	*integrationexecutor.Registry
 
 	renamed atomic.Bool
 }

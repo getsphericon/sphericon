@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/providers/vonage"
 	"github.com/samber/do/v2"
@@ -84,7 +85,7 @@ type senderOptionFixture struct{}
 
 func (p senderOptionFixture) Provider() providerexec.Provider {
 	// An empty Registry answers what no test asks of it as unsupported.
-	return providerexec.Provider{Manifest: p.Manifest(), Options: p, SMS: providerexec.NewRegistry(), Callbacks: providerexec.NewRegistry()}
+	return providerexec.Provider{Manifest: p.Manifest(), Options: p, SMS: integrationexecutor.NewRegistry(), Callbacks: integrationexecutor.NewRegistry()}
 }
 
 func (senderOptionFixture) Manifest() *integrationv1.ProviderManifest {

@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/stretchr/testify/assert"
@@ -233,7 +234,7 @@ func TestSiteATopicAddressAnswersAChallenge(t *testing.T) {
 		}
 		return env.Serve(request).Body.String()
 	}
-	registry := providerexec.NewRegistry()
+	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(challengingDesk{
 		ManagedSupportDesk: &integrationstest.ManagedSupportDesk{},
 		answers: func(target, secret string) bool {
@@ -266,7 +267,7 @@ func managedSupportDeskExecution(t *testing.T, provider *integrationstest.Manage
 	if mode == "remote" {
 		return testhelper.ConfiguredProviderExecution(t, provider.Provider())
 	}
-	registry := providerexec.NewRegistry()
+	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(provider.Provider()))
 	return testhelper.WithProviderExecutor(registry)
 }

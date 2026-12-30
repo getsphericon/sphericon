@@ -14,6 +14,7 @@ import (
 	"time"
 
 	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/getsphericon/integrations/providers/shopify"
 	"github.com/go-faster/jx"
@@ -55,7 +56,7 @@ func TestShopifyOrderSubscriptionAcceptsOnePurchaseAndReportsConflict(t *testing
 
 func TestLiveOrderCreatesAContactWhoReceivesTransactionalEmail(t *testing.T) {
 	fixture := &orderImportFixture{}
-	registry := providerexec.NewRegistry()
+	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(shopify.New(&http.Client{Transport: connectionCheckTransport(func(req *http.Request) (*http.Response, error) {
 		return fixture.reply(t, req)
 	})})))
@@ -137,7 +138,7 @@ func exerciseStoreOrderRecoveryMode(t *testing.T, mode string) []auditaction.Act
 	clock := testhelper.NewClock(time.Now())
 	var occurredAt, reconciliationPurchaseAt string
 	orders := &shopifyOrders{}
-	registry := providerexec.NewRegistry()
+	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(shopify.New(&http.Client{Transport: connectionCheckTransport(func(req *http.Request) (*http.Response, error) {
 		response := httptest.NewRecorder()
 		if req.URL.Path == "/admin/oauth/access_token" {

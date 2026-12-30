@@ -10,6 +10,7 @@ import (
 	"time"
 
 	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/providers/segment"
 	"github.com/getsphericon/integrations/providers/vonage"
@@ -33,12 +34,12 @@ func TestSiteProviderCatalogRetainsMetadataAfterExecutorOutageAndRestart(t *test
 		Routes:    map[string]string{"vonage": "messaging"},
 		CachePath: filepath.Join(t.TempDir(), "catalog.json"),
 	}
-	installed, err := providerexecutor.New(providerexec.NewRegistry(), map[string]providerexec.Executor{"messaging": remote}, policy)
+	installed, err := providerexecutor.New(integrationexecutor.NewRegistry(), map[string]providerexec.Executor{"messaging": remote}, policy)
 	require.NoError(t, err)
 	_, err = installed.Refresh(t.Context())
 	require.NoError(t, err)
 
-	restarted, err := providerexecutor.New(providerexec.NewRegistry(), map[string]providerexec.Executor{
+	restarted, err := providerexecutor.New(integrationexecutor.NewRegistry(), map[string]providerexec.Executor{
 		"messaging": &offlineCatalogExecutor{},
 	}, policy)
 	require.NoError(t, err)
@@ -88,12 +89,12 @@ func TestSiteEventSourceKeyElevationWorksDuringAnAdapterOutage(t *testing.T) {
 		CachePath: filepath.Join(t.TempDir(), "catalog.json"),
 	}
 	remote := remoteCatalog(t, []*integrationv1.ProviderManifest{segment.New().Manifest})
-	installed, err := providerexecutor.New(providerexec.NewRegistry(), map[string]providerexec.Executor{"cdp": remote}, policy)
+	installed, err := providerexecutor.New(integrationexecutor.NewRegistry(), map[string]providerexec.Executor{"cdp": remote}, policy)
 	require.NoError(t, err)
 	_, err = installed.Refresh(ctx)
 	require.NoError(t, err)
 
-	restarted, err := providerexecutor.New(providerexec.NewRegistry(), map[string]providerexec.Executor{"cdp": &offlineCatalogExecutor{}}, policy)
+	restarted, err := providerexecutor.New(integrationexecutor.NewRegistry(), map[string]providerexec.Executor{"cdp": &offlineCatalogExecutor{}}, policy)
 	require.NoError(t, err)
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(restarted))
 	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
@@ -129,7 +130,7 @@ func TestSiteEventSourceKeyElevationWorksDuringAnAdapterOutage(t *testing.T) {
 }
 
 type offlineCatalogExecutor struct {
-	providerexec.Registry
+	integrationexecutor.Registry
 }
 
 func (*offlineCatalogExecutor) ListProviders(context.Context) ([]*integrationv1.ProviderManifest, error) {

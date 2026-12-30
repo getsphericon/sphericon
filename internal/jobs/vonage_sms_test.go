@@ -22,6 +22,7 @@ import (
 	"uuid"
 
 	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/providers/vonage"
 	"github.com/samber/lo"
@@ -104,7 +105,7 @@ func checkVonageBroadcast(t *testing.T, remote, dropResponse bool) {
 				}
 			}))
 			t.Cleanup(server.Close)
-			executor := providerexec.NewRegistry()
+			executor := integrationexecutor.NewRegistry()
 			require.NoError(t, executor.Register(vonage.New(vonageClient(server), server.URL)))
 			env := setupVonageBroadcast(t, executor, remote, dropResponse)
 			ctx := t.Context()
@@ -180,7 +181,7 @@ func TestVonageAutomationChoosesASenderOnTheSharedConnection(t *testing.T) {
 				assert.NoError(t, json.NewEncoder(w).Encode(map[string]string{"message_uuid": "693d3144-8ba9-439c-af76-8d8da86e0552"}))
 			}))
 			t.Cleanup(server.Close)
-			executor := providerexec.NewRegistry()
+			executor := integrationexecutor.NewRegistry()
 			require.NoError(t, executor.Register(vonage.New(vonageClient(server), server.URL)))
 			env := testhelper.Setup(t, testhelper.Committed(), testhelper.WithProviderExecutor(executor))
 			member := env.SiteActor(t, fixtures.OwnerJohnEmail)
@@ -456,7 +457,7 @@ func startVonageReplica(t *testing.T, executor providerexec.Executor, dropRespon
 		}
 		return handler(ctx, request)
 	}))
-	providerexec.RegisterServer(server, executor)
+	integrationexecutor.RegisterServer(server, executor)
 	exited := make(chan struct{})
 	go func() {
 		defer close(exited)

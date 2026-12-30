@@ -9,6 +9,7 @@ import (
 	"time"
 
 	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/providers/vonage"
 	"github.com/stretchr/testify/assert"
@@ -25,7 +26,7 @@ type plainSMSProvider struct{ id string }
 
 func (p plainSMSProvider) Provider() providerexec.Provider {
 	// An empty Registry answers what no test asks of it as unsupported.
-	return providerexec.Provider{Manifest: p.Manifest(), Options: p, SMS: providerexec.NewRegistry(), Callbacks: providerexec.NewRegistry()}
+	return providerexec.Provider{Manifest: p.Manifest(), Options: p, SMS: integrationexecutor.NewRegistry(), Callbacks: integrationexecutor.NewRegistry()}
 }
 
 func (p plainSMSProvider) Manifest() *integrationv1.ProviderManifest {
@@ -163,7 +164,7 @@ func TestOnlyACallbackChangeTheProviderDidNotAnswerIsLogged(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			capable := newCallbackSMSProvider(capableProvider)
-			registry := providerexec.NewRegistry()
+			registry := integrationexecutor.NewRegistry()
 			require.NoError(t, registry.Register(capable.Provider()))
 			env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry))
 			f := callbackSetupFixture{owner: env.SiteActor(t, fixtures.OwnerJohnEmail), workspace: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}
@@ -184,7 +185,7 @@ func TestOnlyACallbackChangeTheProviderDidNotAnswerIsLogged(t *testing.T) {
 
 func TestSiteSMSCallbackSetupFollowsTheManifestForAnyProvider(t *testing.T) {
 	capable, plain := newCallbackSMSProvider(capableProvider), plainSMSProvider{id: plainProvider}
-	registry := providerexec.NewRegistry()
+	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(capable.Provider()))
 	require.NoError(t, registry.Register(plain.Provider()))
 	clock := testhelper.NewClock(time.Now())
@@ -255,7 +256,7 @@ func TestSiteSMSCallbackSetupFollowsTheManifestForAnyProvider(t *testing.T) {
 
 func TestSiteSMSCallbackSetupRefusalsNameTheProviderAndTheField(t *testing.T) {
 	capable := newCallbackSMSProvider(capableProvider)
-	registry := providerexec.NewRegistry()
+	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(capable.Provider()))
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry))
 	f := callbackSetupFixture{owner: env.SiteActor(t, fixtures.OwnerJohnEmail), workspace: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}

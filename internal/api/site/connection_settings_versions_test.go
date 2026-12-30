@@ -5,6 +5,7 @@ import (
 	"time"
 
 	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/go-faster/jx"
@@ -47,12 +48,12 @@ func newVersionedApps(t *testing.T, remote bool) *versionedApps {
 // run makes adapter the one the app reaches, with no look at what is stored.
 func (a *versionedApps) run(adapter providerexec.Provider) {
 	a.t.Helper()
-	registry := providerexec.NewRegistry()
+	registry := integrationexecutor.NewRegistry()
 	require.NoError(a.t, registry.Register(adapter))
 	policy := providerexecutor.Policy{Now: time.Now}
 	local, remotes := registry, map[string]providerexec.Executor{}
 	if a.remote {
-		local, remotes = providerexec.NewRegistry(), map[string]providerexec.Executor{"remote": integrationstest.Remote(a.t, registry)}
+		local, remotes = integrationexecutor.NewRegistry(), map[string]providerexec.Executor{"remote": integrationstest.Remote(a.t, registry)}
 		policy.Routes = map[string]string{integrationstest.VersionedMailProviderID: "remote"}
 	}
 	router, err := providerexecutor.New(local, remotes, policy)
@@ -245,7 +246,7 @@ func TestSiteUndeclaredSettingsVersionStopsItsConnectionOnly(t *testing.T) {
 	apps := newVersionedApps(t, false)
 	account := apps.connect("Gazette account")
 
-	registry := providerexec.NewRegistry()
+	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(readsOnlyNewest{integrationstest.NewVersionedMail(2)}.Provider()))
 	router, err := providerexecutor.New(registry, nil, providerexecutor.Policy{Now: time.Now, CheckCompatibility: connections.CheckManifest})
 	require.NoError(t, err)

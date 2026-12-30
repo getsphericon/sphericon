@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	provider "github.com/getsphericon/integrations/providers/telegram"
 	"github.com/stretchr/testify/assert"
@@ -23,9 +23,9 @@ import (
 
 const token = "123456789:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
 
-func fixtureBot(t *testing.T, apiURL, token string, transport http.RoundTripper) (messaging.TelegramBot, *providerexec.Registry) {
+func fixtureBot(t *testing.T, apiURL, token string, transport http.RoundTripper) (messaging.TelegramBot, *integrationexecutor.Registry) {
 	t.Helper()
-	executor := providerexec.NewRegistry()
+	executor := integrationexecutor.NewRegistry()
 	client := httptelemetry.New(httptelemetry.WithTransport(transport), httptelemetry.WithoutDestination())
 	require.NoError(t, executor.Register(provider.New(client, apiURL)))
 	return messaging.ExecutorTelegramBot{Executor: executor, Authorization: messaging.AccountAuthorization{
@@ -39,7 +39,7 @@ func botAccount(token string) *v1.CheckConnectionRequest {
 	}
 }
 
-func unreachableBot(t *testing.T) (messaging.TelegramBot, *providerexec.Registry) {
+func unreachableBot(t *testing.T) (messaging.TelegramBot, *integrationexecutor.Registry) {
 	t.Helper()
 	srv := httptest.NewServer(http.NotFoundHandler())
 	url := srv.URL

@@ -13,6 +13,7 @@ import (
 
 	providerexec "github.com/getsphericon/integrations"
 	bundledcatalog "github.com/getsphericon/integrations/catalog"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/getsphericon/integrations/providers/vonage"
@@ -49,7 +50,7 @@ func TestSiteCatalogOffersTheSameBundledProvidersInBothExecutionModes(t *testing
 
 	bundled, err := bundledcatalog.New(bundledcatalog.Options{})
 	require.NoError(t, err)
-	router, err := providerexecutor.New(providerexec.NewRegistry(),
+	router, err := providerexecutor.New(integrationexecutor.NewRegistry(),
 		map[string]providerexec.Executor{"service": integrationstest.Remote(t, bundled)},
 		providerexecutor.Policy{
 			Now:                time.Now,
@@ -220,7 +221,7 @@ func TestSiteDataProviderCatalogDescribesIndependentSetupSections(t *testing.T) 
 	}
 	for _, mode := range []string{"embedded", "grpc"} {
 		t.Run(mode, func(t *testing.T) {
-			registry := providerexec.NewRegistry()
+			registry := integrationexecutor.NewRegistry()
 			for _, manifest := range []*integrationv1.ProviderManifest{multi, incompatible, guide, forwarded} {
 				require.NoError(t, registry.Register(catalogDataProvider{manifest: manifest}.Provider()))
 			}
@@ -501,7 +502,7 @@ func providerCatalogIDs(catalog []siteapi.SiteProviderCatalogEntry) []string {
 }
 
 type catalogExecutor struct {
-	providerexec.Registry
+	integrationexecutor.Registry
 
 	providers []*integrationv1.ProviderManifest
 }
@@ -524,7 +525,7 @@ func remoteCatalog(t *testing.T, manifests []*integrationv1.ProviderManifest) pr
 	t.Helper()
 	listener := bufconn.Listen(64 * 1024)
 	server := grpc.NewServer()
-	providerexec.RegisterServer(server, &catalogExecutor{providers: manifests})
+	integrationexecutor.RegisterServer(server, &catalogExecutor{providers: manifests})
 	serveErr := make(chan error, 1)
 	go func() {
 		serveErr <- server.Serve(listener)
@@ -538,5 +539,5 @@ func remoteCatalog(t *testing.T, manifests []*integrationv1.ProviderManifest) pr
 		grpc.WithTransportCredentials(insecure.NewCredentials()))
 	require.NoError(t, err)
 	t.Cleanup(func() { require.NoError(t, conn.Close()) })
-	return providerexec.NewRemote(conn)
+	return integrationexecutor.NewRemote(conn)
 }

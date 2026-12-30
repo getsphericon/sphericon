@@ -15,6 +15,7 @@ import (
 	"time"
 
 	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -90,7 +91,7 @@ func (c *oneCopy) SendSMS(ctx context.Context, r *integrationv1.SendSMSRequest) 
 func (all *copiedExecutor) start(t *testing.T, name string) *executorCopy {
 	t.Helper()
 	c := &executorCopy{name: name, all: all, listener: bufconn.Listen(1 << 16), server: grpc.NewServer(all.options...), health: health.NewServer()}
-	providerexec.RegisterServer(c.server, &oneCopy{manifest: all.manifest, copy: c})
+	integrationexecutor.RegisterServer(c.server, &oneCopy{manifest: all.manifest, copy: c})
 	healthpb.RegisterHealthServer(c.server, c.health)
 	done := make(chan error, 1)
 	go func() { done <- c.server.Serve(c.listener) }()
@@ -148,7 +149,7 @@ func (all *copiedExecutor) connect(t *testing.T, name *manual.Resolver, names ..
 		grpc.WithTransportCredentials(insecure.NewCredentials()), grpc.WithContextDialer(all.dial))
 	require.NoError(t, err)
 	t.Cleanup(func() { require.NoError(t, conn.Close()) })
-	return providerexec.NewRemote(conn)
+	return integrationexecutor.NewRemote(conn)
 }
 
 func resolvesTo(names ...string) resolver.State {
@@ -445,7 +446,7 @@ func TestACopyTheNameGainsIsFoundWhenAConnectionCloses(t *testing.T) {
 func TestASendIsHeldBackOnlyWhenNoCopyTookIt(t *testing.T) {
 	all := newCopies()
 	first := all.start(t, "a")
-	registry := providerexec.NewRegistry()
+	registry := integrationexecutor.NewRegistry()
 	router, err := providerexecutor.New(registry, map[string]providerexec.Executor{
 		"remote": all.connect(t, manual.NewBuilderWithScheme("copies"), "a"),
 	}, providerexecutor.Policy{Now: time.Now, Routes: map[string]string{"vonage": "remote"}})

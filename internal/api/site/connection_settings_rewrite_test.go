@@ -6,6 +6,7 @@ import (
 	"time"
 
 	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/stretchr/testify/assert"
@@ -98,7 +99,7 @@ func TestActivatingAManifestChangesNoConnection(t *testing.T) {
 	account := apps.connect("Gazette account")
 
 	for _, adapter := range []providerexec.Provider{integrationstest.NewVersionedMail(2).Provider(), readsOnlyNewest{integrationstest.NewVersionedMail(2)}.Provider()} {
-		registry := providerexec.NewRegistry()
+		registry := integrationexecutor.NewRegistry()
 		require.NoError(t, registry.Register(adapter))
 		router, err := providerexecutor.New(registry, nil, providerexecutor.Policy{Now: time.Now, CheckCompatibility: connections.CheckManifest})
 		require.NoError(t, err)
@@ -215,9 +216,9 @@ func TestSettingsSweepSaysNothingOfARowItsExecutorDoesNotAnswerFor(t *testing.T)
 			}
 		},
 		"unreachable": func(a *versionedApps) {
-			registry := providerexec.NewRegistry()
+			registry := integrationexecutor.NewRegistry()
 			require.NoError(a.t, registry.Register(integrationstest.NewVersionedMail(2).Provider()))
-			router, err := providerexecutor.New(providerexec.NewRegistry(),
+			router, err := providerexecutor.New(integrationexecutor.NewRegistry(),
 				map[string]providerexec.Executor{"remote": deafExecutor{integrationstest.Remote(a.t, registry)}},
 				providerexecutor.Policy{Now: time.Now, Routes: map[string]string{integrationstest.VersionedMailProviderID: "remote"}})
 			require.NoError(a.t, err)

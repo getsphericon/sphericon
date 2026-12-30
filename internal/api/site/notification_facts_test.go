@@ -11,6 +11,7 @@ import (
 	"time"
 
 	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/samber/lo"
@@ -349,7 +350,7 @@ func TestAHeldReadOfAReferenceWaitsAndKeepsItsCause(t *testing.T) {
 // Facts over the contract's limit refuse the callback whole, as any unreadable one.
 func TestFactsOverTheLimitRefuseTheCallback(t *testing.T) {
 	desk := &integrationstest.ManagedSupportDesk{}
-	registry := providerexec.NewRegistry()
+	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(desk.Provider()))
 	response := &v1.VerifyCallbackResponse{
 		Outcome: v1.CallbackOutcome_CALLBACK_OUTCOME_VERIFIED,

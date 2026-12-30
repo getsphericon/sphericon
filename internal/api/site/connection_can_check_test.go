@@ -5,7 +5,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/getsphericon/integrations/providers/vonage"
 	"github.com/stretchr/testify/assert"
@@ -19,7 +19,7 @@ import (
 
 // canCheck is true exactly where the check is not refused as unsupported, for every kind of account.
 func TestSiteConnectionCanCheckWhereTheCheckIsNotRefused(t *testing.T) {
-	registry := providerexec.NewRegistry()
+	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(vonage.New(&http.Client{Transport: connectionCheckTransport(func(*http.Request) (*http.Response, error) {
 		response := httptest.NewRecorder()
 		response.WriteHeader(http.StatusUnauthorized)

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/providers/shopify"
 	"github.com/stretchr/testify/assert"
@@ -20,7 +20,7 @@ import (
 // and a key nothing holds is no hook, the address of a Connection's id among them.
 func TestTheKeyAloneNamesTheConnection(t *testing.T) {
 	response := &integrationv1.VerifyCallbackResponse{Outcome: integrationv1.CallbackOutcome_CALLBACK_OUTCOME_UNAUTHENTIC}
-	registry := providerexec.NewRegistry()
+	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(shopify.New(nil)))
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(testhelper.VerifiedAs{Registry: registry, Response: response}),
 		testhelper.WithConfig(func(cfg *config.Config) {

@@ -5,6 +5,7 @@ import (
 	"time"
 
 	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/samber/lo"
@@ -93,7 +94,7 @@ const ImportStoreInvoices = "invoices"
 // WithNewerImportStore runs ImportStore as an executor newer than the app lists it: with a stream of
 // a kind of record the app does not know. A manifest of the app's own version cannot declare one.
 func WithNewerImportStore() Option {
-	registry := providerexec.NewRegistry()
+	registry := integrationexecutor.NewRegistry()
 	lo.Must0(registry.Register(ImportStore{}.Provider()))
 	listed := lo.Must(providerexecutor.New(registry, nil, providerexecutor.Policy{Now: time.Now, CheckCompatibility: connections.CheckManifest}))
 	return WithProviderExecutor(newerImportStore{listed})

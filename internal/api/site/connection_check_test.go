@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/getsphericon/integrations/providers/vonage"
 	"github.com/stretchr/testify/assert"
@@ -27,7 +28,7 @@ func TestSiteConnectionCheckReportsAFeatureRequiringSetupUntilItsSecretIsSaved(t
 func checkCredentialAccount(t *testing.T, mode string) {
 	t.Helper()
 	var checks atomic.Int32
-	registry := providerexec.NewRegistry()
+	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(vonage.New(&http.Client{Transport: connectionCheckTransport(func(r *http.Request) (*http.Response, error) {
 		checks.Add(1)
 		assert.Equal(t, http.MethodGet, r.Method)
@@ -107,7 +108,7 @@ func checkCredentialAccount(t *testing.T, mode string) {
 	})
 }
 
-func connectionCheckExecutor(t *testing.T, registry *providerexec.Registry, mode string) providerexec.Executor {
+func connectionCheckExecutor(t *testing.T, registry *integrationexecutor.Registry, mode string) providerexec.Executor {
 	t.Helper()
 	if mode == "grpc" {
 		return integrationstest.Remote(t, registry)
@@ -121,16 +122,16 @@ func (f connectionCheckTransport) RoundTrip(req *http.Request) (*http.Response, 
 	return f(req)
 }
 
-func checkRotationRegistry(t *testing.T) *providerexec.Registry {
+func checkRotationRegistry(t *testing.T) *integrationexecutor.Registry {
 	t.Helper()
 	var revoked atomic.Bool
 	revoked.Store(true)
 	return rotationRegistry(t, &revoked)
 }
 
-func rotationRegistry(t *testing.T, revoked *atomic.Bool) *providerexec.Registry {
+func rotationRegistry(t *testing.T, revoked *atomic.Bool) *integrationexecutor.Registry {
 	t.Helper()
-	registry := providerexec.NewRegistry()
+	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(vonage.New(&http.Client{Transport: connectionCheckTransport(func(r *http.Request) (*http.Response, error) {
 		assert.Equal(t, http.MethodGet, r.Method)
 		assert.Equal(t, "/account/get-balance", r.URL.Path)

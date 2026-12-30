@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/providers/shopify"
 	"github.com/stretchr/testify/assert"
@@ -50,7 +51,7 @@ func TestSiteCustomerImportPreservesSuppressionAndUsesSavedFields(t *testing.T) 
 	for _, provider := range []string{shopify.ID, "examplecommerce"} {
 		t.Run(provider, func(t *testing.T) {
 			var reads atomic.Int32
-			registry := providerexec.NewRegistry()
+			registry := integrationexecutor.NewRegistry()
 			adapter := shopify.New(&http.Client{Transport: connectionCheckTransport(func(req *http.Request) (*http.Response, error) {
 				assert.Equal(t, shopifyFixtureShop, req.URL.Host)
 				response := httptest.NewRecorder()

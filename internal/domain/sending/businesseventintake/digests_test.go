@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/providers/shopify"
 	"github.com/samber/lo"
@@ -45,7 +45,7 @@ func TestAnArrivingDeliveryKeepsTheDigestsOfThePeopleItNames(t *testing.T) {
 			},
 		}},
 	}
-	registry := providerexec.NewRegistry()
+	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(shopify.New(nil)))
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(testhelper.VerifiedAs{Registry: registry, Response: response}),
 		testhelper.WithConfig(func(cfg *config.Config) {
@@ -90,7 +90,7 @@ func TestAFractionOfAUnitIsKeptAsTheLinesQuantity(t *testing.T) {
 			},
 		}},
 	}
-	registry := providerexec.NewRegistry()
+	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(shopify.New(nil)))
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(testhelper.VerifiedAs{Registry: registry, Response: response}),
 		testhelper.WithConfig(func(cfg *config.Config) {

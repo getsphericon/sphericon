@@ -8,6 +8,7 @@ import (
 
 	providerexec "github.com/getsphericon/integrations"
 	"github.com/getsphericon/integrations/catalog"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	sharedses "github.com/getsphericon/integrations/providers/ses"
 	"github.com/getsphericon/integrations/providers/smtp"
@@ -37,7 +38,7 @@ type offlineChecks struct {
 
 // offlineCallbacks is the registry with FakeSMS in place of the adapter of SMSProviderID.
 type offlineCallbacks struct {
-	*providerexec.Registry
+	*integrationexecutor.Registry
 
 	certs sharedses.Certificates
 	sms   *FakeSMS
@@ -128,7 +129,7 @@ func (s *setup) wireProviderCatalog(t *testing.T, injector do.Injector, cfg *con
 	case s.providerExecutor != nil:
 		do.Override(injector, providersOver(s.providerExecutor))
 	default:
-		do.OverrideValue(injector, app.EmbeddedProviders(func(r *providerexec.Registry) providerexec.Executor {
+		do.OverrideValue(injector, app.EmbeddedProviders(func(r *integrationexecutor.Registry) providerexec.Executor {
 			for i := range s.embeddedProviders {
 				require.NoError(t, r.Register(s.embeddedProviders[i]))
 			}
@@ -170,7 +171,7 @@ func remoteProviderFixture(t *testing.T, options string, fakeSMS *FakeSMS, certs
 
 	listener := bufconn.Listen(64 << 10)
 	server := grpc.NewServer()
-	providerexec.RegisterServer(server, offlineCallbacks{Registry: executors, certs: certs, sms: fakeSMS})
+	integrationexecutor.RegisterServer(server, offlineCallbacks{Registry: executors, certs: certs, sms: fakeSMS})
 	done := make(chan error, 1)
 	go func() { done <- server.Serve(listener) }()
 	t.Cleanup(func() {
@@ -185,8 +186,8 @@ func remoteProviderFixture(t *testing.T, options string, fakeSMS *FakeSMS, certs
 		}))
 	require.NoError(t, err)
 	t.Cleanup(func() { require.NoError(t, conn.Close()) })
-	router, err := providerexecutor.New(providerexec.NewRegistry(),
-		map[string]providerexec.Executor{fixtureService: providerexec.NewRemote(conn)},
+	router, err := providerexecutor.New(integrationexecutor.NewRegistry(),
+		map[string]providerexec.Executor{fixtureService: integrationexecutor.NewRemote(conn)},
 		providerexecutor.Policy{Now: time.Now, Routes: map[string]string{"telegram": fixtureService, "vonage": fixtureService, MetaProviderID: fixtureService, SMSProviderID: fixtureService, sharedses.ID: fixtureService, smtp.ID: fixtureService, smtp.MailgunID: fixtureService, smtp.PostmarkID: fixtureService}})
 	require.NoError(t, err)
 	return router

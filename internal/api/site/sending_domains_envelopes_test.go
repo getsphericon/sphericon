@@ -11,6 +11,7 @@ import (
 
 	"github.com/foxcpp/go-mockdns"
 	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/samber/lo"
@@ -232,13 +233,13 @@ func (e *envelopeJourneyExecutor) CheckConnection(ctx context.Context, req *v1.C
 	return e.Router.CheckConnection(ctx, req)
 }
 
-func newEnvelopeJourneyExecutor(t *testing.T, registry *providerexec.Registry, mode string, routes map[string]string) *envelopeJourneyExecutor {
+func newEnvelopeJourneyExecutor(t *testing.T, registry *integrationexecutor.Registry, mode string, routes map[string]string) *envelopeJourneyExecutor {
 	t.Helper()
 	embedded := registry
 	remotes := map[string]providerexec.Executor{}
 	policy := providerexecutor.Policy{Now: time.Now}
 	if mode == "remote" {
-		embedded = providerexec.NewRegistry()
+		embedded = integrationexecutor.NewRegistry()
 		remotes["service"] = integrationstest.Remote(t, registry)
 		policy.Routes = routes
 	}
@@ -252,7 +253,7 @@ func TestSiteSendingDomainUsesEachAdaptersRecordsThroughBothExecutors(t *testing
 	const journalOwner = "journal.news.acme.com"
 	for _, mode := range []string{"embedded", "remote"} {
 		t.Run(mode, func(t *testing.T) {
-			registry := providerexec.NewRegistry()
+			registry := integrationexecutor.NewRegistry()
 			const schema = `{"type":"object","required":["mailbox"],"x-identity":["mailbox"],"properties":{"mailbox":{"type":"string"}}}`
 			paper := envelopeJourneyProvider{
 				Email: integrationstest.NewEmail("fixture-paper", schema, false),

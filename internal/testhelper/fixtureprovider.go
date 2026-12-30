@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
 )
@@ -32,7 +33,7 @@ type fixtureSendingProvider struct{}
 
 func (p fixtureSendingProvider) Provider() providerexec.Provider {
 	// An empty Registry answers what no test asks of it as unsupported.
-	return providerexec.Provider{Manifest: p.Manifest(), Callbacks: p, Connection: p, Email: providerexec.NewRegistry(), SMS: providerexec.NewRegistry(), Telegram: providerexec.NewRegistry()}
+	return providerexec.Provider{Manifest: p.Manifest(), Callbacks: p, Connection: p, Email: integrationexecutor.NewRegistry(), SMS: integrationexecutor.NewRegistry(), Telegram: integrationexecutor.NewRegistry()}
 }
 
 // CheckConnection accepts every account, and warns of the property `apiKey` for FixtureWarningAPIKey
@@ -132,7 +133,7 @@ type fixtureBuiltInProvider struct{}
 
 func (p fixtureBuiltInProvider) Provider() providerexec.Provider {
 	// An empty Registry answers what no test asks of it as unsupported.
-	return providerexec.Provider{Manifest: p.Manifest(), Email: providerexec.NewRegistry()}
+	return providerexec.Provider{Manifest: p.Manifest(), Email: integrationexecutor.NewRegistry()}
 }
 
 func (fixtureBuiltInProvider) Manifest() *integrationv1.ProviderManifest {
@@ -151,7 +152,7 @@ func (fixtureBuiltInProvider) Manifest() *integrationv1.ProviderManifest {
 // fixtureExecutor registers providers in a fresh registry, behind the gRPC client when remote.
 func fixtureExecutor(t *testing.T, remote bool, providers ...providerexec.Provider) providerexec.Executor {
 	t.Helper()
-	registry := providerexec.NewRegistry()
+	registry := integrationexecutor.NewRegistry()
 	for i := range providers {
 		if err := registry.Register(providers[i]); err != nil {
 			t.Fatal(err)
@@ -325,7 +326,7 @@ type fixtureHookedProvider struct{ recorder *FixtureHookRecorder }
 
 func (p fixtureHookedProvider) Provider() providerexec.Provider {
 	// An empty Registry answers what no test asks of it as unsupported.
-	return providerexec.Provider{Manifest: p.Manifest(), Hooks: p, Email: providerexec.NewRegistry(), Callbacks: providerexec.NewRegistry()}
+	return providerexec.Provider{Manifest: p.Manifest(), Hooks: p, Email: integrationexecutor.NewRegistry(), Callbacks: integrationexecutor.NewRegistry()}
 }
 
 func (p fixtureHookedProvider) ConfigureHook(_ context.Context, req *integrationv1.ConfigureHookRequest) (*integrationv1.ConfigureHookResponse, error) {
@@ -377,7 +378,7 @@ type fixtureSMSHookProvider struct {
 
 func (p fixtureSMSHookProvider) Provider() providerexec.Provider {
 	// An empty Registry answers what no test asks of it as unsupported.
-	return providerexec.Provider{Manifest: p.Manifest(), Connection: p, Hooks: p, Options: p, SMS: providerexec.NewRegistry()}
+	return providerexec.Provider{Manifest: p.Manifest(), Connection: p, Hooks: p, Options: p, SMS: integrationexecutor.NewRegistry()}
 }
 
 func (fixtureSMSHookProvider) CheckConnection(context.Context, *integrationv1.CheckConnectionRequest) (*integrationv1.CheckConnectionResponse, error) {

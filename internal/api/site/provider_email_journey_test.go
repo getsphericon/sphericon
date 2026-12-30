@@ -14,6 +14,7 @@ import (
 	"testing"
 
 	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/go-faster/jx"
@@ -187,7 +188,7 @@ func journeyExecution(t *testing.T, adapter *integrationstest.Email, mode string
 
 func journeyExecutor(t *testing.T, adapter providerexec.Provider, mode string) providerexec.Executor {
 	t.Helper()
-	registry := providerexec.NewRegistry()
+	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(adapter))
 	if mode == "remote" {
 		return integrationstest.Remote(t, registry)

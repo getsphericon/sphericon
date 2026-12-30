@@ -13,6 +13,7 @@ import (
 	"time"
 
 	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/providers/shopify"
 	"github.com/stretchr/testify/assert"
@@ -84,7 +85,7 @@ func newGrantDesk(t *testing.T, reply func(*testing.T, *http.Request) (*http.Res
 	store := &heldGrants{shopify: shopify.New(&http.Client{Transport: connectionCheckTransport(func(req *http.Request) (*http.Response, error) {
 		return reply(t, req)
 	})})}
-	registry := providerexec.NewRegistry()
+	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(store.Provider()))
 	clock := testhelper.NewClock(time.Now())
 	executor := providerexec.Executor(registry)

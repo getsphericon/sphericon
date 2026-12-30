@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/getsphericon/integrations/providers/segment"
@@ -25,7 +25,7 @@ import (
 // relisted lists the Providers of a Registry as change leaves their manifests, for a role that a
 // Registry does not register without its adapter.
 type relisted struct {
-	*providerexec.Registry
+	*integrationexecutor.Registry
 
 	change func(*integrationv1.ProviderManifest)
 }
@@ -70,7 +70,7 @@ func TestAServiceInUseIsListedUnlessItSends(t *testing.T) {
 		}, map[providers.ID][]int64{}},
 	} {
 		t.Run(name, func(t *testing.T) {
-			registry := providerexec.NewRegistry()
+			registry := integrationexecutor.NewRegistry()
 			require.NoError(t, registry.Register((&integrationstest.AdPlatform{}).Provider()))
 			env := testhelper.Setup(t, testhelper.WithProviderExecutor(relisted{registry, tt.change}))
 
@@ -83,7 +83,7 @@ func TestAServiceInUseIsListedUnlessItSends(t *testing.T) {
 
 // The inputs of a customer data platform follow the same rule.
 func TestTheInputsOfAServiceThatSendsAreNotListed(t *testing.T) {
-	registry := providerexec.NewRegistry()
+	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(segment.New()))
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(relisted{registry, func(m *integrationv1.ProviderManifest) {
 		m.Capabilities = []integrationv1.Capability{integrationv1.Capability_CAPABILITY_EMAIL_SEND}
@@ -97,7 +97,7 @@ func TestTheInputsOfAServiceThatSendsAreNotListed(t *testing.T) {
 // The catalog says nothing of a Provider it no longer lists, so its Connection is here by having no
 // sender: one that has some is among the Sending providers.
 func TestAConnectionWhoseProviderIsNotListedIsHereUnlessItHasASender(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithProviderExecutor(providerexec.NewRegistry()))
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(integrationexecutor.NewRegistry()))
 	s := env.DB.Scoped(fixtures.AcmeID)
 	sender, err := s.Integration().Get(t.Context(), fixtures.IntegrationAcmeSesNoAdapterID)
 	require.NoError(t, err)
@@ -129,7 +129,7 @@ func usesByProvider(rows []datasources.Summary) map[providers.ID][]datasources.U
 // An import counts once it was started, whatever its settings were saved as since, and a reception
 // set up by hand counts with what verifies it.
 func TestAStartedImportAndASetUpReceptionAreUses(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithProviderExecutor(providerexec.NewRegistry()))
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(integrationexecutor.NewRegistry()))
 
 	rows, err := testhelper.Module[*datasources.UseCase](env).List(t.Context(), env.DB.Scoped(fixtures.GlobexID))
 
@@ -141,7 +141,7 @@ func TestAStartedImportAndASetUpReceptionAreUses(t *testing.T) {
 
 // The list costs the same number of queries for one Connection and for twenty of two services.
 func TestTheListRunsTheSameQueriesForOneConnectionAndTwenty(t *testing.T) {
-	registry := providerexec.NewRegistry()
+	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(integrationstest.SupportDesk{}.Provider()))
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry))
 	list := testhelper.Module[*datasources.UseCase](env)

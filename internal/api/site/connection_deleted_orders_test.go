@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	"github.com/getsphericon/integrations/providers/shopify"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -38,7 +38,7 @@ func exerciseDeletedStoreConnection(t *testing.T, paused bool) {
 	webhooks := &testhelper.ShopifyWebhooks{}
 	orderStub := &shopifyOrders{}
 	clock := testhelper.NewClock(time.Now())
-	registry := providerexec.NewRegistry()
+	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(shopify.New(&http.Client{Transport: connectionCheckTransport(func(req *http.Request) (*http.Response, error) {
 		response := httptest.NewRecorder()
 		if req.URL.Path == "/admin/oauth/access_token" {

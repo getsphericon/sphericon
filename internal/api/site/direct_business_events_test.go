@@ -8,7 +8,7 @@ import (
 	"net/url"
 	"testing"
 
-	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/samber/lo"
@@ -23,7 +23,7 @@ import (
 
 func TestDirectBusinessEventJourney(t *testing.T) {
 	t.Run("embedded", func(t *testing.T) {
-		registry := providerexec.NewRegistry()
+		registry := integrationexecutor.NewRegistry()
 		require.NoError(t, registry.Register(integrationstest.SupportDesk{}.Provider()))
 		directBusinessEventJourney(t, testhelper.Setup(t, testhelper.WithProviderExecutor(registry), supportDeskJourneyFixtures()))
 	})

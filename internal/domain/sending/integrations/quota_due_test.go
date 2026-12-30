@@ -3,7 +3,7 @@ package integrations_test
 import (
 	"testing"
 
-	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -62,7 +62,7 @@ func TestAConnectionIsDueOnceHoweverManyIntegrationsUseIt(t *testing.T) {
 }
 
 func TestQuotaRefreshSkipsConnectionsWithoutAnInstalledProvider(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithProviderExecutor(providerexec.NewRegistry()))
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(integrationexecutor.NewRegistry()))
 
 	due := dueFor(t, env)
 

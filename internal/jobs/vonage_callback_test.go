@@ -11,7 +11,7 @@ import (
 	"sync"
 	"testing"
 
-	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	"github.com/getsphericon/integrations/providers/vonage"
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/stretchr/testify/assert"
@@ -48,7 +48,7 @@ func TestVonageDeliveryCallback(t *testing.T) {
 				fmt.Fprintf(w, `{"message_uuid":%q}`, messageID)
 			}))
 			t.Cleanup(server.Close)
-			executor := providerexec.NewRegistry()
+			executor := integrationexecutor.NewRegistry()
 			require.NoError(t, executor.Register(vonage.New(vonageClient(server), server.URL)))
 			env := setupVonageBroadcast(t, executor, mode == "grpc", false)
 			ctx := t.Context()

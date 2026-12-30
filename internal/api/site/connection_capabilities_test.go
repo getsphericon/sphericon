@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	providerexec "github.com/getsphericon/integrations"
+	integrationexecutor "github.com/getsphericon/integrations/executor"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/stretchr/testify/assert"
@@ -22,7 +23,7 @@ type capabilityProvider struct {
 }
 
 func (p *capabilityProvider) Provider() providerexec.Provider {
-	unsupported := providerexec.NewRegistry()
+	unsupported := integrationexecutor.NewRegistry()
 	return providerexec.Provider{Manifest: p.Manifest(), Connection: p, Email: unsupported, SMS: unsupported, Callbacks: unsupported}
 }
 
@@ -55,7 +56,7 @@ func TestSiteConnectionCapabilityActivation(t *testing.T) {
 		t.Run(mode, func(t *testing.T) {
 			provider := &capabilityProvider{}
 			provider.sms.Store(int32(v1.CheckState_CHECK_STATE_UNAVAILABLE))
-			registry := providerexec.NewRegistry()
+			registry := integrationexecutor.NewRegistry()
 			require.NoError(t, registry.Register(provider.Provider()))
 			env := testhelper.Setup(t, testhelper.WithProviderExecutor(accountCapabilityExecutor(t, registry, mode == "grpc")))
 			owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
@@ -123,7 +124,7 @@ func TestSiteConnectionCapabilityActivation(t *testing.T) {
 	}
 }
 
-func accountCapabilityExecutor(t *testing.T, registry *providerexec.Registry, remote bool) providerexec.Executor {
+func accountCapabilityExecutor(t *testing.T, registry *integrationexecutor.Registry, remote bool) providerexec.Executor {
 	t.Helper()
 	if remote {
 		return integrationstest.Remote(t, registry)
