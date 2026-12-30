@@ -1,4 +1,4 @@
-# Start tokens (ADR 0076), stored as the hash of the token. These are used up: a link issued for
+# Start tokens (ADR 0254), stored as the hash of the token. These are used up: a link issued for
 # a test comes from the API.
 - id: 1 # fixture: StartTokenAcmeUsed
   integration_id: 9

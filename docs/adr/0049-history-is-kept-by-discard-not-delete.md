@@ -1,12 +1,4 @@
----
-status: accepted
----
-
 # History is kept by Discard, not by delete
-
-> Amended by [[0246-an-exported-row-changes-only-by-a-write-of-its-own]]: a Template is discarded,
-> not deleted, since a Transactional message names it. Undone by [[0261-export-streams-are-removed]]:
-> a Template is deleted again.
 
 > Amended by [[0097-a-deleted-integration-or-sending-domain-is-never-restored]]: an Integration and a
 > Sending domain are still discarded, but the contract deletes them (`DELETE`, `deletedAt`) and
@@ -35,7 +27,7 @@ status: accepted
 > them, Discard is not the mechanism behind Archive, and no row is purged for having no history.
 
 > Amended by [[0120-engagement-tracking-is-consented-per-destination]]: a third remover of facts
-> besides Retention and Erasure is a refusal of Engagement tracking, whose reach-back deletes the
+> besides the Audit log's Retention and Erasure is a refusal of Engagement tracking, whose reach-back deletes the
 > opens and clicks recorded of the refusing Destination's earlier Outbound messages (their Events
 > and stamps) and the Order credits their clicks earned.
 
@@ -71,7 +63,7 @@ Enrollment holds only an index into the live definition.
   discarded row is still addressable: it is viewed (a sent Broadcast's report), restored, and
   receives tracking, unsubscribe and engagement. The readers that always include discarded rows
   are Undiscard, Contact erasure (ADR 0021), Workspace erasure, `sphericon encryption-key
-  reencrypt`, the Export streams, the bus subscribers and the job entry points, and the analytics
+  reencrypt`, the bus subscribers and the job entry points, and the analytics
   reads that must not change with a discard (ADR 0011). `Purge` is the physical removal and is
   called only for a draft Broadcast, an Automation with no Enrollments, and Workspace erasure.
   Discard and Undiscard publish Audit entries (`discard`, `restore`).

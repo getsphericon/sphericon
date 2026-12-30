@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # A Tracking domain is the Workspace's own, not a Sending domain's
 
 ADR 0038 made the Tracking domain the fixed name `track.<sending domain>`, a record of the Sending
@@ -62,6 +58,6 @@ The Sending domain loses its tracking record on every surface. The Tracking doma
 resource on `/site` and `/api`, the Permission `tracking_domains:manage` and the scopes
 `tracking_domains:read` and `tracking_domains:write`. MCP gets every operation but remove, which on a
 retired host breaks the links in mail already sent and so needs a person, as regenerating an
-Integration's key does (ADR 0037). Hosts that were verified under the old model are
+Integration's key does. Hosts that were verified under the old model are
 logged `removed` and not moved: there are no production Workspaces. The tracking guide in the
 documentation repository is updated with the implementation.

@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # On-site popups and forms are built, as an effort of their own
 
 Popups, banners and forms on the customer's site were added to the channels map
@@ -25,4 +21,4 @@ Segment and cart; an SMS consent element).
   them as a consent and Binding source.
 - **The tracker also offers calls for the customer's own UI:** `subscribeToPush()`, called from a
   button the site draws (the user gesture browsers require), creates the web push Binding for the
-  current Visitor (ADR 0075); and a Telegram start link for the current Visitor (ADR 0076).
+  current Visitor (ADR 0075); and a Telegram start link for the current Visitor (ADR 0254).

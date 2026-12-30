@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # A send step is on one Channel, and a skip moves on
 
 > **Amended by #2898:** active and later Enrollments skip covered email Steps when an opt-out
@@ -33,7 +29,7 @@ Channel, a run that kept walking past skipped emails would send nothing.
   per its Channel and Integration, or while a WhatsApp step's template is not approved; a later
   pause holds that step (ADR 0079).
 - **Channel events trigger as any Event.** `telegram.bound`, `web_push.bound`, `sms.received` and
-  the other System events of ADR 0076 serve as a Trigger, an exit event or a goal event with no
+  the other System events of ADR 0254 serve as a Trigger, an exit event or a goal event with no
   change.
 
 ## Consequences

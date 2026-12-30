@@ -1,13 +1,7 @@
----
-status: accepted
----
-
 # Delivery and engagement Events cover every send, and machine engagement is flagged, not dropped
 
 > **Amended by [[0302-public-events-describe-changes-and-their-outcomes]]**
 > Common message outcomes, clicks and delivery use a typed Channel.
-
-> **Amended by [[0215-facts-are-never-deleted-by-age]]:** Events no longer expire; the stamps stand on read speed.
 
 > **Amended by [[0211-workspace-analytics-are-per-channel]]:** a send cohort is one Channel's
 > messages; the click rate is per Channel, opens and click-to-open are email's, and no rate is
@@ -50,26 +44,23 @@ request, a Transactional send.
 - **The tracking token and the provider's message id name the Outbound message**, not the Broadcast
   recipient. Every surface is tracked the same way, and a Delivery notice is linked to its message
   by the provider's message id, which `email.sent` already stores (SES's id; for SMTP the MIME
-  Message-ID we set). A Preset maps it where its provider returns one. No header or tag of our own.
+  Message-ID we set). The Inbound adapter reads it where its provider returns one. No header or tag of our own.
 - **Every open and click is an Event**, with `url` on clicks. "First" and "unique" are derived. The
-  Broadcast recipient's rollup stays (ADR 0019: reports must not shrink when Events expire): it is
-  set once, and only by a human engagement.
+  first human open and click are also stamped on the Outbound message, for read speed (see the amendment below).
 - **`machine` is a flag on the Event**, set from the user-agent (a maintained library, not our own
   list, but for the display proxies #1736 lists) and the iCloud Private Relay egress ranges Apple publishes (refreshed by a river job into a plain
   table). Apple publishes no list for Mail Privacy Protection itself and the Private Relay list is
   known to be incomplete, so detection is a partial signal. Neither the address nor the user-agent is stored. A machine Event is kept, so a wrong
   detection can be fixed later, but it counts nowhere and triggers nothing. No timing heuristic:
   its false positives cost more than it catches.
-- **Presets produce Delivery notices** (bounce, complaint, delivery, delay, drop) instead of Delivery
-  failures, with an optional provider message id. The format is rewritten, not versioned.
+- **An Inbound adapter produces Delivery notices** (bounce, complaint, delivery, delay, drop), with an
+  optional provider message id (ADR 0254).
 - **Complaint rate's denominator becomes `delivered`**, replacing the `sent − hard bounces` proxy of
-  ADR 0011. A Preset that reports no delivery leaves the rate at "insufficient data".
+  ADR 0011. An Inbound adapter that reports no delivery leaves the rate at "insufficient data".
 - **The delivery result is stamped once on the Outbound message** (delivered, bounced, complained),
-  by the first notice of each kind. Reports of a Broadcast or an Automation read these stamps, so a
-  report's delivery figures do not fall as the analytical Events expire (ADR 0019). `delayed` and
+  by the first notice of each kind. Reports of a Broadcast or an Automation read these stamps, which
+  is faster than counting Events. `delayed` and
   `dropped` are Events only.
-- **New Events are analytical** (ADR 0019); permanent bounces, complaints and unsubscribes stay
-  evidentiary.
 - **Automation triggers** are `email.opened`, `email.clicked` and `email.unsubscribed`, never a
   machine Event and never an Event from the Automation's own email, which closes the loop that
   untracked Automation mail used to avoid.
@@ -79,7 +70,7 @@ request, a Transactional send.
 ## Considered options
 
 - **Drop machine Events** (rejected): the loss is permanent and a wrong rule is unfixable.
-- **Remove the rollup and count from Events** (rejected): report figures would fall as Events expire.
+- **Remove the rollup and count from Events** (rejected): every report would count Events on each read.
 - **A header or tag of our own to correlate notices** (rejected): the provider's message id is already
   stored and providers return it.
 - **Keep `sent − hard bounces`** (rejected): it is only an approximation of delivered, and the
@@ -88,10 +79,8 @@ request, a Transactional send.
 ## Amendment: the engagement rollup is on the Outbound message
 
 The rollup of the first human open and click moved from the Broadcast recipient to the Outbound
-message (`opened_at`, `clicked_at`), for the reason it existed: reports must not shrink when the
-Events expire (ADR 0019). The recipient's rollup covered a Broadcast only, because an Automation
-message has no recipient row and its Events name the message but expire; the message is the one
-record every surface has, and it already carries the delivery stamps.
+message (`opened_at`, `clicked_at`). The recipient's rollup covered a Broadcast only, because an
+Automation message has no recipient row; the message is the one record every surface has, and it already carries the delivery stamps.
 
 - **One lasting rollup.** Each stamp is set once (`... WHERE opened_at IS NULL`), only by a human
   hit, in the transaction that publishes the engagement Event, for every tracked message: a

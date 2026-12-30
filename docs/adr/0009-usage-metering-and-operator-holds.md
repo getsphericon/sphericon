@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Usage metering and staff holds: measured in the core, managed from outside
 
 > **Amended by [[0411-every-workspace-belongs-to-an-organization]]:** the Account link is the Organization's Billing page,
@@ -12,8 +8,6 @@ status: accepted
 > Amended by [[0248-usage-counts-the-email-a-real-provider-accepted]]: `emails_sent` counts the
 > email a provider outside accepted, of any surface or Sending source, never a Captured or
 > Unconfirmed one.
-
-> **Amended by [[0215-facts-are-never-deleted-by-age]]:** Events have no retention: none is deleted by age.
 
 > **Amended by [[0139-workspace-skills-and-inline-intents-on-an-instance-configured-model]]:**
 > the Usage snapshot gains a metric of the tokens a Workspace's inline intents use.
@@ -33,7 +27,7 @@ external service have different lifecycles, and the two are not unified into one
   final before any reader treats it as final.
 - **Usage snapshot.** A per-(Workspace, Usage period, metric) materialized aggregate, finalized
   (immutable) at close and computed in the core process, because that is the only place the raw
-  Events and their retention live. The Events stay the source of truth for audit and dispute; the
+  Events live. The Events stay the source of truth for audit and dispute; the
   snapshot is the closed, reproducible figure. v1 metrics: `emails_sent` (sum over `email.sent`)
   and `contacts` (high-water-mark: the peak is unrecoverable after the fact if it is not
   snapshotted live). Events ingested, seats and "active" contacts wait until a reader needs them.
@@ -70,10 +64,9 @@ external service have different lifecycles, and the two are not unified into one
 ## Considered options
 
 - **Compute usage in the external service from a raw Event stream** (rejected): it would need
-  reliable access to every tenant's full Event stream and a second copy of retention and audit.
+  reliable access to every tenant's full Event stream and a second copy of the audit record.
   The core already has the data and aggregates where it lives.
-- **Re-scan the raw Event log on every read** (rejected): not reproducible once Events are pruned,
-  expensive per read and not tamper-evident; every metering engine pre-aggregates into finalized
+- **Re-scan the raw Event log on every read** (rejected): expensive per read and not tamper-evident; every metering engine pre-aggregates into finalized
   windows instead.
 - **The core pushes usage to the service** (rejected): the core would need the service's address
   and delivery guarantees, and self-hosted installs would carry outbound configuration they must
@@ -96,5 +89,4 @@ external service have different lifecycles, and the two are not unified into one
   check, which already existed for suspension.
 - The coupling is exactly two contracts: read usage and new Workspaces, write holds. Nothing
   commercial crosses it, and nothing commercial is described in this repository.
-- Metering and holds are stored in the core, so the Events and their retention (ADR 0019) stay the
-  single source of truth.
+- Metering and holds are stored in the core, so the Events stay the single source of truth.

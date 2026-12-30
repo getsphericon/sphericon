@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Destinations are the Contact's own attributes, or Bindings
 
 > **Amended by [[0155-a-whatsapp-user-id-is-a-second-key-of-the-phone-destination]]:** the
@@ -33,7 +29,7 @@ person. The research was done for the map issue (getsphericon/sphericon#916).
   usernames is not modelled yet; an inbound message that carries only that id binds to nobody.
 - **Telegram chats and web push subscriptions are Bindings.** A Binding is (Integration,
   Destination) and its owner: the Contact or Visitor a Telegram start token was issued to (ADR
-  0076), the Visitor for a web push subscription.
+  0254), the Visitor for a web push subscription.
   One entity serves both, and a Workspace may have several Telegram bots or web push keys. Per-channel
   fields on the Contact (`telegram_id`) were weighed and rejected: a field cannot say which bot can
   reach the person, and a browser subscription exists before its Visitor has a Contact.

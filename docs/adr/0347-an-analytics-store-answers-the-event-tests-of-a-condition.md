@@ -1,5 +1,4 @@
 ---
-status: accepted
 build: [3547]
 ---
 
@@ -44,10 +43,17 @@ Postgres once the Event tests are sets.
   that attaches Workspace files on demand and keeps the recently used ones open. Measured: an attach
   takes about 1 ms, and 500 open files of 5,000 answered a test in 1.4–1.8 ms at the median. One
   process writes the files; it holds a lease in Postgres, so two processes never write at once.
-- **A projection, rebuilt at will.** Events and Orders are loaded by jobs in batches by id, and the
-  last id loaded (the watermark) is committed in the same DuckDB transaction as the batch. A lost or
+- **A projection, rebuilt at will.** Events and Orders are loaded by jobs in batches, in the order of the
+  transactions that wrote them, and how far a load got (the watermark) is committed in the same DuckDB transaction as the batch. A lost or
   stale file is rebuilt from Postgres; a DuckDB release whose file format the running one cannot
   read is a rebuild too. There is no backup of its own.
+- **A reader of changes stops at the oldest running transaction.** A row carries the transaction that last wrote it
+  (`written_xid`, `xid8`, which never wraps), and a pass reads only rows below the oldest transaction still running in
+  this database. Everything below it is committed or rolled back, so a late commit never lands behind the watermark, with
+  no lock on the write path. A long transaction delays the reader and loses it nothing. The horizon is this database's:
+  the cluster-wide `pg_snapshot_xmin` would let a transaction of any other database on the server stall the reader. It is
+  read from `pg_stat_activity`, which shows a session's transaction only to its own role, so the application connects as
+  one role. The Warehouse feed reads by the same rule (ADR 0417).
 - **It answers as of its watermark.** When the store is unreachable, or more than a configured lag
   behind (15 minutes by default), or still loading after it was turned on, the port answers from
   Postgres for that call.
@@ -75,6 +81,10 @@ Postgres once the Event tests are sets.
   Faster for a whole Segment, but a second compiler of the whole tree with the same semantics, and a
   copy of tables that change all the time, where DuckDB is weakest. Revisited when a whole Segment's
   preview takes more than 3 s on a Workspace of 1M Contacts.
+- **A cursor on the row's time, with a trailing overlap read again.** The Export streams did this and dropped it
+  (ADR 0261): no overlap is long enough for every transaction, and the re-read grows with it.
+- **A sequence, or an outbox row per change.** A sequence value is drawn before the commit and leaves the same gap; an
+  outbox adds a write per Event on the busiest path.
 - **ClickHouse as a separate server.** A second product to install, upgrade and size for every
   Instance that turns the feature on; the measured DuckDB answers are already under a second.
 - **A search engine (Elasticsearch, OpenSearch) or a Go library (Bleve).** They filter documents;

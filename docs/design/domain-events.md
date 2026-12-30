@@ -3,7 +3,7 @@
 Status: **implemented**. A domain event is published once, inside the transaction that commits the
 state change, and runs mandatory subscribers in that transaction, then reaches asynchronous consumers as
 River jobs (ADRs 0113–0115 extend ADR 0101, which
-replaced the watermill-sql outbox of ADR 0019 and ADR 0022; ADR 0105 lets an event belong to the
+replaced the watermill-sql outbox; ADR 0105 lets an event belong to the
 Instance and makes the mail sphericon sends on its own behalf a consumer). This document says how
 the pieces fit; the ADRs say why.
 

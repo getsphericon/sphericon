@@ -1,5 +1,4 @@
 ---
-status: accepted
 build: [1446]
 ---
 
@@ -13,8 +12,6 @@ build: [1446]
 
 > **Amended by [[0282-a-property-test-reads-a-list-by-one-element-that-passes-a-filter]]:**
 > the filter may test a list by one element that passes a filter of its own.
-
-> **Amended by [[0215-facts-are-never-deleted-by-age]]:** there is no horizon: a condition reads the whole history, and the console shows no cap.
 
 > **Amended by [[0180-a-property-test-runs-in-postgres-as-one-sql-json-path]]:** the filter runs in the count as one SQL/JSON path, and a message's System
 > event is filtered by a sent-by test naming a Broadcast or Automation by id (it tests the
@@ -35,8 +32,8 @@ among them, are a standard part of segmenting in marketing platforms.
 
 Events carry two kinds of data. A customer's Event has free properties with no declared type (ADR
 0054). A System event about a message also carries typed references: the Broadcast or Automation that
-sent it and, for a click, the link. Analytical Events expire after the Instance's retention window
-(ADR 0019), so a count with no window only reaches as far back as the kept history.
+sent it and, for a click, the link. No Event is deleted by age (ADR 0215), so a
+count with no window reads the whole history.
 
 ## Decisions
 
@@ -65,10 +62,8 @@ sent it and, for a click, the link. Analytical Events expire after the Instance'
 - **Unknown stays as it is.** A test of an open or a click is unknown for a Destination that is not
   tracked (ADR 0123), and a Segment reads unknown as no match; a filter changes which Events count,
   not that.
-- **The horizon is shown, not hidden.** An `event` leaf with no window, or with one longer than the
-  Instance's analytical Event retention, counts only the Events kept. The editor and the preview say so
-  ("Events of the last N days are kept"). No lasting summary of "ever did it" is kept beside the
-  Events: it would have to follow Erasure and a tracking `denied` (ADR 0120) on its own.
+- **No lasting summary of "ever did it" is kept beside the Events**: it would have to follow Erasure and
+  a tracking `denied` (ADR 0120) on its own.
 - **No new index up front.** The filter runs inside the leaf's count of one Contact's Events of one
   action, which is already indexed. An index on properties is added when profiling real volumes asks
   for it.
@@ -92,4 +87,4 @@ sent it and, for a click, the link. Analytical Events expire after the Instance'
   Segment names it: Archive removes neither the row nor its Events, so the guard would protect
   nothing, and it would keep finished work in the lists for a Segment's sake.
 - **A lasting "ever" summary per Contact and action**: denormalized state to keep consistent with
-  Erasure and consent, for the one case the shown horizon already makes honest.
+  Erasure and consent, for what the Events already answer.

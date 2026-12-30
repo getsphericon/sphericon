@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # History arrives as a Backfill, and a live Event never claims to be old
 
 > **Amended by [[0399-what-a-stream-reads-after-its-connection-is-live-and-a-phone-names-a-person]]:** an Event of a
@@ -16,8 +12,6 @@ status: accepted
 > The Contacts, Tags and consent are written as ever; the Events the rows record are history. The
 > batch's `contact.import` Audit entry is not: it says what the token did now. The flag stays off by
 > default, since the same endpoint takes new sign-ups from the customer's server.
-
-> **Amended by [[0215-facts-are-never-deleted-by-age]]:** Events are never deleted by age, so a Backfilled history is kept like any other.
 
 A new setup has to bring the Events of its earlier system with it, and an Event that happened last
 year must not enroll an Automation or reach a webhook endpoint: a load of history would mail
@@ -36,7 +30,7 @@ one without is refused as an item, with the field error `required`. A load of hi
 request, and the client then sends the Events left again (ADR 0222); without the ids it could not do
 that safely.
 The system's own actions (`email.*`, `marketing.*`, `contact.*`) are refused from every customer
-Event, `/collect` included: they are the evidence behind consent and suppression (ADR 0013, 0019),
+Event, `/collect` included: they are the evidence behind consent and suppression (ADR 0013),
 so a load of history cannot write them.
 
 ## Considered options
@@ -50,8 +44,7 @@ so a load of history cannot write them.
 
 ## Consequences
 
-- Retention counts from when an Event is stored, not from `occurredAt` (ADR 0019), so a Backfill
-  is not pruned at once and old history is kept for the full window.
+- A Backfilled history is kept like any other: no Event is deleted by age (ADR 0215).
 - An Event whose subject matches no Contact is stored anonymously and is not linked later: load
   the Contacts first.
 - Past engagement (opens, clicks) of an earlier provider cannot be backfilled as `email.*` Events.

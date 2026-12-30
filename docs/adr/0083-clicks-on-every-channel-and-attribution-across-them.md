@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Clicks on every Channel, and attribution across them
 
 > **Extended by [[0404-a-workspace-keeps-one-list-of-results-credited-to-the-last-click]]:** the same credit serves any Event
@@ -33,9 +29,9 @@ tracks SMS and WhatsApp links through a short domain, with a click event per Cha
   messenger fetching a link for its preview is machine engagement; Telegram previews stay on unless
   the author turns them off, since they help the message and the fetch is filtered anyway.
 - **Mobile push clicks come from the push service.** A tap opens the app, often by a deep link that
-  cannot pass through a redirect, so the service's own click event, read by its Preset, records
+  cannot pass through a redirect, so the service's own click event, read by its Inbound adapter, records
   `mobile_push.clicked`. A Delivery notice gains the kind `clicked` for it, which extends the closed
-  set of ADR 0076.
+  set of ADR 0254.
 - **Attribution counts a click on any Channel.** An Order is credited to the Broadcast or Automation
   of the Contact's last human click on any Channel inside the Attribution window; one window serves
   every Channel. A WhatsApp read, a push delivery or an email open credits nothing. Separate windows

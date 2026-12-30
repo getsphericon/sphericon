@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 > **Amended by [[0426-a-won-deal-is-an-order-when-its-connection-says-so]]:** a CRM's won deal is an Order too, when its
 > Connection says so.
 
@@ -39,8 +35,6 @@ status: accepted
 
 > Amended by [[0249-a-repeated-order-fact-repeats-its-lines]]: a repeat of a financial identity must
 > also repeat its lines.
-
-> **Amended by [[0215-facts-are-never-deleted-by-age]]:** a click Event is never deleted by age, so a Backfill credits an Order whenever its click is in the Attribution window.
 
 A Workspace could not say what its email earned: nothing in the model held an order, an amount or a
 currency. The Instance sells nothing itself, so revenue is a fact the Workspace's own shop reports. It
@@ -122,8 +116,8 @@ Sphericon's.
   A live Event on the external API older than the live window is refused, so a shop's
   history is loaded as a Backfill
   ([[0044-history-arrives-as-a-backfill-and-a-live-event-never-claims-to-be-old]]): its order Events
-  build Orders and trigger nothing. A Backfill credits an Order only while the click is still kept: the
-  Events' retention is 400 days by default and counts from when an Event is stored (ADR 0019).
+  build Orders and trigger nothing. A Backfill credits an Order whenever its
+  click is in the Attribution window: no click Event is deleted by age (ADR 0215).
 - **The Orders module retains the minimal financial inputs for as long as the Order exists.**
   Each versioned input contains its kind, original purchase or refund amount, interpreted currency,
   occurrence time and stable opaque identities for the fact and, when given, the refund. A retained
@@ -132,9 +126,9 @@ Sphericon's.
   not the original Event envelope or a new archive of every publication. They retain neither a
   Contact reference, an address, arbitrary Event properties nor the original payload. They survive
   Contact Erasure with their Order, whose existing shop `order_id` remains the key for later
-  refunds, and go with Workspace erasure. Analytical Event retention and receipt expiry do not
+  refunds, and go with Workspace erasure. The end of a receipt does not
   remove these inputs or their deduplication guarantee. Restatement reads them, so it still works
-  after the original Event was pruned or erased. This supplies a financial projection's own
+  after the original Event was erased. This supplies a financial projection's own
   rebuild inputs without expanding the journal's replay allowlist (ADR 0116).
 - **One reporting currency per Workspace** (amended below: the first Order sets it), set by the Owner or an Admin, who also set the window; both
   changes enter the audit log. Revenue is not shown until the currency is chosen, and an Order without a
@@ -153,8 +147,7 @@ Sphericon's.
   that carries neither (a Transactional send) is passed over. An Order with no such click in the window
   is unattributed.
 - **The credit is fixed when the Order is created.** `Order Completed` finds the winning click once
-  and keeps it on the Order; changing the window later affects only later Orders, and a click that
-  leaves the Events' retention takes no revenue with it. A click stored after the Order, though dated
+  and keeps it on the Order; changing the window later affects only later Orders. A click stored after the Order, though dated
   before it, credits nothing: the credit is not looked for again. Of two clicks inside the window, the later
   wins, and equal times go to the click Event stored last. An Order is placed on the Contact the Event
   resolves to by the existing identity rule; an Event for no known Contact is still an Order, counts in

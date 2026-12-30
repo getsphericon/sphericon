@@ -11,7 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 )
 
-// StartLinkTag is the merge tag of a Telegram start link (ADR 0076): on every Channel, for the
+// StartLinkTag is the merge tag of a Telegram start link (ADR 0254): on every Channel, for the
 // Workspace's default Telegram Integration.
 const StartLinkTag = "telegram_start_url"
 

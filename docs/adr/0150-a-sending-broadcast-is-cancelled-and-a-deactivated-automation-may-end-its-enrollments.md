@@ -1,5 +1,4 @@
 ---
-status: accepted
 build: [1435, 1436]
 ---
 
@@ -7,9 +6,6 @@ build: [1435, 1436]
 
 > **Amended by [[0409-the-connections-bucket-alone-sets-the-pace-of-a-send]]:** a send that waits for its slot has claimed its message and not yet
 > handed it over: a Cancel that lands during the wait stops it, and the claim is withdrawn.
-
-> **Amended by [[0266-a-finished-broadcasts-unreached-recipients-get-no-retry]]:** the need behind Pause and Resume is met by a new Broadcast to
-> a Segment, not by a Retry.
 
 > **Amended by [[0212-deactivating-an-automation-ends-its-enrollments]]:**
 > Deactivate takes no choice and always ends the Enrollments in flight; `finish` is not offered.
@@ -49,7 +45,7 @@ send must be able to end it without first being trusted to send.
   it is listed without `mcp:send`. A Connection that cannot send can still stop a send.
 - There is **no Pause and Resume**. Resume would arm a send again, a second state would meet holds
   and deferrals, and the need behind it, fixing a mistake and reaching the rest, is a new Broadcast to
-  those the cancelled one did not reach: the retry of a Broadcast's unsent Recipients, decided apart (ADR 0151).
+  a Segment (ADR 0266).
 
 ### Deactivate chooses what happens to the Enrollments in flight
 

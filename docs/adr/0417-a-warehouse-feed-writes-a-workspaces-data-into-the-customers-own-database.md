@@ -1,5 +1,4 @@
 ---
-status: accepted
 build: [4279, 4280, 4281, 4282, 4283, 4284, 4285, 4293, 4294]
 terms: [Warehouse feed]
 ---
@@ -7,7 +6,7 @@ terms: [Warehouse feed]
 # A Warehouse feed writes a Workspace's data into the customer's own database
 
 Answers [[0261-export-streams-are-removed]], which left a continuous feed to be designed again from a scenario.
-Reverses the "pull, not push" of [[0045-export-streams-are-a-pull-api-with-a-time-cursor]]. Amends
+The Export streams were pulled; this feed pushes. Amends
 [[0021-gdpr-erasure-and-export]] (where an Erasure reaches).
 
 ## Context
@@ -36,7 +35,7 @@ every event name and a column for every property, and cannot delete a person.
   Member sees. It hands the adapter tables, rows and removals in the contract's own terms: a table's name, its columns
   with types of the contract, its key, the version of each row, and the views to make over it. A new database is a
   manifest and an adapter in the `integrations` module, with no change here
-  ([[0319-the-app-has-no-code-for-a-particular-provider]]). ADR 0045 rejected a push because credentials, retries and
+  ([[0319-the-app-has-no-code-for-a-particular-provider]]). A push was first rejected because credentials, retries and
   a warehouse schema would live in this repository: Connections have since given the first two a home, and what is
   particular to a database lives in its adapter.
 - **The adapter keeps no state and owns the dialect**: its settings, the connection, the native type of each contract

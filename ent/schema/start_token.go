@@ -9,7 +9,7 @@ import (
 	"entgo.io/ent/schema/index"
 )
 
-// StartToken is the single-use token of a Telegram start link (ADR 0076): issued for a Contact or
+// StartToken is the single-use token of a Telegram start link (ADR 0254): issued for a Contact or
 // a Visitor, redeemed by the `/start <token>` the bot receives. Only the hash is stored. It is
 // consumed by one conditional write of used_at, and it dies with its owner and its Integration.
 type StartToken struct {

@@ -1,12 +1,9 @@
 ---
-status: accepted
 build: none
 terms: [Score]
 ---
 
 # A Score is computed from Events and attributes, never kept as a counter
-
-> **Amended by [[0215-facts-are-never-deleted-by-age]]:** there is no Event retention to cap a Score window.
 
 > **Amended by [[0133-a-trigger-exit-or-goal-matches-an-event-by-its-action-and-properties]]:**
 > a Trigger on `contact.score_reached` filters on `score`; the Rule that enrolls on one Score is
@@ -44,9 +41,6 @@ black-box score", applies here as well: a score a marketer cannot explain will n
   holds (has a Tag, a plan of `pro`); it cannot read a Score, so no two Scores name each other. The
   window, a number of days, bounds every Event component of the Score. Points are whole numbers and
   may be negative, and so may the total.
-- **The window is no longer than Retention.** Analytical Events are deleted by age (ADR 0019), so a
-  Score cannot count what is gone: a window longer than the Instance's retention is refused, and if
-  the retention is later shortened the Score counts what is kept and its page says so.
 - **No engagement goes into a Score.** An Event component cannot name an open or a click, and a
   Condition component cannot test one. Without consent they are unknown (ADR 0123), which would make
   the Score of everyone who refused tracking partial; opens are also inflated by machine opens.
@@ -67,7 +61,7 @@ black-box score", applies here as well: a score a marketer cannot explain will n
 ### A threshold and the Event of reaching it
 
 - **A Score may have one threshold** ("qualified" at 100). When it rises to or above the threshold,
-  the app records `contact.score_reached`, an analytical System event naming the Score. A Trigger
+  the app records `contact.score_reached`, a System event naming the Score. A Trigger
   and a Rule may name it, and the target version's Entry policy applies (ADR 0127).
 - **For that, and only that, the app keeps one state per Contact and Score: above or below the
   threshold.** It is checked when an Event is recorded for the Contact or the Contact is written,

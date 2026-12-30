@@ -1,5 +1,4 @@
 ---
-status: accepted
 build: [1774, 1775, 1776, 1777, 1778, 1779, 1780, 1781]
 terms: [Set field, Enroll step, Notify]
 ---
@@ -8,8 +7,6 @@ terms: [Set field, Enroll step, Notify]
 
 > **Amended by [[0277-an-opt-out-is-an-action-and-never-a-custom-field]]:** Record opt-out is a Step and an
 > Action too, and nothing lifts an opt-out.
-
-> **Amended by [[0215-facts-are-never-deleted-by-age]]:** Notify and Notice rows are never deleted by age.
 
 > **Amended below:** a Notify is a Notice of ADR 0105: it writes a Notify row and publishes an event
 > that Notice delivery answers; the hourly cap counts the rows with no lock of its own; Erasure deletes
@@ -182,7 +179,7 @@ something, and an Erasure finds what names the Contact.
   own lock out of that order for the same reason). Over the cap the row records the skip.
 - **Erasure deletes the Contact's Notify rows and every Notice not yet sent that names the Contact**,
   as it purges the queued consumers of the Contact's events: a queued Notice holds the Contact's
-  values rendered. A Notice already sent is the Member's mail. The rows are otherwise kept for the
-  analytical Events' retention window (ADR 0019).
+  values rendered. A Notice already sent is the Member's mail. The rows are otherwise never deleted
+  by age (ADR 0215).
 - **A Notice counts against no Send cap**: it goes through the System sender, not an Integration
   (ADR 0067).

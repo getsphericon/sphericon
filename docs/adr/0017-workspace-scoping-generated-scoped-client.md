@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Workspace scoping: a generated scoped client, not a context interceptor
 
 > Amended by [[0250-an-owner-key-is-declared-on-the-edge-and-the-generator-builds-it]]: owner keys
@@ -39,7 +35,7 @@ Every Workspace-owned entity (GLOSSARY "Workspace") is reached through a **scope
   3. collect: `CollectSecurityHandler` (the collect key's Workspace);
   4. job entry points and event subscribers (`internal/jobs`), from the Workspace in the job's args or in the event envelope;
   5. transaction re-scoping, the same Workspace over a transaction's client: `events.Bus.WithinScopedTx` and the invitation accept in `accounts`;
-  6. a Workspace named by a secret rather than a login: the Integration key of the ingest hook (`POST /hooks/{key}`, ADR 0037), the signed unsubscribe/confirm token (`internal/consent`), and the bootstrap token (`accounts.BootstrapScope`, the oldest Workspace).
+  6. a Workspace named by a secret rather than a login: the Integration key of the ingest hook (`POST /hooks/{key}`, ADR 0254), the signed unsubscribe/confirm token (`internal/consent`), and the bootstrap token (`accounts.BootstrapScope`, the oldest Workspace).
 - **The generated wrapper covers what production uses,** not just CRUD: conditional bulk `Update().Where`/`Delete().Where` (broadcast claim, outbound lease fencing), `OnConflict` upserts, `CreateBulk` and `GroupBy`. Anything the template cannot express is a named raw-client path.
 - **Known hole: an entity returned from a scoped read still carries the raw client.** `own.Update().SetWorkspaceID(other)` and `own.QueryContacts()` bypass the wrapper (prototype-verified). Closing it with distinct DTO types was rejected as too much generated code; it is covered by a repo-wide check (the analyzer `entityupdate`, `tools/analyzers`) banning entity-level `Update()`, test code included, with no exclusions. Update by id (`s.Tag().UpdateOneID(id)`). The check reads what is an entity, and which of its methods starts a write, from the manifest of roles the generator declares in `ent` (`TypeOf_<Type>`, `RoleOf_<Type>_<Method>`), not from a type's name, so an entity named like a builder suffix (`OAuthClient`) is caught like any other; `ent/schema/roles_test.go` holds the manifest's entities to the types whose `Update` returns their own `<Entity>UpdateOne`. `QueryXxx()` on a loaded entity (read-only) is not covered.
 - **`OAuthCode` is Workspace-owned.** It takes `WorkspaceMixin` like every other Workspace-owned entity (#1364): the consent creates a code through the scope of the Workspace the User was admitted to, and the code exchange reads the code by its secret with the raw client (`oauthclients`, a raw-client package) and claims it through the scope of the Workspace the row names, as the other entries named by a secret do. A code of one Workspace therefore cannot name a Membership of another, nor be claimed through another's scope. Workspace-owned means `WorkspaceMixin` and nothing else: the generation (`internal/entgen`) refuses a `workspace_id` declared outside it unless it says why it does not make its entity Workspace-owned (`schema.NotWorkspaceOwned`).

@@ -5,7 +5,7 @@ import (
 )
 
 // PruneStartTokensArgs is the daily tick that deletes the Start tokens that lapsed or were used
-// (ADR 0076).
+// (ADR 0254).
 type PruneStartTokensArgs struct{}
 
 func (PruneStartTokensArgs) Kind() string { return "start_tokens_prune" }

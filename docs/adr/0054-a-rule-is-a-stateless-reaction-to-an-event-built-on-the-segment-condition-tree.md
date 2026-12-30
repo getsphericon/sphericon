@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # A Rule is a stateless reaction to an Event, built on the Segment's Condition tree
 
 > **Amended by [[0301-the-contract-defines-each-system-event-and-where-it-can-be-used]]**
@@ -11,8 +7,6 @@ status: accepted
 > Segment's Condition, which had none, has it too.
 
 > **Amended by [[0277-an-opt-out-is-an-action-and-never-a-custom-field]]:** a Rule gains the Record opt-out Action.
-
-> **Amended by [[0215-facts-are-never-deleted-by-age]]:** Firings are never deleted by age; Erasure removes them with their Contact.
 
 > **Amended by [[0180-a-property-test-runs-in-postgres-as-one-sql-json-path]]:** a `trigger:<key>` test is no longer folded in Go: the triggering Event's
 > properties reach the query as a `jsonb` parameter and the test runs there as an SQL/JSON path, so
@@ -94,7 +88,7 @@ sequence stays an Automation. The Rule belongs to the core (AGPL), like Segment 
 - **Lifecycle.** `draft` and `active`; deactivating stops new Firings; a pending HTTP call of
   an existing Firing still runs to its end. A Rule has Firings, which are history, so removing one is Archive (ADR 0049) and only a
   Rule with no Firings is purged. A Tag, Segment or Automation used by an active Rule is not removed
-  (`inuse`). A Firing is analytical: it expires with the retention window (ADR 0019) and goes with
+  (`inuse`). A Firing is never deleted by age (ADR 0215); it goes with
   its Contact on erasure (ADR 0021). A dry run on a stored Event shows what would fire and runs and
   writes nothing.
 - **Limits and access.** A cap on the Actions in one Rule (20, of which at most 5 call a URL) and on

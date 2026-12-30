@@ -1,5 +1,4 @@
 ---
-status: accepted
 build: done
 ---
 
@@ -7,10 +6,6 @@ build: done
 
 > **See also [[0417-a-warehouse-feed-writes-a-workspaces-data-into-the-customers-own-database]]:** the continuous
 > feed designed again from a scenario.
-
-> Supersedes [[0045-export-streams-are-a-pull-api-with-a-time-cursor]],
-> [[0246-an-exported-row-changes-only-by-a-write-of-its-own]] and
-> [[0251-an-export-stream-reads-up-to-the-oldest-running-transaction]].
 
 ## Context
 
@@ -31,7 +26,7 @@ The Export streams are removed, with everything that existed only for them:
   consumers) and the `events.removed` bus event;
 - the `written_xid` column, its indexes, the hook that stamped it and the joined transaction the hook
   opened for an update outside one;
-- the exported-row rules of ADR 0246: the keys of `contact_tags` to Tags, of `events.contact_id`
+- the rule that an exported row changes only by a write of its own: the keys of `contact_tags` to Tags, of `events.contact_id`
   and of `outbound_messages.contact_id`, `automation_run_id` and `template_id` are back to
   `CASCADE` and `SET NULL`, a Tag is deleted without touching the Contacts that carried it, and a
   Template is deleted again, not discarded.

@@ -1,11 +1,8 @@
 ---
-status: accepted
 build: [1584, 1585, 1586, 1587, 1588, 1589, 1590, 1591, 1595]
 ---
 
 # Engagement tracking is consented per Destination, and an untracked message leaves the rates
-
-> **Amended by [[0215-facts-are-never-deleted-by-age]]:** every Event is kept, so there is no evidentiary class; the refusal still reaches back to past opens and clicks.
 
 > **Amended by [[0123-engagement-history-is-unknown-for-an-untracked-destination]]:** a Condition's
 > count of engagement is unknown for a Destination that is not tracked, so refusing tracking never
@@ -38,7 +35,7 @@ after the component it governs; "storage" read as data retention.
 
 - **Engagement tracking consent** is a fact per (Workspace, Channel, Destination), `granted` or
   `denied`, covering opens and clicks together: the open pixel, rewritten email links and Short
-  tracked links. Like a Confirmation, its truth is an evidentiary System event (ADR 0019),
+  tracked links. Like a Confirmation, its truth is a System event,
   `<channel>.engagement_tracking_granted` or `<channel>.engagement_tracking_denied`, with a derived
   row per Destination that the send path reads. It exists on every Channel that tracks
   engagement: email, SMS and Telegram today, and WhatsApp and web push once they send their tracked

@@ -23,7 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 )
 
-// telegram reads what happens at a bot (ADR 0076, ADR 0077): the messages people send it, the
+// telegram reads what happens at a bot (ADR 0254, ADR 0077): the messages people send it, the
 // buttons they press and their blocking or unblocking it. A `/start <token>` binds the chat to the
 // Contact the token was issued for, and any `/start` lifts the sender's opt-out. `/stop`, a STOP
 // keyword, the unsubscribe button and a block are the sender's Channel-wide opt-out. Any other

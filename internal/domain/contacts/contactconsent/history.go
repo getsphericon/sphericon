@@ -404,7 +404,7 @@ func entryOf(f consentFact, e *ent.Event) HistoryEntry {
 
 // known is v, a value an Event's property holds, when it is one its enum has; nil when the Event
 // carries none ("") or a value the enum does not have. That is the decision, not an error to pass on:
-// an Event is kept whatever its age (ADR 0019) and records what the code of its day wrote, so its
+// an Event is kept whatever its age (ADR 0215) and records what the code of its day wrote, so its
 // entry shows the value as not said rather than failing the Contact's whole history.
 func known[T ~string](s string, valid func(T) error) *T {
 	v, ok := closedset.ParseValid(s, valid)

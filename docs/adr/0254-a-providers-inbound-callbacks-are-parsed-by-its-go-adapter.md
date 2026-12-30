@@ -1,48 +1,24 @@
 ---
-status: accepted
 build: [2687, 2688, 2689, 2690, 2691, 2692, 2694, 2695]
 ---
 
 # A provider's inbound callbacks are parsed by its Go adapter
 
-> **Amended by [[0289-an-sms-provider-the-app-does-not-ship-is-reached-over-http]]:**
-> `generic` also takes Inbound messages, and declares whether they come.
-
-> Supersedes [[0037-inbound-provider-callbacks-are-presets-on-an-integration]] and
-> [[0076-presets-parse-inbound-and-the-core-reads-what-it-means]]: the YAML Preset, its gojq
-> transform, `SPHERICON_PRESETS_DIR` and `sphericon preset test` go. What those two decided and
-> still holds is restated below; the project is greenfield, so no Preset file, no loader and no
-> compatibility layer is kept.
-
-> **Amended by [[0319-the-app-has-no-code-for-a-particular-provider]]:** the adapters live in the `integrations` module (ADR 0293), as methods of
-> the Provider's adapter, and the manifest names the Inbound adapters a Provider accepts with
-> their signing scheme and secret schema. The adapter parses and the core interprets, as below.
-
-> **Amended by [[0389-a-large-callback-is-recorded-in-several-transactions]]:** a callback of more than 500
-> facts is stored in several transactions, all before the 2xx.
-
-> **Amended:** SES's event-publishing form reads the whole EventBridge event, not the SES event alone. This
-> record first took the event's id from an `eventId` of the SES event, a field that SES does not send.
-
 ## Context
 
-ADR 0037 made a provider a Preset (YAML with a `verify` block and a gojq `transform`) so a Self-hoster
-could add a provider with no fork. Nobody writes a custom Preset. The Telegram and Twilio Presets are
-fixed to their Go adapters anyway: they need `setWebhook`, the full request URL, a form-encoded body
-and a Binding. What the Preset machinery costs is a custom DSL with no code reuse: a schema, a gojq
-sandbox with its limits, `sphericon preset test` and sample cases. A Preset has one fixed `verify`
-kind and no modules, so accepting SES events without the SNS envelope would need a copy of the whole
-SES transform.
+A provider calls back with what became of a message (delivered, bounced, complained), with a message a person sent, and
+with its own word that someone is out of reach. Suppression, consent, Bindings and Automations all rest on these
+callbacks, so a forged one does harm: whoever can post a bounce can suppress any address for good.
 
 ## Decision
 
 - **Each provider's adapter, in Go, parses and verifies its own callbacks**, next to its outbound
-  side. The built-in providers are Amazon SES, `postmark`, `mailgun`, `telegram`, `twilio` and `generic`.
-  A Workspace never supplies one.
-- **The extension point for an unsupported provider is `generic`**: it reads Delivery notices already
-  in the app's shape, signed with Standard Webhooks, fed by a small forwarder the operator writes.
+  side, in the `integrations` module (ADR 0293). The Provider's manifest names the Inbound adapters it accepts, with
+  their signing scheme and secret schema (ADR 0319). A Workspace never supplies one. A provider the app does not ship
+  implements the same interface or serves it over gRPC (ADR 0293).
 - **The adapter parses; the core interprets.** What a message means on its Channel is the same for
-  every provider and lives in the core. The adapter emits the closed set of three facts, each
+  every provider and lives in the core: in each adapter it would be repeated, and two providers could
+  disagree. The adapter emits the closed set of three facts, each
   carrying the provider's event id; the set grows only by a decision like this one:
   - a **Delivery notice**: a Destination, its Channel (email when it names none), its kind, the
     provider's own status and error code, and the provider's message id when it returns one;
@@ -53,13 +29,14 @@ SES transform.
 - **The Integration owns its inbound side.** It has its own ingest key, `POST /hooks/{key}` (its
   Ingest hook), and holds the provider's secret or parameters (for SES the topic), encrypted with its
   credentials. One URL is one Integration, one adapter and one secret, so a forged source never
-  matches. A notice or message of another Channel than the Integration's is dropped.
+  matches: an SNS signature alone proves that a message came from AWS, not from this account's topic. A notice or message of another Channel than the Integration's is dropped.
 - **Verify before parsing, write before answering.** A scheme that signs over a header (HMAC header,
   Standard Webhooks, token) is checked on the raw bytes; one that carries its signature in the body
   (Mailgun's fields, SNS) parses it under the body limit, verifies, and only then reads the rest. The
   request carries the full URL it was posted to, which Twilio's signature covers; a form-encoded
   body is read as well as JSON. An unknown event answers 2xx, a bad signature 4xx, a failure on our
-  side 5xx so the provider retries; the fact is stored before the 2xx. A signature that leaves the body
+  side 5xx so the provider retries; the fact is stored before the 2xx, a large callback's in several
+  transactions (ADR 0389). A signature that leaves the body
   out is good for the first body it came with. The adapter names the one-time value that was signed and
   stores nothing; the app remembers the value, whoever the provider is: the same body again
   is a retry, and another is a bad signature, held by the receipts of ADR 0114. Redeliveries dedupe on the
@@ -78,8 +55,8 @@ SES transform.
   event id is the SNS `MessageId` or the EventBridge event's `id`: the SES event itself carries none
   ([AWS's example](https://docs.aws.amazon.com/ses/latest/dg/monitoring-eventbridge.html)), so a body that is
   the SES event alone is refused.
-- **Out of scope**, as in ADR 0037: a bare MTA with no provider (VERP return paths, a mailbox parsing
-  DSNs). Correlating a failure with a message is by the provider's message id already stored.
+- **Out of scope**: a bare MTA with no provider (VERP return paths, a mailbox parsing DSNs). It is a
+  subsystem of its own, and production mail goes through a provider. Correlating a failure with a message is by the provider's message id already stored.
 
 ### What the core makes of the facts
 
@@ -93,10 +70,10 @@ SES transform.
   one exception is an opt-out, kept by Destination because an Unsubscribe outlives any Contact. A bare
   `/start` from a Destination with a Channel-wide opt-out lifts it (ADR 0077, #962); a `/start
   <token>` binds and lifts it likewise.
-- **Start tokens.** A single-use opaque token (at most 64 characters of `[A-Za-z0-9_-]`) for
+- **Start tokens.** A single-use opaque token (at most 64 characters of `[A-Za-z0-9_-]`, Telegram's limit) for
   `t.me/<bot>?start=<token>`, from a merge tag in a message of any Channel, from the tracker for the
-  current Visitor, or through the API; it lapses after 30 days and a daily job deletes the lapsed and
-  the used. The chat binds to whoever the token was issued to, a Contact or a Visitor. A Visitor's
+  current Visitor, or through the API; it lapses after 30 days, since a link waits in an inbox for weeks, and a daily
+  job deletes the lapsed and the used. The chat binds to whoever the token was issued to, a Contact or a Visitor. A Visitor's
   Binding reaches a Contact only through a proven Identify (ADR 0171). A Start token also rides in a
   prefilled `START <token>` on SMS and WhatsApp and makes its sender known (ADR 0088).
 - **sphericon connects the bot.** Saving a Telegram Integration calls `setWebhook` with the
@@ -108,13 +85,15 @@ SES transform.
 
 ## Considered options
 
-- **Keep Presets and copy the SES transform for the second form.** Every provider that takes two
-  shapes would copy a whole transform.
-- **Go for the built-in providers, YAML for custom ones.** Keeps the whole DSL cost (schema, sandbox,
-  test command, samples) for a capability nobody uses; `generic` plus a forwarder already serves it.
+- **A Preset: a YAML file with a verification scheme and a gojq program that turns the payload into facts**, so that a
+  Self-hoster adds a provider with no fork. We did this and dropped it: nobody wrote one, Telegram and Twilio needed Go
+  code anyway, and it cost a language of our own with its schema, sandbox, limits and test command. A Preset had one
+  scheme and no modules, so a second form of the same provider's callback meant a copy of the whole program.
+- **Go for the built-in providers, YAML for custom ones.** It keeps the whole cost of that language for a capability
+  nobody uses.
+- **`generic`, an adapter that reads facts already in the app's shape** from a small service the operator writes. We did
+  this and dropped it: a custom provider now serves the published interface, sending included (ADR 0293).
 
 ## Consequences
 
-- A new provider is a Go adapter in the repository, with its tests; there is no published format
-  that depends on a `version` (ADR 0033).
-- The glossary's **Preset** becomes **Inbound adapter**.
+- A new provider is a Go adapter with its tests, and no change in this repository (ADR 0319).

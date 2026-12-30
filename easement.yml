@@ -267,7 +267,7 @@ components:
   # surfaces, with no TypeSpec contract of its own (the protocol's RFCs are its contract).
   api-oauth: { in: internal/api/oauth }
   # The drivers of the public endpoints that have no TypeSpec contract (ADR 0111): the tracked
-  # links of the messages sent (`/e/`, `/c/`), the Ingest hook (`/hooks/{key}`, ADR 0037), the
+  # links of the messages sent (`/e/`, `/c/`), the Ingest hook (`/hooks/{key}`, ADR 0254), the
   # edge's on-demand TLS question on the internal listener (ADR 0038) and the image route
   # (`/media/{key}`, ADR 0078).
   api-tracking: { in: internal/api/tracking }
