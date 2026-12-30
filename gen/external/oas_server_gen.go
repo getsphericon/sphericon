@@ -1688,6 +1688,63 @@ type Handler interface {
 	//
 	// DELETE /visitors/{visitorId}
 	VisitorsDelete(ctx context.Context, params VisitorsDeleteParams) error
+	// WarehouseFeedsGet implements WarehouseFeeds_get operation.
+	//
+	// Read the state of the Connection's Warehouse feed.
+	//
+	// GET /connections/{connectionId}/warehouse-feed
+	WarehouseFeedsGet(ctx context.Context, params WarehouseFeedsGetParams) (*WarehouseFeed, error)
+	// WarehouseFeedsListSyncRuns implements WarehouseFeeds_listSyncRuns operation.
+	//
+	// List the Sync runs of one table of the feed, newest first: its loads. A run is removed 30 days after
+	// it finished.
+	//
+	// GET /connections/{connectionId}/warehouse-feed/sync-runs
+	WarehouseFeedsListSyncRuns(ctx context.Context, params WarehouseFeedsListSyncRunsParams) (*SyncRunPage, error)
+	// WarehouseFeedsLoad implements WarehouseFeeds_load operation.
+	//
+	// Load what changed now, beside the interval, which stays as it is. While a load is under way it is
+	// the load asked for. Refused with `409` while the feed or its Connection is paused.
+	//
+	// POST /connections/{connectionId}/warehouse-feed/load
+	WarehouseFeedsLoad(ctx context.Context, params WarehouseFeedsLoadParams) (*WarehouseFeed, error)
+	// WarehouseFeedsPause implements WarehouseFeeds_pause operation.
+	//
+	// Load nothing until resumed. The call under way is carried out, and the position is kept. Pausing a
+	// paused feed changes nothing.
+	//
+	// POST /connections/{connectionId}/warehouse-feed/pause
+	WarehouseFeedsPause(ctx context.Context, params WarehouseFeedsPauseParams) (*WarehouseFeed, error)
+	// WarehouseFeedsResume implements WarehouseFeeds_resume operation.
+	//
+	// Go on from where the paused feed was, with nothing left out. Resuming one that runs changes nothing.
+	// Refused with `409` while its Connection is paused.
+	//
+	// POST /connections/{connectionId}/warehouse-feed/resume
+	WarehouseFeedsResume(ctx context.Context, params WarehouseFeedsResumeParams) (*WarehouseFeed, error)
+	// WarehouseFeedsTurnOff implements WarehouseFeeds_turnOff operation.
+	//
+	// End the feed. Its tables stay in the customer's database as they are, and no Erasure reaches them
+	// any more.
+	//
+	// POST /connections/{connectionId}/warehouse-feed/turn-off
+	WarehouseFeedsTurnOff(ctx context.Context, params WarehouseFeedsTurnOffParams) (*WarehouseFeed, error)
+	// WarehouseFeedsTurnOn implements WarehouseFeeds_turnOn operation.
+	//
+	// Turn the Warehouse feed on and answer at once; poll the feed for its progress. The whole history
+	// goes first. The database is checked before: one that holds a table of the same name the feed did not
+	// make is refused with `409` and left as it is. A feed that was turned off starts over in its own
+	// tables, without what was deleted here meanwhile; one that was off for about a month is refused with
+	// `409`, since that is no longer known.
+	//
+	// POST /connections/{connectionId}/warehouse-feed/turn-on
+	WarehouseFeedsTurnOn(ctx context.Context, req *TurnOnWarehouseFeedInput, params WarehouseFeedsTurnOnParams) (*WarehouseFeed, error)
+	// WarehouseFeedsUpdate implements WarehouseFeeds_update operation.
+	//
+	// Change how often the tables are loaded.
+	//
+	// PATCH /connections/{connectionId}/warehouse-feed
+	WarehouseFeedsUpdate(ctx context.Context, req *UpdateWarehouseFeedInput, params WarehouseFeedsUpdateParams) (*WarehouseFeed, error)
 	// WebhookAttemptsGet implements WebhookAttempts_get operation.
 	//
 	// Read one attempt.

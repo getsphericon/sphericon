@@ -31,6 +31,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/insights/dataexport"
+	"github.com/getsphericon/sphericon/internal/domain/insights/warehousefeeds"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
@@ -68,6 +69,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	"github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
+	"github.com/getsphericon/sphericon/internal/vocabulary/warehousefeedstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptoutcome"
 	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappmessage"
 	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
@@ -170,6 +172,14 @@ type Inputs interface {
 	CustomerPreview(source *externalapi.CustomerImportPageInput) connections.CustomerPreviewInput
 
 	ConnectionCreate(input *externalapi.CreateConnectionInput) connections.CreateInput
+
+	// ConnectionID comes from the path.
+	// goverter:ignore ConnectionID
+	WarehouseFeedTurnOn(source *externalapi.TurnOnWarehouseFeedInput) warehousefeeds.TurnOnInput
+	// goverter:enum:transform value
+	WarehouseFeedInterval(source externalapi.WarehouseFeedInterval) warehousefeedstate.Interval
+	// goverter:enum:transform value
+	WarehouseFeedTable(source externalapi.WarehouseFeedTableName) warehousefeedstate.Table
 
 	// The first sender's Inbound adapter is set after the account exists, with `PUT /integrations/{id}`.
 	// goverter:ignore Inbound

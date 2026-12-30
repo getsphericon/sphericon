@@ -196,6 +196,36 @@ func ConnectionIDNotIn(vs ...int64) predicate.WarehouseFeed {
 	return predicate.WarehouseFeed(sql.FieldNotIn(FieldConnectionID, vs...))
 }
 
+// FeedStateEQ applies the EQ predicate on the "feed_state" field.
+func FeedStateEQ(v warehousefeedstate.State) predicate.WarehouseFeed {
+	vc := v
+	return predicate.WarehouseFeed(sql.FieldEQ(FieldFeedState, vc))
+}
+
+// FeedStateNEQ applies the NEQ predicate on the "feed_state" field.
+func FeedStateNEQ(v warehousefeedstate.State) predicate.WarehouseFeed {
+	vc := v
+	return predicate.WarehouseFeed(sql.FieldNEQ(FieldFeedState, vc))
+}
+
+// FeedStateIn applies the In predicate on the "feed_state" field.
+func FeedStateIn(vs ...warehousefeedstate.State) predicate.WarehouseFeed {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.WarehouseFeed(sql.FieldIn(FieldFeedState, v...))
+}
+
+// FeedStateNotIn applies the NotIn predicate on the "feed_state" field.
+func FeedStateNotIn(vs ...warehousefeedstate.State) predicate.WarehouseFeed {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.WarehouseFeed(sql.FieldNotIn(FieldFeedState, v...))
+}
+
 // LoadIntervalEQ applies the EQ predicate on the "load_interval" field.
 func LoadIntervalEQ(v warehousefeedstate.Interval) predicate.WarehouseFeed {
 	vc := v

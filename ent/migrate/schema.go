@@ -7172,6 +7172,7 @@ var (
 		{Name: "id", Type: field.TypeInt64, Increment: true},
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "feed_state", Type: field.TypeEnum, Enums: []string{"running", "paused", "off"}},
 		{Name: "load_interval", Type: field.TypeEnum, Enums: []string{"30m", "1h", "3h", "6h", "12h", "24h"}},
 		{Name: "connection_id", Type: field.TypeInt64, Unique: true},
 		{Name: "workspace_id", Type: field.TypeInt64},
@@ -7184,13 +7185,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "warehouse_feeds_connections_warehouse_feed",
-				Columns:    []*schema.Column{WarehouseFeedsColumns[4]},
+				Columns:    []*schema.Column{WarehouseFeedsColumns[5]},
 				RefColumns: []*schema.Column{ConnectionsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "warehouse_feeds_workspaces_warehouse_feeds",
-				Columns:    []*schema.Column{WarehouseFeedsColumns[5]},
+				Columns:    []*schema.Column{WarehouseFeedsColumns[6]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -7199,7 +7200,7 @@ var (
 			{
 				Name:    "warehousefeed_workspace_id_connection_id",
 				Unique:  false,
-				Columns: []*schema.Column{WarehouseFeedsColumns[5], WarehouseFeedsColumns[4]},
+				Columns: []*schema.Column{WarehouseFeedsColumns[6], WarehouseFeedsColumns[5]},
 			},
 		},
 	}
@@ -7212,9 +7213,11 @@ var (
 		{Name: "load_state", Type: field.TypeEnum, Enums: []string{"first", "following"}},
 		{Name: "removed_xid", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "xid8"}},
 		{Name: "removed_last", Type: field.TypeInt64},
+		{Name: "removals_read_at", Type: field.TypeTime},
 		{Name: "loaded_xid", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "xid8"}},
 		{Name: "loaded_last", Type: field.TypeInt64},
 		{Name: "next_load_at", Type: field.TypeTime},
+		{Name: "extra_load_at", Type: field.TypeTime, Nullable: true},
 		{Name: "last_loaded_at", Type: field.TypeTime, Nullable: true},
 		{Name: "error_code", Type: field.TypeEnum, Nullable: true, Enums: []string{"authorization_rejected", "permission_denied", "setup_required", "settings_rejected", "records_rejected", "stream_unsupported", "service_unavailable", "request_refused"}},
 		{Name: "failures", Type: field.TypeInt, Default: 0},
@@ -7233,13 +7236,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "warehouse_feed_tables_warehouse_feeds_tables",
-				Columns:    []*schema.Column{WarehouseFeedTablesColumns[17]},
+				Columns:    []*schema.Column{WarehouseFeedTablesColumns[19]},
 				RefColumns: []*schema.Column{WarehouseFeedsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "warehouse_feed_tables_workspaces_warehouse_feed_tables",
-				Columns:    []*schema.Column{WarehouseFeedTablesColumns[18]},
+				Columns:    []*schema.Column{WarehouseFeedTablesColumns[20]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -7248,12 +7251,20 @@ var (
 			{
 				Name:    "warehousefeedtable_workspace_id_feed_id_table_name",
 				Unique:  true,
-				Columns: []*schema.Column{WarehouseFeedTablesColumns[18], WarehouseFeedTablesColumns[17], WarehouseFeedTablesColumns[3]},
+				Columns: []*schema.Column{WarehouseFeedTablesColumns[20], WarehouseFeedTablesColumns[19], WarehouseFeedTablesColumns[3]},
 			},
 			{
 				Name:    "warehousefeedtable_next_load_at",
 				Unique:  false,
-				Columns: []*schema.Column{WarehouseFeedTablesColumns[9]},
+				Columns: []*schema.Column{WarehouseFeedTablesColumns[10]},
+			},
+			{
+				Name:    "warehousefeedtable_extra_load_at",
+				Unique:  false,
+				Columns: []*schema.Column{WarehouseFeedTablesColumns[11]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "extra_load_at IS NOT NULL",
+				},
 			},
 		},
 	}

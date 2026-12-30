@@ -38,6 +38,8 @@ type warehouse struct {
 	// stop, while set, is called once a load has written stopAfter rows, and ends it there.
 	stop      context.CancelFunc
 	stopAfter int
+	// loads counts the calls for the Events.
+	loads int
 	// during, while set, is called once a load has arrived, before the database is asked.
 	during func()
 }
@@ -49,6 +51,9 @@ func (w *warehouse) Provider() integrations.Provider {
 }
 
 func (w *warehouse) LoadWarehouseTable(ctx context.Context, target *v1.WarehouseTableTarget, removals integrations.WarehouseRemovalList, rows integrations.WarehouseRowList) (*v1.LoadWarehouseTableResponse, error) {
+	if target.GetTable().GetName() == string(warehousefeedstate.Events) {
+		w.loads++
+	}
 	if during := w.during; during != nil {
 		w.during = nil
 		during()
@@ -125,8 +130,13 @@ func turnOnFeed(t *testing.T, client *siteapi.Client, workspace, connection site
 func walkWarehouseFeed(t *testing.T, owner *siteapi.Client) {
 	t.Helper()
 	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	_, err := turnOnFeed(t, owner, workspace, connectDatabase(t, owner, workspace, feedDatabase))
+	connection := connectDatabase(t, owner, workspace, feedDatabase)
+	_, err := turnOnFeed(t, owner, workspace, connection)
 	require.NoError(t, err)
+	for _, change := range feedChanges(owner, workspace, connection) {
+		_, err := change.make(t.Context())
+		require.NoError(t, err, change.name)
+	}
 }
 
 // started is the Connection of a feed whose first load is over.

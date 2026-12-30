@@ -944,6 +944,34 @@ func encodeUnsubscribesCreateRequest(
 	return nil
 }
 
+func encodeWarehouseFeedsTurnOnRequest(
+	req *TurnOnWarehouseFeedInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeWarehouseFeedsUpdateRequest(
+	req *UpdateWarehouseFeedInput,
+	r *http.Request,
+) error {
+	const contentType = "application/merge-patch+json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeWebhookRedeliveriesCreateRequest(
 	req *RedeliverWebhookInput,
 	r *http.Request,
