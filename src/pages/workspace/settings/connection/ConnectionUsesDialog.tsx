@@ -1,11 +1,12 @@
 import { Alert, Button, Group, List, Loader, Modal, Stack, Text } from '@mantine/core'
-import { useSuspenseQuery } from '@tanstack/react-query'
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { QueryBoundary } from '../../../../components/QueryBoundary.tsx'
 import type {
   SiteConnectionDependencies,
   ConnectionResource,
+  SiteProviderCatalogEntry,
 } from '../../../../generated/site-orval/models.ts'
 import {
   getSiteConnectionsDependenciesSuspenseQueryOptions,
@@ -14,9 +15,11 @@ import {
   useSiteConnectionsResume,
   useSiteConnectionsDeleteAuthorization,
 } from '../../../../generated/site-orval/site-connections/site-connections.ts'
+import { getSiteWarehouseFeedsGetQueryOptions } from '../../../../generated/site-orval/site-warehouse-feeds/site-warehouse-feeds.ts'
 import { useConfirmation } from '../../../../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../../../../hooks/useMutationFeedback.ts'
 import { useProviderEntry } from '../../../../hooks/useProviderEntry.ts'
+import { takesWarehouseFeed } from '../../../../utils/catalogEntry.ts'
 
 export type ConnectionUseAction = 'review' | 'pause' | 'resume' | 'revoke'
 
@@ -171,6 +174,20 @@ function ConnectionUses({
   )
 }
 
+// Whether the Connection has a Warehouse feed, a paused one too.
+function useWarehouseFeedOn(
+  workspaceId: string,
+  connectionId: string,
+  entry: SiteProviderCatalogEntry | undefined,
+) {
+  const { data } = useQuery({
+    ...getSiteWarehouseFeedsGetQueryOptions(workspaceId, connectionId),
+    enabled: entry !== undefined && takesWarehouseFeed(entry),
+  })
+  return Boolean(data?.feed)
+}
+
+// Every use of the Connection, and what keeps it from being deleted.
 function AffectedUses({
   workspaceId,
   connection,
@@ -191,7 +208,9 @@ function AffectedUses({
   }
   const entry = useProviderEntry(workspaceId, connection.providerId)
   const storeSync = (entry?.dataSource?.importStreams.length ?? 0) > 0
-  const hasDependencies = data.senders.length > 0 || data.topicSubscriptions || data.adAudiences
+  const feed = useWarehouseFeedOn(workspaceId, connection.id, entry)
+  const hasDependencies =
+    data.senders.length > 0 || data.topicSubscriptions || data.adAudiences || feed
   const noUses = t(($) => $.settings.connections.unused)
   return (
     <>
@@ -213,6 +232,7 @@ function AffectedUses({
           {data.adAudiences && (
             <List.Item>{t(($) => $.settings.connections.useAdAudiences)}</List.Item>
           )}
+          {feed && <List.Item>{t(($) => $.settings.warehouseFeed.title)}</List.Item>}
           {data.senders.map((sender) => (
             <List.Item key={sender.id}>{sender.name}</List.Item>
           ))}

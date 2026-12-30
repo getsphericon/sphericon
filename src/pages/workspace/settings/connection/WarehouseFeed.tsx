@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import { QueryBoundary } from '../../../../components/QueryBoundary.tsx'
 import { RelativeTime } from '../../../../components/RelativeTime.tsx'
+import { SetupGuideLink } from '../../../../components/sending-setup/SetupGuideLink.tsx'
 import { SettingItem } from '../../../../components/Setting.tsx'
 import { BlockSkeleton } from '../../../../components/Skeletons.tsx'
 import { StatusIndicator } from '../../../../components/StatusIndicator.tsx'
@@ -13,6 +14,7 @@ import { SaveForm } from '../../../../forms/SaveForm.tsx'
 import { useAppForm } from '../../../../forms/useAppForm.ts'
 import { SiteTurnOnWarehouseFeedInput as zSiteTurnOnWarehouseFeedInput } from '../../../../generated/site-orval/forms.ts'
 import type {
+  SiteProviderCatalogEntry,
   SiteTurnOnWarehouseFeedInput,
   SiteWarehouseFeedSettings,
   SiteWarehouseFeedStartOverReason,
@@ -29,13 +31,13 @@ import { WarehouseFeedIntervalField } from './WarehouseFeedIntervalField.tsx'
 import { WarehouseFeedRuns } from './WarehouseFeedRuns.tsx'
 import { feedStatus, tableStatus } from './warehouseFeedStatus.ts'
 
-// How often the page asks how far a load is, or whether a failing table goes on: the server does both by
-// itself.
+// How often the page asks about a feed that runs: the server loads its tables, fails and goes on by itself.
 const PROGRESS_REFETCH_MS = 10_000
 
 interface WarehouseFeedProps {
   workspaceId: string
   connectionId: string
+  provider: SiteProviderCatalogEntry
   /** Whether the Member may turn the feed on and change it; the rest only see its state. */
   canManage: boolean
 }
@@ -58,28 +60,23 @@ export function WarehouseFeed(props: WarehouseFeedProps) {
   )
 }
 
-// goesOnAlone says whether what the page shows changes soon with nobody asking for it.
-function goesOnAlone(feed: SiteWarehouseFeedSettings | null | undefined): boolean {
-  return (
-    feed?.state === 'running' &&
-    (feed.loading ||
-      feed.tables.some((table) => table.state !== 'following' || table.error !== null))
-  )
-}
+const refetchWhile = (feed: SiteWarehouseFeedSettings | null | undefined) =>
+  feed?.state === 'running' ? PROGRESS_REFETCH_MS : false
 
-function FeedState({ workspaceId, connectionId, canManage }: WarehouseFeedProps) {
+function FeedState({ workspaceId, connectionId, provider, canManage }: WarehouseFeedProps) {
   const { t } = useTranslation()
   const {
     data: { feed },
   } = useSuspenseQuery({
     ...getSiteWarehouseFeedsGetSuspenseQueryOptions(workspaceId, connectionId),
-    refetchInterval: (query) => (goesOnAlone(query.state.data?.feed) ? PROGRESS_REFETCH_MS : false),
+    refetchInterval: (query) => refetchWhile(query.state.data?.feed),
   })
   if (feed) {
     return (
       <TurnedOnFeed
         workspaceId={workspaceId}
         connectionId={connectionId}
+        provider={provider}
         canManage={canManage}
         feed={feed}
       />
@@ -111,7 +108,7 @@ function TurnedOnFeed({
             key={table.name}
             label={t(($) => $.settings.warehouseFeed.table, { name: table.name })}
           >
-            <TableState table={table} paused={feed.state === 'paused'} />
+            <TableState table={table} paused={feed.state === 'paused'} provider={props.provider} />
           </SettingItem>
         ))}
       </DataList>
@@ -121,6 +118,7 @@ function TurnedOnFeed({
           workspaceId={props.workspaceId}
           connectionId={props.connectionId}
           tables={[first, ...rest]}
+          refetchInterval={refetchWhile(feed)}
         />
       )}
     </Stack>
@@ -228,26 +226,32 @@ function TableStatus({ table, paused }: TableProps) {
   }
 }
 
-function TableState({ table, paused }: TableProps) {
+function TableState({
+  table,
+  paused,
+  provider,
+}: TableProps & { provider: SiteProviderCatalogEntry }) {
   const { t } = useTranslation()
   const errors = useWarehouseFeedErrors()
-  const action = table.error && errors[table.error].action
+  const failure = table.error && errors[table.error]
   return (
     <Stack gap="xs">
       <TableStatus table={table} paused={paused} />
-      {action && <Text size="sm">{action}</Text>}
+      {failure?.action && <Text size="sm">{failure.action}</Text>}
+      {failure?.instructions && <SetupGuideLink provider={provider} />}
       {table.stoppedAt && (
         <Text size="sm">{t(($) => $.settings.warehouseFeed.authorizeAgain)}</Text>
       )}
       {table.error && table.nextLoadAt && !paused && (
         <Text size="sm">
-          {t(($) => $.settings.warehouseFeed.triedAgain)} <RelativeTime value={table.nextLoadAt} />
+          {t(($) => $.settings.warehouseFeed.triedAgain)}{' '}
+          <RelativeTime ticking value={table.nextLoadAt} />
         </Text>
       )}
       {tableStatus(table) === 'waiting' && table.nextLoadAt && !paused && (
         <Text size="sm">
           {t(($) => $.settings.warehouseFeed.startOver.starts)}{' '}
-          <RelativeTime value={table.nextLoadAt} />
+          <RelativeTime ticking value={table.nextLoadAt} />
         </Text>
       )}
       {table.rowsSent !== null && (
@@ -258,7 +262,7 @@ function TableState({ table, paused }: TableProps) {
       {table.lastLoadedAt && (
         <Text size="sm">
           {t(($) => $.settings.warehouseFeed.lastLoaded)}{' '}
-          <RelativeTime value={table.lastLoadedAt} />
+          <RelativeTime ticking value={table.lastLoadedAt} />
         </Text>
       )}
       {table.startOverReason && (
@@ -272,7 +276,10 @@ function TableState({ table, paused }: TableProps) {
   )
 }
 
-function TurnOnForm({ workspaceId, connectionId }: Omit<WarehouseFeedProps, 'canManage'>) {
+function TurnOnForm({
+  workspaceId,
+  connectionId,
+}: Omit<WarehouseFeedProps, 'canManage' | 'provider'>) {
   const { t } = useTranslation()
   const feedback = useMutationFeedback()
   const initial: SiteTurnOnWarehouseFeedInput = { interval: '3h' }

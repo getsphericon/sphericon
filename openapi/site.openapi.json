@@ -68332,7 +68332,7 @@
           },
           "loading": {
             "type": "boolean",
-            "description": "Whether a load is under way or about to start."
+            "description": "Whether a load is under way, about to start or put off for a while."
           },
           "interval": {
             "$ref": "#/components/schemas/SiteWarehouseFeedInterval"
@@ -70865,6 +70865,7 @@
           "permission_denied",
           "setup_required",
           "settings_rejected",
+          "foreign_tables",
           "records_rejected",
           "stream_unsupported",
           "service_unavailable",

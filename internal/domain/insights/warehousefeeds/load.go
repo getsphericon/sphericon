@@ -55,21 +55,15 @@ type LoadArgs struct {
 	jobkind.Workspace
 
 	TableID int64 `json:"table_id"`
+	// After is the job of the table that ran when this one was queued, 0 for none (jobsAfterRunning).
+	After int64 `json:"after,omitempty"`
 }
 
 func (LoadArgs) Kind() string { return "warehouse_feed_load" }
 
-// InsertOpts gives a table one job at a time (jobkind.QueuedOnce).
+// InsertOpts gives a table one job at a time (jobkind.QueuedOnce), and one more to follow a job that runs.
 func (LoadArgs) InsertOpts() river.InsertOpts {
 	return river.InsertOpts{UniqueOpts: jobkind.QueuedOnce(), Queue: jobkind.QueueWarehouseFeeds}
-}
-
-func loadArgs(workspaceID, tableID int64) LoadArgs {
-	return LoadArgs{WorkspaceID: workspaceID, TableID: tableID}
-}
-
-func (m *Module) enqueue(ctx context.Context, s *ent.Scoped, tableID int64) error {
-	return m.bus.EnqueueNowIn(ctx, s, loadArgs(s.WorkspaceID(), tableID), nil)
 }
 
 // errHeld ends a load before its call: since the table was claimed its feed was paused or turned off, or its
@@ -82,7 +76,9 @@ type claim struct {
 	operation string
 	// authorization is the one the call was opened under, as the Connection stores it.
 	authorization string
-	startedAt     time.Time
+	// account is the one the call is made to.
+	account   connections.AccountBinding
+	startedAt time.Time
 	// leaseEndsAt is until when the call about to be made may write.
 	leaseEndsAt time.Time
 	// handed says a call was handed over and nothing was heard of it yet: it may still write.
@@ -146,6 +142,10 @@ func (m *Module) Load(ctx context.Context, s *ent.Scoped, tableID int64) jobrun.
 			callErr = errors.Join(callErr, m.release(ctx, s, c, 0))
 		}
 		return jobrun.Outcome{Err: errors.Join(stopped, callErr)}
+	case errors.Is(callErr, providerexecutor.ErrSaturated):
+		// The calls of the feed's other tables take the account. This one stays due, so that it keeps its turn, and is
+		// called when one of them ends (callNext); its own job asks again in case none tells it.
+		return jobrun.Outcome{Err: errors.Join(callErr, giveBack(s, c).Exec(ctx))}
 	case !c.handed:
 		wait, held := providerexecutor.Postponed(callErr)
 		if err := m.release(ctx, s, c, wait); err != nil {
@@ -217,6 +217,7 @@ func (m *Module) call(ctx context.Context, s *ent.Scoped, c *claim) (answer, err
 	var unanswered error
 	result, err := m.connections.CallAs(ctx, s, binding, func(as connections.AccountBinding) (answer, bool, error) {
 		var result answer
+		c.account = as
 		result, unanswered = m.loadAs(ctx, s, c, &v1.WarehouseTableTarget{
 			ProviderId: string(as.ProviderID), SettingsVersion: as.Version, Credentials: as.Credentials, Oauth: as.OAuth,
 			Feed: feed, Table: contractOf(c.row.TableName), Views: viewsOf(c.row.TableName),
@@ -282,6 +283,8 @@ func (m *Module) loadAs(ctx context.Context, s *ent.Scoped, c *claim, target *v1
 // heard is what the database answered to the call that hands l over, or that nothing was heard of it.
 func (c *claim) heard(response interface {
 	GetIssue() *v1.Issue
+	GetForeignTable() bool
+	GetForeignViews() []string
 	GetIncompleteReload() bool
 }, l *load, err error,
 ) (answer, error) {
@@ -291,7 +294,8 @@ func (c *claim) heard(response interface {
 	}
 	c.handed = false
 	if response.GetIssue().GetKind() != v1.IssueKind_ISSUE_KIND_UNSPECIFIED {
-		return answer{code: connections.IssueCode(response.GetIssue()), incomplete: response.GetIncompleteReload()}, nil
+		foreign := response.GetForeignTable() || len(response.GetForeignViews()) != 0
+		return answer{code: c.account.LoadFailure(response.GetIssue(), foreign), incomplete: response.GetIncompleteReload()}, nil
 	}
 	return answer{load: l}, nil
 }
@@ -510,7 +514,7 @@ func (m *Module) schedule(update *ent.WarehouseFeedTableScopedUpdate, row *ent.W
 }
 
 // settle records what became of the call with the row as it is now, since a Member may have changed the feed
-// meanwhile, and holds the row to the end. A feed turned off, or one whose Connection was deleted, has no
+// meanwhile, and holds the row to the end. The tables that waited for the call to end are called then. A feed turned off, or one whose Connection was deleted, has no
 // position to move any more, and one turned on again has another load, as a table another job took has: record
 // is not called then, and the table is only given back.
 func (m *Module) settle(ctx context.Context, s *ent.Scoped, c *claim, record func(ts *ent.Scoped, row *ent.WarehouseFeedTable) error) error {
@@ -530,14 +534,22 @@ func (m *Module) settle(ctx context.Context, s *ent.Scoped, c *claim, record fun
 		case err != nil:
 			return err
 		}
-		return record(ts, row)
+		if err := record(ts, row); err != nil {
+			return err
+		}
+		return m.callNext(ctx, ts, row)
 	})
+}
+
+// giveBack ends the claim and leaves the table as it was.
+func giveBack(s *ent.Scoped, c *claim) *ent.WarehouseFeedTableScopedUpdate {
+	return claimed(s, c).ClearLeaseEndsAt().ClearOperation()
 }
 
 // release gives the table back as it was, its load due after wait.
 func (m *Module) release(ctx context.Context, s *ent.Scoped, c *claim, wait time.Duration) error {
 	at := m.now().Add(wait)
-	update := claimed(s, c).ClearLeaseEndsAt().ClearOperation()
+	update := giveBack(s, c)
 	if c.row.ExtraLoadAt != nil {
 		update.SetExtraLoadAt(at)
 	}

@@ -83,10 +83,10 @@ func TestSiteConnectionCheckNamesWhatStandsInTheWayOfAFeed(t *testing.T) {
 			feature(denied, siteapi.OptString{}, "CREATE VIEW", "DROP TABLE"), "lacks the rights CREATE VIEW and DROP TABLE"},
 		{"only what is no name of a right", lacking(refused, "Code: 497."), siteapi.OptString{},
 			feature(denied, siteapi.OptString{}), "lacks the required permission"},
-		{"a setting", lacking(wrong("database")), siteapi.OptString{},
-			feature(setup, siteapi.NewOptString("database")), "This value of Database does not work"},
+		{"a setting that only the feed cannot use", lacking(wrong("database")), siteapi.OptString{},
+			feature(setup, siteapi.NewOptString("database")), "The account works, but not for this feature: “Database”"},
 		{"no setting of the Provider's", lacking(wrong("engine Ordinary")), siteapi.OptString{},
-			feature(setup, siteapi.OptString{}), "Finish setting up"},
+			feature(setup, siteapi.OptString{}), "provider's instructions describe for this feature"},
 		{"a setting of a closed account", closed(wrong("database")), siteapi.NewOptString("database"),
 			feature(setup, siteapi.NewOptString("database")), "This value of Database does not work"},
 		{"an old server", closed(&v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_UNSUPPORTED}), siteapi.OptString{},
@@ -109,6 +109,30 @@ func TestSiteConnectionCheckNamesWhatStandsInTheWayOfAFeed(t *testing.T) {
 			refusal := testhelper.SiteMessage(testhelper.SiteRefusal(t, err, http.StatusBadRequest))
 			assert.Contains(t, refusal, tt.refusal)
 		})
+	}
+}
+
+// Nothing stands in the way of a server that is down, and nothing was replaced.
+func TestSiteConnectionSaysThatItsServerDidNotAnswer(t *testing.T) {
+	database := &inspectedWarehouse{Warehouse: &integrationstest.Warehouse{}}
+	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(database.Provider()))
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	connection := connectDatabase(t, owner, acme(), feedDatabase)
+	database.found = func(report *v1.CheckConnectionResponse) {
+		report.Access, report.Features = v1.CheckState_CHECK_STATE_UNKNOWN, nil
+		report.Issue = &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_TEMPORARILY_UNAVAILABLE}
+	}
+
+	// test writes: saving an account whose server is down is the operation under test.
+	_, created := owner.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
+		ProviderID: integrationstest.WarehouseID, Name: "Second",
+		Authorization: siteapi.ConnectionSettings{"database": feedDatabase, "password": "fixture-warehouse-password"},
+	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: acme()})
+	_, turnedOn := turnOnFeed(t, owner, acme(), connection)
+
+	for _, err := range []error{created, turnedOn} {
+		refusal := testhelper.SiteMessage(testhelper.SiteRefusal(t, err, http.StatusServiceUnavailable))
+		assert.Contains(t, refusal, "The provider did not answer the check")
 	}
 }
 

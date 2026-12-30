@@ -78,7 +78,7 @@ type Feed struct {
 	RowsSent map[warehousefeedstate.Table]int64
 	// Paused says that nothing is loaded: a Member paused the feed, or its Connection.
 	Paused bool
-	// Loading says that a load is under way or about to start.
+	// Loading says that a load is under way, about to start or put off for a while.
 	Loading bool
 }
 
@@ -97,8 +97,8 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped, connectionID int64) (Fe
 	if err != nil {
 		return Feed{}, err
 	}
-	loading, err := s.WarehouseFeedTable().Query().
-		Where(warehousefeedtable.FeedID(row.ID), wanted(m.now()), loadable()).Exist(ctx)
+	underWay, err := s.WarehouseFeedTable().Query().
+		Where(warehousefeedtable.FeedID(row.ID), loading(m.now()), loadable()).Exist(ctx)
 	if err != nil {
 		return Feed{}, err
 	}
@@ -114,7 +114,7 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped, connectionID int64) (Fe
 	}
 	return Feed{
 		TurnedOn: true, Interval: row.LoadInterval, Tables: row.Edges.Tables, RowsSent: sent,
-		Paused: account.Paused || row.FeedState == warehousefeedstate.FeedPaused, Loading: loading,
+		Paused: account.Paused || row.FeedState == warehousefeedstate.FeedPaused, Loading: underWay,
 	}, nil
 }
 

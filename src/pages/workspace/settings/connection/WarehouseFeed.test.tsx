@@ -1,4 +1,5 @@
-import { beforeEach, expect, test } from 'vitest'
+import { beforeEach, expect, test, vi } from 'vitest'
+import { page } from 'vitest/browser'
 
 import type {
   SiteTurnOnWarehouseFeedInput,
@@ -7,6 +8,7 @@ import type {
   SiteWarehouseFeedSettings,
   SiteWarehouseFeedTable,
   SyncRun,
+  SyncRunErrorCode,
 } from '../../../../generated/site-orval/models.ts'
 import {
   getSiteWarehouseFeedsGetMockHandler,
@@ -19,13 +21,32 @@ import {
   getSiteWarehouseFeedsTurnOnMockHandler,
   getSiteWarehouseFeedsUpdateMockHandler,
 } from '../../../../generated/site-orval/site-warehouse-feeds/site-warehouse-feeds.msw.ts'
+import { showPage } from '../../../../i18n.ts'
 import { expectAccessible } from '../../../../test/expectAccessible.ts'
-import { testId } from '../../../../test/payloads.ts'
+import { siteProvider, testId } from '../../../../test/payloads.ts'
 import { idle } from '../../../../test/queryClients.ts'
 import { renderWithRouter } from '../../../../test/renderWithRouter.tsx'
 import { settingOf } from '../../../../test/settings.ts'
 import { worker } from '../../../../test/worker.ts'
 import { WarehouseFeed } from './WarehouseFeed.tsx'
+
+const loadedRun: SyncRun = {
+  id: testId(1),
+  kind: 'warehouse_feed',
+  runState: 'succeeded',
+  startedAt: '2026-01-01T10:00:00Z',
+  finishedAt: '2026-01-01T10:01:00Z',
+  counts: { created: 0, updated: 0, skipped: 0, processed: 1234 },
+}
+
+const GUIDE = 'https://example.com/guide'
+
+const database = siteProvider({
+  providerId: 'example-database',
+  displayName: 'Example Database',
+  capabilities: ['warehouseFeed'],
+  documentationUrl: GUIDE,
+})
 
 const off: SiteWarehouseFeed = { feed: null }
 
@@ -72,7 +93,12 @@ beforeEach(() => {
 
 async function open(canManage = true) {
   const { screen } = await renderWithRouter(
-    <WarehouseFeed workspaceId="101" connectionId={testId(45)} canManage={canManage} />,
+    <WarehouseFeed
+      workspaceId="101"
+      connectionId={testId(45)}
+      provider={database}
+      canManage={canManage}
+    />,
   )
   return screen
 }
@@ -117,25 +143,45 @@ test('says that a table fails and when it is tried again, and opens the reason',
   await expectAccessible()
 })
 
+test.for([
+  {
+    error: 'settings_rejected',
+    says: 'A setting of this connection does not work',
+    guides: [GUIDE],
+  },
+  {
+    error: 'setup_required',
+    says: 'Something in the database has to be put right',
+    guides: [GUIDE],
+  },
+  { error: 'foreign_tables', says: 'that this feed did not create', guides: [GUIDE] },
+  { error: 'authorization_rejected', says: 'The database rejected the credentials', guides: [] },
+] satisfies { error: SyncRunErrorCode; says: string; guides: string[] }[])(
+  'a load that stopped says why, by its answer: $error',
+  async ({ error, says, guides }) => {
+    worker.use(
+      getSiteWarehouseFeedsGetMockHandler(turnedOn({ error, stoppedAt: '2026-01-01T10:00:00Z' })),
+    )
+    const screen = await open()
+    const table = settingOf(screen, 'Table events')
+    await table.getByRole('button', { name: 'Loading stopped' }).click()
+    await expect.element(screen.getByRole('dialog')).toMatchTextContent(says)
+    const link = table.getByRole('link', { name: 'How to connect Example Database' })
+    expect(link.elements().map((element) => element.getAttribute('href'))).toEqual(guides)
+  },
+)
+
 test('lists the recent loads with their results and rows', async () => {
-  const loaded: SyncRun = {
-    id: testId(1),
-    kind: 'warehouse_feed',
-    runState: 'succeeded',
-    startedAt: '2026-01-01T10:00:00Z',
-    finishedAt: '2026-01-01T10:01:00Z',
-    counts: { created: 0, updated: 0, skipped: 0, processed: 1234 },
-  }
   const failed: SyncRun = {
-    ...loaded,
+    ...loadedRun,
     id: testId(2),
     runState: 'failed',
-    counts: { ...loaded.counts, processed: 0 },
+    counts: { ...loadedRun.counts, processed: 0 },
     error: { code: 'authorization_rejected', action: 'authorize' },
   }
   worker.use(
     getSiteWarehouseFeedsGetMockHandler(turnedOn({})),
-    getSiteWarehouseFeedsListSyncRunsMockHandler(runsPage([failed, loaded])),
+    getSiteWarehouseFeedsListSyncRunsMockHandler(runsPage([failed, loadedRun])),
   )
   const screen = await open()
   const runs = screen.getByRole('table', { name: 'Recent loads' })
@@ -143,6 +189,60 @@ test('lists the recent loads with their results and rows', async () => {
   await expect.element(runs.getByText('Succeeded')).toBeVisible()
   await expect.element(runs.getByText('1,234')).toBeVisible()
   await expectAccessible()
+})
+
+test('an open page follows a feed that is on: its state, its loads and how old they are', async () => {
+  let current = turnedOn({ lastLoadedAt: new Date().toISOString() })
+  let runs: SyncRun[] = []
+  worker.use(
+    getSiteWarehouseFeedsGetMockHandler(() => current),
+    getSiteWarehouseFeedsListSyncRunsMockHandler(() => runsPage(runs)),
+  )
+  vi.useFakeTimers({
+    toFake: ['setInterval', 'clearInterval', 'setTimeout', 'clearTimeout', 'Date'],
+  })
+  try {
+    const screen = await open()
+    await expect.element(settingOf(screen, 'State')).toHaveTextContent('On')
+    await expect.element(screen.getByText('No loads yet')).toBeVisible()
+
+    runs = [loadedRun]
+    await vi.advanceTimersByTimeAsync(120_000)
+    await expect.element(settingOf(screen, 'Table events')).toMatchTextContent('2 minutes ago')
+    await expect.element(screen.getByText('1,234')).toBeVisible()
+
+    current = turnedOn({ state: 'again', startOverReason: 'table_missing' }, { loading: true })
+    await vi.advanceTimersByTimeAsync(10_000)
+    await expect.element(settingOf(screen, 'State')).toHaveTextContent('Loading')
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+test('the recent loads fit a phone, in the longer words of Russian too', async () => {
+  worker.use(
+    getSiteWarehouseFeedsGetMockHandler(turnedOn({})),
+    getSiteWarehouseFeedsListSyncRunsMockHandler({
+      ...runsPage([loadedRun]),
+      totalItems: 19,
+      totalPages: 2,
+    }),
+  )
+  const { innerWidth, innerHeight } = window
+  await page.viewport(360, 800)
+  vi.stubGlobal('__APP_LOCALE__', 'ru')
+  await showPage({ recipient: false })
+  try {
+    const screen = await open()
+    const footer = screen.getByText(/^Страница/)
+    await expect.element(footer).toMatchTextContent('Страница 1 из 2')
+    const rows = screen.getByText('Отправлено строк')
+    expect(rows.element().getBoundingClientRect().right).toBeLessThanOrEqual(window.innerWidth)
+  } finally {
+    vi.unstubAllGlobals()
+    await showPage({ recipient: false })
+    await page.viewport(innerWidth, innerHeight)
+  }
 })
 
 test('loads now, pauses and resumes', async () => {

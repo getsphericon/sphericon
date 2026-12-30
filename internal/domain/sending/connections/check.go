@@ -271,10 +271,13 @@ func (r CheckReport) RequireVerifiedCapability(capability providercatalog.Capabi
 	return r.RequireCapability(capability, field)
 }
 
-// refuseFeature says why the feature is unavailable, by the names the check gave.
+// refuseFeature says why the feature is unavailable, by the names the check gave. A setting that the account itself
+// works with is told apart from one that closes the account.
 func (r CheckReport) refuseFeature(feature *FeatureCheck, field string) error {
 	const text = "connections: account capability unavailable"
 	switch {
+	case feature.Setting != "" && r.Setting == "":
+		return validation.RefuseField(field, text, i18n.ErrorsConnectionFeatureSettingWrong).Args(map[string]any{"Field": r.schema.TitleOf(feature.Setting)})
 	case feature.Setting != "":
 		return validation.RefuseField(field, text, i18n.ErrorsConnectionSettingWrong).Args(map[string]any{"Field": r.schema.TitleOf(feature.Setting)})
 	case len(feature.MissingRights) != 0:

@@ -83,6 +83,7 @@ func TestStopsAtWhatOnlyAPersonMends(t *testing.T) {
 		syncrun.PermissionDenied:      syncrun.Authorize,
 		syncrun.SetupRequired:         syncrun.Authorize,
 		syncrun.SettingsRejected:      syncrun.Authorize,
+		syncrun.ForeignTables:         syncrun.Authorize,
 		syncrun.RecordsRejected:       syncrun.Wait,
 		syncrun.StreamUnsupported:     syncrun.Wait,
 		syncrun.ServiceUnavailable:    syncrun.Wait,

@@ -97,6 +97,12 @@ export function ConnectionCheckReport({
     if (feature.missingRights) {
       return t(($) => $.settings.connectionCheck.missingRights, { rights: feature.missingRights })
     }
+    // The account works with the setting, and the feature does not.
+    if (feature.setting && !report.setting) {
+      return t(($) => $.settings.connectionCheck.featureSettingWrong, {
+        setting: propertyTitle(provider?.accountSchema ?? '', feature.setting),
+      })
+    }
     const known = named(feature, feature.availability)
     if (known === undefined && feature.issue === 'setupRequired' && feature.hookState) {
       return t(($) => $.settings.connectionCheck.callbacksSetupRequired)

@@ -113,7 +113,12 @@ function Feed({ workspace, connection, provider, canManage }: ConnectionBlockPro
     return null
   }
   return (
-    <WarehouseFeed workspaceId={workspace.id} connectionId={connection.id} canManage={canManage} />
+    <WarehouseFeed
+      workspaceId={workspace.id}
+      connectionId={connection.id}
+      provider={provider}
+      canManage={canManage}
+    />
   )
 }
 

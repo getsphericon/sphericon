@@ -362,6 +362,7 @@ var (
 	ErrorsConnectionCapabilityPermission                  = ID{key: "errors.connection_capability_permission"}
 	ErrorsConnectionCapabilitySetup                       = ID{key: "errors.connection_capability_setup"}
 	ErrorsConnectionDifferentAccount                      = ID{key: "errors.connection_different_account"}
+	ErrorsConnectionFeatureSettingWrong                   = ID{key: "errors.connection_feature_setting_wrong"}
 	ErrorsConnectionIdentityTaken                         = ID{key: "errors.connection_identity_taken"}
 	ErrorsConnectionInUse                                 = ID{key: "errors.connection_in_use"}
 	ErrorsConnectionManagedAction                         = ID{key: "errors.connection_managed_action"}

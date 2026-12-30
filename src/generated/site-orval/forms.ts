@@ -13959,7 +13959,7 @@ export const SiteWarehouseFeedStartOverReason = zod.enum(['stood_still', 'databa
 export type SiteWarehouseFeedStartOverReason = zod.input<typeof SiteWarehouseFeedStartOverReason>;
 export type SiteWarehouseFeedStartOverReasonOutput = zod.output<typeof SiteWarehouseFeedStartOverReason>;
 
-export const SyncRunErrorCode = zod.enum(['authorization_rejected', 'permission_denied', 'setup_required', 'settings_rejected', 'records_rejected', 'stream_unsupported', 'service_unavailable', 'request_refused']).describe('Why a read of a Sync run failed, from the app\'s own closed set.');
+export const SyncRunErrorCode = zod.enum(['authorization_rejected', 'permission_denied', 'setup_required', 'settings_rejected', 'foreign_tables', 'records_rejected', 'stream_unsupported', 'service_unavailable', 'request_refused']).describe('Why a read of a Sync run failed, from the app\'s own closed set.');
 
 export type SyncRunErrorCode = zod.input<typeof SyncRunErrorCode>;
 export type SyncRunErrorCodeOutput = zod.output<typeof SyncRunErrorCode>;
@@ -13980,7 +13980,7 @@ export type SiteWarehouseFeedTableOutput = zod.output<typeof SiteWarehouseFeedTa
 
 export const SiteWarehouseFeedSettings = zod.object({
   "state": SiteWarehouseFeedState,
-  "loading": zod.boolean().describe('Whether a load is under way or about to start.'),
+  "loading": zod.boolean().describe('Whether a load is under way, about to start or put off for a while.'),
   "interval": SiteWarehouseFeedInterval,
   "tables": zod.array(SiteWarehouseFeedTable)
 }).describe('A Warehouse feed that is turned on (ADR 0417).');

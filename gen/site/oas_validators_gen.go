@@ -54739,6 +54739,8 @@ func (s SyncRunErrorCode) Validate() error {
 		return nil
 	case "settings_rejected":
 		return nil
+	case "foreign_tables":
+		return nil
 	case "records_rejected":
 		return nil
 	case "stream_unsupported":

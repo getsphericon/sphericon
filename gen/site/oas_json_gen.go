@@ -199571,6 +199571,8 @@ func (s *SyncRunErrorCode) Decode(d *jx.Decoder) error {
 		*s = SyncRunErrorCodeSetupRequired
 	case SyncRunErrorCodeSettingsRejected:
 		*s = SyncRunErrorCodeSettingsRejected
+	case SyncRunErrorCodeForeignTables:
+		*s = SyncRunErrorCodeForeignTables
 	case SyncRunErrorCodeRecordsRejected:
 		*s = SyncRunErrorCodeRecordsRejected
 	case SyncRunErrorCodeStreamUnsupported:

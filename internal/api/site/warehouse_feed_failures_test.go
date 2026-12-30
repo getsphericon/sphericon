@@ -90,6 +90,40 @@ func (d *feedDriver) failingFeeds() []siteapi.EntityID {
 	})
 }
 
+func TestSiteWarehouseFeedThatStoppedSaysWhatTheDatabaseAnswered(t *testing.T) {
+	setup := v1.IssueKind_ISSUE_KIND_SETUP_REQUIRED
+	for name, tt := range map[string]struct {
+		happen func(d *feedDriver)
+		want   siteapi.SyncRunErrorCode
+	}{
+		"a setting of the connection": {
+			func(d *feedDriver) { d.warehouse.Refuse(&v1.Issue{Kind: setup, Setting: "database"}) }, siteapi.SyncRunErrorCodeSettingsRejected,
+		},
+		"a name that is no setting": {
+			func(d *feedDriver) { d.warehouse.Refuse(&v1.Issue{Kind: setup, Setting: "row security"}) }, siteapi.SyncRunErrorCodeSetupRequired,
+		},
+		"nothing by name": {func(d *feedDriver) { d.refuse(setup) }, siteapi.SyncRunErrorCodeSetupRequired},
+		"a table of somebody else's": {
+			func(d *feedDriver) { d.database().MakeTable("events") }, siteapi.SyncRunErrorCodeForeignTables,
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			d := newFeedDriver(t)
+			connection := d.started()
+			d.record(plain)
+			d.settle()
+			tt.happen(d)
+
+			d.sweep(feedInterval)
+
+			stopped := d.table(connection)
+			assert.Equal(t, tt.want, stopped.Error.Value)
+			assert.False(t, stopped.StoppedAt.Null)
+			assert.Equal(t, tt.want, d.runs(d.owner, connection)[0].Error.Value.Code)
+		})
+	}
+}
+
 func TestSiteWarehouseFeedTriesAServerThatIsAwayLessAndLessOften(t *testing.T) {
 	d := newFeedDriver(t)
 	connection := d.started()
@@ -235,11 +269,13 @@ func TestSiteWarehouseFeedForgetsARefusalOfTheOldAuthorization(t *testing.T) {
 	d := newFeedDriver(t)
 	connection := d.started()
 	added := d.record(plain)
-	d.warehouse.during = func() {
+	d.settle()
+	d.clock.Advance(feedInterval)
+	out := d.loadDuring(func() {
 		d.authorizeAgain(connection)
 		d.refuse(v1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS)
-	}
-	d.nextLoad()
+	})
+	require.NoError(t, out.Err)
 	table := d.table(connection)
 	assert.True(t, table.StoppedAt.Null)
 	assert.True(t, table.Error.Null)

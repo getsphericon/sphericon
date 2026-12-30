@@ -9496,6 +9496,8 @@ func (c *ConverterImpl) SyncRunErrorCodeToResource(source syncrun.ErrorCode) sit
 	switch source {
 	case syncrun.AuthorizationRejected:
 		siteapiSyncRunErrorCode = site.SyncRunErrorCodeAuthorizationRejected
+	case syncrun.ForeignTables:
+		siteapiSyncRunErrorCode = site.SyncRunErrorCodeForeignTables
 	case syncrun.PermissionDenied:
 		siteapiSyncRunErrorCode = site.SyncRunErrorCodePermissionDenied
 	case syncrun.RecordsRejected:

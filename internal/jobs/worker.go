@@ -386,8 +386,9 @@ func Queues() map[string]river.QueueConfig {
 		jobkind.QueueAdAudiences: {MaxWorkers: 2},
 		// A customer's database that hangs holds its worker for a whole call, so there are more of these
 		// than a few such databases. A load holds no connection while the database works: it takes one for
-		// each page it reads.
-		jobkind.QueueWarehouseFeeds: {MaxWorkers: 8},
+		// each page it reads. A load of several calls, and a table that waited for its turn, go on with a job
+		// put back in the queue, which no notification tells of: hence the poll.
+		jobkind.QueueWarehouseFeeds: {MaxWorkers: 8, FetchPollInterval: time.Second},
 		contacts.QueueTags:          {MaxWorkers: 2},
 		// The runs that credit a Result over the past (ADR 0404): few, so they hold up nothing else.
 		workspaceresults.QueueRecounts: {MaxWorkers: 2},
@@ -453,7 +454,7 @@ func corePeriodic(deps Deps) []jobextension.Registration {
 		// Queue the call due for each Ad audience: a new list, a reading of its state or its deletion (ADR 0402).
 		jobextension.Scheduled[SweepAdAudiencesArgs](jobextension.Every(adAudienceSweep), NewSweepAdAudiencesWorker(unscoped, deps.AdAudiences, deps.Clock)),
 		// Queue the load due for each table of a Warehouse feed (ADR 0417).
-		jobextension.Scheduled[SweepWarehouseFeedsArgs](jobextension.Every(warehouseFeedSweep), NewSweepWarehouseFeedsWorker(unscoped, deps.WarehouseFeeds)),
+		jobextension.Scheduled[SweepWarehouseFeedsArgs](jobextension.Every(warehouseFeedSweep), NewSweepWarehouseFeedsWorker(deps.WarehouseFeeds)),
 		// Apply the confirmed topic subscriptions again, so that one a service removed comes back.
 		jobextension.Scheduled[SweepTopicSubscriptionsArgs](jobextension.Every(topicSweep), NewSweepTopicSubscriptionsWorker(unscoped, deps.Connections, deps.Clock)),
 		// Re-validate every Sending domain's DKIM DNS periodically so a record

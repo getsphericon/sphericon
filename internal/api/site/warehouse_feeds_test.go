@@ -412,7 +412,7 @@ func TestSiteWarehouseFeedLeavesATableOfSomebodyElsesAlone(t *testing.T) {
 
 	_, err = turnOnFeed(t, d.owner, d.initech, connection)
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.Contains(t, testhelper.SiteMessage(refused), "database for the feed alone")
+	assert.Contains(t, testhelper.SiteMessage(refused), "a schema for this feed alone")
 	d.work()
 	assert.Equal(t, before, d.database().Rows("events"))
 }

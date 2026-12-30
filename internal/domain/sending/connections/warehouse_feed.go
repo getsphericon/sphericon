@@ -61,7 +61,14 @@ func foreignTables(feature *integrationv1.FeatureCheck) []warehousefeedstate.Tab
 	return lo.Map(named, func(name string, _ int) warehousefeedstate.Table { return warehousefeedstate.Table(name) })
 }
 
-// IssueCode is FailureCode of the issue a Provider answered.
-func IssueCode(issue *integrationv1.Issue) syncrun.ErrorCode {
+// LoadFailure names why the customer's database refused a load of its Warehouse feed: for tables or views of somebody
+// else's, for a setting of the account, or as FailureCode has it.
+func (b AccountBinding) LoadFailure(issue *integrationv1.Issue, foreign bool) syncrun.ErrorCode {
+	switch {
+	case foreign:
+		return syncrun.ForeignTables
+	case wrongSetting(issue, b.schema) != "":
+		return syncrun.SettingsRejected
+	}
 	return FailureCode(&issueError{issue: checkIssue(issue)})
 }

@@ -73105,6 +73105,7 @@ const (
 	SyncRunErrorCodePermissionDenied      SyncRunErrorCode = "permission_denied"
 	SyncRunErrorCodeSetupRequired         SyncRunErrorCode = "setup_required"
 	SyncRunErrorCodeSettingsRejected      SyncRunErrorCode = "settings_rejected"
+	SyncRunErrorCodeForeignTables         SyncRunErrorCode = "foreign_tables"
 	SyncRunErrorCodeRecordsRejected       SyncRunErrorCode = "records_rejected"
 	SyncRunErrorCodeStreamUnsupported     SyncRunErrorCode = "stream_unsupported"
 	SyncRunErrorCodeServiceUnavailable    SyncRunErrorCode = "service_unavailable"
@@ -73118,6 +73119,7 @@ func (SyncRunErrorCode) AllValues() []SyncRunErrorCode {
 		SyncRunErrorCodePermissionDenied,
 		SyncRunErrorCodeSetupRequired,
 		SyncRunErrorCodeSettingsRejected,
+		SyncRunErrorCodeForeignTables,
 		SyncRunErrorCodeRecordsRejected,
 		SyncRunErrorCodeStreamUnsupported,
 		SyncRunErrorCodeServiceUnavailable,
@@ -73135,6 +73137,8 @@ func (s SyncRunErrorCode) MarshalText() ([]byte, error) {
 	case SyncRunErrorCodeSetupRequired:
 		return []byte(s), nil
 	case SyncRunErrorCodeSettingsRejected:
+		return []byte(s), nil
+	case SyncRunErrorCodeForeignTables:
 		return []byte(s), nil
 	case SyncRunErrorCodeRecordsRejected:
 		return []byte(s), nil
@@ -73163,6 +73167,9 @@ func (s *SyncRunErrorCode) UnmarshalText(data []byte) error {
 		return nil
 	case SyncRunErrorCodeSettingsRejected:
 		*s = SyncRunErrorCodeSettingsRejected
+		return nil
+	case SyncRunErrorCodeForeignTables:
+		*s = SyncRunErrorCodeForeignTables
 		return nil
 	case SyncRunErrorCodeRecordsRejected:
 		*s = SyncRunErrorCodeRecordsRejected
@@ -81485,7 +81492,7 @@ func (s *WarehouseFeedLoadState) UnmarshalText(data []byte) error {
 // Ref: #/components/schemas/WarehouseFeedSettings
 type WarehouseFeedSettings struct {
 	State WarehouseFeedState `json:"state"`
-	// Whether a load is under way or about to start.
+	// Whether a load is under way, about to start or put off for a while.
 	Loading  bool                  `json:"loading"`
 	Interval WarehouseFeedInterval `json:"interval"`
 	Tables   []WarehouseFeedTable  `json:"tables"`
