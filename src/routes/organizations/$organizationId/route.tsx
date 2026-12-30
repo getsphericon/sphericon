@@ -1,5 +1,6 @@
 import { createFileRoute, notFound } from '@tanstack/react-router'
 
+import { NotFoundPage } from '../../../components/NotFoundPage.tsx'
 import { requireUser } from '../../../currentUser.ts'
 import { requireWorkspaces } from '../../../guards.ts'
 
@@ -8,6 +9,7 @@ import { requireWorkspaces } from '../../../guards.ts'
 // sidebar and the menus lead a Billing member to Billing alone.
 export const Route = createFileRoute('/organizations/$organizationId')({
   staticData: { providesMain: true },
+  notFoundComponent: NotFoundPage,
   beforeLoad: async ({ context, params, location }) => {
     await requireWorkspaces(context.queryClient, location.href)
     const me = await requireUser(context.queryClient)
