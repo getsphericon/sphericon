@@ -16,7 +16,14 @@ import (
 // openReference is the signed reference of the open fixture pending sign-up.
 func (r rig) openReference(t *testing.T) string {
 	t.Helper()
-	ref, err := r.links.PendingSignupReference(r.db.PendingSignup.GetX(t.Context(), fixtures.PendingSignupOpenID))
+	return r.referenceOf(t, fixtures.PendingSignupOpenID)
+}
+
+// referenceOf is the signed reference of the pending sign-up id.
+func (r rig) referenceOf(t *testing.T, id int64) string {
+	t.Helper()
+	held := r.db.PendingSignup.GetX(t.Context(), id)
+	ref, err := r.links.PendingSignupReference(held)
 	require.NoError(t, err)
 	return ref
 }
@@ -60,4 +67,17 @@ func TestAReferenceThatNamesNothingOpenCompletesNothing(t *testing.T) {
 	_, err := r.pending.CompletePendingSignup(t.Context(), "forged", nil)
 
 	require.ErrorIs(t, err, users.ErrPendingSignupGone)
+}
+
+// An Invitation that admits nobody by the time of the answers, its only Workspace suspended since,
+// leaves nothing to complete.
+func TestAPendingSignupWhoseInvitationAdmitsNobodyIsGone(t *testing.T) {
+	r := newRig(t, 5)
+	ref := r.referenceOf(t, fixtures.PendingSignupInvitedToFrozenID)
+
+	_, err := r.pending.CompletePendingSignup(t.Context(), ref, []consentanswers.Answer{termsAccepted})
+
+	require.ErrorIs(t, err, users.ErrPendingSignupGone)
+	exists := r.db.User.Query().Where(user.Email(fixtures.PendingSignupInvitedToFrozenEmail)).ExistX(t.Context())
+	assert.False(t, exists)
 }

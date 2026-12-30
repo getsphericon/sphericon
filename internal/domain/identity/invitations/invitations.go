@@ -167,14 +167,25 @@ func (m *Module) PendingInvitations(ctx context.Context, s *ent.Scoped) ([]Works
 // Organization by who is no longer an Organization Owner. The module that accepts the Invitation
 // (users.InvitedAccounts.AcceptInvitationLink) looks it up here too.
 func (m *Module) PendingInvitation(ctx context.Context, token string) (*ent.Invitation, error) {
-	inv, err := m.unscoped.Invitation.Query().
-		Where(invitation.TokenHash(credentials.HashSecret(token)), PendingAt(m.now())).
+	return m.standing(ctx, m.unscoped, invitation.TokenHash(credentials.HashSecret(token)))
+}
+
+// StandingByID is PendingInvitation for the Invitation with id, found already, read through u (the
+// Unscoped of the transaction a step of its own runs in). ErrInvitationLinkNotFound when it is no
+// longer pending or admits nobody.
+func (m *Module) StandingByID(ctx context.Context, u *ent.Unscoped, id int64) (*ent.Invitation, error) {
+	return m.standing(ctx, u, invitation.ID(id))
+}
+
+func (m *Module) standing(ctx context.Context, u *ent.Unscoped, which predicate.Invitation) (*ent.Invitation, error) {
+	inv, err := u.Invitation.Query().
+		Where(which, PendingAt(m.now())).
 		WithPlaces().
 		Only(ctx)
 	if err != nil {
 		return nil, db.NotFoundAs(err, ErrInvitationLinkNotFound)
 	}
-	return inv, m.admitting(ctx, m.unscoped, inv)
+	return inv, m.admitting(ctx, u, inv)
 }
 
 // Admitting is the pending Invitation id as PendingInvitation answers it, for the mail that names

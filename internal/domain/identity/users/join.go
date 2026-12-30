@@ -6,6 +6,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/joindomain"
 	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/joindomains"
 	"github.com/getsphericon/sphericon/internal/domain/identity/joinlinks"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
@@ -18,18 +19,20 @@ import (
 )
 
 // Joining admits Users to Workspaces by verified domain or by link and checks whether a
-// provider Sign-in may create a User.
+// provider Sign-in may create a User. It also holds the owners a Pending sign-up asks whether the
+// Join link or the Invitation it began from still admits.
 type Joining struct {
-	bus     *events.Bus
-	members *memberships.Module
-	domains *joindomains.Module
-	links   *joinlinks.Module
-	signup  *signupswitch.Module
+	bus         *events.Bus
+	members     *memberships.Module
+	domains     *joindomains.Module
+	links       *joinlinks.Module
+	invitations *invitations.Module
+	signup      *signupswitch.Module
 }
 
 // NewJoining builds the Workspace joins and the provider Sign-in admission they can enable.
-func NewJoining(bus *events.Bus, members *memberships.Module, domains *joindomains.Module, links *joinlinks.Module, signup *signupswitch.Module) *Joining {
-	return &Joining{bus: bus, members: members, domains: domains, links: links, signup: signup}
+func NewJoining(bus *events.Bus, members *memberships.Module, domains *joindomains.Module, links *joinlinks.Module, invites *invitations.Module, signup *signupswitch.Module) *Joining {
+	return &Joining{bus: bus, members: members, domains: domains, links: links, invitations: invites, signup: signup}
 }
 
 // ApplyDomainJoinIn is the one place a Membership is created because an address was proven

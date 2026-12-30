@@ -1,5 +1,5 @@
 # Sign-in provider sign-ups held for the Sign-up items (ADR 0062): one long expired, which the
-# prune job deletes, and one still open, which it keeps.
+# prune job deletes, and two still open, which it keeps.
 - id: 1 # fixture: PendingSignupExpired
   provider: google
   subject: google-subject-of-a-gone-visitor
@@ -15,6 +15,17 @@
   email: deciding.visitor@gmail.com
   name: Deciding Visitor
   mailbox_proven: true
+  expires_at: '{{daysAhead 1}}'
+  created_at: '{{daysAgo 0}}'
+  updated_at: '{{daysAgo 0}}'
+# Still open, begun from an Invitation that admits nobody by now (InvitationFrozenInvitee).
+- id: 3 # fixture: PendingSignupInvitedToFrozen
+  provider: google
+  subject: google-subject-of-a-frozen-invitee
+  email: frozen.invitee@gmail.com
+  name: Frozen Invitee
+  mailbox_proven: true
+  invitation_id: 7321
   expires_at: '{{daysAhead 1}}'
   created_at: '{{daysAgo 0}}'
   updated_at: '{{daysAgo 0}}'

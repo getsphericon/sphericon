@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/pendingsignup"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
@@ -26,7 +25,7 @@ import (
 const PendingSignupTTL = 10 * time.Minute
 
 // ErrPendingSignupGone is a pending sign-up that can no longer be completed: expired, completed,
-// declined, or overtaken (its address or provider account taken, its Invitation no longer pending).
+// declined, or overtaken (its address or provider account taken, its Invitation admitting nobody).
 var ErrPendingSignupGone = validation.InvalidReference("users: the pending sign-up is gone", i18n.ErrorsSigninPendingGone)
 
 // HoldPending keeps what the provider proved as a pending sign-up instead of creating the User
@@ -118,7 +117,7 @@ func PendingSignupRefusal(err error) error {
 // identity, the Consent records of the answers and the Membership of the Invitation the flow began
 // from, publishing in the bus transaction tx is bound to. in.SurveyDue marks the User as owing the
 // Sign-up survey, unless an Invitation or a Join link admits them. ErrPendingSignupGone when the pending
-// sign-up is no longer open, its Invitation no longer pending, or its address or provider
+// sign-up is no longer open, its Invitation admits nobody any more, or its address or provider
 // account was taken meanwhile.
 func (a *InvitedAccounts) CompletePendingSignupIn(ctx context.Context, tx *ent.Client, in CompletePendingSignupInput) (CompletedSignup, error) {
 	id, consents, surveyDue, now := in.ID, in.Consents, in.SurveyDue, a.users.now()
@@ -132,7 +131,7 @@ func (a *InvitedAccounts) CompletePendingSignupIn(ctx context.Context, tx *ent.C
 	if err := tx.PendingSignup.DeleteOneID(p.ID).Exec(ctx); err != nil {
 		return CompletedSignup{}, err
 	}
-	inv, link, err := a.users.admissionsOf(ctx, tx, p, now)
+	inv, link, err := a.users.admissionsOf(ctx, tx, p)
 	if _, ok := errors.AsType[*SigninRefusedError](err); ok {
 		err = ErrPendingSignupGone
 	}
@@ -167,9 +166,9 @@ func (a *InvitedAccounts) CompletePendingSignupIn(ctx context.Context, tx *ent.C
 }
 
 // admissionsOf is the Invitation and the Join link the flow of the pending sign-up p began from,
-// as they stand in tx at now, nil for none; a *SigninRefusedError naming the one that admits nobody
+// as they stand in tx, nil for none; a *SigninRefusedError naming the one that admits nobody
 // any more.
-func (a *Module) admissionsOf(ctx context.Context, tx *ent.Client, p *ent.PendingSignup, now time.Time) (*ent.Invitation, *ent.JoinLink, error) {
+func (a *Module) admissionsOf(ctx context.Context, tx *ent.Client, p *ent.PendingSignup) (*ent.Invitation, *ent.JoinLink, error) {
 	if p.InvitationID == nil && p.JoinLinkID == nil {
 		return nil, nil, nil
 	}
@@ -179,11 +178,13 @@ func (a *Module) admissionsOf(ctx context.Context, tx *ent.Client, p *ent.Pendin
 	}
 	var inv *ent.Invitation
 	if p.InvitationID != nil {
-		inv, err = unscoped.Invitation.Query().
-			Where(invitation.ID(*p.InvitationID), invitations.PendingAt(now)).
-			Only(ctx)
+		// An Invitation accepted, expired or left admitting nobody meanwhile is refused too.
+		inv, err = a.Joining.invitations.StandingByID(ctx, unscoped, *p.InvitationID)
+		if errors.Is(err, invitations.ErrInvitationLinkNotFound) {
+			return nil, nil, &SigninRefusedError{Reason: signinreason.InvitationInvalid}
+		}
 		if err != nil {
-			return nil, nil, db.NotFoundAs(err, &SigninRefusedError{Reason: signinreason.InvitationInvalid})
+			return nil, nil, err
 		}
 	}
 	var link *ent.JoinLink
@@ -226,7 +227,7 @@ func (a *Module) ClaimSigninConfirmation(ctx context.Context, id int64) (Claimed
 		if err != nil {
 			return db.NotFoundAs(err, ErrPendingSignupGone)
 		}
-		inv, link, err := a.admissionsOf(ctx, tx, p, now)
+		inv, link, err := a.admissionsOf(ctx, tx, p)
 		if err != nil {
 			return err
 		}
