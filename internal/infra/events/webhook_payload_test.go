@@ -283,7 +283,7 @@ func TestWebhookPayloadNamesItsTypeAndIDs(t *testing.T) {
 		"id": "evt_1", "type": "contact.created", "occurredAt": "2026-03-01T12:00:00Z",
 		"workspaceId": "7", "subject": "person@example.com", "contactId": "1001",
 		"changeSource": {"kind": "api_token", "apiTokenId": "6001"},
-		"data": {"contactId": "1001", "email": "person@example.com", "source": "api"}
+		"data": {"contactId": "1001", "email": "person@example.com", "createdVia": "api"}
 	}`, string(body))
 }
 

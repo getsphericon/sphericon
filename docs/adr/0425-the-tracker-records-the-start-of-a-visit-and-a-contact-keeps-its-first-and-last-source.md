@@ -50,8 +50,8 @@ and sends no `page.view`: a site has to call it. UTM parameters are read only by
 ### The name
 
 - **Contact source becomes Created via** (`created_via`) in the glossary, the contracts and the console, and **Source**
-  means where a person came from. The contracts change in place; the column goes in two releases
-  ([[0368-a-removal-takes-two-releases]]).
+  means where a person came from. The contracts change in place. The column keeps its name, `source`: during an upgrade
+  and after a rollback two releases read it, and a rule of consent depends on it.
 
 ## Considered options
 

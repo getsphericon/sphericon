@@ -7644,10 +7644,10 @@ export const ContactCoreField = {
 /**
  * How the contact first came to exist
  */
-export type ContactExportSource = typeof ContactExportSource[keyof typeof ContactExportSource];
+export type ContactCreatedVia = typeof ContactCreatedVia[keyof typeof ContactCreatedVia];
 
 
-export const ContactExportSource = {
+export const ContactCreatedVia = {
   manual: 'manual',
   api: 'api',
   tracker: 'tracker',
@@ -7660,7 +7660,7 @@ export const ContactExportSource = {
 
 export interface ContactCreatedEventProperties {
   /** How the Contact first came to exist. */
-  source: ContactExportSource;
+  createdVia: ContactCreatedVia;
 }
 
 export type ContactCreatedHistoryEventAction = typeof ContactCreatedHistoryEventAction[keyof typeof ContactCreatedHistoryEventAction];
@@ -7708,7 +7708,7 @@ export const ContactCsvColumn = {
   subjectId: 'subjectId',
   email: 'email',
   phone: 'phone',
-  source: 'source',
+  createdVia: 'createdVia',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   customFields: 'customFields',
@@ -7846,7 +7846,7 @@ export interface ContactExportContact {
   /** Typed custom field values keyed by the field's machine key */
   customFields: JsonObject | null;
   /** The door the contact came through */
-  source: ContactExportSource;
+  createdVia: ContactCreatedVia;
   /** Creation timestamp */
   createdAt: Timestamp;
   /** Last update timestamp */
@@ -18704,7 +18704,7 @@ export interface SiteNewPeoplePoint {
 }
 
 /**
- * New people: Contacts created in the selected range, per step and by Contact source
+ * New people: Contacts created in the selected range, per step and by Created via
  */
 export interface SiteNewPeopleReport {
   /** Sign-ups within the range, excluding Contacts supplied by CSV imports and connected Data sources */

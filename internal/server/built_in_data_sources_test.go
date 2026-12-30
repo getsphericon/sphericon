@@ -92,7 +92,7 @@ func TestBuiltInDataSourcesWorkWithAnEmptyExternalCatalog(t *testing.T) {
 		WorkspaceID: workspace, ImportID: uploaded.ID,
 	})
 	require.NoError(t, err)
-	// test writes: run the mapped import and check its Contact source.
+	// test writes: run the mapped import and check what its Contact was created through.
 	_, err = owner.SiteContactImportsRun(ctx, siteapi.SiteContactImportsRunParams{
 		WorkspaceID: workspace, ImportID: uploaded.ID,
 	})

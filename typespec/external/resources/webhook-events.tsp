@@ -71,7 +71,7 @@ model ContactCreatedWebhookData {
   email: string;
 
   /** How the Contact first came to exist. */
-  source: ContactExportSource;
+  createdVia: ContactCreatedVia;
 }
 
 /** The data of `contact.erased` (ADR 0021): the person's keys, so the receiver erases its own copies */

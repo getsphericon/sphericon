@@ -95,7 +95,7 @@ type exported struct {
 func (e exported) column(header string, at int, cells []string) (csvimport.Column, bool) {
 	header = strings.TrimSpace(header)
 	switch header {
-	case string(contactsexport.ColumnSource), string(contactsexport.ColumnCreatedAt), string(contactsexport.ColumnUpdatedAt):
+	case string(contactsexport.ColumnCreatedVia), string(contactsexport.ColumnCreatedAt), string(contactsexport.ColumnUpdatedAt):
 		return csvimport.Column{Kind: csvimport.KindIgnore}, true
 	}
 	if key, ok := strings.CutPrefix(header, contactsexport.CustomFieldPrefix); ok {

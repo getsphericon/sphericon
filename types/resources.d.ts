@@ -222,6 +222,14 @@ export default interface Resources {
         "hint": "Every human click counts, so a link clicked twice by one person shows twice. Link scanners and other software are left out.",
         "url": "Link"
       },
+      "createdVia": {
+        "api": "API",
+        "dataSource": "Data source",
+        "eventSource": "Event source",
+        "import": "CSV import",
+        "manual": "Manual",
+        "tracker": "Tracker"
+      },
       "deliverability": {
         "bounceRate": "Bounce rate",
         "complaintCoverage": "Covered",
@@ -312,14 +320,6 @@ export default interface Resources {
         "texts": "Texts",
         "undelivered": "Undelivered",
         "undeliveredRate": "Undelivered rate"
-      },
-      "sources": {
-        "api": "API",
-        "dataSource": "Data source",
-        "eventSource": "Event source",
-        "import": "CSV import",
-        "manual": "Manual",
-        "tracker": "Tracker"
       },
       "subscribedPeople": {
         "chart": "{{channel}} subscriptions over time",
@@ -2222,6 +2222,7 @@ export default interface Resources {
         "city": "City",
         "country": "Country",
         "createdAt": "Created",
+        "createdVia": "Created via",
         "customFields": "Custom fields",
         "email": "Email",
         "emailChannel": "Email",
@@ -2230,7 +2231,6 @@ export default interface Resources {
         "locale": "Language",
         "phone": "Phone",
         "smsChannel": "SMS",
-        "source": "Source",
         "subjectId": "Subject ID",
         "tags": "Tags",
         "telegramChannel": "Telegram",
@@ -2796,17 +2796,7 @@ export default interface Resources {
       "by": "by",
       "clicked": "Clicked",
       "completed": "Completed",
-      "contactCreated": "Created via {{source}}",
-      "contactSources": {
-        "api": "API",
-        "data_source": "Data source",
-        "event_source": "Event source",
-        "import": "Import",
-        "instance": "Instance",
-        "manual": "Manual entry",
-        "onsite_form": "Onsite form",
-        "tracker": "Tracker"
-      },
+      "contactCreated": "Created via {{createdVia}}",
       "coreFields": {
         "avatar": "Photo",
         "birthday": "Birthday",
@@ -2816,6 +2806,16 @@ export default interface Resources {
         "lastName": "Last name",
         "locale": "Language",
         "timeZone": "Time zone"
+      },
+      "createdViaValues": {
+        "api": "API",
+        "data_source": "Data source",
+        "event_source": "Event source",
+        "import": "Import",
+        "instance": "Instance",
+        "manual": "Manual entry",
+        "onsite_form": "Onsite form",
+        "tracker": "Tracker"
       },
       "delayed": "Delayed",
       "dropped": "Dropped",

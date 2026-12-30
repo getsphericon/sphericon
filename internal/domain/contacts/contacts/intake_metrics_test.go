@@ -13,7 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/testhelper/metricstest"
-	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 )
 
 // contactWrites reads the counter of contact writes from a scrape taken now.
@@ -35,11 +35,11 @@ func TestContactWritesFromTheConsoleAreCountedUnderTheManualOrigin(t *testing.T)
 	ctx := t.Context()
 
 	// test writes: the Contact's creation and edit are the operations under test
-	created, err := m.Create(ctx, acme, contactsource.Manual, contacts.CreateInput{Email: new("manual-person@example.com")})
+	created, err := m.Create(ctx, acme, createdvia.Manual, contacts.CreateInput{Email: new("manual-person@example.com")})
 	require.NoError(t, err)
-	_, err = m.Update(ctx, acme, created.Contact.ID, contacts.UpdateInput{Origin: contactsource.Manual, Revision: &created.Contact.Revision, FirstName: patch.Set("Renamed")})
+	_, err = m.Update(ctx, acme, created.Contact.ID, contacts.UpdateInput{Origin: createdvia.Manual, Revision: &created.Contact.Revision, FirstName: patch.Set("Renamed")})
 	require.NoError(t, err)
-	_, err = m.Upsert(ctx, acme, contactsource.API, contacts.UpsertInput{Email: new("manual-person@example.com")})
+	_, err = m.Upsert(ctx, acme, createdvia.API, contacts.UpsertInput{Email: new("manual-person@example.com")})
 	require.NoError(t, err)
 
 	writes := contactWrites(t)
@@ -94,7 +94,7 @@ func TestAnEditThatIsRolledBackCountsNoContactWrite(t *testing.T) {
 
 	// test writes: the edit that fails after the Contact's row is written is the operation under test
 	_, err := m.Update(ctx, acme, fixtures.ContactAliceID, contacts.UpdateInput{
-		Origin: contactsource.Manual, Revision: new(testhelper.ContactRevisionIn(ctx, t, acme, fixtures.ContactAliceID)),
+		Origin: createdvia.Manual, Revision: new(testhelper.ContactRevisionIn(ctx, t, acme, fixtures.ContactAliceID)),
 		FirstName: patch.Set("Renamed"), Tags: patch.Set([]string{strings.Repeat("t", 1000)}),
 	})
 	require.ErrorContains(t, err, "name is too long")

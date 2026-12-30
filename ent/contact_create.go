@@ -20,7 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/ent/workspace"
-	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
@@ -253,9 +253,9 @@ func (_c *ContactCreate) SetNillableAvatar(v *string) *ContactCreate {
 	return _c
 }
 
-// SetSource sets the "source" field.
-func (_c *ContactCreate) SetSource(v contactsource.Source) *ContactCreate {
-	_c.mutation.SetSource(v)
+// SetCreatedVia sets the "created_via" field.
+func (_c *ContactCreate) SetCreatedVia(v createdvia.Via) *ContactCreate {
+	_c.mutation.SetCreatedVia(v)
 	return _c
 }
 
@@ -454,12 +454,12 @@ func (_c *ContactCreate) check() error {
 			return &ValidationError{Name: "revision", err: fmt.Errorf(`ent: validator failed for field "Contact.revision": %w`, err)}
 		}
 	}
-	if _, ok := _c.mutation.Source(); !ok {
-		return &ValidationError{Name: "source", err: errors.New(`ent: missing required field "Contact.source"`)}
+	if _, ok := _c.mutation.CreatedVia(); !ok {
+		return &ValidationError{Name: "created_via", err: errors.New(`ent: missing required field "Contact.created_via"`)}
 	}
-	if v, ok := _c.mutation.Source(); ok {
-		if err := contact.SourceValidator(v); err != nil {
-			return &ValidationError{Name: "source", err: fmt.Errorf(`ent: validator failed for field "Contact.source": %w`, err)}
+	if v, ok := _c.mutation.CreatedVia(); ok {
+		if err := contact.CreatedViaValidator(v); err != nil {
+			return &ValidationError{Name: "created_via", err: fmt.Errorf(`ent: validator failed for field "Contact.created_via": %w`, err)}
 		}
 	}
 	if len(_c.mutation.WorkspaceIDs()) == 0 {
@@ -557,9 +557,9 @@ func (_c *ContactCreate) createSpec() (*Contact, *sqlgraph.CreateSpec) {
 		_spec.SetField(contact.FieldAvatar, field.TypeString, value)
 		_node.Avatar = &value
 	}
-	if value, ok := _c.mutation.Source(); ok {
-		_spec.SetField(contact.FieldSource, field.TypeEnum, value)
-		_node.Source = value
+	if value, ok := _c.mutation.CreatedVia(); ok {
+		_spec.SetField(contact.FieldCreatedVia, field.TypeEnum, value)
+		_node.CreatedVia = value
 	}
 	if value, ok := _c.mutation.CustomFields(); ok {
 		_spec.SetField(contact.FieldCustomFields, field.TypeJSON, value)

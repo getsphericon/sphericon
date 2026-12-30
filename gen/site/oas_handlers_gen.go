@@ -2830,7 +2830,7 @@ func (s *Server) handleSiteAnalyticsEventsRequest(args [1]string, argsEscaped bo
 
 // handleSiteAnalyticsNewPeopleRequest handles SiteAnalytics_newPeople operation.
 //
-// New people report: Contacts created per step, split by Contact source.
+// New people report: Contacts created per step, split by Created via.
 //
 // GET /workspaces/{workspaceId}/analytics/new-people
 func (s *Server) handleSiteAnalyticsNewPeopleRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {

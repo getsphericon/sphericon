@@ -133,7 +133,7 @@ func TestSiteCustomerStreamResumes(t *testing.T) {
 				})
 				require.NoError(t, err)
 				doc := readSiteExport(t, exported)
-				assert.Equal(t, siteapi.ContactExportSource("data_source"), doc.Contact.Source)
+				assert.Equal(t, siteapi.ContactCreatedVia("data_source"), doc.Contact.CreatedVia)
 				consents, err := owner.SiteContactConsentsGet(ctx, siteapi.SiteContactConsentsGetParams{
 					WorkspaceID: workspace, ContactID: contacts.Items[0].ID,
 				})

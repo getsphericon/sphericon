@@ -4479,13 +4479,13 @@ export const ContactCoreField = zod.enum(['firstName', 'lastName', 'timeZone', '
 export type ContactCoreField = zod.input<typeof ContactCoreField>;
 export type ContactCoreFieldOutput = zod.output<typeof ContactCoreField>;
 
-export const ContactExportSource = zod.enum(['manual', 'api', 'tracker', 'import', 'instance', 'event_source', 'onsite_form', 'data_source']).describe('How the contact first came to exist');
+export const ContactCreatedVia = zod.enum(['manual', 'api', 'tracker', 'import', 'instance', 'event_source', 'onsite_form', 'data_source']).describe('How the contact first came to exist');
 
-export type ContactExportSource = zod.input<typeof ContactExportSource>;
-export type ContactExportSourceOutput = zod.output<typeof ContactExportSource>;
+export type ContactCreatedVia = zod.input<typeof ContactCreatedVia>;
+export type ContactCreatedViaOutput = zod.output<typeof ContactCreatedVia>;
 
 export const ContactCreatedEventProperties = zod.object({
-  "source": ContactExportSource.describe('How the Contact first came to exist.')
+  "createdVia": ContactCreatedVia.describe('How the Contact first came to exist.')
 });
 
 export type ContactCreatedEventProperties = zod.input<typeof ContactCreatedEventProperties>;
@@ -4501,7 +4501,7 @@ export const ContactCreatedHistoryEvent = zod.object({
 export type ContactCreatedHistoryEvent = zod.input<typeof ContactCreatedHistoryEvent>;
 export type ContactCreatedHistoryEventOutput = zod.output<typeof ContactCreatedHistoryEvent>;
 
-export const ContactCsvColumn = zod.enum(['firstName', 'lastName', 'timeZone', 'country', 'locale', 'birthday', 'city', 'avatar', 'subjectId', 'email', 'phone', 'source', 'createdAt', 'updatedAt', 'customFields', 'tags', 'emailChannel', 'smsChannel', 'telegramChannel', 'whatsappChannel']).describe('A choice of columns of the CSV export of contacts. A key or a core attribute is one column, under\nits own name. `customFields` is a column per custom field of the workspace, `customFields.<key>`,\nin the order of the keys. `tags` is one column holding the contact\'s tag names as one CSV record.\nA channel (`email`, `sms`, `telegram`) is six columns of its state as a broadcast meets it:\n`<channel>.state` (its `ChannelState`, with an empty cell for `none`), `<channel>.optedOutScopes` (one CSV record of the scopes opted out of:\n`everything`, `broadcasts`, `automation:<id>`), `<channel>.optedOutAt` (the latest of them),\n`<channel>.suppressionReason`, `<channel>.confirmation` (its provenance) and\n`<channel>.confirmedAt`. Times are RFC 3339 in UTC. The headers are the import\'s own, so an\nexport maps onto an import by itself.');
+export const ContactCsvColumn = zod.enum(['firstName', 'lastName', 'timeZone', 'country', 'locale', 'birthday', 'city', 'avatar', 'subjectId', 'email', 'phone', 'createdVia', 'createdAt', 'updatedAt', 'customFields', 'tags', 'emailChannel', 'smsChannel', 'telegramChannel', 'whatsappChannel']).describe('A choice of columns of the CSV export of contacts. A key or a core attribute is one column, under\nits own name. `customFields` is a column per custom field of the workspace, `customFields.<key>`,\nin the order of the keys. `tags` is one column holding the contact\'s tag names as one CSV record.\nA channel (`email`, `sms`, `telegram`) is six columns of its state as a broadcast meets it:\n`<channel>.state` (its `ChannelState`, with an empty cell for `none`), `<channel>.optedOutScopes` (one CSV record of the scopes opted out of:\n`everything`, `broadcasts`, `automation:<id>`), `<channel>.optedOutAt` (the latest of them),\n`<channel>.suppressionReason`, `<channel>.confirmation` (its provenance) and\n`<channel>.confirmedAt`. Times are RFC 3339 in UTC. The headers are the import\'s own, so an\nexport maps onto an import by itself.');
 
 export type ContactCsvColumn = zod.input<typeof ContactCsvColumn>;
 export type ContactCsvColumnOutput = zod.output<typeof ContactCsvColumn>;
@@ -4579,7 +4579,7 @@ export const ContactExportContact = zod.object({
   "city": zod.union([zod.string(),zod.null()]).describe('City'),
   "avatar": zod.union([zod.string(),zod.null()]).describe('https URL of the contact\'s photo'),
   "customFields": zod.union([JsonObject,zod.null()]).describe('Typed custom field values keyed by the field\'s machine key'),
-  "source": ContactExportSource.describe('The door the contact came through'),
+  "createdVia": ContactCreatedVia.describe('The door the contact came through'),
   "createdAt": Timestamp.describe('Creation timestamp'),
   "updatedAt": Timestamp.describe('Last update timestamp')
 }).describe('The contact itself');
@@ -11361,7 +11361,7 @@ export type SiteNewPeoplePointOutput = zod.output<typeof SiteNewPeoplePoint>;
 export const SiteNewPeopleReport = zod.object({
   "total": zod.int().describe('Sign-ups within the range, excluding Contacts supplied by CSV imports and connected Data sources'),
   "timeseries": zod.array(SiteNewPeoplePoint).describe('One point per step in the range, oldest first')
-}).describe('New people: Contacts created in the selected range, per step and by Contact source');
+}).describe('New people: Contacts created in the selected range, per step and by Created via');
 
 export type SiteNewPeopleReport = zod.input<typeof SiteNewPeopleReport>;
 export type SiteNewPeopleReportOutput = zod.output<typeof SiteNewPeopleReport>;
@@ -16390,7 +16390,7 @@ export const SiteAnalyticsEventsResponse = SiteAnalyticsEvents
 
 
 /**
- * New people report: Contacts created per step, split by Contact source
+ * New people report: Contacts created per step, split by Created via
  */
 export const SiteAnalyticsNewPeopleParams = zod.object({
   "workspaceId": EntityId

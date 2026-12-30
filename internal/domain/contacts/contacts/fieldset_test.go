@@ -13,7 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
-	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 )
 
@@ -86,7 +86,7 @@ func TestSettingADateFieldLiftsTheSendLockOfAnEarlierWrite(t *testing.T) {
 	ctx := t.Context()
 	email := "bob@example.com"
 	// test writes: the send-locked write of the date, as an Agent connection without mcp:send makes it
-	_, err := m.Upsert(events.SendLocked(ctx), acme, contactsource.API, contacts.UpsertInput{
+	_, err := m.Upsert(events.SendLocked(ctx), acme, createdvia.API, contacts.UpsertInput{
 		Email:        &email,
 		CustomFields: map[string]any{fixtures.CustomFieldAcmeTrialEndsAtKey: "2027-03-01"},
 	})
@@ -149,7 +149,7 @@ func TestAnEditOfCustomFieldsChangesTheNamedOnesAlone(t *testing.T) {
 	require.Equal(t, "youtube", before.CustomFields["signup_source"])
 
 	got, err := m.Update(ctx, acme, fixtures.ContactLiamID, contacts.UpdateInput{
-		Origin: contactsource.Manual,
+		Origin: createdvia.Manual,
 		CustomFieldEdits: map[string]any{
 			"plan": " team ", "signup_source": " ", "is_trial": nil,
 			"courses_completed": before.CustomFields["courses_completed"], "trial_ends_at": nil,
@@ -183,7 +183,7 @@ func TestAnEditOfCustomFieldsIsRefusedByTheCatalogue(t *testing.T) {
 		{"a text for a number", map[string]any{"courses_completed": "42"}, contacts.ErrCustomFieldType},
 		{"no date", map[string]any{"trial_ends_at": "tomorrow"}, contacts.ErrCustomFieldType},
 	} {
-		_, err := m.Update(ctx, acme, fixtures.ContactLiamID, contacts.UpdateInput{Origin: contactsource.Manual, CustomFieldEdits: tc.edits})
+		_, err := m.Update(ctx, acme, fixtures.ContactLiamID, contacts.UpdateInput{Origin: createdvia.Manual, CustomFieldEdits: tc.edits})
 		require.ErrorIs(t, err, tc.want, tc.name)
 	}
 

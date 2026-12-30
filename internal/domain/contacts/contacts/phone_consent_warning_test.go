@@ -13,7 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
-	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 )
 
 var smsEvidence = confirmations.Evidence{Wording: "I agree to texts", Source: "form", Brand: "Stark"}
@@ -23,7 +23,7 @@ var smsEvidence = confirmations.Evidence{Wording: "I agree to texts", Source: "f
 func replacePhone(t *testing.T, m *contacts.Intake, s *ent.Scoped, subject, number string, consent *confirmations.Evidence) []contacts.Warning {
 	t.Helper()
 	// test writes: the vouched write is the operation under test, and its warnings are what the tests read
-	out, err := m.UpsertBatch(t.Context(), s, contactsource.API, []contacts.IntakeInput{{
+	out, err := m.UpsertBatch(t.Context(), s, createdvia.API, []contacts.IntakeInput{{
 		SubjectID: new(subject), Phone: new(number), VouchedKeys: true, SMSConsent: consent,
 	}})
 	require.NoError(t, err)
@@ -90,7 +90,7 @@ func TestFillingAPhoneForTheFirstTimeDoesNotWarn(t *testing.T) {
 	env := testhelper.Setup(t)
 	_, acme := vouched(env)
 
-	out, err := testhelper.Module[*contacts.Intake](env).UpsertBatch(t.Context(), acme, contactsource.API, []contacts.IntakeInput{{
+	out, err := testhelper.Module[*contacts.Intake](env).UpsertBatch(t.Context(), acme, createdvia.API, []contacts.IntakeInput{{
 		SubjectID: new("vouch-5"), Phone: new("+14155572905"), VouchedKeys: true,
 	}})
 	require.NoError(t, err)
@@ -104,7 +104,7 @@ func TestReplacingAnEmailRaisesNoPhoneConsentWarning(t *testing.T) {
 	env := testhelper.Setup(t)
 	_, acme := vouched(env)
 
-	out, err := testhelper.Module[*contacts.Intake](env).UpsertBatch(t.Context(), acme, contactsource.API, []contacts.IntakeInput{{
+	out, err := testhelper.Module[*contacts.Intake](env).UpsertBatch(t.Context(), acme, createdvia.API, []contacts.IntakeInput{{
 		SubjectID: new("vouch-1"), Email: new("moved.vouch1@example.com"), VouchedKeys: true,
 	}})
 	require.NoError(t, err)
@@ -118,7 +118,7 @@ func TestAnUpsertInThatReplacesAConfirmedPhoneWarns(t *testing.T) {
 	env := testhelper.Setup(t)
 	m, acme := vouched(env)
 
-	res, err := m.Upsert(t.Context(), acme, contactsource.EventSource, contacts.UpsertInput{
+	res, err := m.Upsert(t.Context(), acme, createdvia.EventSource, contacts.UpsertInput{
 		SubjectID: new("vouch-1"), Phone: new("+14155572906"), VouchedKeys: true,
 	})
 	require.NoError(t, err)

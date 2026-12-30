@@ -27,7 +27,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
-	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 )
@@ -228,7 +228,7 @@ func (f submittedFilling) recordIn(ctx context.Context, s *ent.Scoped, content o
 		input.FirstName = patch.Set(firstName)
 		ev.Properties["firstName"] = firstName
 	}
-	res, err := m.contacts.UpsertIn(ctx, s, contactsource.OnsiteForm, input)
+	res, err := m.contacts.UpsertIn(ctx, s, createdvia.OnsiteForm, input)
 	if err != nil {
 		return err
 	}

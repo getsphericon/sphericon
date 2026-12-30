@@ -143,7 +143,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/capturedsurface"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
-	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
 	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
@@ -41354,13 +41354,13 @@ func (x *ContactScopedCreate) SetNillableAvatar(v *string) *ContactScopedCreate 
 
 const RoleOf_ContactScopedCreate_SetNillableAvatar = RoleStep
 
-// SetSource sets the "source" field.
-func (x *ContactScopedCreate) SetSource(v contactsource.Source) *ContactScopedCreate {
-	x.set = append(x.set, func(b *ContactCreate) { b.SetSource(v) })
+// SetCreatedVia sets the "created_via" field.
+func (x *ContactScopedCreate) SetCreatedVia(v createdvia.Via) *ContactScopedCreate {
+	x.set = append(x.set, func(b *ContactCreate) { b.SetCreatedVia(v) })
 	return x
 }
 
-const RoleOf_ContactScopedCreate_SetSource = RoleStep
+const RoleOf_ContactScopedCreate_SetCreatedVia = RoleStep
 
 // SetCustomFields sets the "custom_fields" field.
 func (x *ContactScopedCreate) SetCustomFields(v map[string]interface{}) *ContactScopedCreate {

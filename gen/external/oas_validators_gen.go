@@ -11826,6 +11826,29 @@ func (s *ContactConsent) Validate() error {
 	return nil
 }
 
+func (s ContactCreatedVia) Validate() error {
+	switch s {
+	case "manual":
+		return nil
+	case "api":
+		return nil
+	case "tracker":
+		return nil
+	case "import":
+		return nil
+	case "instance":
+		return nil
+	case "event_source":
+		return nil
+	case "onsite_form":
+		return nil
+	case "data_source":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s *ContactEngagementTrackingInput) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -11967,13 +11990,13 @@ func (s *ContactExportContact) Validate() error {
 		})
 	}
 	if err := func() error {
-		if err := s.Source.Validate(); err != nil {
+		if err := s.CreatedVia.Validate(); err != nil {
 			return err
 		}
 		return nil
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
-			Name:  "source",
+			Name:  "createdVia",
 			Error: err,
 		})
 	}
@@ -12392,29 +12415,6 @@ func (s *ContactExportOutboundMessage) Validate() error {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
-}
-
-func (s ContactExportSource) Validate() error {
-	switch s {
-	case "manual":
-		return nil
-	case "api":
-		return nil
-	case "tracker":
-		return nil
-	case "import":
-		return nil
-	case "instance":
-		return nil
-	case "event_source":
-		return nil
-	case "onsite_form":
-		return nil
-	case "data_source":
-		return nil
-	default:
-		return errors.Errorf("invalid value: %v", s)
-	}
 }
 
 func (s *ContactExportSuppression) Validate() error {

@@ -17,7 +17,7 @@ import (
 // set, the way a real event sets it.
 
 func (e *ContactCreated) WebhookSample(s events.Sample) events.DomainEvent {
-	*e = ContactCreated{WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Email: events.SampleEmail, Source: "api"}
+	*e = ContactCreated{WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Email: events.SampleEmail, CreatedVia: "api"}
 	return e
 }
 

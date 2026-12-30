@@ -24,7 +24,7 @@ model ContactTagEventProperties {
 
 model ContactCreatedEventProperties {
   /** How the Contact first came to exist. */
-  source: ContactExportSource;
+  createdVia: ContactCreatedVia;
 }
 
 enum ContactCoreField {

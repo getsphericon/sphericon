@@ -18,7 +18,7 @@ import { usePeriodComparison } from './analytics/periodChange.ts'
 import { Figure, FigureCard, ShareBars } from './FigureCard.tsx'
 
 // ContactsCard is the period's audience, which every Channel shares (ADR 0211): how many Contacts
-// the period added, against the previous period and over its days, then the same Contacts by source,
+// the period added, against the previous period and over its days, then the same Contacts by Created via,
 // the largest first. The number of all the Contacts, a snapshot with no previous period, is the
 // link to them. The card is absent until the first Contact.
 export function ContactsCard({

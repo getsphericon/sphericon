@@ -226,6 +226,14 @@
       "hint": "Cuenta cada clic de una persona, así que un enlace en el que alguien hace clic dos veces aparece dos veces. No se cuentan los escáneres de enlaces ni otro software.",
       "url": "Enlace"
     },
+    "createdVia": {
+      "api": "API",
+      "dataSource": "Fuente de datos",
+      "eventSource": "Fuente de eventos",
+      "import": "Importación CSV",
+      "manual": "Manual",
+      "tracker": "Rastreador"
+    },
     "deliverability": {
       "bounceRate": "Tasa de rebotes",
       "complaintCoverage": "Cobertura",
@@ -318,14 +326,6 @@
       "texts": "SMS",
       "undelivered": "No entregados",
       "undeliveredRate": "Tasa de no entrega"
-    },
-    "sources": {
-      "api": "API",
-      "dataSource": "Fuente de datos",
-      "eventSource": "Fuente de eventos",
-      "import": "Importación CSV",
-      "manual": "Manual",
-      "tracker": "Rastreador"
     },
     "subscribedPeople": {
       "chart": "Suscripciones de {{channel}} a lo largo del tiempo",
@@ -2364,6 +2364,7 @@
       "city": "Ciudad",
       "country": "País",
       "createdAt": "Creado",
+      "createdVia": "Creado mediante",
       "customFields": "Campos personalizados",
       "email": "Correo electrónico",
       "emailChannel": "Correo",
@@ -2372,7 +2373,6 @@
       "locale": "Idioma",
       "phone": "Teléfono",
       "smsChannel": "SMS",
-      "source": "Origen",
       "subjectId": "ID del sujeto",
       "tags": "Etiquetas",
       "telegramChannel": "Telegram",
@@ -2956,17 +2956,7 @@
     "by": "desde",
     "clicked": "Hizo clic en",
     "completed": "Completó",
-    "contactCreated": "Creado (origen: {{source}})",
-    "contactSources": {
-      "api": "API",
-      "data_source": "Fuente de datos",
-      "event_source": "Fuente de eventos",
-      "import": "Importación",
-      "instance": "Instancia",
-      "manual": "Entrada manual",
-      "onsite_form": "Formulario del sitio",
-      "tracker": "Rastreador"
-    },
+    "contactCreated": "Creado mediante: {{createdVia}}",
     "coreFields": {
       "avatar": "Foto",
       "birthday": "Cumpleaños",
@@ -2976,6 +2966,16 @@
       "lastName": "Apellido",
       "locale": "Idioma",
       "timeZone": "Zona horaria"
+    },
+    "createdViaValues": {
+      "api": "API",
+      "data_source": "Fuente de datos",
+      "event_source": "Fuente de eventos",
+      "import": "Importación",
+      "instance": "Instancia",
+      "manual": "Entrada manual",
+      "onsite_form": "Formulario del sitio",
+      "tracker": "Rastreador"
     },
     "delayed": "Se retrasó",
     "dropped": "Se descartó",

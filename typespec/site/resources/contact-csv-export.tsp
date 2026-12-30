@@ -24,7 +24,7 @@ enum ContactCsvColumn {
   subjectId,
   email,
   phone,
-  source,
+  createdVia,
   createdAt,
   updatedAt,
   customFields,

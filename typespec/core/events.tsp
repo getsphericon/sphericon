@@ -609,7 +609,7 @@ model OnsiteFormEventProperties {
 }
 
 model ContactCreatedEventProperties {
-  source: string;
+  createdVia: string;
 }
 
 model EmailDeliveryEventProperties {

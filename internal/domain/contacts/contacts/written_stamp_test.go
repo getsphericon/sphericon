@@ -11,7 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 )
 
 // stampOf is the transaction that wrote the Contact last.
@@ -25,7 +25,7 @@ type write func(ctx context.Context, env *testhelper.TestEnv, id int64) error
 
 func update(in contacts.UpdateInput) write {
 	return func(ctx context.Context, env *testhelper.TestEnv, id int64) error {
-		in.Origin = contactsource.Manual
+		in.Origin = createdvia.Manual
 		// test writes: the edit is the operation under test: every caller asserts what it does to the stamp
 		_, err := testhelper.Module[*contacts.Module](env).Update(ctx, env.DB.Scoped(fixtures.AcmeID), id, in)
 		return err

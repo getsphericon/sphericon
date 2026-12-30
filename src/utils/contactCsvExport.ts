@@ -21,7 +21,7 @@ export const csvExportGroups: {
       ContactCsvColumn.birthday,
       ContactCsvColumn.city,
       ContactCsvColumn.avatar,
-      ContactCsvColumn.source,
+      ContactCsvColumn.createdVia,
       ContactCsvColumn.createdAt,
       ContactCsvColumn.updatedAt,
     ],

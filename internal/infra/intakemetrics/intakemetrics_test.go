@@ -7,7 +7,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
 	"github.com/getsphericon/sphericon/internal/testhelper/metricstest"
-	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 )
 
 // Every combination of labels reports 0 from the start, so an idle Instance shows its series
@@ -26,7 +26,7 @@ func TestEverySeriesStartsAtZero(t *testing.T) {
 		}
 	}
 	for _, op := range intakemetrics.Ops.Members() {
-		for _, origin := range contactsource.Sources.Members() {
+		for _, origin := range createdvia.Vias.Members() {
 			labels := map[string]string{"op": string(op), "origin": string(origin)}
 			assert.Zero(t, value("contacts_writes_total", labels), "contact writes %v", labels)
 		}

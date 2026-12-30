@@ -21,7 +21,7 @@ var sendingWebhookData = webhookDataTable("sendingevents", []string{
 	`"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"`,
 })
 
-// ContactCreatedWebhookData stays by hand: it omits an empty source, which the contract requires.
+// ContactCreatedWebhookData stays by hand: it omits an empty createdVia, which the contract requires.
 var contactWebhookData = webhookDataTable("contactevents", []string{
 	"CarriedSourceWebhookData", "ConsentSupersededWebhookData", "ContactErasedWebhookData", "ContactTagWebhookData",
 	"EmailConfirmedWebhookData", "EmailResubscribedWebhookData", "EmailUnsubscribedWebhookData",

@@ -19,7 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/vocabulary/analyticsremovalkind"
-	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/warehousefeedstate"
 )
 
@@ -95,7 +95,7 @@ func TestSiteWarehouseFeedReplacesTheRowOfAChangedContact(t *testing.T) {
 
 	// test writes: the edit the feed must follow is the subject
 	_, err := testhelper.Module[*contacts.Module](d.env).Update(t.Context(), d.scope(), fixtures.ContactErasableID, contacts.UpdateInput{
-		Origin: contactsource.Manual, LastName: patch.Set("Okafor"), CustomFields: patch.Set(map[string]any{"plan": "silver"}),
+		Origin: createdvia.Manual, LastName: patch.Set("Okafor"), CustomFields: patch.Set(map[string]any{"plan": "silver"}),
 	})
 	require.NoError(t, err)
 	// test writes: the Tag given while the feed runs is the subject

@@ -53447,10 +53447,10 @@
       },
       "ContactCreatedEventProperties": {
         "type": "object",
-        "required": ["source"],
+        "required": ["createdVia"],
         "properties": {
-          "source": {
-            "$ref": "#/components/schemas/ContactExportSource",
+          "createdVia": {
+            "$ref": "#/components/schemas/ContactCreatedVia",
             "description": "How the Contact first came to exist."
           }
         }
@@ -53487,7 +53487,7 @@
           "identity": "linked",
           "erasure": "anonymize",
           "anonymousProperties": [],
-          "filterKeys": ["source"],
+          "filterKeys": ["createdVia"],
           "uses": {
             "history": true,
             "count": true,
@@ -53501,9 +53501,23 @@
           }
         }
       },
+      "ContactCreatedVia": {
+        "type": "string",
+        "enum": [
+          "manual",
+          "api",
+          "tracker",
+          "import",
+          "instance",
+          "event_source",
+          "onsite_form",
+          "data_source"
+        ],
+        "description": "How the contact first came to exist"
+      },
       "ContactCreatedWebhookData": {
         "type": "object",
-        "required": ["contactId", "email", "source"],
+        "required": ["contactId", "email", "createdVia"],
         "properties": {
           "contactId": {
             "$ref": "#/components/schemas/EntityId"
@@ -53512,8 +53526,8 @@
             "type": "string",
             "description": "The Contact's email address"
           },
-          "source": {
-            "$ref": "#/components/schemas/ContactExportSource",
+          "createdVia": {
+            "$ref": "#/components/schemas/ContactCreatedVia",
             "description": "How the Contact first came to exist."
           }
         },
@@ -53922,7 +53936,7 @@
           "city",
           "avatar",
           "customFields",
-          "source",
+          "createdVia",
           "createdAt",
           "updatedAt"
         ],
@@ -54074,8 +54088,8 @@
             "description": "Typed custom field values keyed by the field's machine key",
             "x-untrusted": true
           },
-          "source": {
-            "$ref": "#/components/schemas/ContactExportSource",
+          "createdVia": {
+            "$ref": "#/components/schemas/ContactCreatedVia",
             "description": "The door the contact came through"
           },
           "createdAt": {
@@ -54191,7 +54205,7 @@
               "customFields": {
                 "plan": "pro"
               },
-              "source": "api",
+              "createdVia": "api",
               "createdAt": "2026-03-01T10:00:00Z",
               "updatedAt": "2026-03-14T09:30:00Z"
             },
@@ -54662,20 +54676,6 @@
           }
         },
         "description": "Delivery metadata of one outbound message; the rendered message is not included"
-      },
-      "ContactExportSource": {
-        "type": "string",
-        "enum": [
-          "manual",
-          "api",
-          "tracker",
-          "import",
-          "instance",
-          "event_source",
-          "onsite_form",
-          "data_source"
-        ],
-        "description": "How the contact first came to exist"
       },
       "ContactExportSuppression": {
         "type": "object",

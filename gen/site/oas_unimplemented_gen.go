@@ -134,7 +134,7 @@ func (UnimplementedHandler) SiteAnalyticsEvents(ctx context.Context, params Site
 
 // SiteAnalyticsNewPeople implements SiteAnalytics_newPeople operation.
 //
-// New people report: Contacts created per step, split by Contact source.
+// New people report: Contacts created per step, split by Created via.
 //
 // GET /workspaces/{workspaceId}/analytics/new-people
 func (UnimplementedHandler) SiteAnalyticsNewPeople(ctx context.Context, params SiteAnalyticsNewPeopleParams) (r *SiteNewPeopleReport, _ error) {

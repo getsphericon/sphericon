@@ -18,7 +18,7 @@ import { Route as newPeopleRoute } from '../../../routes/workspaces/$workspaceId
 import { useNewPeopleSeries } from './newPeopleSeries.ts'
 import { ReportBoundary } from './ReportBoundary.tsx'
 
-// NewPeoplePage is the New people report: the Contacts created over the period, by Contact source.
+// NewPeoplePage is the New people report: the Contacts created over the period, by Created via.
 export function NewPeoplePage() {
   const tabs = usePeopleReportTabs()
   return (

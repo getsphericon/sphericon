@@ -33,7 +33,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/businesseventprocessing"
-	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 )
 
@@ -302,7 +302,7 @@ func (m *Module) recordings(ctx context.Context, s *ent.Scoped, inputs []Input) 
 // claimContact creates the Contact of claim. A request that created the same person first wins the
 // key, and the Event is that Contact's, with nothing of the claim written or named as left out.
 func (m *Module) claimContact(ctx context.Context, ts *ent.Scoped, keys contacts.AliasKeys, claim contacts.UpsertInput) (BusinessPerson, error) {
-	result, err := m.contacts.UpsertIn(ctx, ts, contactsource.DataSource, claim)
+	result, err := m.contacts.UpsertIn(ctx, ts, createdvia.DataSource, claim)
 	switch {
 	case err == nil:
 		return BusinessPerson{ContactID: result.Contact.ID, LeftOut: leftOutOf(result)}, nil

@@ -30266,13 +30266,13 @@ func (s *ContactCreatedEventProperties) Encode(e *jx.Encoder) {
 // encodeFields encodes fields.
 func (s *ContactCreatedEventProperties) encodeFields(e *jx.Encoder) {
 	{
-		e.FieldStart("source")
-		s.Source.Encode(e)
+		e.FieldStart("createdVia")
+		s.CreatedVia.Encode(e)
 	}
 }
 
 var jsonFieldsNameOfContactCreatedEventProperties = [1]string{
-	0: "source",
+	0: "createdVia",
 }
 
 // Decode decodes ContactCreatedEventProperties from json.
@@ -30284,15 +30284,15 @@ func (s *ContactCreatedEventProperties) Decode(d *jx.Decoder) error {
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
-		case "source":
+		case "createdVia":
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
-				if err := s.Source.Decode(d); err != nil {
+				if err := s.CreatedVia.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"source\"")
+				return errors.Wrap(err, "decode field \"createdVia\"")
 			}
 		default:
 			return d.Skip()
@@ -30530,6 +30530,58 @@ func (s *ContactCreatedHistoryEventAction) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes ContactCreatedVia as json.
+func (s ContactCreatedVia) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes ContactCreatedVia from json.
+func (s *ContactCreatedVia) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ContactCreatedVia to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch ContactCreatedVia(v) {
+	case ContactCreatedViaManual:
+		*s = ContactCreatedViaManual
+	case ContactCreatedViaAPI:
+		*s = ContactCreatedViaAPI
+	case ContactCreatedViaTracker:
+		*s = ContactCreatedViaTracker
+	case ContactCreatedViaImport:
+		*s = ContactCreatedViaImport
+	case ContactCreatedViaInstance:
+		*s = ContactCreatedViaInstance
+	case ContactCreatedViaEventSource:
+		*s = ContactCreatedViaEventSource
+	case ContactCreatedViaOnsiteForm:
+		*s = ContactCreatedViaOnsiteForm
+	case ContactCreatedViaDataSource:
+		*s = ContactCreatedViaDataSource
+	default:
+		*s = ContactCreatedVia(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s ContactCreatedVia) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ContactCreatedVia) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes ContactCsvColumn as json.
 func (s ContactCsvColumn) Encode(e *jx.Encoder) {
 	e.Str(string(s))
@@ -30568,8 +30620,8 @@ func (s *ContactCsvColumn) Decode(d *jx.Decoder) error {
 		*s = ContactCsvColumnEmail
 	case ContactCsvColumnPhone:
 		*s = ContactCsvColumnPhone
-	case ContactCsvColumnSource:
-		*s = ContactCsvColumnSource
+	case ContactCsvColumnCreatedVia:
+		*s = ContactCsvColumnCreatedVia
 	case ContactCsvColumnCreatedAt:
 		*s = ContactCsvColumnCreatedAt
 	case ContactCsvColumnUpdatedAt:
@@ -31376,8 +31428,8 @@ func (s *ContactExportContact) encodeFields(e *jx.Encoder) {
 		s.CustomFields.Encode(e)
 	}
 	{
-		e.FieldStart("source")
-		s.Source.Encode(e)
+		e.FieldStart("createdVia")
+		s.CreatedVia.Encode(e)
 	}
 	{
 		e.FieldStart("createdAt")
@@ -31403,7 +31455,7 @@ var jsonFieldsNameOfContactExportContact = [16]string{
 	10: "city",
 	11: "avatar",
 	12: "customFields",
-	13: "source",
+	13: "createdVia",
 	14: "createdAt",
 	15: "updatedAt",
 }
@@ -31547,15 +31599,15 @@ func (s *ContactExportContact) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"customFields\"")
 			}
-		case "source":
+		case "createdVia":
 			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
-				if err := s.Source.Decode(d); err != nil {
+				if err := s.CreatedVia.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"source\"")
+				return errors.Wrap(err, "decode field \"createdVia\"")
 			}
 		case "createdAt":
 			requiredBitSet[1] |= 1 << 6
@@ -32834,58 +32886,6 @@ func (s *ContactExportOutboundMessage) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *ContactExportOutboundMessage) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes ContactExportSource as json.
-func (s ContactExportSource) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes ContactExportSource from json.
-func (s *ContactExportSource) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode ContactExportSource to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch ContactExportSource(v) {
-	case ContactExportSourceManual:
-		*s = ContactExportSourceManual
-	case ContactExportSourceAPI:
-		*s = ContactExportSourceAPI
-	case ContactExportSourceTracker:
-		*s = ContactExportSourceTracker
-	case ContactExportSourceImport:
-		*s = ContactExportSourceImport
-	case ContactExportSourceInstance:
-		*s = ContactExportSourceInstance
-	case ContactExportSourceEventSource:
-		*s = ContactExportSourceEventSource
-	case ContactExportSourceOnsiteForm:
-		*s = ContactExportSourceOnsiteForm
-	case ContactExportSourceDataSource:
-		*s = ContactExportSourceDataSource
-	default:
-		*s = ContactExportSource(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s ContactExportSource) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *ContactExportSource) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

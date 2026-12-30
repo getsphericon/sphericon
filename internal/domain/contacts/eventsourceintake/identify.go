@@ -15,13 +15,13 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/batch"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/trackingintake"
-	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 )
 
 // identify creates or fills the Contact its alias keys name (ADR 0236): the `userId` as the Subject
 // ID, `traits.email` and `traits.phone`. It is a claim (ADR 0171) unless the Event source is declared
 // server-only (ADR 0236): a Contact that exists then gains no alias key and only the attributes and
-// Custom fields it has no value of, while one it creates has everything and the Contact source
+// Custom fields it has no value of, while one it creates has everything and is created via
 // `event_source`. Through a server-only Event source it is proven, as the external API's upsert is:
 // it overwrites core attributes, replaces the email and phone of the Contact its userId finds (ADR
 // 0265) and hands over no Binding. A trait of a Custom field the Workspace has not defined declares
@@ -82,7 +82,7 @@ func (u *Messages) identify(ctx context.Context, s *ent.Scoped, in Input) (Resul
 			trackingintake.Duplicate(ctx)
 			return nil
 		}
-		res, err := u.contacts.UpsertIn(ctx, ts, contactsource.EventSource, asserted)
+		res, err := u.contacts.UpsertIn(ctx, ts, createdvia.EventSource, asserted)
 		if err != nil {
 			return err
 		}

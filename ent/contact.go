@@ -13,7 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/workspace"
-	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
@@ -56,8 +56,8 @@ type Contact struct {
 	City *string `json:"city,omitempty"`
 	// Avatar holds the value of the "avatar" field.
 	Avatar *string `json:"avatar,omitempty"`
-	// Source holds the value of the "source" field.
-	Source contactsource.Source `json:"source,omitempty"`
+	// CreatedVia holds the value of the "created_via" field.
+	CreatedVia createdvia.Via `json:"created_via,omitempty"`
 	// CustomFields holds the value of the "custom_fields" field.
 	CustomFields map[string]interface{} `json:"custom_fields,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -196,7 +196,7 @@ func (*Contact) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case contact.FieldID, contact.FieldWrittenXid, contact.FieldWorkspaceID, contact.FieldRevision, contact.FieldUserID:
 			values[i] = new(sql.NullInt64)
-		case contact.FieldSubjectID, contact.FieldEmail, contact.FieldPhone, contact.FieldFirstName, contact.FieldLastName, contact.FieldTimeZone, contact.FieldCountry, contact.FieldLocale, contact.FieldCity, contact.FieldAvatar, contact.FieldSource:
+		case contact.FieldSubjectID, contact.FieldEmail, contact.FieldPhone, contact.FieldFirstName, contact.FieldLastName, contact.FieldTimeZone, contact.FieldCountry, contact.FieldLocale, contact.FieldCity, contact.FieldAvatar, contact.FieldCreatedVia:
 			values[i] = new(sql.NullString)
 		case contact.FieldCreatedAt, contact.FieldUpdatedAt, contact.FieldBirthday:
 			values[i] = new(sql.NullTime)
@@ -335,11 +335,11 @@ func (_m *Contact) assignValues(columns []string, values []any) error {
 				_m.Avatar = new(string)
 				*_m.Avatar = value.String
 			}
-		case contact.FieldSource:
+		case contact.FieldCreatedVia:
 			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field source", values[i])
+				return fmt.Errorf("unexpected type %T for field created_via", values[i])
 			} else if value.Valid {
-				_m.Source = contactsource.Source(value.String)
+				_m.CreatedVia = createdvia.Via(value.String)
 			}
 		case contact.FieldCustomFields:
 			if value, ok := values[i].(*[]byte); !ok {
@@ -510,8 +510,8 @@ func (_m *Contact) String() string {
 		builder.WriteString(*v)
 	}
 	builder.WriteString(", ")
-	builder.WriteString("source=")
-	builder.WriteString(fmt.Sprintf("%v", _m.Source))
+	builder.WriteString("created_via=")
+	builder.WriteString(fmt.Sprintf("%v", _m.CreatedVia))
 	builder.WriteString(", ")
 	builder.WriteString("custom_fields=")
 	builder.WriteString(fmt.Sprintf("%v", _m.CustomFields))

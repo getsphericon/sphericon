@@ -9,7 +9,7 @@ import (
 )
 
 // A CSV import brings its Contacts in as history (ADR 0138): they exist with the file's Tags and the
-// Tag for every row, their source is `import`, and an Automation on contact.created sends them
+// Tag for every row, they are created via `import`, and an Automation on contact.created sends them
 // nothing, while a Contact the API creates afterwards gets its welcome.
 func TestACSVImportBringsContactsInAndStartsNothing(t *testing.T) {
 	t.Parallel()

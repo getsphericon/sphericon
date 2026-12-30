@@ -108,7 +108,7 @@ export const systemEventCatalogue = {
     "erasure": "anonymize",
     "anonymousProperties": [],
     "filterKeys": [
-      "source"
+      "createdVia"
     ],
     "uses": {
       "history": true,
@@ -122,7 +122,7 @@ export const systemEventCatalogue = {
       "result": true
     },
     "filterKinds": {
-      "source": "string"
+      "createdVia": "string"
     }
   },
   "contact.erased": {

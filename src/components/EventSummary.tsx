@@ -115,16 +115,16 @@ function EmailOrLabel({ prefix, ...row }: Row & { prefix: string }) {
 
 function EventLabel({ event }: { event: SiteEventResource }) {
   const { t } = useTranslation()
-  const source =
-    event.system?.action === SystemEventAction.contactcreated && event.system.properties?.source
-  if (!source) {
+  const createdVia =
+    event.system?.action === SystemEventAction.contactcreated && event.system.properties?.createdVia
+  if (!createdVia) {
     return <EventActionName action={event.action} />
   }
   return (
     <ActionName
       action={event.action}
       label={t(($) => $.eventRows.contactCreated, {
-        source: t(($) => $.eventRows.contactSources[source]),
+        createdVia: t(($) => $.eventRows.createdViaValues[createdVia]),
       })}
     />
   )

@@ -77,7 +77,7 @@ import (
 	channels "github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	closedset "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 	conditiontree "github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
-	contactsource "github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	createdvia "github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 	customerimportmode "github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
 	customfieldtype "github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 	datetrigger "github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
@@ -2816,6 +2816,30 @@ func (c *ConverterImpl) ContactCreated(source *ent.Contact) external.ContactReso
 	}
 	return externalapiContactResourceHeaders
 }
+func (c *ConverterImpl) ContactCreatedViaToResource(source createdvia.Via) external.ContactCreatedVia {
+	var externalapiContactCreatedVia external.ContactCreatedVia
+	switch source {
+	case createdvia.API:
+		externalapiContactCreatedVia = external.ContactCreatedViaAPI
+	case createdvia.DataSource:
+		externalapiContactCreatedVia = external.ContactCreatedViaDataSource
+	case createdvia.EventSource:
+		externalapiContactCreatedVia = external.ContactCreatedViaEventSource
+	case createdvia.Import:
+		externalapiContactCreatedVia = external.ContactCreatedViaImport
+	case createdvia.Instance:
+		externalapiContactCreatedVia = external.ContactCreatedViaInstance
+	case createdvia.Manual:
+		externalapiContactCreatedVia = external.ContactCreatedViaManual
+	case createdvia.OnsiteForm:
+		externalapiContactCreatedVia = external.ContactCreatedViaOnsiteForm
+	case createdvia.Tracker:
+		externalapiContactCreatedVia = external.ContactCreatedViaTracker
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiContactCreatedVia
+}
 func (c *ConverterImpl) ContactETagged(source *ent.Contact) external.ContactsGetOKHeaders {
 	var externalapiContactsGetOKHeaders external.ContactsGetOKHeaders
 	if source != nil {
@@ -2823,30 +2847,6 @@ func (c *ConverterImpl) ContactETagged(source *ent.Contact) external.ContactsGet
 		externalapiContactsGetOKHeaders.Response = c.entContactToExternalapiContactResource((*source))
 	}
 	return externalapiContactsGetOKHeaders
-}
-func (c *ConverterImpl) ContactExportSourceToResource(source contactsource.Source) external.ContactExportSource {
-	var externalapiContactExportSource external.ContactExportSource
-	switch source {
-	case contactsource.API:
-		externalapiContactExportSource = external.ContactExportSourceAPI
-	case contactsource.DataSource:
-		externalapiContactExportSource = external.ContactExportSourceDataSource
-	case contactsource.EventSource:
-		externalapiContactExportSource = external.ContactExportSourceEventSource
-	case contactsource.Import:
-		externalapiContactExportSource = external.ContactExportSourceImport
-	case contactsource.Instance:
-		externalapiContactExportSource = external.ContactExportSourceInstance
-	case contactsource.Manual:
-		externalapiContactExportSource = external.ContactExportSourceManual
-	case contactsource.OnsiteForm:
-		externalapiContactExportSource = external.ContactExportSourceOnsiteForm
-	case contactsource.Tracker:
-		externalapiContactExportSource = external.ContactExportSourceTracker
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return externalapiContactExportSource
 }
 func (c *ConverterImpl) ContactLookupToResource(source contacts.Found) external.LookupContactResult {
 	var externalapiLookupContactResult external.LookupContactResult
@@ -2883,7 +2883,7 @@ func (c *ConverterImpl) ContactToExport(source *ent.Contact) external.ContactExp
 		externalapiContactExportContact.City = external.NewNilStringFromPtr((*source).City)
 		externalapiContactExportContact.Avatar = external.NewNilStringFromPtr((*source).Avatar)
 		externalapiContactExportContact.CustomFields = jsonObject((*source).CustomFields)
-		externalapiContactExportContact.Source = c.ContactExportSourceToResource((*source).Source)
+		externalapiContactExportContact.CreatedVia = c.ContactCreatedViaToResource((*source).CreatedVia)
 		externalapiContactExportContact.CreatedAt = timestamp((*source).CreatedAt)
 		externalapiContactExportContact.UpdatedAt = timestamp((*source).UpdatedAt)
 	}

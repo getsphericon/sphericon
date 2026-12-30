@@ -27,7 +27,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
-	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -351,7 +351,7 @@ func TestAnAmbiguousDateColumnBlocksTheRunUntilAFormatIsChosen(t *testing.T) {
 	assert.Equal(t, time.Date(1990, 3, 4, 0, 0, 0, 0, time.UTC), lo.FromPtr(ann.Birthday))
 }
 
-// The run writes the rows as the Member who ran it: a new Contact has the source `import`, its Tags
+// The run writes the rows as the Member who ran it: a new Contact is created via `import`, has its Tags
 // and the Tag for every row; a blank cell leaves an existing Contact's value; the whole job is one
 // contact.import Audit entry.
 func TestAContactImportWritesItsRows(t *testing.T) {
@@ -371,7 +371,7 @@ func TestAContactImportWritesItsRows(t *testing.T) {
 	assert.Equal(t, siteapi.ContactImportProgressStateDone, done.ProgressState)
 	assert.Equal(t, siteapi.ContactImportCounts{Processed: 2, Created: 1, Updated: 1}, done.Counts)
 	require.NotNil(t, fresh)
-	assert.Equal(t, contactsource.Import, fresh.Source)
+	assert.Equal(t, createdvia.Import, fresh.CreatedVia)
 	assert.ElementsMatch(t, []string{"vip", "newsletter", "From Mailchimp"}, lo.Map(fresh.Edges.Tags, func(tg *ent.Tag, _ int) string { return tg.Name }))
 	assert.Equal(t, "Alice", lo.FromPtr(alice.FirstName), "a blank cell changes nothing")
 	assert.Equal(t, "Jones", lo.FromPtr(alice.LastName))

@@ -20,7 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
-	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
@@ -56,7 +56,7 @@ func TestAnEmailChangeCarriesTheOldAddressUnsubscribesToTheNewOne(t *testing.T) 
 	id := int64(fixtures.ContactFollowedEmailID)
 	welcome := sendingsource.Automation(fixtures.AutomationStarkRenewalsID)
 
-	_, err := m.Update(ctx, s, id, contacts.UpdateInput{Origin: contactsource.Manual, Revision: new(testhelper.ContactRevisionIn(ctx, t, s, id)),
+	_, err := m.Update(ctx, s, id, contacts.UpdateInput{Origin: createdvia.Manual, Revision: new(testhelper.ContactRevisionIn(ctx, t, s, id)),
 		Email: patch.Set("new@followed.example.com")})
 	require.NoError(t, err)
 
@@ -96,7 +96,7 @@ func TestAPhoneChangeCarriesTheSMSUnsubscribe(t *testing.T) {
 	ctx := t.Context()
 	id := int64(fixtures.ContactFollowedPhoneID)
 
-	_, err := m.Update(ctx, s, id, contacts.UpdateInput{Origin: contactsource.Manual, Revision: new(testhelper.ContactRevisionIn(ctx, t, s, id)),
+	_, err := m.Update(ctx, s, id, contacts.UpdateInput{Origin: createdvia.Manual, Revision: new(testhelper.ContactRevisionIn(ctx, t, s, id)),
 		Phone: patch.Set("+14155572791")})
 	require.NoError(t, err)
 
@@ -119,7 +119,7 @@ func TestANewDestinationThatOptedOutAlreadyKeepsASingleUnsubscribe(t *testing.T)
 	ctx := t.Context()
 	id := int64(fixtures.ContactFollowedTwiceID)
 
-	_, err := m.Update(ctx, s, id, contacts.UpdateInput{Origin: contactsource.Manual, Revision: new(testhelper.ContactRevisionIn(ctx, t, s, id)),
+	_, err := m.Update(ctx, s, id, contacts.UpdateInput{Origin: createdvia.Manual, Revision: new(testhelper.ContactRevisionIn(ctx, t, s, id)),
 		Email: patch.Set(fixtures.UnsubscribeFollowedTwiceBDestination)})
 	require.NoError(t, err)
 
@@ -135,10 +135,10 @@ func TestFillingOrClearingAnAliasKeyCarriesNothing(t *testing.T) {
 	id := int64(fixtures.ContactFollowedOnlyID)
 
 	// Filling a phone the Contact lacked, and clearing the email.
-	_, err := m.Update(ctx, s, id, contacts.UpdateInput{Origin: contactsource.Manual, Revision: new(testhelper.ContactRevisionIn(ctx, t, s, id)),
+	_, err := m.Update(ctx, s, id, contacts.UpdateInput{Origin: createdvia.Manual, Revision: new(testhelper.ContactRevisionIn(ctx, t, s, id)),
 		Phone: patch.Set("+14155572792"), Email: patch.Clear[string]()})
 	require.NoError(t, err)
-	_, err = m.Update(ctx, s, id, contacts.UpdateInput{Origin: contactsource.Manual, Revision: new(testhelper.ContactRevisionIn(ctx, t, s, id)),
+	_, err = m.Update(ctx, s, id, contacts.UpdateInput{Origin: createdvia.Manual, Revision: new(testhelper.ContactRevisionIn(ctx, t, s, id)),
 		Email: patch.Set("filled@nothing.example.com")})
 	require.NoError(t, err)
 
@@ -164,7 +164,7 @@ func TestAnEmailChangeCarriesATopicOptOutToTheNewAddress(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	_, err = m.Update(ctx, s, id, contacts.UpdateInput{Origin: contactsource.Manual, Revision: new(testhelper.ContactRevisionIn(ctx, t, s, id)),
+	_, err = m.Update(ctx, s, id, contacts.UpdateInput{Origin: createdvia.Manual, Revision: new(testhelper.ContactRevisionIn(ctx, t, s, id)),
 		Email: patch.Set("alice.new@example.com")})
 	require.NoError(t, err)
 

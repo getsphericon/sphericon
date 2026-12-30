@@ -10,22 +10,22 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/visitoridentification"
-	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 )
 
-func TestAContactCreatedByIdentifyCarriesTheTrackerSource(t *testing.T) {
+func TestAContactCreatedByIdentifyIsCreatedViaTheTracker(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	err := testhelper.Module[*visitoridentification.UseCase](env).Identify(ctx, env.DB.Scoped(fixtures.AcmeID), visitoridentification.Input{VisitorID: "dev-source", Email: new("source-tracker@example.com")})
+	err := testhelper.Module[*visitoridentification.UseCase](env).Identify(ctx, env.DB.Scoped(fixtures.AcmeID), visitoridentification.Input{VisitorID: "dev-via", Email: new("via-tracker@example.com")})
 	require.NoError(t, err)
 
-	created, err := env.Unscoped.Contact.Query().Where(contact.Email("source-tracker@example.com")).Only(ctx)
+	created, err := env.Unscoped.Contact.Query().Where(contact.Email("via-tracker@example.com")).Only(ctx)
 	require.NoError(t, err)
-	assert.Equal(t, contactsource.Tracker, created.Source)
+	assert.Equal(t, createdvia.Tracker, created.CreatedVia)
 }
 
-func TestIdentifyOfAnExistingContactLeavesItsSource(t *testing.T) {
+func TestIdentifyOfAnExistingContactLeavesItsCreatedVia(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
@@ -34,5 +34,5 @@ func TestIdentifyOfAnExistingContactLeavesItsSource(t *testing.T) {
 
 	alice, err := env.Unscoped.Contact.Get(ctx, fixtures.ContactAliceID)
 	require.NoError(t, err)
-	assert.Equal(t, contactsource.Manual, alice.Source, "Identify keeps the source the Contact was created with")
+	assert.Equal(t, createdvia.Manual, alice.CreatedVia, "Identify keeps what the Contact was created through")
 }

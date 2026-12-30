@@ -22,17 +22,17 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/addresscheck"
 	"github.com/getsphericon/sphericon/internal/kernel/batch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 )
 
 // person is what a claim leaves on the Contact it creates.
 type person struct {
 	SubjectID, Email, Phone string
-	Source                  contactsource.Source
+	CreatedVia              createdvia.Via
 }
 
 func personOf(c *ent.Contact) person {
-	return person{SubjectID: lo.FromPtr(c.SubjectID), Email: lo.FromPtr(c.Email).String(), Phone: lo.FromPtr(c.Phone), Source: c.Source}
+	return person{SubjectID: lo.FromPtr(c.SubjectID), Email: lo.FromPtr(c.Email).String(), Phone: lo.FromPtr(c.Phone), CreatedVia: c.CreatedVia}
 }
 
 // createdSince are the Contacts of Acme newer than the newest one of before, oldest first.
@@ -57,11 +57,11 @@ func TestRecordClaimsAContactForSomeoneNew(t *testing.T) {
 		in   eventrecording.Input
 		want person
 	}{
-		"by subject id": {eventrecording.Input{SubjectID: "new-1"}, person{SubjectID: "new-1", Source: contactsource.DataSource}},
-		"by email":      {eventrecording.Input{Email: new("New@example.com")}, person{Email: "new@example.com", Source: contactsource.DataSource}},
-		"by phone":      {eventrecording.Input{Phone: new("+1 415 555 0199")}, person{Phone: "+14155550199", Source: contactsource.DataSource}},
+		"by subject id": {eventrecording.Input{SubjectID: "new-1"}, person{SubjectID: "new-1", CreatedVia: createdvia.DataSource}},
+		"by email":      {eventrecording.Input{Email: new("New@example.com")}, person{Email: "new@example.com", CreatedVia: createdvia.DataSource}},
+		"by phone":      {eventrecording.Input{Phone: new("+1 415 555 0199")}, person{Phone: "+14155550199", CreatedVia: createdvia.DataSource}},
 		"without a phone that cannot be read": {
-			eventrecording.Input{SubjectID: "new-1", Phone: new("555")}, person{SubjectID: "new-1", Source: contactsource.DataSource},
+			eventrecording.Input{SubjectID: "new-1", Phone: new("555")}, person{SubjectID: "new-1", CreatedVia: createdvia.DataSource},
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -93,7 +93,7 @@ func TestRecordClaimsOneContactForTheEventsOfABatch(t *testing.T) {
 	}))
 
 	created := createdSince(t, env, before)
-	assert.Equal(t, []person{{Email: "new@example.com", Source: contactsource.DataSource}}, created)
+	assert.Equal(t, []person{{Email: "new@example.com", CreatedVia: createdvia.DataSource}}, created)
 	got := queuedCollected(t, env)
 	contactIDs := lo.Map(got, func(e *events.CollectedEvent, _ int) int64 { return e.ContactID })
 	claimed := newestContact(t, env)
@@ -200,7 +200,7 @@ func TestTwoEventsOfOneNewPersonAtOnceShareTheContact(t *testing.T) {
 	var winner int64
 	release := env.HoldOpen(t, acme, func(ts *ent.Scoped) error {
 		// test writes: the first request's Contact in flight is the hold the second meets at
-		c, err := ts.Contact().Create().SetSubjectID("new-1").SetSource(contactsource.DataSource).Save(t.Context())
+		c, err := ts.Contact().Create().SetSubjectID("new-1").SetCreatedVia(createdvia.DataSource).Save(t.Context())
 		if err == nil {
 			winner = c.ID
 		}

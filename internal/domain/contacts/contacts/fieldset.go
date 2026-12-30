@@ -15,7 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
-	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 )
@@ -127,7 +127,7 @@ func (m *Module) writeField(ctx context.Context, s *ent.Scoped, contactID int64,
 		return nil
 	}
 	q := s.Contact().UpdateOneID(contactID).SetCustomFields(fields)
-	_, err = (contactWrite{module: m, origin: contactsource.Instance, record: true}).save(ctx, s, before, q.Save, Core{})
+	_, err = (contactWrite{module: m, origin: createdvia.Instance, record: true}).save(ctx, s, before, q.Save, Core{})
 	return err
 }
 
@@ -182,7 +182,7 @@ func (m *Module) GivePhone(ctx context.Context, s *ent.Scoped, contactID int64, 
 		return nil
 	}
 	q := s.Contact().UpdateOneID(contactID).SetPhone(number)
-	_, err = (contactWrite{module: m, origin: contactsource.Instance, record: true}).save(ctx, s, before, q.Save, Core{})
+	_, err = (contactWrite{module: m, origin: createdvia.Instance, record: true}).save(ctx, s, before, q.Save, Core{})
 	if errors.Is(err, ErrPhoneTaken) {
 		return nil
 	}

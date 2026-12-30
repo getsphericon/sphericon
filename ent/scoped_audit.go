@@ -473,7 +473,7 @@ var auditSensitiveContact = map[string]bool{
 	"birthday":      true,
 	"city":          true,
 	"avatar":        true,
-	"source":        true,
+	"created_via":   true,
 	"custom_fields": true,
 }
 
@@ -492,7 +492,7 @@ func (e *Contact) auditFields() map[string]any {
 		"birthday":      derefAudit(e.Birthday),
 		"city":          derefAudit(e.City),
 		"avatar":        derefAudit(e.Avatar),
-		"source":        e.Source,
+		"created_via":   e.CreatedVia,
 		"custom_fields": e.CustomFields,
 	}
 }

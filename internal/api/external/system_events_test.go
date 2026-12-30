@@ -127,7 +127,7 @@ func TestContactProfileEventsShowSourceAndChangedFields(t *testing.T) {
 		return fact
 	})
 	assert.ElementsMatch(t, []map[string]any{
-		{"action": systemevent.ContactCreated, "channel": nil, "properties": map[string]any{"source": "api"}},
+		{"action": systemevent.ContactCreated, "channel": nil, "properties": map[string]any{"createdVia": "api"}},
 		{"action": systemevent.ContactFieldChanged, "channel": nil, "properties": map[string]any{"fieldKind": "custom", "customFieldKey": "plan", "operation": "set", "newValue": "pro"}},
 		{"action": systemevent.ContactFieldChanged, "channel": nil, "properties": map[string]any{"fieldKind": "core", "coreField": "firstName", "operation": "set", "newValue": "Jordan"}},
 		{"action": systemevent.ContactFieldChanged, "channel": nil, "properties": map[string]any{"fieldKind": "custom", "customFieldKey": "plan", "operation": "set", "newValue": "team"}},

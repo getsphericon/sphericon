@@ -186,7 +186,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/consentdecision"
-	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
 	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
@@ -13655,21 +13655,21 @@ func (m *ContactMutation) OldAvatar(ctx context.Context) (v *string, err error) 
 	return oldValue.Avatar, nil
 }
 
-// OldSource returns the old "source" field's value of the Contact entity.
+// OldCreatedVia returns the old "created_via" field's value of the Contact entity.
 // If the Contact object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ContactMutation) OldSource(ctx context.Context) (v contactsource.Source, err error) {
+func (m *ContactMutation) OldCreatedVia(ctx context.Context) (v createdvia.Via, err error) {
 	if !m.Op().Is(OpUpdateOne) {
-		return v, errors.New("OldSource is only allowed on UpdateOne operations")
+		return v, errors.New("OldCreatedVia is only allowed on UpdateOne operations")
 	}
 	if _, exists := m.ID(); !exists || m.oldValue == nil {
-		return v, errors.New("OldSource requires an ID field in the mutation")
+		return v, errors.New("OldCreatedVia requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldSource: %w", err)
+		return v, fmt.Errorf("querying old value for OldCreatedVia: %w", err)
 	}
-	return oldValue.Source, nil
+	return oldValue.CreatedVia, nil
 }
 
 // OldCustomFields returns the old "custom_fields" field's value of the Contact entity.
@@ -13728,8 +13728,8 @@ func (m *ContactMutation) OldField(ctx context.Context, name string) (ent.Value,
 		return m.OldCity(ctx)
 	case contact.FieldAvatar:
 		return m.OldAvatar(ctx)
-	case contact.FieldSource:
-		return m.OldSource(ctx)
+	case contact.FieldCreatedVia:
+		return m.OldCreatedVia(ctx)
 	case contact.FieldCustomFields:
 		return m.OldCustomFields(ctx)
 	}

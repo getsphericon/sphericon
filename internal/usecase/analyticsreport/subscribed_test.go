@@ -16,7 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
-	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 )
 
 func subscribedAt(t *testing.T, env *testhelper.TestEnv, ws int64, p reportday.Period, now time.Time) *analyticsreport.SubscribedPeople {
@@ -200,7 +200,7 @@ func TestACarriedUnsubscribeIsNotCountedAsAnUnsubscribe(t *testing.T) {
 
 	// test writes: the address change is the operation under test: it carries the opt-outs and must count none
 	_, err := testhelper.Module[*contacts.Module](env).Update(ctx, s, id, contacts.UpdateInput{
-		Origin: contactsource.Manual, Revision: new(testhelper.ContactRevisionIn(ctx, t, s, id)), Email: patch.Set("moved@followed.example.com"),
+		Origin: createdvia.Manual, Revision: new(testhelper.ContactRevisionIn(ctx, t, s, id)), Email: patch.Set("moved@followed.example.com"),
 	})
 	require.NoError(t, err)
 

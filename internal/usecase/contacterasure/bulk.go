@@ -11,7 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
-	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 )
 
 // RunBulkErasure works one batch of a Bulk erasure (bulkerasure): each of its Contacts is erased as Erase
@@ -53,7 +53,7 @@ func (u *UseCase) eraseClaimed(ctx context.Context, s *ent.Scoped, claim *bulker
 		return false, err
 	}
 	by := Requester{Kind: contactevents.RequestedByUser, ID: claim.UserID}
-	return true, u.erase(ctx, s, subject{ContactID: claim.ContactID}, by, contactsource.Manual)
+	return true, u.erase(ctx, s, subject{ContactID: claim.ContactID}, by, createdvia.Manual)
 }
 
 // lockForErasure takes the locks of the Contact's Destinations, then its row's, false when the Workspace no

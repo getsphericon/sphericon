@@ -8,7 +8,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
-	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 )
 
 const (
@@ -50,8 +50,8 @@ const (
 	FieldCity = "city"
 	// FieldAvatar holds the string denoting the avatar field in the database.
 	FieldAvatar = "avatar"
-	// FieldSource holds the string denoting the source field in the database.
-	FieldSource = "source"
+	// FieldCreatedVia holds the string denoting the created_via field in the database.
+	FieldCreatedVia = "source"
 	// FieldCustomFields holds the string denoting the custom_fields field in the database.
 	FieldCustomFields = "custom_fields"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
@@ -166,7 +166,7 @@ var Columns = []string{
 	FieldBirthday,
 	FieldCity,
 	FieldAvatar,
-	FieldSource,
+	FieldCreatedVia,
 	FieldCustomFields,
 }
 
@@ -199,13 +199,13 @@ var (
 	RevisionValidator func(int64) error
 )
 
-// SourceValidator is a validator for the "source" field enum values. It is called by the builders before save.
-func SourceValidator(s contactsource.Source) error {
-	switch s {
+// CreatedViaValidator is a validator for the "created_via" field enum values. It is called by the builders before save.
+func CreatedViaValidator(cv createdvia.Via) error {
+	switch cv {
 	case "manual", "api", "tracker", "import", "instance", "event_source", "onsite_form", "data_source":
 		return nil
 	default:
-		return fmt.Errorf("contact: invalid enum value for source field: %q", s)
+		return fmt.Errorf("contact: invalid enum value for created_via field: %q", cv)
 	}
 }
 
@@ -302,9 +302,9 @@ func ByAvatar(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldAvatar, opts...).ToFunc()
 }
 
-// BySource orders the results by the source field.
-func BySource(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldSource, opts...).ToFunc()
+// ByCreatedVia orders the results by the created_via field.
+func ByCreatedVia(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCreatedVia, opts...).ToFunc()
 }
 
 // ByWorkspaceField orders the results by workspace field.

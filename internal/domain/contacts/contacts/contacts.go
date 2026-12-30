@@ -28,7 +28,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 
 	"github.com/getsphericon/sphericon/internal/kernel/optional"
-	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/tagname"
 
 	"github.com/samber/lo"
@@ -150,10 +150,10 @@ type UpdateInput struct {
 	// last write wins (ADR 0205).
 	Revision *int64
 
-	// Origin is the door the edit came through: the console (contactsource.Manual) or the
-	// external API (contactsource.API). The edit is counted under it (ADR 0260); every caller
+	// Origin is the door the edit came through: the console (createdvia.Manual) or the
+	// external API (createdvia.API). The edit is counted under it (ADR 0260); every caller
 	// names it, and an edit without one is refused.
-	Origin contactsource.Source
+	Origin createdvia.Via
 
 	SubjectID, Email, Phone patch.Field[string]
 	CustomFields            patch.Field[map[string]any]
@@ -290,12 +290,12 @@ func New(bus *events.Bus, catalogue *tags.Module, confs *confirmations.Module, o
 	return &Module{bus: bus, tags: catalogue, locks: contactlock.New(), states: eligibility.New(), confirmations: confs, optOuts: optOuts, mail: mail, now: now}
 }
 
-// Create makes a Contact from the given door (its Contact source, kept for good), gives it its
+// Create makes a Contact from the given door (its Created via, kept for good), gives it its
 // Tags and publishes contact.created in one transaction, and returns it with its Tags. An alias
 // key already taken in the Workspace yields its conflict (ErrEmailTaken and its kin). An address
 // that looks like a typo is stored as given and its Creation carries the warning and the
 // suggestion.
-func (m *Module) Create(ctx context.Context, s *ent.Scoped, src contactsource.Source, in CreateInput) (Creation, error) {
+func (m *Module) Create(ctx context.Context, s *ent.Scoped, via createdvia.Via, in CreateInput) (Creation, error) {
 	attrs := in.normalized()
 	var err error
 	if attrs.Email, err = checked(attrs.Email, attrs.bounded()); err != nil {
@@ -322,11 +322,11 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, src contactsource.So
 			SetNillableBirthday(attrs.Birthday).
 			SetNillableCity(attrs.City).
 			SetNillableAvatar(attrs.Avatar).
-			SetSource(src)
+			SetCreatedVia(via)
 		if len(typed) > 0 {
 			q = q.SetCustomFields(typed)
 		}
-		if c, err = (contactWrite{module: m, origin: src, record: true}).save(ctx, ts, nil, q.Save, Core{}); err != nil {
+		if c, err = (contactWrite{module: m, origin: via, record: true}).save(ctx, ts, nil, q.Save, Core{}); err != nil {
 			return err
 		}
 		if len(in.Tags) == 0 {
@@ -352,7 +352,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, src contactsource.So
 // else is checked, and again by the write, which is made on that revision.
 func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateInput) (*ent.Contact, error) {
 	in = in.normalized()
-	if err := contact.SourceValidator(in.Origin); err != nil {
+	if err := contact.CreatedViaValidator(in.Origin); err != nil {
 		return nil, fmt.Errorf("contacts: an edit names the origin it came through: %w", err)
 	}
 	if _, err := checked(in.Email.Ptr(), in.bounded()); err != nil {
@@ -416,13 +416,13 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 // Upsert resolves the Contact by any present alias key (subject_id, email, phone)
 // or creates one. On an existing Contact a missing alias key is filled (identity is
 // additive), the core attributes given overwrite and null clears them (ADR 0072), the
-// Custom fields merge, and its Contact source stays what it was: src only names the door
+// Custom fields merge, and its Created via stays what it was: via only names the door
 // of a Contact this call creates. ErrIdentityRequired when no alias key is given.
-func (m *Module) Upsert(ctx context.Context, s *ent.Scoped, src contactsource.Source, in UpsertInput) (Result, error) {
+func (m *Module) Upsert(ctx context.Context, s *ent.Scoped, via createdvia.Via, in UpsertInput) (Result, error) {
 	var res Result
 	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		var err error
-		res, err = m.UpsertIn(ctx, ts, src, in)
+		res, err = m.UpsertIn(ctx, ts, via, in)
 		return err
 	})
 	if err != nil {
@@ -478,10 +478,10 @@ func (m *Module) recordImport(ctx context.Context, s *ent.Scoped, sum importSumm
 // tracker's Identify. It publishes contact.created when it creates, and contact.field_changed for
 // each profile field whose value it changes, in that transaction. The write carries no consent, so
 // a replaced phone that had a Confirmation is warned of at once (WarningPhoneConsentNotCarried).
-func (m *Module) UpsertIn(ctx context.Context, s *ent.Scoped, src contactsource.Source, in UpsertInput) (Result, error) {
+func (m *Module) UpsertIn(ctx context.Context, s *ent.Scoped, via createdvia.Via, in UpsertInput) (Result, error) {
 	// Split here, so that the Result tells what the split dropped.
 	in, dropped := withTraits(in)
-	res, err := m.upsertIn(ctx, s, src, in, recordChanges)
+	res, err := m.upsertIn(ctx, s, via, in, recordChanges)
 	if err != nil {
 		return Result{}, err
 	}
@@ -529,7 +529,7 @@ func (m *Module) warnPhoneConsent(ctx context.Context, s *ent.Scoped, res *Resul
 // (Result.Kept, ADR 0138); with mode.rankKeys a row whose keys name two Contacts is written to the
 // one their rank picks, without the keys of the other (WarningKeysNameTwoContacts). Its refusals are the domain errors Upsert returns (ErrEmailTaken and its
 // kin, ErrNotFound).
-func (m *Module) importIn(ctx context.Context, s *ent.Scoped, src contactsource.Source, in UpsertInput, mode intakeMode) (Result, error) {
+func (m *Module) importIn(ctx context.Context, s *ent.Scoped, via createdvia.Via, in UpsertInput, mode intakeMode) (Result, error) {
 	ch := importChanges
 	if mode.onlyNew {
 		ch = importNewOnly
@@ -544,7 +544,7 @@ func (m *Module) importIn(ctx context.Context, s *ent.Scoped, src contactsource.
 			return Result{}, err
 		}
 	}
-	res, err := m.upsertIn(ctx, s, src, in, ch)
+	res, err := m.upsertIn(ctx, s, via, in, ch)
 	if err != nil {
 		return Result{}, db.NotFoundAs(err, ErrNotFound)
 	}
@@ -572,7 +572,7 @@ func prepared(in UpsertInput) (UpsertInput, error) {
 // upsertIn is Upsert in the transaction s is bound to, of an input whose Traits UpsertIn has split
 // (an import's row has none). An import's (ch other than recordChanges)
 // refuses a Custom field value its field's type does not read (checkFieldTypes, ADR 0138).
-func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, src contactsource.Source, in UpsertInput, ch changes) (Result, error) {
+func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, via createdvia.Via, in UpsertInput, ch changes) (Result, error) {
 	in, err := prepared(in)
 	if err != nil {
 		return Result{}, err
@@ -588,7 +588,7 @@ func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, src contactsource.
 	if err != nil {
 		return Result{}, err
 	}
-	if !declaresByUse(src, in) {
+	if !declaresByUse(via, in) {
 		in.CustomFields = lo.PickByKeys(in.CustomFields, lo.Keys(defined))
 	}
 	if ch != recordChanges {
@@ -608,7 +608,7 @@ func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, src contactsource.
 	if existing != nil && ch == importNewOnly {
 		return Result{Contact: existing, Phone: in.Phone, PhoneLeftOut: phoneLeftOut, Kept: true}, nil
 	}
-	write := contactWrite{module: m, origin: src, record: ch == recordChanges}
+	write := contactWrite{module: m, origin: via, record: ch == recordChanges}
 	if existing != nil {
 		c, left, err := write.enrich(ctx, s, existing.ID, in, typed)
 		if err != nil {
@@ -628,7 +628,7 @@ func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, src contactsource.
 		SetNillableSubjectID(in.SubjectID).
 		SetNillableEmail(emailOf(in.Email)).
 		SetNillablePhone(in.Phone).
-		SetSource(src)
+		SetCreatedVia(via)
 	createCore(q, in.withGuesses(nil, nil))
 	if len(typed) > 0 {
 		q.SetCustomFields(typed)
@@ -643,7 +643,7 @@ func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, src contactsource.
 // contactWrite holds the origin and event policy of a Contact write, including any retries.
 type contactWrite struct {
 	module *Module
-	origin contactsource.Source
+	origin createdvia.Via
 	record bool
 }
 
@@ -1087,7 +1087,7 @@ func (m *Module) ReferenceID(ctx context.Context, s *ent.Scoped, id int64) (int6
 }
 
 func (m *Module) publishCreated(ctx context.Context, s *ent.Scoped, c *ent.Contact) error {
-	return m.bus.PublishIn(ctx, s, &contactevents.ContactCreated{WorkspaceID: s.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email).String(), Source: string(c.Source)})
+	return m.bus.PublishIn(ctx, s, &contactevents.ContactCreated{WorkspaceID: s.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email).String(), CreatedVia: string(c.CreatedVia)})
 }
 
 // normalized trims the alias keys and lowercases the email; one set blank keeps the stored value.

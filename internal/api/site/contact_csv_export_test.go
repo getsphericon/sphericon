@@ -101,6 +101,22 @@ func TestContactCsvExportOfASegmentHasTheChosenColumns(t *testing.T) {
 	assert.Equal(t, []string{"pro"}, lo.Uniq(plans), "only the Segment's members")
 }
 
+func TestContactCsvExportNamesWhatEachContactWasCreatedVia(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteWithToken(t, env.SiteToken(t, fixtures.OwnerJohnEmail, nil))
+
+	token := csvExportLink(t, owner, siteapi.SiteContactCsvExportInput{
+		Columns: []siteapi.ContactCsvColumn{siteapi.ContactCsvColumnEmail, siteapi.ContactCsvColumnCreatedVia},
+	})
+	res, err := followCSVExport(t, owner, token)
+	require.NoError(t, err)
+	rows := csvExportRows(t, res)
+
+	alice := byEmail(t, rows, fixtures.ContactAliceEmail)
+	assert.Equal(t, []string{"email", "createdVia"}, rows[0])
+	assert.Equal(t, "manual", alice["createdVia"])
+}
+
 // Without a Segment the export is every Contact of the Workspace; a Contact's Tags are one CSV
 // record of their names.
 func TestContactCsvExportOfAllContactsHasEachContact(t *testing.T) {

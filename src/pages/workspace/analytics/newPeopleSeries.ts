@@ -2,22 +2,22 @@ import { useTranslation } from 'react-i18next'
 
 import type { SiteNewPeoplePoint } from '../../../generated/site-orval/models.ts'
 
-type Source = Exclude<keyof SiteNewPeoplePoint, 'from' | 'to'>
+type Series = Exclude<keyof SiteNewPeoplePoint, 'from' | 'to'>
 
-// useNewPeopleSeries is the Contact sources of the New people series with their labels and
+// useNewPeopleSeries is the Created via series of the New people report with their labels and
 // colours, so the report and the overview's Contacts card name them alike.
-export function useNewPeopleSeries(): { name: Source; label: string; color: string }[] {
+export function useNewPeopleSeries(): { name: Series; label: string; color: string }[] {
   const { t } = useTranslation()
   return [
-    { name: 'manual', label: t(($) => $.analytics.sources.manual), color: 'blue.6' },
-    { name: 'api', label: t(($) => $.analytics.sources.api), color: 'teal.6' },
-    { name: 'tracker', label: t(($) => $.analytics.sources.tracker), color: 'grape.6' },
+    { name: 'manual', label: t(($) => $.analytics.createdVia.manual), color: 'blue.6' },
+    { name: 'api', label: t(($) => $.analytics.createdVia.api), color: 'teal.6' },
+    { name: 'tracker', label: t(($) => $.analytics.createdVia.tracker), color: 'grape.6' },
     {
       name: 'eventSource',
-      label: t(($) => $.analytics.sources.eventSource),
+      label: t(($) => $.analytics.createdVia.eventSource),
       color: 'cyan.6',
     },
-    { name: 'dataSource', label: t(($) => $.analytics.sources.dataSource), color: 'pink.6' },
-    { name: 'import', label: t(($) => $.analytics.sources.import), color: 'orange.6' },
+    { name: 'dataSource', label: t(($) => $.analytics.createdVia.dataSource), color: 'pink.6' },
+    { name: 'import', label: t(($) => $.analytics.createdVia.import), color: 'orange.6' },
   ]
 }

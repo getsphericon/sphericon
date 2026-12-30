@@ -19,7 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
-	"github.com/getsphericon/sphericon/internal/vocabulary/contactsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 )
 
@@ -141,20 +141,20 @@ func withTraits(in UpsertInput) (UpsertInput, []DroppedTrait) {
 	return in, dropped
 }
 
-// declaresByUse is whether a write from src may declare a Custom field the Workspace has not
+// declaresByUse is whether a write from via may declare a Custom field the Workspace has not
 // defined (ADR 0006, ADR 0258): the customer's own content may (the external API, an import, a
 // Member, the instance, a server-only Event source) and the browser's tracker and an Event source
 // that is not server-only may not, as there the rest of the write is dropped as an invalid value of
 // a core attribute is (ADR 0072).
-func declaresByUse(src contactsource.Source, in UpsertInput) bool {
-	switch src {
-	case contactsource.API, contactsource.Import, contactsource.Manual, contactsource.Instance:
+func declaresByUse(via createdvia.Via, in UpsertInput) bool {
+	switch via {
+	case createdvia.API, createdvia.Import, createdvia.Manual, createdvia.Instance:
 		return true
-	case contactsource.EventSource:
+	case createdvia.EventSource:
 		return in.ServerOnly
-	case contactsource.DataSource:
+	case createdvia.DataSource:
 		return !in.Claimed
-	case contactsource.Tracker, contactsource.OnsiteForm:
+	case createdvia.Tracker, createdvia.OnsiteForm:
 		return false
 	}
 	return false

@@ -229,6 +229,14 @@
       "hint": "Считается каждый переход человека, поэтому два клика одного человека по ссылке учитываются дважды. Сканеры ссылок и другие программы не учитываются.",
       "url": "Ссылка"
     },
+    "createdVia": {
+      "api": "API",
+      "dataSource": "Источник данных",
+      "eventSource": "Источник событий",
+      "import": "Импорт CSV",
+      "manual": "Вручную",
+      "tracker": "Трекер"
+    },
     "deliverability": {
       "bounceRate": "Доля отказов",
       "complaintCoverage": "Охват",
@@ -322,14 +330,6 @@
       "texts": "SMS",
       "undelivered": "Не доставлено",
       "undeliveredRate": "Доля недоставленных"
-    },
-    "sources": {
-      "api": "API",
-      "dataSource": "Источник данных",
-      "eventSource": "Источник событий",
-      "import": "Импорт CSV",
-      "manual": "Вручную",
-      "tracker": "Трекер"
     },
     "subscribedPeople": {
       "chart": "Подписки по времени: {{channel}}",
@@ -2436,6 +2436,7 @@
       "city": "Город",
       "country": "Страна",
       "createdAt": "Создан",
+      "createdVia": "Создан через",
       "customFields": "Пользовательские поля",
       "email": "Email",
       "emailChannel": "Email",
@@ -2444,7 +2445,6 @@
       "locale": "Язык",
       "phone": "Телефон",
       "smsChannel": "SMS",
-      "source": "Источник",
       "subjectId": "ID субъекта",
       "tags": "Теги",
       "telegramChannel": "Telegram",
@@ -3037,17 +3037,7 @@
     "by": "по сообщению",
     "clicked": "Переход по ссылке",
     "completed": "Завершена автоматизация",
-    "contactCreated": "Источник создания: {{source}}",
-    "contactSources": {
-      "api": "API",
-      "data_source": "источник данных",
-      "event_source": "источник событий",
-      "import": "импорт",
-      "instance": "инсталляция",
-      "manual": "ручной ввод",
-      "onsite_form": "форма на сайте",
-      "tracker": "трекер"
-    },
+    "contactCreated": "Создан через: {{createdVia}}",
     "coreFields": {
       "avatar": "Фото",
       "birthday": "День рождения",
@@ -3057,6 +3047,16 @@
       "lastName": "Фамилия",
       "locale": "Язык",
       "timeZone": "Часовой пояс"
+    },
+    "createdViaValues": {
+      "api": "API",
+      "data_source": "источник данных",
+      "event_source": "источник событий",
+      "import": "импорт",
+      "instance": "инсталляция",
+      "manual": "ручной ввод",
+      "onsite_form": "форма на сайте",
+      "tracker": "трекер"
     },
     "delayed": "Задержано письмо",
     "dropped": "Отброшено письмо",

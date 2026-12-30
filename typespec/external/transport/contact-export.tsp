@@ -5,7 +5,7 @@ using TypeSpec.Http;
 namespace Sphericon;
 
 /** How the contact first came to exist */
-enum ContactExportSource {
+enum ContactCreatedVia {
   manual,
   api,
   tracker,
@@ -68,7 +68,7 @@ model ContactExportContact {
   customFields: JsonObject | null;
 
   /** The door the contact came through */
-  source: ContactExportSource;
+  createdVia: ContactCreatedVia;
 
   /** Creation timestamp */
   createdAt: Timestamp;
@@ -380,7 +380,7 @@ model ContactExportBroadcastRecipient {
     city: "New York",
     avatar: null,
     customFields: #{ plan: "pro" },
-    source: ContactExportSource.api,
+    createdVia: ContactCreatedVia.api,
     createdAt: "2026-03-01T10:00:00Z",
     updatedAt: "2026-03-14T09:30:00Z",
   },
