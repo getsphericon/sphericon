@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/passkey"
 	"github.com/getsphericon/sphericon/ent/recoverycode"
 	"github.com/getsphericon/sphericon/ent/secondfactor"
+	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
@@ -24,6 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/teammembers"
+	"github.com/getsphericon/sphericon/internal/usecase/userdeletion"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
@@ -378,8 +380,7 @@ func TestLifecycleAResetQueuedBehindAConfirmationClearsItsFactor(t *testing.T) {
 	assert.Equal(t, secondfactors.Status{}, status)
 }
 
-// A transaction that holds the User against a deletion may itself wait for a Membership a reset
-// holds, so a reset does not wait for it.
+// A transaction that holds the User only against a deletion does not hold up a reset.
 func TestAResetDoesNotWaitForATransactionThatHoldsTheUser(t *testing.T) {
 	r := newFactorRace(t)
 	release := r.env.HoldOpen(t, r.env.Unscoped.Scoped(fixtures.GlobexID), func(ts *ent.Scoped) error {
@@ -396,6 +397,57 @@ func TestAResetDoesNotWaitForATransactionThatHoldsTheUser(t *testing.T) {
 	status, err := r.factors.Status(t.Context(), fixtures.SecondFactorSamID)
 	require.NoError(t, err)
 	assert.False(t, status.Enabled)
+}
+
+// A reset takes the member's User row before the caller's Membership, the order of the member's own
+// deletion, which locks the Owners of their Workspaces: the deletion commits, and the reset behind it
+// finds no member.
+func TestAResetAndTheDeletionOfTheMemberTakeTurns(t *testing.T) {
+	r := newFactorRace(t)
+	release := r.env.HoldOpen(t, r.env.Unscoped.Scoped(fixtures.OllivandersID), func(ts *ent.Scoped) error {
+		u, err := r.env.Bus.UnscopedIn(ts)
+		if err != nil {
+			return err
+		}
+		_, err = u.User.Query().Where(user.ID(fixtures.SecondFactorReeseID)).ForUpdate().Only(t.Context())
+		return err
+	})
+
+	errs := r.env.QueueBehind(t, release,
+		testhelper.Writer{Name: "deletion", Run: func() error {
+			// test writes: the deletion is one of the two operations that race
+			return testhelper.Module[*userdeletion.UseCase](r.env).Delete(t.Context(), fixtures.SecondFactorReeseID, users.IdentityProof{ProofAt: r.now})
+		}},
+		testhelper.Writer{Name: "reset", Run: func() error { return resetReese(t, r.env, olgaResets()) }},
+	)
+
+	require.NoError(t, errs["deletion"])
+	require.ErrorIs(t, errs["reset"], memberships.ErrMemberNotFound)
+}
+
+// The right to reset is read where it is used: an Admin whose Role is lowered while their reset waits
+// for the member's User row is refused.
+func TestAResetIsRefusedForACallerWhoseRoleIsLoweredWhileItWaits(t *testing.T) {
+	r := newFactorRace(t)
+	release := r.env.HoldOpen(t, r.env.Unscoped.Scoped(fixtures.OllivandersID), func(ts *ent.Scoped) error {
+		u, err := r.env.Bus.UnscopedIn(ts)
+		if err != nil {
+			return err
+		}
+		if _, err := u.User.Query().Where(user.ID(fixtures.SecondFactorReeseID)).ForUpdate().Only(t.Context()); err != nil {
+			return err
+		}
+		// test writes: the Role is lowered between the request and the check the test asserts
+		return ts.Membership().UpdateOneID(fixtures.OllivandersAbeMembershipID).SetRole(memberrole.Member).Exec(t.Context())
+	})
+	abe := memberships.Caller{Actor: events.Actor{Kind: events.ActorUser, ID: "abe"}, Membership: &ent.Membership{Role: memberrole.Admin, Edges: ent.MembershipEdges{User: &ent.User{ID: fixtures.ResetAdminAbeID}}}}
+
+	errs := r.env.QueueBehind(t, release, testhelper.Writer{Name: "reset", Run: func() error { return resetReese(t, r.env, abe) }})
+
+	require.ErrorIs(t, errs["reset"], memberships.Refusal(memberships.PermSecondFactorManage))
+	status, err := r.factors.Status(t.Context(), fixtures.SecondFactorReeseID)
+	require.NoError(t, err)
+	assert.True(t, status.Enabled)
 }
 
 // A reset of a User who holds only Passkeys has no factor row to write. One queued behind another

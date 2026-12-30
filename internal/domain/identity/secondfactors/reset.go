@@ -49,7 +49,17 @@ func NewWorkspaceFactors(factors *Module, members *memberships.Module) *Workspac
 // ErrNothingToReset without an active or pending factor or a Passkey (nothing changes).
 func (m *WorkspaceFactors) Reset(ctx context.Context, s *ent.Scoped, membershipID int64, caller memberships.Caller) error {
 	return m.factors.bus.WithinTx(ctx, func(tx *ent.Client) error {
-		target, err := m.members.SecondFactorResetTarget(ctx, tx.Scoped(s.WorkspaceID()), memberships.SecondFactorResetTargetInput{
+		ts := tx.Scoped(s.WorkspaceID())
+		// The member's User row comes before the caller's Membership, which the check below locks: the
+		// order of the member's own deletion. A member who is gone is that check's to refuse.
+		member, err := ts.Membership().Get(ctx, membershipID)
+		if err == nil {
+			_, err = m.factors.users.LockForChangeIn(ctx, tx, member.UserID)
+		}
+		if err != nil && !ent.IsNotFound(err) {
+			return err
+		}
+		target, err := m.members.SecondFactorResetTarget(ctx, ts, memberships.SecondFactorResetTargetInput{
 			CallerID: caller.User().ID, TargetID: membershipID,
 		})
 		if err != nil {

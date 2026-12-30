@@ -112,8 +112,7 @@ func snapshotOf(ctx context.Context, tx *ent.Client, u *ent.User) (snapshot, err
 
 // lockedIn is snapshotOf of the User userID over their locked row (the lock order every change keeps).
 // The lock is the one the changes themselves take on the row (users.Module.LockForChangeIn): a stronger
-// one would wait for a transaction that holds the User against a deletion, which may itself wait for a
-// Membership a reset holds.
+// one would wait for a transaction that only holds the User against a deletion.
 func (m *Module) lockedIn(ctx context.Context, tx *ent.Client, userID int64) (snapshot, error) {
 	u, err := m.users.LockForChangeIn(ctx, tx, userID)
 	if err != nil {

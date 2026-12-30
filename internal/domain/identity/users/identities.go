@@ -495,10 +495,15 @@ func (a *Module) takeOverIn(ctx context.Context, tx *ent.Client, holderID int64,
 // "this was not me" answer to a link (ADR 0048, ADR 0176). Unlike unlinkIdentityIn it is not
 // refused when the identity is the User's last way in (a never-proven address lost its
 // password at a link at sign-in; the reset flow gives it back). It reports false, and changes
-// nothing, when the identity is already gone (a link followed twice).
+// nothing, when the identity is already gone (a link followed twice). The User row is locked before
+// the identity is read, the order of every change of the User's identities.
 func (a *Module) UndoLink(ctx context.Context, userID, identityID int64) (bool, error) {
 	removed := false
 	err := a.bus.WithinTx(ctx, func(tx *ent.Client) error {
+		// A deleted User has no identity left: the read below answers for them.
+		if _, err := a.LockForChangeIn(ctx, tx, userID); err != nil && !ent.IsNotFound(err) {
+			return err
+		}
 		identity, err := tx.UserIdentity.Query().Where(useridentity.ID(identityID), useridentity.UserID(userID)).Only(ctx)
 		if ent.IsNotFound(err) {
 			return nil
