@@ -1,12 +1,4 @@
----
-status: accepted
----
-
 # End-to-end tests: in-process application, Mailpit, driven through the public API
-
-> **Amended by [[0193-the-end-to-end-suite-sets-up-its-environment-the-app-knows-no-suite]]:** the
-> suite runs its own DNS server, and a scenario publishes the records the product shows; the app
-> option and the `e2e` environment are gone.
 
 Handler tests drive handlers through an in-memory recorder, inside a rolled-back transaction, with mail captured in
 memory. Nothing exercises the real chain: HTTP API, event bus, job queue, MIME build, SMTP delivery, the message a
@@ -16,21 +8,21 @@ sends through a real SMTP server and observes the result only in that server's i
 ## Decisions
 
 - **One seam: the public HTTP API (`/api`, `/collect`) in, a Mailpit inbox out.** Tests never read the database, the
-  event outbox or an in-memory sender.
-- **The application runs in the test process**, with the real event router, job queue and HTTP server, started on a
+  job queue or an in-memory sender.
+- **The application runs in the test process**, with the real job queue and HTTP server, started on a
   caller-provided listener so the public URL (the base of unsubscribe, confirm and tracking links) is the test
   server's own address. In-process beats driving the compiled binary: it is faster, debuggable, and reuses
   the application's own lifecycle, the same one the binary uses. Binary and reverse-proxy routing are
   left to a separate smoke test.
 - **Lifecycle: `App.Start` brings everything up, `App.Close` takes everything down.** `Start(ctx)` returns without
-  blocking once the metrics listener, the event router and the job workers run and the public server is serving; an
+  blocking once the metrics listener and the job workers run and the public server is serving; an
   App starts once (a second `Start` returns `ErrAlreadyStarted`). A `Start` that fails partway unwinds what it had
-  started, so nothing is left running. `Close(ctx)` cancels the router and the workers, waits for both to stop (also
+  started, so nothing is left running. `Close(ctx)` cancels the workers, waits for them to stop (also
   after a partial failure to start the workers), shuts the HTTP servers down and then the container; it is
   idempotent and returns the first call's result. `Done()` delivers, once, how the public server ended: an error if
   serving failed, nil after a graceful `Close`.
 - **A dedicated database, rebuilt on every run, and a fresh Workspace per test.** The per-test transaction rollback
-  used elsewhere (go-txdb) cannot work here: the job queue and bus workers use their own connections and would never
+  used elsewhere (go-txdb) cannot work here: the job workers use their own connections and would never
   see uncommitted rows. Everything is Workspace-scoped (ADR 0017), so tests need no cleanup and may run in parallel.
 - **Mailpit is started by the suite on free ports**, not shared with the dev stack, so the suite never collides with a
   running `mise run dev` and needs no Docker. Mailpit's own API is read through a thin typed helper: it publishes
@@ -54,10 +46,9 @@ sends through a real SMTP server and observes the result only in that server's i
 - **Only the arrange step is outside the API:** creating the User, Workspace and first API token with the product's
   own domain functions. Everything else is an API call. The bootstrap token is not used; it addresses only the
   oldest Workspace.
-- **Sending domain verification uses a harness-only DNS lookup.** The send path requires a live DKIM check
-  (ADR 0010); the suite injects the existing development lookup, which echoes a domain's own stored key, through an
-  e2e-only app option (`app.WithE2EDNS`, refused outside the e2e profile) rather than the development flag. Because that lookup resolves by domain name alone
-  while uniqueness is per (Workspace, domain), every test uses a unique Sending domain.
+- **The suite runs its own DNS server, and a scenario publishes the records the product shows**, as an Owner does
+  before verifying a Sending domain (ADR 0010) or a Join domain. The application has no option and no environment for
+  the suite ([[0193-the-end-to-end-suite-sets-up-its-environment-the-app-knows-no-suite]]).
 - **Asynchronous steps are polled with a bounded timeout.** The job queue clock is not controlled, Automation wait
   steps are not used and Deferral (ADR 0023) is out of scope.
 - **The external API gains what the scenarios need** (Integration and Sending domain), because the API is meant to
@@ -81,5 +72,8 @@ exception covers the end-to-end package only; every other test keeps the fixture
   its own public URL. Kept for a separate smoke test.
 - **Shared Mailpit daemon from the dev stack:** simpler, but collides with a running dev stack and shares one inbox.
 - **testcontainers:** adds a Docker dependency the toolchain otherwise avoids.
+- **An app option that takes domain verification off DNS**, refused outside an `e2e` environment. We did this and
+  dropped it: the application carried a branch, a guard and a profile for one test suite, and the suite never
+  exercised what an Owner does, publish the record and then verify.
 - **Provisioning through the site API with a cookie login:** needs a login flow the suite does not otherwise test and
   hides the missing external resources instead of fixing them.

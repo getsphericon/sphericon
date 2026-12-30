@@ -1,16 +1,4 @@
----
-status: accepted
----
-
 # A notice is a reaction to a domain event, and an event need not belong to a Workspace
-
-> **Amended by [[0223-sign-up-shows-when-verification-mail-can-be-requested-again]]:** Sign-up
-> verification mail is queued even when the System sender is missing, for operator recovery.
->
-> **Amended by [[0229-a-failed-verification-mail-is-requested-again-never-recovered]]:** withdraws that exception: with no System sender, no
-> verification mail is queued, as with every other Notice.
-
-> **Amended by [[0187-what-needs-attention-reaches-a-webhook-endpoint-that-asks-for-it]]:** the changes of Needs attention, a suspension and a Staff hold also leave through a Webhook endpoint whose filter names them.
 
 > Amends [[0101-a-domain-event-is-a-river-job-for-each-consumer-that-wants-it]]: an event belongs to a
 > Workspace or to the Instance, and only a Workspace's event can be an Event with a row. Replaces the
@@ -47,9 +35,11 @@ Workspace.
   an Event, with a row of its own, the one kind the automations, the Rules and the webhooks react to.
   The envelope's Workspace is 0 for an event of the Instance. The `Unprojected` marker is gone: not
   being Projected is the default.
-- **Only an Event or an Audit entry leaves through a Webhook endpoint.** The webhooks consumer wants
-  the Projected events and the Audit entries, nothing else: an event of the Instance has no
-  Workspace, and an Invitation's event carries its link's token.
+- **Few events leave through a Webhook endpoint.** The webhooks consumer wants
+  the Projected events, the Audit entries, and the changes of Needs attention with a suspension and a Staff
+  hold, which go only to an endpoint whose filter names them
+  ([[0187-what-needs-attention-reaches-a-webhook-endpoint-that-asks-for-it]]). Nothing else: an event of the
+  Instance has no Workspace, and an Invitation's event carries its link's token.
 - **Every change a person must be told of publishes an event in its transaction.** The account's
   events (`internal/infra/events/account.go`: a link requested, an address claimed, a Sign-up
   completed, a Sign-in provider linked, a User deleted, a Passkey added or removed) belong to the
@@ -63,15 +53,15 @@ Workspace.
 - **An event carries no token it can mint later.** A link that signs in or proves something is minted
   when its mail is issued, bound to the User as they are then. The one exception is the Invitation's
   token, which is stored hashed and exists only in the event until it is mailed.
-- **Notice delivery is a use case, and the Notices are one event consumer.** `internal/usecase/
-  noticedelivery` answers, for an event, the Notices it calls for: the recipients and the copy are
-  read when the event is handled (a suspension lifted since, a requirement switched off since, tells
-  no one). The Notices' consumer (`internal/jobs/notices.go`) queues one send job per Notice, unique
-  on the event and the address, which the System sender delivers; a failed send is retried on its own,
-  and a retried event job queues nobody twice. On an Instance with no System sender, only Sign-up
-  verification mail is queued, as specified in ADR 0223. (Amended by #1362: Notice delivery is a domain module of identity,
-  `internal/domain/identity/noticedelivery`, since the events it reads carry what it words; see
-  [[0112-an-operation-belongs-to-the-module-that-owns-its-subject]].)
+- **Notice delivery is a module of identity, and the Notices are one event consumer.** It is a domain module
+  since the events it reads carry what it words
+  ([[0112-an-operation-belongs-to-the-module-that-owns-its-subject]]). It answers, for an event, the Notices it
+  calls for: the recipients and the copy are read when the event is handled (a suspension lifted since, a
+  requirement switched off since, tells no one). The Notices' consumer queues one send job per Notice, unique on
+  the event and the address, which the System sender delivers; a failed send is retried on its own, and a
+  retried event job queues nobody twice. On an Instance with no System sender no Notice is queued. A
+  verification Notice is retried only until the person may ask for another link, a minute later
+  ([[0229-a-failed-verification-mail-is-requested-again-never-recovered]]).
 - **The modules know no recipient and no sender.** `memberships.Notify`, `OwnerNotifier`,
   `suspension.NotifyOwners`, `suspension.ErrNoticeNotSent` and `internal/kernel/mailjobs` are gone. A
   suspension stands and its notice is retried until it is delivered; the abuse detector marks a
@@ -95,9 +85,13 @@ Workspace.
   work, but the event, its job and its send job would all hold a live credential, and a password
   changed in between would not end a link that was not mailed yet.
 
+- **A verification Notice queued without a System sender, for an operator to recover.** We did this and dropped it:
+  it made the queue the store of the Notice's state, and the person already has the remedy, another link.
+
 ## Consequences
 
-- A notice is queued iff its change commits, and is retried until the System sender takes it. A
+- A notice is queued iff its change commits, and is retried until the System sender takes it, a verification Notice for a
+  minute. A
   command run from the shell (a suspension) leaves its notice to the server's job runner.
 - A new channel for the notices is a change to the Notices' consumer and Notice delivery, not to the
   modules that publish.

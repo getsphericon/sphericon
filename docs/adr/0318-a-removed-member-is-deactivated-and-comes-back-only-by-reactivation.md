@@ -1,20 +1,8 @@
 ---
-status: accepted
 build: [3312]
 ---
 
 # A removed member is deactivated and comes back only by Reactivation
-
-> **Amended by
-> [[0325-a-join-link-ends-with-its-creators-access-and-a-join-domains-notices-move-only-when-it-is-turned-on]]:**
-> a Join link ends when its creator is Deactivated or removed, and a Join domain's notices move
-> only when the switch is turned on.
->
-> **Amended by [[0354-invitations-and-a-join-link-work-only-while-their-author-may-invite]]:** the
-> pending Invitations of a member who may no longer invite end too.
-
-Amends [[0050-a-user-deletes-themself-at-once-and-the-audit-log-keeps-their-name]] and
-[[0051-a-workspace-admits-users-by-a-verified-join-domain]].
 
 An Owner or Admin who removed a member deleted the Membership, and nothing remembered the decision.
 With a Domain join the person came back by proving the address again, a cost ADR 0051 accepted, and
@@ -31,8 +19,9 @@ revive one. None of the products we read keeps a ban list.
   they do not count as an Owner. Its rules are removal's: `members:manage`, `owners:manage` for an
   Owner, never the only Owner, under the lock of the Workspace's Owner rows.
 - **Deactivation revokes what the Membership held.** The member's Personal tokens and Agent
-  connections in the Workspace are revoked at once, as removal did. Invitations they sent stay valid,
-  as after User deletion.
+  connections in the Workspace are revoked at once. The Join link they made and the pending Invitations they sent
+  end too, and so does a pending Invitation to them
+  ([[0354-invitations-and-a-join-link-work-only-while-their-author-may-invite]]).
 - **Only Reactivation brings a Deactivated member back.** Reactivation, under the same Permissions,
   returns the Membership with the Role it had; the tokens and connections are made anew. A Join link
   and a Domain join admit nobody whose Membership is deactivated, and show them "Your access to this
@@ -57,13 +46,15 @@ revive one. None of the products we read keeps a ban list.
   a Domain join would undo an Owner's decision without them.
 - **A ban list of addresses.** Rejected: no product we read keeps one, and a ban on an address is
   undone by another address.
+- **Invitations a Deactivated member sent stay valid.** We did this and dropped it: whoever sends one is shown its
+  link, so a Deactivated admin could open an unused one and come back as another User.
 - **Delete a Deactivated member after a period** (GitHub keeps a removed member's data for three
   months). Rejected: one more job for what Delete for good does on request.
 
 ## Consequences
 
-- ADR 0051's accepted cost "a removed member who later confirms another address on the domain
-  rejoins" is gone for the same User. A person who signs up as a new User with another mailbox on
-  the domain still joins: telling them apart would need the ban list rejected above.
+- A Deactivated member who later confirms another address on the domain does not rejoin. A person who signs up
+  as a new User with another mailbox on the domain still joins: telling them apart would need the ban list
+  rejected above.
 - A Deactivated member's name and address stay in the Workspace until Delete for good or their User
   deletion.

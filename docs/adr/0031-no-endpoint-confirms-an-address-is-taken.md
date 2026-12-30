@@ -1,10 +1,5 @@
 # No endpoint confirms that an address is taken
 
-> **Amended by [[0392-a-variable-is-for-what-an-operator-knows-better-than-the-product]]:** the hourly budget of an address has no
-> variable.
-
-> [[0223-sign-up-shows-when-verification-mail-can-be-requested-again]] amends the Sign-up and resend responses when the address limit is reached.
-
 Whether an email address has a User must not be learnable by someone who does not own the
 address. With verification gating access (ADR 0030) the proof of ownership is a mailed link, so
 every endpoint that would answer "taken" answers the same whether or not it is, and the existing
@@ -16,7 +11,8 @@ owner is told by mail instead.
   with this address", links to sign in and to reset the password). Every request does the same
   work for each kind of address: it checks the shared address schedule before looking for a User
   (ADR 0223). Every accepted Sign-up hashes the password and queues the notice or verification
-  mail.
+  mail. Over the address limit every kind of address gets the same 429 with the time of the next request
+  ([[0223-sign-up-shows-when-verification-mail-can-be-requested-again]]).
 - **Email change** answers 202 on request. A taken target gets the same tokenless notice instead of
   a confirm link; the confirm step never says "in use" (the unique index remains only as a race
   guard and fails as an invalid link).
@@ -27,14 +23,15 @@ owner is told by mail instead.
   and a session of another account (403): the link holder can learn, one submit later, that the
   address has an account. That cannot be avoided, since joining a Verified User's address needs its
   session, and the holder of the link is the one invited.
-- **Budgets:** the notice and the verify mail share the forgot-password per-address budget
-  (`SPHERICON_RATE_LIMIT_FORGOT_PASSWORD_PER_ADDRESS_PER_HOUR`), taken under a Kind of its own for
-  registration and for email change, so a stranger cannot mail-bomb an owner through either. A
-  resend of the verify link mails the same link, so it takes a slot of registration's Kind, for
+- **Budgets:** the notice and the verify mail take a slot of an hourly budget of the address, the same size as
+  the password recovery's ([[0025-rate-limiting-hybrid-store-workspace-key]]), one of its own for registration
+  and one for email change, so a stranger cannot mail-bomb an owner through either. A
+  resend of the verify link mails the same link, so it takes a slot of registration's budget, for
   every address alike.
-- **The exception** is a `selfhosted` Instance, where the gate is not required (ADR 0060): the password arrives with the request and
-  no mail is sent, so registration keeps answering 409. A self-hosted Instance accepts
-  that enumeration.
+- **The exception** is a `selfhosted` Instance, where the gate is not required (ADR 0060): the password arrives
+  with the request and no mail is sent, so registration keeps answering 409. A self-hosted Instance accepts that
+  enumeration. Where its sign-up is closed, every address gets the same refusal before the form is read
+  ([[0237-sign-up-follows-the-mode-and-a-bot-check-guards-what-anyone-can-trigger]]).
 
 ## Considered Options
 

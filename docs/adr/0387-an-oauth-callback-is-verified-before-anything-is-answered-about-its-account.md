@@ -1,12 +1,8 @@
 ---
-status: accepted
 build: done
 ---
 
 # An OAuth callback is verified before anything is answered about its account
-
-> **Amended by [[0402-an-ad-audience-holds-the-people-of-a-segment-version]]:** a Provider that signs no callback
-> says so in its manifest, and its account is proved by the exchange before anything is answered about it.
 
 Builds on [[0292-a-connection-can-serve-several-sending-integrations]].
 
@@ -29,11 +25,15 @@ says something about the account, so it is owed only to someone who has just aut
   it cannot be connected. It does not name the Workspace that has it.
 - **A conflict revokes nothing.** A revocation can end the application's whole authorization at the account, the other
   Workspace's included.
-- **A Provider that signs no callback cannot connect a new account this way.** Its adapter answers `UNSUPPORTED`, and
-  the app refuses the callback. No bundled Provider is one. Adding one takes a decision of its own about what it may
-  be told of a taken account.
+- **A Provider that signs no callback says so in its manifest, and the exchange proves its account.** The state still
+  ties the callback to the Member and the attempt. The adapter exchanges the code, asks the Provider whose tokens
+  they are and refuses those of any account but the one the Member named. Only then does the app look for a
+  conflict, so what it says of a taken account is said to someone who holds the account. This is safe because
+  such a Provider's new grant leaves the earlier ones working, which the manifest asserts too
+  ([[0402-an-ad-audience-holds-the-people-of-a-segment-version]]).
 
 ## Consequences
 
-- An external executor has to implement `verify_callback`: one that does not answers `UNSUPPORTED`, and no account
+- An external executor has to implement `verify_callback`, unless its manifest says that the Provider signs no
+  callback: one that does neither answers `UNSUPPORTED`, and no account
   can be authorized through it until it is upgraded.

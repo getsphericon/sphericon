@@ -1,18 +1,4 @@
----
-status: accepted
----
-
 # An Upgrade only adds within a Major, and never stops a running Instance
-
-> Amended by [[0200-until-1-0-a-migration-keeps-no-data-of-earlier-releases]]: until 1.0 a
-> migration drops, renames, retypes or tightens directly, with no check for stranded data and no
-> backfill job; the Squawk rules and the breaking commit stay.
->
-> Amended by [[0368-a-removal-takes-two-releases]]: a column or a table is dropped by the release after the
-> one that stops using it, so that the last release of a Major does run on the next Major's schema.
->
-> Amended by [[0413-compose-keeps-the-running-app-until-the-new-release-has-migrated]]: under Docker Compose the
-> migration is a command of its own, `up` refuses without it, and the state row also names the release that migrated.
 
 A self-hosted Instance is upgraded by whoever runs it, often several releases late, while customer
 sites keep sending events to it. So an Upgrade has to work from any release, and neither it nor a
@@ -23,7 +9,9 @@ rules below make a jump safe without asking the Self-hoster to step through ever
 
 - **Releases between two Majors only add.** A new table, a nullable column, an index built
   `CONCURRENTLY`, a new field of a job or event payload. Removing or renaming any of them (a
-  column, a table, a job kind, a payload field) is allowed only in a **Major**. An Upgrade may skip
+  column, a table, a job kind, a payload field) is allowed only in a **Major**, and a column or a table is
+  dropped by the release after the one that stops using it, never renamed
+  ([[0368-a-removal-takes-two-releases]]). An Upgrade may skip
   any releases inside a Major; across Majors it goes through the last release of each Major it
   crosses. Until 1.0 each `0.MINOR` is a Major.
 - **A destructive migration comes with a breaking commit** (`!` or `BREAKING CHANGE:`), so release-please
@@ -39,13 +27,18 @@ rules below make a jump safe without asking the Self-hoster to step through ever
   constraint on a table the same migration creates passes. Squawk's other rules are advice and never
   fail. The migration starts with a check that the data it
   strands is already moved (a `DO` block that raises), so an Upgrade that skipped a release fails
-  instead of losing data. (Amended by #1808: a column of derived state that is rebuilt on use, such
-  as the send limit buckets, strands nothing and is dropped without the check.) Job and event
-  payloads follow the same rule as columns.
+  instead of losing data. A column of derived state that is rebuilt on use, such as the send limit
+  buckets, strands nothing and is dropped without the check. Job and event payloads follow the same
+  rule as columns.
 - **Heavy data work is a river job after the Upgrade, never a migration.** A migration is fast
   DDL; an unavoidable long one uses `CONCURRENTLY` and `-- +goose NO TRANSACTION`.
+- **Until 1.0 a migration keeps no data of earlier releases**: no check for stranded data and no backfill job
+  ([[0200-until-1-0-a-migration-keeps-no-data-of-earlier-releases]]). The Squawk rules and the breaking commit
+  hold already.
 - **Migrations are explicit by default.** `SPHERICON_DB_AUTO_MIGRATE` stays off; `sphericon migrate`
-  is the one primitive, run by `sphericon upgrade`, the Helm hook and the ECS task. Switched on, a
+  is the one primitive, run by `sphericon upgrade`, the Helm hook, the ECS task and a command of its own under
+  Docker Compose. An Instance with a `SPHERICON_DATA_DIR` has it on unless the variable says
+  otherwise ([[0378-one-data-directory-and-a-database-start-an-instance]]). Switched on, a
   start migrates under a Postgres session advisory lock, so replicas take turns, for at most
   `SPHERICON_DB_MIGRATE_TIMEOUT` (default ten minutes, `0` for no limit). `sphericon migrate`
   itself has no time limit.
@@ -76,7 +69,7 @@ rules below make a jump safe without asking the Self-hoster to step through ever
   the dev stack; the probes pass. A development build (not `SPHERICON_ENV=production` and not a
   release, as for the development License key) does not refuse to start for migrations it could
   run either: it starts on the database as it is, answers that `503` (code `migrations_pending`)
-  and the error page offers a button that runs them (`POST /site/schema/migrations`), the way
+  and the error page offers a button that runs them (`POST /ui/schema/migrations`), the way
   Rails' pending-migration page does, so a pull with new migrations needs no trip to the console.
   Production has only the start guard: a check of its own could stop a running Instance, which
   this ADR forbids, and it serves no such button.
@@ -92,7 +85,9 @@ rules below make a jump safe without asking the Self-hoster to step through ever
 - **The new version migrates before it serves.** An Upgrade runs the migration with the new binary
   while the old one keeps running, and only then swaps and restarts. An interruption leaves the old
   binary on a schema it can use. A refusal or a failed migration blocks the Upgrade, never a
-  running Instance.
+  running Instance. Docker Compose stops the old container before it starts the new one, so there the
+  migration is a command of its own, `up` refuses while it has not run, and the state row also names the
+  newest release that migrated ([[0413-compose-keeps-the-running-app-until-the-new-release-has-migrated]]).
 - **Events survive the restart.** What is left is the gap of a restart on a single host, covered by
   the tracker and `/collect`: unsent events queue in the browser and retry, `/collect` takes a
   client event id and treats a repeat as a no-op, and answers `503` with `Retry-After` when the

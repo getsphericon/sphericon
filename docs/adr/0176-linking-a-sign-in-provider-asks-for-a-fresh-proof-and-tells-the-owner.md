@@ -1,11 +1,4 @@
----
-status: accepted
----
-
 # Linking a Sign-in provider asks for a fresh proof and tells the owner
-
-> Amended by [[0198-account-notices-for-email-and-password-changes]] for the Notices sent after
-> the login address or password changes.
 
 > Amends [[0048-sign-in-providers-prove-an-email-and-replace-only-the-password]] (linking while
 > signed in).
@@ -31,13 +24,12 @@ it afterwards, and the owner was never told.
 ## Decisions
 
 - **An explicit link asks for the same fresh proof as adding a Passkey.** The link step is a POST
-  that carries the proof (`/site/me/identities/link`, the provider in its body) and checks it before
+  that carries the proof, with the provider in its body, and checks it before
   it draws the flow: the password of a User who has one, or a Sign-in provider login or Passkey check
-  inside the freshness window of the session (`users.IdentityProof`) for a User who has none. A proof
+  inside the freshness window of the session for a User who has none. A proof
   that does not hold is refused as any step that asks for the password refuses it (403, a wrong
   password feeding the Login throttle), and no flow is drawn. The step answers the provider's
-  authorization URL and the flow cookie; the browser follows the URL. The signup module owns the
-  step (`signup.Module.StartLink`), beside the callback that completes it.
+  authorization URL and the flow cookie; the browser follows the URL.
 - **An unlink asks for the same proof**, as removing a Passkey does: it takes away a way to sign in and
   ends every other session.
 - **Every link tells the owner.** A link that adds a Linked identity publishes `IdentityLinked` in its
@@ -58,11 +50,11 @@ notify after it).
 - **The notice alone.** Rejected: the mail may be read by whoever holds the session, and a notice
   only reports the link after it is made. The proof addresses the cause.
 
-ADR 0048 rejected a "confirm with your password to link" step for the link a sign-in makes: a person
-who signed up with a provider has no password, and one who forgot theirs is the one who needs the
-provider. Neither reaches an explicit link: a User without a password proves a fresh provider login
-or Passkey check instead, and one who forgot theirs resets it or signs in with a provider they hold.
-The link a sign-in makes still asks no password.
+[[0048-sign-in-providers-prove-an-email-and-replace-only-the-password]] rejected a "confirm with your password
+to link" step for the link a sign-in makes: a person who signed up with a provider has no password, and one who
+forgot theirs is the one who needs the provider. Neither reaches an explicit link: a User without a password
+proves a fresh provider login or Passkey check instead, and one who forgot theirs resets it or signs in with a
+provider they hold. The link a sign-in makes still asks no password.
 
 ## Consequences
 
@@ -72,5 +64,7 @@ The link a sign-in makes still asks no password.
 - The "this was not me" link of an explicit link removes that identity and ends every session of the
   User. Unlike an unlink it is not refused when the identity is the last way in: an explicit link
   is made from a session, so the User had another way in when it was made.
+- A change of the login address or the password tells the owner too, and undoing an address change removes the
+  Linked identities added since it ([[0198-account-notices-for-email-and-password-changes]]).
 - A link flow of a provider account the User already holds still counts as a fresh provider login
   (ADR 0048), but it can only start on a fresh proof, so it extends one rather than creating it.

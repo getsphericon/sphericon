@@ -1,16 +1,5 @@
 # The configuration is the process environment, read by one library
 
-> **Refined by [[0400-an-edition-is-a-module-outside-this-repository]]:** the reference of an Edition's variables,
-> `ee/CONFIGURATION.md`, is in its own module.
-
-> **Amended by [[0392-a-variable-is-for-what-an-operator-knows-better-than-the-product]]:** a bound the product chooses has no
-> variable, two variables are renamed, and a `SPHERICON_` variable nothing reads is a warning.
-
-> The `DO_NOT_TRACK` boolean below is now named `SPHERICON_DO_NOT_TRACK`.
-
-> **Amended by [[0376-an-instance-can-make-its-own-keys]]:** the encryption key and the JWT secret can also come
-> from files the Instance wrote itself.
-
 > Amends [[0060-an-instance-runs-in-one-mode]] (an empty `SPHERICON_ENV` no longer counts as
 > development, and `SPHERICON_MODE=saas` no longer refuses a start for want of the settings only a
 > deployment gives).
@@ -31,35 +20,35 @@ The project is greenfield: no Instance depends on the variables' names or format
 
 ## Decisions
 
-- **The process environment is the only source.** The binary reads no `.env` file and no `_FILE`
-  sibling. A developer's checkout gets its variables from the `[env]` table of `.mise.toml` (personal
-  overrides in `.mise.local.toml`), a deployment from its orchestrator: Kubernetes `env`/`envFrom`
-  with a Secret, compose `environment`/`env_file`, systemd `Environment`/`EnvironmentFile`. The Helm
-  chart takes its secrets through `existingSecret` alone.
+- **The process environment is the only source.** The binary reads no `.env` file and no `_FILE` sibling. Two
+  values, the encryption key and the JWT secret, may also come from files the Instance wrote itself
+  ([[0376-an-instance-can-make-its-own-keys]]). A developer's checkout gets its variables from the `[env]` table
+  of `.mise.toml` (personal overrides in `.mise.local.toml`), a deployment from its orchestrator: Kubernetes
+  `env`/`envFrom` with a Secret, compose `environment`/`env_file`, systemd `Environment`/`EnvironmentFile`. The
+  Helm chart takes its secrets through `existingSecret` alone.
 - **No default depends on `SPHERICON_ENV`.** Each default is the production one, in an `envDefault`
-  tag. The dev stack sets `SPHERICON_LOG_FORMAT=text` and `SPHERICON_SMTP_ALLOW_PRIVATE_HOSTS=true` in
-  `.mise.toml`; the end-to-end harness sets its zero rate limits, its private SMTP host and its empty
-  metrics address itself. `SPHERICON_ENV` only sets `IsDev` and `IsE2E`, and unset is `production`.
+  tag. The dev stack and the end-to-end harness set what they need otherwise themselves.
+  `SPHERICON_ENV` only says whether this is a development or a test environment, and unset is `production`.
+- **A setting has a variable when the operator knows something the product does not.** A bound the product chooses
+  is a constant ([[0392-a-variable-is-for-what-an-operator-knows-better-than-the-product]]).
 - **One struct, parsed by caarlos0/env.** `config.Environment` holds every variable with its `env`
   and `envDefault` tags and is embedded in `Config`, which adds what Load derives (the Mode's
-  switches, the dev flags) and what a test sets. Typed fields replace the copying: durations,
+  switches, the constants, the dev flags) and what a test sets. Typed fields replace the copying: durations,
   `[]netip.Prefix`, comma-separated lists, `webhook.Allowlist` and `Mode` through `UnmarshalText`,
   Sign-in credentials as nested structs with `envPrefix`, the idle-connection default through
   `,expand`.
 - **The start refuses only what cannot work.** A missing or empty `SPHERICON_DATABASE_URL`,
-  `SPHERICON_JWT_SECRET` or `SPHERICON_ENCRYPTION_KEY` (`required,notEmpty`), a value that does not
-  parse as its type, and an unknown `SPHERICON_MODE`. Ranges, cross-field rules and the JWT secret's
-  strength are not checked at the start; `sphericon doctor` keeps its own check of the secret.
-- **envdoc writes the reference** (`docs/configuration.md`, and `ee/CONFIGURATION.md` for the Enterprise
-  Edition) from the same tags and the fields' doc
-  comments, between markers in a hand-written page (`mise run generate:configdoc`).
-- **The variables' contract changes with it:** the retention and live-window variables are Go
-  durations (`SPHERICON_UNVERIFIED_USER_RETENTION`, `SPHERICON_EVENT_LIVE_WINDOW`,
-  `SPHERICON_TEST_INBOX_RETENTION`); lists are comma-separated; the System sender's display name
-  is `SPHERICON_SYSTEM_EMAIL_FROM_NAME` beside a bare `SPHERICON_SYSTEM_EMAIL_FROM`; `DO_NOT_TRACK`
-  is a boolean; a free-form value is taken as written (no trimming, lowercasing or trailing-slash
-  stripping);
-  a Sign-in provider is enabled by its client id.
+  `SPHERICON_JWT_SECRET` or `SPHERICON_ENCRYPTION_KEY`, a value that does not parse as its type, an unknown
+  `SPHERICON_MODE`, and the few pairs of which one half would be ignored in silence (both ways of naming the
+  system email provider, half of the bot check's keys), and a share of the job workers outside 1 to 100. Other
+  ranges and cross-field rules and the JWT secret's strength are not checked at the start; `sphericon doctor`
+  keeps its own check of the secret. A `SPHERICON_` variable nothing reads is a warning.
+- **envdoc writes the reference** (`docs/configuration.md`; an Edition's is in its own module) from the same
+  tags and the fields' doc comments, between markers in a hand-written page (`mise run generate:configdoc`).
+- **The variables have one form:** a time is a Go duration; a list is comma-separated; the System sender's
+  display name is `SPHERICON_SYSTEM_EMAIL_FROM_NAME` beside a bare `SPHERICON_SYSTEM_EMAIL_FROM`;
+  `SPHERICON_DO_NOT_TRACK` is a boolean; a free-form value is taken as written (no trimming, lowercasing or
+  trailing-slash stripping); a Sign-in provider is enabled by its client id.
 
 ## Considered Options
 

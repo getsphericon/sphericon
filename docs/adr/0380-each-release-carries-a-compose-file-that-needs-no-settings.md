@@ -1,14 +1,12 @@
 ---
-status: accepted
 build: done
 ---
 
 # Each release carries a Compose file that needs no settings
 
-Builds on [[0376-an-instance-can-make-its-own-keys]], [[0378-one-data-directory-and-a-database-start-an-instance]] and [[0033-upgrades-add-within-a-major-and-never-stop-a-running-instance]].
-
-> Amended by [[0413-compose-keeps-the-running-app-until-the-new-release-has-migrated]]: an Upgrade is
-> `docker compose run --rm migrate && docker compose up -d`.
+Builds on [[0376-an-instance-can-make-its-own-keys]],
+[[0378-one-data-directory-and-a-database-start-an-instance]] and
+[[0033-upgrades-add-within-a-major-and-never-stop-a-running-instance]].
 
 ## Context
 
@@ -26,6 +24,8 @@ Instance by accident.
   serves `http://localhost:3000` on the loopback address.
 - **The settings live in an optional `.env`, which is handed to the app whole.** Nobody edits `compose.yaml`, so an
   upgrade replaces it by the next release's.
+- **An Upgrade is `docker compose run --rm migrate && docker compose up -d`**; a first start stays one command
+  ([[0413-compose-keeps-the-running-app-until-the-new-release-has-migrated]]).
 - **The database password has a default.** The database publishes no port; whoever can reach it on the
   Compose network can already read the password from a container beside it. `POSTGRES_PASSWORD` still sets another.
 - **HTTPS is a profile.** `COMPOSE_PROFILES=https` starts Caddy for the address in `SPHERICON_APP_URL`, by its one-line

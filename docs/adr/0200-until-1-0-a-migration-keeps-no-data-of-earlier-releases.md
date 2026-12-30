@@ -1,31 +1,25 @@
 ---
-status: accepted
 build: done
 ---
 
 # Until 1.0 a migration keeps no data of earlier releases
 
-> Amends [[0033-upgrades-add-within-a-major-and-never-stop-a-running-instance]] until 1.0.
->
-> **Amended by [[0368-a-removal-takes-two-releases]]:** a column or a table is dropped by the release after
-> the one that stops using it, never renamed, and a new NOT NULL column has a default. What this ADR says of
-> the data, and of job kinds and payload fields, stays.
-
-ADR 0033 protects the data a self-hosted Instance holds across an Upgrade: a destructive change
-waits for the next Major after a release that adds its replacement, a destructive migration first
-checks that the data it strands has moved, and data work runs as a river job after the Upgrade. The
-project is greenfield: there are no production users and no backward compatibility to keep. Each of
-these protections costs a split change, a `DO` block, a job and the test that migrates rows through
-them (ADR 0047), and all of it guards data that no Instance holds. So until 1.0 a migration carries
-no protection for rows written by earlier releases.
+[[0033-upgrades-add-within-a-major-and-never-stop-a-running-instance]] protects the data a self-hosted Instance
+holds across an Upgrade: a destructive change waits for the next Major after a release that adds its
+replacement, a destructive migration first checks that the data it strands has moved, and data work runs as a
+river job after the Upgrade. The project is greenfield: there are no production users and no backward
+compatibility to keep. Each of these protections costs a split change, a `DO` block, a job and the test that
+migrates rows through them (ADR 0047), and all of it guards data that no Instance holds. So until 1.0 a
+migration carries no protection for rows written by earlier releases.
 
 ## Decisions
 
-- **A migration may drop, rename, retype or tighten directly.** A column, a table, a job kind or a
-  payload field is removed or renamed in the release that stops using it, with no add in an earlier
-  release and no deprecation for a Major. A constraint, a `NOT NULL` or a narrower type is applied
-  over the table as it stands, in the form Squawk accepts (a constraint added `NOT VALID` then
-  validated).
+- **A removal waits for no Major.** A job kind or a payload field is removed or renamed in the release that stops
+  using it, with no add in an earlier release and no deprecation for a Major. A column or a table is dropped
+  by the release after the one that stops using it and never renamed, and a new `NOT NULL` column has a default,
+  so that the previous release runs on the new schema ([[0368-a-removal-takes-two-releases]]). Where the
+  previous release's reads and writes fit it, a constraint or a changed type is applied over the table as it
+  stands, in the form Squawk accepts (a constraint added `NOT VALID` then validated).
 - **No check for stranded data.** A destructive migration does not start with a `DO` block that
   raises when the rows it strands have not moved, and a review does not ask for one, nor for a guard
   before a constraint is tightened over rows an earlier release wrote.
@@ -43,6 +37,11 @@ no protection for rows written by earlier releases.
 - **At 1.0 the rules of ADR 0033 apply again in full**: from the first migration of 1.0 on, a
   removal waits for a Major, a destructive migration checks its stranded data first, and data work
   is a river job after the Upgrade.
+
+## Considered options
+
+- **Drop or rename a column in the release that stops using it.** We did this and dropped it: the previous release
+  started on the new schema and its queries failed, so an Upgrade could not be undone by starting it again.
 
 ## Consequences
 

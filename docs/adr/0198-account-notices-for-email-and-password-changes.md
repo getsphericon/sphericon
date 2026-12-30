@@ -1,16 +1,11 @@
 ---
-status: accepted
 build: [1804]
 ---
 
 # Account Notices for email and password changes
 
-Amends [[0176-linking-a-sign-in-provider-asks-for-a-fresh-proof-and-tells-the-owner]] and
+Builds on [[0176-linking-a-sign-in-provider-asks-for-a-fresh-proof-and-tells-the-owner]] and
 [[0020-session-expiry-epoch-and-two-step-login]].
-
-> **Amended by [[0382-a-new-personal-token-or-agent-connection-takes-a-fresh-proof-and-tells-the-owner]]:**
-> a password reset publishes `user.password_changed` too, and its Notice says that Personal tokens
-> and Agent connections stay, when the User holds any.
 
 Changing the login address moves the account's password recovery channel. The old mailbox needs
 a way to report and undo an unauthorized move even if the address has since changed again.
@@ -34,7 +29,10 @@ a way to report and undo an unauthorized move even if the address has since chan
   and the Personal tokens and Agent connections in every Workspace of the User, with every pending
   authorization code. What the account had before the change stays. The time of the change is the
   recovery's own creation.
-- Changing a password in the profile publishes `user.password_changed` in the same transaction.
+- Changing a password in the profile, and resetting it by a link, publishes `user.password_changed` in the same
+  transaction.
   Notice delivery tells the account's address that the other sessions ended and advises anyone
   who did not make the change to reset the password and contact the administrator. The account
-  retains its recovery channel, so the ordinary password reset serves this case.
+  retains its recovery channel, so the ordinary password reset serves this case. When the User holds a Personal
+  token or an Agent connection, the Notice says that they stay and links to the pages that list them
+  ([[0382-a-new-personal-token-or-agent-connection-takes-a-fresh-proof-and-tells-the-owner]]).

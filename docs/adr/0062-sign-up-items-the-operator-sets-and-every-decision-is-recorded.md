@@ -1,20 +1,9 @@
----
-status: accepted
----
-
 # Sign-up items: the operator sets what a person accepts, and every decision is recorded
 
-> **Amended by [[0407-a-sign-up-item-is-one-line-of-text-and-the-app-keeps-no-document]]:** an item has no title and
-> no Legal document. It is one line of text with the operator's own links, a save of a changed line is its next
-> version, and a Consent record is a decision on a version of the line.
-
-Sign-up asked for nothing and recorded nothing: `/register` and a Sign-in provider's first login
-([[0048-sign-in-providers-prove-an-email-and-replace-only-the-password]]) created the User and its
-first Workspace at once. What a person must accept or may agree to depends on the market an Instance
+What a person must accept or may agree to depends on the market an Instance
 serves (terms and a privacy notice in one, a separate consent to the processing of personal data or to
 advertising mail in another), and an open-core Instance can run in any of them, so the core cannot
-know the rules. It gives the operator a mechanism instead: **Sign-up items**, each with a versioned
-**Legal document**, and a **Consent record** of every decision.
+know the rules. It gives the operator a mechanism instead: **Sign-up items**, and a **Consent record** of every decision.
 
 ## Decisions
 
@@ -22,21 +11,20 @@ know the rules. It gives the operator a mechanism instead: **Sign-up items**, ea
   no legal text, names no jurisdiction and has no Sign-up item until a Staff member adds one in the
   Staff console ([[0063-every-instance-has-a-staff-console-and-sign-up-is-always-open]]); with
   none, sign-up behaves as before.
-- **A Sign-up item** has a key, a title and a kind: a **required acceptance** (a checkbox without
+- **A Sign-up item** has a key, one line of text and a kind: a **required acceptance** (a checkbox without
   which no User is created), an **optional consent** (an unticked checkbox that sign-up never
-  depends on) or a **notice** (a link, nothing to tick). An item may be marked as consent to the
+  depends on) or a **notice** (a line to read, nothing to tick). An item may be marked as consent to the
   operator's mailings.
-- **A Legal document** is the item's text, Markdown kept in the Instance's database and served on a
-  fixed public page of the app. A draft is edited freely; publishing makes an immutable version that
-  takes effect at once. A new text is a new version, never an edit of a published one. A version
-  records the Staff member who published it and when; the per-Workspace Audit log is not the place.
+- **The line links to the documents the operator publishes itself**, and the app keeps none. A save that changes
+  the line makes its next version, which takes effect at once and is never edited, with the Staff member and the
+  time ([[0407-a-sign-up-item-is-one-line-of-text-and-the-app-keeps-no-document]]).
 - **The app asks, the server checks.** The sign-up form, the Invitation form and the screen after a
   Sign-in provider show the items, and the server refuses a sign-up that lacks a required
   acceptance; the browser's checkbox is never the only check.
 - **A Sign-in provider creates no User before the items are answered.** When the decision of ADR 0048
   would create a User, or take over an Unverified User holding the address, and the Instance has
   Sign-up items, the callback keeps a short-lived pending sign-up on the server and the app shows the
-  items; the User (created, or taken over), its Linked identity, its first Workspace and the Consent
+  items; the User (created, or taken over), its Linked identity and the Consent
   records are written together on submit, and declining changes nothing. A
   known Linked identity signs in as before.
 - **Whoever proves the address answers the items.** With email verification required, the answers
@@ -55,20 +43,21 @@ know the rules. It gives the operator a mechanism instead: **Sign-up items**, ea
   already has Users, and for an Owner made by the CLI.
 - **Optional consents are the User's to change** in their account settings. A User who signed up
   before an optional item existed is not asked.
-- **A Consent record** is one decision of a User on one version: accepted, declined or withdrawn, or
-  shown for a notice, with the time, where it was made (sign-up form, provider screen, Invitation,
-  verification link, password reset, account settings), the IP address and the user agent. Records are only ever added; the latest per item is
-  the current state. They belong to the User, not to a Workspace, so a User who joins another
+- **A Consent record** is one decision of a User on one version of the line: accepted, declined or withdrawn, or
+  shown for a notice, with the time, where it was made (sign-up form, provider screen, Invitation, verification
+  link, password reset, account settings), the IP address and the user agent. Records are only ever added; the
+  latest per item is the current state. They belong to the User, not to a Workspace, so a User who joins another
   Workspace answers nothing again, and they are deleted with the User
   ([[0050-a-user-deletes-themself-at-once-and-the-audit-log-keeps-their-name]]).
-- **The Staff surface feeds the operator's mailing list**: a cursor feed of Users (created, renamed,
+- **A service feed serves the operator's mailing list**: a cursor feed of Users (created, renamed,
   changed address, deleted) with their current consent to the operator's mailings, under a scope of its
   own. The Consent records themselves stay in the Instance.
 
 ## Considered options
 
-- **Operator-configured URLs instead of texts**: the operator wanted the documents in the app, and a
-  record could not show what a URL served on the day; rejected.
+- **A Legal document kept in the app for each item**, in versions with a draft. We did this and dropped it: an
+  operator usually publishes its documents on its own website, so the app held a second copy that drifts; and one
+  item could name one document only. A record cannot show what a link served on the day, which is accepted.
 - **A fixed set (terms, privacy notice, marketing)**: fits one market only; rejected for items.
 - **A notice under the button ("by signing up you agree")**: the weakest form of acceptance and
   absent from the record; rejected.
@@ -79,7 +68,7 @@ know the rules. It gives the operator a mechanism instead: **Sign-up items**, ea
 - **A market per User**: one Instance serving several markets needs countries, sets per country and
   rules for a move; rejected while one Instance serves one market.
 - **Stop a User who has not accepted a new version** at an accept-or-sign-out screen on their next
-  request, with their Connections and Personal tokens refused until they accept: every request pays
+  request, with their Agent connections and Personal tokens refused until they accept: every request pays
   a query, the contract keeps a list of what a stopped User may still call, the app needs a screen
   and a handler that sends any refused request to it, and a User in the middle of their work loses
   it. Services that publish their terms (GitHub, Slack) give notice of a change and take continued

@@ -1,49 +1,46 @@
----
-status: accepted
----
+# Enforced session expiry, a session epoch and a two-step login
 
-# Enforced session expiry, session epoch and two-step login on go-pkgz
+A site session is a stateless JWT cookie. The library that first signed it ignored an expired `exp` when it
+parsed one, so the token's lifetime was never enforced: a stolen cookie stayed valid until the signing secret
+changed. This ADR says when a session ends and how a login with a
+Second factor runs. The token itself, with its typed claims, is
+[[0147-sessions-are-golang-jwt-tokens-with-typed-claims]].
 
-> **Amended by [[0281-arming-marketing-email-on-a-saas-instance-turns-the-two-factor-requirement-on]]:**
-> on a `saas` Instance, arming marketing email turns the Two-factor requirement on for good.
+## Decisions
 
-> Amended by [[0198-account-notices-for-email-and-password-changes]] for the Notices sent after
-> the login address or password changes.
-
-> **Amended by [[0147-sessions-are-golang-jwt-tokens-with-typed-claims]]:** a session is a golang-jwt
-> token with typed claims, whose parser enforces the expiry on the Instance clock; go-pkgz is no
-> longer a dependency. The session rules below stand.
-
-> **Amended by [[0177-a-second-factor-reset-needs-the-right-in-every-workspace-of-the-member]]:** a
-> Second factor reset by an Owner or Admin needs that right in every Workspace of the member, and
-> every reset is recorded in each of their Workspaces and mailed to the User.
-
-Site sessions are stateless JWT cookies. go-pkgz's `Parse` ignores an expired `exp` (it expects its
-own middleware to refresh), and the site security handler only calls `Parse`, so the 1h token TTL
-was never enforced: a stolen cookie stayed valid until the signing secret changed. We keep go-pkgz
-for what it does well (JWT signing and parsing) and add: (1) `exp` enforced in the site security
-handler, with one `SPHERICON_SESSION_TTL` (default 24h) for token and cookie and no refresh; (2) a
-`session_epoch` on the User, written into the token when `auth.Sessions.Issue` mints it and checked
-on every request; a password change or reset, an email change, enrolling or disabling a Second
-factor, regenerating Recovery codes, a Second factor reset and "sign out everywhere" bump it
-(tokens without an epoch are rejected once); (3) a two-step login:
-the direct provider cannot see the request (no IP) or return a "second factor required" outcome,
-so a thin handler replaces it, checks the password, answers with a short-lived single-use
-challenge, and `/site/auth/second-factor` verifies a TOTP (`pquerna/otp`) or Recovery code before
-issuing the cookie. The sequence itself (throttle, password check, gate, challenge, second step) lives in the core
-`internal/login` module, which the `/site` handler and the Staff console ([[0026-operator-console-and-abuse-detector]]) both drive as adapters. The handler is the `login` operation of the `/site` contract; an ogen handler
-has no response writer, so the cookie comes from one issuer (`auth.Sessions`, a go-pkgz token
-service) as the operation's declared `Set-Cookie` header, not through `TokenService().Set`. `/auth/` is no longer mounted, so no second path
-mints a session around the Second factor. Failed password, Second factor and Recovery code
-attempts all feed the existing per-account counter of ADR 0025 (rate limiting): the Login throttle
-(GLOSSARY) is that mechanism, not a new one. So do the password checks a signed-in User passes to
-enroll, disable or regenerate Recovery codes (enrolling needs the password too, so a hijacked
-session cannot enroll a factor of its own and sign the real User out elsewhere). Disabling the Second
-factor and regenerating its Recovery codes take a current code too, so the password alone does not
-replace the second step, and a wrong one feeds the same counter.
+- **The expiry is enforced.** One `SPHERICON_SESSION_TTL` (default 24h) sets the life of the token and of the
+  cookie, with no refresh. The parser refuses an expired token, on the Instance clock.
+- **A `session_epoch` on the User ends sessions early.** It is written into the token when it is minted and
+  checked on every request. A password change or reset, an email change, enrolling or disabling a Second
+  factor, regenerating Recovery codes, a Second factor reset and "sign out everywhere" bump it.
+- **The login has two steps.** The first checks the password. With a Second factor it answers with a
+  short-lived single-use challenge, and the second step verifies a TOTP or a Recovery code before it issues the
+  cookie. The sequence (throttle, password check, gate, challenge, second step) lives in one core module, which
+  the site and the Staff console ([[0026-operator-console-and-abuse-detector]]) both drive as adapters. The
+  cookie comes from one issuer, `auth.Sessions`, so no second path mints a session around the Second factor.
+- **One throttle counts every failure.** Failed password, Second factor and Recovery code attempts all feed
+  the per-account counter of [[0025-rate-limiting-hybrid-store-workspace-key]]: the Login throttle (GLOSSARY)
+  is that mechanism, not a new one. So do the password checks a signed-in User passes to enroll or disable a
+  Second factor or to regenerate Recovery codes.
+- **Enrolling asks for a proof of identity too**, so a hijacked session cannot enroll a factor of its own and
+  sign the real User out elsewhere. The proof is the password, or a fresh provider login or Passkey check
+  ([[0048-sign-in-providers-prove-an-email-and-replace-only-the-password]],
+  [[0052-a-passkey-replaces-the-password-and-the-second-factor]]). Disabling the Second factor and regenerating
+  its Recovery codes take a current code as well, so the proof alone does not replace the second step, and a
+  wrong code feeds the same counter.
+- **A Second factor reset by an Owner or Admin needs that right in every Workspace of the member.** Every reset
+  is recorded in each of those Workspaces and mailed to the User
+  ([[0177-a-second-factor-reset-needs-the-right-in-every-workspace-of-the-member]]).
+- **The Two-factor requirement is a Workspace's choice**, except on a `saas` Instance, where arming marketing
+  email turns it on for good
+  ([[0281-arming-marketing-email-on-a-saas-instance-turns-the-two-factor-requirement-on]]).
+- **A change of the login address or the password is told by a Notice**
+  ([[0198-account-notices-for-email-and-password-changes]]).
 
 ## Considered options
 
+- **The session tokens of go-pkgz/auth.** We did this and dropped it: of a library built around its middleware
+  and providers the app used one service, and worked around it at every read of a session.
 - **Hard lock until an admin unlocks (Cal.com, Mailchimp's 24h lock)**: rejected, it lets an
   attacker lock a victim out by failing on purpose.
 - **A server-side session table**: rejected, it adds a store lookup and cleanup for a need the

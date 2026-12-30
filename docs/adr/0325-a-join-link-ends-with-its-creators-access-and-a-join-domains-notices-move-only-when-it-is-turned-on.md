@@ -1,15 +1,11 @@
 ---
-status: accepted
 build: [3367]
 ---
 
 # A Join link ends with its creator's access, and a Join domain's notices move only when it is turned on
 
-Amends [[0317-the-team-page-admits-people-by-invitations-a-join-link-and-join-domains]] and
+Builds on [[0317-the-team-page-admits-people-by-invitations-a-join-link-and-join-domains]] and
 [[0318-a-removed-member-is-deactivated-and-comes-back-only-by-reactivation]].
-
-> **Amended by [[0354-invitations-and-a-join-link-work-only-while-their-author-may-invite]]:** a
-> Join link also ends when its creator's Role may no longer invite.
 
 ## Context
 
@@ -20,7 +16,8 @@ team settings took the notices over without knowing.
 
 ## Decisions
 
-- **A Join link ends when its creator is Deactivated or removed**, in the same transaction, audited as
+- **A Join link ends when its creator is Deactivated or removed, or gets a Role that may not invite**
+  ([[0354-invitations-and-a-join-link-work-only-while-their-author-may-invite]]), in the same transaction, audited as
   `join_link.revoke` with the system as the actor. The Deactivation and removal dialogs say so. A member
   who manages the team makes a new one in one step.
 - **The member told of each Domain join changes only when the switch goes from off to on**, together with

@@ -1,15 +1,11 @@
 ---
-status: accepted
 build: done
 ---
 
 # An Instance can make its own keys, for a new database only
 
-> **Amended by [[0378-one-data-directory-and-a-database-start-an-instance]]:** the variable is `SPHERICON_DATA_DIR`, the
-> directory of all the Instance's own files, and the keys are in `keys/` inside it.
-
-Amends [[0172-the-configuration-is-the-process-environment-read-by-one-library]]: two values also come from files
-the Instance wrote itself.
+The exception to [[0172-the-configuration-is-the-process-environment-read-by-one-library]]: two values also come
+from files the Instance wrote itself.
 
 ## Context
 
@@ -20,7 +16,8 @@ secrets were sealed under the first, when a volume or a file was lost.
 
 ## Decisions
 
-- **`SPHERICON_KEYS_DIR` is a directory of keys, and it is off by default.** With it, a server that has no
+- **The keys are in `keys/` inside `SPHERICON_DATA_DIR`**, the directory of all the Instance's own files, which is off by
+  default ([[0378-one-data-directory-and-a-database-start-an-instance]]). With it, a server that has no
   `SPHERICON_ENCRYPTION_KEY` or `SPHERICON_JWT_SECRET` makes the missing one in a file there and reads it from then on.
   Without it both variables are required, as before.
 - **Keys are made for a new database only.** The Instance state row says that a server has started on it. When it is
@@ -43,4 +40,6 @@ secrets were sealed under the first, when a volume or a file was lost.
 - **A command that prints a filled-in `.env`.** It is one more step before the first start, and running it twice
   overwrites the key.
 - **The key in the database.** A dump would then carry the key that opens it.
+- **A variable for the directory of keys alone** (`SPHERICON_KEYS_DIR`). Replaced before any release carried it: the
+  uploaded pictures and the migrations at start need a directory too, and one setting names it for all.
 - **A fixed default key.** Everyone would know it, and it could never be taken back.

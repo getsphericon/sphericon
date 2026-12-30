@@ -1,23 +1,8 @@
 ---
-status: accepted
 build: [3312]
 ---
 
 # The Team page admits people by Invitations, a Join link and Join domains
-
-> **Amended by [[0411-every-workspace-belongs-to-an-organization]]:** one Invitation may admit to several Workspaces, and the
-> daily limit of invited addresses is counted over the Organization.
-
-> **Amended by [[0348-every-add-has-an-address-and-a-search-param-never-picks-the-screen]]:**
-> the Team page's tabs are paths, and Invite opens `team/invitations/new`.
-
-> **Amended by
-> [[0325-a-join-link-ends-with-its-creators-access-and-a-join-domains-notices-move-only-when-it-is-turned-on]]:**
-> a Join link ends when its creator is Deactivated or removed, and a Join domain's notices move
-> only when the switch is turned on.
-
-Amends [[0051-a-workspace-admits-users-by-a-verified-join-domain]] and
-[[0237-sign-up-follows-the-mode-and-a-bot-check-guards-what-anyone-can-trigger]].
 
 An Owner bringing a team in met three gaps. The Team page invited one address at a time. Nothing
 let them hand one link to a group. And the Join domain, the one way to admit a whole company, sat on
@@ -28,7 +13,8 @@ Brevo and Linear for the bulk invite.
 
 ## Decisions
 
-- **The Team page has three tabs: Members, Invitations and Access.** Access holds the Join link,
+- **The Team page has three tabs: Members, Invitations and Access**, each with an address of its own, as the invite
+  form has ([[0348-every-add-has-an-address-and-a-search-param-never-picks-the-screen]]). Access holds the Join link,
   for `members:manage`, and the Join domains with the Domain join switch, for
   `join_domains:manage`, as Mattermost's Team Settings > Access holds its invite code and allowed
   domains. Security keeps the Two-factor requirement only. The Join domain was on
@@ -41,42 +27,46 @@ Brevo and Linear for the bulk invite.
   single plain address refuses the whole request, on that address's index. Duplicates after
   normalization count once. An address that already has a Membership is skipped and named in the
   answer. Every other address is invited, or its pending Invitation renewed, as today, and the
-  answer carries each one's Invitation link to copy.
-- **An Invitation link is shown once, and a pending Invitation is resent.** The link of one
-  Invitation is shown only when it is created, as today. A pending Invitation's row has Resend,
-  which renews it (a fresh link that ends the old one), mails it, shows the new link once to copy and
-  counts against the daily limit below. Zulip, Slack, Mattermost, Mautic and Notifuse offer resend
-  and revoke only; Discourse and PostHog alone copy the link again.
-- **A Workspace invites at most a daily number of addresses.** Every issue of an Invitation (a create, a renewal and a Resend) in the
-  last 24 hours counts, whatever became of the Invitation after, against `SPHERICON_INVITATIONS_PER_WORKSPACE_PER_DAY`, 100 by default (Zulip's
-  number). A request that would pass it is refused whole, saying how many remain. Every Invitation
-  mails a stranger from the System sender, so the limit is the Instance's and the Workspace cannot
-  raise it. Zulip, Mattermost, Discourse, PostHog, GitHub and Mailchimp all cap invitations.
-- **A Join link is one shared link that admits anyone who follows it, as a `member`.** A Workspace
-  has none until someone with `members:manage` creates it, and at most one at a time. It expires 30
-  days after it is created (Slack's term; Zulip, Rocket.Chat and Discourse expire theirs too), has no
-  use limit, and is revoked or replaced by a new one at any time, which ends the old one at once.
-  Its Role is always `member`, as in four of the five products that say: a leaked link must not
-  hand out admin. Its token is stored encrypted under the Encryption key, not hashed, so the invite
-  dialog and the Access tab show it again to copy, as Zulip, Mattermost, Discourse, Rocket.Chat and
-  Notion do; none of the products we read stores a shared link hashed.
-- **Following a Join link joins only a Verified User.** A Verified User who is signed in joins at
-  once. A new person signs up or signs in from the link, and the Membership is made when the
-  address is verified (the verify link, or a Sign-in provider's proof), as Zulip and Discourse do;
-  on an Instance with verification off it is made at sign-up. The link is checked again then: one
-  revoked, replaced or expired in between admits nobody, and what is left of the sign-up is what the
-  Instance's sign-up switch says of one without a link: on an open Instance the person verifies as an
-  ordinary new User with a Workspace of their own, and on a closed one the verification is refused, the
-  link having been all that let them in, and the Unverified User is left for the prune of stale ones.
-  The link a person joins by is the one of the step that proves their address, never one an earlier,
-  unproven Sign-up stored: a repeated Sign-up replaces it with its own, none included; the
-  verification link of a Sign-up keeps that Sign-up's; a password reset carries none; and a
-  provider's take-over carries the one its sign-in began from. A reset or a take-over that drops a
-  stored link is admitted like a new User without one, so a closed Instance that would admit them no
-  other way refuses it (`signup_closed`), and they follow the Join link again. Like an accepted Invitation, a join by link
-  makes no first Workspace of the person's own. It proves no address beyond what the sign-up proved,
-  so it is no Domain join step (ADR 0158). A suspended Workspace or one in its deletion window admits
-  nobody.
+  answer carries each one's Invitation link to copy. An Organization Owner may invite to several Workspaces by
+  one Invitation, with a Role in each ([[0411-every-workspace-belongs-to-an-organization]]).
+- **An Invitation link is shown once, and a pending Invitation is resent.** The link of one Invitation is shown
+  only when it is created, as today. A pending Invitation's row has Resend, which renews it (a fresh link that
+  ends the old one), mails it, shows the new link once to copy, makes whoever resent it its author
+  ([[0354-invitations-and-a-join-link-work-only-while-their-author-may-invite]]) and counts against the daily
+  limit below. Zulip, Slack, Mattermost, Mautic and Notifuse offer resend and revoke only; Discourse and PostHog
+  alone copy the link again.
+- **An Organization invites at most a daily number of addresses**, over all its Workspaces: per Workspace, each
+  new Workspace would raise it. Every issue of an Invitation (a create, a renewal and a Resend) in the last 24
+  hours counts, whatever became of the Invitation after, against
+  `SPHERICON_INVITATIONS_PER_ORGANIZATION_PER_DAY`, 100 by default (Zulip's number). A request that would pass
+  it is refused whole, saying how many remain. Every Invitation mails a stranger from the System sender, so the
+  limit is the Instance's and no Owner can raise it. Zulip, Mattermost, Discourse, PostHog, GitHub and Mailchimp
+  all cap invitations.
+- **A Join link is one shared link that admits anyone who follows it, as a `member`.** A Workspace has none
+  until someone with `members:manage` creates it, and at most one at a time. It expires 30 days after it is
+  created (Slack's term; Zulip, Rocket.Chat and Discourse expire theirs too), has no use limit, and is revoked
+  or replaced by a new one at any time, which ends the old one at once. It also ends when its creator may no
+  longer invite: a Deactivation, a removal or a lower Role
+  ([[0325-a-join-link-ends-with-its-creators-access-and-a-join-domains-notices-move-only-when-it-is-turned-on]]).
+  Its Role is always `member`, as in four of the five products that say: a leaked link must not hand out admin.
+  Its token is stored encrypted under the Encryption key, not hashed, so the invite dialog and the Access tab
+  show it again to copy, as Zulip, Mattermost, Discourse, Rocket.Chat and Notion do; none of the products we
+  read stores a shared link hashed.
+- **Following a Join link joins only a Verified User.** A Verified User who is signed in joins at once. A new
+  person signs up or signs in from the link, and the Membership is made when the address is verified (the verify
+  link, or a Sign-in provider's proof), as Zulip and Discourse do; on an Instance with verification off it is
+  made at sign-up. The link is checked again then: one revoked, replaced or expired in between admits nobody,
+  and what is left of the sign-up is what the Instance's sign-up switch says of one without a link: on an open
+  Instance the person verifies as an ordinary new User with a Workspace of their own, and on a closed one the
+  verification is refused, the link having been all that let them in, and the Unverified User is left for the
+  prune of stale ones. The link a person joins by is the one of the step that proves their address, never one an
+  earlier, unproven Sign-up stored: a repeated Sign-up replaces it with its own, none included; the verification
+  link of a Sign-up keeps that Sign-up's; a password reset carries none; and a provider's take-over carries the
+  one its sign-in began from. A reset or a take-over that drops a stored link is admitted like a new User
+  without one, so a closed Instance that would admit them no other way refuses it (`signup_closed`), and they
+  follow the Join link again. Like an accepted Invitation, a join by link makes no first Workspace of the
+  person's own. It proves no address beyond what the sign-up proved, so it is no Domain join step (ADR 0158). A
+  suspended Workspace or one in its deletion window admits nobody.
 - **A Join link opens a closed sign-up, behind the bot check.** ADR 0237 lets a closed sign-up admit
   what an Owner already allowed: an Invitation, and a provider-proven address on a Join domain. A
   Join link is such an allowance, and Zulip, Mattermost and Discourse let their links create
@@ -86,15 +76,14 @@ Brevo and Linear for the bulk invite.
 - **A join by link is a Membership of source `link`.** It is audited as `membership.link_join`, with
   the joiner as the actor and the link's creator in the diff. Creating, replacing and revoking the
   link are audited as `join_link.create` and `join_link.revoke`.
-- **The member who opened the way is told who came in.** A join by link sends a Notice to the
-  member who created the link, and a Domain join to the member who last turned Domain join on,
-  naming the person and the way in, one Notice per join. Each of them chose it with a "Tell me when
-  someone joins" box, ticked by default, when creating the link or turning the switch on, and the
-  Workspace keeps that choice with the link and with the switch. When that member has left, nobody
-  is told. ADR 0051's "nobody is mailed" is reversed for that one member; the joiner is still not
-  mailed. Every product that says anything about this tells someone once per join, and none sends a
-  digest: the inviter in Zulip, Discourse and Slack, everyone present in Mattermost and PostHog, and
-  four of the five let it be turned off. Slack's link creator ticks the same box.
+- **The member who opened the way is told who came in.** A join by link sends a Notice to the member who created
+  the link, and a Domain join to the member who last turned Domain join on, naming the person and the way in,
+  one Notice per join. Each of them chose it with a "Tell me when someone joins" box, ticked by default, when
+  creating the link or turning the switch on, and the Workspace keeps that choice with the link and with the
+  switch. Saving the switch while it is on moves the Notices to nobody else (ADR 0325). When that member has
+  left, nobody is told. The joiner is not mailed. Every product that says anything about this tells someone once
+  per join, and none sends a digest: the inviter in Zulip, Discourse and Slack, everyone present in Mattermost
+  and PostHog, and four of the five let it be turned off. Slack's link creator ticks the same box.
 
 ## Considered options
 
@@ -111,8 +100,10 @@ Brevo and Linear for the bulk invite.
 - **A Notice to every member holding `members:manage`.** Rejected: a Domain join on a company of
   three hundred would mail each Owner and Admin three hundred times, and only two products tell
   more than the inviter.
-- **No Notice, the members list and the Audit log only** (ADR 0051 as it was). Rejected: every
-  product that answers tells someone.
+- **No Notice, the members list and the Audit log only.** This was the rule for a Domain join, and we dropped it:
+  every product that answers tells someone.
+- **A daily limit of invited addresses per Workspace.** We did this and dropped it: each new Workspace would raise
+  it.
 
 ## Consequences
 

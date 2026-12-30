@@ -1,12 +1,4 @@
----
-status: accepted
-amended-by: 0049 (the deleted_at column is discarded_at)
----
-
 # Workspaces have no slug and are deleted softly
-
-> **Amended by [[0411-every-workspace-belongs-to-an-organization]]:** on `saas` a Workspace is created in an Organization the
-> User owns, and the first one is named by the domain of their address, not "Personal".
 
 A Workspace was addressed by a slug derived from its name, immutable and globally unique, so the
 name and the address were coupled: a name could not change freely and a taken name got a silent
@@ -19,9 +11,12 @@ art for marketing tools (Drip addresses an account by its id) agrees.
   by an Owner or Admin. The id is the Workspace's key, assigned at creation, immutable, and the
   only address: `/w/{id}`, `/workspaces/{id}/...`. Every other row is named by its key too: the APIs
   write a key as a decimal string, and nothing maps it to another form.
-- **Any Workspace is created, renamed and deleted from the UI.** A verified User creates as many as
-  they like and becomes Owner. The first Workspace, made when the email is verified, is named
-  "Personal" and is otherwise an ordinary Workspace: no kind, no special rules.
+- **Any Workspace is created, renamed and deleted from the UI.** A Verified User creates as many as
+  they like and becomes Owner: on `saas` in an Organization they own, on a `selfhosted` Instance in its one
+  Organization. The first Workspace is made with the Organization after sign-up. It is named by the domain of
+  the person's address, or "Acme workspace" without one, because recipients read the name on its confirmation
+  and preference pages ([[0411-every-workspace-belongs-to-an-organization]]). It is otherwise an ordinary
+  Workspace: no kind, no special rules.
 - **Deletion is soft.** Only an Owner deletes, confirming by typing the name. For 30 days the
   Workspace is frozen (a Hold, as in ADR 0007) and hidden, and restorable; then a river job erases
   its data (heavy work is a job, never a migration, ADR 0033). The last Workspace may be deleted:

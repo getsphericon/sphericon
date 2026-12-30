@@ -1,29 +1,25 @@
 ---
-status: accepted
 build: done
 ---
 
 # The core names no Edition, and a program hands it one
 
-> **Refined by [[0400-an-edition-is-a-module-outside-this-repository]]:** `ee/` below is that module, and
-> `cmd/sphericon` hands the core no Edition.
-> The `core` rule of depguard is gone: nothing in this tree can name the module.
-
-Refines [[0014-open-core-boundary]] and
-[[0102-the-core-is-layered-and-an-operation-across-modules-is-a-use-case]]: the core's domain modules
-never imported `ee/`, but its composition root did.
+Builds on [[0014-open-core-boundary]] and
+[[0102-the-core-is-layered-and-an-operation-across-modules-is-a-use-case]]. An Edition is a module outside this
+repository ([[0400-an-edition-is-a-module-outside-this-repository]]); this ADR is the seam between the two.
 
 ## Context
 
-`internal/app` built the Enterprise Edition itself: it loaded the License key, registered the
-Edition's modules and called them in a dozen providers. `internal/doctor` parsed the key. So the core
-did not compile without `ee/`, and what the Edition adds was spread over the container.
+The core's domain modules never imported the Enterprise code, but its composition root did. It built the
+Enterprise Edition itself: it loaded the License key, registered the Edition's modules and called them in a dozen
+providers. So the core did not compile without the Edition, and what the Edition adds was spread over the
+container.
 
 ## Decisions
 
 - **A program hands the core its Edition.** `app.WithEdition` takes an `app.Edition`, a function that
-  registers services in the container; the Enterprise Edition's is `wiring.Edition` of `ee/wiring`.
-  `internal/app`, `internal/server` and `internal/doctor` import nothing of `ee/`.
+  registers services in the container. The core imports nothing of an Edition, and `cmd/sphericon`, the program of
+  this repository, hands it none.
 - **The Edition fills two values.** `EditionGrant` is what is switched on: the License features in
   effect, when the key lapsed, the ent hooks and the event consumers. It is read before any module is
   built, because the ent client carries the hooks and the bus the consumers. `EditionParts` is what is
@@ -36,8 +32,8 @@ did not compile without `ee/`, and what the Edition adds was spread over the con
 - **A rule of the core stays in the core, whoever licenses it.** The Holds and the gate that keeps
   `audit.entry` from Webhook endpoints (ADR 0022) are built by the core from the grant and the
   Audit log, not by the Edition.
-- **The Edition reads its own configuration.** Its variables and bounds are `wiring.Settings`, not
-  fields of `config.Config`, and their reference is `ee/CONFIGURATION.md`. The core is told only their
+- **The Edition reads its own configuration.** Its variables and bounds are not
+  fields of `config.Config`, and their reference is its own. The core is told only their
   names (`commands.Edition.Variables`), so it does not report them as read by nothing and `sphericon
   doctor` redacts the secret ones; a core given none names a leftover `SPHERICON_LICENSE_KEY`.
 - **A surface of the Edition is an `http.Handler` to the core.** `internal/server` mounts the Staff
@@ -47,17 +43,15 @@ did not compile without `ee/`, and what the Edition adds was spread over the con
   program, which embeds them from the core's tree with the build tags it is built with.
 - **The frontend has the same seam.** The core reads its route tree, the extra section of the Staff
   console and the extra texts through `#edition/`, which is `src/edition/` and adds nothing. A build of
-  an Edition points it at a directory of its own, `ee/console/` for the Enterprise one, which may lie
-  outside the core's tree (`docs/architecture/frontend.md`).
-- **The Edition owns its contracts.** Their TypeSpec, documents and generated servers are in `ee/`, and
-  `ee/codegen` runs the core's generators over them. The core's generators and checks of a write read no
+  an Edition points it at a directory of its own, outside the core's tree (`docs/architecture/frontend.md`).
+- **The Edition owns its contracts.** Their TypeSpec, documents and generated servers are in its module,
+  which runs the core's generators over them. The core's generators and checks of a write read no
   contract of an Edition: the bounds of a Hold, which the core stores and an Edition's surface takes,
   are declared by the `/ui` resource that shows it.
 - **The command line is a package, and a binary is a main over it.** `commands.Main` of
   `internal/commandline/commands` takes a `commands.Edition`: the `app.Edition`, the names of its variables, the
-  doctor's line on the License key and the Edition's own commands. `cmd/sphericon` is one call with
-  the `Edition` of `ee/commandline/commands`, which adds `service-credential`. The zero value is the
-  core's command line.
+  doctor's line on the License key and the Edition's own commands, such as `service-credential`. The zero
+  value is the core's command line, and `cmd/sphericon` is one call with it.
 
 ## Considered options
 
@@ -68,8 +62,6 @@ did not compile without `ee/`, and what the Edition adds was spread over the con
 
 ## Consequences
 
-- `samber/do` is imported by `ee/wiring` too, which easement allows.
-- The `core` rule of depguard keeps `ee/` out of `internal/` and `e2e/`, tests included. The core's
-  harness grants the `staff` feature and no part of an Edition, and `ee/eetest` is that harness with
-  the Enterprise Edition. A test of what the Audit log stores or shows is the Edition's; a test of a
+- The core's harness grants the `staff` feature and no part of an Edition; an Edition's tests run on that harness
+  with the Edition in it. A test of what the Audit log stores or shows is the Edition's; a test of a
   core operation asserts the Audit entry it publishes.

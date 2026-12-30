@@ -1,11 +1,4 @@
----
-status: accepted
----
-
 # Usage metering: one periodic job closes periods, an ent hook keeps the contacts peak
-
-> Amended by [[0248-usage-counts-the-email-a-real-provider-accepted]]: every write of the peak keeps
-> the greater value, and `emails_sent` counts only the email a provider outside accepted.
 
 ADR 0009 fixed what the core measures and where the boundary to an external service lies. This
 ADR fixes how the two metrics are kept so that a Usage snapshot is exact, final on time and
@@ -13,15 +6,16 @@ invisible to a self-hosted install.
 
 ## Decisions
 
-- **One periodic job, a pure function of the clock.** `ee/usage` registers one river job through
-  `Edition.Jobs()`, run every 5 minutes. For every Workspace it closes each elapsed Usage period
-  that is not final and refreshes the open one. Its result depends only on the time it is given and
-  the stored data, so the tests drive it with a test clock and never wait.
+- **One periodic job, a pure function of the clock.** An Edition registers one job
+  ([[0400-an-edition-is-a-module-outside-this-repository]]), run every 5 minutes. For every Workspace it closes
+  each elapsed Usage period that is not final and refreshes the open one. Its result depends only on the time it
+  is given and the stored data, so the tests drive it with a test clock and never wait.
 - **Close bound.** A period closes within one hour after 00:00 UTC on the first of the month: the
   job interval is far below that hour, and a missed run (downtime, a failed job) is caught up by the
   next one for every unclosed past period, from the Workspace's creation month on. The reader of the
   snapshots must set its own invoice grace well above the hour; the core does not enforce it.
-- **`emails_sent` is recomputed from the Outbound messages the provider accepted**, by the time
+- **`emails_sent` is recomputed from the email Outbound messages a provider outside accepted**
+  ([[0248-usage-counts-the-email-a-real-provider-accepted]]), by the time
   they were accepted (`sent_at`), so the figure of a closed period is the same whenever it is
   computed: a message accepted at 23:59 UTC and one at 00:01 UTC land in different periods, and a
   send claimed before midnight but accepted after it belongs to the next. Sends claimed and not yet
@@ -37,6 +31,9 @@ invisible to a self-hosted install.
   counts the Contacts there are. A refresh of the open period counts them anyway and corrects a number
   that is off. A new period's peak starts at the Contacts there are at the period's first refresh or
   change.
+- **The peak only rises.** Every write of it, a refresh and a close included, keeps the greater of the stored
+  and the new value, so a refresh cannot undo what a Contact change raised while it counted. Every write of an
+  open period is guarded by its not being finalized.
 - **A final row is never rewritten.** Closing is idempotent by (Workspace, period, metric): the
   update is conditional on `finalized_at IS NULL`, and a re-run, a late run or a later straggler leaves a
   closed figure unchanged.

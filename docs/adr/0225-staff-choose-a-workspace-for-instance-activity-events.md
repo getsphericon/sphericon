@@ -1,14 +1,8 @@
 ---
-status: accepted
 build: [2373, 2374, 2375, 2376]
 ---
 
 # Staff choose a Workspace for Instance activity Events
-
-> **Amended by [[0231-instance-activity-follows-a-workspaces-ordinary-rules]]:** the facts are
-> ordinary domain events recorded by one ordinary consumer, a selection takes effect for facts
-> handled after it, the selected Workspace is deleted like any other, and an Internal Contact,
-> erased by an ordinary Erasure before its User is deleted, replaces "Identity and deletion".
 
 An Instance can record how Users and Workspaces adopt the app. Ordinary Workspace Events provide
 the raw facts for later analysis. The [event journal](0116-the-event-journal-retains-explicit-anonymous-replay-inputs.md)
@@ -22,13 +16,17 @@ makes that choice. This is a core Instance setting in both Modes under
 explains that anyone with permission to read Events in that Workspace can read the collected
 Events. Existing Memberships determine access. The Instance audit log records setting changes.
 
-Selection takes effect for facts that occur after the change. Clearing the selection stops
-collection, and choosing a different Workspace sends new facts there. Already recorded Events
-stay in their original Workspace. Workspace deletion requires Staff to clear or change the
-selection first. Explicit selection gives Staff control over who can read the data, independently
-of which Workspace happens to verify a Sending domain.
+The selection is read when a fact is handled, so it takes effect for facts handled after the change. Clearing
+the selection stops collection, and choosing a different Workspace sends new facts there. Already recorded
+Events stay in their original Workspace. The selected Workspace is deleted like any other: that clears the
+selection and stops collection, and the Instance audit log records the change. Explicit selection gives Staff
+control over who can read the data, independently of which Workspace happens to verify a Sending domain.
 
 ## Facts to collect
+
+The module that owns each fact publishes it as an ordinary domain event, and Instance activity is one consumer of
+those events. It records each fact through the ordinary Event intake, the one Collect uses
+([[0231-instance-activity-follows-a-workspaces-ordinary-rules]]).
 
 | Fact                      | When it occurs                                                                                                       |
 | ------------------------- | -------------------------------------------------------------------------------------------------------------------- |
@@ -50,12 +48,19 @@ credentials stay outside the projection.
 
 ## Identity and deletion
 
-When a User performs the action, link the Event to their Contact in the selected Workspace using
-the User ID as `subject_id`. The projection copies no email address. A system action yields one
+When a User performs the action, the Event belongs to their Internal Contact in the selected Workspace: a Contact
+that refers to the User by a foreign key only the Instance sets. It has no `subject_id`, so a Workspace's own
+`subject_id` values never meet a User ID. The projection copies no email address. A system action yields one
 Event for the source Workspace with no Contact. For example, a Sending domain verified by a
 background check yields one Event for the Workspace regardless of how many Owners it has.
 
-User deletion removes the projected Contact and the Event's links and identity snapshots in every
-Workspace that received the User's projected Events. The recorded action, occurrence time and
-non-personal object and Workspace IDs survive. This extends User deletion specifically to the
-Contact that this projection created.
+User deletion first erases each Internal Contact of the User, in every Workspace that holds one, by an ordinary
+Erasure. The User's activity Events go with their Contact, as any Contact's Events do. A fact the system caused
+with no User keeps its Event.
+
+## Considered options
+
+- **Rules of its own for the activity Workspace**: a recording path of its own through the event bus, a Contact
+  found by the User ID as `subject_id`, Events kept in part after a User deletion, and a Workspace that could not
+  be deleted while selected. We did this and dropped it: the Instance is meant to use that Workspace as any
+  customer uses theirs, and a customer's `subject_id` can equal a User ID.

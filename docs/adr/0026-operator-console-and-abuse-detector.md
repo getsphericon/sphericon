@@ -1,65 +1,50 @@
----
-status: accepted
----
+# The Staff console's sections across Workspaces and the abuse detector: one licensed feature on the suspension mechanism
 
-# Staff console and abuse detector: one EE feature on the suspension mechanism
-
-> **Refined by [[0400-an-edition-is-a-module-outside-this-repository]]:** the Staff console's sections across
-> Workspaces, the service endpoints and the Abuse detector are an Edition's, in a module outside this
-> repository. `ee/` below is that module.
-
-> **Amended by [[0060-an-instance-runs-in-one-mode]]:** the Staff surface needs the `saas` Mode as
-> well as the `staff` license feature; in `selfhosted` it is off even with the key.
->
-> **Amended by [[0063-every-instance-has-a-staff-console-and-sign-up-is-always-open]]:** the Staff
-> member, its sign-in and the console run on every Instance without the key, and hold the Instance's own
-> settings. What this ADR builds across Workspaces (metadata, suspension, the detector, Staff holds,
-> Service credentials) stays under the `staff` feature.
-
-> **Amended by [[0226-staff-access-is-granted-by-resource-and-action]]:** Staff invite colleagues
-> from the Staff console and grant permissions by resource and action. The CLI bootstraps the
-> first Staff member and provides password and TOTP recovery.
-
-> **Amended by [[0390-the-consoles-own-apis-are-under-ui-and-ui-staff]]:** the Staff API is under
-> `/ui-staff`, not `/staff`.
-
-[[0007-workspace-suspension-in-core]] left the Staff console and the automated detector as
-closed EE, and [[0008-operator-separate-identity]] fixed the Staff member as a separate identity. This
+[[0007-workspace-suspension-in-core]] left what works across Workspaces, and the automated detector, to an
+Edition, and [[0008-operator-separate-identity]] fixed the Staff member as a separate identity. This
 ADR settles how both are built. It adds no new freeze path: both only set and clear the core
 `suspended` state.
+
+The Staff member, its sign-in and the console itself are the core's, on every Instance and without a License key,
+and hold the Instance's own settings
+([[0063-every-instance-has-a-staff-console-and-sign-up-is-always-open]]). The sections across Workspaces, the
+service endpoints and the detector are in the Edition's module
+([[0400-an-edition-is-a-module-outside-this-repository]]).
 
 ## Decisions
 
 ### One licensed feature
 
-The Staff member, its console and the detector ship under a single license feature, `staff`
-(`ee/licensekey`). They are meaningful only together, for the SaaS.
+The console's sections across Workspaces, the Service credentials and the detector ship under a single
+license feature, `staff`. They are meaningful only together, for the SaaS.
 
 ### Staff member identity and surface
 
-- Own ent table `staff`, written and read only from `ee/`. No self-signup: the first Staff member
-  and every later one is created by `sphericon staff create <email>`.
+- A store of its own. No self-signup: `sphericon staff create <email>` makes the first Staff member, and Staff
+  invite the others from the console ([[0226-staff-access-is-granted-by-resource-and-action]]).
 - Password plus mandatory TOTP (two-step login of [[0020-session-expiry-epoch-and-two-step-login]]),
   a separate cookie and JWT secret, a shorter session than a customer's with no "remember me",
-  attempts limited by [[0025-rate-limiting-hybrid-store-workspace-key]]. A lost TOTP is reset
+  attempts limited by [[0025-rate-limiting-hybrid-store-workspace-key]]. A lost password or TOTP is reset
   only through the CLI.
-- The Staff sign-in is the second adapter of the core `internal/login` module (ADR 0020): `ee/staff`
-  supplies its Staff member store, challenge and TOTP check, the module owns the order of steps.
+- The Staff sign-in is the second adapter of the login module (ADR 0020): it supplies the Staff member store,
+  challenge and TOTP check, the module owns the order of steps.
 - Login hardening reuses the ADR 0025 machinery: failed password and TOTP attempts feed one
   `auth_attempt` counter per address under its own kind, `staff_login`, so a Staff member and a
   User of the same address never share a counter. The delay answers the standard 429 even for a
   correct password or code, a started session resets the counter (the password step does not),
-  and the per-IP login cap covers both `/staff` login steps. `sphericon staff reset-totp
+  and the per-IP login cap covers both `/ui-staff` login steps. `sphericon staff reset-totp
   <email>` clears the TOTP and ends the Staff member's sessions; the Staff member re-enrols at next
   login. Signed-in Staff members can change their own password or replace their authenticator in
   their account settings. Both changes require the current password and a fresh code. A replacement
   also requires a code from the new authenticator before it replaces the current key. Both changes
   end every session for that Staff member.
-- A fourth API surface, `/staff/*`: its own TypeSpec spec, ogen server and handler package.
-  The console is a lazily loaded route subtree in the same SPA; without the license the surface
-  answers 404.
-- One Staff member role. Roles wait for a second support person.
-- Staff member handlers need the raw `*ent.Client`, so `ee/staff` joins the closed list in docs/architecture/workspace-scoping.md.
+- An API surface of its own, `/ui-staff/*` ([[0390-the-consoles-own-apis-are-under-ui-and-ui-staff]]): its own
+  TypeSpec spec, server and handlers. The console is a lazily loaded route subtree in the same SPA; without the
+  license the routes across Workspaces answer 404.
+- **What a Staff member may do is granted by resource and action**, each protected operation checked against the
+  current grants ([[0226-staff-access-is-granted-by-resource-and-action]]).
+- Staff member handlers need the raw `*ent.Client`, so their module is on the closed list in
+  `docs/architecture/workspace-scoping.md`.
 
 ### Service credential: the machine identity of the Staff surface
 
@@ -67,7 +52,7 @@ A service that is not a person calls the Staff surface with a **Service credenti
 ([[0009-usage-metering-and-operator-holds]]). It sits next to the human Staff member, not inside it: no
 password, no cookie, no TOTP, no console access.
 
-- Own ent table `service_credential`, written and read only from `ee/staff`, with no Workspace and
+- A store of its own, written and read only by the Edition, with no Workspace and
   no Membership (like the Staff member). It is a bearer value `smsc_<prefix>_<secret>`; only the SHA-256 of
   the secret is stored (the secret is 40 random characters and is checked on every request, so a slow
   password hash would add cost and no strength).
@@ -99,19 +84,20 @@ password, no cookie, no TOTP, no console access.
 
 ### Console v1 shows metadata only
 
-Workspace list and search by Workspace id, suspension state (actor, reason, time), Complaint and Bounce
-rates, send volume, the signals of a Workspace worth a look (ADR 0273), the Audit log. Actions: suspend with a reason, unsuspend, set or clear the
-detector exemption. No Contacts, content or Events; impersonation stays deferred (ADR 0008).
+Workspace list and search by Workspace id, suspension state (actor, reason, time), Complaint and Bounce rates,
+send volume, the signals of a Workspace worth a look (ADR 0273), the Audit log. Actions: suspend with a reason,
+unsuspend, set or clear the detector exemption. No Contacts, content or Events; impersonation stays deferred
+(ADR 0008).
 
 ### Actor attribution
 
 `suspended_by` becomes a structured actor: `system`, `cli`, or a Staff member id. The customer
 sees a Staff member action as "sphericon staff" (Audit, glossary); the internal record keeps the real
-id. Staff member becomes a kind of actor in `ee/audit`.
+id. Staff member is a kind of actor in the Audit log.
 
 ### Detector
 
-An hourly river job registered through `Edition.Jobs()`, per (Workspace, Sending domain), over a
+An hourly job, per (Workspace, Sending domain), over a
 trailing 24-hour window. It suspends the whole Workspace (`system`) at a Complaint rate of 0.3% or a
 Bounce rate of 10% ([[0011-deliverability-rate-metrics]]), each from 1,000 messages in its denominator.
 The warning below these limits is the core's
@@ -134,12 +120,14 @@ console with its rates and can still be suspended by hand.
 
 ### Notices and appeal
 
-The freeze email goes from the platform sender (`SMTP_*`), not the Workspace's Integration
-(which is held), to every owner. The `/site` banner shows the reason and a support contact
+The freeze email goes from the System sender, not the Workspace's Integration
+(which is held), to every owner. The console's banner shows the reason and a support contact
 (`SPHERICON_SUPPORT_EMAIL`). Appeal is an email; there is no in-app form or ticketing.
 
 ## Considered options
 
+- **One Staff member role, and every Staff member created from the command line.** We did this and dropped it: giving
+  each the same access makes it unsafe to delegate only one of the duties.
 - **Detector auto-unsuspends once rates recover** (rejected): the unfreeze decision stays human,
   or one flapping sender oscillates and torches the shared reputation.
 - **Separate license features for console and detector** (rejected): no customer wants one
@@ -149,8 +137,4 @@ The freeze email goes from the platform sender (`SMTP_*`), not the Workspace's I
 
 ## Consequences
 
-- Core keeps the mechanism and the CLI; a self-hoster is unaffected.
-- The Audit schema and `suspended_by` change; `cleared_at` and the exemption flag are new Workspace fields
-  (migration).
-- Console UI code ships in the open bundle but is inert without the license; the closed part is the
-  `ee/` backend.
+- The core keeps the mechanism and the CLI; an Instance without an Edition is unaffected.
