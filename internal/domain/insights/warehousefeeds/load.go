@@ -36,6 +36,8 @@ const (
 	// callLease outlasts callLimit: past the deadline of a call nothing of it runs in the customer's
 	// database, so a load that follows an unanswered one brings back no row removed since.
 	callLease = callLimit + time.Minute
+	// unansweredAfter is how long a call runs before the feed tells of it: most are answered sooner.
+	unansweredAfter = time.Minute
 	// openLease is the hold on a table while its account is opened.
 	openLease = 2 * time.Minute
 	// LoadTimeout bounds one job: the call, once more with another token, and the work around them.

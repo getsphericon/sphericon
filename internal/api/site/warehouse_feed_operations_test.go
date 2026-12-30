@@ -232,7 +232,7 @@ func TestSiteWarehouseFeedThatStoppedIsNotLoadedNowAndStartsOver(t *testing.T) {
 	d.refuse(v1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS)
 	d.nextLoad()
 	require.False(t, d.table(connection).StoppedAt.Null)
-	assert.Contains(t, d.refused("load now", connection), "correct its settings")
+	assert.Contains(t, d.refused("load now", connection), "Every table of the feed has stopped")
 
 	d.warehouse.Refuse(nil)
 	d.do("turn off", connection)

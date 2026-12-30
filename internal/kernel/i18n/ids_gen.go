@@ -362,6 +362,7 @@ var (
 	ErrorsConnectionCapabilityPermission                  = ID{key: "errors.connection_capability_permission"}
 	ErrorsConnectionCapabilitySetup                       = ID{key: "errors.connection_capability_setup"}
 	ErrorsConnectionDifferentAccount                      = ID{key: "errors.connection_different_account"}
+	ErrorsConnectionFeatureSettingBlank                   = ID{key: "errors.connection_feature_setting_blank"}
 	ErrorsConnectionFeatureSettingWrong                   = ID{key: "errors.connection_feature_setting_wrong"}
 	ErrorsConnectionIdentityTaken                         = ID{key: "errors.connection_identity_taken"}
 	ErrorsConnectionInUse                                 = ID{key: "errors.connection_in_use"}
@@ -912,6 +913,7 @@ var (
 	ErrorsWarehouseFeedForeignTables                      = ID{key: "errors.warehouse_feed_foreign_tables"}
 	ErrorsWarehouseFeedNotOffered                         = ID{key: "errors.warehouse_feed_not_offered"}
 	ErrorsWarehouseFeedPaused                             = ID{key: "errors.warehouse_feed_paused"}
+	ErrorsWarehouseFeedStopped                            = ID{key: "errors.warehouse_feed_stopped"}
 	ErrorsWarehouseFeedTurnedOff                          = ID{key: "errors.warehouse_feed_turned_off"}
 	ErrorsWarehouseFeedTurnedOn                           = ID{key: "errors.warehouse_feed_turned_on"}
 	ErrorsWebhookAttemptNotFound                          = ID{key: "errors.webhook_attempt_not_found"}

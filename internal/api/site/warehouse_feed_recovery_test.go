@@ -109,3 +109,30 @@ func TestSiteWarehouseFeedMakesNoSecondCallBesideOneOfAKilledProcess(t *testing.
 	})
 	require.NoError(t, out.Err)
 }
+
+// awaited is by when each table is given up whose call has gone unanswered for a while.
+func awaited(feed siteapi.NilSiteWarehouseFeedSettings) map[siteapi.SiteWarehouseFeedTableName]time.Time {
+	return lo.FilterSliceToMap(feed.Value.Tables, func(table siteapi.SiteWarehouseFeedTable) (siteapi.SiteWarehouseFeedTableName, time.Time, bool) {
+		return table.Name, time.Time(table.AwaitsAnswerUntil.Value), !table.AwaitsAnswerUntil.Null
+	})
+}
+
+// The answer to "Load now" tells which tables it does not load yet: one whose process was killed waits until nothing of
+// its call can still run.
+func TestSiteWarehouseFeedTellsWhichTableWaitsForTheAnswerToItsLastCall(t *testing.T) {
+	d := newFeedDriver(t)
+	connection := d.started()
+	d.do("load now", connection)
+
+	out := d.loadDuring(func() {
+		assert.Empty(t, awaited(d.do("load now", connection)), "most calls are answered within a minute")
+		d.clock.Advance(2 * time.Minute)
+		waiting := awaited(d.do("load now", connection))
+		until, waits := waiting[siteapi.SiteWarehouseFeedTableNameEvents]
+		assert.True(t, waits)
+		assert.WithinDuration(t, d.clock.Now().Add(14*time.Minute+30*time.Second), until, time.Second)
+		assert.Equal(t, []siteapi.SiteWarehouseFeedTableName{siteapi.SiteWarehouseFeedTableNameEvents}, lo.Keys(waiting))
+	})
+	require.NoError(t, out.Err)
+	assert.Empty(t, awaited(d.feed(connection)))
+}

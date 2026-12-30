@@ -37,6 +37,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 	"github.com/getsphericon/sphericon/internal/usecase/connectionchecking"
+	"github.com/getsphericon/sphericon/internal/usecase/connectionview"
 	"github.com/getsphericon/sphericon/internal/usecase/consentview"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/customfieldretyping"
@@ -59,6 +60,8 @@ import (
 type Shared struct {
 	EventDeliveries *businesseventdeliveries.Module
 	Connections     *connections.Module
+	// ConnectionView answers Connections with their whole status (a use case, ADR 0102).
+	ConnectionView *connectionview.UseCase
 	// ConnectionChecking checks a Connection and what it is used for (a use case, ADR 0102).
 	ConnectionChecking *connectionchecking.UseCase
 	ProviderCatalog    *providercatalog.Module

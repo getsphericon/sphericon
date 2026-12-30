@@ -4421,12 +4421,13 @@
       "balance": "Saldo de la cuenta",
       "balancePermission": "Permiso para consultar el saldo",
       "callbacksSetupRequired": "Termina de configurar los callbacks de entrega firmados.",
-      "featureSettingWrong": "La cuenta funciona, pero no para esta función: «{{setting}}» está vacío, o lo que indica no se puede usar aquí, por ejemplo, por el motor de la base de datos. Las instrucciones del proveedor dicen qué se necesita.",
+      "featureSettingBlank": "La cuenta funciona, pero esta función necesita un valor en «{{setting}}», que está vacío. Las instrucciones del proveedor dicen qué introducir.",
+      "featureSettingWrong": "La cuenta funciona, pero esta función no puede usar lo que indica «{{setting}}»: puede que no exista o que no esté configurado como la función necesita. Las instrucciones del proveedor enumeran los casos.",
       "foreignTables": "La base de datos ya tiene tablas con estos nombres: {{tables, list}}. No las creó esta copia, así que necesita una base de datos o un esquema propio: créalo y conéctalo.",
       "hookConfigured": "Hay un secreto de firma guardado.",
       "hookSetupRequired": "El callback de entrega está pendiente de configuración.",
       "hookVerified": "El callback está verificado.",
-      "invalidCredentials": "Genera un secreto nuevo en la cuenta del proveedor e introdúcelo aquí para recuperar el acceso.",
+      "invalidCredentials": "Estas credenciales fueron rechazadas. Compruébalas, o crea otras donde se emitieron, y sustitúyelas aquí.",
       "missingRights": "A la cuenta le faltan estos permisos: {{rights, list}}. Concédelos y vuelve a probar la conexión.",
       "permissionDenied": "Pide a quien administre la cuenta en el proveedor que conceda el permiso necesario.",
       "recipientsPerDay_one": "{{count, number}} destinatario al día",
@@ -4434,7 +4435,7 @@
       "recipientsPerDay_other": "{{count, number}} destinatarios al día",
       "requestRefused": "El proveedor rechazó la solicitud sin indicar qué hay que cambiar. Si sigue ocurriendo, consulta al operador de la instancia.",
       "settingWrong": "El valor actual de «{{setting}}» no funciona. Compruébalo con las instrucciones del proveedor y vuelve a probar la conexión.",
-      "setupRequired": "La configuración no está terminada. Compara los ajustes de aquí y los del proveedor con sus instrucciones.",
+      "setupRequired": "Algo no está configurado como se necesita, aquí o en el proveedor, o lo bloquea allí. Las instrucciones del proveedor dicen qué revisar.",
       "unavailable": "No disponible",
       "unknown": "Sin verificar",
       "unsupported": "El ejecutor de proveedor seleccionado no puede comprobar esta cuenta."
@@ -4532,7 +4533,8 @@
         "silent": "El proveedor lleva más de una hora sin responder a esta cuenta.",
         "unauthorized": "La autorización falta o no se puede usar.",
         "unconfirmedTopic": "Una suscripción no está confirmada.",
-        "unsettledDelivery": "Hay una entrega de evento por resolver."
+        "unsettledDelivery": "Hay una entrega de evento por resolver.",
+        "warehouseFeed": "La copia en el almacén de datos se ha detenido o falla repetidamente."
       },
       "test": "Probar conexión",
       "testAgain": "Probar de nuevo",
@@ -5766,6 +5768,7 @@
       "actions": "Acciones de la copia",
       "authorizeAgain": "Corrige la causa y vuelve a guardar las credenciales de esta conexión. La carga continuará desde donde se detuvo.",
       "availableOnceResumed": "Disponible después de reanudar la copia",
+      "awaitsAnswer": "La base de datos aún no ha respondido a la última llamada. La siguiente comienza tras la respuesta, a más tardar",
       "description": "Una copia continua de los datos de este espacio de trabajo en tu propia base de datos, para tus informes. El texto de los mensajes que recibes se envía; el contenido de los que envías, no.",
       "editInterval": "Editar intervalo de carga",
       "errorActions": {
@@ -5774,7 +5777,7 @@
         "permissionDenied": "Permite al usuario de la base de datos crear tablas, escribir en ellas y borrar de ellas",
         "recordsRejected": "Pregunta al operador de tu instancia",
         "settingsRejected": "Elige «Probar conexión» en las acciones de la cuenta para ver cuál es y corrígelo",
-        "setupRequired": "Elige «Probar conexión» en las acciones de la cuenta, que puede decir más, y compara la base de datos con las instrucciones del proveedor",
+        "setupRequired": "Elige «Probar conexión» en las acciones de la cuenta, que puede decir más, y busca en las instrucciones del proveedor qué necesita la base de datos y qué puede impedirlo allí",
         "unavailable": "Comprueba que la base de datos funciona y está accesible"
       },
       "errors": {
@@ -5805,7 +5808,9 @@
       "loadNow": "Cargar ahora",
       "loadNowError": "No se pudo iniciar la carga",
       "loadStarted": "La carga ha comenzado",
+      "loadStartedPartly": "La carga ha comenzado para algunas tablas. Las demás indican en esta página a qué esperan.",
       "loadStopped": "La carga se detuvo",
+      "loadWaits": "Todavía no se puede cargar ninguna tabla. Cada una indica en esta página a qué espera.",
       "off": "La copia está desactivada. Puede activarla un miembro con permiso para gestionar integraciones.",
       "on": "Activada",
       "ownDatabase": "La copia necesita un lugar propio: una base de datos, o un esquema si esta conexión tiene un ajuste para él. Primero se carga todo el historial y, después, los cambios en cada intervalo.",

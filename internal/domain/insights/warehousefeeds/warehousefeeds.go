@@ -80,6 +80,8 @@ type Feed struct {
 	Paused bool
 	// Loading says that a load is under way, about to start or put off for a while.
 	Loading bool
+	// AwaitsAnswerUntil is by when the call of each table that has gone unanswered for a while is given up.
+	AwaitsAnswerUntil map[warehousefeedstate.Table]time.Time
 }
 
 // Get is the feed of the Connection, or connections.ErrNotFound.
@@ -115,7 +117,21 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped, connectionID int64) (Fe
 	return Feed{
 		TurnedOn: true, Interval: row.LoadInterval, Tables: row.Edges.Tables, RowsSent: sent,
 		Paused: account.Paused || row.FeedState == warehousefeedstate.FeedPaused, Loading: underWay,
+		AwaitsAnswerUntil: m.unanswered(row.Edges.Tables),
 	}, nil
+}
+
+// unanswered is when the lease ends of each table whose call has run for longer than unansweredAfter. The call of a
+// process that was killed is told from one that takes its time by nobody: either keeps the next one waiting.
+func (m *Module) unanswered(tables []*ent.WarehouseFeedTable) map[warehousefeedstate.Table]time.Time {
+	now := m.now()
+	until := map[warehousefeedstate.Table]time.Time{}
+	for _, table := range tables {
+		if ends := table.LeaseEndsAt; ends != nil && ends.After(now) && ends.Sub(now) <= callLease-unansweredAfter {
+			until[table.TableName] = *ends
+		}
+	}
+	return until
 }
 
 // TurnedOn says whether the Connection has a feed, one that is paused too.
@@ -233,7 +249,8 @@ func (m *Module) requireOwnPlace(ctx context.Context, s *ent.Scoped, connectionI
 	}
 	feature, _ := lo.Find(report.Features, func(f connections.FeatureCheck) bool { return f.Capability == providercatalog.CapabilityWarehouseFeed })
 	if len(feature.ForeignTables) != 0 {
-		return ErrForeignTables
+		names := lo.Map(feature.ForeignTables, func(table warehousefeedstate.Table, _ int) i18n.Text { return i18n.Raw(string(table)) })
+		return ErrForeignTables.Args(map[string]any{"Tables": i18n.List(names...)})
 	}
 	return report.RequireVerifiedCapability(providercatalog.CapabilityWarehouseFeed, fieldname.ConnectionID)
 }

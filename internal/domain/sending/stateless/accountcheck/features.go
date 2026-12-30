@@ -50,8 +50,10 @@ type Feature[C comparable] struct {
 	Availability CheckState
 	Issue        CheckIssue
 	// Setting is the setting of the account that Issue is about, "" when none is known.
-	Setting   string
-	HookState HookState
+	Setting string
+	// SettingBlank says that Setting has no value.
+	SettingBlank bool
+	HookState    HookState
 	// ForeignTables are the tables of a Warehouse feed whose names somebody else's tables have.
 	ForeignTables []warehousefeedstate.Table
 	// MissingRights are the rights that the account lacks for the feature, as its service names them.

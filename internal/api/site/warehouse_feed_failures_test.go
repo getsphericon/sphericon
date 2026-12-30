@@ -7,6 +7,7 @@ import (
 
 	"github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
+	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -369,6 +370,47 @@ func TestSiteAttentionTellsAtOnceOfAWarehouseFeedThatStopped(t *testing.T) {
 	d.authorizeAgain(connection)
 	d.goOn()
 	assert.Empty(t, d.attention())
+}
+
+// standing is the status of the Connection and its troubles, the same on its page and in the list.
+func (d *feedDriver) standing(connection siteapi.EntityID) (siteapi.ConnectionStatus, []siteapi.ConnectionTrouble) {
+	d.t.Helper()
+	details, err := d.owner.SiteConnectionsGet(d.t.Context(), siteapi.SiteConnectionsGetParams{WorkspaceID: d.initech, ConnectionID: connection})
+	require.NoError(d.t, err)
+	rows, err := d.owner.SiteConnectionsList(d.t.Context(), siteapi.SiteConnectionsListParams{WorkspaceID: d.initech})
+	require.NoError(d.t, err)
+	row, found := lo.Find(rows, func(c siteapi.ConnectionResource) bool { return c.ID == connection })
+	require.True(d.t, found)
+	require.Equal(d.t, details.Status, row.Status)
+	require.Equal(d.t, details.Troubles, row.Troubles)
+	return details.Status, details.Troubles
+}
+
+func TestSiteConnectionNeedsAttentionWhileItsWarehouseFeedIsStopped(t *testing.T) {
+	d := newFeedDriver(t)
+	connection := d.started()
+	status, troubles := d.standing(connection)
+	assert.Equal(t, siteapi.ConnectionStatusWorking, status)
+	assert.Empty(t, troubles)
+
+	d.refuse(v1.IssueKind_ISSUE_KIND_SETUP_REQUIRED)
+	d.nextLoad()
+	status, troubles = d.standing(connection)
+	assert.Equal(t, siteapi.ConnectionStatusNeedsAttention, status)
+	assert.Equal(t, []siteapi.ConnectionTrouble{siteapi.ConnectionTroubleWarehouseFeed}, troubles)
+	services, err := d.owner.SiteDataSourcesList(t.Context(), siteapi.SiteDataSourcesListParams{WorkspaceID: d.initech})
+	require.NoError(t, err)
+	asking := lo.FilterMap(services, func(s siteapi.SiteDataSourceSummary, _ int) (string, bool) {
+		return s.ProviderID, s.ProviderID == integrationstest.WarehouseID && s.AttentionCount == 1
+	})
+	assert.Equal(t, []string{integrationstest.WarehouseID}, asking)
+
+	d.warehouse.Refuse(nil)
+	d.authorizeAgain(connection)
+	d.goOn()
+	status, troubles = d.standing(connection)
+	assert.Equal(t, siteapi.ConnectionStatusWorking, status)
+	assert.Empty(t, troubles)
 }
 
 // A suspended Workspace sends no message, and its reports go on.

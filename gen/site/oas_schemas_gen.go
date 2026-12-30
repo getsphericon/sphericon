@@ -15761,9 +15761,9 @@ type ConnectionDetails struct {
 	// The one status of the Connection (ADR 0327): the first of its values that holds, in their order.
 	// `standing` says why the account is held or warned.
 	Status ConnectionStatus `json:"status"`
-	// What is wrong with a Data source alone, each that holds now, in the order of the values, paused or
-	// held or not; empty when nothing is.
-	Troubles []DataSourceTrouble `json:"troubles"`
+	// What is wrong with one use of the Connection alone, each that holds now, in the order of the values,
+	// paused or held or not; empty when nothing is.
+	Troubles []ConnectionTrouble `json:"troubles"`
 	// The Channels a sender can be added on now; none when `senderBlockedBy` says why. What a check of the
 	// account finds is not counted.
 	SenderChannels []IntegrationChannel `json:"senderChannels"`
@@ -15856,7 +15856,7 @@ func (s *ConnectionDetails) GetStatus() ConnectionStatus {
 }
 
 // GetTroubles returns the value of Troubles.
-func (s *ConnectionDetails) GetTroubles() []DataSourceTrouble {
+func (s *ConnectionDetails) GetTroubles() []ConnectionTrouble {
 	return s.Troubles
 }
 
@@ -15961,7 +15961,7 @@ func (s *ConnectionDetails) SetStatus(val ConnectionStatus) {
 }
 
 // SetTroubles sets the value of Troubles.
-func (s *ConnectionDetails) SetTroubles(val []DataSourceTrouble) {
+func (s *ConnectionDetails) SetTroubles(val []ConnectionTrouble) {
 	s.Troubles = val
 }
 
@@ -15998,6 +15998,8 @@ type ConnectionFeatureCheck struct {
 	Issue OptConnectionCheckIssue `json:"issue"`
 	// The property of the account schema that is wrong; only beside `setupRequired`, when known.
 	Setting OptString `json:"setting"`
+	// True when `setting` has no value; absent for one whose value is wrong.
+	SettingBlank OptBool `json:"settingBlank"`
 	// The rights the account lacks, as the service names them, such as `CREATE VIEW`; only beside
 	// `permissionDenied`, when known.
 	MissingRights []string `json:"missingRights"`
@@ -16026,6 +16028,11 @@ func (s *ConnectionFeatureCheck) GetIssue() OptConnectionCheckIssue {
 // GetSetting returns the value of Setting.
 func (s *ConnectionFeatureCheck) GetSetting() OptString {
 	return s.Setting
+}
+
+// GetSettingBlank returns the value of SettingBlank.
+func (s *ConnectionFeatureCheck) GetSettingBlank() OptBool {
+	return s.SettingBlank
 }
 
 // GetMissingRights returns the value of MissingRights.
@@ -16061,6 +16068,11 @@ func (s *ConnectionFeatureCheck) SetIssue(val OptConnectionCheckIssue) {
 // SetSetting sets the value of Setting.
 func (s *ConnectionFeatureCheck) SetSetting(val OptString) {
 	s.Setting = val
+}
+
+// SetSettingBlank sets the value of SettingBlank.
+func (s *ConnectionFeatureCheck) SetSettingBlank(val OptBool) {
+	s.SettingBlank = val
 }
 
 // SetMissingRights sets the value of MissingRights.
@@ -16347,9 +16359,9 @@ type ConnectionResource struct {
 	// The one status of the Connection (ADR 0327): the first of its values that holds, in their order.
 	// `standing` says why the account is held or warned.
 	Status ConnectionStatus `json:"status"`
-	// What is wrong with a Data source alone, each that holds now, in the order of the values, paused or
-	// held or not; empty when nothing is.
-	Troubles []DataSourceTrouble `json:"troubles"`
+	// What is wrong with one use of the Connection alone, each that holds now, in the order of the values,
+	// paused or held or not; empty when nothing is.
+	Troubles []ConnectionTrouble `json:"troubles"`
 	// The Channels a sender can be added on now; none when `senderBlockedBy` says why. What a check of the
 	// account finds is not counted.
 	SenderChannels []IntegrationChannel `json:"senderChannels"`
@@ -16437,7 +16449,7 @@ func (s *ConnectionResource) GetStatus() ConnectionStatus {
 }
 
 // GetTroubles returns the value of Troubles.
-func (s *ConnectionResource) GetTroubles() []DataSourceTrouble {
+func (s *ConnectionResource) GetTroubles() []ConnectionTrouble {
 	return s.Troubles
 }
 
@@ -16532,7 +16544,7 @@ func (s *ConnectionResource) SetStatus(val ConnectionStatus) {
 }
 
 // SetTroubles sets the value of Troubles.
-func (s *ConnectionResource) SetTroubles(val []DataSourceTrouble) {
+func (s *ConnectionResource) SetTroubles(val []ConnectionTrouble) {
 	s.Troubles = val
 }
 
@@ -17091,6 +17103,71 @@ func (s *ConnectionStatus) UnmarshalText(data []byte) error {
 		return nil
 	case ConnectionStatusWorking:
 		*s = ConnectionStatusWorking
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Something wrong with one use of a Connection alone, a Data source or a Warehouse feed, that a Member
+// should settle.
+// Ref: #/components/schemas/ConnectionTrouble
+type ConnectionTrouble string
+
+const (
+	ConnectionTroubleUnauthorized      ConnectionTrouble = "unauthorized"
+	ConnectionTroubleUnsettledDelivery ConnectionTrouble = "unsettledDelivery"
+	ConnectionTroubleUnconfirmedTopic  ConnectionTrouble = "unconfirmedTopic"
+	ConnectionTroubleNotOffered        ConnectionTrouble = "notOffered"
+	ConnectionTroubleWarehouseFeed     ConnectionTrouble = "warehouseFeed"
+)
+
+// AllValues returns all ConnectionTrouble values.
+func (ConnectionTrouble) AllValues() []ConnectionTrouble {
+	return []ConnectionTrouble{
+		ConnectionTroubleUnauthorized,
+		ConnectionTroubleUnsettledDelivery,
+		ConnectionTroubleUnconfirmedTopic,
+		ConnectionTroubleNotOffered,
+		ConnectionTroubleWarehouseFeed,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ConnectionTrouble) MarshalText() ([]byte, error) {
+	switch s {
+	case ConnectionTroubleUnauthorized:
+		return []byte(s), nil
+	case ConnectionTroubleUnsettledDelivery:
+		return []byte(s), nil
+	case ConnectionTroubleUnconfirmedTopic:
+		return []byte(s), nil
+	case ConnectionTroubleNotOffered:
+		return []byte(s), nil
+	case ConnectionTroubleWarehouseFeed:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ConnectionTrouble) UnmarshalText(data []byte) error {
+	switch ConnectionTrouble(data) {
+	case ConnectionTroubleUnauthorized:
+		*s = ConnectionTroubleUnauthorized
+		return nil
+	case ConnectionTroubleUnsettledDelivery:
+		*s = ConnectionTroubleUnsettledDelivery
+		return nil
+	case ConnectionTroubleUnconfirmedTopic:
+		*s = ConnectionTroubleUnconfirmedTopic
+		return nil
+	case ConnectionTroubleNotOffered:
+		*s = ConnectionTroubleNotOffered
+		return nil
+	case ConnectionTroubleWarehouseFeed:
+		*s = ConnectionTroubleWarehouseFeed
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -26271,63 +26348,6 @@ func (s *DNSRecordType) UnmarshalText(data []byte) error {
 	switch DNSRecordType(data) {
 	case DNSRecordTypeTXT:
 		*s = DNSRecordTypeTXT
-		return nil
-	default:
-		return errors.Errorf("invalid value: %q", data)
-	}
-}
-
-// Something wrong with a Data source alone that a Member should settle.
-// Ref: #/components/schemas/DataSourceTrouble
-type DataSourceTrouble string
-
-const (
-	DataSourceTroubleUnauthorized      DataSourceTrouble = "unauthorized"
-	DataSourceTroubleUnsettledDelivery DataSourceTrouble = "unsettledDelivery"
-	DataSourceTroubleUnconfirmedTopic  DataSourceTrouble = "unconfirmedTopic"
-	DataSourceTroubleNotOffered        DataSourceTrouble = "notOffered"
-)
-
-// AllValues returns all DataSourceTrouble values.
-func (DataSourceTrouble) AllValues() []DataSourceTrouble {
-	return []DataSourceTrouble{
-		DataSourceTroubleUnauthorized,
-		DataSourceTroubleUnsettledDelivery,
-		DataSourceTroubleUnconfirmedTopic,
-		DataSourceTroubleNotOffered,
-	}
-}
-
-// MarshalText implements encoding.TextMarshaler.
-func (s DataSourceTrouble) MarshalText() ([]byte, error) {
-	switch s {
-	case DataSourceTroubleUnauthorized:
-		return []byte(s), nil
-	case DataSourceTroubleUnsettledDelivery:
-		return []byte(s), nil
-	case DataSourceTroubleUnconfirmedTopic:
-		return []byte(s), nil
-	case DataSourceTroubleNotOffered:
-		return []byte(s), nil
-	default:
-		return nil, errors.Errorf("invalid value: %q", s)
-	}
-}
-
-// UnmarshalText implements encoding.TextUnmarshaler.
-func (s *DataSourceTrouble) UnmarshalText(data []byte) error {
-	switch DataSourceTrouble(data) {
-	case DataSourceTroubleUnauthorized:
-		*s = DataSourceTroubleUnauthorized
-		return nil
-	case DataSourceTroubleUnsettledDelivery:
-		*s = DataSourceTroubleUnsettledDelivery
-		return nil
-	case DataSourceTroubleUnconfirmedTopic:
-		*s = DataSourceTroubleUnconfirmedTopic
-		return nil
-	case DataSourceTroubleNotOffered:
-		*s = DataSourceTroubleNotOffered
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -110768,6 +110788,9 @@ type SiteWarehouseFeedTable struct {
 	// When the load of the interval goes on or the next one starts, or a failed one is tried again; null
 	// for a table that stopped. A load a Member asked for does not move it.
 	NextLoadAt NilTimestamp `json:"nextLoadAt"`
+	// By when the call to the database that has gone unanswered for over a minute is given up, so that the
+	// next one starts; null while there is none. That of a process that was killed is one too.
+	AwaitsAnswerUntil NilTimestamp `json:"awaitsAnswerUntil"`
 	// Why the last load failed; null once one succeeds. It is tried again after a pause that grows with
 	// the failures in a row, up to the interval of the feed.
 	Error NilSyncRunErrorCode `json:"error"`
@@ -110804,6 +110827,11 @@ func (s *SiteWarehouseFeedTable) GetLastLoadedAt() NilTimestamp {
 // GetNextLoadAt returns the value of NextLoadAt.
 func (s *SiteWarehouseFeedTable) GetNextLoadAt() NilTimestamp {
 	return s.NextLoadAt
+}
+
+// GetAwaitsAnswerUntil returns the value of AwaitsAnswerUntil.
+func (s *SiteWarehouseFeedTable) GetAwaitsAnswerUntil() NilTimestamp {
+	return s.AwaitsAnswerUntil
 }
 
 // GetError returns the value of Error.
@@ -110844,6 +110872,11 @@ func (s *SiteWarehouseFeedTable) SetLastLoadedAt(val NilTimestamp) {
 // SetNextLoadAt sets the value of NextLoadAt.
 func (s *SiteWarehouseFeedTable) SetNextLoadAt(val NilTimestamp) {
 	s.NextLoadAt = val
+}
+
+// SetAwaitsAnswerUntil sets the value of AwaitsAnswerUntil.
+func (s *SiteWarehouseFeedTable) SetAwaitsAnswerUntil(val NilTimestamp) {
+	s.AwaitsAnswerUntil = val
 }
 
 // SetError sets the value of Error.

@@ -258,6 +258,7 @@ func (m *Module) checkKeyed(ctx context.Context, s *ent.Scoped, account OpenedAc
 		return CheckReport{}, err
 	}
 	result := checkReport(inspection.Report, account.Setup.Account, reportedCapabilities(account.Setup.AccountCapabilities, feed), false)
+	markBlank(result.Features, account.Authorization)
 	addResourceChecks(&result, inspection.Report, account.Setup.DataSource)
 	return result, nil
 }

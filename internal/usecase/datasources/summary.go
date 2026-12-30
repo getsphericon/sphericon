@@ -77,7 +77,13 @@ func (u *UseCase) List(ctx context.Context, s *ent.Scoped) ([]Summary, error) {
 	if err != nil {
 		return nil, err
 	}
+	failing, err := u.feeds.ListFailing(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	failingIDs := lo.SliceToMap(failing, func(f warehousefeeds.Failing) (int64, bool) { return f.ConnectionID, true })
 	for _, connection := range activity {
+		connection.NeedsAttention = connection.NeedsAttention || failingIDs[connection.ConnectionID]
 		connection.LastActivityAt = datasourcehealth.LastActivity(connection.LastActivityAt, loads[connection.ConnectionID])
 		summary := grouped[connection.ProviderID]
 		summary.ProviderID = connection.ProviderID

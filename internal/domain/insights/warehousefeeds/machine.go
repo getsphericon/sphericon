@@ -33,8 +33,10 @@ const (
 type hindrance struct {
 	// paused is a Connection that a Member paused.
 	paused bool
-	// held is one that takes no calls, or whose every table waits for a new authorization.
+	// held is one that takes no calls.
 	held bool
+	// stopped is every table waiting for a new authorization.
+	stopped bool
 }
 
 // moveFeed moves the feed, or answers that nothing moved: a feed that stands where the trigger leads stays as it
@@ -54,7 +56,8 @@ func moveFeed(ctx context.Context, s *ent.Scoped, row *ent.WarehouseFeed, on tri
 		Permit(triggerPause, warehousefeedstate.FeedPaused).
 		Permit(triggerTurnOff, warehousefeedstate.FeedOff).
 		Ignore(triggerResume, refusals.Unless(by.paused, errConnectionPaused)).
-		Ignore(triggerLoad, refusals.Unless(by.paused, errConnectionPaused), refusals.Unless(by.held, errConnectionHeld)).
+		Ignore(triggerLoad, refusals.Unless(by.paused, errConnectionPaused), refusals.Unless(by.held, errConnectionHeld),
+			refusals.Unless(by.stopped, errStopped)).
 		Ignore(triggerTurnOn, refusals.Refuse(ErrTurnedOn))
 	m.Configure(warehousefeedstate.FeedPaused).
 		Permit(triggerResume, warehousefeedstate.FeedRunning, refusals.Unless(by.paused, errConnectionPaused)).

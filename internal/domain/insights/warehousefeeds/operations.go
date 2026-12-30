@@ -25,6 +25,7 @@ var (
 	errPaused           = validation.Conflict("warehousefeeds: the feed is paused", i18n.ErrorsWarehouseFeedPaused)
 	errConnectionPaused = validation.Conflict("warehousefeeds: the Connection is paused", i18n.ErrorsWarehouseFeedConnectionPaused)
 	errConnectionHeld   = validation.Conflict("warehousefeeds: the Connection takes no calls", i18n.ErrorsWarehouseFeedConnectionHeld)
+	errStopped          = validation.Conflict("warehousefeeds: every table is stopped", i18n.ErrorsWarehouseFeedStopped)
 )
 
 // LoadNow makes the load of every table due at once, and leaves that of the interval when it was. One that
@@ -56,12 +57,16 @@ func (m *Module) LoadNow(ctx context.Context, s *ent.Scoped, connectionID int64)
 // requireLoads refuses what makes a load due now of a feed that is paused, or whose Connection is paused or takes
 // no calls. With which, only the tables it names count as loaded.
 func requireLoads(ctx context.Context, s *ent.Scoped, account *ent.Connection, row *ent.WarehouseFeed, which ...predicate.WarehouseFeedTable) error {
-	loads, err := s.WarehouseFeedTable().Query().
-		Where(warehousefeedtable.FeedID(row.ID), loadable()).Where(which...).Exist(ctx)
+	tables := s.WarehouseFeedTable().Query().Where(warehousefeedtable.FeedID(row.ID), loadable())
+	called, err := tables.Clone().Exist(ctx)
 	if err != nil {
 		return err
 	}
-	_, err = moveFeed(ctx, s, row, triggerLoad, hindrance{paused: account.Paused, held: !loads})
+	loads, err := tables.Where(which...).Exist(ctx)
+	if err != nil {
+		return err
+	}
+	_, err = moveFeed(ctx, s, row, triggerLoad, hindrance{paused: account.Paused, held: !called, stopped: called && !loads})
 	return err
 }
 

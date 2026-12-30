@@ -27,6 +27,7 @@ import { useMutationFeedback } from '../../../../hooks/useMutationFeedback.ts'
 import { WarehouseFeedIntervalField } from './WarehouseFeedIntervalField.tsx'
 import { useIntervalLabels } from './warehouseFeedIntervals.ts'
 import { WarehouseFeedStartOver } from './WarehouseFeedStartOver.tsx'
+import { askedLoad } from './warehouseFeedStatus.ts'
 
 interface ControlsProps {
   workspaceId: string
@@ -40,9 +41,14 @@ export function WarehouseFeedActions({ workspaceId, connectionId, feed }: Contro
   const feedback = useMutationFeedback()
   const confirm = useConfirmation()
   const target = { workspaceId, connectionId }
+  const started = {
+    all: t(($) => $.settings.warehouseFeed.loadStarted),
+    some: t(($) => $.settings.warehouseFeed.loadStartedPartly),
+    none: t(($) => $.settings.warehouseFeed.loadWaits),
+  }
   const load = useSiteWarehouseFeedsLoad({
     mutation: {
-      onSuccess: () => feedback.success(t(($) => $.settings.warehouseFeed.loadStarted)),
+      onSuccess: (answer) => feedback.success(started[askedLoad(answer.feed?.tables ?? [])]),
       onError: (error) =>
         feedback.error(
           error,

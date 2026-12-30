@@ -32,7 +32,7 @@ func (h *Handlers) SiteConnectionsLogo(ctx context.Context, params siteapi.SiteC
 }
 
 func (h *Handlers) SiteConnectionsList(ctx context.Context, _ siteapi.SiteConnectionsListParams) ([]siteapi.ConnectionResource, error) {
-	accounts, err := h.Connections.Accounts(ctx, workspaceScope(ctx))
+	accounts, err := h.ConnectionView.Accounts(ctx, workspaceScope(ctx))
 	if err != nil {
 		return nil, err
 	}
@@ -56,7 +56,7 @@ func (h *Handlers) SiteConnectionsCreate(ctx context.Context, req *siteapi.SiteC
 }
 
 func (h *Handlers) SiteConnectionsGet(ctx context.Context, params siteapi.SiteConnectionsGetParams) (*siteapi.ConnectionDetails, error) {
-	details, err := h.Connections.Details(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionID))
+	details, err := h.ConnectionView.Details(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionID))
 	if err != nil {
 		return nil, err
 	}
@@ -64,7 +64,7 @@ func (h *Handlers) SiteConnectionsGet(ctx context.Context, params siteapi.SiteCo
 }
 
 func (h *Handlers) SiteConnectionsUpdate(ctx context.Context, req *siteapi.SiteUpdateConnectionInput, params siteapi.SiteConnectionsUpdateParams) (*siteapi.ConnectionResource, error) {
-	account, err := h.Integrations.UpdateConnection(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionID), inputs.ConnectionUpdate(req))
+	account, err := h.ConnectionView.Update(ctx, workspaceScope(ctx), resources.EntityKey(params.ConnectionID), inputs.ConnectionUpdate(req))
 	if err != nil {
 		return nil, err
 	}
@@ -80,7 +80,7 @@ func (h *Handlers) SiteConnectionsResume(ctx context.Context, params siteapi.Sit
 }
 
 func (h *Handlers) setPaused(ctx context.Context, connectionID siteapi.EntityID, paused bool) (*siteapi.ConnectionResource, error) {
-	account, err := h.Connections.SetPaused(ctx, workspaceScope(ctx), resources.EntityKey(connectionID), paused)
+	account, err := h.ConnectionView.SetPaused(ctx, workspaceScope(ctx), resources.EntityKey(connectionID), paused)
 	if err != nil {
 		return nil, err
 	}
@@ -141,7 +141,7 @@ func (h *Handlers) SiteConnectionsCreateOAuthAttempt(ctx context.Context, req *s
 }
 
 func (h *Handlers) SiteConnectionsCreateOAuthAttemptCompletion(ctx context.Context, req *siteapi.SiteCompleteConnectionOAuthInput, _ siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams) (*siteapi.ConnectionResource, error) {
-	account, err := h.Connections.CompleteOAuth(ctx, workspaceScope(ctx), req.CallbackQuery)
+	account, err := h.ConnectionView.CompleteOAuth(ctx, workspaceScope(ctx), req.CallbackQuery)
 	if err != nil {
 		return nil, err
 	}

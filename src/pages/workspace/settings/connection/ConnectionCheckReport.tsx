@@ -99,9 +99,10 @@ export function ConnectionCheckReport({
     }
     // The account works with the setting, and the feature does not.
     if (feature.setting && !report.setting) {
-      return t(($) => $.settings.connectionCheck.featureSettingWrong, {
-        setting: propertyTitle(provider?.accountSchema ?? '', feature.setting),
-      })
+      const setting = propertyTitle(provider?.accountSchema ?? '', feature.setting)
+      return feature.settingBlank
+        ? t(($) => $.settings.connectionCheck.featureSettingBlank, { setting })
+        : t(($) => $.settings.connectionCheck.featureSettingWrong, { setting })
     }
     const known = named(feature, feature.availability)
     if (known === undefined && feature.issue === 'setupRequired' && feature.hookState) {

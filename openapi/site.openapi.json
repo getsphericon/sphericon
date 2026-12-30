@@ -36783,9 +36783,9 @@
           "troubles": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/DataSourceTrouble"
+              "$ref": "#/components/schemas/ConnectionTrouble"
             },
-            "description": "What is wrong with a Data source alone, each that holds now, in the order of the values, paused or held or not; empty when nothing is."
+            "description": "What is wrong with one use of the Connection alone, each that holds now, in the order of the values, paused or held or not; empty when nothing is."
           },
           "senderChannels": {
             "type": "array",
@@ -36837,6 +36837,10 @@
           "setting": {
             "type": "string",
             "description": "The property of the account schema that is wrong; only beside `setupRequired`, when known."
+          },
+          "settingBlank": {
+            "type": "boolean",
+            "description": "True when `setting` has no value; absent for one whose value is wrong."
           },
           "missingRights": {
             "type": "array",
@@ -37074,9 +37078,9 @@
           "troubles": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/DataSourceTrouble"
+              "$ref": "#/components/schemas/ConnectionTrouble"
             },
-            "description": "What is wrong with a Data source alone, each that holds now, in the order of the values, paused or held or not; empty when nothing is."
+            "description": "What is wrong with one use of the Connection alone, each that holds now, in the order of the values, paused or held or not; empty when nothing is."
           },
           "senderChannels": {
             "type": "array",
@@ -37400,6 +37404,17 @@
           "working"
         ],
         "description": "The one status of a Connection, in the order it is decided: the first that holds (ADR 0327)."
+      },
+      "ConnectionTrouble": {
+        "type": "string",
+        "enum": [
+          "unauthorized",
+          "unsettledDelivery",
+          "unconfirmedTopic",
+          "notOffered",
+          "warehouseFeed"
+        ],
+        "description": "Something wrong with one use of a Connection alone, a Data source or a Warehouse feed, that a Member should settle."
       },
       "ConsentAutomation": {
         "type": "object",
@@ -41546,11 +41561,6 @@
         },
         "description": "A customer action in a customer-owned namespace.",
         "additionalProperties": false
-      },
-      "DataSourceTrouble": {
-        "type": "string",
-        "enum": ["unauthorized", "unsettledDelivery", "unconfirmedTopic", "notOffered"],
-        "description": "Something wrong with a Data source alone that a Member should settle."
       },
       "DateField": {
         "type": "object",
@@ -68365,6 +68375,7 @@
           "rowsSent",
           "lastLoadedAt",
           "nextLoadAt",
+          "awaitsAnswerUntil",
           "error",
           "stoppedAt"
         ],
@@ -68419,6 +68430,17 @@
               }
             ],
             "description": "When the load of the interval goes on or the next one starts, or a failed one is tried again; null for a table that stopped. A load a Member asked for does not move it."
+          },
+          "awaitsAnswerUntil": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "By when the call to the database that has gone unanswered for over a minute is given up, so that the next one starts; null while there is none. That of a process that was killed is one too."
           },
           "error": {
             "anyOf": [

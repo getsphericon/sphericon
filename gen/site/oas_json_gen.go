@@ -26035,9 +26035,9 @@ func (s *ConnectionDetails) Decode(d *jx.Decoder) error {
 		case "troubles":
 			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
-				s.Troubles = make([]DataSourceTrouble, 0)
+				s.Troubles = make([]ConnectionTrouble, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem DataSourceTrouble
+					var elem ConnectionTrouble
 					if err := elem.Decode(d); err != nil {
 						return err
 					}
@@ -26198,6 +26198,12 @@ func (s *ConnectionFeatureCheck) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if s.SettingBlank.Set {
+			e.FieldStart("settingBlank")
+			s.SettingBlank.Encode(e)
+		}
+	}
+	{
 		if s.MissingRights != nil {
 			e.FieldStart("missingRights")
 			e.ArrStart()
@@ -26225,14 +26231,15 @@ func (s *ConnectionFeatureCheck) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfConnectionFeatureCheck = [7]string{
+var jsonFieldsNameOfConnectionFeatureCheck = [8]string{
 	0: "capability",
 	1: "availability",
 	2: "issue",
 	3: "setting",
-	4: "missingRights",
-	5: "hookState",
-	6: "foreignTables",
+	4: "settingBlank",
+	5: "missingRights",
+	6: "hookState",
+	7: "foreignTables",
 }
 
 // Decode decodes ConnectionFeatureCheck from json.
@@ -26283,6 +26290,16 @@ func (s *ConnectionFeatureCheck) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"setting\"")
+			}
+		case "settingBlank":
+			if err := func() error {
+				s.SettingBlank.Reset()
+				if err := s.SettingBlank.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"settingBlank\"")
 			}
 		case "missingRights":
 			if err := func() error {
@@ -27374,9 +27391,9 @@ func (s *ConnectionResource) Decode(d *jx.Decoder) error {
 		case "troubles":
 			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
-				s.Troubles = make([]DataSourceTrouble, 0)
+				s.Troubles = make([]ConnectionTrouble, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem DataSourceTrouble
+					var elem ConnectionTrouble
 					if err := elem.Decode(d); err != nil {
 						return err
 					}
@@ -28401,6 +28418,52 @@ func (s ConnectionStatus) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *ConnectionStatus) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes ConnectionTrouble as json.
+func (s ConnectionTrouble) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes ConnectionTrouble from json.
+func (s *ConnectionTrouble) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ConnectionTrouble to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch ConnectionTrouble(v) {
+	case ConnectionTroubleUnauthorized:
+		*s = ConnectionTroubleUnauthorized
+	case ConnectionTroubleUnsettledDelivery:
+		*s = ConnectionTroubleUnsettledDelivery
+	case ConnectionTroubleUnconfirmedTopic:
+		*s = ConnectionTroubleUnconfirmedTopic
+	case ConnectionTroubleNotOffered:
+		*s = ConnectionTroubleNotOffered
+	case ConnectionTroubleWarehouseFeed:
+		*s = ConnectionTroubleWarehouseFeed
+	default:
+		*s = ConnectionTrouble(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s ConnectionTrouble) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ConnectionTrouble) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -45139,50 +45202,6 @@ func (s DNSRecordType) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *DNSRecordType) UnmarshalJSON(data []byte) error {
-	d := jx.DecodeBytes(data)
-	return s.Decode(d)
-}
-
-// Encode encodes DataSourceTrouble as json.
-func (s DataSourceTrouble) Encode(e *jx.Encoder) {
-	e.Str(string(s))
-}
-
-// Decode decodes DataSourceTrouble from json.
-func (s *DataSourceTrouble) Decode(d *jx.Decoder) error {
-	if s == nil {
-		return errors.New("invalid: unable to decode DataSourceTrouble to nil")
-	}
-	v, err := d.StrBytes()
-	if err != nil {
-		return err
-	}
-	// Try to use constant string.
-	switch DataSourceTrouble(v) {
-	case DataSourceTroubleUnauthorized:
-		*s = DataSourceTroubleUnauthorized
-	case DataSourceTroubleUnsettledDelivery:
-		*s = DataSourceTroubleUnsettledDelivery
-	case DataSourceTroubleUnconfirmedTopic:
-		*s = DataSourceTroubleUnconfirmedTopic
-	case DataSourceTroubleNotOffered:
-		*s = DataSourceTroubleNotOffered
-	default:
-		*s = DataSourceTrouble(v)
-	}
-
-	return nil
-}
-
-// MarshalJSON implements stdjson.Marshaler.
-func (s DataSourceTrouble) MarshalJSON() ([]byte, error) {
-	e := jx.Encoder{}
-	s.Encode(&e)
-	return e.Bytes(), nil
-}
-
-// UnmarshalJSON implements stdjson.Unmarshaler.
-func (s *DataSourceTrouble) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -189940,6 +189959,10 @@ func (s *SiteWarehouseFeedTable) encodeFields(e *jx.Encoder) {
 		s.NextLoadAt.Encode(e)
 	}
 	{
+		e.FieldStart("awaitsAnswerUntil")
+		s.AwaitsAnswerUntil.Encode(e)
+	}
+	{
 		e.FieldStart("error")
 		s.Error.Encode(e)
 	}
@@ -189949,15 +189972,16 @@ func (s *SiteWarehouseFeedTable) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteWarehouseFeedTable = [8]string{
+var jsonFieldsNameOfSiteWarehouseFeedTable = [9]string{
 	0: "name",
 	1: "state",
 	2: "startOverReason",
 	3: "rowsSent",
 	4: "lastLoadedAt",
 	5: "nextLoadAt",
-	6: "error",
-	7: "stoppedAt",
+	6: "awaitsAnswerUntil",
+	7: "error",
+	8: "stoppedAt",
 }
 
 // Decode decodes SiteWarehouseFeedTable from json.
@@ -189965,7 +189989,7 @@ func (s *SiteWarehouseFeedTable) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode SiteWarehouseFeedTable to nil")
 	}
-	var requiredBitSet [1]uint8
+	var requiredBitSet [2]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -190029,8 +190053,18 @@ func (s *SiteWarehouseFeedTable) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"nextLoadAt\"")
 			}
-		case "error":
+		case "awaitsAnswerUntil":
 			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.AwaitsAnswerUntil.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"awaitsAnswerUntil\"")
+			}
+		case "error":
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				if err := s.Error.Decode(d); err != nil {
 					return err
@@ -190040,7 +190074,7 @@ func (s *SiteWarehouseFeedTable) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"error\"")
 			}
 		case "stoppedAt":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				if err := s.StoppedAt.Decode(d); err != nil {
 					return err
@@ -190058,8 +190092,9 @@ func (s *SiteWarehouseFeedTable) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
+	for i, mask := range [2]uint8{
 		0b11111111,
+		0b00000001,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

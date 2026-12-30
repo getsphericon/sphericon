@@ -184,7 +184,7 @@ test('draws the account of a made-up Provider: status with its popover, findings
   await expect
     .element(
       access.getByText(
-        'Generate a new secret in the provider account and enter it here to restore access.',
+        'These credentials were refused. Check them, or create new ones where they were issued, then replace them here.',
       ),
     )
     .toBeVisible()

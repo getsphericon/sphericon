@@ -2835,9 +2835,9 @@ func (c *ConverterImpl) ConnectionDetailsToResource(source connections.Details) 
 	siteapiConnectionDetails.ProviderLimit = connectionProviderLimit(c, source.Account)
 	siteapiConnectionDetails.Standing = connectionStanding(c, source.Account)
 	siteapiConnectionDetails.Status = c.ConnectionStatusToResource(source.Account.Status)
-	siteapiConnectionDetails.Troubles = make([]site.DataSourceTrouble, len(source.Account.Troubles))
+	siteapiConnectionDetails.Troubles = make([]site.ConnectionTrouble, len(source.Account.Troubles))
 	for i := 0; i < len(source.Account.Troubles); i++ {
-		siteapiConnectionDetails.Troubles[i] = c.DataSourceTroubleToResource(source.Account.Troubles[i])
+		siteapiConnectionDetails.Troubles[i] = c.ConnectionTroubleToResource(source.Account.Troubles[i])
 	}
 	siteapiConnectionDetails.SenderChannels = make([]site.IntegrationChannel, len(source.Account.NewSenders.Channels))
 	for j := 0; j < len(source.Account.NewSenders.Channels); j++ {
@@ -2861,6 +2861,7 @@ func (c *ConverterImpl) ConnectionFeatureCheckToResource(source accountcheck.Fea
 	siteapiConnectionFeatureCheck.Availability = c.ConnectionCheckStateToResource(source.Availability)
 	siteapiConnectionFeatureCheck.Issue = optCheckIssue(c, source.Issue)
 	siteapiConnectionFeatureCheck.Setting = optNonEmpty(source.Setting)
+	siteapiConnectionFeatureCheck.SettingBlank = optTrue(source.SettingBlank)
 	siteapiConnectionFeatureCheck.MissingRights = optMissingRights(source.MissingRights)
 	siteapiConnectionFeatureCheck.HookState = optHookState(c, source.HookState)
 	siteapiConnectionFeatureCheck.ForeignTables = optForeignTables(c, source.ForeignTables)
@@ -3050,9 +3051,9 @@ func (c *ConverterImpl) ConnectionToResource(source connections.Account) site.Co
 	siteapiConnectionResource.ProviderLimit = connectionProviderLimit(c, source)
 	siteapiConnectionResource.Standing = connectionStanding(c, source)
 	siteapiConnectionResource.Status = c.ConnectionStatusToResource(source.Status)
-	siteapiConnectionResource.Troubles = make([]site.DataSourceTrouble, len(source.Troubles))
+	siteapiConnectionResource.Troubles = make([]site.ConnectionTrouble, len(source.Troubles))
 	for i := 0; i < len(source.Troubles); i++ {
-		siteapiConnectionResource.Troubles[i] = c.DataSourceTroubleToResource(source.Troubles[i])
+		siteapiConnectionResource.Troubles[i] = c.ConnectionTroubleToResource(source.Troubles[i])
 	}
 	siteapiConnectionResource.SenderChannels = make([]site.IntegrationChannel, len(source.NewSenders.Channels))
 	for j := 0; j < len(source.NewSenders.Channels); j++ {
@@ -3067,6 +3068,24 @@ func (c *ConverterImpl) ConnectionToResource(source connections.Account) site.Co
 		siteapiConnectionResource.Revision = revision(*pInt642)
 	}
 	return siteapiConnectionResource
+}
+func (c *ConverterImpl) ConnectionTroubleToResource(source connectionstatus.Trouble) site.ConnectionTrouble {
+	var siteapiConnectionTrouble site.ConnectionTrouble
+	switch source {
+	case connectionstatus.TroubleNotOffered:
+		siteapiConnectionTrouble = site.ConnectionTroubleNotOffered
+	case connectionstatus.TroubleUnauthorized:
+		siteapiConnectionTrouble = site.ConnectionTroubleUnauthorized
+	case connectionstatus.TroubleUnconfirmedTopic:
+		siteapiConnectionTrouble = site.ConnectionTroubleUnconfirmedTopic
+	case connectionstatus.TroubleUnsettledDelivery:
+		siteapiConnectionTrouble = site.ConnectionTroubleUnsettledDelivery
+	case connectionstatus.TroubleWarehouseFeed:
+		siteapiConnectionTrouble = site.ConnectionTroubleWarehouseFeed
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiConnectionTrouble
 }
 func (c *ConverterImpl) ConnectionsToResources(source []connections.Account) []site.ConnectionResource {
 	var siteapiConnectionResourceList []site.ConnectionResource
@@ -4094,22 +4113,6 @@ func (c *ConverterImpl) DataSourceToResource(source datasources.Summary) site.Si
 		siteapiSiteDataSourceSummary.ConnectionActivity[i] = c.ConnectionActivityToResource(source.ConnectionActivity[i])
 	}
 	return siteapiSiteDataSourceSummary
-}
-func (c *ConverterImpl) DataSourceTroubleToResource(source connectionstatus.Trouble) site.DataSourceTrouble {
-	var siteapiDataSourceTrouble site.DataSourceTrouble
-	switch source {
-	case connectionstatus.TroubleNotOffered:
-		siteapiDataSourceTrouble = site.DataSourceTroubleNotOffered
-	case connectionstatus.TroubleUnauthorized:
-		siteapiDataSourceTrouble = site.DataSourceTroubleUnauthorized
-	case connectionstatus.TroubleUnconfirmedTopic:
-		siteapiDataSourceTrouble = site.DataSourceTroubleUnconfirmedTopic
-	case connectionstatus.TroubleUnsettledDelivery:
-		siteapiDataSourceTrouble = site.DataSourceTroubleUnsettledDelivery
-	default:
-		panic(fmt.Sprintf("unexpected enum element: %v", source))
-	}
-	return siteapiDataSourceTrouble
 }
 func (c *ConverterImpl) DataSourcesToResources(source []datasources.Summary) []site.SiteDataSourceSummary {
 	var siteapiSiteDataSourceSummaryList []site.SiteDataSourceSummary
@@ -10452,7 +10455,7 @@ func (c *ConverterImpl) WarehouseFeedTableNameToResource(source warehousefeedsta
 	}
 	return siteapiSiteWarehouseFeedTableName
 }
-func (c *ConverterImpl) WarehouseFeedTableToResource(source *ent.WarehouseFeedTable, context map[warehousefeedstate.Table]int64) site.SiteWarehouseFeedTable {
+func (c *ConverterImpl) WarehouseFeedTableToResource(source *ent.WarehouseFeedTable, context map[warehousefeedstate.Table]int64, context2 map[warehousefeedstate.Table]time.Time) site.SiteWarehouseFeedTable {
 	var siteapiSiteWarehouseFeedTable site.SiteWarehouseFeedTable
 	if source != nil {
 		siteapiSiteWarehouseFeedTable.Name = c.WarehouseFeedTableNameToResource((*source).TableName)
@@ -10461,19 +10464,20 @@ func (c *ConverterImpl) WarehouseFeedTableToResource(source *ent.WarehouseFeedTa
 		siteapiSiteWarehouseFeedTable.RowsSent = nilRowsSent((*source).TableName, context)
 		siteapiSiteWarehouseFeedTable.LastLoadedAt = nilTimestamp((*source).LastLoadedAt)
 		siteapiSiteWarehouseFeedTable.NextLoadAt = nextLoadAt(source)
+		siteapiSiteWarehouseFeedTable.AwaitsAnswerUntil = nilAwaited((*source).TableName, context2)
 		siteapiSiteWarehouseFeedTable.Error = nilSyncRunErrorCode(c, (*source).ErrorCode)
 		siteapiSiteWarehouseFeedTable.StoppedAt = nilTimestamp((*source).StoppedAt)
 	}
 	return siteapiSiteWarehouseFeedTable
 }
-func (c *ConverterImpl) WarehouseFeedToResource(source warehousefeeds.Feed, context map[warehousefeedstate.Table]int64) site.SiteWarehouseFeedSettings {
+func (c *ConverterImpl) WarehouseFeedToResource(source warehousefeeds.Feed, context map[warehousefeedstate.Table]int64, context2 map[warehousefeedstate.Table]time.Time) site.SiteWarehouseFeedSettings {
 	var siteapiSiteWarehouseFeedSettings site.SiteWarehouseFeedSettings
 	siteapiSiteWarehouseFeedSettings.State = warehouseFeedState(source.Paused)
 	siteapiSiteWarehouseFeedSettings.Loading = source.Loading
 	siteapiSiteWarehouseFeedSettings.Interval = c.WarehouseFeedIntervalToResource(source.Interval)
 	siteapiSiteWarehouseFeedSettings.Tables = make([]site.SiteWarehouseFeedTable, len(source.Tables))
 	for i := 0; i < len(source.Tables); i++ {
-		siteapiSiteWarehouseFeedSettings.Tables[i] = c.WarehouseFeedTableToResource(source.Tables[i], context)
+		siteapiSiteWarehouseFeedSettings.Tables[i] = c.WarehouseFeedTableToResource(source.Tables[i], context, context2)
 	}
 	return siteapiSiteWarehouseFeedSettings
 }
