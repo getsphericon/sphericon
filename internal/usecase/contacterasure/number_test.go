@@ -91,8 +91,8 @@ func TestAnErasureOfAFormerNumberLeavesTheContactItsEvents(t *testing.T) {
 	run := env.Unscoped.AutomationRun.GetX(t.Context(), fixtures.AutomationRunUnheldMonaTextID)
 	firing := env.Unscoped.RuleFiring.GetX(t.Context(), fixtures.RuleFiringUnheldMonaTextID)
 	assert.Equal(t, map[string]any{"plan": "silver"}, custom.Properties)
-	assert.Equal(t, map[string]any{"channel": "sms"}, run.EventProperties)
-	assert.Equal(t, map[string]any{"channel": "sms"}, firing.Properties)
+	assert.EqualValues(t, map[string]any{"channel": "sms"}, run.EventProperties)
+	assert.EqualValues(t, map[string]any{"channel": "sms"}, firing.Properties)
 	remaining := env.Unscoped.Event.Query().Where(event.Phone(unheldNumber)).IDsX(t.Context())
 	assert.Empty(t, remaining)
 }

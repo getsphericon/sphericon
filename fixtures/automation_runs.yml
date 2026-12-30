@@ -4630,7 +4630,7 @@
   ordinal: 1
   key_value: left@unheld.test
   event_action: message.clicked
-  event_properties: '{"channel":"email","destination":"left@unheld.test"}'
+  event_properties: '{"channel":"email","destination":"left@unheld.test","orderId":9007199254740993,"amount":1234567890.123456789}'
   workspace_id: 3374000
   progress_state: active
   current_step_id: '33740000-0000-4000-8000-000000000004'

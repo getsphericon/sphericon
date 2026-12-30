@@ -2,6 +2,7 @@ package automations_test
 
 import (
 	"context"
+	"encoding/json"
 	"io"
 	"net/http"
 	"strings"
@@ -189,6 +190,45 @@ func TestAnHTTPStepAfterTheWaitSendsTheAwaitedEvent(t *testing.T) {
 			assert.JSONEq(t, c.sends, body)
 		})
 	}
+}
+
+// orderLongNumber records an order whose product is a number a float64 has no room for, and runs the
+// Steps that follow.
+func (f awaitedFlow) orderLongNumber(t *testing.T) {
+	t.Helper()
+	// test writes: the order's arrival is the operation under test: its number is copied from it and bound by the Step after the wait
+	handStored(t, f.env, f.contact.ID, awaitedAction, collected(f.contact.ID, awaitedAction, f.clock.Now(), map[string]any{"product": longNumber}))
+	f.run(t)
+}
+
+const longNumber = json.Number("1234567890.123456789")
+
+// An email after the Wait for event prints a number of the order with the digits it was sent with, in
+// its text and in its markup.
+func TestAnEmailAfterTheWaitPrintsTheDigitsOfAnAwaitedNumber(t *testing.T) {
+	f := awaitFlow(t, fixtures.AutomationRunAwaitedThanksID)
+
+	f.orderLongNumber(t)
+
+	sent := f.env.CustomerMail.To(lo.FromPtr(f.contact.Email).String())
+	require.NotEmpty(t, sent)
+	assert.Contains(t, sent[0].Text, "Thanks for [1234567890.123456789]")
+	assert.Contains(t, sent[0].HTML, "Thanks for [1234567890.123456789]")
+}
+
+// An HTTP step after the Wait for event sends a number of the order with the digits it was sent with.
+func TestAnHTTPStepAfterTheWaitSendsTheDigitsOfAnAwaitedNumber(t *testing.T) {
+	f := awaitFlow(t, fixtures.AutomationRunAwaitedHookID)
+	f.orderLongNumber(t)
+	var body string
+	stepper := httpExecution(f.env, f.env.Cipher, f.clock.Now, capturedCall{body: &body})
+
+	outcome := stepper.ExecuteHTTP(t.Context(), f.env.DB.Scoped(fixtures.OrScenariosID), automations.ExecuteHTTPInput{
+		RunID: f.runID, StepID: f.env.CurrentStepID(t, f.runID), Attempt: jobrun.Attempt{Number: 1, Limit: 3, CreatedAt: f.clock.Now()},
+	})
+
+	require.NoError(t, outcome.Err)
+	assert.JSONEq(t, `{"product": "1234567890.123456789", "trigger": "awaited_hook_started"}`, body)
 }
 
 // The timeout's job, finding orders that occurred within the window but were recorded late, takes

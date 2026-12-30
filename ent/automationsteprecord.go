@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/exactjson"
 )
 
 // AutomationStepRecord is the model entity for the AutomationStepRecord schema.
@@ -55,7 +56,7 @@ type AutomationStepRecord struct {
 	// AwaitedAction holds the value of the "awaited_action" field.
 	AwaitedAction *string `json:"awaited_action,omitempty"`
 	// AwaitedProperties holds the value of the "awaited_properties" field.
-	AwaitedProperties map[string]interface{} `json:"awaited_properties,omitempty"`
+	AwaitedProperties exactjson.Object `json:"awaited_properties,omitempty"`
 	// DeclinedEventIds holds the value of the "declined_event_ids" field.
 	DeclinedEventIds []int64 `json:"declined_event_ids,omitempty"`
 	// HTTPStatus holds the value of the "http_status" field.

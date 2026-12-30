@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
+	"github.com/getsphericon/sphericon/internal/vocabulary/exactjson"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 )
 
@@ -77,13 +78,13 @@ func (AutomationRun) Fields() []ent.Field {
 		// the copy: it takes the address out (ADR 0021). A snapshot, not a reference to the
 		// Event: an Erasure may remove the Event during a long wait, and the copy stays.
 		// The properties are bounded as a Rule sees them (events.BoundedProperties): none when the
-		// Event weighed more. Both are empty for an Enrollment no Event began. Personal data: they
-		// go with the row on Erasure (ADR 0021).
+		// Event weighed more. A number in them keeps the digits it was sent with. Both are empty for an
+		// Enrollment no Event began. Personal data: they go with the row on Erasure (ADR 0021).
 		field.String("event_action").
 			Optional().
 			Nillable().
 			Immutable(),
-		field.JSON("event_properties", map[string]any{}).
+		field.JSON("event_properties", exactjson.Object{}).
 			Optional(),
 		// The source id of the Event whose Trigger began the Enrollment (events.Envelope.SourceID,
 		// ADR 0127): one Event enrolls a Contact in an Automation once. A snapshot, without a key:

@@ -737,9 +737,13 @@ func (m *Module) EvaluateOccurrence(ctx context.Context, s *ent.Scoped, rowID in
 		(systemevent.IsInstanceActivity(row.Action) && !strings.HasPrefix(*row.SourceID, events.InstanceSourceIDPrefix(s.WorkspaceID()))) {
 		return nil
 	}
+	properties, err := events.ExactProperties(ctx, s, row.ID)
+	if err != nil {
+		return err
+	}
 	_, err = m.Evaluate(ctx, s, Event{
 		RowID: row.ID, ContactID: *row.ContactID, Action: row.Action,
-		SourceID: *row.SourceID, RecordedAt: recordedAt, Properties: row.Properties,
+		SourceID: *row.SourceID, RecordedAt: recordedAt, Properties: properties,
 	})
 	return err
 }

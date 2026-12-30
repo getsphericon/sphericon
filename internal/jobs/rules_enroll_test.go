@@ -110,5 +110,5 @@ func TestARuleEnrollmentBeginsWhenTheEventTheRuleFiredOnOccurred(t *testing.T) {
 	assert.WithinDuration(t, fired.OccurredAt, run.BeganAt, time.Microsecond)
 	assert.Empty(t, steps, "no step runs after the goal")
 	assert.Equal(t, new(fixtures.EventRecoveryRuleTriggerAction), run.EventAction)
-	assert.Equal(t, fired.Properties, run.EventProperties)
+	assert.EqualValues(t, fired.Properties, run.EventProperties)
 }

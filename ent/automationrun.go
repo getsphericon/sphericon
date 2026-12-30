@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
+	"github.com/getsphericon/sphericon/internal/vocabulary/exactjson"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 )
 
@@ -51,7 +52,7 @@ type AutomationRun struct {
 	// EventAction holds the value of the "event_action" field.
 	EventAction *string `json:"event_action,omitempty"`
 	// EventProperties holds the value of the "event_properties" field.
-	EventProperties map[string]interface{} `json:"event_properties,omitempty"`
+	EventProperties exactjson.Object `json:"event_properties,omitempty"`
 	// TriggerSourceID holds the value of the "trigger_source_id" field.
 	TriggerSourceID *string `json:"trigger_source_id,omitempty"`
 	// FiringID holds the value of the "firing_id" field.

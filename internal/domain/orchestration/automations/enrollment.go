@@ -114,8 +114,22 @@ func originOf(ctx context.Context, s *ent.Scoped, ev Event) (origin, error) {
 	if err != nil || stored == nil {
 		return o, err
 	}
-	o.Properties, o.BegunOnSourceID = events.BoundedProperties(stored.Properties), ev.SourceID
+	properties, err := copiedProperties(ctx, s, stored.ID)
+	if err != nil {
+		return o, err
+	}
+	o.Properties, o.BegunOnSourceID = properties, ev.SourceID
 	return o, nil
+}
+
+// copiedProperties are the properties an Enrollment copies from the stored Event of the id, as its
+// `event` or as an `awaited`: bounded as a Rule sees them, every number with the digits it was sent with.
+func copiedProperties(ctx context.Context, s *ent.Scoped, eventID int64) (map[string]any, error) {
+	properties, err := events.ExactProperties(ctx, s, eventID)
+	if err != nil {
+		return nil, fmt.Errorf("read the properties of the event %d: %w", eventID, err)
+	}
+	return events.BoundedProperties(properties), nil
 }
 
 // storedEvent is the Event stored with sourceID, nil when there is none.
@@ -166,8 +180,10 @@ func (m *StepExecution) enrollOnRule(ctx context.Context, s *ent.Scoped, in Enro
 	}
 	o := origin{OccurredAt: now, Cause: firingCause(in.FiringID), Chain: in.Chain}
 	if fired != nil {
-		o.Action, o.Properties, o.OccurredAt = fired.Action, events.BoundedProperties(fired.Properties), fired.OccurredAt
-		o.BegunOnSourceID = in.SourceID
+		o.Action, o.OccurredAt, o.BegunOnSourceID = fired.Action, fired.OccurredAt, in.SourceID
+		if o.Properties, err = copiedProperties(ctx, s, fired.ID); err != nil {
+			return entered{}, err
+		}
 	}
 	return (entryAttempt{steps: m, automationID: automationID, contactID: contactID}).enroll(ctx, s, o, func(a *ent.Automation, _ *ent.Contact, _ *origin) (bool, error) {
 		reason := enrollmentTargetSkip(a)

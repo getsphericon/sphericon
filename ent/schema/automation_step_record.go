@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/exactjson"
 )
 
 // AutomationStepRecord is what an Enrollment keeps of one Step it reached (ADR 0124): when it
@@ -118,7 +119,7 @@ func (AutomationStepRecord) Fields() []ent.Field {
 		field.String("awaited_action").
 			Optional().
 			Nillable(),
-		field.JSON("awaited_properties", map[string]any{}).
+		field.JSON("awaited_properties", exactjson.Object{}).
 			Optional(),
 		// At a Wait for event on an Event with a Condition, the Events its wake handled while the
 		// Enrollment waited and found the Condition false for, by id (ADR 0124): the Condition is

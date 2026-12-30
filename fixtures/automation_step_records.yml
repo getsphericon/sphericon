@@ -2315,7 +2315,7 @@
   path_id: '33740000-0000-4000-8000-000000000003'
   awaited_event_id: 3374021
   awaited_action: plan_changed
-  awaited_properties: '{"plan":"silver","billing":{"email":"left@unheld.test","seats":2}}'
+  awaited_properties: '{"plan":"silver","billing":{"email":"left@unheld.test","orderId":9007199254740993,"amounts":[1234567890.123456789]}}'
   created_at: '2026-01-02 00:00:00'
   updated_at: '2026-01-02 00:00:00'
 - id: 3374001

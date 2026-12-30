@@ -75,7 +75,7 @@ func TestAnAutomationTriggeredByATagEnrollsTheTaggedContact(t *testing.T) {
 		Only(ctx)
 	require.NoError(t, err)
 	assert.Equal(t, systemevent.ContactTagged, *run.EventAction)
-	assert.Equal(t, map[string]any{"tag": "onboarding-ready"}, run.EventProperties)
+	assert.EqualValues(t, map[string]any{"tag": "onboarding-ready"}, run.EventProperties)
 }
 
 // A Rule triggered by automation.completed fires when an Enrollment completes, and what its Action

@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/ent/ruleversion"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/exactjson"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 )
 
@@ -40,7 +41,7 @@ type RuleFiring struct {
 	// VersionID holds the value of the "version_id" field.
 	VersionID int64 `json:"version_id,omitempty"`
 	// Properties holds the value of the "properties" field.
-	Properties map[string]interface{} `json:"properties,omitempty"`
+	Properties exactjson.Object `json:"properties,omitempty"`
 	// Results holds the value of the "results" field.
 	Results []ruleaction.Result `json:"results,omitempty"`
 	// CompletedAt holds the value of the "completed_at" field.

@@ -4,8 +4,8 @@ package liquid
 // tags/control_flow_tags.go, tags/standard_tags.go) so that each loop iteration, assign and capture
 // spends a step of the render's budget (ADR 0174): the library's loop has no hook, a loop whose body
 // writes nothing would run unseen, and a block the library defines cannot be defined again, so every
-// tag is registered here. Only the charges, the measuring of assign and capture (budget.go) and the
-// refused include and render differ from the library.
+// tag is registered here. Only the charges, the measuring of assign and capture (budget.go), the reading
+// of numbers (number.go) and the refused include and render differ from the library.
 //
 // Copyright (c) 2017 Oliver Steele. Used under the MIT License:
 //
@@ -32,7 +32,6 @@ import (
 
 	"github.com/osteele/liquid/expressions"
 	"github.com/osteele/liquid/render"
-	"github.com/osteele/liquid/values"
 )
 
 const forloopVarName = "forloop"
@@ -120,7 +119,7 @@ func caseTag(node render.BlockNode) (func(io.Writer, render.Context) error, erro
 		cases = append(cases, caseClause{when: stmt.Exprs, body: clause})
 	}
 	return func(w io.Writer, ctx render.Context) error {
-		sel, err := ctx.Evaluate(expr)
+		sel, err := computed(ctx, expr)
 		if err != nil {
 			return err
 		}
@@ -129,11 +128,11 @@ func caseTag(node render.BlockNode) (func(io.Writer, render.Context) error, erro
 				return ctx.RenderBlock(w, c.body)
 			}
 			for _, e := range c.when {
-				v, err := ctx.Evaluate(e)
+				v, err := computed(ctx, e)
 				if err != nil {
 					return err
 				}
-				if values.Equal(sel, v) {
+				if equal(ctx, sel, v) {
 					return ctx.RenderBlock(w, c.body)
 				}
 			}
@@ -167,7 +166,7 @@ func ifTag(polarity bool) func(render.BlockNode) (func(io.Writer, render.Context
 		}
 		return func(w io.Writer, ctx render.Context) error {
 			for _, b := range branches {
-				value, err := ctx.Evaluate(b.test)
+				value, err := computed(ctx, b.test)
 				if err != nil {
 					return err
 				}
@@ -192,7 +191,7 @@ func loopTag(node render.BlockNode) (func(io.Writer, render.Context) error, erro
 	}
 	pass := sourceBytes(node.Body)
 	return func(w io.Writer, ctx render.Context) error {
-		val, err := ctx.Evaluate(stmt.Expr)
+		val, err := computed(ctx, stmt.Expr)
 		if err != nil {
 			return err
 		}
@@ -302,7 +301,7 @@ func makeLoopDecorator(loop loopRenderer, ctx render.Context) (loopDecorator, er
 		return forLoopDecorator{}, nil
 	}
 	if loop.Cols != nil {
-		val, err := ctx.Evaluate(loop.Cols)
+		val, err := computed(ctx, loop.Cols)
 		if err != nil {
 			return nil, err
 		}
@@ -358,7 +357,7 @@ func applyLoopModifiers(loop expressions.Loop, ctx render.Context, iter iterable
 		iter = reverseWrapper{iter}
 	}
 	if loop.Offset != nil {
-		val, err := ctx.Evaluate(loop.Offset)
+		val, err := computed(ctx, loop.Offset)
 		if err != nil {
 			return nil, err
 		}
@@ -371,7 +370,7 @@ func applyLoopModifiers(loop expressions.Loop, ctx render.Context, iter iterable
 		}
 	}
 	if loop.Limit != nil {
-		val, err := ctx.Evaluate(loop.Limit)
+		val, err := computed(ctx, loop.Limit)
 		if err != nil {
 			return nil, err
 		}

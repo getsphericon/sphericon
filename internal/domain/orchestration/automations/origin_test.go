@@ -35,7 +35,7 @@ func TestATriggeredEnrollmentCopiesItsEventsActionAndProperties(t *testing.T) {
 	sources := runSources(runs)
 	require.Equal(t, []string{ev.SourceID}, sources)
 	assert.Equal(t, new(fixtures.EventPaymentFailedAction), runs[0].EventAction)
-	assert.Equal(t, map[string]any{"amount": "€49", "plan": `<b>Pro</b> "annual"`}, runs[0].EventProperties)
+	assert.EqualValues(t, map[string]any{"amount": "€49", "plan": `<b>Pro</b> "annual"`}, runs[0].EventProperties)
 }
 
 // An Event weighing more than a Rule is shown leaves no properties to copy, as a Rule sees none.
