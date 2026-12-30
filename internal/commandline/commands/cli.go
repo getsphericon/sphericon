@@ -22,7 +22,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/commandline"
 	"github.com/getsphericon/sphericon/internal/doctor"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/buildinfo"
+	"github.com/getsphericon/sphericon/internal/vocabulary/changesource"
 )
 
 // Edition is what a binary adds to the command line of the core; the zero value adds nothing.
@@ -156,6 +158,8 @@ func withCoreWithin(p Program, timeout time.Duration, run func(ctx context.Conte
 	return func(ctx context.Context, cmd *cli.Command) error {
 		ctx, cancel := context.WithTimeout(ctx, timeout)
 		defer cancel()
+		// Whoever has a shell on the server is the platform's staff, as in the Audit log (events.CLIStaff).
+		ctx = events.WithChangeSource(ctx, events.ChangeSource{Kind: changesource.Staff})
 		a, err := app.NewCommandApp(p.env, app.WithEdition(p.edition.App))
 		if err != nil {
 			return err

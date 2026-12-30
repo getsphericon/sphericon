@@ -3,7 +3,29 @@
 // receiver can generate its types. TypeSpec emits no OpenAPI `webhooks` object: `mise run generate` writes it from the union
 // (mise/scripts/generate-webhooks.ts, ADR 0345).
 
+using TypeSpec.OpenAPI;
+
 namespace Sphericon;
+
+/** What made the change a delivery tells of (ADR 0421): the kinds of actor an Audit entry names, the
+ * person themselves, and the credentials that act for a User. `WebhookChangeSource.kind` says what each
+ * means */
+enum WebhookChangeSourceKind {
+  ...AuditActorKind,
+  contact,
+  personal_token,
+  agent_connection,
+}
+
+/** What made the change a delivery tells of: whose request, page or message published the event. An event published later in answer to a change, by a Rule, an Automation or a background job, says `system` and not the source of the change it answers. A User or a staff member is never identified here. */
+model WebhookChangeSource {
+  /** The kind, an open enum (ADR 0345): `WebhookChangeSourceKind` lists the kinds known today, and a later release may add one, so a receiver accepts a string it does not know. `contact`: the person themselves, known or not, by a page, a link, a form or a message to a bot. `user`: a User in the console. `api_token`: a request with an API token of the Workspace. `organization_token`: a request with an Organization token. `personal_token`: a request with a Personal token. `agent_connection`: a request through an Agent connection. `staff`: the platform's own staff. `system`: the app (a Rule, an Automation, a background job), or a provider or another connected service that reported it. */
+  @extension("x-open-enum", "WebhookChangeSourceKind")
+  kind: string;
+
+  /** The API token of an `api_token` change, by its id: a receiver that writes with the token knows its own changes by it. Null for every other kind */
+  apiTokenId: EntityId | null;
+}
 
 /** One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`. */
 model WebhookEventOf<Type extends string, Data> {
@@ -24,6 +46,9 @@ model WebhookEventOf<Type extends string, Data> {
 
   /** The Contact the event is about; null for an anonymous Event and for an event about no Contact */
   contactId: EntityId | null;
+
+  /** What made the change; a Redelivery sends the source the first delivery had */
+  changeSource: WebhookChangeSource;
 
   /** What happened, shaped by `type` */
   data: Data;

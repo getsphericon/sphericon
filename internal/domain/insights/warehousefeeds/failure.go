@@ -4,7 +4,6 @@ import (
 	"context"
 	"time"
 
-	"github.com/qmuntal/stateless"
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -126,25 +125,24 @@ func standingOf(stoppedAt *time.Time) standing {
 	return standingLoaded
 }
 
+// moveStop moves whether a table is loaded: going on changes nothing of one that did not stop.
 func (m *Module) moveStop(ctx context.Context, s *ent.Scoped, row *ent.WarehouseFeedTable, on trigger) error {
-	return stopMachine(standingOf(row.StoppedAt), func(ctx context.Context, _, to standing) (bool, error) {
-		update := s.WarehouseFeedTable().Update().Where(warehousefeedtable.ID(row.ID))
-		if to == standingStopped {
-			update.Where(warehousefeedtable.StoppedAtIsNil()).SetStoppedAt(m.now())
-		} else {
-			update.Where(warehousefeedtable.StoppedAtNotNil()).ClearStoppedAt()
-		}
-		n, err := update.Save(ctx)
-		return n == 1, err
-	}).FireCtx(ctx, on)
-}
-
-// stopMachine is the table of whether a table is loaded: going on changes nothing of one that did not stop.
-func stopMachine(before standing, write lifecycle.Write[standing]) *stateless.StateMachine {
-	machine, _ := lifecycle.Loaded(before, write)
+	storage := lifecycle.Storage[standing]{
+		Write: func(ctx context.Context, _, to standing) (bool, error) {
+			update := s.WarehouseFeedTable().Update().Where(warehousefeedtable.ID(row.ID))
+			if to == standingStopped {
+				update.Where(warehousefeedtable.StoppedAtIsNil()).SetStoppedAt(m.now())
+			} else {
+				update.Where(warehousefeedtable.StoppedAtNotNil()).ClearStoppedAt()
+			}
+			n, err := update.Save(ctx)
+			return n == 1, err
+		},
+	}
+	machine, _ := lifecycle.Loaded(standingOf(row.StoppedAt), storage.Write)
 	machine.Configure(standingLoaded).Permit(triggerStop, standingStopped).Ignore(triggerGoOn)
 	machine.Configure(standingStopped).Permit(triggerGoOn, standingLoaded)
-	return machine
+	return machine.FireCtx(ctx, on)
 }
 
 // ListRuns reads a page of the loads of a table of the Connection's feed, newest first.

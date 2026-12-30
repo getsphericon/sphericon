@@ -29,6 +29,19 @@ func TestPauseGrowsUpToTheInterval(t *testing.T) {
 	}
 }
 
+// A server that is back within two and a half hours is never told of.
+func TestTheWorkspaceIsToldOnlyAfterTheTriesOfAShortOutage(t *testing.T) {
+	var tries []time.Duration
+	at := feedretry.Pause(1, 24*time.Hour)
+	for at < feedretry.NoticeAfter {
+		tries = append(tries, at)
+		at += feedretry.Pause(len(tries)+1, 24*time.Hour)
+	}
+	assert.Equal(t, []time.Duration{
+		5 * time.Minute, 15 * time.Minute, 35 * time.Minute, 75 * time.Minute, 155 * time.Minute,
+	}, tries)
+}
+
 func TestStopsAtWhatOnlyAPersonMends(t *testing.T) {
 	for code, want := range map[syncrun.ErrorCode]syncrun.Action{
 		syncrun.AuthorizationRejected: syncrun.Authorize,

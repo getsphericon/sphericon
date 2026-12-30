@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/changesource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -216,7 +217,7 @@ func TestAnExitAppliedWithAnOptOutCarriesTheTokenOfItsRequest(t *testing.T) {
 	require.NoError(t, err)
 	sources := lo.Uniq(lo.Map(env.QueuedEnvelopes(t, systemevent.AutomationExited), func(e events.Envelope, _ int) events.ChangeSource { return e.ChangeSource }))
 	token := env.ScopedToken(t, fixtures.AcmeID, apitokens.ScopeContactsWrite)
-	assert.Equal(t, []events.ChangeSource{{APITokenID: token.ID}}, sources)
+	assert.Equal(t, []events.ChangeSource{{Kind: changesource.APIToken, APITokenID: token.ID}}, sources)
 }
 
 func TestReturningToATopicRestoresLaterEmailWithoutRevivingAnExitedEnrollment(t *testing.T) {

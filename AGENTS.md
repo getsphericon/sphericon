@@ -169,6 +169,9 @@ The rest of this file is for maintainers and the agents they run: how work lands
   link is a new entry, without a `#fragment`, and the site needs its page before the next release.
   A vendor's guide is linked from our page about the integration, never from the app.
   `mise run check:docs-links` holds this.
+- **The guide of a Provider is taken from its manifest** (ADR 0422): the app shows
+  `documentation_url` when it is a page under `https://getsphericon.com/docs/integrations/` and no
+  other address. `links.json` lists no Provider (`mise run check:providers`).
 - Everything written in this repository is in English: docs, comments, commits.
 - Never create `CLAUDE.md`: `AGENTS.md` (with the `AGENTS.md` of a directory) is the only agent guide.
 - An environment variable the app reads, or that its tooling sets, starts with `SPHERICON_`, so that it

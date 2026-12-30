@@ -39,12 +39,9 @@ func Action(code syncrun.ErrorCode) syncrun.Action {
 // Pause is the time to the next try after that many failures in a row, never longer than the interval of the
 // feed.
 func Pause(failures int, interval time.Duration) time.Duration {
-	pause := firstPause
+	pause := min(firstPause, interval)
 	for range failures - 1 {
-		if pause >= interval {
-			break
-		}
-		pause *= 2
+		pause = min(pause*2, interval)
 	}
-	return min(pause, interval)
+	return pause
 }
