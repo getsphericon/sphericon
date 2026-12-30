@@ -6,6 +6,7 @@ import { useLocation } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
 
+import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
 import { CenteredLayout } from '../../components/CenteredLayout.tsx'
 import { Icon } from '../../components/Icon.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
@@ -35,7 +36,7 @@ import { getSiteUserGetMeSuspenseQueryOptions } from '../../generated/site-orval
 import { getSiteWorkspacesListSuspenseQueryOptions } from '../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as oauthConsentRoute } from '../../routes/oauth/consent.tsx'
-import { getSiteFieldErrors, isForbiddenError } from '../../utils/apiErrors.ts'
+import { isPermissionRequiredError, isSecondFactorRequiredError } from '../../utils/apiErrors.ts'
 import { can } from '../../utils/permissions.ts'
 import { proofDue } from '../../utils/proofDue.ts'
 
@@ -92,12 +93,6 @@ export function OAuthConsent({ request }: { request: ConsentRequest }) {
       <ConsentForm request={request} />
     </QueryBoundary>
   )
-}
-
-// A refusal of the role, not of the password: a wrong password is a 403 too, and shows under its
-// field.
-function isRoleRefusal(error: unknown) {
-  return isForbiddenError(error) && getSiteFieldErrors(error)?.currentPassword === undefined
 }
 
 // What the picker offers: the User's workspaces, and the organizations they own, since only an
@@ -209,7 +204,8 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
   const mutation = {
     onSuccess: (data: { redirectUrl: string }) => window.location.assign(data.redirectUrl),
     onError: (error: unknown) => {
-      if (!isRoleRefusal(error)) {
+      // The Role's refusal is the alert above the buttons.
+      if (!isPermissionRequiredError(error)) {
         actionFeedback.error(
           error,
           t(($) => $.oauthConsent.errorTitle),
@@ -221,7 +217,11 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
   const consent = useSiteOAuthConsent({ mutation })
   const deny = useSiteOAuthDenialsCreate({ mutation })
   const pending = consent.isPending || deny.isPending
-  const forbidden = isRoleRefusal(consent.error) || isRoleRefusal(deny.error)
+  const refusals = [consent.error, deny.error]
+  const forbidden = refusals.some((error) => isPermissionRequiredError(error))
+  // The feedback leaves this refusal to the enrollment screen of a Workspace's pages, which this
+  // page is not one of.
+  const withheld = refusals.find((error) => isSecondFactorRequiredError(error))
   const unproven = proofDue(standing)
 
   const options =
@@ -398,6 +398,10 @@ function ConsentForm({ request }: { request: ConsentRequest }) {
             <Alert color="red" title={t(($) => $.oauthConsent.errorTitle)}>
               {t(($) => $.oauthConsent.forbidden)}
             </Alert>
+          ) : null}
+
+          {withheld ? (
+            <ApiErrorAlert error={withheld} title={t(($) => $.oauthConsent.errorTitle)} />
           ) : null}
 
           {unproven ? (

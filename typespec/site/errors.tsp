@@ -9,6 +9,7 @@ namespace Sphericon;
 enum SiteErrorCode {
   invalidReference: "invalid_reference",
   secondFactorRequired: "second_factor_required",
+  permissionRequired: "permission_required",
   emailVerificationRequired: "email_verification_required",
   migrationsPending: "migrations_pending",
   postalAddressRequired: "postal_address_required",

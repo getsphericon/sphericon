@@ -8931,7 +8931,7 @@ export const SplitTestSampleSize = zod.object({
 export type SplitTestSampleSize = zod.input<typeof SplitTestSampleSize>;
 export type SplitTestSampleSizeOutput = zod.output<typeof SplitTestSampleSize>;
 
-export const SiteErrorCode = zod.enum(['invalid_reference', 'second_factor_required', 'email_verification_required', 'migrations_pending', 'postal_address_required', 'consent_statement_required', 'local_time_passed', 'unverified_from', 'workspace_suspended_in_organization', 'organization_token_required', 'api_token_required']).describe('A distinction a console workflow needs in addition to the HTTP status and message.');
+export const SiteErrorCode = zod.enum(['invalid_reference', 'second_factor_required', 'permission_required', 'email_verification_required', 'migrations_pending', 'postal_address_required', 'consent_statement_required', 'local_time_passed', 'unverified_from', 'workspace_suspended_in_organization', 'organization_token_required', 'api_token_required']).describe('A distinction a console workflow needs in addition to the HTTP status and message.');
 
 export type SiteErrorCode = zod.input<typeof SiteErrorCode>;
 export type SiteErrorCodeOutput = zod.output<typeof SiteErrorCode>;

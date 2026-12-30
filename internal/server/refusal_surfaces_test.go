@@ -166,7 +166,7 @@ func TestARoleWithoutThePermissionAnswers403WithItsReason(t *testing.T) {
 		siteapi.SiteTokensCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 
-	want := `{"fields":{},"form":"your role in this workspace does not allow managing API tokens"}`
+	want := `{"code":"permission_required","fields":{},"form":"your role in this workspace does not allow managing API tokens"}`
 	assert.Equal(t, http.StatusForbidden, got.status)
 	assert.JSONEq(t, want, got.body)
 }
