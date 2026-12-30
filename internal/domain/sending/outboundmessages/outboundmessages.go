@@ -63,6 +63,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/fieldtags"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/sendpolicy"
 	"github.com/getsphericon/sphericon/internal/domain/sending/templateholds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/templateuse"
@@ -1390,14 +1391,15 @@ const (
 	tagLocale    contactTag = "locale"
 )
 
-// Bindings builds the Liquid merge-tag context: the Contact's custom fields first,
-// then its core fields (so a custom field can never shadow email/first_name/
-// last_name/city/country/locale), then the Request's own variables, which win. The country is
-// its English name, which reads in a sentence where a code would not.
+// Bindings builds the Liquid merge-tag context: the Contact's custom fields first, each under its
+// key (fieldtags.Of), then its core fields (so a custom field can never shadow email/first_name/
+// last_name/city/country/locale), then the Request's own variables, which win. Both win by the first
+// name: with `event` bound, a custom field `event.plan` is not. The country is its English name,
+// which reads in a sentence where a code would not.
 func Bindings(c *ent.Contact, vars map[string]any) map[string]any {
 	b := map[string]any{}
 	if c != nil {
-		maps.Copy(b, c.CustomFields)
+		b = fieldtags.Of(c.CustomFields)
 		b[string(tagEmail)] = lo.FromPtr(c.Email)
 		b[string(tagFirstName)] = lo.FromPtr(c.FirstName)
 		b[string(tagLastName)] = lo.FromPtr(c.LastName)

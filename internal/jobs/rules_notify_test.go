@@ -123,6 +123,23 @@ func TestWhatAContactSuppliedIsInertInTheNotice(t *testing.T) {
 	assert.NotContains(t, text, "\nforged", "no line of the frame can be forged")
 }
 
+// The value of a Custom field whose key has dots, as an import names it, reaches the Notice as inert.
+func TestAnImportedFieldIsInertInTheNotice(t *testing.T) {
+	env := testhelper.Setup(t)
+	notifyRule(t, env, notifyMembers[:1], "Site: {{ stripe.custom.site }}")
+	email := "lead@example.org"
+	// test writes: the Contact the Rule's Notice is about, with the field an import would write
+	created, err := testhelper.Module[*contacts.Module](env).Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), contactsource.API,
+		contacts.CreateInput{Email: &email, CustomFields: map[string]any{"stripe.custom.site": "https://evil.example"}})
+	require.NoError(t, err)
+
+	fireNotify(t, env, created.Contact.ID, "evt-1", nil)
+
+	got := env.SystemMail.To(ownerAddress)
+	require.NotEmpty(t, got)
+	assert.Contains(t, got[0].Text, "Site: https[:]//evil[.]example")
+}
+
 // notifyCapShown is whether the Workspace's Needs attention lists the Notify cap now.
 func notifyCapShown(t *testing.T, env *testhelper.TestEnv) bool {
 	t.Helper()
