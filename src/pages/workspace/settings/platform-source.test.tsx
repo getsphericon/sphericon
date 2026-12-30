@@ -1160,6 +1160,6 @@ test('an input the platform does not have is said inside the dialog, over its li
     .element(screen.getByRole('dialog').getByText('This Event source is unavailable.'))
     .toBeVisible()
   await expect
-    .element(screen.getByRole('table', { name: 'Connections', includeHidden: true }))
+    .element(screen.getByRole('table', { name: 'Inputs', includeHidden: true }))
     .toBeInTheDocument()
 })
