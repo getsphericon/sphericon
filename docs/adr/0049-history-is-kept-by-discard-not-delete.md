@@ -12,10 +12,9 @@ time. Editing an active Automation's steps moved the step an in-flight Enrollmen
   nothing refers to is deleted outright, and the Audit log is its trace. Which kind is which is in
   [[0100-archive-is-not-discard]].
 - **Facts are neither archived nor discarded**: an Event, an Outbound message, an Audit entry, a Suppression.
-  They are not deleted
-  by age either ([[0215-facts-are-never-deleted-by-age]]), but for an Edition's retention of the Audit log. An Erasure removes them, and a
-  refusal of Engagement tracking removes the opens and clicks it covers
-  ([[0120-engagement-tracking-is-consented-per-destination]]).
+  They are not deleted by age either ([[0215-facts-are-never-deleted-by-age]]), but for an Edition's retention
+  of the Audit log. An Erasure removes them, and a refusal of Engagement tracking removes the opens and clicks
+  it covers ([[0120-engagement-tracking-is-consented-per-destination]]).
 - **A Suppression is lifted, not deleted.** The row stays with the moment it was lifted, and refuses nothing.
   It is a fact, so it is never hidden, and a lifted row does not hold the destination: the unique index covers
   the standing ones only.

@@ -2,8 +2,9 @@
 
 A Workspace could react to an Event only by building an Automation: a sequence with an Enrollment, a version and an entry
 policy, even to "tag a Contact who clicked this link" or "tell the CRM". A **Rule** is the light primitive for that: when any
-of its Trigger events is recorded for a Contact and its Condition holds, its Actions run at once. Anything with a delay, a
-message to the Contact or a sequence stays an Automation. The Rule belongs to the core, like Segment and Automation.
+of its Trigger events is recorded for a Contact and its Condition holds, its Actions run at once. Anything
+with a delay, a message to the Contact or a sequence stays an Automation. The Rule belongs to the core, like
+Segment and Automation.
 
 ## Decisions
 
@@ -25,16 +26,18 @@ message to the Contact or a sequence stays an Automation. The Rule belongs to th
   caused by that Automation, and the Automation's own bounds hold it
   ([[0127-an-automation-may-enroll-a-contact-again-one-enrollment-at-a-time]]).
 - **Rules for one Event are independent**, with no order between them.
-- **At most once per Event, executed off the bus.** The bus consumer queues an evaluation of the stored Event, so a Condition that counts the Trigger event's action counts this Event too. For each Rule whose
-  Condition holds, the evaluation writes a **Firing**, unique on the Rule and the Event, and queues its
-  Actions in the same transaction, so a redelivered Event does nothing twice. A Rule whose Condition is false
-  leaves no Firing.
+- **At most once per Event, executed off the bus.** The bus consumer queues an evaluation of the stored Event,
+  so a Condition that counts the Trigger event's action counts this Event too. For each Rule whose Condition
+  holds, the evaluation writes a **Firing**, unique on the Rule and the Event, and queues its Actions in the
+  same transaction, so a redelivered Event does nothing twice. A Rule whose Condition is false leaves no
+  Firing.
 - **Actions run in order, each independent.** The result of each is stored on the Firing, and a failed one
   does not cancel the others. An HTTP call outlives the job: it is retried as an HTTP step is (ADR 0039), the
   Actions after it do not wait for it, and the Firing finishes when it has its result. What an Action has
   nothing to do with is a skip, not a failure: an inactive Automation, or an entry its policy refuses.
-- **The Actions are those a Step has too**: apply and remove a Tag, set a field, record an opt-out, call HTTP, enroll in an
-  Automation, notify Members ([[0125-an-automation-sets-a-field-enrolls-elsewhere-and-notifies-members]],
+- **The Actions are those a Step has too**: apply and remove a Tag, set a field, record an opt-out, call HTTP,
+  enroll in an Automation, notify Members
+  ([[0125-an-automation-sets-a-field-enrolls-elsewhere-and-notifies-members]],
   [[0277-an-opt-out-is-an-action-and-never-a-custom-field]]).
 - **A Rule is versioned, and changes only by Publish**
   ([[0065-a-live-automation-or-rule-changes-only-by-publish]]). It is deleted, not archived, and its Firings
@@ -50,9 +53,10 @@ message to the Contact or a sequence stays an Automation. The Rule belongs to th
 - **A rule engine library (GoRules ZEN, CEL, expr).** Our conditions already read the database through the
   scoped client and the Workspace's catalogue, which an in-memory engine does not, and it would be a second
   language beside the Segment's. ZEN is also a Rust core behind native bindings.
-- **A Rule as a one-step Automation.** An Enrollment, a version it stays on and an entry policy are the wrong semantics for
-  "every matching Event".
+- **A Rule as a one-step Automation.** An Enrollment, a version it stays on and an entry policy are the wrong
+  semantics for "every matching Event".
 - **A Rule that replaces the Automation's Trigger.** It gives no action outside a sequence, which is the point.
-- **A delay, or a "run at the date in a property" Action.** It makes the Rule stateful, and an Automation by another name.
+- **A delay, or a "run at the date in a property" Action.** It makes the Rule stateful, and an Automation by
+  another name.
 - **Testing the triggering Event's properties in Go.** We did this and dropped it: every operator was written
   twice, in Go and in SQL (ADR 0180).

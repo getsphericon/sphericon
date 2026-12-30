@@ -50,9 +50,9 @@ for the hand-off, and an HTTP step to Slack for telling the team, which covers n
 
 - **It enrolls the Contact in another Automation's live version, and the current Enrollment goes
   on.** An author who means a hand-off follows it with an End step.
-- **The new Enrollment begins when the Step runs**, not when the first Automation's triggering Event
-  occurred, and carries a copy of the first one's `event` and nothing else of it. Beginning at the older moment would let an
-  exit or goal Event recorded in between end it as it is made. A Rule's Enroll is unchanged: its
+- **The new Enrollment begins when the Step runs**, not when the first Automation's triggering Event occurred,
+  and carries a copy of the first one's `event` and nothing else of it. Beginning at the older moment would
+  let an exit or goal Event recorded in between end it as it is made. A Rule's Enroll is unchanged: its
   Enrollment begins when the Event it fired on occurred (ADR 0054), since nothing lies between.
 - **An inactive target, or an entry its Entry policy refuses, is a skip**, as the Rule Action's is
   (ADR 0054). So is an entry whose chain already passed through the target, which ends a cycle

@@ -7,8 +7,8 @@ the one way to remove one, as ADR 0097 did for an Integration and a Sending doma
 
 ## Decisions
 
-- **One verb, Delete.** The `/site` and `/api` contracts drop `archive`, `unarchive`, the
-  `archived` list filter, `archivedAt` and the Delete's 409. The Rules list has no archived view and its rows no Archive.
+- **One verb, Delete.** The `/site` and `/api` contracts drop `archive`, `unarchive`, the `archived` list
+  filter, `archivedAt` and the Delete's 409. The Rules list has no archived view and its rows no Archive.
 - **Delete keeps the history.** A Rule is always discarded, also one that never fired
   ([[0100-archive-is-not-discard]]), under the lock Publish takes, so it is made inactive in the same
   move and never fires again; its Firings stay until an
