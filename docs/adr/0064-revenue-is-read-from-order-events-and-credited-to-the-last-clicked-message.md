@@ -2,6 +2,9 @@
 status: accepted
 ---
 
+> **Amended by [[0426-a-won-deal-is-an-order-when-its-connection-says-so]]:** a CRM's won deal is an Order too, when its
+> Connection says so.
+
 > **Extended by [[0404-a-workspace-keeps-one-list-of-results-credited-to-the-last-click]]:** the same credit serves any Event
 > the Workspace names a Result.
 
