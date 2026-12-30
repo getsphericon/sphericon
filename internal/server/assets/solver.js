@@ -56,11 +56,7 @@ Object.values(a);
 var s = {
 	string: 2 ** 53 - 1,
 	uint32: 0xffffffff
-};
-function c(e, t) {
-	return Number.isInteger(e) && e >= 0 && e <= s[t];
-}
-var l = class {
+}, c = class {
 	nonce;
 	mode;
 	COUNTER_BYTES = 4;
@@ -71,38 +67,40 @@ var l = class {
 		this.nonce = e, this.mode = t, this.buffer = new Uint8Array(this.nonce.length + this.COUNTER_BYTES), this.buffer.set(this.nonce, 0), this.dataView = new DataView(this.buffer.buffer);
 	}
 	setCounter(e) {
-		if (!c(e, this.mode)) throw RangeError(`counter must be an integer from 0 to ${s[this.mode]}. Got: ${e}`);
+		if (!function(e, t) {
+			return Number.isInteger(e) && e >= 0 && e <= s[t];
+		}(e, this.mode)) throw RangeError(`counter must be an integer from 0 to ${s[this.mode]}. Got: ${e}`);
 		return this.mode === "string" ? n(this.nonce, this.encoder.encode(e.toString())) : (this.dataView.setUint32(this.nonce.length, e, !1), this.buffer);
 	}
 };
-function u(e, t) {
-	if (typeof e != "string" || !/^[0-9a-fA-F]+$/.test(e)) throw Error("keyPrefix must be a non-empty hex string.");
-	if (e.length > t * 2) throw Error(`keyPrefix (${e.length} hex characters) must not be longer than the key (keyLength: ${t} bytes).`);
-}
-async function d(n) {
-	let { challenge: a, controller: o, counterMode: s = "uint32", counterStart: c = 0, counterStep: d = 1, deriveKey: f, timeout: p = 9e4 } = n, { nonce: m, keyLength: h = 32, keyPrefix: g, salt: _ } = a.parameters;
-	u(g, h);
-	let v = r(m), y = r(_), b = g.toLowerCase(), x = g.length % 2 == 0 ? r(g) : null, S = new l(v, s), C = performance.now(), w = c, T = 0, E = "", D = C;
+async function l(n) {
+	let { challenge: a, controller: o, counterMode: s = "uint32", counterStart: l = 0, counterStep: u = 1, deriveKey: d, timeout: f = 9e4 } = n, { nonce: p, keyLength: m = 32, keyPrefix: h, salt: g } = a.parameters;
+	{
+		let e = h, t = m;
+		if (typeof e != "string" || !/^[0-9a-fA-F]+$/.test(e)) throw Error("keyPrefix must be a non-empty hex string.");
+		if (e.length > t * 2) throw Error(`keyPrefix (${e.length} hex characters) must not be longer than the key (keyLength: ${t} bytes).`);
+	}
+	let _ = r(p), v = r(g), y = h.toLowerCase(), b = h.length % 2 == 0 ? r(h) : null, x = new c(_, s), S = performance.now(), C = l, w = 0, T = "", E = S;
 	for (;;) {
-		if (o?.signal.aborted || p && T % 10 == 0 && performance.now() - C > p) return null;
-		let { derivedKey: n } = await f(a.parameters, y, S.setCounter(w));
-		if (T % 10 == 0 && performance.now() - D > 200 && (await i(0), D = performance.now()), x ? e(n, x) : t(n).startsWith(b)) {
-			E = t(n);
+		if (o?.signal.aborted || f && w % 10 == 0 && performance.now() - S > f) return null;
+		let { derivedKey: n } = await d(a.parameters, v, x.setCounter(C));
+		if (w % 10 == 0 && performance.now() - E > 200 && (await i(0), E = performance.now()), b ? e(n, b) : t(n).startsWith(y)) {
+			T = t(n);
 			break;
 		}
-		w += d, T += 1;
+		C += u, w += 1;
 	}
 	return {
-		counter: w,
-		derivedKey: E,
+		counter: C,
+		derivedKey: T,
 		time: function(e) {
 			return Math.floor((performance.now() - e) * 10) / 10;
-		}(C)
+		}(S)
 	};
 }
 [...Object.values(a)];
 // ../../node_modules/.pnpm/altcha-lib@2.10.0/node_modules/altcha-lib/dist/esm/v2/algorithms/web/sha.js
-async function f(e, t, r) {
+async function u(e, t, r) {
 	let { algorithm: i, keyLength: a = 32 } = e;
 	{
 		let e = i, t = [
@@ -120,9 +118,9 @@ async function f(e, t, r) {
 	};
 }
 // src/formSolver.ts
-async function p({ parameters: e, signature: t }) {
+async function d({ parameters: e, signature: t }) {
 	let n = { ...e.data };
-	return d({
+	return l({
 		challenge: {
 			signature: t,
 			parameters: {
@@ -130,7 +128,7 @@ async function p({ parameters: e, signature: t }) {
 				data: n
 			}
 		},
-		deriveKey: f
+		deriveKey: u
 	});
 }
-export { p as solveChallenge };
+export { d as solveChallenge };
