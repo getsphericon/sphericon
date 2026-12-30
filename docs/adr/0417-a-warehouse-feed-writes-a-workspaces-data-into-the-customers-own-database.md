@@ -1,6 +1,6 @@
 ---
 status: accepted
-build: [4279, 4280, 4281, 4282, 4283, 4284, 4285]
+build: [4279, 4280, 4281, 4282, 4283, 4284, 4285, 4293, 4294]
 terms: [Warehouse feed]
 ---
 
@@ -45,6 +45,8 @@ every event name and a column for every property, and cannot delete a person.
   - a batch sent again changes nothing in the end, though a database may show both copies until it merges them;
   - of two versions of a row the newer one wins, in whatever order they arrive;
   - a removal takes every version of the row away from every query;
+  - in a table that stands, removals go before anything else, a new column or a changed view included, so nothing that
+    refuses those keeps an erased person there;
   - the feed creates and extends its own tables and touches no other.
 - **The feed marks the tables it makes and refuses a table of the same name without its mark**, or with the mark of
   another Workspace's feed. The connection check says so and asks for a database, schema or dataset of the feed's own.
@@ -55,8 +57,10 @@ every event name and a column for every property, and cannot delete a person.
   keeps every fact ([[0215-facts-are-never-deleted-by-age]]), so a lost batch is read again. An adapter whose database
   loads only from a bucket asks for one in its own settings.
 - **The interval** is chosen from 30 minutes to a day, as in RudderStack, and is 3 hours by default.
-- **The connection check does the real operations** in the customer's database: it creates a table, adds a column,
-  inserts a row and drops the table.
+- **The connection check does the real operations** in the customer's database, with tables of its own: it creates a
+  table, adds a column, inserts a row, removes it, swaps the table and leaves nothing behind. It names the rights the
+  account lacks and the setting that is wrong. The app shows only names that pass its own check, never a server's text.
+  The feed is checked only on a Connection that has one, or when one is turned on.
 
 ### What is written
 
@@ -70,7 +74,8 @@ The tables, their columns and their names are the same in every database.
   words, since it may quote the address. The kind of a bounce and the codes are sent.
 - **Each System event has a view with ordinary columns**, such as `message_clicked`, generated from the System event
   catalogue. An analyst works as with a table for each event, and a BI tool that reads JSON poorly sees typed columns.
-  The views leave out what software opened or clicked, so that a count agrees with the app's.
+  The views leave out what software opened or clicked, so that a count agrees with the app's. They also leave out the
+  mark of a captured message, whose Events no feed sends.
 - **`contacts` holds the present state**, one row for each Contact, with Custom fields as JSON and the ids of Tags.
   The address, the phone and the name are in the clear, for the analyst joins by them. The address and the phone are in
   this table alone. A name is also in the Events that are about it, a changed field of a Contact and a submitted form,
@@ -99,7 +104,16 @@ The tables, their columns and their names are the same in every database.
   without the person. The Contact's foreign key detaches its Orders today and stamps nothing, so Erasure detaches them
   by a write of its own.
 - **A failure stops the cursor and loses nothing.** The app retries with growing pauses and says so in Needs
-  attention. One failing table does not stop the others, so each table has its own cursor.
+  attention. One failing table does not stop the others, so each table has its own cursor. A failure that only a change
+  by someone mends stops its table until they act.
+- **One call at a time writes to a table, and a call nobody answered holds it until nothing of that call can still
+  run**, about 16 minutes. A load that began sooner could be followed by the lost one, which would bring back a removed
+  row. This holds when a process is killed too: the job left behind is followed by one that names it, and the table's
+  own hold, not the job, keeps the second call off.
+- **A feed loads two tables at once**, as many calls as a process makes to one account, and the next starts as one ends.
+- **A load says whether it continues a table.** One the customer dropped is then loaded anew at once, with a reason of
+  its own and not as a failure: going on would fill a new table with the changes alone. Dropped again before it caught
+  up, it waits for the interval, or whatever drops it would have the whole history sent without an end.
 - **A feed that stood still for longer than removals are kept (30 days) starts over**, as it can no longer know what
   was deleted. It loads the whole history into new tables beside the old ones, which stay readable meanwhile, and
   swaps each when it is full.
@@ -118,10 +132,26 @@ The tables, their columns and their names are the same in every database.
   own, with TLS on. The check refuses a server older than the oldest version supported, which is no lower than 25.3,
   the first with a production-ready `JSON` type.
 - **Every table is a `ReplacingMergeTree` with the row's version, and none is partitioned**: a replaced row and its
-  successor must meet in a merge. The view of `contacts` reads with `FINAL` inside, so it returns one row for a
-  person.
+  successor must meet in a merge. Every table but `events` is read through a view of its plain name with `FINAL` inside,
+  so a person is one row, and a row sent again is not counted twice in a sum of the movements.
 - **`events` is sorted by `(action, toDate(occurred_at), occurred_at, id)`.** A bloom filter index on `contact_id`
   serves one person's history, since a Contact may be attached to an Event later and so cannot be in the key.
+
+### PostgreSQL, the second
+
+- **Every table is read through a view of its plain name**, and the rows are in `<name>__internal`. PostgreSQL ties a
+  view to the table it was made over and not to the table's name, so a view of the customer's over the table itself
+  would go on showing the old rows after a swap, or refuse it. The feed's view is given the new table in place, and
+  what the customer built on it stays, with its grants.
+- **A row is there once, in its newest version**, `events` included: a newer version replaces the older one as it comes
+  in. Rows go in by one transaction for each load, and removals by one of their own before it.
+- **The feed takes PostgreSQL 15 or later**, while the import takes older ones too.
+- **The feed waits for readers a few seconds at a time**, then lets the queries behind it pass and tries again. A swap
+  needs a moment when nobody reads the table. The new rows and the removals wait for it.
+- **A database with a publication `FOR ALL TABLES` is refused.** The publication would take in the feed's tables: a
+  subscriber that lacks them stops, and another consumer gets the data of people where no removal reaches it.
+- **Row security on a feed's table refuses the swap**, since its policies would not be on the new table, which would
+  show everybody the rows they hid.
 
 A later database settles the same points for itself in its adapter: how a row is replaced, its keys and indexes, and
 its settings.
@@ -162,13 +192,18 @@ its settings.
   without a word, so the guide gives the first form and an example of a view for the customer's own event.
 - **Erased data leaves every query at the next pass, and the disk when the database next cleans up.** The customer's
   backups, and the tables and materialized views the customer built from these, are the customer's to clean.
-- **Starting over needs room for a second copy** while it runs. A materialized view the customer built keeps working
-  and lacks what the reload brought, so the guide tells the customer to build it again.
+- **Starting over needs room for a second copy** while it runs. In ClickHouse a materialized view the customer built
+  keeps its rows and goes on with those that follow; it lacks only the rows the reload brought. In PostgreSQL it has the
+  new rows after its next `REFRESH`.
+- **In PostgreSQL a query of hours holds up a swap**, and the removals of that table with it. The feed is then
+  reported as failing.
+- **After a killed process a table can wait about 20 minutes**: for its hold to end, and for the next look at what is
+  due.
 - The people who are subscribed now are not one query away; a table of that state may follow.
 - A paused or failing feed delays the Erasure in the customer's copy, which the guide says.
 - A column is the same in every database, so a type only one of them has is not used.
 - The write hook, its column and its index are kept on Contacts for every Instance, with or without a feed.
-- The speed on hundreds of millions of Events, and with more than 1,024 distinct property names, was not measured, and
-  no database but ClickHouse was.
+- The speed on hundreds of millions of Events, and with more than 1,024 distinct property names, was not measured. In
+  PostgreSQL the first load of 3 million rows was.
 - The first version has no cluster, no window without loads, no choice of partitions and no choice of tables or
   fields.
