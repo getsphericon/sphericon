@@ -32,7 +32,9 @@ import type {
   SiteError,
   SiteTurnOnWarehouseFeedInput,
   SiteUpdateWarehouseFeedInput,
-  SiteWarehouseFeed
+  SiteWarehouseFeed,
+  SiteWarehouseFeedsListSyncRuns200,
+  SiteWarehouseFeedsListSyncRunsParams
 } from '../models.ts';
 
 
@@ -695,7 +697,247 @@ export const useSiteWarehouseFeedsResume = <TError = globalThis.Error & { info?:
       > => {
       return useMutation(getSiteWarehouseFeedsResumeMutationOptions(options), queryClient);
     }
-    export const getSiteWarehouseFeedsTurnOffUrl = (workspaceId: string,
+    export const getSiteWarehouseFeedsListSyncRunsUrl = (workspaceId: string,
+    connectionId: string,
+    params: SiteWarehouseFeedsListSyncRunsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/connections/${connectionId}/warehouse-feed/sync-runs?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/connections/${connectionId}/warehouse-feed/sync-runs`
+}
+
+/**
+ * List the Sync runs of one table of the feed, newest first: its loads of the last 30 days, for any Member
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export const siteWarehouseFeedsListSyncRuns = async (workspaceId: string,
+    connectionId: string,
+    params: SiteWarehouseFeedsListSyncRunsParams, options?: RequestInit): Promise<SiteWarehouseFeedsListSyncRuns200> => {
+
+  const res = await fetch(getSiteWarehouseFeedsListSyncRunsUrl(workspaceId,connectionId,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteWarehouseFeedsListSyncRuns200, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteWarehouseFeedsListSyncRuns200 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteWarehouseFeedsListSyncRunsQueryKey = (workspaceId: string,
+    connectionId: string,
+    params?: SiteWarehouseFeedsListSyncRunsParams,) => {
+    const queryKey = [
+    `/ui/workspaces/${workspaceId}/connections/${connectionId}/warehouse-feed/sync-runs`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteWarehouseFeedsListSyncRuns>>, globalThis.Error & { info?: SiteError; status?: number }>;
+    }
+
+
+export const getSiteWarehouseFeedsListSyncRunsQueryOptions = <TData = Awaited<ReturnType<typeof siteWarehouseFeedsListSyncRuns>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    connectionId: string,
+    params: SiteWarehouseFeedsListSyncRunsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWarehouseFeedsListSyncRuns>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteWarehouseFeedsListSyncRunsQueryKey(workspaceId,connectionId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteWarehouseFeedsListSyncRuns>>> = ({ signal }) => siteWarehouseFeedsListSyncRuns(workspaceId,connectionId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined && connectionId !== null && connectionId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof siteWarehouseFeedsListSyncRuns>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWarehouseFeedsListSyncRuns>>, TError> }
+}
+
+export type SiteWarehouseFeedsListSyncRunsQueryResult = NonNullable<Awaited<ReturnType<typeof siteWarehouseFeedsListSyncRuns>>>
+export type SiteWarehouseFeedsListSyncRunsQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * List the Sync runs of one table of the feed, newest first: its loads of the last 30 days, for any Member
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteWarehouseFeedsListSyncRuns<TData = Awaited<ReturnType<typeof siteWarehouseFeedsListSyncRuns>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string,
+    params: SiteWarehouseFeedsListSyncRunsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWarehouseFeedsListSyncRuns>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteWarehouseFeedsListSyncRuns>>,
+          TError,
+          Awaited<ReturnType<typeof siteWarehouseFeedsListSyncRuns>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWarehouseFeedsListSyncRuns>>, TError> }
+/**
+ * List the Sync runs of one table of the feed, newest first: its loads of the last 30 days, for any Member
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteWarehouseFeedsListSyncRuns<TData = Awaited<ReturnType<typeof siteWarehouseFeedsListSyncRuns>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string,
+    params: SiteWarehouseFeedsListSyncRunsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWarehouseFeedsListSyncRuns>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteWarehouseFeedsListSyncRuns>>,
+          TError,
+          Awaited<ReturnType<typeof siteWarehouseFeedsListSyncRuns>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWarehouseFeedsListSyncRuns>>, TError> }
+/**
+ * List the Sync runs of one table of the feed, newest first: its loads of the last 30 days, for any Member
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteWarehouseFeedsListSyncRuns<TData = Awaited<ReturnType<typeof siteWarehouseFeedsListSyncRuns>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string,
+    params: SiteWarehouseFeedsListSyncRunsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWarehouseFeedsListSyncRuns>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWarehouseFeedsListSyncRuns>>, TError> }
+/**
+ * List the Sync runs of one table of the feed, newest first: its loads of the last 30 days, for any Member
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteWarehouseFeedsListSyncRuns<TData = Awaited<ReturnType<typeof siteWarehouseFeedsListSyncRuns>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string,
+    params: SiteWarehouseFeedsListSyncRunsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWarehouseFeedsListSyncRuns>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWarehouseFeedsListSyncRuns>>, TError> } {
+
+  const queryOptions = getSiteWarehouseFeedsListSyncRunsQueryOptions(workspaceId,connectionId,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWarehouseFeedsListSyncRuns>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteWarehouseFeedsListSyncRunsSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteWarehouseFeedsListSyncRuns>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    connectionId: string,
+    params: SiteWarehouseFeedsListSyncRunsParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWarehouseFeedsListSyncRuns>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteWarehouseFeedsListSyncRunsQueryKey(workspaceId,connectionId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteWarehouseFeedsListSyncRuns>>> = ({ signal }) => siteWarehouseFeedsListSyncRuns(workspaceId,connectionId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWarehouseFeedsListSyncRuns>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWarehouseFeedsListSyncRuns>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteWarehouseFeedsListSyncRunsSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteWarehouseFeedsListSyncRuns>>>
+export type SiteWarehouseFeedsListSyncRunsSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * List the Sync runs of one table of the feed, newest first: its loads of the last 30 days, for any Member
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteWarehouseFeedsListSyncRunsSuspense<TData = Awaited<ReturnType<typeof siteWarehouseFeedsListSyncRuns>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string,
+    params: SiteWarehouseFeedsListSyncRunsParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWarehouseFeedsListSyncRuns>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWarehouseFeedsListSyncRuns>>, TError> }
+/**
+ * List the Sync runs of one table of the feed, newest first: its loads of the last 30 days, for any Member
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteWarehouseFeedsListSyncRunsSuspense<TData = Awaited<ReturnType<typeof siteWarehouseFeedsListSyncRuns>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string,
+    params: SiteWarehouseFeedsListSyncRunsParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWarehouseFeedsListSyncRuns>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWarehouseFeedsListSyncRuns>>, TError> }
+/**
+ * List the Sync runs of one table of the feed, newest first: its loads of the last 30 days, for any Member
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteWarehouseFeedsListSyncRunsSuspense<TData = Awaited<ReturnType<typeof siteWarehouseFeedsListSyncRuns>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string,
+    params: SiteWarehouseFeedsListSyncRunsParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWarehouseFeedsListSyncRuns>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWarehouseFeedsListSyncRuns>>, TError> }
+/**
+ * List the Sync runs of one table of the feed, newest first: its loads of the last 30 days, for any Member
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteWarehouseFeedsListSyncRunsSuspense<TData = Awaited<ReturnType<typeof siteWarehouseFeedsListSyncRuns>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string,
+    params: SiteWarehouseFeedsListSyncRunsParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWarehouseFeedsListSyncRuns>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWarehouseFeedsListSyncRuns>>, TError> } {
+
+  const queryOptions = getSiteWarehouseFeedsListSyncRunsSuspenseQueryOptions(workspaceId,connectionId,params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWarehouseFeedsListSyncRuns>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteWarehouseFeedsTurnOffUrl = (workspaceId: string,
     connectionId: string,) => {
 
 

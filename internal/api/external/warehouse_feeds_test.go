@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/getsphericon/integrations/integrationstest"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -100,6 +101,12 @@ func TestAScriptRunsAWarehouseFeed(t *testing.T) {
 			assert.True(t, feed.Value.Loading)
 			env.PerformEnqueuedJobs(t, warehousefeeds.LoadArgs{})
 			assert.False(t, read().Value.Loading)
+			runs, err := reader.WarehouseFeedsListSyncRuns(ctx, externalapi.WarehouseFeedsListSyncRunsParams{ConnectionID: connection, Table: externalapi.WarehouseFeedTableNameEvents})
+			require.NoError(t, err)
+			latest, found := lo.First(runs.Items)
+			require.True(t, found)
+			assert.Equal(t, externalapi.SyncRunKindWarehouseFeed, latest.Kind)
+			assert.Equal(t, externalapi.SyncRunStateSucceeded, latest.RunState)
 		},
 		"change the interval": func(feed externalapi.NilWarehouseFeedSettings) {
 			assert.Equal(t, externalapi.WarehouseFeedInterval30m, feed.Value.Interval)

@@ -16,17 +16,19 @@ import type {
   SiteTurnOnWarehouseFeedInput,
   SiteWarehouseFeedSettings,
   SiteWarehouseFeedTable,
-  SyncRunErrorCode,
 } from '../../../../generated/site-orval/models.ts'
 import {
   getSiteWarehouseFeedsGetSuspenseQueryOptions,
   useSiteWarehouseFeedsTurnOn,
 } from '../../../../generated/site-orval/site-warehouse-feeds/site-warehouse-feeds.ts'
 import { useMutationFeedback } from '../../../../hooks/useMutationFeedback.ts'
+import { useWarehouseFeedErrors } from './useWarehouseFeedErrors.ts'
 import { WarehouseFeedActions, WarehouseFeedIntervalSetting } from './WarehouseFeedControls.tsx'
 import { useIntervalOptions } from './warehouseFeedIntervals.ts'
+import { WarehouseFeedRuns } from './WarehouseFeedRuns.tsx'
 
-// How often the page asks how far a load is: the server goes on by itself.
+// How often the page asks how far a load is, or whether a failing table goes on: the server does both by
+// itself.
 const PROGRESS_REFETCH_MS = 10_000
 
 interface WarehouseFeedProps {
@@ -54,13 +56,21 @@ export function WarehouseFeed(props: WarehouseFeedProps) {
   )
 }
 
+// goesOnAlone says whether what the page shows changes soon with nobody asking for it.
+function goesOnAlone(feed: SiteWarehouseFeedSettings | null | undefined): boolean {
+  return (
+    feed?.state === 'running' &&
+    (feed.loading || feed.tables.some((table) => table.state === 'first' || table.error !== null))
+  )
+}
+
 function FeedState({ workspaceId, connectionId, canManage }: WarehouseFeedProps) {
   const { t } = useTranslation()
   const {
     data: { feed },
   } = useSuspenseQuery({
     ...getSiteWarehouseFeedsGetSuspenseQueryOptions(workspaceId, connectionId),
-    refetchInterval: (query) => (query.state.data?.feed?.loading ? PROGRESS_REFETCH_MS : false),
+    refetchInterval: (query) => (goesOnAlone(query.state.data?.feed) ? PROGRESS_REFETCH_MS : false),
   })
   if (feed) {
     return (
@@ -85,6 +95,7 @@ function TurnedOnFeed({
 }: WarehouseFeedProps & { feed: SiteWarehouseFeedSettings }) {
   const { t } = useTranslation()
   const { feed } = props
+  const [first, ...rest] = feed.tables.map((table) => table.name)
   return (
     <Stack>
       <DataList>
@@ -102,6 +113,13 @@ function TurnedOnFeed({
         ))}
       </DataList>
       {canManage && <WarehouseFeedActions {...props} />}
+      {first && (
+        <WarehouseFeedRuns
+          workspaceId={props.workspaceId}
+          connectionId={props.connectionId}
+          tables={[first, ...rest]}
+        />
+      )}
     </Stack>
   )
 }
@@ -124,16 +142,7 @@ function FeedStatus({ feed }: { feed: SiteWarehouseFeedSettings }) {
 
 function TableState({ table, paused }: { table: SiteWarehouseFeedTable; paused: boolean }) {
   const { t } = useTranslation()
-  const errors: Record<SyncRunErrorCode, string> = {
-    authorization_rejected: t(($) => $.settings.warehouseFeed.errors.authorizationRejected),
-    permission_denied: t(($) => $.settings.warehouseFeed.errors.permissionDenied),
-    setup_required: t(($) => $.settings.warehouseFeed.errors.setupRequired),
-    settings_rejected: t(($) => $.settings.warehouseFeed.errors.settingsRejected),
-    records_rejected: t(($) => $.settings.warehouseFeed.errors.recordsRejected),
-    stream_unsupported: t(($) => $.settings.warehouseFeed.errors.unsupported),
-    service_unavailable: t(($) => $.settings.warehouseFeed.errors.unavailable),
-    request_refused: t(($) => $.settings.warehouseFeed.errors.requestRefused),
-  }
+  const errors = useWarehouseFeedErrors()
   return (
     <Stack gap="xs">
       {table.state === 'first' && (
@@ -152,12 +161,20 @@ function TableState({ table, paused }: { table: SiteWarehouseFeedTable; paused: 
       {table.error && (
         <>
           <StatusIndicator type="error">
-            {t(($) => $.settings.warehouseFeed.lastLoadFailed)}
+            {table.stoppedAt
+              ? t(($) => $.settings.warehouseFeed.loadStopped)
+              : t(($) => $.settings.warehouseFeed.lastLoadFailed)}
           </StatusIndicator>
           <Text size="sm">{errors[table.error]}</Text>
-          <Text size="sm" c="dimmed">
-            {t(($) => $.settings.warehouseFeed.triedAgain)}
-          </Text>
+          {table.stoppedAt && (
+            <Text size="sm">{t(($) => $.settings.warehouseFeed.authorizeAgain)}</Text>
+          )}
+          {table.nextLoadAt && !paused && (
+            <Text size="sm">
+              {t(($) => $.settings.warehouseFeed.triedAgain)}{' '}
+              <RelativeTime value={table.nextLoadAt} />
+            </Text>
+          )}
         </>
       )}
     </Stack>

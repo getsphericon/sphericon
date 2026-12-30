@@ -262,6 +262,7 @@ func Registrations(deps Deps, more ...jobextension.Registration) []jobextension.
 		jobextension.OfWorkspace(NewReapplyTopicSubscriptionWorker(deps.Unscoped, deps.Connections)),
 		jobextension.OfWorkspace(NewSyncAdAudienceWorker(deps.Unscoped, deps.AdAudiences)),
 		jobextension.OfWorkspace(NewLoadWarehouseTableWorker(deps.Unscoped, deps.WarehouseFeeds)),
+		jobextension.OfWorkspace(NewConnectionAuthorizedWorker(deps.Unscoped, deps.WarehouseFeeds)),
 		jobextension.OfWorkspace(NewStreamReadWorker(deps.Unscoped, deps.Connections, deps.Clock)),
 		jobextension.OfWorkspace(NewInstanceActivityEventWorker(deps.InstanceActivity)),
 		jobextension.OfWorkspace(NewTrackingWithdrawalWorker(entClient, deps.TrackingWithdrawal)),

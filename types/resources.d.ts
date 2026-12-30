@@ -515,6 +515,10 @@ export default interface Resources {
           "detail": "Mail from it is held until the domain verifies again. Publish its DKIM record, then verify the domain." | "Mail from them is held until they verify again. Publish their DKIM records, then verify the domains.",
           "title": "The DKIM record of {{name}} is gone" | "The DKIM records of {{count, number}} sending domains are gone"
         },
+        "warehouseFeedFailing": {
+          "detail": "Its tables in your database lack what was written since. The connection’s page says why and what to do." | "Their tables in your databases lack what was written since. The page of each connection says why and what to do.",
+          "title": "The Warehouse feed of {{name}} is failing" | "{{count, number}} Warehouse feeds are failing"
+        },
         "webhookDeliveriesLate": {
           "detail": "A delivery that is still waiting 72 hours after its event is given up. Check how fast your receiver accepts requests. The endpoint’s page shows how many wait." | "A delivery that is still waiting 72 hours after its event is given up. Check how fast your receivers accept requests. The page of each endpoint shows how many wait.",
           "title": "The deliveries to {{name}} have waited for more than a day" | "{{count, number}} webhook endpoints have deliveries that have waited for more than a day"
@@ -5308,7 +5312,8 @@ export default interface Resources {
           "kind": "Run",
           "kinds": {
             "import": "Import",
-            "reconciliation": "Later changes"
+            "reconciliation": "Later changes",
+            "warehouse_feed": "Warehouse feed"
           },
           "lastSkipped": {
             "data_invalid": "Record {{id}} was skipped: some of its data is not valid.",
@@ -5445,6 +5450,7 @@ export default interface Resources {
       "viewActivity": "Open Live Events",
       "warehouseFeed": {
         "actions": "Warehouse feed actions",
+        "authorizeAgain": "Fix the cause, then save this connection’s credentials again. The load goes on from where it stopped.",
         "description": "A continuous copy of this workspace’s data in your own database, for your reports. The content of messages is not sent.",
         "editInterval": "Edit load interval",
         "errors": {
@@ -5465,12 +5471,13 @@ export default interface Resources {
         "intervalError": "Could not change the load interval",
         "intervalSaved": "Load interval changed",
         "lastLoadFailed": "The last load failed",
-        "lastLoaded": "Last loaded",
+        "lastLoaded": "Has everything up to",
         "loadError": "Could not load the Warehouse feed",
         "loadNow": "Load now",
         "loadNowError": "Could not start the load",
         "loadNowPaused": "Available after the feed is resumed",
         "loadStarted": "The load has started",
+        "loadStopped": "Loading stopped",
         "loading": "Loading",
         "off": "The Warehouse feed is off. A member who may manage integrations can turn it on.",
         "on": "On",
@@ -5482,10 +5489,17 @@ export default interface Resources {
         "resume": "Resume",
         "resumeError": "Could not resume the Warehouse feed",
         "resumed": "The Warehouse feed is resumed",
+        "runs": {
+          "empty": "No loads yet",
+          "loadError": "Could not load the recent loads",
+          "rows": "Rows sent",
+          "table": "Table",
+          "title": "Recent loads"
+        },
         "state": "State",
         "table": "Table {{name}}",
         "title": "Warehouse feed",
-        "triedAgain": "It is tried again at the next load.",
+        "triedAgain": "Next try",
         "turnOff": "Turn off",
         "turnOffDescription": "Nothing more is loaded, and the tables stay in your database as they are. People erased in this workspace from now on stay in those tables until you delete the tables or turn the feed on again. Turned on again within a month, the feed loads the whole history anew. Later it needs the database connected again.",
         "turnOffError": "Could not turn off the Warehouse feed",

@@ -178,6 +178,8 @@ type Inputs interface {
 	WarehouseFeedTurnOn(source *externalapi.TurnOnWarehouseFeedInput) warehousefeeds.TurnOnInput
 	// goverter:enum:transform value
 	WarehouseFeedInterval(source externalapi.WarehouseFeedInterval) warehousefeedstate.Interval
+	// goverter:enum:transform value
+	WarehouseFeedTable(source externalapi.WarehouseFeedTableName) warehousefeedstate.Table
 
 	// The first sender's Inbound adapter is set after the account exists, with `PUT /integrations/{id}`.
 	// goverter:ignore Inbound

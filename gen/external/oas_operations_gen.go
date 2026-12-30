@@ -217,6 +217,7 @@ const (
 	UnsubscribesListOperation                   OperationName = "UnsubscribesList"
 	VisitorsDeleteOperation                     OperationName = "VisitorsDelete"
 	WarehouseFeedsGetOperation                  OperationName = "WarehouseFeedsGet"
+	WarehouseFeedsListSyncRunsOperation         OperationName = "WarehouseFeedsListSyncRuns"
 	WarehouseFeedsLoadOperation                 OperationName = "WarehouseFeedsLoad"
 	WarehouseFeedsPauseOperation                OperationName = "WarehouseFeedsPause"
 	WarehouseFeedsResumeOperation               OperationName = "WarehouseFeedsResume"

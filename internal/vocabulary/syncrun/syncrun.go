@@ -1,10 +1,10 @@
-// Package syncrun names what a Sync run is: one execution of an Import stream (ADR 0350). It is a
-// leaf, so the ent schema types its columns with it.
+// Package syncrun names what a Sync run is: one execution of an Import stream (ADR 0350), or one load of a
+// table of a Warehouse feed (ADR 0417). It is a leaf, so the ent schema types its columns with it.
 package syncrun
 
 import "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 
-// Kind is what runs: a Member's import, or the schedule's reconciliation.
+// Kind is what runs: a Member's import, the schedule's reconciliation, or a load of a Warehouse feed.
 //
 // It is a closed enum (rule 19 of docs/standards/review-rules.md).
 type Kind string
@@ -12,9 +12,10 @@ type Kind string
 const (
 	Import         Kind = "import"
 	Reconciliation Kind = "reconciliation"
+	WarehouseFeed  Kind = "warehouse_feed"
 )
 
-var kinds = closedset.Order[Kind]{Import: 0, Reconciliation: 1}
+var kinds = closedset.Order[Kind]{Import: 0, Reconciliation: 1, WarehouseFeed: 2}
 
 // Values is every Kind as a string, for the ent enum column typed with it.
 func (Kind) Values() []string { return kinds.Values() }

@@ -457,6 +457,11 @@ func WarehouseFeedsGet(connectionId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/connections/{connectionId}/warehouse-feed").Link(connectionId)
 }
 
+// WarehouseFeedsListSyncRuns is the link of GET /api/connections/{connectionId}/warehouse-feed/sync-runs (WarehouseFeeds_listSyncRuns).
+func WarehouseFeedsListSyncRuns(connectionId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/connections/{connectionId}/warehouse-feed/sync-runs").Link(connectionId)
+}
+
 // WebhookAttemptsGet is the link of GET /api/webhook-attempts/{webhookAttemptId} (WebhookAttempts_get).
 func WebhookAttemptsGet(webhookAttemptId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/webhook-attempts/{webhookAttemptId}").Link(webhookAttemptId)

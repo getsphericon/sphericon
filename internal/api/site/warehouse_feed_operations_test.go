@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/integrations"
+	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -90,13 +91,13 @@ func (d *feedDriver) loadDuring(happen func()) jobrun.Outcome {
 	require.NoError(d.t, err)
 	d.env.DeleteJobs(d.t, warehousefeeds.LoadArgs{})
 	happened := false
-	d.warehouse.stop = func() {
+	d.warehouse.during = func() {
 		happened = true
 		happen()
 	}
 	// test writes: a load that something happens in the middle of is the operation under test
 	out := testhelper.Module[*warehousefeeds.Module](d.env).Load(d.t.Context(), d.scope(), table.ID)
-	require.True(d.t, happened, "the call wrote no row")
+	require.True(d.t, happened, "no call was made")
 	return out
 }
 
@@ -118,7 +119,7 @@ func (d *feedDriver) deleteEvent(id int64) {
 func TestSiteWarehouseFeedLoadsNowBesideTheInterval(t *testing.T) {
 	d := newFeedDriver(t)
 	connection := d.started()
-	planned := d.table(connection).NextLoadAt
+	planned := d.table(connection).NextLoadAt.Value
 	added := d.record(plain)
 	d.settle()
 	d.clock.Advance(time.Hour)
@@ -133,7 +134,7 @@ func TestSiteWarehouseFeedLoadsNowBesideTheInterval(t *testing.T) {
 	assert.Contains(t, d.rows(), added.ID)
 	d.assertInStep()
 	assert.False(t, d.feed(connection).Value.Loading)
-	assert.Equal(t, planned, d.table(connection).NextLoadAt)
+	assert.Equal(t, planned, d.table(connection).NextLoadAt.Value)
 
 	// The load of the interval comes when it would have.
 	later := d.record(plain)
@@ -161,6 +162,51 @@ func TestSiteWarehouseFeedStartsNoSecondLoadWhileOneRuns(t *testing.T) {
 	d.work()
 
 	assert.Equal(t, before+1, d.warehouse.loads)
+	d.assertInStep()
+}
+
+func TestSiteWarehouseFeedLoadsNowWhatFailed(t *testing.T) {
+	d := newFeedDriver(t)
+	connection := d.started()
+	missed := d.record(plain)
+	d.away()
+	d.nextLoad()
+	retry := d.table(connection).NextLoadAt.Value
+	require.Equal(t, siteapi.SyncRunErrorCodeServiceUnavailable, d.table(connection).Error.Value)
+
+	// Another failure ends the load asked for: nothing is tried again before the pause is over.
+	d.do("load now", connection)
+	d.work()
+	assert.Equal(t, siteapi.SyncRunErrorCodeServiceUnavailable, d.table(connection).Error.Value)
+	assert.Equal(t, retry, d.table(connection).NextLoadAt.Value)
+	assert.False(t, d.feed(connection).Value.Loading)
+
+	d.back()
+	d.do("load now", connection)
+	d.work()
+	assert.True(t, d.table(connection).Error.Null)
+	assert.Contains(t, d.rows(), missed.ID)
+	d.assertInStep()
+}
+
+func TestSiteWarehouseFeedThatStoppedIsNotLoadedNowAndStartsOver(t *testing.T) {
+	d := newFeedDriver(t)
+	connection := d.started()
+	d.record(plain)
+	d.refuse(v1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS)
+	d.nextLoad()
+	require.False(t, d.table(connection).StoppedAt.Null)
+	assert.Contains(t, d.refused("load now", connection), "correct its settings")
+
+	d.warehouse.Refuse(nil)
+	d.do("turn off", connection)
+	assert.Empty(t, d.attention(), "nobody is told of a feed that is off")
+	_, err := turnOnFeed(t, d.owner, d.initech, connection)
+	require.NoError(t, err)
+	d.work()
+	table := d.table(connection)
+	assert.True(t, table.StoppedAt.Null)
+	assert.True(t, table.Error.Null)
 	d.assertInStep()
 }
 
@@ -221,18 +267,18 @@ func TestSiteWarehouseFeedLoadsAtAChangedInterval(t *testing.T) {
 
 	changed := d.do("change the interval", connection)
 	assert.Equal(t, siteapi.SiteWarehouseFeedInterval30m, changed.Value.Interval)
-	assert.WithinDuration(t, d.clock.Now().Add(30*time.Minute), time.Time(d.table(connection).NextLoadAt), time.Minute)
+	assert.WithinDuration(t, d.clock.Now().Add(30*time.Minute), time.Time(d.table(connection).NextLoadAt.Value), time.Minute)
 	d.sweep(30 * time.Minute)
 
 	assert.Contains(t, d.rows(), added.ID)
-	soon := d.table(connection).NextLoadAt
+	soon := d.table(connection).NextLoadAt.Value
 	assert.WithinDuration(t, d.clock.Now().Add(30*time.Minute), time.Time(soon), time.Minute)
 
 	// test writes: a longer interval, which moves no load that was sooner
 	_, err := d.owner.SiteWarehouseFeedsUpdate(t.Context(), &siteapi.SiteUpdateWarehouseFeedInput{Interval: siteapi.SiteWarehouseFeedInterval24h},
 		siteapi.SiteWarehouseFeedsUpdateParams{WorkspaceID: d.initech, ConnectionID: connection})
 	require.NoError(t, err)
-	assert.Equal(t, soon, d.table(connection).NextLoadAt)
+	assert.Equal(t, soon, d.table(connection).NextLoadAt.Value)
 }
 
 func TestSiteWarehouseFeedTurnedOffLeavesTheTablesAndStartsOverInThem(t *testing.T) {

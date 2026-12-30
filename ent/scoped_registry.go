@@ -8579,14 +8579,21 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetLoadedXid(src.LoadedXid)
 				b.SetLoadedLast(src.LoadedLast)
 				b.SetNextLoadAt(src.NextLoadAt)
-				if src.LoadAskedAt != nil {
-					b.SetLoadAskedAt(*src.LoadAskedAt)
+				if src.ExtraLoadAt != nil {
+					b.SetExtraLoadAt(*src.ExtraLoadAt)
 				}
 				if src.LastLoadedAt != nil {
 					b.SetLastLoadedAt(*src.LastLoadedAt)
 				}
 				if src.ErrorCode != nil {
 					b.SetErrorCode(*src.ErrorCode)
+				}
+				b.SetFailures(src.Failures)
+				if src.FailingSince != nil {
+					b.SetFailingSince(*src.FailingSince)
+				}
+				if src.StoppedAt != nil {
+					b.SetStoppedAt(*src.StoppedAt)
 				}
 				if src.LeaseEndsAt != nil {
 					b.SetLeaseEndsAt(*src.LeaseEndsAt)

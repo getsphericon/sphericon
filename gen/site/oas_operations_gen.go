@@ -393,6 +393,7 @@ const (
 	SiteUserSessionsDeleteOperation                               OperationName = "SiteUserSessionsDelete"
 	SiteUserUpdateMeOperation                                     OperationName = "SiteUserUpdateMe"
 	SiteWarehouseFeedsGetOperation                                OperationName = "SiteWarehouseFeedsGet"
+	SiteWarehouseFeedsListSyncRunsOperation                       OperationName = "SiteWarehouseFeedsListSyncRuns"
 	SiteWarehouseFeedsLoadOperation                               OperationName = "SiteWarehouseFeedsLoad"
 	SiteWarehouseFeedsPauseOperation                              OperationName = "SiteWarehouseFeedsPause"
 	SiteWarehouseFeedsResumeOperation                             OperationName = "SiteWarehouseFeedsResume"

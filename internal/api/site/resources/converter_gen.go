@@ -788,6 +788,8 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 		siteapiAttentionKind = site.AttentionKindSendingDomainNotBulkReady
 	case needsattentionreport.KindSendingDomainVerificationLost:
 		siteapiAttentionKind = site.AttentionKindSendingDomainVerificationLost
+	case needsattentionreport.KindWarehouseFeedFailing:
+		siteapiAttentionKind = site.AttentionKindWarehouseFeedFailing
 	case needsattentionreport.KindWebhookDeliveriesLate:
 		siteapiAttentionKind = site.AttentionKindWebhookDeliveriesLate
 	case needsattentionreport.KindWebhookDisabled:
@@ -9498,6 +9500,8 @@ func (c *ConverterImpl) SyncRunKindToResource(source syncrun.Kind) site.SyncRunK
 		siteapiSyncRunKind = site.SyncRunKindImport
 	case syncrun.Reconciliation:
 		siteapiSyncRunKind = site.SyncRunKindReconciliation
+	case syncrun.WarehouseFeed:
+		siteapiSyncRunKind = site.SyncRunKindWarehouseFeed
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -10368,6 +10372,18 @@ func (c *ConverterImpl) WarehouseFeedLoadStateToResource(source warehousefeedsta
 	}
 	return siteapiSiteWarehouseFeedLoadState
 }
+func (c *ConverterImpl) WarehouseFeedSyncRunsListPage(source pagination.Page[connections.SyncRun]) *site.SiteWarehouseFeedsListSyncRunsOK {
+	var siteapiSiteWarehouseFeedsListSyncRunsOK site.SiteWarehouseFeedsListSyncRunsOK
+	siteapiSiteWarehouseFeedsListSyncRunsOK.Items = make([]site.SyncRun, len(source.Items))
+	for i := 0; i < len(source.Items); i++ {
+		siteapiSiteWarehouseFeedsListSyncRunsOK.Items[i] = c.SyncRunToResource(source.Items[i])
+	}
+	siteapiSiteWarehouseFeedsListSyncRunsOK.Page = count(source.Page)
+	siteapiSiteWarehouseFeedsListSyncRunsOK.PageSize = count(source.PageSize)
+	siteapiSiteWarehouseFeedsListSyncRunsOK.TotalItems = count(source.TotalItems)
+	siteapiSiteWarehouseFeedsListSyncRunsOK.TotalPages = count(source.TotalPages)
+	return &siteapiSiteWarehouseFeedsListSyncRunsOK
+}
 func (c *ConverterImpl) WarehouseFeedTableNameToResource(source warehousefeedstate.Table) site.SiteWarehouseFeedTableName {
 	var siteapiSiteWarehouseFeedTableName site.SiteWarehouseFeedTableName
 	switch source {
@@ -10388,8 +10404,9 @@ func (c *ConverterImpl) WarehouseFeedTableToResource(source *ent.WarehouseFeedTa
 		siteapiSiteWarehouseFeedTable.Name = c.WarehouseFeedTableNameToResource((*source).TableName)
 		siteapiSiteWarehouseFeedTable.State = c.WarehouseFeedLoadStateToResource((*source).LoadState)
 		siteapiSiteWarehouseFeedTable.LastLoadedAt = nilTimestamp((*source).LastLoadedAt)
-		siteapiSiteWarehouseFeedTable.NextLoadAt = timestamp((*source).NextLoadAt)
+		siteapiSiteWarehouseFeedTable.NextLoadAt = nextLoadAt(source)
 		siteapiSiteWarehouseFeedTable.Error = nilSyncRunErrorCode(c, (*source).ErrorCode)
+		siteapiSiteWarehouseFeedTable.StoppedAt = nilTimestamp((*source).StoppedAt)
 	}
 	return siteapiSiteWarehouseFeedTable
 }

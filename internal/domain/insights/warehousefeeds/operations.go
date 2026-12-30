@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/warehousefeed"
 	"github.com/getsphericon/sphericon/ent/warehousefeedtable"
 	"github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -36,7 +37,8 @@ var (
 const removalsKnown = analyticsstore.Retention - 24*time.Hour
 
 // LoadNow makes the load of every table due at once, and leaves that of the interval when it was. One that
-// is due or under way already is the load asked for.
+// is due or under way already is the load asked for. A table that a failure stopped waits for a new
+// authorization (GoOn), and with no other left the call is refused.
 func (m *Module) LoadNow(ctx context.Context, s *ent.Scoped, connectionID int64) (Feed, error) {
 	return m.change(ctx, s, connectionID, func(ts *ent.Scoped, account *ent.Connection, row *ent.WarehouseFeed) (*change, error) {
 		if row.FeedState == warehousefeedstate.FeedPaused {
@@ -45,7 +47,8 @@ func (m *Module) LoadNow(ctx context.Context, s *ent.Scoped, connectionID int64)
 		if account.Paused {
 			return nil, errConnectionPaused
 		}
-		loads, err := ts.WarehouseFeedTable().Query().Where(warehousefeedtable.FeedID(row.ID), loadable()).Exist(ctx)
+		loads, err := ts.WarehouseFeedTable().Query().
+			Where(warehousefeedtable.FeedID(row.ID), warehousefeedtable.StoppedAtIsNil(), loadable()).Exist(ctx)
 		if err != nil {
 			return nil, err
 		}
@@ -54,8 +57,11 @@ func (m *Module) LoadNow(ctx context.Context, s *ent.Scoped, connectionID int64)
 		}
 		now := m.now()
 		err = ts.WarehouseFeedTable().Update().
-			Where(warehousefeedtable.FeedID(row.ID), warehousefeedtable.Not(wanted(now))).
-			SetLoadAskedAt(now).Exec(ctx)
+			Where(
+				warehousefeedtable.FeedID(row.ID), warehousefeedtable.StoppedAtIsNil(), warehousefeedtable.NextLoadAtGT(now),
+				warehousefeedtable.Or(warehousefeedtable.ExtraLoadAtIsNil(), warehousefeedtable.ExtraLoadAtGT(now)),
+			).
+			SetExtraLoadAt(now).Exec(ctx)
 		if err != nil {
 			return nil, err
 		}
@@ -113,6 +119,11 @@ func (m *Module) SetInterval(ctx context.Context, s *ent.Scoped, connectionID in
 // removals the tables lack, should the feed be turned on again.
 func (m *Module) TurnOff(ctx context.Context, s *ent.Scoped, connectionID int64) (Feed, error) {
 	return m.change(ctx, s, connectionID, func(ts *ent.Scoped, _ *ent.Connection, row *ent.WarehouseFeed) (*change, error) {
+		for _, table := range row.Edges.Tables {
+			if err := m.connections.StopFeedRun(ctx, ts, connections.FeedTable{ConnectionID: connectionID, Table: table.TableName}); err != nil {
+				return nil, err
+			}
+		}
 		return stateChange(auditaction.WarehouseFeedTurnOff, row, warehousefeedstate.FeedOff), moveFeed(ctx, ts, row, triggerTurnOff)
 	})
 }
@@ -181,9 +192,13 @@ func (m *Module) startOver(ctx context.Context, s *ent.Scoped, table *ent.Wareho
 	if err := moveLoad(ctx, s, table, triggerStartOver); err != nil {
 		return err
 	}
+	// The database was found to take the feed again, so what stopped a table is over.
+	if err := m.moveStop(ctx, s, table, triggerGoOn); err != nil {
+		return err
+	}
 	return s.WarehouseFeedTable().UpdateOneID(table.ID).
-		SetLoadedXid(0).SetLoadedLast(0).SetNextLoadAt(now).
-		ClearLoadAskedAt().ClearLastLoadedAt().ClearErrorCode().ClearOperation().
+		SetLoadedXid(0).SetLoadedLast(0).SetNextLoadAt(now).SetFailures(0).
+		ClearExtraLoadAt().ClearLastLoadedAt().ClearErrorCode().ClearFailingSince().ClearOperation().
 		Exec(ctx)
 }
 

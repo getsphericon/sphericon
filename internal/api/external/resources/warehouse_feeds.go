@@ -1,6 +1,7 @@
 package resources
 
 import (
+	"github.com/getsphericon/sphericon/ent"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/insights/warehousefeeds"
 	"github.com/getsphericon/sphericon/internal/vocabulary/syncrun"
@@ -19,6 +20,14 @@ func warehouseFeedState(paused bool) externalapi.WarehouseFeedState {
 		return externalapi.WarehouseFeedStatePaused
 	}
 	return externalapi.WarehouseFeedStateRunning
+}
+
+// nextLoadAt is null for a table that stopped: nothing loads it until someone acts.
+func nextLoadAt(table *ent.WarehouseFeedTable) externalapi.NilTimestamp {
+	if table.StoppedAt != nil {
+		return externalapi.NilTimestamp{Null: true}
+	}
+	return externalapi.NewNilTimestamp(externalapi.Timestamp(table.NextLoadAt))
 }
 
 // nilSyncRunErrorCode is null for a table whose last load did not fail.

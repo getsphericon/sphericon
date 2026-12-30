@@ -7240,6 +7240,8 @@ func (s *AttentionKind) Decode(d *jx.Decoder) error {
 		*s = AttentionKindWebhookDisabled
 	case AttentionKindWebhookDeliveriesLate:
 		*s = AttentionKindWebhookDeliveriesLate
+	case AttentionKindWarehouseFeedFailing:
+		*s = AttentionKindWarehouseFeedFailing
 	case AttentionKindSendingDomainNotBulkReady:
 		*s = AttentionKindSendingDomainNotBulkReady
 	case AttentionKindIntegrationNoInboundAdapter:
@@ -118105,6 +118107,8 @@ func (s *SyncRunKind) Decode(d *jx.Decoder) error {
 		*s = SyncRunKindImport
 	case SyncRunKindReconciliation:
 		*s = SyncRunKindReconciliation
+	case SyncRunKindWarehouseFeed:
+		*s = SyncRunKindWarehouseFeed
 	default:
 		*s = SyncRunKind(v)
 	}
@@ -133934,14 +133938,19 @@ func (s *WarehouseFeedTable) encodeFields(e *jx.Encoder) {
 		e.FieldStart("error")
 		s.Error.Encode(e)
 	}
+	{
+		e.FieldStart("stoppedAt")
+		s.StoppedAt.Encode(e)
+	}
 }
 
-var jsonFieldsNameOfWarehouseFeedTable = [5]string{
+var jsonFieldsNameOfWarehouseFeedTable = [6]string{
 	0: "name",
 	1: "state",
 	2: "lastLoadedAt",
 	3: "nextLoadAt",
 	4: "error",
+	5: "stoppedAt",
 }
 
 // Decode decodes WarehouseFeedTable from json.
@@ -134003,6 +134012,16 @@ func (s *WarehouseFeedTable) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"error\"")
 			}
+		case "stoppedAt":
+			requiredBitSet[0] |= 1 << 5
+			if err := func() error {
+				if err := s.StoppedAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"stoppedAt\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -134013,7 +134032,7 @@ func (s *WarehouseFeedTable) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00011111,
+		0b00111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

@@ -2332,6 +2332,16 @@ func (UnimplementedHandler) WarehouseFeedsGet(ctx context.Context, params Wareho
 	return r, ht.ErrNotImplemented
 }
 
+// WarehouseFeedsListSyncRuns implements WarehouseFeeds_listSyncRuns operation.
+//
+// List the Sync runs of one table of the feed, newest first: its loads. A run is removed 30 days after
+// it finished.
+//
+// GET /connections/{connectionId}/warehouse-feed/sync-runs
+func (UnimplementedHandler) WarehouseFeedsListSyncRuns(ctx context.Context, params WarehouseFeedsListSyncRunsParams) (r *SyncRunPage, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // WarehouseFeedsLoad implements WarehouseFeeds_load operation.
 //
 // Load what changed now, beside the interval, which stays as it is. While a load is under way it is

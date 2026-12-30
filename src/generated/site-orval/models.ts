@@ -289,6 +289,7 @@ export const AttentionKind = {
   broadcastFailed: 'broadcastFailed',
   webhookDisabled: 'webhookDisabled',
   webhookDeliveriesLate: 'webhookDeliveriesLate',
+  warehouseFeedFailing: 'warehouseFeedFailing',
   sendingDomainNotBulkReady: 'sendingDomainNotBulkReady',
   integrationNoInboundAdapter: 'integrationNoInboundAdapter',
   integrationSilentIngestHook: 'integrationSilentIngestHook',
@@ -22663,12 +22664,14 @@ export const SyncRunErrorCode = {
 export interface SiteWarehouseFeedTable {
   name: SiteWarehouseFeedTableName;
   state: SiteWarehouseFeedLoadState;
-  /** When the table last had everything there was; null until the first load ends. */
+  /** The table has everything written up to this time; null until the first load ends. */
   lastLoadedAt: Timestamp | null;
-  /** When the load of the interval goes on or the next one starts. A load a Member asked for does not move it. */
-  nextLoadAt: Timestamp;
-  /** Why the last load failed; null once one succeeds. It is tried again at `nextLoadAt`. */
+  /** When the load of the interval goes on or the next one starts, or a failed one is tried again; null for a table that stopped. A load a Member asked for does not move it. */
+  nextLoadAt: Timestamp | null;
+  /** Why the last load failed; null once one succeeds. It is tried again after a pause that grows with the failures in a row, up to the interval of the feed. */
   error: SyncRunErrorCode | null;
+  /** When the loads stopped at a failure no other try mends, such as a refused password or a missing right; null while they go on. They go on once the Connection is authorized again. */
+  stoppedAt: Timestamp | null;
 }
 
 /**
@@ -23470,7 +23473,7 @@ export interface StreamImportProgress {
   updated: number;
   /** Records left out. */
   skipped: number;
-  /** Order operations processed. */
+  /** Order operations processed, or the rows a Warehouse feed sent. */
   processed: number;
 }
 
@@ -23501,7 +23504,7 @@ export const SuppressionOrigin = {
 } as const;
 
 /**
- * What started a Sync run: a Member's import, or the schedule's reconciliation.
+ * What runs: a Member's import, the schedule's reconciliation, or a load of a Warehouse feed.
  */
 export type SyncRunKind = typeof SyncRunKind[keyof typeof SyncRunKind];
 
@@ -23509,6 +23512,7 @@ export type SyncRunKind = typeof SyncRunKind[keyof typeof SyncRunKind];
 export const SyncRunKind = {
   import: 'import',
   reconciliation: 'reconciliation',
+  warehouse_feed: 'warehouse_feed',
 } as const;
 
 /**
@@ -23568,7 +23572,7 @@ export interface SyncRunSkippedRecord {
 }
 
 /**
- * One execution of an Import stream (ADR 0350), kept for 30 days after it finished.
+ * One execution of an Import stream (ADR 0350), or one load of a table of a Warehouse feed (ADR 0417), kept for 30 days after it finished.
  */
 export interface SyncRun {
   id: EntityId;
@@ -24946,6 +24950,37 @@ export type SiteStreamImportsListSyncRunsParams = {
  * Paginated response
  */
 export type SiteStreamImportsListSyncRuns200 = {
+  /** List of items */
+  items: SyncRun[];
+  /** Page number (1-based) */
+  page: number;
+  /** Page size */
+  pageSize: number;
+  /** Total number of elements */
+  totalItems: number;
+  /** Total number of pages */
+  totalPages: number;
+};
+
+export type SiteWarehouseFeedsListSyncRunsParams = {
+  table: SiteWarehouseFeedTableName;
+  /**
+   * Page number (1-based)
+   * @minimum 1
+   */
+  page?: PageQueryPageParameter;
+  /**
+   * Page size
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: PageQueryPageSizeParameter;
+};
+
+/**
+ * Paginated response
+ */
+export type SiteWarehouseFeedsListSyncRuns200 = {
   /** List of items */
   items: SyncRun[];
   /** Page number (1-based) */

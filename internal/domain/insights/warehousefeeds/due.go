@@ -32,7 +32,7 @@ func (m *Module) Due(ctx context.Context, u *ent.Unscoped) ([]LoadArgs, error) {
 	return out, nil
 }
 
-// due is a table whose load is due and no job holds.
+// due is a wanted table that no job holds.
 func (m *Module) due() predicate.WarehouseFeedTable {
 	now := m.now()
 	return warehousefeedtable.And(
@@ -41,9 +41,13 @@ func (m *Module) due() predicate.WarehouseFeedTable {
 	)
 }
 
-// wanted is a table with a load to make or to end: that of the interval, or one a Member asked for.
+// wanted is a table with a load to make or to end, that of the interval or one a Member asked for, which no
+// failure stopped.
 func wanted(now time.Time) predicate.WarehouseFeedTable {
-	return warehousefeedtable.Or(warehousefeedtable.NextLoadAtLTE(now), warehousefeedtable.LoadAskedAtNotNil())
+	return warehousefeedtable.And(
+		warehousefeedtable.StoppedAtIsNil(),
+		warehousefeedtable.Or(warehousefeedtable.NextLoadAtLTE(now), warehousefeedtable.ExtraLoadAtLTE(now)),
+	)
 }
 
 // loadable is a table of a running feed, in a live Workspace, whose Connection takes calls.

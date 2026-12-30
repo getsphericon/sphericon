@@ -600,6 +600,8 @@ type Converter interface {
 	// goverter:map TableName Name
 	// goverter:map LoadState State
 	// goverter:map LastLoadedAt | nilTimestamp
+	// goverter:map . NextLoadAt | nextLoadAt
+	// goverter:map StoppedAt | nilTimestamp
 	// goverter:map ErrorCode Error | nilSyncRunErrorCode
 	WarehouseFeedTableToResource(source *ent.WarehouseFeedTable) externalapi.WarehouseFeedTable
 	// goverter:map Paused State | warehouseFeedState

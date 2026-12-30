@@ -112,16 +112,16 @@ func (_c *WarehouseFeedTableCreate) SetNextLoadAt(v time.Time) *WarehouseFeedTab
 	return _c
 }
 
-// SetLoadAskedAt sets the "load_asked_at" field.
-func (_c *WarehouseFeedTableCreate) SetLoadAskedAt(v time.Time) *WarehouseFeedTableCreate {
-	_c.mutation.SetLoadAskedAt(v)
+// SetExtraLoadAt sets the "extra_load_at" field.
+func (_c *WarehouseFeedTableCreate) SetExtraLoadAt(v time.Time) *WarehouseFeedTableCreate {
+	_c.mutation.SetExtraLoadAt(v)
 	return _c
 }
 
-// SetNillableLoadAskedAt sets the "load_asked_at" field if the given value is not nil.
-func (_c *WarehouseFeedTableCreate) SetNillableLoadAskedAt(v *time.Time) *WarehouseFeedTableCreate {
+// SetNillableExtraLoadAt sets the "extra_load_at" field if the given value is not nil.
+func (_c *WarehouseFeedTableCreate) SetNillableExtraLoadAt(v *time.Time) *WarehouseFeedTableCreate {
 	if v != nil {
-		_c.SetLoadAskedAt(*v)
+		_c.SetExtraLoadAt(*v)
 	}
 	return _c
 }
@@ -150,6 +150,48 @@ func (_c *WarehouseFeedTableCreate) SetErrorCode(v syncrun.ErrorCode) *Warehouse
 func (_c *WarehouseFeedTableCreate) SetNillableErrorCode(v *syncrun.ErrorCode) *WarehouseFeedTableCreate {
 	if v != nil {
 		_c.SetErrorCode(*v)
+	}
+	return _c
+}
+
+// SetFailures sets the "failures" field.
+func (_c *WarehouseFeedTableCreate) SetFailures(v int) *WarehouseFeedTableCreate {
+	_c.mutation.SetFailures(v)
+	return _c
+}
+
+// SetNillableFailures sets the "failures" field if the given value is not nil.
+func (_c *WarehouseFeedTableCreate) SetNillableFailures(v *int) *WarehouseFeedTableCreate {
+	if v != nil {
+		_c.SetFailures(*v)
+	}
+	return _c
+}
+
+// SetFailingSince sets the "failing_since" field.
+func (_c *WarehouseFeedTableCreate) SetFailingSince(v time.Time) *WarehouseFeedTableCreate {
+	_c.mutation.SetFailingSince(v)
+	return _c
+}
+
+// SetNillableFailingSince sets the "failing_since" field if the given value is not nil.
+func (_c *WarehouseFeedTableCreate) SetNillableFailingSince(v *time.Time) *WarehouseFeedTableCreate {
+	if v != nil {
+		_c.SetFailingSince(*v)
+	}
+	return _c
+}
+
+// SetStoppedAt sets the "stopped_at" field.
+func (_c *WarehouseFeedTableCreate) SetStoppedAt(v time.Time) *WarehouseFeedTableCreate {
+	_c.mutation.SetStoppedAt(v)
+	return _c
+}
+
+// SetNillableStoppedAt sets the "stopped_at" field if the given value is not nil.
+func (_c *WarehouseFeedTableCreate) SetNillableStoppedAt(v *time.Time) *WarehouseFeedTableCreate {
+	if v != nil {
+		_c.SetStoppedAt(*v)
 	}
 	return _c
 }
@@ -241,6 +283,10 @@ func (_c *WarehouseFeedTableCreate) defaults() {
 		v := warehousefeedtable.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
 	}
+	if _, ok := _c.mutation.Failures(); !ok {
+		v := warehousefeedtable.DefaultFailures
+		_c.mutation.SetFailures(v)
+	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -304,6 +350,14 @@ func (_c *WarehouseFeedTableCreate) check() error {
 	if v, ok := _c.mutation.ErrorCode(); ok {
 		if err := warehousefeedtable.ErrorCodeValidator(v); err != nil {
 			return &ValidationError{Name: "error_code", err: fmt.Errorf(`ent: validator failed for field "WarehouseFeedTable.error_code": %w`, err)}
+		}
+	}
+	if _, ok := _c.mutation.Failures(); !ok {
+		return &ValidationError{Name: "failures", err: errors.New(`ent: missing required field "WarehouseFeedTable.failures"`)}
+	}
+	if v, ok := _c.mutation.Failures(); ok {
+		if err := warehousefeedtable.FailuresValidator(v); err != nil {
+			return &ValidationError{Name: "failures", err: fmt.Errorf(`ent: validator failed for field "WarehouseFeedTable.failures": %w`, err)}
 		}
 	}
 	if len(_c.mutation.WorkspaceIDs()) == 0 {
@@ -384,9 +438,9 @@ func (_c *WarehouseFeedTableCreate) createSpec() (*WarehouseFeedTable, *sqlgraph
 		_spec.SetField(warehousefeedtable.FieldNextLoadAt, field.TypeTime, value)
 		_node.NextLoadAt = value
 	}
-	if value, ok := _c.mutation.LoadAskedAt(); ok {
-		_spec.SetField(warehousefeedtable.FieldLoadAskedAt, field.TypeTime, value)
-		_node.LoadAskedAt = &value
+	if value, ok := _c.mutation.ExtraLoadAt(); ok {
+		_spec.SetField(warehousefeedtable.FieldExtraLoadAt, field.TypeTime, value)
+		_node.ExtraLoadAt = &value
 	}
 	if value, ok := _c.mutation.LastLoadedAt(); ok {
 		_spec.SetField(warehousefeedtable.FieldLastLoadedAt, field.TypeTime, value)
@@ -395,6 +449,18 @@ func (_c *WarehouseFeedTableCreate) createSpec() (*WarehouseFeedTable, *sqlgraph
 	if value, ok := _c.mutation.ErrorCode(); ok {
 		_spec.SetField(warehousefeedtable.FieldErrorCode, field.TypeEnum, value)
 		_node.ErrorCode = &value
+	}
+	if value, ok := _c.mutation.Failures(); ok {
+		_spec.SetField(warehousefeedtable.FieldFailures, field.TypeInt, value)
+		_node.Failures = value
+	}
+	if value, ok := _c.mutation.FailingSince(); ok {
+		_spec.SetField(warehousefeedtable.FieldFailingSince, field.TypeTime, value)
+		_node.FailingSince = &value
+	}
+	if value, ok := _c.mutation.StoppedAt(); ok {
+		_spec.SetField(warehousefeedtable.FieldStoppedAt, field.TypeTime, value)
+		_node.StoppedAt = &value
 	}
 	if value, ok := _c.mutation.LeaseEndsAt(); ok {
 		_spec.SetField(warehousefeedtable.FieldLeaseEndsAt, field.TypeTime, value)

@@ -13687,6 +13687,111 @@
         "x-required-permissions": ["integrations:manage"]
       }
     },
+    "/workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/sync-runs": {
+      "get": {
+        "operationId": "SiteWarehouseFeeds_listSyncRuns",
+        "description": "List the Sync runs of one table of the feed, newest first: its loads of the last 30 days, for any Member",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.connectionId"
+          },
+          {
+            "name": "table",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/SiteWarehouseFeedTableName"
+            },
+            "explode": false
+          },
+          {
+            "$ref": "#/components/parameters/PageQuery.page"
+          },
+          {
+            "$ref": "#/components/parameters/PageQuery.pageSize"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["items", "page", "pageSize", "totalItems", "totalPages"],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SyncRun"
+                      },
+                      "description": "List of items"
+                    },
+                    "page": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Page number (1-based)"
+                    },
+                    "pageSize": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Page size"
+                    },
+                    "totalItems": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Total number of elements"
+                    },
+                    "totalPages": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Total number of pages"
+                    }
+                  },
+                  "description": "Paginated response"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Warehouse feeds"],
+        "x-required-permissions": []
+      }
+    },
     "/workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/turn-off": {
       "post": {
         "operationId": "SiteWarehouseFeeds_turnOff",
@@ -31640,6 +31745,7 @@
           "broadcastFailed",
           "webhookDisabled",
           "webhookDeliveriesLate",
+          "warehouseFeedFailing",
           "sendingDomainNotBulkReady",
           "integrationNoInboundAdapter",
           "integrationSilentIngestHook",
@@ -67846,7 +67952,7 @@
       },
       "SiteWarehouseFeedTable": {
         "type": "object",
-        "required": ["name", "state", "lastLoadedAt", "nextLoadAt", "error"],
+        "required": ["name", "state", "lastLoadedAt", "nextLoadAt", "error", "stoppedAt"],
         "properties": {
           "name": {
             "$ref": "#/components/schemas/SiteWarehouseFeedTableName"
@@ -67863,11 +67969,18 @@
                 "type": "null"
               }
             ],
-            "description": "When the table last had everything there was; null until the first load ends."
+            "description": "The table has everything written up to this time; null until the first load ends."
           },
           "nextLoadAt": {
-            "$ref": "#/components/schemas/Timestamp",
-            "description": "When the load of the interval goes on or the next one starts. A load a Member asked for does not move it."
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the load of the interval goes on or the next one starts, or a failed one is tried again; null for a table that stopped. A load a Member asked for does not move it."
           },
           "error": {
             "anyOf": [
@@ -67878,7 +67991,18 @@
                 "type": "null"
               }
             ],
-            "description": "Why the last load failed; null once one succeeds. It is tried again at `nextLoadAt`."
+            "description": "Why the last load failed; null once one succeeds. It is tried again after a pause that grows with the failures in a row, up to the interval of the feed."
+          },
+          "stoppedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the loads stopped at a failure no other try mends, such as a refused password or a missing right; null while they go on. They go on once the Connection is authorized again."
           }
         },
         "description": "One table of a Warehouse feed. Each is loaded on its own, so one that fails does not stop the others."
@@ -70159,7 +70283,7 @@
           "processed": {
             "type": "integer",
             "format": "int64",
-            "description": "Order operations processed."
+            "description": "Order operations processed, or the rows a Warehouse feed sent."
           }
         },
         "description": "What the run has applied up to its last committed page."
@@ -70241,7 +70365,7 @@
             "description": "The last record the run could not take. The run skipped it and went on."
           }
         },
-        "description": "One execution of an Import stream (ADR 0350), kept for 30 days after it finished.",
+        "description": "One execution of an Import stream (ADR 0350), or one load of a table of a Warehouse feed (ADR 0417), kept for 30 days after it finished.",
         "examples": [
           {
             "id": "0192f5a1-7c3e-7000-8000-000000000001",
@@ -70296,8 +70420,8 @@
       },
       "SyncRunKind": {
         "type": "string",
-        "enum": ["import", "reconciliation"],
-        "description": "What started a Sync run: a Member's import, or the schedule's reconciliation."
+        "enum": ["import", "reconciliation", "warehouse_feed"],
+        "description": "What runs: a Member's import, the schedule's reconciliation, or a load of a Warehouse feed."
       },
       "SyncRunSkipReason": {
         "type": "string",

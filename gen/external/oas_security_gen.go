@@ -247,6 +247,7 @@ var operationRolesBearerAuth = map[string][]string{
 	UnsubscribesListOperation:                   []string{},
 	VisitorsDeleteOperation:                     []string{},
 	WarehouseFeedsGetOperation:                  []string{},
+	WarehouseFeedsListSyncRunsOperation:         []string{},
 	WarehouseFeedsLoadOperation:                 []string{},
 	WarehouseFeedsPauseOperation:                []string{},
 	WarehouseFeedsResumeOperation:               []string{},

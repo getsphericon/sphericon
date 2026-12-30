@@ -1694,6 +1694,13 @@ type Handler interface {
 	//
 	// GET /connections/{connectionId}/warehouse-feed
 	WarehouseFeedsGet(ctx context.Context, params WarehouseFeedsGetParams) (*WarehouseFeed, error)
+	// WarehouseFeedsListSyncRuns implements WarehouseFeeds_listSyncRuns operation.
+	//
+	// List the Sync runs of one table of the feed, newest first: its loads. A run is removed 30 days after
+	// it finished.
+	//
+	// GET /connections/{connectionId}/warehouse-feed/sync-runs
+	WarehouseFeedsListSyncRuns(ctx context.Context, params WarehouseFeedsListSyncRunsParams) (*SyncRunPage, error)
 	// WarehouseFeedsLoad implements WarehouseFeeds_load operation.
 	//
 	// Load what changed now, beside the interval, which stays as it is. While a load is under way it is

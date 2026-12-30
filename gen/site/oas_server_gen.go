@@ -2828,6 +2828,13 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed
 	SiteWarehouseFeedsGet(ctx context.Context, params SiteWarehouseFeedsGetParams) (*SiteWarehouseFeed, error)
+	// SiteWarehouseFeedsListSyncRuns implements SiteWarehouseFeeds_listSyncRuns operation.
+	//
+	// List the Sync runs of one table of the feed, newest first: its loads of the last 30 days, for any
+	// Member.
+	//
+	// GET /workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/sync-runs
+	SiteWarehouseFeedsListSyncRuns(ctx context.Context, params SiteWarehouseFeedsListSyncRunsParams) (*SiteWarehouseFeedsListSyncRunsOK, error)
 	// SiteWarehouseFeedsLoad implements SiteWarehouseFeeds_load operation.
 	//
 	// Load what changed now, beside the interval, which stays as it is. While a load is under way it is

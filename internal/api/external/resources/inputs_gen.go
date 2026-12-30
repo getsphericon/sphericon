@@ -1940,6 +1940,20 @@ func (c *InputsImpl) WarehouseFeedInterval(source external.WarehouseFeedInterval
 	}
 	return warehousefeedstateInterval
 }
+func (c *InputsImpl) WarehouseFeedTable(source external.WarehouseFeedTableName) warehousefeedstate.Table {
+	var warehousefeedstateTable warehousefeedstate.Table
+	switch source {
+	case external.WarehouseFeedTableNameEvents:
+		warehousefeedstateTable = warehousefeedstate.Events
+	case external.WarehouseFeedTableNameOrderMovements:
+		warehousefeedstateTable = warehousefeedstate.OrderMovements
+	case external.WarehouseFeedTableNameOrders:
+		warehousefeedstateTable = warehousefeedstate.Orders
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return warehousefeedstateTable
+}
 func (c *InputsImpl) WarehouseFeedTurnOn(source *external.TurnOnWarehouseFeedInput) warehousefeeds.TurnOnInput {
 	var warehousefeedsTurnOnInput warehousefeeds.TurnOnInput
 	if source != nil {

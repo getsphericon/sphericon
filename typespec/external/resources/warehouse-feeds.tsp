@@ -89,4 +89,20 @@ namespace WarehouseFeeds {
     ...IdempotencyKeyHeader,
     ...ResourceParameters<ConnectionResource>,
   ): RateLimited<WarehouseFeed> | ApiProblem;
+
+  /** List the Sync runs of one table of the feed, newest first: its loads. A run is removed 30 days after it finished. */
+  @summary("List a Warehouse feed's Sync runs")
+  @segment("warehouse-feed/sync-runs")
+  @get
+  @list
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.integrationsRead])
+  op listSyncRuns(
+    ...ResourceParameters<ConnectionResource>,
+
+    /** The table whose loads to list. */
+    @query table: WarehouseFeedTableName,
+
+    ...NumberedQuery,
+  ): RateLimited<SyncRunPage> | ApiProblem;
 }

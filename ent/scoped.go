@@ -119028,23 +119028,23 @@ func (x *WarehouseFeedTableScopedCreate) SetNextLoadAt(v time.Time) *WarehouseFe
 
 const RoleOf_WarehouseFeedTableScopedCreate_SetNextLoadAt = RoleStep
 
-// SetLoadAskedAt sets the "load_asked_at" field.
-func (x *WarehouseFeedTableScopedCreate) SetLoadAskedAt(v time.Time) *WarehouseFeedTableScopedCreate {
-	x.set = append(x.set, func(b *WarehouseFeedTableCreate) { b.SetLoadAskedAt(v) })
+// SetExtraLoadAt sets the "extra_load_at" field.
+func (x *WarehouseFeedTableScopedCreate) SetExtraLoadAt(v time.Time) *WarehouseFeedTableScopedCreate {
+	x.set = append(x.set, func(b *WarehouseFeedTableCreate) { b.SetExtraLoadAt(v) })
 	return x
 }
 
-const RoleOf_WarehouseFeedTableScopedCreate_SetLoadAskedAt = RoleStep
+const RoleOf_WarehouseFeedTableScopedCreate_SetExtraLoadAt = RoleStep
 
-// SetNillableLoadAskedAt sets the "load_asked_at" field if the given value is not nil.
-func (x *WarehouseFeedTableScopedCreate) SetNillableLoadAskedAt(v *time.Time) *WarehouseFeedTableScopedCreate {
+// SetNillableExtraLoadAt sets the "extra_load_at" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedCreate) SetNillableExtraLoadAt(v *time.Time) *WarehouseFeedTableScopedCreate {
 	if v != nil {
-		x.SetLoadAskedAt(*v)
+		x.SetExtraLoadAt(*v)
 	}
 	return x
 }
 
-const RoleOf_WarehouseFeedTableScopedCreate_SetNillableLoadAskedAt = RoleStep
+const RoleOf_WarehouseFeedTableScopedCreate_SetNillableExtraLoadAt = RoleStep
 
 // SetLastLoadedAt sets the "last_loaded_at" field.
 func (x *WarehouseFeedTableScopedCreate) SetLastLoadedAt(v time.Time) *WarehouseFeedTableScopedCreate {
@@ -119081,6 +119081,60 @@ func (x *WarehouseFeedTableScopedCreate) SetNillableErrorCode(v *syncrun.ErrorCo
 }
 
 const RoleOf_WarehouseFeedTableScopedCreate_SetNillableErrorCode = RoleStep
+
+// SetFailures sets the "failures" field.
+func (x *WarehouseFeedTableScopedCreate) SetFailures(v int) *WarehouseFeedTableScopedCreate {
+	x.set = append(x.set, func(b *WarehouseFeedTableCreate) { b.SetFailures(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedCreate_SetFailures = RoleStep
+
+// SetNillableFailures sets the "failures" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedCreate) SetNillableFailures(v *int) *WarehouseFeedTableScopedCreate {
+	if v != nil {
+		x.SetFailures(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedCreate_SetNillableFailures = RoleStep
+
+// SetFailingSince sets the "failing_since" field.
+func (x *WarehouseFeedTableScopedCreate) SetFailingSince(v time.Time) *WarehouseFeedTableScopedCreate {
+	x.set = append(x.set, func(b *WarehouseFeedTableCreate) { b.SetFailingSince(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedCreate_SetFailingSince = RoleStep
+
+// SetNillableFailingSince sets the "failing_since" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedCreate) SetNillableFailingSince(v *time.Time) *WarehouseFeedTableScopedCreate {
+	if v != nil {
+		x.SetFailingSince(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedCreate_SetNillableFailingSince = RoleStep
+
+// SetStoppedAt sets the "stopped_at" field.
+func (x *WarehouseFeedTableScopedCreate) SetStoppedAt(v time.Time) *WarehouseFeedTableScopedCreate {
+	x.set = append(x.set, func(b *WarehouseFeedTableCreate) { b.SetStoppedAt(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedCreate_SetStoppedAt = RoleStep
+
+// SetNillableStoppedAt sets the "stopped_at" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedCreate) SetNillableStoppedAt(v *time.Time) *WarehouseFeedTableScopedCreate {
+	if v != nil {
+		x.SetStoppedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedCreate_SetNillableStoppedAt = RoleStep
 
 // SetLeaseEndsAt sets the "lease_ends_at" field.
 func (x *WarehouseFeedTableScopedCreate) SetLeaseEndsAt(v time.Time) *WarehouseFeedTableScopedCreate {
@@ -119410,31 +119464,31 @@ func (x *WarehouseFeedTableScopedUpdateOne) SetNillableNextLoadAt(v *time.Time) 
 
 const RoleOf_WarehouseFeedTableScopedUpdateOne_SetNillableNextLoadAt = RoleStep
 
-// SetLoadAskedAt sets the "load_asked_at" field.
-func (x *WarehouseFeedTableScopedUpdateOne) SetLoadAskedAt(v time.Time) *WarehouseFeedTableScopedUpdateOne {
-	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.SetLoadAskedAt(v) })
+// SetExtraLoadAt sets the "extra_load_at" field.
+func (x *WarehouseFeedTableScopedUpdateOne) SetExtraLoadAt(v time.Time) *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.SetExtraLoadAt(v) })
 	return x
 }
 
-const RoleOf_WarehouseFeedTableScopedUpdateOne_SetLoadAskedAt = RoleStep
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetExtraLoadAt = RoleStep
 
-// SetNillableLoadAskedAt sets the "load_asked_at" field if the given value is not nil.
-func (x *WarehouseFeedTableScopedUpdateOne) SetNillableLoadAskedAt(v *time.Time) *WarehouseFeedTableScopedUpdateOne {
+// SetNillableExtraLoadAt sets the "extra_load_at" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdateOne) SetNillableExtraLoadAt(v *time.Time) *WarehouseFeedTableScopedUpdateOne {
 	if v != nil {
-		x.SetLoadAskedAt(*v)
+		x.SetExtraLoadAt(*v)
 	}
 	return x
 }
 
-const RoleOf_WarehouseFeedTableScopedUpdateOne_SetNillableLoadAskedAt = RoleStep
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetNillableExtraLoadAt = RoleStep
 
-// ClearLoadAskedAt clears the value of the "load_asked_at" field.
-func (x *WarehouseFeedTableScopedUpdateOne) ClearLoadAskedAt() *WarehouseFeedTableScopedUpdateOne {
-	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.ClearLoadAskedAt() })
+// ClearExtraLoadAt clears the value of the "extra_load_at" field.
+func (x *WarehouseFeedTableScopedUpdateOne) ClearExtraLoadAt() *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.ClearExtraLoadAt() })
 	return x
 }
 
-const RoleOf_WarehouseFeedTableScopedUpdateOne_ClearLoadAskedAt = RoleStep
+const RoleOf_WarehouseFeedTableScopedUpdateOne_ClearExtraLoadAt = RoleStep
 
 // SetLastLoadedAt sets the "last_loaded_at" field.
 func (x *WarehouseFeedTableScopedUpdateOne) SetLastLoadedAt(v time.Time) *WarehouseFeedTableScopedUpdateOne {
@@ -119487,6 +119541,90 @@ func (x *WarehouseFeedTableScopedUpdateOne) ClearErrorCode() *WarehouseFeedTable
 }
 
 const RoleOf_WarehouseFeedTableScopedUpdateOne_ClearErrorCode = RoleStep
+
+// SetFailures sets the "failures" field.
+func (x *WarehouseFeedTableScopedUpdateOne) SetFailures(v int) *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.SetFailures(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetFailures = RoleStep
+
+// SetNillableFailures sets the "failures" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdateOne) SetNillableFailures(v *int) *WarehouseFeedTableScopedUpdateOne {
+	if v != nil {
+		x.SetFailures(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetNillableFailures = RoleStep
+
+// AddFailures adds value to the "failures" field.
+func (x *WarehouseFeedTableScopedUpdateOne) AddFailures(v int) *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.AddFailures(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_AddFailures = RoleStep
+
+// SetFailingSince sets the "failing_since" field.
+func (x *WarehouseFeedTableScopedUpdateOne) SetFailingSince(v time.Time) *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.SetFailingSince(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetFailingSince = RoleStep
+
+// SetNillableFailingSince sets the "failing_since" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdateOne) SetNillableFailingSince(v *time.Time) *WarehouseFeedTableScopedUpdateOne {
+	if v != nil {
+		x.SetFailingSince(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetNillableFailingSince = RoleStep
+
+// ClearFailingSince clears the value of the "failing_since" field.
+func (x *WarehouseFeedTableScopedUpdateOne) ClearFailingSince() *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.ClearFailingSince() })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_ClearFailingSince = RoleStep
+
+// SetStoppedAt sets the "stopped_at" field.
+func (x *WarehouseFeedTableScopedUpdateOne) SetStoppedAt(v time.Time) *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.SetStoppedAt(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetStoppedAt = RoleStep
+
+const SetsState_WarehouseFeedTableScopedUpdateOne_SetStoppedAt = "StoppedAt"
+
+// SetNillableStoppedAt sets the "stopped_at" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdateOne) SetNillableStoppedAt(v *time.Time) *WarehouseFeedTableScopedUpdateOne {
+	if v != nil {
+		x.SetStoppedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_SetNillableStoppedAt = RoleStep
+
+const SetsState_WarehouseFeedTableScopedUpdateOne_SetNillableStoppedAt = "StoppedAt"
+
+// ClearStoppedAt clears the value of the "stopped_at" field.
+func (x *WarehouseFeedTableScopedUpdateOne) ClearStoppedAt() *WarehouseFeedTableScopedUpdateOne {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdateOne) { b.ClearStoppedAt() })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdateOne_ClearStoppedAt = RoleStep
+
+const ClearsState_WarehouseFeedTableScopedUpdateOne_ClearStoppedAt = "StoppedAt"
 
 // SetLeaseEndsAt sets the "lease_ends_at" field.
 func (x *WarehouseFeedTableScopedUpdateOne) SetLeaseEndsAt(v time.Time) *WarehouseFeedTableScopedUpdateOne {
@@ -119792,31 +119930,31 @@ func (x *WarehouseFeedTableScopedUpdate) SetNillableNextLoadAt(v *time.Time) *Wa
 
 const RoleOf_WarehouseFeedTableScopedUpdate_SetNillableNextLoadAt = RoleStep
 
-// SetLoadAskedAt sets the "load_asked_at" field.
-func (x *WarehouseFeedTableScopedUpdate) SetLoadAskedAt(v time.Time) *WarehouseFeedTableScopedUpdate {
-	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.SetLoadAskedAt(v) })
+// SetExtraLoadAt sets the "extra_load_at" field.
+func (x *WarehouseFeedTableScopedUpdate) SetExtraLoadAt(v time.Time) *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.SetExtraLoadAt(v) })
 	return x
 }
 
-const RoleOf_WarehouseFeedTableScopedUpdate_SetLoadAskedAt = RoleStep
+const RoleOf_WarehouseFeedTableScopedUpdate_SetExtraLoadAt = RoleStep
 
-// SetNillableLoadAskedAt sets the "load_asked_at" field if the given value is not nil.
-func (x *WarehouseFeedTableScopedUpdate) SetNillableLoadAskedAt(v *time.Time) *WarehouseFeedTableScopedUpdate {
+// SetNillableExtraLoadAt sets the "extra_load_at" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdate) SetNillableExtraLoadAt(v *time.Time) *WarehouseFeedTableScopedUpdate {
 	if v != nil {
-		x.SetLoadAskedAt(*v)
+		x.SetExtraLoadAt(*v)
 	}
 	return x
 }
 
-const RoleOf_WarehouseFeedTableScopedUpdate_SetNillableLoadAskedAt = RoleStep
+const RoleOf_WarehouseFeedTableScopedUpdate_SetNillableExtraLoadAt = RoleStep
 
-// ClearLoadAskedAt clears the value of the "load_asked_at" field.
-func (x *WarehouseFeedTableScopedUpdate) ClearLoadAskedAt() *WarehouseFeedTableScopedUpdate {
-	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.ClearLoadAskedAt() })
+// ClearExtraLoadAt clears the value of the "extra_load_at" field.
+func (x *WarehouseFeedTableScopedUpdate) ClearExtraLoadAt() *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.ClearExtraLoadAt() })
 	return x
 }
 
-const RoleOf_WarehouseFeedTableScopedUpdate_ClearLoadAskedAt = RoleStep
+const RoleOf_WarehouseFeedTableScopedUpdate_ClearExtraLoadAt = RoleStep
 
 // SetLastLoadedAt sets the "last_loaded_at" field.
 func (x *WarehouseFeedTableScopedUpdate) SetLastLoadedAt(v time.Time) *WarehouseFeedTableScopedUpdate {
@@ -119869,6 +120007,90 @@ func (x *WarehouseFeedTableScopedUpdate) ClearErrorCode() *WarehouseFeedTableSco
 }
 
 const RoleOf_WarehouseFeedTableScopedUpdate_ClearErrorCode = RoleStep
+
+// SetFailures sets the "failures" field.
+func (x *WarehouseFeedTableScopedUpdate) SetFailures(v int) *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.SetFailures(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetFailures = RoleStep
+
+// SetNillableFailures sets the "failures" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdate) SetNillableFailures(v *int) *WarehouseFeedTableScopedUpdate {
+	if v != nil {
+		x.SetFailures(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetNillableFailures = RoleStep
+
+// AddFailures adds value to the "failures" field.
+func (x *WarehouseFeedTableScopedUpdate) AddFailures(v int) *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.AddFailures(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_AddFailures = RoleStep
+
+// SetFailingSince sets the "failing_since" field.
+func (x *WarehouseFeedTableScopedUpdate) SetFailingSince(v time.Time) *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.SetFailingSince(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetFailingSince = RoleStep
+
+// SetNillableFailingSince sets the "failing_since" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdate) SetNillableFailingSince(v *time.Time) *WarehouseFeedTableScopedUpdate {
+	if v != nil {
+		x.SetFailingSince(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetNillableFailingSince = RoleStep
+
+// ClearFailingSince clears the value of the "failing_since" field.
+func (x *WarehouseFeedTableScopedUpdate) ClearFailingSince() *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.ClearFailingSince() })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_ClearFailingSince = RoleStep
+
+// SetStoppedAt sets the "stopped_at" field.
+func (x *WarehouseFeedTableScopedUpdate) SetStoppedAt(v time.Time) *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.SetStoppedAt(v) })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetStoppedAt = RoleStep
+
+const SetsState_WarehouseFeedTableScopedUpdate_SetStoppedAt = "StoppedAt"
+
+// SetNillableStoppedAt sets the "stopped_at" field if the given value is not nil.
+func (x *WarehouseFeedTableScopedUpdate) SetNillableStoppedAt(v *time.Time) *WarehouseFeedTableScopedUpdate {
+	if v != nil {
+		x.SetStoppedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_SetNillableStoppedAt = RoleStep
+
+const SetsState_WarehouseFeedTableScopedUpdate_SetNillableStoppedAt = "StoppedAt"
+
+// ClearStoppedAt clears the value of the "stopped_at" field.
+func (x *WarehouseFeedTableScopedUpdate) ClearStoppedAt() *WarehouseFeedTableScopedUpdate {
+	x.set = append(x.set, func(b *WarehouseFeedTableUpdate) { b.ClearStoppedAt() })
+	return x
+}
+
+const RoleOf_WarehouseFeedTableScopedUpdate_ClearStoppedAt = RoleStep
+
+const ClearsState_WarehouseFeedTableScopedUpdate_ClearStoppedAt = "StoppedAt"
 
 // SetLeaseEndsAt sets the "lease_ends_at" field.
 func (x *WarehouseFeedTableScopedUpdate) SetLeaseEndsAt(v time.Time) *WarehouseFeedTableScopedUpdate {

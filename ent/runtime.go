@@ -3665,6 +3665,12 @@ func init() {
 	warehousefeedtableDescLoadedLast := warehousefeedtableFields[7].Descriptor()
 	// warehousefeedtable.LoadedLastValidator is a validator for the "loaded_last" field. It is called by the builders before save.
 	warehousefeedtable.LoadedLastValidator = warehousefeedtableDescLoadedLast.Validators[0].(func(int64) error)
+	// warehousefeedtableDescFailures is the schema descriptor for failures field.
+	warehousefeedtableDescFailures := warehousefeedtableFields[12].Descriptor()
+	// warehousefeedtable.DefaultFailures holds the default value on creation for the failures field.
+	warehousefeedtable.DefaultFailures = warehousefeedtableDescFailures.Default.(int)
+	// warehousefeedtable.FailuresValidator is a validator for the "failures" field. It is called by the builders before save.
+	warehousefeedtable.FailuresValidator = warehousefeedtableDescFailures.Validators[0].(func(int) error)
 	webhookattemptMixin := schema.WebhookAttempt{}.Mixin()
 	webhookattemptMixinFields0 := webhookattemptMixin[0].Fields()
 	_ = webhookattemptMixinFields0

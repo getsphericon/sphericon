@@ -38,14 +38,17 @@ model SiteWarehouseFeedTable {
   name: SiteWarehouseFeedTableName;
   state: SiteWarehouseFeedLoadState;
 
-  /** When the table last had everything there was; null until the first load ends. */
+  /** The table has everything written up to this time; null until the first load ends. */
   lastLoadedAt: Timestamp | null;
 
-  /** When the load of the interval goes on or the next one starts. A load a Member asked for does not move it. */
-  nextLoadAt: Timestamp;
+  /** When the load of the interval goes on or the next one starts, or a failed one is tried again; null for a table that stopped. A load a Member asked for does not move it. */
+  nextLoadAt: Timestamp | null;
 
-  /** Why the last load failed; null once one succeeds. It is tried again at `nextLoadAt`. */
+  /** Why the last load failed; null once one succeeds. It is tried again after a pause that grows with the failures in a row, up to the interval of the feed. */
   error: SyncRunErrorCode | null;
+
+  /** When the loads stopped at a failure no other try mends, such as a refused password or a missing right; null while they go on. They go on once the Connection is authorized again. */
+  stoppedAt: Timestamp | null;
 }
 
 /** A Warehouse feed that is turned on (ADR 0417). */
@@ -158,4 +161,15 @@ namespace SiteWarehouseFeeds {
   op turnOff(...ResourceParameters<ConnectionResource>):
     | SiteWarehouseFeed
     | SiteErrorResponse;
+
+  /** List the Sync runs of one table of the feed, newest first: its loads of the last 30 days, for any Member */
+  @segment("warehouse-feed/sync-runs")
+  @get
+  @autoRoute
+  @requiresPermissions(#[])
+  op listSyncRuns(
+    ...ResourceParameters<ConnectionResource>,
+    @query table: SiteWarehouseFeedTableName,
+    ...PageQuery,
+  ): Page<SyncRun> | SiteErrorResponse;
 }

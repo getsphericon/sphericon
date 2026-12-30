@@ -32,9 +32,13 @@ type Mutation struct {
 	loaded_last      *int64
 	addloaded_last   *int64
 	next_load_at     *time.Time
-	load_asked_at    *time.Time
+	extra_load_at    *time.Time
 	last_loaded_at   *time.Time
 	error_code       *syncrun.ErrorCode
+	failures         *int
+	addfailures      *int
+	failing_since    *time.Time
+	stopped_at       *time.Time
 	lease_ends_at    *time.Time
 	operation        *string
 	clearedFields    map[string]struct{}
@@ -367,36 +371,36 @@ func (m *Mutation) ResetNextLoadAt() {
 	m.next_load_at = nil
 }
 
-// SetLoadAskedAt sets the "load_asked_at" field.
-func (m *Mutation) SetLoadAskedAt(t time.Time) {
-	m.load_asked_at = &t
+// SetExtraLoadAt sets the "extra_load_at" field.
+func (m *Mutation) SetExtraLoadAt(t time.Time) {
+	m.extra_load_at = &t
 }
 
-// LoadAskedAt returns the value of the "load_asked_at" field in the mutation.
-func (m *Mutation) LoadAskedAt() (r time.Time, exists bool) {
-	v := m.load_asked_at
+// ExtraLoadAt returns the value of the "extra_load_at" field in the mutation.
+func (m *Mutation) ExtraLoadAt() (r time.Time, exists bool) {
+	v := m.extra_load_at
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// ClearLoadAskedAt clears the value of the "load_asked_at" field.
-func (m *Mutation) ClearLoadAskedAt() {
-	m.load_asked_at = nil
-	m.clearedFields[FieldLoadAskedAt] = struct{}{}
+// ClearExtraLoadAt clears the value of the "extra_load_at" field.
+func (m *Mutation) ClearExtraLoadAt() {
+	m.extra_load_at = nil
+	m.clearedFields[FieldExtraLoadAt] = struct{}{}
 }
 
-// LoadAskedAtCleared returns if the "load_asked_at" field was cleared in this mutation.
-func (m *Mutation) LoadAskedAtCleared() bool {
-	_, ok := m.clearedFields[FieldLoadAskedAt]
+// ExtraLoadAtCleared returns if the "extra_load_at" field was cleared in this mutation.
+func (m *Mutation) ExtraLoadAtCleared() bool {
+	_, ok := m.clearedFields[FieldExtraLoadAt]
 	return ok
 }
 
-// ResetLoadAskedAt resets all changes to the "load_asked_at" field.
-func (m *Mutation) ResetLoadAskedAt() {
-	m.load_asked_at = nil
-	delete(m.clearedFields, FieldLoadAskedAt)
+// ResetExtraLoadAt resets all changes to the "extra_load_at" field.
+func (m *Mutation) ResetExtraLoadAt() {
+	m.extra_load_at = nil
+	delete(m.clearedFields, FieldExtraLoadAt)
 }
 
 // SetLastLoadedAt sets the "last_loaded_at" field.
@@ -461,6 +465,109 @@ func (m *Mutation) ErrorCodeCleared() bool {
 func (m *Mutation) ResetErrorCode() {
 	m.error_code = nil
 	delete(m.clearedFields, FieldErrorCode)
+}
+
+// SetFailures sets the "failures" field.
+func (m *Mutation) SetFailures(i int) {
+	m.failures = &i
+	m.addfailures = nil
+}
+
+// Failures returns the value of the "failures" field in the mutation.
+func (m *Mutation) Failures() (r int, exists bool) {
+	v := m.failures
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// AddFailures adds i to the "failures" field.
+func (m *Mutation) AddFailures(i int) {
+	if m.addfailures != nil {
+		*m.addfailures += i
+	} else {
+		m.addfailures = &i
+	}
+}
+
+// AddedFailures returns the value that was added to the "failures" field in this mutation.
+func (m *Mutation) AddedFailures() (r int, exists bool) {
+	v := m.addfailures
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetFailures resets all changes to the "failures" field.
+func (m *Mutation) ResetFailures() {
+	m.failures = nil
+	m.addfailures = nil
+}
+
+// SetFailingSince sets the "failing_since" field.
+func (m *Mutation) SetFailingSince(t time.Time) {
+	m.failing_since = &t
+}
+
+// FailingSince returns the value of the "failing_since" field in the mutation.
+func (m *Mutation) FailingSince() (r time.Time, exists bool) {
+	v := m.failing_since
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearFailingSince clears the value of the "failing_since" field.
+func (m *Mutation) ClearFailingSince() {
+	m.failing_since = nil
+	m.clearedFields[FieldFailingSince] = struct{}{}
+}
+
+// FailingSinceCleared returns if the "failing_since" field was cleared in this mutation.
+func (m *Mutation) FailingSinceCleared() bool {
+	_, ok := m.clearedFields[FieldFailingSince]
+	return ok
+}
+
+// ResetFailingSince resets all changes to the "failing_since" field.
+func (m *Mutation) ResetFailingSince() {
+	m.failing_since = nil
+	delete(m.clearedFields, FieldFailingSince)
+}
+
+// SetStoppedAt sets the "stopped_at" field.
+func (m *Mutation) SetStoppedAt(t time.Time) {
+	m.stopped_at = &t
+}
+
+// StoppedAt returns the value of the "stopped_at" field in the mutation.
+func (m *Mutation) StoppedAt() (r time.Time, exists bool) {
+	v := m.stopped_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearStoppedAt clears the value of the "stopped_at" field.
+func (m *Mutation) ClearStoppedAt() {
+	m.stopped_at = nil
+	m.clearedFields[FieldStoppedAt] = struct{}{}
+}
+
+// StoppedAtCleared returns if the "stopped_at" field was cleared in this mutation.
+func (m *Mutation) StoppedAtCleared() bool {
+	_, ok := m.clearedFields[FieldStoppedAt]
+	return ok
+}
+
+// ResetStoppedAt resets all changes to the "stopped_at" field.
+func (m *Mutation) ResetStoppedAt() {
+	m.stopped_at = nil
+	delete(m.clearedFields, FieldStoppedAt)
 }
 
 // SetLeaseEndsAt sets the "lease_ends_at" field.
@@ -615,7 +722,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 17)
+	fields := make([]string, 0, 20)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -652,14 +759,23 @@ func (m *Mutation) Fields() []string {
 	if m.next_load_at != nil {
 		fields = append(fields, FieldNextLoadAt)
 	}
-	if m.load_asked_at != nil {
-		fields = append(fields, FieldLoadAskedAt)
+	if m.extra_load_at != nil {
+		fields = append(fields, FieldExtraLoadAt)
 	}
 	if m.last_loaded_at != nil {
 		fields = append(fields, FieldLastLoadedAt)
 	}
 	if m.error_code != nil {
 		fields = append(fields, FieldErrorCode)
+	}
+	if m.failures != nil {
+		fields = append(fields, FieldFailures)
+	}
+	if m.failing_since != nil {
+		fields = append(fields, FieldFailingSince)
+	}
+	if m.stopped_at != nil {
+		fields = append(fields, FieldStoppedAt)
 	}
 	if m.lease_ends_at != nil {
 		fields = append(fields, FieldLeaseEndsAt)
@@ -699,12 +815,18 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.LoadedLast()
 	case FieldNextLoadAt:
 		return m.NextLoadAt()
-	case FieldLoadAskedAt:
-		return m.LoadAskedAt()
+	case FieldExtraLoadAt:
+		return m.ExtraLoadAt()
 	case FieldLastLoadedAt:
 		return m.LastLoadedAt()
 	case FieldErrorCode:
 		return m.ErrorCode()
+	case FieldFailures:
+		return m.Failures()
+	case FieldFailingSince:
+		return m.FailingSince()
+	case FieldStoppedAt:
+		return m.StoppedAt()
 	case FieldLeaseEndsAt:
 		return m.LeaseEndsAt()
 	case FieldOperation:
@@ -809,12 +931,12 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetNextLoadAt(v)
 		return nil
-	case FieldLoadAskedAt:
+	case FieldExtraLoadAt:
 		v, ok := value.(time.Time)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetLoadAskedAt(v)
+		m.SetExtraLoadAt(v)
 		return nil
 	case FieldLastLoadedAt:
 		v, ok := value.(time.Time)
@@ -829,6 +951,27 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetErrorCode(v)
+		return nil
+	case FieldFailures:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFailures(v)
+		return nil
+	case FieldFailingSince:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFailingSince(v)
+		return nil
+	case FieldStoppedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStoppedAt(v)
 		return nil
 	case FieldLeaseEndsAt:
 		v, ok := value.(time.Time)
@@ -864,6 +1007,9 @@ func (m *Mutation) AddedFields() []string {
 	if m.addloaded_last != nil {
 		fields = append(fields, FieldLoadedLast)
 	}
+	if m.addfailures != nil {
+		fields = append(fields, FieldFailures)
+	}
 	return fields
 }
 
@@ -880,6 +1026,8 @@ func (m *Mutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedLoadedXid()
 	case FieldLoadedLast:
 		return m.AddedLoadedLast()
+	case FieldFailures:
+		return m.AddedFailures()
 	}
 	return nil, false
 }
@@ -917,6 +1065,13 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 		}
 		m.AddLoadedLast(v)
 		return nil
+	case FieldFailures:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddFailures(v)
+		return nil
 	}
 	return fmt.Errorf("unknown WarehouseFeedTable numeric field %s", name)
 }
@@ -925,14 +1080,20 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 // mutation.
 func (m *Mutation) ClearedFields() []string {
 	var fields []string
-	if m.FieldCleared(FieldLoadAskedAt) {
-		fields = append(fields, FieldLoadAskedAt)
+	if m.FieldCleared(FieldExtraLoadAt) {
+		fields = append(fields, FieldExtraLoadAt)
 	}
 	if m.FieldCleared(FieldLastLoadedAt) {
 		fields = append(fields, FieldLastLoadedAt)
 	}
 	if m.FieldCleared(FieldErrorCode) {
 		fields = append(fields, FieldErrorCode)
+	}
+	if m.FieldCleared(FieldFailingSince) {
+		fields = append(fields, FieldFailingSince)
+	}
+	if m.FieldCleared(FieldStoppedAt) {
+		fields = append(fields, FieldStoppedAt)
 	}
 	if m.FieldCleared(FieldLeaseEndsAt) {
 		fields = append(fields, FieldLeaseEndsAt)
@@ -954,14 +1115,20 @@ func (m *Mutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *Mutation) ClearField(name string) error {
 	switch name {
-	case FieldLoadAskedAt:
-		m.ClearLoadAskedAt()
+	case FieldExtraLoadAt:
+		m.ClearExtraLoadAt()
 		return nil
 	case FieldLastLoadedAt:
 		m.ClearLastLoadedAt()
 		return nil
 	case FieldErrorCode:
 		m.ClearErrorCode()
+		return nil
+	case FieldFailingSince:
+		m.ClearFailingSince()
+		return nil
+	case FieldStoppedAt:
+		m.ClearStoppedAt()
 		return nil
 	case FieldLeaseEndsAt:
 		m.ClearLeaseEndsAt()
@@ -1013,14 +1180,23 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldNextLoadAt:
 		m.ResetNextLoadAt()
 		return nil
-	case FieldLoadAskedAt:
-		m.ResetLoadAskedAt()
+	case FieldExtraLoadAt:
+		m.ResetExtraLoadAt()
 		return nil
 	case FieldLastLoadedAt:
 		m.ResetLastLoadedAt()
 		return nil
 	case FieldErrorCode:
 		m.ResetErrorCode()
+		return nil
+	case FieldFailures:
+		m.ResetFailures()
+		return nil
+	case FieldFailingSince:
+		m.ResetFailingSince()
+		return nil
+	case FieldStoppedAt:
+		m.ResetStoppedAt()
 		return nil
 	case FieldLeaseEndsAt:
 		m.ResetLeaseEndsAt()

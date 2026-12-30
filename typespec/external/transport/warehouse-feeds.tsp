@@ -35,14 +35,17 @@ model WarehouseFeedTable {
   name: WarehouseFeedTableName;
   state: WarehouseFeedLoadState;
 
-  /** When the table last had everything there was; null until the first load ends. */
+  /** The table has everything written up to this time; null until the first load ends. */
   lastLoadedAt: Timestamp | null;
 
-  /** When the load of the interval goes on or the next one starts. A load a Member asked for does not move it. */
-  nextLoadAt: Timestamp;
+  /** When the load of the interval goes on or the next one starts, or a failed one is tried again; null for a table that stopped. A load asked for does not move it. */
+  nextLoadAt: Timestamp | null;
 
-  /** Why the last load failed; null once one succeeds. It is tried again at `nextLoadAt`. */
+  /** Why the last load failed; null once one succeeds. It is tried again after a pause that grows with the failures in a row, up to the interval of the feed. */
   error: SyncRunErrorCode | null;
+
+  /** When the loads stopped at a failure no other try mends, such as a refused password or a missing right; null while they go on. They go on once the Connection is authorized again. */
+  stoppedAt: Timestamp | null;
 }
 
 const exampleWarehouseFeedTable = #{
@@ -51,6 +54,7 @@ const exampleWarehouseFeedTable = #{
   lastLoadedAt: "2026-01-02T09:00:00Z",
   nextLoadAt: "2026-01-02T12:00:00Z",
   error: null,
+  stoppedAt: null,
 };
 
 const exampleWarehouseFeedSettings = #{
