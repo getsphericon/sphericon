@@ -2,13 +2,15 @@ import { Text } from '@mantine/core'
 import { useTranslation } from 'react-i18next'
 
 import { SettingItem } from '../../../../components/Setting.tsx'
+import { propertyTitle } from '../../../../forms/schemaForm.ts'
 import type {
   ConnectionCheck,
   ConnectionCheckState,
+  ConnectionFeatureCheck,
   ConnectionHookState,
   ConnectionSenderCheck,
   ProviderCapability,
-  SiteDataSourceDefinition,
+  SiteProviderCatalogEntry,
 } from '../../../../generated/site-orval/models.ts'
 import { useFormat } from '../../../../hooks/useFormat.ts'
 import { numberFormat } from '../../../../utils/intlFormats.ts'
@@ -17,17 +19,18 @@ import { useCheckIssueLabels } from './useCheckIssueLabels.ts'
 
 // What the check found, as the rows of a DataList (docs/standards/ui.md, "Settings"), in a dialog and
 // on an account's page alike: each finding is a term with its state, and what else the check says of
-// it are lines under that state. `source` names the Data source's streams and topics.
+// it are lines under that state. `provider` names the settings, and the Data source's streams and topics.
 export function ConnectionCheckReport({
   report,
-  source,
+  provider,
 }: {
   report: ConnectionCheck
-  source?: SiteDataSourceDefinition | undefined
+  provider?: SiteProviderCatalogEntry | undefined
 }) {
   const { t } = useTranslation()
   const { locale } = useFormat()
   const issues = useCheckIssueLabels()
+  const source = provider?.dataSource
   const states: Record<ConnectionCheckState, string> = {
     available: t(($) => $.settings.connectionCheck.available),
     unavailable: t(($) => $.settings.connectionCheck.unavailable),
@@ -69,11 +72,37 @@ export function ConnectionCheckReport({
     ]
       .filter((part) => part !== undefined)
       .join(', ')
+  // What is wrong, by the name the check gave: a setting by its title on the account's form. A
+  // service that answered and is not one the app works with is told apart from one that takes no check.
+  const named = ({ issue, setting }: Pick<ConnectionCheck, 'issue' | 'setting'>, state: string) => {
+    if (setting) {
+      return t(($) => $.settings.connectionCheck.settingWrong, {
+        setting: propertyTitle(provider?.accountSchema ?? '', setting),
+      })
+    }
+    return issue === 'unsupported' && state === 'unavailable'
+      ? t(($) => $.settings.connectionCheck.accountUnsupported)
+      : undefined
+  }
   // An account that needs setup has a sentence of its own.
   const accountIssue =
-    report.issue === 'setupRequired'
+    named(report, report.access) ??
+    (report.issue === 'setupRequired'
       ? t(($) => $.settings.connectionCheck.accountSetupRequired)
-      : report.issue && issues[report.issue]
+      : report.issue && issues[report.issue])
+  const featureIssue = (feature: ConnectionFeatureCheck) => {
+    if (feature.foreignTables) {
+      return t(($) => $.settings.connectionCheck.foreignTables, { tables: feature.foreignTables })
+    }
+    if (feature.missingRights) {
+      return t(($) => $.settings.connectionCheck.missingRights, { rights: feature.missingRights })
+    }
+    const known = named(feature, feature.availability)
+    if (known === undefined && feature.issue === 'setupRequired' && feature.hookState) {
+      return t(($) => $.settings.connectionCheck.callbacksSetupRequired)
+    }
+    return known ?? (feature.issue && issues[feature.issue])
+  }
   // A finding for each of the Data source's streams or topics the check reports on.
   const sourceFindings = (
     definitions: { id: string; displayName: string }[] | undefined,
@@ -124,14 +153,7 @@ export function ConnectionCheckReport({
             key={feature.capability}
             label={label}
             value={states[feature.availability]}
-            notes={[
-              feature.hookState && hooks[feature.hookState],
-              feature.foreignTables
-                ? t(($) => $.settings.connectionCheck.foreignTables, {
-                    tables: feature.foreignTables,
-                  })
-                : feature.issue && issues[feature.issue],
-            ]}
+            notes={[feature.hookState && hooks[feature.hookState], featureIssue(feature)]}
           />
         ) : null
       })}

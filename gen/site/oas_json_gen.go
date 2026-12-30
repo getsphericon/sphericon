@@ -25303,6 +25303,12 @@ func (s *ConnectionCheck) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if s.Setting.Set {
+			e.FieldStart("setting")
+			s.Setting.Encode(e)
+		}
+	}
+	{
 		e.FieldStart("permissions")
 		e.ArrStart()
 		for _, elem := range s.Permissions {
@@ -25364,16 +25370,17 @@ func (s *ConnectionCheck) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfConnectionCheck = [9]string{
+var jsonFieldsNameOfConnectionCheck = [10]string{
 	0: "access",
 	1: "issue",
-	2: "permissions",
-	3: "features",
-	4: "importStreams",
-	5: "subscriptionTopics",
-	6: "warnings",
-	7: "accountBalance",
-	8: "senders",
+	2: "setting",
+	3: "permissions",
+	4: "features",
+	5: "importStreams",
+	6: "subscriptionTopics",
+	7: "warnings",
+	8: "accountBalance",
+	9: "senders",
 }
 
 // Decode decodes ConnectionCheck from json.
@@ -25405,8 +25412,18 @@ func (s *ConnectionCheck) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"issue\"")
 			}
+		case "setting":
+			if err := func() error {
+				s.Setting.Reset()
+				if err := s.Setting.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"setting\"")
+			}
 		case "permissions":
-			requiredBitSet[0] |= 1 << 2
+			requiredBitSet[0] |= 1 << 3
 			if err := func() error {
 				s.Permissions = make([]ConnectionPermissionCheck, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -25424,7 +25441,7 @@ func (s *ConnectionCheck) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"permissions\"")
 			}
 		case "features":
-			requiredBitSet[0] |= 1 << 3
+			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
 				s.Features = make([]ConnectionFeatureCheck, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -25476,7 +25493,7 @@ func (s *ConnectionCheck) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"subscriptionTopics\"")
 			}
 		case "warnings":
-			requiredBitSet[0] |= 1 << 6
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				s.Warnings = make([]SenderWarning, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -25530,7 +25547,7 @@ func (s *ConnectionCheck) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
-		0b01001101,
+		0b10011001,
 		0b00000000,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
@@ -26175,6 +26192,22 @@ func (s *ConnectionFeatureCheck) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if s.Setting.Set {
+			e.FieldStart("setting")
+			s.Setting.Encode(e)
+		}
+	}
+	{
+		if s.MissingRights != nil {
+			e.FieldStart("missingRights")
+			e.ArrStart()
+			for _, elem := range s.MissingRights {
+				e.Str(elem)
+			}
+			e.ArrEnd()
+		}
+	}
+	{
 		if s.HookState.Set {
 			e.FieldStart("hookState")
 			s.HookState.Encode(e)
@@ -26192,12 +26225,14 @@ func (s *ConnectionFeatureCheck) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfConnectionFeatureCheck = [5]string{
+var jsonFieldsNameOfConnectionFeatureCheck = [7]string{
 	0: "capability",
 	1: "availability",
 	2: "issue",
-	3: "hookState",
-	4: "foreignTables",
+	3: "setting",
+	4: "missingRights",
+	5: "hookState",
+	6: "foreignTables",
 }
 
 // Decode decodes ConnectionFeatureCheck from json.
@@ -26238,6 +26273,35 @@ func (s *ConnectionFeatureCheck) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"issue\"")
+			}
+		case "setting":
+			if err := func() error {
+				s.Setting.Reset()
+				if err := s.Setting.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"setting\"")
+			}
+		case "missingRights":
+			if err := func() error {
+				s.MissingRights = make([]string, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem string
+					v, err := d.Str()
+					elem = string(v)
+					if err != nil {
+						return err
+					}
+					s.MissingRights = append(s.MissingRights, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"missingRights\"")
 			}
 		case "hookState":
 			if err := func() error {
@@ -189778,6 +189842,8 @@ func (s *SiteWarehouseFeedStartOverReason) Decode(d *jx.Decoder) error {
 		*s = SiteWarehouseFeedStartOverReasonStoodStill
 	case SiteWarehouseFeedStartOverReasonDatabaseMoved:
 		*s = SiteWarehouseFeedStartOverReasonDatabaseMoved
+	case SiteWarehouseFeedStartOverReasonTableMissing:
+		*s = SiteWarehouseFeedStartOverReasonTableMissing
 	case SiteWarehouseFeedStartOverReasonByHand:
 		*s = SiteWarehouseFeedStartOverReasonByHand
 	default:

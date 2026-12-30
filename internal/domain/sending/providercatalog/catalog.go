@@ -190,6 +190,13 @@ func AccountCapabilities(manifest *integrationv1.ProviderManifest) []integration
 	})
 }
 
+// WarehouseFeedAlone says whether the Provider offers a Warehouse feed and nothing else, so that whoever connects an
+// account of it wants a feed.
+func WarehouseFeedAlone(manifest *integrationv1.ProviderManifest) bool {
+	return slices.Equal(manifest.GetCapabilities(), []integrationv1.Capability{integrationv1.Capability_CAPABILITY_WAREHOUSE_FEED}) &&
+		manifest.GetDataSource() == nil && manifest.GetAdAudiences() == nil
+}
+
 // sendingChannels are the Channels the use schemas are for, in the Channels' order: what the
 // Provider can send, whether or not any sender of it exists yet.
 func sendingChannels(uses map[Capability]string) []channels.Channel {
@@ -657,6 +664,7 @@ func readManifest(manifest *integrationv1.ProviderManifest) manifestReading {
 		VersionsRead:        manifest.GetSettingsVersionsRead(),
 		DeliveryCallbacks:   slices.Contains(capabilitiesOf(manifest), integrationv1.Capability_CAPABILITY_DELIVERY_CALLBACK),
 		AccountCapabilities: AccountCapabilities(manifest),
+		WarehouseFeedAlone:  WarehouseFeedAlone(manifest),
 		// WhatsApp alone has such callbacks: a number takes an address of its own for its messages only.
 		SenderCallbacksByAccount: offersWhatsApp(manifest) && slices.Contains(manifest.GetCapabilities(), integrationv1.Capability_CAPABILITY_DELIVERY_CALLBACK),
 		DisplayName:              manifest.GetDisplayName(),

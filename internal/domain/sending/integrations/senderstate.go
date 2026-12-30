@@ -43,8 +43,8 @@ func readsSenders(channel channels.Channel) bool {
 // CheckConnection is the check of the Connection id with what its Provider says of each sender
 // read on its own (connections.Module.Check, ADR 0403). The readings and the refusals are stored as
 // the periodic read stores them.
-func (m *Module) CheckConnection(ctx context.Context, s *ent.Scoped, id int64) (connections.CheckReport, error) {
-	report, err := m.connections.Check(ctx, s, id)
+func (m *Module) CheckConnection(ctx context.Context, s *ent.Scoped, id int64, feed connections.FeedWanted) (connections.CheckReport, error) {
+	report, err := m.connections.Check(ctx, s, id, feed)
 	if err != nil {
 		return report, err
 	}

@@ -163,6 +163,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 	"github.com/getsphericon/sphericon/internal/usecase/brandkitsaving"
 	"github.com/getsphericon/sphericon/internal/usecase/connectioncallback"
+	"github.com/getsphericon/sphericon/internal/usecase/connectionchecking"
 	"github.com/getsphericon/sphericon/internal/usecase/consentview"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/contactmemberships"
@@ -1729,6 +1730,9 @@ var usecasePackage = do.Package(
 	do.Lazy(func(i do.Injector) (*deliverabilitywarning.UseCase, error) {
 		return deliverabilitywarning.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*reputation.Module](i), do.MustInvoke[*workspaces.Module](i)), nil
 	}),
+	do.Lazy(func(i do.Injector) (*connectionchecking.UseCase, error) {
+		return connectionchecking.New(do.MustInvoke[*integrations.Module](i), do.MustInvoke[*warehousefeeds.Module](i)), nil
+	}),
 	do.Lazy(func(i do.Injector) (*datasources.UseCase, error) {
 		return datasources.New(do.MustInvoke[*providercatalog.Module](i), do.MustInvoke[*eventsources.Module](i), do.MustInvoke[*connections.Module](i), do.MustInvoke[*warehousefeeds.Module](i)), nil
 	}),
@@ -1966,6 +1970,7 @@ func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 		SegmentUses:          do.MustInvoke[*segmentuses.UseCase](i),
 		AdAudiences:          do.MustInvoke[*adaudiences.Module](i),
 		WarehouseFeeds:       do.MustInvoke[*warehousefeeds.Module](i),
+		ConnectionChecking:   do.MustInvoke[*connectionchecking.UseCase](i),
 		Topics:               do.MustInvoke[*topics.Module](i),
 		WorkspaceResults:     do.MustInvoke[*workspaceresults.Module](i),
 		TopicArchiving:       do.MustInvoke[*topicarchiving.UseCase](i),

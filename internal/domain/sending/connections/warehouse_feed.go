@@ -11,6 +11,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/accountcheck"
 	"github.com/getsphericon/sphericon/internal/vocabulary/syncrun"
 	"github.com/getsphericon/sphericon/internal/vocabulary/warehousefeedstate"
 )
@@ -28,12 +29,29 @@ func (m *Module) WarehouseFeedName(ctx context.Context, s *ent.Scoped, connectio
 	return "sphericon-" + hex.EncodeToString(sum[:16]), nil
 }
 
-// checkedFeed is the feed a check of the Connection asks about, empty for a Provider that takes none.
-func (m *Module) checkedFeed(ctx context.Context, s *ent.Scoped, connectionID int64, capabilities []integrationv1.Capability) (string, error) {
-	if !slices.Contains(capabilities, integrationv1.Capability_CAPABILITY_WAREHOUSE_FEED) {
+// FeedWanted is whether a Connection has a Warehouse feed, a paused one too, or is about to get one. The feeds are
+// kept above this module, so whoever asks for a check says it (usecase/connectionchecking).
+type FeedWanted bool
+
+// checkedFeed is the feed a check of the Connection asks about, empty to leave it out (accountcheck.AsksOfFeed).
+func (m *Module) checkedFeed(ctx context.Context, s *ent.Scoped, connectionID int64, use accountcheck.FeedUse) (string, error) {
+	if !accountcheck.AsksOfFeed(use) {
 		return "", nil
 	}
 	return m.WarehouseFeedName(ctx, s, connectionID)
+}
+
+func takesFeed(capabilities []integrationv1.Capability) bool {
+	return slices.Contains(capabilities, integrationv1.Capability_CAPABILITY_WAREHOUSE_FEED)
+}
+
+// reportedCapabilities are those a check answers for: a feed it did not ask about is left out, and not told as
+// unknown.
+func reportedCapabilities(capabilities []integrationv1.Capability, feed string) []integrationv1.Capability {
+	if feed != "" {
+		return capabilities
+	}
+	return lo.Without(capabilities, integrationv1.Capability_CAPABILITY_WAREHOUSE_FEED)
 }
 
 // foreignTables are those a check named, less any name that is no table of a feed: nothing else an adapter

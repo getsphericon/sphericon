@@ -51,8 +51,8 @@ func (d *feedDriver) rowsByID(name string) map[int64]map[string]any {
 
 // recordEveryAction stores an Event of each System event with every property the contract declares for it, and
 // answers what the view of its action shows of it: the Event's id and a column for each property. The typed
-// columns, which these Events name nothing in, are left out, and so is the mark of a machine in a view of
-// opens or clicks.
+// columns, which these Events name nothing in, are left out, and so are the mark of a captured message, whose Events
+// no feed has, and that of a machine in a view of opens or clicks.
 func (d *feedDriver) recordEveryAction() map[string]map[string]any {
 	d.t.Helper()
 	want := map[string]map[string]any{}
@@ -65,7 +65,7 @@ func (d *feedDriver) recordEveryAction() map[string]map[string]any {
 				columns[lo.SnakeCase(property.Key)] = read
 			}
 		}
-		columns = lo.OmitByKeys(columns, []string{"broadcast_id", "automation_id", "channel"})
+		columns = lo.OmitByKeys(columns, []string{"broadcast_id", "automation_id", "channel", events.CapturedProperty})
 		if events.IsEngagement(action) {
 			delete(columns, events.MachineProperty)
 		}
@@ -93,6 +93,9 @@ func TestSiteWarehouseFeedHasAViewForEverySystemEvent(t *testing.T) {
 
 	assert.Equal(t, want, d.shown(want))
 	require.Contains(t, want[systemevent.MessageClicked], "sending_domain")
+	for _, action := range systemevent.Actions {
+		assert.NotContains(t, d.rowsByID(viewName(action))[want[action]["id"].(int64)], events.CapturedProperty, action)
+	}
 }
 
 func TestSiteWarehouseFeedSendsNoAddressOrPhoneOfASystemEvent(t *testing.T) {

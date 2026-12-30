@@ -479,9 +479,7 @@ test("says on the page all that a check found, a sender's limits beside its issu
   )
   const access = screen.getByRole('region', { name: 'Access' })
   await expect.element(access.getByText(/remove the ones you do not use/)).toBeVisible()
-  await expect
-    .element(access.getByText('Ask the provider administrator to grant the required permission.'))
-    .toBeVisible()
+  await expect.element(access.getByText(/grant the required permission/)).toBeVisible()
   await expect.element(access.getByText('Customers')).toBeVisible()
   await expect.element(access.getByText('14 messages a second')).toBeVisible()
   await expect

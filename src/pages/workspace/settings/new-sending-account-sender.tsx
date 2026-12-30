@@ -110,7 +110,7 @@ function NewSender({
       <Stack align="start">
         {canManage && takenByCheck && report ? (
           <DataList aria-live="polite">
-            <ConnectionCheckReport report={report} source={provider?.dataSource} />
+            <ConnectionCheckReport report={report} provider={provider} />
           </DataList>
         ) : (
           <Alert>

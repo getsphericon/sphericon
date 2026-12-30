@@ -36572,6 +36572,10 @@
             "$ref": "#/components/schemas/ConnectionCheckIssue",
             "description": "Absent when the check found nothing in the account's way."
           },
+          "setting": {
+            "type": "string",
+            "description": "The property of the account schema that is wrong; only beside `setupRequired`, when known."
+          },
           "permissions": {
             "type": "array",
             "items": {
@@ -36582,7 +36586,8 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ConnectionFeatureCheck"
-            }
+            },
+            "description": "`warehouseFeed` is absent for an account with other uses and no feed turned on."
           },
           "importStreams": {
             "type": "array",
@@ -36828,6 +36833,17 @@
           "issue": {
             "$ref": "#/components/schemas/ConnectionCheckIssue",
             "description": "Absent when the check found nothing in the feature's way."
+          },
+          "setting": {
+            "type": "string",
+            "description": "The property of the account schema that is wrong; only beside `setupRequired`, when known."
+          },
+          "missingRights": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The rights the account lacks, as the service names them, such as `CREATE VIEW`; only beside `permissionDenied`, when known."
           },
           "hookState": {
             "$ref": "#/components/schemas/ConnectionHookState",
@@ -68305,7 +68321,7 @@
       "SiteWarehouseFeedLoadState": {
         "type": "string",
         "enum": ["first", "following", "again"],
-        "description": "How far a table has come: `first` until the whole history is in it, then `following`. `again` while the whole history is loaded into a new table beside it, which takes its place once it is full."
+        "description": "How far a table has come: `first` until the whole history is in it, then `following`. `again` while the whole history is loaded into a new table beside it, which takes its place once it is full. One that was dropped is absent until then."
       },
       "SiteWarehouseFeedSettings": {
         "type": "object",
@@ -68332,8 +68348,8 @@
       },
       "SiteWarehouseFeedStartOverReason": {
         "type": "string",
-        "enum": ["stood_still", "database_moved", "by_hand"],
-        "description": "Why a table is loaded anew: it stood still for longer than deletions are remembered, the Instance's own database was moved to another server or restored from a backup, or a Member asked for it."
+        "enum": ["stood_still", "database_moved", "table_missing", "by_hand"],
+        "description": "Why a table is loaded anew: it stood still for longer than deletions are remembered, the Instance's own database was moved to another server or restored from a backup, the table was dropped from the customer's database, or a Member asked for it."
       },
       "SiteWarehouseFeedState": {
         "type": "string",

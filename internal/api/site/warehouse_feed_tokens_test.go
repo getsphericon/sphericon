@@ -81,9 +81,8 @@ func (k *keyedWarehouse) SwapWarehouseTable(ctx context.Context, target *v1.Ware
 	return k.warehouse.SwapWarehouseTable(ctx, known)
 }
 
-// startedByKeys is a feed whose first load is over and whose account has keys of its own, with their service. The
-// next load of the Events is due, and the token it goes with was ended at the service.
-func startedByKeys(t *testing.T) (*feedDriver, *keyedWarehouse, siteapi.EntityID) {
+// connectedByKeys is a Connection without a feed whose account has keys of its own, with their service.
+func connectedByKeys(t *testing.T) (*feedDriver, *keyedWarehouse, siteapi.EntityID) {
 	t.Helper()
 	keyed := &keyedWarehouse{keyedFeed: keyedFeed{&integrationstest.KeyedFeed{}}}
 	d := feedDriverOver(t, func(w *warehouse) integrations.Provider {
@@ -96,7 +95,15 @@ func startedByKeys(t *testing.T) (*feedDriver, *keyedWarehouse, siteapi.EntityID
 		Authorization: siteapi.ConnectionSettings{"clientId": integrationstest.KeyedFeedClientID, "clientSecret": integrationstest.KeyedFeedClientSecret},
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: d.initech})
 	require.NoError(t, err)
-	_, err = turnOnFeed(t, d.owner, d.initech, account.ID)
+	return d, keyed, account.ID
+}
+
+// startedByKeys is a feed whose first load is over and whose account has keys of its own, with their service. The
+// next load of the Events is due, and the token it goes with was ended at the service.
+func startedByKeys(t *testing.T) (*feedDriver, *keyedWarehouse, siteapi.EntityID) {
+	t.Helper()
+	d, keyed, connection := connectedByKeys(t)
+	_, err := turnOnFeed(t, d.owner, d.initech, connection)
 	require.NoError(t, err)
 	d.work()
 	d.assertInStep()
@@ -104,7 +111,7 @@ func startedByKeys(t *testing.T) (*feedDriver, *keyedWarehouse, siteapi.EntityID
 	d.settle()
 	d.clock.Advance(feedInterval)
 	keyed.EndTokens()
-	return d, keyed, account.ID
+	return d, keyed, connection
 }
 
 func TestSiteWarehouseFeedLoadsWithAnotherTokenOnceItsOwnWasEnded(t *testing.T) {

@@ -36,6 +36,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingrules"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
+	"github.com/getsphericon/sphericon/internal/usecase/connectionchecking"
 	"github.com/getsphericon/sphericon/internal/usecase/consentview"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/customfieldretyping"
@@ -58,8 +59,10 @@ import (
 type Shared struct {
 	EventDeliveries *businesseventdeliveries.Module
 	Connections     *connections.Module
-	ProviderCatalog *providercatalog.Module
-	AppURL          origin.Origin
+	// ConnectionChecking checks a Connection and what it is used for (a use case, ADR 0102).
+	ConnectionChecking *connectionchecking.UseCase
+	ProviderCatalog    *providercatalog.Module
+	AppURL             origin.Origin
 	// IngestURL is the origin of the addresses given to providers, stores and data platforms.
 	IngestURL origin.Origin
 

@@ -435,7 +435,12 @@ model ConnectionCheck {
   /** Absent when the check found nothing in the account's way. */
   issue?: ConnectionCheckIssue;
 
+  /** The property of the account schema that is wrong; only beside `setupRequired`, when known. */
+  setting?: string;
+
   permissions: ConnectionPermissionCheck[];
+
+  /** `warehouseFeed` is absent for an account with other uses and no feed turned on. */
   features: ConnectionFeatureCheck[];
 
   /** What the check found wrong with a setting, by code and property. */
@@ -478,6 +483,12 @@ model ConnectionFeatureCheck {
 
   /** Absent when the check found nothing in the feature's way. */
   issue?: ConnectionCheckIssue;
+
+  /** The property of the account schema that is wrong; only beside `setupRequired`, when known. */
+  setting?: string;
+
+  /** The rights the account lacks, as the service names them, such as `CREATE VIEW`; only beside `permissionDenied`, when known. */
+  missingRights?: string[];
 
   /** Present for delivery callbacks only. */
   hookState?: ConnectionHookState;

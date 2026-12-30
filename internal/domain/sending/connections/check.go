@@ -6,6 +6,7 @@ import (
 	"slices"
 
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/integration"
@@ -57,9 +58,11 @@ type CheckWarning struct {
 }
 
 type CheckReport struct {
-	Warnings           []CheckWarning
-	Access             CheckState
-	Issue              CheckIssue
+	Warnings []CheckWarning
+	Access   CheckState
+	Issue    CheckIssue
+	// Setting is the property of the account's schema that Issue is about, "" when none is known.
+	Setting            string
 	Permissions        []PermissionCheck
 	Features           []FeatureCheck
 	AccountBalance     *AccountBalance
@@ -68,6 +71,9 @@ type CheckReport struct {
 	// Senders are what the Provider says of each sender it is asked about on its own (ADR 0403),
 	// which the Integrations module reads.
 	Senders []SenderCheck
+
+	// schema is the account's, which titles a setting; nil for an account without settings.
+	schema *providercatalog.Schema
 }
 
 // SenderCheck is what a check found of one sender of the account: whether it can send, and the
@@ -104,22 +110,23 @@ type AccountBalance struct {
 	Currency string
 }
 
-// Check inspects authorization without sending or changing activation state.
-func (m *Module) Check(ctx context.Context, s *ent.Scoped, id int64) (CheckReport, error) {
+// Check inspects authorization without sending or changing activation state. A Warehouse feed of the Connection is
+// in the report when it is wanted, and of a Provider that offers nothing else.
+func (m *Module) Check(ctx context.Context, s *ent.Scoped, id int64, feed FeedWanted) (CheckReport, error) {
 	row, err := readConnection(ctx, s, id, bindingFields)
 	if err != nil {
 		return CheckReport{}, err
 	}
-	report, err := m.checkProvider(ctx, s, row)
+	report, err := m.checkProvider(ctx, s, row, feed)
 	if err != nil || report.Issue == "" && report.Access == CheckAvailable {
 		return report, err
 	}
 	return report, m.recordConnectionSetupIssue(ctx, s, id, "check", report.Issue)
 }
 
-func (m *Module) checkProvider(ctx context.Context, s *ent.Scoped, row *ent.Connection) (CheckReport, error) {
+func (m *Module) checkProvider(ctx context.Context, s *ent.Scoped, row *ent.Connection, wanted FeedWanted) (CheckReport, error) {
 	if row.ExternalAccount != nil {
-		return m.checkOAuth(ctx, s, row.ID)
+		return m.checkOAuth(ctx, s, row.ID, wanted)
 	}
 	auth, err := m.openAccount(ctx, row)
 	if err != nil {
@@ -128,19 +135,21 @@ func (m *Module) checkProvider(ctx context.Context, s *ent.Scoped, row *ent.Conn
 	if err := auth.Setup.RequireAccountCheck(); err != nil {
 		return CheckReport{}, err
 	}
-	if auth.Setup.Keyed {
-		return m.checkKeyed(ctx, s, auth)
-	}
-	if auth.Setup.ConnectsAccount {
-		feed, err := m.checkedFeed(ctx, s, row.ID, auth.Setup.AccountCapabilities)
+	if auth.Setup.ConnectsAccount || auth.Setup.Keyed {
+		feed, err := m.checkedFeed(ctx, s, row.ID, accountcheck.FeedUse{
+			Taken: takesFeed(auth.Setup.AccountCapabilities), Alone: auth.Setup.WarehouseFeedAlone, Wanted: bool(wanted),
+		})
 		if err != nil {
 			return CheckReport{}, err
+		}
+		if auth.Setup.Keyed {
+			return m.checkKeyed(ctx, s, auth, feed)
 		}
 		report := m.checkBinding(ctx, AccountBinding{
 			ProviderID: auth.Provider, Version: auth.Version, AccountID: row.ProviderAccountID,
 			Credentials: auth.SendCredentials(), warehouseFeed: feed,
 		})
-		result := checkReport(report, auth.Setup.AccountCapabilities, false)
+		result := checkReport(report, auth.Setup.Account, reportedCapabilities(auth.Setup.AccountCapabilities, feed), false)
 		addResourceChecks(&result, report, auth.Setup.DataSource)
 		return result, nil
 	}
@@ -158,7 +167,8 @@ func (m *Module) checkAccount(ctx context.Context, account OpenedAccount, hook s
 	raw := m.catalog.CheckAccount(ctx, account.Setup, providercatalog.CheckAccountInput{
 		Version: account.Version, Credentials: account.SendCredentials(), OAuth: account.oauth, AccountID: account.AccountID, ExpectedHookURL: hook,
 	})
-	return raw, checkReport(raw, account.Setup.AccountCapabilities, len(account.CallbackCredentials()) != 0)
+	capabilities := reportedCapabilities(account.Setup.AccountCapabilities, "")
+	return raw, checkReport(raw, account.Setup.Account, capabilities, len(account.CallbackCredentials()) != 0)
 }
 
 // SenderWarnings asks the Provider of the account about the settings of a sender that uses it, and
@@ -168,7 +178,7 @@ func (m *Module) SenderWarnings(ctx context.Context, auth OpenedAccount, use map
 	report := m.catalog.CheckAccount(ctx, auth.Setup, providercatalog.CheckAccountInput{
 		Version: auth.Version, Credentials: auth.SendCredentials(), AccountID: auth.AccountID, UseSettings: use,
 	})
-	return checkReport(report, nil, false).Warnings
+	return checkReport(report, nil, nil, false).Warnings
 }
 
 // expectedHookURL is the URL the account's callbacks should reach when the account has one enabled
@@ -181,8 +191,13 @@ func (m *Module) expectedHookURL(ctx context.Context, s *ent.Scoped, id int64) (
 	return paths.HookEndpoint.Link(rows[0].IngestKey).On(m.ingestURL), nil
 }
 
-func checkReport(report *integrationv1.CheckConnectionResponse, capabilities []integrationv1.Capability, callbackConfigured bool) CheckReport {
-	result := CheckReport{Access: checkState(report.GetAccess()), Issue: checkIssue(report.GetIssue())}
+// checkReport is the report in the app's words. schema is that of the account's settings, nil for none.
+func checkReport(
+	report *integrationv1.CheckConnectionResponse, schema *providercatalog.Schema, capabilities []integrationv1.Capability, callbackConfigured bool,
+) CheckReport {
+	result := CheckReport{
+		Access: checkState(report.GetAccess()), Issue: checkIssue(report.GetIssue()), Setting: wrongSetting(report.GetIssue(), schema), schema: schema,
+	}
 	for _, permission := range report.GetPermissions() {
 		if permission.GetPermission() == integrationv1.Permission_PERMISSION_ACCOUNT_BALANCE_READ {
 			result.Permissions = append(result.Permissions, PermissionCheck{
@@ -196,7 +211,11 @@ func checkReport(report *integrationv1.CheckConnectionResponse, capabilities []i
 			Capability:    providercatalog.CapabilityName(feature.GetCapability()),
 			Availability:  checkState(feature.GetAvailability()),
 			Issue:         checkIssue(feature.GetIssue()),
+			Setting:       wrongSetting(feature.GetIssue(), schema),
 			ForeignTables: foreignTables(feature),
+		}
+		if status.Issue == IssuePermissionDenied {
+			status.MissingRights = accountcheck.RightNames(feature.GetMissingRights())
 		}
 		switch feature.GetHookState() {
 		case integrationv1.HookState_HOOK_STATE_VERIFIED:
@@ -211,7 +230,8 @@ func checkReport(report *integrationv1.CheckConnectionResponse, capabilities []i
 	for _, capability := range capabilities {
 		names = append(names, providercatalog.CapabilityName(capability))
 	}
-	result.Features = accountcheck.Features(result.Access, result.Issue, names, reported, providercatalog.CapabilityDeliveryCallbacks, callbackConfigured)
+	account := accountcheck.Account{Access: result.Access, Issue: result.Issue, Setting: result.Setting}
+	result.Features = accountcheck.Features(account, names, reported, providercatalog.CapabilityDeliveryCallbacks, callbackConfigured)
 
 	for _, warning := range report.GetWarnings() {
 		if warning.GetCode() == integrationv1.CheckWarningCode_CHECK_WARNING_CODE_SETTING_NOT_FOUND && warning.GetProperty() != "" {
@@ -228,26 +248,52 @@ func checkReport(report *integrationv1.CheckConnectionResponse, capabilities []i
 // RequireCapability refuses a known denial. An inconclusive read-only probe leaves activation
 // available because Providers may lack a read-only operation for a permission they grant.
 func (r CheckReport) RequireCapability(capability providercatalog.Capability, field string) error {
-	for _, feature := range r.Features {
+	for i := range r.Features {
+		feature := &r.Features[i]
 		if feature.Capability != capability {
 			continue
 		}
 		if feature.Availability != CheckUnavailable {
 			return nil
 		}
-		return validation.RefuseField(field, "connections: account capability unavailable", issueKey(feature.Issue))
+		return r.refuseFeature(feature, field)
 	}
 	return validation.RefuseField(field, "connections: provider does not offer the capability", i18n.ErrorsProviderSetupUnsupported)
 }
 
 // RequireVerifiedCapability also refuses an inconclusive probe, with ErrVerificationUnavailable.
 func (r CheckReport) RequireVerifiedCapability(capability providercatalog.Capability, field string) error {
-	for _, feature := range r.Features {
-		if feature.Capability == capability && feature.Availability == CheckUnknown {
+	for i := range r.Features {
+		if feature := &r.Features[i]; feature.Capability == capability && feature.Availability == CheckUnknown {
 			return ErrVerificationUnavailable
 		}
 	}
 	return r.RequireCapability(capability, field)
+}
+
+// refuseFeature says why the feature is unavailable, by the names the check gave.
+func (r CheckReport) refuseFeature(feature *FeatureCheck, field string) error {
+	const text = "connections: account capability unavailable"
+	switch {
+	case feature.Setting != "":
+		return validation.RefuseField(field, text, i18n.ErrorsConnectionSettingWrong).Args(map[string]any{"Field": r.schema.TitleOf(feature.Setting)})
+	case len(feature.MissingRights) != 0:
+		rights := lo.Map(feature.MissingRights, func(name string, _ int) i18n.Text { return i18n.Raw(name) })
+		return validation.RefuseField(field, text, i18n.ErrorsConnectionMissingRights).Args(map[string]any{"Rights": i18n.List(rights...)})
+	}
+	return validation.RefuseField(field, text, issueKey(feature.Issue))
+}
+
+// wrongSetting is the setting an adapter names beside a setup that is not right, or "" for a name that is no
+// property of the account's schema: nothing else an adapter writes there is shown.
+func wrongSetting(issue *integrationv1.Issue, schema *providercatalog.Schema) string {
+	if schema == nil || checkIssue(issue) != IssueSetupRequired {
+		return ""
+	}
+	if _, declared := schema.Properties[issue.GetSetting()]; !declared {
+		return ""
+	}
+	return issue.GetSetting()
 }
 
 // issueKey words the issue of a check for a Member.
@@ -259,7 +305,9 @@ func issueKey(issue CheckIssue) i18n.ID {
 		return i18n.ErrorsConnectionCapabilitySetup
 	case IssueRequestRefused:
 		return i18n.ErrorsConnectionRequestRefused
-	case "", IssuePermissionDenied, IssueTemporarilyUnavailable, IssueUnsupported:
+	case IssueUnsupported:
+		return i18n.ErrorsConnectionAccountUnsupported
+	case "", IssuePermissionDenied, IssueTemporarilyUnavailable:
 	}
 	return i18n.ErrorsConnectionCapabilityPermission
 }
@@ -300,7 +348,7 @@ func checkIssue(issue *integrationv1.Issue) CheckIssue {
 	return IssueTemporarilyUnavailable
 }
 
-func (m *Module) checkOAuth(ctx context.Context, s *ent.Scoped, id int64) (CheckReport, error) {
+func (m *Module) checkOAuth(ctx context.Context, s *ent.Scoped, id int64, wanted FeedWanted) (CheckReport, error) {
 	row, auth, err := m.currentOAuth(ctx, s, id, false)
 	if errors.Is(err, errOAuthRequired) {
 		return CheckReport{Access: CheckUnavailable, Issue: IssueInvalidCredentials}, nil
@@ -324,7 +372,10 @@ func (m *Module) checkOAuth(ctx context.Context, s *ent.Scoped, id int64) (Check
 		report := CheckReport{Access: CheckUnknown, Issue: IssueTemporarilyUnavailable}
 		return report, ctx.Err()
 	}
-	feed, err := m.checkedFeed(ctx, s, id, providercatalog.AccountCapabilities(config.Manifest))
+	feed, err := m.checkedFeed(ctx, s, id, accountcheck.FeedUse{
+		Taken: takesFeed(providercatalog.AccountCapabilities(config.Manifest)), Alone: providercatalog.WarehouseFeedAlone(config.Manifest),
+		Wanted: bool(wanted),
+	})
 	if err != nil {
 		return CheckReport{}, err
 	}
@@ -338,7 +389,7 @@ func (m *Module) checkOAuthAuthorization(ctx context.Context, row *ent.Connectio
 		OAuth:         &integrationv1.OAuthConnection{Account: *row.ExternalAccount, AccessToken: auth.AccessToken, Settings: auth.Settings},
 		warehouseFeed: feed,
 	})
-	result := checkReport(report, providercatalog.AccountCapabilities(manifest), false)
+	result := checkReport(report, config.AccountSchema(), reportedCapabilities(providercatalog.AccountCapabilities(manifest), feed), false)
 	addResourceChecks(&result, report, manifest.GetDataSource())
 	if result.Access != CheckAvailable {
 		return result

@@ -15428,11 +15428,14 @@ func (s *ConnectionAccountBalance) SetCurrency(val string) {
 type ConnectionCheck struct {
 	Access ConnectionCheckState `json:"access"`
 	// Absent when the check found nothing in the account's way.
-	Issue              OptConnectionCheckIssue     `json:"issue"`
-	Permissions        []ConnectionPermissionCheck `json:"permissions"`
-	Features           []ConnectionFeatureCheck    `json:"features"`
-	ImportStreams      []ConnectionResourceAccess  `json:"importStreams"`
-	SubscriptionTopics []ConnectionResourceAccess  `json:"subscriptionTopics"`
+	Issue OptConnectionCheckIssue `json:"issue"`
+	// The property of the account schema that is wrong; only beside `setupRequired`, when known.
+	Setting     OptString                   `json:"setting"`
+	Permissions []ConnectionPermissionCheck `json:"permissions"`
+	// `warehouseFeed` is absent for an account with other uses and no feed turned on.
+	Features           []ConnectionFeatureCheck   `json:"features"`
+	ImportStreams      []ConnectionResourceAccess `json:"importStreams"`
+	SubscriptionTopics []ConnectionResourceAccess `json:"subscriptionTopics"`
 	// What the check found wrong with a setting, by code and property.
 	Warnings       []SenderWarning             `json:"warnings"`
 	AccountBalance OptConnectionAccountBalance `json:"accountBalance"`
@@ -15450,6 +15453,11 @@ func (s *ConnectionCheck) GetAccess() ConnectionCheckState {
 // GetIssue returns the value of Issue.
 func (s *ConnectionCheck) GetIssue() OptConnectionCheckIssue {
 	return s.Issue
+}
+
+// GetSetting returns the value of Setting.
+func (s *ConnectionCheck) GetSetting() OptString {
+	return s.Setting
 }
 
 // GetPermissions returns the value of Permissions.
@@ -15495,6 +15503,11 @@ func (s *ConnectionCheck) SetAccess(val ConnectionCheckState) {
 // SetIssue sets the value of Issue.
 func (s *ConnectionCheck) SetIssue(val OptConnectionCheckIssue) {
 	s.Issue = val
+}
+
+// SetSetting sets the value of Setting.
+func (s *ConnectionCheck) SetSetting(val OptString) {
+	s.Setting = val
 }
 
 // SetPermissions sets the value of Permissions.
@@ -15983,6 +15996,11 @@ type ConnectionFeatureCheck struct {
 	Availability ConnectionCheckState `json:"availability"`
 	// Absent when the check found nothing in the feature's way.
 	Issue OptConnectionCheckIssue `json:"issue"`
+	// The property of the account schema that is wrong; only beside `setupRequired`, when known.
+	Setting OptString `json:"setting"`
+	// The rights the account lacks, as the service names them, such as `CREATE VIEW`; only beside
+	// `permissionDenied`, when known.
+	MissingRights []string `json:"missingRights"`
 	// Present for delivery callbacks only.
 	HookState OptConnectionHookState `json:"hookState"`
 	// The tables of a Warehouse feed whose names are taken in the database by tables the feed did not
@@ -16003,6 +16021,16 @@ func (s *ConnectionFeatureCheck) GetAvailability() ConnectionCheckState {
 // GetIssue returns the value of Issue.
 func (s *ConnectionFeatureCheck) GetIssue() OptConnectionCheckIssue {
 	return s.Issue
+}
+
+// GetSetting returns the value of Setting.
+func (s *ConnectionFeatureCheck) GetSetting() OptString {
+	return s.Setting
+}
+
+// GetMissingRights returns the value of MissingRights.
+func (s *ConnectionFeatureCheck) GetMissingRights() []string {
+	return s.MissingRights
 }
 
 // GetHookState returns the value of HookState.
@@ -16028,6 +16056,16 @@ func (s *ConnectionFeatureCheck) SetAvailability(val ConnectionCheckState) {
 // SetIssue sets the value of Issue.
 func (s *ConnectionFeatureCheck) SetIssue(val OptConnectionCheckIssue) {
 	s.Issue = val
+}
+
+// SetSetting sets the value of Setting.
+func (s *ConnectionFeatureCheck) SetSetting(val OptString) {
+	s.Setting = val
+}
+
+// SetMissingRights sets the value of MissingRights.
+func (s *ConnectionFeatureCheck) SetMissingRights(val []string) {
+	s.MissingRights = val
 }
 
 // SetHookState sets the value of HookState.
@@ -110511,7 +110549,8 @@ func (s *SiteWarehouseFeedInterval) UnmarshalText(data []byte) error {
 }
 
 // How far a table has come: `first` until the whole history is in it, then `following`. `again` while
-// the whole history is loaded into a new table beside it, which takes its place once it is full.
+// the whole history is loaded into a new table beside it, which takes its place once it is full. One
+// that was dropped is absent until then.
 // Ref: #/components/schemas/SiteWarehouseFeedLoadState
 type SiteWarehouseFeedLoadState string
 
@@ -110612,13 +110651,15 @@ func (s *SiteWarehouseFeedSettings) SetTables(val []SiteWarehouseFeedTable) {
 }
 
 // Why a table is loaded anew: it stood still for longer than deletions are remembered, the Instance's
-// own database was moved to another server or restored from a backup, or a Member asked for it.
+// own database was moved to another server or restored from a backup, the table was dropped from the
+// customer's database, or a Member asked for it.
 // Ref: #/components/schemas/SiteWarehouseFeedStartOverReason
 type SiteWarehouseFeedStartOverReason string
 
 const (
 	SiteWarehouseFeedStartOverReasonStoodStill    SiteWarehouseFeedStartOverReason = "stood_still"
 	SiteWarehouseFeedStartOverReasonDatabaseMoved SiteWarehouseFeedStartOverReason = "database_moved"
+	SiteWarehouseFeedStartOverReasonTableMissing  SiteWarehouseFeedStartOverReason = "table_missing"
 	SiteWarehouseFeedStartOverReasonByHand        SiteWarehouseFeedStartOverReason = "by_hand"
 )
 
@@ -110627,6 +110668,7 @@ func (SiteWarehouseFeedStartOverReason) AllValues() []SiteWarehouseFeedStartOver
 	return []SiteWarehouseFeedStartOverReason{
 		SiteWarehouseFeedStartOverReasonStoodStill,
 		SiteWarehouseFeedStartOverReasonDatabaseMoved,
+		SiteWarehouseFeedStartOverReasonTableMissing,
 		SiteWarehouseFeedStartOverReasonByHand,
 	}
 }
@@ -110637,6 +110679,8 @@ func (s SiteWarehouseFeedStartOverReason) MarshalText() ([]byte, error) {
 	case SiteWarehouseFeedStartOverReasonStoodStill:
 		return []byte(s), nil
 	case SiteWarehouseFeedStartOverReasonDatabaseMoved:
+		return []byte(s), nil
+	case SiteWarehouseFeedStartOverReasonTableMissing:
 		return []byte(s), nil
 	case SiteWarehouseFeedStartOverReasonByHand:
 		return []byte(s), nil
@@ -110653,6 +110697,9 @@ func (s *SiteWarehouseFeedStartOverReason) UnmarshalText(data []byte) error {
 		return nil
 	case SiteWarehouseFeedStartOverReasonDatabaseMoved:
 		*s = SiteWarehouseFeedStartOverReasonDatabaseMoved
+		return nil
+	case SiteWarehouseFeedStartOverReasonTableMissing:
+		*s = SiteWarehouseFeedStartOverReasonTableMissing
 		return nil
 	case SiteWarehouseFeedStartOverReasonByHand:
 		*s = SiteWarehouseFeedStartOverReasonByHand

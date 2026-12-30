@@ -48,3 +48,33 @@ func Reason(at Position, log Log) (warehousefeedstate.StartOverReason, bool) {
 	}
 	return "", false
 }
+
+// Told is the reason a table is loaded anew for once another one comes, standing being the one it has, nil for
+// none. That the table is missing stays true until the new one is in its place, whoever starts the load again, and
+// a reader has to know that there is nothing to read.
+func Told(standing *warehousefeedstate.StartOverReason, next warehousefeedstate.StartOverReason) warehousefeedstate.StartOverReason {
+	if standing != nil && *standing == warehousefeedstate.TableMissing {
+		return *standing
+	}
+	return next
+}
+
+// Dropped is a table that a load did not find in the customer's database.
+type Dropped struct {
+	// Following says that it held the whole history once.
+	Following bool
+	// Asked says that a Member asked for a load while the one that missed it ran.
+	Asked bool
+	// LastLoadedAt is the moment up to which it last had all there was, nil for none, and RemovalsReadAt when the
+	// removals were last read. The swap of a load anew moves only the second.
+	LastLoadedAt   *time.Time
+	RemovalsReadAt time.Time
+}
+
+// AtOnce says whether the table is loaded anew without a pause. One that was dropped before it caught up, as right
+// after a load anew, waits for the interval: whatever drops it each time would have the whole history sent without
+// an end. A Member who asks for a load does not wait.
+func AtOnce(table Dropped) bool {
+	caughtUp := table.LastLoadedAt != nil && !table.LastLoadedAt.Before(table.RemovalsReadAt)
+	return table.Asked || !table.Following || caughtUp
+}

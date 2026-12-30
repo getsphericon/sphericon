@@ -134,11 +134,13 @@ const (
 	// DatabaseMoved is an Instance whose own database was restored: in another PostgreSQL cluster, or from a
 	// backup of an earlier point.
 	DatabaseMoved StartOverReason = "database_moved"
+	// TableMissing is a table that the customer dropped from their database.
+	TableMissing StartOverReason = "table_missing"
 	// ByHand is a Member who asked for it.
 	ByHand StartOverReason = "by_hand"
 )
 
-var startOverReasons = closedset.Order[StartOverReason]{StoodStill: 0, DatabaseMoved: 1, ByHand: 2}
+var startOverReasons = closedset.Order[StartOverReason]{StoodStill: 0, DatabaseMoved: 1, TableMissing: 2, ByHand: 3}
 
 // Values is every StartOverReason, as an ent enum column takes them.
 func (StartOverReason) Values() []string { return startOverReasons.Values() }

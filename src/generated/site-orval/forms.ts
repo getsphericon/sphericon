@@ -4081,6 +4081,8 @@ export const ConnectionFeatureCheck = zod.object({
   "capability": ProviderCapability,
   "availability": ConnectionCheckState,
   "issue": ConnectionCheckIssue.exactOptional().describe('Absent when the check found nothing in the feature\'s way.'),
+  "setting": zod.string().exactOptional().describe('The property of the account schema that is wrong; only beside `setupRequired`, when known.'),
+  "missingRights": zod.array(zod.string()).exactOptional().describe('The rights the account lacks, as the service names them, such as `CREATE VIEW`; only beside `permissionDenied`, when known.'),
   "hookState": ConnectionHookState.exactOptional().describe('Present for delivery callbacks only.'),
   "foreignTables": zod.array(SiteWarehouseFeedTableName).exactOptional().describe('The tables of a Warehouse feed whose names are taken in the database by tables the feed did not make: it needs a database of its own. Present for a Warehouse feed only.')
 });
@@ -4125,8 +4127,9 @@ export type ConnectionSenderCheckOutput = zod.output<typeof ConnectionSenderChec
 export const ConnectionCheck = zod.object({
   "access": ConnectionCheckState,
   "issue": ConnectionCheckIssue.exactOptional().describe('Absent when the check found nothing in the account\'s way.'),
+  "setting": zod.string().exactOptional().describe('The property of the account schema that is wrong; only beside `setupRequired`, when known.'),
   "permissions": zod.array(ConnectionPermissionCheck),
-  "features": zod.array(ConnectionFeatureCheck),
+  "features": zod.array(ConnectionFeatureCheck).describe('`warehouseFeed` is absent for an account with other uses and no feed turned on.'),
   "importStreams": zod.array(ConnectionResourceAccess).exactOptional(),
   "subscriptionTopics": zod.array(ConnectionResourceAccess).exactOptional(),
   "warnings": zod.array(SenderWarning).describe('What the check found wrong with a setting, by code and property.'),
@@ -13946,12 +13949,12 @@ export const SiteWarehouseFeedState = zod.enum(['running', 'paused']).describe('
 export type SiteWarehouseFeedState = zod.input<typeof SiteWarehouseFeedState>;
 export type SiteWarehouseFeedStateOutput = zod.output<typeof SiteWarehouseFeedState>;
 
-export const SiteWarehouseFeedLoadState = zod.enum(['first', 'following', 'again']).describe('How far a table has come: `first` until the whole history is in it, then `following`. `again` while the whole history is loaded into a new table beside it, which takes its place once it is full.');
+export const SiteWarehouseFeedLoadState = zod.enum(['first', 'following', 'again']).describe('How far a table has come: `first` until the whole history is in it, then `following`. `again` while the whole history is loaded into a new table beside it, which takes its place once it is full. One that was dropped is absent until then.');
 
 export type SiteWarehouseFeedLoadState = zod.input<typeof SiteWarehouseFeedLoadState>;
 export type SiteWarehouseFeedLoadStateOutput = zod.output<typeof SiteWarehouseFeedLoadState>;
 
-export const SiteWarehouseFeedStartOverReason = zod.enum(['stood_still', 'database_moved', 'by_hand']).describe('Why a table is loaded anew: it stood still for longer than deletions are remembered, the Instance\'s own database was moved to another server or restored from a backup, or a Member asked for it.');
+export const SiteWarehouseFeedStartOverReason = zod.enum(['stood_still', 'database_moved', 'table_missing', 'by_hand']).describe('Why a table is loaded anew: it stood still for longer than deletions are remembered, the Instance\'s own database was moved to another server or restored from a backup, the table was dropped from the customer\'s database, or a Member asked for it.');
 
 export type SiteWarehouseFeedStartOverReason = zod.input<typeof SiteWarehouseFeedStartOverReason>;
 export type SiteWarehouseFeedStartOverReasonOutput = zod.output<typeof SiteWarehouseFeedStartOverReason>;

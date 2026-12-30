@@ -1652,8 +1652,8 @@ table is loaded on its own: a failed load is tried again after a pause that grow
 mend, such as a refused password, stops the table until the **Connection** is authorized again. A feed that stood
 still for longer than deletions are remembered (30 days), or whose Instance had its database restored in another
 PostgreSQL cluster or from a backup, **starts over**: the whole history goes into new tables beside the present
-ones, which are read until each new one is full and takes its place. A Member may start it over by hand. Not
-a **Data sync**, which brings records in (ADR 0417).
+ones, which are read until each new one is full and takes its place. So does a table that the customer dropped, and
+a Member may start the feed over by hand. Not a **Data sync**, which brings records in (ADR 0417).
 _Avoid_: Destination (that is an address), export, Export stream, sync, warehouse (alone)
 
 **Business event**:

@@ -299,3 +299,33 @@ test('a Member who may not manage integrations sees the state and no button', as
   await expect.element(screen.getByRole('button', { name: 'Turn on' })).not.toBeInTheDocument()
   await expectAccessible()
 })
+
+test('says that a table was dropped from the database and that reports miss it for now', async () => {
+  worker.use(
+    getSiteWarehouseFeedsGetMockHandler(
+      turnedOn({ state: 'again', startOverReason: 'table_missing', rowsSent: 0 }),
+    ),
+  )
+  const screen = await open()
+
+  const table = settingOf(screen, 'Table events')
+  await expect.element(table).toMatchTextContent('reports find no such table')
+  await expect.element(table).not.toMatchTextContent('data from before')
+  await table.getByRole('button').click()
+  await expect.element(screen.getByText('The table was no longer in your database')).toBeVisible()
+})
+
+test('says when everything is loaded again of a table that waits for it', async () => {
+  const nextLoadAt = new Date(Date.now() + 20 * 60_000).toISOString()
+  worker.use(
+    getSiteWarehouseFeedsGetMockHandler(
+      turnedOn({ state: 'again', startOverReason: 'table_missing', rowsSent: 0, nextLoadAt }),
+    ),
+  )
+  const screen = await open()
+
+  const table = settingOf(screen, 'Table events')
+  await expect.element(table).toMatchTextContent('Everything will be loaded again')
+  await expect.element(table).toMatchTextContent('starts in 20 minutes')
+  await expect.element(table).not.toMatchTextContent('is being loaded')
+})

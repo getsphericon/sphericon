@@ -115,7 +115,8 @@ type authorizationCheck struct {
 }
 
 // checkNewAuthorization checks the authorization of an account to be saved. Its AccountID is that of the
-// Connection that takes it, empty for a new Connection. A keyed account without a token gets one.
+// Connection that takes it, empty for a new Connection. A keyed account without a token gets one. Beside a
+// refusal the answer holds the report it follows from, if the Provider gave one.
 func (m *Module) checkNewAuthorization(ctx context.Context, account OpenedAccount) (authorizationCheck, error) {
 	setup := account.Setup
 	if setup.AccountFree {
@@ -135,8 +136,8 @@ func (m *Module) checkNewAuthorization(ctx context.Context, account OpenedAccoun
 	var id string
 	if setup.ConnectsAccount && setup.Account != nil {
 		id = raw.GetAccountId()
-		if report.Access == CheckUnavailable {
-			return authorizationCheck{}, errAuthorizationRejected
+		if refusal := report.refuseAccount(); refusal != nil {
+			return authorizationCheck{CheckReport: report}, refusal
 		}
 		if report.Issue == IssueRequestRefused {
 			return authorizationCheck{}, errRequestRefused
@@ -149,6 +150,24 @@ func (m *Module) checkNewAuthorization(ctx context.Context, account OpenedAccoun
 		}
 	}
 	return authorizationCheck{CheckReport: report, accountID: id, token: token}, nil
+}
+
+// refuseAccount says why an account to be saved cannot be used, nil for one that can or is not known to. A
+// setting the Provider named is refused at its own field.
+func (r CheckReport) refuseAccount() error {
+	switch {
+	case r.Access == CheckAvailable:
+		return nil
+	case r.Setting != "":
+		return r.schema.Refuse(r.Setting, i18n.ErrorsConnectionSettingWrong).Under(fieldname.Authorization)
+	case r.Access == CheckUnknown:
+		return nil
+	case r.Issue == IssueSetupRequired:
+		return errAccountSetup
+	case r.Issue == IssueUnsupported:
+		return errAccountUnsupported
+	}
+	return errAuthorizationRejected
 }
 
 type importAccess struct {

@@ -7043,6 +7043,10 @@ export interface ConnectionFeatureCheck {
   availability: ConnectionCheckState;
   /** Absent when the check found nothing in the feature's way. */
   issue?: ConnectionCheckIssue;
+  /** The property of the account schema that is wrong; only beside `setupRequired`, when known. */
+  setting?: string;
+  /** The rights the account lacks, as the service names them, such as `CREATE VIEW`; only beside `permissionDenied`, when known. */
+  missingRights?: string[];
   /** Present for delivery callbacks only. */
   hookState?: ConnectionHookState;
   /** The tables of a Warehouse feed whose names are taken in the database by tables the feed did not make: it needs a database of its own. Present for a Warehouse feed only. */
@@ -7099,7 +7103,10 @@ export interface ConnectionCheck {
   access: ConnectionCheckState;
   /** Absent when the check found nothing in the account's way. */
   issue?: ConnectionCheckIssue;
+  /** The property of the account schema that is wrong; only beside `setupRequired`, when known. */
+  setting?: string;
   permissions: ConnectionPermissionCheck[];
+  /** `warehouseFeed` is absent for an account with other uses and no feed turned on. */
   features: ConnectionFeatureCheck[];
   importStreams?: ConnectionResourceAccess[];
   subscriptionTopics?: ConnectionResourceAccess[];
@@ -22731,7 +22738,7 @@ export const SiteWarehouseFeedState = {
 } as const;
 
 /**
- * How far a table has come: `first` until the whole history is in it, then `following`. `again` while the whole history is loaded into a new table beside it, which takes its place once it is full.
+ * How far a table has come: `first` until the whole history is in it, then `following`. `again` while the whole history is loaded into a new table beside it, which takes its place once it is full. One that was dropped is absent until then.
  */
 export type SiteWarehouseFeedLoadState = typeof SiteWarehouseFeedLoadState[keyof typeof SiteWarehouseFeedLoadState];
 
@@ -22743,7 +22750,7 @@ export const SiteWarehouseFeedLoadState = {
 } as const;
 
 /**
- * Why a table is loaded anew: it stood still for longer than deletions are remembered, the Instance's own database was moved to another server or restored from a backup, or a Member asked for it.
+ * Why a table is loaded anew: it stood still for longer than deletions are remembered, the Instance's own database was moved to another server or restored from a backup, the table was dropped from the customer's database, or a Member asked for it.
  */
 export type SiteWarehouseFeedStartOverReason = typeof SiteWarehouseFeedStartOverReason[keyof typeof SiteWarehouseFeedStartOverReason];
 
@@ -22751,6 +22758,7 @@ export type SiteWarehouseFeedStartOverReason = typeof SiteWarehouseFeedStartOver
 export const SiteWarehouseFeedStartOverReason = {
   stood_still: 'stood_still',
   database_moved: 'database_moved',
+  table_missing: 'table_missing',
   by_hand: 'by_hand',
 } as const;
 

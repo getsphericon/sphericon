@@ -21,17 +21,18 @@ enum WarehouseFeedTableName {
   automations,
 }
 
-/** How far a table has come: `first` until the whole history is in it, then `following`. `again` while everything is loaded into a new table that then takes the place of this one: until then this one stays as it was. */
+/** How far a table has come: `first` until the whole history is in it, then `following`. `again` while everything is loaded into a new table that then takes the place of this one: until then this one stays as it was, or is absent if it was dropped. */
 enum WarehouseFeedLoadState {
   first,
   following,
   again,
 }
 
-/** Why a table is loaded anew: it stood still for longer than deletions are remembered, the Instance's own database was moved to another server or restored from a backup, or somebody asked for it. */
+/** Why a table is loaded anew: it stood still for longer than deletions are remembered, the Instance's own database was moved to another server or restored from a backup, the table was dropped from the customer's database, or somebody asked for it. */
 enum WarehouseFeedStartOverReason {
   stood_still,
   database_moved,
+  table_missing,
   by_hand,
 }
 

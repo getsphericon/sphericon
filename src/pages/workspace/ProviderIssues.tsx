@@ -13,19 +13,9 @@ import {
 } from '../../components/sending-setup/senderSetup.ts'
 import { useProviderCatalogEntry } from '../../components/sending-setup/useProviderName.ts'
 import { StatusIndicator, StatusTrigger } from '../../components/StatusIndicator.tsx'
-import { parseSchema } from '../../forms/schemaForm.ts'
+import { propertyTitle } from '../../forms/schemaForm.ts'
 import type { SenderWarning, SiteIntegrationResource } from '../../generated/site-orval/models.ts'
 import { holdExplanation } from '../../utils/hold.ts'
-
-// The sender's Channel selects the schema that titles the warned property.
-function propertyTitle(schema: string, property: string): string {
-  try {
-    const field = parseSchema(schema).properties?.[property]
-    return (typeof field === 'object' ? field.title : undefined) || property
-  } catch {
-    return property
-  }
-}
 
 interface Issue {
   title: string
@@ -69,6 +59,7 @@ function useProviderIssues(workspaceId: string, record: SiteIntegrationResource)
   }
   // The words of each code of the closed set; a new code is a new case here.
   for (const warning of record.warnings) {
+    // The sender's Channel selects the schema that titles the warned property.
     const field = propertyTitle(
       entry ? senderUseSchema(entry, record.channel) : '',
       warning.property,

@@ -2370,6 +2370,7 @@ func (c *ConverterImpl) ConnectionCheckReport(source connections.CheckReport) *e
 	var externalapiConnectionCheck external.ConnectionCheck
 	externalapiConnectionCheck.Access = c.ConnectionCheckStateToResource(source.Access)
 	externalapiConnectionCheck.Issue = optCheckIssue(c, source.Issue)
+	externalapiConnectionCheck.Setting = optNonEmpty(source.Setting)
 	externalapiConnectionCheck.Permissions = make([]external.ConnectionPermissionCheck, len(source.Permissions))
 	for i := 0; i < len(source.Permissions); i++ {
 		externalapiConnectionCheck.Permissions[i] = c.connectionsPermissionCheckToExternalapiConnectionPermissionCheck(source.Permissions[i])
@@ -2431,6 +2432,8 @@ func (c *ConverterImpl) ConnectionFeatureCheckToResource(source accountcheck.Fea
 	externalapiConnectionFeatureCheck.Capability = c.ProviderCapabilityToResource(source.Capability)
 	externalapiConnectionFeatureCheck.Availability = c.ConnectionCheckStateToResource(source.Availability)
 	externalapiConnectionFeatureCheck.Issue = optCheckIssue(c, source.Issue)
+	externalapiConnectionFeatureCheck.Setting = optNonEmpty(source.Setting)
+	externalapiConnectionFeatureCheck.MissingRights = optMissingRights(source.MissingRights)
 	externalapiConnectionFeatureCheck.HookState = optHookState(c, source.HookState)
 	externalapiConnectionFeatureCheck.ForeignTables = optForeignTables(c, source.ForeignTables)
 	return externalapiConnectionFeatureCheck
@@ -6802,6 +6805,8 @@ func (c *ConverterImpl) WarehouseFeedStartOverReasonToResource(source warehousef
 		externalapiWarehouseFeedStartOverReason = external.WarehouseFeedStartOverReasonDatabaseMoved
 	case warehousefeedstate.StoodStill:
 		externalapiWarehouseFeedStartOverReason = external.WarehouseFeedStartOverReasonStoodStill
+	case warehousefeedstate.TableMissing:
+		externalapiWarehouseFeedStartOverReason = external.WarehouseFeedStartOverReasonTableMissing
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}

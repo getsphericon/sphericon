@@ -430,7 +430,7 @@ func TestACheckThatAnswersChangesNothingOfASilence(t *testing.T) {
 	began, before := c.since(t), c.told()
 
 	// test writes: the check is the operation under test
-	_, err := testhelper.Module[*connections.Module](c.env).Check(t.Context(), c.s, c.connection(t))
+	_, err := testhelper.Module[*connections.Module](c.env).Check(t.Context(), c.s, c.connection(t), false)
 
 	require.NoError(t, err)
 	since, after, items := c.since(t), c.told(), c.needsAttention(t)

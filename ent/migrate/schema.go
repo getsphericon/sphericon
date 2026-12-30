@@ -7218,7 +7218,7 @@ var (
 		{Name: "loaded_last", Type: field.TypeInt64},
 		{Name: "history_xid", Type: field.TypeUint64, SchemaType: map[string]string{"postgres": "xid8"}},
 		{Name: "cluster", Type: field.TypeInt64},
-		{Name: "start_over_reason", Type: field.TypeEnum, Nullable: true, Enums: []string{"stood_still", "database_moved", "by_hand"}},
+		{Name: "start_over_reason", Type: field.TypeEnum, Nullable: true, Enums: []string{"stood_still", "database_moved", "table_missing", "by_hand"}},
 		{Name: "reload", Type: field.TypeString, Nullable: true},
 		{Name: "next_load_at", Type: field.TypeTime},
 		{Name: "extra_load_at", Type: field.TypeTime, Nullable: true},

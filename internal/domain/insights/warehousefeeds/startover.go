@@ -67,7 +67,7 @@ func (m *Module) StartOver(ctx context.Context, s *ent.Scoped, connectionID int6
 // nothing it still writes comes after that, and its answer moves nothing.
 func (m *Module) askToStartOver(ctx context.Context, s *ent.Scoped, table *ent.WarehouseFeedTable, reason warehousefeedstate.StartOverReason) error {
 	err := moveLoad(ctx, s, table, triggerStartOver, func(update *ent.WarehouseFeedTableScopedUpdate) {
-		update.SetStartOverReason(reason).ClearReload()
+		update.SetStartOverReason(feedstartover.Told(table.StartOverReason, reason)).ClearReload()
 	})
 	if err != nil {
 		return err
@@ -90,6 +90,29 @@ func (m *Module) turnOnAgain(ctx context.Context, s *ent.Scoped, table *ent.Ware
 	return m.beginAfresh(ctx, s, table, func(update *ent.WarehouseFeedTableScopedUpdateOne) {
 		update.SetLoadedXid(0).SetLoadedLast(0).SetHistoryXid(start).ClearLastLoadedAt()
 	})
+}
+
+// startOverMissing has a table that the customer dropped loaded anew, since going on would fill a new one with the
+// changes alone. It is no failure, and the load anew begins at once or with the interval (feedstartover.AtOnce).
+func (m *Module) startOverMissing(ctx context.Context, s *ent.Scoped, c *claim) (atOnce bool, err error) {
+	err = m.settle(ctx, s, c, func(ts *ent.Scoped, row *ent.WarehouseFeedTable) error {
+		if err := m.connections.StopFeedRun(ctx, ts, c.table()); err != nil {
+			return err
+		}
+		if err := m.askToStartOver(ctx, ts, row, warehousefeedstate.TableMissing); err != nil {
+			return err
+		}
+		atOnce = feedstartover.AtOnce(feedstartover.Dropped{
+			Following: row.LoadState == warehousefeedstate.LoadFollowing, Asked: c.askedSince(row),
+			LastLoadedAt: row.LastLoadedAt, RemovalsReadAt: row.RemovalsReadAt,
+		})
+		update := ts.WarehouseFeedTable().UpdateOneID(row.ID).ClearLeaseEndsAt()
+		if !atOnce {
+			update.SetNextLoadAt(m.now().Add(row.Edges.Feed.LoadInterval.Duration()))
+		}
+		return update.Exec(ctx)
+	})
+	return atOnce && err == nil, err
 }
 
 // beginAfresh makes the table due now, forgets its failures and takes it from the job that has it.
@@ -164,7 +187,11 @@ func (m *Module) startOverIfDue(ctx context.Context, s *ent.Scoped, c *claim) er
 	}
 	err = moveLoad(ctx, s, c.row, triggerStartOver, func(update *ent.WarehouseFeedTableScopedUpdate) {
 		update.Where(warehousefeedtable.Operation(c.operation)).
-			SetStartOverReason(reason).SetReload(rand.Text())
+			SetStartOverReason(feedstartover.Told(c.row.StartOverReason, reason)).SetReload(rand.Text())
+		if c.row.NextLoadAt.After(c.startedAt) {
+			// A Member asked for a load before the one it waits for. The load anew is the next one, whose time is told.
+			update.SetNextLoadAt(c.startedAt)
+		}
 		atStart(update, beginning{xid: start, readAt: now, cluster: cluster})
 	})
 	if errors.Is(err, lifecycle.ErrInvalidTransition) {
@@ -209,6 +236,13 @@ func takesHistory(state warehousefeedstate.LoadState) bool {
 	case warehousefeedstate.LoadFollowing, warehousefeedstate.LoadClosing, warehousefeedstate.LoadSwapping:
 	}
 	return false
+}
+
+// continues says whether an earlier load of the table was answered, so that it has to stand. A feed that was just
+// turned on, for the first time or again, has taken no row yet, and neither has one whose first answer was lost: the
+// table may stand or not, and either way every row is still to come.
+func (l *load) continues() bool {
+	return l.state == warehousefeedstate.LoadFollowing || l.loadedTo != analyticsstore.Mark{}
 }
 
 // part names the part of the load anew that the call is, nil for a load of the present table.

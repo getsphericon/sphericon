@@ -51875,6 +51875,8 @@ func (s SiteWarehouseFeedStartOverReason) Validate() error {
 		return nil
 	case "database_moved":
 		return nil
+	case "table_missing":
+		return nil
 	case "by_hand":
 		return nil
 	default:
