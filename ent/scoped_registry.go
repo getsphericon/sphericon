@@ -8578,6 +8578,14 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetRemovalsReadAt(src.RemovalsReadAt)
 				b.SetLoadedXid(src.LoadedXid)
 				b.SetLoadedLast(src.LoadedLast)
+				b.SetHistoryXid(src.HistoryXid)
+				b.SetCluster(src.Cluster)
+				if src.StartOverReason != nil {
+					b.SetStartOverReason(*src.StartOverReason)
+				}
+				if !reflect.ValueOf(src.Reload).IsZero() {
+					b.SetReload(src.Reload)
+				}
 				b.SetNextLoadAt(src.NextLoadAt)
 				if src.ExtraLoadAt != nil {
 					b.SetExtraLoadAt(*src.ExtraLoadAt)

@@ -13687,6 +13687,65 @@
         "x-required-permissions": ["integrations:manage"]
       }
     },
+    "/workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/start-over": {
+      "post": {
+        "operationId": "SiteWarehouseFeeds_startOver",
+        "description": "Load every table of the feed again from the start. Each goes into a new table beside the present one, which\nstays readable until the new one is full and takes its place. The database needs room for both. Refused while the feed or its\nConnection is paused.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.connectionId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteWarehouseFeed"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Warehouse feeds"],
+        "x-required-permissions": ["integrations:manage"]
+      }
+    },
     "/workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/sync-runs": {
       "get": {
         "operationId": "SiteWarehouseFeeds_listSyncRuns",
@@ -13854,7 +13913,7 @@
     "/workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/turn-on": {
       "post": {
         "operationId": "SiteWarehouseFeeds_turnOn",
-        "description": "Turn the Warehouse feed on. The whole history goes first. The database is checked before: one that\nholds a table of the same name the feed did not make is refused and left as it is. A feed that was\nturned off starts over in its own tables, without what was deleted here meanwhile; one that was off\nfor about a month is refused, since that is no longer known.",
+        "description": "Turn the Warehouse feed on. The whole history goes first. The database is checked before: one that\nholds a table of the same name the feed did not make is refused and left as it is. A feed that was\nturned off loads everything once more into its own tables, without what was deleted here meanwhile. After\nabout a month that is no longer known, and it starts over in new ones, which needs room for a second copy.",
         "parameters": [
           {
             "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
@@ -31880,6 +31939,7 @@
           "warehouse_feed.resume",
           "warehouse_feed.update",
           "warehouse_feed.turn_off",
+          "warehouse_feed.start_over",
           "api_token.bootstrap",
           "connection.configure",
           "connection.setup_failed",
@@ -67938,8 +67998,8 @@
       },
       "SiteWarehouseFeedLoadState": {
         "type": "string",
-        "enum": ["first", "following"],
-        "description": "How far a table has come: `first` until the whole history is in it, then `following`."
+        "enum": ["first", "following", "again"],
+        "description": "How far a table has come: `first` until the whole history is in it, then `following`. `again` while the whole history is loaded into a new table beside it, which takes its place once it is full."
       },
       "SiteWarehouseFeedSettings": {
         "type": "object",
@@ -67964,6 +68024,11 @@
         },
         "description": "A Warehouse feed that is turned on (ADR 0417)."
       },
+      "SiteWarehouseFeedStartOverReason": {
+        "type": "string",
+        "enum": ["stood_still", "database_moved", "by_hand"],
+        "description": "Why a table is loaded anew: it stood still for longer than deletions are remembered, the Instance's own database was moved to another server or restored from a backup, or a Member asked for it."
+      },
       "SiteWarehouseFeedState": {
         "type": "string",
         "enum": ["running", "paused"],
@@ -67971,13 +68036,32 @@
       },
       "SiteWarehouseFeedTable": {
         "type": "object",
-        "required": ["name", "state", "lastLoadedAt", "nextLoadAt", "error", "stoppedAt"],
+        "required": [
+          "name",
+          "state",
+          "startOverReason",
+          "lastLoadedAt",
+          "nextLoadAt",
+          "error",
+          "stoppedAt"
+        ],
         "properties": {
           "name": {
             "$ref": "#/components/schemas/SiteWarehouseFeedTableName"
           },
           "state": {
             "$ref": "#/components/schemas/SiteWarehouseFeedLoadState"
+          },
+          "startOverReason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SiteWarehouseFeedStartOverReason"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why everything is loaded again; null unless the state is `again`."
           },
           "lastLoadedAt": {
             "anyOf": [

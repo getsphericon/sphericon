@@ -8939,6 +8939,8 @@ func (s *AuditAction) Decode(d *jx.Decoder) error {
 		*s = AuditActionWarehouseFeedUpdate
 	case AuditActionWarehouseFeedTurnOff:
 		*s = AuditActionWarehouseFeedTurnOff
+	case AuditActionWarehouseFeedStartOver:
+		*s = AuditActionWarehouseFeedStartOver
 	case AuditActionAPITokenBootstrap:
 		*s = AuditActionAPITokenBootstrap
 	case AuditActionConnectionConfigure:
@@ -133752,6 +133754,8 @@ func (s *WarehouseFeedLoadState) Decode(d *jx.Decoder) error {
 		*s = WarehouseFeedLoadStateFirst
 	case WarehouseFeedLoadStateFollowing:
 		*s = WarehouseFeedLoadStateFollowing
+	case WarehouseFeedLoadStateAgain:
+		*s = WarehouseFeedLoadStateAgain
 	default:
 		*s = WarehouseFeedLoadState(v)
 	}

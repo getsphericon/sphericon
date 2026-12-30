@@ -149,6 +149,88 @@ func (_u *WarehouseFeedTableUpdate) AddLoadedLast(v int64) *WarehouseFeedTableUp
 	return _u
 }
 
+// SetHistoryXid sets the "history_xid" field.
+func (_u *WarehouseFeedTableUpdate) SetHistoryXid(v uint64) *WarehouseFeedTableUpdate {
+	_u.mutation.ResetHistoryXid()
+	_u.mutation.SetHistoryXid(v)
+	return _u
+}
+
+// SetNillableHistoryXid sets the "history_xid" field if the given value is not nil.
+func (_u *WarehouseFeedTableUpdate) SetNillableHistoryXid(v *uint64) *WarehouseFeedTableUpdate {
+	if v != nil {
+		_u.SetHistoryXid(*v)
+	}
+	return _u
+}
+
+// AddHistoryXid adds value to the "history_xid" field.
+func (_u *WarehouseFeedTableUpdate) AddHistoryXid(v int64) *WarehouseFeedTableUpdate {
+	_u.mutation.AddHistoryXid(v)
+	return _u
+}
+
+// SetCluster sets the "cluster" field.
+func (_u *WarehouseFeedTableUpdate) SetCluster(v int64) *WarehouseFeedTableUpdate {
+	_u.mutation.ResetCluster()
+	_u.mutation.SetCluster(v)
+	return _u
+}
+
+// SetNillableCluster sets the "cluster" field if the given value is not nil.
+func (_u *WarehouseFeedTableUpdate) SetNillableCluster(v *int64) *WarehouseFeedTableUpdate {
+	if v != nil {
+		_u.SetCluster(*v)
+	}
+	return _u
+}
+
+// AddCluster adds value to the "cluster" field.
+func (_u *WarehouseFeedTableUpdate) AddCluster(v int64) *WarehouseFeedTableUpdate {
+	_u.mutation.AddCluster(v)
+	return _u
+}
+
+// SetStartOverReason sets the "start_over_reason" field.
+func (_u *WarehouseFeedTableUpdate) SetStartOverReason(v warehousefeedstate.StartOverReason) *WarehouseFeedTableUpdate {
+	_u.mutation.SetStartOverReason(v)
+	return _u
+}
+
+// SetNillableStartOverReason sets the "start_over_reason" field if the given value is not nil.
+func (_u *WarehouseFeedTableUpdate) SetNillableStartOverReason(v *warehousefeedstate.StartOverReason) *WarehouseFeedTableUpdate {
+	if v != nil {
+		_u.SetStartOverReason(*v)
+	}
+	return _u
+}
+
+// ClearStartOverReason clears the value of the "start_over_reason" field.
+func (_u *WarehouseFeedTableUpdate) ClearStartOverReason() *WarehouseFeedTableUpdate {
+	_u.mutation.ClearStartOverReason()
+	return _u
+}
+
+// SetReload sets the "reload" field.
+func (_u *WarehouseFeedTableUpdate) SetReload(v string) *WarehouseFeedTableUpdate {
+	_u.mutation.SetReload(v)
+	return _u
+}
+
+// SetNillableReload sets the "reload" field if the given value is not nil.
+func (_u *WarehouseFeedTableUpdate) SetNillableReload(v *string) *WarehouseFeedTableUpdate {
+	if v != nil {
+		_u.SetReload(*v)
+	}
+	return _u
+}
+
+// ClearReload clears the value of the "reload" field.
+func (_u *WarehouseFeedTableUpdate) ClearReload() *WarehouseFeedTableUpdate {
+	_u.mutation.ClearReload()
+	return _u
+}
+
 // SetNextLoadAt sets the "next_load_at" field.
 func (_u *WarehouseFeedTableUpdate) SetNextLoadAt(v time.Time) *WarehouseFeedTableUpdate {
 	_u.mutation.SetNextLoadAt(v)
@@ -382,6 +464,11 @@ func (_u *WarehouseFeedTableUpdate) check() error {
 			return &ValidationError{Name: "loaded_last", err: fmt.Errorf(`ent: validator failed for field "WarehouseFeedTable.loaded_last": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.StartOverReason(); ok {
+		if err := warehousefeedtable.StartOverReasonValidator(v); err != nil {
+			return &ValidationError{Name: "start_over_reason", err: fmt.Errorf(`ent: validator failed for field "WarehouseFeedTable.start_over_reason": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.ErrorCode(); ok {
 		if err := warehousefeedtable.ErrorCodeValidator(v); err != nil {
 			return &ValidationError{Name: "error_code", err: fmt.Errorf(`ent: validator failed for field "WarehouseFeedTable.error_code": %w`, err)}
@@ -451,6 +538,30 @@ func (_u *WarehouseFeedTableUpdate) sqlSave(ctx context.Context) (_node int, err
 	}
 	if value, ok := _u.mutation.AddedLoadedLast(); ok {
 		_spec.AddField(warehousefeedtable.FieldLoadedLast, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.HistoryXid(); ok {
+		_spec.SetField(warehousefeedtable.FieldHistoryXid, field.TypeUint64, value)
+	}
+	if value, ok := _u.mutation.AddedHistoryXid(); ok {
+		_spec.AddField(warehousefeedtable.FieldHistoryXid, field.TypeUint64, value)
+	}
+	if value, ok := _u.mutation.Cluster(); ok {
+		_spec.SetField(warehousefeedtable.FieldCluster, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedCluster(); ok {
+		_spec.AddField(warehousefeedtable.FieldCluster, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.StartOverReason(); ok {
+		_spec.SetField(warehousefeedtable.FieldStartOverReason, field.TypeEnum, value)
+	}
+	if _u.mutation.StartOverReasonCleared() {
+		_spec.ClearField(warehousefeedtable.FieldStartOverReason, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.Reload(); ok {
+		_spec.SetField(warehousefeedtable.FieldReload, field.TypeString, value)
+	}
+	if _u.mutation.ReloadCleared() {
+		_spec.ClearField(warehousefeedtable.FieldReload, field.TypeString)
 	}
 	if value, ok := _u.mutation.NextLoadAt(); ok {
 		_spec.SetField(warehousefeedtable.FieldNextLoadAt, field.TypeTime, value)
@@ -640,6 +751,88 @@ func (_u *WarehouseFeedTableUpdateOne) SetNillableLoadedLast(v *int64) *Warehous
 // AddLoadedLast adds value to the "loaded_last" field.
 func (_u *WarehouseFeedTableUpdateOne) AddLoadedLast(v int64) *WarehouseFeedTableUpdateOne {
 	_u.mutation.AddLoadedLast(v)
+	return _u
+}
+
+// SetHistoryXid sets the "history_xid" field.
+func (_u *WarehouseFeedTableUpdateOne) SetHistoryXid(v uint64) *WarehouseFeedTableUpdateOne {
+	_u.mutation.ResetHistoryXid()
+	_u.mutation.SetHistoryXid(v)
+	return _u
+}
+
+// SetNillableHistoryXid sets the "history_xid" field if the given value is not nil.
+func (_u *WarehouseFeedTableUpdateOne) SetNillableHistoryXid(v *uint64) *WarehouseFeedTableUpdateOne {
+	if v != nil {
+		_u.SetHistoryXid(*v)
+	}
+	return _u
+}
+
+// AddHistoryXid adds value to the "history_xid" field.
+func (_u *WarehouseFeedTableUpdateOne) AddHistoryXid(v int64) *WarehouseFeedTableUpdateOne {
+	_u.mutation.AddHistoryXid(v)
+	return _u
+}
+
+// SetCluster sets the "cluster" field.
+func (_u *WarehouseFeedTableUpdateOne) SetCluster(v int64) *WarehouseFeedTableUpdateOne {
+	_u.mutation.ResetCluster()
+	_u.mutation.SetCluster(v)
+	return _u
+}
+
+// SetNillableCluster sets the "cluster" field if the given value is not nil.
+func (_u *WarehouseFeedTableUpdateOne) SetNillableCluster(v *int64) *WarehouseFeedTableUpdateOne {
+	if v != nil {
+		_u.SetCluster(*v)
+	}
+	return _u
+}
+
+// AddCluster adds value to the "cluster" field.
+func (_u *WarehouseFeedTableUpdateOne) AddCluster(v int64) *WarehouseFeedTableUpdateOne {
+	_u.mutation.AddCluster(v)
+	return _u
+}
+
+// SetStartOverReason sets the "start_over_reason" field.
+func (_u *WarehouseFeedTableUpdateOne) SetStartOverReason(v warehousefeedstate.StartOverReason) *WarehouseFeedTableUpdateOne {
+	_u.mutation.SetStartOverReason(v)
+	return _u
+}
+
+// SetNillableStartOverReason sets the "start_over_reason" field if the given value is not nil.
+func (_u *WarehouseFeedTableUpdateOne) SetNillableStartOverReason(v *warehousefeedstate.StartOverReason) *WarehouseFeedTableUpdateOne {
+	if v != nil {
+		_u.SetStartOverReason(*v)
+	}
+	return _u
+}
+
+// ClearStartOverReason clears the value of the "start_over_reason" field.
+func (_u *WarehouseFeedTableUpdateOne) ClearStartOverReason() *WarehouseFeedTableUpdateOne {
+	_u.mutation.ClearStartOverReason()
+	return _u
+}
+
+// SetReload sets the "reload" field.
+func (_u *WarehouseFeedTableUpdateOne) SetReload(v string) *WarehouseFeedTableUpdateOne {
+	_u.mutation.SetReload(v)
+	return _u
+}
+
+// SetNillableReload sets the "reload" field if the given value is not nil.
+func (_u *WarehouseFeedTableUpdateOne) SetNillableReload(v *string) *WarehouseFeedTableUpdateOne {
+	if v != nil {
+		_u.SetReload(*v)
+	}
+	return _u
+}
+
+// ClearReload clears the value of the "reload" field.
+func (_u *WarehouseFeedTableUpdateOne) ClearReload() *WarehouseFeedTableUpdateOne {
+	_u.mutation.ClearReload()
 	return _u
 }
 
@@ -889,6 +1082,11 @@ func (_u *WarehouseFeedTableUpdateOne) check() error {
 			return &ValidationError{Name: "loaded_last", err: fmt.Errorf(`ent: validator failed for field "WarehouseFeedTable.loaded_last": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.StartOverReason(); ok {
+		if err := warehousefeedtable.StartOverReasonValidator(v); err != nil {
+			return &ValidationError{Name: "start_over_reason", err: fmt.Errorf(`ent: validator failed for field "WarehouseFeedTable.start_over_reason": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.ErrorCode(); ok {
 		if err := warehousefeedtable.ErrorCodeValidator(v); err != nil {
 			return &ValidationError{Name: "error_code", err: fmt.Errorf(`ent: validator failed for field "WarehouseFeedTable.error_code": %w`, err)}
@@ -975,6 +1173,30 @@ func (_u *WarehouseFeedTableUpdateOne) sqlSave(ctx context.Context) (_node *Ware
 	}
 	if value, ok := _u.mutation.AddedLoadedLast(); ok {
 		_spec.AddField(warehousefeedtable.FieldLoadedLast, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.HistoryXid(); ok {
+		_spec.SetField(warehousefeedtable.FieldHistoryXid, field.TypeUint64, value)
+	}
+	if value, ok := _u.mutation.AddedHistoryXid(); ok {
+		_spec.AddField(warehousefeedtable.FieldHistoryXid, field.TypeUint64, value)
+	}
+	if value, ok := _u.mutation.Cluster(); ok {
+		_spec.SetField(warehousefeedtable.FieldCluster, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.AddedCluster(); ok {
+		_spec.AddField(warehousefeedtable.FieldCluster, field.TypeInt64, value)
+	}
+	if value, ok := _u.mutation.StartOverReason(); ok {
+		_spec.SetField(warehousefeedtable.FieldStartOverReason, field.TypeEnum, value)
+	}
+	if _u.mutation.StartOverReasonCleared() {
+		_spec.ClearField(warehousefeedtable.FieldStartOverReason, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.Reload(); ok {
+		_spec.SetField(warehousefeedtable.FieldReload, field.TypeString, value)
+	}
+	if _u.mutation.ReloadCleared() {
+		_spec.ClearField(warehousefeedtable.FieldReload, field.TypeString)
 	}
 	if value, ok := _u.mutation.NextLoadAt(); ok {
 		_spec.SetField(warehousefeedtable.FieldNextLoadAt, field.TypeTime, value)

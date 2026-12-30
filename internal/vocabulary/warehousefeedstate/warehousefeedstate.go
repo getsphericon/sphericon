@@ -105,9 +105,35 @@ const (
 	LoadFirst LoadState = "first"
 	// LoadFollowing is a table that held everything once, and takes what changed since.
 	LoadFollowing LoadState = "following"
+	// LoadAgain is a table whose whole history goes into a new one beside it, which readers do not see.
+	LoadAgain LoadState = "again"
+	// LoadClosing is a new table that has every row, and takes the last removals.
+	LoadClosing LoadState = "closing"
+	// LoadSwapping is a new table that is full, and is to take the place of the present one.
+	LoadSwapping LoadState = "swapping"
 )
 
-var loadStates = closedset.Order[LoadState]{LoadFirst: 0, LoadFollowing: 1}
+var loadStates = closedset.Order[LoadState]{LoadFirst: 0, LoadFollowing: 1, LoadAgain: 2, LoadClosing: 3, LoadSwapping: 4}
 
 // Values is every LoadState, as an ent enum column takes them.
 func (LoadState) Values() []string { return loadStates.Values() }
+
+// StartOverReason is why a table is loaded anew.
+//
+// It is a closed enum (rule 19 of docs/standards/review-rules.md).
+type StartOverReason string
+
+const (
+	// StoodStill is a table that took no removals for longer than they are kept.
+	StoodStill StartOverReason = "stood_still"
+	// DatabaseMoved is an Instance whose own database was restored: in another PostgreSQL cluster, or from a
+	// backup of an earlier point.
+	DatabaseMoved StartOverReason = "database_moved"
+	// ByHand is a Member who asked for it.
+	ByHand StartOverReason = "by_hand"
+)
+
+var startOverReasons = closedset.Order[StartOverReason]{StoodStill: 0, DatabaseMoved: 1, ByHand: 2}
+
+// Values is every StartOverReason, as an ent enum column takes them.
+func (StartOverReason) Values() []string { return startOverReasons.Values() }

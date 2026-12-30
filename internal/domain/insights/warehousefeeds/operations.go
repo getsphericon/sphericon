@@ -2,13 +2,11 @@ package warehousefeeds
 
 import (
 	"context"
-	"time"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/warehousefeed"
 	"github.com/getsphericon/sphericon/ent/warehousefeedtable"
-	"github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -21,31 +19,19 @@ import (
 // of a load's answer does (load.go), so a load under way finds what was changed.
 
 var (
-	// ErrStoodStill: the feed stood still for so long that the removals its tables lack are not all known.
-	// Loaded again they would keep people erased meanwhile, for good.
-	ErrStoodStill = validation.Conflict("warehousefeeds: the removals the tables lack are not kept any more", i18n.ErrorsWarehouseFeedStoodStill)
-
 	errTurnedOff        = validation.Conflict("warehousefeeds: no feed is turned on", i18n.ErrorsWarehouseFeedTurnedOff)
 	errPaused           = validation.Conflict("warehousefeeds: the feed is paused", i18n.ErrorsWarehouseFeedPaused)
 	errConnectionPaused = validation.Conflict("warehousefeeds: the Connection is paused", i18n.ErrorsWarehouseFeedConnectionPaused)
 	errConnectionHeld   = validation.Conflict("warehousefeeds: the Connection takes no calls", i18n.ErrorsWarehouseFeedConnectionHeld)
 )
 
-// removalsKnown is how old the position among the removals of a table may be for the feed to start over in
-// it. The day less than the log keeps them is for a removal whose transaction was open for long, and for the
-// load that reads them.
-const removalsKnown = analyticsstore.Retention - 24*time.Hour
-
 // LoadNow makes the load of every table due at once, and leaves that of the interval when it was. One that
 // is due or under way already is the load asked for. A table that a failure stopped waits for a new
 // authorization (GoOn), and with no other left the call is refused.
 func (m *Module) LoadNow(ctx context.Context, s *ent.Scoped, connectionID int64) (Feed, error) {
 	return m.change(ctx, s, connectionID, func(ts *ent.Scoped, account *ent.Connection, row *ent.WarehouseFeed) (*change, error) {
-		if row.FeedState == warehousefeedstate.FeedPaused {
-			return nil, errPaused
-		}
-		if account.Paused {
-			return nil, errConnectionPaused
+		if err := requireRunning(account, row); err != nil {
+			return nil, err
 		}
 		loads, err := ts.WarehouseFeedTable().Query().
 			Where(warehousefeedtable.FeedID(row.ID), warehousefeedtable.StoppedAtIsNil(), loadable()).Exist(ctx)
@@ -67,6 +53,17 @@ func (m *Module) LoadNow(ctx context.Context, s *ent.Scoped, connectionID int64)
 		}
 		return nil, m.enqueueAll(ctx, ts, row)
 	})
+}
+
+// requireRunning refuses what makes a load due now while the feed or its Connection is paused.
+func requireRunning(account *ent.Connection, row *ent.WarehouseFeed) error {
+	switch {
+	case row.FeedState == warehousefeedstate.FeedPaused:
+		return errPaused
+	case account.Paused:
+		return errConnectionPaused
+	}
+	return nil
 }
 
 // Pause holds the loads until the feed is resumed. A call under way is carried out, and its table goes on
@@ -178,28 +175,6 @@ func (m *Module) enqueueAll(ctx context.Context, s *ent.Scoped, row *ent.Warehou
 		}
 	}
 	return nil
-}
-
-// startOver has the whole history loaded into a table that stands in the customer's database since the feed
-// was turned off. The removals go on from where they were: what was deleted here meanwhile is taken out of
-// the table before its rows are sent again. A call that was under way keeps its lease, so that nothing it
-// still writes comes after them, and its answer moves nothing.
-func (m *Module) startOver(ctx context.Context, s *ent.Scoped, table *ent.WarehouseFeedTable) error {
-	now := m.now()
-	if table.RemovalsReadAt.Before(now.Add(-removalsKnown)) {
-		return ErrStoodStill
-	}
-	if err := moveLoad(ctx, s, table, triggerStartOver); err != nil {
-		return err
-	}
-	// The database was found to take the feed again, so what stopped a table is over.
-	if err := m.moveStop(ctx, s, table, triggerGoOn); err != nil {
-		return err
-	}
-	return s.WarehouseFeedTable().UpdateOneID(table.ID).
-		SetLoadedXid(0).SetLoadedLast(0).SetNextLoadAt(now).SetFailures(0).
-		ClearExtraLoadAt().ClearLastLoadedAt().ClearErrorCode().ClearFailingSince().ClearOperation().
-		Exec(ctx)
 }
 
 // turnedOn is the feed of the Connection that was not turned off.

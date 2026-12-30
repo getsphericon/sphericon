@@ -1,0 +1,222 @@
+package warehousefeeds
+
+import (
+	"context"
+	"crypto/rand"
+	"errors"
+	"log/slog"
+	"math"
+
+	v1 "github.com/getsphericon/integrations/gen/integration/v1"
+	"github.com/samber/lo"
+	"google.golang.org/protobuf/reflect/protoreflect"
+
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/warehousefeedtable"
+	"github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
+	"github.com/getsphericon/sphericon/internal/domain/insights/stateless/feedstartover"
+	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
+	"github.com/getsphericon/sphericon/internal/vocabulary/warehousefeedstate"
+)
+
+// A table that cannot go on from its positions starts over: its whole history goes into a new table beside the
+// present one, which stays readable, and the two are swapped once the new one is full. The present one gets no
+// load meanwhile, since that would drop the new one. The steps are those of warehousefeedstate.LoadState:
+//
+//   - LoadAgain sends every row there is, in parts, each after the removals written since the part before;
+//   - LoadClosing sends the last removals and no rows: a part says it is the last before its rows are read;
+//   - LoadSwapping puts the new table in the place of the present one.
+//
+// What was written since the load began is read once more after the swap, from history_xid on. So a row that a
+// late commit put behind the place the load had reached is not missed.
+
+// everything is above every transaction: a row restored from a dump may have a stamp that this cluster has not
+// counted to yet, and a load of the whole history takes it all the same.
+const everything uint64 = math.MaxInt64
+
+// StartOver has every table of the feed of the Connection loaded anew, for a Member. One that stopped at a
+// failure is tried again by it. It is refused where a load asked for now is.
+func (m *Module) StartOver(ctx context.Context, s *ent.Scoped, connectionID int64) (Feed, error) {
+	return m.change(ctx, s, connectionID, func(ts *ent.Scoped, account *ent.Connection, row *ent.WarehouseFeed) (*change, error) {
+		if err := requireRunning(account, row); err != nil {
+			return nil, err
+		}
+		tables, err := ts.WarehouseFeedTable().Query().Where(warehousefeedtable.FeedID(row.ID)).
+			Order(ent.Asc(warehousefeedtable.FieldID)).ForUpdate().All(ctx)
+		if err != nil {
+			return nil, err
+		}
+		for _, table := range tables {
+			if err := m.askToStartOver(ctx, ts, table, warehousefeedstate.ByHand); err != nil {
+				return nil, err
+			}
+		}
+		return &change{action: auditaction.WarehouseFeedStartOver}, m.enqueueAll(ctx, ts, row)
+	})
+}
+
+// askToStartOver has the next call begin the load anew. A call that was under way keeps its lease, so that
+// nothing it still writes comes after that, and its answer moves nothing.
+func (m *Module) askToStartOver(ctx context.Context, s *ent.Scoped, table *ent.WarehouseFeedTable, reason warehousefeedstate.StartOverReason) error {
+	err := moveLoad(ctx, s, table, triggerStartOver, func(update *ent.WarehouseFeedTableScopedUpdate) {
+		update.SetStartOverReason(reason).ClearReload()
+	})
+	if err != nil {
+		return err
+	}
+	return m.beginAfresh(ctx, s, table, func(*ent.WarehouseFeedTableScopedUpdateOne) {})
+}
+
+// turnOnAgain has the whole history loaded into a table that stands in the customer's database since the feed
+// was turned off. The removals go on from where they were: what was deleted here meanwhile is taken out of
+// the table before its rows are sent again. Where they are not known any more, the first call finds that and
+// loads the table anew (startOverIfDue). A load anew that was under way begins again: the table that stands
+// took no removal since it began. start is the horizon from before.
+func (m *Module) turnOnAgain(ctx context.Context, s *ent.Scoped, table *ent.WarehouseFeedTable, start uint64) error {
+	if loadsAnew(table.LoadState) {
+		return m.askToStartOver(ctx, s, table, lo.FromPtrOr(table.StartOverReason, warehousefeedstate.ByHand))
+	}
+	if err := moveLoad(ctx, s, table, triggerTurnOn, func(*ent.WarehouseFeedTableScopedUpdate) {}); err != nil {
+		return err
+	}
+	return m.beginAfresh(ctx, s, table, func(update *ent.WarehouseFeedTableScopedUpdateOne) {
+		update.SetLoadedXid(0).SetLoadedLast(0).SetHistoryXid(start).ClearLastLoadedAt()
+	})
+}
+
+// beginAfresh makes the table due now, forgets its failures and takes it from the job that has it.
+func (m *Module) beginAfresh(
+	ctx context.Context, s *ent.Scoped, table *ent.WarehouseFeedTable, change func(update *ent.WarehouseFeedTableScopedUpdateOne),
+) error {
+	if err := m.moveStop(ctx, s, table, triggerGoOn); err != nil {
+		return err
+	}
+	update := s.WarehouseFeedTable().UpdateOneID(table.ID).SetNextLoadAt(m.now()).SetFailures(0).
+		ClearExtraLoadAt().ClearErrorCode().ClearFailingSince().ClearOperation()
+	change(update)
+	return update.Exec(ctx)
+}
+
+// startOverIfDue begins the load anew of the claimed table when one was asked for, was lost, or is the only way
+// on (feedstartover.Reason). It is asked before every call, so that a load anew that itself stood still for too
+// long begins again too.
+func (m *Module) startOverIfDue(ctx context.Context, s *ent.Scoped, c *claim) error {
+	cluster, now := m.cluster(ctx), m.now()
+	counted, err := m.removals.Stamp(ctx)
+	if err != nil {
+		return err
+	}
+	// The position among the rows is not asked: a load of the whole history passes stamps of another cluster,
+	// which may lie ahead of this one's count.
+	reason, due := feedstartover.Reason(
+		feedstartover.Position{RemovalsReadAt: c.row.RemovalsReadAt, XID: c.row.RemovedXid, Cluster: c.row.Cluster},
+		feedstartover.Log{Now: now, Kept: analyticsstore.Retention, XID: counted, Cluster: cluster},
+	)
+	if asked := c.row.StartOverReason; asked != nil && c.row.Reload == "" {
+		reason, due = *asked, true
+	}
+	if !due {
+		if c.row.Cluster == 0 && cluster != 0 {
+			return claimed(s, c).SetCluster(cluster).Exec(ctx)
+		}
+		return nil
+	}
+	// The horizon comes before the first row is read: what was removed below it is in no row, and what is
+	// removed later is found from it on.
+	start, err := m.removals.Horizon(ctx)
+	if err != nil {
+		return err
+	}
+	err = moveLoad(ctx, s, c.row, triggerStartOver, func(update *ent.WarehouseFeedTableScopedUpdate) {
+		update.Where(warehousefeedtable.Operation(c.operation)).
+			SetStartOverReason(reason).SetReload(rand.Text()).SetCluster(cluster).SetHistoryXid(start).
+			SetRemovedXid(start).SetRemovedLast(0).SetRemovalsReadAt(now).SetLoadedXid(0).SetLoadedLast(0)
+	})
+	if errors.Is(err, lifecycle.ErrInvalidTransition) {
+		return errHeld // A Member started the table over, or turned its feed off and on, since it was claimed.
+	}
+	if err != nil {
+		return err
+	}
+	c.row, err = claimedRow(ctx, s, c.row.ID, c.operation)
+	if ent.IsNotFound(err) {
+		return errHeld
+	}
+	return err
+}
+
+// cluster is the cluster the log of removals is read from, or 0 when the server does not name it: the feed goes
+// on without that one sign of a move.
+func (m *Module) cluster(ctx context.Context) int64 {
+	cluster, err := m.removals.Cluster(ctx)
+	if err != nil {
+		slog.WarnContext(ctx, "warehouse feed: read the identity of the PostgreSQL cluster", "error", err)
+		return 0
+	}
+	return cluster
+}
+
+// loadsAnew says whether the calls of the table go to a new one beside it.
+func loadsAnew(state warehousefeedstate.LoadState) bool {
+	switch state {
+	case warehousefeedstate.LoadAgain, warehousefeedstate.LoadClosing, warehousefeedstate.LoadSwapping:
+		return true
+	case warehousefeedstate.LoadFirst, warehousefeedstate.LoadFollowing:
+	}
+	return false
+}
+
+// takesHistory says whether the calls of the table send every row there is, and not what changed.
+func takesHistory(state warehousefeedstate.LoadState) bool {
+	switch state {
+	case warehousefeedstate.LoadFirst, warehousefeedstate.LoadAgain:
+		return true
+	case warehousefeedstate.LoadFollowing, warehousefeedstate.LoadClosing, warehousefeedstate.LoadSwapping:
+	}
+	return false
+}
+
+// part names the part of the load anew that the call is, nil for a load of the present table.
+func (l *load) part(reload string) *v1.WarehouseReload {
+	if !loadsAnew(l.state) {
+		return nil
+	}
+	return &v1.WarehouseReload{
+		Name: reload,
+		// Until a part with rows was answered the load can begin at the first one again.
+		First: l.state == warehousefeedstate.LoadAgain && l.loadedTo == analyticsstore.Mark{},
+		Last:  l.state == warehousefeedstate.LoadClosing && !l.moreRemovals,
+	}
+}
+
+// swap puts the full new table in the place of the present one, and makes the views of target over it.
+func (m *Module) swap(ctx context.Context, s *ent.Scoped, c *claim, target *v1.WarehouseTableTarget) (answer, error) {
+	target.Reload = &v1.WarehouseReload{Name: c.row.Reload}
+	ctx, cancel := context.WithTimeout(ctx, callLimit)
+	defer cancel()
+	if err := m.hold(ctx, s, c); err != nil {
+		return answer{}, err
+	}
+	response, err := m.executor.SwapWarehouseTable(ctx, target)
+	return c.heard(response, loadOf(c.row), err)
+}
+
+// lowestVersion gives the row the version that every later change of it beats. Its stamp is not below the oldest
+// transaction running, so it may be one that another cluster counted, before a dump, and a change made here
+// would get a lower one. A row that was in fact just written is sent again, with its own version, by the pass
+// that follows the load.
+func lowestVersion(row *v1.WarehouseRow, column string) error {
+	message := row.ProtoReflect()
+	kind := message.WhichOneof(message.Descriptor().Oneofs().ByName("row"))
+	if kind == nil {
+		return errors.New("warehousefeeds: a row of no table")
+	}
+	fields := message.Mutable(kind).Message()
+	version := fields.Descriptor().Fields().ByName(protoreflect.Name(column))
+	if version == nil {
+		return errors.New("warehousefeeds: a row without a version")
+	}
+	fields.Set(version, protoreflect.ValueOfInt64(0))
+	return nil
+}

@@ -789,6 +789,7 @@
     "warehouseFeedEnable": "Exportación a un almacén de datos activada",
     "warehouseFeedPause": "Exportación a un almacén de datos pausada",
     "warehouseFeedResume": "Exportación a un almacén de datos reanudada",
+    "warehouseFeedStartOver": "Exportación a un almacén de datos empezada de nuevo",
     "warehouseFeedTurnOff": "Exportación a un almacén de datos desactivada",
     "warehouseFeedUpdate": "Intervalo de carga de una exportación a un almacén de datos cambiado",
     "webhookEndpointCreate": "Endpoint de webhook creado",
@@ -5752,6 +5753,20 @@
         "rows": "Filas enviadas",
         "table": "Tabla",
         "title": "Cargas recientes"
+      },
+      "startOver": {
+        "action": "Empezar de nuevo",
+        "description": "Todo se carga otra vez en tablas nuevas junto a las actuales, así que tu base de datos necesita espacio para una segunda copia. Las tablas actuales se pueden seguir leyendo y se sustituyen en cuanto las nuevas están completas. Después, reconstruye las vistas materializadas que hayas creado sobre ellas.",
+        "error": "No se pudo empezar de nuevo la exportación",
+        "loading": "Todo se está cargando de nuevo",
+        "loadingPaused": "La nueva carga de todo espera a que se reanude la exportación",
+        "meanwhile": "Hasta que termine, los informes muestran los datos anteriores.",
+        "reasons": {
+          "byHand": "Un miembro empezó de nuevo la exportación.",
+          "databaseMoved": "La base de datos de esta instancia se trasladó a otro servidor o se restauró desde una copia de seguridad.",
+          "stoodStill": "La exportación estuvo tanto tiempo sin cargar que ya no puede saber qué se eliminó mientras tanto."
+        },
+        "title": "Empezar de nuevo la exportación"
       },
       "state": "Estado",
       "table": "Tabla {{name}}",

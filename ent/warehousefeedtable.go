@@ -43,6 +43,14 @@ type WarehouseFeedTable struct {
 	LoadedXid uint64 `json:"loaded_xid,omitempty"`
 	// LoadedLast holds the value of the "loaded_last" field.
 	LoadedLast int64 `json:"loaded_last,omitempty"`
+	// HistoryXid holds the value of the "history_xid" field.
+	HistoryXid uint64 `json:"history_xid,omitempty"`
+	// Cluster holds the value of the "cluster" field.
+	Cluster int64 `json:"cluster,omitempty"`
+	// StartOverReason holds the value of the "start_over_reason" field.
+	StartOverReason *warehousefeedstate.StartOverReason `json:"start_over_reason,omitempty"`
+	// Reload holds the value of the "reload" field.
+	Reload string `json:"reload,omitempty"`
 	// NextLoadAt holds the value of the "next_load_at" field.
 	NextLoadAt time.Time `json:"next_load_at,omitempty"`
 	// ExtraLoadAt holds the value of the "extra_load_at" field.
@@ -105,9 +113,9 @@ func (*WarehouseFeedTable) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case warehousefeedtable.FieldID, warehousefeedtable.FieldWorkspaceID, warehousefeedtable.FieldFeedID, warehousefeedtable.FieldRemovedXid, warehousefeedtable.FieldRemovedLast, warehousefeedtable.FieldLoadedXid, warehousefeedtable.FieldLoadedLast, warehousefeedtable.FieldFailures:
+		case warehousefeedtable.FieldID, warehousefeedtable.FieldWorkspaceID, warehousefeedtable.FieldFeedID, warehousefeedtable.FieldRemovedXid, warehousefeedtable.FieldRemovedLast, warehousefeedtable.FieldLoadedXid, warehousefeedtable.FieldLoadedLast, warehousefeedtable.FieldHistoryXid, warehousefeedtable.FieldCluster, warehousefeedtable.FieldFailures:
 			values[i] = new(sql.NullInt64)
-		case warehousefeedtable.FieldTableName, warehousefeedtable.FieldLoadState, warehousefeedtable.FieldErrorCode, warehousefeedtable.FieldOperation:
+		case warehousefeedtable.FieldTableName, warehousefeedtable.FieldLoadState, warehousefeedtable.FieldStartOverReason, warehousefeedtable.FieldReload, warehousefeedtable.FieldErrorCode, warehousefeedtable.FieldOperation:
 			values[i] = new(sql.NullString)
 		case warehousefeedtable.FieldCreatedAt, warehousefeedtable.FieldUpdatedAt, warehousefeedtable.FieldRemovalsReadAt, warehousefeedtable.FieldNextLoadAt, warehousefeedtable.FieldExtraLoadAt, warehousefeedtable.FieldLastLoadedAt, warehousefeedtable.FieldFailingSince, warehousefeedtable.FieldStoppedAt, warehousefeedtable.FieldLeaseEndsAt:
 			values[i] = new(sql.NullTime)
@@ -197,6 +205,31 @@ func (_m *WarehouseFeedTable) assignValues(columns []string, values []any) error
 				return fmt.Errorf("unexpected type %T for field loaded_last", values[i])
 			} else if value.Valid {
 				_m.LoadedLast = value.Int64
+			}
+		case warehousefeedtable.FieldHistoryXid:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field history_xid", values[i])
+			} else if value.Valid {
+				_m.HistoryXid = uint64(value.Int64)
+			}
+		case warehousefeedtable.FieldCluster:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field cluster", values[i])
+			} else if value.Valid {
+				_m.Cluster = value.Int64
+			}
+		case warehousefeedtable.FieldStartOverReason:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field start_over_reason", values[i])
+			} else if value.Valid {
+				_m.StartOverReason = new(warehousefeedstate.StartOverReason)
+				*_m.StartOverReason = warehousefeedstate.StartOverReason(value.String)
+			}
+		case warehousefeedtable.FieldReload:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field reload", values[i])
+			} else if value.Valid {
+				_m.Reload = value.String
 			}
 		case warehousefeedtable.FieldNextLoadAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -336,6 +369,20 @@ func (_m *WarehouseFeedTable) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("loaded_last=")
 	builder.WriteString(fmt.Sprintf("%v", _m.LoadedLast))
+	builder.WriteString(", ")
+	builder.WriteString("history_xid=")
+	builder.WriteString(fmt.Sprintf("%v", _m.HistoryXid))
+	builder.WriteString(", ")
+	builder.WriteString("cluster=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Cluster))
+	builder.WriteString(", ")
+	if v := _m.StartOverReason; v != nil {
+		builder.WriteString("start_over_reason=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	builder.WriteString("reload=")
+	builder.WriteString(_m.Reload)
 	builder.WriteString(", ")
 	builder.WriteString("next_load_at=")
 	builder.WriteString(_m.NextLoadAt.Format(time.ANSIC))

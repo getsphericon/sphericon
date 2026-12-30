@@ -46,6 +46,9 @@ enum AuditAction {
   /** A Warehouse feed was turned off; its tables stay in the customer's database. */
   warehouseFeedTurnOff: "warehouse_feed.turn_off",
 
+  /** A Member had a Warehouse feed load everything again (ADR 0417). */
+  warehouseFeedStartOver: "warehouse_feed.start_over",
+
   /** Created the first API token with the bootstrap token */
   apiTokenBootstrap: "api_token.bootstrap",
 

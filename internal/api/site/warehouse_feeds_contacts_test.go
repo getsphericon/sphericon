@@ -37,7 +37,7 @@ func (d *feedDriver) tagNames() map[int64]string {
 	})
 }
 
-// assertNobodyNamed fails when a row of any table the database holds, asked for its tables, carries the
+// assertNobodyNamed fails when a row of any table or view the database holds, asked for them, carries the
 // person's id as a Contact's or one of what names them.
 func (d *feedDriver) assertNobodyNamed(contactID int64, named []string) {
 	d.t.Helper()
@@ -46,7 +46,7 @@ func (d *feedDriver) assertNobodyNamed(contactID int64, named []string) {
 	})
 	tables := d.database().Tables()
 	// Every table of the feed stands, so that none passes by being absent.
-	require.ElementsMatch(d.t, warehousefeedstate.Table("").Values(), tables)
+	require.Subset(d.t, tables, warehousefeedstate.Table("").Values())
 	for _, table := range tables {
 		for _, row := range d.database().Rows(table) {
 			assert.NotEqual(d.t, contactID, row[columns[table]], "table %s", table)

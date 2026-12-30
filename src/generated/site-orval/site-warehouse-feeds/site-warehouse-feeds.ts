@@ -697,6 +697,109 @@ export const useSiteWarehouseFeedsResume = <TError = globalThis.Error & { info?:
       > => {
       return useMutation(getSiteWarehouseFeedsResumeMutationOptions(options), queryClient);
     }
+    export const getSiteWarehouseFeedsStartOverUrl = (workspaceId: string,
+    connectionId: string,) => {
+
+
+
+
+  return `/ui/workspaces/${workspaceId}/connections/${connectionId}/warehouse-feed/start-over`
+}
+
+/**
+ * Load every table of the feed again from the start. Each goes into a new table beside the present one, which
+ * stays readable until the new one is full and takes its place. The database needs room for both. Refused while the feed or its
+ * Connection is paused.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export const siteWarehouseFeedsStartOver = async (workspaceId: string,
+    connectionId: string, options?: RequestInit): Promise<SiteWarehouseFeed> => {
+
+  const res = await fetch(getSiteWarehouseFeedsStartOverUrl(workspaceId,connectionId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteWarehouseFeed, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteWarehouseFeed = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteWarehouseFeedsStartOverMutationKey = () => ['siteWarehouseFeedsStartOver'] as const;
+
+export const getSiteWarehouseFeedsStartOverMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWarehouseFeedsStartOver>>, TError,SiteWarehouseFeedsStartOverMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteWarehouseFeedsStartOver>>, TError,SiteWarehouseFeedsStartOverMutationVariables, TContext> => {
+
+const mutationKey = getSiteWarehouseFeedsStartOverMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteWarehouseFeedsStartOver>>, SiteWarehouseFeedsStartOverMutationVariables> = (props) => {
+          const {workspaceId,connectionId} = props ?? {};
+
+          return  siteWarehouseFeedsStartOver(workspaceId,connectionId,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SiteWarehouseFeedsStartOverMutationResult = NonNullable<Awaited<ReturnType<typeof siteWarehouseFeedsStartOver>>>
+
+    export type SiteWarehouseFeedsStartOverMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteWarehouseFeedsStartOverMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;connectionId: string}
+
+    /**
+ * Load every table of the feed again from the start. Each goes into a new table beside the present one, which
+ * stays readable until the new one is full and takes its place. The database needs room for both. Refused while the feed or its
+ * Connection is paused.
+ */
+export const useSiteWarehouseFeedsStartOver = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWarehouseFeedsStartOver>>, TError,SiteWarehouseFeedsStartOverMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof siteWarehouseFeedsStartOver>>,
+        TError,
+        SiteWarehouseFeedsStartOverMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSiteWarehouseFeedsStartOverMutationOptions(options), queryClient);
+    }
     export const getSiteWarehouseFeedsListSyncRunsUrl = (workspaceId: string,
     connectionId: string,
     params: SiteWarehouseFeedsListSyncRunsParams,) => {
@@ -1050,8 +1153,8 @@ export const useSiteWarehouseFeedsTurnOff = <TError = globalThis.Error & { info?
 /**
  * Turn the Warehouse feed on. The whole history goes first. The database is checked before: one that
  * holds a table of the same name the feed did not make is refused and left as it is. A feed that was
- * turned off starts over in its own tables, without what was deleted here meanwhile; one that was off
- * for about a month is refused, since that is no longer known.
+ * turned off loads everything once more into its own tables, without what was deleted here meanwhile. After
+ * about a month that is no longer known, and it starts over in new ones, which needs room for a second copy.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
@@ -1131,8 +1234,8 @@ workspaceId: string;connectionId: string;data: SiteTurnOnWarehouseFeedInput}
     /**
  * Turn the Warehouse feed on. The whole history goes first. The database is checked before: one that
  * holds a table of the same name the feed did not make is refused and left as it is. A feed that was
- * turned off starts over in its own tables, without what was deleted here meanwhile; one that was off
- * for about a month is refused, since that is no longer known.
+ * turned off loads everything once more into its own tables, without what was deleted here meanwhile. After
+ * about a month that is no longer known, and it starts over in new ones, which needs room for a second copy.
  */
 export const useSiteWarehouseFeedsTurnOn = <TError = globalThis.Error & { info?: SiteError; status?: number },
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWarehouseFeedsTurnOn>>, TError,SiteWarehouseFeedsTurnOnMutationVariables, TContext>, fetch?: RequestInit}

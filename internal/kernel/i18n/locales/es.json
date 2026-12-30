@@ -584,7 +584,6 @@
   "errors.warehouse_feed_paused": "la exportación está en pausa: reanúdala para cargar ahora",
   "errors.warehouse_feed_connection_paused": "la conexión está en pausa: reanúdala primero",
   "errors.warehouse_feed_connection_held": "la conexión no se puede usar ahora: pruébala y corrige primero su configuración",
-  "errors.warehouse_feed_stood_still": "la exportación estuvo parada alrededor de un mes y ya no se sabe qué se eliminó aquí desde entonces. Elimina sus tablas en la base de datos, elimina esta conexión y vuelve a conectar la base de datos",
   "errors.segment_revision_changed": "el segmento cambió desde que se abrió",
   "errors.topic_not_found": "tema no encontrado",
   "errors.topic_archived": "el tema está archivado: restáuralo para cambiarlo",

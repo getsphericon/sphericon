@@ -582,7 +582,6 @@
   "errors.warehouse_feed_paused": "the feed is paused: resume it to load now",
   "errors.warehouse_feed_connection_paused": "the connection is paused: resume it first",
   "errors.warehouse_feed_connection_held": "the connection cannot be used now: test it and correct its settings first",
-  "errors.warehouse_feed_stood_still": "the feed stood still for about a month, and what was deleted here since is no longer known. Drop its tables in the database, delete this connection and connect the database again",
   "errors.segment_revision_changed": "the segment changed since it was opened",
   "errors.topic_not_found": "topic not found",
   "errors.topic_archived": "the topic is archived: restore it to change it",

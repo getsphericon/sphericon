@@ -33,6 +33,9 @@ enum AuditAction {
   /** A Warehouse feed was turned off; its tables stay in the customer's database. */
   warehouseFeedTurnOff: "warehouse_feed.turn_off",
 
+  /** A Member had a Warehouse feed load everything again (ADR 0417). */
+  warehouseFeedStartOver: "warehouse_feed.start_over",
+
   /** The Instance's bootstrap token minted its one API token (ADR 0373); the actor is the system and the diff names the scopes. */
   apiTokenBootstrap: "api_token.bootstrap",
 

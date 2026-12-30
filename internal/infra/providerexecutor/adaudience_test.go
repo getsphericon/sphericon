@@ -84,7 +84,7 @@ func swapTable(t *testing.T, router *providerexecutor.Router) error {
 	return err
 }
 
-func TestOnlyAListHasTheLongTimeout(t *testing.T) {
+func TestOnlyAListAndAWarehouseTableHaveTheLongTimeout(t *testing.T) {
 	router, executor, _ := adRouter(t)
 	err := replaceList(t, router)
 	require.NoError(t, err)

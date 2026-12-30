@@ -51,6 +51,11 @@ func (r *Removals) Horizon(ctx context.Context) (uint64, error) {
 	return postgres.SafeHorizon(ctx, r.unscoped)
 }
 
+// Cluster names the PostgreSQL cluster whose transactions a Mark counts: Marks of two clusters do not compare.
+func (r *Removals) Cluster(ctx context.Context) (int64, error) {
+	return postgres.Cluster(ctx, r.unscoped)
+}
+
 // Stamp is the id of a new transaction, greater than every one handed out before it: the version of the
 // rows of a table that has no write stamp, taken before they are read.
 func (r *Removals) Stamp(ctx context.Context) (uint64, error) {

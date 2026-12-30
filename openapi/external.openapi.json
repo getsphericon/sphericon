@@ -8875,7 +8875,7 @@
       "post": {
         "operationId": "WarehouseFeeds_turnOn",
         "summary": "Turn on a Warehouse feed",
-        "description": "Turn the Warehouse feed on and answer at once; poll the feed for its progress. The whole history goes first. The database is checked before: one that holds a table of the same name the feed did not make is refused with `409` and left as it is. A feed that was turned off starts over in its own tables, without what was deleted here meanwhile; one that was off for about a month is refused with `409`, since that is no longer known.",
+        "description": "Turn the Warehouse feed on and answer at once; poll the feed for its progress. The whole history goes first. The database is checked before: one that holds a table of the same name the feed did not make is refused with `409` and left as it is. A feed that was turned off loads everything once more into its own tables, without what was deleted here meanwhile. After about a month that is no longer known, and it starts over in new ones, which needs room for a second copy.",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
@@ -44143,6 +44143,7 @@
           "warehouse_feed.resume",
           "warehouse_feed.update",
           "warehouse_feed.turn_off",
+          "warehouse_feed.start_over",
           "api_token.bootstrap",
           "connection.configure",
           "connection.setup_failed",
@@ -79705,8 +79706,8 @@
       },
       "WarehouseFeedLoadState": {
         "type": "string",
-        "enum": ["first", "following"],
-        "description": "How far a table has come: `first` until the whole history is in it, then `following`."
+        "enum": ["first", "following", "again"],
+        "description": "How far a table has come: `first` until the whole history is in it, then `following`. `again` while everything is loaded into a new table that then takes the place of this one: until then this one stays as it was."
       },
       "WarehouseFeedSettings": {
         "type": "object",

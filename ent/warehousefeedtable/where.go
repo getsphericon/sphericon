@@ -102,6 +102,21 @@ func LoadedLast(v int64) predicate.WarehouseFeedTable {
 	return predicate.WarehouseFeedTable(sql.FieldEQ(FieldLoadedLast, v))
 }
 
+// HistoryXid applies equality check predicate on the "history_xid" field. It's identical to HistoryXidEQ.
+func HistoryXid(v uint64) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldEQ(FieldHistoryXid, v))
+}
+
+// Cluster applies equality check predicate on the "cluster" field. It's identical to ClusterEQ.
+func Cluster(v int64) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldEQ(FieldCluster, v))
+}
+
+// Reload applies equality check predicate on the "reload" field. It's identical to ReloadEQ.
+func Reload(v string) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldEQ(FieldReload, v))
+}
+
 // NextLoadAt applies equality check predicate on the "next_load_at" field. It's identical to NextLoadAtEQ.
 func NextLoadAt(v time.Time) predicate.WarehouseFeedTable {
 	return predicate.WarehouseFeedTable(sql.FieldEQ(FieldNextLoadAt, v))
@@ -520,6 +535,201 @@ func LoadedLastLT(v int64) predicate.WarehouseFeedTable {
 // LoadedLastLTE applies the LTE predicate on the "loaded_last" field.
 func LoadedLastLTE(v int64) predicate.WarehouseFeedTable {
 	return predicate.WarehouseFeedTable(sql.FieldLTE(FieldLoadedLast, v))
+}
+
+// HistoryXidEQ applies the EQ predicate on the "history_xid" field.
+func HistoryXidEQ(v uint64) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldEQ(FieldHistoryXid, v))
+}
+
+// HistoryXidNEQ applies the NEQ predicate on the "history_xid" field.
+func HistoryXidNEQ(v uint64) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldNEQ(FieldHistoryXid, v))
+}
+
+// HistoryXidIn applies the In predicate on the "history_xid" field.
+func HistoryXidIn(vs ...uint64) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldIn(FieldHistoryXid, vs...))
+}
+
+// HistoryXidNotIn applies the NotIn predicate on the "history_xid" field.
+func HistoryXidNotIn(vs ...uint64) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldNotIn(FieldHistoryXid, vs...))
+}
+
+// HistoryXidGT applies the GT predicate on the "history_xid" field.
+func HistoryXidGT(v uint64) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldGT(FieldHistoryXid, v))
+}
+
+// HistoryXidGTE applies the GTE predicate on the "history_xid" field.
+func HistoryXidGTE(v uint64) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldGTE(FieldHistoryXid, v))
+}
+
+// HistoryXidLT applies the LT predicate on the "history_xid" field.
+func HistoryXidLT(v uint64) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldLT(FieldHistoryXid, v))
+}
+
+// HistoryXidLTE applies the LTE predicate on the "history_xid" field.
+func HistoryXidLTE(v uint64) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldLTE(FieldHistoryXid, v))
+}
+
+// ClusterEQ applies the EQ predicate on the "cluster" field.
+func ClusterEQ(v int64) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldEQ(FieldCluster, v))
+}
+
+// ClusterNEQ applies the NEQ predicate on the "cluster" field.
+func ClusterNEQ(v int64) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldNEQ(FieldCluster, v))
+}
+
+// ClusterIn applies the In predicate on the "cluster" field.
+func ClusterIn(vs ...int64) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldIn(FieldCluster, vs...))
+}
+
+// ClusterNotIn applies the NotIn predicate on the "cluster" field.
+func ClusterNotIn(vs ...int64) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldNotIn(FieldCluster, vs...))
+}
+
+// ClusterGT applies the GT predicate on the "cluster" field.
+func ClusterGT(v int64) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldGT(FieldCluster, v))
+}
+
+// ClusterGTE applies the GTE predicate on the "cluster" field.
+func ClusterGTE(v int64) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldGTE(FieldCluster, v))
+}
+
+// ClusterLT applies the LT predicate on the "cluster" field.
+func ClusterLT(v int64) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldLT(FieldCluster, v))
+}
+
+// ClusterLTE applies the LTE predicate on the "cluster" field.
+func ClusterLTE(v int64) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldLTE(FieldCluster, v))
+}
+
+// StartOverReasonEQ applies the EQ predicate on the "start_over_reason" field.
+func StartOverReasonEQ(v warehousefeedstate.StartOverReason) predicate.WarehouseFeedTable {
+	vc := v
+	return predicate.WarehouseFeedTable(sql.FieldEQ(FieldStartOverReason, vc))
+}
+
+// StartOverReasonNEQ applies the NEQ predicate on the "start_over_reason" field.
+func StartOverReasonNEQ(v warehousefeedstate.StartOverReason) predicate.WarehouseFeedTable {
+	vc := v
+	return predicate.WarehouseFeedTable(sql.FieldNEQ(FieldStartOverReason, vc))
+}
+
+// StartOverReasonIn applies the In predicate on the "start_over_reason" field.
+func StartOverReasonIn(vs ...warehousefeedstate.StartOverReason) predicate.WarehouseFeedTable {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.WarehouseFeedTable(sql.FieldIn(FieldStartOverReason, v...))
+}
+
+// StartOverReasonNotIn applies the NotIn predicate on the "start_over_reason" field.
+func StartOverReasonNotIn(vs ...warehousefeedstate.StartOverReason) predicate.WarehouseFeedTable {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.WarehouseFeedTable(sql.FieldNotIn(FieldStartOverReason, v...))
+}
+
+// StartOverReasonIsNil applies the IsNil predicate on the "start_over_reason" field.
+func StartOverReasonIsNil() predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldIsNull(FieldStartOverReason))
+}
+
+// StartOverReasonNotNil applies the NotNil predicate on the "start_over_reason" field.
+func StartOverReasonNotNil() predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldNotNull(FieldStartOverReason))
+}
+
+// ReloadEQ applies the EQ predicate on the "reload" field.
+func ReloadEQ(v string) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldEQ(FieldReload, v))
+}
+
+// ReloadNEQ applies the NEQ predicate on the "reload" field.
+func ReloadNEQ(v string) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldNEQ(FieldReload, v))
+}
+
+// ReloadIn applies the In predicate on the "reload" field.
+func ReloadIn(vs ...string) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldIn(FieldReload, vs...))
+}
+
+// ReloadNotIn applies the NotIn predicate on the "reload" field.
+func ReloadNotIn(vs ...string) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldNotIn(FieldReload, vs...))
+}
+
+// ReloadGT applies the GT predicate on the "reload" field.
+func ReloadGT(v string) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldGT(FieldReload, v))
+}
+
+// ReloadGTE applies the GTE predicate on the "reload" field.
+func ReloadGTE(v string) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldGTE(FieldReload, v))
+}
+
+// ReloadLT applies the LT predicate on the "reload" field.
+func ReloadLT(v string) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldLT(FieldReload, v))
+}
+
+// ReloadLTE applies the LTE predicate on the "reload" field.
+func ReloadLTE(v string) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldLTE(FieldReload, v))
+}
+
+// ReloadContains applies the Contains predicate on the "reload" field.
+func ReloadContains(v string) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldContains(FieldReload, v))
+}
+
+// ReloadHasPrefix applies the HasPrefix predicate on the "reload" field.
+func ReloadHasPrefix(v string) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldHasPrefix(FieldReload, v))
+}
+
+// ReloadHasSuffix applies the HasSuffix predicate on the "reload" field.
+func ReloadHasSuffix(v string) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldHasSuffix(FieldReload, v))
+}
+
+// ReloadIsNil applies the IsNil predicate on the "reload" field.
+func ReloadIsNil() predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldIsNull(FieldReload))
+}
+
+// ReloadNotNil applies the NotNil predicate on the "reload" field.
+func ReloadNotNil() predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldNotNull(FieldReload))
+}
+
+// ReloadEqualFold applies the EqualFold predicate on the "reload" field.
+func ReloadEqualFold(v string) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldEqualFold(FieldReload, v))
+}
+
+// ReloadContainsFold applies the ContainsFold predicate on the "reload" field.
+func ReloadContainsFold(v string) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldContainsFold(FieldReload, v))
 }
 
 // NextLoadAtEQ applies the EQ predicate on the "next_load_at" field.

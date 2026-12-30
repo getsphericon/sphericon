@@ -96,7 +96,9 @@ func (c *claim) table() connections.FeedTable {
 // answer is what a call that was answered did. code is empty for one that loaded what it was given.
 type answer struct {
 	code syncrun.ErrorCode
-	load *load
+	// incomplete says the database lacks a part of the load anew, so that it has to begin again.
+	incomplete bool
+	load       *load
 }
 
 // Load makes the call due for the table, if one is, and yields while more is to be loaded. A call that
@@ -116,6 +118,12 @@ func (m *Module) Load(ctx context.Context, s *ent.Scoped, tableID int64) jobrun.
 	case result.code != "":
 		if callErr != nil {
 			slog.WarnContext(ctx, "warehouse feed: load again with another token", "table", tableID, "error", callErr)
+		}
+		if result.incomplete {
+			// The next call begins the load anew again, under another name.
+			if err := claimed(s, c).ClearReload().Exec(ctx); err != nil {
+				return jobrun.Outcome{Err: err}
+			}
 		}
 		return jobrun.Outcome{Err: m.fail(ctx, s, c, result.code)}
 	case callErr == nil:
@@ -157,8 +165,7 @@ func (m *Module) claim(ctx context.Context, s *ent.Scoped, tableID int64) (*clai
 	if err != nil || n == 0 {
 		return nil, err
 	}
-	row, err := s.WarehouseFeedTable().Query().
-		Where(warehousefeedtable.ID(tableID), warehousefeedtable.Operation(operation)).WithFeed().Only(ctx)
+	row, err := claimedRow(ctx, s, tableID, operation)
 	if ent.IsNotFound(err) {
 		return nil, nil //nolint:nilnil // no claim: the Workspace's erase took the row
 	}
@@ -168,8 +175,16 @@ func (m *Module) claim(ctx context.Context, s *ent.Scoped, tableID int64) (*clai
 	return &claim{row: row, operation: operation, startedAt: now}, nil
 }
 
+func claimedRow(ctx context.Context, s *ent.Scoped, tableID int64, operation string) (*ent.WarehouseFeedTable, error) {
+	return s.WarehouseFeedTable().Query().
+		Where(warehousefeedtable.ID(tableID), warehousefeedtable.Operation(operation)).WithFeed().Only(ctx)
+}
+
 // call makes the claimed call. No transaction is open while it runs.
 func (m *Module) call(ctx context.Context, s *ent.Scoped, c *claim) (answer, error) {
+	if err := m.startOverIfDue(ctx, s, c); err != nil {
+		return answer{}, err
+	}
 	connectionID := c.row.Edges.Feed.ConnectionID
 	var err error
 	c.authorization, err = m.connections.SealedAuthorization(ctx, s, connectionID)
@@ -203,11 +218,18 @@ func (m *Module) call(ctx context.Context, s *ent.Scoped, c *claim) (answer, err
 	})
 }
 
-// loadAs hands target what is to be loaded into it.
+// loadAs hands target what is to be loaded into it, or has a table loaded anew put in its place.
 func (m *Module) loadAs(ctx context.Context, s *ent.Scoped, c *claim, target *v1.WarehouseTableTarget) (answer, error) {
+	if c.row.LoadState == warehousefeedstate.LoadSwapping {
+		return m.swap(ctx, s, c, target)
+	}
 	l, err := m.prepare(ctx, s, c.row)
 	if err != nil {
 		return answer{}, err
+	}
+	if target.Reload = l.part(c.row.Reload); target.Reload != nil {
+		// The views stay over the present table until the swap, which names them.
+		target.Views = nil
 	}
 	// The deadline is set before the lease, so the lease ends later however long either takes.
 	ctx, cancel := context.WithTimeout(ctx, callLimit)
@@ -215,15 +237,23 @@ func (m *Module) loadAs(ctx context.Context, s *ent.Scoped, c *claim, target *v1
 	if err := m.hold(ctx, s, c); err != nil {
 		return answer{}, err
 	}
-	c.handed = true
 	response, err := m.executor.LoadWarehouseTable(ctx, target, l.removals(), l.rows(ctx, s))
+	return c.heard(response, l, err)
+}
+
+// heard is what the database answered to the call that hands l over, or that nothing was heard of it.
+func (c *claim) heard(response interface {
+	GetIssue() *v1.Issue
+	GetIncompleteReload() bool
+}, l *load, err error,
+) (answer, error) {
 	if err != nil {
 		c.handed = !providerexecutor.NotHandedOver(err)
 		return answer{}, err
 	}
 	c.handed = false
 	if response.GetIssue().GetKind() != v1.IssueKind_ISSUE_KIND_UNSPECIFIED {
-		return answer{code: connections.IssueCode(response.GetIssue())}, nil
+		return answer{code: connections.IssueCode(response.GetIssue()), incomplete: response.GetIncompleteReload()}, nil
 	}
 	return answer{load: l}, nil
 }
@@ -231,16 +261,22 @@ func (m *Module) loadAs(ctx context.Context, s *ent.Scoped, c *claim, target *v1
 // load is what one call hands over, and how far it came.
 type load struct {
 	table definition
+	// versionColumn is the table's column of the version.
+	versionColumn string
+	// state is the step of the table the call is of.
+	state warehousefeedstate.LoadState
+	// history is where the passes go on from after a load of the whole history.
+	history uint64
 	// removalsReadAt is when every removal up to removedTo was read.
 	removalsReadAt time.Time
 	// removed are the removals of this call, in the order they were written.
 	removed []*ent.AnalyticsRemoval
 	// before is the oldest transaction running when the call was prepared.
 	before uint64
-	// version is that of the rows of a table sent whole (definition.whole).
-	version int64
 	// preparedAt is when it was: what was written before is in the load.
 	preparedAt time.Time
+	// version is that of the rows of a table sent whole (definition.whole).
+	version int64
 	// sent is how many rows the call handed over.
 	sent int64
 	// removedTo and loadedTo are where the call leaves the two positions of the table.
@@ -258,12 +294,10 @@ func (m *Module) prepare(ctx context.Context, s *ent.Scoped, row *ent.WarehouseF
 	if err != nil {
 		return nil, err
 	}
-	l := &load{
-		table: definitionOf(row.TableName), before: before, preparedAt: preparedAt, removalsReadAt: preparedAt,
-		loadedTo: analyticsstore.Mark{XID: row.LoadedXid, Last: row.LoadedLast},
-	}
+	l := loadOf(row)
+	l.before, l.preparedAt = before, preparedAt
 	l.removed, err = m.removals.List(ctx, s, analyticsstore.Span{
-		After: analyticsstore.Mark{XID: row.RemovedXid, Last: row.RemovedLast}, Before: before, Limit: callRemovals,
+		After: l.removedTo, Before: before, Limit: callRemovals,
 	}, lo.Compact([]analyticsremovalkind.Kind{analyticsremovalkind.Contact, l.table.removed}))
 	if err != nil {
 		return nil, err
@@ -276,13 +310,27 @@ func (m *Module) prepare(ctx context.Context, s *ent.Scoped, row *ent.WarehouseF
 		l.version = warehouserows.Version(stamp)
 	}
 	l.moreRemovals = len(l.removed) == callRemovals
-	l.removedTo = analyticsstore.Mark{XID: before}
 	if l.moreRemovals {
 		last := l.removed[len(l.removed)-1]
 		l.removedTo, l.removalsReadAt = analyticsstore.Mark{XID: last.WrittenXid, Last: last.ID}, last.CreatedAt
+	} else {
+		l.removedTo, l.removalsReadAt = analyticsstore.Mark{XID: before}, preparedAt
 	}
 	return l, nil
 }
+
+// loadOf is a call that leaves the table where it is.
+func loadOf(row *ent.WarehouseFeedTable) *load {
+	return &load{
+		table: definitionOf(row.TableName), versionColumn: contractOf(row.TableName).GetVersionColumn(),
+		state: row.LoadState, history: row.HistoryXid, removalsReadAt: row.RemovalsReadAt,
+		removedTo: analyticsstore.Mark{XID: row.RemovedXid, Last: row.RemovedLast},
+		loadedTo:  analyticsstore.Mark{XID: row.LoadedXid, Last: row.LoadedLast},
+	}
+}
+
+// done says that nothing is left of the step the call is of.
+func (l *load) done() bool { return !l.moreRemovals && !l.more }
 
 func (l *load) removals() providerexec.WarehouseRemovalList {
 	return func(yield func(*v1.WarehouseRemoval, error) bool) {
@@ -305,16 +353,27 @@ func (l *load) removals() providerexec.WarehouseRemovalList {
 // rows reads the rows while they are sent, a page at a time.
 func (l *load) rows(ctx context.Context, s *ent.Scoped) providerexec.WarehouseRowList {
 	return func(yield func(*v1.WarehouseRow, error) bool) {
-		if l.moreRemovals {
+		if l.moreRemovals || l.state == warehousefeedstate.LoadClosing {
 			return
 		}
+		// Where the rows of this step end, and where the next one goes on once they are all sent.
+		until, end := l.before, l.before
+		if takesHistory(l.state) {
+			until, end = everything, l.history
+		}
 		for sent := 0; sent < callRows; sent += rowsPage {
-			page, err := l.page(ctx, s)
+			page, err := l.page(ctx, s, until)
 			if err != nil {
 				yield(nil, err)
 				return
 			}
 			for _, r := range page {
+				if r.at.XID >= l.before {
+					if err := lowestVersion(r.row, l.versionColumn); err != nil {
+						yield(nil, err)
+						return
+					}
+				}
 				if !yield(r.row, nil) {
 					return
 				}
@@ -322,7 +381,7 @@ func (l *load) rows(ctx context.Context, s *ent.Scoped) providerexec.WarehouseRo
 				l.sent++
 			}
 			if len(page) < rowsPage {
-				l.loadedTo = analyticsstore.Mark{XID: l.before}
+				l.loadedTo = analyticsstore.Mark{XID: end}
 				return
 			}
 		}
@@ -330,22 +389,23 @@ func (l *load) rows(ctx context.Context, s *ent.Scoped) providerexec.WarehouseRo
 	}
 }
 
-// page reads the next rows of the load.
-func (l *load) page(ctx context.Context, s *ent.Scoped) ([]record, error) {
+// page reads the next rows of the load, those a transaction before until wrote. A table sent whole goes by id.
+func (l *load) page(ctx context.Context, s *ent.Scoped, until uint64) ([]record, error) {
 	if l.table.whole != nil {
 		return l.table.whole(ctx, s, l.loadedTo.Last, rowsPage, l.version)
 	}
-	return l.table.rows(ctx, s, analyticsstore.Span{After: l.loadedTo, Before: l.before, Limit: rowsPage})
+	return l.table.rows(ctx, s, analyticsstore.Span{After: l.loadedTo, Before: until, Limit: rowsPage})
 }
 
-// hold keeps the table for as long as the call about to be made may write, or answers errHeld: the table is
-// not to be loaded any more, or another job took it.
+// hold keeps the table for as long as the call about to be made may write, and counts it as handed over, or
+// answers errHeld: the table is not to be loaded any more, or another job took it.
 func (m *Module) hold(ctx context.Context, s *ent.Scoped, c *claim) error {
 	c.leaseEndsAt = m.now().Add(callLease)
 	n, err := claimed(s, c).Where(loadable()).SetLeaseEndsAt(c.leaseEndsAt).Save(ctx)
 	if err == nil && n == 0 {
 		return errHeld
 	}
+	c.handed = err == nil
 	return err
 }
 
@@ -354,15 +414,18 @@ func claimed(s *ent.Scoped, c *claim) *ent.WarehouseFeedTableScopedUpdate {
 	return s.WarehouseFeedTable().Update().Where(warehousefeedtable.ID(c.row.ID), warehousefeedtable.Operation(c.operation))
 }
 
-// advance moves the table past what the database took, and says whether more is to be loaded now. What was
-// written during a first load follows it at once, but in a table sent whole the next run has it anyway.
+// advance moves the table past what the database took, and says whether more is to be loaded now: until a pass
+// has sent all that changed, the next step follows at once. Only after the first load of a table sent whole it
+// does not: the next run has everything anyway.
 func (m *Module) advance(ctx context.Context, s *ent.Scoped, c *claim, l *load) (more bool, err error) {
 	err = m.settle(ctx, s, c, func(ts *ent.Scoped, row *ent.WarehouseFeedTable) error {
-		first := row.LoadState == warehousefeedstate.LoadFirst
-		done := !l.moreRemovals && !l.more
-		more = !done || (first && l.table.whole == nil)
+		following := l.state == warehousefeedstate.LoadFollowing
+		first := l.state == warehousefeedstate.LoadFirst
+		more = !l.done() || (!following && (!first || l.table.whole == nil))
 		now := m.now()
-		call := connections.FeedCall{StartedAt: c.startedAt, Rows: l.sent, More: !done}
+		// A table loaded anew has everything only once it was swapped.
+		full := l.done() && l.state != warehousefeedstate.LoadAgain && l.state != warehousefeedstate.LoadClosing
+		call := connections.FeedCall{StartedAt: c.startedAt, Rows: l.sent, More: !full}
 		if err := m.connections.RecordFeedCall(ctx, ts, c.table(), call); err != nil {
 			return err
 		}
@@ -376,16 +439,20 @@ func (m *Module) advance(ctx context.Context, s *ent.Scoped, c *claim, l *load) 
 		case !row.NextLoadAt.After(now):
 			update.SetNextLoadAt(now)
 		}
-		if done {
+		if l.done() && (first || following) {
 			update.SetLastLoadedAt(l.preparedAt)
 		}
 		if err := update.Exec(ctx); err != nil {
 			return err
 		}
-		if done && first {
-			return moveLoad(ctx, ts, row, triggerComplete)
+		if !l.done() || following {
+			return nil
 		}
-		return nil
+		return moveLoad(ctx, ts, row, triggerComplete, func(update *ent.WarehouseFeedTableScopedUpdate) {
+			if l.state == warehousefeedstate.LoadSwapping {
+				update.ClearReload().ClearStartOverReason()
+			}
+		})
 	})
 	return more && err == nil, err
 }

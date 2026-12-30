@@ -21,10 +21,11 @@ enum WarehouseFeedTableName {
   automations,
 }
 
-/** How far a table has come: `first` until the whole history is in it, then `following`. */
+/** How far a table has come: `first` until the whole history is in it, then `following`. `again` while everything is loaded into a new table that then takes the place of this one: until then this one stays as it was. */
 enum WarehouseFeedLoadState {
   first,
   following,
+  again,
 }
 
 /** Whether a Warehouse feed loads: `paused` when a Member paused it, and while its Connection is paused. */

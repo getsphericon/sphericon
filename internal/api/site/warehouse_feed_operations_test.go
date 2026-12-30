@@ -17,10 +17,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/insights/warehousefeeds"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/vocabulary/warehousefeedstate"
 )
 
@@ -41,6 +39,9 @@ func feedChanges(client *siteapi.Client, workspace, connection siteapi.EntityID)
 			// test writes: each change of a feed is the operation under test: what it answers or its refusal is asserted
 			return client.SiteWarehouseFeedsUpdate(ctx, &siteapi.SiteUpdateWarehouseFeedInput{Interval: siteapi.SiteWarehouseFeedInterval30m},
 				siteapi.SiteWarehouseFeedsUpdateParams{WorkspaceID: workspace, ConnectionID: connection})
+		}},
+		{"start over", func(ctx context.Context) (*siteapi.SiteWarehouseFeed, error) {
+			return client.SiteWarehouseFeedsStartOver(ctx, siteapi.SiteWarehouseFeedsStartOverParams{WorkspaceID: workspace, ConnectionID: connection})
 		}},
 		{"pause", func(ctx context.Context) (*siteapi.SiteWarehouseFeed, error) {
 			// test writes: each change of a feed is the operation under test: what it answers or its refusal is asserted
@@ -104,15 +105,6 @@ func (d *feedDriver) loadDuring(happen func()) jobrun.Outcome {
 	out := testhelper.Module[*warehousefeeds.Module](d.env).Load(d.t.Context(), d.scope(), table.ID)
 	require.True(d.t, happened, "no call was made")
 	return out
-}
-
-// eraseContact erases a person whose Events the first load sent.
-func (d *feedDriver) eraseContact() {
-	d.t.Helper()
-	// test writes: the Erasure the copy has to follow
-	err := testhelper.Module[*contacterasure.UseCase](d.env).Erase(d.t.Context(), d.scope(),
-		contacterasure.Identifier{ContactID: fixtures.ContactErasableID}, contacterasure.Requester{Kind: contactevents.RequestedByAPIToken, ID: 1})
-	require.NoError(d.t, err)
 }
 
 func (d *feedDriver) deleteEvent(id int64) {
@@ -227,7 +219,7 @@ func TestSiteWarehouseFeedMissesNothingWrittenDuringAPause(t *testing.T) {
 	assert.Equal(t, paused, d.do("pause", connection), "a paused feed is left as it is")
 	added := d.record(plain)
 	d.deleteEvent(doomed.ID)
-	d.eraseContact()
+	d.erase(fixtures.ContactErasableID)
 	d.nextLoad()
 	require.Equal(t, before, d.rows())
 	assert.False(t, d.feed(connection).Value.Loading)
@@ -297,7 +289,7 @@ func TestSiteWarehouseFeedTurnedOffLeavesTheTablesAndStartsOverInThem(t *testing
 	assert.True(t, d.feed(connection).Null)
 	added := d.record(plain)
 	d.deleteEvent(doomed.ID)
-	d.eraseContact()
+	d.erase(fixtures.ContactErasableID)
 	d.nextLoad()
 	assert.Equal(t, before, d.rows())
 	assert.Equal(t, tables, d.database().Tables())
@@ -315,22 +307,6 @@ func TestSiteWarehouseFeedTurnedOffLeavesTheTablesAndStartsOverInThem(t *testing
 	assert.NotContains(t, rows, doomed.ID, "deleted here while the feed was off")
 	assert.NotContains(t, lo.Values(rows), int64(fixtures.ContactErasableID), "erased here while the feed was off")
 	d.assertInStep()
-}
-
-func TestSiteWarehouseFeedOffForAMonthDoesNotStartOver(t *testing.T) {
-	d := newFeedDriver(t)
-	connection := d.started()
-	d.do("turn off", connection)
-	before := d.rows()
-	d.clock.Advance(30 * 24 * time.Hour)
-
-	_, err := turnOnFeed(t, d.owner, d.initech, connection)
-
-	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.Contains(t, testhelper.SiteMessage(refused), "Drop its tables")
-	assert.True(t, d.feed(connection).Null)
-	d.work()
-	assert.Equal(t, before, d.rows())
 }
 
 func TestSiteWarehouseFeedTurnedOffDuringALoadMovesNoPosition(t *testing.T) {
@@ -373,7 +349,7 @@ func TestSiteWarehouseFeedTurnedOffAndOnDuringALoadStartsOverAfterIt(t *testing.
 	assert.Equal(t, siteapi.SiteWarehouseFeedLoadStateFirst, table.State)
 	assert.True(t, table.LastLoadedAt.Null)
 
-	d.eraseContact()
+	d.erase(fixtures.ContactErasableID)
 	d.settle()
 	d.sweep(integrations.MaxCallDuration + 5*time.Minute)
 	assert.Equal(t, siteapi.SiteWarehouseFeedLoadStateFollowing, d.table(connection).State)

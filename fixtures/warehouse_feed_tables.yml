@@ -9,6 +9,8 @@
   removals_read_at: '{{daysAgo 1}}'
   loaded_xid: '3'
   loaded_last: 0
+  history_xid: '3'
+  cluster: 1
   next_load_at: '2100-01-01 00:00:00'
   last_loaded_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
@@ -24,6 +26,8 @@
   removals_read_at: '2026-01-01 00:00:00'
   loaded_xid: '3'
   loaded_last: 0
+  history_xid: '3'
+  cluster: 1
   next_load_at: '2100-01-01 00:00:00'
   last_loaded_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
@@ -38,6 +42,8 @@
   removals_read_at: '{{daysAgo 12}}'
   loaded_xid: '3'
   loaded_last: 0
+  history_xid: '3'
+  cluster: 1
   next_load_at: '2100-01-01 00:00:00'
   last_loaded_at: '{{daysAgo 12}}'
   created_at: '{{daysAgo 12}}'

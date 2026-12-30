@@ -927,6 +927,8 @@ func (c *ConverterImpl) AuditAction(source auditaction.Action) external.AuditAct
 		externalapiAuditAction = external.AuditActionWarehouseFeedPause
 	case auditaction.WarehouseFeedResume:
 		externalapiAuditAction = external.AuditActionWarehouseFeedResume
+	case auditaction.WarehouseFeedStartOver:
+		externalapiAuditAction = external.AuditActionWarehouseFeedStartOver
 	case auditaction.WarehouseFeedTurnOff:
 		externalapiAuditAction = external.AuditActionWarehouseFeedTurnOff
 	case auditaction.WarehouseFeedUpdate:
@@ -6776,10 +6778,16 @@ func (c *ConverterImpl) WarehouseFeedIntervalToResource(source warehousefeedstat
 func (c *ConverterImpl) WarehouseFeedLoadStateToResource(source warehousefeedstate.LoadState) external.WarehouseFeedLoadState {
 	var externalapiWarehouseFeedLoadState external.WarehouseFeedLoadState
 	switch source {
+	case warehousefeedstate.LoadAgain:
+		externalapiWarehouseFeedLoadState = external.WarehouseFeedLoadStateAgain
+	case warehousefeedstate.LoadClosing:
+		externalapiWarehouseFeedLoadState = external.WarehouseFeedLoadStateAgain
 	case warehousefeedstate.LoadFirst:
 		externalapiWarehouseFeedLoadState = external.WarehouseFeedLoadStateFirst
 	case warehousefeedstate.LoadFollowing:
 		externalapiWarehouseFeedLoadState = external.WarehouseFeedLoadStateFollowing
+	case warehousefeedstate.LoadSwapping:
+		externalapiWarehouseFeedLoadState = external.WarehouseFeedLoadStateAgain
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}

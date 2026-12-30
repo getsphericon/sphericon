@@ -745,6 +745,7 @@
     "warehouseFeedEnable": "Turned a Warehouse feed on",
     "warehouseFeedPause": "Paused a Warehouse feed",
     "warehouseFeedResume": "Resumed a Warehouse feed",
+    "warehouseFeedStartOver": "Started a Warehouse feed over",
     "warehouseFeedTurnOff": "Turned a Warehouse feed off",
     "warehouseFeedUpdate": "Changed the load interval of a Warehouse feed",
     "webhookEndpointCreate": "Created a webhook endpoint",
@@ -5623,6 +5624,20 @@
         "rows": "Rows sent",
         "table": "Table",
         "title": "Recent loads"
+      },
+      "startOver": {
+        "action": "Start over",
+        "description": "Everything is loaded again into new tables beside the present ones, so your database needs room for a second copy. The present tables stay readable and are replaced as soon as the new ones are full. Rebuild any materialized views you made over them afterwards.",
+        "error": "Could not start the Warehouse feed over",
+        "loading": "Everything is being loaded again",
+        "loadingPaused": "The load of everything again waits until the feed is resumed",
+        "meanwhile": "Until that is done, reports show the data from before.",
+        "reasons": {
+          "byHand": "A member started the feed over.",
+          "databaseMoved": "This instance’s own database was moved to another server or restored from a backup.",
+          "stoodStill": "The feed did not load for so long that it can no longer tell what was deleted meanwhile."
+        },
+        "title": "Start the Warehouse feed over"
       },
       "state": "State",
       "table": "Table {{name}}",

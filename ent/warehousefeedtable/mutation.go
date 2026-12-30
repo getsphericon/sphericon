@@ -16,37 +16,43 @@ import (
 
 // Mutation represents an operation that mutates the WarehouseFeedTable nodes in the graph.
 type Mutation struct {
-	op               ent.Op
-	typ              string
-	created_at       *time.Time
-	updated_at       *time.Time
-	table_name       *warehousefeedstate.Table
-	load_state       *warehousefeedstate.LoadState
-	removed_xid      *uint64
-	addremoved_xid   *int64
-	removed_last     *int64
-	addremoved_last  *int64
-	removals_read_at *time.Time
-	loaded_xid       *uint64
-	addloaded_xid    *int64
-	loaded_last      *int64
-	addloaded_last   *int64
-	next_load_at     *time.Time
-	extra_load_at    *time.Time
-	last_loaded_at   *time.Time
-	error_code       *syncrun.ErrorCode
-	failures         *int
-	addfailures      *int
-	failing_since    *time.Time
-	stopped_at       *time.Time
-	lease_ends_at    *time.Time
-	operation        *string
-	clearedFields    map[string]struct{}
-	workspace        *int64
-	clearedworkspace bool
-	feed             *int64
-	clearedfeed      bool
-	predicates       []predicate.WarehouseFeedTable
+	op                ent.Op
+	typ               string
+	created_at        *time.Time
+	updated_at        *time.Time
+	table_name        *warehousefeedstate.Table
+	load_state        *warehousefeedstate.LoadState
+	removed_xid       *uint64
+	addremoved_xid    *int64
+	removed_last      *int64
+	addremoved_last   *int64
+	removals_read_at  *time.Time
+	loaded_xid        *uint64
+	addloaded_xid     *int64
+	loaded_last       *int64
+	addloaded_last    *int64
+	history_xid       *uint64
+	addhistory_xid    *int64
+	cluster           *int64
+	addcluster        *int64
+	start_over_reason *warehousefeedstate.StartOverReason
+	reload            *string
+	next_load_at      *time.Time
+	extra_load_at     *time.Time
+	last_loaded_at    *time.Time
+	error_code        *syncrun.ErrorCode
+	failures          *int
+	addfailures       *int
+	failing_since     *time.Time
+	stopped_at        *time.Time
+	lease_ends_at     *time.Time
+	operation         *string
+	clearedFields     map[string]struct{}
+	workspace         *int64
+	clearedworkspace  bool
+	feed              *int64
+	clearedfeed       bool
+	predicates        []predicate.WarehouseFeedTable
 }
 
 // NewMutation creates a new Mutation for the WarehouseFeedTable entity.
@@ -350,6 +356,148 @@ func (m *Mutation) AddedLoadedLast() (r int64, exists bool) {
 func (m *Mutation) ResetLoadedLast() {
 	m.loaded_last = nil
 	m.addloaded_last = nil
+}
+
+// SetHistoryXid sets the "history_xid" field.
+func (m *Mutation) SetHistoryXid(u uint64) {
+	m.history_xid = &u
+	m.addhistory_xid = nil
+}
+
+// HistoryXid returns the value of the "history_xid" field in the mutation.
+func (m *Mutation) HistoryXid() (r uint64, exists bool) {
+	v := m.history_xid
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// AddHistoryXid adds u to the "history_xid" field.
+func (m *Mutation) AddHistoryXid(u int64) {
+	if m.addhistory_xid != nil {
+		*m.addhistory_xid += u
+	} else {
+		m.addhistory_xid = &u
+	}
+}
+
+// AddedHistoryXid returns the value that was added to the "history_xid" field in this mutation.
+func (m *Mutation) AddedHistoryXid() (r int64, exists bool) {
+	v := m.addhistory_xid
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetHistoryXid resets all changes to the "history_xid" field.
+func (m *Mutation) ResetHistoryXid() {
+	m.history_xid = nil
+	m.addhistory_xid = nil
+}
+
+// SetCluster sets the "cluster" field.
+func (m *Mutation) SetCluster(i int64) {
+	m.cluster = &i
+	m.addcluster = nil
+}
+
+// Cluster returns the value of the "cluster" field in the mutation.
+func (m *Mutation) Cluster() (r int64, exists bool) {
+	v := m.cluster
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// AddCluster adds i to the "cluster" field.
+func (m *Mutation) AddCluster(i int64) {
+	if m.addcluster != nil {
+		*m.addcluster += i
+	} else {
+		m.addcluster = &i
+	}
+}
+
+// AddedCluster returns the value that was added to the "cluster" field in this mutation.
+func (m *Mutation) AddedCluster() (r int64, exists bool) {
+	v := m.addcluster
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetCluster resets all changes to the "cluster" field.
+func (m *Mutation) ResetCluster() {
+	m.cluster = nil
+	m.addcluster = nil
+}
+
+// SetStartOverReason sets the "start_over_reason" field.
+func (m *Mutation) SetStartOverReason(wor warehousefeedstate.StartOverReason) {
+	m.start_over_reason = &wor
+}
+
+// StartOverReason returns the value of the "start_over_reason" field in the mutation.
+func (m *Mutation) StartOverReason() (r warehousefeedstate.StartOverReason, exists bool) {
+	v := m.start_over_reason
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearStartOverReason clears the value of the "start_over_reason" field.
+func (m *Mutation) ClearStartOverReason() {
+	m.start_over_reason = nil
+	m.clearedFields[FieldStartOverReason] = struct{}{}
+}
+
+// StartOverReasonCleared returns if the "start_over_reason" field was cleared in this mutation.
+func (m *Mutation) StartOverReasonCleared() bool {
+	_, ok := m.clearedFields[FieldStartOverReason]
+	return ok
+}
+
+// ResetStartOverReason resets all changes to the "start_over_reason" field.
+func (m *Mutation) ResetStartOverReason() {
+	m.start_over_reason = nil
+	delete(m.clearedFields, FieldStartOverReason)
+}
+
+// SetReload sets the "reload" field.
+func (m *Mutation) SetReload(s string) {
+	m.reload = &s
+}
+
+// Reload returns the value of the "reload" field in the mutation.
+func (m *Mutation) Reload() (r string, exists bool) {
+	v := m.reload
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearReload clears the value of the "reload" field.
+func (m *Mutation) ClearReload() {
+	m.reload = nil
+	m.clearedFields[FieldReload] = struct{}{}
+}
+
+// ReloadCleared returns if the "reload" field was cleared in this mutation.
+func (m *Mutation) ReloadCleared() bool {
+	_, ok := m.clearedFields[FieldReload]
+	return ok
+}
+
+// ResetReload resets all changes to the "reload" field.
+func (m *Mutation) ResetReload() {
+	m.reload = nil
+	delete(m.clearedFields, FieldReload)
 }
 
 // SetNextLoadAt sets the "next_load_at" field.
@@ -722,7 +870,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 20)
+	fields := make([]string, 0, 24)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -755,6 +903,18 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.loaded_last != nil {
 		fields = append(fields, FieldLoadedLast)
+	}
+	if m.history_xid != nil {
+		fields = append(fields, FieldHistoryXid)
+	}
+	if m.cluster != nil {
+		fields = append(fields, FieldCluster)
+	}
+	if m.start_over_reason != nil {
+		fields = append(fields, FieldStartOverReason)
+	}
+	if m.reload != nil {
+		fields = append(fields, FieldReload)
 	}
 	if m.next_load_at != nil {
 		fields = append(fields, FieldNextLoadAt)
@@ -813,6 +973,14 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.LoadedXid()
 	case FieldLoadedLast:
 		return m.LoadedLast()
+	case FieldHistoryXid:
+		return m.HistoryXid()
+	case FieldCluster:
+		return m.Cluster()
+	case FieldStartOverReason:
+		return m.StartOverReason()
+	case FieldReload:
+		return m.Reload()
 	case FieldNextLoadAt:
 		return m.NextLoadAt()
 	case FieldExtraLoadAt:
@@ -924,6 +1092,34 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetLoadedLast(v)
 		return nil
+	case FieldHistoryXid:
+		v, ok := value.(uint64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetHistoryXid(v)
+		return nil
+	case FieldCluster:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCluster(v)
+		return nil
+	case FieldStartOverReason:
+		v, ok := value.(warehousefeedstate.StartOverReason)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStartOverReason(v)
+		return nil
+	case FieldReload:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReload(v)
+		return nil
 	case FieldNextLoadAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -1007,6 +1203,12 @@ func (m *Mutation) AddedFields() []string {
 	if m.addloaded_last != nil {
 		fields = append(fields, FieldLoadedLast)
 	}
+	if m.addhistory_xid != nil {
+		fields = append(fields, FieldHistoryXid)
+	}
+	if m.addcluster != nil {
+		fields = append(fields, FieldCluster)
+	}
 	if m.addfailures != nil {
 		fields = append(fields, FieldFailures)
 	}
@@ -1026,6 +1228,10 @@ func (m *Mutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedLoadedXid()
 	case FieldLoadedLast:
 		return m.AddedLoadedLast()
+	case FieldHistoryXid:
+		return m.AddedHistoryXid()
+	case FieldCluster:
+		return m.AddedCluster()
 	case FieldFailures:
 		return m.AddedFailures()
 	}
@@ -1065,6 +1271,20 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 		}
 		m.AddLoadedLast(v)
 		return nil
+	case FieldHistoryXid:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddHistoryXid(v)
+		return nil
+	case FieldCluster:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddCluster(v)
+		return nil
 	case FieldFailures:
 		v, ok := value.(int)
 		if !ok {
@@ -1080,6 +1300,12 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 // mutation.
 func (m *Mutation) ClearedFields() []string {
 	var fields []string
+	if m.FieldCleared(FieldStartOverReason) {
+		fields = append(fields, FieldStartOverReason)
+	}
+	if m.FieldCleared(FieldReload) {
+		fields = append(fields, FieldReload)
+	}
 	if m.FieldCleared(FieldExtraLoadAt) {
 		fields = append(fields, FieldExtraLoadAt)
 	}
@@ -1115,6 +1341,12 @@ func (m *Mutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *Mutation) ClearField(name string) error {
 	switch name {
+	case FieldStartOverReason:
+		m.ClearStartOverReason()
+		return nil
+	case FieldReload:
+		m.ClearReload()
+		return nil
 	case FieldExtraLoadAt:
 		m.ClearExtraLoadAt()
 		return nil
@@ -1176,6 +1408,18 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldLoadedLast:
 		m.ResetLoadedLast()
+		return nil
+	case FieldHistoryXid:
+		m.ResetHistoryXid()
+		return nil
+	case FieldCluster:
+		m.ResetCluster()
+		return nil
+	case FieldStartOverReason:
+		m.ResetStartOverReason()
+		return nil
+	case FieldReload:
+		m.ResetReload()
 		return nil
 	case FieldNextLoadAt:
 		m.ResetNextLoadAt()

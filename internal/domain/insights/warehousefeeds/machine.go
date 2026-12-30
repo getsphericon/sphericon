@@ -21,9 +21,9 @@ const (
 	triggerResume  trigger = "resume"
 	triggerTurnOff trigger = "turnOff"
 	triggerTurnOn  trigger = "turnOn"
-	// triggerComplete is the whole history having gone to the database, and triggerStartOver its going there
-	// once more.
-	triggerComplete  trigger = "complete"
+	// triggerComplete is all there was to do in a step of a table having been done.
+	triggerComplete trigger = "complete"
+	// triggerStartOver is a table being loaded anew, one that is loaded anew already included.
 	triggerStartOver trigger = "startOver"
 )
 
@@ -46,18 +46,35 @@ func moveFeed(ctx context.Context, s *ent.Scoped, row *ent.WarehouseFeed, on tri
 	return m.FireCtx(ctx, on)
 }
 
-func moveLoad(ctx context.Context, s *ent.Scoped, row *ent.WarehouseFeedTable, on trigger) error {
+// moveLoad moves the table to its next step, and writes with it what the step changes.
+func moveLoad(
+	ctx context.Context, s *ent.Scoped, row *ent.WarehouseFeedTable, on trigger, change func(update *ent.WarehouseFeedTableScopedUpdate),
+) error {
 	storage := lifecycle.Storage[warehousefeedstate.LoadState]{
 		Write: func(ctx context.Context, from, to warehousefeedstate.LoadState) (bool, error) {
-			n, err := s.WarehouseFeedTable().Update().Where(warehousefeedtable.ID(row.ID), warehousefeedtable.LoadStateEQ(from)).
-				SetLoadState(to).Save(ctx)
+			update := s.WarehouseFeedTable().Update().Where(warehousefeedtable.ID(row.ID), warehousefeedtable.LoadStateEQ(from)).
+				SetLoadState(to)
+			change(update)
+			n, err := update.Save(ctx)
 			return n == 1, err
 		},
 	}
 	m, rewrite := lifecycle.Loaded(row.LoadState, storage.Write)
 	m.Configure(warehousefeedstate.LoadFirst).
 		Permit(triggerComplete, warehousefeedstate.LoadFollowing).
+		Permit(triggerStartOver, warehousefeedstate.LoadAgain).
+		InternalTransition(triggerTurnOn, rewrite)
+	m.Configure(warehousefeedstate.LoadFollowing).
+		Permit(triggerStartOver, warehousefeedstate.LoadAgain).
+		Permit(triggerTurnOn, warehousefeedstate.LoadFirst)
+	m.Configure(warehousefeedstate.LoadAgain).
+		Permit(triggerComplete, warehousefeedstate.LoadClosing).
 		InternalTransition(triggerStartOver, rewrite)
-	m.Configure(warehousefeedstate.LoadFollowing).Permit(triggerStartOver, warehousefeedstate.LoadFirst)
+	m.Configure(warehousefeedstate.LoadClosing).
+		Permit(triggerComplete, warehousefeedstate.LoadSwapping).
+		Permit(triggerStartOver, warehousefeedstate.LoadAgain)
+	m.Configure(warehousefeedstate.LoadSwapping).
+		Permit(triggerComplete, warehousefeedstate.LoadFollowing).
+		Permit(triggerStartOver, warehousefeedstate.LoadAgain)
 	return m.FireCtx(ctx, on)
 }

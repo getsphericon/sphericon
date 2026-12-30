@@ -1565,6 +1565,7 @@ const (
 	AuditActionWarehouseFeedResume                        AuditAction = "warehouse_feed.resume"
 	AuditActionWarehouseFeedUpdate                        AuditAction = "warehouse_feed.update"
 	AuditActionWarehouseFeedTurnOff                       AuditAction = "warehouse_feed.turn_off"
+	AuditActionWarehouseFeedStartOver                     AuditAction = "warehouse_feed.start_over"
 	AuditActionAPITokenBootstrap                          AuditAction = "api_token.bootstrap"
 	AuditActionConnectionConfigure                        AuditAction = "connection.configure"
 	AuditActionConnectionSetupFailed                      AuditAction = "connection.setup_failed"
@@ -1727,6 +1728,7 @@ func (AuditAction) AllValues() []AuditAction {
 		AuditActionWarehouseFeedResume,
 		AuditActionWarehouseFeedUpdate,
 		AuditActionWarehouseFeedTurnOff,
+		AuditActionWarehouseFeedStartOver,
 		AuditActionAPITokenBootstrap,
 		AuditActionConnectionConfigure,
 		AuditActionConnectionSetupFailed,
@@ -1898,6 +1900,8 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 	case AuditActionWarehouseFeedUpdate:
 		return []byte(s), nil
 	case AuditActionWarehouseFeedTurnOff:
+		return []byte(s), nil
+	case AuditActionWarehouseFeedStartOver:
 		return []byte(s), nil
 	case AuditActionAPITokenBootstrap:
 		return []byte(s), nil
@@ -2229,6 +2233,9 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 		return nil
 	case AuditActionWarehouseFeedTurnOff:
 		*s = AuditActionWarehouseFeedTurnOff
+		return nil
+	case AuditActionWarehouseFeedStartOver:
+		*s = AuditActionWarehouseFeedStartOver
 		return nil
 	case AuditActionAPITokenBootstrap:
 		*s = AuditActionAPITokenBootstrap
@@ -46045,6 +46052,72 @@ func NewNilSiteWarehouseFeedSettingsFromPtr(v *SiteWarehouseFeedSettings) NilSit
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilSiteWarehouseFeedSettings) Ptr() *SiteWarehouseFeedSettings {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilSiteWarehouseFeedStartOverReason returns new NilSiteWarehouseFeedStartOverReason with value set to v.
+func NewNilSiteWarehouseFeedStartOverReason(v SiteWarehouseFeedStartOverReason) NilSiteWarehouseFeedStartOverReason {
+	return NilSiteWarehouseFeedStartOverReason{
+		Value: v,
+	}
+}
+
+// NilSiteWarehouseFeedStartOverReason is nullable SiteWarehouseFeedStartOverReason.
+type NilSiteWarehouseFeedStartOverReason struct {
+	Value SiteWarehouseFeedStartOverReason
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilSiteWarehouseFeedStartOverReason) SetTo(v SiteWarehouseFeedStartOverReason) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilSiteWarehouseFeedStartOverReason) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilSiteWarehouseFeedStartOverReason) SetToNull() {
+	o.Null = true
+	var v SiteWarehouseFeedStartOverReason
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilSiteWarehouseFeedStartOverReason) Get() (v SiteWarehouseFeedStartOverReason, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilSiteWarehouseFeedStartOverReason) Or(d SiteWarehouseFeedStartOverReason) SiteWarehouseFeedStartOverReason {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilSiteWarehouseFeedStartOverReasonFromPtr returns new NilSiteWarehouseFeedStartOverReason with value set to *v.
+//
+// A nil v is null.
+func NewNilSiteWarehouseFeedStartOverReasonFromPtr(v *SiteWarehouseFeedStartOverReason) NilSiteWarehouseFeedStartOverReason {
+	if v == nil {
+		return NilSiteWarehouseFeedStartOverReason{
+			Null: true,
+		}
+	}
+	return NewNilSiteWarehouseFeedStartOverReason(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilSiteWarehouseFeedStartOverReason) Ptr() *SiteWarehouseFeedStartOverReason {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -109975,13 +110048,15 @@ func (s *SiteWarehouseFeedInterval) UnmarshalText(data []byte) error {
 	}
 }
 
-// How far a table has come: `first` until the whole history is in it, then `following`.
+// How far a table has come: `first` until the whole history is in it, then `following`. `again` while
+// the whole history is loaded into a new table beside it, which takes its place once it is full.
 // Ref: #/components/schemas/SiteWarehouseFeedLoadState
 type SiteWarehouseFeedLoadState string
 
 const (
 	SiteWarehouseFeedLoadStateFirst     SiteWarehouseFeedLoadState = "first"
 	SiteWarehouseFeedLoadStateFollowing SiteWarehouseFeedLoadState = "following"
+	SiteWarehouseFeedLoadStateAgain     SiteWarehouseFeedLoadState = "again"
 )
 
 // AllValues returns all SiteWarehouseFeedLoadState values.
@@ -109989,6 +110064,7 @@ func (SiteWarehouseFeedLoadState) AllValues() []SiteWarehouseFeedLoadState {
 	return []SiteWarehouseFeedLoadState{
 		SiteWarehouseFeedLoadStateFirst,
 		SiteWarehouseFeedLoadStateFollowing,
+		SiteWarehouseFeedLoadStateAgain,
 	}
 }
 
@@ -109998,6 +110074,8 @@ func (s SiteWarehouseFeedLoadState) MarshalText() ([]byte, error) {
 	case SiteWarehouseFeedLoadStateFirst:
 		return []byte(s), nil
 	case SiteWarehouseFeedLoadStateFollowing:
+		return []byte(s), nil
+	case SiteWarehouseFeedLoadStateAgain:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -110012,6 +110090,9 @@ func (s *SiteWarehouseFeedLoadState) UnmarshalText(data []byte) error {
 		return nil
 	case SiteWarehouseFeedLoadStateFollowing:
 		*s = SiteWarehouseFeedLoadStateFollowing
+		return nil
+	case SiteWarehouseFeedLoadStateAgain:
+		*s = SiteWarehouseFeedLoadStateAgain
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -110068,6 +110149,57 @@ func (s *SiteWarehouseFeedSettings) SetTables(val []SiteWarehouseFeedTable) {
 	s.Tables = val
 }
 
+// Why a table is loaded anew: it stood still for longer than deletions are remembered, the Instance's
+// own database was moved to another server or restored from a backup, or a Member asked for it.
+// Ref: #/components/schemas/SiteWarehouseFeedStartOverReason
+type SiteWarehouseFeedStartOverReason string
+
+const (
+	SiteWarehouseFeedStartOverReasonStoodStill    SiteWarehouseFeedStartOverReason = "stood_still"
+	SiteWarehouseFeedStartOverReasonDatabaseMoved SiteWarehouseFeedStartOverReason = "database_moved"
+	SiteWarehouseFeedStartOverReasonByHand        SiteWarehouseFeedStartOverReason = "by_hand"
+)
+
+// AllValues returns all SiteWarehouseFeedStartOverReason values.
+func (SiteWarehouseFeedStartOverReason) AllValues() []SiteWarehouseFeedStartOverReason {
+	return []SiteWarehouseFeedStartOverReason{
+		SiteWarehouseFeedStartOverReasonStoodStill,
+		SiteWarehouseFeedStartOverReasonDatabaseMoved,
+		SiteWarehouseFeedStartOverReasonByHand,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteWarehouseFeedStartOverReason) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteWarehouseFeedStartOverReasonStoodStill:
+		return []byte(s), nil
+	case SiteWarehouseFeedStartOverReasonDatabaseMoved:
+		return []byte(s), nil
+	case SiteWarehouseFeedStartOverReasonByHand:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteWarehouseFeedStartOverReason) UnmarshalText(data []byte) error {
+	switch SiteWarehouseFeedStartOverReason(data) {
+	case SiteWarehouseFeedStartOverReasonStoodStill:
+		*s = SiteWarehouseFeedStartOverReasonStoodStill
+		return nil
+	case SiteWarehouseFeedStartOverReasonDatabaseMoved:
+		*s = SiteWarehouseFeedStartOverReasonDatabaseMoved
+		return nil
+	case SiteWarehouseFeedStartOverReasonByHand:
+		*s = SiteWarehouseFeedStartOverReasonByHand
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // Whether a Warehouse feed loads: `paused` when a Member paused it, and while its Connection is
 // paused.
 // Ref: #/components/schemas/SiteWarehouseFeedState
@@ -110118,6 +110250,8 @@ func (s *SiteWarehouseFeedState) UnmarshalText(data []byte) error {
 type SiteWarehouseFeedTable struct {
 	Name  SiteWarehouseFeedTableName `json:"name"`
 	State SiteWarehouseFeedLoadState `json:"state"`
+	// Why everything is loaded again; null unless the state is `again`.
+	StartOverReason NilSiteWarehouseFeedStartOverReason `json:"startOverReason"`
 	// The table has everything written up to this time; null until the first load ends.
 	LastLoadedAt NilTimestamp `json:"lastLoadedAt"`
 	// When the load of the interval goes on or the next one starts, or a failed one is tried again; null
@@ -110139,6 +110273,11 @@ func (s *SiteWarehouseFeedTable) GetName() SiteWarehouseFeedTableName {
 // GetState returns the value of State.
 func (s *SiteWarehouseFeedTable) GetState() SiteWarehouseFeedLoadState {
 	return s.State
+}
+
+// GetStartOverReason returns the value of StartOverReason.
+func (s *SiteWarehouseFeedTable) GetStartOverReason() NilSiteWarehouseFeedStartOverReason {
+	return s.StartOverReason
 }
 
 // GetLastLoadedAt returns the value of LastLoadedAt.
@@ -110169,6 +110308,11 @@ func (s *SiteWarehouseFeedTable) SetName(val SiteWarehouseFeedTableName) {
 // SetState sets the value of State.
 func (s *SiteWarehouseFeedTable) SetState(val SiteWarehouseFeedLoadState) {
 	s.State = val
+}
+
+// SetStartOverReason sets the value of StartOverReason.
+func (s *SiteWarehouseFeedTable) SetStartOverReason(val NilSiteWarehouseFeedStartOverReason) {
+	s.StartOverReason = val
 }
 
 // SetLastLoadedAt sets the value of LastLoadedAt.

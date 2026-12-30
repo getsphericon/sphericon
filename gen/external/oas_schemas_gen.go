@@ -4804,6 +4804,7 @@ const (
 	AuditActionWarehouseFeedResume                        AuditAction = "warehouse_feed.resume"
 	AuditActionWarehouseFeedUpdate                        AuditAction = "warehouse_feed.update"
 	AuditActionWarehouseFeedTurnOff                       AuditAction = "warehouse_feed.turn_off"
+	AuditActionWarehouseFeedStartOver                     AuditAction = "warehouse_feed.start_over"
 	AuditActionAPITokenBootstrap                          AuditAction = "api_token.bootstrap"
 	AuditActionConnectionConfigure                        AuditAction = "connection.configure"
 	AuditActionConnectionSetupFailed                      AuditAction = "connection.setup_failed"
@@ -4966,6 +4967,7 @@ func (AuditAction) AllValues() []AuditAction {
 		AuditActionWarehouseFeedResume,
 		AuditActionWarehouseFeedUpdate,
 		AuditActionWarehouseFeedTurnOff,
+		AuditActionWarehouseFeedStartOver,
 		AuditActionAPITokenBootstrap,
 		AuditActionConnectionConfigure,
 		AuditActionConnectionSetupFailed,
@@ -5137,6 +5139,8 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 	case AuditActionWarehouseFeedUpdate:
 		return []byte(s), nil
 	case AuditActionWarehouseFeedTurnOff:
+		return []byte(s), nil
+	case AuditActionWarehouseFeedStartOver:
 		return []byte(s), nil
 	case AuditActionAPITokenBootstrap:
 		return []byte(s), nil
@@ -5468,6 +5472,9 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 		return nil
 	case AuditActionWarehouseFeedTurnOff:
 		*s = AuditActionWarehouseFeedTurnOff
+		return nil
+	case AuditActionWarehouseFeedStartOver:
+		*s = AuditActionWarehouseFeedStartOver
 		return nil
 	case AuditActionAPITokenBootstrap:
 		*s = AuditActionAPITokenBootstrap
@@ -81318,13 +81325,16 @@ func (s *WarehouseFeedInterval) UnmarshalText(data []byte) error {
 	}
 }
 
-// How far a table has come: `first` until the whole history is in it, then `following`.
+// How far a table has come: `first` until the whole history is in it, then `following`. `again` while
+// everything is loaded into a new table that then takes the place of this one: until then this one
+// stays as it was.
 // Ref: #/components/schemas/WarehouseFeedLoadState
 type WarehouseFeedLoadState string
 
 const (
 	WarehouseFeedLoadStateFirst     WarehouseFeedLoadState = "first"
 	WarehouseFeedLoadStateFollowing WarehouseFeedLoadState = "following"
+	WarehouseFeedLoadStateAgain     WarehouseFeedLoadState = "again"
 )
 
 // AllValues returns all WarehouseFeedLoadState values.
@@ -81332,6 +81342,7 @@ func (WarehouseFeedLoadState) AllValues() []WarehouseFeedLoadState {
 	return []WarehouseFeedLoadState{
 		WarehouseFeedLoadStateFirst,
 		WarehouseFeedLoadStateFollowing,
+		WarehouseFeedLoadStateAgain,
 	}
 }
 
@@ -81341,6 +81352,8 @@ func (s WarehouseFeedLoadState) MarshalText() ([]byte, error) {
 	case WarehouseFeedLoadStateFirst:
 		return []byte(s), nil
 	case WarehouseFeedLoadStateFollowing:
+		return []byte(s), nil
+	case WarehouseFeedLoadStateAgain:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -81355,6 +81368,9 @@ func (s *WarehouseFeedLoadState) UnmarshalText(data []byte) error {
 		return nil
 	case WarehouseFeedLoadStateFollowing:
 		*s = WarehouseFeedLoadStateFollowing
+		return nil
+	case WarehouseFeedLoadStateAgain:
+		*s = WarehouseFeedLoadStateAgain
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

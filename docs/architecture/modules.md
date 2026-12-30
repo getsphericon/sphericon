@@ -236,7 +236,9 @@ is a constant of `warehousefeedstate.Table`, a method of the goverter converter 
 columns are the contract's
 (`integrations.WarehouseTables`). What a failed load leads to is the rule `insights/stateless/feedretry`; the loads are
 Sync runs, which `connections` keeps (`Module.RecordFeedCall`), and a new authorization of the Connection gives a stopped
-table another try (`connections.AuthorizedArgs`, `Module.GoOn`). It holds no raw client: `analyticsstore.Removals` reads the log, which belongs to no Workspace.
+table another try (`connections.AuthorizedArgs`, `Module.GoOn`). When a table can no longer go on from its positions is
+the rule `insights/stateless/feedstartover`: it is then loaded anew beside the present one and swapped in (`startover.go`), as
+it is when a Member asks for it (`Module.StartOver`). It holds no raw client: `analyticsstore.Removals` reads the log, which belongs to no Workspace.
 The views of the System events that the table of Events carries are described in the same module (`viewsOf`),
 from the contract's catalogue (`systemevent.Actions`, `systemevent.PropertiesOf`).
 Besides the tiers, `internal/` holds the drivers, the wiring (with `internal/healthcheck`, the

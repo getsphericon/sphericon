@@ -123,11 +123,12 @@ type TurnOnInput struct {
 
 // TurnOn starts the feed of the Connection with the whole history. The database is checked first: one that
 // holds a table of the same name the feed did not make is refused, and so is one that does not answer. A feed
-// that was turned off starts over in its own tables (startOver).
+// that was turned off loads everything once more into its own tables (turnOnAgain).
 func (m *Module) TurnOn(ctx context.Context, s *ent.Scoped, in TurnOnInput) (Feed, error) {
 	if err := m.requireOwnPlace(ctx, s, in.ConnectionID); err != nil {
 		return Feed{}, err
 	}
+	cluster := m.cluster(ctx)
 	// Nothing is in a table the feed never had, so that no earlier removal concerns it.
 	readAt := m.now()
 	start, err := m.removals.Horizon(ctx)
@@ -148,10 +149,11 @@ func (m *Module) TurnOn(ctx context.Context, s *ent.Scoped, in TurnOnInput) (Fee
 		for _, name := range in.tables() {
 			table := stand[name]
 			if table != nil {
-				err = m.startOver(ctx, ts, table)
+				err = m.turnOnAgain(ctx, ts, table, start)
 			} else {
 				table, err = ts.WarehouseFeedTable().Create().SetFeedID(feed.ID).SetTableName(name).
 					SetLoadState(warehousefeedstate.LoadFirst).SetNextLoadAt(m.now()).
+					SetCluster(cluster).SetHistoryXid(start).
 					SetRemovedXid(start).SetRemovedLast(0).SetRemovalsReadAt(readAt).SetLoadedXid(0).SetLoadedLast(0).
 					Save(ctx)
 			}

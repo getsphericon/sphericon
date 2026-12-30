@@ -596,6 +596,8 @@ type Converter interface {
 	// goverter:enum:transform value
 	WarehouseFeedTableNameToResource(source warehousefeedstate.Table) externalapi.WarehouseFeedTableName
 	// goverter:enum:transform value
+	// goverter:enum:map LoadClosing WarehouseFeedLoadStateAgain
+	// goverter:enum:map LoadSwapping WarehouseFeedLoadStateAgain
 	WarehouseFeedLoadStateToResource(source warehousefeedstate.LoadState) externalapi.WarehouseFeedLoadState
 	// goverter:map TableName Name
 	// goverter:map LoadState State

@@ -106,6 +106,46 @@ func (_c *WarehouseFeedTableCreate) SetLoadedLast(v int64) *WarehouseFeedTableCr
 	return _c
 }
 
+// SetHistoryXid sets the "history_xid" field.
+func (_c *WarehouseFeedTableCreate) SetHistoryXid(v uint64) *WarehouseFeedTableCreate {
+	_c.mutation.SetHistoryXid(v)
+	return _c
+}
+
+// SetCluster sets the "cluster" field.
+func (_c *WarehouseFeedTableCreate) SetCluster(v int64) *WarehouseFeedTableCreate {
+	_c.mutation.SetCluster(v)
+	return _c
+}
+
+// SetStartOverReason sets the "start_over_reason" field.
+func (_c *WarehouseFeedTableCreate) SetStartOverReason(v warehousefeedstate.StartOverReason) *WarehouseFeedTableCreate {
+	_c.mutation.SetStartOverReason(v)
+	return _c
+}
+
+// SetNillableStartOverReason sets the "start_over_reason" field if the given value is not nil.
+func (_c *WarehouseFeedTableCreate) SetNillableStartOverReason(v *warehousefeedstate.StartOverReason) *WarehouseFeedTableCreate {
+	if v != nil {
+		_c.SetStartOverReason(*v)
+	}
+	return _c
+}
+
+// SetReload sets the "reload" field.
+func (_c *WarehouseFeedTableCreate) SetReload(v string) *WarehouseFeedTableCreate {
+	_c.mutation.SetReload(v)
+	return _c
+}
+
+// SetNillableReload sets the "reload" field if the given value is not nil.
+func (_c *WarehouseFeedTableCreate) SetNillableReload(v *string) *WarehouseFeedTableCreate {
+	if v != nil {
+		_c.SetReload(*v)
+	}
+	return _c
+}
+
 // SetNextLoadAt sets the "next_load_at" field.
 func (_c *WarehouseFeedTableCreate) SetNextLoadAt(v time.Time) *WarehouseFeedTableCreate {
 	_c.mutation.SetNextLoadAt(v)
@@ -344,6 +384,17 @@ func (_c *WarehouseFeedTableCreate) check() error {
 			return &ValidationError{Name: "loaded_last", err: fmt.Errorf(`ent: validator failed for field "WarehouseFeedTable.loaded_last": %w`, err)}
 		}
 	}
+	if _, ok := _c.mutation.HistoryXid(); !ok {
+		return &ValidationError{Name: "history_xid", err: errors.New(`ent: missing required field "WarehouseFeedTable.history_xid"`)}
+	}
+	if _, ok := _c.mutation.Cluster(); !ok {
+		return &ValidationError{Name: "cluster", err: errors.New(`ent: missing required field "WarehouseFeedTable.cluster"`)}
+	}
+	if v, ok := _c.mutation.StartOverReason(); ok {
+		if err := warehousefeedtable.StartOverReasonValidator(v); err != nil {
+			return &ValidationError{Name: "start_over_reason", err: fmt.Errorf(`ent: validator failed for field "WarehouseFeedTable.start_over_reason": %w`, err)}
+		}
+	}
 	if _, ok := _c.mutation.NextLoadAt(); !ok {
 		return &ValidationError{Name: "next_load_at", err: errors.New(`ent: missing required field "WarehouseFeedTable.next_load_at"`)}
 	}
@@ -433,6 +484,22 @@ func (_c *WarehouseFeedTableCreate) createSpec() (*WarehouseFeedTable, *sqlgraph
 	if value, ok := _c.mutation.LoadedLast(); ok {
 		_spec.SetField(warehousefeedtable.FieldLoadedLast, field.TypeInt64, value)
 		_node.LoadedLast = value
+	}
+	if value, ok := _c.mutation.HistoryXid(); ok {
+		_spec.SetField(warehousefeedtable.FieldHistoryXid, field.TypeUint64, value)
+		_node.HistoryXid = value
+	}
+	if value, ok := _c.mutation.Cluster(); ok {
+		_spec.SetField(warehousefeedtable.FieldCluster, field.TypeInt64, value)
+		_node.Cluster = value
+	}
+	if value, ok := _c.mutation.StartOverReason(); ok {
+		_spec.SetField(warehousefeedtable.FieldStartOverReason, field.TypeEnum, value)
+		_node.StartOverReason = &value
+	}
+	if value, ok := _c.mutation.Reload(); ok {
+		_spec.SetField(warehousefeedtable.FieldReload, field.TypeString, value)
+		_node.Reload = value
 	}
 	if value, ok := _c.mutation.NextLoadAt(); ok {
 		_spec.SetField(warehousefeedtable.FieldNextLoadAt, field.TypeTime, value)

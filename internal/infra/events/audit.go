@@ -139,6 +139,7 @@ var ExplicitAuditActions = []auditaction.Action{
 	auditaction.WarehouseFeedResume,
 	auditaction.WarehouseFeedUpdate,
 	auditaction.WarehouseFeedTurnOff,
+	auditaction.WarehouseFeedStartOver,
 	auditaction.APITokenBootstrap,
 	auditaction.ConnectionConfigure,
 	auditaction.ConnectionSetupFailed,

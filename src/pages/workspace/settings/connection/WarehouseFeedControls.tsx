@@ -25,6 +25,7 @@ import {
 import { useConfirmation } from '../../../../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../../../../hooks/useMutationFeedback.ts'
 import { useIntervalLabels, useIntervalOptions } from './warehouseFeedIntervals.ts'
+import { WarehouseFeedStartOver } from './WarehouseFeedStartOver.tsx'
 
 interface ControlsProps {
   workspaceId: string
@@ -121,6 +122,7 @@ export function WarehouseFeedActions({ workspaceId, connectionId, feed }: Contro
         </>
       )}
       <ResourceActionsChevron label={t(($) => $.settings.warehouseFeed.actions)}>
+        <WarehouseFeedStartOver {...target} paused={feed.state === 'paused'} />
         <Menu.Item
           leftSection={<Icon icon={IconPlayerStop} />}
           disabled={turnOff.isPending}

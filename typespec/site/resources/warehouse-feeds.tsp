@@ -25,10 +25,18 @@ enum SiteWarehouseFeedTableName {
   automations,
 }
 
-/** How far a table has come: `first` until the whole history is in it, then `following`. */
+/** How far a table has come: `first` until the whole history is in it, then `following`. `again` while the whole history is loaded into a new table beside it, which takes its place once it is full. */
 enum SiteWarehouseFeedLoadState {
   first,
   following,
+  again,
+}
+
+/** Why a table is loaded anew: it stood still for longer than deletions are remembered, the Instance's own database was moved to another server or restored from a backup, or a Member asked for it. */
+enum SiteWarehouseFeedStartOverReason {
+  stood_still,
+  database_moved,
+  by_hand,
 }
 
 /** Whether a Warehouse feed loads: `paused` when a Member paused it, and while its Connection is paused. */
@@ -41,6 +49,9 @@ enum SiteWarehouseFeedState {
 model SiteWarehouseFeedTable {
   name: SiteWarehouseFeedTableName;
   state: SiteWarehouseFeedLoadState;
+
+  /** Why everything is loaded again; null unless the state is `again`. */
+  startOverReason: SiteWarehouseFeedStartOverReason | null;
 
   /** The table has everything written up to this time; null until the first load ends. */
   lastLoadedAt: Timestamp | null;
@@ -94,8 +105,8 @@ namespace SiteWarehouseFeeds {
   /**
    * Turn the Warehouse feed on. The whole history goes first. The database is checked before: one that
    * holds a table of the same name the feed did not make is refused and left as it is. A feed that was
-   * turned off starts over in its own tables, without what was deleted here meanwhile; one that was off
-   * for about a month is refused, since that is no longer known.
+   * turned off loads everything once more into its own tables, without what was deleted here meanwhile. After
+   * about a month that is no longer known, and it starts over in new ones, which needs room for a second copy.
    */
   @action("warehouse-feed/turn-on")
   @post
@@ -163,6 +174,19 @@ namespace SiteWarehouseFeeds {
   @autoRoute
   @requiresPermissions(#[Permission.integrationsManage])
   op turnOff(...ResourceParameters<ConnectionResource>):
+    | SiteWarehouseFeed
+    | SiteErrorResponse;
+
+  /**
+   * Load every table of the feed again from the start. Each goes into a new table beside the present one, which
+   * stays readable until the new one is full and takes its place. The database needs room for both. Refused while the feed or its
+   * Connection is paused.
+   */
+  @action("warehouse-feed/start-over")
+  @post
+  @autoRoute
+  @requiresPermissions(#[Permission.integrationsManage])
+  op startOver(...ResourceParameters<ConnectionResource>):
     | SiteWarehouseFeed
     | SiteErrorResponse;
 

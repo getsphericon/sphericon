@@ -378,6 +378,8 @@ func (c *InputsImpl) AuditActionIn(source external.AuditAction) auditaction.Acti
 		auditactionAction = auditaction.WarehouseFeedPause
 	case external.AuditActionWarehouseFeedResume:
 		auditactionAction = auditaction.WarehouseFeedResume
+	case external.AuditActionWarehouseFeedStartOver:
+		auditactionAction = auditaction.WarehouseFeedStartOver
 	case external.AuditActionWarehouseFeedTurnOff:
 		auditactionAction = auditaction.WarehouseFeedTurnOff
 	case external.AuditActionWarehouseFeedUpdate:

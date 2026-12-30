@@ -391,6 +391,7 @@ var operationRolesAPIKeyAuth = map[string][]string{
 	SiteWarehouseFeedsLoadOperation:                          []string{},
 	SiteWarehouseFeedsPauseOperation:                         []string{},
 	SiteWarehouseFeedsResumeOperation:                        []string{},
+	SiteWarehouseFeedsStartOverOperation:                     []string{},
 	SiteWarehouseFeedsTurnOffOperation:                       []string{},
 	SiteWarehouseFeedsTurnOnOperation:                        []string{},
 	SiteWarehouseFeedsUpdateOperation:                        []string{},
