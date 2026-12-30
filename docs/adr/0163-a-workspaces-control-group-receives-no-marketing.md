@@ -5,6 +5,9 @@ build: [1466]
 
 # A Workspace's Control group receives no marketing
 
+> **Amended by [[0423-the-menu-keeps-one-place-for-each-thing-and-a-channel-adds-no-entry]]:** the Control group is switched on and off in Analytics, beside its report, not in the
+> settings.
+
 > **Amended by [[0404-a-workspace-keeps-one-list-of-results-credited-to-the-last-click]]:** the report compares the share
 > of Contacts with each Result too.
 

@@ -6,6 +6,9 @@ terms: [Live Events, Recent activity]
 
 # Live Events and Recent activity
 
+> **Amended by [[0423-the-menu-keeps-one-place-for-each-thing-and-a-channel-adds-no-entry]]:** Live Events is under Activity with Messages, and Recent activity is a tab of
+> People in Analytics.
+
 A developer checks what reached the Workspace. A marketer checks which Contacts acted.
 The same purchase can arrive twice today and belong to yesterday's report.
 
