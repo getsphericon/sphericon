@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/assert"
+	"pgregory.net/rapid"
 
 	"github.com/getsphericon/sphericon/internal/domain/insights/stateless/feedretry"
 	"github.com/getsphericon/sphericon/internal/vocabulary/syncrun"
@@ -26,6 +27,40 @@ func TestPauseGrowsUpToTheInterval(t *testing.T) {
 		{100_000, 24 * time.Hour, 24 * time.Hour},
 	} {
 		assert.Equal(t, tc.want, feedretry.Pause(tc.failures, tc.interval), "%d failures, every %s", tc.failures, tc.interval)
+	}
+}
+
+// Whatever the interval, the pause of each failure in a row is twice the one before until it is the interval,
+// where it stays.
+func TestPauseDoublesUntilItIsTheInterval(t *testing.T) {
+	rapid.Check(t, func(rt *rapid.T) {
+		interval := time.Duration(rapid.Int64Range(int64(time.Minute), int64(7*24*time.Hour)).Draw(rt, "interval"))
+		failures := rapid.IntRange(1, 1000).Draw(rt, "failures")
+		pause, next := feedretry.Pause(failures, interval), feedretry.Pause(failures+1, interval)
+		assert.Positive(rt, pause)
+		assert.LessOrEqual(rt, pause, interval)
+		assert.Equal(rt, min(2*pause, interval), next)
+	})
+}
+
+func TestNext(t *testing.T) {
+	at := time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)
+	for name, tc := range map[string]struct {
+		inARow               int
+		scheduled, runsUntil time.Duration
+		want                 time.Duration
+	}{
+		"the load of the interval had failed":  {inARow: 2, want: 10 * time.Minute},
+		"a load asked for, the interval later": {inARow: 2, scheduled: time.Hour, want: 10 * time.Minute},
+		"a load asked for, the interval soon":  {inARow: 2, scheduled: 3 * time.Minute, want: 3 * time.Minute},
+		"a call may run past the pause":        {inARow: 1, runsUntil: 12 * time.Minute, want: 12 * time.Minute},
+		"a call may run past the interval":     {inARow: 1, scheduled: 2 * time.Minute, runsUntil: 12 * time.Minute, want: 12 * time.Minute},
+		"a call ends before the pause does":    {inARow: 3, runsUntil: 12 * time.Minute, want: 20 * time.Minute},
+	} {
+		got := feedretry.Next(feedretry.Failure{
+			At: at, InARow: tc.inARow, Interval: 3 * time.Hour, Scheduled: at.Add(tc.scheduled), RunsUntil: at.Add(tc.runsUntil),
+		})
+		assert.Equal(t, at.Add(tc.want), got, name)
 	}
 }
 

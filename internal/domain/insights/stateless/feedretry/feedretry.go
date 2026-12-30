@@ -45,3 +45,28 @@ func Pause(failures int, interval time.Duration) time.Duration {
 	}
 	return pause
 }
+
+// Failure is a load that failed.
+type Failure struct {
+	At time.Time
+	// InARow is how many loads failed without one that succeeded between them, this one included.
+	InARow int
+	// Interval is that of the feed, and Scheduled when its next load was due before the failure.
+	Interval  time.Duration
+	Scheduled time.Time
+	// RunsUntil is until when a call that nobody answered may still write, zero for one that ended.
+	RunsUntil time.Time
+}
+
+// Next is when the table is tried again: after the pause, or with the load of the interval when that comes sooner,
+// but not while a call may still write.
+func Next(f Failure) time.Time {
+	next := f.At.Add(Pause(f.InARow, f.Interval))
+	if f.Scheduled.After(f.At) && f.Scheduled.Before(next) {
+		next = f.Scheduled
+	}
+	if f.RunsUntil.After(next) {
+		return f.RunsUntil
+	}
+	return next
+}

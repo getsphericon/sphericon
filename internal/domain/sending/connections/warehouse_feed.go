@@ -43,11 +43,7 @@ func foreignTables(feature *integrationv1.FeatureCheck) []string {
 	return lo.Intersect(known, feature.GetForeignTables())
 }
 
-// FailureCode names why an account did not open or a call through it failed, from the closed set a Sync run
-// uses.
-func FailureCode(cause error) syncrun.ErrorCode { return syncErrorCode(cause) }
-
 // IssueCode is FailureCode of the issue a Provider answered.
 func IssueCode(issue *integrationv1.Issue) syncrun.ErrorCode {
-	return syncErrorCode(&issueError{issue: checkIssue(issue)})
+	return FailureCode(&issueError{issue: checkIssue(issue)})
 }

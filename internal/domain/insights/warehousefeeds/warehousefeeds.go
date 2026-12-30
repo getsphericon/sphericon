@@ -128,11 +128,9 @@ func (m *Module) TurnOn(ctx context.Context, s *ent.Scoped, in TurnOnInput) (Fee
 	if err := m.requireOwnPlace(ctx, s, in.ConnectionID); err != nil {
 		return Feed{}, err
 	}
-	cluster := m.cluster(ctx)
-	// Nothing is in a table the feed never had, so that no earlier removal concerns it.
-	readAt := m.now()
-	start, err := m.removals.Horizon(ctx)
-	if err != nil {
+	from := beginning{cluster: m.cluster(ctx), readAt: m.now()}
+	var err error
+	if from.xid, err = m.removals.Horizon(ctx); err != nil {
 		return Feed{}, err
 	}
 	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
@@ -149,13 +147,10 @@ func (m *Module) TurnOn(ctx context.Context, s *ent.Scoped, in TurnOnInput) (Fee
 		for _, name := range in.tables() {
 			table := stand[name]
 			if table != nil {
-				err = m.turnOnAgain(ctx, ts, table, start)
+				err = m.turnOnAgain(ctx, ts, table, from.xid)
 			} else {
-				table, err = ts.WarehouseFeedTable().Create().SetFeedID(feed.ID).SetTableName(name).
-					SetLoadState(warehousefeedstate.LoadFirst).SetNextLoadAt(m.now()).
-					SetCluster(cluster).SetHistoryXid(start).
-					SetRemovedXid(start).SetRemovedLast(0).SetRemovalsReadAt(readAt).SetLoadedXid(0).SetLoadedLast(0).
-					Save(ctx)
+				table, err = atStart(ts.WarehouseFeedTable().Create(), from).SetFeedID(feed.ID).SetTableName(name).
+					SetLoadState(warehousefeedstate.LoadFirst).SetNextLoadAt(m.now()).Save(ctx)
 			}
 			if err != nil {
 				return err

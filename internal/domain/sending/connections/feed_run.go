@@ -88,7 +88,7 @@ func (m *Module) ListFeedRuns(ctx context.Context, s *ent.Scoped, of FeedTable, 
 	if err != nil {
 		return none, err
 	}
-	held, err := importHeld(ctx, s, row)
+	called, err := takesCalls(ctx, s, row.ID)
 	if err != nil {
 		return none, err
 	}
@@ -96,5 +96,5 @@ func (m *Module) ListFeedRuns(ctx context.Context, s *ent.Scoped, of FeedTable, 
 	if err != nil {
 		return none, err
 	}
-	return rows.Map(func(run *ent.ConnectionSyncRun) SyncRun { return readRun(run, held) }), nil
+	return rows.Map(func(run *ent.ConnectionSyncRun) SyncRun { return readRun(run, !called) }), nil
 }

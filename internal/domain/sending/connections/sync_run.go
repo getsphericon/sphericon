@@ -47,9 +47,9 @@ type SyncRunError struct {
 	Action syncrun.Action
 }
 
-// syncErrorCode names a failed read by the app's own closed set. It reads the kind of the error and
-// never its text.
-func syncErrorCode(cause error) syncrun.ErrorCode {
+// FailureCode names, from the app's own closed set, why an account did not open, or a read or a load through
+// it failed. It reads the kind of the error and never its text. What no kind names did not answer.
+func FailureCode(cause error) syncrun.ErrorCode {
 	if refused, ok := errors.AsType[*issueError](cause); ok {
 		switch refused.issue {
 		case IssueInvalidCredentials:
@@ -100,7 +100,7 @@ func (m *Module) ListSyncRunsWithoutAuthority(ctx context.Context, s *ent.Scoped
 	if err != nil {
 		return none, err
 	}
-	held, err := importHeld(ctx, s, row)
+	held, err := streamsHeld(ctx, s, row)
 	if err != nil {
 		return none, err
 	}

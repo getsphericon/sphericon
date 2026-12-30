@@ -6,6 +6,7 @@ import (
 	"errors"
 	"log/slog"
 	"math"
+	"time"
 
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/samber/lo"
@@ -99,6 +100,33 @@ func (m *Module) beginAfresh(
 	return update.Exec(ctx)
 }
 
+// beginning is where a table that has nothing yet starts from: the horizon, when it was read, and the cluster it was
+// read in.
+type beginning struct {
+	xid     uint64
+	readAt  time.Time
+	cluster int64
+}
+
+// positions is a write of a table's positions, one that makes the table or one that changes it.
+type positions[T any] interface {
+	SetCluster(cluster int64) T
+	SetHistoryXid(xid uint64) T
+	SetRemovedXid(xid uint64) T
+	SetRemovedLast(id int64) T
+	SetRemovalsReadAt(at time.Time) T
+	SetLoadedXid(xid uint64) T
+	SetLoadedLast(id int64) T
+}
+
+// atStart sets the positions of a table before its first call: no earlier removal concerns it, and every row is to
+// be sent.
+func atStart[T positions[T]](write T, from beginning) T {
+	return write.SetCluster(from.cluster).SetHistoryXid(from.xid).
+		SetRemovedXid(from.xid).SetRemovedLast(0).SetRemovalsReadAt(from.readAt).
+		SetLoadedXid(0).SetLoadedLast(0)
+}
+
 // startOverIfDue begins the load anew of the claimed table when one was asked for, was lost, or is the only way
 // on (feedstartover.Reason). It is asked before every call, so that a load anew that itself stood still for too
 // long begins again too.
@@ -131,8 +159,8 @@ func (m *Module) startOverIfDue(ctx context.Context, s *ent.Scoped, c *claim) er
 	}
 	err = moveLoad(ctx, s, c.row, triggerStartOver, func(update *ent.WarehouseFeedTableScopedUpdate) {
 		update.Where(warehousefeedtable.Operation(c.operation)).
-			SetStartOverReason(reason).SetReload(rand.Text()).SetCluster(cluster).SetHistoryXid(start).
-			SetRemovedXid(start).SetRemovedLast(0).SetRemovalsReadAt(now).SetLoadedXid(0).SetLoadedLast(0)
+			SetStartOverReason(reason).SetReload(rand.Text())
+		atStart(update, beginning{xid: start, readAt: now, cluster: cluster})
 	})
 	if errors.Is(err, lifecycle.ErrInvalidTransition) {
 		return errHeld // A Member started the table over, or turned its feed off and on, since it was claimed.

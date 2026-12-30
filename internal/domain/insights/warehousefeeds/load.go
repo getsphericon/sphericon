@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/warehousefeed"
 	"github.com/getsphericon/sphericon/ent/warehousefeedtable"
 	"github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
+	"github.com/getsphericon/sphericon/internal/domain/insights/stateless/feedstep"
 	"github.com/getsphericon/sphericon/internal/domain/insights/warehousefeeds/warehouserows"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
@@ -237,8 +238,12 @@ func unopened(ctx context.Context, c *claim, cause error) (answer, error) {
 	if _, held := providerexecutor.Postponed(cause); held || ctx.Err() != nil {
 		return answer{}, cause
 	}
-	slog.WarnContext(ctx, "warehouse feed: open the account", "table", c.row.ID, "error", cause)
-	return answer{code: connections.FailureCode(cause)}, nil
+	code := connections.FailureCode(cause)
+	if code == syncrun.ServiceUnavailable {
+		// Only what did not answer is logged: a refusal is told to the Workspace.
+		slog.WarnContext(ctx, "warehouse feed: open the account", "table", c.row.ID, "error", cause)
+	}
+	return answer{code: code}, nil
 }
 
 // loadAs hands target what is to be loaded into it, or has a table loaded anew put in its place.
@@ -448,11 +453,10 @@ func (m *Module) advance(ctx context.Context, s *ent.Scoped, c *claim, l *load) 
 	err = m.settle(ctx, s, c, func(ts *ent.Scoped, row *ent.WarehouseFeedTable) error {
 		following := l.state == warehousefeedstate.LoadFollowing
 		first := l.state == warehousefeedstate.LoadFirst
-		more = !l.done() || (!following && (!first || l.table.whole == nil))
+		after := feedstep.After(l.state, !l.done(), l.table.whole != nil)
+		more = after.More
 		now := m.now()
-		// A table loaded anew has everything only once it was swapped.
-		full := l.done() && l.state != warehousefeedstate.LoadAgain && l.state != warehousefeedstate.LoadClosing
-		call := connections.FeedCall{StartedAt: c.startedAt, Rows: l.sent, More: !full}
+		call := connections.FeedCall{StartedAt: c.startedAt, Rows: l.sent, More: !after.Full}
 		if err := m.connections.RecordFeedCall(ctx, ts, c.table(), call); err != nil {
 			return err
 		}

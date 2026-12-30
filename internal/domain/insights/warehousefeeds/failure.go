@@ -49,24 +49,23 @@ func (m *Module) fail(ctx context.Context, s *ent.Scoped, c *claim, code syncrun
 // keepFailure ends the load, one a Member asked for before the call too: the next try is the one after the pause,
 // or the load of the interval when that comes sooner. asked says that the Member's is yet to come.
 func (m *Module) keepFailure(ctx context.Context, s *ent.Scoped, c *claim, row *ent.WarehouseFeedTable, code syncrun.ErrorCode, asked bool) error {
-	now, failures := m.now(), row.Failures+1
-	next := now.Add(feedretry.Pause(failures, row.Edges.Feed.LoadInterval.Duration()))
-	if row.NextLoadAt.After(now) && row.NextLoadAt.Before(next) {
-		next = row.NextLoadAt
+	failure := feedretry.Failure{
+		At: m.now(), InARow: row.Failures + 1,
+		Interval: row.Edges.Feed.LoadInterval.Duration(), Scheduled: row.NextLoadAt,
 	}
-	update := claimed(s, c).SetErrorCode(code).SetFailures(failures)
+	update := claimed(s, c).SetErrorCode(code).SetFailures(failure.InARow)
 	if !asked {
 		update.ClearExtraLoadAt()
 	}
 	if row.FailingSince == nil {
-		update.SetFailingSince(now)
+		update.SetFailingSince(failure.At)
 	}
-	if !c.handed {
+	if c.handed {
+		failure.RunsUntil = c.leaseEndsAt
+	} else {
 		update.ClearLeaseEndsAt().ClearOperation()
-	} else if c.leaseEndsAt.After(next) {
-		next = c.leaseEndsAt
 	}
-	if err := update.SetNextLoadAt(next).Exec(ctx); err != nil {
+	if err := update.SetNextLoadAt(feedretry.Next(failure)).Exec(ctx); err != nil {
 		return err
 	}
 	if !feedretry.Stops(code) {

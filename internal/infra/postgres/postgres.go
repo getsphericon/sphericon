@@ -183,15 +183,7 @@ SELECT LEAST(s.xmax, (SELECT min(x) FROM a), (SELECT min(x) FROM c))::text FROM 
 // appear behind it (ADR 0251). It is an xid8, which never wraps.
 func SafeHorizon(ctx context.Context, q Queryer) (uint64, error) {
 	// raw sql: the horizon reads the server views pg_stat_activity and pg_snapshot_xip; ent has no entity for them.
-	text, err := queryOne[string](ctx, q, safeHorizon, "the safe horizon")
-	if err != nil {
-		return 0, err
-	}
-	xid, err := strconv.ParseUint(text, 10, 64)
-	if err != nil {
-		return 0, fmt.Errorf("read the safe horizon %q: %w", text, err)
-	}
-	return xid, nil
+	return queryXID(ctx, q, safeHorizon, "the safe horizon")
 }
 
 // Cluster is the system identifier of the server's cluster, which initdb makes up: a standby, a failover and a
@@ -207,13 +199,19 @@ func Cluster(ctx context.Context, q Queryer) (int64, error) {
 // server. In a transaction it is that transaction's own.
 func NewTransactionID(ctx context.Context, q Queryer) (uint64, error) {
 	// raw sql: ent has no form for the server's transaction functions.
-	text, err := queryOne[string](ctx, q, "SELECT pg_current_xact_id()::text", "a transaction id")
+	return queryXID(ctx, q, "SELECT pg_current_xact_id()::text", "a transaction id")
+}
+
+// queryXID reads the xid8 that query returns as text, naming what in its errors: a driver has no type of its own
+// for one.
+func queryXID(ctx context.Context, q Queryer, query, what string) (uint64, error) {
+	text, err := queryOne[string](ctx, q, query, what)
 	if err != nil {
 		return 0, err
 	}
 	xid, err := strconv.ParseUint(text, 10, 64)
 	if err != nil {
-		return 0, fmt.Errorf("read the transaction id %q: %w", text, err)
+		return 0, fmt.Errorf("read %s %q: %w", what, text, err)
 	}
 	return xid, nil
 }

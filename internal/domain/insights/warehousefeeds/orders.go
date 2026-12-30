@@ -25,14 +25,9 @@ func orderRows(ctx context.Context, s *ent.Scoped, span analyticsstore.Span) ([]
 	if err != nil {
 		return nil, err
 	}
-	var documents []db.Document
-	err = s.Order().Query().Where(order.IDIn(lo.Map(orders, func(o *ent.Order, _ int) int64 { return o.ID })...)).
-		Modify(db.SelectDocument(order.FieldLines)).Scan(ctx, &documents)
-	if err != nil {
-		return nil, err
-	}
+	ids := lo.Map(orders, func(o *ent.Order, _ int) int64 { return o.ID })
 	// The amounts of a line go as they are stored, every digit of them.
-	lines, err := db.ExactDocuments[[]map[string]any](documents)
+	lines, err := db.ExactDocuments[[]map[string]any](ctx, s.Order().Query().Where(order.IDIn(ids...)).Modify, order.FieldLines)
 	if err != nil {
 		return nil, err
 	}

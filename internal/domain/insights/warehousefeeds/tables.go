@@ -79,14 +79,9 @@ func eventRows(ctx context.Context, s *ent.Scoped, span analyticsstore.Span) ([]
 	if err != nil {
 		return nil, err
 	}
-	var documents []db.Document
-	err = s.Event().Query().Where(event.IDIn(lo.Map(events, func(e *ent.Event, _ int) int64 { return e.ID })...)).
-		Modify(db.SelectDocument(event.FieldProperties)).Scan(ctx, &documents)
-	if err != nil {
-		return nil, err
-	}
+	ids := lo.Map(events, func(e *ent.Event, _ int) int64 { return e.ID })
 	// The properties go as they were sent, numbers included.
-	properties, err := db.ExactDocuments[map[string]any](documents)
+	properties, err := db.ExactDocuments[map[string]any](ctx, s.Event().Query().Where(event.IDIn(ids...)).Modify, event.FieldProperties)
 	if err != nil {
 		return nil, err
 	}

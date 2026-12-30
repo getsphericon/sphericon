@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/assert"
+	"pgregory.net/rapid"
 
 	"github.com/getsphericon/sphericon/internal/domain/insights/stateless/feedstartover"
 	"github.com/getsphericon/sphericon/internal/vocabulary/warehousefeedstate"
@@ -41,4 +42,27 @@ func TestReason(t *testing.T) {
 			assert.Equal(t, tc.due, due)
 		})
 	}
+}
+
+// Whatever the position and the log, a table goes on only while the log still has every removal after its position,
+// and has it from the same history: its server counted that far, no two known clusters differ, and the time it stood
+// is within what is kept. A table that goes on would have gone on at any moment before, too.
+func TestATableGoesOnOnlyFromAPositionTheLogStillHas(t *testing.T) {
+	rapid.Check(t, func(rt *rapid.T) {
+		now := time.Date(2026, 3, 1, 12, 0, 0, 0, time.UTC)
+		const kept = 30 * 24 * time.Hour
+		stood := time.Duration(rapid.Int64Range(0, int64(2*kept)).Draw(rt, "stood"))
+		at := feedstartover.Position{
+			RemovalsReadAt: now.Add(-stood), XID: rapid.Uint64().Draw(rt, "position"), Cluster: rapid.Int64Range(0, 3).Draw(rt, "was"),
+		}
+		log := feedstartover.Log{Now: now, Kept: kept, XID: rapid.Uint64().Draw(rt, "counted"), Cluster: rapid.Int64Range(0, 3).Draw(rt, "is")}
+		reason, due := feedstartover.Reason(at, log)
+		log.Now = at.RemovalsReadAt.Add(time.Duration(rapid.Int64Range(0, int64(stood)).Draw(rt, "stood before")))
+		_, dueBefore := feedstartover.Reason(at, log)
+
+		sameHistory := at.XID <= log.XID && (at.Cluster == log.Cluster || at.Cluster == 0 || log.Cluster == 0)
+		assert.True(rt, due || (sameHistory && stood < kept))
+		assert.True(rt, due || !dueBefore)
+		assert.Equal(rt, due, reason != "", "a table is loaded anew for a reason, and only then")
+	})
 }

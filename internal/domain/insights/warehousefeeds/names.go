@@ -4,6 +4,7 @@ import (
 	"context"
 
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automation"
@@ -17,26 +18,25 @@ import (
 
 func broadcastNames(ctx context.Context, s *ent.Scoped, after int64, limit int, version int64) ([]record, error) {
 	broadcasts, err := s.Broadcast().QueryWithArchived().Where(broadcast.IDGT(after)).Order(ent.Asc(broadcast.FieldID)).Limit(limit).All(ctx)
-	if err != nil {
-		return nil, err
-	}
-	out := make([]record, len(broadcasts))
-	for i, b := range broadcasts {
-		row := rowsOf.Broadcast(b, version)
-		out[i] = record{at: analyticsstore.Mark{Last: b.ID}, row: &v1.WarehouseRow{Row: &v1.WarehouseRow_Broadcast{Broadcast: row}}}
-	}
-	return out, nil
+	return wholeOf(broadcasts, err, func(b *ent.Broadcast) (int64, *v1.WarehouseRow) {
+		return b.ID, &v1.WarehouseRow{Row: &v1.WarehouseRow_Broadcast{Broadcast: rowsOf.Broadcast(b, version)}}
+	})
 }
 
 func automationNames(ctx context.Context, s *ent.Scoped, after int64, limit int, version int64) ([]record, error) {
 	automations, err := s.Automation().QueryWithArchived().Where(automation.IDGT(after)).Order(ent.Asc(automation.FieldID)).Limit(limit).All(ctx)
+	return wholeOf(automations, err, func(a *ent.Automation) (int64, *v1.WarehouseRow) {
+		return a.ID, &v1.WarehouseRow{Row: &v1.WarehouseRow_Automation{Automation: rowsOf.Automation(a, version)}}
+	})
+}
+
+// wholeOf are the records of a table sent whole, of what its query read.
+func wholeOf[T any](read []T, err error, row func(of T) (id int64, row *v1.WarehouseRow)) ([]record, error) {
 	if err != nil {
 		return nil, err
 	}
-	out := make([]record, len(automations))
-	for i, a := range automations {
-		row := rowsOf.Automation(a, version)
-		out[i] = record{at: analyticsstore.Mark{Last: a.ID}, row: &v1.WarehouseRow{Row: &v1.WarehouseRow_Automation{Automation: row}}}
-	}
-	return out, nil
+	return lo.Map(read, func(of T, _ int) record {
+		id, row := row(of)
+		return record{at: analyticsstore.Mark{Last: id}, row: row}
+	}), nil
 }

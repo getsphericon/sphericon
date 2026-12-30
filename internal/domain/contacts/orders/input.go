@@ -1,11 +1,11 @@
 package orders
 
 import (
-	"bytes"
 	"cmp"
 	"encoding/json"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 )
 
@@ -49,9 +49,7 @@ type InputLines []Line
 // UnmarshalJSON keeps each number of a line as it was sent: the queue's own decoder would make it a
 // float64, and the Order would keep a price rounded.
 func (l *InputLines) UnmarshalJSON(data []byte) error {
-	decoder := json.NewDecoder(bytes.NewReader(data))
-	decoder.UseNumber()
-	return decoder.Decode((*[]Line)(l))
+	return db.UnmarshalNumbers(data, (*[]Line)(l))
 }
 
 // FinancialInputOf selects the validated financial properties while the original Event and its

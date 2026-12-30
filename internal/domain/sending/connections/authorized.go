@@ -8,6 +8,9 @@ import (
 	"github.com/riverqueue/river"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
+	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 )
@@ -54,6 +57,19 @@ func (m *Module) StillCalled(ctx context.Context, s *ent.Scoped, id int64, seale
 	if err != nil || row.AuthorizationEncrypted != sealed {
 		return false, err
 	}
-	held, err := importHeld(ctx, s, row)
-	return !held, err
+	return takesCalls(ctx, s, id)
+}
+
+// TakesCalls are the Connections the app calls by itself: kept, not paused, with settings the app can use (ADR 0349)
+// and credentials the Provider did not refuse (ADR 0327). The streams go by streamsHeld.
+func TakesCalls() predicate.Connection {
+	return connection.And(
+		connection.DiscardedAtIsNil(), connection.Paused(false),
+		connection.HasProviderStateWith(connectionproviderstate.SettingsStoppedAtIsNil(), connectionproviderstate.ProviderRefusedAtIsNil()),
+	)
+}
+
+// takesCalls says whether the Connection id is one of TakesCalls.
+func takesCalls(ctx context.Context, s *ent.Scoped, id int64) (bool, error) {
+	return s.Connection().Query().Where(connection.ID(id), TakesCalls()).Exist(ctx)
 }

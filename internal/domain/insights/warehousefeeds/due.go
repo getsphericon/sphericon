@@ -6,11 +6,11 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
-	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/warehousefeed"
 	"github.com/getsphericon/sphericon/ent/warehousefeedtable"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/vocabulary/warehousefeedstate"
 )
 
@@ -53,7 +53,6 @@ func wanted(now time.Time) predicate.WarehouseFeedTable {
 // loadable is a table of a running feed, in a live Workspace, whose Connection takes calls.
 func loadable() predicate.WarehouseFeedTable {
 	return warehousefeedtable.HasFeedWith(warehousefeed.FeedStateEQ(warehousefeedstate.FeedRunning), warehousefeed.HasConnectionWith(
-		connection.Paused(false), connection.DiscardedAtIsNil(), connection.HasWorkspaceWith(workspaces.Live()),
-		connection.HasProviderStateWith(connectionproviderstate.SettingsStoppedAtIsNil(), connectionproviderstate.ProviderRefusedAtIsNil()),
+		connections.TakesCalls(), connection.HasWorkspaceWith(workspaces.Live()),
 	))
 }

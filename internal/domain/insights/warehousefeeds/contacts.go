@@ -26,14 +26,9 @@ func contactRows(ctx context.Context, s *ent.Scoped, span analyticsstore.Span) (
 	if err != nil {
 		return nil, err
 	}
-	var documents []db.Document
-	err = s.Contact().Query().Where(contact.IDIn(lo.Map(contacts, func(c *ent.Contact, _ int) int64 { return c.ID })...)).
-		Modify(db.SelectDocument(contact.FieldCustomFields)).Scan(ctx, &documents)
-	if err != nil {
-		return nil, err
-	}
+	ids := lo.Map(contacts, func(c *ent.Contact, _ int) int64 { return c.ID })
 	// The numbers of the Custom fields go as they are stored, every digit of them.
-	fields, err := db.ExactDocuments[map[string]any](documents)
+	fields, err := db.ExactDocuments[map[string]any](ctx, s.Contact().Query().Where(contact.IDIn(ids...)).Modify, contact.FieldCustomFields)
 	if err != nil {
 		return nil, err
 	}
@@ -55,16 +50,7 @@ func contactRows(ctx context.Context, s *ent.Scoped, span analyticsstore.Span) (
 // tagNames are the Tags of the catalogue, a table sent whole (definition.whole).
 func tagNames(ctx context.Context, s *ent.Scoped, after int64, limit int, version int64) ([]record, error) {
 	tags, err := s.Tag().Query().Where(tag.IDGT(after)).Order(ent.Asc(tag.FieldID)).Limit(limit).All(ctx)
-	if err != nil {
-		return nil, err
-	}
-	out := make([]record, len(tags))
-	for i, t := range tags {
-		row := rowsOf.Tag(t, version)
-		out[i] = record{
-			at:  analyticsstore.Mark{Last: t.ID},
-			row: &v1.WarehouseRow{Row: &v1.WarehouseRow_Tag{Tag: row}},
-		}
-	}
-	return out, nil
+	return wholeOf(tags, err, func(t *ent.Tag) (int64, *v1.WarehouseRow) {
+		return t.ID, &v1.WarehouseRow{Row: &v1.WarehouseRow_Tag{Tag: rowsOf.Tag(t, version)}}
+	})
 }
