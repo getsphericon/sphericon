@@ -1,6 +1,7 @@
 package notifies
 
 import (
+	"reflect"
 	"strings"
 	"unicode"
 )
@@ -62,6 +63,10 @@ func inertBindings(v any) any {
 		}
 		return out
 	default:
+		// A text of its own type, as the Contact's email is, is a text to the template all the same.
+		if text := reflect.ValueOf(v); text.Kind() == reflect.String {
+			return Inert(text.String())
+		}
 		return v
 	}
 }
