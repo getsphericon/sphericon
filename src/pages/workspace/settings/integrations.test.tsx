@@ -87,6 +87,7 @@ const workflow: SiteProviderCatalogEntry = siteProvider({
   displayName: 'Workflow guide',
   categories: [],
   dataSource: { subscriptionTopics: [], importStreams: [] },
+  takesConnections: false,
   accountSchema: '',
   logoHash: '',
   description: '',
@@ -138,6 +139,7 @@ const segment: SiteProviderCatalogEntry = siteProvider({
   displayName: 'Segment',
   categories: [],
   dataSource: FORWARDED_DATA_SOURCE,
+  takesConnections: false,
   logoHash: '',
   description: '',
   documentationUrl: 'https://getsphericon.com/docs/integrations/segment',
@@ -330,8 +332,8 @@ test('the catalog is searched and a service opened by keyboard', async () => {
   await catalog.getByRole('button', { name: 'Clear filter' }).click()
   await expect.element(lead).toBeVisible()
   await expect.element(search).toHaveValue('')
+  await expect.element(search).toHaveFocus()
 
-  search.element().focus()
   await userEvent.keyboard('PLE not')
   await expect.element(lead).not.toBeInTheDocument()
   await expect.element(notes).toBeVisible()
@@ -340,6 +342,21 @@ test('the catalog is searched and a service opened by keyboard', async () => {
   await userEvent.keyboard('{Enter}')
 
   await expect.poll(() => router.state.location.pathname).toBe(`${SERVICES}/example-notes`)
+})
+
+test('a catalog with nothing but sending services says that there are no integrations', async () => {
+  serve([])
+  worker.use(getSiteConnectionsCatalogMockHandler([push, SMTP_SETUP_PROVIDER]))
+
+  const { screen } = await renderWithRouter(<IntegrationsPage />, {
+    ...INTEGRATIONS,
+    initialPath: `${SERVICES}/new`,
+  })
+
+  const catalog = screen.getByRole('dialog', { name: 'Add integration' })
+  await expect.element(catalog.getByText('This instance has no integrations')).toBeVisible()
+  await expect.element(catalog.getByRole('searchbox')).not.toBeInTheDocument()
+  await expectAccessible()
 })
 
 test('the address of the catalog says it is not for a Member who may not manage integrations', async () => {
@@ -389,6 +406,7 @@ test('a source with forwarded events and account operations shows both setup sec
           receiveEvents: FORWARDED_DATA_SOURCE.receiveEvents,
         },
         setupKind: 'oauth',
+        takesConnections: true,
       },
     ]),
     getSiteEventSourcesListMockHandler([eventSource({ inputName: 'Website feed' })]),
@@ -428,7 +446,7 @@ test('a source with forwarded events and account operations shows both setup sec
   await userEvent.keyboard('{Enter}')
 
   await expect.element(screen.getByRole('heading', { name: 'Segment' })).toBeVisible()
-  await expect.element(screen.getByRole('heading', { name: 'Accounts' })).toBeVisible()
+  await expect.element(screen.getByRole('heading', { name: 'Connections' })).toBeVisible()
   await expect.element(screen.getByRole('heading', { name: 'Authentication' })).toBeVisible()
   expect(router.state.location.pathname).toBe(destination)
   expect(router.state.location.search).toEqual({})

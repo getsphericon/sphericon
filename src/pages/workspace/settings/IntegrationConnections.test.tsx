@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw'
 import { expect, onTestFinished, test } from 'vitest'
-import { userEvent } from 'vitest/browser'
+import { page as browser, userEvent } from 'vitest/browser'
 
 import type {
   ConnectionDetails,
@@ -21,6 +21,7 @@ import {
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { getSiteDataSourcesListMockHandler } from '../../../generated/site-orval/site-data-sources/site-data-sources.msw.ts'
 import { getSiteEventSourcesListMockHandler } from '../../../generated/site-orval/site-event-sources/site-event-sources.msw.ts'
+import { getSiteIntegrationsListMockHandler } from '../../../generated/site-orval/site-integrations/site-integrations.msw.ts'
 import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId.tsx'
 import { Route as newConnectionRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId/connections/new.tsx'
@@ -28,7 +29,9 @@ import { Route as connectionRoute } from '../../../routes/workspaces/$workspaceI
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { leaveBeforeAnswer } from '../../../test/leaveBeforeAnswer.ts'
 import {
+  emailIntegration,
   FORWARDED_DATA_SOURCE,
+  genericEmailConfig,
   SHOPIFY_DATA_SOURCE,
   SHOPIFY_SETUP_PROVIDER,
   testId,
@@ -98,13 +101,15 @@ async function renderStore(path = '') {
   })
 }
 
-test('draws OAuth setup for a discovered Provider using its account schema', async () => {
+test('draws OAuth setup for a discovered Provider using its account schema, on a phone', async () => {
+  await browser.viewport(390, 844)
   serveStores()
   const { screen } = await renderStore()
   await expect.element(screen.getByRole('heading', { name: 'Fixture Commerce' })).toBeVisible()
   await expect.element(screen.getByText('No connections')).toBeVisible()
-  await screen.getByRole('link', { name: 'Add account' }).click()
-  const dialog = screen.getByRole('dialog', { name: 'Add account' })
+  await expectAccessible()
+  await screen.getByRole('link', { name: 'Add connection' }).click()
+  const dialog = screen.getByRole('dialog', { name: 'Add connection' })
   await expect
     .element(dialog.getByRole('combobox', { name: /Tenant identifier/ }))
     .toHaveValue('North')
@@ -214,7 +219,7 @@ test('the accounts of a service are listed with their activity, each leading to 
   await expect.element(south).toBeVisible()
   await expect.element(screen.getByText(instructions)).toBeVisible()
   await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
-  await expect.element(screen.getByRole('link', { name: 'Add account' })).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('link', { name: 'Add connection' })).not.toBeInTheDocument()
   south.element().focus()
   await userEvent.keyboard('{Enter}')
   await expect.element(screen.getByRole('heading', { name: 'South store' })).toBeVisible()
@@ -244,18 +249,17 @@ test('a single service page lets a manager authorize a store and open Event sour
     ...routeMount(platformRoute, { workspaceId: '101', providerId: provider.providerId }),
     destinations: [CONNECTION, NEW_CONNECTION],
   })
-  await expect
-    .element(screen.getByRole('link', { name: 'Add connection', exact: true }))
-    .toBeVisible()
+  const connections = screen.getByRole('region', { name: 'Connections' })
+  const addInput = screen.getByRole('link', { name: 'Add connection' }).first()
+  await expect.element(addInput).toHaveAttribute('href', `${PLATFORM}/inputs/new`)
   await expect.element(screen.getByText(instructions)).toBeVisible()
-  await screen.getByRole('link', { name: 'Add account' }).click()
-  const dialog = screen.getByRole('dialog', { name: 'Add account' })
+  await connections.getByRole('link', { name: 'Add connection' }).click()
+  const dialog = screen.getByRole('dialog', { name: 'Add connection' })
   await expect.element(dialog.getByRole('combobox', { name: /Tenant identifier/ })).toBeVisible()
   await expectAccessible()
   await dialog.getByRole('button', { name: 'Cancel' }).click()
-  await expect
-    .element(screen.getByRole('link', { name: 'Add connection', exact: true }))
-    .toBeVisible()
+  await expect.element(dialog).not.toBeInTheDocument()
+  await expect.element(addInput).toBeVisible()
 })
 
 async function openDirectConnection(requiresAccount: boolean) {
@@ -282,8 +286,8 @@ async function openDirectConnection(requiresAccount: boolean) {
     getSiteConnectionsListMockHandler([]),
   )
   const { screen } = await renderStore()
-  await screen.getByRole('link', { name: 'Add account' }).click()
-  const dialog = screen.getByRole('dialog', { name: 'Add account' })
+  await screen.getByRole('link', { name: 'Add connection' }).click()
+  const dialog = screen.getByRole('dialog', { name: 'Add connection' })
   await expect.element(dialog.getByRole('button', { name: 'Save changes' })).toBeVisible()
   await expect
     .element(dialog.getByRole('button', { name: 'Continue to authorization' }))
@@ -319,7 +323,7 @@ function serveStores(permissions: Permission[] = ['integrations:manage']) {
 test('a Member without the permission reads why the store cannot be connected', async () => {
   serveStores([])
   const { screen } = await renderStore('/connections/new')
-  const dialog = screen.getByRole('dialog', { name: 'Add account' })
+  const dialog = screen.getByRole('dialog', { name: 'Add connection' })
   await expect.element(dialog.getByText(/You do not have permission to add this/)).toBeVisible()
   await expect.element(dialog.getByRole('textbox')).not.toBeInTheDocument()
   await expectAccessible()
@@ -342,9 +346,9 @@ test('the draft of a refused or granted authorization is kept on the platform', 
   onTestFinished(() => clearOAuthDraft('101'))
   const { screen } = await renderStore()
 
-  await screen.getByRole('link', { name: 'Add account' }).click()
+  await screen.getByRole('link', { name: 'Add connection' }).click()
 
-  const dialog = screen.getByRole('dialog', { name: 'Add account' })
+  const dialog = screen.getByRole('dialog', { name: 'Add connection' })
   await expect.element(dialog.getByRole('textbox', { name: 'Name' })).toHaveValue('North store')
 })
 
@@ -368,8 +372,8 @@ test('a saved Connection opens on its page, which Back does not leave for the fo
     }),
   )
   const { screen, router } = await renderStore()
-  await screen.getByRole('link', { name: 'Add account' }).click()
-  const dialog = screen.getByRole('dialog', { name: 'Add account' })
+  await screen.getByRole('link', { name: 'Add connection' }).click()
+  const dialog = screen.getByRole('dialog', { name: 'Add connection' })
   await dialog.getByRole('textbox', { name: 'Name' }).fill('Back office')
 
   await dialog.getByRole('button', { name: 'Save changes' }).click()
@@ -391,7 +395,7 @@ test('a success that arrives after the person left does not pull them back', asy
     }),
   )
   const { screen, router, queryClient } = await renderStore('/connections/new')
-  const dialog = screen.getByRole('dialog', { name: 'Add account' })
+  const dialog = screen.getByRole('dialog', { name: 'Add connection' })
   await dialog.getByRole('textbox', { name: 'Name' }).fill('Back office')
   await dialog.getByRole('button', { name: 'Save changes' }).click()
   await leaveBeforeAnswer({ gate, router, queryClient })
@@ -412,7 +416,7 @@ test('a late authorization answer does not send the person to the store', async 
     }),
   )
   const { screen, router, queryClient } = await renderStore('/connections/new')
-  const dialog = screen.getByRole('dialog', { name: 'Add account' })
+  const dialog = screen.getByRole('dialog', { name: 'Add connection' })
   await dialog.getByRole('textbox', { name: 'Name' }).fill('North store')
   await dialog.getByRole('button', { name: 'Continue to authorization' }).click()
   await leaveBeforeAnswer({ gate, router, queryClient })
@@ -428,7 +432,7 @@ test('a service that takes no account says so in the dialog', async () => {
     ]),
   )
   const { screen } = await renderStore('/connections/new')
-  const dialog = screen.getByRole('dialog', { name: 'Add account' })
+  const dialog = screen.getByRole('dialog', { name: 'Add connection' })
   await expect.element(dialog.getByText('This service cannot be connected now')).toBeVisible()
   await expect.element(dialog.getByRole('textbox')).not.toBeInTheDocument()
 })
@@ -442,22 +446,29 @@ test('a service that only takes audiences is connected in the same dialog', asyn
     getSiteConnectionsListMockHandler([]),
   )
   const { screen } = await renderStore()
-  await expect.element(screen.getByRole('heading', { name: 'Accounts' })).toBeVisible()
+  await expect.element(screen.getByRole('heading', { name: 'Connections' })).toBeVisible()
 
-  await screen.getByRole('link', { name: 'Add account' }).click()
+  await screen.getByRole('link', { name: 'Add connection' }).click()
 
-  const dialog = screen.getByRole('dialog', { name: 'Add account' })
+  const dialog = screen.getByRole('dialog', { name: 'Add connection' })
   await expect.element(dialog.getByRole('combobox', { name: /Tenant identifier/ })).toBeVisible()
   await expectAccessible()
 })
 
-test('the accounts of a service the catalog no longer lists are still in reach', async () => {
+test('a service the catalog no longer lists keeps the Connections that do not send in reach', async () => {
+  const sending = connection(9, provider.providerId, { name: 'Sending account' })
   worker.use(
+    getSiteIntegrationsListMockHandler([
+      emailIntegration(testId(1), 'Newsletter', {
+        config: genericEmailConfig(sending.id, 'news@example.com'),
+      }),
+    ]),
     getSiteWorkspacesListMockHandler([workspace({ permissions: ['integrations:manage'] })]),
     getSiteConnectionsCatalogMockHandler([]),
     getSiteDataSourcesListMockHandler([]),
     getSiteConnectionsListMockHandler([
       connection(8, provider.providerId, { name: 'Saved store' }),
+      sending,
     ]),
   )
   const { screen } = await renderStore()
@@ -465,7 +476,8 @@ test('the accounts of a service the catalog no longer lists are still in reach',
   await expect
     .element(screen.getByRole('link', { name: 'Saved store' }))
     .toHaveAttribute('href', `${PLATFORM}/connections/${testId(8)}`)
-  await expect.element(screen.getByRole('link', { name: 'Add account' })).not.toBeInTheDocument()
+  await expect.element(screen.getByText('Sending account')).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('link', { name: 'Add connection' })).not.toBeInTheDocument()
 })
 
 test('a held store names why in the list and on its page', async () => {
@@ -489,4 +501,30 @@ test('a held store names why in the list and on its page', async () => {
   await expect
     .element(screen.getByRole('alert').filter({ hasText: 'cannot be opened' }))
     .toBeVisible()
+})
+
+test('a service that sends is not an integration, whatever else it does', async () => {
+  worker.use(
+    getSiteWorkspacesListMockHandler([workspace({ permissions: ['integrations:manage'] })]),
+    getSiteConnectionsCatalogMockHandler([{ ...provider, sends: true }]),
+    getSiteConnectionsListMockHandler([
+      connection(8, provider.providerId, { name: 'Saved store' }),
+    ]),
+  )
+  const { screen } = await renderStore()
+
+  await expect.element(screen.getByRole('heading', { name: 'Page not found' })).toBeVisible()
+  await expect.element(screen.getByText('Saved store')).not.toBeInTheDocument()
+})
+
+test('a service the catalog does not list and nothing is connected to is unavailable', async () => {
+  serveStores()
+  worker.use(
+    getSiteConnectionsCatalogMockHandler([]),
+    getSiteConnectionsListMockHandler([]),
+    getSiteIntegrationsListMockHandler([]),
+  )
+  const { screen } = await renderStore()
+
+  await expect.element(screen.getByText('This integration is unavailable')).toBeVisible()
 })

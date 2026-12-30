@@ -12,6 +12,7 @@ import { RelativeTime } from '../../../components/RelativeTime.tsx'
 import { MenuItemLink } from '../../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../../components/RowLink.tsx'
+import { ROW_LOGO } from '../../../components/rowLogo.ts'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
 import { StatusIndicator } from '../../../components/StatusIndicator.tsx'
 import type {
@@ -76,9 +77,6 @@ function serviceLink(workspaceId: string, summary: SiteDataSourceSummary) {
     : dataSourceLink(workspaceId, summary.providerId)
 }
 
-// The height of a row's text, so a logo does not make the row taller.
-const ROW_LOGO = 20
-
 function IntegrationsTable({ workspace }: { workspace: SiteWorkspaceResource }) {
   const { t } = useTranslation()
   const workspaceId = workspace.id
@@ -138,6 +136,7 @@ function IntegrationsTable({ workspace }: { workspace: SiteWorkspaceResource }) 
           id: 'connections',
           header: t(($) => $.settings.eventSources.connections),
           accessorFn: ({ summary }) => summary.connectionCount,
+          meta: { align: 'end' },
         },
         {
           id: 'lastActivity',

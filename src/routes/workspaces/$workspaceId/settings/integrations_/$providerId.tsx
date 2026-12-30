@@ -8,7 +8,7 @@ export const Route = createFileRoute('/workspaces/$workspaceId/settings/integrat
     head: (context) =>
       workspacePageHead(
         context,
-        i18n.t(($) => $.settings.eventSources.pageTitle),
+        i18n.t(($) => $.settings.outsideServices.pageTitle),
       ),
   },
 )

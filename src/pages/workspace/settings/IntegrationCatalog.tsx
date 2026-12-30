@@ -1,7 +1,7 @@
-import { Alert, Badge, Stack, TextInput } from '@mantine/core'
+import { Badge, EmptyState, Stack, TextInput } from '@mantine/core'
 import { IconSearch } from '@tabler/icons-react'
 import { useSuspenseQueries, useSuspenseQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ChoiceLink } from '../../../components/ChoiceTile.tsx'
@@ -51,29 +51,25 @@ export function IntegrationCatalogModal() {
   )
 }
 
-// The Categories of the bundled adapters. One of an operator's own adapter keeps the title of its
-// manifest.
+// The Categories the bundled adapters that do not send are grouped by, each the first of its manifest.
+// Any other, as of an operator's own adapter, keeps the title of its manifest.
 const CATEGORIES = [
   'advertising',
   'automation',
   'cdp',
-  'chat',
   'commerce',
   'crm',
   'database',
-  'email',
   'forms',
-  'messaging',
   'payments',
-  'push',
   'scheduling',
-  'sms',
   'support',
 ] as const
 
 function Services({ workspaceId }: { workspaceId: string }) {
   const { t, i18n } = useTranslation()
   const [search, setSearch] = useState('')
+  const searchField = useRef<HTMLInputElement>(null)
   const [{ data: catalog }, { data: summaries }] = useSuspenseQueries({
     queries: [
       getSiteConnectionsCatalogSuspenseQueryOptions(workspaceId),
@@ -93,7 +89,7 @@ function Services({ workspaceId }: { workspaceId: string }) {
           : ''),
     }))
   if (services.length === 0) {
-    return <Alert>{t(($) => $.settings.outsideServices.none)}</Alert>
+    return <EmptyState title={t(($) => $.settings.outsideServices.none)} />
   }
   const inUse = new Set(summaries.map(({ providerId }) => providerId))
   const categoryTitle = (category: ProviderCategory | undefined) => {
@@ -102,6 +98,11 @@ function Services({ workspaceId }: { workspaceId: string }) {
     }
     const { id, title } = category
     return isOneOf(CATEGORIES, id) ? t(($) => $.settings.outsideServices.categories[id]) : title
+  }
+  // The button goes with the text it clears, and would drop the focus to the page's body.
+  const clearSearch = () => {
+    setSearch('')
+    searchField.current?.focus()
   }
   const groups = catalogGroups(services, {
     query: search,
@@ -112,6 +113,7 @@ function Services({ workspaceId }: { workspaceId: string }) {
   return (
     <Stack>
       <TextInput
+        ref={searchField}
         type="search"
         aria-label={t(($) => $.settings.outsideServices.search)}
         placeholder={t(($) => $.settings.outsideServices.search)}
@@ -119,7 +121,7 @@ function Services({ workspaceId }: { workspaceId: string }) {
         value={search}
         onChange={(event) => setSearch(event.currentTarget.value)}
       />
-      {groups.length === 0 && <NoMatchState onClear={() => setSearch('')} />}
+      {groups.length === 0 && <NoMatchState onClear={clearSearch} />}
       {groups.map((group) => (
         <ChoiceGroup key={group.id} title={group.title}>
           {group.services.map(({ entry, description }) => (

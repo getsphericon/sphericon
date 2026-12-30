@@ -1,10 +1,11 @@
 import { Alert, Badge, Stack, Text } from '@mantine/core'
-import { useSuspenseQueries } from '@tanstack/react-query'
+import { useQuery, useQueryClient, useSuspenseQueries } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { NotFoundPage } from '../../../components/NotFoundPage.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
 import { AnchorLink } from '../../../components/RouterLink.tsx'
+import { connectionSends } from '../../../components/sending-setup/senderLink.ts'
 import { PageSkeleton } from '../../../components/Skeletons.tsx'
 import type {
   ConnectionDetails,
@@ -14,6 +15,8 @@ import {
   getSiteConnectionsCatalogSuspenseQueryOptions,
   getSiteConnectionsGetSuspenseQueryOptions,
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
+import { getSiteDataSourcesListQueryOptions } from '../../../generated/site-orval/site-data-sources/site-data-sources.ts'
+import { useUnlistedSenders } from '../../../hooks/useServiceConnections.ts'
 import { Route as integrationsRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations.tsx'
 import { Route as connectionRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId_/connections/$connectionId.tsx'
 import { hasErrorStatus } from '../../../utils/apiErrors.ts'
@@ -53,12 +56,26 @@ function IntegrationConnection() {
       getSiteConnectionsCatalogSuspenseQueryOptions(workspaceId),
     ],
   })
-  if (connection.providerId !== providerId) {
+  // The catalog may no longer list the Provider: the account is still looked after here.
+  const provider = catalogEntry(catalog, connection.providerId)
+  const senders = useUnlistedSenders(workspaceId, provider)
+  const queryClient = useQueryClient()
+  const servicesOptions = getSiteDataSourcesListQueryOptions(workspaceId)
+  useQuery({ ...servicesOptions, enabled: provider === undefined })
+  if (connection.providerId !== providerId || connectionSends(connection, { provider, senders })) {
     return <NotFoundPage />
   }
-  // The catalog may no longer list the Provider: the account is still looked after here.
-  const provider = catalogEntry(catalog, providerId)
   const service = dataSourceLink(workspaceId, providerId)
+  // A service the catalog does not list has a page only while something of it is connected. The
+  // services in use were read again after the deletion, before this runs (src/queryClient.ts).
+  const leave = () => {
+    const inUse = queryClient
+      .getQueryData(servicesOptions.queryKey)
+      ?.some((summary) => summary.providerId === providerId)
+    void navigate(
+      provider || inUse ? service : { to: integrationsRoute.to, params: { workspaceId } },
+    )
+  }
   return (
     <SettingsFrame
       workspaceId={workspaceId}
@@ -86,7 +103,7 @@ function IntegrationConnection() {
           connection={connection}
           entry={provider}
           canManage={can(workspace, 'integrations:manage')}
-          onDelete={() => void navigate(service)}
+          onDelete={leave}
         />
       )}
     >

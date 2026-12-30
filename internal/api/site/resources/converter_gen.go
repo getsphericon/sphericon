@@ -7422,6 +7422,7 @@ func (c *ConverterImpl) ProviderCatalogEntryToResource(source providercatalog.En
 		siteapiSiteProviderCatalogEntry.SendingChannels[k] = c.IntegrationChannelToResource(source.SendingChannels[k])
 	}
 	siteapiSiteProviderCatalogEntry.Sends = source.Sends
+	siteapiSiteProviderCatalogEntry.TakesConnections = source.TakesConnections
 	siteapiSiteProviderCatalogEntry.SendersPerAccount = c.ProviderSendersPerAccountToResource(source.SendersPerAccount)
 	siteapiSiteProviderCatalogEntry.AccountNoun = source.AccountNoun
 	siteapiSiteProviderCatalogEntry.AccountNounPlural = source.AccountNounPlural

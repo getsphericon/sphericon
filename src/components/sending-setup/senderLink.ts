@@ -21,20 +21,31 @@ export function senderPageLink(workspaceId: string, sender: SiteIntegrationResou
     : linkOptions({ to: accountRoute.to, params: { workspaceId, providerId, accountId } })
 }
 
+// What says whether a Connection sends: its Provider, undefined for one the catalog does not list,
+// and the senders of the Workspace, which only an unlisted one is judged by.
+interface SendingFacts {
+  provider: SiteProviderCatalogEntry | undefined
+  senders: SiteIntegrationResource[]
+}
+
+// Whether a Connection is one that sends, and so is no Connection of the integrations. A Provider sends
+// by what the catalog says of it, and one the catalog no longer lists by whether the Connection has a
+// sender. The server's Notices follow the same rule (internal/domain/sending/stateless/connectionpage).
+export function connectionSends(
+  { id }: Pick<ConnectionResource, 'id'>,
+  { provider, senders }: SendingFacts,
+) {
+  return provider ? provider.sends : senders.some((sender) => connectionIdOf(sender) === id)
+}
+
 // Where a Connection is looked after: an account that sends has a page among the Sending providers,
-// any other among the integrations. A Provider sends by what the catalog says of it, and one the
-// catalog no longer lists by whether the Connection has a sender (one of `senders`). The server's
-// Notices follow the same rule (internal/domain/sending/stateless/connectionpage).
+// any other among the integrations.
 export function connectionPageLink(
   workspaceId: string,
   { id, providerId }: Pick<ConnectionResource, 'id' | 'providerId'>,
-  {
-    provider,
-    senders,
-  }: { provider: SiteProviderCatalogEntry | undefined; senders: SiteIntegrationResource[] },
+  facts: SendingFacts,
 ) {
-  const sends = provider ? provider.sends : senders.some((sender) => connectionIdOf(sender) === id)
-  return sends
+  return connectionSends({ id }, facts)
     ? linkOptions({ to: accountRoute.to, params: { workspaceId, providerId, accountId: id } })
     : linkOptions(integrationConnectionLink(workspaceId, providerId, id))
 }

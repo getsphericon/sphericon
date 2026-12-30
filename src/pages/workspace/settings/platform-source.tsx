@@ -1,6 +1,6 @@
 import { Alert, Box, Code, EmptyState, Group, Stack, Switch, Text, Title } from '@mantine/core'
 import { IconEye, IconPencil } from '@tabler/icons-react'
-import { queryOptions, useSuspenseQueries, useSuspenseQuery } from '@tanstack/react-query'
+import { queryOptions, useSuspenseQueries } from '@tanstack/react-query'
 import { linkOptions, Outlet } from '@tanstack/react-router'
 import type { LinkOptions } from '@tanstack/react-router'
 import { useState } from 'react'
@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../../components/DataTable.tsx'
 import { Icon } from '../../../components/Icon.tsx'
+import { NotFoundPage } from '../../../components/NotFoundPage.tsx'
 import { AddButtonLink, EmptyAddLink, PageHeader } from '../../../components/PageHeader.tsx'
 import { ProviderGuide } from '../../../components/ProviderGuide.tsx'
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
@@ -26,22 +27,20 @@ import type {
   SiteWorkspaceResource,
 } from '../../../generated/site-orval/models.ts'
 import { getSiteAttentionGetSuspenseQueryOptions } from '../../../generated/site-orval/site-attention/site-attention.ts'
-import {
-  getSiteConnectionsCatalogSuspenseQueryOptions,
-  getSiteConnectionsListSuspenseQueryOptions,
-} from '../../../generated/site-orval/site-connections/site-connections.ts'
+import { getSiteConnectionsCatalogSuspenseQueryOptions } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import {
   getSiteEventSourcesListSuspenseQueryOptions,
   useSiteEventSourcesUpdate,
 } from '../../../generated/site-orval/site-event-sources/site-event-sources.ts'
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
+import { useServiceConnections } from '../../../hooks/useServiceConnections.ts'
 import { Route as liveEventsRoute } from '../../../routes/workspaces/$workspaceId/live-events.tsx'
 import { Route as integrationsRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations.tsx'
 import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId.tsx'
 import { Route as inputRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId/inputs/$inputId.tsx'
 import { Route as newInputRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId/inputs/new.tsx'
-import { integrationEntry } from '../../../utils/catalogEntry.ts'
+import { catalogEntry } from '../../../utils/catalogEntry.ts'
 import { can } from '../../../utils/permissions.ts'
 import { isGuide } from '../../../utils/serviceUses.ts'
 import { workspaceOptions } from '../../../utils/workspace.ts'
@@ -66,7 +65,7 @@ export function PlatformSourcePage() {
     <QueryBoundary
       key={JSON.stringify([workspaceId, platform])}
       fallback={<PageSkeleton />}
-      errorTitle={t(($) => $.settings.eventSources.loadError)}
+      errorTitle={t(($) => $.settings.outsideServices.loadError)}
     >
       <PlatformSource workspaceId={workspaceId} platform={platform} />
     </QueryBoundary>
@@ -99,7 +98,7 @@ function usePlatform({ workspaceId, platform }: PlatformAddress) {
       }),
     ],
   })
-  const entry = integrationEntry(catalog, platform)
+  const entry = catalogEntry(catalog, platform)
   const inputs = sources.filter((candidate) => candidate.platform === platform)
   return { workspace, entry, inputs }
 }
@@ -107,13 +106,15 @@ function usePlatform({ workspaceId, platform }: PlatformAddress) {
 function PlatformSource({ workspaceId, platform }: PlatformAddress) {
   const { t } = useTranslation()
   const { workspace, entry, inputs } = usePlatform({ workspaceId, platform })
-  const { data: connections } = useSuspenseQuery(
-    getSiteConnectionsListSuspenseQueryOptions(workspaceId),
-  )
+  const { connections } = useServiceConnections(workspaceId, platform, entry)
+  // One that sends has its page among the Sending providers (ADR 0422).
+  if (entry?.sends) {
+    return <NotFoundPage />
+  }
   // What was connected stays in reach when the catalog no longer lists its Provider.
-  const connected = connections.some(({ providerId }) => providerId === platform)
+  const connected = connections.length > 0
   if (!workspace || (!entry && inputs.length === 0 && !connected)) {
-    return <Alert>{t(($) => $.settings.eventSources.platformNotFound)}</Alert>
+    return <Alert>{t(($) => $.settings.outsideServices.unavailable)}</Alert>
   }
   return (
     <PlatformOverview
@@ -161,11 +162,11 @@ function PlatformOverview({
             available={available}
           />
         )}
-        {(connected || (entry && takesAccounts(entry))) && (
-          <Stack gap="xs">
+        {(connected || entry?.takesConnections) && (
+          <Box component="section" aria-label={t(($) => $.settings.store.connections)}>
             <PageHeader order={2} title={t(($) => $.settings.store.connections)} />
             <IntegrationConnections workspace={workspace} providerId={platform} provider={entry} />
-          </Stack>
+          </Box>
         )}
         <DataSourceInstructions
           entry={entry}
@@ -176,21 +177,6 @@ function PlatformOverview({
         <Outlet />
       </Stack>
     </IssuedInputKeyProvider>
-  )
-}
-
-// Whether a service is connected by an account of its own: one can be added now, or it is there for
-// what an account does, though something holds the setup back.
-function takesAccounts(entry: SiteProviderCatalogEntry) {
-  const source = entry.dataSource
-  return (
-    entry.canAuthorizeAccount === true ||
-    entry.canCreateConnection === true ||
-    source === undefined ||
-    source.receiveEvents?.mode === 'direct' ||
-    source.importStreams.length > 0 ||
-    source.subscriptionTopics.length > 0 ||
-    (!isGuide(entry) && entry.setupKind === 'oauth')
   )
 }
 

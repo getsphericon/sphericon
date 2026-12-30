@@ -120,11 +120,9 @@ func TestSiteAdAudiencesOfAConnection(t *testing.T) {
 	assert.Equal(t, d.only(fixtures.SegmentActiveID), rows[0].Audience, "it reads as on the Segment")
 
 	// Another Connection of the Workspace has none of them.
-	accounts, err := d.owner.SiteConnectionsList(ctx, siteapi.SiteConnectionsListParams{WorkspaceID: d.acme})
-	require.NoError(t, err)
-	other, found := lo.Find(accounts, func(c siteapi.ConnectionResource) bool { return c.ID != connection })
-	require.True(t, found)
-	rows, err = d.owner.SiteAdAudiencesListOfConnection(ctx, siteapi.SiteAdAudiencesListOfConnectionParams{WorkspaceID: d.acme, ConnectionID: other.ID})
+	rows, err = d.owner.SiteAdAudiencesListOfConnection(ctx, siteapi.SiteAdAudiencesListOfConnectionParams{
+		WorkspaceID: d.acme, ConnectionID: testhelper.EID[siteapi.EntityID](fixtures.ConnectionAcmeShopifyID),
+	})
 	require.NoError(t, err)
 	assert.Empty(t, rows)
 

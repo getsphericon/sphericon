@@ -440,6 +440,8 @@ export function siteProvider(entry: Partial<SiteProviderCatalogEntry>): SiteProv
     logoHash: '',
     sendingChannels: sendingChannelsOf(entry.capabilities ?? []),
     sends: (entry.capabilities?.length ?? 0) > 0,
+    // A Data source that only forwards events or is a guide sets its own.
+    takesConnections: (entry.capabilities?.length ?? 0) === 0,
     ...entry,
   }
 }

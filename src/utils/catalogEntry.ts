@@ -8,10 +8,3 @@ export function catalogEntry(
 ) {
   return catalog?.find((entry) => entry.providerId === providerId)
 }
-
-// The entry of a Provider with a page among the integrations: any that does not send (ADR 0422). One
-// that does has its page among the Sending providers.
-export function integrationEntry(catalog: SiteProviderCatalogEntry[], providerId: string) {
-  const entry = catalogEntry(catalog, providerId)
-  return entry?.sends ? undefined : entry
-}

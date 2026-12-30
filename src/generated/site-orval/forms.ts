@@ -12121,6 +12121,7 @@ export const SiteProviderCatalogEntry = zod.object({
   "useSchemas": zod.record(zod.string(), zod.string()).describe('The JSON Schema of a sender\'s fields for each sending Capability the Provider offers, keyed by Capability.'),
   "sendingChannels": zod.array(IntegrationChannel).describe('The Channels the Provider sends on, as its use schemas say: what its accounts can send, whether or not any sender exists yet.'),
   "sends": zod.boolean().describe('Whether the Provider sends messages, on a Channel the app has or not. One that does is among the Sending providers, any other among the outside services (ADR 0422).'),
+  "takesConnections": zod.boolean().describe('Whether the Provider is used through a Connection for what it does besides sending, whatever holds its setup back now, such as the Member\'s role or an OAuth app the operator has not configured (ADR 0422). A customer data platform, connected by the Keys of its inputs, and a guide are not.'),
   "sendersPerAccount": ProviderSendersPerAccount,
   "accountNoun": zod.string().describe('The Provider\'s word for an account, singular.'),
   "accountNounPlural": zod.string(),

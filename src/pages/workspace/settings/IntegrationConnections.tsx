@@ -1,7 +1,6 @@
 import { EmptyState, Stack } from '@mantine/core'
-import { IconPencil } from '@tabler/icons-react'
-import { useSuspenseQueries, useSuspenseQuery } from '@tanstack/react-query'
-import { linkOptions } from '@tanstack/react-router'
+import { IconEye } from '@tabler/icons-react'
+import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../../components/DataTable.tsx'
@@ -13,9 +12,9 @@ import { RoutedDialog } from '../../../components/RoutedDialog.tsx'
 import { ButtonLink, MenuItemLink } from '../../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../../components/RowLink.tsx'
+import { connectionPageLink } from '../../../components/sending-setup/senderLink.ts'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import type {
-  ConnectionResource,
   SiteProviderCatalogEntry,
   SiteWorkspaceResource,
 } from '../../../generated/site-orval/models.ts'
@@ -24,10 +23,10 @@ import {
   getSiteConnectionsListSuspenseQueryOptions,
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { getSiteDataSourcesListSuspenseQueryOptions } from '../../../generated/site-orval/site-data-sources/site-data-sources.ts'
+import { useServiceConnections } from '../../../hooks/useServiceConnections.ts'
 import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId.tsx'
 import { Route as newRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId/connections/new.tsx'
-import { integrationEntry } from '../../../utils/catalogEntry.ts'
-import { integrationConnectionLink } from '../../../utils/dataSourceLink.ts'
+import { catalogEntry } from '../../../utils/catalogEntry.ts'
 import { can } from '../../../utils/permissions.ts'
 import { workspaceOptions } from '../../../utils/workspace.ts'
 import { ConnectionStatusIndicator } from './connection/ConnectionStatusIndicator.tsx'
@@ -77,7 +76,7 @@ function NewConnection({
   const { data: catalog } = useSuspenseQuery(
     getSiteConnectionsCatalogSuspenseQueryOptions(workspaceId),
   )
-  const provider = integrationEntry(catalog, providerId)
+  const provider = catalogEntry(catalog, providerId)
 
   if (!provider?.canAuthorizeAccount && !provider?.canCreateConnection) {
     return <ProviderSetupNotice entry={provider} task="connection" />
@@ -89,7 +88,7 @@ function NewConnection({
       onCancel={onCancel}
       onSaved={(id) =>
         void navigate({
-          ...integrationConnectionLink(workspaceId, providerId, id),
+          ...connectionPageLink(workspaceId, { id, providerId }, { provider, senders: [] }),
           replace: true,
           ignoreBlocker: true,
         })
@@ -105,7 +104,7 @@ interface IntegrationConnectionsProps {
   provider: SiteProviderCatalogEntry | undefined
 }
 
-// The accounts of a service, each a Connection with a page of its own.
+// The Connections of a service, each with a page of its own.
 export function IntegrationConnections(props: IntegrationConnectionsProps) {
   const { t } = useTranslation()
   return (
@@ -122,17 +121,13 @@ function ConnectionTable({ workspace, providerId, provider }: IntegrationConnect
   const { t } = useTranslation()
   const options = getSiteConnectionsListSuspenseQueryOptions(workspace.id)
   const activityOptions = getSiteDataSourcesListSuspenseQueryOptions(workspace.id)
-  const [{ data }, { data: summaries }] = useSuspenseQueries({
-    queries: [options, activityOptions],
-  })
+  const { connections, pageOf } = useServiceConnections(workspace.id, providerId, provider)
+  const { data: summaries } = useSuspenseQuery(activityOptions)
   const activity = new Map(
     summaries
       .find((summary) => summary.providerId === providerId)
       ?.connectionActivity.map(({ connectionId: id, lastActivityAt }) => [id, lastActivityAt]),
   )
-  const connections = data.filter((connection) => connection.providerId === providerId)
-  const link = ({ id }: ConnectionResource) =>
-    linkOptions(integrationConnectionLink(workspace.id, providerId, id))
   const canAdd = provider?.canAuthorizeAccount || provider?.canCreateConnection
   const addLabel = t(($) => $.settings.store.addConnection)
   const addLink = {
@@ -148,7 +143,7 @@ function ConnectionTable({ workspace, providerId, provider }: IntegrationConnect
         attributes={{ table: { 'aria-label': t(($) => $.settings.store.connections) } }}
         data={connections}
         getRowId={({ id }) => id}
-        rowClick={{ link }}
+        rowClick={{ link: pageOf }}
         search={false}
         refreshQueryKey={options.queryKey}
         refreshAlsoQueryKeys={[activityOptions.queryKey]}
@@ -172,7 +167,7 @@ function ConnectionTable({ workspace, providerId, provider }: IntegrationConnect
             accessorKey: 'name',
             header: t(($) => $.settings.connections.name),
             cell: ({ row: { original } }) => (
-              <RowLink link={link(original)}>{original.name}</RowLink>
+              <RowLink link={pageOf(original)}>{original.name}</RowLink>
             ),
           },
           {
@@ -198,8 +193,8 @@ function ConnectionTable({ workspace, providerId, provider }: IntegrationConnect
             meta: { type: 'actions' },
             cell: ({ row: { original } }) => (
               <RowActionsMenu>
-                <MenuItemLink leftSection={<Icon icon={IconPencil} />} {...link(original)}>
-                  {t(($) => $.settings.eventSources.connectionSettings)}
+                <MenuItemLink leftSection={<Icon icon={IconEye} />} {...pageOf(original)}>
+                  {t(($) => $.actions.view)}
                 </MenuItemLink>
               </RowActionsMenu>
             ),

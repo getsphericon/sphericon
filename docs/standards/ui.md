@@ -460,7 +460,7 @@ is ADR 0068: the User's, or the browser's while they chose none.
   `link` for a row with a page of its own (a resource, its report, a Contact it is about), whose
   name in the first column is a `RowLink` to the same target, so the row is reachable by keyboard
   and opens in a new tab, and so does a row whose modal has an address (a sender, an Event source
-  input, a store Connection); `open` for a row shown in a modal without one (its edit form, a Sending
+  input); `open` for a row shown in a modal without one (its edit form, a Sending
   domain's DNS records), never a destructive action, whose name is a `RowButton` that opens the same; `expand`
   for a row whose details open under it, by a click on the row or the grid's chevron. The click is
   the grid's own `onRowClick`, and a clickable row highlights on hover (`highlightOnHover`)

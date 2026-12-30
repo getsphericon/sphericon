@@ -89,12 +89,19 @@ function Imports({ workspace, connection, provider, canManage }: ConnectionBlock
   )
 }
 
-// Any Member reads them, as on the Segment.
+// Any Member reads them, as on the Segment. A Provider the catalog no longer lists says nothing of
+// audiences, and those turned on while it did are still there.
 function AdAudiences({ workspace, connection, provider }: ConnectionBlockProps) {
-  if (!provider?.adAudiences) {
+  if (provider && !provider.adAudiences) {
     return null
   }
-  return <ConnectionAdAudiences workspaceId={workspace.id} connectionId={connection.id} />
+  return (
+    <ConnectionAdAudiences
+      workspaceId={workspace.id}
+      connectionId={connection.id}
+      takesAudiences={provider !== undefined}
+    />
+  )
 }
 
 function ImportStreamControl(props: {

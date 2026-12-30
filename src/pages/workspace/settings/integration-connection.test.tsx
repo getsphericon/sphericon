@@ -8,6 +8,7 @@ import type {
   Permission,
   SiteAdAudienceResource,
   SiteConnectionAdAudience,
+  SiteDataSourceSummary,
   SiteStartConnectionOAuthInput,
   SiteProviderCatalogEntry,
   SiteReception,
@@ -25,6 +26,7 @@ import {
   getSiteConnectionsListTopicSubscriptionsMockHandler,
   getSiteConnectionsPutTopicSubscriptionMockHandler,
   getSiteConnectionsListBusinessEventDeliveriesMockHandler,
+  getSiteConnectionsDeleteMockHandler,
   getSiteConnectionsDependenciesMockHandler,
   getSiteConnectionsCheckMockHandler,
   getSiteStreamImportsGetMockHandler,
@@ -42,6 +44,8 @@ import {
   getSiteConnectionsRetryBusinessEventDeliveryUrl,
   getSiteConnectionsAcknowledgeBusinessEventDeliveryUrl,
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
+import { getSiteDataSourcesListMockHandler } from '../../../generated/site-orval/site-data-sources/site-data-sources.msw.ts'
+import { getSiteIntegrationsListMockHandler } from '../../../generated/site-orval/site-integrations/site-integrations.msw.ts'
 import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as connectionRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId_/connections/$connectionId.tsx'
 import { answerOf, inTurn } from '../../../test/answers.ts'
@@ -49,6 +53,8 @@ import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
   SHOPIFY_DATA_SOURCE,
   SHOPIFY_SETUP_PROVIDER,
+  emailIntegration,
+  genericEmailConfig,
   noProviderLimit,
   page,
   standing,
@@ -310,39 +316,57 @@ test.each([
     await expect.element(table.getByText('Ready', { exact: true })).toBeVisible()
     await expect.element(table.getByText('1,234')).toBeVisible()
     await expect.element(table.getByText('Waiting to send', { exact: true })).toBeVisible()
-    // The statement is made at the Segment: nothing is turned on, updated or off here.
-    expect(table.getByRole('button').elements()).toEqual([])
+    // The statement is made at the Segment: nothing is turned on, updated or off here, and the only
+    // buttons are the statuses, which open what they mean.
+    const buttons = table.getByRole('button').elements()
+    expect(buttons.map((button) => button.textContent)).toEqual(['Ready', 'Waiting to send'])
     await expectAccessible()
   },
 )
 
-test("an Ad audience that is off the normal path says so in the words of the Segment's page", async () => {
-  serveLeadAds([])
-  worker.use(
-    getSiteAdAudiencesListOfConnectionMockHandler([
-      adAudience(1, 'Leaving', { wanted: 'removed' }),
-      adAudience(2, 'Held', { hold: 'connectionRefused' }),
-      adAudience(3, 'Refused', { state: 'failed' }),
-    ]),
-  )
+test.each([
+  {
+    name: 'being turned off',
+    state: { wanted: 'removed' },
+    status: 'Turning off',
+    says: /is being deleted at Example Lead Ads/,
+  },
+  {
+    name: 'held by its account',
+    state: { hold: 'connectionRefused' },
+    status: 'Access refused',
+    says: /refuses the connection’s credentials/,
+  },
+  {
+    name: 'refused',
+    state: { state: 'failed' },
+    status: 'Not processed',
+    says: /could not process the list/,
+  },
+  {
+    name: 'nothing replaces',
+    state: { hold: 'connectionPaused' },
+    status: 'Paused',
+    says: /still in the list at Example Lead Ads/,
+  },
+] as const)(
+  "the status of an Ad audience $name opens the words of the Segment's page",
+  async ({ state, status, says }) => {
+    serveLeadAds([])
+    worker.use(
+      getSiteAdAudiencesListOfConnectionMockHandler([adAudience(1, 'VIP customers', state)]),
+    )
 
-  const { screen } = await openStore(leadAds.providerId)
+    const { screen } = await openStore(leadAds.providerId)
+    await screen
+      .getByRole('table', { name: 'Ad audiences' })
+      .getByRole('button', { name: status, exact: true })
+      .click()
 
-  const row = (name: string) => screen.getByRole('row').filter({ hasText: name })
-  await expect.element(row('Leaving x1').getByText('Turning off', { exact: true })).toBeVisible()
-  await expect
-    .element(row('Leaving x1').getByText(/is being deleted at Example Lead Ads/))
-    .toBeVisible()
-  await expect.element(row('Held x1').getByText('Access refused', { exact: true })).toBeVisible()
-  await expect
-    .element(row('Held x1').getByText(/refuses the connection’s credentials/))
-    .toBeVisible()
-  await expect.element(row('Refused x1').getByText('Not processed', { exact: true })).toBeVisible()
-  await expect.element(row('Refused x1').getByText(/could not process the list/)).toBeVisible()
-  expect(
-    screen.getByRole('table', { name: 'Ad audiences' }).getByRole('button').elements(),
-  ).toEqual([])
-})
+    await expect.element(screen.getByText(says)).toBeVisible()
+    await expectAccessible()
+  },
+)
 
 test('an account with no Ad audience says that one is turned on at a Segment', async () => {
   serveLeadAds([])
@@ -374,10 +398,14 @@ test('an account whose Provider has no role yet has its page, its check and its 
   await expectAccessible()
 })
 
-test('an account whose Provider is no longer listed can still be looked after and deleted', async () => {
+// The account of a service this Instance no longer runs, with `services` what the Workspace still has
+// connected once the account is deleted.
+function serveRetired(services: SiteDataSourceSummary[] = []) {
   worker.use(
     getSiteConnectionsCatalogMockHandler([]),
     getSiteWorkspacesListMockHandler([workspace({ permissions: ['integrations:manage'] })]),
+    getSiteIntegrationsListMockHandler([]),
+    getSiteDataSourcesListMockHandler(services),
     getSiteConnectionsGetMockHandler({ ...leadAccount, providerId: 'retired-service' }),
     getSiteConnectionsDependenciesMockHandler({
       senders: [],
@@ -386,20 +414,94 @@ test('an account whose Provider is no longer listed can still be looked after an
       discardedDeliveries: 0,
       deleteBlockedBy: null,
     }),
+    getSiteConnectionsDeleteMockHandler(),
+  )
+}
+
+const retiredService: SiteDataSourceSummary = {
+  providerId: 'retired-service',
+  connectionCount: 1,
+  enabledCount: 1,
+  attentionCount: 0,
+  disabled: false,
+  lastActivityAt: null,
+  canViewLiveEvents: false,
+  connectionActivity: [{ connectionId: testId(46), lastActivityAt: null }],
+}
+
+test.each([
+  {
+    name: 'the last account leaves for the integrations',
+    services: [],
+    path: '/workspaces/101/settings/integrations',
+  },
+  {
+    name: 'one of two accounts leaves for the service',
+    services: [retiredService],
+    path: '/workspaces/101/settings/integrations/retired-service',
+  },
+])(
+  'an account whose Provider is no longer listed can be deleted: $name',
+  async ({ services, path }) => {
+    serveRetired(services)
+
+    const { screen, router } = await openStore('retired-service')
+
+    await expect.element(screen.getByRole('heading', { name: 'Brand account' })).toBeVisible()
+    await expect.element(screen.getByRole('link', { name: 'retired-service' })).toBeVisible()
+    await expect
+      .element(screen.getByRole('heading', { name: 'Ad audiences' }))
+      .not.toBeInTheDocument()
+    await expectAccessible()
+    await openStoreActions(screen)
+    await screen.getByRole('menuitem', { name: 'Review uses' }).click()
+    await screen
+      .getByRole('dialog', { name: 'Review uses' })
+      .getByRole('button', { name: /^Delete/ })
+      .click()
+    await screen
+      .getByRole('dialog', { name: 'Delete connection' })
+      .getByRole('button', { name: 'Delete', exact: true })
+      .click()
+
+    await expect.poll(() => router.state.location.pathname).toBe(path)
+  },
+)
+
+test('an account whose Provider is no longer listed shows the Ad audiences that keep it', async () => {
+  serveRetired([retiredService])
+  worker.use(getSiteAdAudiencesListOfConnectionMockHandler([adAudience(1, 'VIP customers')]))
+
+  const { screen } = await openStore('retired-service')
+
+  await expect.element(screen.getByRole('heading', { name: 'Ad audiences' })).toBeVisible()
+  await expect
+    .element(screen.getByRole('link', { name: 'VIP customers', exact: true }))
+    .toHaveAttribute('href', `/workspaces/101/segments/${testId(1)}?tab=ads`)
+})
+
+test('an account whose Provider sends is not found among the integrations', async () => {
+  serveLeadAds(['integrations:manage'])
+  worker.use(getSiteConnectionsCatalogMockHandler([{ ...leadAds, sends: true }]))
+
+  const { screen } = await openStore(leadAds.providerId)
+
+  await expect.element(screen.getByRole('heading', { name: 'Page not found' })).toBeVisible()
+})
+
+test('an account with a sender is not found among the integrations when its Provider is no longer listed', async () => {
+  serveRetired()
+  worker.use(
+    getSiteIntegrationsListMockHandler([
+      emailIntegration(testId(1), 'Newsletter', {
+        config: genericEmailConfig(leadAccount.id, 'news@example.com'),
+      }),
+    ]),
   )
 
   const { screen } = await openStore('retired-service')
 
-  await expect.element(screen.getByRole('heading', { name: 'Brand account' })).toBeVisible()
-  await expect.element(screen.getByRole('link', { name: 'retired-service' })).toBeVisible()
-  await expectAccessible()
-  await openStoreActions(screen)
-  await screen.getByRole('menuitem', { name: 'Review uses' }).click()
-  await expect
-    .element(
-      screen.getByRole('dialog', { name: 'Review uses' }).getByRole('button', { name: /^Delete/ }),
-    )
-    .toBeVisible()
+  await expect.element(screen.getByRole('heading', { name: 'Page not found' })).toBeVisible()
 })
 
 test('a Connection of another service is not found under this one', async () => {

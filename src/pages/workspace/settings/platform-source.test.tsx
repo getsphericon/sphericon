@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
-import { userEvent } from 'vitest/browser'
+import { page as browser, userEvent } from 'vitest/browser'
 
 import type {
   SiteProviderCatalogEntry,
@@ -59,6 +59,7 @@ function sourceEntry(
     description: '',
     categories: [],
     dataSource: FORWARDED_DATA_SOURCE,
+    takesConnections: false,
     accountSchema: '',
     maturity: 'stable',
     setup: 'eventSource',
@@ -1130,4 +1131,23 @@ test('a platform that takes no input says so in the dialog', async () => {
   const dialog = screen.getByRole('dialog', { name: 'Add connection' })
   await expect.element(dialog.getByText('This Event source is unavailable.')).toBeVisible()
   await expect.element(dialog.getByRole('textbox')).not.toBeInTheDocument()
+})
+
+test("a platform's page and its dialogs are read on a phone", async () => {
+  await browser.viewport(390, 844)
+  worker.use(getSiteEventSourcesListMockHandler([segment]))
+  const { screen } = await renderPlatform('segment')
+  await expect.element(screen.getByRole('table', { name: 'Connections' })).toBeVisible()
+  await expectAccessible()
+
+  await screen.getByRole('link', { name: 'Add connection' }).click()
+  const added = screen.getByRole('dialog', { name: 'Add connection' })
+  await expect.element(added.getByRole('textbox', { name: 'Input name' })).toBeVisible()
+  await expectAccessible()
+  await added.getByRole('button', { name: 'Cancel' }).click()
+
+  await screen.getByRole('link', { name: 'Default' }).click()
+  const input = screen.getByRole('dialog', { name: 'Default' })
+  await expect.element(input.getByText('Key starting omes_abcdefghij12')).toBeVisible()
+  await expectAccessible()
 })

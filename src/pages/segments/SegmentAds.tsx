@@ -1,5 +1,4 @@
 import {
-  Alert,
   Button,
   Card,
   DataList,
@@ -41,7 +40,7 @@ import { useFormat } from '../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { useProviderEntry } from '../../hooks/useProviderEntry.ts'
 import { Route as newIntegrationRoute } from '../../routes/workspaces/$workspaceId/settings/integrations/new.tsx'
-import { adAudienceActions, listIsStale } from '../../utils/adAudienceStatus.ts'
+import { adAudienceActions } from '../../utils/adAudienceStatus.ts'
 import { can } from '../../utils/permissions.ts'
 import { AdAudienceStatementForm } from './AdAudienceStatementForm.tsx'
 
@@ -221,7 +220,6 @@ function AdAudienceCard({
           </Group>
         </Group>
         <AdAudienceExplanation audience={audience} />
-        {listIsStale(audience) && <Alert>{t(($) => $.adAudiences.stale, { provider })}</Alert>}
         <DataList orientation="horizontal">
           <Fact label={t(($) => $.adAudiences.listName)}>{audience.name}</Fact>
           <Fact label={t(($) => $.adAudiences.version)}>

@@ -12,6 +12,7 @@ import { RelativeTime } from '../../../components/RelativeTime.tsx'
 import { MenuItemLink } from '../../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../../components/RowLink.tsx'
+import { ROW_LOGO } from '../../../components/rowLogo.ts'
 import { StatusIndicator } from '../../../components/StatusIndicator.tsx'
 import { useWebsiteActivity, websiteActivityOptions } from '../../../hooks/useWebsiteActivity.ts'
 import { Route as liveEventsRoute } from '../../../routes/workspaces/$workspaceId/live-events.tsx'
@@ -61,9 +62,6 @@ interface DataSource {
   lastActivity: ReactNode
   liveEventsSource?: string
 }
-
-// The height of a row's text, so a logo does not make the row taller.
-const ROW_LOGO = 20
 
 function DataSourcesTable({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation()
