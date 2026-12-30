@@ -1,23 +1,15 @@
 ---
-status: accepted
 build: [1756, 1757, 1758]
 ---
 
 # SPF belongs to the Integration and is shown and checked per Integration
 
-> **Revised before it was built:** SPF is the envelope's, which only the provider's own setting changes:
-> the app reads SES's custom MAIL FROM instead of suggesting a record on the Sending domain, says
-> nothing for an SMTP relay it does not know, and makes an item only of an envelope set and broken.
-
-> Amends [[0010-sending-domains-native-dkim]] (where the suggested SPF record comes from, and what
-> "status-checked" means).
-
 ## Context
 
-ADR 0010 gates sending on DKIM alone and says SPF and DMARC are "generated, shown, and status-checked".
-SPF is not checked anywhere, and the record shown is `v=spf1 include:amazonses.com ~all` on the domain
-itself whatever carries the mail. It does nothing in any case: SPF is checked on the envelope domain
-(`Return-Path`), which is the provider's (ADR 0131), not the Sending domain.
+[[0010-sending-domains-native-dkim]] gates sending on DKIM alone and shows SPF and DMARC. SPF was not checked
+anywhere, and the record shown was `v=spf1 include:amazonses.com ~all` on the domain itself whatever carried the
+mail. It did nothing in any case: SPF is checked on the envelope domain (`Return-Path`), which is the provider's
+(ADR 0131), not the Sending domain.
 
 An envelope aligned with the Sending domain exists only where the provider is told to use one: Amazon
 SES's custom MAIL FROM is a setting of the SES identity (a subdomain, with an MX record to SES and an
@@ -61,12 +53,7 @@ certain; an aligned envelope meets both.
 - **No SPF guidance**, as the provider's business: Gmail and Outlook.com still ask for SPF, and the
   sender learns it only from rejections.
 - **SPF as a gate**: halts a domain over a record that depends on a third party's servers.
-- **A suggested record on the Sending domain**: the envelope is not the Sending domain, so it does
-  nothing; and DNS alone never moves SES to a custom MAIL FROM.
+- **A suggested record on the Sending domain.** We did this and dropped it: the envelope is not the Sending
+  domain, so it does nothing; and DNS alone never moves SES to a custom MAIL FROM.
 - **Setting the custom MAIL FROM at SES from the app**: it would need a write permission on the
   sender's AWS account; reading the identity needs only `ses:GetEmailIdentity`.
-
-## Consequences
-
-- ADR 0010's "status-checked" becomes true; the apex-wide Amazon include goes, and the contract's
-  single `spfRecord` gives way to the envelopes of the Integrations.

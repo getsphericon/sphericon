@@ -1,15 +1,4 @@
----
-status: accepted
----
-
 # A Broadcast has one Channel
-
-> **Amended by [[0210-a-broadcasts-pages-and-contract-are-per-channel]]:** the entity stays one,
-> while its pages and its contract are per Channel; only a list, a reference and the operations every
-> Channel shares carry every Channel.
-
-> **Amended by [[0152-a-broadcast-tests-its-variants-on-a-share-and-sends-the-winner-to-the-rest]]:**
-> a Broadcast's content is one to N Variants, each a Message content of its one Channel.
 
 A Broadcast was an email: subject, sender, HTML body, an audience Segment, an Integration and a
 lifecycle with a planner, holds, deferrals, Recipients and derived figures. Each new Channel needs
@@ -19,12 +8,15 @@ Dittofeed); Braze and Klaviyo group several channel messages under one campaign.
 
 ## Decisions
 
-- **One Broadcast entity with a Channel, fixed at creation.** Its Message content takes the
-  Channel's shape (ADR 0078); its lifecycle, Segment and Condition copy, Integration, planner,
-  holds and deferrals, Broadcast recipients and figures are shared by every Channel. A separate
-  entity per Channel was rejected: it would repeat the hardest parts six times to vary the one
-  part, the content, that a per-Channel editor already varies. A multi-channel campaign object
-  (Braze, Klaviyo) was not wanted.
+- **One Broadcast entity with a Channel, fixed at creation.** Its content is one or more Variants, each a
+  Message content in the Channel's shape ([[0078-message-content-per-channel]],
+  [[0152-a-broadcast-tests-its-variants-on-a-share-and-sends-the-winner-to-the-rest]]); its lifecycle, Segment,
+  Integration, planner, holds and deferrals, Broadcast recipients and figures are shared by every Channel. A
+  separate entity per Channel was rejected: it would repeat the hardest parts six times to vary the one part,
+  the content, that a per-Channel editor already varies. A multi-channel campaign object (Braze, Klaviyo) was
+  not wanted.
+- **Its pages and its contract are per Channel**; only a list, a reference and the operations every Channel
+  shares carry every Channel ([[0210-a-broadcasts-pages-and-contract-are-per-channel]]).
 - **A Broadcast is never converted** to another Channel, nor copied into one: the content does not
   carry over.
 - **The `broadcasts` Sending source needs nothing new.** Unsubscribes are keyed by Channel, so a

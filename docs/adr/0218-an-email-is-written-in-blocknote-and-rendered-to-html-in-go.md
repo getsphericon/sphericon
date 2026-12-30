@@ -5,32 +5,13 @@ terms: [Email block]
 
 # An email is written in BlockNote and rendered to HTML in Go
 
-> **Amended by [[0391-an-email-is-personalized-by-its-variables-and-its-text-holds-no-liquid]]:** a
-> variable has a fallback, a text of the document holds no Liquid, a property of an Event is inserted
-> by its name, and an email has no conditions or loops.
-
-> **Amended by [[0256-a-test-send-and-the-preview-show-the-real-mail]]:** Preview renders the email
-> as the marketing send, footer, headers, wrapped links and pixel included, with sample data and
-> inert tokens.
-
-> **Amended by [[0255-the-author-writes-the-footer-and-the-system-supplies-what-it-lacks]]:** the
-> unsubscribe link of a marketing send is the author's, from the Brand kit's footer copied into the
-> message, and the system adds it only when the message lacks it. The footer is paragraphs, not a block.
-
-> Replaces points 3 and 5 of [[0040-email-content-is-html-authored-in-an-embedded-editor]] (the
-> editor's export run in goja; `@react-email/editor`) and the schema its point 4 gives an agent.
-> Amends [[0216-an-email-is-always-written-as-the-editors-document]]: the editor's document is
-> BlockNote's. Amends point 6 of ADR 0040: the editor offers
-> BlockNote's named colors, and the Brand kit sets the style a message starts with. Amends point 7 of
-> ADR 0040: the lint warns of no value outside the Brand kit.
-
 ## Context
 
-ADR 0040 chose `@react-email/editor` and rendered its document by running the editor's own export
-inside the Go binary in goja. The render works, at a cost the ADR accepted: a 2.7 MB script with
-runtime shims tied to the editor's version, 70 to 120 MB of memory, 3 to 4 s before the first save
-after a start, and a runtime that does not recover after a time limit stops it. The editor itself is
-hard to use, and its Inspector needed a CSS module of its own.
+The first editor was `@react-email/editor`, whose own export ran inside the Go binary in goja
+([[0040-email-content-is-html-authored-in-an-embedded-editor]]). The render worked, at a cost: a 2.7 MB script
+with runtime shims tied to the editor's version, 70 to 120 MB of memory, 3 to 4 s before the first save after a
+start, and a runtime that does not recover after a time limit stops it. The editor itself was hard to use, and
+its Inspector needed a CSS module of its own.
 
 What a Member wants is a Notion-like editor: blocks inserted with `/`, a handle to drag a block or
 add one beside it, a menu on the block, a toolbar on selected text. Prior art splits in two: editors
@@ -57,34 +38,34 @@ read in a browser at desktop and phone widths.
    are GPL or commercial). Its default behavior is taken wherever it can be: the `/` menu, the
    block handle with `+`, the handle's menu, the formatting toolbar, emoji, block colors, text
    alignment (justify included), and nesting a block under any block with Tab.
-2. **The schema is ours, made with `BlockNoteSchema.create`** from BlockNote's own blocks where they
-   exist. **Email blocks**: paragraph, heading of level 1 to 3 (no toggle heading), bullet and
-   numbered list item, quote, image, divider, and a button of our own (its text, its URL, its
-   alignment). Inline: text, link, and a variable of our own, inserted from a menu opened by `{{` and
-   written into the HTML as the Liquid output tag `{{ name }}`. Styles: bold, italic, underline,
-   strike, and text and background color as BlockNote's nine named colors.
-3. **A message's document is BlockNote's `Block[]`, stored as the editor gives it.** It is the `doc`
-   of ADR 0216: written on every entry point, the body rendered from it in the same save. The server
-   checks a document by the schema and refuses one that does not fit, with the reason; it repairs
-   nothing (ADR 0040). Pasted content the schema lacks (a level-4 heading, a CSS color) is to be
-   brought into the schema by the editor, through BlockNote's `pasteHandler` option, so that a
-   Member's paste does not fail a save.
+2. **The schema is ours, made with `BlockNoteSchema.create`** from BlockNote's own blocks where they exist.
+   **Email blocks**: paragraph, heading of level 1 to 3 (no toggle heading), bullet and numbered list item,
+   quote, image, divider, and a button of our own (its text, its URL, its alignment). Inline: text, link, and a
+   variable of our own, inserted from a menu opened by `{{`, with an optional fallback, and written into the
+   HTML as a Liquid output tag. A text of the document holds no Liquid of its own
+   ([[0391-an-email-is-personalized-by-its-variables-and-its-text-holds-no-liquid]]). Styles: bold, italic,
+   underline, strike, and text and background color as BlockNote's nine named colors.
+3. **A message's document is BlockNote's `Block[]`, stored as the editor gives it.** It is the `doc` of
+   [[0216-an-email-is-always-written-as-the-editors-document]]: written on every entry point, the body rendered
+   from it in the same save. The server checks a document by the schema and refuses one that does not fit, with
+   the reason; it repairs nothing (ADR 0040). Pasted content the schema lacks (a level-4 heading, a CSS color)
+   is to be brought into the schema by the editor, through BlockNote's `pasteHandler` option, so that a Member's
+   paste does not fail a save.
 4. **The render is Go, with no JavaScript runtime.** The server walks the blocks and writes email
    HTML: a 600 px container table with a fixed-width table for Outlook inside a conditional comment,
    one row per block, inline styles only, consecutive list items grouped into one list, a block's
    children indented under it, a table-based button, the named colors mapped to BlockNote's default
    values, and `color-scheme: light` (no dark variant). Liquid runs over the rendered HTML at send,
    as before.
-5. **The style of a message is its own field**, beside its document: its background, fonts, text and
-   accent colors and button radius. It is copied from the Brand kit when the message is authored,
-   copied with the message like the rest of its content (ADR 0003), and changed for that message in
-   a Style panel. An agent or the API writes it with the document; a write without it takes the
-   Brand kit's. The editor uses the available form width for writing. Preview shows the rendered
-   email at desktop and phone widths.
+5. **The style of a message is its own field**, beside its document: its background, fonts, text and accent
+   colors and button radius. It is copied from the Brand kit when the message is authored, copied with the
+   message like the rest of its content (ADR 0003), and changed for that message in a Style panel. An agent or
+   the API writes it with the document; a write without it takes the Brand kit's. The editor uses the available
+   form width for writing. Preview shows the email as the marketing send, with sample data and inert tokens
+   ([[0256-a-test-send-and-the-preview-show-the-real-mail]]), at desktop and phone widths.
 6. **The preview text is a field of the message**, beside the subject, not a block.
-7. **The lint compares nothing to the Brand kit.** Its warnings of a color or a font outside the
-   Brand kit (`off_brand_color`, `off_brand_font`) go: the editor offers its own colors, and a
-   message's fonts are its style's.
+7. **The lint compares nothing to the Brand kit**: the editor offers its own colors, and a message's fonts are
+   its style's.
 8. **The editor's canvas is always light**, like the email it shows; BlockNote's menus follow the
    app's scheme; if BlockNote cannot tell the two apart, the whole editor stays light. Its colors come from Mantine's variables through BlockNote's theme; the app's font
    takes one rule of a CSS module (`CODING_STANDARDS.md`), since BlockNote sets its own.
@@ -97,17 +78,16 @@ read in a browser at desktop and phone widths.
 10. **One golden document holds every Email block and style**, a test fails when a block of the schema
     is missing from it, and its render is a fixture. A release of the renderer is read in Gmail,
     Outlook and Apple Mail through test sends.
-11. **The switch is made at once.** `@react-email/editor`, goja, `packages/emaildoc` and its embedded
-    bundle go; fixtures and starter Templates are rewritten; no document of the old format is read
-    or converted (the project is greenfield).
+11. **The footer is paragraphs of the message, not a block**, copied from the Brand kit's; the system adds only
+    what a marketing send lacks ([[0255-the-author-writes-the-footer-and-the-system-supplies-what-it-lacks]]).
 
-Not built now: columns, a spacer, a link on an image, Brand kit colors on text, tables, code, check
-lists, duplicating a block. An email has no condition
-(ADR 0391).
+Not built now: columns, a spacer, a link on an image, Brand kit colors on text, tables, code, check lists,
+duplicating a block. An email has no conditions and no loops: what differs for a group of Contacts is a message
+of its own to a Segment (ADR 0391).
 
 ## Considered options
 
-- **Keep `@react-email/editor` and its render in goja.** Rejected: the runtime's cost and fragility
+- **`@react-email/editor` and its render in goja.** We did this and dropped it: the runtime's cost and fragility
   above, and an editor that is hard to use.
 - **Tiptap with menus of our own** (about 1,000 to 1,400 lines of UI) and Tiptap JSON. A stable
   format of our own, but every menu written and kept by us, where BlockNote's are maintained for us.
@@ -117,8 +97,7 @@ lists, duplicating a block. An email has no condition
 
 ## Consequences
 
-- The goja runtime, its shims, its start time and its memory are gone; a document renders in the
-  request that saves it.
+- A document renders in the request that saves it.
 - BlockNote is 0.x and promises no stability of its JSON. The pinned version and the golden document
   catch a change on upgrade. BlockNote refuses to load a document with a block, inline content or
   style its schema lacks, so renaming or removing one later needs a migration of the stored
@@ -127,5 +106,5 @@ lists, duplicating a block. An email has no condition
   (`textColor`, `backgroundColor`, `textAlignment`) and `children` under any block.
 - BlockNote's interface text comes from its own dictionaries, chosen by the app's language; its types
   conflict with `exactOptionalPropertyTypes`, which one module of ours wraps.
-- A link whose whole URL is a variable (`{{ unsubscribe_url }}`) is prefixed with `https://` by
-  BlockNote's link toolbar; the unsubscribe link of a marketing send is the footer's.
+- A link whose whole URL is a variable (`{{ unsubscribe_url }}`) is prefixed with `https://` by BlockNote's link
+  toolbar; the unsubscribe link of a marketing send is in its footer.

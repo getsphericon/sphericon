@@ -4,15 +4,6 @@ build: [1801, 1802, 1803]
 
 # A Broadcast may be scheduled for a local time in each Recipient's zone
 
-> **Amended by [[0398-the-queue-holds-a-few-recipient-jobs-of-each-sending-account]]:** a Recipient waits in the backlog until its due moment, and its job
-> is queued then.
-
-> **Revised before it was built:** the zones that bound the send are the Earth's, not the
-> audience's: it runs from the time in UTC+14 to the time in UTC−12, Schedule refuses it once the time
-> has come in UTC+14, and Recipients are frozen at that start. Each Recipient's due moment is the
-> earliest its send is paced at, a Recipient a Hold or a Deferral keeps past it is sent when released,
-> a Hold at the start delays the freeze, and Schedule takes a union of the two forms.
-
 ## Context
 
 A Broadcast goes out at one moment, so "10:00" is 10:00 in one zone and the middle of the night in
@@ -47,12 +38,14 @@ does not help time-sensitive content or small lists.
 
 ### Recipients and their due moments
 
-- **Recipients are frozen once, at the start of the span**, from the Condition copied at Schedule
-  (ADR 0065), each with its **due moment**: the time on the date in its zone then. A change of zone
-  after that does not move it, as a Wait until's moment does not move (ADR 0126).
-- **A due moment is the earliest a Recipient is sent.** The pace of the Provider limit (ADR 0023)
-  runs one timeline for the whole Broadcast: each send goes at its due moment or one step after the
-  send before it, whichever is later, so a zone's backlog may delay the next zone's and the limit holds.
+- **Recipients are frozen once, at the start of the span**, from the version of the Segment that Schedule pinned
+  ([[0316-a-segment-keeps-a-version-of-its-condition-for-each-edit-and-every-use-pins-one]]), each with its
+  **due moment**: the time on the date in its zone then. A change of zone after that does not move it, as a Wait
+  until's moment does not move (ADR 0126).
+- **A due moment is the earliest a Recipient is sent.** It waits in the backlog until then, and its job is
+  queued only when it is due ([[0398-the-queue-holds-a-few-recipient-jobs-of-each-sending-account]]). The pace
+  is the Connection's, one for every zone ([[0409-the-connections-bucket-alone-sets-the-pace-of-a-send]]), so a
+  zone's backlog may delay the next zone's and the limit holds.
 - **A Recipient past its due moment is sent when it is released**, as any pending Recipient is: a Hold
   of the Workspace or the Integration, a Deferral of the Send cap, the Provider limit or the Sending
   window keeps it, and it goes out when that lifts. It is not skipped for being late.
@@ -79,16 +72,7 @@ does not help time-sensitive content or small lists.
 
 ## Consequences
 
-- Schedule takes one of two forms, a moment or a Local-time schedule (a date and a time of day), as a
-  tagged union, and the Broadcast shows its schedule in the same union in place of a bare moment.
-- A Recipient records its due moment under a Local-time schedule; the pace takes the Recipients' due
-  moments.
-- The report gives the first and last due moment of the Recipients, and while it sends how many are not
-  yet due. The console's Schedule dialog offers both forms and shows when the send starts and ends; it
-  disables the local form for a Broadcast with several Variants and says why.
-- The share outside the Sending window before Schedule (ADR 0134) evaluates each Recipient at its due
-  moment. The Send cap warning reads no moment: it counts the audience against the Send cap.
-- Glossary: **Local-time schedule**; the **Broadcast recipient** entry gains its due moment.
+- The share outside the Sending window before Schedule (ADR 0134) evaluates each Recipient at its due moment.
 
 ## Rejected
 

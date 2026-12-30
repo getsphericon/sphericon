@@ -1,24 +1,8 @@
 ---
-status: accepted
 build: [1592]
 ---
 
 # Marketing SMS waits for the Workspace's sending window in the recipient's time
-
-> **Revised before it was built** (#1592): Transactional is email-only (ADR 0077), so no Transactional
-> text exists to exempt, and the app runs no SMS confirmation of an opt-in (ADR 0088); the Preference
-> page's fresh link is what stays outside the window.
-
-> **Amended by [[0121-a-preference-page-per-destination-and-only-the-person-lifts-a-refusal]]:**
-> the Preference page sends no fresh link on SMS, so no message the person asked for reaches the
-> window; a Test send is the only text outside it.
-
-> **Amended by [[0178-a-frequency-cap-counts-each-destination-a-message-is-claimed-for-after-eligibility]]:**
-> a wait for the window is recorded on the Enrollment, the Broadcast Recipient and the Outbound
-> message; the windows are rows per Channel and country.
-
-> **Amended by [[0137-a-frequency-cap-limits-marketing-messages-per-destination]]:**
-> the cap on messages per person it queued is decided as a frequency cap per Destination.
 
 Marketing text messages are restricted by the hour in several places, by the recipient's local
 time. As law firms and vendors report it: in the United States the TCPA's federal window is 8:00 to
@@ -33,7 +17,8 @@ send that cannot go now but may go later is a **Deferral**: the message is not c
 retried, and a Broadcast stays sending (GLOSSARY "Deferral"; the Send cap and the Provider limit
 defer this way).
 
-ADR 0126 left quiet hours to Outbound send, as a guard no author can forget.
+[[0126-an-automation-starts-on-a-date-and-waits-until-a-local-time]] left quiet hours to Outbound send, as a
+guard no author can forget.
 
 ## Decision
 
@@ -42,14 +27,15 @@ ADR 0126 left quiet hours to Outbound send, as a guard no author can forget.
 - **A sending window guards every Broadcast and Automation send on SMS**, and on WhatsApp when it is
   built: marketing by surface, as ADR 0012 has it. It sits in Outbound send, the one place every
   send passes (ADR 0015).
-- **What the person just asked for would be outside it**, but no such text exists: the
-  Preference page sends no fresh link on SMS (ADR 0121). A Transactional send is
-  email-only (ADR 0077) and never reaches the window. An Automation answering a person's own message
-  is a marketing send and waits like any other.
+- **What the person just asked for would be outside it**, but no such text exists: the Preference page sends no
+  fresh link on SMS ([[0121-a-preference-page-per-destination-and-only-the-person-lifts-a-refusal]]), and the
+  app runs no SMS confirmation of an opt-in (ADR 0088). A Transactional send is email-only (ADR 0077) and never
+  reaches the window. An Automation answering a person's own message is a marketing send and waits like any
+  other.
 - **Email and Telegram are outside it.** No law sets hours for them; a Workspace that wants a time of
   day for them uses Wait until (ADR 0126).
-- **A cap on how many messages a person gets** (Florida's three on one subject in 24 hours) is not
-  part of it and is queued on its own.
+- **A cap on how many messages a person gets** (Florida's three on one subject in 24 hours) is not part of it:
+  it is the Frequency cap ([[0137-a-frequency-cap-limits-marketing-messages-per-destination]]).
 
 ### The Workspace sets the window
 
@@ -85,20 +71,14 @@ ADR 0126 left quiet hours to Outbound send, as a guard no author can forget.
   again: Send eligibility (an opt-out or a STOP received overnight), Suppression, a Hold of the
   Workspace or the Integration, an unscheduled Broadcast and an Enrollment ended by an exit or goal
   Event all apply at release, not when the message was first tried.
-- **It is normal, not trouble.** The Broadcast's and the Automation's reports show how many wait for
-  the window; Needs attention does not. Before Schedule, the editor says what share of the audience
-  would be outside its window at the scheduled time and when it is reached.
+- **It is normal, not trouble.** The wait is recorded where it waits, on the Enrollment, the Broadcast Recipient
+  and the Outbound message
+  ([[0178-a-frequency-cap-counts-each-destination-a-message-is-claimed-for-after-eligibility]]), and the
+  Broadcast's and the Automation's reports show how many wait for the window; Needs attention does not. Before
+  Schedule, the editor says what share of the audience would be outside its window at the scheduled time and
+  when it is reached.
 - **Nothing gets around it**: the window is in Outbound send, not in a Step, so a Wait until or a
   Branch cannot skip it. A Test send, which goes to the number its author types, is outside it.
-
-## Consequences
-
-- Outbound send gains the window check for SMS sends of Broadcasts and Automations, a per-recipient
-  Deferral with its release time, and a Skipped reason for a recipient with no local time; the
-  Broadcast planner holds the Recipients outside their window.
-- The Workspace gains the window and its country windows; the reports gain the waiting count and the
-  sends judged by a single zone; the Broadcast editor gains the share outside the window.
-- Queued: a cap on messages per person per period.
 
 ## Considered options
 

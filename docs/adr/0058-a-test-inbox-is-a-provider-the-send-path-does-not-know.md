@@ -1,21 +1,12 @@
----
-status: accepted
----
-
 # A Test inbox is a provider the send path does not know
 
-> **Amended by [[0319-the-app-has-no-code-for-a-particular-provider]]:** the Test inbox is a Built-in provider: a catalog entry with the Built-in
-> flag, its page at `/settings/sending-providers/inbox` like any Provider's, and nothing in the app
-> special-cases its kind. It can be set as default by hand like any Integration; only the
-> automatic "the first sender becomes the default" skips it.
-
-A Workspace cannot see what its mail will look like and do until a real provider and its DNS exist, and
-the development stack and the end-to-end suite lean on an external Mailpit for the same need (ADR 0024).
-We add a **Test inbox**: a third email provider of an Integration, beside `smtp` and `ses`, that sends
-nothing outside and keeps each message as a **Captured message** the Workspace reads in the app and
-through the API. It is chosen, set as default and rate-limited like any other Integration, and the
-Outbound send path (ADR 0015) has no case of its own for it: no comparison of a provider's name, only
-what its descriptor in the catalog says.
+A Workspace cannot see what its mail will look like and do until a real provider and its DNS exist, and the
+development stack and the end-to-end suite lean on an external Mailpit for the same need (ADR 0024). We add a
+**Test inbox**: a Built-in provider of the catalog ([[0319-the-app-has-no-code-for-a-particular-provider]]) that
+sends nothing outside and keeps each message as a **Captured message** the Workspace reads in the app and
+through the API. It is chosen, set as default and rate-limited like any other Integration, and the Outbound send
+path (ADR 0015) has no case of its own for it: no comparison of a provider's name, only what its descriptor in
+the catalog says.
 
 - **The gate follows a property, not a name.** A descriptor says whether the provider delivers outside.
   The Sending-domain gate (ADR 0010) and DKIM signing apply to providers that do, so a Workspace can send
@@ -46,9 +37,9 @@ what its descriptor in the catalog says.
     state. The Contact card, the Consent history, the export and the Events say that it was captured.
   - It moves no consent stamp (ADR 0154), and its Events are history: they start no Automation and
     reach no Webhook endpoint.
-- **It is never chosen for anyone.** It is created by the Workspace on purpose, never becomes the default
-  by itself, and every report of a send through it says "captured, not delivered". Any member reads and
-  deletes Captured messages.
+- **It is never chosen for anyone.** It is created by the Workspace on purpose, never becomes the default by
+  itself (the first sender of a Workspace does, unless it is a Test inbox), and every report of a send through
+  it says "captured, not delivered". Any member reads and deletes Captured messages.
 - **The System sender gets the same mode** (`inbox`), kept per Instance and shown to the Instance's
   owners; it is refused in production unless the Self-hoster asks for it, as the local relay is.
 
@@ -63,9 +54,5 @@ what its descriptor in the catalog says.
 
 ## Consequences
 
-- Mailpit leaves the end-to-end suite and the development stack once the Test inbox covers them, in
-  three steps: the provider, the Captured message and the Workspace screens first; the System sender's
-  mode and the Instance screen next; the end-to-end suite and the dev stack last, with a decision that
-  replaces ADR 0024's choice of Mailpit.
-- The end-to-end suite stays black-box through the public API: it reads Captured messages from the
-  contract instead of an SMTP inbox.
+- The development stack and the end-to-end suite still read their mail in Mailpit (ADR 0024). Moving them to the
+  Test inbox needs a decision that replaces that choice.

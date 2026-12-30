@@ -5,59 +5,39 @@ terms: [Broadcast series, series issue]
 
 # A Broadcast series makes an ordinary Broadcast at each occurrence
 
-> **Amended by [[0316-a-segment-keeps-a-version-of-its-condition-for-each-edit-and-every-use-pins-one]]:** a series' live version pins its
-> Segment's version at Publish, and each issue inherits the pin; no Condition is copied.
-
-> **Amended by [[0276-a-topic-is-an-optional-sending-source-over-several-senders]]:** a series may belong to a Topic,
-> whose opt-out stops it too.
-
-> **Amended by [[0233-a-send-starts-only-from-a-verified-sending-domain]]:** Publish is refused
-> while the series' From (its own, else the Integration's) is on no verified Sending domain.
-
-> **Amended by [[0121-a-preference-page-per-destination-and-only-the-person-lifts-a-refusal]]:**
-> the page lists a series by its Public name, which a series cannot be created without.
-
-> **Amended by [[0149-a-broadcasts-audience-is-chosen-explicitly-and-counted-before-it-is-armed]]:**
-> a series names its audience: a Segment, or `null` for all Contacts, never an absent field.
-
-> **Amended by [[0202-a-broadcasts-audience-is-a-segment-chosen-in-its-editor]]:** a series'
-> audience is a Segment; all Contacts is one with no conditions, never `null`.
-
-> **Amended by [[0140-a-write-that-arms-live-use-refuses-a-row-already-discarded]]:**
-> a series making an issue reads its rows under the lock and skips the occurrence when one is
-> discarded.
-
-> **Extended by [[0152-a-broadcast-tests-its-variants-on-a-share-and-sends-the-winner-to-the-rest]]:**
-> a series' content becomes each issue's one Variant; an issue is never a Split test.
-
 A Broadcast is a one-off send: authored, scheduled once and sent once. A weekly digest or a
 newsletter built from a blog's feed is a send that repeats on a schedule, and today it is a new
 Broadcast authored by hand each week. An Automation is the wrong home for it: it would enroll the
 whole audience at every occurrence (ADR 0126).
 
-A Broadcast copies its Segment's Condition when it is scheduled and freezes its Recipients when it
-sends. All Broadcasts share the Sending source `broadcasts`; each Automation is its own. An
-Automation, a Rule and an On-site form are Versioned definitions, changed only by Publish, and
-Publish is send-class (ADR 0065).
+A Broadcast pins its Segment's version when it is scheduled
+([[0316-a-segment-keeps-a-version-of-its-condition-for-each-edit-and-every-use-pins-one]]) and freezes its
+Recipients when it sends. All Broadcasts share the Sending source `broadcasts`; each Automation is its own. An
+Automation, a Rule and an On-site form are Versioned definitions, changed only by Publish, and Publish is
+send-class (ADR 0065).
 
 ## Decision
 
 ### A series is a Versioned definition
 
-- **A Broadcast series holds a Channel, an audience (a Segment, or all Contacts), Message content, an
-  Integration, a schedule and, optionally, a feed.** It is a Versioned definition: an edit writes a
-  draft, Publish makes it live and is send-class (`broadcasts:send`, and `mcp:send` over MCP, ADR
-  0016), Revert drops the draft, Deactivate stops its occurrences and Archive retires it once nothing
-  of it is sending. An issue in flight when it is deactivated finishes, as a Broadcast does.
-- **Publish takes a copy of the Segment's Condition**, as Schedule does for a Broadcast. A later edit
-  of the Segment changes no series until it is published again, so a `segments:write` edit, which an
-  agent holds by default, cannot change who an unattended send reaches (ADR 0132). The editor says
-  when the Segment has changed since the copy.
-- **At each occurrence it makes an ordinary Broadcast, an issue, and sends it.** The issue copies the
-  version's content and Condition, renders its feed items once and keeps them, so a Recipient deferred
-  by its Sending window (ADR 0134) gets the same issue. From then on it is a Broadcast like any other:
-  its Recipients, Send eligibility, report and figures. It cannot be edited, since the series is what
-  is edited.
+- **A Broadcast series holds a Channel, an audience, Message content, an Integration, a schedule and,
+  optionally, a feed.** The audience is a Segment; all Contacts is one with no conditions
+  ([[0202-a-broadcasts-audience-is-a-segment-chosen-in-its-editor]]). A series is a Versioned definition: an
+  edit writes a draft, Publish makes it live and is send-class (`broadcasts:send`, and `mcp:send` over MCP, ADR
+  0016), Revert drops the draft, Deactivate stops its occurrences and Archive retires it once nothing of it is
+  sending. An issue in flight when it is deactivated finishes, as a Broadcast does.
+- **Publish is refused while the series' From is on no verified Sending domain**, its own From or else its
+  Integration's ([[0233-a-send-starts-only-from-a-verified-sending-domain]]).
+- **Publish pins the Segment's version in the live version**, as Schedule does for a Broadcast, and each issue
+  inherits the pin. A later edit of the Segment changes no series until it is published again, so a
+  `segments:write` edit, which an agent holds by default, cannot change who an unattended send reaches (ADR
+  0132). The editor says when the Segment has a newer version.
+- **At each occurrence it makes an ordinary Broadcast, an issue, and sends it.** The issue copies the version's
+  content as its one Variant, so it is never a Split test
+  ([[0152-a-broadcast-tests-its-variants-on-a-share-and-sends-the-winner-to-the-rest]]), renders its feed items
+  once and keeps them, so a Recipient deferred by its Sending window (ADR 0134) gets the same issue. From then
+  on it is a Broadcast like any other: its Recipients, Send eligibility, report and figures. It cannot be
+  edited, since the series is what is edited.
 - **An upcoming occurrence can be cancelled**: the date is recorded on the series, outside its
   versions, and is send-class as an unschedule is (ADR 0016). An issue already made is unscheduled as
   a Broadcast is.
@@ -66,21 +46,24 @@ Publish is send-class (ADR 0065).
   calendar rules of ADR 0126 for a time skipped or repeated by daylight saving. Occurrences run only
   forward from the moment the series became active. One missed by an outage is sent if it is less
   than 24 hours late and the next one is not yet due; otherwise it is dropped and counted.
-- **An occurrence that cannot send now is skipped and counted, never queued**: while the previous
-  issue is still sending (two issues back to back are worse than one missed), and while a Hold stops
-  the Workspace or the series' Integration, so an issue made under a Hold does not go out stale when it
-  lifts. An issue whose rendered content breaks its Channel's length limit (SMS, Telegram) is skipped
-  too, since every message of it would fail.
+- **An occurrence that cannot send now is skipped and counted, never queued**: while the previous issue is still
+  sending (two issues back to back are worse than one missed), and while a Hold stops the Workspace or the
+  series' Integration, so an issue made under a Hold does not go out stale when it lifts. An issue whose
+  rendered content breaks its Channel's length limit (SMS, Telegram) is skipped too, since every message of it
+  would fail. So is one that finds, reading its rows under their lock, a row it needs already discarded
+  ([[0140-a-write-that-arms-live-use-refuses-a-row-already-discarded]]).
 
 ### A series is its own Sending source, inside `broadcasts`
 
-- **Each series is the Sending source `series:<id>`, narrower than `broadcasts`.** A person opted out
-  of `broadcasts` receives no series, and one opted out of a series still receives the Workspace's
-  other Broadcasts. Its emails' one-click and footer unsubscribe from that series, with the
-  source-scoped token (ADR 0012); the Preference page lists each series a person receives, by its
-  Public name, under "all Broadcasts" (ADR 0121). The reserved `everything` covers both. So a new series
-  starts with every `broadcasts` opt-out already applied, and a series cannot be used to reach people
-  who left the Workspace's Broadcasts.
+- **Each series is the Sending source `series:<id>`, narrower than `broadcasts`.** A person opted out of
+  `broadcasts` receives no series, and one opted out of a series still receives the Workspace's other
+  Broadcasts. Its emails' one-click and footer unsubscribe from that series, with the source-scoped token (ADR
+  0012); the Preference page lists each series a person receives, by its Public name, under "all Broadcasts"
+  (ADR 0121), so a series cannot be created without one. The reserved `everything` covers both. So a new series
+  starts with every `broadcasts` opt-out already applied, and a series cannot be used to reach people who left
+  the Workspace's Broadcasts.
+- **A series may belong to a Topic**, whose opt-out stops it too
+  ([[0276-a-topic-is-an-optional-sending-source-over-several-senders]]).
 
 ### Content from a feed
 
@@ -112,15 +95,9 @@ Publish is send-class (ADR 0065).
 
 ## Consequences
 
-- A Broadcast series is a new Versioned definition with its schedule, its Condition copy, its feed,
-  its approved hosts, the items it has seen and its cancelled dates; a Broadcast may belong to one and
-  then sends under its Sending source.
-- Send eligibility reads `series:<id>` as inside `broadcasts`.
-- ADR 0065's send-class list gains the series' Publish; the Removal check reads a series' Segment and
-  Integration as Definition use, as an Automation's.
-- A scheduler makes the issues; the feed reader is a new outbound fetch through the SSRF-hardened
-  client.
-- The Preference page lists series beside Automations.
+- A series' Segment and Integration are in Definition use, as an Automation's are, and an active series is Live
+  use of its Integration and of its From's Sending domain
+  ([[0140-a-write-that-arms-live-use-refuses-a-row-already-discarded]]).
 
 ## Considered options
 
@@ -137,5 +114,6 @@ Publish is send-class (ADR 0065).
 - **Sending the last items again when the feed has none new.** Readers get the same issue twice.
 - **Keeping every link a feed holds.** An automatic send has no reviewer; a taken-over feed would
   phish the whole list.
-- **A schedule in each recipient's time zone.** A Broadcast has one send time today; local delivery
-  time is a question for every Broadcast, not one for series.
+- **A schedule in each recipient's time zone.** A hand-made Broadcast may have one
+  ([[0157-a-broadcast-may-be-scheduled-for-a-local-time-in-each-recipients-zone]]); an issue is armed for a
+  moment until a local time is asked for here.

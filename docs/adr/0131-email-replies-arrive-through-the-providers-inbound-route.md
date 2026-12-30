@@ -4,35 +4,26 @@ build: none
 
 # Email replies arrive through the provider's inbound route
 
-> **Amended by [[0257-reply-to-belongs-to-reply-handling-and-the-sending-domain]]:** an Integration
-> carries no `Reply-To`. With Reply handling off, a Sending domain's optional default `Reply-To`
-> applies, else none; the System sender sets its own from configuration.
-
-> **Amended by [[0184-spf-is-the-integrations-and-is-shown-per-integration]]:** the Return-Path
-> stays the provider's when it sits on a subdomain the sender delegates to it (SES's custom MAIL FROM).
-
-> **Amended by [[0133-a-trigger-exit-or-goal-matches-an-event-by-its-action-and-properties]]:**
-> exit events now filter on properties; exit on a reply stays an option because no filter can name
-> the Enrollment that sent the email.
-
 sphericon receives no email. Four things wait for it: an Automation that stops when the person
 replies (left out of ADR 0124), an Event a Rule can react to when a Contact writes back, the
 feedback loop reports Yahoo sends by mail (moved here by ADR 0130), and a `mailto:` in
 `List-Unsubscribe` (deferred by ADR 0012, which ships only what it can act on).
 
-SMS and Telegram already receive: a provider calls the Integration's Ingest hook, its Go
-adapter parses the callback into an Inbound message, and the core reads what it means (ADR 0254). That
-ADR rejects a bare MTA, with VERP return paths and a mailbox parsing bounce reports: production
-mail goes through a provider, and providers report bounces by callback. An email's `Reply-To` is
-today only an Integration's default.
+SMS and Telegram already receive: a provider calls the Integration's Ingest hook, its Go adapter parses the
+callback into an Inbound message, and the core reads what it means (ADR 0254). That ADR rejects a bare MTA, with
+VERP return paths and a mailbox parsing bounce reports: production mail goes through a provider, and providers
+report bounces by callback. An email's `Reply-To` is only the Sending domain's default or the one a
+Transactional request names ([[0257-reply-to-belongs-to-reply-handling-and-the-sending-domain]]).
 
 ## Decision
 
 ### What it is for, and how mail arrives
 
-- **Inbound email serves replies, Yahoo's feedback loop and `mailto:` unsubscribes.** Bounce reports
-  by mail (DSN) stay out, as ADR 0254 decided, and `Return-Path` stays the provider's. Microsoft's
-  JMRP is registered by IP, and a provider's IPs are shared, so the provider receives it.
+- **Inbound email serves replies, Yahoo's feedback loop and `mailto:` unsubscribes.** Bounce reports by mail
+  (DSN) stay out, as ADR 0254 decided, and `Return-Path` stays the provider's, also on a subdomain the sender
+  delegates to it, such as SES's custom MAIL FROM
+  ([[0184-spf-is-the-integrations-and-is-shown-per-integration]]). Microsoft's JMRP is registered by IP, and a
+  provider's IPs are shared, so the provider receives it.
 - **Mail arrives through the provider's inbound route, on the email Integration's Ingest hook**, read by
   that provider's adapter: an SES receipt rule through SNS, a Mailgun route, Postmark's inbound webhook;
   each verifies as its other callbacks do (ADR 0254). sphericon runs no SMTP server. The email Inbound message carries what the core
@@ -56,14 +47,14 @@ today only an Integration's default.
 - **Each Outbound message gets a reply token**: a short random id stored on it, lower-case base32,
   so it fits an address's local part and survives a mail server that lower-cases one. The signed
   Message tokens of links are too long and case-sensitive for an address.
-- **Then every email from the domain carries `Reply-To: r-<reply token>@reply.<domain>`**,
-  Transactional included: a reply to a receipt is mail the team wants. A Notice, sent through the
-  System sender, does not. It also carries an opaque message-token header, signed, for the feedback
-  loop below.
+- **Then every email from the domain carries `Reply-To: r-<reply token>@reply.<domain>`**, Transactional
+  included: a reply to a receipt is mail the team wants. Only a request that names its own `replyTo` keeps it. A
+  Notice, sent through the System sender, does not. It also carries an opaque message-token header, signed, for
+  the feedback loop below.
 - **A Broadcast's or an Automation's email also carries a `mailto:u-<reply token>@reply.<domain>`
   in `List-Unsubscribe`**, beside the https URI and in the same `h=` list. As ADR 0012 has it, a
   Transactional email and an opt-in confirmation mail carry no `List-Unsubscribe` at all.
-- **With the option off, nothing changes**, and the Integration's default `Reply-To` applies.
+- **With the option off, nothing changes**: the Sending domain's default `Reply-To` applies, or none.
 
 ### A reply reaches the team
 
@@ -96,11 +87,12 @@ today only an Integration's default.
 - **Replies are not engagement tracking.** A reply is the person's own act and comes back whether or
   not the message was tracked (ADR 0120); both Events are two-valued, as the customer's Events are
   (ADR 0123).
-- **An Automation version may exit on a reply.** With the option set, a human reply to an email of
-  that Automation ends the Enrollment that sent the email, as `exited`, if it is still active. A late
-  reply to an earlier run's email ends nothing (ADR 0127). It is an option, not an exit event: an exit
-  event on `email.replied` would end the Enrollment on a reply to any message, and an exit event has
-  no filter on properties.
+- **An Automation version may exit on a reply.** With the option set, a human reply to an email of that
+  Automation ends the Enrollment that sent the email, as `exited`, if it is still active. A late reply to an
+  earlier run's email ends nothing (ADR 0127). It is an option, not an exit event: an exit event on
+  `email.replied` would end the Enrollment on a reply to any message, and no filter on its properties can name
+  the Enrollment that sent the email
+  ([[0133-a-trigger-exit-or-goal-matches-an-event-by-its-action-and-properties]]).
 - **An auto-reply is told only by its headers**: `Auto-Submitted` with any value but `no`, the one
   standard mark (RFC 3834); the common non-standard ones, `Precedence` of `auto_reply`, `bulk` or
   `junk` and `X-Autoreply` or `X-Autorespond`; and a null `Return-Path`, to which RFC 3834 forbids

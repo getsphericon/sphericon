@@ -4,24 +4,13 @@ build: [1597, 1598, 1599]
 
 # A Broadcast tests its Variants on a share and sends the Winner to the rest
 
-> **Amended by [[0364-a-site-messages-report-is-emails-with-views-and-its-split-test-reaches-everyone-at-once]]:**
-> on `site` every Recipient gets a Variant at once, the test lasts 7 days, and its Winner is not sent.
-
-> **Amended by [[0191-revenue-per-recipient-is-attributed-revenue-over-the-same-tracked-messages]]:**
-> the revenue Winner metric is the Variant's Revenue per recipient, read from the one computation
-> of it.
-
-> Amends [[0080-a-broadcast-has-one-channel]] (a Broadcast's content is its Variants) and
-> [[0149-a-broadcasts-audience-is-chosen-explicitly-and-counted-before-it-is-armed]] (the count names
-> the test share).
-
 ## Context
 
-A Broadcast has one Message content (ADR 0080). ADR 0124 gave Automations a weighted Split, where a
-content variant is a Split with a send Step on each path and no winner is picked: the author publishes
-a version without the losing paths, and Contacts keep arriving. A Broadcast has no such stream. Its
-audience is fixed when it is armed, so testing content means trying the variants on part of it and
-sending the best one to everyone else, and the rest waits while the test runs.
+A Broadcast had one Message content ([[0080-a-broadcast-has-one-channel]]). ADR 0124 gave Automations a weighted
+Split, where a content variant is a Split with a send Step on each path and no winner is picked: the author
+publishes a version without the losing paths, and Contacts keep arriving. A Broadcast has no such stream. Its
+audience is fixed when it is armed, so testing content means trying the variants on part of it and sending the
+best one to everyone else, and the rest waits while the test runs.
 
 Email platforms do this the same way: the variants live in one campaign, a share of the audience is
 split between them, and after a set time the winner goes to the remainder, chosen by a metric or by
@@ -60,10 +49,11 @@ on small lists to test only large differences (the sender's name, the offer, the
 - **The Winner is picked automatically when the test ends, or by hand before.** A pick by hand is
   final and releases the rest at once. Interim figures are shown, but the automatic pick happens only
   at the end, never on an early lead.
-- **The winner metric is clicks or revenue, never opens**: the click rate (unique human clicks), or
-  the revenue per Recipient credited to the Broadcast within the Attribution window, each over the
-  Variant's tracked messages. A message sent untracked (ADR 0120) counts in neither the numerator nor
-  the denominator. The click rate is the default. Every Channel with tracked links can be tested.
+- **The winner metric is clicks or revenue, never opens**: the click rate (unique human clicks), or the
+  Variant's Revenue per recipient
+  ([[0191-revenue-per-recipient-is-attributed-revenue-over-the-same-tracked-messages]]), each over the Variant's
+  tracked messages. A message sent untracked (ADR 0120) counts in neither the numerator nor the denominator. The
+  click rate is the default. Every Channel with tracked links can be tested.
 - **The leading Variant goes to the rest even when the difference is not significant**: something has
   to be sent, and the leader is no worse on average. An exact tie goes to the first Variant.
 - **One rule says whether the lead is significant**, for the click rate and for revenue: when the test
@@ -88,6 +78,12 @@ on small lists to test only large differences (the sender's name, the offer, the
   alpha 0.05, power 0.8), and below it advises testing large differences only. More than two Variants on an audience under
   100,000 is warned against too: each added Variant thins every group.
 
+### On `site` everyone gets a Variant at once
+
+- **There is no rest on `site`**: every Recipient gets a Variant at once, the test ends after 7 days or at the
+  messages' Expiry if that is earlier, and the report names the Winner, which is sent to nobody and not picked
+  by hand ([[0364-a-site-messages-report-is-emails-with-views-and-its-split-test-reaches-everyone-at-once]]).
+
 ### The rest of the Broadcast stays as it is
 
 - **No new status**: a tested Broadcast is `sending` until the rest has gone, and the report shows the
@@ -95,20 +91,13 @@ on small lists to test only large differences (the sender's name, the offer, the
   Hold does not move the pick; the rest waits for the Hold to lift as any pending Recipient does.
 - **Picking the Winner by hand is authoring** (`broadcasts:write`, listed over MCP without `mcp:send`):
   the Send already allowed every Variant to go, and the pick only chooses among them.
-- **Figures and attribution are per Variant**, beside the Broadcast's totals. An Order is credited to
-  the Broadcast and to the Variant of the message that was clicked. ADR 0149's count gives the total
-  and the size of the test share.
+- **Figures and attribution are per Variant**, beside the Broadcast's totals. An Order is credited to the
+  Broadcast and to the Variant of the message that was clicked. The count before it is armed
+  ([[0149-a-broadcasts-audience-is-chosen-explicitly-and-counted-before-it-is-armed]]) gives the total and the
+  size of the test share.
 - **There is no holdout inside a Broadcast.** Attribution credits clicks, and a group sent nothing has
   none, so a holdout measures only when whole groups' Orders are compared. That belongs to a
   Workspace-wide control group, decided apart.
-
-## Consequences
-
-- The contract moves a Broadcast's content into `variants`, adds `testShare`, `winnerMetric`,
-  `testDuration` and the Winner, an operation to pick the Winner on `/api`, `/site` and MCP, and per
-  Variant figures in the report.
-- A Recipient records its Variant and whether it was in the test share.
-- Glossary: **Split test**, **Variant**, **Winner**; the Broadcast and Split entries.
 
 ## Rejected
 

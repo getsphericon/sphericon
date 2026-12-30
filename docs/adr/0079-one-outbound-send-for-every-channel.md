@@ -1,20 +1,10 @@
----
-status: accepted
----
-
 # One Outbound send for every Channel
 
-> **Amended by [[0302-public-events-describe-changes-and-their-outcomes]]**
-> Shared message actions include the Channel and cover every final Outcome.
-
-> **Amended by [[0290-an-sms-broadcast-refused-for-its-content-is-held]]:**
-> the refusals gain `content`, which may hold an SMS Broadcast.
-
-The Outbound send (ADR 0015) is email's: eligibility, the Sending-domain gate, rendering, the
-unsubscribe footer and headers, DKIM, the provider call and the Outbound message, whose delivery
-result is stamped by Delivery notices (ADR 0053). The new Channels (ADR 0074) send through other
-providers, to Bindings that may be several per Contact (ADR 0075), and report back differently:
-SMS has delivery reports, WhatsApp also reads, Telegram and web push nothing after acceptance.
+The Outbound send ([[0015-outbound-send-single-chokepoint]]) was email's: eligibility, the Sending-domain gate,
+rendering, the unsubscribe footer and headers, DKIM, the provider call and the Outbound message, whose delivery
+result is stamped by Delivery notices (ADR 0053). The new Channels (ADR 0074) send through other providers, to
+Bindings that may be several per Contact (ADR 0075), and report back differently: SMS has delivery reports,
+WhatsApp also reads, Telegram and web push nothing after acceptance.
 
 ## Decisions
 
@@ -32,15 +22,20 @@ SMS has delivery reports, WhatsApp also reads, Telegram and web push nothing aft
   default. On a Channel of Bindings it reaches only that Integration's Bindings; a Contact with
   none, with no phone on SMS or WhatsApp, or with no subject_id on mobile push is Skipped
   (`no_destination`).
-- **Delivery results per Channel.** System events `<channel>.sent` everywhere; `.delivered` and
-  `.undelivered` on SMS and WhatsApp, `whatsapp.read`, and `mobile_push.delivered` when the push
-  service reports it. A Delivery notice gains the kinds `read` and `undelivered`; the Outbound
-  message gains `read_at` and `undelivered_at` beside `delivered_at`, and `bounced_at` and
-  `complained_at` stay email's. A report of unknown state stamps nothing.
-- **Errors sort by whom they concern.** An account or credential error (Telegram 401, a rejected
-  SMS key, a blocked WhatsApp number) holds the Integration, like SES's `shutdown`. A rate signal
-  (429, `retry_after`, throttled) is a Deferral. An error about one Destination is that message's
-  failure or skip.
+- **Delivery results per Channel.** Every final Outcome is a System event shared by the Channels and carrying
+  its Channel (`message.sent`, `message.skipped`, `message.failed`, `message.unconfirmed`), and so is what a
+  Channel reports after it: `message.delivered` and `message.undelivered` on SMS and WhatsApp,
+  `message.delivered` on mobile push when the push service reports it
+  ([[0302-public-events-describe-changes-and-their-outcomes]]). A fact of one Channel keeps its name:
+  `whatsapp.read`, email's bounce and complaint. A report of unknown state stamps nothing.
+- **Errors sort by whom they concern.** An account or credential error (Telegram 401, a rejected SMS key, SES's
+  `shutdown`) holds every Integration of its Connection
+  ([[0327-a-connection-owns-its-accounts-standing-and-its-provider-limit]]), and one about a single route (a
+  blocked WhatsApp number) that Integration alone
+  ([[0403-a-whatsapp-number-has-a-limit-and-a-standing-of-its-own-under-its-connections]]). A rate signal (429,
+  `retry_after`, throttled) is a Deferral. An error about one Destination is that message's failure or skip. A
+  refusal of a text for its content is that message's too, but an SMS Broadcast with at least 10 of them, and at
+  least 5% of what it has sent, is held ([[0290-an-sms-broadcast-refused-for-its-content-is-held]]).
 - **An unavailable WhatsApp template holds its source.** When Meta pauses or disables the template
   a Broadcast or an Automation step references, the source is held with the reason
   `template_unavailable` rather than failing every recipient; the send retries one message about

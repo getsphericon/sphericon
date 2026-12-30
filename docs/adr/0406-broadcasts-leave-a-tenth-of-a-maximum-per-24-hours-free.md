@@ -1,29 +1,17 @@
 ---
-status: accepted
 build: done
 ---
 
 # A maximum per 24 hours is a rolling count, and Broadcasts leave its last tenth free
 
-> **Amended by [[0408-a-provider-says-why-it-did-not-answer-and-how-long-to-wait]]:** a send the
-> provider put off waits as long as the provider asks, up to 6 hours, and not an hour at most.
-
-> **Amended by [[0409-the-connections-bucket-alone-sets-the-pace-of-a-send]]:** the rate per second of a send stopped before the provider was called
-> is given back when the send was waiting for its slot.
-
-Amends [[0023-send-rate-limit-per-integration]] (the daily bucket, the effective rate, a Deferral's
-ceiling), [[0067-the-send-cap-is-the-platforms-limit-the-provider-limit-the-customers]] (the Send
-cap's bucket and estimate), [[0327-a-connection-owns-its-accounts-standing-and-its-provider-limit]]
-(what the Connection's row holds) and
-[[0398-the-queue-holds-a-few-recipient-jobs-of-each-sending-account]] (the pace of the queue).
-
 ## Context
 
-The Provider limit and the Send cap kept their maximum per 24 hours in a token bucket as large as the
-maximum and refilled over the day. A full bucket let the whole maximum out at once and as much again
-over the next 24 hours, so a day could hold twice the maximum. The provider counts what went out over the last
-24 hours, refuses the rest and may put the account under review. One large Broadcast also spent all of
-the maximum, and an Automation's messages of that day waited behind it.
+The Provider limit ([[0023-send-rate-limit-per-integration]]) and the Send cap
+([[0067-the-send-cap-is-the-platforms-limit-the-provider-limit-the-customers]]) kept their maximum per 24 hours
+in a token bucket as large as the maximum and refilled over the day. A full bucket let the whole maximum out at
+once and as much again over the next 24 hours, so a day could hold twice the maximum. The provider counts what
+went out over the last 24 hours, refuses the rest and may put the account under review. One large Broadcast also
+spent all of the maximum, and an Automation's messages of that day waited behind it.
 
 ## Decisions
 
@@ -58,28 +46,30 @@ the maximum, and an Automation's messages of that day waited behind it.
   | The provider took the message                                                          | counted                              | counted                        | spent           |
   | No answer ([[0245-a-send-goes-out-at-most-once-and-an-unanswered-one-is-unconfirmed]]) | counted                              | counted                        | spent           |
   | A definite refusal, retried or for good                                                | given back                           | given back                     | spent           |
-  | Stopped before the provider was called                                                 | given back                           | given back                     | spent           |
+  | Stopped before the provider was called                                                 | given back                           | given back                     | given back      |
 
   The Provider limit counts calls and the Send cap messages: of a message to several chats each refused call
-  comes back alone, and the message only when no chat took it or may have. The copies of an email come back
-  with it. A message comes off the hour it was counted in. A refused call was still a call to a provider
-  that may be asking for fewer, so the rate per second keeps it.
+  comes back alone, and the message only when no chat took it or may have. The copies of an email come back with
+  it. A message comes off the hour it was counted in. A refused call was still a call to a provider that may be
+  asking for fewer, so the rate per second keeps it. A slot taken for a send that does not happen is given back
+  ([[0409-the-connections-bucket-alone-sets-the-pace-of-a-send]]).
 
 - **No provider documents whether it counts a call it refuses.** The wording of WhatsApp's and SES's limits
   suggests they do not. If one does, the app makes at most as many calls too many as it gave back, and the
   provider refuses them.
-- **A quota spent at the provider needs no wait of its own.** Its Deferral waits an hour, and the waiting
-  jobs keep the places of their account
-  ([[0398-the-queue-holds-a-few-recipient-jobs-of-each-sending-account]]), so a Broadcast does not run on
-  through its backlog.
-- **A raised limit is noticed within 10 minutes**, for both. A Deferral of the Provider limit waited up to
-  72 minutes. One the provider itself caused ("too fast", "quota exceeded") keeps its ceiling of an hour:
-  nothing of ours lifts it.
+- **A quota spent at the provider needs no wait of its own.** Its Deferral waits an hour, or as long as the
+  provider asks, up to 6 ([[0408-a-provider-says-why-it-did-not-answer-and-how-long-to-wait]]), and the waiting
+  jobs keep the places of their account ([[0398-the-queue-holds-a-few-recipient-jobs-of-each-sending-account]]),
+  so a Broadcast does not run on through its backlog.
+- **A raised limit is noticed within 10 minutes**, for both. A Deferral the provider itself caused ("too fast",
+  "quota exceeded") may wait longer: nothing of ours lifts it.
 - **The Broadcast stays _sending_ while it waits.** It is a Deferral, not a Hold. The console and both
   APIs say when sending goes on.
 
 ## Considered and rejected
 
+- **A token bucket as large as the maximum, refilled over the day.** We did this and dropped it: a day could
+  hold twice the maximum.
 - **A smaller bucket with an even refill**: a fifth of the maximum at once and the rest over the day.
   No 24 hours pass the maximum, and it needs no migration, but a Broadcast of 30,000 at 50,000 a day
   takes about 12 hours instead of 36 minutes at 14 a second.
@@ -99,7 +89,8 @@ the maximum, and an Automation's messages of that day waited behind it.
   low.
 - A refused message whose outcome then cannot be written ends Unconfirmed once its claim lapses, and is not
   counted: the refusal was certain, though the message no longer shows it.
-- While a quota is spent at the provider, the few jobs of the account go on asking once an hour for as long as
-  it stays spent: their refusals no longer fill our own count, which used to stop them within the day.
+- While a quota is spent at the provider, the few jobs of the account go on asking, once an hour unless the
+  provider named a wait, for as long as it stays spent: their refusals no longer fill our own count, which used
+  to stop them within the day.
 - A reservation is a transaction with a locked read and a write for each limit that applies, where
   one limit used to be a single update.

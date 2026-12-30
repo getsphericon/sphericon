@@ -1,21 +1,8 @@
 ---
-status: accepted
 build: done
 ---
 
 # The Connection's bucket alone sets the pace of a send
-
-> **Amended by [[0419-an-automations-sends-wait-on-their-enrollments-and-the-queue-holds-a-few-of-each-account]]:** an Automation's sends have places
-> too, and the rest wait on their Enrollments. The known cost of 8 accounts of 1 a second is gone.
-
-Amends [[0023-send-rate-limit-per-integration]] (pacing at enqueue time, the size of the per-second
-bucket), [[0398-the-queue-holds-a-few-recipient-jobs-of-each-sending-account]] (places and pacing),
-[[0150-a-sending-broadcast-is-cancelled-and-a-deactivated-automation-may-end-its-enrollments]] (a
-claim written before a Cancel), [[0046-lifecycles-are-stateless-tables-with-a-compare-and-swap-write]]
-(the fence of an Enrollment's send), [[0406-broadcasts-leave-a-tenth-of-a-maximum-per-24-hours-free]]
-(what a send stopped before the provider gives back) and
-[[0351-a-failing-provider-is-paused-and-never-takes-every-worker]] (the wait in a worker, and how soon a
-send that found no place comes back).
 
 ## Context
 
@@ -39,8 +26,9 @@ claim locks that row, which deadlocks.
 - **A slot taken for a send that does not happen is given back**, with the message's count under the
   maximum per 24 hours and the Send cap: after a Cancel, a Hold, a refusal by the app itself or a
   process that stops. A call the provider refused stays spent under the rate.
-- **A Cancel during the wait stops the send.** The message is claimed and not yet handed over, so the
-  claim is withdrawn.
+- **A Cancel during the wait stops the send**
+  ([[0150-a-sending-broadcast-is-cancelled-and-a-deactivated-automation-may-end-its-enrollments]]). The message
+  is claimed and not yet handed over, so the claim is withdrawn.
 - **Send-eligibility is asked again after the wait.** An opt-out or a Suppression recorded meanwhile
   drops the target and frees its place under the Frequency cap; with none left the message is Skipped
   and gives back what it spent. A check that cannot be made sends nothing, and the send is retried. A
@@ -48,17 +36,20 @@ claim locks that row, which deadlocks.
 - **An Automation's send waits outside its fence.** The share lock on the Enrollment's row, and its
   transaction, end for the wait and are taken again after it: an exit goes through at once, and a
   send whose Enrollment ended meanwhile drops its claim and gives its slot back.
-- **Automation Steps that send have a queue of their own**, with 8 workers, so that sends waiting for a
-  slot take no worker of the default queue, where Steps that send nothing stay. The job of an
-  Enrollment's next Step is queued as the Enrollment moves on to it, so the Steps run in order across
-  the two. The number of workers is held under the size of the main pool, for the reason written at
-  `Queues` in `internal/jobs/worker.go`.
+- **Automation Steps that send have a queue of their own**, with 8 workers, so that sends waiting for a slot
+  take no worker of the default queue, where Steps that send nothing stay. Its accounts have places too, and the
+  rest wait on their Enrollments
+  ([[0419-an-automations-sends-wait-on-their-enrollments-and-the-queue-holds-a-few-of-each-account]]). A Step's
+  job is queued only once its Enrollment has moved on to it, so the Steps run in order across the two. The
+  number of workers is held under the size of the main pool, for the reason written at `Queues` in
+  `internal/jobs/worker.go`.
 - **SMS takes its slot before the transaction that records its hand-over** and waits with no
   transaction and no row lock. A route that changed under it takes a slot of the new one, and defers
   if it would have to wait.
-- **An account queues half a second of its limit**, at least what keeps its calls busy and at most 50
-  jobs (`stateless/places`). What is due now takes those places before what is due later, so that a
-  Local-time moment that is near holds up no other Broadcast. The Broadcasts queue has 50 workers and polls every half second.
+- **An account queues half a second of its limit**, at least what keeps its calls busy and at most 50 jobs
+  (`stateless/places`, [[0398-the-queue-holds-a-few-recipient-jobs-of-each-sending-account]]). What is due now
+  takes those places before what is due later, so that a Local-time moment that is near holds up no other
+  Broadcast. The Broadcasts queue has 50 workers and polls every half second.
 - **An account queues no more than its calls carry.** A job that finds no place among the calls at
   once lowers the account's window by a fifth, at most once in two seconds, and each two windows of
   sends raise it by one job. A replica keeps this for itself, as it counts its calls for itself.
@@ -69,10 +60,8 @@ claim locks that row, which deadlocks.
 - **Broadcast and Automation are equal at the bucket.** Transactional is never delayed and still
   counts. Nothing adapts to a provider's throttling. A Local-time schedule still gives each Recipient
   its due moment.
-- **`paced_at` and `paced_calls` are no longer written**, so nothing but the claim writes a
-  Broadcast's row while it sends, and the exception of
-  [[0398-the-queue-holds-a-few-recipient-jobs-of-each-sending-account]] to
-  [[0168-state-written-by-jobs-lives-beside-the-edited-row]] ends.
+- **`paced_at` and `paced_calls` are no longer written**, so nothing but the claim writes a Broadcast's row
+  while it sends ([[0168-state-written-by-jobs-lives-beside-the-edited-row]]).
 
 ## Measured
 
