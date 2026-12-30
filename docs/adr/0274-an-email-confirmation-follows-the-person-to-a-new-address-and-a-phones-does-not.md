@@ -5,6 +5,9 @@ build: [2832, 2833]
 
 # An email Confirmation follows the person to a new address, and a phone's does not
 
+> **Amended by [[0428-marketing-email-goes-only-to-a-verified-address]]:** the Confirmation still follows, but the new address is not
+> verified, so marketing email waits until it is.
+
 > Amends [[0265-the-customers-server-replaces-a-contacts-email-and-phone-and-its-opt-outs-follow-them]] (a
 > Confirmation stayed with the old address on every Channel) and
 > [[0013-double-opt-in-confirmation]] (a new provenance).
