@@ -9,9 +9,6 @@ terms: [Conversion window]
 > **Amended by [[0404-a-workspace-keeps-one-list-of-results-credited-to-the-last-click]]:** a Split compares its paths by
 > each Result too, with the difference and its interval and no verdict.
 
-> Amends [[0124-an-automation-chooses-a-path-by-condition-by-weight-or-by-an-awaited-event]] (the
-> report of a Split says whether a path differs from the first, beside its figures).
-
 ## Context
 
 A Split tests one path against another (ADR 0124), and its report gives each path's Enrollments and

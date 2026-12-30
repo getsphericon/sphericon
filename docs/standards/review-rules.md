@@ -134,8 +134,8 @@ or `AGENTS.md`.
    1. Configuration without a history trail (Tag, Template, Webhook endpoint, Membership) is deleted
       physically; the Audit log is its trace.
    2. Configuration that history or live work depends on (Segment, Integration, Sending domain,
-      Automation, Broadcast) is never removed while something live uses it, and is otherwise discarded
-      by one shared soft-delete abstraction; what is archived takes no part in new work.
+      Automation, Broadcast) is never removed while something live uses it, and is otherwise archived or
+      discarded, by its kind (ADR 0100); such a row takes no part in new work.
    3. Facts (Event, Outbound message, Audit entry, Suppression) are never discarded and never
       deleted by age (ADR 0215). Only an Erasure (of a Contact, or of a Workspace once its deletion
       window ends), a refusal of Engagement tracking, whose reach-back deletes the opens and clicks

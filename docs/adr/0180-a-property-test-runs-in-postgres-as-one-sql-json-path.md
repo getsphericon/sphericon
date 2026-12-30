@@ -8,10 +8,8 @@ build: [1549, 1446, 2471, 1563, 1616, 1621]
 > **Amended by [[0282-a-property-test-reads-a-list-by-one-element-that-passes-a-filter]]:**
 > a property that holds a list is tested by one element that passes a filter.
 
-> Amends [[0054-a-rule-is-a-stateless-reaction-to-an-event-built-on-the-segment-condition-tree]] (where a
-> `trigger:<key>` leaf is evaluated), [[0122-an-automation-branches-into-nested-paths-that-rejoin]] (where a
-> Branch reads the Enrollment's `event`), [[0124-an-automation-chooses-a-path-by-condition-by-weight-or-by-an-awaited-event]]
-> (what a Wait for event awaits), [[0133-a-trigger-exit-or-goal-matches-an-event-by-its-action-and-properties]]
+> Amends [[0122-an-automation-branches-into-nested-paths-that-rejoin]] (where a
+> Branch reads the Enrollment's `event`), [[0133-a-trigger-exit-or-goal-matches-an-event-by-its-action-and-properties]]
 > (where a matcher's filter is evaluated), [[0136-a-wait-for-event-keeps-the-event-that-ended-it-for-later-steps]]
 > (where an `awaited` copy is read), [[0153-a-conditions-event-test-filters-the-events-it-counts-by-their-properties]]
 > (how a message's System event names what sent it) and
@@ -40,16 +38,16 @@ value.
 
 ## Decision
 
-- **A property filter compiles once to one SQL/JSON path, and Postgres runs it.** The path is in
-  filter form, `$ ? (…)`, and is run with `jsonb_path_exists(target, path, vars, true)`: the values
-  of the filter are passed as the path's variables, never spliced into it. Each test is guarded so
-  that a value of another type fails it (the path's own result for a type mismatch is unknown, and
-  `!` keeps unknown), so a `not` over a test that fails matches, as ADR 0133 says. `eq` and `neq`
-  compare text, `contains` is a case-insensitive literal match (as `contains` ignores case today),
-  `beginsWith` is `starts with`, and the number comparisons compare a JSON number. The path has no
-  substring test that takes a variable (`like_regex` takes its pattern only as a literal), so the
-  statement decides each `contains` beside the path, `strpos` over the lowered property and the
-  lowered operand, both bound, and passes the answer in as one more variable. Nobody writes a path: it is what the compiler emits.
+- **A property filter compiles once to one SQL/JSON path, and Postgres runs it.** The path is in filter form,
+  `$ ? (…)`, and is run with `jsonb_path_exists(target, path, vars, true)`: the values of the filter are
+  passed as the path's variables, never spliced into it. Each test is guarded so that a value of another type
+  fails it (the path's own result for a type mismatch is unknown, and `!` keeps unknown), so a `not` over a
+  test that fails matches, as ADR 0133 says. `eq` and `neq` compare text, `contains` is a case-insensitive
+  literal match (as `contains` ignores case today), `beginsWith` is `starts with`, and the number comparisons
+  compare a JSON number. The path has no substring test that takes a variable (`like_regex` takes its pattern
+  only as a literal), so the statement decides each `contains` beside the path, `strpos` over the lowered
+  property and the lowered operand, both bound, and passes the answer in as one more variable. Nobody writes a
+  path: it is what the compiler emits.
 - **It runs where the object is.** On `events.properties` inside an `event` leaf's count; on an
   Order's lines inside an `order` test; and on a `jsonb` parameter of the query for the properties of
   the Event a Rule handles, of the Event a Trigger, an exit, a goal or a Wait for event matches, of

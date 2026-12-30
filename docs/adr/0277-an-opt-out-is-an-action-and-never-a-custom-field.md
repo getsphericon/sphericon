@@ -5,9 +5,7 @@ build: [2847, 2848, 2851]
 
 # An opt-out is an Action, and never a Custom field
 
-> Amends [[0054-a-rule-is-a-stateless-reaction-to-an-event-built-on-the-segment-condition-tree]] and
-> [[0125-an-automation-sets-a-field-enrolls-elsewhere-and-notifies-members]] (one more Action and Step) and
-> [[0270-the-customers-server-lifts-only-the-opt-outs-it-recorded]] (one more `via`).
+> Amends [[0270-the-customers-server-lifts-only-the-opt-outs-it-recorded]] (one more `via`).
 
 ## Context
 

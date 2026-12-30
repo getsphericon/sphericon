@@ -6,7 +6,6 @@ build: [1674, 1675, 1676, 1677, 1678, 1679]
 # A Condition's shape is typed by the place it is used
 
 > Amends [[0029-segment-rules-compile-to-generated-predicates]] (the shape of a leaf),
-> [[0054-a-rule-is-a-stateless-reaction-to-an-event-built-on-the-segment-condition-tree]] (`trigger:<key>`),
 > [[0122-an-automation-branches-into-nested-paths-that-rejoin]] (where the test of an Enrollment's own
 > messages is refused) and [[0136-a-wait-for-event-keeps-the-event-that-ended-it-for-later-steps]]
 > (`awaited:<name>.<key>`) and [[0161-an-http-steps-json-response-is-kept-for-later-steps]]

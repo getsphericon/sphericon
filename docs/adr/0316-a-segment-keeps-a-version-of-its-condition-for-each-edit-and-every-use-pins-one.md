@@ -9,8 +9,7 @@ terms: [Segment version]
 > Confirmation counts on its form's day, a time zone change is not re-counted, an Identify receipt
 > is kept 30 days, and an Automation's Publish refuses an archived Segment it would pin anew.
 
-Amends [[0065-a-live-automation-or-rule-changes-only-by-publish]],
-[[0089-display-rules-the-browser-decides-when-the-server-decides-whom]],
+Amends [[0089-display-rules-the-browser-decides-when-the-server-decides-whom]],
 [[0135-a-broadcast-series-makes-an-ordinary-broadcast-at-each-occurrence]],
 [[0202-a-broadcasts-audience-is-a-segment-chosen-in-its-editor]] and
 [[0283-the-contacts-of-a-segment-are-erased-by-hand]].
@@ -33,11 +32,11 @@ The rule this ADR sets: **a Condition a use has pinned never changes; a name is 
 - **Revision guards edits only.** A Segment's Revision stays the counter an edit names (ADR 0119),
   and the version number is a separate one. A Revision never marks content a reader pinned; pinned
   content is a version. This holds for every resource.
-- **A use pins a version when it is armed.** A Broadcast pins the latest version at Schedule (Send
-  now included) and drops the pin at Unschedule. A Broadcast series and an
-  On-site form pin it at Publish, in their live version; each issue of a series inherits its
-  series' pin. The erasure of a Segment's Contacts pins the version at its start, and its Audit log
-  entry names that version instead of copying the Condition. A draft follows the latest version: its preview and its count read it.
+- **A use pins a version when it is armed.** A Broadcast pins the latest version at Schedule (Send now
+  included) and drops the pin at Unschedule. A Broadcast series and an On-site form pin it at Publish, in
+  their live version; each issue of a series inherits its series' pin. The erasure of a Segment's Contacts
+  pins the version at its start, and its Audit log entry names that version instead of copying the Condition.
+  A draft follows the latest version: its preview and its count read it.
 - **No copy remains.** A use holds the Segment id and the version number, null while it follows the
   latest. A copied Condition is removed. The Condition of a version is read through its Segment.
 - **The audience is still resolved at send.** Recipients come from the pinned version when the send
