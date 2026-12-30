@@ -32,12 +32,13 @@ func storeOf(manifest connectionstatus.Store, row *ent.Connection) connectionsta
 	return manifest
 }
 
-// storesOf is what the manifest of each Data source of the catalog says of its authorization.
+// storesOf is what the manifest of each Data source, and of each database that takes a Warehouse feed, says
+// of its authorization.
 func storesOf(catalog []providercatalog.Entry) map[providers.ID]connectionstatus.Store {
 	stores := make(map[providers.ID]connectionstatus.Store)
 	for i := range catalog {
 		entry := &catalog[i]
-		if entry.DataSource == nil {
+		if entry.DataSource == nil && !entry.TakesWarehouseFeed() {
 			continue
 		}
 		reception := entry.DataSource.GetReceiveEvents()

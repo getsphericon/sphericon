@@ -98,6 +98,8 @@ type pass struct {
 	account, provider ticket
 	// check is a check of the account.
 	check bool
+	// ownServer is a call to a server of the account's own (call.ownServer).
+	ownServer bool
 }
 
 // admit lets a call through both breakers, the account's first: an account that is paused takes
@@ -149,7 +151,12 @@ func (b *breakers) done(ctx context.Context, p pass, v verdict) bool {
 	b.mu.Lock()
 	defer b.mu.Unlock()
 	b.record(ctx, p.account, p, accountScope, v)
-	b.record(ctx, p.provider, p, providerScope, v)
+	of := v
+	if p.ownServer && v == failed {
+		// The silence is of the customer's server. An executor that cannot be reached is still everybody's.
+		of = unknown
+	}
+	b.record(ctx, p.provider, p, providerScope, of)
 	return b.silenced(p.account.key) || b.silenced(p.provider.key)
 }
 

@@ -11,6 +11,7 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags/tagsunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/removalcheck"
@@ -23,12 +24,15 @@ type UseCase struct {
 	bus       *events.Bus
 	check     *removalcheck.Module
 	unchecked *tagsunchecked.Module
+	// people writes the Contacts the deleted Tag comes off.
+	people *contacts.Module
 }
 
 // New builds the Tag deletion use case over the Removal check and the catalogue, whose unchecked
-// removal it builds: no other kind of package may import it (ADR 0110).
-func New(bus *events.Bus, check *removalcheck.Module, catalogue *tags.Module) *UseCase {
-	return &UseCase{bus: bus, check: check, unchecked: tagsunchecked.New(catalogue)}
+// removal it builds: no other kind of package may import it (ADR 0110), and the Contacts module,
+// which writes the Contacts the Tag comes off.
+func New(bus *events.Bus, check *removalcheck.Module, catalogue *tags.Module, people *contacts.Module) *UseCase {
+	return &UseCase{bus: bus, check: check, unchecked: tagsunchecked.New(catalogue), people: people}
 }
 
 // Delete removes a Tag from the catalogue, and from every Contact that has it, unless it is in
@@ -45,6 +49,9 @@ func (u *UseCase) Delete(ctx context.Context, s *ent.Scoped, id int64) error {
 			return err
 		}
 		if err := u.check.Tag(ctx, wl, deletion.Name()); err != nil {
+			return err
+		}
+		if err := u.people.RestampTaggedIn(ctx, wl.Scope(), id); err != nil {
 			return err
 		}
 		return u.unchecked.ApplyDeletion(ctx, wl, deletion)

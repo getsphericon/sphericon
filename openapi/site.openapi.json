@@ -46,6 +46,9 @@
       "name": "Site Ad audiences"
     },
     {
+      "name": "Site Warehouse feeds"
+    },
+    {
       "name": "Site Tags"
     },
     {
@@ -13436,6 +13439,601 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/SiteTopicSubscriptionChange"
+              }
+            }
+          }
+        },
+        "x-required-permissions": ["integrations:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed": {
+      "get": {
+        "operationId": "SiteWarehouseFeeds_get",
+        "description": "The state of the Connection's Warehouse feed, for any Member",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.connectionId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteWarehouseFeed"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Warehouse feeds"],
+        "x-required-permissions": []
+      },
+      "put": {
+        "operationId": "SiteWarehouseFeeds_update",
+        "description": "Change how often the tables are loaded.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.connectionId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteWarehouseFeed"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Warehouse feeds"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteUpdateWarehouseFeedInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": ["integrations:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/load": {
+      "post": {
+        "operationId": "SiteWarehouseFeeds_load",
+        "description": "Load what changed now, beside the interval, which stays as it is. A load under way is\nfollowed by another. Refused while the feed or its Connection is paused.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.connectionId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteWarehouseFeed"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Warehouse feeds"],
+        "x-required-permissions": ["integrations:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/pause": {
+      "post": {
+        "operationId": "SiteWarehouseFeeds_pause",
+        "description": "Load nothing until resumed. The call under way is carried out, and the position is kept. Pausing a\npaused feed changes nothing.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.connectionId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteWarehouseFeed"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Warehouse feeds"],
+        "x-required-permissions": ["integrations:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/resume": {
+      "post": {
+        "operationId": "SiteWarehouseFeeds_resume",
+        "description": "Go on from where the paused feed was, with nothing left out. Resuming one that runs changes nothing.\nRefused while its Connection is paused.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.connectionId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteWarehouseFeed"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Warehouse feeds"],
+        "x-required-permissions": ["integrations:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/start-over": {
+      "post": {
+        "operationId": "SiteWarehouseFeeds_startOver",
+        "description": "Load every table of the feed again from the start. Each goes into a new table beside the present one, which\nstays readable until the new one is full and takes its place. The database needs room for both. Refused while the feed or its\nConnection is paused.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.connectionId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteWarehouseFeed"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Warehouse feeds"],
+        "x-required-permissions": ["integrations:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/sync-runs": {
+      "get": {
+        "operationId": "SiteWarehouseFeeds_listSyncRuns",
+        "description": "List the Sync runs of one table of the feed, newest first: its loads of the last 30 days, for any Member",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.connectionId"
+          },
+          {
+            "name": "table",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/SiteWarehouseFeedTableName"
+            },
+            "explode": false
+          },
+          {
+            "$ref": "#/components/parameters/PageQuery.page"
+          },
+          {
+            "$ref": "#/components/parameters/PageQuery.pageSize"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["items", "page", "pageSize", "totalItems", "totalPages"],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SyncRun"
+                      },
+                      "description": "List of items"
+                    },
+                    "page": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Page number (1-based)"
+                    },
+                    "pageSize": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Page size"
+                    },
+                    "totalItems": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Total number of elements"
+                    },
+                    "totalPages": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Total number of pages"
+                    }
+                  },
+                  "description": "Paginated response"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Warehouse feeds"],
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/turn-off": {
+      "post": {
+        "operationId": "SiteWarehouseFeeds_turnOff",
+        "description": "End the feed. Its tables stay in the customer's database as they are, and no Erasure reaches them\nany more.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.connectionId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteWarehouseFeed"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Warehouse feeds"],
+        "x-required-permissions": ["integrations:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/turn-on": {
+      "post": {
+        "operationId": "SiteWarehouseFeeds_turnOn",
+        "description": "Turn the Warehouse feed on. The whole history goes first. The database is checked before: one that\nholds a table of the same name the feed did not make is refused and left as it is. A feed that was\nturned off loads everything once more into its own tables, without what was deleted here meanwhile. After\nabout a month that is no longer known, and it starts over in new ones, which needs room for a second copy.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.connectionId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteWarehouseFeed"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Warehouse feeds"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteTurnOnWarehouseFeedInput"
               }
             }
           }
@@ -31268,6 +31866,7 @@
           "broadcastFailed",
           "webhookDisabled",
           "webhookDeliveriesLate",
+          "warehouseFeedFailing",
           "sendingDomainNotBulkReady",
           "integrationNoInboundAdapter",
           "integrationSilentIngestHook",
@@ -31397,6 +31996,12 @@
           "ad_audience.take_version",
           "ad_audience.turn_off",
           "ad_audience.leave",
+          "warehouse_feed.enable",
+          "warehouse_feed.pause",
+          "warehouse_feed.resume",
+          "warehouse_feed.update",
+          "warehouse_feed.turn_off",
+          "warehouse_feed.start_over",
           "api_token.bootstrap",
           "connection.configure",
           "connection.setup_failed",
@@ -35666,6 +36271,26 @@
         },
         "description": "A Contact's consent on one Channel it has, or had, a Destination on"
       },
+      "ChannelDeliveryEventProperties": {
+        "type": "object",
+        "required": ["channel"],
+        "properties": {
+          "channel": {
+            "$ref": "#/components/schemas/MessageDeliveryChannel"
+          },
+          "destination": {
+            "type": "string",
+            "x-contact-address": true
+          },
+          "integrationId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "errorCode": {
+            "type": "string"
+          }
+        }
+      },
       "ChannelSentEventProperties": {
         "type": "object",
         "required": ["destination"],
@@ -35683,7 +36308,8 @@
             "format": "int64"
           },
           "destination": {
-            "type": "string"
+            "type": "string",
+            "x-contact-address": true
           },
           "integrationId": {
             "type": "integer",
@@ -36165,6 +36791,13 @@
           "hookState": {
             "$ref": "#/components/schemas/ConnectionHookState",
             "description": "Present for delivery callbacks only."
+          },
+          "foreignTables": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteWarehouseFeedTableName"
+            },
+            "description": "The tables of a Warehouse feed whose names are taken in the database by tables the feed did not make: it needs a database of its own. Present for a Warehouse feed only."
           }
         }
       },
@@ -41041,6 +41674,58 @@
         },
         "description": "How many sends wait now for one cause"
       },
+      "DeliveryNoticeEventProperties": {
+        "type": "object",
+        "properties": {
+          "broadcastId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "automationId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "outboundMessageId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "automationVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "automationStepId": {
+            "type": "string"
+          },
+          "enrollmentId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "bounceKind": {
+            "$ref": "#/components/schemas/BounceKind"
+          },
+          "statusCode": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "sendingDomain": {
+            "type": "string"
+          },
+          "providerMessageId": {
+            "type": "string"
+          },
+          "surface": {
+            "type": "string"
+          },
+          "sendingSource": {
+            "type": "string"
+          },
+          "captured": {
+            "type": "boolean"
+          }
+        }
+      },
       "DestinationConfirmation": {
         "type": "object",
         "required": ["provenance", "wording", "source", "brand", "confirmedAt", "captured"],
@@ -41833,9 +42518,6 @@
           "sendingDomain": {
             "type": "string"
           },
-          "reason": {
-            "type": "string"
-          },
           "providerMessageId": {
             "type": "string"
           },
@@ -41847,6 +42529,11 @@
           },
           "captured": {
             "type": "boolean"
+          },
+          "reason": {
+            "type": "string",
+            "description": "What the provider or the receiving server answered, in its own words",
+            "x-contact-address": true
           }
         }
       },
@@ -45139,7 +45826,8 @@
             "type": "string"
           },
           "destination": {
-            "type": "string"
+            "type": "string",
+            "x-contact-address": true
           },
           "integrationId": {
             "type": "integer",
@@ -45380,9 +46068,6 @@
           "sendingDomain": {
             "type": "string"
           },
-          "reason": {
-            "type": "string"
-          },
           "providerMessageId": {
             "type": "string"
           },
@@ -45395,11 +46080,17 @@
           "captured": {
             "type": "boolean"
           },
+          "reason": {
+            "type": "string",
+            "description": "What the provider or the receiving server answered, in its own words",
+            "x-contact-address": true
+          },
           "channel": {
             "$ref": "#/components/schemas/MessageDeliveryChannel"
           },
           "destination": {
-            "type": "string"
+            "type": "string",
+            "x-contact-address": true
           },
           "integrationId": {
             "type": "integer",
@@ -45557,7 +46248,8 @@
             "$ref": "#/components/schemas/ChannelStateChannel"
           },
           "destination": {
-            "type": "string"
+            "type": "string",
+            "x-contact-address": true
           },
           "integrationId": {
             "type": "integer",
@@ -45631,7 +46323,8 @@
             "format": "int64"
           },
           "destination": {
-            "type": "string"
+            "type": "string",
+            "x-contact-address": true
           },
           "integrationId": {
             "type": "integer",
@@ -46069,6 +46762,77 @@
           ]
         }
       },
+      "MessageUndeliveredEventProperties": {
+        "type": "object",
+        "required": ["channel"],
+        "properties": {
+          "broadcastId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "automationId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "outboundMessageId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "automationVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "automationStepId": {
+            "type": "string"
+          },
+          "enrollmentId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "bounceKind": {
+            "$ref": "#/components/schemas/BounceKind"
+          },
+          "statusCode": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "sendingDomain": {
+            "type": "string"
+          },
+          "providerMessageId": {
+            "type": "string"
+          },
+          "surface": {
+            "type": "string"
+          },
+          "sendingSource": {
+            "type": "string"
+          },
+          "captured": {
+            "type": "boolean"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/MessageDeliveryChannel"
+          },
+          "destination": {
+            "type": "string",
+            "x-contact-address": true
+          },
+          "integrationId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "description": "What the provider's code says of the refusal, as one of a few words of ours"
+          }
+        }
+      },
       "MessageUndeliveredHistoryEvent": {
         "type": "object",
         "required": ["action", "channel", "properties"],
@@ -46082,7 +46846,7 @@
             "enum": ["sms", "whatsapp"]
           },
           "properties": {
-            "$ref": "#/components/schemas/MessageDeliveryEventProperties"
+            "$ref": "#/components/schemas/MessageUndeliveredEventProperties"
           },
           "redacted": {
             "type": "boolean",
@@ -48001,7 +48765,8 @@
           "hookSetup",
           "telegramBot",
           "emailSend",
-          "whatsappSend"
+          "whatsappSend",
+          "warehouseFeed"
         ],
         "description": "A capability an installed adapter offers."
       },
@@ -65807,6 +66572,16 @@
         },
         "additionalProperties": false
       },
+      "SiteTurnOnWarehouseFeedInput": {
+        "type": "object",
+        "required": ["interval"],
+        "properties": {
+          "interval": {
+            "$ref": "#/components/schemas/SiteWarehouseFeedInterval"
+          }
+        },
+        "additionalProperties": false
+      },
       "SiteUndoEmailChangeInput": {
         "type": "object",
         "required": ["token"],
@@ -66989,6 +67764,16 @@
         "description": "Replacement editable values for renaming a Topic in the console.",
         "additionalProperties": false
       },
+      "SiteUpdateWarehouseFeedInput": {
+        "type": "object",
+        "required": ["interval"],
+        "properties": {
+          "interval": {
+            "$ref": "#/components/schemas/SiteWarehouseFeedInterval"
+          }
+        },
+        "additionalProperties": false
+      },
       "SiteUpdateWebhookInput": {
         "type": "object",
         "properties": {
@@ -67422,6 +68207,169 @@
           }
         },
         "description": "Where a User who proved their address goes next"
+      },
+      "SiteWarehouseFeed": {
+        "type": "object",
+        "required": ["feed"],
+        "properties": {
+          "feed": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SiteWarehouseFeedSettings"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null while the feed is not turned on."
+          }
+        },
+        "description": "The Warehouse feed of a Connection: the Workspace's data kept up to date in the customer's own database."
+      },
+      "SiteWarehouseFeedInterval": {
+        "type": "string",
+        "enum": ["30m", "1h", "3h", "6h", "12h", "24h"],
+        "description": "How often a Warehouse feed loads its tables."
+      },
+      "SiteWarehouseFeedLoadState": {
+        "type": "string",
+        "enum": ["first", "following", "again"],
+        "description": "How far a table has come: `first` until the whole history is in it, then `following`. `again` while the whole history is loaded into a new table beside it, which takes its place once it is full."
+      },
+      "SiteWarehouseFeedSettings": {
+        "type": "object",
+        "required": ["state", "loading", "interval", "tables"],
+        "properties": {
+          "state": {
+            "$ref": "#/components/schemas/SiteWarehouseFeedState"
+          },
+          "loading": {
+            "type": "boolean",
+            "description": "Whether a load is under way or about to start."
+          },
+          "interval": {
+            "$ref": "#/components/schemas/SiteWarehouseFeedInterval"
+          },
+          "tables": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteWarehouseFeedTable"
+            }
+          }
+        },
+        "description": "A Warehouse feed that is turned on (ADR 0417)."
+      },
+      "SiteWarehouseFeedStartOverReason": {
+        "type": "string",
+        "enum": ["stood_still", "database_moved", "by_hand"],
+        "description": "Why a table is loaded anew: it stood still for longer than deletions are remembered, the Instance's own database was moved to another server or restored from a backup, or a Member asked for it."
+      },
+      "SiteWarehouseFeedState": {
+        "type": "string",
+        "enum": ["running", "paused"],
+        "description": "Whether a Warehouse feed loads: `paused` when a Member paused it, and while its Connection is paused."
+      },
+      "SiteWarehouseFeedTable": {
+        "type": "object",
+        "required": [
+          "name",
+          "state",
+          "startOverReason",
+          "rowsSent",
+          "lastLoadedAt",
+          "nextLoadAt",
+          "error",
+          "stoppedAt"
+        ],
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/SiteWarehouseFeedTableName"
+          },
+          "state": {
+            "$ref": "#/components/schemas/SiteWarehouseFeedLoadState"
+          },
+          "startOverReason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SiteWarehouseFeedStartOverReason"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why everything is loaded again; null unless the state is `again`."
+          },
+          "rowsSent": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int64"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How many rows went so far while the whole history is loaded; null for a table that follows."
+          },
+          "lastLoadedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The table has everything written up to this time; null until the first load ends."
+          },
+          "nextLoadAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the load of the interval goes on or the next one starts, or a failed one is tried again; null for a table that stopped. A load a Member asked for does not move it."
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SyncRunErrorCode"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the last load failed; null once one succeeds. It is tried again after a pause that grows with the failures in a row, up to the interval of the feed."
+          },
+          "stoppedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the loads stopped at a failure no other try mends, such as a refused password or a missing right; null while they go on. They go on once the Connection is authorized again."
+          }
+        },
+        "description": "One table of a Warehouse feed. Each is loaded on its own, so one that fails does not stop the others."
+      },
+      "SiteWarehouseFeedTableName": {
+        "type": "string",
+        "enum": [
+          "events",
+          "contacts",
+          "tags",
+          "orders",
+          "order_movements",
+          "broadcasts",
+          "automations"
+        ],
+        "description": "A table of a Warehouse feed, by the name it has in the customer's database."
       },
       "SiteWebhookAttempt": {
         "type": "object",
@@ -69702,7 +70650,7 @@
           "processed": {
             "type": "integer",
             "format": "int64",
-            "description": "Order operations processed."
+            "description": "Order operations processed, or the rows a Warehouse feed sent."
           }
         },
         "description": "What the run has applied up to its last committed page."
@@ -69784,7 +70732,7 @@
             "description": "The last record the run could not take. The run skipped it and went on."
           }
         },
-        "description": "One execution of an Import stream (ADR 0350), kept for 30 days after it finished.",
+        "description": "One execution of an Import stream (ADR 0350), or one load of a table of a Warehouse feed (ADR 0417), kept for 30 days after it finished.",
         "examples": [
           {
             "id": "0192f5a1-7c3e-7000-8000-000000000001",
@@ -69839,8 +70787,8 @@
       },
       "SyncRunKind": {
         "type": "string",
-        "enum": ["import", "reconciliation"],
-        "description": "What started a Sync run: a Member's import, or the schedule's reconciliation."
+        "enum": ["import", "reconciliation", "warehouse_feed"],
+        "description": "What runs: a Member's import, the schedule's reconciliation, or a load of a Warehouse feed."
       },
       "SyncRunSkipReason": {
         "type": "string",
@@ -70549,7 +71497,8 @@
             "type": "string"
           },
           "destination": {
-            "type": "string"
+            "type": "string",
+            "x-contact-address": true
           },
           "integrationId": {
             "type": "integer",
@@ -70679,7 +71628,8 @@
             "format": "int64"
           },
           "destination": {
-            "type": "string"
+            "type": "string",
+            "x-contact-address": true
           },
           "topicId": {
             "type": "integer",
@@ -73093,11 +74043,13 @@
         "properties": {
           "oldPhone": {
             "type": "string",
-            "description": "The number the person had before, in E.164"
+            "description": "The number the person had before, in E.164",
+            "x-contact-address": true
           },
           "newPhone": {
             "type": "string",
-            "description": "The number the person has now, absent when WhatsApp did not tell it"
+            "description": "The number the person has now, absent when WhatsApp did not tell it",
+            "x-contact-address": true
           }
         }
       },

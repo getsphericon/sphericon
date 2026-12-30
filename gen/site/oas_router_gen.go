@@ -130,7 +130,7 @@ var (
 	rn78AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn537AllowedHeaders = map[string]string{
+	rn548AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
 	rn2AllowedHeaders = map[string]string{
@@ -169,7 +169,7 @@ var (
 	rn122AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn540AllowedHeaders = map[string]string{
+	rn551AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn156AllowedHeaders = map[string]string{
@@ -198,6 +198,12 @@ var (
 	}
 	rn160AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
+	}
+	rn512AllowedHeaders = map[string]string{
+		"PUT": "Content-Type",
+	}
+	rn522AllowedHeaders = map[string]string{
+		"POST": "Content-Type",
 	}
 	rn174AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
@@ -232,10 +238,10 @@ var (
 	rn478AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn525AllowedHeaders = map[string]string{
+	rn536AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn542AllowedHeaders = map[string]string{
+	rn553AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn167AllowedHeaders = map[string]string{
@@ -259,7 +265,7 @@ var (
 	rn209AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn545AllowedHeaders = map[string]string{
+	rn556AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn223AllowedHeaders = map[string]string{
@@ -298,7 +304,7 @@ var (
 	rn273AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn547AllowedHeaders = map[string]string{
+	rn558AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn276AllowedHeaders = map[string]string{
@@ -340,7 +346,7 @@ var (
 	rn153AllowedHeaders = map[string]string{
 		"GET": "If-None-Match",
 	}
-	rn549AllowedHeaders = map[string]string{
+	rn560AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn396AllowedHeaders = map[string]string{
@@ -355,7 +361,7 @@ var (
 	rn401AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn550AllowedHeaders = map[string]string{
+	rn561AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn431AllowedHeaders = map[string]string{
@@ -382,7 +388,7 @@ var (
 	rn438AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
-	rn551AllowedHeaders = map[string]string{
+	rn562AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn441AllowedHeaders = map[string]string{
@@ -436,7 +442,7 @@ var (
 	rn493AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
-	rn553AllowedHeaders = map[string]string{
+	rn564AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 	rn498AllowedHeaders = map[string]string{
@@ -445,37 +451,37 @@ var (
 	rn91AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn518AllowedHeaders = map[string]string{
+	rn529AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
-	}
-	rn513AllowedHeaders = map[string]string{
-		"PUT": "Content-Type",
-	}
-	rn516AllowedHeaders = map[string]string{
-		"POST": "Content-Type",
-	}
-	rn519AllowedHeaders = map[string]string{
-		"POST": "Content-Type",
-	}
-	rn521AllowedHeaders = map[string]string{
-		"POST": "Content-Type",
-	}
-	rn523AllowedHeaders = map[string]string{
-		"PUT": "Content-Type",
 	}
 	rn524AllowedHeaders = map[string]string{
-		"POST": "Content-Type",
+		"PUT": "Content-Type",
 	}
 	rn527AllowedHeaders = map[string]string{
+		"POST": "Content-Type",
+	}
+	rn530AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
 	rn532AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
-	rn535AllowedHeaders = map[string]string{
+	rn534AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
-	rn534AllowedHeaders = map[string]string{
+	rn535AllowedHeaders = map[string]string{
+		"POST": "Content-Type",
+	}
+	rn538AllowedHeaders = map[string]string{
+		"POST": "Content-Type",
+	}
+	rn543AllowedHeaders = map[string]string{
+		"POST": "Content-Type",
+	}
+	rn546AllowedHeaders = map[string]string{
+		"PUT": "Content-Type",
+	}
+	rn545AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
 )
@@ -3602,7 +3608,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 						default:
 							s.notAllowed(w, r, notAllowedParams{
 								allowedMethods: "GET,POST",
-								allowedHeaders: rn537AllowedHeaders,
+								allowedHeaders: rn548AllowedHeaders,
 								acceptPost:     "application/json",
 								acceptPatch:    "",
 							})
@@ -5638,7 +5644,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "GET,PUT",
-													allowedHeaders: rn540AllowedHeaders,
+													allowedHeaders: rn551AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -6451,6 +6457,278 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 																}
 
 																return
+															}
+
+														}
+
+													case 'w': // Prefix: "warehouse-feed"
+
+														if l := len("warehouse-feed"); len(elem) >= l && elem[0:l] == "warehouse-feed" {
+															elem = elem[l:]
+														} else {
+															break
+														}
+
+														if len(elem) == 0 {
+															switch r.Method {
+															case "GET":
+																s.handleSiteWarehouseFeedsGetRequest([2]string{
+																	args[0],
+																	args[1],
+																}, elemIsEscaped, w, r)
+															case "PUT":
+																s.handleSiteWarehouseFeedsUpdateRequest([2]string{
+																	args[0],
+																	args[1],
+																}, elemIsEscaped, w, r)
+															default:
+																s.notAllowed(w, r, notAllowedParams{
+																	allowedMethods: "GET,PUT",
+																	allowedHeaders: rn512AllowedHeaders,
+																	acceptPost:     "",
+																	acceptPatch:    "",
+																})
+															}
+
+															return
+														}
+														switch elem[0] {
+														case '/': // Prefix: "/"
+
+															if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+																elem = elem[l:]
+															} else {
+																break
+															}
+
+															if len(elem) == 0 {
+																break
+															}
+															switch elem[0] {
+															case 'l': // Prefix: "load"
+
+																if l := len("load"); len(elem) >= l && elem[0:l] == "load" {
+																	elem = elem[l:]
+																} else {
+																	break
+																}
+
+																if len(elem) == 0 {
+																	// Leaf node.
+																	switch r.Method {
+																	case "POST":
+																		s.handleSiteWarehouseFeedsLoadRequest([2]string{
+																			args[0],
+																			args[1],
+																		}, elemIsEscaped, w, r)
+																	default:
+																		s.notAllowed(w, r, notAllowedParams{
+																			allowedMethods: "POST",
+																			allowedHeaders: nil,
+																			acceptPost:     "",
+																			acceptPatch:    "",
+																		})
+																	}
+
+																	return
+																}
+
+															case 'p': // Prefix: "pause"
+
+																if l := len("pause"); len(elem) >= l && elem[0:l] == "pause" {
+																	elem = elem[l:]
+																} else {
+																	break
+																}
+
+																if len(elem) == 0 {
+																	// Leaf node.
+																	switch r.Method {
+																	case "POST":
+																		s.handleSiteWarehouseFeedsPauseRequest([2]string{
+																			args[0],
+																			args[1],
+																		}, elemIsEscaped, w, r)
+																	default:
+																		s.notAllowed(w, r, notAllowedParams{
+																			allowedMethods: "POST",
+																			allowedHeaders: nil,
+																			acceptPost:     "",
+																			acceptPatch:    "",
+																		})
+																	}
+
+																	return
+																}
+
+															case 'r': // Prefix: "resume"
+
+																if l := len("resume"); len(elem) >= l && elem[0:l] == "resume" {
+																	elem = elem[l:]
+																} else {
+																	break
+																}
+
+																if len(elem) == 0 {
+																	// Leaf node.
+																	switch r.Method {
+																	case "POST":
+																		s.handleSiteWarehouseFeedsResumeRequest([2]string{
+																			args[0],
+																			args[1],
+																		}, elemIsEscaped, w, r)
+																	default:
+																		s.notAllowed(w, r, notAllowedParams{
+																			allowedMethods: "POST",
+																			allowedHeaders: nil,
+																			acceptPost:     "",
+																			acceptPatch:    "",
+																		})
+																	}
+
+																	return
+																}
+
+															case 's': // Prefix: "s"
+
+																if l := len("s"); len(elem) >= l && elem[0:l] == "s" {
+																	elem = elem[l:]
+																} else {
+																	break
+																}
+
+																if len(elem) == 0 {
+																	break
+																}
+																switch elem[0] {
+																case 't': // Prefix: "tart-over"
+
+																	if l := len("tart-over"); len(elem) >= l && elem[0:l] == "tart-over" {
+																		elem = elem[l:]
+																	} else {
+																		break
+																	}
+
+																	if len(elem) == 0 {
+																		// Leaf node.
+																		switch r.Method {
+																		case "POST":
+																			s.handleSiteWarehouseFeedsStartOverRequest([2]string{
+																				args[0],
+																				args[1],
+																			}, elemIsEscaped, w, r)
+																		default:
+																			s.notAllowed(w, r, notAllowedParams{
+																				allowedMethods: "POST",
+																				allowedHeaders: nil,
+																				acceptPost:     "",
+																				acceptPatch:    "",
+																			})
+																		}
+
+																		return
+																	}
+
+																case 'y': // Prefix: "ync-runs"
+
+																	if l := len("ync-runs"); len(elem) >= l && elem[0:l] == "ync-runs" {
+																		elem = elem[l:]
+																	} else {
+																		break
+																	}
+
+																	if len(elem) == 0 {
+																		// Leaf node.
+																		switch r.Method {
+																		case "GET":
+																			s.handleSiteWarehouseFeedsListSyncRunsRequest([2]string{
+																				args[0],
+																				args[1],
+																			}, elemIsEscaped, w, r)
+																		default:
+																			s.notAllowed(w, r, notAllowedParams{
+																				allowedMethods: "GET",
+																				allowedHeaders: nil,
+																				acceptPost:     "",
+																				acceptPatch:    "",
+																			})
+																		}
+
+																		return
+																	}
+
+																}
+
+															case 't': // Prefix: "turn-o"
+
+																if l := len("turn-o"); len(elem) >= l && elem[0:l] == "turn-o" {
+																	elem = elem[l:]
+																} else {
+																	break
+																}
+
+																if len(elem) == 0 {
+																	break
+																}
+																switch elem[0] {
+																case 'f': // Prefix: "ff"
+
+																	if l := len("ff"); len(elem) >= l && elem[0:l] == "ff" {
+																		elem = elem[l:]
+																	} else {
+																		break
+																	}
+
+																	if len(elem) == 0 {
+																		// Leaf node.
+																		switch r.Method {
+																		case "POST":
+																			s.handleSiteWarehouseFeedsTurnOffRequest([2]string{
+																				args[0],
+																				args[1],
+																			}, elemIsEscaped, w, r)
+																		default:
+																			s.notAllowed(w, r, notAllowedParams{
+																				allowedMethods: "POST",
+																				allowedHeaders: nil,
+																				acceptPost:     "",
+																				acceptPatch:    "",
+																			})
+																		}
+
+																		return
+																	}
+
+																case 'n': // Prefix: "n"
+
+																	if l := len("n"); len(elem) >= l && elem[0:l] == "n" {
+																		elem = elem[l:]
+																	} else {
+																		break
+																	}
+
+																	if len(elem) == 0 {
+																		// Leaf node.
+																		switch r.Method {
+																		case "POST":
+																			s.handleSiteWarehouseFeedsTurnOnRequest([2]string{
+																				args[0],
+																				args[1],
+																			}, elemIsEscaped, w, r)
+																		default:
+																			s.notAllowed(w, r, notAllowedParams{
+																				allowedMethods: "POST",
+																				allowedHeaders: rn522AllowedHeaders,
+																				acceptPost:     "application/json",
+																				acceptPatch:    "",
+																			})
+																		}
+
+																		return
+																	}
+
+																}
+
 															}
 
 														}
@@ -7524,7 +7802,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 																default:
 																	s.notAllowed(w, r, notAllowedParams{
 																		allowedMethods: "POST",
-																		allowedHeaders: rn525AllowedHeaders,
+																		allowedHeaders: rn536AllowedHeaders,
 																		acceptPost:     "application/json",
 																		acceptPatch:    "",
 																	})
@@ -7562,7 +7840,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 												default:
 													s.notAllowed(w, r, notAllowedParams{
 														allowedMethods: "GET,PUT",
-														allowedHeaders: rn542AllowedHeaders,
+														allowedHeaders: rn553AllowedHeaders,
 														acceptPost:     "",
 														acceptPatch:    "",
 													})
@@ -8028,7 +8306,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "GET,PUT",
-													allowedHeaders: rn545AllowedHeaders,
+													allowedHeaders: rn556AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -9265,7 +9543,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET,PUT",
-												allowedHeaders: rn547AllowedHeaders,
+												allowedHeaders: rn558AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -10324,7 +10602,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET,PUT",
-												allowedHeaders: rn549AllowedHeaders,
+												allowedHeaders: rn560AllowedHeaders,
 												acceptPost:     "",
 												acceptPatch:    "",
 											})
@@ -10675,7 +10953,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "DELETE,GET,PUT",
-													allowedHeaders: rn550AllowedHeaders,
+													allowedHeaders: rn561AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -11426,7 +11704,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 												default:
 													s.notAllowed(w, r, notAllowedParams{
 														allowedMethods: "GET,PUT",
-														allowedHeaders: rn551AllowedHeaders,
+														allowedHeaders: rn562AllowedHeaders,
 														acceptPost:     "",
 														acceptPatch:    "",
 													})
@@ -12403,7 +12681,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "GET,PUT",
-													allowedHeaders: rn553AllowedHeaders,
+													allowedHeaders: rn564AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -12574,7 +12852,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET,POST",
-												allowedHeaders: rn518AllowedHeaders,
+												allowedHeaders: rn529AllowedHeaders,
 												acceptPost:     "application/json",
 												acceptPatch:    "",
 											})
@@ -12620,7 +12898,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "DELETE,GET,PUT",
-													allowedHeaders: rn513AllowedHeaders,
+													allowedHeaders: rn524AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -12688,7 +12966,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 													default:
 														s.notAllowed(w, r, notAllowedParams{
 															allowedMethods: "POST",
-															allowedHeaders: rn516AllowedHeaders,
+															allowedHeaders: rn527AllowedHeaders,
 															acceptPost:     "application/json",
 															acceptPatch:    "",
 														})
@@ -12744,7 +13022,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 													default:
 														s.notAllowed(w, r, notAllowedParams{
 															allowedMethods: "POST",
-															allowedHeaders: rn519AllowedHeaders,
+															allowedHeaders: rn530AllowedHeaders,
 															acceptPost:     "application/json",
 															acceptPatch:    "",
 														})
@@ -12788,7 +13066,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "POST",
-													allowedHeaders: rn521AllowedHeaders,
+													allowedHeaders: rn532AllowedHeaders,
 													acceptPost:     "application/json",
 													acceptPatch:    "",
 												})
@@ -12829,7 +13107,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 												default:
 													s.notAllowed(w, r, notAllowedParams{
 														allowedMethods: "GET,PUT",
-														allowedHeaders: rn523AllowedHeaders,
+														allowedHeaders: rn534AllowedHeaders,
 														acceptPost:     "",
 														acceptPatch:    "",
 													})
@@ -12857,7 +13135,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 													default:
 														s.notAllowed(w, r, notAllowedParams{
 															allowedMethods: "POST",
-															allowedHeaders: rn524AllowedHeaders,
+															allowedHeaders: rn535AllowedHeaders,
 															acceptPost:     "application/json",
 															acceptPatch:    "",
 														})
@@ -12888,7 +13166,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "POST",
-													allowedHeaders: rn527AllowedHeaders,
+													allowedHeaders: rn538AllowedHeaders,
 													acceptPost:     "application/json",
 													acceptPatch:    "",
 												})
@@ -12920,7 +13198,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										default:
 											s.notAllowed(w, r, notAllowedParams{
 												allowedMethods: "GET,POST",
-												allowedHeaders: rn532AllowedHeaders,
+												allowedHeaders: rn543AllowedHeaders,
 												acceptPost:     "application/json",
 												acceptPatch:    "",
 											})
@@ -12959,7 +13237,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 												default:
 													s.notAllowed(w, r, notAllowedParams{
 														allowedMethods: "PUT",
-														allowedHeaders: rn535AllowedHeaders,
+														allowedHeaders: rn546AllowedHeaders,
 														acceptPost:     "",
 														acceptPatch:    "",
 													})
@@ -13023,7 +13301,7 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											default:
 												s.notAllowed(w, r, notAllowedParams{
 													allowedMethods: "DELETE,PUT",
-													allowedHeaders: rn534AllowedHeaders,
+													allowedHeaders: rn545AllowedHeaders,
 													acceptPost:     "",
 													acceptPatch:    "",
 												})
@@ -18905,6 +19183,258 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 																default:
 																	return
 																}
+															}
+
+														}
+
+													case 'w': // Prefix: "warehouse-feed"
+
+														if l := len("warehouse-feed"); len(elem) >= l && elem[0:l] == "warehouse-feed" {
+															elem = elem[l:]
+														} else {
+															break
+														}
+
+														if len(elem) == 0 {
+															switch method {
+															case "GET":
+																r.name = SiteWarehouseFeedsGetOperation
+																r.summary = ""
+																r.operationID = "SiteWarehouseFeeds_get"
+																r.operationGroup = ""
+																r.pathPattern = "/workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed"
+																r.args = args
+																r.count = 2
+																return r, true
+															case "PUT":
+																r.name = SiteWarehouseFeedsUpdateOperation
+																r.summary = ""
+																r.operationID = "SiteWarehouseFeeds_update"
+																r.operationGroup = ""
+																r.pathPattern = "/workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed"
+																r.args = args
+																r.count = 2
+																return r, true
+															default:
+																return
+															}
+														}
+														switch elem[0] {
+														case '/': // Prefix: "/"
+
+															if l := len("/"); len(elem) >= l && elem[0:l] == "/" {
+																elem = elem[l:]
+															} else {
+																break
+															}
+
+															if len(elem) == 0 {
+																break
+															}
+															switch elem[0] {
+															case 'l': // Prefix: "load"
+
+																if l := len("load"); len(elem) >= l && elem[0:l] == "load" {
+																	elem = elem[l:]
+																} else {
+																	break
+																}
+
+																if len(elem) == 0 {
+																	// Leaf node.
+																	switch method {
+																	case "POST":
+																		r.name = SiteWarehouseFeedsLoadOperation
+																		r.summary = ""
+																		r.operationID = "SiteWarehouseFeeds_load"
+																		r.operationGroup = ""
+																		r.pathPattern = "/workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/load"
+																		r.args = args
+																		r.count = 2
+																		return r, true
+																	default:
+																		return
+																	}
+																}
+
+															case 'p': // Prefix: "pause"
+
+																if l := len("pause"); len(elem) >= l && elem[0:l] == "pause" {
+																	elem = elem[l:]
+																} else {
+																	break
+																}
+
+																if len(elem) == 0 {
+																	// Leaf node.
+																	switch method {
+																	case "POST":
+																		r.name = SiteWarehouseFeedsPauseOperation
+																		r.summary = ""
+																		r.operationID = "SiteWarehouseFeeds_pause"
+																		r.operationGroup = ""
+																		r.pathPattern = "/workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/pause"
+																		r.args = args
+																		r.count = 2
+																		return r, true
+																	default:
+																		return
+																	}
+																}
+
+															case 'r': // Prefix: "resume"
+
+																if l := len("resume"); len(elem) >= l && elem[0:l] == "resume" {
+																	elem = elem[l:]
+																} else {
+																	break
+																}
+
+																if len(elem) == 0 {
+																	// Leaf node.
+																	switch method {
+																	case "POST":
+																		r.name = SiteWarehouseFeedsResumeOperation
+																		r.summary = ""
+																		r.operationID = "SiteWarehouseFeeds_resume"
+																		r.operationGroup = ""
+																		r.pathPattern = "/workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/resume"
+																		r.args = args
+																		r.count = 2
+																		return r, true
+																	default:
+																		return
+																	}
+																}
+
+															case 's': // Prefix: "s"
+
+																if l := len("s"); len(elem) >= l && elem[0:l] == "s" {
+																	elem = elem[l:]
+																} else {
+																	break
+																}
+
+																if len(elem) == 0 {
+																	break
+																}
+																switch elem[0] {
+																case 't': // Prefix: "tart-over"
+
+																	if l := len("tart-over"); len(elem) >= l && elem[0:l] == "tart-over" {
+																		elem = elem[l:]
+																	} else {
+																		break
+																	}
+
+																	if len(elem) == 0 {
+																		// Leaf node.
+																		switch method {
+																		case "POST":
+																			r.name = SiteWarehouseFeedsStartOverOperation
+																			r.summary = ""
+																			r.operationID = "SiteWarehouseFeeds_startOver"
+																			r.operationGroup = ""
+																			r.pathPattern = "/workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/start-over"
+																			r.args = args
+																			r.count = 2
+																			return r, true
+																		default:
+																			return
+																		}
+																	}
+
+																case 'y': // Prefix: "ync-runs"
+
+																	if l := len("ync-runs"); len(elem) >= l && elem[0:l] == "ync-runs" {
+																		elem = elem[l:]
+																	} else {
+																		break
+																	}
+
+																	if len(elem) == 0 {
+																		// Leaf node.
+																		switch method {
+																		case "GET":
+																			r.name = SiteWarehouseFeedsListSyncRunsOperation
+																			r.summary = ""
+																			r.operationID = "SiteWarehouseFeeds_listSyncRuns"
+																			r.operationGroup = ""
+																			r.pathPattern = "/workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/sync-runs"
+																			r.args = args
+																			r.count = 2
+																			return r, true
+																		default:
+																			return
+																		}
+																	}
+
+																}
+
+															case 't': // Prefix: "turn-o"
+
+																if l := len("turn-o"); len(elem) >= l && elem[0:l] == "turn-o" {
+																	elem = elem[l:]
+																} else {
+																	break
+																}
+
+																if len(elem) == 0 {
+																	break
+																}
+																switch elem[0] {
+																case 'f': // Prefix: "ff"
+
+																	if l := len("ff"); len(elem) >= l && elem[0:l] == "ff" {
+																		elem = elem[l:]
+																	} else {
+																		break
+																	}
+
+																	if len(elem) == 0 {
+																		// Leaf node.
+																		switch method {
+																		case "POST":
+																			r.name = SiteWarehouseFeedsTurnOffOperation
+																			r.summary = ""
+																			r.operationID = "SiteWarehouseFeeds_turnOff"
+																			r.operationGroup = ""
+																			r.pathPattern = "/workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/turn-off"
+																			r.args = args
+																			r.count = 2
+																			return r, true
+																		default:
+																			return
+																		}
+																	}
+
+																case 'n': // Prefix: "n"
+
+																	if l := len("n"); len(elem) >= l && elem[0:l] == "n" {
+																		elem = elem[l:]
+																	} else {
+																		break
+																	}
+
+																	if len(elem) == 0 {
+																		// Leaf node.
+																		switch method {
+																		case "POST":
+																			r.name = SiteWarehouseFeedsTurnOnOperation
+																			r.summary = ""
+																			r.operationID = "SiteWarehouseFeeds_turnOn"
+																			r.operationGroup = ""
+																			r.pathPattern = "/workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/turn-on"
+																			r.args = args
+																			r.count = 2
+																			return r, true
+																		default:
+																			return
+																		}
+																	}
+
+																}
+
 															}
 
 														}

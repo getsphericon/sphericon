@@ -11,6 +11,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
+	"github.com/getsphericon/sphericon/internal/domain/insights/warehousefeeds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/datasourcehealth"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
@@ -21,10 +22,11 @@ type UseCase struct {
 	catalog     *providercatalog.Module
 	inputs      *eventsources.Module
 	connections *connections.Module
+	feeds       *warehousefeeds.Module
 }
 
-func New(catalog *providercatalog.Module, inputs *eventsources.Module, accounts *connections.Module) *UseCase {
-	return &UseCase{catalog: catalog, inputs: inputs, connections: accounts}
+func New(catalog *providercatalog.Module, inputs *eventsources.Module, accounts *connections.Module, feeds *warehousefeeds.Module) *UseCase {
+	return &UseCase{catalog: catalog, inputs: inputs, connections: accounts, feeds: feeds}
 }
 
 type Summary struct {
@@ -71,7 +73,12 @@ func (u *UseCase) List(ctx context.Context, s *ent.Scoped) ([]Summary, error) {
 	if err != nil {
 		return nil, err
 	}
+	loads, err := u.feeds.LastLoads(ctx, s)
+	if err != nil {
+		return nil, err
+	}
 	for _, connection := range activity {
+		connection.LastActivityAt = datasourcehealth.LastActivity(connection.LastActivityAt, loads[connection.ConnectionID])
 		summary := grouped[connection.ProviderID]
 		summary.ProviderID = connection.ProviderID
 		summary.ConnectionActivity = append(summary.ConnectionActivity, connection)

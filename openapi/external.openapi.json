@@ -7843,6 +7843,1328 @@
         "x-required-scopes": ["integrations:write"]
       }
     },
+    "/connections/{connectionId}/warehouse-feed": {
+      "get": {
+        "operationId": "WarehouseFeeds_get",
+        "summary": "Read a Warehouse feed",
+        "description": "Read the state of the Connection's Warehouse feed.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarehouseFeed"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The answer of a request over the token's rate limit (ADR 0025, ADR 0344): `429`, the wait in\n`Retry-After` and the limits in `RateLimit` and `RateLimit-Policy`. Declared on every operation\nthat declares the rate-limit headers, by `@derivedErrors`, never by hand.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again. The middleware that answers the `429` writes it, so it is optional here, as on the `Problem`",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits: `\"default\";a=0;w=41`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit: `\"default\";q=100;w=60`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Connections"],
+        "x-required-scopes": ["integrations:read"]
+      },
+      "patch": {
+        "operationId": "WarehouseFeeds_update",
+        "summary": "Update a Warehouse feed",
+        "description": "Change how often the tables are loaded.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarehouseFeed"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The answer of a request over the token's rate limit (ADR 0025, ADR 0344): `429`, the wait in\n`Retry-After` and the limits in `RateLimit` and `RateLimit-Policy`. Declared on every operation\nthat declares the rate-limit headers, by `@derivedErrors`, never by hand.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again. The middleware that answers the `429` writes it, so it is optional here, as on the `Problem`",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits: `\"default\";a=0;w=41`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit: `\"default\";q=100;w=60`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Connections"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/merge-patch+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateWarehouseFeedInput"
+              }
+            }
+          }
+        },
+        "x-effect": "change",
+        "x-required-scopes": ["integrations:write"]
+      }
+    },
+    "/connections/{connectionId}/warehouse-feed/load": {
+      "post": {
+        "operationId": "WarehouseFeeds_load",
+        "summary": "Load a Warehouse feed now",
+        "description": "Load what changed now, beside the interval, which stays as it is. A load under way is followed by another. Refused with `409` while the feed or its Connection is paused.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyHeader"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarehouseFeed"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The answer of a request over the token's rate limit (ADR 0025, ADR 0344): `429`, the wait in\n`Retry-After` and the limits in `RateLimit` and `RateLimit-Policy`. Declared on every operation\nthat declares the rate-limit headers, by `@derivedErrors`, never by hand.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again. The middleware that answers the `429` writes it, so it is optional here, as on the `Problem`",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits: `\"default\";a=0;w=41`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit: `\"default\";q=100;w=60`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Connections"],
+        "x-effect": "change",
+        "x-required-scopes": ["integrations:write"]
+      }
+    },
+    "/connections/{connectionId}/warehouse-feed/pause": {
+      "post": {
+        "operationId": "WarehouseFeeds_pause",
+        "summary": "Pause a Warehouse feed",
+        "description": "Load nothing until resumed. The call under way is carried out, and the position is kept. Pausing a paused feed changes nothing.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyHeader"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarehouseFeed"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The answer of a request over the token's rate limit (ADR 0025, ADR 0344): `429`, the wait in\n`Retry-After` and the limits in `RateLimit` and `RateLimit-Policy`. Declared on every operation\nthat declares the rate-limit headers, by `@derivedErrors`, never by hand.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again. The middleware that answers the `429` writes it, so it is optional here, as on the `Problem`",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits: `\"default\";a=0;w=41`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit: `\"default\";q=100;w=60`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Connections"],
+        "x-effect": "change",
+        "x-required-scopes": ["integrations:write"]
+      }
+    },
+    "/connections/{connectionId}/warehouse-feed/resume": {
+      "post": {
+        "operationId": "WarehouseFeeds_resume",
+        "summary": "Resume a Warehouse feed",
+        "description": "Go on from where the paused feed was, with nothing left out. Resuming one that runs changes nothing. Refused with `409` while its Connection is paused.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyHeader"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarehouseFeed"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The answer of a request over the token's rate limit (ADR 0025, ADR 0344): `429`, the wait in\n`Retry-After` and the limits in `RateLimit` and `RateLimit-Policy`. Declared on every operation\nthat declares the rate-limit headers, by `@derivedErrors`, never by hand.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again. The middleware that answers the `429` writes it, so it is optional here, as on the `Problem`",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits: `\"default\";a=0;w=41`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit: `\"default\";q=100;w=60`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Connections"],
+        "x-effect": "change",
+        "x-required-scopes": ["integrations:write"]
+      }
+    },
+    "/connections/{connectionId}/warehouse-feed/start-over": {
+      "post": {
+        "operationId": "WarehouseFeeds_startOver",
+        "summary": "Start a Warehouse feed over",
+        "description": "Load every table again from the start, each into a new table beside the present one, which stays readable until the new one is full and takes its place. The database needs room for both. Refused with `409` while the feed or its Connection is paused.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyHeader"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarehouseFeed"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The answer of a request over the token's rate limit (ADR 0025, ADR 0344): `429`, the wait in\n`Retry-After` and the limits in `RateLimit` and `RateLimit-Policy`. Declared on every operation\nthat declares the rate-limit headers, by `@derivedErrors`, never by hand.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again. The middleware that answers the `429` writes it, so it is optional here, as on the `Problem`",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits: `\"default\";a=0;w=41`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit: `\"default\";q=100;w=60`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Connections"],
+        "x-effect": "change",
+        "x-required-scopes": ["integrations:write"]
+      }
+    },
+    "/connections/{connectionId}/warehouse-feed/sync-runs": {
+      "get": {
+        "operationId": "WarehouseFeeds_listSyncRuns",
+        "summary": "List a Warehouse feed's Sync runs",
+        "description": "List the loads of one table, newest first. A run is removed 30 days after it finished.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey"
+          },
+          {
+            "name": "table",
+            "in": "query",
+            "required": true,
+            "description": "The table that was loaded.",
+            "schema": {
+              "$ref": "#/components/schemas/WarehouseFeedTableName"
+            },
+            "explode": false
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "From 1; a page past the last one is empty",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "default": 1
+            },
+            "explode": false
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "description": "Most items on the page",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            },
+            "explode": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncRunPage"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The answer of a request over the token's rate limit (ADR 0025, ADR 0344): `429`, the wait in\n`Retry-After` and the limits in `RateLimit` and `RateLimit-Policy`. Declared on every operation\nthat declares the rate-limit headers, by `@derivedErrors`, never by hand.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again. The middleware that answers the `429` writes it, so it is optional here, as on the `Problem`",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits: `\"default\";a=0;w=41`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit: `\"default\";q=100;w=60`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Connections"],
+        "x-required-scopes": ["integrations:write"]
+      }
+    },
+    "/connections/{connectionId}/warehouse-feed/turn-off": {
+      "post": {
+        "operationId": "WarehouseFeeds_turnOff",
+        "summary": "Turn off a Warehouse feed",
+        "description": "End the feed. Its tables stay in the customer's database as they are, and no Erasure reaches them any more.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyHeader"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarehouseFeed"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The answer of a request over the token's rate limit (ADR 0025, ADR 0344): `429`, the wait in\n`Retry-After` and the limits in `RateLimit` and `RateLimit-Policy`. Declared on every operation\nthat declares the rate-limit headers, by `@derivedErrors`, never by hand.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again. The middleware that answers the `429` writes it, so it is optional here, as on the `Problem`",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits: `\"default\";a=0;w=41`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit: `\"default\";q=100;w=60`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Connections"],
+        "x-effect": "change",
+        "x-required-scopes": ["integrations:write"]
+      }
+    },
+    "/connections/{connectionId}/warehouse-feed/turn-on": {
+      "post": {
+        "operationId": "WarehouseFeeds_turnOn",
+        "summary": "Turn on a Warehouse feed",
+        "description": "Turn the Warehouse feed on and answer at once; poll the feed for its progress. The whole history goes first. The database is checked before: one that holds a table of the same name the feed did not make is refused with `409` and left as it is. A feed that was turned off loads everything once more into its own tables, without what was deleted here meanwhile. After about a month that is no longer known, and it starts over in new ones, which needs room for a second copy.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyHeader"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarehouseFeed"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The answer of a request over the token's rate limit (ADR 0025, ADR 0344): `429`, the wait in\n`Retry-After` and the limits in `RateLimit` and `RateLimit-Policy`. Declared on every operation\nthat declares the rate-limit headers, by `@derivedErrors`, never by hand.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again. The middleware that answers the `429` writes it, so it is optional here, as on the `Problem`",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits: `\"default\";a=0;w=41`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit: `\"default\";q=100;w=60`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Connections"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TurnOnWarehouseFeedInput"
+              }
+            }
+          }
+        },
+        "x-effect": "change",
+        "x-required-scopes": ["integrations:write"]
+      }
+    },
     "/contacts": {
       "get": {
         "operationId": "Contacts_list",
@@ -42471,6 +43793,7 @@
           "broadcastFailed",
           "webhookDisabled",
           "webhookDeliveriesLate",
+          "warehouseFeedFailing",
           "sendingDomainNotBulkReady",
           "integrationNoInboundAdapter",
           "integrationSilentIngestHook",
@@ -42842,6 +44165,7 @@
           "broadcastFailed",
           "webhookDisabled",
           "webhookDeliveriesLate",
+          "warehouseFeedFailing",
           "sendingDomainNotBulkReady",
           "integrationNoInboundAdapter",
           "integrationSilentIngestHook",
@@ -42956,6 +44280,12 @@
           "ad_audience.take_version",
           "ad_audience.turn_off",
           "ad_audience.leave",
+          "warehouse_feed.enable",
+          "warehouse_feed.pause",
+          "warehouse_feed.resume",
+          "warehouse_feed.update",
+          "warehouse_feed.turn_off",
+          "warehouse_feed.start_over",
           "api_token.bootstrap",
           "connection.configure",
           "connection.setup_failed",
@@ -49400,6 +50730,26 @@
         },
         "description": "A Contact's consent on one Channel it has, or had, a Destination on"
       },
+      "ChannelDeliveryEventProperties": {
+        "type": "object",
+        "required": ["channel"],
+        "properties": {
+          "channel": {
+            "$ref": "#/components/schemas/MessageDeliveryChannel"
+          },
+          "destination": {
+            "type": "string",
+            "x-contact-address": true
+          },
+          "integrationId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "errorCode": {
+            "type": "string"
+          }
+        }
+      },
       "ChannelSentEventProperties": {
         "type": "object",
         "required": ["destination"],
@@ -49417,7 +50767,8 @@
             "format": "int64"
           },
           "destination": {
-            "type": "string"
+            "type": "string",
+            "x-contact-address": true
           },
           "integrationId": {
             "type": "integer",
@@ -49882,6 +51233,13 @@
           "hookState": {
             "$ref": "#/components/schemas/ConnectionHookState",
             "description": "Present for delivery callbacks only."
+          },
+          "foreignTables": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WarehouseFeedTableName"
+            },
+            "description": "The tables of a Warehouse feed whose names are taken in the database by tables the feed did not make: it needs a database of its own. Present for a Warehouse feed only."
           }
         }
       },
@@ -55721,6 +57079,58 @@
         },
         "description": "How many sends wait now for one cause"
       },
+      "DeliveryNoticeEventProperties": {
+        "type": "object",
+        "properties": {
+          "broadcastId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "automationId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "outboundMessageId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "automationVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "automationStepId": {
+            "type": "string"
+          },
+          "enrollmentId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "bounceKind": {
+            "$ref": "#/components/schemas/BounceKind"
+          },
+          "statusCode": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "sendingDomain": {
+            "type": "string"
+          },
+          "providerMessageId": {
+            "type": "string"
+          },
+          "surface": {
+            "type": "string"
+          },
+          "sendingSource": {
+            "type": "string"
+          },
+          "captured": {
+            "type": "boolean"
+          }
+        }
+      },
       "DestinationConfirmation": {
         "type": "object",
         "required": ["provenance", "wording", "source", "brand", "confirmedAt", "captured"],
@@ -57099,9 +58509,6 @@
           "sendingDomain": {
             "type": "string"
           },
-          "reason": {
-            "type": "string"
-          },
           "providerMessageId": {
             "type": "string"
           },
@@ -57113,6 +58520,11 @@
           },
           "captured": {
             "type": "boolean"
+          },
+          "reason": {
+            "type": "string",
+            "description": "What the provider or the receiving server answered, in its own words",
+            "x-contact-address": true
           }
         }
       },
@@ -62797,7 +64209,8 @@
             "type": "string"
           },
           "destination": {
-            "type": "string"
+            "type": "string",
+            "x-contact-address": true
           },
           "integrationId": {
             "type": "integer",
@@ -63328,9 +64741,6 @@
           "sendingDomain": {
             "type": "string"
           },
-          "reason": {
-            "type": "string"
-          },
           "providerMessageId": {
             "type": "string"
           },
@@ -63343,11 +64753,17 @@
           "captured": {
             "type": "boolean"
           },
+          "reason": {
+            "type": "string",
+            "description": "What the provider or the receiving server answered, in its own words",
+            "x-contact-address": true
+          },
           "channel": {
             "$ref": "#/components/schemas/MessageDeliveryChannel"
           },
           "destination": {
-            "type": "string"
+            "type": "string",
+            "x-contact-address": true
           },
           "integrationId": {
             "type": "integer",
@@ -63761,7 +65177,8 @@
             "$ref": "#/components/schemas/ChannelStateChannel"
           },
           "destination": {
-            "type": "string"
+            "type": "string",
+            "x-contact-address": true
           },
           "integrationId": {
             "type": "integer",
@@ -64050,7 +65467,8 @@
             "format": "int64"
           },
           "destination": {
-            "type": "string"
+            "type": "string",
+            "x-contact-address": true
           },
           "integrationId": {
             "type": "integer",
@@ -65060,6 +66478,77 @@
         },
         "description": "One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`."
       },
+      "MessageUndeliveredEventProperties": {
+        "type": "object",
+        "required": ["channel"],
+        "properties": {
+          "broadcastId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "automationId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "outboundMessageId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "automationVersion": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "automationStepId": {
+            "type": "string"
+          },
+          "enrollmentId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "bounceKind": {
+            "$ref": "#/components/schemas/BounceKind"
+          },
+          "statusCode": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "sendingDomain": {
+            "type": "string"
+          },
+          "providerMessageId": {
+            "type": "string"
+          },
+          "surface": {
+            "type": "string"
+          },
+          "sendingSource": {
+            "type": "string"
+          },
+          "captured": {
+            "type": "boolean"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/MessageDeliveryChannel"
+          },
+          "destination": {
+            "type": "string",
+            "x-contact-address": true
+          },
+          "integrationId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "errorCode": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string",
+            "description": "What the provider's code says of the refusal, as one of a few words of ours"
+          }
+        }
+      },
       "MessageUndeliveredHistoryEvent": {
         "type": "object",
         "required": ["action", "channel", "properties"],
@@ -65073,7 +66562,7 @@
             "enum": ["sms", "whatsapp"]
           },
           "properties": {
-            "$ref": "#/components/schemas/MessageDeliveryEventProperties"
+            "$ref": "#/components/schemas/MessageUndeliveredEventProperties"
           },
           "redacted": {
             "type": "boolean",
@@ -67909,7 +69398,8 @@
           "hookSetup",
           "telegramBot",
           "emailSend",
-          "whatsappSend"
+          "whatsappSend",
+          "warehouseFeed"
         ],
         "description": "A capability an installed adapter offers."
       },
@@ -73254,7 +74744,7 @@
           "processed": {
             "type": "integer",
             "format": "int64",
-            "description": "Order operations processed."
+            "description": "Order operations processed, or the rows a Warehouse feed sent."
           }
         },
         "description": "What the run has applied up to its last committed page."
@@ -73612,8 +75102,8 @@
       },
       "SyncRunKind": {
         "type": "string",
-        "enum": ["import", "reconciliation"],
-        "description": "What started a Sync run: a Member's import, or the schedule's reconciliation."
+        "enum": ["import", "reconciliation", "warehouse_feed"],
+        "description": "What runs: a Member's import, the schedule's reconciliation, or a load of a Warehouse feed."
       },
       "SyncRunPage": {
         "type": "object",
@@ -74819,7 +76309,8 @@
             "type": "string"
           },
           "destination": {
-            "type": "string"
+            "type": "string",
+            "x-contact-address": true
           },
           "integrationId": {
             "type": "integer",
@@ -75171,7 +76662,8 @@
             "format": "int64"
           },
           "destination": {
-            "type": "string"
+            "type": "string",
+            "x-contact-address": true
           },
           "topicId": {
             "type": "integer",
@@ -76507,6 +77999,21 @@
         "description": "The Event that fired a Rule, whose properties a property test reads",
         "additionalProperties": false
       },
+      "TurnOnWarehouseFeedInput": {
+        "type": "object",
+        "required": ["interval"],
+        "properties": {
+          "interval": {
+            "$ref": "#/components/schemas/WarehouseFeedInterval"
+          }
+        },
+        "examples": [
+          {
+            "interval": "3h"
+          }
+        ],
+        "additionalProperties": false
+      },
       "UnsubscribePage": {
         "type": "object",
         "required": ["items", "totalItems", "totalPages"],
@@ -77402,6 +78909,21 @@
         "examples": [
           {
             "name": "Offers and promotions"
+          }
+        ],
+        "additionalProperties": false
+      },
+      "UpdateWarehouseFeedInput": {
+        "type": "object",
+        "required": ["interval"],
+        "properties": {
+          "interval": {
+            "$ref": "#/components/schemas/WarehouseFeedInterval"
+          }
+        },
+        "examples": [
+          {
+            "interval": "30m"
           }
         ],
         "additionalProperties": false
@@ -78428,6 +79950,205 @@
         "type": "string",
         "enum": ["past", "no_date", "beyond_bound"],
         "description": "Why a Wait until went on at once: its moment has passed (`past`), the Contact holds no date in the\nfield (`no_date`), or the moment lies more than 366 days ahead (`beyond_bound`)."
+      },
+      "WarehouseFeed": {
+        "type": "object",
+        "required": ["feed"],
+        "properties": {
+          "feed": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WarehouseFeedSettings"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null while the feed is not turned on."
+          }
+        },
+        "description": "The Warehouse feed of a Connection: the Workspace's data kept up to date in the customer's own database.",
+        "examples": [
+          {
+            "feed": {
+              "state": "running",
+              "loading": false,
+              "interval": "3h",
+              "tables": [
+                {
+                  "name": "events",
+                  "state": "following",
+                  "startOverReason": null,
+                  "lastLoadedAt": "2026-01-02T09:00:00Z",
+                  "nextLoadAt": "2026-01-02T12:00:00Z",
+                  "error": null,
+                  "stoppedAt": null
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "WarehouseFeedInterval": {
+        "type": "string",
+        "enum": ["30m", "1h", "3h", "6h", "12h", "24h"],
+        "description": "How often a Warehouse feed loads its tables."
+      },
+      "WarehouseFeedLoadState": {
+        "type": "string",
+        "enum": ["first", "following", "again"],
+        "description": "How far a table has come: `first` until the whole history is in it, then `following`. `again` while everything is loaded into a new table that then takes the place of this one: until then this one stays as it was."
+      },
+      "WarehouseFeedSettings": {
+        "type": "object",
+        "required": ["state", "loading", "interval", "tables"],
+        "properties": {
+          "state": {
+            "$ref": "#/components/schemas/WarehouseFeedState"
+          },
+          "loading": {
+            "type": "boolean",
+            "description": "Whether a load is under way or about to start."
+          },
+          "interval": {
+            "$ref": "#/components/schemas/WarehouseFeedInterval"
+          },
+          "tables": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WarehouseFeedTable"
+            }
+          }
+        },
+        "description": "A Warehouse feed that is turned on (ADR 0417).",
+        "examples": [
+          {
+            "state": "running",
+            "loading": false,
+            "interval": "3h",
+            "tables": [
+              {
+                "name": "events",
+                "state": "following",
+                "startOverReason": null,
+                "lastLoadedAt": "2026-01-02T09:00:00Z",
+                "nextLoadAt": "2026-01-02T12:00:00Z",
+                "error": null,
+                "stoppedAt": null
+              }
+            ]
+          }
+        ]
+      },
+      "WarehouseFeedStartOverReason": {
+        "type": "string",
+        "enum": ["stood_still", "database_moved", "by_hand"],
+        "description": "Why a table is loaded anew: it stood still for longer than deletions are remembered, the Instance's own database was moved to another server or restored from a backup, or somebody asked for it."
+      },
+      "WarehouseFeedState": {
+        "type": "string",
+        "enum": ["running", "paused"],
+        "description": "Whether a Warehouse feed loads: `paused` when a Member paused it, and while its Connection is paused."
+      },
+      "WarehouseFeedTable": {
+        "type": "object",
+        "required": [
+          "name",
+          "state",
+          "startOverReason",
+          "lastLoadedAt",
+          "nextLoadAt",
+          "error",
+          "stoppedAt"
+        ],
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/WarehouseFeedTableName"
+          },
+          "state": {
+            "$ref": "#/components/schemas/WarehouseFeedLoadState"
+          },
+          "startOverReason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WarehouseFeedStartOverReason"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why everything is loaded again; null unless the state is `again`."
+          },
+          "lastLoadedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The table has everything written up to this time; null until the first load ends."
+          },
+          "nextLoadAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the load of the interval goes on or the next one starts, or a failed one is tried again; null for a table that stopped. A load asked for does not move it."
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SyncRunErrorCode"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the last load failed; null once one succeeds. It is tried again after a pause that grows with the failures in a row, up to the interval of the feed."
+          },
+          "stoppedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the loads stopped at a failure no other try mends, such as a refused password or a missing right; null while they go on. They go on once the Connection is authorized again."
+          }
+        },
+        "description": "One table of a Warehouse feed. Each is loaded on its own, so one that fails does not stop the others.",
+        "examples": [
+          {
+            "name": "events",
+            "state": "following",
+            "startOverReason": null,
+            "lastLoadedAt": "2026-01-02T09:00:00Z",
+            "nextLoadAt": "2026-01-02T12:00:00Z",
+            "error": null,
+            "stoppedAt": null
+          }
+        ]
+      },
+      "WarehouseFeedTableName": {
+        "type": "string",
+        "enum": [
+          "events",
+          "contacts",
+          "tags",
+          "orders",
+          "order_movements",
+          "broadcasts",
+          "automations"
+        ],
+        "description": "A table of a Warehouse feed, by the name it has in the customer's database."
       },
       "WebhookAttemptOrigin": {
         "type": "string",
@@ -80296,11 +82017,13 @@
         "properties": {
           "oldPhone": {
             "type": "string",
-            "description": "The number the person had before, in E.164"
+            "description": "The number the person had before, in E.164",
+            "x-contact-address": true
           },
           "newPhone": {
             "type": "string",
-            "description": "The number the person has now, absent when WhatsApp did not tell it"
+            "description": "The number the person has now, absent when WhatsApp did not tell it",
+            "x-contact-address": true
           }
         }
       },

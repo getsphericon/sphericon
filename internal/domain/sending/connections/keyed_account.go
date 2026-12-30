@@ -221,8 +221,13 @@ func (m *Module) inspectKeyed(ctx context.Context, s *ent.Scoped, account Opened
 	if err != nil {
 		return OpenedAccount{}, providercatalog.Inspection{}, err
 	}
+	feed, err := m.checkedFeed(ctx, s, account.ID, account.Setup.AccountCapabilities)
+	if err != nil {
+		return OpenedAccount{}, providercatalog.Inspection{}, err
+	}
 	binding, inspection, err := m.inspectAccount(ctx, s, AccountBinding{
 		ProviderID: account.Provider, Version: account.Version, AccountID: account.AccountID, OAuth: account.oauth, keyed: &account,
+		warehouseFeed: feed,
 	})
 	account.oauth = binding.OAuth
 	return account, inspection, err

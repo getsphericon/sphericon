@@ -312,6 +312,10 @@ type Unscoped struct {
 	UserTombstone *UserTombstoneClient
 	// Visitor is the client for interacting with the Visitor builders.
 	Visitor *VisitorClient
+	// WarehouseFeed is the client for interacting with the WarehouseFeed builders.
+	WarehouseFeed *WarehouseFeedClient
+	// WarehouseFeedTable is the client for interacting with the WarehouseFeedTable builders.
+	WarehouseFeedTable *WarehouseFeedTableClient
 	// WebhookAttempt is the client for interacting with the WebhookAttempt builders.
 	WebhookAttempt *WebhookAttemptClient
 	// WebhookDelivery is the client for interacting with the WebhookDelivery builders.
@@ -485,6 +489,8 @@ func NewUnscoped(c *Client) *Unscoped {
 		UserIdentity:                  c.UserIdentity,
 		UserTombstone:                 c.UserTombstone,
 		Visitor:                       c.Visitor,
+		WarehouseFeed:                 c.WarehouseFeed,
+		WarehouseFeedTable:            c.WarehouseFeedTable,
 		WebhookAttempt:                c.WebhookAttempt,
 		WebhookDelivery:               c.WebhookDelivery,
 		WebhookEndpoint:               c.WebhookEndpoint,

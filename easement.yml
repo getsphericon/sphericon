@@ -164,6 +164,7 @@ forbid_symbol:
       - internal/domain/orchestration/webhookendpoints/*.go
       - internal/domain/orchestration/workspaceresults/recount.go # the sweep queues again the unfinished runs of every Workspace (ADR 0404)
       - internal/domain/instance/instancestates/*.go
+      - internal/domain/insights/warehousefeeds/due.go # the tables the sweep queues a load for, across Workspaces (ADR 0417)
       - internal/domain/insights/analyticsstore/*.go # the removals the Analytics store's loader reads, and the hook that records a hard delete, span every Workspace (ADR 0347)
       - internal/usecase/userdeletion/*.go
       - internal/usecase/contacterasure/*.go

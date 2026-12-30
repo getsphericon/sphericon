@@ -1,15 +1,18 @@
 package db
 
 import (
+	"bytes"
 	"context"
 	"database/sql"
 	"database/sql/driver"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"time"
 
 	"github.com/XSAM/otelsql"
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/jackc/pgx/v5/stdlib"
 	"go.opentelemetry.io/otel/attribute"
@@ -47,7 +50,26 @@ func openTracedSQLDB(url string) (*sql.DB, error) {
 		return nil, err
 	}
 	cfg.Tracer = newQueryTracer()
-	return sql.OpenDB(connector{stdlib.GetConnector(*cfg)}), nil
+	return sql.OpenDB(connector{stdlib.GetConnector(*cfg, stdlib.OptionAfterConnect(keepJSONNumbers))}), nil
+}
+
+// keepJSONNumbers has a connection read JSON numbers as they are written. pgx does not send an array
+// given as text as that text: database/sql hands river's job args to it as one (riverdatabasesql's
+// InsertMany), and pgx decodes the text and encodes it again, which through float64 rounds an id above
+// 2^53 or an amount of many digits.
+func keepJSONNumbers(_ context.Context, c *pgx.Conn) error {
+	codec := &pgtype.JSONBCodec{Marshal: json.Marshal, Unmarshal: UnmarshalNumbers}
+	jsonb := &pgtype.Type{Name: "jsonb", OID: pgtype.JSONBOID, Codec: codec}
+	c.TypeMap().RegisterType(jsonb)
+	c.TypeMap().RegisterType(&pgtype.Type{Name: "_jsonb", OID: pgtype.JSONBArrayOID, Codec: &pgtype.ArrayCodec{ElementType: jsonb}})
+	return nil
+}
+
+// UnmarshalNumbers is json.Unmarshal with each number of an untyped value kept as a json.Number.
+func UnmarshalNumbers(data []byte, v any) error {
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.UseNumber()
+	return decoder.Decode(v)
 }
 
 // connector is pgx's connector, whose connections tell the pool when they are closed (conn).

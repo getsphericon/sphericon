@@ -31,6 +31,24 @@ enum AuditAction {
   /** An Ad audience was removed and its list left at the platform. */
   adAudienceLeave: "ad_audience.leave",
 
+  /** A Warehouse feed was turned on in a Connection's database (ADR 0417). */
+  warehouseFeedEnable: "warehouse_feed.enable",
+
+  /** A Warehouse feed was paused. */
+  warehouseFeedPause: "warehouse_feed.pause",
+
+  /** A paused Warehouse feed was resumed. */
+  warehouseFeedResume: "warehouse_feed.resume",
+
+  /** The interval of a Warehouse feed was changed. */
+  warehouseFeedUpdate: "warehouse_feed.update",
+
+  /** A Warehouse feed was turned off; its tables stay in the customer's database. */
+  warehouseFeedTurnOff: "warehouse_feed.turn_off",
+
+  /** A Member had a Warehouse feed load everything again (ADR 0417). */
+  warehouseFeedStartOver: "warehouse_feed.start_over",
+
   /** Created the first API token with the bootstrap token */
   apiTokenBootstrap: "api_token.bootstrap",
 

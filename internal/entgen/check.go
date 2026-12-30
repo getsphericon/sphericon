@@ -20,6 +20,9 @@ const (
 	// RuleMarkerWithoutMixin: a kind's marker comes with its mixin, which brings the column the
 	// generated code reads.
 	RuleMarkerWithoutMixin Rule = "marker-without-mixin"
+	// RuleFeedReadWithoutStamp: a table a Warehouse feed reads (schema.FeedRead) has the write
+	// stamp the feed finds its changes by (ADR 0417).
+	RuleFeedReadWithoutStamp Rule = "feed-read-without-stamp"
 	// RuleArchivedAndDiscarded: an entity is archived or discarded, never both (ADR 0100).
 	RuleArchivedAndDiscarded Rule = "archived-and-discarded"
 	// RuleVersionedKind: a Versioned definition is Workspace-owned and archivable or discardable.
@@ -113,6 +116,11 @@ func (c *checker) check(n *gen.Type) {
 	e := c.s.entities[n]
 	k := e.kind
 	c.checkMarkers(n, k)
+	if marked(n, schema.FeedRead{}) && !k.Streamed {
+		c.add(Problem{Entity: n.Name, Rule: RuleFeedReadWithoutStamp,
+			Message: "a table a Warehouse feed reads carries the write stamp the feed finds its changes by (ADR 0417): " +
+				"add WrittenXIDMixin"})
+	}
 	if k.Archivable && k.Discardable {
 		c.add(Problem{Entity: n.Name, Rule: RuleArchivedAndDiscarded,
 			Message: "an entity is archived or discarded, never both (ADR 0100): drop ArchiveMixin or DiscardMixin"})

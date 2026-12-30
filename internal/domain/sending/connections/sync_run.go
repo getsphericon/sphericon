@@ -18,7 +18,8 @@ import (
 )
 
 // A Sync run is one execution of an Import stream (ADR 0350). Every write of one is under the
-// Workspace lock, in the transaction that writes what of the stream it records.
+// Workspace lock, in the transaction that writes what of the stream it records. The runs of a Warehouse
+// feed are in feed_run.go.
 //
 // An import's run lasts from a start to the import's end: its jobs, pauses and retries are the run,
 // and a resume of a failed import goes on in it. A reconciliation's run lasts until its window is
@@ -46,9 +47,9 @@ type SyncRunError struct {
 	Action syncrun.Action
 }
 
-// syncErrorCode names a failed read by the app's own closed set. It reads the kind of the error and
-// never its text.
-func syncErrorCode(cause error) syncrun.ErrorCode {
+// FailureCode names, from the app's own closed set, why an account did not open, or a read or a load through
+// it failed. It reads the kind of the error and never its text. What no kind names did not answer.
+func FailureCode(cause error) syncrun.ErrorCode {
 	if refused, ok := errors.AsType[*issueError](cause); ok {
 		switch refused.issue {
 		case IssueInvalidCredentials:
@@ -99,7 +100,7 @@ func (m *Module) ListSyncRunsWithoutAuthority(ctx context.Context, s *ent.Scoped
 	if err != nil {
 		return none, err
 	}
-	held, err := importHeld(ctx, s, row)
+	held, err := streamsHeld(ctx, s, row)
 	if err != nil {
 		return none, err
 	}
@@ -113,31 +114,42 @@ func (m *Module) ListSyncRunsWithoutAuthority(ctx context.Context, s *ent.Scoped
 		syncrun.Reconciliation: held || row.AuthorizationEncrypted == "",
 	}
 	return rows.Map(func(run *ent.ConnectionSyncRun) SyncRun {
-		read := SyncRun{
-			ID: run.ID, Kind: run.Kind, RunState: run.RunState, StartedAt: run.StartedAt, FinishedAt: run.FinishedAt,
-			Counts: importstream.Progress{Created: run.Created, Updated: run.Updated, Skipped: run.Skipped, Processed: run.Processed},
-		}
-		if read.RunState == syncrun.Running && waits[run.Kind] {
-			read.RunState = syncrun.Paused
-		}
-		if run.ErrorCode != nil {
-			read.Error = &SyncRunError{Code: *run.ErrorCode, Action: run.ErrorCode.Action()}
-		}
-		if run.SkipReason != nil {
-			read.LastSkipped = &syncedrecords.SkippedRecord{ID: lo.FromPtr(run.SkippedRecordID), Reason: *run.SkipReason}
-		}
-		return read
+		return readRun(run, waits[run.Kind])
 	}), nil
 }
 
+// readRun is the run as a caller reads it. waits says that nothing reads its stream now.
+func readRun(run *ent.ConnectionSyncRun, waits bool) SyncRun {
+	read := SyncRun{
+		ID: run.ID, Kind: run.Kind, RunState: run.RunState, StartedAt: run.StartedAt, FinishedAt: run.FinishedAt,
+		Counts: importstream.Progress{Created: run.Created, Updated: run.Updated, Skipped: run.Skipped, Processed: run.Processed},
+	}
+	if read.RunState == syncrun.Running && waits {
+		read.RunState = syncrun.Paused
+	}
+	if run.ErrorCode != nil {
+		read.Error = &SyncRunError{Code: *run.ErrorCode, Action: run.ErrorCode.Action()}
+	}
+	if run.SkipReason != nil {
+		read.LastSkipped = &syncedrecords.SkippedRecord{ID: lo.FromPtr(run.SkippedRecordID), Reason: *run.SkipReason}
+	}
+	return read
+}
+
+// streamRuns are the runs of an Import stream. A table of a Warehouse feed may have the name of one.
 func streamRuns(s *ent.Scoped, target ImportTarget) *ent.ConnectionSyncRunQuery {
-	return s.ConnectionSyncRun().Query().
-		Where(connectionsyncrun.ConnectionID(target.ConnectionID), connectionsyncrun.StreamID(target.StreamID))
+	return runsOf(s, target, syncrun.Import, syncrun.Reconciliation)
+}
+
+func runsOf(s *ent.Scoped, target ImportTarget, kinds ...syncrun.Kind) *ent.ConnectionSyncRunQuery {
+	return s.ConnectionSyncRun().Query().Where(
+		connectionsyncrun.ConnectionID(target.ConnectionID), connectionsyncrun.StreamID(target.StreamID), connectionsyncrun.KindIn(kinds...),
+	)
 }
 
 // latestRun is the stream's newest run of kind, nil when it has none.
 func latestRun(ctx context.Context, s *ent.Scoped, target ImportTarget, kind syncrun.Kind) (*ent.ConnectionSyncRun, error) {
-	run, err := streamRuns(s, target).Where(connectionsyncrun.KindEQ(kind)).Order(ent.Desc(connectionsyncrun.FieldID)).First(ctx)
+	run, err := runsOf(s, target, kind).Order(ent.Desc(connectionsyncrun.FieldID)).First(ctx)
 	if ent.IsNotFound(err) {
 		return nil, nil
 	}

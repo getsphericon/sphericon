@@ -46,6 +46,7 @@ import {
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { getSiteDataSourcesListMockHandler } from '../../../generated/site-orval/site-data-sources/site-data-sources.msw.ts'
 import { getSiteIntegrationsListMockHandler } from '../../../generated/site-orval/site-integrations/site-integrations.msw.ts'
+import { getSiteWarehouseFeedsGetMockHandler } from '../../../generated/site-orval/site-warehouse-feeds/site-warehouse-feeds.msw.ts'
 import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as connectionRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId_/connections/$connectionId.tsx'
 import { answerOf, inTurn } from '../../../test/answers.ts'
@@ -57,6 +58,7 @@ import {
   genericEmailConfig,
   noProviderLimit,
   page,
+  siteProvider,
   standing,
   testId,
   workspace,
@@ -1468,4 +1470,44 @@ test('Test connection asks anew while a check of the same store still runs', asy
   first.release()
   await idle()
   await expect.element(check.getByText('Available', { exact: true })).toBeVisible()
+})
+
+test('a database that takes a Warehouse feed shows it, and whose tables stand in its way', async () => {
+  const reports = siteProvider({
+    providerId: 'example-warehouse',
+    displayName: 'Example Warehouse',
+    capabilities: ['warehouseFeed'],
+    sends: false,
+    takesConnections: true,
+  })
+  worker.use(
+    getSiteConnectionsCatalogMockHandler([reports]),
+    getSiteWorkspacesListMockHandler([workspace({ permissions: ['integrations:manage'] })]),
+    getSiteConnectionsListMockHandler([{ ...store, providerId: reports.providerId }]),
+    getSiteConnectionsGetMockHandler({ ...store, providerId: reports.providerId }),
+    getSiteWarehouseFeedsGetMockHandler({ feed: null }),
+    getSiteConnectionsCheckMockHandler({
+      access: 'available',
+      permissions: [],
+      warnings: [],
+      features: [
+        {
+          capability: 'warehouseFeed',
+          availability: 'unavailable',
+          issue: 'setupRequired',
+          foreignTables: ['events'],
+        },
+      ],
+    }),
+  )
+
+  const { screen } = await openStore(reports.providerId)
+  await expect.element(screen.getByRole('heading', { name: 'Warehouse feed' })).toBeVisible()
+  await expect.element(screen.getByRole('button', { name: 'Turn on' })).toBeVisible()
+  await expectAccessible()
+
+  await openStoreActions(screen)
+  await screen.getByRole('menuitem', { name: 'Test connection' }).click()
+  const check = screen.getByRole('dialog', { name: 'Test connection' })
+  await expect.element(check.getByText(/tables with these names: events\./)).toBeVisible()
 })

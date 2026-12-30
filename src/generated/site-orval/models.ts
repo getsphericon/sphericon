@@ -289,6 +289,7 @@ export const AttentionKind = {
   broadcastFailed: 'broadcastFailed',
   webhookDisabled: 'webhookDisabled',
   webhookDeliveriesLate: 'webhookDeliveriesLate',
+  warehouseFeedFailing: 'warehouseFeedFailing',
   sendingDomainNotBulkReady: 'sendingDomainNotBulkReady',
   integrationNoInboundAdapter: 'integrationNoInboundAdapter',
   integrationSilentIngestHook: 'integrationSilentIngestHook',
@@ -520,6 +521,12 @@ export const AuditAction = {
   ad_audiencetake_version: 'ad_audience.take_version',
   ad_audienceturn_off: 'ad_audience.turn_off',
   ad_audienceleave: 'ad_audience.leave',
+  warehouse_feedenable: 'warehouse_feed.enable',
+  warehouse_feedpause: 'warehouse_feed.pause',
+  warehouse_feedresume: 'warehouse_feed.resume',
+  warehouse_feedupdate: 'warehouse_feed.update',
+  warehouse_feedturn_off: 'warehouse_feed.turn_off',
+  warehouse_feedstart_over: 'warehouse_feed.start_over',
   api_tokenbootstrap: 'api_token.bootstrap',
   connectionconfigure: 'connection.configure',
   connectionsetup_failed: 'connection.setup_failed',
@@ -6860,6 +6867,25 @@ export interface ChannelConsent {
   history: DestinationConsentHistory[];
 }
 
+/**
+ * Channels whose providers report final delivery.
+ */
+export type MessageDeliveryChannel = typeof MessageDeliveryChannel[keyof typeof MessageDeliveryChannel];
+
+
+export const MessageDeliveryChannel = {
+  email: 'email',
+  sms: 'sms',
+  whatsapp: 'whatsapp',
+} as const;
+
+export interface ChannelDeliveryEventProperties {
+  channel: MessageDeliveryChannel;
+  destination?: string;
+  integrationId?: number;
+  errorCode?: string;
+}
+
 export interface ChannelSentEventProperties {
   broadcastId?: number;
   automationId?: number;
@@ -6981,6 +7007,7 @@ export const ProviderCapability = {
   telegramBot: 'telegramBot',
   emailSend: 'emailSend',
   whatsappSend: 'whatsappSend',
+  warehouseFeed: 'warehouseFeed',
 } as const;
 
 /**
@@ -6995,6 +7022,22 @@ export const ConnectionHookState = {
   verified: 'verified',
 } as const;
 
+/**
+ * A table of a Warehouse feed, by the name it has in the customer's database.
+ */
+export type SiteWarehouseFeedTableName = typeof SiteWarehouseFeedTableName[keyof typeof SiteWarehouseFeedTableName];
+
+
+export const SiteWarehouseFeedTableName = {
+  events: 'events',
+  contacts: 'contacts',
+  tags: 'tags',
+  orders: 'orders',
+  order_movements: 'order_movements',
+  broadcasts: 'broadcasts',
+  automations: 'automations',
+} as const;
+
 export interface ConnectionFeatureCheck {
   capability: ProviderCapability;
   availability: ConnectionCheckState;
@@ -7002,6 +7045,8 @@ export interface ConnectionFeatureCheck {
   issue?: ConnectionCheckIssue;
   /** Present for delivery callbacks only. */
   hookState?: ConnectionHookState;
+  /** The tables of a Warehouse feed whose names are taken in the database by tables the feed did not make: it needs a database of its own. Present for a Warehouse feed only. */
+  foreignTables?: SiteWarehouseFeedTableName[];
 }
 
 export interface ConnectionResourceAccess {
@@ -9752,6 +9797,23 @@ export interface DateOccurrenceInput {
   localTime: LocalTime;
 }
 
+export interface DeliveryNoticeEventProperties {
+  broadcastId?: number;
+  automationId?: number;
+  outboundMessageId?: number;
+  automationVersion?: number;
+  automationStepId?: string;
+  enrollmentId?: number;
+  bounceKind?: BounceKind;
+  statusCode?: string;
+  provider?: string;
+  sendingDomain?: string;
+  providerMessageId?: string;
+  surface?: string;
+  sendingSource?: string;
+  captured?: boolean;
+}
+
 /**
  * The proof of a domain by DNS, shared by the Sending domain and the Join domain. What `verifiedAt` keeps once the proof is lost is each resource's own; the resource says it.
  */
@@ -9881,11 +9943,12 @@ export interface EmailDeliveryEventProperties {
   statusCode?: string;
   provider?: string;
   sendingDomain?: string;
-  reason?: string;
   providerMessageId?: string;
   surface?: string;
   sendingSource?: string;
   captured?: boolean;
+  /** What the provider or the receiving server answered, in its own words */
+  reason?: string;
 }
 
 /**
@@ -11168,18 +11231,6 @@ export const MessageDeliveredHistoryEventAction = {
   messagedelivered: 'message.delivered',
 } as const;
 
-/**
- * Channels whose providers report final delivery.
- */
-export type MessageDeliveryChannel = typeof MessageDeliveryChannel[keyof typeof MessageDeliveryChannel];
-
-
-export const MessageDeliveryChannel = {
-  email: 'email',
-  sms: 'sms',
-  whatsapp: 'whatsapp',
-} as const;
-
 export interface MessageDeliveryEventProperties {
   broadcastId?: number;
   automationId?: number;
@@ -11191,11 +11242,12 @@ export interface MessageDeliveryEventProperties {
   statusCode?: string;
   provider?: string;
   sendingDomain?: string;
-  reason?: string;
   providerMessageId?: string;
   surface?: string;
   sendingSource?: string;
   captured?: boolean;
+  /** What the provider or the receiving server answered, in its own words */
+  reason?: string;
   channel: MessageDeliveryChannel;
   destination?: string;
   integrationId?: number;
@@ -11378,6 +11430,29 @@ export interface MessageUnconfirmedHistoryEvent {
   redacted?: boolean;
 }
 
+export interface MessageUndeliveredEventProperties {
+  broadcastId?: number;
+  automationId?: number;
+  outboundMessageId?: number;
+  automationVersion?: number;
+  automationStepId?: string;
+  enrollmentId?: number;
+  bounceKind?: BounceKind;
+  statusCode?: string;
+  provider?: string;
+  sendingDomain?: string;
+  providerMessageId?: string;
+  surface?: string;
+  sendingSource?: string;
+  captured?: boolean;
+  channel: MessageDeliveryChannel;
+  destination?: string;
+  integrationId?: number;
+  errorCode?: string;
+  /** What the provider's code says of the refusal, as one of a few words of ours */
+  reason?: string;
+}
+
 export type MessageUndeliveredHistoryEventAction = typeof MessageUndeliveredHistoryEventAction[keyof typeof MessageUndeliveredHistoryEventAction];
 
 
@@ -11399,7 +11474,7 @@ export const MessageUndeliveredHistoryEventChannel = {
 export interface MessageUndeliveredHistoryEvent {
   action: MessageUndeliveredHistoryEventAction;
   channel: MessageUndeliveredHistoryEventChannel;
-  properties: MessageDeliveryEventProperties;
+  properties: MessageUndeliveredEventProperties;
   /** True when Erasure has removed the identity and personal properties. */
   redacted?: boolean;
 }
@@ -21628,6 +21703,25 @@ export interface SiteTurnOnAdAudienceInput {
 }
 
 /**
+ * How often a Warehouse feed loads its tables.
+ */
+export type SiteWarehouseFeedInterval = typeof SiteWarehouseFeedInterval[keyof typeof SiteWarehouseFeedInterval];
+
+
+export const SiteWarehouseFeedInterval = {
+  '30m': '30m',
+  '1h': '1h',
+  '3h': '3h',
+  '6h': '6h',
+  '12h': '12h',
+  '24h': '24h',
+} as const;
+
+export interface SiteTurnOnWarehouseFeedInput {
+  interval: SiteWarehouseFeedInterval;
+}
+
+/**
  * Restore the login address using the recovery link mailed to the former address.
  */
 export interface SiteUndoEmailChangeInput {
@@ -22297,6 +22391,10 @@ export interface SiteUpdateTopicInput {
   name: Name;
 }
 
+export interface SiteUpdateWarehouseFeedInput {
+  interval: SiteWarehouseFeedInterval;
+}
+
 /**
  * Request body for updating a webhook from the console: the /api body without its `revision`, which a console write never names (ADR 0205)
  */
@@ -22590,6 +22688,97 @@ export interface SiteVerifyEmailResult {
      * (ADR 0411)
      */
   landingWorkspaceId: EntityId | null;
+}
+
+/**
+ * Whether a Warehouse feed loads: `paused` when a Member paused it, and while its Connection is paused.
+ */
+export type SiteWarehouseFeedState = typeof SiteWarehouseFeedState[keyof typeof SiteWarehouseFeedState];
+
+
+export const SiteWarehouseFeedState = {
+  running: 'running',
+  paused: 'paused',
+} as const;
+
+/**
+ * How far a table has come: `first` until the whole history is in it, then `following`. `again` while the whole history is loaded into a new table beside it, which takes its place once it is full.
+ */
+export type SiteWarehouseFeedLoadState = typeof SiteWarehouseFeedLoadState[keyof typeof SiteWarehouseFeedLoadState];
+
+
+export const SiteWarehouseFeedLoadState = {
+  first: 'first',
+  following: 'following',
+  again: 'again',
+} as const;
+
+/**
+ * Why a table is loaded anew: it stood still for longer than deletions are remembered, the Instance's own database was moved to another server or restored from a backup, or a Member asked for it.
+ */
+export type SiteWarehouseFeedStartOverReason = typeof SiteWarehouseFeedStartOverReason[keyof typeof SiteWarehouseFeedStartOverReason];
+
+
+export const SiteWarehouseFeedStartOverReason = {
+  stood_still: 'stood_still',
+  database_moved: 'database_moved',
+  by_hand: 'by_hand',
+} as const;
+
+/**
+ * Why a read of a Sync run failed, from the app's own closed set.
+ */
+export type SyncRunErrorCode = typeof SyncRunErrorCode[keyof typeof SyncRunErrorCode];
+
+
+export const SyncRunErrorCode = {
+  authorization_rejected: 'authorization_rejected',
+  permission_denied: 'permission_denied',
+  setup_required: 'setup_required',
+  settings_rejected: 'settings_rejected',
+  records_rejected: 'records_rejected',
+  stream_unsupported: 'stream_unsupported',
+  service_unavailable: 'service_unavailable',
+  request_refused: 'request_refused',
+} as const;
+
+/**
+ * One table of a Warehouse feed. Each is loaded on its own, so one that fails does not stop the others.
+ */
+export interface SiteWarehouseFeedTable {
+  name: SiteWarehouseFeedTableName;
+  state: SiteWarehouseFeedLoadState;
+  /** Why everything is loaded again; null unless the state is `again`. */
+  startOverReason: SiteWarehouseFeedStartOverReason | null;
+  /** How many rows went so far while the whole history is loaded; null for a table that follows. */
+  rowsSent: number | null;
+  /** The table has everything written up to this time; null until the first load ends. */
+  lastLoadedAt: Timestamp | null;
+  /** When the load of the interval goes on or the next one starts, or a failed one is tried again; null for a table that stopped. A load a Member asked for does not move it. */
+  nextLoadAt: Timestamp | null;
+  /** Why the last load failed; null once one succeeds. It is tried again after a pause that grows with the failures in a row, up to the interval of the feed. */
+  error: SyncRunErrorCode | null;
+  /** When the loads stopped at a failure no other try mends, such as a refused password or a missing right; null while they go on. They go on once the Connection is authorized again. */
+  stoppedAt: Timestamp | null;
+}
+
+/**
+ * A Warehouse feed that is turned on (ADR 0417).
+ */
+export interface SiteWarehouseFeedSettings {
+  state: SiteWarehouseFeedState;
+  /** Whether a load is under way or about to start. */
+  loading: boolean;
+  interval: SiteWarehouseFeedInterval;
+  tables: SiteWarehouseFeedTable[];
+}
+
+/**
+ * The Warehouse feed of a Connection: the Workspace's data kept up to date in the customer's own database.
+ */
+export interface SiteWarehouseFeed {
+  /** Null while the feed is not turned on. */
+  feed: SiteWarehouseFeedSettings | null;
 }
 
 /**
@@ -23374,7 +23563,7 @@ export interface StreamImportProgress {
   updated: number;
   /** Records left out. */
   skipped: number;
-  /** Order operations processed. */
+  /** Order operations processed, or the rows a Warehouse feed sent. */
   processed: number;
 }
 
@@ -23405,7 +23594,7 @@ export const SuppressionOrigin = {
 } as const;
 
 /**
- * What started a Sync run: a Member's import, or the schedule's reconciliation.
+ * What runs: a Member's import, the schedule's reconciliation, or a load of a Warehouse feed.
  */
 export type SyncRunKind = typeof SyncRunKind[keyof typeof SyncRunKind];
 
@@ -23413,6 +23602,7 @@ export type SyncRunKind = typeof SyncRunKind[keyof typeof SyncRunKind];
 export const SyncRunKind = {
   import: 'import',
   reconciliation: 'reconciliation',
+  warehouse_feed: 'warehouse_feed',
 } as const;
 
 /**
@@ -23427,23 +23617,6 @@ export const SyncRunState = {
   succeeded: 'succeeded',
   failed: 'failed',
   stopped: 'stopped',
-} as const;
-
-/**
- * Why a read of a Sync run failed, from the app's own closed set.
- */
-export type SyncRunErrorCode = typeof SyncRunErrorCode[keyof typeof SyncRunErrorCode];
-
-
-export const SyncRunErrorCode = {
-  authorization_rejected: 'authorization_rejected',
-  permission_denied: 'permission_denied',
-  setup_required: 'setup_required',
-  settings_rejected: 'settings_rejected',
-  records_rejected: 'records_rejected',
-  stream_unsupported: 'stream_unsupported',
-  service_unavailable: 'service_unavailable',
-  request_refused: 'request_refused',
 } as const;
 
 /**
@@ -23489,7 +23662,7 @@ export interface SyncRunSkippedRecord {
 }
 
 /**
- * One execution of an Import stream (ADR 0350), kept for 30 days after it finished.
+ * One execution of an Import stream (ADR 0350), or one load of a table of a Warehouse feed (ADR 0417), kept for 30 days after it finished.
  */
 export interface SyncRun {
   id: EntityId;
@@ -24869,6 +25042,37 @@ export type SiteStreamImportsListSyncRunsParams = {
  * Paginated response
  */
 export type SiteStreamImportsListSyncRuns200 = {
+  /** List of items */
+  items: SyncRun[];
+  /** Page number (1-based) */
+  page: number;
+  /** Page size */
+  pageSize: number;
+  /** Total number of elements */
+  totalItems: number;
+  /** Total number of pages */
+  totalPages: number;
+};
+
+export type SiteWarehouseFeedsListSyncRunsParams = {
+  table: SiteWarehouseFeedTableName;
+  /**
+   * Page number (1-based)
+   * @minimum 1
+   */
+  page?: PageQueryPageParameter;
+  /**
+   * Page size
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: PageQueryPageSizeParameter;
+};
+
+/**
+ * Paginated response
+ */
+export type SiteWarehouseFeedsListSyncRuns200 = {
   /** List of items */
   items: SyncRun[];
   /** Page number (1-based) */

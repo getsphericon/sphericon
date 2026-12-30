@@ -37,6 +37,7 @@ import (
 	workspaces "github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	auditlog "github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	setupchecklist "github.com/getsphericon/sphericon/internal/domain/insights/setupchecklist"
+	warehousefeeds "github.com/getsphericon/sphericon/internal/domain/insights/warehousefeeds"
 	instancestates "github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	automations "github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	enrollmenttarget "github.com/getsphericon/sphericon/internal/domain/orchestration/automations/enrollmenttarget"
@@ -140,6 +141,7 @@ import (
 	trackingdecision "github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
 	trackinghost "github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
 	unsubscribevia "github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
+	warehousefeedstate "github.com/getsphericon/sphericon/internal/vocabulary/warehousefeedstate"
 	webhookattemptorigin "github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptorigin"
 	webhookattemptoutcome "github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptoutcome"
 	webhookdisabled "github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
@@ -786,6 +788,8 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 		siteapiAttentionKind = site.AttentionKindSendingDomainNotBulkReady
 	case needsattentionreport.KindSendingDomainVerificationLost:
 		siteapiAttentionKind = site.AttentionKindSendingDomainVerificationLost
+	case needsattentionreport.KindWarehouseFeedFailing:
+		siteapiAttentionKind = site.AttentionKindWarehouseFeedFailing
 	case needsattentionreport.KindWebhookDeliveriesLate:
 		siteapiAttentionKind = site.AttentionKindWebhookDeliveriesLate
 	case needsattentionreport.KindWebhookDisabled:
@@ -1111,6 +1115,18 @@ func (c *ConverterImpl) AuditAction(source auditaction.Action) site.AuditAction 
 		siteapiAuditAction = site.AuditActionUserSecondFactorReset
 	case auditaction.UserSignOutEverywhere:
 		siteapiAuditAction = site.AuditActionUserSignOutEverywhere
+	case auditaction.WarehouseFeedEnable:
+		siteapiAuditAction = site.AuditActionWarehouseFeedEnable
+	case auditaction.WarehouseFeedPause:
+		siteapiAuditAction = site.AuditActionWarehouseFeedPause
+	case auditaction.WarehouseFeedResume:
+		siteapiAuditAction = site.AuditActionWarehouseFeedResume
+	case auditaction.WarehouseFeedStartOver:
+		siteapiAuditAction = site.AuditActionWarehouseFeedStartOver
+	case auditaction.WarehouseFeedTurnOff:
+		siteapiAuditAction = site.AuditActionWarehouseFeedTurnOff
+	case auditaction.WarehouseFeedUpdate:
+		siteapiAuditAction = site.AuditActionWarehouseFeedUpdate
 	case auditaction.WebhookEndpointCreate:
 		siteapiAuditAction = site.AuditActionWebhookEndpointCreate
 	case auditaction.WebhookEndpointDelete:
@@ -2844,6 +2860,7 @@ func (c *ConverterImpl) ConnectionFeatureCheckToResource(source accountcheck.Fea
 	siteapiConnectionFeatureCheck.Availability = c.ConnectionCheckStateToResource(source.Availability)
 	siteapiConnectionFeatureCheck.Issue = optCheckIssue(c, source.Issue)
 	siteapiConnectionFeatureCheck.HookState = optHookState(c, source.HookState)
+	siteapiConnectionFeatureCheck.ForeignTables = optForeignTables(c, source.ForeignTables)
 	return siteapiConnectionFeatureCheck
 }
 func (c *ConverterImpl) ConnectionHookStateToResource(source accountcheck.HookState) site.ConnectionHookState {
@@ -7389,6 +7406,8 @@ func (c *ConverterImpl) ProviderCapabilityToResource(source providercatalog.Capa
 		siteapiProviderCapability = site.ProviderCapabilitySMSSend
 	case providercatalog.CapabilityTelegramBot:
 		siteapiProviderCapability = site.ProviderCapabilityTelegramBot
+	case providercatalog.CapabilityWarehouseFeed:
+		siteapiProviderCapability = site.ProviderCapabilityWarehouseFeed
 	case providercatalog.CapabilityWhatsAppSend:
 		siteapiProviderCapability = site.ProviderCapabilityWhatsappSend
 	default:
@@ -9485,6 +9504,8 @@ func (c *ConverterImpl) SyncRunKindToResource(source syncrun.Kind) site.SyncRunK
 		siteapiSyncRunKind = site.SyncRunKindImport
 	case syncrun.Reconciliation:
 		siteapiSyncRunKind = site.SyncRunKindReconciliation
+	case syncrun.WarehouseFeed:
+		siteapiSyncRunKind = site.SyncRunKindWarehouseFeed
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
@@ -10322,6 +10343,117 @@ func (c *ConverterImpl) WaitUntilWentOnToResource(source automationstep.WentOn) 
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiWaitUntilWentOn
+}
+func (c *ConverterImpl) WarehouseFeedIntervalToResource(source warehousefeedstate.Interval) site.SiteWarehouseFeedInterval {
+	var siteapiSiteWarehouseFeedInterval site.SiteWarehouseFeedInterval
+	switch source {
+	case warehousefeedstate.Every12Hours:
+		siteapiSiteWarehouseFeedInterval = site.SiteWarehouseFeedInterval12h
+	case warehousefeedstate.Every24Hours:
+		siteapiSiteWarehouseFeedInterval = site.SiteWarehouseFeedInterval24h
+	case warehousefeedstate.Every30Minutes:
+		siteapiSiteWarehouseFeedInterval = site.SiteWarehouseFeedInterval30m
+	case warehousefeedstate.Every3Hours:
+		siteapiSiteWarehouseFeedInterval = site.SiteWarehouseFeedInterval3h
+	case warehousefeedstate.Every6Hours:
+		siteapiSiteWarehouseFeedInterval = site.SiteWarehouseFeedInterval6h
+	case warehousefeedstate.EveryHour:
+		siteapiSiteWarehouseFeedInterval = site.SiteWarehouseFeedInterval1h
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiSiteWarehouseFeedInterval
+}
+func (c *ConverterImpl) WarehouseFeedLoadStateToResource(source warehousefeedstate.LoadState) site.SiteWarehouseFeedLoadState {
+	var siteapiSiteWarehouseFeedLoadState site.SiteWarehouseFeedLoadState
+	switch source {
+	case warehousefeedstate.LoadAgain:
+		siteapiSiteWarehouseFeedLoadState = site.SiteWarehouseFeedLoadStateAgain
+	case warehousefeedstate.LoadClosing:
+		siteapiSiteWarehouseFeedLoadState = site.SiteWarehouseFeedLoadStateAgain
+	case warehousefeedstate.LoadFirst:
+		siteapiSiteWarehouseFeedLoadState = site.SiteWarehouseFeedLoadStateFirst
+	case warehousefeedstate.LoadFollowing:
+		siteapiSiteWarehouseFeedLoadState = site.SiteWarehouseFeedLoadStateFollowing
+	case warehousefeedstate.LoadSwapping:
+		siteapiSiteWarehouseFeedLoadState = site.SiteWarehouseFeedLoadStateAgain
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiSiteWarehouseFeedLoadState
+}
+func (c *ConverterImpl) WarehouseFeedStartOverReasonToResource(source warehousefeedstate.StartOverReason) site.SiteWarehouseFeedStartOverReason {
+	var siteapiSiteWarehouseFeedStartOverReason site.SiteWarehouseFeedStartOverReason
+	switch source {
+	case warehousefeedstate.ByHand:
+		siteapiSiteWarehouseFeedStartOverReason = site.SiteWarehouseFeedStartOverReasonByHand
+	case warehousefeedstate.DatabaseMoved:
+		siteapiSiteWarehouseFeedStartOverReason = site.SiteWarehouseFeedStartOverReasonDatabaseMoved
+	case warehousefeedstate.StoodStill:
+		siteapiSiteWarehouseFeedStartOverReason = site.SiteWarehouseFeedStartOverReasonStoodStill
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiSiteWarehouseFeedStartOverReason
+}
+func (c *ConverterImpl) WarehouseFeedSyncRunsListPage(source pagination.Page[connections.SyncRun]) *site.SiteWarehouseFeedsListSyncRunsOK {
+	var siteapiSiteWarehouseFeedsListSyncRunsOK site.SiteWarehouseFeedsListSyncRunsOK
+	siteapiSiteWarehouseFeedsListSyncRunsOK.Items = make([]site.SyncRun, len(source.Items))
+	for i := 0; i < len(source.Items); i++ {
+		siteapiSiteWarehouseFeedsListSyncRunsOK.Items[i] = c.SyncRunToResource(source.Items[i])
+	}
+	siteapiSiteWarehouseFeedsListSyncRunsOK.Page = count(source.Page)
+	siteapiSiteWarehouseFeedsListSyncRunsOK.PageSize = count(source.PageSize)
+	siteapiSiteWarehouseFeedsListSyncRunsOK.TotalItems = count(source.TotalItems)
+	siteapiSiteWarehouseFeedsListSyncRunsOK.TotalPages = count(source.TotalPages)
+	return &siteapiSiteWarehouseFeedsListSyncRunsOK
+}
+func (c *ConverterImpl) WarehouseFeedTableNameToResource(source warehousefeedstate.Table) site.SiteWarehouseFeedTableName {
+	var siteapiSiteWarehouseFeedTableName site.SiteWarehouseFeedTableName
+	switch source {
+	case warehousefeedstate.Automations:
+		siteapiSiteWarehouseFeedTableName = site.SiteWarehouseFeedTableNameAutomations
+	case warehousefeedstate.Broadcasts:
+		siteapiSiteWarehouseFeedTableName = site.SiteWarehouseFeedTableNameBroadcasts
+	case warehousefeedstate.Contacts:
+		siteapiSiteWarehouseFeedTableName = site.SiteWarehouseFeedTableNameContacts
+	case warehousefeedstate.Events:
+		siteapiSiteWarehouseFeedTableName = site.SiteWarehouseFeedTableNameEvents
+	case warehousefeedstate.OrderMovements:
+		siteapiSiteWarehouseFeedTableName = site.SiteWarehouseFeedTableNameOrderMovements
+	case warehousefeedstate.Orders:
+		siteapiSiteWarehouseFeedTableName = site.SiteWarehouseFeedTableNameOrders
+	case warehousefeedstate.Tags:
+		siteapiSiteWarehouseFeedTableName = site.SiteWarehouseFeedTableNameTags
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiSiteWarehouseFeedTableName
+}
+func (c *ConverterImpl) WarehouseFeedTableToResource(source *ent.WarehouseFeedTable, context map[warehousefeedstate.Table]int64) site.SiteWarehouseFeedTable {
+	var siteapiSiteWarehouseFeedTable site.SiteWarehouseFeedTable
+	if source != nil {
+		siteapiSiteWarehouseFeedTable.Name = c.WarehouseFeedTableNameToResource((*source).TableName)
+		siteapiSiteWarehouseFeedTable.State = c.WarehouseFeedLoadStateToResource((*source).LoadState)
+		siteapiSiteWarehouseFeedTable.StartOverReason = nilStartOverReason(c, (*source).StartOverReason)
+		siteapiSiteWarehouseFeedTable.RowsSent = nilRowsSent((*source).TableName, context)
+		siteapiSiteWarehouseFeedTable.LastLoadedAt = nilTimestamp((*source).LastLoadedAt)
+		siteapiSiteWarehouseFeedTable.NextLoadAt = nextLoadAt(source)
+		siteapiSiteWarehouseFeedTable.Error = nilSyncRunErrorCode(c, (*source).ErrorCode)
+		siteapiSiteWarehouseFeedTable.StoppedAt = nilTimestamp((*source).StoppedAt)
+	}
+	return siteapiSiteWarehouseFeedTable
+}
+func (c *ConverterImpl) WarehouseFeedToResource(source warehousefeeds.Feed, context map[warehousefeedstate.Table]int64) site.SiteWarehouseFeedSettings {
+	var siteapiSiteWarehouseFeedSettings site.SiteWarehouseFeedSettings
+	siteapiSiteWarehouseFeedSettings.State = warehouseFeedState(source.Paused)
+	siteapiSiteWarehouseFeedSettings.Loading = source.Loading
+	siteapiSiteWarehouseFeedSettings.Interval = c.WarehouseFeedIntervalToResource(source.Interval)
+	siteapiSiteWarehouseFeedSettings.Tables = make([]site.SiteWarehouseFeedTable, len(source.Tables))
+	for i := 0; i < len(source.Tables); i++ {
+		siteapiSiteWarehouseFeedSettings.Tables[i] = c.WarehouseFeedTableToResource(source.Tables[i], context)
+	}
+	return siteapiSiteWarehouseFeedSettings
 }
 func (c *ConverterImpl) WebhookAttemptOriginToResource(source webhookattemptorigin.Origin) site.WebhookAttemptOrigin {
 	var siteapiWebhookAttemptOrigin site.WebhookAttemptOrigin

@@ -51,6 +51,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	"github.com/getsphericon/sphericon/internal/domain/insights/setupchecklist"
+	"github.com/getsphericon/sphericon/internal/domain/insights/warehousefeeds"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations/enrollmenttarget"
@@ -165,6 +166,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
 	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/warehousefeedstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptoutcome"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
@@ -1095,6 +1097,7 @@ type Converter interface {
 	ConnectionSenderCheckToResource(source connections.SenderCheck) siteapi.ConnectionSenderCheck
 	// goverter:map Issue | optCheckIssue
 	// goverter:map HookState | optHookState
+	// goverter:map ForeignTables | optForeignTables
 	ConnectionFeatureCheckToResource(source connections.FeatureCheck) siteapi.ConnectionFeatureCheck
 	// goverter:enum:transform value
 	ConnectionCheckStateToResource(source connections.CheckState) siteapi.ConnectionCheckState
@@ -1144,6 +1147,7 @@ type Converter interface {
 	SyncRunSkipReasonToResource(source syncrun.SkipReason) siteapi.SyncRunSkipReason
 	// A page of a stream's Sync runs read by number (ADR 0342).
 	SyncRunsListPage(source pagination.Page[connections.SyncRun]) *siteapi.SiteStreamImportsListSyncRunsOK
+	WarehouseFeedSyncRunsListPage(source pagination.Page[connections.SyncRun]) *siteapi.SiteWarehouseFeedsListSyncRunsOK
 	// goverter:map . Kind | businessEventDeliveryKind
 	// goverter:map ProcessingState Outcome
 	// goverter:map CreatedAt ReceivedAt
@@ -1173,6 +1177,31 @@ type Converter interface {
 	AdAudienceIssueToResource(source adaudiencestate.Issue) siteapi.SiteAdAudienceIssue
 	// goverter:enum:transform value
 	AdAudienceHoldToResource(source adaudiences.Hold) siteapi.SiteAdAudienceHold
+	// goverter:enum:transform value
+	WarehouseFeedIntervalToResource(source warehousefeedstate.Interval) siteapi.SiteWarehouseFeedInterval
+	// goverter:enum:transform value
+	WarehouseFeedTableNameToResource(source warehousefeedstate.Table) siteapi.SiteWarehouseFeedTableName
+	// A Member sees one load anew, whichever step it is at.
+	//
+	// goverter:enum:transform value
+	// goverter:enum:map LoadClosing SiteWarehouseFeedLoadStateAgain
+	// goverter:enum:map LoadSwapping SiteWarehouseFeedLoadStateAgain
+	WarehouseFeedLoadStateToResource(source warehousefeedstate.LoadState) siteapi.SiteWarehouseFeedLoadState
+	// goverter:enum:transform value
+	WarehouseFeedStartOverReasonToResource(source warehousefeedstate.StartOverReason) siteapi.SiteWarehouseFeedStartOverReason
+	// goverter:map TableName Name
+	// goverter:map LoadState State
+	// goverter:map StartOverReason | nilStartOverReason
+	// goverter:context rowsSent
+	// goverter:map TableName RowsSent | nilRowsSent
+	// goverter:map LastLoadedAt | nilTimestamp
+	// goverter:map . NextLoadAt | nextLoadAt
+	// goverter:map StoppedAt | nilTimestamp
+	// goverter:map ErrorCode Error | nilSyncRunErrorCode
+	WarehouseFeedTableToResource(source *ent.WarehouseFeedTable, rowsSent map[warehousefeedstate.Table]int64) siteapi.SiteWarehouseFeedTable
+	// goverter:context rowsSent
+	// goverter:map Paused State | warehouseFeedState
+	WarehouseFeedToResource(source warehousefeeds.Feed, rowsSent map[warehousefeedstate.Table]int64) siteapi.SiteWarehouseFeedSettings
 	// goverter:enum:transform value
 	ConnectionDeleteBlockerToResource(source connections.DeleteBlocker) siteapi.ConnectionDeleteBlocker
 	// goverter:map DeleteBlockedBy | connectionDeleteBlocker
@@ -4227,6 +4256,16 @@ func optCheckIssue(c Converter, issue connections.CheckIssue) siteapi.OptConnect
 // optHookState is the state of a feature's delivery callbacks, absent for a feature without them.
 func optHookState(c Converter, state connections.HookState) siteapi.OptConnectionHookState {
 	return convert.OptVia[siteapi.OptConnectionHookState](lo.EmptyableToPtr(state), c.ConnectionHookStateToResource)
+}
+
+// optForeignTables is absent for a feature that is no Warehouse feed, and for a feed with a place of its own.
+func optForeignTables(c Converter, tables []warehousefeedstate.Table) []siteapi.SiteWarehouseFeedTableName {
+	if len(tables) == 0 {
+		return nil
+	}
+	return lo.Map(tables, func(table warehousefeedstate.Table, _ int) siteapi.SiteWarehouseFeedTableName {
+		return c.WarehouseFeedTableNameToResource(table)
+	})
 }
 
 // optStepSkipReason is absent for a Step that was not skipped, and for a stored reason the closed

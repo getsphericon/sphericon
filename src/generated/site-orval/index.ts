@@ -65,6 +65,7 @@ export * from './site-topics/site-topics.ts';
 export * from './site-tracking-domains/site-tracking-domains.ts';
 export * from './site-user/site-user.ts';
 export * from './site-user-credentials/site-user-credentials.ts';
+export * from './site-warehouse-feeds/site-warehouse-feeds.ts';
 export * from './site-webhooks/site-webhooks.ts';
 export * from './site-whatsapp/site-whatsapp.ts';
 export * from './site-whatsapp-preview/site-whatsapp-preview.ts';

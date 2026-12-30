@@ -159,6 +159,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/useridentity"
 	"github.com/getsphericon/sphericon/ent/usertombstone"
 	"github.com/getsphericon/sphericon/ent/visitor"
+	"github.com/getsphericon/sphericon/ent/warehousefeed"
+	"github.com/getsphericon/sphericon/ent/warehousefeedtable"
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
@@ -236,6 +238,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
 	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
+	"github.com/getsphericon/sphericon/internal/vocabulary/warehousefeedstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
@@ -404,6 +407,8 @@ const (
 	TypeUserIdentity                  = "UserIdentity"
 	TypeUserTombstone                 = "UserTombstone"
 	TypeVisitor                       = "Visitor"
+	TypeWarehouseFeed                 = "WarehouseFeed"
+	TypeWarehouseFeedTable            = "WarehouseFeedTable"
 	TypeWebhookAttempt                = "WebhookAttempt"
 	TypeWebhookDelivery               = "WebhookDelivery"
 	TypeWebhookEndpoint               = "WebhookEndpoint"
@@ -13222,6 +13227,23 @@ func (m *ContactMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err er
 	return oldValue.UpdatedAt, nil
 }
 
+// OldWrittenXid returns the old "written_xid" field's value of the Contact entity.
+// If the Contact object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ContactMutation) OldWrittenXid(ctx context.Context) (v uint64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWrittenXid is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWrittenXid requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWrittenXid: %w", err)
+	}
+	return oldValue.WrittenXid, nil
+}
+
 // OldWorkspaceID returns the old "workspace_id" field's value of the Contact entity.
 // If the Contact object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -13503,6 +13525,8 @@ func (m *ContactMutation) OldField(ctx context.Context, name string) (ent.Value,
 		return m.OldCreatedAt(ctx)
 	case contact.FieldUpdatedAt:
 		return m.OldUpdatedAt(ctx)
+	case contact.FieldWrittenXid:
+		return m.OldWrittenXid(ctx)
 	case contact.FieldWorkspaceID:
 		return m.OldWorkspaceID(ctx)
 	case contact.FieldRevision:
@@ -47326,6 +47350,816 @@ func (m *VisitorMutation) OldField(ctx context.Context, name string) (ent.Value,
 		return m.OldLastSeenAt(ctx)
 	}
 	return nil, fmt.Errorf("unknown Visitor field %s", name)
+}
+
+// WarehouseFeedMutation represents an operation that mutates the WarehouseFeed nodes in the graph.
+type WarehouseFeedMutation struct {
+	warehousefeed.Mutation
+	config
+	id       *int64
+	done     bool
+	oldValue func(context.Context) (*WarehouseFeed, error)
+}
+
+var _ ent.Mutation = (*WarehouseFeedMutation)(nil)
+
+// warehousefeedOption allows management of the mutation configuration using functional options.
+type warehousefeedOption func(*WarehouseFeedMutation)
+
+// newWarehouseFeedMutation creates new mutation for the WarehouseFeed entity.
+func newWarehouseFeedMutation(c config, op Op, opts ...warehousefeedOption) *WarehouseFeedMutation {
+	m := &WarehouseFeedMutation{
+		Mutation: *warehousefeed.NewMutation(op),
+		config:   c,
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of WarehouseFeed entities.
+func (m *WarehouseFeedMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *WarehouseFeedMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// withWarehouseFeedID sets the ID field of the mutation.
+func withWarehouseFeedID(id int64) warehousefeedOption {
+	return func(m *WarehouseFeedMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *WarehouseFeed
+		)
+		m.oldValue = func(ctx context.Context) (*WarehouseFeed, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().WarehouseFeed.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withWarehouseFeed sets the old WarehouseFeed of the mutation.
+func withWarehouseFeed(node *WarehouseFeed) warehousefeedOption {
+	return func(m *WarehouseFeedMutation) {
+		m.oldValue = func(context.Context) (*WarehouseFeed, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m WarehouseFeedMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m WarehouseFeedMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *WarehouseFeedMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.Op().Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.Op().Is(OpUpdate | OpDelete):
+		return m.Client().WarehouseFeed.Query().Where(m.Predicates()...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.Op())
+	}
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the WarehouseFeed entity.
+// If the WarehouseFeed object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WarehouseFeedMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the WarehouseFeed entity.
+// If the WarehouseFeed object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WarehouseFeedMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the WarehouseFeed entity.
+// If the WarehouseFeed object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WarehouseFeedMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// OldConnectionID returns the old "connection_id" field's value of the WarehouseFeed entity.
+// If the WarehouseFeed object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WarehouseFeedMutation) OldConnectionID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldConnectionID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldConnectionID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldConnectionID: %w", err)
+	}
+	return oldValue.ConnectionID, nil
+}
+
+// OldFeedState returns the old "feed_state" field's value of the WarehouseFeed entity.
+// If the WarehouseFeed object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WarehouseFeedMutation) OldFeedState(ctx context.Context) (v warehousefeedstate.State, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldFeedState is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldFeedState requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFeedState: %w", err)
+	}
+	return oldValue.FeedState, nil
+}
+
+// OldLoadInterval returns the old "load_interval" field's value of the WarehouseFeed entity.
+// If the WarehouseFeed object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WarehouseFeedMutation) OldLoadInterval(ctx context.Context) (v warehousefeedstate.Interval, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldLoadInterval is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldLoadInterval requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLoadInterval: %w", err)
+	}
+	return oldValue.LoadInterval, nil
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *WarehouseFeedMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case warehousefeed.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case warehousefeed.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case warehousefeed.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	case warehousefeed.FieldConnectionID:
+		return m.OldConnectionID(ctx)
+	case warehousefeed.FieldFeedState:
+		return m.OldFeedState(ctx)
+	case warehousefeed.FieldLoadInterval:
+		return m.OldLoadInterval(ctx)
+	}
+	return nil, fmt.Errorf("unknown WarehouseFeed field %s", name)
+}
+
+// WarehouseFeedTableMutation represents an operation that mutates the WarehouseFeedTable nodes in the graph.
+type WarehouseFeedTableMutation struct {
+	warehousefeedtable.Mutation
+	config
+	id       *int64
+	done     bool
+	oldValue func(context.Context) (*WarehouseFeedTable, error)
+}
+
+var _ ent.Mutation = (*WarehouseFeedTableMutation)(nil)
+
+// warehousefeedtableOption allows management of the mutation configuration using functional options.
+type warehousefeedtableOption func(*WarehouseFeedTableMutation)
+
+// newWarehouseFeedTableMutation creates new mutation for the WarehouseFeedTable entity.
+func newWarehouseFeedTableMutation(c config, op Op, opts ...warehousefeedtableOption) *WarehouseFeedTableMutation {
+	m := &WarehouseFeedTableMutation{
+		Mutation: *warehousefeedtable.NewMutation(op),
+		config:   c,
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of WarehouseFeedTable entities.
+func (m *WarehouseFeedTableMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *WarehouseFeedTableMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// withWarehouseFeedTableID sets the ID field of the mutation.
+func withWarehouseFeedTableID(id int64) warehousefeedtableOption {
+	return func(m *WarehouseFeedTableMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *WarehouseFeedTable
+		)
+		m.oldValue = func(ctx context.Context) (*WarehouseFeedTable, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().WarehouseFeedTable.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withWarehouseFeedTable sets the old WarehouseFeedTable of the mutation.
+func withWarehouseFeedTable(node *WarehouseFeedTable) warehousefeedtableOption {
+	return func(m *WarehouseFeedTableMutation) {
+		m.oldValue = func(context.Context) (*WarehouseFeedTable, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m WarehouseFeedTableMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m WarehouseFeedTableMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *WarehouseFeedTableMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.Op().Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.Op().Is(OpUpdate | OpDelete):
+		return m.Client().WarehouseFeedTable.Query().Where(m.Predicates()...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.Op())
+	}
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the WarehouseFeedTable entity.
+// If the WarehouseFeedTable object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WarehouseFeedTableMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the WarehouseFeedTable entity.
+// If the WarehouseFeedTable object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WarehouseFeedTableMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the WarehouseFeedTable entity.
+// If the WarehouseFeedTable object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WarehouseFeedTableMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// OldFeedID returns the old "feed_id" field's value of the WarehouseFeedTable entity.
+// If the WarehouseFeedTable object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WarehouseFeedTableMutation) OldFeedID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldFeedID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldFeedID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFeedID: %w", err)
+	}
+	return oldValue.FeedID, nil
+}
+
+// OldTableName returns the old "table_name" field's value of the WarehouseFeedTable entity.
+// If the WarehouseFeedTable object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WarehouseFeedTableMutation) OldTableName(ctx context.Context) (v warehousefeedstate.Table, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldTableName is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldTableName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTableName: %w", err)
+	}
+	return oldValue.TableName, nil
+}
+
+// OldLoadState returns the old "load_state" field's value of the WarehouseFeedTable entity.
+// If the WarehouseFeedTable object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WarehouseFeedTableMutation) OldLoadState(ctx context.Context) (v warehousefeedstate.LoadState, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldLoadState is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldLoadState requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLoadState: %w", err)
+	}
+	return oldValue.LoadState, nil
+}
+
+// OldRemovedXid returns the old "removed_xid" field's value of the WarehouseFeedTable entity.
+// If the WarehouseFeedTable object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WarehouseFeedTableMutation) OldRemovedXid(ctx context.Context) (v uint64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldRemovedXid is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldRemovedXid requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRemovedXid: %w", err)
+	}
+	return oldValue.RemovedXid, nil
+}
+
+// OldRemovedLast returns the old "removed_last" field's value of the WarehouseFeedTable entity.
+// If the WarehouseFeedTable object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WarehouseFeedTableMutation) OldRemovedLast(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldRemovedLast is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldRemovedLast requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRemovedLast: %w", err)
+	}
+	return oldValue.RemovedLast, nil
+}
+
+// OldRemovalsReadAt returns the old "removals_read_at" field's value of the WarehouseFeedTable entity.
+// If the WarehouseFeedTable object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WarehouseFeedTableMutation) OldRemovalsReadAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldRemovalsReadAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldRemovalsReadAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRemovalsReadAt: %w", err)
+	}
+	return oldValue.RemovalsReadAt, nil
+}
+
+// OldLoadedXid returns the old "loaded_xid" field's value of the WarehouseFeedTable entity.
+// If the WarehouseFeedTable object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WarehouseFeedTableMutation) OldLoadedXid(ctx context.Context) (v uint64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldLoadedXid is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldLoadedXid requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLoadedXid: %w", err)
+	}
+	return oldValue.LoadedXid, nil
+}
+
+// OldLoadedLast returns the old "loaded_last" field's value of the WarehouseFeedTable entity.
+// If the WarehouseFeedTable object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WarehouseFeedTableMutation) OldLoadedLast(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldLoadedLast is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldLoadedLast requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLoadedLast: %w", err)
+	}
+	return oldValue.LoadedLast, nil
+}
+
+// OldHistoryXid returns the old "history_xid" field's value of the WarehouseFeedTable entity.
+// If the WarehouseFeedTable object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WarehouseFeedTableMutation) OldHistoryXid(ctx context.Context) (v uint64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldHistoryXid is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldHistoryXid requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldHistoryXid: %w", err)
+	}
+	return oldValue.HistoryXid, nil
+}
+
+// OldCluster returns the old "cluster" field's value of the WarehouseFeedTable entity.
+// If the WarehouseFeedTable object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WarehouseFeedTableMutation) OldCluster(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCluster is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCluster requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCluster: %w", err)
+	}
+	return oldValue.Cluster, nil
+}
+
+// OldStartOverReason returns the old "start_over_reason" field's value of the WarehouseFeedTable entity.
+// If the WarehouseFeedTable object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WarehouseFeedTableMutation) OldStartOverReason(ctx context.Context) (v *warehousefeedstate.StartOverReason, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldStartOverReason is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldStartOverReason requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStartOverReason: %w", err)
+	}
+	return oldValue.StartOverReason, nil
+}
+
+// OldReload returns the old "reload" field's value of the WarehouseFeedTable entity.
+// If the WarehouseFeedTable object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WarehouseFeedTableMutation) OldReload(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldReload is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldReload requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReload: %w", err)
+	}
+	return oldValue.Reload, nil
+}
+
+// OldNextLoadAt returns the old "next_load_at" field's value of the WarehouseFeedTable entity.
+// If the WarehouseFeedTable object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WarehouseFeedTableMutation) OldNextLoadAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldNextLoadAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldNextLoadAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNextLoadAt: %w", err)
+	}
+	return oldValue.NextLoadAt, nil
+}
+
+// OldExtraLoadAt returns the old "extra_load_at" field's value of the WarehouseFeedTable entity.
+// If the WarehouseFeedTable object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WarehouseFeedTableMutation) OldExtraLoadAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldExtraLoadAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldExtraLoadAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExtraLoadAt: %w", err)
+	}
+	return oldValue.ExtraLoadAt, nil
+}
+
+// OldLastLoadedAt returns the old "last_loaded_at" field's value of the WarehouseFeedTable entity.
+// If the WarehouseFeedTable object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WarehouseFeedTableMutation) OldLastLoadedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldLastLoadedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldLastLoadedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastLoadedAt: %w", err)
+	}
+	return oldValue.LastLoadedAt, nil
+}
+
+// OldErrorCode returns the old "error_code" field's value of the WarehouseFeedTable entity.
+// If the WarehouseFeedTable object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WarehouseFeedTableMutation) OldErrorCode(ctx context.Context) (v *syncrun.ErrorCode, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldErrorCode is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldErrorCode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldErrorCode: %w", err)
+	}
+	return oldValue.ErrorCode, nil
+}
+
+// OldFailures returns the old "failures" field's value of the WarehouseFeedTable entity.
+// If the WarehouseFeedTable object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WarehouseFeedTableMutation) OldFailures(ctx context.Context) (v int, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldFailures is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldFailures requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFailures: %w", err)
+	}
+	return oldValue.Failures, nil
+}
+
+// OldFailingSince returns the old "failing_since" field's value of the WarehouseFeedTable entity.
+// If the WarehouseFeedTable object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WarehouseFeedTableMutation) OldFailingSince(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldFailingSince is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldFailingSince requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFailingSince: %w", err)
+	}
+	return oldValue.FailingSince, nil
+}
+
+// OldStoppedAt returns the old "stopped_at" field's value of the WarehouseFeedTable entity.
+// If the WarehouseFeedTable object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WarehouseFeedTableMutation) OldStoppedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldStoppedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldStoppedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStoppedAt: %w", err)
+	}
+	return oldValue.StoppedAt, nil
+}
+
+// OldLeaseEndsAt returns the old "lease_ends_at" field's value of the WarehouseFeedTable entity.
+// If the WarehouseFeedTable object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WarehouseFeedTableMutation) OldLeaseEndsAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldLeaseEndsAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldLeaseEndsAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLeaseEndsAt: %w", err)
+	}
+	return oldValue.LeaseEndsAt, nil
+}
+
+// OldOperation returns the old "operation" field's value of the WarehouseFeedTable entity.
+// If the WarehouseFeedTable object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WarehouseFeedTableMutation) OldOperation(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldOperation is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldOperation requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOperation: %w", err)
+	}
+	return oldValue.Operation, nil
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *WarehouseFeedTableMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case warehousefeedtable.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case warehousefeedtable.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case warehousefeedtable.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	case warehousefeedtable.FieldFeedID:
+		return m.OldFeedID(ctx)
+	case warehousefeedtable.FieldTableName:
+		return m.OldTableName(ctx)
+	case warehousefeedtable.FieldLoadState:
+		return m.OldLoadState(ctx)
+	case warehousefeedtable.FieldRemovedXid:
+		return m.OldRemovedXid(ctx)
+	case warehousefeedtable.FieldRemovedLast:
+		return m.OldRemovedLast(ctx)
+	case warehousefeedtable.FieldRemovalsReadAt:
+		return m.OldRemovalsReadAt(ctx)
+	case warehousefeedtable.FieldLoadedXid:
+		return m.OldLoadedXid(ctx)
+	case warehousefeedtable.FieldLoadedLast:
+		return m.OldLoadedLast(ctx)
+	case warehousefeedtable.FieldHistoryXid:
+		return m.OldHistoryXid(ctx)
+	case warehousefeedtable.FieldCluster:
+		return m.OldCluster(ctx)
+	case warehousefeedtable.FieldStartOverReason:
+		return m.OldStartOverReason(ctx)
+	case warehousefeedtable.FieldReload:
+		return m.OldReload(ctx)
+	case warehousefeedtable.FieldNextLoadAt:
+		return m.OldNextLoadAt(ctx)
+	case warehousefeedtable.FieldExtraLoadAt:
+		return m.OldExtraLoadAt(ctx)
+	case warehousefeedtable.FieldLastLoadedAt:
+		return m.OldLastLoadedAt(ctx)
+	case warehousefeedtable.FieldErrorCode:
+		return m.OldErrorCode(ctx)
+	case warehousefeedtable.FieldFailures:
+		return m.OldFailures(ctx)
+	case warehousefeedtable.FieldFailingSince:
+		return m.OldFailingSince(ctx)
+	case warehousefeedtable.FieldStoppedAt:
+		return m.OldStoppedAt(ctx)
+	case warehousefeedtable.FieldLeaseEndsAt:
+		return m.OldLeaseEndsAt(ctx)
+	case warehousefeedtable.FieldOperation:
+		return m.OldOperation(ctx)
+	}
+	return nil, fmt.Errorf("unknown WarehouseFeedTable field %s", name)
 }
 
 // WebhookAttemptMutation represents an operation that mutates the WebhookAttempt nodes in the graph.

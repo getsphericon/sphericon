@@ -589,6 +589,14 @@
         "title_many": "Los registros DKIM de {{count, number}} de dominios de envío han desaparecido",
         "title_other": "Los registros DKIM de {{count, number}} dominios de envío han desaparecido"
       },
+      "warehouseFeedFailing": {
+        "detail_one": "A sus tablas en tu base de datos les falta lo que se escribió desde entonces. La página de la conexión dice por qué y qué hacer.",
+        "detail_many": "A sus tablas en tus bases de datos les falta lo que se escribió desde entonces. La página de cada conexión dice por qué y qué hacer.",
+        "detail_other": "A sus tablas en tus bases de datos les falta lo que se escribió desde entonces. La página de cada conexión dice por qué y qué hacer.",
+        "title_one": "La copia en el almacén de datos de {{name}} falla",
+        "title_many": "Fallan {{count, number}} de copias en el almacén de datos",
+        "title_other": "Fallan {{count, number}} copias en el almacén de datos"
+      },
       "webhookDeliveriesLate": {
         "detail_one": "Una entrega que siga en espera 72 horas después de su evento se descarta. Comprueba con qué rapidez acepta solicitudes tu receptor. La página del endpoint muestra cuántas esperan.",
         "detail_many": "Una entrega que siga en espera 72 horas después de su evento se descarta. Comprueba con qué rapidez aceptan solicitudes tus receptores. La página de cada endpoint muestra cuántas esperan.",
@@ -778,6 +786,12 @@
     "userSecondFactorEnroll": "Autenticación en dos pasos activada",
     "userSecondFactorReset": "Autenticación en dos pasos restablecida",
     "userSignOutEverywhere": "Sesión cerrada en todas partes",
+    "warehouseFeedEnable": "Copia en el almacén de datos activada",
+    "warehouseFeedPause": "Copia en el almacén de datos pausada",
+    "warehouseFeedResume": "Copia en el almacén de datos reanudada",
+    "warehouseFeedStartOver": "Copia en el almacén de datos empezada de nuevo",
+    "warehouseFeedTurnOff": "Copia en el almacén de datos desactivada",
+    "warehouseFeedUpdate": "Intervalo de carga de la copia en el almacén de datos cambiado",
     "webhookEndpointCreate": "Endpoint de webhook creado",
     "webhookEndpointDelete": "Endpoint de webhook eliminado",
     "webhookEndpointTest": "Evento de prueba enviado a un endpoint de webhook",
@@ -4392,6 +4406,7 @@
       "available": "Disponible",
       "balance": "Saldo de la cuenta",
       "balancePermission": "Permiso para consultar el saldo",
+      "foreignTables": "La base de datos ya tiene tablas con estos nombres: {{tables, list}}. No las creó la copia, así que necesita una base de datos propia: créala y conéctala.",
       "hookConfigured": "Hay un secreto de firma guardado.",
       "hookSetupRequired": "El callback de entrega está pendiente de configuración.",
       "hookVerified": "El callback está verificado.",
@@ -5065,7 +5080,8 @@
       "uses": {
         "adAudiences": "Audiencias publicitarias",
         "events": "Eventos",
-        "imports": "Importaciones"
+        "imports": "Importaciones",
+        "warehouseFeed": "Copia en el almacén de datos"
       }
     },
     "personalTokens": {
@@ -5591,7 +5607,8 @@
         "kind": "Ejecución",
         "kinds": {
           "import": "Importación",
-          "reconciliation": "Cambios posteriores"
+          "reconciliation": "Cambios posteriores",
+          "warehouse_feed": "Copia en el almacén de datos"
         },
         "lastSkipped": {
           "data_invalid": "Se omitió el registro {{id}}: algunos de sus datos no son válidos.",
@@ -5726,6 +5743,95 @@
     "trackingDomainNote": "El dominio de seguimiento se configura en <domains>Dominios</domains>.",
     "trackingTitle": "Fragmento para insertar",
     "viewActivity": "Abrir Eventos en vivo",
+    "warehouseFeed": {
+      "actions": "Acciones de la copia",
+      "authorizeAgain": "Corrige la causa y vuelve a guardar las credenciales de esta conexión. La carga continuará desde donde se detuvo.",
+      "availableOnceResumed": "Disponible después de reanudar la copia",
+      "description": "Una copia continua de los datos de este espacio de trabajo en tu propia base de datos, para tus informes. El texto de los mensajes que recibes se envía; el contenido de los que envías, no.",
+      "editInterval": "Editar intervalo de carga",
+      "errorActions": {
+        "authorizationRejected": "Revisa las credenciales en esta conexión",
+        "permissionDenied": "Permite al usuario de la base de datos crear tablas, escribir en ellas y borrar de ellas",
+        "recordsRejected": "Pregunta al operador de tu instancia",
+        "settingsRejected": "Revisa los ajustes en esta conexión",
+        "setupRequired": "Conecta una base de datos creada solo para la copia",
+        "unavailable": "Comprueba que la base de datos funciona y está accesible"
+      },
+      "errors": {
+        "authorizationRejected": "La base de datos rechazó las credenciales",
+        "permissionDenied": "Al usuario de la base de datos le falta un permiso",
+        "recordsRejected": "La base de datos no pudo aceptar algunas filas",
+        "requestRefused": "La base de datos rechazó la carga sin indicar el motivo",
+        "settingsRejected": "La base de datos ya no acepta los ajustes guardados",
+        "setupRequired": "La base de datos tiene una tabla ajena con este nombre",
+        "unavailable": "La base de datos no respondió",
+        "unsupported": "Esta conexión ya no puede recibir esta tabla"
+      },
+      "every30Minutes": "Cada 30 minutos",
+      "everyHours_one": "Cada hora",
+      "everyHours_many": "Cada {{count, number}} horas",
+      "everyHours_other": "Cada {{count, number}} horas",
+      "failing": "Con fallos",
+      "firstLoad": "Se está cargando todo el historial",
+      "firstLoadPaused": "La carga de todo el historial está en pausa",
+      "interval": "Intervalo de carga",
+      "intervalError": "No se pudo cambiar el intervalo de carga",
+      "intervalSaved": "Intervalo de carga cambiado",
+      "lastLoaded": "Tiene todos los datos hasta:",
+      "lastLoadFailed": "La última carga falló",
+      "loadError": "No se pudo cargar el estado de la copia",
+      "loading": "Cargando",
+      "loadNow": "Cargar ahora",
+      "loadNowError": "No se pudo iniciar la carga",
+      "loadStarted": "La carga ha comenzado",
+      "loadStopped": "La carga se detuvo",
+      "off": "La copia está desactivada. Puede activarla un miembro con permiso para gestionar integraciones.",
+      "on": "Activada",
+      "ownDatabase": "Conecta una base de datos creada solo para la copia. Primero se carga todo el historial y, después, los cambios en cada intervalo.",
+      "pause": "Pausar",
+      "paused": "En pausa",
+      "pausedNow": "La copia está en pausa",
+      "pauseError": "No se pudo pausar la copia",
+      "resume": "Reanudar",
+      "resumed": "La copia se ha reanudado",
+      "resumeError": "No se pudo reanudar la copia",
+      "rowsSoFar_one": "{{count, number}} fila enviada hasta ahora",
+      "rowsSoFar_many": "{{count, number}} de filas enviadas hasta ahora",
+      "rowsSoFar_other": "{{count, number}} filas enviadas hasta ahora",
+      "runs": {
+        "empty": "Aún no hay cargas",
+        "loadError": "No se pudieron cargar las cargas recientes",
+        "rows": "Filas enviadas",
+        "table": "Tabla",
+        "title": "Cargas recientes"
+      },
+      "startOver": {
+        "action": "Empezar de nuevo",
+        "description": "Todo se carga otra vez en tablas nuevas junto a las actuales, así que tu base de datos necesita espacio para una segunda copia. Las tablas actuales se pueden seguir leyendo y se sustituyen en cuanto las nuevas están completas. Después, reconstruye las vistas materializadas que hayas creado sobre ellas.",
+        "error": "No se pudo empezar de nuevo la copia",
+        "loading": "Todo se está cargando de nuevo",
+        "loadingPaused": "La nueva carga de todo espera a que se reanude la copia",
+        "meanwhile": "Hasta que termine, los informes muestran los datos anteriores",
+        "reasons": {
+          "byHand": "Un miembro empezó de nuevo la copia",
+          "databaseMoved": "La base de datos de esta instancia se trasladó a otro servidor o se restauró desde una copia de seguridad",
+          "stoodStill": "La copia estuvo tanto tiempo sin cargar que ya no puede saber qué se eliminó mientras tanto"
+        },
+        "title": "Empezar de nuevo la copia"
+      },
+      "state": "Estado",
+      "table": "Tabla {{name}}",
+      "title": "Copia en el almacén de datos",
+      "triedAgain": "Próximo intento:",
+      "turnedOff": "La copia está desactivada",
+      "turnedOn": "La copia está activada",
+      "turnOff": "Desactivar",
+      "turnOffDescription": "No se carga nada más y las tablas se quedan en tu base de datos tal como están. Las personas que se borren en este espacio de trabajo a partir de ahora permanecen en esas tablas hasta que las elimines o vuelvas a activar la copia. Puedes activarla de nuevo en cualquier momento: la copia reconoce sus tablas y carga otra vez todo el historial.",
+      "turnOffError": "No se pudo desactivar la copia",
+      "turnOffTitle": "Desactivar la copia en el almacén de datos",
+      "turnOn": "Activar",
+      "turnOnError": "No se pudo activar la copia"
+    },
     "webhooks": {
       "actions": "Acciones del webhook",
       "allEvents": "Todos los eventos",

@@ -252,8 +252,9 @@ func TestAnAccountWithKeysIsSetUpByItsSchema(t *testing.T) {
 		"an Ad platform": {manifest(func(m *integrationv1.ProviderManifest) {
 			m.DataSource, m.AdAudiences = nil, &integrationv1.AdAudienceDefinition{MinimumMembers: 1}
 		}), providercatalog.SetupAccountSchema},
+		"a database of a Warehouse feed":           {(&integrationstest.Warehouse{}).Manifest(), providercatalog.SetupAccountSchema},
 		"neither a Data source nor an Ad platform": {manifest(func(m *integrationv1.ProviderManifest) { m.DataSource = nil }), providercatalog.SetupAccountSchema},
-		"a Data source": {manifest(func(*integrationv1.ProviderManifest) {}), providercatalog.SetupAccountSchema},
+		"a Data source":                            {manifest(func(*integrationv1.ProviderManifest) {}), providercatalog.SetupAccountSchema},
 		"a Provider that sends": {manifest(func(m *integrationv1.ProviderManifest) {
 			m.Capabilities = []integrationv1.Capability{integrationv1.Capability_CAPABILITY_EMAIL_SEND}
 		}), providercatalog.SetupUnsupportedProvider},
@@ -263,6 +264,10 @@ func TestAnAccountWithKeysIsSetUpByItsSchema(t *testing.T) {
 		"a Provider with topics": {manifest(func(m *integrationv1.ProviderManifest) {
 			m.DataSource.SubscriptionTopics = []*integrationv1.SubscriptionTopic{{Id: "leads"}}
 		}), providercatalog.SetupUnsupportedProvider},
+		"a Warehouse feed beside an authorization of a Member": {manifest(func(m *integrationv1.ProviderManifest) {
+			m.DataSource, m.Capabilities = nil, []integrationv1.Capability{integrationv1.Capability_CAPABILITY_WAREHOUSE_FEED}
+			m.Oauth.Grant = integrationv1.OAuthGrant_O_AUTH_GRANT_UNSPECIFIED
+		}), providercatalog.SetupOAuth},
 		"a setting with options of the account": {manifest(func(m *integrationv1.ProviderManifest) {
 			m.AccountSchemaJson = strings.Replace(m.GetAccountSchemaJson(), `"title":"Client ID"`, `"title":"Client ID","x-options":{"source":"clients"}`, 1)
 		}), providercatalog.SetupUnsupportedProvider},

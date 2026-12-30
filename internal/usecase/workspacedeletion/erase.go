@@ -100,6 +100,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/ent/usage"
 	"github.com/getsphericon/sphericon/ent/visitor"
+	"github.com/getsphericon/sphericon/ent/warehousefeed"
+	"github.com/getsphericon/sphericon/ent/warehousefeedtable"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/whatsappuserkey"
 	"github.com/getsphericon/sphericon/ent/workspaceresult"
@@ -357,6 +359,9 @@ func (m *UseCase) eraseSteps() []eraseStep {
 		stepOf((*ent.Scoped).SegmentAuthor, segmentauthor.IDIn),
 		// Before the Segment versions they pin. Their lists stay at the platforms (ADR 0402).
 		stepOf((*ent.Scoped).AdAudience, adaudience.IDIn),
+		// What a Warehouse feed wrote stays in the customer's database (ADR 0417).
+		stepOf((*ent.Scoped).WarehouseFeedTable, warehousefeedtable.IDIn),
+		stepOf((*ent.Scoped).WarehouseFeed, warehousefeed.IDIn),
 		stepOf((*ent.Scoped).SegmentVersion, segmentversion.IDIn),
 		stepOf((*ent.Scoped).SegmentErasureCandidate, segmenterasurecandidate.IDIn),
 		stepOf((*ent.Scoped).SegmentErasure, segmenterasure.IDIn),

@@ -346,6 +346,10 @@ type WorkspaceEdges struct {
 	ConnectionTopicSubscriptions []*ConnectionTopicSubscription `json:"connection_topic_subscriptions,omitempty"`
 	// AdAudiences holds the value of the ad_audiences edge.
 	AdAudiences []*AdAudience `json:"ad_audiences,omitempty"`
+	// WarehouseFeeds holds the value of the warehouse_feeds edge.
+	WarehouseFeeds []*WarehouseFeed `json:"warehouse_feeds,omitempty"`
+	// WarehouseFeedTables holds the value of the warehouse_feed_tables edge.
+	WarehouseFeedTables []*WarehouseFeedTable `json:"warehouse_feed_tables,omitempty"`
 	// SendingDomainEnvelopes holds the value of the sending_domain_envelopes edge.
 	SendingDomainEnvelopes []*SendingDomainEnvelope `json:"sending_domain_envelopes,omitempty"`
 	// WebhookAttempts holds the value of the webhook_attempts edge.
@@ -362,7 +366,7 @@ type WorkspaceEdges struct {
 	ConsentStater *User `json:"consent_stater,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [117]bool
+	loadedTypes [119]bool
 }
 
 // OrganizationOrErr returns the Organization value or an error if the edge
@@ -1359,10 +1363,28 @@ func (e WorkspaceEdges) AdAudiencesOrErr() ([]*AdAudience, error) {
 	return nil, &NotLoadedError{edge: "ad_audiences"}
 }
 
+// WarehouseFeedsOrErr returns the WarehouseFeeds value or an error if the edge
+// was not loaded in eager-loading.
+func (e WorkspaceEdges) WarehouseFeedsOrErr() ([]*WarehouseFeed, error) {
+	if e.loadedTypes[110] {
+		return e.WarehouseFeeds, nil
+	}
+	return nil, &NotLoadedError{edge: "warehouse_feeds"}
+}
+
+// WarehouseFeedTablesOrErr returns the WarehouseFeedTables value or an error if the edge
+// was not loaded in eager-loading.
+func (e WorkspaceEdges) WarehouseFeedTablesOrErr() ([]*WarehouseFeedTable, error) {
+	if e.loadedTypes[111] {
+		return e.WarehouseFeedTables, nil
+	}
+	return nil, &NotLoadedError{edge: "warehouse_feed_tables"}
+}
+
 // SendingDomainEnvelopesOrErr returns the SendingDomainEnvelopes value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) SendingDomainEnvelopesOrErr() ([]*SendingDomainEnvelope, error) {
-	if e.loadedTypes[110] {
+	if e.loadedTypes[112] {
 		return e.SendingDomainEnvelopes, nil
 	}
 	return nil, &NotLoadedError{edge: "sending_domain_envelopes"}
@@ -1371,7 +1393,7 @@ func (e WorkspaceEdges) SendingDomainEnvelopesOrErr() ([]*SendingDomainEnvelope,
 // WebhookAttemptsOrErr returns the WebhookAttempts value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) WebhookAttemptsOrErr() ([]*WebhookAttempt, error) {
-	if e.loadedTypes[111] {
+	if e.loadedTypes[113] {
 		return e.WebhookAttempts, nil
 	}
 	return nil, &NotLoadedError{edge: "webhook_attempts"}
@@ -1380,7 +1402,7 @@ func (e WorkspaceEdges) WebhookAttemptsOrErr() ([]*WebhookAttempt, error) {
 // WebhookDeliveriesOrErr returns the WebhookDeliveries value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) WebhookDeliveriesOrErr() ([]*WebhookDelivery, error) {
-	if e.loadedTypes[112] {
+	if e.loadedTypes[114] {
 		return e.WebhookDeliveries, nil
 	}
 	return nil, &NotLoadedError{edge: "webhook_deliveries"}
@@ -1389,7 +1411,7 @@ func (e WorkspaceEdges) WebhookDeliveriesOrErr() ([]*WebhookDelivery, error) {
 // WebhookEndpointHealthsOrErr returns the WebhookEndpointHealths value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) WebhookEndpointHealthsOrErr() ([]*WebhookEndpointHealth, error) {
-	if e.loadedTypes[113] {
+	if e.loadedTypes[115] {
 		return e.WebhookEndpointHealths, nil
 	}
 	return nil, &NotLoadedError{edge: "webhook_endpoint_healths"}
@@ -1398,7 +1420,7 @@ func (e WorkspaceEdges) WebhookEndpointHealthsOrErr() ([]*WebhookEndpointHealth,
 // WebhookEndpointExcludedTokensOrErr returns the WebhookEndpointExcludedTokens value or an error if the edge
 // was not loaded in eager-loading.
 func (e WorkspaceEdges) WebhookEndpointExcludedTokensOrErr() ([]*WebhookEndpointExcludedToken, error) {
-	if e.loadedTypes[114] {
+	if e.loadedTypes[116] {
 		return e.WebhookEndpointExcludedTokens, nil
 	}
 	return nil, &NotLoadedError{edge: "webhook_endpoint_excluded_tokens"}
@@ -1409,7 +1431,7 @@ func (e WorkspaceEdges) WebhookEndpointExcludedTokensOrErr() ([]*WebhookEndpoint
 func (e WorkspaceEdges) StandingOrErr() (*WorkspaceStanding, error) {
 	if e.Standing != nil {
 		return e.Standing, nil
-	} else if e.loadedTypes[115] {
+	} else if e.loadedTypes[117] {
 		return nil, &NotFoundError{label: workspacestanding.Label}
 	}
 	return nil, &NotLoadedError{edge: "standing"}
@@ -1420,7 +1442,7 @@ func (e WorkspaceEdges) StandingOrErr() (*WorkspaceStanding, error) {
 func (e WorkspaceEdges) ConsentStaterOrErr() (*User, error) {
 	if e.ConsentStater != nil {
 		return e.ConsentStater, nil
-	} else if e.loadedTypes[116] {
+	} else if e.loadedTypes[118] {
 		return nil, &NotFoundError{label: user.Label}
 	}
 	return nil, &NotLoadedError{edge: "consent_stater"}
@@ -2334,6 +2356,16 @@ func (_m *Workspace) QueryConnectionTopicSubscriptions() *ConnectionTopicSubscri
 // QueryAdAudiences queries the "ad_audiences" edge of the Workspace entity.
 func (_m *Workspace) QueryAdAudiences() *AdAudienceQuery {
 	return NewWorkspaceClient(_m.config).QueryAdAudiences(_m)
+}
+
+// QueryWarehouseFeeds queries the "warehouse_feeds" edge of the Workspace entity.
+func (_m *Workspace) QueryWarehouseFeeds() *WarehouseFeedQuery {
+	return NewWorkspaceClient(_m.config).QueryWarehouseFeeds(_m)
+}
+
+// QueryWarehouseFeedTables queries the "warehouse_feed_tables" edge of the Workspace entity.
+func (_m *Workspace) QueryWarehouseFeedTables() *WarehouseFeedTableQuery {
+	return NewWorkspaceClient(_m.config).QueryWarehouseFeedTables(_m)
 }
 
 // QuerySendingDomainEnvelopes queries the "sending_domain_envelopes" edge of the Workspace entity.

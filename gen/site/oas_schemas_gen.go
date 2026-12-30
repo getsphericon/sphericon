@@ -904,6 +904,7 @@ const (
 	AttentionKindBroadcastFailed                     AttentionKind = "broadcastFailed"
 	AttentionKindWebhookDisabled                     AttentionKind = "webhookDisabled"
 	AttentionKindWebhookDeliveriesLate               AttentionKind = "webhookDeliveriesLate"
+	AttentionKindWarehouseFeedFailing                AttentionKind = "warehouseFeedFailing"
 	AttentionKindSendingDomainNotBulkReady           AttentionKind = "sendingDomainNotBulkReady"
 	AttentionKindIntegrationNoInboundAdapter         AttentionKind = "integrationNoInboundAdapter"
 	AttentionKindIntegrationSilentIngestHook         AttentionKind = "integrationSilentIngestHook"
@@ -941,6 +942,7 @@ func (AttentionKind) AllValues() []AttentionKind {
 		AttentionKindBroadcastFailed,
 		AttentionKindWebhookDisabled,
 		AttentionKindWebhookDeliveriesLate,
+		AttentionKindWarehouseFeedFailing,
 		AttentionKindSendingDomainNotBulkReady,
 		AttentionKindIntegrationNoInboundAdapter,
 		AttentionKindIntegrationSilentIngestHook,
@@ -1000,6 +1002,8 @@ func (s AttentionKind) MarshalText() ([]byte, error) {
 	case AttentionKindWebhookDisabled:
 		return []byte(s), nil
 	case AttentionKindWebhookDeliveriesLate:
+		return []byte(s), nil
+	case AttentionKindWarehouseFeedFailing:
 		return []byte(s), nil
 	case AttentionKindSendingDomainNotBulkReady:
 		return []byte(s), nil
@@ -1094,6 +1098,9 @@ func (s *AttentionKind) UnmarshalText(data []byte) error {
 		return nil
 	case AttentionKindWebhookDeliveriesLate:
 		*s = AttentionKindWebhookDeliveriesLate
+		return nil
+	case AttentionKindWarehouseFeedFailing:
+		*s = AttentionKindWarehouseFeedFailing
 		return nil
 	case AttentionKindSendingDomainNotBulkReady:
 		*s = AttentionKindSendingDomainNotBulkReady
@@ -1553,6 +1560,12 @@ const (
 	AuditActionAdAudienceTakeVersion                      AuditAction = "ad_audience.take_version"
 	AuditActionAdAudienceTurnOff                          AuditAction = "ad_audience.turn_off"
 	AuditActionAdAudienceLeave                            AuditAction = "ad_audience.leave"
+	AuditActionWarehouseFeedEnable                        AuditAction = "warehouse_feed.enable"
+	AuditActionWarehouseFeedPause                         AuditAction = "warehouse_feed.pause"
+	AuditActionWarehouseFeedResume                        AuditAction = "warehouse_feed.resume"
+	AuditActionWarehouseFeedUpdate                        AuditAction = "warehouse_feed.update"
+	AuditActionWarehouseFeedTurnOff                       AuditAction = "warehouse_feed.turn_off"
+	AuditActionWarehouseFeedStartOver                     AuditAction = "warehouse_feed.start_over"
 	AuditActionAPITokenBootstrap                          AuditAction = "api_token.bootstrap"
 	AuditActionConnectionConfigure                        AuditAction = "connection.configure"
 	AuditActionConnectionSetupFailed                      AuditAction = "connection.setup_failed"
@@ -1710,6 +1723,12 @@ func (AuditAction) AllValues() []AuditAction {
 		AuditActionAdAudienceTakeVersion,
 		AuditActionAdAudienceTurnOff,
 		AuditActionAdAudienceLeave,
+		AuditActionWarehouseFeedEnable,
+		AuditActionWarehouseFeedPause,
+		AuditActionWarehouseFeedResume,
+		AuditActionWarehouseFeedUpdate,
+		AuditActionWarehouseFeedTurnOff,
+		AuditActionWarehouseFeedStartOver,
 		AuditActionAPITokenBootstrap,
 		AuditActionConnectionConfigure,
 		AuditActionConnectionSetupFailed,
@@ -1871,6 +1890,18 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 	case AuditActionAdAudienceTurnOff:
 		return []byte(s), nil
 	case AuditActionAdAudienceLeave:
+		return []byte(s), nil
+	case AuditActionWarehouseFeedEnable:
+		return []byte(s), nil
+	case AuditActionWarehouseFeedPause:
+		return []byte(s), nil
+	case AuditActionWarehouseFeedResume:
+		return []byte(s), nil
+	case AuditActionWarehouseFeedUpdate:
+		return []byte(s), nil
+	case AuditActionWarehouseFeedTurnOff:
+		return []byte(s), nil
+	case AuditActionWarehouseFeedStartOver:
 		return []byte(s), nil
 	case AuditActionAPITokenBootstrap:
 		return []byte(s), nil
@@ -2187,6 +2218,24 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 		return nil
 	case AuditActionAdAudienceLeave:
 		*s = AuditActionAdAudienceLeave
+		return nil
+	case AuditActionWarehouseFeedEnable:
+		*s = AuditActionWarehouseFeedEnable
+		return nil
+	case AuditActionWarehouseFeedPause:
+		*s = AuditActionWarehouseFeedPause
+		return nil
+	case AuditActionWarehouseFeedResume:
+		*s = AuditActionWarehouseFeedResume
+		return nil
+	case AuditActionWarehouseFeedUpdate:
+		*s = AuditActionWarehouseFeedUpdate
+		return nil
+	case AuditActionWarehouseFeedTurnOff:
+		*s = AuditActionWarehouseFeedTurnOff
+		return nil
+	case AuditActionWarehouseFeedStartOver:
+		*s = AuditActionWarehouseFeedStartOver
 		return nil
 	case AuditActionAPITokenBootstrap:
 		*s = AuditActionAPITokenBootstrap
@@ -15936,6 +15985,9 @@ type ConnectionFeatureCheck struct {
 	Issue OptConnectionCheckIssue `json:"issue"`
 	// Present for delivery callbacks only.
 	HookState OptConnectionHookState `json:"hookState"`
+	// The tables of a Warehouse feed whose names are taken in the database by tables the feed did not
+	// make: it needs a database of its own. Present for a Warehouse feed only.
+	ForeignTables []SiteWarehouseFeedTableName `json:"foreignTables"`
 }
 
 // GetCapability returns the value of Capability.
@@ -15958,6 +16010,11 @@ func (s *ConnectionFeatureCheck) GetHookState() OptConnectionHookState {
 	return s.HookState
 }
 
+// GetForeignTables returns the value of ForeignTables.
+func (s *ConnectionFeatureCheck) GetForeignTables() []SiteWarehouseFeedTableName {
+	return s.ForeignTables
+}
+
 // SetCapability sets the value of Capability.
 func (s *ConnectionFeatureCheck) SetCapability(val ProviderCapability) {
 	s.Capability = val
@@ -15976,6 +16033,11 @@ func (s *ConnectionFeatureCheck) SetIssue(val OptConnectionCheckIssue) {
 // SetHookState sets the value of HookState.
 func (s *ConnectionFeatureCheck) SetHookState(val OptConnectionHookState) {
 	s.HookState = val
+}
+
+// SetForeignTables sets the value of ForeignTables.
+func (s *ConnectionFeatureCheck) SetForeignTables(val []SiteWarehouseFeedTableName) {
+	s.ForeignTables = val
 }
 
 // Whether the provider's delivery callbacks are set up to reach the app.
@@ -28383,11 +28445,12 @@ type EmailDeliveryEventProperties struct {
 	StatusCode        OptString     `json:"statusCode"`
 	Provider          OptString     `json:"provider"`
 	SendingDomain     OptString     `json:"sendingDomain"`
-	Reason            OptString     `json:"reason"`
 	ProviderMessageID OptString     `json:"providerMessageId"`
 	Surface           OptString     `json:"surface"`
 	SendingSource     OptString     `json:"sendingSource"`
 	Captured          OptBool       `json:"captured"`
+	// What the provider or the receiving server answered, in its own words.
+	Reason OptString `json:"reason"`
 }
 
 // GetBroadcastID returns the value of BroadcastID.
@@ -28440,11 +28503,6 @@ func (s *EmailDeliveryEventProperties) GetSendingDomain() OptString {
 	return s.SendingDomain
 }
 
-// GetReason returns the value of Reason.
-func (s *EmailDeliveryEventProperties) GetReason() OptString {
-	return s.Reason
-}
-
 // GetProviderMessageID returns the value of ProviderMessageID.
 func (s *EmailDeliveryEventProperties) GetProviderMessageID() OptString {
 	return s.ProviderMessageID
@@ -28463,6 +28521,11 @@ func (s *EmailDeliveryEventProperties) GetSendingSource() OptString {
 // GetCaptured returns the value of Captured.
 func (s *EmailDeliveryEventProperties) GetCaptured() OptBool {
 	return s.Captured
+}
+
+// GetReason returns the value of Reason.
+func (s *EmailDeliveryEventProperties) GetReason() OptString {
+	return s.Reason
 }
 
 // SetBroadcastID sets the value of BroadcastID.
@@ -28515,11 +28578,6 @@ func (s *EmailDeliveryEventProperties) SetSendingDomain(val OptString) {
 	s.SendingDomain = val
 }
 
-// SetReason sets the value of Reason.
-func (s *EmailDeliveryEventProperties) SetReason(val OptString) {
-	s.Reason = val
-}
-
 // SetProviderMessageID sets the value of ProviderMessageID.
 func (s *EmailDeliveryEventProperties) SetProviderMessageID(val OptString) {
 	s.ProviderMessageID = val
@@ -28538,6 +28596,11 @@ func (s *EmailDeliveryEventProperties) SetSendingSource(val OptString) {
 // SetCaptured sets the value of Captured.
 func (s *EmailDeliveryEventProperties) SetCaptured(val OptBool) {
 	s.Captured = val
+}
+
+// SetReason sets the value of Reason.
+func (s *EmailDeliveryEventProperties) SetReason(val OptString) {
+	s.Reason = val
 }
 
 // The public details of a System event. The containing history row supplies identity and time.
@@ -38313,25 +38376,26 @@ func (s *MessageDeliveryChannel) UnmarshalText(data []byte) error {
 
 // Ref: #/components/schemas/MessageDeliveryEventProperties
 type MessageDeliveryEventProperties struct {
-	BroadcastID       OptInt64               `json:"broadcastId"`
-	AutomationID      OptInt64               `json:"automationId"`
-	OutboundMessageID OptInt64               `json:"outboundMessageId"`
-	AutomationVersion OptInt32               `json:"automationVersion"`
-	AutomationStepID  OptString              `json:"automationStepId"`
-	EnrollmentID      OptInt64               `json:"enrollmentId"`
-	BounceKind        OptBounceKind          `json:"bounceKind"`
-	StatusCode        OptString              `json:"statusCode"`
-	Provider          OptString              `json:"provider"`
-	SendingDomain     OptString              `json:"sendingDomain"`
-	Reason            OptString              `json:"reason"`
-	ProviderMessageID OptString              `json:"providerMessageId"`
-	Surface           OptString              `json:"surface"`
-	SendingSource     OptString              `json:"sendingSource"`
-	Captured          OptBool                `json:"captured"`
-	Channel           MessageDeliveryChannel `json:"channel"`
-	Destination       OptString              `json:"destination"`
-	IntegrationID     OptInt64               `json:"integrationId"`
-	ErrorCode         OptString              `json:"errorCode"`
+	BroadcastID       OptInt64      `json:"broadcastId"`
+	AutomationID      OptInt64      `json:"automationId"`
+	OutboundMessageID OptInt64      `json:"outboundMessageId"`
+	AutomationVersion OptInt32      `json:"automationVersion"`
+	AutomationStepID  OptString     `json:"automationStepId"`
+	EnrollmentID      OptInt64      `json:"enrollmentId"`
+	BounceKind        OptBounceKind `json:"bounceKind"`
+	StatusCode        OptString     `json:"statusCode"`
+	Provider          OptString     `json:"provider"`
+	SendingDomain     OptString     `json:"sendingDomain"`
+	ProviderMessageID OptString     `json:"providerMessageId"`
+	Surface           OptString     `json:"surface"`
+	SendingSource     OptString     `json:"sendingSource"`
+	Captured          OptBool       `json:"captured"`
+	// What the provider or the receiving server answered, in its own words.
+	Reason        OptString              `json:"reason"`
+	Channel       MessageDeliveryChannel `json:"channel"`
+	Destination   OptString              `json:"destination"`
+	IntegrationID OptInt64               `json:"integrationId"`
+	ErrorCode     OptString              `json:"errorCode"`
 }
 
 // GetBroadcastID returns the value of BroadcastID.
@@ -38384,11 +38448,6 @@ func (s *MessageDeliveryEventProperties) GetSendingDomain() OptString {
 	return s.SendingDomain
 }
 
-// GetReason returns the value of Reason.
-func (s *MessageDeliveryEventProperties) GetReason() OptString {
-	return s.Reason
-}
-
 // GetProviderMessageID returns the value of ProviderMessageID.
 func (s *MessageDeliveryEventProperties) GetProviderMessageID() OptString {
 	return s.ProviderMessageID
@@ -38407,6 +38466,11 @@ func (s *MessageDeliveryEventProperties) GetSendingSource() OptString {
 // GetCaptured returns the value of Captured.
 func (s *MessageDeliveryEventProperties) GetCaptured() OptBool {
 	return s.Captured
+}
+
+// GetReason returns the value of Reason.
+func (s *MessageDeliveryEventProperties) GetReason() OptString {
+	return s.Reason
 }
 
 // GetChannel returns the value of Channel.
@@ -38479,11 +38543,6 @@ func (s *MessageDeliveryEventProperties) SetSendingDomain(val OptString) {
 	s.SendingDomain = val
 }
 
-// SetReason sets the value of Reason.
-func (s *MessageDeliveryEventProperties) SetReason(val OptString) {
-	s.Reason = val
-}
-
 // SetProviderMessageID sets the value of ProviderMessageID.
 func (s *MessageDeliveryEventProperties) SetProviderMessageID(val OptString) {
 	s.ProviderMessageID = val
@@ -38502,6 +38561,11 @@ func (s *MessageDeliveryEventProperties) SetSendingSource(val OptString) {
 // SetCaptured sets the value of Captured.
 func (s *MessageDeliveryEventProperties) SetCaptured(val OptBool) {
 	s.Captured = val
+}
+
+// SetReason sets the value of Reason.
+func (s *MessageDeliveryEventProperties) SetReason(val OptString) {
+	s.Reason = val
 }
 
 // SetChannel sets the value of Channel.
@@ -39757,12 +39821,226 @@ func (s *MessageUnconfirmedHistoryEventAction) UnmarshalText(data []byte) error 
 	}
 }
 
+// Ref: #/components/schemas/MessageUndeliveredEventProperties
+type MessageUndeliveredEventProperties struct {
+	BroadcastID       OptInt64               `json:"broadcastId"`
+	AutomationID      OptInt64               `json:"automationId"`
+	OutboundMessageID OptInt64               `json:"outboundMessageId"`
+	AutomationVersion OptInt32               `json:"automationVersion"`
+	AutomationStepID  OptString              `json:"automationStepId"`
+	EnrollmentID      OptInt64               `json:"enrollmentId"`
+	BounceKind        OptBounceKind          `json:"bounceKind"`
+	StatusCode        OptString              `json:"statusCode"`
+	Provider          OptString              `json:"provider"`
+	SendingDomain     OptString              `json:"sendingDomain"`
+	ProviderMessageID OptString              `json:"providerMessageId"`
+	Surface           OptString              `json:"surface"`
+	SendingSource     OptString              `json:"sendingSource"`
+	Captured          OptBool                `json:"captured"`
+	Channel           MessageDeliveryChannel `json:"channel"`
+	Destination       OptString              `json:"destination"`
+	IntegrationID     OptInt64               `json:"integrationId"`
+	ErrorCode         OptString              `json:"errorCode"`
+	// What the provider's code says of the refusal, as one of a few words of ours.
+	Reason OptString `json:"reason"`
+}
+
+// GetBroadcastID returns the value of BroadcastID.
+func (s *MessageUndeliveredEventProperties) GetBroadcastID() OptInt64 {
+	return s.BroadcastID
+}
+
+// GetAutomationID returns the value of AutomationID.
+func (s *MessageUndeliveredEventProperties) GetAutomationID() OptInt64 {
+	return s.AutomationID
+}
+
+// GetOutboundMessageID returns the value of OutboundMessageID.
+func (s *MessageUndeliveredEventProperties) GetOutboundMessageID() OptInt64 {
+	return s.OutboundMessageID
+}
+
+// GetAutomationVersion returns the value of AutomationVersion.
+func (s *MessageUndeliveredEventProperties) GetAutomationVersion() OptInt32 {
+	return s.AutomationVersion
+}
+
+// GetAutomationStepID returns the value of AutomationStepID.
+func (s *MessageUndeliveredEventProperties) GetAutomationStepID() OptString {
+	return s.AutomationStepID
+}
+
+// GetEnrollmentID returns the value of EnrollmentID.
+func (s *MessageUndeliveredEventProperties) GetEnrollmentID() OptInt64 {
+	return s.EnrollmentID
+}
+
+// GetBounceKind returns the value of BounceKind.
+func (s *MessageUndeliveredEventProperties) GetBounceKind() OptBounceKind {
+	return s.BounceKind
+}
+
+// GetStatusCode returns the value of StatusCode.
+func (s *MessageUndeliveredEventProperties) GetStatusCode() OptString {
+	return s.StatusCode
+}
+
+// GetProvider returns the value of Provider.
+func (s *MessageUndeliveredEventProperties) GetProvider() OptString {
+	return s.Provider
+}
+
+// GetSendingDomain returns the value of SendingDomain.
+func (s *MessageUndeliveredEventProperties) GetSendingDomain() OptString {
+	return s.SendingDomain
+}
+
+// GetProviderMessageID returns the value of ProviderMessageID.
+func (s *MessageUndeliveredEventProperties) GetProviderMessageID() OptString {
+	return s.ProviderMessageID
+}
+
+// GetSurface returns the value of Surface.
+func (s *MessageUndeliveredEventProperties) GetSurface() OptString {
+	return s.Surface
+}
+
+// GetSendingSource returns the value of SendingSource.
+func (s *MessageUndeliveredEventProperties) GetSendingSource() OptString {
+	return s.SendingSource
+}
+
+// GetCaptured returns the value of Captured.
+func (s *MessageUndeliveredEventProperties) GetCaptured() OptBool {
+	return s.Captured
+}
+
+// GetChannel returns the value of Channel.
+func (s *MessageUndeliveredEventProperties) GetChannel() MessageDeliveryChannel {
+	return s.Channel
+}
+
+// GetDestination returns the value of Destination.
+func (s *MessageUndeliveredEventProperties) GetDestination() OptString {
+	return s.Destination
+}
+
+// GetIntegrationID returns the value of IntegrationID.
+func (s *MessageUndeliveredEventProperties) GetIntegrationID() OptInt64 {
+	return s.IntegrationID
+}
+
+// GetErrorCode returns the value of ErrorCode.
+func (s *MessageUndeliveredEventProperties) GetErrorCode() OptString {
+	return s.ErrorCode
+}
+
+// GetReason returns the value of Reason.
+func (s *MessageUndeliveredEventProperties) GetReason() OptString {
+	return s.Reason
+}
+
+// SetBroadcastID sets the value of BroadcastID.
+func (s *MessageUndeliveredEventProperties) SetBroadcastID(val OptInt64) {
+	s.BroadcastID = val
+}
+
+// SetAutomationID sets the value of AutomationID.
+func (s *MessageUndeliveredEventProperties) SetAutomationID(val OptInt64) {
+	s.AutomationID = val
+}
+
+// SetOutboundMessageID sets the value of OutboundMessageID.
+func (s *MessageUndeliveredEventProperties) SetOutboundMessageID(val OptInt64) {
+	s.OutboundMessageID = val
+}
+
+// SetAutomationVersion sets the value of AutomationVersion.
+func (s *MessageUndeliveredEventProperties) SetAutomationVersion(val OptInt32) {
+	s.AutomationVersion = val
+}
+
+// SetAutomationStepID sets the value of AutomationStepID.
+func (s *MessageUndeliveredEventProperties) SetAutomationStepID(val OptString) {
+	s.AutomationStepID = val
+}
+
+// SetEnrollmentID sets the value of EnrollmentID.
+func (s *MessageUndeliveredEventProperties) SetEnrollmentID(val OptInt64) {
+	s.EnrollmentID = val
+}
+
+// SetBounceKind sets the value of BounceKind.
+func (s *MessageUndeliveredEventProperties) SetBounceKind(val OptBounceKind) {
+	s.BounceKind = val
+}
+
+// SetStatusCode sets the value of StatusCode.
+func (s *MessageUndeliveredEventProperties) SetStatusCode(val OptString) {
+	s.StatusCode = val
+}
+
+// SetProvider sets the value of Provider.
+func (s *MessageUndeliveredEventProperties) SetProvider(val OptString) {
+	s.Provider = val
+}
+
+// SetSendingDomain sets the value of SendingDomain.
+func (s *MessageUndeliveredEventProperties) SetSendingDomain(val OptString) {
+	s.SendingDomain = val
+}
+
+// SetProviderMessageID sets the value of ProviderMessageID.
+func (s *MessageUndeliveredEventProperties) SetProviderMessageID(val OptString) {
+	s.ProviderMessageID = val
+}
+
+// SetSurface sets the value of Surface.
+func (s *MessageUndeliveredEventProperties) SetSurface(val OptString) {
+	s.Surface = val
+}
+
+// SetSendingSource sets the value of SendingSource.
+func (s *MessageUndeliveredEventProperties) SetSendingSource(val OptString) {
+	s.SendingSource = val
+}
+
+// SetCaptured sets the value of Captured.
+func (s *MessageUndeliveredEventProperties) SetCaptured(val OptBool) {
+	s.Captured = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *MessageUndeliveredEventProperties) SetChannel(val MessageDeliveryChannel) {
+	s.Channel = val
+}
+
+// SetDestination sets the value of Destination.
+func (s *MessageUndeliveredEventProperties) SetDestination(val OptString) {
+	s.Destination = val
+}
+
+// SetIntegrationID sets the value of IntegrationID.
+func (s *MessageUndeliveredEventProperties) SetIntegrationID(val OptInt64) {
+	s.IntegrationID = val
+}
+
+// SetErrorCode sets the value of ErrorCode.
+func (s *MessageUndeliveredEventProperties) SetErrorCode(val OptString) {
+	s.ErrorCode = val
+}
+
+// SetReason sets the value of Reason.
+func (s *MessageUndeliveredEventProperties) SetReason(val OptString) {
+	s.Reason = val
+}
+
 // The public details of a System event. The containing history row supplies identity and time.
 // Ref: #/components/schemas/MessageUndeliveredHistoryEvent
 type MessageUndeliveredHistoryEvent struct {
 	Action     MessageUndeliveredHistoryEventAction  `json:"action"`
 	Channel    MessageUndeliveredHistoryEventChannel `json:"channel"`
-	Properties MessageDeliveryEventProperties        `json:"properties"`
+	Properties MessageUndeliveredEventProperties     `json:"properties"`
 	// True when Erasure has removed the identity and personal properties.
 	Redacted OptBool `json:"redacted"`
 }
@@ -39778,7 +40056,7 @@ func (s *MessageUndeliveredHistoryEvent) GetChannel() MessageUndeliveredHistoryE
 }
 
 // GetProperties returns the value of Properties.
-func (s *MessageUndeliveredHistoryEvent) GetProperties() MessageDeliveryEventProperties {
+func (s *MessageUndeliveredHistoryEvent) GetProperties() MessageUndeliveredEventProperties {
 	return s.Properties
 }
 
@@ -39798,7 +40076,7 @@ func (s *MessageUndeliveredHistoryEvent) SetChannel(val MessageUndeliveredHistor
 }
 
 // SetProperties sets the value of Properties.
-func (s *MessageUndeliveredHistoryEvent) SetProperties(val MessageDeliveryEventProperties) {
+func (s *MessageUndeliveredHistoryEvent) SetProperties(val MessageUndeliveredEventProperties) {
 	s.Properties = val
 }
 
@@ -45931,6 +46209,138 @@ func (o NilSiteRuleVersion) Ptr() *SiteRuleVersion {
 	return &v
 }
 
+// NewNilSiteWarehouseFeedSettings returns new NilSiteWarehouseFeedSettings with value set to v.
+func NewNilSiteWarehouseFeedSettings(v SiteWarehouseFeedSettings) NilSiteWarehouseFeedSettings {
+	return NilSiteWarehouseFeedSettings{
+		Value: v,
+	}
+}
+
+// NilSiteWarehouseFeedSettings is nullable SiteWarehouseFeedSettings.
+type NilSiteWarehouseFeedSettings struct {
+	Value SiteWarehouseFeedSettings
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilSiteWarehouseFeedSettings) SetTo(v SiteWarehouseFeedSettings) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilSiteWarehouseFeedSettings) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilSiteWarehouseFeedSettings) SetToNull() {
+	o.Null = true
+	var v SiteWarehouseFeedSettings
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilSiteWarehouseFeedSettings) Get() (v SiteWarehouseFeedSettings, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilSiteWarehouseFeedSettings) Or(d SiteWarehouseFeedSettings) SiteWarehouseFeedSettings {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilSiteWarehouseFeedSettingsFromPtr returns new NilSiteWarehouseFeedSettings with value set to *v.
+//
+// A nil v is null.
+func NewNilSiteWarehouseFeedSettingsFromPtr(v *SiteWarehouseFeedSettings) NilSiteWarehouseFeedSettings {
+	if v == nil {
+		return NilSiteWarehouseFeedSettings{
+			Null: true,
+		}
+	}
+	return NewNilSiteWarehouseFeedSettings(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilSiteWarehouseFeedSettings) Ptr() *SiteWarehouseFeedSettings {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilSiteWarehouseFeedStartOverReason returns new NilSiteWarehouseFeedStartOverReason with value set to v.
+func NewNilSiteWarehouseFeedStartOverReason(v SiteWarehouseFeedStartOverReason) NilSiteWarehouseFeedStartOverReason {
+	return NilSiteWarehouseFeedStartOverReason{
+		Value: v,
+	}
+}
+
+// NilSiteWarehouseFeedStartOverReason is nullable SiteWarehouseFeedStartOverReason.
+type NilSiteWarehouseFeedStartOverReason struct {
+	Value SiteWarehouseFeedStartOverReason
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilSiteWarehouseFeedStartOverReason) SetTo(v SiteWarehouseFeedStartOverReason) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilSiteWarehouseFeedStartOverReason) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilSiteWarehouseFeedStartOverReason) SetToNull() {
+	o.Null = true
+	var v SiteWarehouseFeedStartOverReason
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilSiteWarehouseFeedStartOverReason) Get() (v SiteWarehouseFeedStartOverReason, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilSiteWarehouseFeedStartOverReason) Or(d SiteWarehouseFeedStartOverReason) SiteWarehouseFeedStartOverReason {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilSiteWarehouseFeedStartOverReasonFromPtr returns new NilSiteWarehouseFeedStartOverReason with value set to *v.
+//
+// A nil v is null.
+func NewNilSiteWarehouseFeedStartOverReasonFromPtr(v *SiteWarehouseFeedStartOverReason) NilSiteWarehouseFeedStartOverReason {
+	if v == nil {
+		return NilSiteWarehouseFeedStartOverReason{
+			Null: true,
+		}
+	}
+	return NewNilSiteWarehouseFeedStartOverReason(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilSiteWarehouseFeedStartOverReason) Ptr() *SiteWarehouseFeedStartOverReason {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilSiteWorkspaceOrganization returns new NilSiteWorkspaceOrganization with value set to v.
 func NewNilSiteWorkspaceOrganization(v SiteWorkspaceOrganization) NilSiteWorkspaceOrganization {
 	return NilSiteWorkspaceOrganization{
@@ -46452,6 +46862,72 @@ func NewNilSuppressionReasonFromPtr(v *SuppressionReason) NilSuppressionReason {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilSuppressionReason) Ptr() *SuppressionReason {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilSyncRunErrorCode returns new NilSyncRunErrorCode with value set to v.
+func NewNilSyncRunErrorCode(v SyncRunErrorCode) NilSyncRunErrorCode {
+	return NilSyncRunErrorCode{
+		Value: v,
+	}
+}
+
+// NilSyncRunErrorCode is nullable SyncRunErrorCode.
+type NilSyncRunErrorCode struct {
+	Value SyncRunErrorCode
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilSyncRunErrorCode) SetTo(v SyncRunErrorCode) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilSyncRunErrorCode) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilSyncRunErrorCode) SetToNull() {
+	o.Null = true
+	var v SyncRunErrorCode
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilSyncRunErrorCode) Get() (v SyncRunErrorCode, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilSyncRunErrorCode) Or(d SyncRunErrorCode) SyncRunErrorCode {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilSyncRunErrorCodeFromPtr returns new NilSyncRunErrorCode with value set to *v.
+//
+// A nil v is null.
+func NewNilSyncRunErrorCodeFromPtr(v *SyncRunErrorCode) NilSyncRunErrorCode {
+	if v == nil {
+		return NilSyncRunErrorCode{
+			Null: true,
+		}
+	}
+	return NewNilSyncRunErrorCode(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilSyncRunErrorCode) Ptr() *SyncRunErrorCode {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -65173,6 +65649,7 @@ const (
 	ProviderCapabilityTelegramBot       ProviderCapability = "telegramBot"
 	ProviderCapabilityEmailSend         ProviderCapability = "emailSend"
 	ProviderCapabilityWhatsappSend      ProviderCapability = "whatsappSend"
+	ProviderCapabilityWarehouseFeed     ProviderCapability = "warehouseFeed"
 )
 
 // AllValues returns all ProviderCapability values.
@@ -65184,6 +65661,7 @@ func (ProviderCapability) AllValues() []ProviderCapability {
 		ProviderCapabilityTelegramBot,
 		ProviderCapabilityEmailSend,
 		ProviderCapabilityWhatsappSend,
+		ProviderCapabilityWarehouseFeed,
 	}
 }
 
@@ -65201,6 +65679,8 @@ func (s ProviderCapability) MarshalText() ([]byte, error) {
 	case ProviderCapabilityEmailSend:
 		return []byte(s), nil
 	case ProviderCapabilityWhatsappSend:
+		return []byte(s), nil
+	case ProviderCapabilityWarehouseFeed:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -65227,6 +65707,9 @@ func (s *ProviderCapability) UnmarshalText(data []byte) error {
 		return nil
 	case ProviderCapabilityWhatsappSend:
 		*s = ProviderCapabilityWhatsappSend
+		return nil
+	case ProviderCapabilityWarehouseFeed:
+		*s = ProviderCapabilityWarehouseFeed
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -105372,6 +105855,21 @@ func (s *SiteTurnOnAdAudienceInput) SetStatementAccepted(val bool) {
 	s.StatementAccepted = val
 }
 
+// Ref: #/components/schemas/SiteTurnOnWarehouseFeedInput
+type SiteTurnOnWarehouseFeedInput struct {
+	Interval SiteWarehouseFeedInterval `json:"interval"`
+}
+
+// GetInterval returns the value of Interval.
+func (s *SiteTurnOnWarehouseFeedInput) GetInterval() SiteWarehouseFeedInterval {
+	return s.Interval
+}
+
+// SetInterval sets the value of Interval.
+func (s *SiteTurnOnWarehouseFeedInput) SetInterval(val SiteWarehouseFeedInterval) {
+	s.Interval = val
+}
+
 // Restore the login address using the recovery link mailed to the former address.
 // Ref: #/components/schemas/SiteUndoEmailChangeInput
 type SiteUndoEmailChangeInput struct {
@@ -108427,6 +108925,21 @@ func (s *SiteUpdateTopicInput) SetName(val Name) {
 	s.Name = val
 }
 
+// Ref: #/components/schemas/SiteUpdateWarehouseFeedInput
+type SiteUpdateWarehouseFeedInput struct {
+	Interval SiteWarehouseFeedInterval `json:"interval"`
+}
+
+// GetInterval returns the value of Interval.
+func (s *SiteUpdateWarehouseFeedInput) GetInterval() SiteWarehouseFeedInterval {
+	return s.Interval
+}
+
+// SetInterval sets the value of Interval.
+func (s *SiteUpdateWarehouseFeedInput) SetInterval(val SiteWarehouseFeedInterval) {
+	s.Interval = val
+}
+
 // Request body for updating a webhook from the console: the /api body without its `revision`, which a
 // console write never names (ADR 0205).
 // Ref: #/components/schemas/SiteUpdateWebhookInput
@@ -109726,6 +110239,536 @@ func (s *SiteVerifyEmailResultHeaders) SetSetCookie(val string) {
 // SetResponse sets the value of Response.
 func (s *SiteVerifyEmailResultHeaders) SetResponse(val SiteVerifyEmailResult) {
 	s.Response = val
+}
+
+// The Warehouse feed of a Connection: the Workspace's data kept up to date in the customer's own
+// database.
+// Ref: #/components/schemas/SiteWarehouseFeed
+type SiteWarehouseFeed struct {
+	// Null while the feed is not turned on.
+	Feed NilSiteWarehouseFeedSettings `json:"feed"`
+}
+
+// GetFeed returns the value of Feed.
+func (s *SiteWarehouseFeed) GetFeed() NilSiteWarehouseFeedSettings {
+	return s.Feed
+}
+
+// SetFeed sets the value of Feed.
+func (s *SiteWarehouseFeed) SetFeed(val NilSiteWarehouseFeedSettings) {
+	s.Feed = val
+}
+
+// How often a Warehouse feed loads its tables.
+// Ref: #/components/schemas/SiteWarehouseFeedInterval
+type SiteWarehouseFeedInterval string
+
+const (
+	SiteWarehouseFeedInterval30m SiteWarehouseFeedInterval = "30m"
+	SiteWarehouseFeedInterval1h  SiteWarehouseFeedInterval = "1h"
+	SiteWarehouseFeedInterval3h  SiteWarehouseFeedInterval = "3h"
+	SiteWarehouseFeedInterval6h  SiteWarehouseFeedInterval = "6h"
+	SiteWarehouseFeedInterval12h SiteWarehouseFeedInterval = "12h"
+	SiteWarehouseFeedInterval24h SiteWarehouseFeedInterval = "24h"
+)
+
+// AllValues returns all SiteWarehouseFeedInterval values.
+func (SiteWarehouseFeedInterval) AllValues() []SiteWarehouseFeedInterval {
+	return []SiteWarehouseFeedInterval{
+		SiteWarehouseFeedInterval30m,
+		SiteWarehouseFeedInterval1h,
+		SiteWarehouseFeedInterval3h,
+		SiteWarehouseFeedInterval6h,
+		SiteWarehouseFeedInterval12h,
+		SiteWarehouseFeedInterval24h,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteWarehouseFeedInterval) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteWarehouseFeedInterval30m:
+		return []byte(s), nil
+	case SiteWarehouseFeedInterval1h:
+		return []byte(s), nil
+	case SiteWarehouseFeedInterval3h:
+		return []byte(s), nil
+	case SiteWarehouseFeedInterval6h:
+		return []byte(s), nil
+	case SiteWarehouseFeedInterval12h:
+		return []byte(s), nil
+	case SiteWarehouseFeedInterval24h:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteWarehouseFeedInterval) UnmarshalText(data []byte) error {
+	switch SiteWarehouseFeedInterval(data) {
+	case SiteWarehouseFeedInterval30m:
+		*s = SiteWarehouseFeedInterval30m
+		return nil
+	case SiteWarehouseFeedInterval1h:
+		*s = SiteWarehouseFeedInterval1h
+		return nil
+	case SiteWarehouseFeedInterval3h:
+		*s = SiteWarehouseFeedInterval3h
+		return nil
+	case SiteWarehouseFeedInterval6h:
+		*s = SiteWarehouseFeedInterval6h
+		return nil
+	case SiteWarehouseFeedInterval12h:
+		*s = SiteWarehouseFeedInterval12h
+		return nil
+	case SiteWarehouseFeedInterval24h:
+		*s = SiteWarehouseFeedInterval24h
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// How far a table has come: `first` until the whole history is in it, then `following`. `again` while
+// the whole history is loaded into a new table beside it, which takes its place once it is full.
+// Ref: #/components/schemas/SiteWarehouseFeedLoadState
+type SiteWarehouseFeedLoadState string
+
+const (
+	SiteWarehouseFeedLoadStateFirst     SiteWarehouseFeedLoadState = "first"
+	SiteWarehouseFeedLoadStateFollowing SiteWarehouseFeedLoadState = "following"
+	SiteWarehouseFeedLoadStateAgain     SiteWarehouseFeedLoadState = "again"
+)
+
+// AllValues returns all SiteWarehouseFeedLoadState values.
+func (SiteWarehouseFeedLoadState) AllValues() []SiteWarehouseFeedLoadState {
+	return []SiteWarehouseFeedLoadState{
+		SiteWarehouseFeedLoadStateFirst,
+		SiteWarehouseFeedLoadStateFollowing,
+		SiteWarehouseFeedLoadStateAgain,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteWarehouseFeedLoadState) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteWarehouseFeedLoadStateFirst:
+		return []byte(s), nil
+	case SiteWarehouseFeedLoadStateFollowing:
+		return []byte(s), nil
+	case SiteWarehouseFeedLoadStateAgain:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteWarehouseFeedLoadState) UnmarshalText(data []byte) error {
+	switch SiteWarehouseFeedLoadState(data) {
+	case SiteWarehouseFeedLoadStateFirst:
+		*s = SiteWarehouseFeedLoadStateFirst
+		return nil
+	case SiteWarehouseFeedLoadStateFollowing:
+		*s = SiteWarehouseFeedLoadStateFollowing
+		return nil
+	case SiteWarehouseFeedLoadStateAgain:
+		*s = SiteWarehouseFeedLoadStateAgain
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A Warehouse feed that is turned on (ADR 0417).
+// Ref: #/components/schemas/SiteWarehouseFeedSettings
+type SiteWarehouseFeedSettings struct {
+	State SiteWarehouseFeedState `json:"state"`
+	// Whether a load is under way or about to start.
+	Loading  bool                      `json:"loading"`
+	Interval SiteWarehouseFeedInterval `json:"interval"`
+	Tables   []SiteWarehouseFeedTable  `json:"tables"`
+}
+
+// GetState returns the value of State.
+func (s *SiteWarehouseFeedSettings) GetState() SiteWarehouseFeedState {
+	return s.State
+}
+
+// GetLoading returns the value of Loading.
+func (s *SiteWarehouseFeedSettings) GetLoading() bool {
+	return s.Loading
+}
+
+// GetInterval returns the value of Interval.
+func (s *SiteWarehouseFeedSettings) GetInterval() SiteWarehouseFeedInterval {
+	return s.Interval
+}
+
+// GetTables returns the value of Tables.
+func (s *SiteWarehouseFeedSettings) GetTables() []SiteWarehouseFeedTable {
+	return s.Tables
+}
+
+// SetState sets the value of State.
+func (s *SiteWarehouseFeedSettings) SetState(val SiteWarehouseFeedState) {
+	s.State = val
+}
+
+// SetLoading sets the value of Loading.
+func (s *SiteWarehouseFeedSettings) SetLoading(val bool) {
+	s.Loading = val
+}
+
+// SetInterval sets the value of Interval.
+func (s *SiteWarehouseFeedSettings) SetInterval(val SiteWarehouseFeedInterval) {
+	s.Interval = val
+}
+
+// SetTables sets the value of Tables.
+func (s *SiteWarehouseFeedSettings) SetTables(val []SiteWarehouseFeedTable) {
+	s.Tables = val
+}
+
+// Why a table is loaded anew: it stood still for longer than deletions are remembered, the Instance's
+// own database was moved to another server or restored from a backup, or a Member asked for it.
+// Ref: #/components/schemas/SiteWarehouseFeedStartOverReason
+type SiteWarehouseFeedStartOverReason string
+
+const (
+	SiteWarehouseFeedStartOverReasonStoodStill    SiteWarehouseFeedStartOverReason = "stood_still"
+	SiteWarehouseFeedStartOverReasonDatabaseMoved SiteWarehouseFeedStartOverReason = "database_moved"
+	SiteWarehouseFeedStartOverReasonByHand        SiteWarehouseFeedStartOverReason = "by_hand"
+)
+
+// AllValues returns all SiteWarehouseFeedStartOverReason values.
+func (SiteWarehouseFeedStartOverReason) AllValues() []SiteWarehouseFeedStartOverReason {
+	return []SiteWarehouseFeedStartOverReason{
+		SiteWarehouseFeedStartOverReasonStoodStill,
+		SiteWarehouseFeedStartOverReasonDatabaseMoved,
+		SiteWarehouseFeedStartOverReasonByHand,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteWarehouseFeedStartOverReason) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteWarehouseFeedStartOverReasonStoodStill:
+		return []byte(s), nil
+	case SiteWarehouseFeedStartOverReasonDatabaseMoved:
+		return []byte(s), nil
+	case SiteWarehouseFeedStartOverReasonByHand:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteWarehouseFeedStartOverReason) UnmarshalText(data []byte) error {
+	switch SiteWarehouseFeedStartOverReason(data) {
+	case SiteWarehouseFeedStartOverReasonStoodStill:
+		*s = SiteWarehouseFeedStartOverReasonStoodStill
+		return nil
+	case SiteWarehouseFeedStartOverReasonDatabaseMoved:
+		*s = SiteWarehouseFeedStartOverReasonDatabaseMoved
+		return nil
+	case SiteWarehouseFeedStartOverReasonByHand:
+		*s = SiteWarehouseFeedStartOverReasonByHand
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Whether a Warehouse feed loads: `paused` when a Member paused it, and while its Connection is
+// paused.
+// Ref: #/components/schemas/SiteWarehouseFeedState
+type SiteWarehouseFeedState string
+
+const (
+	SiteWarehouseFeedStateRunning SiteWarehouseFeedState = "running"
+	SiteWarehouseFeedStatePaused  SiteWarehouseFeedState = "paused"
+)
+
+// AllValues returns all SiteWarehouseFeedState values.
+func (SiteWarehouseFeedState) AllValues() []SiteWarehouseFeedState {
+	return []SiteWarehouseFeedState{
+		SiteWarehouseFeedStateRunning,
+		SiteWarehouseFeedStatePaused,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteWarehouseFeedState) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteWarehouseFeedStateRunning:
+		return []byte(s), nil
+	case SiteWarehouseFeedStatePaused:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteWarehouseFeedState) UnmarshalText(data []byte) error {
+	switch SiteWarehouseFeedState(data) {
+	case SiteWarehouseFeedStateRunning:
+		*s = SiteWarehouseFeedStateRunning
+		return nil
+	case SiteWarehouseFeedStatePaused:
+		*s = SiteWarehouseFeedStatePaused
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// One table of a Warehouse feed. Each is loaded on its own, so one that fails does not stop the
+// others.
+// Ref: #/components/schemas/SiteWarehouseFeedTable
+type SiteWarehouseFeedTable struct {
+	Name  SiteWarehouseFeedTableName `json:"name"`
+	State SiteWarehouseFeedLoadState `json:"state"`
+	// Why everything is loaded again; null unless the state is `again`.
+	StartOverReason NilSiteWarehouseFeedStartOverReason `json:"startOverReason"`
+	// How many rows went so far while the whole history is loaded; null for a table that follows.
+	RowsSent NilInt64 `json:"rowsSent"`
+	// The table has everything written up to this time; null until the first load ends.
+	LastLoadedAt NilTimestamp `json:"lastLoadedAt"`
+	// When the load of the interval goes on or the next one starts, or a failed one is tried again; null
+	// for a table that stopped. A load a Member asked for does not move it.
+	NextLoadAt NilTimestamp `json:"nextLoadAt"`
+	// Why the last load failed; null once one succeeds. It is tried again after a pause that grows with
+	// the failures in a row, up to the interval of the feed.
+	Error NilSyncRunErrorCode `json:"error"`
+	// When the loads stopped at a failure no other try mends, such as a refused password or a missing
+	// right; null while they go on. They go on once the Connection is authorized again.
+	StoppedAt NilTimestamp `json:"stoppedAt"`
+}
+
+// GetName returns the value of Name.
+func (s *SiteWarehouseFeedTable) GetName() SiteWarehouseFeedTableName {
+	return s.Name
+}
+
+// GetState returns the value of State.
+func (s *SiteWarehouseFeedTable) GetState() SiteWarehouseFeedLoadState {
+	return s.State
+}
+
+// GetStartOverReason returns the value of StartOverReason.
+func (s *SiteWarehouseFeedTable) GetStartOverReason() NilSiteWarehouseFeedStartOverReason {
+	return s.StartOverReason
+}
+
+// GetRowsSent returns the value of RowsSent.
+func (s *SiteWarehouseFeedTable) GetRowsSent() NilInt64 {
+	return s.RowsSent
+}
+
+// GetLastLoadedAt returns the value of LastLoadedAt.
+func (s *SiteWarehouseFeedTable) GetLastLoadedAt() NilTimestamp {
+	return s.LastLoadedAt
+}
+
+// GetNextLoadAt returns the value of NextLoadAt.
+func (s *SiteWarehouseFeedTable) GetNextLoadAt() NilTimestamp {
+	return s.NextLoadAt
+}
+
+// GetError returns the value of Error.
+func (s *SiteWarehouseFeedTable) GetError() NilSyncRunErrorCode {
+	return s.Error
+}
+
+// GetStoppedAt returns the value of StoppedAt.
+func (s *SiteWarehouseFeedTable) GetStoppedAt() NilTimestamp {
+	return s.StoppedAt
+}
+
+// SetName sets the value of Name.
+func (s *SiteWarehouseFeedTable) SetName(val SiteWarehouseFeedTableName) {
+	s.Name = val
+}
+
+// SetState sets the value of State.
+func (s *SiteWarehouseFeedTable) SetState(val SiteWarehouseFeedLoadState) {
+	s.State = val
+}
+
+// SetStartOverReason sets the value of StartOverReason.
+func (s *SiteWarehouseFeedTable) SetStartOverReason(val NilSiteWarehouseFeedStartOverReason) {
+	s.StartOverReason = val
+}
+
+// SetRowsSent sets the value of RowsSent.
+func (s *SiteWarehouseFeedTable) SetRowsSent(val NilInt64) {
+	s.RowsSent = val
+}
+
+// SetLastLoadedAt sets the value of LastLoadedAt.
+func (s *SiteWarehouseFeedTable) SetLastLoadedAt(val NilTimestamp) {
+	s.LastLoadedAt = val
+}
+
+// SetNextLoadAt sets the value of NextLoadAt.
+func (s *SiteWarehouseFeedTable) SetNextLoadAt(val NilTimestamp) {
+	s.NextLoadAt = val
+}
+
+// SetError sets the value of Error.
+func (s *SiteWarehouseFeedTable) SetError(val NilSyncRunErrorCode) {
+	s.Error = val
+}
+
+// SetStoppedAt sets the value of StoppedAt.
+func (s *SiteWarehouseFeedTable) SetStoppedAt(val NilTimestamp) {
+	s.StoppedAt = val
+}
+
+// A table of a Warehouse feed, by the name it has in the customer's database.
+// Ref: #/components/schemas/SiteWarehouseFeedTableName
+type SiteWarehouseFeedTableName string
+
+const (
+	SiteWarehouseFeedTableNameEvents         SiteWarehouseFeedTableName = "events"
+	SiteWarehouseFeedTableNameContacts       SiteWarehouseFeedTableName = "contacts"
+	SiteWarehouseFeedTableNameTags           SiteWarehouseFeedTableName = "tags"
+	SiteWarehouseFeedTableNameOrders         SiteWarehouseFeedTableName = "orders"
+	SiteWarehouseFeedTableNameOrderMovements SiteWarehouseFeedTableName = "order_movements"
+	SiteWarehouseFeedTableNameBroadcasts     SiteWarehouseFeedTableName = "broadcasts"
+	SiteWarehouseFeedTableNameAutomations    SiteWarehouseFeedTableName = "automations"
+)
+
+// AllValues returns all SiteWarehouseFeedTableName values.
+func (SiteWarehouseFeedTableName) AllValues() []SiteWarehouseFeedTableName {
+	return []SiteWarehouseFeedTableName{
+		SiteWarehouseFeedTableNameEvents,
+		SiteWarehouseFeedTableNameContacts,
+		SiteWarehouseFeedTableNameTags,
+		SiteWarehouseFeedTableNameOrders,
+		SiteWarehouseFeedTableNameOrderMovements,
+		SiteWarehouseFeedTableNameBroadcasts,
+		SiteWarehouseFeedTableNameAutomations,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteWarehouseFeedTableName) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteWarehouseFeedTableNameEvents:
+		return []byte(s), nil
+	case SiteWarehouseFeedTableNameContacts:
+		return []byte(s), nil
+	case SiteWarehouseFeedTableNameTags:
+		return []byte(s), nil
+	case SiteWarehouseFeedTableNameOrders:
+		return []byte(s), nil
+	case SiteWarehouseFeedTableNameOrderMovements:
+		return []byte(s), nil
+	case SiteWarehouseFeedTableNameBroadcasts:
+		return []byte(s), nil
+	case SiteWarehouseFeedTableNameAutomations:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteWarehouseFeedTableName) UnmarshalText(data []byte) error {
+	switch SiteWarehouseFeedTableName(data) {
+	case SiteWarehouseFeedTableNameEvents:
+		*s = SiteWarehouseFeedTableNameEvents
+		return nil
+	case SiteWarehouseFeedTableNameContacts:
+		*s = SiteWarehouseFeedTableNameContacts
+		return nil
+	case SiteWarehouseFeedTableNameTags:
+		*s = SiteWarehouseFeedTableNameTags
+		return nil
+	case SiteWarehouseFeedTableNameOrders:
+		*s = SiteWarehouseFeedTableNameOrders
+		return nil
+	case SiteWarehouseFeedTableNameOrderMovements:
+		*s = SiteWarehouseFeedTableNameOrderMovements
+		return nil
+	case SiteWarehouseFeedTableNameBroadcasts:
+		*s = SiteWarehouseFeedTableNameBroadcasts
+		return nil
+	case SiteWarehouseFeedTableNameAutomations:
+		*s = SiteWarehouseFeedTableNameAutomations
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Paginated response.
+type SiteWarehouseFeedsListSyncRunsOK struct {
+	// List of items.
+	Items []SyncRun `json:"items"`
+	// Page number (1-based).
+	Page int32 `json:"page"`
+	// Page size.
+	PageSize int32 `json:"pageSize"`
+	// Total number of elements.
+	TotalItems int32 `json:"totalItems"`
+	// Total number of pages.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *SiteWarehouseFeedsListSyncRunsOK) GetItems() []SyncRun {
+	return s.Items
+}
+
+// GetPage returns the value of Page.
+func (s *SiteWarehouseFeedsListSyncRunsOK) GetPage() int32 {
+	return s.Page
+}
+
+// GetPageSize returns the value of PageSize.
+func (s *SiteWarehouseFeedsListSyncRunsOK) GetPageSize() int32 {
+	return s.PageSize
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *SiteWarehouseFeedsListSyncRunsOK) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *SiteWarehouseFeedsListSyncRunsOK) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *SiteWarehouseFeedsListSyncRunsOK) SetItems(val []SyncRun) {
+	s.Items = val
+}
+
+// SetPage sets the value of Page.
+func (s *SiteWarehouseFeedsListSyncRunsOK) SetPage(val int32) {
+	s.Page = val
+}
+
+// SetPageSize sets the value of PageSize.
+func (s *SiteWarehouseFeedsListSyncRunsOK) SetPageSize(val int32) {
+	s.PageSize = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *SiteWarehouseFeedsListSyncRunsOK) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *SiteWarehouseFeedsListSyncRunsOK) SetTotalPages(val int32) {
+	s.TotalPages = val
 }
 
 // The outcome of one request, including a repeated or test delivery.
@@ -114453,7 +115496,7 @@ type StreamImportProgress struct {
 	Updated int64 `json:"updated"`
 	// Records left out.
 	Skipped int64 `json:"skipped"`
-	// Order operations processed.
+	// Order operations processed, or the rows a Warehouse feed sent.
 	Processed int64 `json:"processed"`
 }
 
@@ -114746,7 +115789,8 @@ func (s *SuppressionReason) UnmarshalText(data []byte) error {
 	}
 }
 
-// One execution of an Import stream (ADR 0350), kept for 30 days after it finished.
+// One execution of an Import stream (ADR 0350), or one load of a table of a Warehouse feed (ADR 0417),
+// kept for 30 days after it finished.
 // Ref: #/components/schemas/SyncRun
 type SyncRun struct {
 	ID        EntityID     `json:"id"`
@@ -115004,13 +116048,14 @@ func (s *SyncRunErrorCode) UnmarshalText(data []byte) error {
 	}
 }
 
-// What started a Sync run: a Member's import, or the schedule's reconciliation.
+// What runs: a Member's import, the schedule's reconciliation, or a load of a Warehouse feed.
 // Ref: #/components/schemas/SyncRunKind
 type SyncRunKind string
 
 const (
 	SyncRunKindImport         SyncRunKind = "import"
 	SyncRunKindReconciliation SyncRunKind = "reconciliation"
+	SyncRunKindWarehouseFeed  SyncRunKind = "warehouse_feed"
 )
 
 // AllValues returns all SyncRunKind values.
@@ -115018,6 +116063,7 @@ func (SyncRunKind) AllValues() []SyncRunKind {
 	return []SyncRunKind{
 		SyncRunKindImport,
 		SyncRunKindReconciliation,
+		SyncRunKindWarehouseFeed,
 	}
 }
 
@@ -115027,6 +116073,8 @@ func (s SyncRunKind) MarshalText() ([]byte, error) {
 	case SyncRunKindImport:
 		return []byte(s), nil
 	case SyncRunKindReconciliation:
+		return []byte(s), nil
+	case SyncRunKindWarehouseFeed:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -115041,6 +116089,9 @@ func (s *SyncRunKind) UnmarshalText(data []byte) error {
 		return nil
 	case SyncRunKindReconciliation:
 		*s = SyncRunKindReconciliation
+		return nil
+	case SyncRunKindWarehouseFeed:
+		*s = SyncRunKindWarehouseFeed
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

@@ -1,5 +1,5 @@
-// Package analyticsremovalkind names what a removal the Analytics store applies to its copy removes
-// (ADR 0347). It is a leaf, so the ent schema can type a column with it.
+// Package analyticsremovalkind names what a removal the Analytics store (ADR 0347) and a Warehouse
+// feed (ADR 0417) apply to their copies removes. It is a leaf, so the ent schema can type a column with it.
 package analyticsremovalkind
 
 import "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
@@ -23,9 +23,12 @@ const (
 	// OrderMovement is an Order movement deleted in Postgres, as a restatement of its Order deletes
 	// the ones it makes again.
 	OrderMovement Kind = "order_movement"
+	// Tag is a Tag deleted from the catalogue. A Warehouse feed alone applies it: it keeps the names of
+	// the Tags.
+	Tag Kind = "tag"
 )
 
-var order = closedset.Order[Kind]{Contact: 0, Workspace: 1, Event: 2, Order: 3, OrderMovement: 4}
+var order = closedset.Order[Kind]{Contact: 0, Workspace: 1, Event: 2, Order: 3, OrderMovement: 4, Tag: 5}
 
 // Values is every kind, as an ent enum column takes them.
 func (Kind) Values() []string { return order.Values() }

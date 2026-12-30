@@ -384,6 +384,9 @@ enum ProviderCapability {
   telegramBot,
   emailSend,
   whatsappSend,
+
+  /** The account is a database that takes a Warehouse feed. */
+  warehouseFeed,
 }
 
 /** How a Workspace sets the Provider up from the catalog, or why it cannot: a setup flow the app understands, or the reason the adapter's manifest or its executor holds it back. */
@@ -475,6 +478,9 @@ model ConnectionFeatureCheck {
 
   /** Present for delivery callbacks only. */
   hookState?: ConnectionHookState;
+
+  /** The tables of a Warehouse feed whose names are taken in the database by tables the feed did not make: it needs a database of its own. Present for a Warehouse feed only. */
+  foreignTables?: SiteWarehouseFeedTableName[];
 }
 
 model ConnectionAccountBalance {
@@ -601,14 +607,17 @@ model StreamImportProgress {
   /** Records left out. */
   skipped: int64;
 
-  /** Order operations processed. */
+  /** Order operations processed, or the rows a Warehouse feed sent. */
   processed: int64;
 }
 
-/** What started a Sync run: a Member's import, or the schedule's reconciliation. */
+/** What runs: a Member's import, the schedule's reconciliation, or a load of a Warehouse feed. */
 enum SyncRunKind {
   `import`,
   reconciliation,
+
+  /** A load of one table of a Warehouse feed (ADR 0417). Its counts have only `processed`, the rows sent. */
+  warehouseFeed: "warehouse_feed",
 }
 
 /** Where a Sync run stands, or how it ended. */
@@ -622,7 +631,8 @@ enum SyncRunState {
   succeeded,
 
   /** A read failed. A failed import resumes into the same run; a reconciliation is tried again by
-   * itself, and its failed run lasts until its window is read again. */
+   * itself, and its failed run lasts until its window is read again. So does the failed run of a
+   * Warehouse feed's table, until a load succeeds. */
   failed,
 
   /** Ended short of its end by a change of the settings or by a start from the beginning. */
@@ -682,7 +692,7 @@ model SyncRunSkippedRecord {
   reason: SyncRunSkipReason;
 }
 
-/** One execution of an Import stream (ADR 0350), kept for 30 days after it finished. */
+/** One execution of an Import stream (ADR 0350), or one load of a table of a Warehouse feed (ADR 0417), kept for 30 days after it finished. */
 @example(#{
   id: "0192f5a1-7c3e-7000-8000-000000000001",
   kind: SyncRunKind.reconciliation,

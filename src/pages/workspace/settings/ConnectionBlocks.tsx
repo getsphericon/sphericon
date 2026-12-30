@@ -8,8 +8,10 @@ import type {
   SiteProviderCatalogEntry,
   SiteWorkspaceResource,
 } from '../../../generated/site-orval/models.ts'
+import { takesWarehouseFeed } from '../../../utils/catalogEntry.ts'
 import { can } from '../../../utils/permissions.ts'
 import { importStreamUnavailable, useConnectionCheck } from './connection/useAccountAccess.ts'
+import { WarehouseFeed } from './connection/WarehouseFeed.tsx'
 import { ConnectionAdAudiences } from './ConnectionAdAudiences.tsx'
 import { DirectReception } from './DirectReception.tsx'
 import { StreamImport } from './StreamImport.tsx'
@@ -33,6 +35,7 @@ export function ConnectionBlocks(props: ConnectionBlockProps) {
       <EventSubscriptions {...props} />
       <Imports {...props} />
       <AdAudiences {...props} />
+      <Feed {...props} />
     </>
   )
 }
@@ -101,6 +104,16 @@ function AdAudiences({ workspace, connection, provider }: ConnectionBlockProps) 
       connectionId={connection.id}
       takesAudiences={provider !== undefined}
     />
+  )
+}
+
+// Any Member reads its state (ADR 0417).
+function Feed({ workspace, connection, provider, canManage }: ConnectionBlockProps) {
+  if (!provider || !takesWarehouseFeed(provider)) {
+    return null
+  }
+  return (
+    <WarehouseFeed workspaceId={workspace.id} connectionId={connection.id} canManage={canManage} />
   )
 }
 

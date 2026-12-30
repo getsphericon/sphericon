@@ -3996,6 +3996,98 @@ func (UnimplementedHandler) SiteUserUpdateMe(ctx context.Context, req *SiteUpdat
 	return r, ht.ErrNotImplemented
 }
 
+// SiteWarehouseFeedsGet implements SiteWarehouseFeeds_get operation.
+//
+// The state of the Connection's Warehouse feed, for any Member.
+//
+// GET /workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed
+func (UnimplementedHandler) SiteWarehouseFeedsGet(ctx context.Context, params SiteWarehouseFeedsGetParams) (r *SiteWarehouseFeed, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteWarehouseFeedsListSyncRuns implements SiteWarehouseFeeds_listSyncRuns operation.
+//
+// List the Sync runs of one table of the feed, newest first: its loads of the last 30 days, for any
+// Member.
+//
+// GET /workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/sync-runs
+func (UnimplementedHandler) SiteWarehouseFeedsListSyncRuns(ctx context.Context, params SiteWarehouseFeedsListSyncRunsParams) (r *SiteWarehouseFeedsListSyncRunsOK, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteWarehouseFeedsLoad implements SiteWarehouseFeeds_load operation.
+//
+// Load what changed now, beside the interval, which stays as it is. A load under way is followed by
+// another. Refused while the feed or its Connection is paused.
+//
+// POST /workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/load
+func (UnimplementedHandler) SiteWarehouseFeedsLoad(ctx context.Context, params SiteWarehouseFeedsLoadParams) (r *SiteWarehouseFeed, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteWarehouseFeedsPause implements SiteWarehouseFeeds_pause operation.
+//
+// Load nothing until resumed. The call under way is carried out, and the position is kept. Pausing a
+// paused feed changes nothing.
+//
+// POST /workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/pause
+func (UnimplementedHandler) SiteWarehouseFeedsPause(ctx context.Context, params SiteWarehouseFeedsPauseParams) (r *SiteWarehouseFeed, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteWarehouseFeedsResume implements SiteWarehouseFeeds_resume operation.
+//
+// Go on from where the paused feed was, with nothing left out. Resuming one that runs changes nothing.
+// Refused while its Connection is paused.
+//
+// POST /workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/resume
+func (UnimplementedHandler) SiteWarehouseFeedsResume(ctx context.Context, params SiteWarehouseFeedsResumeParams) (r *SiteWarehouseFeed, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteWarehouseFeedsStartOver implements SiteWarehouseFeeds_startOver operation.
+//
+// Load every table of the feed again from the start. Each goes into a new table beside the present
+// one, which stays readable until the new one is full and takes its place. The database needs room for
+// both. Refused while the feed or its Connection is paused.
+//
+// POST /workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/start-over
+func (UnimplementedHandler) SiteWarehouseFeedsStartOver(ctx context.Context, params SiteWarehouseFeedsStartOverParams) (r *SiteWarehouseFeed, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteWarehouseFeedsTurnOff implements SiteWarehouseFeeds_turnOff operation.
+//
+// End the feed. Its tables stay in the customer's database as they are, and no Erasure reaches them
+// any more.
+//
+// POST /workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/turn-off
+func (UnimplementedHandler) SiteWarehouseFeedsTurnOff(ctx context.Context, params SiteWarehouseFeedsTurnOffParams) (r *SiteWarehouseFeed, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteWarehouseFeedsTurnOn implements SiteWarehouseFeeds_turnOn operation.
+//
+// Turn the Warehouse feed on. The whole history goes first. The database is checked before: one that
+// holds a table of the same name the feed did not make is refused and left as it is. A feed that was
+// turned off loads everything once more into its own tables, without what was deleted here meanwhile.
+// After about a month that is no longer known, and it starts over in new ones, which needs room for a
+// second copy.
+//
+// POST /workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/turn-on
+func (UnimplementedHandler) SiteWarehouseFeedsTurnOn(ctx context.Context, req *SiteTurnOnWarehouseFeedInput, params SiteWarehouseFeedsTurnOnParams) (r *SiteWarehouseFeed, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteWarehouseFeedsUpdate implements SiteWarehouseFeeds_update operation.
+//
+// Change how often the tables are loaded.
+//
+// PUT /workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed
+func (UnimplementedHandler) SiteWarehouseFeedsUpdate(ctx context.Context, req *SiteUpdateWarehouseFeedInput, params SiteWarehouseFeedsUpdateParams) (r *SiteWarehouseFeed, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteWebhookAttemptsList implements SiteWebhookAttempts_list operation.
 //
 // A Webhook endpoint's attempts of the last 30 days, newest first, a page at a time. Owners and admins

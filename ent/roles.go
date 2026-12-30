@@ -1666,6 +1666,9 @@ const (
 	RoleOf_ConnectionClient_QueryAdAudiences             = RoleRead
 	RoleOf_Connection_QueryAdAudiences                   = RoleRead
 	RoleOf_ConnectionQuery_QueryAdAudiences              = RoleRead
+	RoleOf_ConnectionClient_QueryWarehouseFeed           = RoleRead
+	RoleOf_Connection_QueryWarehouseFeed                 = RoleRead
+	RoleOf_ConnectionQuery_QueryWarehouseFeed            = RoleRead
 	RoleOf_ConnectionClient_QueryProviderState           = RoleRead
 	RoleOf_Connection_QueryProviderState                 = RoleRead
 	RoleOf_ConnectionQuery_QueryProviderState            = RoleRead
@@ -9098,6 +9101,119 @@ const (
 	RoleOf_VisitorCreateBulk_OnConflictColumns = RoleStart
 )
 
+// The types ent generates for WarehouseFeed.
+const (
+	TypeOf_WarehouseFeed             = TypeEntity
+	TypeOf_WarehouseFeeds            = TypeOther
+	TypeOf_WarehouseFeedEdges        = TypeOther
+	EntityOf_WarehouseFeedEdges      = "WarehouseFeed"
+	TypeOf_WarehouseFeedMutation     = TypeOther
+	TypeOf_WarehouseFeedClient       = TypeClient
+	TypeOf_WarehouseFeedQuery        = TypeQuery
+	TypeOf_WarehouseFeedSelect       = TypeQuery
+	TypeOf_WarehouseFeedGroupBy      = TypeQuery
+	TypeOf_WarehouseFeedCreate       = TypeCreate
+	TypeOf_WarehouseFeedCreateBulk   = TypeCreate
+	TypeOf_WarehouseFeedUpdate       = TypeUpdate
+	TypeOf_WarehouseFeedUpdateOne    = TypeUpdate
+	TypeOf_WarehouseFeedDelete       = TypeDelete
+	TypeOf_WarehouseFeedDeleteOne    = TypeDelete
+	EntityOf_WarehouseFeeds          = "WarehouseFeed"
+	EntityOf_WarehouseFeed           = "WarehouseFeed"
+	EntityOf_WarehouseFeedMutation   = "WarehouseFeed"
+	EntityOf_WarehouseFeedClient     = "WarehouseFeed"
+	EntityOf_WarehouseFeedQuery      = "WarehouseFeed"
+	EntityOf_WarehouseFeedSelect     = "WarehouseFeed"
+	EntityOf_WarehouseFeedGroupBy    = "WarehouseFeed"
+	EntityOf_WarehouseFeedCreate     = "WarehouseFeed"
+	EntityOf_WarehouseFeedCreateBulk = "WarehouseFeed"
+	EntityOf_WarehouseFeedUpdate     = "WarehouseFeed"
+	EntityOf_WarehouseFeedUpdateOne  = "WarehouseFeed"
+	EntityOf_WarehouseFeedDelete     = "WarehouseFeed"
+	EntityOf_WarehouseFeedDeleteOne  = "WarehouseFeed"
+)
+
+// The reads and the writes ent's methods for WarehouseFeed start.
+const (
+	RoleOf_WarehouseFeedClient_Create          = RoleStart
+	RoleOf_WarehouseFeedClient_CreateBulk      = RoleStart
+	RoleOf_WarehouseFeedClient_MapCreateBulk   = RoleStart
+	RoleOf_WarehouseFeedClient_Update          = RoleStart
+	RoleOf_WarehouseFeedClient_UpdateOne       = RoleStart
+	RoleOf_WarehouseFeedClient_Delete          = RoleStart
+	RoleOf_WarehouseFeedClient_Query           = RoleRead
+	RoleOf_WarehouseFeedClient_UpdateOneID     = RoleStart
+	RoleOf_WarehouseFeedClient_DeleteOne       = RoleStart
+	RoleOf_WarehouseFeedClient_DeleteOneID     = RoleStart
+	RoleOf_WarehouseFeedClient_Get             = RoleRead
+	RoleOf_WarehouseFeedClient_GetX            = RoleRead
+	RoleOf_WarehouseFeedClient_QueryWorkspace  = RoleRead
+	RoleOf_WarehouseFeed_QueryWorkspace        = RoleRead
+	RoleOf_WarehouseFeedQuery_QueryWorkspace   = RoleRead
+	RoleOf_WarehouseFeedClient_QueryConnection = RoleRead
+	RoleOf_WarehouseFeed_QueryConnection       = RoleRead
+	RoleOf_WarehouseFeedQuery_QueryConnection  = RoleRead
+	RoleOf_WarehouseFeedClient_QueryTables     = RoleRead
+	RoleOf_WarehouseFeed_QueryTables           = RoleRead
+	RoleOf_WarehouseFeedQuery_QueryTables      = RoleRead
+	RoleOf_WarehouseFeed_Update                = RoleStart
+)
+
+// The types ent generates for WarehouseFeedTable.
+const (
+	TypeOf_WarehouseFeedTable             = TypeEntity
+	TypeOf_WarehouseFeedTables            = TypeOther
+	TypeOf_WarehouseFeedTableEdges        = TypeOther
+	EntityOf_WarehouseFeedTableEdges      = "WarehouseFeedTable"
+	TypeOf_WarehouseFeedTableMutation     = TypeOther
+	TypeOf_WarehouseFeedTableClient       = TypeClient
+	TypeOf_WarehouseFeedTableQuery        = TypeQuery
+	TypeOf_WarehouseFeedTableSelect       = TypeQuery
+	TypeOf_WarehouseFeedTableGroupBy      = TypeQuery
+	TypeOf_WarehouseFeedTableCreate       = TypeCreate
+	TypeOf_WarehouseFeedTableCreateBulk   = TypeCreate
+	TypeOf_WarehouseFeedTableUpdate       = TypeUpdate
+	TypeOf_WarehouseFeedTableUpdateOne    = TypeUpdate
+	TypeOf_WarehouseFeedTableDelete       = TypeDelete
+	TypeOf_WarehouseFeedTableDeleteOne    = TypeDelete
+	EntityOf_WarehouseFeedTables          = "WarehouseFeedTable"
+	EntityOf_WarehouseFeedTable           = "WarehouseFeedTable"
+	EntityOf_WarehouseFeedTableMutation   = "WarehouseFeedTable"
+	EntityOf_WarehouseFeedTableClient     = "WarehouseFeedTable"
+	EntityOf_WarehouseFeedTableQuery      = "WarehouseFeedTable"
+	EntityOf_WarehouseFeedTableSelect     = "WarehouseFeedTable"
+	EntityOf_WarehouseFeedTableGroupBy    = "WarehouseFeedTable"
+	EntityOf_WarehouseFeedTableCreate     = "WarehouseFeedTable"
+	EntityOf_WarehouseFeedTableCreateBulk = "WarehouseFeedTable"
+	EntityOf_WarehouseFeedTableUpdate     = "WarehouseFeedTable"
+	EntityOf_WarehouseFeedTableUpdateOne  = "WarehouseFeedTable"
+	EntityOf_WarehouseFeedTableDelete     = "WarehouseFeedTable"
+	EntityOf_WarehouseFeedTableDeleteOne  = "WarehouseFeedTable"
+)
+
+// The reads and the writes ent's methods for WarehouseFeedTable start.
+const (
+	RoleOf_WarehouseFeedTableClient_Create         = RoleStart
+	RoleOf_WarehouseFeedTableClient_CreateBulk     = RoleStart
+	RoleOf_WarehouseFeedTableClient_MapCreateBulk  = RoleStart
+	RoleOf_WarehouseFeedTableClient_Update         = RoleStart
+	RoleOf_WarehouseFeedTableClient_UpdateOne      = RoleStart
+	RoleOf_WarehouseFeedTableClient_Delete         = RoleStart
+	RoleOf_WarehouseFeedTableClient_Query          = RoleRead
+	RoleOf_WarehouseFeedTableClient_UpdateOneID    = RoleStart
+	RoleOf_WarehouseFeedTableClient_DeleteOne      = RoleStart
+	RoleOf_WarehouseFeedTableClient_DeleteOneID    = RoleStart
+	RoleOf_WarehouseFeedTableClient_Get            = RoleRead
+	RoleOf_WarehouseFeedTableClient_GetX           = RoleRead
+	RoleOf_WarehouseFeedTableClient_QueryWorkspace = RoleRead
+	RoleOf_WarehouseFeedTable_QueryWorkspace       = RoleRead
+	RoleOf_WarehouseFeedTableQuery_QueryWorkspace  = RoleRead
+	RoleOf_WarehouseFeedTableClient_QueryFeed      = RoleRead
+	RoleOf_WarehouseFeedTable_QueryFeed            = RoleRead
+	RoleOf_WarehouseFeedTableQuery_QueryFeed       = RoleRead
+	RoleOf_WarehouseFeedTable_Update               = RoleStart
+)
+
 // The types ent generates for WebhookAttempt.
 const (
 	TypeOf_WebhookAttempt             = TypeEntity
@@ -9837,6 +9953,12 @@ const (
 	RoleOf_WorkspaceClient_QueryAdAudiences                    = RoleRead
 	RoleOf_Workspace_QueryAdAudiences                          = RoleRead
 	RoleOf_WorkspaceQuery_QueryAdAudiences                     = RoleRead
+	RoleOf_WorkspaceClient_QueryWarehouseFeeds                 = RoleRead
+	RoleOf_Workspace_QueryWarehouseFeeds                       = RoleRead
+	RoleOf_WorkspaceQuery_QueryWarehouseFeeds                  = RoleRead
+	RoleOf_WorkspaceClient_QueryWarehouseFeedTables            = RoleRead
+	RoleOf_Workspace_QueryWarehouseFeedTables                  = RoleRead
+	RoleOf_WorkspaceQuery_QueryWarehouseFeedTables             = RoleRead
 	RoleOf_WorkspaceClient_QuerySendingDomainEnvelopes         = RoleRead
 	RoleOf_Workspace_QuerySendingDomainEnvelopes               = RoleRead
 	RoleOf_WorkspaceQuery_QuerySendingDomainEnvelopes          = RoleRead

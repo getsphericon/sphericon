@@ -216,7 +216,7 @@ func (m *Module) commitStep(ctx context.Context, s *ent.Scoped, step *importStep
 			phase = actual.Phase
 			return nil
 		}
-		held, err := importHeld(ctx, ts, current)
+		held, err := streamsHeld(ctx, ts, current)
 		if err != nil {
 			return err
 		}

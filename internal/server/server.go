@@ -254,7 +254,7 @@ func New(cfg *config.Config, schema PendingMigrations, routes *PublicRoutes, dom
 // ExternalSecurity is the Bearer-token handler of /api and of /mcp, which rides the same token
 // auth: built from the external API's Deps, whose tokens module accepts a token, so both meet the
 // same Two-factor requirement and the same clock.
-func ExternalSecurity(unscoped *ent.Unscoped, deps apiexternal.Deps) *apiauth.ExternalSecurityHandler {
+func ExternalSecurity(unscoped *ent.Unscoped, deps *apiexternal.Deps) *apiauth.ExternalSecurityHandler {
 	return apiauth.NewExternalSecurityHandler(apiauth.ExternalSecurityDeps{
 		Ent: unscoped, Bus: deps.Bus, Tokens: deps.Tokens, OrganizationTokens: deps.OfOrganization.Tokens,
 	})
@@ -270,7 +270,7 @@ type ExternalAPI struct {
 // NewExternalAPI builds the external API (/api) ogen server: Bearer API-token
 // auth through security (ExternalSecurity, which /mcp shares), RFC 7807 errors, the Deprecation and
 // Sunset headers of a deprecated operation, mounted under the /api prefix.
-func NewExternalAPI(deps apiexternal.Deps, tokens *apiauth.ExternalSecurityHandler) (*ExternalAPI, error) {
+func NewExternalAPI(deps *apiexternal.Deps, tokens *apiauth.ExternalSecurityHandler) (*ExternalAPI, error) {
 	security := apiexternal.Security{Tokens: tokens}
 	record := intakerecord.New(deps.Clock)
 	srv, err := externalapi.NewServer(

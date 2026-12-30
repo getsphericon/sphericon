@@ -123,7 +123,7 @@ var (
 // KindValidator is a validator for the "kind" field enum values. It is called by the builders before save.
 func KindValidator(k syncrun.Kind) error {
 	switch k {
-	case "import", "reconciliation":
+	case "import", "reconciliation", "warehouse_feed":
 		return nil
 	default:
 		return fmt.Errorf("connectionsyncrun: invalid enum value for kind field: %q", k)

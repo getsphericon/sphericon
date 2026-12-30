@@ -887,6 +887,7 @@ const ATTENTION_SUBJECT_TYPE = {
   broadcastFailed: 'broadcast',
   webhookDisabled: 'webhookEndpoint',
   webhookDeliveriesLate: 'webhookEndpoint',
+  warehouseFeedFailing: 'connection',
   sendingDomainNotBulkReady: 'sendingDomain',
   postalAddressMissing: null,
   consentStatementMissing: null,

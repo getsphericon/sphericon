@@ -70,6 +70,8 @@ const (
 	EdgeTopicSubscriptions = "topic_subscriptions"
 	// EdgeAdAudiences holds the string denoting the ad_audiences edge name in mutations.
 	EdgeAdAudiences = "ad_audiences"
+	// EdgeWarehouseFeed holds the string denoting the warehouse_feed edge name in mutations.
+	EdgeWarehouseFeed = "warehouse_feed"
 	// EdgeProviderState holds the string denoting the provider_state edge name in mutations.
 	EdgeProviderState = "provider_state"
 	// EdgeSystemState holds the string denoting the system_state edge name in mutations.
@@ -132,6 +134,13 @@ const (
 	AdAudiencesInverseTable = "ad_audiences"
 	// AdAudiencesColumn is the table column denoting the ad_audiences relation/edge.
 	AdAudiencesColumn = "connection_id"
+	// WarehouseFeedTable is the table that holds the warehouse_feed relation/edge.
+	WarehouseFeedTable = "warehouse_feeds"
+	// WarehouseFeedInverseTable is the table name for the WarehouseFeed entity.
+	// It exists in this package in order to avoid circular dependency with the "warehousefeed" package.
+	WarehouseFeedInverseTable = "warehouse_feeds"
+	// WarehouseFeedColumn is the table column denoting the warehouse_feed relation/edge.
+	WarehouseFeedColumn = "connection_id"
 	// ProviderStateTable is the table that holds the provider_state relation/edge.
 	ProviderStateTable = "connection_provider_state"
 	// ProviderStateInverseTable is the table name for the ConnectionProviderState entity.
@@ -414,6 +423,13 @@ func ByAdAudiences(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByWarehouseFeedField orders the results by warehouse_feed field.
+func ByWarehouseFeedField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newWarehouseFeedStep(), sql.OrderByField(field, opts...))
+	}
+}
+
 // ByProviderStateField orders the results by provider_state field.
 func ByProviderStateField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -483,6 +499,13 @@ func newAdAudiencesStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, AdAudiencesTable, AdAudiencesColumn),
 	)
 }
+func newWarehouseFeedStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(WarehouseFeedInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2O, false, WarehouseFeedTable, WarehouseFeedColumn),
+	)
+}
 func newProviderStateStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -531,6 +554,9 @@ const (
 	ReadsOf_HasAdAudiencesWith             = "AdAudience"
 	ReadsOf_ByAdAudiencesCount             = "AdAudience"
 	ReadsOf_ByAdAudiences                  = "AdAudience"
+	ReadsOf_HasWarehouseFeed               = "WarehouseFeed"
+	ReadsOf_HasWarehouseFeedWith           = "WarehouseFeed"
+	ReadsOf_ByWarehouseFeedField           = "WarehouseFeed"
 	ReadsOf_HasProviderState               = "ConnectionProviderState"
 	ReadsOf_HasProviderStateWith           = "ConnectionProviderState"
 	ReadsOf_ByProviderStateField           = "ConnectionProviderState"

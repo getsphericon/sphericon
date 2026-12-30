@@ -515,6 +515,10 @@ export default interface Resources {
           "detail": "Mail from it is held until the domain verifies again. Publish its DKIM record, then verify the domain." | "Mail from them is held until they verify again. Publish their DKIM records, then verify the domains.",
           "title": "The DKIM record of {{name}} is gone" | "The DKIM records of {{count, number}} sending domains are gone"
         },
+        "warehouseFeedFailing": {
+          "detail": "Its tables in your database lack what was written since. The connection’s page says why and what to do." | "Their tables in your databases lack what was written since. The page of each connection says why and what to do.",
+          "title": "The Warehouse feed of {{name}} is failing" | "{{count, number}} Warehouse feeds are failing"
+        },
         "webhookDeliveriesLate": {
           "detail": "A delivery that is still waiting 72 hours after its event is given up. Check how fast your receiver accepts requests. The endpoint’s page shows how many wait." | "A delivery that is still waiting 72 hours after its event is given up. Check how fast your receivers accept requests. The page of each endpoint shows how many wait.",
           "title": "The deliveries to {{name}} have waited for more than a day" | "{{count, number}} webhook endpoints have deliveries that have waited for more than a day"
@@ -696,6 +700,12 @@ export default interface Resources {
       "userSecondFactorEnroll": "Turned on two-factor authentication",
       "userSecondFactorReset": "Reset two-factor authentication",
       "userSignOutEverywhere": "Signed out everywhere",
+      "warehouseFeedEnable": "Turned a Warehouse feed on",
+      "warehouseFeedPause": "Paused a Warehouse feed",
+      "warehouseFeedResume": "Resumed a Warehouse feed",
+      "warehouseFeedStartOver": "Started a Warehouse feed over",
+      "warehouseFeedTurnOff": "Turned a Warehouse feed off",
+      "warehouseFeedUpdate": "Changed the load interval of a Warehouse feed",
       "webhookEndpointCreate": "Created a webhook endpoint",
       "webhookEndpointDelete": "Deleted a webhook endpoint",
       "webhookEndpointTest": "Sent a test event to a webhook endpoint",
@@ -4182,6 +4192,7 @@ export default interface Resources {
         "available": "Available",
         "balance": "Account balance",
         "balancePermission": "Permission to read the balance",
+        "foreignTables": "The database already has tables with these names: {{tables, list}}. The feed did not create them, so it needs a database of its own: create one and connect it.",
         "hookConfigured": "A signature secret is saved.",
         "hookSetupRequired": "The delivery callback is waiting for setup.",
         "hookVerified": "The callback is verified.",
@@ -4847,7 +4858,8 @@ export default interface Resources {
         "uses": {
           "adAudiences": "Ad audiences",
           "events": "Events",
-          "imports": "Imports"
+          "imports": "Imports",
+          "warehouseFeed": "Warehouse feed"
         }
       },
       "personalTokens": {
@@ -5341,7 +5353,8 @@ export default interface Resources {
           "kind": "Run",
           "kinds": {
             "import": "Import",
-            "reconciliation": "Later changes"
+            "reconciliation": "Later changes",
+            "warehouse_feed": "Warehouse feed"
           },
           "lastSkipped": {
             "data_invalid": "Record {{id}} was skipped: some of its data is not valid.",
@@ -5476,6 +5489,91 @@ export default interface Resources {
       "trackingDomainNote": "The tracking domain is set up on <domains>Domains</domains>.",
       "trackingTitle": "Embed snippet",
       "viewActivity": "Open Live Events",
+      "warehouseFeed": {
+        "actions": "Warehouse feed actions",
+        "authorizeAgain": "Fix the cause, then save this connection’s credentials again. The load goes on from where it stopped.",
+        "availableOnceResumed": "Available after the feed is resumed",
+        "description": "A continuous copy of this workspace’s data in your own database, for your reports. The text of the messages you receive is sent, the content of those you send is not.",
+        "editInterval": "Edit load interval",
+        "errorActions": {
+          "authorizationRejected": "Check the credentials in this connection",
+          "permissionDenied": "Let the database user create tables, write to them and delete from them",
+          "recordsRejected": "Ask your instance operator",
+          "settingsRejected": "Check the settings in this connection",
+          "setupRequired": "Connect a database made for the feed alone",
+          "unavailable": "Check that the database is running and reachable"
+        },
+        "errors": {
+          "authorizationRejected": "The database rejected the credentials",
+          "permissionDenied": "The database user lacks a permission",
+          "recordsRejected": "The database could not take some of the rows",
+          "requestRefused": "The database refused the load and gave no closer reason",
+          "settingsRejected": "The database no longer accepts the saved settings",
+          "setupRequired": "The database has a table with this name that the feed did not create",
+          "unavailable": "The database did not answer",
+          "unsupported": "This connection can no longer take this table"
+        },
+        "every30Minutes": "Every 30 minutes",
+        "everyHours": "Every hour" | "Every {{count, number}} hours",
+        "failing": "Failing",
+        "firstLoad": "The whole history is being loaded",
+        "firstLoadPaused": "The load of the whole history is paused",
+        "interval": "Load interval",
+        "intervalError": "Could not change the load interval",
+        "intervalSaved": "Load interval changed",
+        "lastLoadFailed": "The last load failed",
+        "lastLoaded": "Has everything up to",
+        "loadError": "Could not load the Warehouse feed",
+        "loadNow": "Load now",
+        "loadNowError": "Could not start the load",
+        "loadStarted": "The load has started",
+        "loadStopped": "Loading stopped",
+        "loading": "Loading",
+        "off": "The Warehouse feed is off. A member who may manage integrations can turn it on.",
+        "on": "On",
+        "ownDatabase": "Connect a database made for the feed alone. The whole history is loaded first, then what changed at each interval.",
+        "pause": "Pause",
+        "pauseError": "Could not pause the Warehouse feed",
+        "paused": "Paused",
+        "pausedNow": "The Warehouse feed is paused",
+        "resume": "Resume",
+        "resumeError": "Could not resume the Warehouse feed",
+        "resumed": "The Warehouse feed is resumed",
+        "rowsSoFar": "{{count, number}} row sent so far" | "{{count, number}} rows sent so far",
+        "runs": {
+          "empty": "No loads yet",
+          "loadError": "Could not load the recent loads",
+          "rows": "Rows sent",
+          "table": "Table",
+          "title": "Recent loads"
+        },
+        "startOver": {
+          "action": "Start over",
+          "description": "Everything is loaded again into new tables beside the present ones, so your database needs room for a second copy. The present tables stay readable and are replaced as soon as the new ones are full. Rebuild any materialized views you made over them afterwards.",
+          "error": "Could not start the Warehouse feed over",
+          "loading": "Everything is being loaded again",
+          "loadingPaused": "The load of everything again waits until the feed is resumed",
+          "meanwhile": "Until that is done, reports show the data from before",
+          "reasons": {
+            "byHand": "A member started the feed over",
+            "databaseMoved": "This instance’s own database was moved to another server or restored from a backup",
+            "stoodStill": "The feed did not load for so long that it can no longer tell what was deleted meanwhile"
+          },
+          "title": "Start the Warehouse feed over"
+        },
+        "state": "State",
+        "table": "Table {{name}}",
+        "title": "Warehouse feed",
+        "triedAgain": "Next try",
+        "turnOff": "Turn off",
+        "turnOffDescription": "Nothing more is loaded, and the tables stay in your database as they are. People erased in this workspace from now on stay in those tables until you delete the tables or turn the feed on again. You can turn it on again at any time: the feed knows its tables and loads the whole history anew.",
+        "turnOffError": "Could not turn off the Warehouse feed",
+        "turnOffTitle": "Turn off Warehouse feed",
+        "turnOn": "Turn on",
+        "turnOnError": "Could not turn on the Warehouse feed",
+        "turnedOff": "The Warehouse feed is off",
+        "turnedOn": "The Warehouse feed is on"
+      },
       "webhooks": {
         "actions": "Webhook actions",
         "allEvents": "All events",

@@ -5138,6 +5138,52 @@ func HasAdAudiencesWith(preds ...predicate.AdAudience) predicate.Workspace {
 	})
 }
 
+// HasWarehouseFeeds applies the HasEdge predicate on the "warehouse_feeds" edge.
+func HasWarehouseFeeds() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, WarehouseFeedsTable, WarehouseFeedsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasWarehouseFeedsWith applies the HasEdge predicate on the "warehouse_feeds" edge with a given conditions (other predicates).
+func HasWarehouseFeedsWith(preds ...predicate.WarehouseFeed) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newWarehouseFeedsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasWarehouseFeedTables applies the HasEdge predicate on the "warehouse_feed_tables" edge.
+func HasWarehouseFeedTables() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, WarehouseFeedTablesTable, WarehouseFeedTablesColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasWarehouseFeedTablesWith applies the HasEdge predicate on the "warehouse_feed_tables" edge with a given conditions (other predicates).
+func HasWarehouseFeedTablesWith(preds ...predicate.WarehouseFeedTable) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newWarehouseFeedTablesStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasSendingDomainEnvelopes applies the HasEdge predicate on the "sending_domain_envelopes" edge.
 func HasSendingDomainEnvelopes() predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {

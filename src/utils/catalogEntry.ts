@@ -8,3 +8,8 @@ export function catalogEntry(
 ) {
   return catalog?.find((entry) => entry.providerId === providerId)
 }
+
+// Whether the Provider's accounts are databases a Warehouse feed writes into (ADR 0417).
+export function takesWarehouseFeed(entry: SiteProviderCatalogEntry) {
+  return entry.capabilities.includes('warehouseFeed')
+}

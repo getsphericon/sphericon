@@ -292,6 +292,11 @@ func (e Entry) TakesAdAudiences() bool {
 	return e.AdAudiences != nil && (e.Setup == SetupOAuth || e.Setup == SetupAccountSchema)
 }
 
+// TakesWarehouseFeed reports a Provider whose accounts are databases a Warehouse feed writes into (ADR 0417).
+func (e Entry) TakesWarehouseFeed() bool {
+	return slices.Contains(e.Capabilities, CapabilityWarehouseFeed)
+}
+
 // CanConnectAccount reports a Provider whose account a Member can connect on this Instance: one that
 // is authorized by OAuth, or whose account schema connectsAccount takes.
 func (e Entry) CanConnectAccount() bool {
@@ -579,6 +584,8 @@ const (
 	CapabilityTelegramBot       Capability = "telegramBot"
 	CapabilityEmailSend         Capability = "emailSend"
 	CapabilityWhatsAppSend      Capability = "whatsappSend"
+	// CapabilityWarehouseFeed is a database of the customer's own that takes a Warehouse feed (ADR 0417).
+	CapabilityWarehouseFeed Capability = "warehouseFeed"
 )
 
 var capabilityNames = map[integrationv1.Capability]Capability{
@@ -588,6 +595,7 @@ var capabilityNames = map[integrationv1.Capability]Capability{
 	integrationv1.Capability_CAPABILITY_TELEGRAM_BOT:      CapabilityTelegramBot,
 	integrationv1.Capability_CAPABILITY_EMAIL_SEND:        CapabilityEmailSend,
 	integrationv1.Capability_CAPABILITY_WHATSAPP_SEND:     CapabilityWhatsAppSend,
+	integrationv1.Capability_CAPABILITY_WAREHOUSE_FEED:    CapabilityWarehouseFeed,
 }
 
 // CapabilityName is the public name of a Capability the app understands.

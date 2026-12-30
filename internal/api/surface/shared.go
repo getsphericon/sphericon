@@ -22,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	"github.com/getsphericon/sphericon/internal/domain/content/images"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
+	"github.com/getsphericon/sphericon/internal/domain/insights/warehousefeeds"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
@@ -82,6 +83,8 @@ type Shared struct {
 	SegmentPreview *segmentpreview.UseCase
 	SegmentUses    *segmentuses.UseCase
 	AdAudiences    *adaudiences.Module
+	// WarehouseFeeds writes the Workspace's data into a database of the customer's own (ADR 0417).
+	WarehouseFeeds *warehousefeeds.Module
 	// Topics are the subjects a person can leave as a whole (ADR 0276).
 	Topics *topics.Module
 	// WorkspaceResults is the Workspace's Results list (ADR 0404).

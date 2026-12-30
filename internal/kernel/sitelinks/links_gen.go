@@ -752,6 +752,16 @@ func UserGetMe() applink.Link {
 	return applink.NewEndpoint(paths.Site + "/me").Link()
 }
 
+// WarehouseFeedsGet is the link of GET /ui/workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed (SiteWarehouseFeeds_get).
+func WarehouseFeedsGet(workspaceId, connectionId string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed").Link(workspaceId, connectionId)
+}
+
+// WarehouseFeedsListSyncRuns is the link of GET /ui/workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/sync-runs (SiteWarehouseFeeds_listSyncRuns).
+func WarehouseFeedsListSyncRuns(workspaceId, connectionId string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/sync-runs").Link(workspaceId, connectionId)
+}
+
 // WebhookAttemptsList is the link of GET /ui/workspaces/{workspaceId}/webhooks/{webhookId}/attempts (SiteWebhookAttempts_list).
 func WebhookAttemptsList(workspaceId, webhookId string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/webhooks/{webhookId}/attempts").Link(workspaceId, webhookId)

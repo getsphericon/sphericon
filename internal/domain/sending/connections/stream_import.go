@@ -72,9 +72,11 @@ type StreamImport struct {
 	Progress   importstream.Progress
 }
 
-// importHeld says whether the runs of row's streams wait: the Connection is paused, or stopped by
-// settings the app cannot use (ADR 0349).
-func importHeld(ctx context.Context, s *ent.Scoped, row *ent.Connection) (bool, error) {
+// streamsHeld says whether the runs of row's streams wait: the Connection is paused, or stopped by
+// settings the app cannot use (ADR 0349). Credentials that the Provider refused do not hold them, unlike
+// what goes by TakesCalls: a held run shows as paused, while one that goes on is refused itself and fails
+// with the reason, which the Member then sees beside the stream.
+func streamsHeld(ctx context.Context, s *ent.Scoped, row *ent.Connection) (bool, error) {
 	if row.Paused {
 		return true, nil
 	}
@@ -113,7 +115,7 @@ func (m *Module) ReadStreamImportWithoutAuthority(ctx context.Context, s *ent.Sc
 	if err != nil {
 		return StreamImport{}, err
 	}
-	held, err := importHeld(ctx, s, row)
+	held, err := streamsHeld(ctx, s, row)
 	if err != nil {
 		return StreamImport{}, err
 	}
@@ -397,7 +399,7 @@ func (m *Module) workStep(ctx context.Context, s *ent.Scoped, target ImportTarge
 	if err != nil {
 		return true, jobrun.Outcome{Err: err}
 	}
-	held, err := importHeld(ctx, s, row)
+	held, err := streamsHeld(ctx, s, row)
 	if err != nil || held {
 		return true, jobrun.Outcome{Err: err}
 	}
@@ -496,7 +498,7 @@ func (m *Module) countImportFailure(ctx context.Context, s *ent.Scoped, target I
 	} else {
 		wait = retryWait(state.Progress.Failures)
 	}
-	return wait, m.recordImportFailure(ctx, s, target, syncErrorCode(cause), givenUp)
+	return wait, m.recordImportFailure(ctx, s, target, FailureCode(cause), givenUp)
 }
 
 // retryWait is how long a stream's read waits after failures of them in a row.

@@ -106,9 +106,11 @@ model WhatsappReturnEventProperties {
 
 model WhatsappNumberChangeEventProperties {
   /** The number the person had before, in E.164 */
+  @contactAddress
   oldPhone: string;
 
   /** The number the person has now, absent when WhatsApp did not tell it */
+  @contactAddress
   newPhone?: string;
 }
 
@@ -235,7 +237,7 @@ enum BounceKind {
   sender,
 }
 
-model EmailDeliveryEventProperties {
+model DeliveryNoticeEventProperties {
   ...MessageReferenceEventProperties;
   ...AutomationMessageEventProperties;
   enrollmentId?: int64;
@@ -243,11 +245,18 @@ model EmailDeliveryEventProperties {
   statusCode?: string;
   provider?: string;
   sendingDomain?: string;
-  reason?: string;
   providerMessageId?: string;
   surface?: string;
   sendingSource?: string;
   captured?: boolean;
+}
+
+model EmailDeliveryEventProperties {
+  ...DeliveryNoticeEventProperties;
+
+  /** What the provider or the receiving server answered, in its own words */
+  @contactAddress
+  reason?: string;
 }
 
 model EmailOptOutEventProperties {
@@ -260,7 +269,10 @@ model EmailOptOutEventProperties {
 
 model ChannelSentEventProperties {
   ...MessageReferenceEventProperties;
+
+  @contactAddress
   destination: string;
+
   integrationId?: int64;
   surface?: string;
   sendingSource?: string;
@@ -273,12 +285,27 @@ enum MessageDeliveryChannel {
   whatsapp,
 }
 
-model MessageDeliveryEventProperties {
-  ...EmailDeliveryEventProperties;
+model ChannelDeliveryEventProperties {
   channel: MessageDeliveryChannel;
+
+  @contactAddress
   destination?: string;
+
   integrationId?: int64;
   errorCode?: string;
+}
+
+model MessageDeliveryEventProperties {
+  ...EmailDeliveryEventProperties;
+  ...ChannelDeliveryEventProperties;
+}
+
+model MessageUndeliveredEventProperties {
+  ...DeliveryNoticeEventProperties;
+  ...ChannelDeliveryEventProperties;
+
+  /** What the provider's code says of the refusal, as one of a few words of ours */
+  reason?: string;
 }
 
 @systemEvent(messageDeliveredPolicy)
@@ -292,7 +319,7 @@ model MessageDeliveredHistoryEvent is SystemEventOf<
 model MessageUndeliveredHistoryEvent is SystemEventOf<
   SystemEventAction.messageUndelivered,
   "sms" | "whatsapp",
-  MessageDeliveryEventProperties
+  MessageUndeliveredEventProperties
 >;
 
 model MessageClickEventProperties {
@@ -300,7 +327,10 @@ model MessageClickEventProperties {
   ...AutomationMessageEventProperties;
   channel: ChannelStateChannel;
   url?: string;
+
+  @contactAddress
   destination?: string;
+
   integrationId?: int64;
   enrollmentId?: int64;
   surface?: string;
@@ -325,7 +355,10 @@ model SmsOptOutEventProperties {
 
 model TelegramOptOutEventProperties {
   ...SmsOptOutEventProperties;
+
+  @contactAddress
   destination: string;
+
   integrationId?: int64;
   scope?: string;
 }
@@ -344,7 +377,10 @@ model TelegramReturnEventProperties {
   source: SendingSourceKind;
   via?: ConsentReturnVia;
   integrationId?: int64;
+
+  @contactAddress
   destination: string;
+
   topicId?: int64;
   automationId?: int64;
 }
@@ -402,7 +438,10 @@ model MessageOutcomeEventProperties {
   ...AutomationMessageEventProperties;
   enrollmentId?: int64;
   channel?: ChannelStateChannel;
+
+  @contactAddress
   destination?: string;
+
   integrationId?: int64;
   surface?: string;
   sendingSource?: string;
@@ -654,7 +693,10 @@ model MessageReadEventProperties {
   ...MessageReferenceEventProperties;
   ...AutomationMessageEventProperties;
   enrollmentId?: int64;
+
+  @contactAddress
   destination?: string;
+
   integrationId?: int64;
   providerMessageId?: string;
   surface?: string;
