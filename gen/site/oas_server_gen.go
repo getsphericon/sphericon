@@ -2835,13 +2835,49 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/sync-runs
 	SiteWarehouseFeedsListSyncRuns(ctx context.Context, params SiteWarehouseFeedsListSyncRunsParams) (*SiteWarehouseFeedsListSyncRunsOK, error)
+	// SiteWarehouseFeedsLoad implements SiteWarehouseFeeds_load operation.
+	//
+	// Load what changed now, beside the interval, which stays as it is. While a load is under way it is
+	// the load asked for. Refused while the feed or its Connection is paused.
+	//
+	// POST /workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/load
+	SiteWarehouseFeedsLoad(ctx context.Context, params SiteWarehouseFeedsLoadParams) (*SiteWarehouseFeed, error)
+	// SiteWarehouseFeedsPause implements SiteWarehouseFeeds_pause operation.
+	//
+	// Load nothing until resumed. The call under way is carried out, and the position is kept. Pausing a
+	// paused feed changes nothing.
+	//
+	// POST /workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/pause
+	SiteWarehouseFeedsPause(ctx context.Context, params SiteWarehouseFeedsPauseParams) (*SiteWarehouseFeed, error)
+	// SiteWarehouseFeedsResume implements SiteWarehouseFeeds_resume operation.
+	//
+	// Go on from where the paused feed was, with nothing left out. Resuming one that runs changes nothing.
+	// Refused while its Connection is paused.
+	//
+	// POST /workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/resume
+	SiteWarehouseFeedsResume(ctx context.Context, params SiteWarehouseFeedsResumeParams) (*SiteWarehouseFeed, error)
+	// SiteWarehouseFeedsTurnOff implements SiteWarehouseFeeds_turnOff operation.
+	//
+	// End the feed. Its tables stay in the customer's database as they are, and no Erasure reaches them
+	// any more.
+	//
+	// POST /workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/turn-off
+	SiteWarehouseFeedsTurnOff(ctx context.Context, params SiteWarehouseFeedsTurnOffParams) (*SiteWarehouseFeed, error)
 	// SiteWarehouseFeedsTurnOn implements SiteWarehouseFeeds_turnOn operation.
 	//
 	// Turn the Warehouse feed on. The whole history goes first. The database is checked before: one that
-	// holds a table of the same name the feed did not make is refused and left as it is.
+	// holds a table of the same name the feed did not make is refused and left as it is. A feed that was
+	// turned off starts over in its own tables, without what was deleted here meanwhile; one that was off
+	// for about a month is refused, since that is no longer known.
 	//
-	// POST /workspaces/{workspaceId}/connections/{connectionId}/turn-on-warehouse-feed
+	// POST /workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed/turn-on
 	SiteWarehouseFeedsTurnOn(ctx context.Context, req *SiteTurnOnWarehouseFeedInput, params SiteWarehouseFeedsTurnOnParams) (*SiteWarehouseFeed, error)
+	// SiteWarehouseFeedsUpdate implements SiteWarehouseFeeds_update operation.
+	//
+	// Change how often the tables are loaded.
+	//
+	// PUT /workspaces/{workspaceId}/connections/{connectionId}/warehouse-feed
+	SiteWarehouseFeedsUpdate(ctx context.Context, req *SiteUpdateWarehouseFeedInput, params SiteWarehouseFeedsUpdateParams) (*SiteWarehouseFeed, error)
 	// SiteWebhookAttemptsList implements SiteWebhookAttempts_list operation.
 	//
 	// A Webhook endpoint's attempts of the last 30 days, newest first, a page at a time. Owners and admins

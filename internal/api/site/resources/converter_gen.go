@@ -37,6 +37,7 @@ import (
 	workspaces "github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	auditlog "github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	setupchecklist "github.com/getsphericon/sphericon/internal/domain/insights/setupchecklist"
+	warehousefeeds "github.com/getsphericon/sphericon/internal/domain/insights/warehousefeeds"
 	instancestates "github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	automations "github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	enrollmenttarget "github.com/getsphericon/sphericon/internal/domain/orchestration/automations/enrollmenttarget"
@@ -1116,6 +1117,14 @@ func (c *ConverterImpl) AuditAction(source auditaction.Action) site.AuditAction 
 		siteapiAuditAction = site.AuditActionUserSignOutEverywhere
 	case auditaction.WarehouseFeedEnable:
 		siteapiAuditAction = site.AuditActionWarehouseFeedEnable
+	case auditaction.WarehouseFeedPause:
+		siteapiAuditAction = site.AuditActionWarehouseFeedPause
+	case auditaction.WarehouseFeedResume:
+		siteapiAuditAction = site.AuditActionWarehouseFeedResume
+	case auditaction.WarehouseFeedTurnOff:
+		siteapiAuditAction = site.AuditActionWarehouseFeedTurnOff
+	case auditaction.WarehouseFeedUpdate:
+		siteapiAuditAction = site.AuditActionWarehouseFeedUpdate
 	case auditaction.WebhookEndpointCreate:
 		siteapiAuditAction = site.AuditActionWebhookEndpointCreate
 	case auditaction.WebhookEndpointDelete:
@@ -10405,14 +10414,14 @@ func (c *ConverterImpl) WarehouseFeedTableToResource(source *ent.WarehouseFeedTa
 	}
 	return siteapiSiteWarehouseFeedTable
 }
-func (c *ConverterImpl) WarehouseFeedToResource(source *ent.WarehouseFeed) site.SiteWarehouseFeedSettings {
+func (c *ConverterImpl) WarehouseFeedToResource(source warehousefeeds.Feed) site.SiteWarehouseFeedSettings {
 	var siteapiSiteWarehouseFeedSettings site.SiteWarehouseFeedSettings
-	if source != nil {
-		siteapiSiteWarehouseFeedSettings.Interval = c.WarehouseFeedIntervalToResource((*source).LoadInterval)
-		siteapiSiteWarehouseFeedSettings.Tables = make([]site.SiteWarehouseFeedTable, len((*source).Edges.Tables))
-		for i := 0; i < len((*source).Edges.Tables); i++ {
-			siteapiSiteWarehouseFeedSettings.Tables[i] = c.WarehouseFeedTableToResource((*source).Edges.Tables[i])
-		}
+	siteapiSiteWarehouseFeedSettings.State = warehouseFeedState(source.Paused)
+	siteapiSiteWarehouseFeedSettings.Loading = source.Loading
+	siteapiSiteWarehouseFeedSettings.Interval = c.WarehouseFeedIntervalToResource(source.Interval)
+	siteapiSiteWarehouseFeedSettings.Tables = make([]site.SiteWarehouseFeedTable, len(source.Tables))
+	for i := 0; i < len(source.Tables); i++ {
+		siteapiSiteWarehouseFeedSettings.Tables[i] = c.WarehouseFeedTableToResource(source.Tables[i])
 	}
 	return siteapiSiteWarehouseFeedSettings
 }

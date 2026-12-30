@@ -77,7 +77,7 @@ var (
 		"integration_whatsapp_list_templates",
 		"analytics_overview_get", "attention_get", "automations_get", "automations_list", "automations_path_preview", "automations_report", "automations_review", "automations_skipped_entries_list",
 		"brand_get", "broadcasts_list", "email_broadcasts_get", "email_broadcasts_get_segment", "email_broadcasts_report", "email_broadcasts_review", "sms_broadcasts_get", "sms_broadcasts_get_segment", "sms_broadcasts_report", "sms_broadcasts_review", "telegram_broadcasts_get", "telegram_broadcasts_get_segment", "telegram_broadcasts_report", "telegram_broadcasts_review", "whatsapp_broadcasts_get", "whatsapp_broadcasts_get_segment", "whatsapp_broadcasts_report", "whatsapp_broadcasts_review",
-		"connections_create_check", "connections_dependencies", "connections_get", "stream_imports_create_preview", "stream_imports_get", "stream_imports_list_sync_runs", "connections_list", "connections_list_topic_subscriptions", "connections_sender_options",
+		"connections_create_check", "connections_dependencies", "connections_get", "stream_imports_create_preview", "stream_imports_get", "stream_imports_list_sync_runs", "warehouse_feeds_get", "warehouse_feeds_list_sync_runs", "connections_list", "connections_list_topic_subscriptions", "connections_sender_options",
 		"captured_messages_get", "captured_messages_list", "confirmations_get", "confirmations_list", "contact_consents_get", "contacts_get", "contacts_list", "custom_fields_get", "custom_fields_list", "custom_fields_unread_count",
 		"email_schema", "engagement_tracking_get", "engagement_tracking_list", "enrollments_get", "enrollments_list", "enrollments_timeline", "events_actions_list", "events_get", "events_list", "events_properties_list",
 		"images_get", "images_list", "integrations_get", "integrations_list", "providers_list", "messages_get", "messages_list", "messages_list_for_contact", "rule_firings_list", "rules_get", "rules_list", "rules_review",
@@ -96,12 +96,13 @@ var (
 		"automations_archive", "automations_deactivate", "automations_revert", "automations_unarchive",
 		"email_broadcasts_archive", "email_broadcasts_cancel", "email_broadcasts_unarchive", "sms_broadcasts_archive", "sms_broadcasts_cancel", "sms_broadcasts_unarchive", "telegram_broadcasts_archive", "telegram_broadcasts_cancel", "telegram_broadcasts_unarchive", "whatsapp_broadcasts_archive", "whatsapp_broadcasts_cancel", "whatsapp_broadcasts_unarchive", "privacy_erasures_create", "contacts_upsert_batch", "engagement_tracking_grants_create", "engagement_tracking_refusals_create",
 		"connections_pause", "connections_resume", "stream_imports_start", "stream_imports_pause", "stream_imports_resume",
+		"warehouse_feeds_turn_on", "warehouse_feeds_load", "warehouse_feeds_pause", "warehouse_feeds_resume", "warehouse_feeds_turn_off",
 		"rules_deactivate", "rules_revert", "segments_archive", "segments_unarchive", "sending_domains_verify", "business_event_deliveries_retry",
 		"topics_archive", "topics_unarchive", "tracking_domains_verify", "webhook_redeliveries_create", "workspace_results_reorder",
 	}
 	// An update is a PATCH (ADR 0222): not idempotent as HTTP defines it.
 	changeViaPatch = []string{
-		"automations_update", "email_broadcasts_update", "sms_broadcasts_update", "telegram_broadcasts_update", "whatsapp_broadcasts_update", "connections_update", "stream_imports_update", "connections_update_topic_subscription", "contacts_update", "custom_fields_update", "integrations_update",
+		"automations_update", "email_broadcasts_update", "sms_broadcasts_update", "telegram_broadcasts_update", "whatsapp_broadcasts_update", "connections_update", "stream_imports_update", "warehouse_feeds_update", "connections_update_topic_subscription", "contacts_update", "custom_fields_update", "integrations_update",
 		"rules_update", "segments_update", "sending_domains_update", "templates_update", "topics_update", "webhooks_update", "workspace_results_update",
 	}
 	// A PUT replaces and repeats: idempotent as HTTP defines it.

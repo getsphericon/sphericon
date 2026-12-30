@@ -47,12 +47,19 @@ func (WarehouseFeedTable) Fields() []ent.Field {
 		// written by the transaction beside it, 0 for none of them.
 		field.Uint64("removed_xid").SchemaType(xid8),
 		field.Int64("removed_last").NonNegative(),
+		// The log keeps a removal for a while only (analyticsstore.Retention), so past that age the position
+		// says nothing of what the copy lacks.
+		field.Time("removals_read_at").
+			Annotations(Attribute("when every removal up to the position was read")),
 		// The last row the database took.
 		field.Uint64("loaded_xid").SchemaType(xid8),
 		field.Int64("loaded_last").NonNegative(),
 		// When the load under way goes on, or the next one starts.
 		field.Time("next_load_at").
 			Annotations(Attribute("when the next call is due")),
+		// A load beside the interval, which leaves next_load_at as it is. Null once it ended.
+		field.Time("extra_load_at").Optional().Nillable().
+			Annotations(Attribute("when the load a Member asked for beside that of the interval is due, null for none")),
 		field.Time("last_loaded_at").Optional().Nillable().
 			Annotations(Attribute("the moment up to which the table last had all there was")),
 		// Why the last call failed, null once one succeeds.
@@ -90,5 +97,6 @@ func (WarehouseFeedTable) Indexes() []ent.Index {
 		index.Fields("workspace_id", "feed_id", "table_name").Unique(),
 		// The sweep's, across Workspaces.
 		index.Fields("next_load_at"),
+		index.Fields("extra_load_at").Annotations(entsql.IndexWhere("extra_load_at IS NOT NULL")),
 	}
 }

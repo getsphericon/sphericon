@@ -12,7 +12,6 @@ import type { Refused } from '../../../../forms/refusals.ts'
 import { SaveForm } from '../../../../forms/SaveForm.tsx'
 import { useAppForm } from '../../../../forms/useAppForm.ts'
 import { SiteTurnOnWarehouseFeedInput as zSiteTurnOnWarehouseFeedInput } from '../../../../generated/site-orval/forms.ts'
-import { SiteWarehouseFeedInterval } from '../../../../generated/site-orval/models.ts'
 import type {
   SiteTurnOnWarehouseFeedInput,
   SiteWarehouseFeedSettings,
@@ -24,21 +23,23 @@ import {
 } from '../../../../generated/site-orval/site-warehouse-feeds/site-warehouse-feeds.ts'
 import { useMutationFeedback } from '../../../../hooks/useMutationFeedback.ts'
 import { useWarehouseFeedErrors } from './useWarehouseFeedErrors.ts'
+import { WarehouseFeedActions, WarehouseFeedIntervalSetting } from './WarehouseFeedControls.tsx'
+import { useIntervalOptions } from './warehouseFeedIntervals.ts'
 import { WarehouseFeedRuns } from './WarehouseFeedRuns.tsx'
 
-// How often the page asks how far a first load is, or whether a failing table goes on: the server does both
-// by itself.
+// How often the page asks how far a load is, or whether a failing table goes on: the server does both by
+// itself.
 const PROGRESS_REFETCH_MS = 10_000
 
 interface WarehouseFeedProps {
   workspaceId: string
   connectionId: string
-  /** Whether the Member may turn the feed on; the rest only see its state. */
+  /** Whether the Member may turn the feed on and change it; the rest only see its state. */
   canManage: boolean
 }
 
 // The block of a Connection's page whose Provider takes a Warehouse feed (ADR 0417): the state of the
-// feed, and turning it on.
+// feed, turning it on, and what is done with one that is on (WarehouseFeedControls).
 export function WarehouseFeed(props: WarehouseFeedProps) {
   const { t } = useTranslation()
   return (
@@ -55,21 +56,31 @@ export function WarehouseFeed(props: WarehouseFeedProps) {
   )
 }
 
+// goesOnAlone says whether what the page shows changes soon with nobody asking for it.
+function goesOnAlone(feed: SiteWarehouseFeedSettings | null | undefined): boolean {
+  return (
+    feed?.state === 'running' &&
+    (feed.loading || feed.tables.some((table) => table.state === 'first' || table.error !== null))
+  )
+}
+
 function FeedState({ workspaceId, connectionId, canManage }: WarehouseFeedProps) {
   const { t } = useTranslation()
   const {
     data: { feed },
   } = useSuspenseQuery({
     ...getSiteWarehouseFeedsGetSuspenseQueryOptions(workspaceId, connectionId),
-    refetchInterval: (query) =>
-      query.state.data?.feed?.tables.some(
-        (table) => table.state === 'first' || table.error !== null,
-      )
-        ? PROGRESS_REFETCH_MS
-        : false,
+    refetchInterval: (query) => (goesOnAlone(query.state.data?.feed) ? PROGRESS_REFETCH_MS : false),
   })
   if (feed) {
-    return <TurnedOnFeed workspaceId={workspaceId} connectionId={connectionId} feed={feed} />
+    return (
+      <TurnedOnFeed
+        workspaceId={workspaceId}
+        connectionId={connectionId}
+        canManage={canManage}
+        feed={feed}
+      />
+    )
   }
   return canManage ? (
     <TurnOnForm workspaceId={workspaceId} connectionId={connectionId} />
@@ -78,46 +89,34 @@ function FeedState({ workspaceId, connectionId, canManage }: WarehouseFeedProps)
   )
 }
 
-function useIntervalLabels(): Record<SiteWarehouseFeedInterval, string> {
-  const { t } = useTranslation()
-  const hours = (count: number) => t(($) => $.settings.warehouseFeed.everyHours, { count })
-  return {
-    '30m': t(($) => $.settings.warehouseFeed.every30Minutes),
-    '1h': hours(1),
-    '3h': hours(3),
-    '6h': hours(6),
-    '12h': hours(12),
-    '24h': hours(24),
-  }
-}
-
 function TurnedOnFeed({
-  workspaceId,
-  connectionId,
-  feed,
-}: Omit<WarehouseFeedProps, 'canManage'> & { feed: SiteWarehouseFeedSettings }) {
+  canManage,
+  ...props
+}: WarehouseFeedProps & { feed: SiteWarehouseFeedSettings }) {
   const { t } = useTranslation()
-  const intervals = useIntervalLabels()
+  const { feed } = props
   const [first, ...rest] = feed.tables.map((table) => table.name)
   return (
     <Stack>
       <DataList>
-        <SettingItem label={t(($) => $.settings.warehouseFeed.interval)}>
-          {intervals[feed.interval]}
+        <SettingItem label={t(($) => $.settings.warehouseFeed.state)}>
+          <FeedStatus feed={feed} />
         </SettingItem>
+        <WarehouseFeedIntervalSetting {...props} canManage={canManage} />
         {feed.tables.map((table) => (
           <SettingItem
             key={table.name}
             label={t(($) => $.settings.warehouseFeed.table, { name: table.name })}
           >
-            <TableState table={table} />
+            <TableState table={table} paused={feed.state === 'paused'} />
           </SettingItem>
         ))}
       </DataList>
+      {canManage && <WarehouseFeedActions {...props} />}
       {first && (
         <WarehouseFeedRuns
-          workspaceId={workspaceId}
-          connectionId={connectionId}
+          workspaceId={props.workspaceId}
+          connectionId={props.connectionId}
           tables={[first, ...rest]}
         />
       )}
@@ -125,14 +124,32 @@ function TurnedOnFeed({
   )
 }
 
-function TableState({ table }: { table: SiteWarehouseFeedTable }) {
+function FeedStatus({ feed }: { feed: SiteWarehouseFeedSettings }) {
+  const { t } = useTranslation()
+  if (feed.state === 'paused') {
+    return (
+      <StatusIndicator type="stopped">{t(($) => $.settings.warehouseFeed.paused)}</StatusIndicator>
+    )
+  }
+  return feed.loading ? (
+    <StatusIndicator type="inProgress">
+      {t(($) => $.settings.warehouseFeed.loading)}
+    </StatusIndicator>
+  ) : (
+    <StatusIndicator type="success">{t(($) => $.settings.warehouseFeed.on)}</StatusIndicator>
+  )
+}
+
+function TableState({ table, paused }: { table: SiteWarehouseFeedTable; paused: boolean }) {
   const { t } = useTranslation()
   const errors = useWarehouseFeedErrors()
   return (
     <Stack gap="xs">
       {table.state === 'first' && (
-        <StatusIndicator type="inProgress">
-          {t(($) => $.settings.warehouseFeed.firstLoad)}
+        <StatusIndicator type={paused ? 'stopped' : 'inProgress'}>
+          {paused
+            ? t(($) => $.settings.warehouseFeed.firstLoadPaused)
+            : t(($) => $.settings.warehouseFeed.firstLoad)}
         </StatusIndicator>
       )}
       {table.lastLoadedAt && (
@@ -152,7 +169,7 @@ function TableState({ table }: { table: SiteWarehouseFeedTable }) {
           {table.stoppedAt && (
             <Text size="sm">{t(($) => $.settings.warehouseFeed.authorizeAgain)}</Text>
           )}
-          {table.nextLoadAt && (
+          {table.nextLoadAt && !paused && (
             <Text size="sm">
               {t(($) => $.settings.warehouseFeed.triedAgain)}{' '}
               <RelativeTime value={table.nextLoadAt} />
@@ -166,7 +183,7 @@ function TableState({ table }: { table: SiteWarehouseFeedTable }) {
 
 function TurnOnForm({ workspaceId, connectionId }: Omit<WarehouseFeedProps, 'canManage'>) {
   const { t } = useTranslation()
-  const intervals = useIntervalLabels()
+  const options = useIntervalOptions()
   const feedback = useMutationFeedback()
   const initial: SiteTurnOnWarehouseFeedInput = { interval: '3h' }
   const form = useAppForm({
@@ -201,10 +218,7 @@ function TurnOnForm({ workspaceId, connectionId }: Omit<WarehouseFeedProps, 'can
               required
               allowDeselect={false}
               label={t(($) => $.settings.warehouseFeed.interval)}
-              data={Object.values(SiteWarehouseFeedInterval).map((value) => ({
-                value,
-                label: intervals[value],
-              }))}
+              data={options}
             />
           )}
         </form.AppField>

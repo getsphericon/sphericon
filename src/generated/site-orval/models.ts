@@ -522,6 +522,10 @@ export const AuditAction = {
   ad_audienceturn_off: 'ad_audience.turn_off',
   ad_audienceleave: 'ad_audience.leave',
   warehouse_feedenable: 'warehouse_feed.enable',
+  warehouse_feedpause: 'warehouse_feed.pause',
+  warehouse_feedresume: 'warehouse_feed.resume',
+  warehouse_feedupdate: 'warehouse_feed.update',
+  warehouse_feedturn_off: 'warehouse_feed.turn_off',
   api_tokenbootstrap: 'api_token.bootstrap',
   connectionconfigure: 'connection.configure',
   connectionsetup_failed: 'connection.setup_failed',
@@ -22308,6 +22312,10 @@ export interface SiteUpdateTopicInput {
   name: Name;
 }
 
+export interface SiteUpdateWarehouseFeedInput {
+  interval: SiteWarehouseFeedInterval;
+}
+
 /**
  * Request body for updating a webhook from the console: the /api body without its `revision`, which a console write never names (ADR 0205)
  */
@@ -22604,6 +22612,17 @@ export interface SiteVerifyEmailResult {
 }
 
 /**
+ * Whether a Warehouse feed loads: `paused` when a Member paused it, and while its Connection is paused.
+ */
+export type SiteWarehouseFeedState = typeof SiteWarehouseFeedState[keyof typeof SiteWarehouseFeedState];
+
+
+export const SiteWarehouseFeedState = {
+  running: 'running',
+  paused: 'paused',
+} as const;
+
+/**
  * A table of a Warehouse feed, by the name it has in the customer's database.
  */
 export type SiteWarehouseFeedTableName = typeof SiteWarehouseFeedTableName[keyof typeof SiteWarehouseFeedTableName];
@@ -22653,7 +22672,7 @@ export interface SiteWarehouseFeedTable {
   state: SiteWarehouseFeedLoadState;
   /** The table has everything written up to this time; null until the first load ends. */
   lastLoadedAt: Timestamp | null;
-  /** When the load goes on, the next one starts or a failed one is tried again; null for a table that stopped. */
+  /** When the load of the interval goes on or the next one starts, or a failed one is tried again; null for a table that stopped. A load a Member asked for does not move it. */
   nextLoadAt: Timestamp | null;
   /** Why the last load failed; null once one succeeds. It is tried again after a pause that grows with the failures in a row, up to the interval of the feed. */
   error: SyncRunErrorCode | null;
@@ -22665,6 +22684,9 @@ export interface SiteWarehouseFeedTable {
  * A Warehouse feed that is turned on (ADR 0417).
  */
 export interface SiteWarehouseFeedSettings {
+  state: SiteWarehouseFeedState;
+  /** Whether a load is under way or about to start. */
+  loading: boolean;
   interval: SiteWarehouseFeedInterval;
   tables: SiteWarehouseFeedTable[];
 }

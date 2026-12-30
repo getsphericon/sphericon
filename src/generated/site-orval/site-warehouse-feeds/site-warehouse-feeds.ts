@@ -31,6 +31,7 @@ import type {
 import type {
   SiteError,
   SiteTurnOnWarehouseFeedInput,
+  SiteUpdateWarehouseFeedInput,
   SiteWarehouseFeed,
   SiteWarehouseFeedsListSyncRuns200,
   SiteWarehouseFeedsListSyncRunsParams
@@ -75,109 +76,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
-export const getSiteWarehouseFeedsTurnOnUrl = (workspaceId: string,
-    connectionId: string,) => {
-
-
-
-
-  return `/ui/workspaces/${workspaceId}/connections/${connectionId}/turn-on-warehouse-feed`
-}
-
-/**
- * Turn the Warehouse feed on. The whole history goes first. The database is checked before: one that
- * holds a table of the same name the feed did not make is refused and left as it is.
- * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
- * workspace resources (ADR 0043)
- */
-export const siteWarehouseFeedsTurnOn = async (workspaceId: string,
-    connectionId: string,
-    siteTurnOnWarehouseFeedInput: SiteTurnOnWarehouseFeedInput, options?: RequestInit): Promise<SiteWarehouseFeed> => {
-
-  const res = await fetch(getSiteWarehouseFeedsTurnOnUrl(workspaceId,connectionId),
-  {
-    ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(siteTurnOnWarehouseFeedInput)
-  }
-)
-
-
-  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
-  if (!res.ok) {
-
-    const err: globalThis.Error & {info?: SiteWarehouseFeed, status?: number} = new globalThis.Error();
-    err.status = res.status;
-    try {
-      err.info = body ? JSON.parse(body) : {};
-    } catch (cause) {
-      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
-    }
-    throw err;
-  }
-  const data: SiteWarehouseFeed = body ? JSON.parse(body) : {}
-  return data
-}
-
-
-
-
-
-export const getSiteWarehouseFeedsTurnOnMutationKey = () => ['siteWarehouseFeedsTurnOn'] as const;
-
-export const getSiteWarehouseFeedsTurnOnMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWarehouseFeedsTurnOn>>, TError,SiteWarehouseFeedsTurnOnMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof siteWarehouseFeedsTurnOn>>, TError,SiteWarehouseFeedsTurnOnMutationVariables, TContext> => {
-
-const mutationKey = getSiteWarehouseFeedsTurnOnMutationKey();
-const {mutation: mutationOptions, fetch: fetchOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, fetch: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteWarehouseFeedsTurnOn>>, SiteWarehouseFeedsTurnOnMutationVariables> = (props) => {
-          const {workspaceId,connectionId,data} = props ?? {};
-
-          return  siteWarehouseFeedsTurnOn(workspaceId,connectionId,data,fetchOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type SiteWarehouseFeedsTurnOnMutationResult = NonNullable<Awaited<ReturnType<typeof siteWarehouseFeedsTurnOn>>>
-    export type SiteWarehouseFeedsTurnOnMutationBody = SiteTurnOnWarehouseFeedInput
-    export type SiteWarehouseFeedsTurnOnMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteWarehouseFeedsTurnOnMutationVariables = {
-/**
-   * The Workspace id: its short opaque public address and the route key for nested
-   * workspace resources (ADR 0043)
-   */
-workspaceId: string;connectionId: string;data: SiteTurnOnWarehouseFeedInput}
-
-    /**
- * Turn the Warehouse feed on. The whole history goes first. The database is checked before: one that
- * holds a table of the same name the feed did not make is refused and left as it is.
- */
-export const useSiteWarehouseFeedsTurnOn = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWarehouseFeedsTurnOn>>, TError,SiteWarehouseFeedsTurnOnMutationVariables, TContext>, fetch?: RequestInit}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof siteWarehouseFeedsTurnOn>>,
-        TError,
-        SiteWarehouseFeedsTurnOnMutationVariables,
-        TContext
-      > => {
-      return useMutation(getSiteWarehouseFeedsTurnOnMutationOptions(options), queryClient);
-    }
-    export const getSiteWarehouseFeedsGetUrl = (workspaceId: string,
+export const getSiteWarehouseFeedsGetUrl = (workspaceId: string,
     connectionId: string,) => {
 
 
@@ -397,7 +296,408 @@ export function useSiteWarehouseFeedsGetSuspense<TData = Awaited<ReturnType<type
 
 
 
-export const getSiteWarehouseFeedsListSyncRunsUrl = (workspaceId: string,
+export const getSiteWarehouseFeedsUpdateUrl = (workspaceId: string,
+    connectionId: string,) => {
+
+
+
+
+  return `/ui/workspaces/${workspaceId}/connections/${connectionId}/warehouse-feed`
+}
+
+/**
+ * Change how often the tables are loaded.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export const siteWarehouseFeedsUpdate = async (workspaceId: string,
+    connectionId: string,
+    siteUpdateWarehouseFeedInput: SiteUpdateWarehouseFeedInput, options?: RequestInit): Promise<SiteWarehouseFeed> => {
+
+  const res = await fetch(getSiteWarehouseFeedsUpdateUrl(workspaceId,connectionId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(siteUpdateWarehouseFeedInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteWarehouseFeed, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteWarehouseFeed = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteWarehouseFeedsUpdateMutationKey = () => ['siteWarehouseFeedsUpdate'] as const;
+
+export const getSiteWarehouseFeedsUpdateMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWarehouseFeedsUpdate>>, TError,SiteWarehouseFeedsUpdateMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteWarehouseFeedsUpdate>>, TError,SiteWarehouseFeedsUpdateMutationVariables, TContext> => {
+
+const mutationKey = getSiteWarehouseFeedsUpdateMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteWarehouseFeedsUpdate>>, SiteWarehouseFeedsUpdateMutationVariables> = (props) => {
+          const {workspaceId,connectionId,data} = props ?? {};
+
+          return  siteWarehouseFeedsUpdate(workspaceId,connectionId,data,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SiteWarehouseFeedsUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof siteWarehouseFeedsUpdate>>>
+    export type SiteWarehouseFeedsUpdateMutationBody = SiteUpdateWarehouseFeedInput
+    export type SiteWarehouseFeedsUpdateMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteWarehouseFeedsUpdateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;connectionId: string;data: SiteUpdateWarehouseFeedInput}
+
+    /** Change how often the tables are loaded. */
+export const useSiteWarehouseFeedsUpdate = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWarehouseFeedsUpdate>>, TError,SiteWarehouseFeedsUpdateMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof siteWarehouseFeedsUpdate>>,
+        TError,
+        SiteWarehouseFeedsUpdateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSiteWarehouseFeedsUpdateMutationOptions(options), queryClient);
+    }
+    export const getSiteWarehouseFeedsLoadUrl = (workspaceId: string,
+    connectionId: string,) => {
+
+
+
+
+  return `/ui/workspaces/${workspaceId}/connections/${connectionId}/warehouse-feed/load`
+}
+
+/**
+ * Load what changed now, beside the interval, which stays as it is. While a load is under way it is
+ * the load asked for. Refused while the feed or its Connection is paused.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export const siteWarehouseFeedsLoad = async (workspaceId: string,
+    connectionId: string, options?: RequestInit): Promise<SiteWarehouseFeed> => {
+
+  const res = await fetch(getSiteWarehouseFeedsLoadUrl(workspaceId,connectionId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteWarehouseFeed, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteWarehouseFeed = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteWarehouseFeedsLoadMutationKey = () => ['siteWarehouseFeedsLoad'] as const;
+
+export const getSiteWarehouseFeedsLoadMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWarehouseFeedsLoad>>, TError,SiteWarehouseFeedsLoadMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteWarehouseFeedsLoad>>, TError,SiteWarehouseFeedsLoadMutationVariables, TContext> => {
+
+const mutationKey = getSiteWarehouseFeedsLoadMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteWarehouseFeedsLoad>>, SiteWarehouseFeedsLoadMutationVariables> = (props) => {
+          const {workspaceId,connectionId} = props ?? {};
+
+          return  siteWarehouseFeedsLoad(workspaceId,connectionId,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SiteWarehouseFeedsLoadMutationResult = NonNullable<Awaited<ReturnType<typeof siteWarehouseFeedsLoad>>>
+
+    export type SiteWarehouseFeedsLoadMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteWarehouseFeedsLoadMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;connectionId: string}
+
+    /**
+ * Load what changed now, beside the interval, which stays as it is. While a load is under way it is
+ * the load asked for. Refused while the feed or its Connection is paused.
+ */
+export const useSiteWarehouseFeedsLoad = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWarehouseFeedsLoad>>, TError,SiteWarehouseFeedsLoadMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof siteWarehouseFeedsLoad>>,
+        TError,
+        SiteWarehouseFeedsLoadMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSiteWarehouseFeedsLoadMutationOptions(options), queryClient);
+    }
+    export const getSiteWarehouseFeedsPauseUrl = (workspaceId: string,
+    connectionId: string,) => {
+
+
+
+
+  return `/ui/workspaces/${workspaceId}/connections/${connectionId}/warehouse-feed/pause`
+}
+
+/**
+ * Load nothing until resumed. The call under way is carried out, and the position is kept. Pausing a
+ * paused feed changes nothing.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export const siteWarehouseFeedsPause = async (workspaceId: string,
+    connectionId: string, options?: RequestInit): Promise<SiteWarehouseFeed> => {
+
+  const res = await fetch(getSiteWarehouseFeedsPauseUrl(workspaceId,connectionId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteWarehouseFeed, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteWarehouseFeed = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteWarehouseFeedsPauseMutationKey = () => ['siteWarehouseFeedsPause'] as const;
+
+export const getSiteWarehouseFeedsPauseMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWarehouseFeedsPause>>, TError,SiteWarehouseFeedsPauseMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteWarehouseFeedsPause>>, TError,SiteWarehouseFeedsPauseMutationVariables, TContext> => {
+
+const mutationKey = getSiteWarehouseFeedsPauseMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteWarehouseFeedsPause>>, SiteWarehouseFeedsPauseMutationVariables> = (props) => {
+          const {workspaceId,connectionId} = props ?? {};
+
+          return  siteWarehouseFeedsPause(workspaceId,connectionId,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SiteWarehouseFeedsPauseMutationResult = NonNullable<Awaited<ReturnType<typeof siteWarehouseFeedsPause>>>
+
+    export type SiteWarehouseFeedsPauseMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteWarehouseFeedsPauseMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;connectionId: string}
+
+    /**
+ * Load nothing until resumed. The call under way is carried out, and the position is kept. Pausing a
+ * paused feed changes nothing.
+ */
+export const useSiteWarehouseFeedsPause = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWarehouseFeedsPause>>, TError,SiteWarehouseFeedsPauseMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof siteWarehouseFeedsPause>>,
+        TError,
+        SiteWarehouseFeedsPauseMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSiteWarehouseFeedsPauseMutationOptions(options), queryClient);
+    }
+    export const getSiteWarehouseFeedsResumeUrl = (workspaceId: string,
+    connectionId: string,) => {
+
+
+
+
+  return `/ui/workspaces/${workspaceId}/connections/${connectionId}/warehouse-feed/resume`
+}
+
+/**
+ * Go on from where the paused feed was, with nothing left out. Resuming one that runs changes nothing.
+ * Refused while its Connection is paused.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export const siteWarehouseFeedsResume = async (workspaceId: string,
+    connectionId: string, options?: RequestInit): Promise<SiteWarehouseFeed> => {
+
+  const res = await fetch(getSiteWarehouseFeedsResumeUrl(workspaceId,connectionId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteWarehouseFeed, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteWarehouseFeed = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteWarehouseFeedsResumeMutationKey = () => ['siteWarehouseFeedsResume'] as const;
+
+export const getSiteWarehouseFeedsResumeMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWarehouseFeedsResume>>, TError,SiteWarehouseFeedsResumeMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteWarehouseFeedsResume>>, TError,SiteWarehouseFeedsResumeMutationVariables, TContext> => {
+
+const mutationKey = getSiteWarehouseFeedsResumeMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteWarehouseFeedsResume>>, SiteWarehouseFeedsResumeMutationVariables> = (props) => {
+          const {workspaceId,connectionId} = props ?? {};
+
+          return  siteWarehouseFeedsResume(workspaceId,connectionId,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SiteWarehouseFeedsResumeMutationResult = NonNullable<Awaited<ReturnType<typeof siteWarehouseFeedsResume>>>
+
+    export type SiteWarehouseFeedsResumeMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteWarehouseFeedsResumeMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;connectionId: string}
+
+    /**
+ * Go on from where the paused feed was, with nothing left out. Resuming one that runs changes nothing.
+ * Refused while its Connection is paused.
+ */
+export const useSiteWarehouseFeedsResume = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWarehouseFeedsResume>>, TError,SiteWarehouseFeedsResumeMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof siteWarehouseFeedsResume>>,
+        TError,
+        SiteWarehouseFeedsResumeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSiteWarehouseFeedsResumeMutationOptions(options), queryClient);
+    }
+    export const getSiteWarehouseFeedsListSyncRunsUrl = (workspaceId: string,
     connectionId: string,
     params: SiteWarehouseFeedsListSyncRunsParams,) => {
   const normalizedParams = new URLSearchParams();
@@ -637,3 +937,210 @@ export function useSiteWarehouseFeedsListSyncRunsSuspense<TData = Awaited<Return
 
 
 
+export const getSiteWarehouseFeedsTurnOffUrl = (workspaceId: string,
+    connectionId: string,) => {
+
+
+
+
+  return `/ui/workspaces/${workspaceId}/connections/${connectionId}/warehouse-feed/turn-off`
+}
+
+/**
+ * End the feed. Its tables stay in the customer's database as they are, and no Erasure reaches them
+ * any more.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export const siteWarehouseFeedsTurnOff = async (workspaceId: string,
+    connectionId: string, options?: RequestInit): Promise<SiteWarehouseFeed> => {
+
+  const res = await fetch(getSiteWarehouseFeedsTurnOffUrl(workspaceId,connectionId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteWarehouseFeed, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteWarehouseFeed = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteWarehouseFeedsTurnOffMutationKey = () => ['siteWarehouseFeedsTurnOff'] as const;
+
+export const getSiteWarehouseFeedsTurnOffMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWarehouseFeedsTurnOff>>, TError,SiteWarehouseFeedsTurnOffMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteWarehouseFeedsTurnOff>>, TError,SiteWarehouseFeedsTurnOffMutationVariables, TContext> => {
+
+const mutationKey = getSiteWarehouseFeedsTurnOffMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteWarehouseFeedsTurnOff>>, SiteWarehouseFeedsTurnOffMutationVariables> = (props) => {
+          const {workspaceId,connectionId} = props ?? {};
+
+          return  siteWarehouseFeedsTurnOff(workspaceId,connectionId,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SiteWarehouseFeedsTurnOffMutationResult = NonNullable<Awaited<ReturnType<typeof siteWarehouseFeedsTurnOff>>>
+
+    export type SiteWarehouseFeedsTurnOffMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteWarehouseFeedsTurnOffMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;connectionId: string}
+
+    /**
+ * End the feed. Its tables stay in the customer's database as they are, and no Erasure reaches them
+ * any more.
+ */
+export const useSiteWarehouseFeedsTurnOff = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWarehouseFeedsTurnOff>>, TError,SiteWarehouseFeedsTurnOffMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof siteWarehouseFeedsTurnOff>>,
+        TError,
+        SiteWarehouseFeedsTurnOffMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSiteWarehouseFeedsTurnOffMutationOptions(options), queryClient);
+    }
+    export const getSiteWarehouseFeedsTurnOnUrl = (workspaceId: string,
+    connectionId: string,) => {
+
+
+
+
+  return `/ui/workspaces/${workspaceId}/connections/${connectionId}/warehouse-feed/turn-on`
+}
+
+/**
+ * Turn the Warehouse feed on. The whole history goes first. The database is checked before: one that
+ * holds a table of the same name the feed did not make is refused and left as it is. A feed that was
+ * turned off starts over in its own tables, without what was deleted here meanwhile; one that was off
+ * for about a month is refused, since that is no longer known.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export const siteWarehouseFeedsTurnOn = async (workspaceId: string,
+    connectionId: string,
+    siteTurnOnWarehouseFeedInput: SiteTurnOnWarehouseFeedInput, options?: RequestInit): Promise<SiteWarehouseFeed> => {
+
+  const res = await fetch(getSiteWarehouseFeedsTurnOnUrl(workspaceId,connectionId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(siteTurnOnWarehouseFeedInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteWarehouseFeed, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteWarehouseFeed = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteWarehouseFeedsTurnOnMutationKey = () => ['siteWarehouseFeedsTurnOn'] as const;
+
+export const getSiteWarehouseFeedsTurnOnMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWarehouseFeedsTurnOn>>, TError,SiteWarehouseFeedsTurnOnMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteWarehouseFeedsTurnOn>>, TError,SiteWarehouseFeedsTurnOnMutationVariables, TContext> => {
+
+const mutationKey = getSiteWarehouseFeedsTurnOnMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteWarehouseFeedsTurnOn>>, SiteWarehouseFeedsTurnOnMutationVariables> = (props) => {
+          const {workspaceId,connectionId,data} = props ?? {};
+
+          return  siteWarehouseFeedsTurnOn(workspaceId,connectionId,data,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SiteWarehouseFeedsTurnOnMutationResult = NonNullable<Awaited<ReturnType<typeof siteWarehouseFeedsTurnOn>>>
+    export type SiteWarehouseFeedsTurnOnMutationBody = SiteTurnOnWarehouseFeedInput
+    export type SiteWarehouseFeedsTurnOnMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteWarehouseFeedsTurnOnMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;connectionId: string;data: SiteTurnOnWarehouseFeedInput}
+
+    /**
+ * Turn the Warehouse feed on. The whole history goes first. The database is checked before: one that
+ * holds a table of the same name the feed did not make is refused and left as it is. A feed that was
+ * turned off starts over in its own tables, without what was deleted here meanwhile; one that was off
+ * for about a month is refused, since that is no longer known.
+ */
+export const useSiteWarehouseFeedsTurnOn = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWarehouseFeedsTurnOn>>, TError,SiteWarehouseFeedsTurnOnMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof siteWarehouseFeedsTurnOn>>,
+        TError,
+        SiteWarehouseFeedsTurnOnMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSiteWarehouseFeedsTurnOnMutationOptions(options), queryClient);
+    }

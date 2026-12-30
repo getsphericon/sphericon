@@ -2,7 +2,6 @@ package warehousefeeds
 
 import (
 	"context"
-	"errors"
 	"time"
 
 	"github.com/samber/lo"
@@ -15,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/vocabulary/syncrun"
+	"github.com/getsphericon/sphericon/internal/vocabulary/warehousefeedstate"
 )
 
 // fail records why the load failed, and when it is tried again from where the last answered call left off: after
@@ -22,8 +22,8 @@ import (
 // try comes before that ends. A failure under an authorization that was replaced meanwhile, or of a Connection
 // that takes no calls any more, says nothing of the next try, so it is forgotten.
 func (m *Module) fail(ctx context.Context, s *ent.Scoped, c *claim, code syncrun.ErrorCode) error {
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
-		stands, err := m.connections.StillCalled(ctx, ts, c.row.Edges.Feed.ConnectionID, c.authorization)
+	return m.settle(ctx, s, c, func(ts *ent.Scoped, row *ent.WarehouseFeedTable) error {
+		stands, err := m.connections.StillCalled(ctx, ts, row.Edges.Feed.ConnectionID, c.authorization)
 		if err != nil {
 			return err
 		}
@@ -37,19 +37,20 @@ func (m *Module) fail(ctx context.Context, s *ent.Scoped, c *claim, code syncrun
 		if err := m.connections.RecordFeedCall(ctx, ts, c.table(), call); err != nil {
 			return err
 		}
-		return m.keepFailure(ctx, ts, c, code)
+		return m.keepFailure(ctx, ts, c, row, code)
 	})
-	if errors.Is(err, errTaken) {
-		return nil
-	}
-	return err
 }
 
-func (m *Module) keepFailure(ctx context.Context, s *ent.Scoped, c *claim, code syncrun.ErrorCode) error {
-	now, failures := m.now(), c.row.Failures+1
-	next := now.Add(feedretry.Pause(failures, c.row.Edges.Feed.LoadInterval.Duration()))
-	update := claimed(s, c).SetErrorCode(code).SetFailures(failures)
-	if c.row.FailingSince == nil {
+// keepFailure ends the load, one a Member asked for too: the next try is the one after the pause, or the load of
+// the interval when that comes sooner.
+func (m *Module) keepFailure(ctx context.Context, s *ent.Scoped, c *claim, row *ent.WarehouseFeedTable, code syncrun.ErrorCode) error {
+	now, failures := m.now(), row.Failures+1
+	next := now.Add(feedretry.Pause(failures, row.Edges.Feed.LoadInterval.Duration()))
+	if row.NextLoadAt.After(now) && row.NextLoadAt.Before(next) {
+		next = row.NextLoadAt
+	}
+	update := claimed(s, c).SetErrorCode(code).SetFailures(failures).ClearExtraLoadAt()
+	if row.FailingSince == nil {
 		update.SetFailingSince(now)
 	}
 	if !c.handed {
@@ -57,17 +58,13 @@ func (m *Module) keepFailure(ctx context.Context, s *ent.Scoped, c *claim, code 
 	} else if c.leaseEndsAt.After(next) {
 		next = c.leaseEndsAt
 	}
-	n, err := update.SetNextLoadAt(next).Save(ctx)
-	if err != nil {
+	if err := update.SetNextLoadAt(next).Exec(ctx); err != nil {
 		return err
-	}
-	if n == 0 {
-		return errTaken
 	}
 	if !feedretry.Stops(code) {
 		return nil
 	}
-	return m.moveStop(ctx, s, c.row, triggerStop)
+	return m.moveStop(ctx, s, row, triggerStop)
 }
 
 // GoOn makes every failing table of the feed of the Connection due now, one that stopped included, and forgets
@@ -154,7 +151,15 @@ func (m *Module) ListRuns(ctx context.Context, s *ent.Scoped, of connections.Fee
 	if err != nil {
 		return pagination.Page[connections.SyncRun]{}, err
 	}
+	paused, err := s.WarehouseFeed().Query().
+		Where(warehousefeed.ConnectionID(of.ConnectionID), warehousefeed.FeedStateEQ(warehousefeedstate.FeedPaused)).Exist(ctx)
+	if err != nil {
+		return pagination.Page[connections.SyncRun]{}, err
+	}
 	return runs.Map(func(run connections.SyncRun) connections.SyncRun {
+		if paused && run.RunState == syncrun.Running {
+			run.RunState = syncrun.Paused
+		}
 		if run.Error != nil {
 			run.Error.Action = feedretry.Action(run.Error.Code)
 		}

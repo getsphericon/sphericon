@@ -19,6 +19,7 @@ type Mutation struct {
 	typ               string
 	created_at        *time.Time
 	updated_at        *time.Time
+	feed_state        *warehousefeedstate.State
 	load_interval     *warehousefeedstate.Interval
 	clearedFields     map[string]struct{}
 	workspace         *int64
@@ -119,6 +120,25 @@ func (m *Mutation) ConnectionID() (r int64, exists bool) {
 // ResetConnectionID resets all changes to the "connection_id" field.
 func (m *Mutation) ResetConnectionID() {
 	m.connection = nil
+}
+
+// SetFeedState sets the "feed_state" field.
+func (m *Mutation) SetFeedState(w warehousefeedstate.State) {
+	m.feed_state = &w
+}
+
+// FeedState returns the value of the "feed_state" field in the mutation.
+func (m *Mutation) FeedState() (r warehousefeedstate.State, exists bool) {
+	v := m.feed_state
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetFeedState resets all changes to the "feed_state" field.
+func (m *Mutation) ResetFeedState() {
+	m.feed_state = nil
 }
 
 // SetLoadInterval sets the "load_interval" field.
@@ -282,7 +302,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 5)
+	fields := make([]string, 0, 6)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -294,6 +314,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.connection != nil {
 		fields = append(fields, FieldConnectionID)
+	}
+	if m.feed_state != nil {
+		fields = append(fields, FieldFeedState)
 	}
 	if m.load_interval != nil {
 		fields = append(fields, FieldLoadInterval)
@@ -314,6 +337,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.WorkspaceID()
 	case FieldConnectionID:
 		return m.ConnectionID()
+	case FieldFeedState:
+		return m.FeedState()
 	case FieldLoadInterval:
 		return m.LoadInterval()
 	}
@@ -359,6 +384,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetConnectionID(v)
+		return nil
+	case FieldFeedState:
+		v, ok := value.(warehousefeedstate.State)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFeedState(v)
 		return nil
 	case FieldLoadInterval:
 		v, ok := value.(warehousefeedstate.Interval)
@@ -430,6 +462,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldConnectionID:
 		m.ResetConnectionID()
+		return nil
+	case FieldFeedState:
+		m.ResetFeedState()
 		return nil
 	case FieldLoadInterval:
 		m.ResetLoadInterval()

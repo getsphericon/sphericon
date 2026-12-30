@@ -87,6 +87,11 @@ func RemovedLast(v int64) predicate.WarehouseFeedTable {
 	return predicate.WarehouseFeedTable(sql.FieldEQ(FieldRemovedLast, v))
 }
 
+// RemovalsReadAt applies equality check predicate on the "removals_read_at" field. It's identical to RemovalsReadAtEQ.
+func RemovalsReadAt(v time.Time) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldEQ(FieldRemovalsReadAt, v))
+}
+
 // LoadedXid applies equality check predicate on the "loaded_xid" field. It's identical to LoadedXidEQ.
 func LoadedXid(v uint64) predicate.WarehouseFeedTable {
 	return predicate.WarehouseFeedTable(sql.FieldEQ(FieldLoadedXid, v))
@@ -100,6 +105,11 @@ func LoadedLast(v int64) predicate.WarehouseFeedTable {
 // NextLoadAt applies equality check predicate on the "next_load_at" field. It's identical to NextLoadAtEQ.
 func NextLoadAt(v time.Time) predicate.WarehouseFeedTable {
 	return predicate.WarehouseFeedTable(sql.FieldEQ(FieldNextLoadAt, v))
+}
+
+// ExtraLoadAt applies equality check predicate on the "extra_load_at" field. It's identical to ExtraLoadAtEQ.
+func ExtraLoadAt(v time.Time) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldEQ(FieldExtraLoadAt, v))
 }
 
 // LastLoadedAt applies equality check predicate on the "last_loaded_at" field. It's identical to LastLoadedAtEQ.
@@ -392,6 +402,46 @@ func RemovedLastLTE(v int64) predicate.WarehouseFeedTable {
 	return predicate.WarehouseFeedTable(sql.FieldLTE(FieldRemovedLast, v))
 }
 
+// RemovalsReadAtEQ applies the EQ predicate on the "removals_read_at" field.
+func RemovalsReadAtEQ(v time.Time) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldEQ(FieldRemovalsReadAt, v))
+}
+
+// RemovalsReadAtNEQ applies the NEQ predicate on the "removals_read_at" field.
+func RemovalsReadAtNEQ(v time.Time) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldNEQ(FieldRemovalsReadAt, v))
+}
+
+// RemovalsReadAtIn applies the In predicate on the "removals_read_at" field.
+func RemovalsReadAtIn(vs ...time.Time) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldIn(FieldRemovalsReadAt, vs...))
+}
+
+// RemovalsReadAtNotIn applies the NotIn predicate on the "removals_read_at" field.
+func RemovalsReadAtNotIn(vs ...time.Time) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldNotIn(FieldRemovalsReadAt, vs...))
+}
+
+// RemovalsReadAtGT applies the GT predicate on the "removals_read_at" field.
+func RemovalsReadAtGT(v time.Time) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldGT(FieldRemovalsReadAt, v))
+}
+
+// RemovalsReadAtGTE applies the GTE predicate on the "removals_read_at" field.
+func RemovalsReadAtGTE(v time.Time) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldGTE(FieldRemovalsReadAt, v))
+}
+
+// RemovalsReadAtLT applies the LT predicate on the "removals_read_at" field.
+func RemovalsReadAtLT(v time.Time) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldLT(FieldRemovalsReadAt, v))
+}
+
+// RemovalsReadAtLTE applies the LTE predicate on the "removals_read_at" field.
+func RemovalsReadAtLTE(v time.Time) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldLTE(FieldRemovalsReadAt, v))
+}
+
 // LoadedXidEQ applies the EQ predicate on the "loaded_xid" field.
 func LoadedXidEQ(v uint64) predicate.WarehouseFeedTable {
 	return predicate.WarehouseFeedTable(sql.FieldEQ(FieldLoadedXid, v))
@@ -510,6 +560,56 @@ func NextLoadAtLT(v time.Time) predicate.WarehouseFeedTable {
 // NextLoadAtLTE applies the LTE predicate on the "next_load_at" field.
 func NextLoadAtLTE(v time.Time) predicate.WarehouseFeedTable {
 	return predicate.WarehouseFeedTable(sql.FieldLTE(FieldNextLoadAt, v))
+}
+
+// ExtraLoadAtEQ applies the EQ predicate on the "extra_load_at" field.
+func ExtraLoadAtEQ(v time.Time) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldEQ(FieldExtraLoadAt, v))
+}
+
+// ExtraLoadAtNEQ applies the NEQ predicate on the "extra_load_at" field.
+func ExtraLoadAtNEQ(v time.Time) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldNEQ(FieldExtraLoadAt, v))
+}
+
+// ExtraLoadAtIn applies the In predicate on the "extra_load_at" field.
+func ExtraLoadAtIn(vs ...time.Time) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldIn(FieldExtraLoadAt, vs...))
+}
+
+// ExtraLoadAtNotIn applies the NotIn predicate on the "extra_load_at" field.
+func ExtraLoadAtNotIn(vs ...time.Time) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldNotIn(FieldExtraLoadAt, vs...))
+}
+
+// ExtraLoadAtGT applies the GT predicate on the "extra_load_at" field.
+func ExtraLoadAtGT(v time.Time) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldGT(FieldExtraLoadAt, v))
+}
+
+// ExtraLoadAtGTE applies the GTE predicate on the "extra_load_at" field.
+func ExtraLoadAtGTE(v time.Time) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldGTE(FieldExtraLoadAt, v))
+}
+
+// ExtraLoadAtLT applies the LT predicate on the "extra_load_at" field.
+func ExtraLoadAtLT(v time.Time) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldLT(FieldExtraLoadAt, v))
+}
+
+// ExtraLoadAtLTE applies the LTE predicate on the "extra_load_at" field.
+func ExtraLoadAtLTE(v time.Time) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldLTE(FieldExtraLoadAt, v))
+}
+
+// ExtraLoadAtIsNil applies the IsNil predicate on the "extra_load_at" field.
+func ExtraLoadAtIsNil() predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldIsNull(FieldExtraLoadAt))
+}
+
+// ExtraLoadAtNotNil applies the NotNil predicate on the "extra_load_at" field.
+func ExtraLoadAtNotNil() predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldNotNull(FieldExtraLoadAt))
 }
 
 // LastLoadedAtEQ applies the EQ predicate on the "last_loaded_at" field.
