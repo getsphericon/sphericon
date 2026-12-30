@@ -71,7 +71,9 @@ The tables, their columns and their names are the same in every database.
   catalogue. An analyst works as with a table for each event, and a BI tool that reads JSON poorly sees typed columns.
   The views leave out what software opened or clicked, so that a count agrees with the app's.
 - **`contacts` holds the present state**, one row for each Contact, with Custom fields as JSON and the ids of Tags.
-  The address, the phone and the name are in the clear, for the analyst joins by them, and in this table alone.
+  The address, the phone and the name are in the clear, for the analyst joins by them. The address and the phone are in
+  this table alone. A name is also in the Events that are about it, a changed field of a Contact and a submitted form,
+  which would say little without it; they leave the copy with the person.
   Whether a person may be written to is not in it: that state is kept apart from the Contact, so a change of it does
   not reach the Contact's row. Unsubscribes are there as Events.
 - **`orders` and `order_movements` are tables of their own.** An order Event is the customer's and is deleted by an
