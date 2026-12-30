@@ -34,6 +34,7 @@ const ASKS_FOR_A_MEMBER: Record<ConnectionStatus, boolean> = {
   provider_stopped: true,
   provider_refused: true,
   needs_attention: true,
+  needs_setup: false,
   working: false,
 }
 

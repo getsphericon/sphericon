@@ -17048,6 +17048,7 @@ const (
 	ConnectionStatusProviderStopped  ConnectionStatus = "provider_stopped"
 	ConnectionStatusProviderRefused  ConnectionStatus = "provider_refused"
 	ConnectionStatusNeedsAttention   ConnectionStatus = "needs_attention"
+	ConnectionStatusNeedsSetup       ConnectionStatus = "needs_setup"
 	ConnectionStatusWorking          ConnectionStatus = "working"
 )
 
@@ -17059,6 +17060,7 @@ func (ConnectionStatus) AllValues() []ConnectionStatus {
 		ConnectionStatusProviderStopped,
 		ConnectionStatusProviderRefused,
 		ConnectionStatusNeedsAttention,
+		ConnectionStatusNeedsSetup,
 		ConnectionStatusWorking,
 	}
 }
@@ -17075,6 +17077,8 @@ func (s ConnectionStatus) MarshalText() ([]byte, error) {
 	case ConnectionStatusProviderRefused:
 		return []byte(s), nil
 	case ConnectionStatusNeedsAttention:
+		return []byte(s), nil
+	case ConnectionStatusNeedsSetup:
 		return []byte(s), nil
 	case ConnectionStatusWorking:
 		return []byte(s), nil
@@ -17100,6 +17104,9 @@ func (s *ConnectionStatus) UnmarshalText(data []byte) error {
 		return nil
 	case ConnectionStatusNeedsAttention:
 		*s = ConnectionStatusNeedsAttention
+		return nil
+	case ConnectionStatusNeedsSetup:
+		*s = ConnectionStatusNeedsSetup
 		return nil
 	case ConnectionStatusWorking:
 		*s = ConnectionStatusWorking
@@ -85635,7 +85642,9 @@ type SiteDataSourceSummary struct {
 	ConnectionCount int32  `json:"connectionCount"`
 	EnabledCount    int32  `json:"enabledCount"`
 	AttentionCount  int32  `json:"attentionCount"`
-	Disabled        bool   `json:"disabled"`
+	// The Connections whose status is `needs_setup`.
+	NeedsSetupCount int32 `json:"needsSetupCount"`
+	Disabled        bool  `json:"disabled"`
 	// Latest observed delivery or synchronization, including from paused connections.
 	LastActivityAt NilTimestamp `json:"lastActivityAt"`
 	// Whether the configured Event source can be inspected in Live Events.
@@ -85661,6 +85670,11 @@ func (s *SiteDataSourceSummary) GetEnabledCount() int32 {
 // GetAttentionCount returns the value of AttentionCount.
 func (s *SiteDataSourceSummary) GetAttentionCount() int32 {
 	return s.AttentionCount
+}
+
+// GetNeedsSetupCount returns the value of NeedsSetupCount.
+func (s *SiteDataSourceSummary) GetNeedsSetupCount() int32 {
+	return s.NeedsSetupCount
 }
 
 // GetDisabled returns the value of Disabled.
@@ -85701,6 +85715,11 @@ func (s *SiteDataSourceSummary) SetEnabledCount(val int32) {
 // SetAttentionCount sets the value of AttentionCount.
 func (s *SiteDataSourceSummary) SetAttentionCount(val int32) {
 	s.AttentionCount = val
+}
+
+// SetNeedsSetupCount sets the value of NeedsSetupCount.
+func (s *SiteDataSourceSummary) SetNeedsSetupCount(val int32) {
+	s.NeedsSetupCount = val
 }
 
 // SetDisabled sets the value of Disabled.

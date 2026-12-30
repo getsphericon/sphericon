@@ -427,6 +427,7 @@ const retiredService: SiteDataSourceSummary = {
   connectionCount: 1,
   enabledCount: 1,
   attentionCount: 0,
+  needsSetupCount: 0,
   disabled: false,
   lastActivityAt: null,
   canViewLiveEvents: false,

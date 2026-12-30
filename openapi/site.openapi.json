@@ -37401,6 +37401,7 @@
           "provider_stopped",
           "provider_refused",
           "needs_attention",
+          "needs_setup",
           "working"
         ],
         "description": "The one status of a Connection, in the order it is decided: the first that holds (ADR 0327)."
@@ -57558,6 +57559,7 @@
           "connectionCount",
           "enabledCount",
           "attentionCount",
+          "needsSetupCount",
           "disabled",
           "lastActivityAt",
           "canViewLiveEvents",
@@ -57578,6 +57580,11 @@
           "attentionCount": {
             "type": "integer",
             "format": "int32"
+          },
+          "needsSetupCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The Connections whose status is `needs_setup`."
           },
           "disabled": {
             "type": "boolean"

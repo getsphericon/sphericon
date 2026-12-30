@@ -628,6 +628,10 @@ model SiteDataSourceSummary {
   connectionCount: int32;
   enabledCount: int32;
   attentionCount: int32;
+
+  /** The Connections whose status is `needs_setup`. */
+  needsSetupCount: int32;
+
   disabled: boolean;
 
   /** Latest observed delivery or synchronization, including from paused connections. */

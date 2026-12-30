@@ -8425,6 +8425,8 @@ func (s ConnectionStatus) Validate() error {
 		return nil
 	case "needs_attention":
 		return nil
+	case "needs_setup":
+		return nil
 	case "working":
 		return nil
 	default:

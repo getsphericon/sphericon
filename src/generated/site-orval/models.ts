@@ -7295,6 +7295,7 @@ export const ConnectionStatus = {
   provider_stopped: 'provider_stopped',
   provider_refused: 'provider_refused',
   needs_attention: 'needs_attention',
+  needs_setup: 'needs_setup',
   working: 'working',
 } as const;
 
@@ -16725,6 +16726,8 @@ export interface SiteDataSourceSummary {
   connectionCount: number;
   enabledCount: number;
   attentionCount: number;
+  /** The Connections whose status is `needs_setup`. */
+  needsSetupCount: number;
   disabled: boolean;
   /** Latest observed delivery or synchronization, including from paused connections. */
   lastActivityAt: Timestamp | null;

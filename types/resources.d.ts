@@ -4297,6 +4297,7 @@ export default interface Resources {
         "setupGuide": "How to connect {{provider}}",
         "status": {
           "needsAttention": "Needs attention",
+          "needsSetup": "Needs setup",
           "paused": "Paused",
           "providerRefused": "Access refused",
           "providerStopped": "Stopped by the provider",
@@ -4305,6 +4306,7 @@ export default interface Resources {
         },
         "statusDetails": {
           "alsoHeld": "It is also held: {{reason}}.",
+          "needsSetup": "The webhook’s verification settings are not saved, so no events are received.",
           "notOffered": "The service no longer offers a subscription or import.",
           "paused": "Nothing is sent, received or synced through this account while it is paused.",
           "probation": "The provider has put the account under review.",

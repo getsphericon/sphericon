@@ -58,6 +58,11 @@ export function ConnectionStatusIndicator({
       label: t(($) => $.settings.connections.status.providerRefused),
       details: [t(($) => $.settings.connections.statusDetails.providerRefused)],
     },
+    needs_setup: {
+      type: 'notStarted',
+      label: t(($) => $.settings.connections.status.needsSetup),
+      details: [t(($) => $.settings.connections.statusDetails.needsSetup)],
+    },
     needs_attention: {
       type: 'warning',
       label: t(($) => $.settings.connections.status.needsAttention),

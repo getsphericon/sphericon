@@ -116,6 +116,7 @@ function summary(overrides: Partial<SiteDataSourceSummary>): SiteDataSourceSumma
     connectionCount: 1,
     enabledCount: 1,
     attentionCount: 0,
+    needsSetupCount: 0,
     disabled: false,
     lastActivityAt: null,
     canViewLiveEvents: false,
@@ -842,4 +843,23 @@ test('a source with nothing on still says how many of its stores ask for a Membe
 
   const stores = screen.getByRole('row', { name: /Shopify/ })
   await expect.element(stores.getByText('1 needs attention')).toBeVisible()
+})
+
+test('a service whose only Connection waits for its setup says so, and what is missing', async () => {
+  serve([
+    summary({
+      enabledCount: 0,
+      needsSetupCount: 1,
+      disabled: true,
+      connectionActivity: [activity(45)],
+    }),
+  ])
+  const { screen } = await renderWithRouter(<IntegrationsPage />, INTEGRATIONS)
+
+  const row = screen.getByRole('row', { name: /Example Lead Ads/ })
+  await row.getByRole('button', { name: 'Needs setup' }).click()
+
+  await expect
+    .element(screen.getByText(/verification settings are not saved, so no events are received/))
+    .toBeVisible()
 })

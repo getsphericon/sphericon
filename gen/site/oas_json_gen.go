@@ -28400,6 +28400,8 @@ func (s *ConnectionStatus) Decode(d *jx.Decoder) error {
 		*s = ConnectionStatusProviderRefused
 	case ConnectionStatusNeedsAttention:
 		*s = ConnectionStatusNeedsAttention
+	case ConnectionStatusNeedsSetup:
+		*s = ConnectionStatusNeedsSetup
 	case ConnectionStatusWorking:
 		*s = ConnectionStatusWorking
 	default:
@@ -135311,6 +135313,10 @@ func (s *SiteDataSourceSummary) encodeFields(e *jx.Encoder) {
 		e.Int32(s.AttentionCount)
 	}
 	{
+		e.FieldStart("needsSetupCount")
+		e.Int32(s.NeedsSetupCount)
+	}
+	{
 		e.FieldStart("disabled")
 		e.Bool(s.Disabled)
 	}
@@ -135332,15 +135338,16 @@ func (s *SiteDataSourceSummary) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteDataSourceSummary = [8]string{
+var jsonFieldsNameOfSiteDataSourceSummary = [9]string{
 	0: "providerId",
 	1: "connectionCount",
 	2: "enabledCount",
 	3: "attentionCount",
-	4: "disabled",
-	5: "lastActivityAt",
-	6: "canViewLiveEvents",
-	7: "connectionActivity",
+	4: "needsSetupCount",
+	5: "disabled",
+	6: "lastActivityAt",
+	7: "canViewLiveEvents",
+	8: "connectionActivity",
 }
 
 // Decode decodes SiteDataSourceSummary from json.
@@ -135348,7 +135355,7 @@ func (s *SiteDataSourceSummary) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode SiteDataSourceSummary to nil")
 	}
-	var requiredBitSet [1]uint8
+	var requiredBitSet [2]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -135400,8 +135407,20 @@ func (s *SiteDataSourceSummary) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"attentionCount\"")
 			}
-		case "disabled":
+		case "needsSetupCount":
 			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				v, err := d.Int32()
+				s.NeedsSetupCount = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"needsSetupCount\"")
+			}
+		case "disabled":
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
 				v, err := d.Bool()
 				s.Disabled = bool(v)
@@ -135413,7 +135432,7 @@ func (s *SiteDataSourceSummary) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"disabled\"")
 			}
 		case "lastActivityAt":
-			requiredBitSet[0] |= 1 << 5
+			requiredBitSet[0] |= 1 << 6
 			if err := func() error {
 				if err := s.LastActivityAt.Decode(d); err != nil {
 					return err
@@ -135423,7 +135442,7 @@ func (s *SiteDataSourceSummary) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"lastActivityAt\"")
 			}
 		case "canViewLiveEvents":
-			requiredBitSet[0] |= 1 << 6
+			requiredBitSet[0] |= 1 << 7
 			if err := func() error {
 				v, err := d.Bool()
 				s.CanViewLiveEvents = bool(v)
@@ -135435,7 +135454,7 @@ func (s *SiteDataSourceSummary) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"canViewLiveEvents\"")
 			}
 		case "connectionActivity":
-			requiredBitSet[0] |= 1 << 7
+			requiredBitSet[1] |= 1 << 0
 			if err := func() error {
 				s.ConnectionActivity = make([]SiteConnectionActivity, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -135461,8 +135480,9 @@ func (s *SiteDataSourceSummary) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
+	for i, mask := range [2]uint8{
 		0b11111111,
+		0b00000001,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

@@ -4232,7 +4232,7 @@ export const ConnectionStanding = zod.object({
 export type ConnectionStanding = zod.input<typeof ConnectionStanding>;
 export type ConnectionStandingOutput = zod.output<typeof ConnectionStanding>;
 
-export const ConnectionStatus = zod.enum(['paused', 'settings_unusable', 'provider_stopped', 'provider_refused', 'needs_attention', 'working']).describe('The one status of a Connection, in the order it is decided: the first that holds (ADR 0327).');
+export const ConnectionStatus = zod.enum(['paused', 'settings_unusable', 'provider_stopped', 'provider_refused', 'needs_attention', 'needs_setup', 'working']).describe('The one status of a Connection, in the order it is decided: the first that holds (ADR 0327).');
 
 export type ConnectionStatus = zod.input<typeof ConnectionStatus>;
 export type ConnectionStatusOutput = zod.output<typeof ConnectionStatus>;
@@ -10189,6 +10189,7 @@ export const SiteDataSourceSummary = zod.object({
   "connectionCount": zod.int(),
   "enabledCount": zod.int(),
   "attentionCount": zod.int(),
+  "needsSetupCount": zod.int().describe('The Connections whose status is `needs_setup`.'),
   "disabled": zod.boolean(),
   "lastActivityAt": zod.union([Timestamp,zod.null()]).describe('Latest observed delivery or synchronization, including from paused connections.'),
   "canViewLiveEvents": zod.boolean().describe('Whether the configured Event source can be inspected in Live Events.'),

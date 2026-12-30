@@ -18,6 +18,8 @@ const (
 	ProviderRefused Status = "provider_refused"
 	// NeedsAttention: nothing holds it, and a Member should look at it.
 	NeedsAttention Status = "needs_attention"
+	// NeedsSetup: nothing holds it or needs attention, and its reception waits for what verifies the callbacks.
+	NeedsSetup Status = "needs_setup"
 	// Working: none of the above.
 	Working Status = "working"
 )
@@ -50,6 +52,8 @@ type Facts struct {
 	// Probation and Sandbox are what the provider says of the account, Silent that it has not
 	// answered it for long enough to be told.
 	Probation, Sandbox, Silent bool
+	// AwaitsSetup is a store whose reception is not set up yet (Store.AwaitsSetup).
+	AwaitsSetup bool
 	// What can be wrong with a Data source alone, one for each Trouble.
 	Unauthorized, UnsettledDelivery, UnconfirmedTopic, NotOffered bool
 }
@@ -94,24 +98,29 @@ func Of(f Facts) Status {
 	if f.Probation || f.Sandbox || f.Silent || len(f.Troubles()) > 0 {
 		return NeedsAttention
 	}
+	if f.AwaitsSetup {
+		return NeedsSetup
+	}
 	return Working
 }
 
 // Troubled is the status with one trouble more: a pause and a hold come before it.
 func (s Status) Troubled() Status {
-	if s == Working {
+	switch s {
+	case Working, NeedsSetup:
 		return NeedsAttention
+	case Paused, SettingsUnusable, ProviderStopped, ProviderRefused, NeedsAttention:
 	}
 	return s
 }
 
 // AsksForAMember reports a status that asks a Member to do something: a hold, or what needs
-// attention. A pause is the Member's own doing.
+// attention. A pause is the Member's own doing, and a setup not done is counted apart.
 func (s Status) AsksForAMember() bool {
 	switch s {
 	case SettingsUnusable, ProviderStopped, ProviderRefused, NeedsAttention:
 		return true
-	case Paused, Working:
+	case Paused, NeedsSetup, Working:
 	}
 	return false
 }
@@ -136,6 +145,11 @@ func (s Store) Ready() bool {
 		return s.AuthorizationAvailable && s.ReceptionVerified
 	}
 	return s.AuthorizationAvailable && (s.AccountFree || s.Authorized)
+}
+
+// AwaitsSetup reports a reception set up by hand that has nothing yet to verify the callbacks with.
+func (s Store) AwaitsSetup() bool {
+	return s.ManualReception && !s.ReceptionVerified
 }
 
 // Unauthorized reports whether the store's authorization asks for a Member. A reception that is not

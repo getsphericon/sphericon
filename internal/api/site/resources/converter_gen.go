@@ -2957,6 +2957,8 @@ func (c *ConverterImpl) ConnectionStatusToResource(source connectionstatus.Statu
 	switch source {
 	case connectionstatus.NeedsAttention:
 		siteapiConnectionStatus = site.ConnectionStatusNeedsAttention
+	case connectionstatus.NeedsSetup:
+		siteapiConnectionStatus = site.ConnectionStatusNeedsSetup
 	case connectionstatus.Paused:
 		siteapiConnectionStatus = site.ConnectionStatusPaused
 	case connectionstatus.ProviderRefused:
@@ -4105,6 +4107,7 @@ func (c *ConverterImpl) DataSourceToResource(source datasources.Summary) site.Si
 	siteapiSiteDataSourceSummary.ConnectionCount = source.Totals.ConnectionCount
 	siteapiSiteDataSourceSummary.EnabledCount = source.Totals.EnabledCount
 	siteapiSiteDataSourceSummary.AttentionCount = source.Totals.AttentionCount
+	siteapiSiteDataSourceSummary.NeedsSetupCount = source.Totals.NeedsSetupCount
 	siteapiSiteDataSourceSummary.Disabled = source.Totals.Disabled
 	siteapiSiteDataSourceSummary.LastActivityAt = nilTimestamp(source.Totals.LastActivityAt)
 	siteapiSiteDataSourceSummary.CanViewLiveEvents = source.CanViewLiveEvents

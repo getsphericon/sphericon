@@ -89,6 +89,9 @@ func (u *UseCase) List(ctx context.Context, s *ent.Scoped) ([]Summary, error) {
 		summary.ProviderID = connection.ProviderID
 		summary.ConnectionActivity = append(summary.ConnectionActivity, connection)
 		summary.Add(connection.Enabled, connection.NeedsAttention, connection.LastActivityAt)
+		if connection.NeedsSetup {
+			summary.NeedsSetupCount++
+		}
 		grouped[connection.ProviderID] = summary
 	}
 

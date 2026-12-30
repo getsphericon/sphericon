@@ -1239,6 +1239,7 @@ type Converter interface {
 	// goverter:map Totals.ConnectionCount ConnectionCount
 	// goverter:map Totals.EnabledCount EnabledCount
 	// goverter:map Totals.AttentionCount AttentionCount
+	// goverter:map Totals.NeedsSetupCount NeedsSetupCount
 	// goverter:map Totals.Disabled Disabled
 	// goverter:map Totals.LastActivityAt LastActivityAt
 	DataSourceToResource(source datasources.Summary) siteapi.SiteDataSourceSummary

@@ -189,6 +189,7 @@ test('the accounts of a service are listed with their activity, each leading to 
         connectionCount: 2,
         enabledCount: 1,
         attentionCount: 0,
+        needsSetupCount: 0,
         disabled: false,
         lastActivityAt: '2026-12-17T10:00:00Z',
         canViewLiveEvents: false,

@@ -4515,6 +4515,7 @@
       "setupGuide": "Cómo conectar {{provider}}",
       "status": {
         "needsAttention": "Requiere atención",
+        "needsSetup": "Requiere configuración",
         "paused": "En pausa",
         "providerRefused": "Acceso rechazado",
         "providerStopped": "Detenida por el proveedor",
@@ -4523,6 +4524,7 @@
       },
       "statusDetails": {
         "alsoHeld": "Además está retenida: {{reason}}.",
+        "needsSetup": "No se han guardado los ajustes de verificación del webhook, así que no se reciben eventos.",
         "notOffered": "El servicio ya no ofrece una suscripción o importación.",
         "paused": "Mientras está en pausa, nada se envía, se recibe ni se sincroniza a través de esta cuenta.",
         "probation": "El proveedor ha puesto la cuenta en revisión.",

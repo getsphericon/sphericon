@@ -32,6 +32,7 @@ func TestTheFirstThatHoldsIsTheStatusOfAConnection(t *testing.T) {
 		{"unsettled delivery", func(f *connectionstatus.Facts) { f.UnsettledDelivery = true }, connectionstatus.NeedsAttention},
 		{"unconfirmed topic", func(f *connectionstatus.Facts) { f.UnconfirmedTopic = true }, connectionstatus.NeedsAttention},
 		{"no longer offered", func(f *connectionstatus.Facts) { f.NotOffered = true }, connectionstatus.NeedsAttention},
+		{"setup not done", func(f *connectionstatus.Facts) { f.AwaitsSetup = true }, connectionstatus.NeedsSetup},
 	}
 
 	assert.Equal(t, connectionstatus.Working, connectionstatus.Of(connectionstatus.Facts{}))
@@ -74,17 +75,19 @@ func TestAStoreAsksForItsAuthorization(t *testing.T) {
 		name                string
 		store               connectionstatus.Store
 		ready, unauthorized bool
+		awaitsSetup         bool
 	}{
-		{"authorized", connectionstatus.Store{AuthorizationAvailable: true, Authorized: true}, true, false},
-		{"not authorized", connectionstatus.Store{AuthorizationAvailable: true}, false, true},
-		{"no way to authorize", connectionstatus.Store{Authorized: true}, false, true},
-		{"asks nothing of an account", connectionstatus.Store{AuthorizationAvailable: true, AccountFree: true}, true, false},
-		{"reception set up by hand", connectionstatus.Store{AuthorizationAvailable: true, ManualReception: true, ReceptionVerified: true}, true, false},
-		{"reception not set up yet", connectionstatus.Store{AuthorizationAvailable: true, ManualReception: true, Authorized: true}, false, false},
+		{"authorized", connectionstatus.Store{AuthorizationAvailable: true, Authorized: true}, true, false, false},
+		{"not authorized", connectionstatus.Store{AuthorizationAvailable: true}, false, true, false},
+		{"no way to authorize", connectionstatus.Store{Authorized: true}, false, true, false},
+		{"asks nothing of an account", connectionstatus.Store{AuthorizationAvailable: true, AccountFree: true}, true, false, false},
+		{"reception set up by hand", connectionstatus.Store{AuthorizationAvailable: true, ManualReception: true, ReceptionVerified: true}, true, false, false},
+		{"reception not set up yet", connectionstatus.Store{AuthorizationAvailable: true, ManualReception: true, Authorized: true}, false, false, true},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			assert.Equal(t, test.ready, test.store.Ready())
 			assert.Equal(t, test.unauthorized, test.store.Unauthorized())
+			assert.Equal(t, test.awaitsSetup, test.store.AwaitsSetup())
 		})
 	}
 }
@@ -95,6 +98,7 @@ func TestTheHoldsAndATroubleAskForAMember(t *testing.T) {
 		connectionstatus.SettingsUnusable: true,
 		connectionstatus.ProviderStopped:  true,
 		connectionstatus.ProviderRefused:  true,
+		connectionstatus.NeedsSetup:       false,
 		connectionstatus.NeedsAttention:   true,
 		connectionstatus.Working:          false,
 	} {
@@ -102,7 +106,7 @@ func TestTheHoldsAndATroubleAskForAMember(t *testing.T) {
 	}
 }
 
-// A trouble that a module above finds shows on a Connection that works, and takes the place of no pause and no hold.
+// A trouble that a module above finds shows on a Connection that works or awaits its setup, and takes the place of no pause and no hold.
 func TestOneTroubleMoreShowsUnderAPauseAndAHold(t *testing.T) {
 	for status, want := range map[connectionstatus.Status]connectionstatus.Status{
 		connectionstatus.Working:          connectionstatus.NeedsAttention,
@@ -111,6 +115,7 @@ func TestOneTroubleMoreShowsUnderAPauseAndAHold(t *testing.T) {
 		connectionstatus.SettingsUnusable: connectionstatus.SettingsUnusable,
 		connectionstatus.ProviderStopped:  connectionstatus.ProviderStopped,
 		connectionstatus.ProviderRefused:  connectionstatus.ProviderRefused,
+		connectionstatus.NeedsSetup:       connectionstatus.NeedsAttention,
 	} {
 		assert.Equal(t, want, status.Troubled(), status)
 	}

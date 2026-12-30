@@ -48,12 +48,12 @@ Region, never per sender.
   holds it and links there, with no item of its own.
 - **A Connection has one status, decided by the server**, and the console only words it (ADR 0305),
   the same wherever it shows: the first of paused, settings unusable, stopped by the provider,
-  credentials refused, needs attention and working that holds. The holds are ordered as above. A pause
+  credentials refused, needs attention, needs setup and working that holds. The holds are ordered as above. A pause
   comes first because a Member set it and nothing is to be done until it is lifted, as Needs attention,
   the Notices to the Owners and an Ad audience's hold already read it. Needs attention covers
   probation, the sandbox and a provider that does not answer, and the one status covers a Data
-  source's trouble too: no authorization (a reception not yet set up by hand leaves the store off
-  instead), a delivery to settle, a topic subscription not confirmed,
+  source's trouble too: no authorization (a reception not yet set up by hand is no trouble
+  of this kind: with none, the status is needs setup), a delivery to settle, a topic subscription not confirmed,
   a topic or an Import stream no longer offered, and a Warehouse feed that stopped or keeps failing,
   as Needs attention tells of it. A quota that could not be read and a spent Provider
   limit are not in it: mail goes on, or goes on later by itself. The status of a sender is its own.

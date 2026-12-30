@@ -22,6 +22,7 @@ type ConnectionActivity struct {
 	ProviderID     providers.ID
 	Enabled        bool
 	NeedsAttention bool
+	NeedsSetup     bool
 	LastActivityAt *time.Time
 }
 
@@ -96,6 +97,7 @@ func (m *Module) ServiceActivity(ctx context.Context, s *ent.Scoped, catalog []p
 			ProviderID:     row.ProviderID,
 			Enabled:        !row.Paused && (!store.ManualReception || storeOf(store, row).Ready()),
 			NeedsAttention: status.AsksForAMember(),
+			NeedsSetup:     status == connectionstatus.NeedsSetup,
 			LastActivityAt: datasourcehealth.LastActivity(datasourcehealth.LastActivity(lastStoreSync(row), deliveries[row.ID]), lists[row.ID]),
 		})
 	}

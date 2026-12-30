@@ -203,6 +203,16 @@ function ServiceStatus({ summary }: { summary: SiteDataSourceSummary }) {
   const { t } = useTranslation()
   // A service that is off can still ask for a Member: a held store, or one whose reception is not set up.
   if (summary.disabled && summary.attentionCount === 0) {
+    if (summary.needsSetupCount > 0) {
+      return (
+        <StatusIndicator
+          type="notStarted"
+          details={[t(($) => $.settings.connections.statusDetails.needsSetup)]}
+        >
+          {t(($) => $.settings.connections.status.needsSetup)}
+        </StatusIndicator>
+      )
+    }
     return (
       <StatusIndicator type="stopped">{t(($) => $.settings.eventSources.disabled)}</StatusIndicator>
     )
