@@ -213,6 +213,7 @@ func Registrations(deps Deps, more ...jobextension.Registration) []jobextension.
 	registrations := []jobextension.Registration{
 		jobextension.OfWorkspace(NewSendBroadcastWorker(unscoped, deps.BroadcastDelivery)),
 		jobextension.OfWorkspace(NewSendRecipientWorker(unscoped, deps.BroadcastDelivery)),
+		jobextension.OfWorkspace(NewPickWinnerWorker(unscoped, deps.Broadcasts)),
 		jobextension.OfWorkspace(NewSendConfirmationWorker(entClient, deps.ConfirmationRequests)),
 		jobextension.OfWorkspace(NewSendPreferenceWorker(entClient, deps.PreferenceRequests)),
 		jobextension.OfInstance(NewDeleteImageFilesWorker(deps.Images)),

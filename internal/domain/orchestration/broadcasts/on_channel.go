@@ -70,3 +70,8 @@ func (v *Views) UnscheduleOn(ctx context.Context, s *ent.Scoped, on OnChannel) (
 func (v *Views) CancelOn(ctx context.Context, s *ent.Scoped, on OnChannel) (View, error) {
 	return runOn(ctx, v.m, s, on, func(id int64) (View, error) { return v.Cancel(ctx, s, id) })
 }
+
+// PickWinnerOn is PickWinner of the Broadcast on its Channel.
+func (v *Views) PickWinnerOn(ctx context.Context, s *ent.Scoped, on OnChannel, variantID int64) (View, error) {
+	return runOn(ctx, v.m, s, on, func(id int64) (View, error) { return v.PickWinner(ctx, s, id, variantID) })
+}

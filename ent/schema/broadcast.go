@@ -13,6 +13,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/winnermetric"
+	"github.com/getsphericon/sphericon/internal/vocabulary/winnerverdict"
 )
 
 // Broadcast is a workspace-scoped one-off send on one Channel, fixed when it is created (ADR
@@ -83,6 +85,35 @@ func (Broadcast) Fields() []ent.Field {
 		// default.
 		field.Int64("integration_id").
 			Annotations(Authored{}).
+			Optional().
+			Nillable(),
+		// The settings of a Split test (ADR 0152), read while the Broadcast has more than one
+		// Variant: the percent of the audience that receives the test share, the Winner metric and
+		// the test window in hours. They are fixed before the Broadcast is armed, as its content is.
+		field.Int("test_share").
+			Annotations(Authored{}).
+			Optional().
+			Nillable(),
+		field.Enum("winner_metric").
+			GoType(winnermetric.Metric("")).
+			Annotations(Authored{}).
+			Optional().
+			Nillable(),
+		field.Int("test_duration").
+			Annotations(Authored{}).
+			Optional().
+			Nillable(),
+		// When the test window of a Split test ends: the test duration after the last message of the
+		// test share went out. Set once, when it did.
+		field.Time("test_ends_at").
+			Annotations(Latch()).
+			Optional().
+			Nillable(),
+		// What is said of the Winner of a Split test: picked by hand, or the verdict of the one read at
+		// the test's end (ADR 0152). Set with the pick, once; later clicks and Orders do not move it.
+		field.Enum("winner_verdict").
+			GoType(winnerverdict.Verdict("")).
+			Annotations(Latch()).
 			Optional().
 			Nillable(),
 		field.Enum("send_state").

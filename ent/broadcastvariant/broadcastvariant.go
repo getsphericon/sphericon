@@ -24,6 +24,8 @@ const (
 	FieldBroadcastID = "broadcast_id"
 	// FieldPosition holds the string denoting the position field in the database.
 	FieldPosition = "position"
+	// FieldWonAt holds the string denoting the won_at field in the database.
+	FieldWonAt = "won_at"
 	// FieldSubject holds the string denoting the subject field in the database.
 	FieldSubject = "subject"
 	// FieldPreviewText holds the string denoting the preview_text field in the database.
@@ -52,6 +54,8 @@ const (
 	FieldWhatsappContent = "whatsapp_content"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
+	// EdgeRecipients holds the string denoting the recipients edge name in mutations.
+	EdgeRecipients = "recipients"
 	// EdgeBroadcast holds the string denoting the broadcast edge name in mutations.
 	EdgeBroadcast = "broadcast"
 	// Table holds the table name of the broadcastvariant in the database.
@@ -63,6 +67,13 @@ const (
 	WorkspaceInverseTable = "workspaces"
 	// WorkspaceColumn is the table column denoting the workspace relation/edge.
 	WorkspaceColumn = "workspace_id"
+	// RecipientsTable is the table that holds the recipients relation/edge.
+	RecipientsTable = "broadcast_recipients"
+	// RecipientsInverseTable is the table name for the BroadcastRecipient entity.
+	// It exists in this package in order to avoid circular dependency with the "broadcastrecipient" package.
+	RecipientsInverseTable = "broadcast_recipients"
+	// RecipientsColumn is the table column denoting the recipients relation/edge.
+	RecipientsColumn = "variant_id"
 	// BroadcastTable is the table that holds the broadcast relation/edge.
 	BroadcastTable = "broadcast_variants"
 	// BroadcastInverseTable is the table name for the Broadcast entity.
@@ -80,6 +91,7 @@ var Columns = []string{
 	FieldWorkspaceID,
 	FieldBroadcastID,
 	FieldPosition,
+	FieldWonAt,
 	FieldSubject,
 	FieldPreviewText,
 	FieldStyle,
@@ -149,6 +161,11 @@ func ByPosition(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldPosition, opts...).ToFunc()
 }
 
+// ByWonAt orders the results by the won_at field.
+func ByWonAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldWonAt, opts...).ToFunc()
+}
+
 // BySubject orders the results by the subject field.
 func BySubject(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSubject, opts...).ToFunc()
@@ -201,6 +218,20 @@ func ByWorkspaceField(field string, opts ...sql.OrderTermOption) OrderOption {
 	}
 }
 
+// ByRecipientsCount orders the results by recipients count.
+func ByRecipientsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newRecipientsStep(), opts...)
+	}
+}
+
+// ByRecipients orders the results by recipients terms.
+func ByRecipients(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newRecipientsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByBroadcastField orders the results by broadcast field.
 func ByBroadcastField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -214,6 +245,13 @@ func newWorkspaceStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.M2O, true, WorkspaceTable, WorkspaceColumn),
 	)
 }
+func newRecipientsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(RecipientsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, true, RecipientsTable, RecipientsColumn),
+	)
+}
 func newBroadcastStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -225,10 +263,14 @@ func newBroadcastStep() *sqlgraph.Step {
 // ReadsOf_<function> names the entities the edge helper reads besides its source.
 // Has on a source-owned foreign key checks its nullability in the source table alone.
 const (
-	ReadsOf_HasWorkspace     = ""
-	ReadsOf_HasWorkspaceWith = "Workspace"
-	ReadsOf_ByWorkspaceField = "Workspace"
-	ReadsOf_HasBroadcast     = ""
-	ReadsOf_HasBroadcastWith = "Broadcast"
-	ReadsOf_ByBroadcastField = "Broadcast"
+	ReadsOf_HasWorkspace      = ""
+	ReadsOf_HasWorkspaceWith  = "Workspace"
+	ReadsOf_ByWorkspaceField  = "Workspace"
+	ReadsOf_HasRecipients     = "BroadcastRecipient"
+	ReadsOf_HasRecipientsWith = "BroadcastRecipient"
+	ReadsOf_ByRecipientsCount = "BroadcastRecipient"
+	ReadsOf_ByRecipients      = "BroadcastRecipient"
+	ReadsOf_HasBroadcast      = ""
+	ReadsOf_HasBroadcastWith  = "Broadcast"
+	ReadsOf_ByBroadcastField  = "Broadcast"
 )

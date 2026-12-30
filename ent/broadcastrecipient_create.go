@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/ent/broadcastvariant"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
@@ -76,6 +77,34 @@ func (_c *BroadcastRecipientCreate) SetContactID(v int64) *BroadcastRecipientCre
 func (_c *BroadcastRecipientCreate) SetNillableContactID(v *int64) *BroadcastRecipientCreate {
 	if v != nil {
 		_c.SetContactID(*v)
+	}
+	return _c
+}
+
+// SetVariantID sets the "variant_id" field.
+func (_c *BroadcastRecipientCreate) SetVariantID(v int64) *BroadcastRecipientCreate {
+	_c.mutation.SetVariantID(v)
+	return _c
+}
+
+// SetNillableVariantID sets the "variant_id" field if the given value is not nil.
+func (_c *BroadcastRecipientCreate) SetNillableVariantID(v *int64) *BroadcastRecipientCreate {
+	if v != nil {
+		_c.SetVariantID(*v)
+	}
+	return _c
+}
+
+// SetInTest sets the "in_test" field.
+func (_c *BroadcastRecipientCreate) SetInTest(v bool) *BroadcastRecipientCreate {
+	_c.mutation.SetInTest(v)
+	return _c
+}
+
+// SetNillableInTest sets the "in_test" field if the given value is not nil.
+func (_c *BroadcastRecipientCreate) SetNillableInTest(v *bool) *BroadcastRecipientCreate {
+	if v != nil {
+		_c.SetInTest(*v)
 	}
 	return _c
 }
@@ -185,6 +214,11 @@ func (_c *BroadcastRecipientCreate) SetContact(v *Contact) *BroadcastRecipientCr
 	return _c.SetContactID(v.ID)
 }
 
+// SetVariant sets the "variant" edge to the BroadcastVariant entity.
+func (_c *BroadcastRecipientCreate) SetVariant(v *BroadcastVariant) *BroadcastRecipientCreate {
+	return _c.SetVariantID(v.ID)
+}
+
 // Mutation returns the BroadcastRecipientMutation object of the builder.
 func (_c *BroadcastRecipientCreate) Mutation() *BroadcastRecipientMutation {
 	return _c.mutation
@@ -228,6 +262,10 @@ func (_c *BroadcastRecipientCreate) defaults() {
 		v := broadcastrecipient.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
 	}
+	if _, ok := _c.mutation.InTest(); !ok {
+		v := broadcastrecipient.DefaultInTest
+		_c.mutation.SetInTest(v)
+	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -243,6 +281,9 @@ func (_c *BroadcastRecipientCreate) check() error {
 	}
 	if _, ok := _c.mutation.BroadcastID(); !ok {
 		return &ValidationError{Name: "broadcast_id", err: errors.New(`ent: missing required field "BroadcastRecipient.broadcast_id"`)}
+	}
+	if _, ok := _c.mutation.InTest(); !ok {
+		return &ValidationError{Name: "in_test", err: errors.New(`ent: missing required field "BroadcastRecipient.in_test"`)}
 	}
 	if v, ok := _c.mutation.DeferralCause(); ok {
 		if err := broadcastrecipient.DeferralCauseValidator(v); err != nil {
@@ -295,6 +336,10 @@ func (_c *BroadcastRecipientCreate) createSpec() (*BroadcastRecipient, *sqlgraph
 	if value, ok := _c.mutation.UpdatedAt(); ok {
 		_spec.SetField(broadcastrecipient.FieldUpdatedAt, field.TypeTime, value)
 		_node.UpdatedAt = value
+	}
+	if value, ok := _c.mutation.InTest(); ok {
+		_spec.SetField(broadcastrecipient.FieldInTest, field.TypeBool, value)
+		_node.InTest = value
 	}
 	if value, ok := _c.mutation.DeferredUntil(); ok {
 		_spec.SetField(broadcastrecipient.FieldDeferredUntil, field.TypeTime, value)
@@ -369,6 +414,23 @@ func (_c *BroadcastRecipientCreate) createSpec() (*BroadcastRecipient, *sqlgraph
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.ContactID = nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.VariantIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   broadcastrecipient.VariantTable,
+			Columns: []string{broadcastrecipient.VariantColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastvariant.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.VariantID = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec
@@ -462,6 +524,36 @@ func (u *BroadcastRecipientUpsert) UpdateContactID() *BroadcastRecipientUpsert {
 // ClearContactID clears the value of the "contact_id" field.
 func (u *BroadcastRecipientUpsert) ClearContactID() *BroadcastRecipientUpsert {
 	u.SetNull(broadcastrecipient.FieldContactID)
+	return u
+}
+
+// SetVariantID sets the "variant_id" field.
+func (u *BroadcastRecipientUpsert) SetVariantID(v int64) *BroadcastRecipientUpsert {
+	u.Set(broadcastrecipient.FieldVariantID, v)
+	return u
+}
+
+// UpdateVariantID sets the "variant_id" field to the value that was provided on create.
+func (u *BroadcastRecipientUpsert) UpdateVariantID() *BroadcastRecipientUpsert {
+	u.SetExcluded(broadcastrecipient.FieldVariantID)
+	return u
+}
+
+// ClearVariantID clears the value of the "variant_id" field.
+func (u *BroadcastRecipientUpsert) ClearVariantID() *BroadcastRecipientUpsert {
+	u.SetNull(broadcastrecipient.FieldVariantID)
+	return u
+}
+
+// SetInTest sets the "in_test" field.
+func (u *BroadcastRecipientUpsert) SetInTest(v bool) *BroadcastRecipientUpsert {
+	u.Set(broadcastrecipient.FieldInTest, v)
+	return u
+}
+
+// UpdateInTest sets the "in_test" field to the value that was provided on create.
+func (u *BroadcastRecipientUpsert) UpdateInTest() *BroadcastRecipientUpsert {
+	u.SetExcluded(broadcastrecipient.FieldInTest)
 	return u
 }
 
@@ -673,6 +765,41 @@ func (u *BroadcastRecipientUpsertOne) UpdateContactID() *BroadcastRecipientUpser
 func (u *BroadcastRecipientUpsertOne) ClearContactID() *BroadcastRecipientUpsertOne {
 	return u.Update(func(s *BroadcastRecipientUpsert) {
 		s.ClearContactID()
+	})
+}
+
+// SetVariantID sets the "variant_id" field.
+func (u *BroadcastRecipientUpsertOne) SetVariantID(v int64) *BroadcastRecipientUpsertOne {
+	return u.Update(func(s *BroadcastRecipientUpsert) {
+		s.SetVariantID(v)
+	})
+}
+
+// UpdateVariantID sets the "variant_id" field to the value that was provided on create.
+func (u *BroadcastRecipientUpsertOne) UpdateVariantID() *BroadcastRecipientUpsertOne {
+	return u.Update(func(s *BroadcastRecipientUpsert) {
+		s.UpdateVariantID()
+	})
+}
+
+// ClearVariantID clears the value of the "variant_id" field.
+func (u *BroadcastRecipientUpsertOne) ClearVariantID() *BroadcastRecipientUpsertOne {
+	return u.Update(func(s *BroadcastRecipientUpsert) {
+		s.ClearVariantID()
+	})
+}
+
+// SetInTest sets the "in_test" field.
+func (u *BroadcastRecipientUpsertOne) SetInTest(v bool) *BroadcastRecipientUpsertOne {
+	return u.Update(func(s *BroadcastRecipientUpsert) {
+		s.SetInTest(v)
+	})
+}
+
+// UpdateInTest sets the "in_test" field to the value that was provided on create.
+func (u *BroadcastRecipientUpsertOne) UpdateInTest() *BroadcastRecipientUpsertOne {
+	return u.Update(func(s *BroadcastRecipientUpsert) {
+		s.UpdateInTest()
 	})
 }
 
@@ -1068,6 +1195,41 @@ func (u *BroadcastRecipientUpsertBulk) UpdateContactID() *BroadcastRecipientUpse
 func (u *BroadcastRecipientUpsertBulk) ClearContactID() *BroadcastRecipientUpsertBulk {
 	return u.Update(func(s *BroadcastRecipientUpsert) {
 		s.ClearContactID()
+	})
+}
+
+// SetVariantID sets the "variant_id" field.
+func (u *BroadcastRecipientUpsertBulk) SetVariantID(v int64) *BroadcastRecipientUpsertBulk {
+	return u.Update(func(s *BroadcastRecipientUpsert) {
+		s.SetVariantID(v)
+	})
+}
+
+// UpdateVariantID sets the "variant_id" field to the value that was provided on create.
+func (u *BroadcastRecipientUpsertBulk) UpdateVariantID() *BroadcastRecipientUpsertBulk {
+	return u.Update(func(s *BroadcastRecipientUpsert) {
+		s.UpdateVariantID()
+	})
+}
+
+// ClearVariantID clears the value of the "variant_id" field.
+func (u *BroadcastRecipientUpsertBulk) ClearVariantID() *BroadcastRecipientUpsertBulk {
+	return u.Update(func(s *BroadcastRecipientUpsert) {
+		s.ClearVariantID()
+	})
+}
+
+// SetInTest sets the "in_test" field.
+func (u *BroadcastRecipientUpsertBulk) SetInTest(v bool) *BroadcastRecipientUpsertBulk {
+	return u.Update(func(s *BroadcastRecipientUpsert) {
+		s.SetInTest(v)
+	})
+}
+
+// UpdateInTest sets the "in_test" field to the value that was provided on create.
+func (u *BroadcastRecipientUpsertBulk) UpdateInTest() *BroadcastRecipientUpsertBulk {
+	return u.Update(func(s *BroadcastRecipientUpsert) {
+		s.UpdateInTest()
 	})
 }
 

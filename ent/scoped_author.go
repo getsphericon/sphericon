@@ -203,7 +203,10 @@ func authoredBroadcast(before, after *Broadcast) bool {
 		!reflect.DeepEqual(before.FromEmail, after.FromEmail) ||
 		!reflect.DeepEqual(before.SegmentID, after.SegmentID) ||
 		!reflect.DeepEqual(before.TopicID, after.TopicID) ||
-		!reflect.DeepEqual(before.IntegrationID, after.IntegrationID)
+		!reflect.DeepEqual(before.IntegrationID, after.IntegrationID) ||
+		!reflect.DeepEqual(before.TestShare, after.TestShare) ||
+		!reflect.DeepEqual(before.WinnerMetric, after.WinnerMetric) ||
+		!reflect.DeepEqual(before.TestDuration, after.TestDuration)
 }
 
 // authorObjectBroadcast is the id of the Broadcast whose authors a write of the Broadcast row

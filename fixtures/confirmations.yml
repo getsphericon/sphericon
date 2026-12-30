@@ -1336,3 +1336,17 @@
   workspace_id: 3198000
   created_at: '2026-01-02 00:00:00'
   updated_at: '2026-01-02 00:00:00'
+# Duet: every reader (contacts.yml) confirmed texts, so a Split test by SMS reaches them all.
+# {{range $i := seq 977700001 977700040}}
+- id: '{{$i}}'
+  channel: sms
+  destination: '+16175{{slice (printf "%d" $i) 3}}'
+  provenance: imported
+  wording: I agree
+  source: form
+  brand: Duet
+  contact_id: '{{$i}}'
+  workspace_id: 977700
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# {{end}}

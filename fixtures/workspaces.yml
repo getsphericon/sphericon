@@ -6166,3 +6166,24 @@
   send_cap: 4
   engagement_tracking_default: track
   attribution_window_days: 5
+# Duet: the Split tests (ADR 0152), forty Contacts and a Broadcast in each state of a test: a draft, one whose
+# test share went out and whose rest waits (Testing; Held for its bounces; Deferred, one of its test share
+# still to go), one with the last send of its test share to go and no rest (LastSend), and sent ones whose
+# window still runs (NoRest, Whole, Withdrawn, Trio, Revenue, Texted); Nobody is a draft to an empty Segment. Its Attribution window is a day, shorter
+# than the test of Revenue. Only Texted's four texts are recent SMS, one of them clicked: a click rate of 25 percent.
+- id: 977700 # fixture: Duet
+  revision: 1
+  name: Duet
+  organization_id: 977700
+  collect_key: omck_test_duet_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 1

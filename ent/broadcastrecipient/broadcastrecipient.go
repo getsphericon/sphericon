@@ -26,6 +26,10 @@ const (
 	FieldBroadcastID = "broadcast_id"
 	// FieldContactID holds the string denoting the contact_id field in the database.
 	FieldContactID = "contact_id"
+	// FieldVariantID holds the string denoting the variant_id field in the database.
+	FieldVariantID = "variant_id"
+	// FieldInTest holds the string denoting the in_test field in the database.
+	FieldInTest = "in_test"
 	// FieldDeferredUntil holds the string denoting the deferred_until field in the database.
 	FieldDeferredUntil = "deferred_until"
 	// FieldDeferralCause holds the string denoting the deferral_cause field in the database.
@@ -44,6 +48,8 @@ const (
 	EdgeBroadcast = "broadcast"
 	// EdgeContact holds the string denoting the contact edge name in mutations.
 	EdgeContact = "contact"
+	// EdgeVariant holds the string denoting the variant edge name in mutations.
+	EdgeVariant = "variant"
 	// Table holds the table name of the broadcastrecipient in the database.
 	Table = "broadcast_recipients"
 	// WorkspaceTable is the table that holds the workspace relation/edge.
@@ -67,6 +73,13 @@ const (
 	ContactInverseTable = "contacts"
 	// ContactColumn is the table column denoting the contact relation/edge.
 	ContactColumn = "contact_id"
+	// VariantTable is the table that holds the variant relation/edge.
+	VariantTable = "broadcast_recipients"
+	// VariantInverseTable is the table name for the BroadcastVariant entity.
+	// It exists in this package in order to avoid circular dependency with the "broadcastvariant" package.
+	VariantInverseTable = "broadcast_variants"
+	// VariantColumn is the table column denoting the variant relation/edge.
+	VariantColumn = "variant_id"
 )
 
 // Columns holds all SQL columns for broadcastrecipient fields.
@@ -77,6 +90,8 @@ var Columns = []string{
 	FieldWorkspaceID,
 	FieldBroadcastID,
 	FieldContactID,
+	FieldVariantID,
+	FieldInTest,
 	FieldDeferredUntil,
 	FieldDeferralCause,
 	FieldDeferredSince,
@@ -102,6 +117,8 @@ var (
 	DefaultUpdatedAt func() time.Time
 	// UpdateDefaultUpdatedAt holds the default value on update for the "updated_at" field.
 	UpdateDefaultUpdatedAt func() time.Time
+	// DefaultInTest holds the default value on creation for the "in_test" field.
+	DefaultInTest bool
 )
 
 // DeferralCauseValidator is a validator for the "deferral_cause" field enum values. It is called by the builders before save.
@@ -145,6 +162,16 @@ func ByBroadcastID(opts ...sql.OrderTermOption) OrderOption {
 // ByContactID orders the results by the contact_id field.
 func ByContactID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldContactID, opts...).ToFunc()
+}
+
+// ByVariantID orders the results by the variant_id field.
+func ByVariantID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldVariantID, opts...).ToFunc()
+}
+
+// ByInTest orders the results by the in_test field.
+func ByInTest(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldInTest, opts...).ToFunc()
 }
 
 // ByDeferredUntil orders the results by the deferred_until field.
@@ -197,6 +224,13 @@ func ByContactField(field string, opts ...sql.OrderTermOption) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newContactStep(), sql.OrderByField(field, opts...))
 	}
 }
+
+// ByVariantField orders the results by variant field.
+func ByVariantField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newVariantStep(), sql.OrderByField(field, opts...))
+	}
+}
 func newWorkspaceStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -218,6 +252,13 @@ func newContactStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.M2O, false, ContactTable, ContactColumn),
 	)
 }
+func newVariantStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(VariantInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, false, VariantTable, VariantColumn),
+	)
+}
 
 // ReadsOf_<function> names the entities the edge helper reads besides its source.
 // Has on a source-owned foreign key checks its nullability in the source table alone.
@@ -231,4 +272,7 @@ const (
 	ReadsOf_HasContact       = ""
 	ReadsOf_HasContactWith   = "Contact"
 	ReadsOf_ByContactField   = "Contact"
+	ReadsOf_HasVariant       = ""
+	ReadsOf_HasVariantWith   = "BroadcastVariant"
+	ReadsOf_ByVariantField   = "BroadcastVariant"
 )

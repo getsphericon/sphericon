@@ -3717,3 +3717,29 @@
   authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-status-access\",\"RefreshToken\":\"fixture-status-refresh\"}" }}'
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+- id: 977701 # fixture: ConnectionDuet
+  workspace_id: 977700
+  name: Duet SMTP
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: smtp
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
+  created_at: '{{daysAgo 180}}'
+  updated_at: '{{daysAgo 180}}'
+- id: 977702 # fixture: ConnectionDuetSms
+  workspace_id: 977700
+  name: Duet Twilio
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: twilio
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC00000000000000000000000000977700\",\"authToken\":\"fixtureduettwilioauthtoken977700\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

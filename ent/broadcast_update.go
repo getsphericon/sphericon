@@ -23,6 +23,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/winnermetric"
+	"github.com/getsphericon/sphericon/internal/vocabulary/winnerverdict"
 )
 
 // BroadcastUpdate is the builder for updating Broadcast entities.
@@ -204,6 +206,120 @@ func (_u *BroadcastUpdate) SetNillableIntegrationID(v *int64) *BroadcastUpdate {
 // ClearIntegrationID clears the value of the "integration_id" field.
 func (_u *BroadcastUpdate) ClearIntegrationID() *BroadcastUpdate {
 	_u.mutation.ClearIntegrationID()
+	return _u
+}
+
+// SetTestShare sets the "test_share" field.
+func (_u *BroadcastUpdate) SetTestShare(v int) *BroadcastUpdate {
+	_u.mutation.ResetTestShare()
+	_u.mutation.SetTestShare(v)
+	return _u
+}
+
+// SetNillableTestShare sets the "test_share" field if the given value is not nil.
+func (_u *BroadcastUpdate) SetNillableTestShare(v *int) *BroadcastUpdate {
+	if v != nil {
+		_u.SetTestShare(*v)
+	}
+	return _u
+}
+
+// AddTestShare adds value to the "test_share" field.
+func (_u *BroadcastUpdate) AddTestShare(v int) *BroadcastUpdate {
+	_u.mutation.AddTestShare(v)
+	return _u
+}
+
+// ClearTestShare clears the value of the "test_share" field.
+func (_u *BroadcastUpdate) ClearTestShare() *BroadcastUpdate {
+	_u.mutation.ClearTestShare()
+	return _u
+}
+
+// SetWinnerMetric sets the "winner_metric" field.
+func (_u *BroadcastUpdate) SetWinnerMetric(v winnermetric.Metric) *BroadcastUpdate {
+	_u.mutation.SetWinnerMetric(v)
+	return _u
+}
+
+// SetNillableWinnerMetric sets the "winner_metric" field if the given value is not nil.
+func (_u *BroadcastUpdate) SetNillableWinnerMetric(v *winnermetric.Metric) *BroadcastUpdate {
+	if v != nil {
+		_u.SetWinnerMetric(*v)
+	}
+	return _u
+}
+
+// ClearWinnerMetric clears the value of the "winner_metric" field.
+func (_u *BroadcastUpdate) ClearWinnerMetric() *BroadcastUpdate {
+	_u.mutation.ClearWinnerMetric()
+	return _u
+}
+
+// SetTestDuration sets the "test_duration" field.
+func (_u *BroadcastUpdate) SetTestDuration(v int) *BroadcastUpdate {
+	_u.mutation.ResetTestDuration()
+	_u.mutation.SetTestDuration(v)
+	return _u
+}
+
+// SetNillableTestDuration sets the "test_duration" field if the given value is not nil.
+func (_u *BroadcastUpdate) SetNillableTestDuration(v *int) *BroadcastUpdate {
+	if v != nil {
+		_u.SetTestDuration(*v)
+	}
+	return _u
+}
+
+// AddTestDuration adds value to the "test_duration" field.
+func (_u *BroadcastUpdate) AddTestDuration(v int) *BroadcastUpdate {
+	_u.mutation.AddTestDuration(v)
+	return _u
+}
+
+// ClearTestDuration clears the value of the "test_duration" field.
+func (_u *BroadcastUpdate) ClearTestDuration() *BroadcastUpdate {
+	_u.mutation.ClearTestDuration()
+	return _u
+}
+
+// SetTestEndsAt sets the "test_ends_at" field.
+func (_u *BroadcastUpdate) SetTestEndsAt(v time.Time) *BroadcastUpdate {
+	_u.mutation.SetTestEndsAt(v)
+	return _u
+}
+
+// SetNillableTestEndsAt sets the "test_ends_at" field if the given value is not nil.
+func (_u *BroadcastUpdate) SetNillableTestEndsAt(v *time.Time) *BroadcastUpdate {
+	if v != nil {
+		_u.SetTestEndsAt(*v)
+	}
+	return _u
+}
+
+// ClearTestEndsAt clears the value of the "test_ends_at" field.
+func (_u *BroadcastUpdate) ClearTestEndsAt() *BroadcastUpdate {
+	_u.mutation.ClearTestEndsAt()
+	return _u
+}
+
+// SetWinnerVerdict sets the "winner_verdict" field.
+func (_u *BroadcastUpdate) SetWinnerVerdict(v winnerverdict.Verdict) *BroadcastUpdate {
+	_u.mutation.SetWinnerVerdict(v)
+	return _u
+}
+
+// SetNillableWinnerVerdict sets the "winner_verdict" field if the given value is not nil.
+func (_u *BroadcastUpdate) SetNillableWinnerVerdict(v *winnerverdict.Verdict) *BroadcastUpdate {
+	if v != nil {
+		_u.SetWinnerVerdict(*v)
+	}
+	return _u
+}
+
+// ClearWinnerVerdict clears the value of the "winner_verdict" field.
+func (_u *BroadcastUpdate) ClearWinnerVerdict() *BroadcastUpdate {
+	_u.mutation.ClearWinnerVerdict()
 	return _u
 }
 
@@ -760,6 +876,16 @@ func (_u *BroadcastUpdate) check() error {
 			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "Broadcast.name": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.WinnerMetric(); ok {
+		if err := broadcast.WinnerMetricValidator(v); err != nil {
+			return &ValidationError{Name: "winner_metric", err: fmt.Errorf(`ent: validator failed for field "Broadcast.winner_metric": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.WinnerVerdict(); ok {
+		if err := broadcast.WinnerVerdictValidator(v); err != nil {
+			return &ValidationError{Name: "winner_verdict", err: fmt.Errorf(`ent: validator failed for field "Broadcast.winner_verdict": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.SendState(); ok {
 		if err := broadcast.SendStateValidator(v); err != nil {
 			return &ValidationError{Name: "send_state", err: fmt.Errorf(`ent: validator failed for field "Broadcast.send_state": %w`, err)}
@@ -831,6 +957,42 @@ func (_u *BroadcastUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.SegmentVersionCleared() {
 		_spec.ClearField(broadcast.FieldSegmentVersion, field.TypeInt64)
+	}
+	if value, ok := _u.mutation.TestShare(); ok {
+		_spec.SetField(broadcast.FieldTestShare, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedTestShare(); ok {
+		_spec.AddField(broadcast.FieldTestShare, field.TypeInt, value)
+	}
+	if _u.mutation.TestShareCleared() {
+		_spec.ClearField(broadcast.FieldTestShare, field.TypeInt)
+	}
+	if value, ok := _u.mutation.WinnerMetric(); ok {
+		_spec.SetField(broadcast.FieldWinnerMetric, field.TypeEnum, value)
+	}
+	if _u.mutation.WinnerMetricCleared() {
+		_spec.ClearField(broadcast.FieldWinnerMetric, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.TestDuration(); ok {
+		_spec.SetField(broadcast.FieldTestDuration, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedTestDuration(); ok {
+		_spec.AddField(broadcast.FieldTestDuration, field.TypeInt, value)
+	}
+	if _u.mutation.TestDurationCleared() {
+		_spec.ClearField(broadcast.FieldTestDuration, field.TypeInt)
+	}
+	if value, ok := _u.mutation.TestEndsAt(); ok {
+		_spec.SetField(broadcast.FieldTestEndsAt, field.TypeTime, value)
+	}
+	if _u.mutation.TestEndsAtCleared() {
+		_spec.ClearField(broadcast.FieldTestEndsAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.WinnerVerdict(); ok {
+		_spec.SetField(broadcast.FieldWinnerVerdict, field.TypeEnum, value)
+	}
+	if _u.mutation.WinnerVerdictCleared() {
+		_spec.ClearField(broadcast.FieldWinnerVerdict, field.TypeEnum)
 	}
 	if value, ok := _u.mutation.SendState(); ok {
 		_spec.SetField(broadcast.FieldSendState, field.TypeEnum, value)
@@ -1363,6 +1525,120 @@ func (_u *BroadcastUpdateOne) SetNillableIntegrationID(v *int64) *BroadcastUpdat
 // ClearIntegrationID clears the value of the "integration_id" field.
 func (_u *BroadcastUpdateOne) ClearIntegrationID() *BroadcastUpdateOne {
 	_u.mutation.ClearIntegrationID()
+	return _u
+}
+
+// SetTestShare sets the "test_share" field.
+func (_u *BroadcastUpdateOne) SetTestShare(v int) *BroadcastUpdateOne {
+	_u.mutation.ResetTestShare()
+	_u.mutation.SetTestShare(v)
+	return _u
+}
+
+// SetNillableTestShare sets the "test_share" field if the given value is not nil.
+func (_u *BroadcastUpdateOne) SetNillableTestShare(v *int) *BroadcastUpdateOne {
+	if v != nil {
+		_u.SetTestShare(*v)
+	}
+	return _u
+}
+
+// AddTestShare adds value to the "test_share" field.
+func (_u *BroadcastUpdateOne) AddTestShare(v int) *BroadcastUpdateOne {
+	_u.mutation.AddTestShare(v)
+	return _u
+}
+
+// ClearTestShare clears the value of the "test_share" field.
+func (_u *BroadcastUpdateOne) ClearTestShare() *BroadcastUpdateOne {
+	_u.mutation.ClearTestShare()
+	return _u
+}
+
+// SetWinnerMetric sets the "winner_metric" field.
+func (_u *BroadcastUpdateOne) SetWinnerMetric(v winnermetric.Metric) *BroadcastUpdateOne {
+	_u.mutation.SetWinnerMetric(v)
+	return _u
+}
+
+// SetNillableWinnerMetric sets the "winner_metric" field if the given value is not nil.
+func (_u *BroadcastUpdateOne) SetNillableWinnerMetric(v *winnermetric.Metric) *BroadcastUpdateOne {
+	if v != nil {
+		_u.SetWinnerMetric(*v)
+	}
+	return _u
+}
+
+// ClearWinnerMetric clears the value of the "winner_metric" field.
+func (_u *BroadcastUpdateOne) ClearWinnerMetric() *BroadcastUpdateOne {
+	_u.mutation.ClearWinnerMetric()
+	return _u
+}
+
+// SetTestDuration sets the "test_duration" field.
+func (_u *BroadcastUpdateOne) SetTestDuration(v int) *BroadcastUpdateOne {
+	_u.mutation.ResetTestDuration()
+	_u.mutation.SetTestDuration(v)
+	return _u
+}
+
+// SetNillableTestDuration sets the "test_duration" field if the given value is not nil.
+func (_u *BroadcastUpdateOne) SetNillableTestDuration(v *int) *BroadcastUpdateOne {
+	if v != nil {
+		_u.SetTestDuration(*v)
+	}
+	return _u
+}
+
+// AddTestDuration adds value to the "test_duration" field.
+func (_u *BroadcastUpdateOne) AddTestDuration(v int) *BroadcastUpdateOne {
+	_u.mutation.AddTestDuration(v)
+	return _u
+}
+
+// ClearTestDuration clears the value of the "test_duration" field.
+func (_u *BroadcastUpdateOne) ClearTestDuration() *BroadcastUpdateOne {
+	_u.mutation.ClearTestDuration()
+	return _u
+}
+
+// SetTestEndsAt sets the "test_ends_at" field.
+func (_u *BroadcastUpdateOne) SetTestEndsAt(v time.Time) *BroadcastUpdateOne {
+	_u.mutation.SetTestEndsAt(v)
+	return _u
+}
+
+// SetNillableTestEndsAt sets the "test_ends_at" field if the given value is not nil.
+func (_u *BroadcastUpdateOne) SetNillableTestEndsAt(v *time.Time) *BroadcastUpdateOne {
+	if v != nil {
+		_u.SetTestEndsAt(*v)
+	}
+	return _u
+}
+
+// ClearTestEndsAt clears the value of the "test_ends_at" field.
+func (_u *BroadcastUpdateOne) ClearTestEndsAt() *BroadcastUpdateOne {
+	_u.mutation.ClearTestEndsAt()
+	return _u
+}
+
+// SetWinnerVerdict sets the "winner_verdict" field.
+func (_u *BroadcastUpdateOne) SetWinnerVerdict(v winnerverdict.Verdict) *BroadcastUpdateOne {
+	_u.mutation.SetWinnerVerdict(v)
+	return _u
+}
+
+// SetNillableWinnerVerdict sets the "winner_verdict" field if the given value is not nil.
+func (_u *BroadcastUpdateOne) SetNillableWinnerVerdict(v *winnerverdict.Verdict) *BroadcastUpdateOne {
+	if v != nil {
+		_u.SetWinnerVerdict(*v)
+	}
+	return _u
+}
+
+// ClearWinnerVerdict clears the value of the "winner_verdict" field.
+func (_u *BroadcastUpdateOne) ClearWinnerVerdict() *BroadcastUpdateOne {
+	_u.mutation.ClearWinnerVerdict()
 	return _u
 }
 
@@ -1932,6 +2208,16 @@ func (_u *BroadcastUpdateOne) check() error {
 			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "Broadcast.name": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.WinnerMetric(); ok {
+		if err := broadcast.WinnerMetricValidator(v); err != nil {
+			return &ValidationError{Name: "winner_metric", err: fmt.Errorf(`ent: validator failed for field "Broadcast.winner_metric": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.WinnerVerdict(); ok {
+		if err := broadcast.WinnerVerdictValidator(v); err != nil {
+			return &ValidationError{Name: "winner_verdict", err: fmt.Errorf(`ent: validator failed for field "Broadcast.winner_verdict": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.SendState(); ok {
 		if err := broadcast.SendStateValidator(v); err != nil {
 			return &ValidationError{Name: "send_state", err: fmt.Errorf(`ent: validator failed for field "Broadcast.send_state": %w`, err)}
@@ -2020,6 +2306,42 @@ func (_u *BroadcastUpdateOne) sqlSave(ctx context.Context) (_node *Broadcast, er
 	}
 	if _u.mutation.SegmentVersionCleared() {
 		_spec.ClearField(broadcast.FieldSegmentVersion, field.TypeInt64)
+	}
+	if value, ok := _u.mutation.TestShare(); ok {
+		_spec.SetField(broadcast.FieldTestShare, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedTestShare(); ok {
+		_spec.AddField(broadcast.FieldTestShare, field.TypeInt, value)
+	}
+	if _u.mutation.TestShareCleared() {
+		_spec.ClearField(broadcast.FieldTestShare, field.TypeInt)
+	}
+	if value, ok := _u.mutation.WinnerMetric(); ok {
+		_spec.SetField(broadcast.FieldWinnerMetric, field.TypeEnum, value)
+	}
+	if _u.mutation.WinnerMetricCleared() {
+		_spec.ClearField(broadcast.FieldWinnerMetric, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.TestDuration(); ok {
+		_spec.SetField(broadcast.FieldTestDuration, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedTestDuration(); ok {
+		_spec.AddField(broadcast.FieldTestDuration, field.TypeInt, value)
+	}
+	if _u.mutation.TestDurationCleared() {
+		_spec.ClearField(broadcast.FieldTestDuration, field.TypeInt)
+	}
+	if value, ok := _u.mutation.TestEndsAt(); ok {
+		_spec.SetField(broadcast.FieldTestEndsAt, field.TypeTime, value)
+	}
+	if _u.mutation.TestEndsAtCleared() {
+		_spec.ClearField(broadcast.FieldTestEndsAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.WinnerVerdict(); ok {
+		_spec.SetField(broadcast.FieldWinnerVerdict, field.TypeEnum, value)
+	}
+	if _u.mutation.WinnerVerdictCleared() {
+		_spec.ClearField(broadcast.FieldWinnerVerdict, field.TypeEnum)
 	}
 	if value, ok := _u.mutation.SendState(); ok {
 		_spec.SetField(broadcast.FieldSendState, field.TypeEnum, value)

@@ -97,7 +97,7 @@ model WhatsAppBroadcastVariantInput {
 
 /** The Variant of a WhatsApp Broadcast as an update writes it */
 model UpdateWhatsAppBroadcastVariantInput {
-  /** The id of the Variant to write; omitted is the Broadcast's one Variant */
+  /** The id of the Variant to write; omitted is the Variant at its place in the list when no Variant names an id, else a new one */
   id?: EntityId;
 
   ...WhatsAppBroadcastVariantInput;
@@ -117,7 +117,7 @@ model WhatsAppBroadcastVariant {
 
 /** The Variant of an email Broadcast as an update writes it: an omitted field keeps its value */
 model UpdateEmailBroadcastVariantInput {
-  /** The id of the Variant to write; omitted is the Broadcast's one Variant. An id the Broadcast has no Variant of is refused with 400. */
+  /** The id of the Variant to write; omitted is the Variant at its place in the list when no Variant names an id, else a new one. An id the Broadcast has no Variant of is refused with 400. */
   id?: EntityId;
 
   ...EmailBroadcastVariantInput;
@@ -125,7 +125,7 @@ model UpdateEmailBroadcastVariantInput {
 
 /** The Variant of a Telegram Broadcast as an update writes it: an omitted field keeps its value */
 model UpdateTelegramBroadcastVariantInput {
-  /** The id of the Variant to write; omitted is the Broadcast's one Variant. An id the Broadcast has no Variant of is refused with 400. */
+  /** The id of the Variant to write; omitted is the Variant at its place in the list when no Variant names an id, else a new one. An id the Broadcast has no Variant of is refused with 400. */
   id?: EntityId;
 
   ...TelegramBroadcastVariantInput;
@@ -133,7 +133,7 @@ model UpdateTelegramBroadcastVariantInput {
 
 /** The Variant of an SMS Broadcast as an update writes it: an omitted field keeps its value */
 model UpdateSmsBroadcastVariantInput {
-  /** The id of the Variant to write; omitted is the Broadcast's one Variant. An id the Broadcast has no Variant of is refused with 400. */
+  /** The id of the Variant to write; omitted is the Variant at its place in the list when no Variant names an id, else a new one. An id the Broadcast has no Variant of is refused with 400. */
   id?: EntityId;
 
   ...SmsBroadcastVariantInput;
@@ -277,6 +277,79 @@ union BroadcastScheduleInput {
 model ScheduleBroadcastInput {
   /** When the broadcast should be sent */
   schedule: BroadcastScheduleInput;
+}
+
+/** A Split test's group size against the size needed */
+model SplitTestSampleSize {
+  /** Test recipients per Variant */
+  perVariant: int32;
+
+  /** Messages per Variant needed to see `lift` on the recent click rate (two-sided alpha 0.05, power 0.8); absent without recent clicks */
+  needed?: int32;
+
+  /** The relative lift `needed` is for (0–1) */
+  lift: float64;
+}
+
+/** How the Winner was picked */
+enum WinnerVerdict {
+  /** By a person */
+  picked_by_hand,
+
+  /** At 95% confidence */
+  significant,
+
+  /** Below 95% confidence */
+  no_significant_winner,
+}
+
+/** Picks by */
+enum WinnerMetric {
+  /** Clicked messages over tracked ones */
+  click_rate,
+
+  /** The revenue of the orders credited to a Variant over its tracked messages */
+  revenue_per_recipient,
+}
+
+/** Percent */
+@minValue(10)
+@maxValue(100)
+scalar SplitTestShare extends int32;
+
+/** Hours */
+@minValue(1)
+@maxValue(72)
+scalar SplitTestHours extends int32;
+
+/** The Variant picked as the Winner of a Split test */
+@example(#{ variantId: "bv_01HZX3K8M2Q7V4N9P5R6T1WYAB" })
+model PickBroadcastWinnerInput {
+  /** A Variant's id */
+  variantId: EntityId;
+}
+
+/**
+ * What one Variant of a Split test did (ADR 0152), counted as the broadcast's own figures are.
+ * Recipients of the rest that wait for a Winner belong to no Variant yet.
+ */
+model BroadcastVariantFigures {
+  /** The Variant the figures are of */
+  variantId: EntityId;
+
+  ...BroadcastFigures;
+
+  /** Tracked messages that were opened; null on a Channel that cannot tell */
+  openedCount: OpenCount | null;
+
+  /** Unique opens over tracked messages sent (0-1); null on a Channel that reports no opens */
+  openRate: OpenRate | null;
+
+  /** Orders credited to the broadcast by a click on this Variant, and their net revenue (ADR 0064) */
+  revenue: MessageRevenue;
+
+  /** The Variant's attributed revenue over its tracked messages (ADR 0191) */
+  revenuePerRecipient: RevenuePerRecipient;
 }
 
 /**

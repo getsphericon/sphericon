@@ -203,7 +203,10 @@ func TestExternalContactsExportMembersCoverEveryStoredColumn(t *testing.T) {
 		"workspace_id", "contact_id", "updated_at", "outbound_message_id", "deferred_until", broadcastrecipient.FieldDeferralCause,
 		broadcastrecipient.FieldDeferredSince, broadcastrecipient.FieldDueAt,
 		// When the send queue may take the Recipient is how it is sent, nothing about the person (ADR 0398).
-		broadcastrecipient.FieldQueueAt)
+		broadcastrecipient.FieldQueueAt,
+		// Which Variant of a Split test the Recipient is sent, and whether with the test share, is drawn
+		// from ids alone (ADR 0152): how it is sent, nothing about the person.
+		broadcastrecipient.FieldVariantID, broadcastrecipient.FieldInTest)
 }
 
 // No tenant id and no rendered message content reach the document.

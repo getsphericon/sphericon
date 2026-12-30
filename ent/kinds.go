@@ -191,6 +191,7 @@ var OwnerKeys = []tablecolumn.OwnerKey{
 	{Table: "automation_runs", Field: "version_id", Owner: "automation_id", Child: "automation_versions", ChildOwner: "automation_id"},
 	{Table: "automation_runs", Field: "firing_id", Owner: "contact_id", Child: "rule_firings", ChildOwner: "contact_id", OnUpdateCascade: true},
 	{Table: "automation_skipped_entries", Field: "trigger_version_id", Owner: "automation_id", Child: "automation_versions", ChildOwner: "automation_id"},
+	{Table: "broadcast_recipients", Field: "variant_id", Owner: "broadcast_id", Child: "broadcast_variants", ChildOwner: "broadcast_id"},
 	{Table: "onsite_form_daily_figures", Field: "version_id", Owner: "onsite_form_id", Child: "onsite_form_versions", ChildOwner: "onsite_form_id"},
 	{Table: "onsite_form_daily_step_figures", Field: "version_id", Owner: "onsite_form_id", Child: "onsite_form_versions", ChildOwner: "onsite_form_id"},
 	{Table: "outbound_messages", Field: "broadcast_recipient_id", Owner: "broadcast_id", Child: "broadcast_recipients", ChildOwner: "broadcast_id"},

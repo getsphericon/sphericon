@@ -21,6 +21,7 @@ import (
 	automations "github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	broadcasts "github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	rules "github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
+	splitsettings "github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/splitsettings"
 	webhookendpoints "github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	workspaceresults "github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
 	connections "github.com/getsphericon/sphericon/internal/domain/sending/connections"
@@ -899,6 +900,8 @@ func (c *InputsImpl) EmailBroadcastCreate(source external.CreateEmailBroadcastIn
 	pString := c.externalapiNameToString(source.Name)
 	broadcastsCreateInput.Name = &pString
 	broadcastsCreateInput.Content = emailCreateContent(c, source)
+	broadcastsCreateInput.MoreContent = emailMoreContent(c, source)
+	broadcastsCreateInput.Split = c.externalapiCreateEmailBroadcastInputToSplitsettingsPatch(source)
 	broadcastsCreateInput.TopicID = nilEntityIDPtrIn(source.TopicID)
 	broadcastsCreateInput.SegmentID = entityIDPtrIn(source.SegmentID)
 	broadcastsCreateInput.IntegrationID = nilEntityIDPtrIn(source.IntegrationID)
@@ -906,14 +909,15 @@ func (c *InputsImpl) EmailBroadcastCreate(source external.CreateEmailBroadcastIn
 }
 func (c *InputsImpl) EmailBroadcastUpdate(source external.UpdateEmailBroadcastInput, context string) (broadcasts.UpdateInput, error) {
 	var broadcastsUpdateInput broadcasts.UpdateInput
-	broadcastsUpdateInput.VariantID = emailVariantID(source)
 	pInt64, err := ifMatchRevisionPtr(context)
 	if err != nil {
 		return broadcastsUpdateInput, err
 	}
 	broadcastsUpdateInput.Revision = pInt64
 	broadcastsUpdateInput.Name = namePatch(source.Name)
-	broadcastsUpdateInput.Content = emailContentPatch(c, source)
+	broadcastsUpdateInput.Content = emailContentPatch(source.FromEmail)
+	broadcastsUpdateInput.Variants = emailVariants(c, source.Variants)
+	broadcastsUpdateInput.Split = c.externalapiUpdateEmailBroadcastInputToSplitsettingsPatch(source)
 	broadcastsUpdateInput.TopicID = nilEntityIDPatch(source.TopicID)
 	broadcastsUpdateInput.SegmentID = entityIDPatch(source.SegmentID)
 	broadcastsUpdateInput.IntegrationID = nilEntityIDPatch(source.IntegrationID)
@@ -1598,6 +1602,8 @@ func (c *InputsImpl) SmsBroadcastCreate(source external.CreateSMSBroadcastInput)
 	pString := c.externalapiNameToString(source.Name)
 	broadcastsCreateInput.Name = &pString
 	broadcastsCreateInput.Content = smsCreateContent(c, source)
+	broadcastsCreateInput.MoreContent = smsMoreContent(c, source)
+	broadcastsCreateInput.Split = c.externalapiCreateSMSBroadcastInputToSplitsettingsPatch(source)
 	broadcastsCreateInput.TopicID = nilEntityIDPtrIn(source.TopicID)
 	broadcastsCreateInput.SegmentID = entityIDPtrIn(source.SegmentID)
 	broadcastsCreateInput.IntegrationID = nilEntityIDPtrIn(source.IntegrationID)
@@ -1605,14 +1611,15 @@ func (c *InputsImpl) SmsBroadcastCreate(source external.CreateSMSBroadcastInput)
 }
 func (c *InputsImpl) SmsBroadcastUpdate(source external.UpdateSMSBroadcastInput, context string) (broadcasts.UpdateInput, error) {
 	var broadcastsUpdateInput broadcasts.UpdateInput
-	broadcastsUpdateInput.VariantID = smsVariantID(source)
 	pInt64, err := ifMatchRevisionPtr(context)
 	if err != nil {
 		return broadcastsUpdateInput, err
 	}
 	broadcastsUpdateInput.Revision = pInt64
 	broadcastsUpdateInput.Name = namePatch(source.Name)
-	broadcastsUpdateInput.Content = smsContentPatch(c, source)
+	// broadcastsUpdateInput.Content: ignore
+	broadcastsUpdateInput.Variants = smsVariants(c, source.Variants)
+	broadcastsUpdateInput.Split = c.externalapiUpdateSMSBroadcastInputToSplitsettingsPatch(source)
 	broadcastsUpdateInput.TopicID = nilEntityIDPatch(source.TopicID)
 	broadcastsUpdateInput.SegmentID = entityIDPatch(source.SegmentID)
 	broadcastsUpdateInput.IntegrationID = nilEntityIDPatch(source.IntegrationID)
@@ -1722,6 +1729,8 @@ func (c *InputsImpl) TelegramBroadcastCreate(source external.CreateTelegramBroad
 	pString := c.externalapiNameToString(source.Name)
 	broadcastsCreateInput.Name = &pString
 	broadcastsCreateInput.Content = telegramCreateContent(c, source)
+	broadcastsCreateInput.MoreContent = telegramMoreContent(c, source)
+	broadcastsCreateInput.Split = c.externalapiCreateTelegramBroadcastInputToSplitsettingsPatch(source)
 	broadcastsCreateInput.TopicID = nilEntityIDPtrIn(source.TopicID)
 	broadcastsCreateInput.SegmentID = entityIDPtrIn(source.SegmentID)
 	broadcastsCreateInput.IntegrationID = nilEntityIDPtrIn(source.IntegrationID)
@@ -1729,14 +1738,15 @@ func (c *InputsImpl) TelegramBroadcastCreate(source external.CreateTelegramBroad
 }
 func (c *InputsImpl) TelegramBroadcastUpdate(source external.UpdateTelegramBroadcastInput, context string) (broadcasts.UpdateInput, error) {
 	var broadcastsUpdateInput broadcasts.UpdateInput
-	broadcastsUpdateInput.VariantID = telegramVariantID(source)
 	pInt64, err := ifMatchRevisionPtr(context)
 	if err != nil {
 		return broadcastsUpdateInput, err
 	}
 	broadcastsUpdateInput.Revision = pInt64
 	broadcastsUpdateInput.Name = namePatch(source.Name)
-	broadcastsUpdateInput.Content = telegramContentPatch(c, source)
+	// broadcastsUpdateInput.Content: ignore
+	broadcastsUpdateInput.Variants = telegramVariants(c, source.Variants)
+	broadcastsUpdateInput.Split = c.externalapiUpdateTelegramBroadcastInputToSplitsettingsPatch(source)
 	broadcastsUpdateInput.TopicID = nilEntityIDPatch(source.TopicID)
 	broadcastsUpdateInput.SegmentID = entityIDPatch(source.SegmentID)
 	broadcastsUpdateInput.IntegrationID = nilEntityIDPatch(source.IntegrationID)
@@ -2059,6 +2069,8 @@ func (c *InputsImpl) WhatsAppBroadcastCreate(source external.CreateWhatsAppBroad
 	pString := c.externalapiNameToString(source.Name)
 	broadcastsCreateInput.Name = &pString
 	broadcastsCreateInput.Content = whatsAppCreateContent(c, source)
+	broadcastsCreateInput.MoreContent = whatsAppMoreContent(c, source)
+	broadcastsCreateInput.Split = c.externalapiCreateWhatsAppBroadcastInputToSplitsettingsPatch(source)
 	broadcastsCreateInput.TopicID = nilEntityIDPtrIn(source.TopicID)
 	broadcastsCreateInput.SegmentID = entityIDPtrIn(source.SegmentID)
 	broadcastsCreateInput.IntegrationID = nilEntityIDPtrIn(source.IntegrationID)
@@ -2066,14 +2078,15 @@ func (c *InputsImpl) WhatsAppBroadcastCreate(source external.CreateWhatsAppBroad
 }
 func (c *InputsImpl) WhatsAppBroadcastUpdate(source external.UpdateWhatsAppBroadcastInput, context string) (broadcasts.UpdateInput, error) {
 	var broadcastsUpdateInput broadcasts.UpdateInput
-	broadcastsUpdateInput.VariantID = whatsAppVariantID(source)
 	pInt64, err := ifMatchRevisionPtr(context)
 	if err != nil {
 		return broadcastsUpdateInput, err
 	}
 	broadcastsUpdateInput.Revision = pInt64
 	broadcastsUpdateInput.Name = namePatch(source.Name)
-	broadcastsUpdateInput.Content = whatsAppContentPatch(c, source)
+	// broadcastsUpdateInput.Content: ignore
+	broadcastsUpdateInput.Variants = whatsAppVariants(c, source.Variants)
+	broadcastsUpdateInput.Split = c.externalapiUpdateWhatsAppBroadcastInputToSplitsettingsPatch(source)
 	broadcastsUpdateInput.TopicID = nilEntityIDPatch(source.TopicID)
 	broadcastsUpdateInput.SegmentID = entityIDPatch(source.SegmentID)
 	broadcastsUpdateInput.IntegrationID = nilEntityIDPatch(source.IntegrationID)
@@ -2177,6 +2190,34 @@ func (c *InputsImpl) externalapiConnectionSettingsToMapStringString(source exter
 	}
 	return mapStringString
 }
+func (c *InputsImpl) externalapiCreateEmailBroadcastInputToSplitsettingsPatch(source external.CreateEmailBroadcastInput) splitsettings.Patch {
+	var splitsettingsPatch splitsettings.Patch
+	splitsettingsPatch.TestShare = splitShareIn(source.TestShare)
+	splitsettingsPatch.WinnerMetric = splitMetricIn(source.WinnerMetric)
+	splitsettingsPatch.TestDuration = splitHoursIn(source.TestDuration)
+	return splitsettingsPatch
+}
+func (c *InputsImpl) externalapiCreateSMSBroadcastInputToSplitsettingsPatch(source external.CreateSMSBroadcastInput) splitsettings.Patch {
+	var splitsettingsPatch splitsettings.Patch
+	splitsettingsPatch.TestShare = splitShareIn(source.TestShare)
+	splitsettingsPatch.WinnerMetric = splitMetricIn(source.WinnerMetric)
+	splitsettingsPatch.TestDuration = splitHoursIn(source.TestDuration)
+	return splitsettingsPatch
+}
+func (c *InputsImpl) externalapiCreateTelegramBroadcastInputToSplitsettingsPatch(source external.CreateTelegramBroadcastInput) splitsettings.Patch {
+	var splitsettingsPatch splitsettings.Patch
+	splitsettingsPatch.TestShare = splitShareIn(source.TestShare)
+	splitsettingsPatch.WinnerMetric = splitMetricIn(source.WinnerMetric)
+	splitsettingsPatch.TestDuration = splitHoursIn(source.TestDuration)
+	return splitsettingsPatch
+}
+func (c *InputsImpl) externalapiCreateWhatsAppBroadcastInputToSplitsettingsPatch(source external.CreateWhatsAppBroadcastInput) splitsettings.Patch {
+	var splitsettingsPatch splitsettings.Patch
+	splitsettingsPatch.TestShare = splitShareIn(source.TestShare)
+	splitsettingsPatch.WinnerMetric = splitMetricIn(source.WinnerMetric)
+	splitsettingsPatch.TestDuration = splitHoursIn(source.TestDuration)
+	return splitsettingsPatch
+}
 func (c *InputsImpl) externalapiEmailAddressToString(source external.EmailAddress) string {
 	return string(source)
 }
@@ -2252,6 +2293,34 @@ func (c *InputsImpl) externalapiUpdateContactInputToContactsCore(source external
 	contactsCore.Avatar = nilImageURLPatch(source.Avatar)
 	contactsCore.Birthday = nilDatePatch(source.Birthday)
 	return contactsCore
+}
+func (c *InputsImpl) externalapiUpdateEmailBroadcastInputToSplitsettingsPatch(source external.UpdateEmailBroadcastInput) splitsettings.Patch {
+	var splitsettingsPatch splitsettings.Patch
+	splitsettingsPatch.TestShare = splitShareIn(source.TestShare)
+	splitsettingsPatch.WinnerMetric = splitMetricIn(source.WinnerMetric)
+	splitsettingsPatch.TestDuration = splitHoursIn(source.TestDuration)
+	return splitsettingsPatch
+}
+func (c *InputsImpl) externalapiUpdateSMSBroadcastInputToSplitsettingsPatch(source external.UpdateSMSBroadcastInput) splitsettings.Patch {
+	var splitsettingsPatch splitsettings.Patch
+	splitsettingsPatch.TestShare = splitShareIn(source.TestShare)
+	splitsettingsPatch.WinnerMetric = splitMetricIn(source.WinnerMetric)
+	splitsettingsPatch.TestDuration = splitHoursIn(source.TestDuration)
+	return splitsettingsPatch
+}
+func (c *InputsImpl) externalapiUpdateTelegramBroadcastInputToSplitsettingsPatch(source external.UpdateTelegramBroadcastInput) splitsettings.Patch {
+	var splitsettingsPatch splitsettings.Patch
+	splitsettingsPatch.TestShare = splitShareIn(source.TestShare)
+	splitsettingsPatch.WinnerMetric = splitMetricIn(source.WinnerMetric)
+	splitsettingsPatch.TestDuration = splitHoursIn(source.TestDuration)
+	return splitsettingsPatch
+}
+func (c *InputsImpl) externalapiUpdateWhatsAppBroadcastInputToSplitsettingsPatch(source external.UpdateWhatsAppBroadcastInput) splitsettings.Patch {
+	var splitsettingsPatch splitsettings.Patch
+	splitsettingsPatch.TestShare = splitShareIn(source.TestShare)
+	splitsettingsPatch.WinnerMetric = splitMetricIn(source.WinnerMetric)
+	splitsettingsPatch.TestDuration = splitHoursIn(source.TestDuration)
+	return splitsettingsPatch
 }
 func (c *InputsImpl) externalapiUpsertContactInputToContactsCore(source external.UpsertContactInput) contacts.Core {
 	var contactsCore contacts.Core

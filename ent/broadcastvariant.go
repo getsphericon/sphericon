@@ -33,6 +33,8 @@ type BroadcastVariant struct {
 	BroadcastID int64 `json:"broadcast_id,omitempty"`
 	// Position holds the value of the "position" field.
 	Position int `json:"position,omitempty"`
+	// WonAt holds the value of the "won_at" field.
+	WonAt *time.Time `json:"won_at,omitempty"`
 	// Subject holds the value of the "subject" field.
 	Subject *string `json:"subject,omitempty"`
 	// PreviewText holds the value of the "preview_text" field.
@@ -69,11 +71,13 @@ type BroadcastVariant struct {
 type BroadcastVariantEdges struct {
 	// Workspace holds the value of the workspace edge.
 	Workspace *Workspace `json:"workspace,omitempty"`
+	// Recipients holds the value of the recipients edge.
+	Recipients []*BroadcastRecipient `json:"recipients,omitempty"`
 	// Broadcast holds the value of the broadcast edge.
 	Broadcast *Broadcast `json:"broadcast,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [2]bool
+	loadedTypes [3]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -87,12 +91,21 @@ func (e BroadcastVariantEdges) WorkspaceOrErr() (*Workspace, error) {
 	return nil, &NotLoadedError{edge: "workspace"}
 }
 
+// RecipientsOrErr returns the Recipients value or an error if the edge
+// was not loaded in eager-loading.
+func (e BroadcastVariantEdges) RecipientsOrErr() ([]*BroadcastRecipient, error) {
+	if e.loadedTypes[1] {
+		return e.Recipients, nil
+	}
+	return nil, &NotLoadedError{edge: "recipients"}
+}
+
 // BroadcastOrErr returns the Broadcast value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
 func (e BroadcastVariantEdges) BroadcastOrErr() (*Broadcast, error) {
 	if e.Broadcast != nil {
 		return e.Broadcast, nil
-	} else if e.loadedTypes[1] {
+	} else if e.loadedTypes[2] {
 		return nil, &NotFoundError{label: broadcast.Label}
 	}
 	return nil, &NotLoadedError{edge: "broadcast"}
@@ -111,7 +124,7 @@ func (*BroadcastVariant) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullInt64)
 		case broadcastvariant.FieldSubject, broadcastvariant.FieldPreviewText, broadcastvariant.FieldFromName, broadcastvariant.FieldBody, broadcastvariant.FieldText, broadcastvariant.FieldImageURL, broadcastvariant.FieldUnsubscribeButton:
 			values[i] = new(sql.NullString)
-		case broadcastvariant.FieldCreatedAt, broadcastvariant.FieldUpdatedAt:
+		case broadcastvariant.FieldCreatedAt, broadcastvariant.FieldUpdatedAt, broadcastvariant.FieldWonAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -163,6 +176,13 @@ func (_m *BroadcastVariant) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field position", values[i])
 			} else if value.Valid {
 				_m.Position = int(value.Int64)
+			}
+		case broadcastvariant.FieldWonAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field won_at", values[i])
+			} else if value.Valid {
+				_m.WonAt = new(time.Time)
+				*_m.WonAt = value.Time
 			}
 		case broadcastvariant.FieldSubject:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -275,6 +295,11 @@ func (_m *BroadcastVariant) QueryWorkspace() *WorkspaceQuery {
 	return NewBroadcastVariantClient(_m.config).QueryWorkspace(_m)
 }
 
+// QueryRecipients queries the "recipients" edge of the BroadcastVariant entity.
+func (_m *BroadcastVariant) QueryRecipients() *BroadcastRecipientQuery {
+	return NewBroadcastVariantClient(_m.config).QueryRecipients(_m)
+}
+
 // QueryBroadcast queries the "broadcast" edge of the BroadcastVariant entity.
 func (_m *BroadcastVariant) QueryBroadcast() *BroadcastQuery {
 	return NewBroadcastVariantClient(_m.config).QueryBroadcast(_m)
@@ -317,6 +342,11 @@ func (_m *BroadcastVariant) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("position=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Position))
+	builder.WriteString(", ")
+	if v := _m.WonAt; v != nil {
+		builder.WriteString("won_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
 	builder.WriteString(", ")
 	if v := _m.Subject; v != nil {
 		builder.WriteString("subject=")

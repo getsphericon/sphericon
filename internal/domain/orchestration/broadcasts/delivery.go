@@ -112,9 +112,9 @@ func (d *Delivery) deliver(ctx context.Context, s *ent.Scoped, rec *ent.Broadcas
 	if err != nil {
 		return fmt.Errorf("load contact %d: %w", rec.ContactID, err)
 	}
-	v, err := s.BroadcastVariant().Query().Where(broadcastvariant.BroadcastID(b.ID)).Only(ctx)
+	v, err := variantSent(ctx, s, rec)
 	if err != nil {
-		return fmt.Errorf("load the variant of broadcast %d: %w", b.ID, err)
+		return fmt.Errorf("load the variant of recipient %d: %w", rec.ID, err)
 	}
 	// A Contact that lost its address (or its last Binding) since the plan is Outbound send's
 	// to decide: it is Skipped no_destination, on every Channel alike.
@@ -150,6 +150,14 @@ func (d *Delivery) deliver(ctx context.Context, s *ent.Scoped, rec *ent.Broadcas
 		return d.retryLater(ctx, s, b, rec, res)
 	}
 	return d.settle(ctx, s, rec, res)
+}
+
+// variantSent is the Variant recipient rec is sent (ADR 0152), else the Broadcast's one.
+func variantSent(ctx context.Context, s *ent.Scoped, rec *ent.BroadcastRecipient) (*ent.BroadcastVariant, error) {
+	if rec.VariantID != nil {
+		return s.BroadcastVariant().Get(ctx, *rec.VariantID)
+	}
+	return s.BroadcastVariant().Query().Where(broadcastvariant.BroadcastID(rec.BroadcastID)).Only(ctx)
 }
 
 // stopBeforeClaim applies the same cancellation and review rules to a send and its last attempt.
@@ -262,7 +270,9 @@ func (d *Delivery) retryLater(ctx context.Context, s *ent.Scoped, b *ent.Broadca
 	if bound := res.Backlog(); bound > 0 {
 		// Counted no further than the retry tells apart: a long backlog would cost a count of
 		// every pending recipient per deferred one.
-		ids, cerr := s.BroadcastRecipient().Query().
+		query := s.BroadcastRecipient().Query().
+			// The rest of a Split test waiting for its Winner has no job either.
+			Where(notWaiting(b)...).
 			Where(
 				broadcastrecipient.BroadcastID(rec.BroadcastID),
 				Pending(),
@@ -280,7 +290,8 @@ func (d *Delivery) retryLater(ctx context.Context, s *ent.Scoped, b *ent.Broadca
 					broadcastrecipient.DueAtIsNil(),
 					broadcastrecipient.DueAtLTE(now),
 				),
-			).Limit(bound).IDs(ctx)
+			)
+		ids, cerr := query.Limit(bound).IDs(ctx)
 		if cerr == nil { // the estimate only spreads retries; never fail the send over it
 			ahead = len(ids)
 		}

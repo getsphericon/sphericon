@@ -17,6 +17,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -27,9 +28,11 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/splitsettings"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -39,6 +42,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
+	"github.com/getsphericon/sphericon/internal/kernel/bounds/broadcastsbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
@@ -95,6 +99,9 @@ type SendArgs struct {
 	// Resume is the wake of a Continue (ADR 0269): the job schedules the sends of the Recipients the
 	// Broadcast has and plans no audience.
 	Resume bool `json:"resume,omitempty"`
+	// Release is the wake of a pick (ADR 0152): the job schedules the sends of the rest the pick gave a
+	// place in the backlog, and plans no audience.
+	Release bool `json:"release,omitempty"`
 }
 
 func (SendArgs) Kind() string { return "send_broadcast" }
@@ -109,6 +116,8 @@ type Module struct {
 	now func() time.Time
 	bus *events.Bus
 	out *outboundmessages.Module
+	// revenues reads what a Variant earned, which the pick at a Split test's end compares on revenue.
+	revenues *orders.Revenues
 	// kits reads the Brand kit, whose style an email Broadcast made without one takes (ADR 0218).
 	kits *brandkits.Module
 	// audiences resolves the Contacts a plan takes.
@@ -130,7 +139,7 @@ type Module struct {
 // resolves an audience and a Segment's Condition, and reads the Event and Order tests from the sets
 // it was made to (ADR 0347).
 func New(bus *events.Bus, out *outboundmessages.Module, conditions *condition.Module, owners ArmingOwners, now func() time.Time) *Module {
-	return &Module{now: now, bus: bus, out: out, kits: brandkits.New(), audiences: newAudiences(bus, out, conditions), windows: sendingwindow.New(), hosts: owners.Hosts, rates: owners.Rates, segments: owners.Segments, topics: topics.New(now)}
+	return &Module{now: now, bus: bus, out: out, revenues: orders.NewRevenues(bus), kits: brandkits.New(), audiences: newAudiences(bus, out, conditions), windows: sendingwindow.New(), hosts: owners.Hosts, rates: owners.Rates, segments: owners.Segments, topics: topics.New(now)}
 }
 
 // ArmingOwners are the modules whose reads arming a Broadcast applies: the hosts a
@@ -167,12 +176,12 @@ func (m *Module) Send(ctx context.Context, s *ent.Scoped, id, revision int64) (*
 // version it has just pinned, so a Broadcast whose audience cannot be resolved is not scheduled
 // (ErrAudienceUncountable).
 func (m *Module) Schedule(ctx context.Context, s *ent.Scoped, id int64, in ScheduleInput) (Scheduled, error) {
-	var recipients int
+	var recipients AudienceCount
 	counted := func(ctx context.Context, ts *ent.Scoped, b *ent.Broadcast) error {
 		if err := m.armable(ctx, ts, b); err != nil {
 			return err
 		}
-		n, err := m.AudienceSize(ctx, ts, b)
+		n, err := m.audienceCount(ctx, ts, b)
 		recipients = n
 		return uncountable(err)
 	}
@@ -192,7 +201,7 @@ func (m *Module) Schedule(ctx context.Context, s *ent.Scoped, id int64, in Sched
 	if err != nil {
 		return Scheduled{}, err
 	}
-	return Scheduled{Broadcast: b, Recipients: recipients}, nil
+	return Scheduled{Broadcast: b, AudienceCount: recipients}, nil
 }
 
 // ScheduleInput is how Schedule arms a Broadcast to send and the revision of what the person
@@ -354,8 +363,9 @@ func (l LocalTime) earliestDate(now time.Time) localcalendar.Date {
 // Scheduled is a Broadcast Schedule has armed and the Recipients it would take at that moment: the
 // count at Schedule, not a promise, since its Recipients are resolved when it sends (ADR 0065).
 type Scheduled struct {
-	Broadcast  *ent.Broadcast
-	Recipients int
+	AudienceCount
+
+	Broadcast *ent.Broadcast
 }
 
 // armable refuses a claimed Broadcast that cannot go out as written, with the first of the refusals
@@ -391,7 +401,7 @@ func (m *Module) armingRules(ctx context.Context, ts *ent.Scoped, b *ent.Broadca
 		rules = append(rules, func() error { return checkWritten(b) })
 	case channels.WhatsApp: // The template's check says what is missing (checkTemplate).
 	}
-	return append(rules, unsubscribe)
+	return append(rules, unsubscribe, func() error { return requireSplitTest(b) })
 }
 
 // fromRefusals are checks that answer a From on no verified Sending domain as fromRefusal does.
@@ -406,15 +416,20 @@ func (m *Module) requireSMSUnsubscribe(ctx context.Context, s *ent.Scoped, b *en
 	case channels.Email, channels.Telegram, channels.WhatsApp:
 		return nil
 	case channels.SMS:
-		v, err := variantOf(b)
+		variants, err := variantsOf(b)
 		if err != nil {
 			return err
 		}
-		err = m.out.CheckSMSUnsubscribe(ctx, s, b.IntegrationID, lo.FromPtr(v.Text))
-		if refusal, ok := errors.AsType[*validation.RefusalError](err); ok {
-			return refusal.On(textField)
+		for i, v := range variants {
+			err = m.out.CheckSMSUnsubscribe(ctx, s, b.IntegrationID, lo.FromPtr(v.Text))
+			if refusal, ok := errors.AsType[*validation.RefusalError](err); ok {
+				return refusal.On(validation.Nested(variantAtIndex(i), fieldname.Text))
+			}
+			if err != nil {
+				return err
+			}
 		}
-		return err
+		return nil
 	}
 	return nil
 }
@@ -449,37 +464,46 @@ func (m *Module) checkTemplate(ctx context.Context, s *ent.Scoped, id, revision 
 // templateRefusal is why the template of the WhatsApp Broadcast b refuses it, on its Variant's
 // content; nil for another Channel.
 func (m *Module) templateRefusal(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) error {
-	content, err := contentOf(b)
+	contents, err := contentsOf(b)
 	if err != nil {
 		return err
 	}
-	written, ok := content.(outboundmessages.WhatsAppContent)
-	if !ok {
-		return nil
+	for i, content := range contents {
+		written, ok := content.(outboundmessages.WhatsAppContent)
+		if !ok {
+			return nil
+		}
+		_, err = m.out.CheckWhatsAppTemplate(ctx, s, b.IntegrationID, written)
+		if refusal, ok := errors.AsType[*validation.RefusalError](err); ok {
+			return refusal.On(validation.Nested(variantAtIndex(i), fieldname.Content))
+		}
+		if err != nil {
+			return err
+		}
 	}
-	_, err = m.out.CheckWhatsAppTemplate(ctx, s, b.IntegrationID, written)
-	if refusal, ok := errors.AsType[*validation.RefusalError](err); ok {
-		return refusal.On(variantField(fieldname.Content))
-	}
-	return err
+	return nil
 }
 
 // checkWritten is the content's own rule at Schedule (Content.CheckWritten, ADR 0078), the one an
 // Automation's Publish applies to its send steps: content with nothing to send is ErrTextBlank,
 // a text over its Channel's limit as written ErrTextTooLong.
 func checkWritten(b *ent.Broadcast) error {
-	content, err := contentOf(b)
+	contents, err := contentsOf(b)
 	if err != nil {
 		return err
 	}
-	err = content.CheckWritten()
-	switch {
-	case err == nil:
-		return nil
-	case errors.Is(err, outboundmessages.ErrNothingToSend):
-		return ErrTextBlank
+	for i, content := range contents {
+		err = content.CheckWritten()
+		at := validation.Nested(variantAtIndex(i), fieldname.Text)
+		switch {
+		case err == nil:
+		case errors.Is(err, outboundmessages.ErrNothingToSend):
+			return ErrTextBlank.On(at)
+		default:
+			return ErrTextTooLong.On(at).With(validation.TextOf(err))
+		}
 	}
-	return ErrTextTooLong.With(validation.TextOf(err))
+	return nil
 }
 
 // Unschedule returns a scheduled Broadcast to draft and drops its schedule. The
@@ -676,6 +700,11 @@ var (
 type CreateInput struct {
 	Name    *string
 	Content ContentInput
+	// MoreContent is the content of the Variants after the first, which make the Broadcast a Split
+	// test (ADR 0152); each is of Content's Channel.
+	MoreContent []ContentInput
+	// Split is the Split test's settings; a clear and a keep take the defaults.
+	Split SplitSettingsPatch
 	// TopicID is the Topic the Broadcast belongs to (ADR 0276), nil for none: an opt-out of it stops
 	// the Broadcast's email with `broadcasts`. An unknown or archived Topic is refused.
 	TopicID       *int64
@@ -688,19 +717,29 @@ type CreateInput struct {
 // (ADR 0202), and a cleared IntegrationID is the Channel's default. A nil Content keeps the
 // content; one of another Channel is ErrChannelFixed.
 type UpdateInput struct {
-	// VariantID is the Variant the client read and sends back with its content; nil is the one
-	// Variant. Another is ErrVariantNotFound.
-	VariantID *int64
 	// Revision is the Broadcast's revision the edit was made on (ADR 0119); nil names none, and
 	// the last write wins (ADR 0205).
 	Revision *int64
 	Name     patch.Field[string]
 	Content  ContentPatch
+	// Variants, when not nil, is the whole list of the draft's Variants (ADR 0152): a Variant it
+	// leaves out is removed. Content is then the part of the content that is the Broadcast's own.
+	Variants []VariantEdit
+	// Split is the edit of the Split test's settings.
+	Split SplitSettingsPatch
 	// TopicID is the Topic of the draft (ADR 0276): chosen while it can be edited and fixed with its
 	// content, so a clear drops it and a Topic is checked as on Create when it changes.
 	TopicID       patch.Field[int64]
 	SegmentID     patch.Field[int64]
 	IntegrationID patch.Field[int64]
+}
+
+// VariantEdit is one entry of the list of a draft's Variants: the edit of the Variant ID names,
+// else of the one at its place while no entry names an id, else of a new Variant, which takes its
+// Channel's defaults first.
+type VariantEdit struct {
+	ID      *int64
+	Content ContentPatch
 }
 
 // fromEmailField is the request field of a Broadcast's From email.
@@ -752,6 +791,17 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, f CreateInput) (*ent
 		return nil, ErrNoChannel
 	}
 	channel := f.Content.Channel()
+	contents := append([]ContentInput{f.Content}, f.MoreContent...)
+	if err := checkVariantCount(len(contents)); err != nil {
+		return nil, err
+	}
+	if lo.ContainsBy(contents, func(c ContentInput) bool { return c.Channel() != channel }) {
+		return nil, ErrChannelFixed
+	}
+	split, err := editedSplit(f.Split, splitsettings.Settings{}, len(contents))
+	if err != nil {
+		return nil, err
+	}
 	switch channel {
 	case channels.SMS, channels.WhatsApp:
 		ok, err := integrations.NewRoutes().HasOn(ctx, s, channel)
@@ -774,26 +824,34 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, f CreateInput) (*ent
 			SetSendState(sendstate.Draft).
 			SetNillableTopicID(f.TopicID).
 			SetNillableSegmentID(f.SegmentID).
-			SetNillableIntegrationID(f.IntegrationID)
-		// The one Variant, at the first position; both link settings start on as they did.
-		v := ts.BroadcastVariant().Create().SetPosition(0).SetLinkPreview(true).SetLinkTracking(true)
-		if err := f.Content.create(ctx, m, ts, newDraft{broadcast: q, variant: v}); err != nil {
-			return nil, err
+			SetNillableIntegrationID(f.IntegrationID).
+			SetNillableTestShare(split.TestShare).
+			SetNillableWinnerMetric(split.WinnerMetric).
+			SetNillableTestDuration(split.TestDuration)
+		builders := make([]*ent.BroadcastVariantScopedCreate, len(contents))
+		for i, content := range contents {
+			// Both link settings start on as they did.
+			builders[i] = ts.BroadcastVariant().Create().SetPosition(i).SetLinkPreview(true).SetLinkTracking(true)
+			if err := content.create(ctx, m, ts, newDraft{broadcast: q, variant: builders[i], at: variantAtIndex(i)}); err != nil {
+				return nil, err
+			}
 		}
 		var err error
 		created, err = q.Save(ctx)
 		if err != nil {
 			return nil, err
 		}
-		variant, err := v.SetBroadcastID(created.ID).Save(ctx)
-		if err != nil {
-			return nil, err
+		rows := make([]*ent.BroadcastVariant, len(builders))
+		for i, v := range builders {
+			if rows[i], err = v.SetBroadcastID(created.ID).Save(ctx); err != nil {
+				return nil, err
+			}
 		}
 		userID, err := events.UserOf(ts.Actor())
 		if err != nil {
 			return nil, err
 		}
-		return contentChange(created, nil, variant), m.bus.PublishIn(ctx, ts, &orchestrationevents.BroadcastCreated{
+		return contentChange(created, editedVariants{after: rows}), m.bus.PublishIn(ctx, ts, &orchestrationevents.BroadcastCreated{
 			WorkspaceID: created.WorkspaceID, BroadcastID: created.ID, UserID: userID, OccurredAt: created.CreatedAt,
 		})
 	})
@@ -801,6 +859,11 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, f CreateInput) (*ent
 		return nil, err
 	}
 	return load(ctx, s, created.ID)
+}
+
+// checkVariantCount holds a Broadcast to the Variants the contract allows.
+func checkVariantCount(n int) error {
+	return validation.Items(fieldname.Variants, n, broadcastsbounds.BroadcastVariantsMinItems, broadcastsbounds.BroadcastVariantsMaxItems)
 }
 
 // refs are the rows a write points a Broadcast at, each nil when the write sets none (or keeps the one
@@ -982,7 +1045,7 @@ type ListFilter struct {
 
 // List returns one page of the Workspace's Broadcasts that f lets through, in its order.
 func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, f ListFilter) (pagination.Page[*ent.Broadcast], error) {
-	return pagination.List(ctx, p, listQuery(s, f).Order(f.Order.terms()...))
+	return pagination.List(ctx, p, withVariants(s, listQuery(s, f)).Order(f.Order.terms()...))
 }
 
 // listQuery is the Broadcasts f lets through.
@@ -1058,7 +1121,8 @@ func (m *Module) update(ctx context.Context, s *ent.Scoped, cur *ent.Broadcast, 
 		return nil, err
 	}
 	channel := cur.Channel
-	if f.Content != nil && f.Content.Channel() != channel {
+	otherChannel := func(c ContentPatch) bool { return c != nil && c.Channel() != channel }
+	if otherChannel(f.Content) || lo.ContainsBy(f.Variants, func(e VariantEdit) bool { return otherChannel(e.Content) }) {
 		return nil, ErrChannelFixed
 	}
 	if err := m.checkRefs(ctx, s, channel, refs{
@@ -1072,7 +1136,7 @@ func (m *Module) update(ctx context.Context, s *ent.Scoped, cur *ent.Broadcast, 
 	return m.Get(ctx, s, id)
 }
 
-// writeDraft writes the patch of the draft id: its row and its Variant's, in one transaction. The
+// writeDraft writes the patch of the draft id: its row and its Variants', in one transaction. The
 // row is locked first, so two edits of one revision cannot both write the content.
 func (m *Module) writeDraft(ctx context.Context, s *ent.Scoped, id int64, f UpdateInput) error {
 	return m.bus.WithinOneEntryTx(ctx, s, func(ts *ent.Scoped) (*ent.AuditChange, error) {
@@ -1080,32 +1144,44 @@ func (m *Module) writeDraft(ctx context.Context, s *ent.Scoped, id int64, f Upda
 		if err != nil {
 			return nil, db.NotFoundAs(err, ErrNotFound)
 		}
-		variant, err := variantOf(cur)
+		rows, err := variantsOf(cur)
 		if err != nil {
 			return nil, err
 		}
-		if f.VariantID != nil && *f.VariantID != variant.ID {
-			return nil, ErrVariantNotFound
-		}
-		to := draftEdit{cur: cur, variant: variant, broadcast: editOfDraft(ts, id, f.Revision), content: ts.BroadcastVariant().UpdateOneID(variant.ID)}
-		if f.Content != nil {
-			if err := f.Content.update(ctx, m, ts, to); err != nil {
+		update := editOfDraft(ts, id, f.Revision)
+		count := len(rows)
+		if f.Variants != nil {
+			count = len(f.Variants)
+			if err := checkVariantCount(count); err != nil {
 				return nil, err
 			}
 		}
-		f.Name.ApplySet(to.broadcast.SetName)
-		f.TopicID.Apply(to.broadcast.SetTopicID, to.broadcast.ClearTopicID)
-		f.SegmentID.Apply(to.broadcast.SetSegmentID, to.broadcast.ClearSegmentID)
-		f.IntegrationID.Apply(to.broadcast.SetIntegrationID, to.broadcast.ClearIntegrationID)
-		saved, err := to.broadcast.Save(ctx)
+		split, err := editedSplit(f.Split, settingsOf(cur), count)
 		if err != nil {
 			return nil, err
 		}
-		after, err := to.content.Save(ctx)
+		if split.TestShare != nil {
+			update.SetTestShare(*split.TestShare)
+		}
+		if split.WinnerMetric != nil {
+			update.SetWinnerMetric(*split.WinnerMetric)
+		}
+		if split.TestDuration != nil {
+			update.SetTestDuration(*split.TestDuration)
+		}
+		f.Name.ApplySet(update.SetName)
+		f.TopicID.Apply(update.SetTopicID, update.ClearTopicID)
+		f.SegmentID.Apply(update.SetSegmentID, update.ClearSegmentID)
+		f.IntegrationID.Apply(update.SetIntegrationID, update.ClearIntegrationID)
+		edited := editedVariants{before: rows}
+		edited.after, err = m.writeVariants(ctx, ts, cur, update, f)
 		if err != nil {
 			return nil, err
 		}
-		edited := editedVariant{before: variant, after: after}
+		saved, err := update.Save(ctx)
+		if err != nil {
+			return nil, err
+		}
 		if !edited.changed() {
 			return nil, nil
 		}
@@ -1116,8 +1192,113 @@ func (m *Module) writeDraft(ctx context.Context, s *ent.Scoped, id int64, f Upda
 				return nil, err
 			}
 		}
-		return contentChange(saved, edited.before, edited.after), nil
+		return contentChange(saved, edited), nil
 	})
+}
+
+// writeVariants applies the patch's content to the Variants of the draft cur, adding and removing
+// those of a patch of the whole list, and returns them as written. The parts of the content that are
+// the Broadcast's own it sets on update.
+func (m *Module) writeVariants(ctx context.Context, s *ent.Scoped, cur *ent.Broadcast, update *ent.BroadcastScopedUpdateOne, f UpdateInput) ([]*ent.BroadcastVariant, error) {
+	rows := cur.Edges.Variants
+	apply := func(i int, row *ent.BroadcastVariant, content ContentPatch) (*ent.BroadcastVariant, error) {
+		edit := s.BroadcastVariant().UpdateOneID(row.ID)
+		if content != nil {
+			if err := content.update(ctx, m, s, draftEdit{cur: cur, variant: row, broadcast: update, content: edit, at: variantAtIndex(i)}); err != nil {
+				return nil, err
+			}
+		}
+		return edit.Save(ctx)
+	}
+	if f.Variants == nil {
+		written, err := apply(0, rows[0], f.Content)
+		if err != nil {
+			return nil, err
+		}
+		after := slices.Clone(rows)
+		after[0] = written
+		return after, nil
+	}
+	matched, err := matchVariants(rows, f.Variants)
+	if err != nil {
+		return nil, err
+	}
+	// The removed ones go first: a new one takes the position after the last that stays.
+	kept := lo.SliceToMap(lo.Compact(matched), func(v *ent.BroadcastVariant) (int64, bool) { return v.ID, true })
+	next := 0
+	for _, row := range rows {
+		if !kept[row.ID] {
+			if err := s.BroadcastVariant().DeleteOneID(row.ID).Exec(ctx); err != nil {
+				return nil, err
+			}
+			continue
+		}
+		next = row.Position + 1
+	}
+	after := make([]*ent.BroadcastVariant, len(f.Variants))
+	for i, e := range f.Variants {
+		row := matched[i]
+		content := e.Content
+		if row == nil {
+			if row, err = m.newVariant(ctx, s, cur, i, next); err != nil {
+				return nil, err
+			}
+			next++
+		}
+		if after[i], err = apply(i, row, content); err != nil {
+			return nil, err
+		}
+	}
+	// What the request says of the Broadcast beside its Variants, such as email's From.
+	if f.Content != nil {
+		if _, err := apply(0, after[0], f.Content); err != nil {
+			return nil, err
+		}
+	}
+	slices.SortFunc(after, func(a, b *ent.BroadcastVariant) int { return a.Position - b.Position })
+	return after, nil
+}
+
+// matchVariants is the stored Variant each entry of the list writes, nil for a new one.
+func matchVariants(rows []*ent.BroadcastVariant, edits []VariantEdit) ([]*ent.BroadcastVariant, error) {
+	named := lo.ContainsBy(edits, func(e VariantEdit) bool { return e.ID != nil })
+	matched := make([]*ent.BroadcastVariant, len(edits))
+	taken := map[int64]bool{}
+	for i, e := range edits {
+		switch {
+		case e.ID != nil:
+			row, ok := lo.Find(rows, func(v *ent.BroadcastVariant) bool { return v.ID == *e.ID })
+			if !ok || taken[row.ID] {
+				return nil, ErrVariantNotFound.On(validation.Nested(variantAtIndex(i), fieldname.ID))
+			}
+			matched[i], taken[row.ID] = row, true
+		case !named && i < len(rows):
+			matched[i] = rows[i]
+		}
+	}
+	return matched, nil
+}
+
+// newVariant adds a Variant with its Channel's defaults at position, the one at index i of the
+// request.
+func (m *Module) newVariant(ctx context.Context, s *ent.Scoped, cur *ent.Broadcast, i, position int) (*ent.BroadcastVariant, error) {
+	q := s.BroadcastVariant().Create().SetBroadcastID(cur.ID).SetPosition(position).SetLinkPreview(true).SetLinkTracking(true)
+	var content ContentInput
+	switch cur.Channel {
+	case channels.Email:
+		content = EmailContentInput{}
+	case channels.SMS:
+		content = SMSContentInput{}
+	case channels.Telegram:
+		content = TelegramContentInput{}
+	case channels.WhatsApp:
+		content = WhatsAppContentInput{}
+	}
+	// The Broadcast's own parts are the stored ones: a default content sets none.
+	if err := content.create(ctx, m, s, newDraft{broadcast: s.Broadcast().Create(), variant: q, at: variantAtIndex(i)}); err != nil {
+		return nil, err
+	}
+	return q.Save(ctx)
 }
 
 // changedRef is the reference an edit sets in place of the stored one, for checkRefs: nil when it

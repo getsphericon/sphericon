@@ -321,6 +321,7 @@ var (
 	ErrorsBroadcastIntegrationOtherChannel                = ID{key: "errors.broadcast_integration_other_channel"}
 	ErrorsBroadcastLocalTimePassed                        = ID{key: "errors.broadcast_local_time_passed"}
 	ErrorsBroadcastNoChannel                              = ID{key: "errors.broadcast_no_channel"}
+	ErrorsBroadcastNoSplitTest                            = ID{key: "errors.broadcast_no_split_test"}
 	ErrorsBroadcastNoTestSend                             = ID{key: "errors.broadcast_no_test_send"}
 	ErrorsBroadcastNotArchivable                          = ID{key: "errors.broadcast_not_archivable"}
 	ErrorsBroadcastNotDraft                               = ID{key: "errors.broadcast_not_draft"}
@@ -334,11 +335,15 @@ var (
 	ErrorsBroadcastScheduleRequired                       = ID{key: "errors.broadcast_schedule_required"}
 	ErrorsBroadcastSegmentArchived                        = ID{key: "errors.broadcast_segment_archived"}
 	ErrorsBroadcastSegmentNotFound                        = ID{key: "errors.broadcast_segment_not_found"}
+	ErrorsBroadcastSplitTestLinkTracking                  = ID{key: "errors.broadcast_split_test_link_tracking"}
+	ErrorsBroadcastSplitTestLocalTime                     = ID{key: "errors.broadcast_split_test_local_time"}
+	ErrorsBroadcastSplitTestSettings                      = ID{key: "errors.broadcast_split_test_settings"}
 	ErrorsBroadcastTextBlank                              = ID{key: "errors.broadcast_text_blank"}
 	ErrorsBroadcastTextTooLong                            = ID{key: "errors.broadcast_text_too_long"}
 	ErrorsBroadcastTopicArchived                          = ID{key: "errors.broadcast_topic_archived"}
 	ErrorsBroadcastTopicNotFound                          = ID{key: "errors.broadcast_topic_not_found"}
 	ErrorsBroadcastVariantNotFound                        = ID{key: "errors.broadcast_variant_not_found"}
+	ErrorsBroadcastWinnerPicked                           = ID{key: "errors.broadcast_winner_picked"}
 	ErrorsBulkErasureActive                               = ID{key: "errors.bulk_erasure_active"}
 	ErrorsBulkErasureNotFound                             = ID{key: "errors.bulk_erasure_not_found"}
 	ErrorsBusinessEventDeliveryNotFailed                  = ID{key: "errors.business_event_delivery_not_failed"}

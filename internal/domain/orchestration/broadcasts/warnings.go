@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/sendingplaces"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/manyvariants"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/warnedlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/dailylimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/volumejump"
@@ -32,6 +33,8 @@ const (
 	WarningProviderLimit WarningCode = "provider_limit"
 	// WarningVolumeJump: the Recipients are far more than the Sending domain has sent in a day lately.
 	WarningVolumeJump WarningCode = "volume_jump"
+	// WarningSplitTestVariants: a Split test of more than two Variants on a small audience (ADR 0152).
+	WarningSplitTestVariants WarningCode = "split_test_variants"
 )
 
 // Warning is one thing a review warns of: it never blocks a Schedule or a Send (ADR 0272).
@@ -50,6 +53,10 @@ type WarningFigures struct {
 	FinishesAt    *time.Time
 	SendingDomain string
 	BusiestDay    *int
+	// Variants is how many Variants a Split test has.
+	Variants *int
+	// SmallAudience is the number of Recipients under which a Split test of so many Variants is warned of.
+	SmallAudience *int
 	Connection    *WarningConnection
 }
 
@@ -81,6 +88,7 @@ func (m *Module) warningsOf(ctx context.Context, s *ent.Scoped, b *ent.Broadcast
 		return nil, err
 	}
 	out = append(out, capped...)
+	out = append(out, splitTestWarning(b, *recipients)...)
 	switch b.Channel {
 	case channels.Email:
 		jump, err := m.volumeJumpWarning(ctx, s, b, *recipients)
@@ -93,14 +101,42 @@ func (m *Module) warningsOf(ctx context.Context, s *ent.Scoped, b *ent.Broadcast
 	return out, nil
 }
 
-// lintEmail is the lint of the email Broadcast b's stored content, as it goes out (Outbound send's
-// LintEmail).
+// splitTestWarning warns of a Split test of more than two Variants on a small audience. b is loaded
+// with its Variants.
+func splitTestWarning(b *ent.Broadcast, recipients int) []Warning {
+	variants := len(b.Edges.Variants)
+	if !manyvariants.Warned(variants, recipients) {
+		return nil
+	}
+	return []Warning{{
+		Code: WarningSplitTestVariants,
+		Message: fmt.Sprintf("This split test has %d variants and %d recipients. Under %d recipients, test two variants: each gets a larger group.",
+			variants, recipients, manyvariants.SmallAudience),
+		Figures: WarningFigures{Recipients: &recipients, Variants: &variants, SmallAudience: new(manyvariants.SmallAudience)},
+	}}
+}
+
+// lintEmail is the lint of the email Broadcast b's stored content, each Variant as it goes out
+// (Outbound send's LintEmail): a finding several Variants share is listed once, and the report's
+// Error is the first one.
 func (m *Module) lintEmail(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (emailrender.Report, error) {
-	content, err := emailContentOf(b)
+	variants, err := variantsOf(b)
 	if err != nil {
 		return emailrender.Report{}, err
 	}
-	return m.out.LintEmail(ctx, s, content, b.IntegrationID)
+	var out emailrender.Report
+	for _, v := range variants {
+		report, err := m.out.LintEmail(ctx, s, emailContent(b, v), b.IntegrationID)
+		if err != nil {
+			return emailrender.Report{}, err
+		}
+		if out.Error == nil {
+			out.Error = report.Error
+		}
+		out.Warnings = append(out.Warnings, report.Warnings...)
+	}
+	out.Warnings = lo.UniqBy(out.Warnings, func(f emailrender.Finding) string { return fmt.Sprintf("%+v", f) })
+	return out, nil
 }
 
 // contentWarnings are the findings of the email lint over the Broadcast (lintEmail).

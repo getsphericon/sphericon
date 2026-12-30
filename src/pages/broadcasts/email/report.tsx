@@ -16,6 +16,7 @@ import { variantOf } from '../../../utils/broadcastVariant.ts'
 import { BroadcastPreviewButton } from '../BroadcastPreview.tsx'
 import { BroadcastReportView } from '../report.tsx'
 import type { ReportTab } from '../report.tsx'
+import { VariantMessages } from '../VariantMessages.tsx'
 import { useEmailFigures } from './EmailFigures.tsx'
 import { EmailMessage } from './EmailMessage.tsx'
 
@@ -84,7 +85,10 @@ function EmailBroadcastReport() {
       }
       preview={
         <BroadcastPreviewButton>
-          <EmailMessage content={variantOf(broadcast)} fromEmail={broadcast.fromEmail} />
+          <VariantMessages
+            variants={broadcast.variants}
+            render={(variant) => <EmailMessage content={variant} fromEmail={broadcast.fromEmail} />}
+          />
         </BroadcastPreviewButton>
       }
     />

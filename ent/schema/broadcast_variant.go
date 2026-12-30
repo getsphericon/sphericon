@@ -44,6 +44,12 @@ func (BroadcastVariant) Fields() []ent.Field {
 		field.Int("position").
 			NonNegative().
 			Immutable(),
+		// When the Variant was picked as the Winner of its Broadcast's Split test (ADR 0152), unset
+		// on every other. A pick is final, and a Broadcast has at most one.
+		field.Time("won_at").
+			Annotations(Latch()).
+			Optional().
+			Nillable(),
 		// Email's content: set on an email Broadcast's Variant, unset on any other.
 		field.String("subject").
 			Annotations(Authored{}).
@@ -112,6 +118,8 @@ func (BroadcastVariant) Fields() []ent.Field {
 
 func (BroadcastVariant) Edges() []ent.Edge {
 	return []ent.Edge{
+		edge.From("recipients", BroadcastRecipient.Type).
+			Ref("variant"),
 		edge.From("broadcast", Broadcast.Type).
 			Ref("variants").
 			Field("broadcast_id").

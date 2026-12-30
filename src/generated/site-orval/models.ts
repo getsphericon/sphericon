@@ -6466,6 +6466,61 @@ export const BroadcastSendState = {
 } as const;
 
 /**
+ * An open rate and the confidence in its signal
+ */
+export interface OpenRate {
+  value: number;
+  confidence: FigureConfidence;
+}
+
+/**
+ * What one Variant of a Split test did (ADR 0152), counted as the broadcast's own figures are.
+ * Recipients of the rest that wait for a Winner belong to no Variant yet.
+ */
+export interface BroadcastVariantFigures {
+  /** The Variant the figures are of */
+  variantId: EntityId;
+  /** Number of recipients the broadcast targets */
+  recipientsTotal: number;
+  /** Messages successfully handed to the provider */
+  sentCount: number;
+  /** Recipients skipped at send time: no destination any more, or an opt-out that landed after planning */
+  skippedCount: number;
+  /** The skipped recipients by Skipped reason (ADR 0178): every reason of the closed list in its order, one none was skipped for at zero; they add up to `skippedCount` */
+  skippedByReason: SkippedReasonCount[];
+  /** The pending recipients whose send waits now, by the cause of its latest Deferral (ADR 0178): every cause of the closed list in its order, one none waits for at zero; all zero once the broadcast is no longer sending */
+  waitingByCause: DeferralCauseCount[];
+  /** Messages that failed to send */
+  failedCount: number;
+  /** Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone out, and are never sent again. Not in `sentCount` */
+  unconfirmedCount: number;
+  /** Recipients whose send has not ended yet; none on a cancelled broadcast but a message already handed over */
+  pendingCount: number;
+  /** Recipients a Cancel left unsent: no message was created for them (ADR 0150). Zero unless the broadcast is cancelled. */
+  cancelledCount: number;
+  /** Tracked messages that were clicked */
+  clickedCount: number;
+  /** Messages sent that are not tracked: sent untracked, or whose tracking was withdrawn since (ADR 0120). They count in no click figure, and the tracked messages are the sent count less these. */
+  untrackedCount: number;
+  /** Recipients that unsubscribed via this broadcast */
+  unsubscribedCount: number;
+  /** Unique clicks ÷ tracked messages sent (0–1) */
+  clickRate: number;
+  /** Unsubscribes ÷ messages sent (0–1) */
+  unsubscribeRate: number;
+  /** Send failures ÷ recipients targeted (0–1) */
+  failureRate: number;
+  /** Tracked messages that were opened; null on a Channel that cannot tell */
+  openedCount: OpenCount | null;
+  /** Unique opens over tracked messages sent (0-1); null on a Channel that reports no opens */
+  openRate: OpenRate | null;
+  /** Orders credited to the broadcast by a click on this Variant, and their net revenue (ADR 0064) */
+  revenue: MessageRevenue;
+  /** The Variant's attributed revenue over its tracked messages (ADR 0191) */
+  revenuePerRecipient: RevenuePerRecipient;
+}
+
+/**
  * Outcome of one verified Business event delivery.
  */
 export type BusinessEventDeliveryOutcome = typeof BusinessEventDeliveryOutcome[keyof typeof BusinessEventDeliveryOutcome];
@@ -11660,14 +11715,6 @@ export interface OnsiteFormSubmittedHistoryEvent {
   redacted?: boolean;
 }
 
-/**
- * An open rate and the confidence in its signal
- */
-export interface OpenRate {
-  value: number;
-  confidence: FigureConfidence;
-}
-
 export type OperationalWebhookSelectionKind = typeof OperationalWebhookSelectionKind[keyof typeof OperationalWebhookSelectionKind];
 
 
@@ -11967,6 +12014,14 @@ export const PersonalScope = {
  * @maximum 3650
  */
 export type PersonalTokenLifetimeDays = number;
+
+/**
+ * The Variant picked as the Winner of a Split test
+ */
+export interface PickBroadcastWinnerInput {
+  /** The id of one of the broadcast's Variants */
+  variantId: EntityId;
+}
 
 /**
  * A Workspace’s physical mailing address in the layout of its country (ADR 0183).
@@ -12369,6 +12424,7 @@ export const ReviewWarningCode = {
   send_cap: 'send_cap',
   provider_limit: 'provider_limit',
   volume_jump: 'volume_jump',
+  split_test_variants: 'split_test_variants',
 } as const;
 
 /**
@@ -12384,7 +12440,7 @@ export interface ReviewWarningConnection {
  * The figures behind a warning; each is present for the warnings it is about
  */
 export interface ReviewWarningFigures {
-  /** The recipients the broadcast would take now (`send_cap`, `provider_limit`, `volume_jump`) */
+  /** The recipients the broadcast would take now (`send_cap`, `provider_limit`, `volume_jump`, `split_test_variants`) */
   recipients?: number;
   /** The messages per 24 hours the send cap or the Provider limit lets broadcasts send (`send_cap`, `provider_limit`) */
   perDay?: number;
@@ -12394,6 +12450,10 @@ export interface ReviewWarningFigures {
   sendingDomain?: string;
   /** The most messages the sending domain sent in one day over the last 90 days, in the workspace's time zone, test sends left out; zero without history (`volume_jump`) */
   busiestDay?: number;
+  /** How many Variants the broadcast has (`split_test_variants`) */
+  variants?: number;
+  /** The recipients under which so many Variants are warned of (`split_test_variants`) */
+  smallAudience?: number;
   /** The Connection whose Provider limit it is (`provider_limit`) */
   connection?: ReviewWarningConnection;
 }
@@ -14653,6 +14713,31 @@ export interface SiteBindingResource {
 }
 
 /**
+ * The percent of a Split test's audience that receives the test share (ADR 0152)
+ * @minimum 10
+ * @maximum 100
+ */
+export type SplitTestShare = number;
+
+/**
+ * The figure a Split test's Winner is picked by (ADR 0152)
+ */
+export type WinnerMetric = typeof WinnerMetric[keyof typeof WinnerMetric];
+
+
+export const WinnerMetric = {
+  click_rate: 'click_rate',
+  revenue_per_recipient: 'revenue_per_recipient',
+} as const;
+
+/**
+ * How many hours a Split test's window stays open after the last message of the test share went out (ADR 0152)
+ * @minimum 1
+ * @maximum 72
+ */
+export type SplitTestHours = number;
+
+/**
  * The fields every Channel's editor writes beside its content: read with the broadcast as they are, and written whole by an update (ADR 0203, ADR 0210)
  */
 export interface SiteBroadcastFields {
@@ -14669,6 +14754,12 @@ export interface SiteBroadcastFields {
   topicId: EntityId | null;
   /** Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept. */
   integrationId: EntityId | null;
+  /** The percent of the audience that receives a Split test's test share, 10 to 100. Read while the broadcast has more than one Variant, where null takes `splitTestDefaults` */
+  testShare: SplitTestShare | null;
+  /** What a Split test's Winner is picked by. Null takes `splitTestDefaults` on a Split test */
+  winnerMetric: WinnerMetric | null;
+  /** How many hours the test window stays open, 1 to 72. Null takes the one of the Winner metric in `splitTestDefaults` */
+  testDuration: SplitTestHours | null;
 }
 
 /**
@@ -14720,7 +14811,24 @@ export interface SiteBroadcastFigures {
      * @maxItems 20
      */
   results: WorkspaceResultNamedFigure[];
+  /**
+     * The figures of each Variant of a Split test, in the Variants' order; empty for a broadcast that is no Split test
+     * @maxItems 8
+     */
+  variants: BroadcastVariantFigures[];
 }
+
+/**
+ * How the Winner was picked
+ */
+export type WinnerVerdict = typeof WinnerVerdict[keyof typeof WinnerVerdict];
+
+
+export const WinnerVerdict = {
+  picked_by_hand: 'picked_by_hand',
+  significant: 'significant',
+  no_significant_winner: 'no_significant_winner',
+} as const;
 
 /**
  * Where a broadcast is in its lifecycle: what its summary and every Channel's resource show of it (ADR 0210)
@@ -14736,6 +14844,12 @@ export interface SiteBroadcastLifecycle {
   templateHold: TemplateHoldStanding | null;
   /** When the broadcast is scheduled to send, or null while it is not scheduled */
   schedule: BroadcastSchedule | null;
+  /** When the Split test's window ends: the test duration after the last message of the test share went out. Null until it did, and for a broadcast that is no Split test */
+  testEndsAt: Timestamp | null;
+  /** The Variant picked as the Winner of the Split test; null while none is */
+  winnerVariantId: EntityId | null;
+  /** How it was picked, read once; null while no Winner is */
+  winnerVerdict: WinnerVerdict | null;
   /** When the broadcast finished sending */
   sentAt: Timestamp | null;
   /** When the broadcast failed */
@@ -14828,6 +14942,18 @@ export interface SiteBroadcastRevenue {
 }
 
 /**
+ * A Split test's group size against the size needed
+ */
+export interface SplitTestSampleSize {
+  /** Test recipients per Variant */
+  perVariant: number;
+  /** Messages per Variant needed to see `lift` on the recent click rate (two-sided alpha 0.05, power 0.8); absent without recent clicks */
+  needed?: number;
+  /** The relative lift `needed` is for (0–1) */
+  lift: number;
+}
+
+/**
  * A distinction a console workflow needs in addition to the HTTP status and message.
  */
 export type SiteErrorCode = typeof SiteErrorCode[keyof typeof SiteErrorCode];
@@ -14875,9 +15001,13 @@ export interface SiteBroadcastReview {
   hosts: ReviewHost[];
   /** The recipients the broadcast would take now, the count Schedule answers (ADR 0149): absent while no audience is chosen or the audience cannot be counted */
   recipients?: number;
+  /** Of `recipients`, how many the test share of a Split test would take; absent for a broadcast that is no Split test */
+  testRecipients?: number;
+  /** The size of a Split test's groups; absent for a broadcast that is no Split test or has no countable audience */
+  sampleSize?: SplitTestSampleSize;
   /** Every reason Schedule and Send would refuse the broadcast now, using form field names; empty for a broadcast that is ready */
   refusals: SiteReviewRefusal[];
-  /** Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the content checks of an email, the send cap or the Provider limit, a jump in the sending domain's volume. Empty for a broadcast with none, and always for a channel other than email beyond the send cap and the Provider limit */
+  /** Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the content checks of an email, the send cap or the Provider limit, a jump in the sending domain's volume. Empty for a broadcast with none, and always for a channel other than email beyond the send cap, the Provider limit and the Variants of a Split test */
   warnings: ReviewWarning[];
 }
 
@@ -14903,6 +15033,25 @@ export interface SiteMomentScheduleInput {
 export type SiteBroadcastScheduleInput = SiteMomentScheduleInput | LocalTimeScheduleInput;
 
 /**
+ * How many hours a Split test lasts by default, by its Winner metric
+ */
+export interface SiteSplitTestDefaultDurations {
+  /** Picked by `click_rate` */
+  onClickRate: SplitTestHours;
+  /** Picked by `revenue_per_recipient` */
+  onRevenue: SplitTestHours;
+}
+
+/**
+ * What a Split test takes for each setting left empty (ADR 0152), for an editor to show
+ */
+export interface SiteSplitTestDefaults {
+  testShare: SplitTestShare;
+  winnerMetric: WinnerMetric;
+  testDuration: SiteSplitTestDefaultDurations;
+}
+
+/**
  * What every Channel's broadcast shows beside the fields its editor writes and its figures: its lifecycle and its progress (ADR 0210)
  */
 export interface SiteBroadcastState {
@@ -14918,6 +15067,12 @@ export interface SiteBroadcastState {
   templateHold: TemplateHoldStanding | null;
   /** When the broadcast is scheduled to send, or null while it is not scheduled */
   schedule: BroadcastSchedule | null;
+  /** When the Split test's window ends: the test duration after the last message of the test share went out. Null until it did, and for a broadcast that is no Split test */
+  testEndsAt: Timestamp | null;
+  /** The Variant picked as the Winner of the Split test; null while none is */
+  winnerVariantId: EntityId | null;
+  /** How it was picked, read once; null while no Winner is */
+  winnerVerdict: WinnerVerdict | null;
   /** When the broadcast finished sending */
   sentAt: Timestamp | null;
   /** When the broadcast failed */
@@ -14930,6 +15085,10 @@ export interface SiteBroadcastState {
   createdAt: Timestamp;
   /** Last update timestamp */
   updatedAt: Timestamp;
+  /** Whether a person can pick the Winner of its Split test now: until one is picked, while it is sending or, with no rest left to wait, sent */
+  winnerPickable: boolean;
+  /** What its Split test takes for a setting left empty */
+  splitTestDefaults: SiteSplitTestDefaults;
   /** Progress and ETA while the broadcast is sending; null otherwise */
   progress: SiteBroadcastProgress | null;
 }
@@ -14960,6 +15119,12 @@ export interface SiteBroadcastSummary {
   templateHold: TemplateHoldStanding | null;
   /** When the broadcast is scheduled to send, or null while it is not scheduled */
   schedule: BroadcastSchedule | null;
+  /** When the Split test's window ends: the test duration after the last message of the test share went out. Null until it did, and for a broadcast that is no Split test */
+  testEndsAt: Timestamp | null;
+  /** The Variant picked as the Winner of the Split test; null while none is */
+  winnerVariantId: EntityId | null;
+  /** How it was picked, read once; null while no Winner is */
+  winnerVerdict: WinnerVerdict | null;
   /** When the broadcast finished sending */
   sentAt: Timestamp | null;
   /** When the broadcast failed */
@@ -14974,6 +15139,8 @@ export interface SiteBroadcastSummary {
   updatedAt: Timestamp;
   /** The recipients the broadcast would take at the moment it was scheduled: its audience's contacts with a destination on its Channel that is neither suppressed nor unsubscribed (ADR 0149). Answered by Schedule only. It is the count at Schedule, not a promise: recipients are resolved at send time from the pinned segment version (ADR 0316). */
   recipients?: number;
+  /** Of `recipients`, how many the test share of a Split test would take; absent for a broadcast that is no Split test */
+  testRecipients?: number;
   /** The recipients Cancel left unsent: those with no message when it landed (ADR 0150). A message already handed to the provider goes out and is not counted. Answered by Cancel only. */
   unsent?: number;
   /** The delivery figures every Channel reports; its Channel's own read adds the rest */
@@ -15854,6 +16021,12 @@ export interface SiteCreateBroadcastFields {
   topicId?: EntityId | null;
   /** Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400. */
   integrationId?: EntityId | null;
+  /** The percent of the audience that receives a Split test's test share, 10 to 100. Read while the broadcast has more than one Variant, where omitted or null takes the default (`splitTestDefaults` of a broadcast) */
+  testShare?: SplitTestShare | null;
+  /** What a Split test's Winner is picked by. Omitted or null takes the default on a Split test */
+  winnerMetric?: WinnerMetric | null;
+  /** How many hours the test window stays open, 1 to 72. Omitted or null takes the default of the Winner metric */
+  testDuration?: SplitTestHours | null;
 }
 
 /**
@@ -15929,12 +16102,18 @@ export interface SiteCreateEmailBroadcastInput {
   topicId?: EntityId | null;
   /** Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400. */
   integrationId?: EntityId | null;
+  /** The percent of the audience that receives a Split test's test share, 10 to 100. Read while the broadcast has more than one Variant, where omitted or null takes the default (`splitTestDefaults` of a broadcast) */
+  testShare?: SplitTestShare | null;
+  /** What a Split test's Winner is picked by. Omitted or null takes the default on a Split test */
+  winnerMetric?: WinnerMetric | null;
+  /** How many hours the test window stays open, 1 to 72. Omitted or null takes the default of the Winner metric */
+  testDuration?: SplitTestHours | null;
   /** Sender email address: it must be on a verified Sending domain of the workspace, or the create is a 400. Null or omitted means the integration's default. */
   fromEmail?: EmailAddress | null;
   /**
-     * What the broadcast says, one Variant for now; omitted is an empty subject and body from the integration's default sender
+     * What the broadcast says, one Variant, or up to 8 for a Split test (ADR 0152); omitted is an empty subject and body from the integration's default sender
      * @minItems 1
-     * @maxItems 1
+     * @maxItems 8
      */
   variants?: EmailBroadcastVariantInput[];
 }
@@ -16394,10 +16573,16 @@ export interface SiteCreateSmsBroadcastInput {
   topicId?: EntityId | null;
   /** Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400. */
   integrationId?: EntityId | null;
+  /** The percent of the audience that receives a Split test's test share, 10 to 100. Read while the broadcast has more than one Variant, where omitted or null takes the default (`splitTestDefaults` of a broadcast) */
+  testShare?: SplitTestShare | null;
+  /** What a Split test's Winner is picked by. Omitted or null takes the default on a Split test */
+  winnerMetric?: WinnerMetric | null;
+  /** How many hours the test window stays open, 1 to 72. Omitted or null takes the default of the Winner metric */
+  testDuration?: SplitTestHours | null;
   /**
-     * What the broadcast says, one Variant for now; omitted is an empty text with link tracking on
+     * What the broadcast says, one Variant, or up to 8 for a Split test (ADR 0152); omitted is an empty text with link tracking on
      * @minItems 1
-     * @maxItems 1
+     * @maxItems 8
      */
   variants?: SmsBroadcastVariantInput[];
 }
@@ -16460,10 +16645,16 @@ export interface SiteCreateTelegramBroadcastInput {
   topicId?: EntityId | null;
   /** Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400. */
   integrationId?: EntityId | null;
+  /** The percent of the audience that receives a Split test's test share, 10 to 100. Read while the broadcast has more than one Variant, where omitted or null takes the default (`splitTestDefaults` of a broadcast) */
+  testShare?: SplitTestShare | null;
+  /** What a Split test's Winner is picked by. Omitted or null takes the default on a Split test */
+  winnerMetric?: WinnerMetric | null;
+  /** How many hours the test window stays open, 1 to 72. Omitted or null takes the default of the Winner metric */
+  testDuration?: SplitTestHours | null;
   /**
-     * What the broadcast says, one Variant for now; omitted is an empty text with no image, no buttons, the link preview on and no unsubscribe button
+     * What the broadcast says, one Variant, or up to 8 for a Split test (ADR 0152); omitted is an empty text with no image, no buttons, the link preview on and no unsubscribe button
      * @minItems 1
-     * @maxItems 1
+     * @maxItems 8
      */
   variants?: TelegramBroadcastVariantInput[];
 }
@@ -16545,10 +16736,16 @@ export interface SiteCreateWhatsAppBroadcastInput {
   topicId?: EntityId | null;
   /** Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400. */
   integrationId?: EntityId | null;
+  /** The percent of the audience that receives a Split test's test share, 10 to 100. Read while the broadcast has more than one Variant, where omitted or null takes the default (`splitTestDefaults` of a broadcast) */
+  testShare?: SplitTestShare | null;
+  /** What a Split test's Winner is picked by. Omitted or null takes the default on a Split test */
+  winnerMetric?: WinnerMetric | null;
+  /** How many hours the test window stays open, 1 to 72. Omitted or null takes the default of the Winner metric */
+  testDuration?: SplitTestHours | null;
   /**
-     * What the broadcast says, one Variant for now
+     * What the broadcast says, one Variant, or up to 8 for a Split test (ADR 0152)
      * @minItems 1
-     * @maxItems 1
+     * @maxItems 8
      */
   variants?: WhatsAppBroadcastVariantInput[];
 }
@@ -16851,6 +17048,11 @@ export interface SiteEmailBroadcastFigures {
      * @maxItems 20
      */
   results: WorkspaceResultNamedFigure[];
+  /**
+     * The figures of each Variant of a Split test, in the Variants' order; empty for a broadcast that is no Split test
+     * @maxItems 8
+     */
+  variants: BroadcastVariantFigures[];
   /** Tracked messages that were opened */
   openedCount: OpenCount;
   /** Distinct tracked messages opened by a machine */
@@ -16924,6 +17126,12 @@ export interface SiteEmailBroadcastResource {
   templateHold: TemplateHoldStanding | null;
   /** When the broadcast is scheduled to send, or null while it is not scheduled */
   schedule: BroadcastSchedule | null;
+  /** When the Split test's window ends: the test duration after the last message of the test share went out. Null until it did, and for a broadcast that is no Split test */
+  testEndsAt: Timestamp | null;
+  /** The Variant picked as the Winner of the Split test; null while none is */
+  winnerVariantId: EntityId | null;
+  /** How it was picked, read once; null while no Winner is */
+  winnerVerdict: WinnerVerdict | null;
   /** When the broadcast finished sending */
   sentAt: Timestamp | null;
   /** When the broadcast failed */
@@ -16936,6 +17144,10 @@ export interface SiteEmailBroadcastResource {
   createdAt: Timestamp;
   /** Last update timestamp */
   updatedAt: Timestamp;
+  /** Whether a person can pick the Winner of its Split test now: until one is picked, while it is sending or, with no rest left to wait, sent */
+  winnerPickable: boolean;
+  /** What its Split test takes for a setting left empty */
+  splitTestDefaults: SiteSplitTestDefaults;
   /** Progress and ETA while the broadcast is sending; null otherwise */
   progress: SiteBroadcastProgress | null;
   /** Delivery figures, those of the broadcast's Channel */
@@ -16953,10 +17165,16 @@ export interface SiteEmailBroadcastResource {
   topicId: EntityId | null;
   /** Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept. */
   integrationId: EntityId | null;
+  /** The percent of the audience that receives a Split test's test share, 10 to 100. Read while the broadcast has more than one Variant, where null takes `splitTestDefaults` */
+  testShare: SplitTestShare | null;
+  /** What a Split test's Winner is picked by. Null takes `splitTestDefaults` on a Split test */
+  winnerMetric: WinnerMetric | null;
+  /** How many hours the test window stays open, 1 to 72. Null takes the one of the Winner metric in `splitTestDefaults` */
+  testDuration: SplitTestHours | null;
   /**
-     * What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.
+     * What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One, or up to 8 for a Split test.
      * @minItems 1
-     * @maxItems 1
+     * @maxItems 8
      */
   variants: SiteEmailBroadcastVariant[];
   /**
@@ -16983,7 +17201,7 @@ export const SiteEmailBroadcastVariantInputChannel = {
  * body from it, and the read's `body` is taken and ignored (ADR 0206).
  */
 export interface SiteEmailBroadcastVariantInput {
-  /** The id of the Variant the editor read; omitted is the Broadcast's one Variant. An id the Broadcast has no Variant of is refused with 400. */
+  /** The id of the Variant the editor read; omitted is the Variant at its place in the list when no Variant names an id, else a new one. An id the Broadcast has no Variant of is refused with 400. */
   id?: EntityId;
   /** The Channel the content is for: the broadcast's own, which an update cannot change */
   channel: SiteEmailBroadcastVariantInputChannel;
@@ -21209,6 +21427,11 @@ export interface SiteSmsBroadcastFigures {
      * @maxItems 20
      */
   results: WorkspaceResultNamedFigure[];
+  /**
+     * The figures of each Variant of a Split test, in the Variants' order; empty for a broadcast that is no Split test
+     * @maxItems 8
+     */
+  variants: BroadcastVariantFigures[];
   /** Messages sent whose Sending window judged them by a single time zone (ADR 0134): the recipient could be in one zone only, so the window held exactly to its hours */
   singleZoneCount: number;
   /** Messages the provider reported delivered, read from the delivery result stamped on each message */
@@ -21258,6 +21481,12 @@ export interface SiteSmsBroadcastResource {
   templateHold: TemplateHoldStanding | null;
   /** When the broadcast is scheduled to send, or null while it is not scheduled */
   schedule: BroadcastSchedule | null;
+  /** When the Split test's window ends: the test duration after the last message of the test share went out. Null until it did, and for a broadcast that is no Split test */
+  testEndsAt: Timestamp | null;
+  /** The Variant picked as the Winner of the Split test; null while none is */
+  winnerVariantId: EntityId | null;
+  /** How it was picked, read once; null while no Winner is */
+  winnerVerdict: WinnerVerdict | null;
   /** When the broadcast finished sending */
   sentAt: Timestamp | null;
   /** When the broadcast failed */
@@ -21270,6 +21499,10 @@ export interface SiteSmsBroadcastResource {
   createdAt: Timestamp;
   /** Last update timestamp */
   updatedAt: Timestamp;
+  /** Whether a person can pick the Winner of its Split test now: until one is picked, while it is sending or, with no rest left to wait, sent */
+  winnerPickable: boolean;
+  /** What its Split test takes for a setting left empty */
+  splitTestDefaults: SiteSplitTestDefaults;
   /** Progress and ETA while the broadcast is sending; null otherwise */
   progress: SiteBroadcastProgress | null;
   /** Delivery figures, those of the broadcast's Channel */
@@ -21287,10 +21520,16 @@ export interface SiteSmsBroadcastResource {
   topicId: EntityId | null;
   /** Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept. */
   integrationId: EntityId | null;
+  /** The percent of the audience that receives a Split test's test share, 10 to 100. Read while the broadcast has more than one Variant, where null takes `splitTestDefaults` */
+  testShare: SplitTestShare | null;
+  /** What a Split test's Winner is picked by. Null takes `splitTestDefaults` on a Split test */
+  winnerMetric: WinnerMetric | null;
+  /** How many hours the test window stays open, 1 to 72. Null takes the one of the Winner metric in `splitTestDefaults` */
+  testDuration: SplitTestHours | null;
   /**
-     * What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.
+     * What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One, or up to 8 for a Split test.
      * @minItems 1
-     * @maxItems 1
+     * @maxItems 8
      */
   variants: SiteSmsBroadcastVariant[];
   /** When the broadcast was held for content refusals, if it ever was (ADR 0290) */
@@ -21330,7 +21569,7 @@ export const SiteSmsBroadcastVariantInputChannel = {
 } as const;
 
 export interface SiteSmsBroadcastVariantInput {
-  /** The id of the Variant the editor read; omitted is the Broadcast's one Variant. An id the Broadcast has no Variant of is refused with 400. */
+  /** The id of the Variant the editor read; omitted is the Variant at its place in the list when no Variant names an id, else a new one. An id the Broadcast has no Variant of is refused with 400. */
   id?: EntityId;
   /** The Channel the content is for: the broadcast's own, which an update cannot change */
   channel: SiteSmsBroadcastVariantInputChannel;
@@ -21467,6 +21706,11 @@ export interface SiteTelegramBroadcastFigures {
      * @maxItems 20
      */
   results: WorkspaceResultNamedFigure[];
+  /**
+     * The figures of each Variant of a Split test, in the Variants' order; empty for a broadcast that is no Split test
+     * @maxItems 8
+     */
+  variants: BroadcastVariantFigures[];
 }
 
 /**
@@ -21518,6 +21762,12 @@ export interface SiteTelegramBroadcastResource {
   templateHold: TemplateHoldStanding | null;
   /** When the broadcast is scheduled to send, or null while it is not scheduled */
   schedule: BroadcastSchedule | null;
+  /** When the Split test's window ends: the test duration after the last message of the test share went out. Null until it did, and for a broadcast that is no Split test */
+  testEndsAt: Timestamp | null;
+  /** The Variant picked as the Winner of the Split test; null while none is */
+  winnerVariantId: EntityId | null;
+  /** How it was picked, read once; null while no Winner is */
+  winnerVerdict: WinnerVerdict | null;
   /** When the broadcast finished sending */
   sentAt: Timestamp | null;
   /** When the broadcast failed */
@@ -21530,6 +21780,10 @@ export interface SiteTelegramBroadcastResource {
   createdAt: Timestamp;
   /** Last update timestamp */
   updatedAt: Timestamp;
+  /** Whether a person can pick the Winner of its Split test now: until one is picked, while it is sending or, with no rest left to wait, sent */
+  winnerPickable: boolean;
+  /** What its Split test takes for a setting left empty */
+  splitTestDefaults: SiteSplitTestDefaults;
   /** Progress and ETA while the broadcast is sending; null otherwise */
   progress: SiteBroadcastProgress | null;
   /** Delivery figures, those of the broadcast's Channel */
@@ -21547,10 +21801,16 @@ export interface SiteTelegramBroadcastResource {
   topicId: EntityId | null;
   /** Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept. */
   integrationId: EntityId | null;
+  /** The percent of the audience that receives a Split test's test share, 10 to 100. Read while the broadcast has more than one Variant, where null takes `splitTestDefaults` */
+  testShare: SplitTestShare | null;
+  /** What a Split test's Winner is picked by. Null takes `splitTestDefaults` on a Split test */
+  winnerMetric: WinnerMetric | null;
+  /** How many hours the test window stays open, 1 to 72. Null takes the one of the Winner metric in `splitTestDefaults` */
+  testDuration: SplitTestHours | null;
   /**
-     * What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.
+     * What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One, or up to 8 for a Split test.
      * @minItems 1
-     * @maxItems 1
+     * @maxItems 8
      */
   variants: SiteTelegramBroadcastVariant[];
 }
@@ -21566,7 +21826,7 @@ export const SiteTelegramBroadcastVariantInputChannel = {
 } as const;
 
 export interface SiteTelegramBroadcastVariantInput {
-  /** The id of the Variant the editor read; omitted is the Broadcast's one Variant. An id the Broadcast has no Variant of is refused with 400. */
+  /** The id of the Variant the editor read; omitted is the Variant at its place in the list when no Variant names an id, else a new one. An id the Broadcast has no Variant of is refused with 400. */
   id?: EntityId;
   /** The Channel the content is for: the broadcast's own, which an update cannot change */
   channel: SiteTelegramBroadcastVariantInputChannel;
@@ -22018,10 +22278,16 @@ export interface SiteUpdateEmailBroadcastInput {
   topicId: EntityId | null;
   /** Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept. */
   integrationId: EntityId | null;
+  /** The percent of the audience that receives a Split test's test share, 10 to 100. Read while the broadcast has more than one Variant, where null takes `splitTestDefaults` */
+  testShare: SplitTestShare | null;
+  /** What a Split test's Winner is picked by. Null takes `splitTestDefaults` on a Split test */
+  winnerMetric: WinnerMetric | null;
+  /** How many hours the test window stays open, 1 to 72. Null takes the one of the Winner metric in `splitTestDefaults` */
+  testDuration: SplitTestHours | null;
   /**
-     * What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.
+     * What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One, or up to 8 for a Split test.
      * @minItems 1
-     * @maxItems 1
+     * @maxItems 8
      */
   variants: SiteEmailBroadcastVariantInput[];
   /**
@@ -22041,6 +22307,12 @@ export interface SiteUpdateEmailBroadcastInput {
   templateHold?: unknown;
   /** The resource's `schedule` as read: taken and ignored */
   schedule?: unknown;
+  /** The resource's `testEndsAt` as read: taken and ignored */
+  testEndsAt?: unknown;
+  /** The resource's `winnerVariantId` as read: taken and ignored */
+  winnerVariantId?: unknown;
+  /** The resource's `winnerVerdict` as read: taken and ignored */
+  winnerVerdict?: unknown;
   /** The resource's `sentAt` as read: taken and ignored */
   sentAt?: unknown;
   /** The resource's `failedAt` as read: taken and ignored */
@@ -22053,6 +22325,10 @@ export interface SiteUpdateEmailBroadcastInput {
   createdAt?: unknown;
   /** The resource's `updatedAt` as read: taken and ignored */
   updatedAt?: unknown;
+  /** The resource's `winnerPickable` as read: taken and ignored */
+  winnerPickable?: unknown;
+  /** The resource's `splitTestDefaults` as read: taken and ignored */
+  splitTestDefaults?: unknown;
   /** The resource's `progress` as read: taken and ignored */
   progress?: unknown;
   /** The resource's `stats` as read: taken and ignored */
@@ -22294,10 +22570,16 @@ export interface SiteUpdateSmsBroadcastInput {
   topicId: EntityId | null;
   /** Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept. */
   integrationId: EntityId | null;
+  /** The percent of the audience that receives a Split test's test share, 10 to 100. Read while the broadcast has more than one Variant, where null takes `splitTestDefaults` */
+  testShare: SplitTestShare | null;
+  /** What a Split test's Winner is picked by. Null takes `splitTestDefaults` on a Split test */
+  winnerMetric: WinnerMetric | null;
+  /** How many hours the test window stays open, 1 to 72. Null takes the one of the Winner metric in `splitTestDefaults` */
+  testDuration: SplitTestHours | null;
   /**
-     * What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.
+     * What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One, or up to 8 for a Split test.
      * @minItems 1
-     * @maxItems 1
+     * @maxItems 8
      */
   variants: SiteSmsBroadcastVariantInput[];
   /** The resource's `id` as read: taken and ignored */
@@ -22312,6 +22594,12 @@ export interface SiteUpdateSmsBroadcastInput {
   templateHold?: unknown;
   /** The resource's `schedule` as read: taken and ignored */
   schedule?: unknown;
+  /** The resource's `testEndsAt` as read: taken and ignored */
+  testEndsAt?: unknown;
+  /** The resource's `winnerVariantId` as read: taken and ignored */
+  winnerVariantId?: unknown;
+  /** The resource's `winnerVerdict` as read: taken and ignored */
+  winnerVerdict?: unknown;
   /** The resource's `sentAt` as read: taken and ignored */
   sentAt?: unknown;
   /** The resource's `failedAt` as read: taken and ignored */
@@ -22324,6 +22612,10 @@ export interface SiteUpdateSmsBroadcastInput {
   createdAt?: unknown;
   /** The resource's `updatedAt` as read: taken and ignored */
   updatedAt?: unknown;
+  /** The resource's `winnerPickable` as read: taken and ignored */
+  winnerPickable?: unknown;
+  /** The resource's `splitTestDefaults` as read: taken and ignored */
+  splitTestDefaults?: unknown;
   /** The resource's `progress` as read: taken and ignored */
   progress?: unknown;
   /** The resource's `stats` as read: taken and ignored */
@@ -22349,10 +22641,16 @@ export interface SiteUpdateTelegramBroadcastInput {
   topicId: EntityId | null;
   /** Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept. */
   integrationId: EntityId | null;
+  /** The percent of the audience that receives a Split test's test share, 10 to 100. Read while the broadcast has more than one Variant, where null takes `splitTestDefaults` */
+  testShare: SplitTestShare | null;
+  /** What a Split test's Winner is picked by. Null takes `splitTestDefaults` on a Split test */
+  winnerMetric: WinnerMetric | null;
+  /** How many hours the test window stays open, 1 to 72. Null takes the one of the Winner metric in `splitTestDefaults` */
+  testDuration: SplitTestHours | null;
   /**
-     * What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.
+     * What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One, or up to 8 for a Split test.
      * @minItems 1
-     * @maxItems 1
+     * @maxItems 8
      */
   variants: SiteTelegramBroadcastVariantInput[];
   /** The resource's `id` as read: taken and ignored */
@@ -22367,6 +22665,12 @@ export interface SiteUpdateTelegramBroadcastInput {
   templateHold?: unknown;
   /** The resource's `schedule` as read: taken and ignored */
   schedule?: unknown;
+  /** The resource's `testEndsAt` as read: taken and ignored */
+  testEndsAt?: unknown;
+  /** The resource's `winnerVariantId` as read: taken and ignored */
+  winnerVariantId?: unknown;
+  /** The resource's `winnerVerdict` as read: taken and ignored */
+  winnerVerdict?: unknown;
   /** The resource's `sentAt` as read: taken and ignored */
   sentAt?: unknown;
   /** The resource's `failedAt` as read: taken and ignored */
@@ -22379,6 +22683,10 @@ export interface SiteUpdateTelegramBroadcastInput {
   createdAt?: unknown;
   /** The resource's `updatedAt` as read: taken and ignored */
   updatedAt?: unknown;
+  /** The resource's `winnerPickable` as read: taken and ignored */
+  winnerPickable?: unknown;
+  /** The resource's `splitTestDefaults` as read: taken and ignored */
+  splitTestDefaults?: unknown;
   /** The resource's `progress` as read: taken and ignored */
   progress?: unknown;
   /** The resource's `stats` as read: taken and ignored */
@@ -22497,7 +22805,7 @@ export const SiteWhatsAppBroadcastVariantInputChannel = {
 } as const;
 
 export interface SiteWhatsAppBroadcastVariantInput {
-  /** The id of the Variant the editor read; omitted is the Broadcast's one Variant */
+  /** The id of the Variant the editor read; omitted is the Variant at its place in the list when no Variant names an id, else a new one */
   id?: EntityId;
   /** The Channel the content is for: the broadcast's own */
   channel: SiteWhatsAppBroadcastVariantInputChannel;
@@ -22522,10 +22830,16 @@ export interface SiteUpdateWhatsAppBroadcastInput {
   topicId: EntityId | null;
   /** Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept. */
   integrationId: EntityId | null;
+  /** The percent of the audience that receives a Split test's test share, 10 to 100. Read while the broadcast has more than one Variant, where null takes `splitTestDefaults` */
+  testShare: SplitTestShare | null;
+  /** What a Split test's Winner is picked by. Null takes `splitTestDefaults` on a Split test */
+  winnerMetric: WinnerMetric | null;
+  /** How many hours the test window stays open, 1 to 72. Null takes the one of the Winner metric in `splitTestDefaults` */
+  testDuration: SplitTestHours | null;
   /**
-     * What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.
+     * What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One, or up to 8 for a Split test.
      * @minItems 1
-     * @maxItems 1
+     * @maxItems 8
      */
   variants: SiteWhatsAppBroadcastVariantInput[];
   /** The resource's `id` as read: taken and ignored */
@@ -22540,6 +22854,12 @@ export interface SiteUpdateWhatsAppBroadcastInput {
   templateHold?: unknown;
   /** The resource's `schedule` as read: taken and ignored */
   schedule?: unknown;
+  /** The resource's `testEndsAt` as read: taken and ignored */
+  testEndsAt?: unknown;
+  /** The resource's `winnerVariantId` as read: taken and ignored */
+  winnerVariantId?: unknown;
+  /** The resource's `winnerVerdict` as read: taken and ignored */
+  winnerVerdict?: unknown;
   /** The resource's `sentAt` as read: taken and ignored */
   sentAt?: unknown;
   /** The resource's `failedAt` as read: taken and ignored */
@@ -22552,6 +22872,10 @@ export interface SiteUpdateWhatsAppBroadcastInput {
   createdAt?: unknown;
   /** The resource's `updatedAt` as read: taken and ignored */
   updatedAt?: unknown;
+  /** The resource's `winnerPickable` as read: taken and ignored */
+  winnerPickable?: unknown;
+  /** The resource's `splitTestDefaults` as read: taken and ignored */
+  splitTestDefaults?: unknown;
   /** The resource's `progress` as read: taken and ignored */
   progress?: unknown;
   /** The resource's `stats` as read: taken and ignored */
@@ -23067,6 +23391,11 @@ export interface SiteWhatsAppBroadcastFigures {
      * @maxItems 20
      */
   results: WorkspaceResultNamedFigure[];
+  /**
+     * The figures of each Variant of a Split test, in the Variants' order; empty for a broadcast that is no Split test
+     * @maxItems 8
+     */
+  variants: BroadcastVariantFigures[];
   /** Messages sent whose Sending window judged them by a single time zone (ADR 0134) */
   singleZoneCount: number;
   /** Messages Meta reported delivered, or that were read with no delivery report */
@@ -23114,6 +23443,12 @@ export interface SiteWhatsAppBroadcastResource {
   templateHold: TemplateHoldStanding | null;
   /** When the broadcast is scheduled to send, or null while it is not scheduled */
   schedule: BroadcastSchedule | null;
+  /** When the Split test's window ends: the test duration after the last message of the test share went out. Null until it did, and for a broadcast that is no Split test */
+  testEndsAt: Timestamp | null;
+  /** The Variant picked as the Winner of the Split test; null while none is */
+  winnerVariantId: EntityId | null;
+  /** How it was picked, read once; null while no Winner is */
+  winnerVerdict: WinnerVerdict | null;
   /** When the broadcast finished sending */
   sentAt: Timestamp | null;
   /** When the broadcast failed */
@@ -23126,6 +23461,10 @@ export interface SiteWhatsAppBroadcastResource {
   createdAt: Timestamp;
   /** Last update timestamp */
   updatedAt: Timestamp;
+  /** Whether a person can pick the Winner of its Split test now: until one is picked, while it is sending or, with no rest left to wait, sent */
+  winnerPickable: boolean;
+  /** What its Split test takes for a setting left empty */
+  splitTestDefaults: SiteSplitTestDefaults;
   /** Progress and ETA while the broadcast is sending; null otherwise */
   progress: SiteBroadcastProgress | null;
   /** Delivery figures, those of the broadcast's Channel */
@@ -23143,10 +23482,16 @@ export interface SiteWhatsAppBroadcastResource {
   topicId: EntityId | null;
   /** Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept. */
   integrationId: EntityId | null;
+  /** The percent of the audience that receives a Split test's test share, 10 to 100. Read while the broadcast has more than one Variant, where null takes `splitTestDefaults` */
+  testShare: SplitTestShare | null;
+  /** What a Split test's Winner is picked by. Null takes `splitTestDefaults` on a Split test */
+  winnerMetric: WinnerMetric | null;
+  /** How many hours the test window stays open, 1 to 72. Null takes the one of the Winner metric in `splitTestDefaults` */
+  testDuration: SplitTestHours | null;
   /**
-     * What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.
+     * What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One, or up to 8 for a Split test.
      * @minItems 1
-     * @maxItems 1
+     * @maxItems 8
      */
   variants: SiteWhatsAppBroadcastVariant[];
 }

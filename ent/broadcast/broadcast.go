@@ -11,6 +11,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/winnermetric"
+	"github.com/getsphericon/sphericon/internal/vocabulary/winnerverdict"
 )
 
 const (
@@ -42,6 +44,16 @@ const (
 	FieldSegmentVersion = "segment_version"
 	// FieldIntegrationID holds the string denoting the integration_id field in the database.
 	FieldIntegrationID = "integration_id"
+	// FieldTestShare holds the string denoting the test_share field in the database.
+	FieldTestShare = "test_share"
+	// FieldWinnerMetric holds the string denoting the winner_metric field in the database.
+	FieldWinnerMetric = "winner_metric"
+	// FieldTestDuration holds the string denoting the test_duration field in the database.
+	FieldTestDuration = "test_duration"
+	// FieldTestEndsAt holds the string denoting the test_ends_at field in the database.
+	FieldTestEndsAt = "test_ends_at"
+	// FieldWinnerVerdict holds the string denoting the winner_verdict field in the database.
+	FieldWinnerVerdict = "winner_verdict"
 	// FieldSendState holds the string denoting the send_state field in the database.
 	FieldSendState = "send_state"
 	// FieldScheduledAt holds the string denoting the scheduled_at field in the database.
@@ -167,6 +179,11 @@ var Columns = []string{
 	FieldTopicID,
 	FieldSegmentVersion,
 	FieldIntegrationID,
+	FieldTestShare,
+	FieldWinnerMetric,
+	FieldTestDuration,
+	FieldTestEndsAt,
+	FieldWinnerVerdict,
 	FieldSendState,
 	FieldScheduledAt,
 	FieldLocalDate,
@@ -220,6 +237,26 @@ func ChannelValidator(c channels.Channel) error {
 		return nil
 	default:
 		return fmt.Errorf("broadcast: invalid enum value for channel field: %q", c)
+	}
+}
+
+// WinnerMetricValidator is a validator for the "winner_metric" field enum values. It is called by the builders before save.
+func WinnerMetricValidator(wm winnermetric.Metric) error {
+	switch wm {
+	case "click_rate", "revenue_per_recipient":
+		return nil
+	default:
+		return fmt.Errorf("broadcast: invalid enum value for winner_metric field: %q", wm)
+	}
+}
+
+// WinnerVerdictValidator is a validator for the "winner_verdict" field enum values. It is called by the builders before save.
+func WinnerVerdictValidator(wv winnerverdict.Verdict) error {
+	switch wv {
+	case "picked_by_hand", "significant", "no_significant_winner":
+		return nil
+	default:
+		return fmt.Errorf("broadcast: invalid enum value for winner_verdict field: %q", wv)
 	}
 }
 
@@ -309,6 +346,31 @@ func BySegmentVersion(opts ...sql.OrderTermOption) OrderOption {
 // ByIntegrationID orders the results by the integration_id field.
 func ByIntegrationID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldIntegrationID, opts...).ToFunc()
+}
+
+// ByTestShare orders the results by the test_share field.
+func ByTestShare(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldTestShare, opts...).ToFunc()
+}
+
+// ByWinnerMetric orders the results by the winner_metric field.
+func ByWinnerMetric(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldWinnerMetric, opts...).ToFunc()
+}
+
+// ByTestDuration orders the results by the test_duration field.
+func ByTestDuration(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldTestDuration, opts...).ToFunc()
+}
+
+// ByTestEndsAt orders the results by the test_ends_at field.
+func ByTestEndsAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldTestEndsAt, opts...).ToFunc()
+}
+
+// ByWinnerVerdict orders the results by the winner_verdict field.
+func ByWinnerVerdict(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldWinnerVerdict, opts...).ToFunc()
 }
 
 // BySendState orders the results by the send_state field.

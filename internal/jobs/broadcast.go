@@ -69,3 +69,21 @@ func (TopUpBroadcastsArgs) Kind() string { return "broadcast_top_up" }
 func (TopUpBroadcastsArgs) run(ctx context.Context, d Deps) error {
 	return d.BroadcastDelivery.TopUp(ctx, d.Unscoped)
 }
+
+// PickWinnerWorker picks the Winner of a Split test whose window ended (ADR 0152).
+type PickWinnerWorker struct {
+	river.WorkerDefaults[broadcasts.PickWinnerArgs]
+
+	ent *ent.Unscoped
+	mod *broadcasts.Module
+}
+
+// NewPickWinnerWorker builds the worker that picks a Winner through mod.
+func NewPickWinnerWorker(unscoped *ent.Unscoped, mod *broadcasts.Module) *PickWinnerWorker {
+	return &PickWinnerWorker{ent: unscoped, mod: mod}
+}
+
+// Work hands the module the job and turns its outcome into river's snooze or retry.
+func (w *PickWinnerWorker) Work(ctx context.Context, job *river.Job[broadcasts.PickWinnerArgs]) error {
+	return riverResult(w.mod.RunPickWinner(ctx, w.ent.Scoped(job.Args.WorkspaceID), job.Args))
+}

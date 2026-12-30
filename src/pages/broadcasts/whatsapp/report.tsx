@@ -15,6 +15,7 @@ import { shareOf } from '../../../utils/shareOf.ts'
 import { BroadcastPreviewButton } from '../BroadcastPreview.tsx'
 import { BroadcastReportView } from '../report.tsx'
 import { useBroadcastSender } from '../useBroadcastSender.ts'
+import { VariantMessages } from '../VariantMessages.tsx'
 import { ReplaceTemplateModal } from './ReplaceTemplateModal.tsx'
 
 // A WhatsApp Broadcast's report (ADR 0210), read through WhatsApp's endpoint: the figures every
@@ -100,7 +101,17 @@ function WhatsAppBroadcastReport() {
         preview={
           content ? (
             <BroadcastPreviewButton>
-              <SentTemplate content={content} integrationId={broadcast.integrationId} />
+              <VariantMessages
+                variants={broadcast.variants}
+                render={(variant) =>
+                  variant.content ? (
+                    <SentTemplate
+                      content={variant.content}
+                      integrationId={broadcast.integrationId}
+                    />
+                  ) : null
+                }
+              />
             </BroadcastPreviewButton>
           ) : null
         }

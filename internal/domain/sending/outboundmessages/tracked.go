@@ -50,6 +50,19 @@ func ClickedSentTracked(workspaceColumn, messageColumn string, where ...predicat
 	}
 }
 
+// CreditedToRecipients selects the Orders credited to a click of a message of the Workspace sent to
+// a Broadcast recipient whose id the subquery selects, such as those of one Variant of a Split test
+// (ADR 0152). The credit keeps the clicked message, so an Order holds no column of what it was of.
+func CreditedToRecipients(workspaceID int64, recipientIDs *sql.Selector) predicate.Order {
+	return func(sel *sql.Selector) {
+		m := sql.Table(outboundmessage.Table).As("recipient_message")
+		sel.Where(sql.In(sel.C(order.FieldCreditedMessageID), sql.Select(m.C(outboundmessage.FieldID)).From(m).Where(sql.And(
+			sql.EQ(m.C(outboundmessage.FieldWorkspaceID), workspaceID),
+			sql.In(m.C(outboundmessage.FieldBroadcastRecipientID), recipientIDs),
+		))))
+	}
+}
+
 // UntrackedMessages is TrackedMessages' complement: the messages no render decided, that went out
 // untracked, or whose tracking was withdrawn since.
 func UntrackedMessages() predicate.OutboundMessage {

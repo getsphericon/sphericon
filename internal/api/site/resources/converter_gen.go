@@ -147,6 +147,8 @@ import (
 	webhookdisabled "github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 	webhookerror "github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	whatsappmessage "github.com/getsphericon/sphericon/internal/vocabulary/whatsappmessage"
+	winnermetric "github.com/getsphericon/sphericon/internal/vocabulary/winnermetric"
+	winnerverdict "github.com/getsphericon/sphericon/internal/vocabulary/winnerverdict"
 	localcalendar "github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	emailblocks "github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 	sms "github.com/getsphericon/sphericon/libs/sms"
@@ -2087,6 +2089,8 @@ func (c *ConverterImpl) BroadcastReviewToResource(source broadcasts.Review) site
 		siteapiSiteBroadcastReview.Hosts[i] = c.ReviewHostToResource(source.Hosts[i])
 	}
 	siteapiSiteBroadcastReview.Recipients = optInt32(source.Recipients)
+	siteapiSiteBroadcastReview.TestRecipients = optInt32(source.TestRecipients)
+	siteapiSiteBroadcastReview.SampleSize = optSplitTestSampleSize(c, source.SampleSize)
 	siteapiSiteBroadcastReview.Refusals = reviewRefusals(source.Refusals)
 	siteapiSiteBroadcastReview.Warnings = make([]site.ReviewWarning, len(source.Warnings))
 	for j := 0; j < len(source.Warnings); j++ {
@@ -2164,19 +2168,30 @@ func (c *ConverterImpl) BroadcastToSummary(source broadcasts.View) site.SiteBroa
 	siteapiSiteBroadcastSummary.Schedule = nilSchedule(source.Broadcast)
 	var pTimeTime *time.Time
 	if source.Broadcast != nil {
-		pTimeTime = source.Broadcast.SentAt
+		pTimeTime = source.Broadcast.TestEndsAt
 	}
-	siteapiSiteBroadcastSummary.SentAt = nilTimestamp(pTimeTime)
+	siteapiSiteBroadcastSummary.TestEndsAt = nilTimestamp(pTimeTime)
+	siteapiSiteBroadcastSummary.WinnerVariantID = winnerVariantID(source.Broadcast)
+	var pWinnerverdictVerdict *winnerverdict.Verdict
+	if source.Broadcast != nil {
+		pWinnerverdictVerdict = source.Broadcast.WinnerVerdict
+	}
+	siteapiSiteBroadcastSummary.WinnerVerdict = nilWinnerVerdict(c, pWinnerverdictVerdict)
 	var pTimeTime2 *time.Time
 	if source.Broadcast != nil {
-		pTimeTime2 = source.Broadcast.FailedAt
+		pTimeTime2 = source.Broadcast.SentAt
 	}
-	siteapiSiteBroadcastSummary.FailedAt = nilTimestamp(pTimeTime2)
+	siteapiSiteBroadcastSummary.SentAt = nilTimestamp(pTimeTime2)
 	var pTimeTime3 *time.Time
 	if source.Broadcast != nil {
-		pTimeTime3 = source.Broadcast.ArchivedAt
+		pTimeTime3 = source.Broadcast.FailedAt
 	}
-	siteapiSiteBroadcastSummary.ArchivedAt = nilTimestamp(pTimeTime3)
+	siteapiSiteBroadcastSummary.FailedAt = nilTimestamp(pTimeTime3)
+	var pTimeTime4 *time.Time
+	if source.Broadcast != nil {
+		pTimeTime4 = source.Broadcast.ArchivedAt
+	}
+	siteapiSiteBroadcastSummary.ArchivedAt = nilTimestamp(pTimeTime4)
 	var pInt644 *int64
 	if source.Broadcast != nil {
 		pInt644 = &source.Broadcast.Revision
@@ -2184,20 +2199,51 @@ func (c *ConverterImpl) BroadcastToSummary(source broadcasts.View) site.SiteBroa
 	if pInt644 != nil {
 		siteapiSiteBroadcastSummary.Revision = revision(*pInt644)
 	}
-	var pTimeTime4 *time.Time
-	if source.Broadcast != nil {
-		pTimeTime4 = &source.Broadcast.CreatedAt
-	}
-	siteapiSiteBroadcastSummary.CreatedAt = timestampOf(pTimeTime4)
 	var pTimeTime5 *time.Time
 	if source.Broadcast != nil {
-		pTimeTime5 = &source.Broadcast.UpdatedAt
+		pTimeTime5 = &source.Broadcast.CreatedAt
 	}
-	siteapiSiteBroadcastSummary.UpdatedAt = timestampOf(pTimeTime5)
+	siteapiSiteBroadcastSummary.CreatedAt = timestampOf(pTimeTime5)
+	var pTimeTime6 *time.Time
+	if source.Broadcast != nil {
+		pTimeTime6 = &source.Broadcast.UpdatedAt
+	}
+	siteapiSiteBroadcastSummary.UpdatedAt = timestampOf(pTimeTime6)
 	siteapiSiteBroadcastSummary.Recipients = optInt32(source.Recipients)
+	siteapiSiteBroadcastSummary.TestRecipients = optInt32(source.TestRecipients)
 	siteapiSiteBroadcastSummary.Unsent = optInt32(source.Unsent)
 	siteapiSiteBroadcastSummary.Stats = broadcastFigures(c, source.Stats)
 	return siteapiSiteBroadcastSummary
+}
+func (c *ConverterImpl) BroadcastVariantFiguresToResource(source broadcasts.VariantFigures) site.BroadcastVariantFigures {
+	var siteapiBroadcastVariantFigures site.BroadcastVariantFigures
+	siteapiBroadcastVariantFigures.VariantID = EntityID(source.VariantID)
+	siteapiBroadcastVariantFigures.RecipientsTotal = count(source.Figures.Recipients)
+	siteapiBroadcastVariantFigures.SentCount = count(source.Figures.Sent)
+	siteapiBroadcastVariantFigures.SkippedCount = count(source.Figures.Skipped)
+	siteapiBroadcastVariantFigures.SkippedByReason = make([]site.SkippedReasonCount, len(source.Figures.SkippedByReason))
+	for i := 0; i < len(source.Figures.SkippedByReason); i++ {
+		siteapiBroadcastVariantFigures.SkippedByReason[i] = c.SkippedReasonCountToResource(source.Figures.SkippedByReason[i])
+	}
+	siteapiBroadcastVariantFigures.WaitingByCause = make([]site.DeferralCauseCount, len(source.Figures.WaitingByCause))
+	for j := 0; j < len(source.Figures.WaitingByCause); j++ {
+		siteapiBroadcastVariantFigures.WaitingByCause[j] = c.DeferralCauseCountToResource(source.Figures.WaitingByCause[j])
+	}
+	siteapiBroadcastVariantFigures.FailedCount = count(source.Figures.Failed)
+	siteapiBroadcastVariantFigures.UnconfirmedCount = count(source.Figures.Unconfirmed)
+	siteapiBroadcastVariantFigures.PendingCount = count(source.Figures.Pending)
+	siteapiBroadcastVariantFigures.CancelledCount = count(source.Figures.Cancelled)
+	siteapiBroadcastVariantFigures.ClickedCount = count(source.Figures.Clicked)
+	siteapiBroadcastVariantFigures.UntrackedCount = count(source.Figures.Untracked)
+	siteapiBroadcastVariantFigures.UnsubscribedCount = count(source.Figures.Unsubscribed)
+	siteapiBroadcastVariantFigures.ClickRate = source.Figures.ClickRate
+	siteapiBroadcastVariantFigures.UnsubscribeRate = source.Figures.UnsubscribeRate
+	siteapiBroadcastVariantFigures.FailureRate = source.Figures.FailureRate
+	siteapiBroadcastVariantFigures.OpenedCount = nilOpenCount(source.Figures.Opened)
+	siteapiBroadcastVariantFigures.OpenRate = nilOpenRate(source.Figures.OpenRate)
+	siteapiBroadcastVariantFigures.Revenue = c.MessageRevenueToResource(source.Earned.Revenue)
+	siteapiBroadcastVariantFigures.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.Earned.RevenuePerRecipient)
+	return siteapiBroadcastVariantFigures
 }
 func (c *ConverterImpl) BroadcastsListPage(source pagination.Page[site.SiteBroadcastSummary]) *site.SiteBroadcastsListOK {
 	var siteapiSiteBroadcastsListOK site.SiteBroadcastsListOK
@@ -4428,6 +4474,10 @@ func (c *ConverterImpl) EmailBroadcastFiguresToResource(source broadcasts.Detail
 	for k := 0; k < len(source.Results); k++ {
 		siteapiSiteEmailBroadcastFigures.Results[k] = c.WorkspaceResultFigureToResource(source.Results[k])
 	}
+	siteapiSiteEmailBroadcastFigures.Variants = make([]site.BroadcastVariantFigures, len(source.Variants))
+	for l := 0; l < len(source.Variants); l++ {
+		siteapiSiteEmailBroadcastFigures.Variants[l] = c.BroadcastVariantFiguresToResource(source.Variants[l])
+	}
 	siteapiSiteEmailBroadcastFigures.OpenedCount = c.pIntToSiteapiOpenCount(source.Figures.Opened)
 	siteapiSiteEmailBroadcastFigures.MachineOpenedCount = c.pIntToSiteapiOpenCount(source.MachineOpens.MachineOpenedCount)
 	if source.Figures.Delivered != nil {
@@ -4451,8 +4501,8 @@ func (c *ConverterImpl) EmailBroadcastFiguresToResource(source broadcasts.Detail
 	siteapiSiteEmailBroadcastFigures.OpenRate = c.pFloat32ToSiteapiOpenRate(source.Figures.OpenRate)
 	siteapiSiteEmailBroadcastFigures.ClickToOpenRate = c.pFloat32ToSiteapiOpenRate(source.Figures.ClickToOpenRate)
 	siteapiSiteEmailBroadcastFigures.MailboxProviders = make([]site.MailboxProviderFigures, len(source.MailboxProviders))
-	for l := 0; l < len(source.MailboxProviders); l++ {
-		siteapiSiteEmailBroadcastFigures.MailboxProviders[l] = c.MailboxProviderFiguresToResource(source.MailboxProviders[l])
+	for m := 0; m < len(source.MailboxProviders); m++ {
+		siteapiSiteEmailBroadcastFigures.MailboxProviders[m] = c.MailboxProviderFiguresToResource(source.MailboxProviders[m])
 	}
 	return siteapiSiteEmailBroadcastFigures
 }
@@ -4486,19 +4536,30 @@ func (c *ConverterImpl) EmailBroadcastToResource(source broadcasts.View) site.Si
 	siteapiSiteEmailBroadcastResource.Schedule = nilSchedule(source.Broadcast)
 	var pTimeTime *time.Time
 	if source.Broadcast != nil {
-		pTimeTime = source.Broadcast.SentAt
+		pTimeTime = source.Broadcast.TestEndsAt
 	}
-	siteapiSiteEmailBroadcastResource.SentAt = nilTimestamp(pTimeTime)
+	siteapiSiteEmailBroadcastResource.TestEndsAt = nilTimestamp(pTimeTime)
+	siteapiSiteEmailBroadcastResource.WinnerVariantID = winnerVariantID(source.Broadcast)
+	var pWinnerverdictVerdict *winnerverdict.Verdict
+	if source.Broadcast != nil {
+		pWinnerverdictVerdict = source.Broadcast.WinnerVerdict
+	}
+	siteapiSiteEmailBroadcastResource.WinnerVerdict = nilWinnerVerdict(c, pWinnerverdictVerdict)
 	var pTimeTime2 *time.Time
 	if source.Broadcast != nil {
-		pTimeTime2 = source.Broadcast.FailedAt
+		pTimeTime2 = source.Broadcast.SentAt
 	}
-	siteapiSiteEmailBroadcastResource.FailedAt = nilTimestamp(pTimeTime2)
+	siteapiSiteEmailBroadcastResource.SentAt = nilTimestamp(pTimeTime2)
 	var pTimeTime3 *time.Time
 	if source.Broadcast != nil {
-		pTimeTime3 = source.Broadcast.ArchivedAt
+		pTimeTime3 = source.Broadcast.FailedAt
 	}
-	siteapiSiteEmailBroadcastResource.ArchivedAt = nilTimestamp(pTimeTime3)
+	siteapiSiteEmailBroadcastResource.FailedAt = nilTimestamp(pTimeTime3)
+	var pTimeTime4 *time.Time
+	if source.Broadcast != nil {
+		pTimeTime4 = source.Broadcast.ArchivedAt
+	}
+	siteapiSiteEmailBroadcastResource.ArchivedAt = nilTimestamp(pTimeTime4)
 	var pInt643 *int64
 	if source.Broadcast != nil {
 		pInt643 = &source.Broadcast.Revision
@@ -4506,16 +4567,18 @@ func (c *ConverterImpl) EmailBroadcastToResource(source broadcasts.View) site.Si
 	if pInt643 != nil {
 		siteapiSiteEmailBroadcastResource.Revision = revision(*pInt643)
 	}
-	var pTimeTime4 *time.Time
-	if source.Broadcast != nil {
-		pTimeTime4 = &source.Broadcast.CreatedAt
-	}
-	siteapiSiteEmailBroadcastResource.CreatedAt = timestampOf(pTimeTime4)
 	var pTimeTime5 *time.Time
 	if source.Broadcast != nil {
-		pTimeTime5 = &source.Broadcast.UpdatedAt
+		pTimeTime5 = &source.Broadcast.CreatedAt
 	}
-	siteapiSiteEmailBroadcastResource.UpdatedAt = timestampOf(pTimeTime5)
+	siteapiSiteEmailBroadcastResource.CreatedAt = timestampOf(pTimeTime5)
+	var pTimeTime6 *time.Time
+	if source.Broadcast != nil {
+		pTimeTime6 = &source.Broadcast.UpdatedAt
+	}
+	siteapiSiteEmailBroadcastResource.UpdatedAt = timestampOf(pTimeTime6)
+	siteapiSiteEmailBroadcastResource.WinnerPickable = winnerPickable(source.Broadcast)
+	siteapiSiteEmailBroadcastResource.SplitTestDefaults = splitTestDefaults(c, source)
 	siteapiSiteEmailBroadcastResource.Progress = nilBroadcastProgress(c, source.Progress)
 	siteapiSiteEmailBroadcastResource.Stats = emailBroadcastStats(c, source)
 	var pString *string
@@ -4540,6 +4603,21 @@ func (c *ConverterImpl) EmailBroadcastToResource(source broadcasts.View) site.Si
 		pInt646 = source.Broadcast.IntegrationID
 	}
 	siteapiSiteEmailBroadcastResource.IntegrationID = nilEntityID(pInt646)
+	var pInt *int
+	if source.Broadcast != nil {
+		pInt = source.Broadcast.TestShare
+	}
+	siteapiSiteEmailBroadcastResource.TestShare = nilSplitTestShare(pInt)
+	var pWinnermetricMetric *winnermetric.Metric
+	if source.Broadcast != nil {
+		pWinnermetricMetric = source.Broadcast.WinnerMetric
+	}
+	siteapiSiteEmailBroadcastResource.WinnerMetric = nilWinnerMetric(c, pWinnermetricMetric)
+	var pInt2 *int
+	if source.Broadcast != nil {
+		pInt2 = source.Broadcast.TestDuration
+	}
+	siteapiSiteEmailBroadcastResource.TestDuration = nilSplitTestHours(pInt2)
 	var pPEntBroadcastVariantList *[]*ent.BroadcastVariant
 	if source.Broadcast != nil {
 		pPEntBroadcastVariantList = &source.Broadcast.Edges.Variants
@@ -7832,6 +7910,8 @@ func (c *ConverterImpl) ReviewWarningCodeToResource(source broadcasts.WarningCod
 		siteapiReviewWarningCode = site.ReviewWarningCodeProviderLimit
 	case broadcasts.WarningSendCap:
 		siteapiReviewWarningCode = site.ReviewWarningCodeSendCap
+	case broadcasts.WarningSplitTestVariants:
+		siteapiReviewWarningCode = site.ReviewWarningCodeSplitTestVariants
 	case broadcasts.WarningVolumeJump:
 		siteapiReviewWarningCode = site.ReviewWarningCodeVolumeJump
 	default:
@@ -7852,6 +7932,8 @@ func (c *ConverterImpl) ReviewWarningFiguresToResource(source broadcasts.Warning
 	siteapiReviewWarningFigures.FinishesAt = optTimestamp(source.FinishesAt)
 	siteapiReviewWarningFigures.SendingDomain = optNonEmpty(source.SendingDomain)
 	siteapiReviewWarningFigures.BusiestDay = optInt32(source.BusiestDay)
+	siteapiReviewWarningFigures.Variants = optInt32(source.Variants)
+	siteapiReviewWarningFigures.SmallAudience = optInt32(source.SmallAudience)
 	siteapiReviewWarningFigures.Connection = optReviewWarningConnection(c, source.Connection)
 	return siteapiReviewWarningFigures
 }
@@ -9006,6 +9088,10 @@ func (c *ConverterImpl) SmsBroadcastFiguresToResource(source broadcasts.DetailFi
 	for k := 0; k < len(source.Results); k++ {
 		siteapiSiteSMSBroadcastFigures.Results[k] = c.WorkspaceResultFigureToResource(source.Results[k])
 	}
+	siteapiSiteSMSBroadcastFigures.Variants = make([]site.BroadcastVariantFigures, len(source.Variants))
+	for l := 0; l < len(source.Variants); l++ {
+		siteapiSiteSMSBroadcastFigures.Variants[l] = c.BroadcastVariantFiguresToResource(source.Variants[l])
+	}
 	if source.Figures.SingleZone != nil {
 		siteapiSiteSMSBroadcastFigures.SingleZoneCount = count(*source.Figures.SingleZone)
 	}
@@ -9053,19 +9139,30 @@ func (c *ConverterImpl) SmsBroadcastToResource(source broadcasts.View) site.Site
 	siteapiSiteSMSBroadcastResource.Schedule = nilSchedule(source.Broadcast)
 	var pTimeTime *time.Time
 	if source.Broadcast != nil {
-		pTimeTime = source.Broadcast.SentAt
+		pTimeTime = source.Broadcast.TestEndsAt
 	}
-	siteapiSiteSMSBroadcastResource.SentAt = nilTimestamp(pTimeTime)
+	siteapiSiteSMSBroadcastResource.TestEndsAt = nilTimestamp(pTimeTime)
+	siteapiSiteSMSBroadcastResource.WinnerVariantID = winnerVariantID(source.Broadcast)
+	var pWinnerverdictVerdict *winnerverdict.Verdict
+	if source.Broadcast != nil {
+		pWinnerverdictVerdict = source.Broadcast.WinnerVerdict
+	}
+	siteapiSiteSMSBroadcastResource.WinnerVerdict = nilWinnerVerdict(c, pWinnerverdictVerdict)
 	var pTimeTime2 *time.Time
 	if source.Broadcast != nil {
-		pTimeTime2 = source.Broadcast.FailedAt
+		pTimeTime2 = source.Broadcast.SentAt
 	}
-	siteapiSiteSMSBroadcastResource.FailedAt = nilTimestamp(pTimeTime2)
+	siteapiSiteSMSBroadcastResource.SentAt = nilTimestamp(pTimeTime2)
 	var pTimeTime3 *time.Time
 	if source.Broadcast != nil {
-		pTimeTime3 = source.Broadcast.ArchivedAt
+		pTimeTime3 = source.Broadcast.FailedAt
 	}
-	siteapiSiteSMSBroadcastResource.ArchivedAt = nilTimestamp(pTimeTime3)
+	siteapiSiteSMSBroadcastResource.FailedAt = nilTimestamp(pTimeTime3)
+	var pTimeTime4 *time.Time
+	if source.Broadcast != nil {
+		pTimeTime4 = source.Broadcast.ArchivedAt
+	}
+	siteapiSiteSMSBroadcastResource.ArchivedAt = nilTimestamp(pTimeTime4)
 	var pInt643 *int64
 	if source.Broadcast != nil {
 		pInt643 = &source.Broadcast.Revision
@@ -9073,16 +9170,18 @@ func (c *ConverterImpl) SmsBroadcastToResource(source broadcasts.View) site.Site
 	if pInt643 != nil {
 		siteapiSiteSMSBroadcastResource.Revision = revision(*pInt643)
 	}
-	var pTimeTime4 *time.Time
-	if source.Broadcast != nil {
-		pTimeTime4 = &source.Broadcast.CreatedAt
-	}
-	siteapiSiteSMSBroadcastResource.CreatedAt = timestampOf(pTimeTime4)
 	var pTimeTime5 *time.Time
 	if source.Broadcast != nil {
-		pTimeTime5 = &source.Broadcast.UpdatedAt
+		pTimeTime5 = &source.Broadcast.CreatedAt
 	}
-	siteapiSiteSMSBroadcastResource.UpdatedAt = timestampOf(pTimeTime5)
+	siteapiSiteSMSBroadcastResource.CreatedAt = timestampOf(pTimeTime5)
+	var pTimeTime6 *time.Time
+	if source.Broadcast != nil {
+		pTimeTime6 = &source.Broadcast.UpdatedAt
+	}
+	siteapiSiteSMSBroadcastResource.UpdatedAt = timestampOf(pTimeTime6)
+	siteapiSiteSMSBroadcastResource.WinnerPickable = winnerPickable(source.Broadcast)
+	siteapiSiteSMSBroadcastResource.SplitTestDefaults = splitTestDefaults(c, source)
 	siteapiSiteSMSBroadcastResource.Progress = nilBroadcastProgress(c, source.Progress)
 	siteapiSiteSMSBroadcastResource.Stats = smsBroadcastStats(c, source)
 	var pString *string
@@ -9107,6 +9206,21 @@ func (c *ConverterImpl) SmsBroadcastToResource(source broadcasts.View) site.Site
 		pInt646 = source.Broadcast.IntegrationID
 	}
 	siteapiSiteSMSBroadcastResource.IntegrationID = nilEntityID(pInt646)
+	var pInt *int
+	if source.Broadcast != nil {
+		pInt = source.Broadcast.TestShare
+	}
+	siteapiSiteSMSBroadcastResource.TestShare = nilSplitTestShare(pInt)
+	var pWinnermetricMetric *winnermetric.Metric
+	if source.Broadcast != nil {
+		pWinnermetricMetric = source.Broadcast.WinnerMetric
+	}
+	siteapiSiteSMSBroadcastResource.WinnerMetric = nilWinnerMetric(c, pWinnermetricMetric)
+	var pInt2 *int
+	if source.Broadcast != nil {
+		pInt2 = source.Broadcast.TestDuration
+	}
+	siteapiSiteSMSBroadcastResource.TestDuration = nilSplitTestHours(pInt2)
 	var pPEntBroadcastVariantList *[]*ent.BroadcastVariant
 	if source.Broadcast != nil {
 		pPEntBroadcastVariantList = &source.Broadcast.Edges.Variants
@@ -9117,11 +9231,11 @@ func (c *ConverterImpl) SmsBroadcastToResource(source broadcasts.View) site.Site
 			siteapiSiteSMSBroadcastResource.Variants[i] = c.SmsBroadcastVariantToResource((*pPEntBroadcastVariantList)[i])
 		}
 	}
-	var pTimeTime6 *time.Time
+	var pTimeTime7 *time.Time
 	if source.Broadcast != nil {
-		pTimeTime6 = source.Broadcast.ContentHeldAt
+		pTimeTime7 = source.Broadcast.ContentHeldAt
 	}
-	siteapiSiteSMSBroadcastResource.ContentHeldAt = optTimestamp(pTimeTime6)
+	siteapiSiteSMSBroadcastResource.ContentHeldAt = optTimestamp(pTimeTime7)
 	return siteapiSiteSMSBroadcastResource
 }
 func (c *ConverterImpl) SmsBroadcastVariantToResource(source *ent.BroadcastVariant) site.SiteSMSBroadcastVariant {
@@ -9272,6 +9386,13 @@ func (c *ConverterImpl) SplitStepToResource(source automations.SplitView) (site.
 		siteapiSplitStep.Paths[i] = siteapiSplitPath
 	}
 	return siteapiSplitStep, nil
+}
+func (c *ConverterImpl) SplitTestSampleSizeToResource(source broadcasts.SampleSize) site.SplitTestSampleSize {
+	var siteapiSplitTestSampleSize site.SplitTestSampleSize
+	siteapiSplitTestSampleSize.PerVariant = count(source.PerVariant)
+	siteapiSplitTestSampleSize.Needed = optInt32(source.Needed)
+	siteapiSplitTestSampleSize.Lift = source.Lift
+	return siteapiSplitTestSampleSize
 }
 func (c *ConverterImpl) StandingOptOutToResource(source contactconsent.OptOut) site.StandingOptOut {
 	var siteapiStandingOptOut site.StandingOptOut
@@ -9693,6 +9814,10 @@ func (c *ConverterImpl) TelegramBroadcastFiguresToResource(source broadcasts.Det
 	for k := 0; k < len(source.Results); k++ {
 		siteapiSiteTelegramBroadcastFigures.Results[k] = c.WorkspaceResultFigureToResource(source.Results[k])
 	}
+	siteapiSiteTelegramBroadcastFigures.Variants = make([]site.BroadcastVariantFigures, len(source.Variants))
+	for l := 0; l < len(source.Variants); l++ {
+		siteapiSiteTelegramBroadcastFigures.Variants[l] = c.BroadcastVariantFiguresToResource(source.Variants[l])
+	}
 	return siteapiSiteTelegramBroadcastFigures
 }
 func (c *ConverterImpl) TelegramBroadcastToResource(source broadcasts.View) site.SiteTelegramBroadcastResource {
@@ -9725,19 +9850,30 @@ func (c *ConverterImpl) TelegramBroadcastToResource(source broadcasts.View) site
 	siteapiSiteTelegramBroadcastResource.Schedule = nilSchedule(source.Broadcast)
 	var pTimeTime *time.Time
 	if source.Broadcast != nil {
-		pTimeTime = source.Broadcast.SentAt
+		pTimeTime = source.Broadcast.TestEndsAt
 	}
-	siteapiSiteTelegramBroadcastResource.SentAt = nilTimestamp(pTimeTime)
+	siteapiSiteTelegramBroadcastResource.TestEndsAt = nilTimestamp(pTimeTime)
+	siteapiSiteTelegramBroadcastResource.WinnerVariantID = winnerVariantID(source.Broadcast)
+	var pWinnerverdictVerdict *winnerverdict.Verdict
+	if source.Broadcast != nil {
+		pWinnerverdictVerdict = source.Broadcast.WinnerVerdict
+	}
+	siteapiSiteTelegramBroadcastResource.WinnerVerdict = nilWinnerVerdict(c, pWinnerverdictVerdict)
 	var pTimeTime2 *time.Time
 	if source.Broadcast != nil {
-		pTimeTime2 = source.Broadcast.FailedAt
+		pTimeTime2 = source.Broadcast.SentAt
 	}
-	siteapiSiteTelegramBroadcastResource.FailedAt = nilTimestamp(pTimeTime2)
+	siteapiSiteTelegramBroadcastResource.SentAt = nilTimestamp(pTimeTime2)
 	var pTimeTime3 *time.Time
 	if source.Broadcast != nil {
-		pTimeTime3 = source.Broadcast.ArchivedAt
+		pTimeTime3 = source.Broadcast.FailedAt
 	}
-	siteapiSiteTelegramBroadcastResource.ArchivedAt = nilTimestamp(pTimeTime3)
+	siteapiSiteTelegramBroadcastResource.FailedAt = nilTimestamp(pTimeTime3)
+	var pTimeTime4 *time.Time
+	if source.Broadcast != nil {
+		pTimeTime4 = source.Broadcast.ArchivedAt
+	}
+	siteapiSiteTelegramBroadcastResource.ArchivedAt = nilTimestamp(pTimeTime4)
 	var pInt643 *int64
 	if source.Broadcast != nil {
 		pInt643 = &source.Broadcast.Revision
@@ -9745,16 +9881,18 @@ func (c *ConverterImpl) TelegramBroadcastToResource(source broadcasts.View) site
 	if pInt643 != nil {
 		siteapiSiteTelegramBroadcastResource.Revision = revision(*pInt643)
 	}
-	var pTimeTime4 *time.Time
-	if source.Broadcast != nil {
-		pTimeTime4 = &source.Broadcast.CreatedAt
-	}
-	siteapiSiteTelegramBroadcastResource.CreatedAt = timestampOf(pTimeTime4)
 	var pTimeTime5 *time.Time
 	if source.Broadcast != nil {
-		pTimeTime5 = &source.Broadcast.UpdatedAt
+		pTimeTime5 = &source.Broadcast.CreatedAt
 	}
-	siteapiSiteTelegramBroadcastResource.UpdatedAt = timestampOf(pTimeTime5)
+	siteapiSiteTelegramBroadcastResource.CreatedAt = timestampOf(pTimeTime5)
+	var pTimeTime6 *time.Time
+	if source.Broadcast != nil {
+		pTimeTime6 = &source.Broadcast.UpdatedAt
+	}
+	siteapiSiteTelegramBroadcastResource.UpdatedAt = timestampOf(pTimeTime6)
+	siteapiSiteTelegramBroadcastResource.WinnerPickable = winnerPickable(source.Broadcast)
+	siteapiSiteTelegramBroadcastResource.SplitTestDefaults = splitTestDefaults(c, source)
 	siteapiSiteTelegramBroadcastResource.Progress = nilBroadcastProgress(c, source.Progress)
 	siteapiSiteTelegramBroadcastResource.Stats = telegramBroadcastStats(c, source)
 	var pString *string
@@ -9779,6 +9917,21 @@ func (c *ConverterImpl) TelegramBroadcastToResource(source broadcasts.View) site
 		pInt646 = source.Broadcast.IntegrationID
 	}
 	siteapiSiteTelegramBroadcastResource.IntegrationID = nilEntityID(pInt646)
+	var pInt *int
+	if source.Broadcast != nil {
+		pInt = source.Broadcast.TestShare
+	}
+	siteapiSiteTelegramBroadcastResource.TestShare = nilSplitTestShare(pInt)
+	var pWinnermetricMetric *winnermetric.Metric
+	if source.Broadcast != nil {
+		pWinnermetricMetric = source.Broadcast.WinnerMetric
+	}
+	siteapiSiteTelegramBroadcastResource.WinnerMetric = nilWinnerMetric(c, pWinnermetricMetric)
+	var pInt2 *int
+	if source.Broadcast != nil {
+		pInt2 = source.Broadcast.TestDuration
+	}
+	siteapiSiteTelegramBroadcastResource.TestDuration = nilSplitTestHours(pInt2)
 	var pPEntBroadcastVariantList *[]*ent.BroadcastVariant
 	if source.Broadcast != nil {
 		pPEntBroadcastVariantList = &source.Broadcast.Edges.Variants
@@ -10738,6 +10891,10 @@ func (c *ConverterImpl) WhatsAppBroadcastFiguresToResource(source broadcasts.Det
 	for k := 0; k < len(source.Results); k++ {
 		siteapiSiteWhatsAppBroadcastFigures.Results[k] = c.WorkspaceResultFigureToResource(source.Results[k])
 	}
+	siteapiSiteWhatsAppBroadcastFigures.Variants = make([]site.BroadcastVariantFigures, len(source.Variants))
+	for l := 0; l < len(source.Variants); l++ {
+		siteapiSiteWhatsAppBroadcastFigures.Variants[l] = c.BroadcastVariantFiguresToResource(source.Variants[l])
+	}
 	if source.Figures.SingleZone != nil {
 		siteapiSiteWhatsAppBroadcastFigures.SingleZoneCount = count(*source.Figures.SingleZone)
 	}
@@ -10785,19 +10942,30 @@ func (c *ConverterImpl) WhatsAppBroadcastToResource(source broadcasts.View) site
 	siteapiSiteWhatsAppBroadcastResource.Schedule = nilSchedule(source.Broadcast)
 	var pTimeTime *time.Time
 	if source.Broadcast != nil {
-		pTimeTime = source.Broadcast.SentAt
+		pTimeTime = source.Broadcast.TestEndsAt
 	}
-	siteapiSiteWhatsAppBroadcastResource.SentAt = nilTimestamp(pTimeTime)
+	siteapiSiteWhatsAppBroadcastResource.TestEndsAt = nilTimestamp(pTimeTime)
+	siteapiSiteWhatsAppBroadcastResource.WinnerVariantID = winnerVariantID(source.Broadcast)
+	var pWinnerverdictVerdict *winnerverdict.Verdict
+	if source.Broadcast != nil {
+		pWinnerverdictVerdict = source.Broadcast.WinnerVerdict
+	}
+	siteapiSiteWhatsAppBroadcastResource.WinnerVerdict = nilWinnerVerdict(c, pWinnerverdictVerdict)
 	var pTimeTime2 *time.Time
 	if source.Broadcast != nil {
-		pTimeTime2 = source.Broadcast.FailedAt
+		pTimeTime2 = source.Broadcast.SentAt
 	}
-	siteapiSiteWhatsAppBroadcastResource.FailedAt = nilTimestamp(pTimeTime2)
+	siteapiSiteWhatsAppBroadcastResource.SentAt = nilTimestamp(pTimeTime2)
 	var pTimeTime3 *time.Time
 	if source.Broadcast != nil {
-		pTimeTime3 = source.Broadcast.ArchivedAt
+		pTimeTime3 = source.Broadcast.FailedAt
 	}
-	siteapiSiteWhatsAppBroadcastResource.ArchivedAt = nilTimestamp(pTimeTime3)
+	siteapiSiteWhatsAppBroadcastResource.FailedAt = nilTimestamp(pTimeTime3)
+	var pTimeTime4 *time.Time
+	if source.Broadcast != nil {
+		pTimeTime4 = source.Broadcast.ArchivedAt
+	}
+	siteapiSiteWhatsAppBroadcastResource.ArchivedAt = nilTimestamp(pTimeTime4)
 	var pInt643 *int64
 	if source.Broadcast != nil {
 		pInt643 = &source.Broadcast.Revision
@@ -10805,16 +10973,18 @@ func (c *ConverterImpl) WhatsAppBroadcastToResource(source broadcasts.View) site
 	if pInt643 != nil {
 		siteapiSiteWhatsAppBroadcastResource.Revision = revision(*pInt643)
 	}
-	var pTimeTime4 *time.Time
-	if source.Broadcast != nil {
-		pTimeTime4 = &source.Broadcast.CreatedAt
-	}
-	siteapiSiteWhatsAppBroadcastResource.CreatedAt = timestampOf(pTimeTime4)
 	var pTimeTime5 *time.Time
 	if source.Broadcast != nil {
-		pTimeTime5 = &source.Broadcast.UpdatedAt
+		pTimeTime5 = &source.Broadcast.CreatedAt
 	}
-	siteapiSiteWhatsAppBroadcastResource.UpdatedAt = timestampOf(pTimeTime5)
+	siteapiSiteWhatsAppBroadcastResource.CreatedAt = timestampOf(pTimeTime5)
+	var pTimeTime6 *time.Time
+	if source.Broadcast != nil {
+		pTimeTime6 = &source.Broadcast.UpdatedAt
+	}
+	siteapiSiteWhatsAppBroadcastResource.UpdatedAt = timestampOf(pTimeTime6)
+	siteapiSiteWhatsAppBroadcastResource.WinnerPickable = winnerPickable(source.Broadcast)
+	siteapiSiteWhatsAppBroadcastResource.SplitTestDefaults = splitTestDefaults(c, source)
 	siteapiSiteWhatsAppBroadcastResource.Progress = nilBroadcastProgress(c, source.Progress)
 	siteapiSiteWhatsAppBroadcastResource.Stats = whatsAppBroadcastStats(c, source)
 	var pString *string
@@ -10839,6 +11009,21 @@ func (c *ConverterImpl) WhatsAppBroadcastToResource(source broadcasts.View) site
 		pInt646 = source.Broadcast.IntegrationID
 	}
 	siteapiSiteWhatsAppBroadcastResource.IntegrationID = nilEntityID(pInt646)
+	var pInt *int
+	if source.Broadcast != nil {
+		pInt = source.Broadcast.TestShare
+	}
+	siteapiSiteWhatsAppBroadcastResource.TestShare = nilSplitTestShare(pInt)
+	var pWinnermetricMetric *winnermetric.Metric
+	if source.Broadcast != nil {
+		pWinnermetricMetric = source.Broadcast.WinnerMetric
+	}
+	siteapiSiteWhatsAppBroadcastResource.WinnerMetric = nilWinnerMetric(c, pWinnermetricMetric)
+	var pInt2 *int
+	if source.Broadcast != nil {
+		pInt2 = source.Broadcast.TestDuration
+	}
+	siteapiSiteWhatsAppBroadcastResource.TestDuration = nilSplitTestHours(pInt2)
 	var pPEntBroadcastVariantList *[]*ent.BroadcastVariant
 	if source.Broadcast != nil {
 		pPEntBroadcastVariantList = &source.Broadcast.Edges.Variants
@@ -10963,6 +11148,32 @@ func (c *ConverterImpl) WhatsAppUserKeyToExport(source *ent.WhatsAppUserKey) sit
 		siteapiContactExportWhatsappUserID.CreatedAt = timestamp((*source).CreatedAt)
 	}
 	return siteapiContactExportWhatsappUserID
+}
+func (c *ConverterImpl) WinnerMetricToResource(source winnermetric.Metric) site.WinnerMetric {
+	var siteapiWinnerMetric site.WinnerMetric
+	switch source {
+	case winnermetric.ClickRate:
+		siteapiWinnerMetric = site.WinnerMetricClickRate
+	case winnermetric.RevenuePerRecipient:
+		siteapiWinnerMetric = site.WinnerMetricRevenuePerRecipient
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiWinnerMetric
+}
+func (c *ConverterImpl) WinnerVerdictToResource(source winnerverdict.Verdict) site.WinnerVerdict {
+	var siteapiWinnerVerdict site.WinnerVerdict
+	switch source {
+	case winnerverdict.NoSignificantWinner:
+		siteapiWinnerVerdict = site.WinnerVerdictNoSignificantWinner
+	case winnerverdict.PickedByHand:
+		siteapiWinnerVerdict = site.WinnerVerdictPickedByHand
+	case winnerverdict.Significant:
+		siteapiWinnerVerdict = site.WinnerVerdictSignificant
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiWinnerVerdict
 }
 func (c *ConverterImpl) WorkspaceResultCreated(source *ent.WorkspaceResult) site.SiteCreatedWorkspaceResult {
 	var siteapiSiteCreatedWorkspaceResult site.SiteCreatedWorkspaceResult

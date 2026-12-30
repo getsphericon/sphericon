@@ -1334,6 +1334,9 @@ const (
 	RoleOf_BroadcastRecipientClient_QueryContact          = RoleRead
 	RoleOf_BroadcastRecipient_QueryContact                = RoleRead
 	RoleOf_BroadcastRecipientQuery_QueryContact           = RoleRead
+	RoleOf_BroadcastRecipientClient_QueryVariant          = RoleRead
+	RoleOf_BroadcastRecipient_QueryVariant                = RoleRead
+	RoleOf_BroadcastRecipientQuery_QueryVariant           = RoleRead
 	RoleOf_BroadcastRecipient_Update                      = RoleStart
 	RoleOf_BroadcastRecipientCreate_OnConflict            = RoleStart
 	RoleOf_BroadcastRecipientCreate_OnConflictColumns     = RoleStart
@@ -1375,25 +1378,28 @@ const (
 
 // The reads and the writes ent's methods for BroadcastVariant start.
 const (
-	RoleOf_BroadcastVariantClient_Create         = RoleStart
-	RoleOf_BroadcastVariantClient_CreateBulk     = RoleStart
-	RoleOf_BroadcastVariantClient_MapCreateBulk  = RoleStart
-	RoleOf_BroadcastVariantClient_Update         = RoleStart
-	RoleOf_BroadcastVariantClient_UpdateOne      = RoleStart
-	RoleOf_BroadcastVariantClient_Delete         = RoleStart
-	RoleOf_BroadcastVariantClient_Query          = RoleRead
-	RoleOf_BroadcastVariantClient_UpdateOneID    = RoleStart
-	RoleOf_BroadcastVariantClient_DeleteOne      = RoleStart
-	RoleOf_BroadcastVariantClient_DeleteOneID    = RoleStart
-	RoleOf_BroadcastVariantClient_Get            = RoleRead
-	RoleOf_BroadcastVariantClient_GetX           = RoleRead
-	RoleOf_BroadcastVariantClient_QueryWorkspace = RoleRead
-	RoleOf_BroadcastVariant_QueryWorkspace       = RoleRead
-	RoleOf_BroadcastVariantQuery_QueryWorkspace  = RoleRead
-	RoleOf_BroadcastVariantClient_QueryBroadcast = RoleRead
-	RoleOf_BroadcastVariant_QueryBroadcast       = RoleRead
-	RoleOf_BroadcastVariantQuery_QueryBroadcast  = RoleRead
-	RoleOf_BroadcastVariant_Update               = RoleStart
+	RoleOf_BroadcastVariantClient_Create          = RoleStart
+	RoleOf_BroadcastVariantClient_CreateBulk      = RoleStart
+	RoleOf_BroadcastVariantClient_MapCreateBulk   = RoleStart
+	RoleOf_BroadcastVariantClient_Update          = RoleStart
+	RoleOf_BroadcastVariantClient_UpdateOne       = RoleStart
+	RoleOf_BroadcastVariantClient_Delete          = RoleStart
+	RoleOf_BroadcastVariantClient_Query           = RoleRead
+	RoleOf_BroadcastVariantClient_UpdateOneID     = RoleStart
+	RoleOf_BroadcastVariantClient_DeleteOne       = RoleStart
+	RoleOf_BroadcastVariantClient_DeleteOneID     = RoleStart
+	RoleOf_BroadcastVariantClient_Get             = RoleRead
+	RoleOf_BroadcastVariantClient_GetX            = RoleRead
+	RoleOf_BroadcastVariantClient_QueryWorkspace  = RoleRead
+	RoleOf_BroadcastVariant_QueryWorkspace        = RoleRead
+	RoleOf_BroadcastVariantQuery_QueryWorkspace   = RoleRead
+	RoleOf_BroadcastVariantClient_QueryRecipients = RoleRead
+	RoleOf_BroadcastVariant_QueryRecipients       = RoleRead
+	RoleOf_BroadcastVariantQuery_QueryRecipients  = RoleRead
+	RoleOf_BroadcastVariantClient_QueryBroadcast  = RoleRead
+	RoleOf_BroadcastVariant_QueryBroadcast        = RoleRead
+	RoleOf_BroadcastVariantQuery_QueryBroadcast   = RoleRead
+	RoleOf_BroadcastVariant_Update                = RoleStart
 )
 
 // The types ent generates for BusinessEventDelivery.

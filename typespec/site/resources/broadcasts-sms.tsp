@@ -48,9 +48,9 @@ model SiteSmsBroadcastResource {
 model SiteCreateSmsBroadcastInput {
   ...SiteCreateBroadcastFields;
 
-  /** What the broadcast says, one Variant for now; omitted is an empty text with link tracking on */
+  /** What the broadcast says, one Variant, or up to 8 for a Split test (ADR 0152); omitted is an empty text with link tracking on */
   @minItems(1)
-  @maxItems(1)
+  @maxItems(8)
   variants?: SmsBroadcastVariantInput[];
 }
 

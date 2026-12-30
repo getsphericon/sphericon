@@ -3758,6 +3758,40 @@ export const BroadcastSendState = zod.enum(['draft', 'scheduled', 'sending', 'se
 export type BroadcastSendState = zod.input<typeof BroadcastSendState>;
 export type BroadcastSendStateOutput = zod.output<typeof BroadcastSendState>;
 
+export const OpenRate = zod.object({
+  "value": zod.number(),
+  "confidence": FigureConfidence
+}).describe('An open rate and the confidence in its signal');
+
+export type OpenRate = zod.input<typeof OpenRate>;
+export type OpenRateOutput = zod.output<typeof OpenRate>;
+
+export const BroadcastVariantFigures = zod.object({
+  "variantId": EntityId.describe('The Variant the figures are of'),
+  "recipientsTotal": zod.int().describe('Number of recipients the broadcast targets'),
+  "sentCount": zod.int().describe('Messages successfully handed to the provider'),
+  "skippedCount": zod.int().describe('Recipients skipped at send time: no destination any more, or an opt-out that landed after planning'),
+  "skippedByReason": zod.array(SkippedReasonCount).describe('The skipped recipients by Skipped reason (ADR 0178): every reason of the closed list in its order, one none was skipped for at zero; they add up to `skippedCount`'),
+  "waitingByCause": zod.array(DeferralCauseCount).describe('The pending recipients whose send waits now, by the cause of its latest Deferral (ADR 0178): every cause of the closed list in its order, one none waits for at zero; all zero once the broadcast is no longer sending'),
+  "failedCount": zod.int().describe('Messages that failed to send'),
+  "unconfirmedCount": zod.int().describe('Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone out, and are never sent again. Not in `sentCount`'),
+  "pendingCount": zod.int().describe('Recipients whose send has not ended yet; none on a cancelled broadcast but a message already handed over'),
+  "cancelledCount": zod.int().describe('Recipients a Cancel left unsent: no message was created for them (ADR 0150). Zero unless the broadcast is cancelled.'),
+  "clickedCount": zod.int().describe('Tracked messages that were clicked'),
+  "untrackedCount": zod.int().describe('Messages sent that are not tracked: sent untracked, or whose tracking was withdrawn since (ADR 0120). They count in no click figure, and the tracked messages are the sent count less these.'),
+  "unsubscribedCount": zod.int().describe('Recipients that unsubscribed via this broadcast'),
+  "clickRate": zod.number().describe('Unique clicks ÷ tracked messages sent (0–1)'),
+  "unsubscribeRate": zod.number().describe('Unsubscribes ÷ messages sent (0–1)'),
+  "failureRate": zod.number().describe('Send failures ÷ recipients targeted (0–1)'),
+  "openedCount": zod.union([OpenCount,zod.null()]).describe('Tracked messages that were opened; null on a Channel that cannot tell'),
+  "openRate": zod.union([OpenRate,zod.null()]).describe('Unique opens over tracked messages sent (0-1); null on a Channel that reports no opens'),
+  "revenue": MessageRevenue.describe('Orders credited to the broadcast by a click on this Variant, and their net revenue (ADR 0064)'),
+  "revenuePerRecipient": RevenuePerRecipient.describe('The Variant\'s attributed revenue over its tracked messages (ADR 0191)')
+}).describe('What one Variant of a Split test did (ADR 0152), counted as the broadcast\'s own figures are.\nRecipients of the rest that wait for a Winner belong to no Variant yet.');
+
+export type BroadcastVariantFigures = zod.input<typeof BroadcastVariantFigures>;
+export type BroadcastVariantFiguresOutput = zod.output<typeof BroadcastVariantFigures>;
+
 export const BusinessEventDeliveryOutcome = zod.enum(['ignored', 'pending', 'applied', 'conflict', 'invalid', 'failed', 'discarded']).describe('Outcome of one verified Business event delivery.');
 
 export type BusinessEventDeliveryOutcome = zod.input<typeof BusinessEventDeliveryOutcome>;
@@ -6921,14 +6955,6 @@ export const OnsiteFormSubmittedHistoryEvent = zod.object({
 export type OnsiteFormSubmittedHistoryEvent = zod.input<typeof OnsiteFormSubmittedHistoryEvent>;
 export type OnsiteFormSubmittedHistoryEventOutput = zod.output<typeof OnsiteFormSubmittedHistoryEvent>;
 
-export const OpenRate = zod.object({
-  "value": zod.number(),
-  "confidence": FigureConfidence
-}).describe('An open rate and the confidence in its signal');
-
-export type OpenRate = zod.input<typeof OpenRate>;
-export type OpenRateOutput = zod.output<typeof OpenRate>;
-
 export const OperationalWebhookSelection = zod.object({
   "kind": zod.enum(['operational']),
   "action": WebhookOperationalAction
@@ -7078,6 +7104,13 @@ export const PersonalTokenLifetimeDays = zod.int().min(PersonalTokenLifetimeDays
 
 export type PersonalTokenLifetimeDays = zod.input<typeof PersonalTokenLifetimeDays>;
 export type PersonalTokenLifetimeDaysOutput = zod.output<typeof PersonalTokenLifetimeDays>;
+
+export const PickBroadcastWinnerInput = zod.object({
+  "variantId": EntityId.describe('The id of one of the broadcast\'s Variants')
+}).describe('The Variant picked as the Winner of a Split test');
+
+export type PickBroadcastWinnerInput = zod.input<typeof PickBroadcastWinnerInput>;
+export type PickBroadcastWinnerInputOutput = zod.output<typeof PickBroadcastWinnerInput>;
 
 export const PostalAddress = zod.object({
   "country": zod.string().describe('ISO 3166-1 alpha-2 country code'),
@@ -7327,7 +7360,7 @@ export const RetentionDays = zod.int().min(RetentionDaysMin).max(RetentionDaysMa
 export type RetentionDays = zod.input<typeof RetentionDays>;
 export type RetentionDaysOutput = zod.output<typeof RetentionDays>;
 
-export const ReviewWarningCode = zod.enum(['content', 'send_cap', 'provider_limit', 'volume_jump']).describe('What a review warns of (ADR 0272)');
+export const ReviewWarningCode = zod.enum(['content', 'send_cap', 'provider_limit', 'volume_jump', 'split_test_variants']).describe('What a review warns of (ADR 0272)');
 
 export type ReviewWarningCode = zod.input<typeof ReviewWarningCode>;
 export type ReviewWarningCodeOutput = zod.output<typeof ReviewWarningCode>;
@@ -7341,11 +7374,13 @@ export type ReviewWarningConnection = zod.input<typeof ReviewWarningConnection>;
 export type ReviewWarningConnectionOutput = zod.output<typeof ReviewWarningConnection>;
 
 export const ReviewWarningFigures = zod.object({
-  "recipients": zod.int().exactOptional().describe('The recipients the broadcast would take now (`send_cap`, `provider_limit`, `volume_jump`)'),
+  "recipients": zod.int().exactOptional().describe('The recipients the broadcast would take now (`send_cap`, `provider_limit`, `volume_jump`, `split_test_variants`)'),
   "perDay": zod.int().exactOptional().describe('The messages per 24 hours the send cap or the Provider limit lets broadcasts send (`send_cap`, `provider_limit`)'),
   "finishesAt": Timestamp.exactOptional().describe('About when the broadcast would have gone out in full (`send_cap`, `provider_limit`)'),
   "sendingDomain": zod.string().exactOptional().describe('The sending domain the broadcast goes out from (`volume_jump`)'),
   "busiestDay": zod.int().exactOptional().describe('The most messages the sending domain sent in one day over the last 90 days, in the workspace\'s time zone, test sends left out; zero without history (`volume_jump`)'),
+  "variants": zod.int().exactOptional().describe('How many Variants the broadcast has (`split_test_variants`)'),
+  "smallAudience": zod.int().exactOptional().describe('The recipients under which so many Variants are warned of (`split_test_variants`)'),
   "connection": ReviewWarningConnection.exactOptional().describe('The Connection whose Provider limit it is (`provider_limit`)')
 }).describe('The figures behind a warning; each is present for the warnings it is about');
 
@@ -8738,17 +8773,47 @@ export const SiteBindingResource = zod.object({
 export type SiteBindingResource = zod.input<typeof SiteBindingResource>;
 export type SiteBindingResourceOutput = zod.output<typeof SiteBindingResource>;
 
+export const SplitTestShareMin = 10;
+export const SplitTestShareMax = 100;
+
+
+
+export const SplitTestShare = zod.int().min(SplitTestShareMin).max(SplitTestShareMax).describe('The percent of a Split test\'s audience that receives the test share (ADR 0152)');
+
+export type SplitTestShare = zod.input<typeof SplitTestShare>;
+export type SplitTestShareOutput = zod.output<typeof SplitTestShare>;
+
+export const WinnerMetric = zod.enum(['click_rate', 'revenue_per_recipient']).describe('The figure a Split test\'s Winner is picked by (ADR 0152)');
+
+export type WinnerMetric = zod.input<typeof WinnerMetric>;
+export type WinnerMetricOutput = zod.output<typeof WinnerMetric>;
+
+export const SplitTestHoursMin = 1;
+export const SplitTestHoursMax = 72;
+
+
+
+export const SplitTestHours = zod.int().min(SplitTestHoursMin).max(SplitTestHoursMax).describe('How many hours a Split test\'s window stays open after the last message of the test share went out (ADR 0152)');
+
+export type SplitTestHours = zod.input<typeof SplitTestHours>;
+export type SplitTestHoursOutput = zod.output<typeof SplitTestHours>;
+
 export const SiteBroadcastFields = zod.object({
   "name": Name.describe('Internal broadcast name'),
   "segmentId": zod.union([EntityId,zod.null()]).describe('The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the\nsegment\'s latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not.'),
   "topicId": zod.union([EntityId,zod.null()]).describe('The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept.'),
-  "integrationId": zod.union([EntityId,zod.null()]).describe('Sending integration, of the broadcast\'s Channel; null means the Channel\'s default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.')
+  "integrationId": zod.union([EntityId,zod.null()]).describe('Sending integration, of the broadcast\'s Channel; null means the Channel\'s default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.'),
+  "testShare": zod.union([SplitTestShare,zod.null()]).describe('The percent of the audience that receives a Split test\'s test share, 10 to 100. Read while the broadcast has more than one Variant, where null takes `splitTestDefaults`'),
+  "winnerMetric": zod.union([WinnerMetric,zod.null()]).describe('What a Split test\'s Winner is picked by. Null takes `splitTestDefaults` on a Split test'),
+  "testDuration": zod.union([SplitTestHours,zod.null()]).describe('How many hours the test window stays open, 1 to 72. Null takes the one of the Winner metric in `splitTestDefaults`')
 }).describe('The fields every Channel\'s editor writes beside its content: read with the broadcast as they are, and written whole by an update (ADR 0203, ADR 0210)');
 
 export type SiteBroadcastFields = zod.input<typeof SiteBroadcastFields>;
 export type SiteBroadcastFieldsOutput = zod.output<typeof SiteBroadcastFields>;
 
 export const siteBroadcastFiguresResultsMax = 20;
+
+export const siteBroadcastFiguresVariantsMax = 8;
 
 
 
@@ -8773,11 +8838,17 @@ export const SiteBroadcastFigures = zod.object({
   "firstDueAt": zod.union([Timestamp,zod.null()]).describe('When the first recipient is due, the first due moment of the broadcast; null unless a local-time broadcast has been frozen'),
   "lastDueAt": zod.union([Timestamp,zod.null()]).describe('When the last recipient is due; null unless a local-time broadcast has been frozen'),
   "notYetDueCount": zod.int().describe('The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule'),
-  "results": zod.array(WorkspaceResultNamedFigure).max(siteBroadcastFiguresResultsMax).describe('Each Result after a click (ADR 0404)')
+  "results": zod.array(WorkspaceResultNamedFigure).max(siteBroadcastFiguresResultsMax).describe('Each Result after a click (ADR 0404)'),
+  "variants": zod.array(BroadcastVariantFigures).max(siteBroadcastFiguresVariantsMax).describe('The figures of each Variant of a Split test, in the Variants\' order; empty for a broadcast that is no Split test')
 }).describe('The figures every Channel\'s broadcast reports on its own read, and what it earned: each Channel\'s figures spread them and add its own (ADR 0210)');
 
 export type SiteBroadcastFigures = zod.input<typeof SiteBroadcastFigures>;
 export type SiteBroadcastFiguresOutput = zod.output<typeof SiteBroadcastFigures>;
+
+export const WinnerVerdict = zod.enum(['picked_by_hand', 'significant', 'no_significant_winner']).describe('How the Winner was picked');
+
+export type WinnerVerdict = zod.input<typeof WinnerVerdict>;
+export type WinnerVerdictOutput = zod.output<typeof WinnerVerdict>;
 
 export const SiteBroadcastLifecycle = zod.object({
   "sendState": BroadcastSendState.describe('Where the broadcast is in its sending'),
@@ -8785,6 +8856,9 @@ export const SiteBroadcastLifecycle = zod.object({
   "holdReason": zod.union([HoldReason,zod.null()]).describe('Why sending is currently held, when it is'),
   "templateHold": zod.union([TemplateHoldStanding,zod.null()]).describe('What a broadcast held `template_unavailable` waits for; null for any other broadcast'),
   "schedule": zod.union([BroadcastSchedule,zod.null()]).describe('When the broadcast is scheduled to send, or null while it is not scheduled'),
+  "testEndsAt": zod.union([Timestamp,zod.null()]).describe('When the Split test\'s window ends: the test duration after the last message of the test share went out. Null until it did, and for a broadcast that is no Split test'),
+  "winnerVariantId": zod.union([EntityId,zod.null()]).describe('The Variant picked as the Winner of the Split test; null while none is'),
+  "winnerVerdict": zod.union([WinnerVerdict,zod.null()]).describe('How it was picked, read once; null while no Winner is'),
   "sentAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast finished sending'),
   "failedAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast failed'),
   "archivedAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived.'),
@@ -8848,6 +8922,15 @@ export const SiteBroadcastRevenue = zod.object({
 export type SiteBroadcastRevenue = zod.input<typeof SiteBroadcastRevenue>;
 export type SiteBroadcastRevenueOutput = zod.output<typeof SiteBroadcastRevenue>;
 
+export const SplitTestSampleSize = zod.object({
+  "perVariant": zod.int().describe('Test recipients per Variant'),
+  "needed": zod.int().exactOptional().describe('Messages per Variant needed to see `lift` on the recent click rate (two-sided alpha 0.05, power 0.8); absent without recent clicks'),
+  "lift": zod.number().describe('The relative lift `needed` is for (0–1)')
+}).describe('A Split test\'s group size against the size needed');
+
+export type SplitTestSampleSize = zod.input<typeof SplitTestSampleSize>;
+export type SplitTestSampleSizeOutput = zod.output<typeof SplitTestSampleSize>;
+
 export const SiteErrorCode = zod.enum(['invalid_reference', 'second_factor_required', 'email_verification_required', 'migrations_pending', 'postal_address_required', 'consent_statement_required', 'local_time_passed', 'unverified_from', 'workspace_suspended_in_organization', 'organization_token_required', 'api_token_required']).describe('A distinction a console workflow needs in addition to the HTTP status and message.');
 
 export type SiteErrorCode = zod.input<typeof SiteErrorCode>;
@@ -8869,8 +8952,10 @@ export const SiteBroadcastReview = zod.object({
   "segmentVersion": VersionNumber.exactOptional().describe('The version of the segment `recipients` was counted on, the one Schedule would pin (ADR 0316): absent while no segment is chosen'),
   "hosts": zod.array(ReviewHost).describe('Every host the broadcast\'s links and images reach, each once and by name, then the links whose host is decided per recipient'),
   "recipients": zod.int().exactOptional().describe('The recipients the broadcast would take now, the count Schedule answers (ADR 0149): absent while no audience is chosen or the audience cannot be counted'),
+  "testRecipients": zod.int().exactOptional().describe('Of `recipients`, how many the test share of a Split test would take; absent for a broadcast that is no Split test'),
+  "sampleSize": SplitTestSampleSize.exactOptional().describe('The size of a Split test\'s groups; absent for a broadcast that is no Split test or has no countable audience'),
   "refusals": zod.array(SiteReviewRefusal).describe('Every reason Schedule and Send would refuse the broadcast now, using form field names; empty for a broadcast that is ready'),
-  "warnings": zod.array(ReviewWarning).describe('Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the content checks of an email, the send cap or the Provider limit, a jump in the sending domain\'s volume. Empty for a broadcast with none, and always for a channel other than email beyond the send cap and the Provider limit')
+  "warnings": zod.array(ReviewWarning).describe('Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the content checks of an email, the send cap or the Provider limit, a jump in the sending domain\'s volume. Empty for a broadcast with none, and always for a channel other than email beyond the send cap, the Provider limit and the Variants of a Split test')
 }).describe('The Broadcast review with form-ready reasons Schedule and Send would refuse it.');
 
 export type SiteBroadcastReview = zod.input<typeof SiteBroadcastReview>;
@@ -8889,6 +8974,23 @@ export const SiteBroadcastScheduleInput = zod.discriminatedUnion('kind', [SiteMo
 export type SiteBroadcastScheduleInput = zod.input<typeof SiteBroadcastScheduleInput>;
 export type SiteBroadcastScheduleInputOutput = zod.output<typeof SiteBroadcastScheduleInput>;
 
+export const SiteSplitTestDefaultDurations = zod.object({
+  "onClickRate": SplitTestHours.describe('Picked by `click_rate`'),
+  "onRevenue": SplitTestHours.describe('Picked by `revenue_per_recipient`')
+}).describe('How many hours a Split test lasts by default, by its Winner metric');
+
+export type SiteSplitTestDefaultDurations = zod.input<typeof SiteSplitTestDefaultDurations>;
+export type SiteSplitTestDefaultDurationsOutput = zod.output<typeof SiteSplitTestDefaultDurations>;
+
+export const SiteSplitTestDefaults = zod.object({
+  "testShare": SplitTestShare,
+  "winnerMetric": WinnerMetric,
+  "testDuration": SiteSplitTestDefaultDurations
+}).describe('What a Split test takes for each setting left empty (ADR 0152), for an editor to show');
+
+export type SiteSplitTestDefaults = zod.input<typeof SiteSplitTestDefaults>;
+export type SiteSplitTestDefaultsOutput = zod.output<typeof SiteSplitTestDefaults>;
+
 export const SiteBroadcastState = zod.object({
   "id": EntityId.describe('Unique identifier'),
   "sendState": BroadcastSendState.describe('Where the broadcast is in its sending'),
@@ -8896,12 +8998,17 @@ export const SiteBroadcastState = zod.object({
   "holdReason": zod.union([HoldReason,zod.null()]).describe('Why sending is currently held, when it is'),
   "templateHold": zod.union([TemplateHoldStanding,zod.null()]).describe('What a broadcast held `template_unavailable` waits for; null for any other broadcast'),
   "schedule": zod.union([BroadcastSchedule,zod.null()]).describe('When the broadcast is scheduled to send, or null while it is not scheduled'),
+  "testEndsAt": zod.union([Timestamp,zod.null()]).describe('When the Split test\'s window ends: the test duration after the last message of the test share went out. Null until it did, and for a broadcast that is no Split test'),
+  "winnerVariantId": zod.union([EntityId,zod.null()]).describe('The Variant picked as the Winner of the Split test; null while none is'),
+  "winnerVerdict": zod.union([WinnerVerdict,zod.null()]).describe('How it was picked, read once; null while no Winner is'),
   "sentAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast finished sending'),
   "failedAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast failed'),
   "archivedAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived.'),
   "revision": Revision.describe('The revision of the state this answer shows (ADR 0119): Send now and Schedule name it; an update may carry it, and it is ignored (ADR 0205)'),
   "createdAt": Timestamp.describe('Creation timestamp'),
   "updatedAt": Timestamp.describe('Last update timestamp'),
+  "winnerPickable": zod.boolean().describe('Whether a person can pick the Winner of its Split test now: until one is picked, while it is sending or, with no rest left to wait, sent'),
+  "splitTestDefaults": SiteSplitTestDefaults.describe('What its Split test takes for a setting left empty'),
   "progress": zod.union([SiteBroadcastProgress,zod.null()]).describe('Progress and ETA while the broadcast is sending; null otherwise')
 }).describe('What every Channel\'s broadcast shows beside the fields its editor writes and its figures: its lifecycle and its progress (ADR 0210)');
 
@@ -8919,6 +9026,9 @@ export const SiteBroadcastSummary = zod.object({
   "holdReason": zod.union([HoldReason,zod.null()]).describe('Why sending is currently held, when it is'),
   "templateHold": zod.union([TemplateHoldStanding,zod.null()]).describe('What a broadcast held `template_unavailable` waits for; null for any other broadcast'),
   "schedule": zod.union([BroadcastSchedule,zod.null()]).describe('When the broadcast is scheduled to send, or null while it is not scheduled'),
+  "testEndsAt": zod.union([Timestamp,zod.null()]).describe('When the Split test\'s window ends: the test duration after the last message of the test share went out. Null until it did, and for a broadcast that is no Split test'),
+  "winnerVariantId": zod.union([EntityId,zod.null()]).describe('The Variant picked as the Winner of the Split test; null while none is'),
+  "winnerVerdict": zod.union([WinnerVerdict,zod.null()]).describe('How it was picked, read once; null while no Winner is'),
   "sentAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast finished sending'),
   "failedAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast failed'),
   "archivedAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived.'),
@@ -8926,6 +9036,7 @@ export const SiteBroadcastSummary = zod.object({
   "createdAt": Timestamp.describe('Creation timestamp'),
   "updatedAt": Timestamp.describe('Last update timestamp'),
   "recipients": zod.int().exactOptional().describe('The recipients the broadcast would take at the moment it was scheduled: its audience\'s contacts with a destination on its Channel that is neither suppressed nor unsubscribed (ADR 0149). Answered by Schedule only. It is the count at Schedule, not a promise: recipients are resolved at send time from the pinned segment version (ADR 0316).'),
+  "testRecipients": zod.int().exactOptional().describe('Of `recipients`, how many the test share of a Split test would take; absent for a broadcast that is no Split test'),
   "unsent": zod.int().exactOptional().describe('The recipients Cancel left unsent: those with no message when it landed (ADR 0150). A message already handed to the provider goes out and is not counted. Answered by Cancel only.'),
   "stats": BroadcastFigures.describe('The delivery figures every Channel reports; its Channel\'s own read adds the rest')
 }).describe('A broadcast of any Channel, as the list, its shared read and every operation every Channel shares\nanswer it (ADR 0210): its Channel, its lifecycle and the figures every Channel reports, without\nits content, which its Channel\'s own read (`/broadcasts/<channel>/{broadcastId}`) answers.');
@@ -9534,7 +9645,10 @@ export const SiteCreateBroadcastFields = zod.object({
   "name": Name.describe('Internal broadcast name'),
   "segmentId": EntityId.exactOptional().describe('The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400.'),
   "topicId": zod.union([EntityId,zod.null()]).exactOptional().describe('The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast\'s email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400.'),
-  "integrationId": zod.union([EntityId,zod.null()]).exactOptional().describe('Sending integration, of the broadcast\'s Channel; null or omitted means the Channel\'s default. An archived integration, or one of another Channel, is refused with 400.')
+  "integrationId": zod.union([EntityId,zod.null()]).exactOptional().describe('Sending integration, of the broadcast\'s Channel; null or omitted means the Channel\'s default. An archived integration, or one of another Channel, is refused with 400.'),
+  "testShare": zod.union([SplitTestShare,zod.null()]).exactOptional().describe('The percent of the audience that receives a Split test\'s test share, 10 to 100. Read while the broadcast has more than one Variant, where omitted or null takes the default (`splitTestDefaults` of a broadcast)'),
+  "winnerMetric": zod.union([WinnerMetric,zod.null()]).exactOptional().describe('What a Split test\'s Winner is picked by. Omitted or null takes the default on a Split test'),
+  "testDuration": zod.union([SplitTestHours,zod.null()]).exactOptional().describe('How many hours the test window stays open, 1 to 72. Omitted or null takes the default of the Winner metric')
 }).describe('The fields every Channel\'s create takes beside its content (ADR 0210)');
 
 export type SiteCreateBroadcastFields = zod.input<typeof SiteCreateBroadcastFields>;
@@ -9592,7 +9706,7 @@ export type SiteCreateContactInput = zod.input<typeof SiteCreateContactInput>;
 export type SiteCreateContactInputOutput = zod.output<typeof SiteCreateContactInput>;
 
 export const siteCreateEmailBroadcastInputVariantsMin = 1;
-export const siteCreateEmailBroadcastInputVariantsMax = 1;
+export const siteCreateEmailBroadcastInputVariantsMax = 8;
 
 
 
@@ -9601,8 +9715,11 @@ export const SiteCreateEmailBroadcastInput = zod.object({
   "segmentId": EntityId.exactOptional().describe('The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400.'),
   "topicId": zod.union([EntityId,zod.null()]).exactOptional().describe('The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast\'s email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400.'),
   "integrationId": zod.union([EntityId,zod.null()]).exactOptional().describe('Sending integration, of the broadcast\'s Channel; null or omitted means the Channel\'s default. An archived integration, or one of another Channel, is refused with 400.'),
+  "testShare": zod.union([SplitTestShare,zod.null()]).exactOptional().describe('The percent of the audience that receives a Split test\'s test share, 10 to 100. Read while the broadcast has more than one Variant, where omitted or null takes the default (`splitTestDefaults` of a broadcast)'),
+  "winnerMetric": zod.union([WinnerMetric,zod.null()]).exactOptional().describe('What a Split test\'s Winner is picked by. Omitted or null takes the default on a Split test'),
+  "testDuration": zod.union([SplitTestHours,zod.null()]).exactOptional().describe('How many hours the test window stays open, 1 to 72. Omitted or null takes the default of the Winner metric'),
   "fromEmail": zod.union([EmailAddress,zod.null()]).exactOptional().describe('Sender email address: it must be on a verified Sending domain of the workspace, or the create is a 400. Null or omitted means the integration\'s default.'),
-  "variants": zod.array(EmailBroadcastVariantInput).min(siteCreateEmailBroadcastInputVariantsMin).max(siteCreateEmailBroadcastInputVariantsMax).exactOptional().describe('What the broadcast says, one Variant for now; omitted is an empty subject and body from the integration\'s default sender')
+  "variants": zod.array(EmailBroadcastVariantInput).min(siteCreateEmailBroadcastInputVariantsMin).max(siteCreateEmailBroadcastInputVariantsMax).exactOptional().describe('What the broadcast says, one Variant, or up to 8 for a Split test (ADR 0152); omitted is an empty subject and body from the integration\'s default sender')
 }).describe('Request body for creating an email broadcast: an omitted field takes its default');
 
 export type SiteCreateEmailBroadcastInput = zod.input<typeof SiteCreateEmailBroadcastInput>;
@@ -9941,7 +10058,7 @@ export type SmsBroadcastVariantInput = zod.input<typeof SmsBroadcastVariantInput
 export type SmsBroadcastVariantInputOutput = zod.output<typeof SmsBroadcastVariantInput>;
 
 export const siteCreateSmsBroadcastInputVariantsMin = 1;
-export const siteCreateSmsBroadcastInputVariantsMax = 1;
+export const siteCreateSmsBroadcastInputVariantsMax = 8;
 
 
 
@@ -9950,7 +10067,10 @@ export const SiteCreateSmsBroadcastInput = zod.object({
   "segmentId": EntityId.exactOptional().describe('The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400.'),
   "topicId": zod.union([EntityId,zod.null()]).exactOptional().describe('The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast\'s email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400.'),
   "integrationId": zod.union([EntityId,zod.null()]).exactOptional().describe('Sending integration, of the broadcast\'s Channel; null or omitted means the Channel\'s default. An archived integration, or one of another Channel, is refused with 400.'),
-  "variants": zod.array(SmsBroadcastVariantInput).min(siteCreateSmsBroadcastInputVariantsMin).max(siteCreateSmsBroadcastInputVariantsMax).exactOptional().describe('What the broadcast says, one Variant for now; omitted is an empty text with link tracking on')
+  "testShare": zod.union([SplitTestShare,zod.null()]).exactOptional().describe('The percent of the audience that receives a Split test\'s test share, 10 to 100. Read while the broadcast has more than one Variant, where omitted or null takes the default (`splitTestDefaults` of a broadcast)'),
+  "winnerMetric": zod.union([WinnerMetric,zod.null()]).exactOptional().describe('What a Split test\'s Winner is picked by. Omitted or null takes the default on a Split test'),
+  "testDuration": zod.union([SplitTestHours,zod.null()]).exactOptional().describe('How many hours the test window stays open, 1 to 72. Omitted or null takes the default of the Winner metric'),
+  "variants": zod.array(SmsBroadcastVariantInput).min(siteCreateSmsBroadcastInputVariantsMin).max(siteCreateSmsBroadcastInputVariantsMax).exactOptional().describe('What the broadcast says, one Variant, or up to 8 for a Split test (ADR 0152); omitted is an empty text with link tracking on')
 }).describe('Request body for creating an SMS broadcast: an omitted field takes its default. A Workspace with no SMS integration is refused with 400.');
 
 export type SiteCreateSmsBroadcastInput = zod.input<typeof SiteCreateSmsBroadcastInput>;
@@ -9985,7 +10105,7 @@ export type TelegramBroadcastVariantInput = zod.input<typeof TelegramBroadcastVa
 export type TelegramBroadcastVariantInputOutput = zod.output<typeof TelegramBroadcastVariantInput>;
 
 export const siteCreateTelegramBroadcastInputVariantsMin = 1;
-export const siteCreateTelegramBroadcastInputVariantsMax = 1;
+export const siteCreateTelegramBroadcastInputVariantsMax = 8;
 
 
 
@@ -9994,7 +10114,10 @@ export const SiteCreateTelegramBroadcastInput = zod.object({
   "segmentId": EntityId.exactOptional().describe('The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400.'),
   "topicId": zod.union([EntityId,zod.null()]).exactOptional().describe('The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast\'s email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400.'),
   "integrationId": zod.union([EntityId,zod.null()]).exactOptional().describe('Sending integration, of the broadcast\'s Channel; null or omitted means the Channel\'s default. An archived integration, or one of another Channel, is refused with 400.'),
-  "variants": zod.array(TelegramBroadcastVariantInput).min(siteCreateTelegramBroadcastInputVariantsMin).max(siteCreateTelegramBroadcastInputVariantsMax).exactOptional().describe('What the broadcast says, one Variant for now; omitted is an empty text with no image, no buttons, the link preview on and no unsubscribe button')
+  "testShare": zod.union([SplitTestShare,zod.null()]).exactOptional().describe('The percent of the audience that receives a Split test\'s test share, 10 to 100. Read while the broadcast has more than one Variant, where omitted or null takes the default (`splitTestDefaults` of a broadcast)'),
+  "winnerMetric": zod.union([WinnerMetric,zod.null()]).exactOptional().describe('What a Split test\'s Winner is picked by. Omitted or null takes the default on a Split test'),
+  "testDuration": zod.union([SplitTestHours,zod.null()]).exactOptional().describe('How many hours the test window stays open, 1 to 72. Omitted or null takes the default of the Winner metric'),
+  "variants": zod.array(TelegramBroadcastVariantInput).min(siteCreateTelegramBroadcastInputVariantsMin).max(siteCreateTelegramBroadcastInputVariantsMax).exactOptional().describe('What the broadcast says, one Variant, or up to 8 for a Split test (ADR 0152); omitted is an empty text with no image, no buttons, the link preview on and no unsubscribe button')
 }).describe('Request body for creating a Telegram broadcast: an omitted field takes its default. A Workspace with no Telegram integration is refused with 400.');
 
 export type SiteCreateTelegramBroadcastInput = zod.input<typeof SiteCreateTelegramBroadcastInput>;
@@ -10050,7 +10173,7 @@ export type WhatsAppBroadcastVariantInput = zod.input<typeof WhatsAppBroadcastVa
 export type WhatsAppBroadcastVariantInputOutput = zod.output<typeof WhatsAppBroadcastVariantInput>;
 
 export const siteCreateWhatsAppBroadcastInputVariantsMin = 1;
-export const siteCreateWhatsAppBroadcastInputVariantsMax = 1;
+export const siteCreateWhatsAppBroadcastInputVariantsMax = 8;
 
 
 
@@ -10059,7 +10182,10 @@ export const SiteCreateWhatsAppBroadcastInput = zod.object({
   "segmentId": EntityId.exactOptional().describe('The segment the broadcast goes to; all contacts is a segment whose condition is empty. Omitted leaves the audience to be chosen later (ADR 0202): Send and Schedule refuse the draft with 400 until an update names one. An archived segment is refused with 400.'),
   "topicId": zod.union([EntityId,zod.null()]).exactOptional().describe('The topic the broadcast belongs to (ADR 0276): an opt-out of it stops the broadcast\'s email, and its unsubscribe link leaves the topic. Null or omitted is none. An unknown or archived topic is refused with 400.'),
   "integrationId": zod.union([EntityId,zod.null()]).exactOptional().describe('Sending integration, of the broadcast\'s Channel; null or omitted means the Channel\'s default. An archived integration, or one of another Channel, is refused with 400.'),
-  "variants": zod.array(WhatsAppBroadcastVariantInput).min(siteCreateWhatsAppBroadcastInputVariantsMin).max(siteCreateWhatsAppBroadcastInputVariantsMax).exactOptional().describe('What the broadcast says, one Variant for now')
+  "testShare": zod.union([SplitTestShare,zod.null()]).exactOptional().describe('The percent of the audience that receives a Split test\'s test share, 10 to 100. Read while the broadcast has more than one Variant, where omitted or null takes the default (`splitTestDefaults` of a broadcast)'),
+  "winnerMetric": zod.union([WinnerMetric,zod.null()]).exactOptional().describe('What a Split test\'s Winner is picked by. Omitted or null takes the default on a Split test'),
+  "testDuration": zod.union([SplitTestHours,zod.null()]).exactOptional().describe('How many hours the test window stays open, 1 to 72. Omitted or null takes the default of the Winner metric'),
+  "variants": zod.array(WhatsAppBroadcastVariantInput).min(siteCreateWhatsAppBroadcastInputVariantsMin).max(siteCreateWhatsAppBroadcastInputVariantsMax).exactOptional().describe('What the broadcast says, one Variant, or up to 8 for a Split test (ADR 0152)')
 }).describe('Request body for creating a WhatsApp broadcast. A Workspace with no WhatsApp integration is refused with 400.');
 
 export type SiteCreateWhatsAppBroadcastInput = zod.input<typeof SiteCreateWhatsAppBroadcastInput>;
@@ -10235,6 +10361,8 @@ export type SiteDomainJoinResourceOutput = zod.output<typeof SiteDomainJoinResou
 
 export const siteEmailBroadcastFiguresResultsMax = 20;
 
+export const siteEmailBroadcastFiguresVariantsMax = 8;
+
 
 
 export const SiteEmailBroadcastFigures = zod.object({
@@ -10259,6 +10387,7 @@ export const SiteEmailBroadcastFigures = zod.object({
   "lastDueAt": zod.union([Timestamp,zod.null()]).describe('When the last recipient is due; null unless a local-time broadcast has been frozen'),
   "notYetDueCount": zod.int().describe('The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule'),
   "results": zod.array(WorkspaceResultNamedFigure).max(siteEmailBroadcastFiguresResultsMax).describe('Each Result after a click (ADR 0404)'),
+  "variants": zod.array(BroadcastVariantFigures).max(siteEmailBroadcastFiguresVariantsMax).describe('The figures of each Variant of a Split test, in the Variants\' order; empty for a broadcast that is no Split test'),
   "openedCount": OpenCount.describe('Tracked messages that were opened'),
   "machineOpenedCount": OpenCount.describe('Distinct tracked messages opened by a machine'),
   "deliveredCount": zod.int().describe('Messages the provider reported delivered, read from the delivery result stamped on each message'),
@@ -10290,7 +10419,7 @@ export type SiteEmailBroadcastVariant = zod.input<typeof SiteEmailBroadcastVaria
 export type SiteEmailBroadcastVariantOutput = zod.output<typeof SiteEmailBroadcastVariant>;
 
 export const siteEmailBroadcastResourceVariantsMin = 1;
-export const siteEmailBroadcastResourceVariantsMax = 1;
+export const siteEmailBroadcastResourceVariantsMax = 8;
 
 export const siteEmailBroadcastResourceFromEmailMax = 320;
 
@@ -10303,19 +10432,27 @@ export const SiteEmailBroadcastResource = zod.object({
   "holdReason": zod.union([HoldReason,zod.null()]).describe('Why sending is currently held, when it is'),
   "templateHold": zod.union([TemplateHoldStanding,zod.null()]).describe('What a broadcast held `template_unavailable` waits for; null for any other broadcast'),
   "schedule": zod.union([BroadcastSchedule,zod.null()]).describe('When the broadcast is scheduled to send, or null while it is not scheduled'),
+  "testEndsAt": zod.union([Timestamp,zod.null()]).describe('When the Split test\'s window ends: the test duration after the last message of the test share went out. Null until it did, and for a broadcast that is no Split test'),
+  "winnerVariantId": zod.union([EntityId,zod.null()]).describe('The Variant picked as the Winner of the Split test; null while none is'),
+  "winnerVerdict": zod.union([WinnerVerdict,zod.null()]).describe('How it was picked, read once; null while no Winner is'),
   "sentAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast finished sending'),
   "failedAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast failed'),
   "archivedAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived.'),
   "revision": Revision.describe('The revision of the state this answer shows (ADR 0119): Send now and Schedule name it; an update may carry it, and it is ignored (ADR 0205)'),
   "createdAt": Timestamp.describe('Creation timestamp'),
   "updatedAt": Timestamp.describe('Last update timestamp'),
+  "winnerPickable": zod.boolean().describe('Whether a person can pick the Winner of its Split test now: until one is picked, while it is sending or, with no rest left to wait, sent'),
+  "splitTestDefaults": SiteSplitTestDefaults.describe('What its Split test takes for a setting left empty'),
   "progress": zod.union([SiteBroadcastProgress,zod.null()]).describe('Progress and ETA while the broadcast is sending; null otherwise'),
   "stats": SiteEmailBroadcastFigures.describe('Delivery figures, those of the broadcast\'s Channel'),
   "name": Name.describe('Internal broadcast name'),
   "segmentId": zod.union([EntityId,zod.null()]).describe('The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the\nsegment\'s latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not.'),
   "topicId": zod.union([EntityId,zod.null()]).describe('The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept.'),
   "integrationId": zod.union([EntityId,zod.null()]).describe('Sending integration, of the broadcast\'s Channel; null means the Channel\'s default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.'),
-  "variants": zod.array(SiteEmailBroadcastVariant).min(siteEmailBroadcastResourceVariantsMin).max(siteEmailBroadcastResourceVariantsMax).describe('What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.'),
+  "testShare": zod.union([SplitTestShare,zod.null()]).describe('The percent of the audience that receives a Split test\'s test share, 10 to 100. Read while the broadcast has more than one Variant, where null takes `splitTestDefaults`'),
+  "winnerMetric": zod.union([WinnerMetric,zod.null()]).describe('What a Split test\'s Winner is picked by. Null takes `splitTestDefaults` on a Split test'),
+  "testDuration": zod.union([SplitTestHours,zod.null()]).describe('How many hours the test window stays open, 1 to 72. Null takes the one of the Winner metric in `splitTestDefaults`'),
+  "variants": zod.array(SiteEmailBroadcastVariant).min(siteEmailBroadcastResourceVariantsMin).max(siteEmailBroadcastResourceVariantsMax).describe('What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One, or up to 8 for a Split test.'),
   "fromEmail": zod.string().max(siteEmailBroadcastResourceFromEmailMax).describe('Sender email address; empty for the integration\'s default. A new value must be an address on a verified Sending domain of the workspace, or the write is a 400; an unchanged one is not checked again, so a draft whose domain lost verification stays editable.'),
   "warnings": zod.array(LintFinding).exactOptional().describe('Warnings of the lint over the stored email content (ADR 0040); set on the read of a draft and on the response of a save, never block a save or Schedule')
 }).describe('An email broadcast as its editor and its report read it (ADR 0210)');
@@ -10324,7 +10461,7 @@ export type SiteEmailBroadcastResource = zod.input<typeof SiteEmailBroadcastReso
 export type SiteEmailBroadcastResourceOutput = zod.output<typeof SiteEmailBroadcastResource>;
 
 export const SiteEmailBroadcastVariantInput = zod.object({
-  "id": EntityId.exactOptional().describe('The id of the Variant the editor read; omitted is the Broadcast\'s one Variant. An id the Broadcast has no Variant of is refused with 400.'),
+  "id": EntityId.exactOptional().describe('The id of the Variant the editor read; omitted is the Variant at its place in the list when no Variant names an id, else a new one. An id the Broadcast has no Variant of is refused with 400.'),
   "channel": zod.enum(['email']).describe('The Channel the content is for: the broadcast\'s own, which an update cannot change'),
   "subject": zod.string().describe('Email subject line'),
   "previewText": PreviewText.describe('The line an inbox shows after the subject; empty for none'),
@@ -13003,6 +13140,8 @@ export type SiteSignupSurveyInputOutput = zod.output<typeof SiteSignupSurveyInpu
 
 export const siteSmsBroadcastFiguresResultsMax = 20;
 
+export const siteSmsBroadcastFiguresVariantsMax = 8;
+
 
 
 export const SiteSmsBroadcastFigures = zod.object({
@@ -13027,6 +13166,7 @@ export const SiteSmsBroadcastFigures = zod.object({
   "lastDueAt": zod.union([Timestamp,zod.null()]).describe('When the last recipient is due; null unless a local-time broadcast has been frozen'),
   "notYetDueCount": zod.int().describe('The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule'),
   "results": zod.array(WorkspaceResultNamedFigure).max(siteSmsBroadcastFiguresResultsMax).describe('Each Result after a click (ADR 0404)'),
+  "variants": zod.array(BroadcastVariantFigures).max(siteSmsBroadcastFiguresVariantsMax).describe('The figures of each Variant of a Split test, in the Variants\' order; empty for a broadcast that is no Split test'),
   "singleZoneCount": zod.int().describe('Messages sent whose Sending window judged them by a single time zone (ADR 0134): the recipient could be in one zone only, so the window held exactly to its hours'),
   "deliveredCount": zod.int().describe('Messages the provider reported delivered, read from the delivery result stamped on each message'),
   "undeliveredCount": zod.int().describe('Messages the carrier could not deliver, read from the delivery result stamped on each message'),
@@ -13048,7 +13188,7 @@ export type SiteSmsBroadcastVariant = zod.input<typeof SiteSmsBroadcastVariant>;
 export type SiteSmsBroadcastVariantOutput = zod.output<typeof SiteSmsBroadcastVariant>;
 
 export const siteSmsBroadcastResourceVariantsMin = 1;
-export const siteSmsBroadcastResourceVariantsMax = 1;
+export const siteSmsBroadcastResourceVariantsMax = 8;
 
 
 
@@ -13059,19 +13199,27 @@ export const SiteSmsBroadcastResource = zod.object({
   "holdReason": zod.union([HoldReason,zod.null()]).describe('Why sending is currently held, when it is'),
   "templateHold": zod.union([TemplateHoldStanding,zod.null()]).describe('What a broadcast held `template_unavailable` waits for; null for any other broadcast'),
   "schedule": zod.union([BroadcastSchedule,zod.null()]).describe('When the broadcast is scheduled to send, or null while it is not scheduled'),
+  "testEndsAt": zod.union([Timestamp,zod.null()]).describe('When the Split test\'s window ends: the test duration after the last message of the test share went out. Null until it did, and for a broadcast that is no Split test'),
+  "winnerVariantId": zod.union([EntityId,zod.null()]).describe('The Variant picked as the Winner of the Split test; null while none is'),
+  "winnerVerdict": zod.union([WinnerVerdict,zod.null()]).describe('How it was picked, read once; null while no Winner is'),
   "sentAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast finished sending'),
   "failedAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast failed'),
   "archivedAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived.'),
   "revision": Revision.describe('The revision of the state this answer shows (ADR 0119): Send now and Schedule name it; an update may carry it, and it is ignored (ADR 0205)'),
   "createdAt": Timestamp.describe('Creation timestamp'),
   "updatedAt": Timestamp.describe('Last update timestamp'),
+  "winnerPickable": zod.boolean().describe('Whether a person can pick the Winner of its Split test now: until one is picked, while it is sending or, with no rest left to wait, sent'),
+  "splitTestDefaults": SiteSplitTestDefaults.describe('What its Split test takes for a setting left empty'),
   "progress": zod.union([SiteBroadcastProgress,zod.null()]).describe('Progress and ETA while the broadcast is sending; null otherwise'),
   "stats": SiteSmsBroadcastFigures.describe('Delivery figures, those of the broadcast\'s Channel'),
   "name": Name.describe('Internal broadcast name'),
   "segmentId": zod.union([EntityId,zod.null()]).describe('The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the\nsegment\'s latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not.'),
   "topicId": zod.union([EntityId,zod.null()]).describe('The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept.'),
   "integrationId": zod.union([EntityId,zod.null()]).describe('Sending integration, of the broadcast\'s Channel; null means the Channel\'s default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.'),
-  "variants": zod.array(SiteSmsBroadcastVariant).min(siteSmsBroadcastResourceVariantsMin).max(siteSmsBroadcastResourceVariantsMax).describe('What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.'),
+  "testShare": zod.union([SplitTestShare,zod.null()]).describe('The percent of the audience that receives a Split test\'s test share, 10 to 100. Read while the broadcast has more than one Variant, where null takes `splitTestDefaults`'),
+  "winnerMetric": zod.union([WinnerMetric,zod.null()]).describe('What a Split test\'s Winner is picked by. Null takes `splitTestDefaults` on a Split test'),
+  "testDuration": zod.union([SplitTestHours,zod.null()]).describe('How many hours the test window stays open, 1 to 72. Null takes the one of the Winner metric in `splitTestDefaults`'),
+  "variants": zod.array(SiteSmsBroadcastVariant).min(siteSmsBroadcastResourceVariantsMin).max(siteSmsBroadcastResourceVariantsMax).describe('What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One, or up to 8 for a Split test.'),
   "contentHeldAt": Timestamp.exactOptional().describe('When the broadcast was held for content refusals, if it ever was (ADR 0290)')
 }).describe('An SMS broadcast as its editor and its report read it (ADR 0210)');
 
@@ -13088,7 +13236,7 @@ export type SiteSmsBroadcastVariantFields = zod.input<typeof SiteSmsBroadcastVar
 export type SiteSmsBroadcastVariantFieldsOutput = zod.output<typeof SiteSmsBroadcastVariantFields>;
 
 export const SiteSmsBroadcastVariantInput = zod.object({
-  "id": EntityId.exactOptional().describe('The id of the Variant the editor read; omitted is the Broadcast\'s one Variant. An id the Broadcast has no Variant of is refused with 400.'),
+  "id": EntityId.exactOptional().describe('The id of the Variant the editor read; omitted is the Variant at its place in the list when no Variant names an id, else a new one. An id the Broadcast has no Variant of is refused with 400.'),
   "channel": zod.enum(['sms']).describe('The Channel the content is for: the broadcast\'s own, which an update cannot change'),
   "text": zod.string().describe('The text, plain, with Liquid merge tags; nothing is appended to it. Schedule refuses a blank one, and a save one over the part limit, its links counted as short links while `linkTracking` is on.'),
   "linkTracking": zod.boolean().describe('Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `message.clicked` (ADR 0083)')
@@ -13160,6 +13308,8 @@ export type SiteTagResourceOutput = zod.output<typeof SiteTagResource>;
 
 export const siteTelegramBroadcastFiguresResultsMax = 20;
 
+export const siteTelegramBroadcastFiguresVariantsMax = 8;
+
 
 
 export const SiteTelegramBroadcastFigures = zod.object({
@@ -13183,7 +13333,8 @@ export const SiteTelegramBroadcastFigures = zod.object({
   "firstDueAt": zod.union([Timestamp,zod.null()]).describe('When the first recipient is due, the first due moment of the broadcast; null unless a local-time broadcast has been frozen'),
   "lastDueAt": zod.union([Timestamp,zod.null()]).describe('When the last recipient is due; null unless a local-time broadcast has been frozen'),
   "notYetDueCount": zod.int().describe('The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule'),
-  "results": zod.array(WorkspaceResultNamedFigure).max(siteTelegramBroadcastFiguresResultsMax).describe('Each Result after a click (ADR 0404)')
+  "results": zod.array(WorkspaceResultNamedFigure).max(siteTelegramBroadcastFiguresResultsMax).describe('Each Result after a click (ADR 0404)'),
+  "variants": zod.array(BroadcastVariantFigures).max(siteTelegramBroadcastFiguresVariantsMax).describe('The figures of each Variant of a Split test, in the Variants\' order; empty for a broadcast that is no Split test')
 }).describe('The delivery figures of a Telegram broadcast: those every Channel reports, and what it earned.\nTelegram gives only the acceptance of a message, and cannot tell an open or a delivery.');
 
 export type SiteTelegramBroadcastFigures = zod.input<typeof SiteTelegramBroadcastFigures>;
@@ -13209,7 +13360,7 @@ export type SiteTelegramBroadcastVariant = zod.input<typeof SiteTelegramBroadcas
 export type SiteTelegramBroadcastVariantOutput = zod.output<typeof SiteTelegramBroadcastVariant>;
 
 export const siteTelegramBroadcastResourceVariantsMin = 1;
-export const siteTelegramBroadcastResourceVariantsMax = 1;
+export const siteTelegramBroadcastResourceVariantsMax = 8;
 
 
 
@@ -13220,19 +13371,27 @@ export const SiteTelegramBroadcastResource = zod.object({
   "holdReason": zod.union([HoldReason,zod.null()]).describe('Why sending is currently held, when it is'),
   "templateHold": zod.union([TemplateHoldStanding,zod.null()]).describe('What a broadcast held `template_unavailable` waits for; null for any other broadcast'),
   "schedule": zod.union([BroadcastSchedule,zod.null()]).describe('When the broadcast is scheduled to send, or null while it is not scheduled'),
+  "testEndsAt": zod.union([Timestamp,zod.null()]).describe('When the Split test\'s window ends: the test duration after the last message of the test share went out. Null until it did, and for a broadcast that is no Split test'),
+  "winnerVariantId": zod.union([EntityId,zod.null()]).describe('The Variant picked as the Winner of the Split test; null while none is'),
+  "winnerVerdict": zod.union([WinnerVerdict,zod.null()]).describe('How it was picked, read once; null while no Winner is'),
   "sentAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast finished sending'),
   "failedAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast failed'),
   "archivedAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived.'),
   "revision": Revision.describe('The revision of the state this answer shows (ADR 0119): Send now and Schedule name it; an update may carry it, and it is ignored (ADR 0205)'),
   "createdAt": Timestamp.describe('Creation timestamp'),
   "updatedAt": Timestamp.describe('Last update timestamp'),
+  "winnerPickable": zod.boolean().describe('Whether a person can pick the Winner of its Split test now: until one is picked, while it is sending or, with no rest left to wait, sent'),
+  "splitTestDefaults": SiteSplitTestDefaults.describe('What its Split test takes for a setting left empty'),
   "progress": zod.union([SiteBroadcastProgress,zod.null()]).describe('Progress and ETA while the broadcast is sending; null otherwise'),
   "stats": SiteTelegramBroadcastFigures.describe('Delivery figures, those of the broadcast\'s Channel'),
   "name": Name.describe('Internal broadcast name'),
   "segmentId": zod.union([EntityId,zod.null()]).describe('The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the\nsegment\'s latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not.'),
   "topicId": zod.union([EntityId,zod.null()]).describe('The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept.'),
   "integrationId": zod.union([EntityId,zod.null()]).describe('Sending integration, of the broadcast\'s Channel; null means the Channel\'s default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.'),
-  "variants": zod.array(SiteTelegramBroadcastVariant).min(siteTelegramBroadcastResourceVariantsMin).max(siteTelegramBroadcastResourceVariantsMax).describe('What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.')
+  "testShare": zod.union([SplitTestShare,zod.null()]).describe('The percent of the audience that receives a Split test\'s test share, 10 to 100. Read while the broadcast has more than one Variant, where null takes `splitTestDefaults`'),
+  "winnerMetric": zod.union([WinnerMetric,zod.null()]).describe('What a Split test\'s Winner is picked by. Null takes `splitTestDefaults` on a Split test'),
+  "testDuration": zod.union([SplitTestHours,zod.null()]).describe('How many hours the test window stays open, 1 to 72. Null takes the one of the Winner metric in `splitTestDefaults`'),
+  "variants": zod.array(SiteTelegramBroadcastVariant).min(siteTelegramBroadcastResourceVariantsMin).max(siteTelegramBroadcastResourceVariantsMax).describe('What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One, or up to 8 for a Split test.')
 }).describe('A Telegram broadcast as its editor and its report read it (ADR 0210)');
 
 export type SiteTelegramBroadcastResource = zod.input<typeof SiteTelegramBroadcastResource>;
@@ -13245,7 +13404,7 @@ export const siteTelegramBroadcastVariantInputUnsubscribeButtonMax = 64;
 
 
 export const SiteTelegramBroadcastVariantInput = zod.object({
-  "id": EntityId.exactOptional().describe('The id of the Variant the editor read; omitted is the Broadcast\'s one Variant. An id the Broadcast has no Variant of is refused with 400.'),
+  "id": EntityId.exactOptional().describe('The id of the Variant the editor read; omitted is the Variant at its place in the list when no Variant names an id, else a new one. An id the Broadcast has no Variant of is refused with 400.'),
   "channel": zod.enum(['telegram']).describe('The Channel the content is for: the broadcast\'s own, which an update cannot change'),
   "text": zod.string().describe('The message text in Telegram\'s HTML subset (b, i, u, s, a, code, pre, tg-spoiler, blockquote) with Liquid merge tags, at most 4096 characters as written (Schedule refuses a longer one)'),
   "imageUrl": zod.string().describe('An https image sent with the message, the text being its caption of at most 1024 characters; empty for a text message'),
@@ -13525,7 +13684,7 @@ export type SiteUpdateCustomFieldInput = zod.input<typeof SiteUpdateCustomFieldI
 export type SiteUpdateCustomFieldInputOutput = zod.output<typeof SiteUpdateCustomFieldInput>;
 
 export const siteUpdateEmailBroadcastInputVariantsMin = 1;
-export const siteUpdateEmailBroadcastInputVariantsMax = 1;
+export const siteUpdateEmailBroadcastInputVariantsMax = 8;
 
 export const siteUpdateEmailBroadcastInputFromEmailMax = 320;
 
@@ -13536,7 +13695,10 @@ export const SiteUpdateEmailBroadcastInput = zod.object({
   "segmentId": zod.union([EntityId,zod.null()]).describe('The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the\nsegment\'s latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not.'),
   "topicId": zod.union([EntityId,zod.null()]).describe('The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept.'),
   "integrationId": zod.union([EntityId,zod.null()]).describe('Sending integration, of the broadcast\'s Channel; null means the Channel\'s default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.'),
-  "variants": zod.array(SiteEmailBroadcastVariantInput).min(siteUpdateEmailBroadcastInputVariantsMin).max(siteUpdateEmailBroadcastInputVariantsMax).describe('What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.'),
+  "testShare": zod.union([SplitTestShare,zod.null()]).describe('The percent of the audience that receives a Split test\'s test share, 10 to 100. Read while the broadcast has more than one Variant, where null takes `splitTestDefaults`'),
+  "winnerMetric": zod.union([WinnerMetric,zod.null()]).describe('What a Split test\'s Winner is picked by. Null takes `splitTestDefaults` on a Split test'),
+  "testDuration": zod.union([SplitTestHours,zod.null()]).describe('How many hours the test window stays open, 1 to 72. Null takes the one of the Winner metric in `splitTestDefaults`'),
+  "variants": zod.array(SiteEmailBroadcastVariantInput).min(siteUpdateEmailBroadcastInputVariantsMin).max(siteUpdateEmailBroadcastInputVariantsMax).describe('What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One, or up to 8 for a Split test.'),
   "fromEmail": zod.string().max(siteUpdateEmailBroadcastInputFromEmailMax).describe('Sender email address; empty for the integration\'s default. A new value must be an address on a verified Sending domain of the workspace, or the write is a 400; an unchanged one is not checked again, so a draft whose domain lost verification stays editable.'),
   "id": zod.unknown().exactOptional().describe('The resource\'s `id` as read: taken and ignored'),
   "sendState": zod.unknown().exactOptional().describe('The resource\'s `sendState` as read: taken and ignored'),
@@ -13544,12 +13706,17 @@ export const SiteUpdateEmailBroadcastInput = zod.object({
   "holdReason": zod.unknown().exactOptional().describe('The resource\'s `holdReason` as read: taken and ignored'),
   "templateHold": zod.unknown().exactOptional().describe('The resource\'s `templateHold` as read: taken and ignored'),
   "schedule": zod.unknown().exactOptional().describe('The resource\'s `schedule` as read: taken and ignored'),
+  "testEndsAt": zod.unknown().exactOptional().describe('The resource\'s `testEndsAt` as read: taken and ignored'),
+  "winnerVariantId": zod.unknown().exactOptional().describe('The resource\'s `winnerVariantId` as read: taken and ignored'),
+  "winnerVerdict": zod.unknown().exactOptional().describe('The resource\'s `winnerVerdict` as read: taken and ignored'),
   "sentAt": zod.unknown().exactOptional().describe('The resource\'s `sentAt` as read: taken and ignored'),
   "failedAt": zod.unknown().exactOptional().describe('The resource\'s `failedAt` as read: taken and ignored'),
   "archivedAt": zod.unknown().exactOptional().describe('The resource\'s `archivedAt` as read: taken and ignored'),
   "revision": zod.unknown().exactOptional().describe('The resource\'s `revision` as read: taken and ignored'),
   "createdAt": zod.unknown().exactOptional().describe('The resource\'s `createdAt` as read: taken and ignored'),
   "updatedAt": zod.unknown().exactOptional().describe('The resource\'s `updatedAt` as read: taken and ignored'),
+  "winnerPickable": zod.unknown().exactOptional().describe('The resource\'s `winnerPickable` as read: taken and ignored'),
+  "splitTestDefaults": zod.unknown().exactOptional().describe('The resource\'s `splitTestDefaults` as read: taken and ignored'),
   "progress": zod.unknown().exactOptional().describe('The resource\'s `progress` as read: taken and ignored'),
   "stats": zod.unknown().exactOptional().describe('The resource\'s `stats` as read: taken and ignored'),
   "warnings": zod.unknown().exactOptional().describe('The resource\'s `warnings` as read: taken and ignored')
@@ -13688,7 +13855,7 @@ export type SiteUpdateSegmentInput = zod.input<typeof SiteUpdateSegmentInput>;
 export type SiteUpdateSegmentInputOutput = zod.output<typeof SiteUpdateSegmentInput>;
 
 export const siteUpdateSmsBroadcastInputVariantsMin = 1;
-export const siteUpdateSmsBroadcastInputVariantsMax = 1;
+export const siteUpdateSmsBroadcastInputVariantsMax = 8;
 
 
 
@@ -13697,19 +13864,27 @@ export const SiteUpdateSmsBroadcastInput = zod.object({
   "segmentId": zod.union([EntityId,zod.null()]).describe('The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the\nsegment\'s latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not.'),
   "topicId": zod.union([EntityId,zod.null()]).describe('The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept.'),
   "integrationId": zod.union([EntityId,zod.null()]).describe('Sending integration, of the broadcast\'s Channel; null means the Channel\'s default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.'),
-  "variants": zod.array(SiteSmsBroadcastVariantInput).min(siteUpdateSmsBroadcastInputVariantsMin).max(siteUpdateSmsBroadcastInputVariantsMax).describe('What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.'),
+  "testShare": zod.union([SplitTestShare,zod.null()]).describe('The percent of the audience that receives a Split test\'s test share, 10 to 100. Read while the broadcast has more than one Variant, where null takes `splitTestDefaults`'),
+  "winnerMetric": zod.union([WinnerMetric,zod.null()]).describe('What a Split test\'s Winner is picked by. Null takes `splitTestDefaults` on a Split test'),
+  "testDuration": zod.union([SplitTestHours,zod.null()]).describe('How many hours the test window stays open, 1 to 72. Null takes the one of the Winner metric in `splitTestDefaults`'),
+  "variants": zod.array(SiteSmsBroadcastVariantInput).min(siteUpdateSmsBroadcastInputVariantsMin).max(siteUpdateSmsBroadcastInputVariantsMax).describe('What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One, or up to 8 for a Split test.'),
   "id": zod.unknown().exactOptional().describe('The resource\'s `id` as read: taken and ignored'),
   "sendState": zod.unknown().exactOptional().describe('The resource\'s `sendState` as read: taken and ignored'),
   "segmentVersion": zod.unknown().exactOptional().describe('The resource\'s `segmentVersion` as read: taken and ignored'),
   "holdReason": zod.unknown().exactOptional().describe('The resource\'s `holdReason` as read: taken and ignored'),
   "templateHold": zod.unknown().exactOptional().describe('The resource\'s `templateHold` as read: taken and ignored'),
   "schedule": zod.unknown().exactOptional().describe('The resource\'s `schedule` as read: taken and ignored'),
+  "testEndsAt": zod.unknown().exactOptional().describe('The resource\'s `testEndsAt` as read: taken and ignored'),
+  "winnerVariantId": zod.unknown().exactOptional().describe('The resource\'s `winnerVariantId` as read: taken and ignored'),
+  "winnerVerdict": zod.unknown().exactOptional().describe('The resource\'s `winnerVerdict` as read: taken and ignored'),
   "sentAt": zod.unknown().exactOptional().describe('The resource\'s `sentAt` as read: taken and ignored'),
   "failedAt": zod.unknown().exactOptional().describe('The resource\'s `failedAt` as read: taken and ignored'),
   "archivedAt": zod.unknown().exactOptional().describe('The resource\'s `archivedAt` as read: taken and ignored'),
   "revision": zod.unknown().exactOptional().describe('The resource\'s `revision` as read: taken and ignored'),
   "createdAt": zod.unknown().exactOptional().describe('The resource\'s `createdAt` as read: taken and ignored'),
   "updatedAt": zod.unknown().exactOptional().describe('The resource\'s `updatedAt` as read: taken and ignored'),
+  "winnerPickable": zod.unknown().exactOptional().describe('The resource\'s `winnerPickable` as read: taken and ignored'),
+  "splitTestDefaults": zod.unknown().exactOptional().describe('The resource\'s `splitTestDefaults` as read: taken and ignored'),
   "progress": zod.unknown().exactOptional().describe('The resource\'s `progress` as read: taken and ignored'),
   "stats": zod.unknown().exactOptional().describe('The resource\'s `stats` as read: taken and ignored'),
   "contentHeldAt": zod.unknown().exactOptional().describe('The resource\'s `contentHeldAt` as read: taken and ignored')
@@ -13719,7 +13894,7 @@ export type SiteUpdateSmsBroadcastInput = zod.input<typeof SiteUpdateSmsBroadcas
 export type SiteUpdateSmsBroadcastInputOutput = zod.output<typeof SiteUpdateSmsBroadcastInput>;
 
 export const siteUpdateTelegramBroadcastInputVariantsMin = 1;
-export const siteUpdateTelegramBroadcastInputVariantsMax = 1;
+export const siteUpdateTelegramBroadcastInputVariantsMax = 8;
 
 
 
@@ -13728,19 +13903,27 @@ export const SiteUpdateTelegramBroadcastInput = zod.object({
   "segmentId": zod.union([EntityId,zod.null()]).describe('The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the\nsegment\'s latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not.'),
   "topicId": zod.union([EntityId,zod.null()]).describe('The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept.'),
   "integrationId": zod.union([EntityId,zod.null()]).describe('Sending integration, of the broadcast\'s Channel; null means the Channel\'s default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.'),
-  "variants": zod.array(SiteTelegramBroadcastVariantInput).min(siteUpdateTelegramBroadcastInputVariantsMin).max(siteUpdateTelegramBroadcastInputVariantsMax).describe('What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.'),
+  "testShare": zod.union([SplitTestShare,zod.null()]).describe('The percent of the audience that receives a Split test\'s test share, 10 to 100. Read while the broadcast has more than one Variant, where null takes `splitTestDefaults`'),
+  "winnerMetric": zod.union([WinnerMetric,zod.null()]).describe('What a Split test\'s Winner is picked by. Null takes `splitTestDefaults` on a Split test'),
+  "testDuration": zod.union([SplitTestHours,zod.null()]).describe('How many hours the test window stays open, 1 to 72. Null takes the one of the Winner metric in `splitTestDefaults`'),
+  "variants": zod.array(SiteTelegramBroadcastVariantInput).min(siteUpdateTelegramBroadcastInputVariantsMin).max(siteUpdateTelegramBroadcastInputVariantsMax).describe('What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One, or up to 8 for a Split test.'),
   "id": zod.unknown().exactOptional().describe('The resource\'s `id` as read: taken and ignored'),
   "sendState": zod.unknown().exactOptional().describe('The resource\'s `sendState` as read: taken and ignored'),
   "segmentVersion": zod.unknown().exactOptional().describe('The resource\'s `segmentVersion` as read: taken and ignored'),
   "holdReason": zod.unknown().exactOptional().describe('The resource\'s `holdReason` as read: taken and ignored'),
   "templateHold": zod.unknown().exactOptional().describe('The resource\'s `templateHold` as read: taken and ignored'),
   "schedule": zod.unknown().exactOptional().describe('The resource\'s `schedule` as read: taken and ignored'),
+  "testEndsAt": zod.unknown().exactOptional().describe('The resource\'s `testEndsAt` as read: taken and ignored'),
+  "winnerVariantId": zod.unknown().exactOptional().describe('The resource\'s `winnerVariantId` as read: taken and ignored'),
+  "winnerVerdict": zod.unknown().exactOptional().describe('The resource\'s `winnerVerdict` as read: taken and ignored'),
   "sentAt": zod.unknown().exactOptional().describe('The resource\'s `sentAt` as read: taken and ignored'),
   "failedAt": zod.unknown().exactOptional().describe('The resource\'s `failedAt` as read: taken and ignored'),
   "archivedAt": zod.unknown().exactOptional().describe('The resource\'s `archivedAt` as read: taken and ignored'),
   "revision": zod.unknown().exactOptional().describe('The resource\'s `revision` as read: taken and ignored'),
   "createdAt": zod.unknown().exactOptional().describe('The resource\'s `createdAt` as read: taken and ignored'),
   "updatedAt": zod.unknown().exactOptional().describe('The resource\'s `updatedAt` as read: taken and ignored'),
+  "winnerPickable": zod.unknown().exactOptional().describe('The resource\'s `winnerPickable` as read: taken and ignored'),
+  "splitTestDefaults": zod.unknown().exactOptional().describe('The resource\'s `splitTestDefaults` as read: taken and ignored'),
   "progress": zod.unknown().exactOptional().describe('The resource\'s `progress` as read: taken and ignored'),
   "stats": zod.unknown().exactOptional().describe('The resource\'s `stats` as read: taken and ignored')
 }).describe('Request body for updating a draft Telegram broadcast: every field its editor writes, as the editor holds them (ADR 0203)');
@@ -13821,7 +14004,7 @@ export type SiteUpdateWebhookInput = zod.input<typeof SiteUpdateWebhookInput>;
 export type SiteUpdateWebhookInputOutput = zod.output<typeof SiteUpdateWebhookInput>;
 
 export const SiteWhatsAppBroadcastVariantInput = zod.object({
-  "id": EntityId.exactOptional().describe('The id of the Variant the editor read; omitted is the Broadcast\'s one Variant'),
+  "id": EntityId.exactOptional().describe('The id of the Variant the editor read; omitted is the Variant at its place in the list when no Variant names an id, else a new one'),
   "channel": zod.enum(['whatsapp']).describe('The Channel the content is for: the broadcast\'s own'),
   "content": WhatsAppContent.exactOptional().describe('The template and the values it takes, omitted while none is chosen')
 });
@@ -13830,7 +14013,7 @@ export type SiteWhatsAppBroadcastVariantInput = zod.input<typeof SiteWhatsAppBro
 export type SiteWhatsAppBroadcastVariantInputOutput = zod.output<typeof SiteWhatsAppBroadcastVariantInput>;
 
 export const siteUpdateWhatsAppBroadcastInputVariantsMin = 1;
-export const siteUpdateWhatsAppBroadcastInputVariantsMax = 1;
+export const siteUpdateWhatsAppBroadcastInputVariantsMax = 8;
 
 
 
@@ -13839,19 +14022,27 @@ export const SiteUpdateWhatsAppBroadcastInput = zod.object({
   "segmentId": zod.union([EntityId,zod.null()]).describe('The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the\nsegment\'s latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not.'),
   "topicId": zod.union([EntityId,zod.null()]).describe('The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept.'),
   "integrationId": zod.union([EntityId,zod.null()]).describe('Sending integration, of the broadcast\'s Channel; null means the Channel\'s default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.'),
-  "variants": zod.array(SiteWhatsAppBroadcastVariantInput).min(siteUpdateWhatsAppBroadcastInputVariantsMin).max(siteUpdateWhatsAppBroadcastInputVariantsMax).describe('What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.'),
+  "testShare": zod.union([SplitTestShare,zod.null()]).describe('The percent of the audience that receives a Split test\'s test share, 10 to 100. Read while the broadcast has more than one Variant, where null takes `splitTestDefaults`'),
+  "winnerMetric": zod.union([WinnerMetric,zod.null()]).describe('What a Split test\'s Winner is picked by. Null takes `splitTestDefaults` on a Split test'),
+  "testDuration": zod.union([SplitTestHours,zod.null()]).describe('How many hours the test window stays open, 1 to 72. Null takes the one of the Winner metric in `splitTestDefaults`'),
+  "variants": zod.array(SiteWhatsAppBroadcastVariantInput).min(siteUpdateWhatsAppBroadcastInputVariantsMin).max(siteUpdateWhatsAppBroadcastInputVariantsMax).describe('What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One, or up to 8 for a Split test.'),
   "id": zod.unknown().exactOptional().describe('The resource\'s `id` as read: taken and ignored'),
   "sendState": zod.unknown().exactOptional().describe('The resource\'s `sendState` as read: taken and ignored'),
   "segmentVersion": zod.unknown().exactOptional().describe('The resource\'s `segmentVersion` as read: taken and ignored'),
   "holdReason": zod.unknown().exactOptional().describe('The resource\'s `holdReason` as read: taken and ignored'),
   "templateHold": zod.unknown().exactOptional().describe('The resource\'s `templateHold` as read: taken and ignored'),
   "schedule": zod.unknown().exactOptional().describe('The resource\'s `schedule` as read: taken and ignored'),
+  "testEndsAt": zod.unknown().exactOptional().describe('The resource\'s `testEndsAt` as read: taken and ignored'),
+  "winnerVariantId": zod.unknown().exactOptional().describe('The resource\'s `winnerVariantId` as read: taken and ignored'),
+  "winnerVerdict": zod.unknown().exactOptional().describe('The resource\'s `winnerVerdict` as read: taken and ignored'),
   "sentAt": zod.unknown().exactOptional().describe('The resource\'s `sentAt` as read: taken and ignored'),
   "failedAt": zod.unknown().exactOptional().describe('The resource\'s `failedAt` as read: taken and ignored'),
   "archivedAt": zod.unknown().exactOptional().describe('The resource\'s `archivedAt` as read: taken and ignored'),
   "revision": zod.unknown().exactOptional().describe('The resource\'s `revision` as read: taken and ignored'),
   "createdAt": zod.unknown().exactOptional().describe('The resource\'s `createdAt` as read: taken and ignored'),
   "updatedAt": zod.unknown().exactOptional().describe('The resource\'s `updatedAt` as read: taken and ignored'),
+  "winnerPickable": zod.unknown().exactOptional().describe('The resource\'s `winnerPickable` as read: taken and ignored'),
+  "splitTestDefaults": zod.unknown().exactOptional().describe('The resource\'s `splitTestDefaults` as read: taken and ignored'),
   "progress": zod.unknown().exactOptional().describe('The resource\'s `progress` as read: taken and ignored'),
   "stats": zod.unknown().exactOptional().describe('The resource\'s `stats` as read: taken and ignored')
 }).describe('Request body for updating a draft WhatsApp broadcast: every field its editor writes, as the editor holds them (ADR 0203)');
@@ -14106,6 +14297,8 @@ export type SiteWebhookSecretRotationResponseOutput = zod.output<typeof SiteWebh
 
 export const siteWhatsAppBroadcastFiguresResultsMax = 20;
 
+export const siteWhatsAppBroadcastFiguresVariantsMax = 8;
+
 
 
 export const SiteWhatsAppBroadcastFigures = zod.object({
@@ -14130,6 +14323,7 @@ export const SiteWhatsAppBroadcastFigures = zod.object({
   "lastDueAt": zod.union([Timestamp,zod.null()]).describe('When the last recipient is due; null unless a local-time broadcast has been frozen'),
   "notYetDueCount": zod.int().describe('The pending recipients whose due moment is still ahead; 0 unless the broadcast is sending under a local-time schedule'),
   "results": zod.array(WorkspaceResultNamedFigure).max(siteWhatsAppBroadcastFiguresResultsMax).describe('Each Result after a click (ADR 0404)'),
+  "variants": zod.array(BroadcastVariantFigures).max(siteWhatsAppBroadcastFiguresVariantsMax).describe('The figures of each Variant of a Split test, in the Variants\' order; empty for a broadcast that is no Split test'),
   "singleZoneCount": zod.int().describe('Messages sent whose Sending window judged them by a single time zone (ADR 0134)'),
   "deliveredCount": zod.int().describe('Messages Meta reported delivered, or that were read with no delivery report'),
   "readCount": zod.int().describe('Messages the person read. A person can switch read receipts off, so a message without one is not unread'),
@@ -14150,7 +14344,7 @@ export type SiteWhatsAppBroadcastVariant = zod.input<typeof SiteWhatsAppBroadcas
 export type SiteWhatsAppBroadcastVariantOutput = zod.output<typeof SiteWhatsAppBroadcastVariant>;
 
 export const siteWhatsAppBroadcastResourceVariantsMin = 1;
-export const siteWhatsAppBroadcastResourceVariantsMax = 1;
+export const siteWhatsAppBroadcastResourceVariantsMax = 8;
 
 
 
@@ -14161,19 +14355,27 @@ export const SiteWhatsAppBroadcastResource = zod.object({
   "holdReason": zod.union([HoldReason,zod.null()]).describe('Why sending is currently held, when it is'),
   "templateHold": zod.union([TemplateHoldStanding,zod.null()]).describe('What a broadcast held `template_unavailable` waits for; null for any other broadcast'),
   "schedule": zod.union([BroadcastSchedule,zod.null()]).describe('When the broadcast is scheduled to send, or null while it is not scheduled'),
+  "testEndsAt": zod.union([Timestamp,zod.null()]).describe('When the Split test\'s window ends: the test duration after the last message of the test share went out. Null until it did, and for a broadcast that is no Split test'),
+  "winnerVariantId": zod.union([EntityId,zod.null()]).describe('The Variant picked as the Winner of the Split test; null while none is'),
+  "winnerVerdict": zod.union([WinnerVerdict,zod.null()]).describe('How it was picked, read once; null while no Winner is'),
   "sentAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast finished sending'),
   "failedAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast failed'),
   "archivedAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived.'),
   "revision": Revision.describe('The revision of the state this answer shows (ADR 0119): Send now and Schedule name it; an update may carry it, and it is ignored (ADR 0205)'),
   "createdAt": Timestamp.describe('Creation timestamp'),
   "updatedAt": Timestamp.describe('Last update timestamp'),
+  "winnerPickable": zod.boolean().describe('Whether a person can pick the Winner of its Split test now: until one is picked, while it is sending or, with no rest left to wait, sent'),
+  "splitTestDefaults": SiteSplitTestDefaults.describe('What its Split test takes for a setting left empty'),
   "progress": zod.union([SiteBroadcastProgress,zod.null()]).describe('Progress and ETA while the broadcast is sending; null otherwise'),
   "stats": SiteWhatsAppBroadcastFigures.describe('Delivery figures, those of the broadcast\'s Channel'),
   "name": Name.describe('Internal broadcast name'),
   "segmentId": zod.union([EntityId,zod.null()]).describe('The segment the broadcast goes to; null while its audience is not chosen, which Send,\nSchedule and the review refuse (ADR 0202). Once the broadcast leaves draft it pins the\nsegment\'s latest version (`segmentVersion`), which its recipients are resolved from. A change to an archived segment is refused with 400; the stored one written again\nis kept, archived or not.'),
   "topicId": zod.union([EntityId,zod.null()]).describe('The topic the broadcast belongs to (ADR 0276); null for none. It is chosen while the broadcast is a draft and fixed with its content. An unknown or archived topic is refused with 400; the stored one written again is kept.'),
   "integrationId": zod.union([EntityId,zod.null()]).describe('Sending integration, of the broadcast\'s Channel; null means the Channel\'s default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept.'),
-  "variants": zod.array(SiteWhatsAppBroadcastVariant).min(siteWhatsAppBroadcastResourceVariantsMin).max(siteWhatsAppBroadcastResourceVariantsMax).describe('What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.')
+  "testShare": zod.union([SplitTestShare,zod.null()]).describe('The percent of the audience that receives a Split test\'s test share, 10 to 100. Read while the broadcast has more than one Variant, where null takes `splitTestDefaults`'),
+  "winnerMetric": zod.union([WinnerMetric,zod.null()]).describe('What a Split test\'s Winner is picked by. Null takes `splitTestDefaults` on a Split test'),
+  "testDuration": zod.union([SplitTestHours,zod.null()]).describe('How many hours the test window stays open, 1 to 72. Null takes the one of the Winner metric in `splitTestDefaults`'),
+  "variants": zod.array(SiteWhatsAppBroadcastVariant).min(siteWhatsAppBroadcastResourceVariantsMin).max(siteWhatsAppBroadcastResourceVariantsMax).describe('What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One, or up to 8 for a Split test.')
 }).describe('A WhatsApp broadcast as its editor and its report read it (ADR 0210)');
 
 export type SiteWhatsAppBroadcastResource = zod.input<typeof SiteWhatsAppBroadcastResource>;
@@ -16897,6 +17099,19 @@ export const SiteBroadcastLinksListParams = zod.object({
 })
 
 export const SiteBroadcastLinksListResponse = SiteBroadcastLinkClicksList
+
+
+/**
+ * Pick the Winner of a Split test by hand (ADR 0152) while its `winnerPickable` is true: the rest of the audience is sent the Winner's content at once, and a broadcast already sent, which has no rest left, only gets its Winner marked. The pick is final, so a second one is a 409, and so is a broadcast that is no Split test or is neither sending nor sent. A Variant the broadcast has none of is a 400 naming `variantId`.
+ */
+export const SiteBroadcastsPickWinnerParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "broadcastId": EntityId.describe('Unique identifier')
+})
+
+export const SiteBroadcastsPickWinnerBody = PickBroadcastWinnerInput
+
+export const SiteBroadcastsPickWinnerResponse = SiteBroadcastSummary
 
 
 /**

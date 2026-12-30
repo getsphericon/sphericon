@@ -33,6 +33,15 @@ func (BroadcastRecipient) Fields() []ent.Field {
 		// stays as an anonymous delivery record.
 		field.Int64("contact_id").
 			Optional(),
+		// The Variant the recipient is sent (ADR 0152): chosen by the plan, or, for the rest of a
+		// Split test, by the pick of its Winner. Unset while the rest waits for one.
+		field.Int64("variant_id").
+			Optional().
+			Nillable(),
+		// Whether the plan took the recipient into the test share of a Split test.
+		field.Bool("in_test").
+			Annotations(Attribute("frozen with the row by the plan")).
+			Default(false),
 		// No delivery state here (ADR 0015): this row is the frozen audience snapshot plus
 		// the unsubscribe rollup. How its send ended is its Outbound message's (the message
 		// carries this row's id), and it is pending until that message leaves pending.
@@ -88,6 +97,8 @@ func (BroadcastRecipient) Edges() []ent.Edge {
 			Unique(),
 		edge.To("contact", Contact.Type).Field("contact_id").Unique().
 			Annotations(entsql.OnDelete(entsql.SetNull)),
+		edge.To("variant", BroadcastVariant.Type).Field("variant_id").Unique().
+			Annotations(entsql.OnDelete(entsql.SetNull), OwnerKey{Field: "broadcast_id"}),
 	}
 }
 
@@ -100,6 +111,12 @@ func (BroadcastRecipient) Indexes() []ent.Index {
 		// index (whole: a key's index cannot be partial).
 		index.Fields("workspace_id", "contact_id").
 			StorageKey("broadcast_recipients_workspace_id_contact_id"),
+		// The variant foreign key's index (whole: a key's index cannot be partial).
+		index.Fields("workspace_id", "variant_id").
+			StorageKey("broadcast_recipients_workspace_id_variant_id"),
+		// The index of the owner key, which holds a Variant to the Broadcast its row names (ADR 0250).
+		index.Fields("workspace_id", "broadcast_id", "variant_id").
+			StorageKey("broadcast_recipients_workspace_id_broadcast_id_variant_id"),
 		// The backlog of a Broadcast, the recipients waiting longest first (ADR 0398).
 		index.Fields("workspace_id", "broadcast_id", "queue_at", "id").
 			Annotations(entsql.IndexWhere("queue_at IS NOT NULL")).

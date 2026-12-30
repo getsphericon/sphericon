@@ -171,6 +171,7 @@ export default interface Resources {
       "broadcastCancelErrorTitle": "Failed to cancel broadcast",
       "broadcastContinueErrorTitle": "Failed to continue broadcast",
       "broadcastLoadErrorTitle": "Failed to load broadcasts",
+      "broadcastPickWinnerErrorTitle": "Failed to pick the winner",
       "broadcastRestoreErrorTitle": "Failed to restore broadcast",
       "broadcastSaveErrorTitle": "Failed to save broadcast",
       "broadcastSendErrorTitle": "Failed to send broadcast",
@@ -1469,8 +1470,12 @@ export default interface Resources {
         "providerLimit": "The Provider limit of {{connection}} lets broadcasts send {{perDay, number}} messages per 24 hours, and too few of them are left for the {{recipients, number}} recipients when the broadcast starts, so it would finish at about {{finishesAt}}.",
         "recipients": "It would reach {{count, number}} recipient now: the contacts of its audience who can receive it on its channel. Who receives it is settled when it sends." | "It would reach {{count, number}} recipients now: the contacts of its audience who can receive it on its channel. Who receives it is settled when it sends.",
         "refusals": "It would be refused as it is",
+        "sampleSize": "Each variant gets {{count, number}} recipient of the test share" | "Each variant gets {{count, number}} recipients of the test share",
+        "sampleSizeNeeded": "To see a {{lift}} lift on your recent click rate, each variant needs {{needed, number}}",
+        "sampleSizeSmall": "Test large differences only: the sender's name, the offer or the format",
         "sendCap": "The send cap lets broadcasts send {{perDay, number}} messages per 24 hours, and too few of them are left for the {{recipients, number}} recipients when the broadcast starts, so it would finish at about {{finishesAt}}.",
         "span": "The send starts {{startsAt}} and ends {{endsAt}}, in your time zone",
+        "splitTestVariants": "{{variants, number}} variants for {{recipients, number}} recipients: under {{smallAudience, number}}, test two, so each gets a larger group.",
         "title": "Schedule this broadcast?",
         "volumeJump": "This broadcast goes to {{recipients, number}} recipients, more than twice the most {{domain}} sent in one day over the last 90 days ({{busiestDay, number}}). Start with a smaller segment.",
         "warnings": "Worth a look before it goes out"
@@ -1502,6 +1507,50 @@ export default interface Resources {
       "sendNowReview": "Send now…",
       "senderDefault": "Workspace default · {{sender}}",
       "senderUnavailable": "{{sender}} (unavailable)",
+      "splitTest": {
+        "addVariant": "Add variant",
+        "columns": {
+          "clickRate": "Click rate",
+          "openRate": "Open rate",
+          "pick": "Winner pick",
+          "revenue": "Revenue",
+          "sent": "Sent",
+          "unsubscribes": "Unsubscribes",
+          "variant": "Variant"
+        },
+        "fieldOfVariant": "{{label}} (variant {{letter}})",
+        "limitReached": "You have reached the limit of {{limit, number}} variants",
+        "metrics": {
+          "click_rate": "Click rate",
+          "revenue_per_recipient": "Revenue per recipient"
+        },
+        "noLocalTime": "Not available for a split test: the rest is sent after the test",
+        "pick": {
+          "action": "Pick variant {{letter}}",
+          "confirm": "Pick winner",
+          "description": "Variant {{letter}} is sent to the rest of the audience at once. The pick is final.",
+          "title": "Pick the winner"
+        },
+        "removeVariant": "Remove variant {{letter}}",
+        "testDurationDescription": "Counted from the last message of the test share",
+        "testDurationLabel": "Test duration, hours",
+        "testEnded": "The test ended {{date}}",
+        "testEnds": "The test ends {{date}}",
+        "testRecipients": "{{count, number}} of them is in the test share" | "{{count, number}} of them are in the test share",
+        "testShareDescription": "Percent of the audience split between the variants; the rest gets the winner",
+        "testShareLabel": "Test share",
+        "title": "Split test",
+        "variant": "Variant {{letter}}",
+        "variants": "Variants",
+        "verdict": {
+          "no_significant_winner": "No significant winner: variant {{letter}} led, below 95% confidence",
+          "picked_by_hand": "Variant {{letter}} was picked as the winner by hand",
+          "significant": "Variant {{letter}} won the test"
+        },
+        "winner": "Winner",
+        "winnerMetricDescription": "What the winner is picked by",
+        "winnerMetricLabel": "Winner metric"
+      },
       "stats": {
         "bounced": "Bounced",
         "cancelled": "Cancelled",
@@ -3120,6 +3169,7 @@ export default interface Resources {
       "broadcastTemplateReplaced": "Template replaced. Sending resumes.",
       "broadcastUnscheduled": "The broadcast is a draft again and will not be sent at its scheduled time",
       "broadcastUpdated": "Broadcast updated",
+      "broadcastWinnerPicked": "Winner picked",
       "contactCreated": "Contact created",
       "contactErased": "Contact erased",
       "contactUpdated": "Contact updated",

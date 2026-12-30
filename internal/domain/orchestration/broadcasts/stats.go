@@ -254,6 +254,34 @@ func (v *Views) earnedNothing(ctx context.Context, s *ent.Scoped, id int64) (Ear
 // their age (ADR 0215). A Broadcast with no rows yet has zero figures. Its revenue is not a figure
 // of these: only its own reads show it (Earned, ADR 0191).
 func (m *Module) StatsOf(ctx context.Context, s *ent.Scoped, ids ...int64) (map[int64]Stats, error) {
+	return statsOf(ctx, s, narrowed{}, ids)
+}
+
+// narrowed restricts the rows the figures are counted over: nothing for a whole Broadcast, the rows
+// of one Variant for a Split test's (ADR 0152), so both are counted the same way.
+type narrowed struct {
+	recipients []predicate.BroadcastRecipient
+	messages   []predicate.OutboundMessage
+}
+
+// ofVariant narrows the figures to the recipients of the Variant id and their messages.
+func ofVariant(id int64) narrowed {
+	return narrowed{
+		recipients: []predicate.BroadcastRecipient{broadcastrecipient.VariantID(id)},
+		messages:   []predicate.OutboundMessage{outboundmessage.HasBroadcastRecipientWith(broadcastrecipient.VariantID(id))},
+	}
+}
+
+func (n narrowed) recipientsOf(where ...predicate.BroadcastRecipient) []predicate.BroadcastRecipient {
+	return append(where, n.recipients...)
+}
+
+func (n narrowed) messagesOf(where ...predicate.OutboundMessage) []predicate.OutboundMessage {
+	return append(where, n.messages...)
+}
+
+// statsOf is StatsOf over the rows of within.
+func statsOf(ctx context.Context, s *ent.Scoped, within narrowed, ids []int64) (map[int64]Stats, error) {
 	if len(ids) == 0 {
 		return map[int64]Stats{}, nil
 	}
@@ -269,7 +297,7 @@ func (m *Module) StatsOf(ctx context.Context, s *ent.Scoped, ids ...int64) (map[
 		Unsubscribed int   `json:"unsubscribed"`
 	}
 	if err := s.BroadcastRecipient().Query().
-		Where(broadcastrecipient.BroadcastIDIn(ids...)).
+		Where(within.recipientsOf(broadcastrecipient.BroadcastIDIn(ids...))...).
 		GroupBy(broadcastrecipient.FieldBroadcastID).
 		Aggregate(
 			ent.As(ent.Count(), "total"),
@@ -298,7 +326,7 @@ func (m *Module) StatsOf(ctx context.Context, s *ent.Scoped, ids ...int64) (map[
 		SingleZone     int                 `json:"single_zone"`
 	}
 	if err := s.OutboundMessage().Query().
-		Where(outboundmessage.BroadcastIDIn(ids...)).
+		Where(within.messagesOf(outboundmessage.BroadcastIDIn(ids...))...).
 		GroupBy(outboundmessage.FieldBroadcastID, outboundmessage.FieldDeliveryState, outboundmessage.FieldSkippedReason).
 		Aggregate(
 			ent.As(ent.Count(), "count"),
@@ -342,13 +370,13 @@ func (m *Module) StatsOf(ctx context.Context, s *ent.Scoped, ids ...int64) (map[
 			// still claimed: not ended, so it stays in Pending
 		}
 	}
-	if err := engagementOf(ctx, s, ids, out); err != nil {
+	if err := engagementOf(ctx, s, within, ids, out); err != nil {
 		return nil, err
 	}
-	if err := readsOf(ctx, s, ids, out); err != nil {
+	if err := readsOf(ctx, s, within, ids, out); err != nil {
 		return nil, err
 	}
-	if err := waitingOf(ctx, s, ids, out); err != nil {
+	if err := waitingOf(ctx, s, within, ids, out); err != nil {
 		return nil, err
 	}
 	var cancelled []struct {
@@ -356,11 +384,11 @@ func (m *Module) StatsOf(ctx context.Context, s *ent.Scoped, ids ...int64) (map[
 		Count       int   `json:"count"`
 	}
 	if err := s.BroadcastRecipient().Query().
-		Where(
+		Where(within.recipientsOf(
 			broadcastrecipient.BroadcastIDIn(ids...),
 			broadcastrecipient.HasBroadcastWith(broadcast.SendStateEQ(sendstate.Cancelled)),
 			leftUnsent(),
-		).
+		)...).
 		GroupBy(broadcastrecipient.FieldBroadcastID).
 		Aggregate(ent.As(ent.Count(), "count")).
 		Scan(ctx, &cancelled); err != nil {
@@ -380,19 +408,19 @@ func (m *Module) StatsOf(ctx context.Context, s *ent.Scoped, ids ...int64) (map[
 // latest Deferral (ADR 0178): pending, on a Broadcast still sending. The cause is cleared once a
 // recipient's send is decided, and a recipient of a Broadcast that ended waits for nothing, whatever
 // its row still holds.
-func waitingOf(ctx context.Context, s *ent.Scoped, ids []int64, out map[int64]*Stats) error {
+func waitingOf(ctx context.Context, s *ent.Scoped, within narrowed, ids []int64, out map[int64]*Stats) error {
 	var rows []struct {
 		BroadcastID int64               `json:"broadcast_id"`
 		Cause       deferralcause.Cause `json:"deferral_cause"`
 		Count       int                 `json:"count"`
 	}
 	if err := s.BroadcastRecipient().Query().
-		Where(
+		Where(within.recipientsOf(
 			broadcastrecipient.BroadcastIDIn(ids...),
 			broadcastrecipient.DeferralCauseNotNil(),
 			broadcastrecipient.HasBroadcastWith(broadcast.SendStateEQ(sendstate.Sending)),
 			Pending(),
-		).
+		)...).
 		GroupBy(broadcastrecipient.FieldBroadcastID, broadcastrecipient.FieldDeferralCause).
 		Aggregate(ent.As(ent.Count(), "count")).
 		Scan(ctx, &rows); err != nil {
@@ -410,14 +438,14 @@ func waitingOf(ctx context.Context, s *ent.Scoped, ids []int64, out map[int64]*S
 
 // readsOf counts into out the given Broadcasts' read messages, and adds to their delivered ones
 // those read with no delivery report before the read.
-func readsOf(ctx context.Context, s *ent.Scoped, ids []int64, out map[int64]*Stats) error {
+func readsOf(ctx context.Context, s *ent.Scoped, within narrowed, ids []int64, out map[int64]*Stats) error {
 	var rows []struct {
 		BroadcastID int64 `sql:"broadcast_id"`
 		Read        int   `sql:"read"`
 		Unreported  int   `sql:"unreported"`
 	}
 	if err := s.OutboundMessage().Query().
-		Where(outboundmessage.BroadcastIDIn(ids...), outboundmessage.ReadAtNotNil()).
+		Where(within.messagesOf(outboundmessage.BroadcastIDIn(ids...), outboundmessage.ReadAtNotNil())...).
 		Modify(func(sel *sql.Selector) {
 			sel.Select(sel.C(outboundmessage.FieldBroadcastID))
 			sel.AppendSelectAs(sql.Count("*"), "read").
@@ -438,14 +466,14 @@ func readsOf(ctx context.Context, s *ent.Scoped, ids []int64, out map[int64]*Sta
 // engagementOf counts into out the given Broadcasts' opened and clicked over their tracked
 // messages, their sent messages that are not tracked (ADR 0120) and when the last tracked one was
 // sent. "Tracked" is the Outbound message's one definition (outboundmessages.TrackedMessages).
-func engagementOf(ctx context.Context, s *ent.Scoped, ids []int64, out map[int64]*Stats) error {
+func engagementOf(ctx context.Context, s *ent.Scoped, within narrowed, ids []int64, out map[int64]*Stats) error {
 	var engaged []struct {
 		BroadcastID int64 `json:"broadcast_id"`
 		Opened      int   `json:"opened"`
 		Clicked     int   `json:"clicked"`
 	}
 	if err := s.OutboundMessage().Query().
-		Where(outboundmessage.BroadcastIDIn(ids...), outboundmessages.TrackedMessages()).
+		Where(within.messagesOf(outboundmessage.BroadcastIDIn(ids...), outboundmessages.TrackedMessages())...).
 		GroupBy(outboundmessage.FieldBroadcastID).
 		Aggregate(
 			aggregates.CountSet(outboundmessage.FieldOpenedAt, "opened"),
@@ -463,11 +491,11 @@ func engagementOf(ctx context.Context, s *ent.Scoped, ids []int64, out map[int64
 		Count       int   `json:"count"`
 	}
 	if err := s.OutboundMessage().Query().
-		Where(
+		Where(within.messagesOf(
 			outboundmessage.BroadcastIDIn(ids...),
 			outboundmessage.DeliveryStateEQ(deliverystate.Sent),
 			outboundmessages.UntrackedMessages(),
-		).
+		)...).
 		GroupBy(outboundmessage.FieldBroadcastID).
 		Aggregate(ent.As(ent.Count(), "count")).
 		Scan(ctx, &untracked); err != nil {
@@ -482,11 +510,11 @@ func engagementOf(ctx context.Context, s *ent.Scoped, ids []int64, out map[int64
 		SentAt      time.Time `json:"sent_at"`
 	}
 	err := s.OutboundMessage().Query().
-		Where(
+		Where(within.messagesOf(
 			outboundmessage.BroadcastIDIn(ids...),
 			outboundmessage.SentAtNotNil(),
 			outboundmessages.SentTracked(),
-		).
+		)...).
 		GroupBy(outboundmessage.FieldBroadcastID).
 		Aggregate(ent.As(ent.Max(outboundmessage.FieldSentAt), "sent_at")).
 		Scan(ctx, &last)
@@ -497,4 +525,41 @@ func engagementOf(ctx context.Context, s *ent.Scoped, ids []int64, out map[int64
 		out[row.BroadcastID].LastTrackedSentAt = &row.SentAt
 	}
 	return nil
+}
+
+// VariantFigures are what one Variant of a Split test did (ADR 0152), counted as the Broadcast's
+// own figures are: its recipients, their messages and the Orders credited to clicks of them. A
+// recipient of the rest that still waits for the Winner is in no Variant's.
+type VariantFigures struct {
+	Figures
+	Earned
+
+	VariantID int64
+}
+
+// variantFigures reads the figures of each Variant of b, in their order: none for a Broadcast that
+// is no Split test. b is loaded with its Variants.
+func (v *Views) variantFigures(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) ([]VariantFigures, error) {
+	if !isSplitTest(b) {
+		return []VariantFigures{}, nil
+	}
+	out := make([]VariantFigures, len(b.Edges.Variants))
+	for i, variant := range b.Edges.Variants {
+		counted, err := statsOf(ctx, s, ofVariant(variant.ID), []int64{b.ID})
+		if err != nil {
+			return nil, err
+		}
+		st := counted[b.ID]
+		st.Channel = b.Channel
+		revenue, err := v.revenues.CreditedThrough(ctx, s, b.ID, creditedToVariant(s.WorkspaceID(), variant.ID))
+		if err != nil {
+			return nil, err
+		}
+		tracked := orders.Tracked{Messages: st.Tracked(), LastSentAt: st.LastTrackedSentAt}
+		out[i] = VariantFigures{
+			VariantID: variant.ID, Figures: st.Figures(),
+			Revenue: revenue.Of(b.ID), RevenuePerRecipient: revenue.PerRecipient(tracked, b.ID),
+		}
+	}
+	return out, nil
 }

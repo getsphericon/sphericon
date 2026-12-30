@@ -18,16 +18,31 @@ func recipientKey(recipientID int64) string {
 	return fmt.Sprintf("broadcast:%d", recipientID)
 }
 
-// contentOf is the Message content of Broadcast b, its Variant's (variantOf), in the shape of its
-// Channel (ADR 0078, 0080): on email the subject, body and From name with the Broadcast's From
+// contentOf is the Message content of Broadcast b, its first Variant's (firstVariant), in the shape
+// of its Channel (ADR 0078, 0080): on email the subject, body and From name with the Broadcast's From
 // address, on Telegram the text, image, buttons, link preview and unsubscribe button, on SMS the
 // text and whether its links are tracked.
 func contentOf(b *ent.Broadcast) (outboundmessages.Content, error) {
-	v, err := variantOf(b)
+	v, err := firstVariant(b)
 	if err != nil {
 		return nil, err
 	}
 	return variantContent(b, v)
+}
+
+// contentsOf is the content of each Variant of b, in their order.
+func contentsOf(b *ent.Broadcast) ([]outboundmessages.Content, error) {
+	variants, err := variantsOf(b)
+	if err != nil {
+		return nil, err
+	}
+	contents := make([]outboundmessages.Content, len(variants))
+	for i, v := range variants {
+		if contents[i], err = variantContent(b, v); err != nil {
+			return nil, err
+		}
+	}
+	return contents, nil
 }
 
 // variantContent is contentOf for a caller that read the Variant v of b by itself.
@@ -52,16 +67,7 @@ func variantContent(b *ent.Broadcast, v *ent.BroadcastVariant) (outboundmessages
 	return nil, fmt.Errorf("broadcast %d is on channel %q, which has no content", b.ID, b.Channel)
 }
 
-// emailContentOf is the content of an email Broadcast (contentOf).
-func emailContentOf(b *ent.Broadcast) (outboundmessages.EmailContent, error) {
-	v, err := variantOf(b)
-	if err != nil {
-		return outboundmessages.EmailContent{}, err
-	}
-	return emailContent(b, v), nil
-}
-
-// emailContent is emailContentOf of the Variant v of b.
+// emailContent is the content of the Variant v of the email Broadcast b.
 func emailContent(b *ent.Broadcast, v *ent.BroadcastVariant) outboundmessages.EmailContent {
 	return outboundmessages.EmailContent{
 		Subject:   lo.FromPtr(v.Subject),

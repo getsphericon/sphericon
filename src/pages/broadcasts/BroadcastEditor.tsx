@@ -3,11 +3,12 @@ import { useSelector } from '@tanstack/react-form'
 import type { AnyFormApi } from '@tanstack/react-form'
 import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { BroadcastStatus } from '../../components/BroadcastStatus.tsx'
+import { InlineHint } from '../../components/InlineHint.tsx'
 import { LeaveDialog } from '../../components/LeaveDialog.tsx'
 import { PageHeader } from '../../components/PageHeader.tsx'
 import { ReportLink } from '../../components/ResourceLinks.tsx'
@@ -63,7 +64,10 @@ export type BroadcastSubmits = ReturnType<typeof useSubmitActions<BroadcastActio
 type ScheduleAction = SiteScheduleBroadcastInput & { action: 'schedule' }
 // What the review read (the Recipients it counted, every refusal it lists, ADR 0272, and what it
 // warns of) and the schedule the delivery is by, null for now.
-type Confirming = Pick<SiteBroadcastReview, 'revision' | 'recipients' | 'refusals' | 'warnings'> & {
+type Confirming = Pick<
+  SiteBroadcastReview,
+  'revision' | 'recipients' | 'testRecipients' | 'sampleSize' | 'refusals' | 'warnings'
+> & {
   schedule: SiteBroadcastScheduleInput | null
 }
 
@@ -106,6 +110,8 @@ function DeliveryModal({
           broadcast={broadcast}
           channel={channel}
           recipients={confirming.recipients}
+          testRecipients={confirming.testRecipients}
+          sampleSize={confirming.sampleSize}
           refusals={confirming.refusals}
           warnings={confirming.warnings}
           schedule={confirming.schedule}
@@ -142,6 +148,7 @@ export function BroadcastEditor({
   submits,
   saving,
   testSend,
+  splitTest,
   children,
 }: {
   broadcast: SiteBroadcastState & SiteBroadcastFields
@@ -151,6 +158,8 @@ export function BroadcastEditor({
   submits: BroadcastSubmits
   saving: boolean
   testSend: ReactNode
+  // The saved draft has a Split test (ADR 0152), which takes no local-time schedule.
+  splitTest: boolean
   children: (checklist: ChecklistProps) => ReactNode
 }) {
   const actionFeedback = useMutationFeedback()
@@ -327,6 +336,7 @@ export function BroadcastEditor({
   const sendPicked =
     picked.kind === 'localTime' ? picked.date !== null && picked.time !== '' : picked.at !== ''
 
+  const noLocalTimeId = useId()
   // The time is Schedule's own form, whose errors the row shows.
   const sendRow: ChecklistRow = {
     value: 'send',
@@ -354,9 +364,16 @@ export function BroadcastEditor({
                     <Radio value="moment" label={t(($) => $.broadcasts.scheduleFormMoment)} />
                     <Radio
                       value="localTime"
+                      disabled={splitTest}
                       label={t(($) => $.broadcasts.scheduleFormLocalTime)}
                       description={t(($) => $.broadcasts.scheduleFormLocalTimeHint)}
+                      aria-describedby={splitTest ? noLocalTimeId : undefined}
                     />
+                    {splitTest ? (
+                      <InlineHint id={noLocalTimeId}>
+                        {t(($) => $.broadcasts.splitTest.noLocalTime)}
+                      </InlineHint>
+                    ) : null}
                   </Stack>
                 </field.RadioGroupField>
               )}

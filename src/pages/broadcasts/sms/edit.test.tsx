@@ -1,3 +1,4 @@
+import { range } from 'es-toolkit'
 import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
@@ -296,4 +297,155 @@ test('Send now on an SMS broadcast whose review refuses its text lists it and sh
   await expect
     .element(screen.getByRole('textbox', { name: /^Message/ }))
     .toHaveAttribute('aria-invalid', 'true')
+})
+
+// A second Variant makes a Split test with its settings (ADR 0152): the Save sends both Variants,
+// and a local time cannot be scheduled.
+test('a second Variant makes a Split test whose settings and Variants are saved', async () => {
+  const saved = serve()
+  const { screen } = await renderWithRouter(<SmsBroadcastEditPage />, EDIT_ROUTE)
+
+  await screen.getByRole('button', { name: 'Add variant' }).click()
+  await screen.getByRole('textbox', { name: /^Message/ }).fill('Hello again')
+  await screen.getByRole('textbox', { name: /^Test share/ }).fill('40')
+  await expectAccessible()
+  await screen.getByRole('button', { name: 'Save' }).click()
+
+  await expect
+    .poll(() => saved)
+    .toMatchObject([
+      {
+        testShare: 40,
+        winnerMetric: null,
+        testDuration: null,
+        variants: [
+          { id: testId(9), channel: 'sms', text: 'Hello' },
+          { channel: 'sms', text: 'Hello again', linkTracking: true },
+        ],
+      },
+    ])
+})
+
+test('a Split test cannot be scheduled by local time', async () => {
+  serve(
+    smsBroadcast({
+      variants: [
+        { id: testId(9), channel: 'sms', text: 'A', linkTracking: true },
+        { id: testId(10), channel: 'sms', text: 'B', linkTracking: true },
+      ],
+    }),
+  )
+  const { screen } = await renderWithRouter(<SmsBroadcastEditPage />, EDIT_ROUTE)
+
+  await openRow(screen, 'Send')
+  await screen.getByText('At a time', { exact: true }).click()
+
+  const localTime = screen.getByRole('radio', { name: /local time/i })
+  await expect.element(localTime).toBeDisabled()
+  await expect
+    .element(localTime)
+    .toHaveAccessibleDescription(/Not available for a split test: the rest is sent after the test$/)
+})
+
+// Changing what the Winner is picked by changes how long the test lasts, unless the author set that.
+test('the test duration follows the winner metric', async () => {
+  const saved = serve(
+    smsBroadcast({
+      testShare: 20,
+      winnerMetric: 'click_rate',
+      testDuration: 4,
+      variants: [
+        { id: testId(9), channel: 'sms', text: 'A', linkTracking: true },
+        { id: testId(10), channel: 'sms', text: 'B', linkTracking: true },
+      ],
+    }),
+  )
+  const { screen } = await renderWithRouter(<SmsBroadcastEditPage />, EDIT_ROUTE)
+
+  await screen.getByRole('combobox', { name: /^Winner metric/ }).click()
+  await screen.getByRole('option', { name: 'Revenue per recipient' }).click()
+  await screen.getByRole('button', { name: 'Save' }).click()
+
+  await expect
+    .poll(() => saved)
+    .toMatchObject([{ winnerMetric: 'revenue_per_recipient', testDuration: 24 }])
+})
+
+// Adding and removing a Variant keep the focus in the editor: the last Remove hands it to Add. At
+// the most Variants the contract takes, Add says why it is off.
+test('adding and removing Variants keeps the focus, up to the limit', async () => {
+  serve(
+    smsBroadcast({
+      variants: range(7).map((index) => ({
+        id: testId(20 + index),
+        channel: 'sms',
+        text: `Text ${index}`,
+        linkTracking: true,
+      })),
+    }),
+  )
+  const { screen } = await renderWithRouter(<SmsBroadcastEditPage />, EDIT_ROUTE)
+  const add = screen.getByRole('button', { name: 'Add variant' })
+  const remove = screen.getByRole('button', { name: /^Remove variant/ })
+
+  await add.click()
+  await expect.element(add).toHaveFocus()
+  await add.unhover()
+  await add.hover()
+  await expect
+    .element(screen.getByRole('tooltip', { name: 'You have reached the limit of 8 variants' }))
+    .toBeVisible()
+  await expectAccessible()
+  await remove.click()
+  await expect.element(remove).toHaveFocus()
+})
+
+test('removing down to one Variant moves the focus to Add', async () => {
+  serve(
+    smsBroadcast({
+      variants: [
+        { id: testId(9), channel: 'sms', text: 'A', linkTracking: true },
+        { id: testId(10), channel: 'sms', text: 'B', linkTracking: true },
+      ],
+    }),
+  )
+  const { screen } = await renderWithRouter(<SmsBroadcastEditPage />, EDIT_ROUTE)
+
+  await screen.getByRole('button', { name: /^Remove variant/ }).click()
+
+  await expect.element(screen.getByRole('button', { name: 'Add variant' })).toHaveFocus()
+})
+
+// Before a Split test is scheduled the confirmation sets each Variant's group against the size
+// needed, and warns of many Variants on a small audience (ADR 0152). Neither holds the button back.
+test('the confirmation of a Split test advises on its size', async () => {
+  serve()
+  worker.use(
+    review({
+      recipients: 900,
+      testRecipients: 180,
+      sampleSize: { perVariant: 60, needed: 8158, lift: 0.2 },
+      warnings: [
+        {
+          code: 'split_test_variants',
+          message: 'server words',
+          figures: { variants: 3, recipients: 900, smallAudience: 100_000 },
+        },
+      ],
+    }),
+  )
+  const { screen } = await renderWithRouter(<SmsBroadcastEditPage />, EDIT_ROUTE)
+
+  await screen.getByRole('button', { name: 'Send now…' }).click()
+
+  const dialog = screen.getByRole('dialog')
+  await expect
+    .element(dialog.getByText('Each variant gets 60 recipients of the test share'))
+    .toBeVisible()
+  await expect.element(dialog.getByText(/a 20% lift on .* each variant needs 8,158/)).toBeVisible()
+  await expect.element(dialog.getByText(/Test large differences only/)).toBeVisible()
+  await expect
+    .element(dialog.getByText(/3 variants for 900 recipients: under 100,000/))
+    .toBeVisible()
+  await expectAccessible()
 })

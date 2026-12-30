@@ -16949,6 +16949,9 @@ type BroadcastReport struct {
 	// rows add up to the sent, delivered, bounced, complained and clicked counts. Read from the messages
 	// at any age (ADR 0215); null off email.
 	MailboxProviders []MailboxProviderFigures `json:"mailboxProviders"`
+	// The figures of each Variant of a Split test, in the Variants' order; empty for a broadcast that is
+	// no Split test.
+	Variants []BroadcastVariantFigures `json:"variants"`
 	// Each Result after a click (ADR 0404).
 	Results []WorkspaceResultNamedFigure `json:"results"`
 	// When the first recipient is due, the first due moment of the broadcast; null unless a local-time
@@ -17104,6 +17107,11 @@ func (s *BroadcastReport) GetRevenuePerRecipient() RevenuePerRecipient {
 // GetMailboxProviders returns the value of MailboxProviders.
 func (s *BroadcastReport) GetMailboxProviders() []MailboxProviderFigures {
 	return s.MailboxProviders
+}
+
+// GetVariants returns the value of Variants.
+func (s *BroadcastReport) GetVariants() []BroadcastVariantFigures {
+	return s.Variants
 }
 
 // GetResults returns the value of Results.
@@ -17271,6 +17279,11 @@ func (s *BroadcastReport) SetMailboxProviders(val []MailboxProviderFigures) {
 	s.MailboxProviders = val
 }
 
+// SetVariants sets the value of Variants.
+func (s *BroadcastReport) SetVariants(val []BroadcastVariantFigures) {
+	s.Variants = val
+}
+
 // SetResults sets the value of Results.
 func (s *BroadcastReport) SetResults(val []WorkspaceResultNamedFigure) {
 	s.Results = val
@@ -17314,13 +17327,19 @@ type BroadcastReview struct {
 	// The recipients the broadcast would take now, the count Schedule answers (ADR 0149): absent while no
 	// audience is chosen or the audience cannot be counted.
 	Recipients OptInt32 `json:"recipients"`
+	// Of `recipients`, how many the test share of a Split test would take; absent for a broadcast that is
+	// no Split test.
+	TestRecipients OptInt32 `json:"testRecipients"`
+	// The size of a Split test's groups; absent for a broadcast that is no Split test or has no countable
+	// audience.
+	SampleSize OptSplitTestSampleSize `json:"sampleSize"`
 	// Every reason Schedule and Send would refuse the broadcast now, each with the code Schedule refuses
 	// with; empty for a broadcast that is ready.
 	Refusals []ReviewRefusal `json:"refusals"`
 	// Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the
 	// content checks of an email, the send cap or the Provider limit, a jump in the sending domain's
 	// volume. Empty for a broadcast with none, and always for a channel other than email beyond the send
-	// cap and the Provider limit.
+	// cap, the Provider limit and the Variants of a Split test.
 	Warnings []ReviewWarning `json:"warnings"`
 }
 
@@ -17352,6 +17371,16 @@ func (s *BroadcastReview) GetHosts() []ReviewHost {
 // GetRecipients returns the value of Recipients.
 func (s *BroadcastReview) GetRecipients() OptInt32 {
 	return s.Recipients
+}
+
+// GetTestRecipients returns the value of TestRecipients.
+func (s *BroadcastReview) GetTestRecipients() OptInt32 {
+	return s.TestRecipients
+}
+
+// GetSampleSize returns the value of SampleSize.
+func (s *BroadcastReview) GetSampleSize() OptSplitTestSampleSize {
+	return s.SampleSize
 }
 
 // GetRefusals returns the value of Refusals.
@@ -17392,6 +17421,16 @@ func (s *BroadcastReview) SetHosts(val []ReviewHost) {
 // SetRecipients sets the value of Recipients.
 func (s *BroadcastReview) SetRecipients(val OptInt32) {
 	s.Recipients = val
+}
+
+// SetTestRecipients sets the value of TestRecipients.
+func (s *BroadcastReview) SetTestRecipients(val OptInt32) {
+	s.TestRecipients = val
+}
+
+// SetSampleSize sets the value of SampleSize.
+func (s *BroadcastReview) SetSampleSize(val OptSplitTestSampleSize) {
+	s.SampleSize = val
 }
 
 // SetRefusals sets the value of Refusals.
@@ -17675,6 +17714,20 @@ type BroadcastSummary struct {
 	SegmentVersion NilVersionNumber `json:"segmentVersion"`
 	// When the broadcast is scheduled to send, or null while it is not scheduled.
 	Schedule NilBroadcastSchedule `json:"schedule"`
+	// The percent of the audience that receives the test share; null for a broadcast that was never a
+	// Split test.
+	TestShare NilInt32 `json:"testShare"`
+	// What the Split test's Winner is picked by; null for a broadcast that was never a Split test.
+	WinnerMetric NilWinnerMetric `json:"winnerMetric"`
+	// How many hours the test window stays open; null for a broadcast that was never a Split test.
+	TestDuration NilInt32 `json:"testDuration"`
+	// When the Split test's window ends: the test duration after the last message of the test share went
+	// out. Null until it did, and for a broadcast that is no Split test.
+	TestEndsAt NilTimestamp `json:"testEndsAt"`
+	// The Variant picked as the Winner of the Split test; null while none is.
+	WinnerVariantID NilEntityID `json:"winnerVariantId"`
+	// How it was picked, read once; null while no Winner is.
+	WinnerVerdict NilWinnerVerdict `json:"winnerVerdict"`
 	// When the broadcast finished sending.
 	SentAt NilTimestamp `json:"sentAt"`
 	// When the broadcast failed.
@@ -17696,6 +17749,9 @@ type BroadcastSummary struct {
 	// Schedule only. It is the count at Schedule, not a promise: recipients are resolved at send time from
 	// the pinned segment version (ADR 0316).
 	Recipients OptInt32 `json:"recipients"`
+	// Of `recipients`, how many the test share of a Split test would take; absent for a broadcast that is
+	// no Split test.
+	TestRecipients OptInt32 `json:"testRecipients"`
 	// The recipients Cancel left unsent: those with no message when it landed (ADR 0150). A message
 	// already handed to the provider goes out and is not counted. Answered by Cancel only.
 	Unsent OptInt32 `json:"unsent"`
@@ -17743,6 +17799,36 @@ func (s *BroadcastSummary) GetSchedule() NilBroadcastSchedule {
 	return s.Schedule
 }
 
+// GetTestShare returns the value of TestShare.
+func (s *BroadcastSummary) GetTestShare() NilInt32 {
+	return s.TestShare
+}
+
+// GetWinnerMetric returns the value of WinnerMetric.
+func (s *BroadcastSummary) GetWinnerMetric() NilWinnerMetric {
+	return s.WinnerMetric
+}
+
+// GetTestDuration returns the value of TestDuration.
+func (s *BroadcastSummary) GetTestDuration() NilInt32 {
+	return s.TestDuration
+}
+
+// GetTestEndsAt returns the value of TestEndsAt.
+func (s *BroadcastSummary) GetTestEndsAt() NilTimestamp {
+	return s.TestEndsAt
+}
+
+// GetWinnerVariantID returns the value of WinnerVariantID.
+func (s *BroadcastSummary) GetWinnerVariantID() NilEntityID {
+	return s.WinnerVariantID
+}
+
+// GetWinnerVerdict returns the value of WinnerVerdict.
+func (s *BroadcastSummary) GetWinnerVerdict() NilWinnerVerdict {
+	return s.WinnerVerdict
+}
+
 // GetSentAt returns the value of SentAt.
 func (s *BroadcastSummary) GetSentAt() NilTimestamp {
 	return s.SentAt
@@ -17781,6 +17867,11 @@ func (s *BroadcastSummary) GetHoldReason() NilHoldReason {
 // GetRecipients returns the value of Recipients.
 func (s *BroadcastSummary) GetRecipients() OptInt32 {
 	return s.Recipients
+}
+
+// GetTestRecipients returns the value of TestRecipients.
+func (s *BroadcastSummary) GetTestRecipients() OptInt32 {
+	return s.TestRecipients
 }
 
 // GetUnsent returns the value of Unsent.
@@ -17833,6 +17924,36 @@ func (s *BroadcastSummary) SetSchedule(val NilBroadcastSchedule) {
 	s.Schedule = val
 }
 
+// SetTestShare sets the value of TestShare.
+func (s *BroadcastSummary) SetTestShare(val NilInt32) {
+	s.TestShare = val
+}
+
+// SetWinnerMetric sets the value of WinnerMetric.
+func (s *BroadcastSummary) SetWinnerMetric(val NilWinnerMetric) {
+	s.WinnerMetric = val
+}
+
+// SetTestDuration sets the value of TestDuration.
+func (s *BroadcastSummary) SetTestDuration(val NilInt32) {
+	s.TestDuration = val
+}
+
+// SetTestEndsAt sets the value of TestEndsAt.
+func (s *BroadcastSummary) SetTestEndsAt(val NilTimestamp) {
+	s.TestEndsAt = val
+}
+
+// SetWinnerVariantID sets the value of WinnerVariantID.
+func (s *BroadcastSummary) SetWinnerVariantID(val NilEntityID) {
+	s.WinnerVariantID = val
+}
+
+// SetWinnerVerdict sets the value of WinnerVerdict.
+func (s *BroadcastSummary) SetWinnerVerdict(val NilWinnerVerdict) {
+	s.WinnerVerdict = val
+}
+
 // SetSentAt sets the value of SentAt.
 func (s *BroadcastSummary) SetSentAt(val NilTimestamp) {
 	s.SentAt = val
@@ -17873,6 +17994,11 @@ func (s *BroadcastSummary) SetRecipients(val OptInt32) {
 	s.Recipients = val
 }
 
+// SetTestRecipients sets the value of TestRecipients.
+func (s *BroadcastSummary) SetTestRecipients(val OptInt32) {
+	s.TestRecipients = val
+}
+
 // SetUnsent sets the value of Unsent.
 func (s *BroadcastSummary) SetUnsent(val OptInt32) {
 	s.Unsent = val
@@ -17907,6 +18033,259 @@ func (s *BroadcastSummaryHeaders) SetETag(val string) {
 // SetResponse sets the value of Response.
 func (s *BroadcastSummaryHeaders) SetResponse(val BroadcastSummary) {
 	s.Response = val
+}
+
+// What one Variant of a Split test did (ADR 0152), counted as the broadcast's own figures are.
+// Recipients of the rest that wait for a Winner belong to no Variant yet.
+// Ref: #/components/schemas/BroadcastVariantFigures
+type BroadcastVariantFigures struct {
+	// The Variant the figures are of.
+	VariantID EntityID `json:"variantId"`
+	// Number of recipients the broadcast targets.
+	RecipientsTotal int32 `json:"recipientsTotal"`
+	// Messages successfully handed to the provider.
+	SentCount int32 `json:"sentCount"`
+	// Recipients skipped at send time: no destination any more, or an opt-out that landed after planning.
+	SkippedCount int32 `json:"skippedCount"`
+	// The skipped recipients by Skipped reason (ADR 0178): every reason of the closed list in its order,
+	// one none was skipped for at zero; they add up to `skippedCount`.
+	SkippedByReason []SkippedReasonCount `json:"skippedByReason"`
+	// The pending recipients whose send waits now, by the cause of its latest Deferral (ADR 0178): every
+	// cause of the closed list in its order, one none waits for at zero; all zero once the broadcast is no
+	// longer sending.
+	WaitingByCause []DeferralCauseCount `json:"waitingByCause"`
+	// Messages that failed to send.
+	FailedCount int32 `json:"failedCount"`
+	// Messages handed to the provider whose answer never came (ADR 0245): they may or may not have gone
+	// out, and are never sent again. Not in `sentCount`.
+	UnconfirmedCount int32 `json:"unconfirmedCount"`
+	// Recipients whose send has not ended yet; none on a cancelled broadcast but a message already handed
+	// over.
+	PendingCount int32 `json:"pendingCount"`
+	// Recipients a Cancel left unsent: no message was created for them (ADR 0150). Zero unless the
+	// broadcast is cancelled.
+	CancelledCount int32 `json:"cancelledCount"`
+	// Tracked messages that were clicked.
+	ClickedCount int32 `json:"clickedCount"`
+	// Messages sent that are not tracked: sent untracked, or whose tracking was withdrawn since (ADR
+	// 0120). They count in no click figure, and the tracked messages are the sent count less these.
+	UntrackedCount int32 `json:"untrackedCount"`
+	// Recipients that unsubscribed via this broadcast.
+	UnsubscribedCount int32 `json:"unsubscribedCount"`
+	// Unique clicks ÷ tracked messages sent (0–1).
+	ClickRate float32 `json:"clickRate"`
+	// Unsubscribes ÷ messages sent (0–1).
+	UnsubscribeRate float32 `json:"unsubscribeRate"`
+	// Send failures ÷ recipients targeted (0–1).
+	FailureRate float32 `json:"failureRate"`
+	// Tracked messages that were opened; null on a Channel that cannot tell.
+	OpenedCount NilOpenCount `json:"openedCount"`
+	// Unique opens over tracked messages sent (0-1); null on a Channel that reports no opens.
+	OpenRate NilOpenRate `json:"openRate"`
+	// Orders credited to the broadcast by a click on this Variant, and their net revenue (ADR 0064).
+	Revenue MessageRevenue `json:"revenue"`
+	// The Variant's attributed revenue over its tracked messages (ADR 0191).
+	RevenuePerRecipient RevenuePerRecipient `json:"revenuePerRecipient"`
+}
+
+// GetVariantID returns the value of VariantID.
+func (s *BroadcastVariantFigures) GetVariantID() EntityID {
+	return s.VariantID
+}
+
+// GetRecipientsTotal returns the value of RecipientsTotal.
+func (s *BroadcastVariantFigures) GetRecipientsTotal() int32 {
+	return s.RecipientsTotal
+}
+
+// GetSentCount returns the value of SentCount.
+func (s *BroadcastVariantFigures) GetSentCount() int32 {
+	return s.SentCount
+}
+
+// GetSkippedCount returns the value of SkippedCount.
+func (s *BroadcastVariantFigures) GetSkippedCount() int32 {
+	return s.SkippedCount
+}
+
+// GetSkippedByReason returns the value of SkippedByReason.
+func (s *BroadcastVariantFigures) GetSkippedByReason() []SkippedReasonCount {
+	return s.SkippedByReason
+}
+
+// GetWaitingByCause returns the value of WaitingByCause.
+func (s *BroadcastVariantFigures) GetWaitingByCause() []DeferralCauseCount {
+	return s.WaitingByCause
+}
+
+// GetFailedCount returns the value of FailedCount.
+func (s *BroadcastVariantFigures) GetFailedCount() int32 {
+	return s.FailedCount
+}
+
+// GetUnconfirmedCount returns the value of UnconfirmedCount.
+func (s *BroadcastVariantFigures) GetUnconfirmedCount() int32 {
+	return s.UnconfirmedCount
+}
+
+// GetPendingCount returns the value of PendingCount.
+func (s *BroadcastVariantFigures) GetPendingCount() int32 {
+	return s.PendingCount
+}
+
+// GetCancelledCount returns the value of CancelledCount.
+func (s *BroadcastVariantFigures) GetCancelledCount() int32 {
+	return s.CancelledCount
+}
+
+// GetClickedCount returns the value of ClickedCount.
+func (s *BroadcastVariantFigures) GetClickedCount() int32 {
+	return s.ClickedCount
+}
+
+// GetUntrackedCount returns the value of UntrackedCount.
+func (s *BroadcastVariantFigures) GetUntrackedCount() int32 {
+	return s.UntrackedCount
+}
+
+// GetUnsubscribedCount returns the value of UnsubscribedCount.
+func (s *BroadcastVariantFigures) GetUnsubscribedCount() int32 {
+	return s.UnsubscribedCount
+}
+
+// GetClickRate returns the value of ClickRate.
+func (s *BroadcastVariantFigures) GetClickRate() float32 {
+	return s.ClickRate
+}
+
+// GetUnsubscribeRate returns the value of UnsubscribeRate.
+func (s *BroadcastVariantFigures) GetUnsubscribeRate() float32 {
+	return s.UnsubscribeRate
+}
+
+// GetFailureRate returns the value of FailureRate.
+func (s *BroadcastVariantFigures) GetFailureRate() float32 {
+	return s.FailureRate
+}
+
+// GetOpenedCount returns the value of OpenedCount.
+func (s *BroadcastVariantFigures) GetOpenedCount() NilOpenCount {
+	return s.OpenedCount
+}
+
+// GetOpenRate returns the value of OpenRate.
+func (s *BroadcastVariantFigures) GetOpenRate() NilOpenRate {
+	return s.OpenRate
+}
+
+// GetRevenue returns the value of Revenue.
+func (s *BroadcastVariantFigures) GetRevenue() MessageRevenue {
+	return s.Revenue
+}
+
+// GetRevenuePerRecipient returns the value of RevenuePerRecipient.
+func (s *BroadcastVariantFigures) GetRevenuePerRecipient() RevenuePerRecipient {
+	return s.RevenuePerRecipient
+}
+
+// SetVariantID sets the value of VariantID.
+func (s *BroadcastVariantFigures) SetVariantID(val EntityID) {
+	s.VariantID = val
+}
+
+// SetRecipientsTotal sets the value of RecipientsTotal.
+func (s *BroadcastVariantFigures) SetRecipientsTotal(val int32) {
+	s.RecipientsTotal = val
+}
+
+// SetSentCount sets the value of SentCount.
+func (s *BroadcastVariantFigures) SetSentCount(val int32) {
+	s.SentCount = val
+}
+
+// SetSkippedCount sets the value of SkippedCount.
+func (s *BroadcastVariantFigures) SetSkippedCount(val int32) {
+	s.SkippedCount = val
+}
+
+// SetSkippedByReason sets the value of SkippedByReason.
+func (s *BroadcastVariantFigures) SetSkippedByReason(val []SkippedReasonCount) {
+	s.SkippedByReason = val
+}
+
+// SetWaitingByCause sets the value of WaitingByCause.
+func (s *BroadcastVariantFigures) SetWaitingByCause(val []DeferralCauseCount) {
+	s.WaitingByCause = val
+}
+
+// SetFailedCount sets the value of FailedCount.
+func (s *BroadcastVariantFigures) SetFailedCount(val int32) {
+	s.FailedCount = val
+}
+
+// SetUnconfirmedCount sets the value of UnconfirmedCount.
+func (s *BroadcastVariantFigures) SetUnconfirmedCount(val int32) {
+	s.UnconfirmedCount = val
+}
+
+// SetPendingCount sets the value of PendingCount.
+func (s *BroadcastVariantFigures) SetPendingCount(val int32) {
+	s.PendingCount = val
+}
+
+// SetCancelledCount sets the value of CancelledCount.
+func (s *BroadcastVariantFigures) SetCancelledCount(val int32) {
+	s.CancelledCount = val
+}
+
+// SetClickedCount sets the value of ClickedCount.
+func (s *BroadcastVariantFigures) SetClickedCount(val int32) {
+	s.ClickedCount = val
+}
+
+// SetUntrackedCount sets the value of UntrackedCount.
+func (s *BroadcastVariantFigures) SetUntrackedCount(val int32) {
+	s.UntrackedCount = val
+}
+
+// SetUnsubscribedCount sets the value of UnsubscribedCount.
+func (s *BroadcastVariantFigures) SetUnsubscribedCount(val int32) {
+	s.UnsubscribedCount = val
+}
+
+// SetClickRate sets the value of ClickRate.
+func (s *BroadcastVariantFigures) SetClickRate(val float32) {
+	s.ClickRate = val
+}
+
+// SetUnsubscribeRate sets the value of UnsubscribeRate.
+func (s *BroadcastVariantFigures) SetUnsubscribeRate(val float32) {
+	s.UnsubscribeRate = val
+}
+
+// SetFailureRate sets the value of FailureRate.
+func (s *BroadcastVariantFigures) SetFailureRate(val float32) {
+	s.FailureRate = val
+}
+
+// SetOpenedCount sets the value of OpenedCount.
+func (s *BroadcastVariantFigures) SetOpenedCount(val NilOpenCount) {
+	s.OpenedCount = val
+}
+
+// SetOpenRate sets the value of OpenRate.
+func (s *BroadcastVariantFigures) SetOpenRate(val NilOpenRate) {
+	s.OpenRate = val
+}
+
+// SetRevenue sets the value of Revenue.
+func (s *BroadcastVariantFigures) SetRevenue(val MessageRevenue) {
+	s.Revenue = val
+}
+
+// SetRevenuePerRecipient sets the value of RevenuePerRecipient.
+func (s *BroadcastVariantFigures) SetRevenuePerRecipient(val RevenuePerRecipient) {
+	s.RevenuePerRecipient = val
 }
 
 // Outcome of one verified Business event delivery.
@@ -25536,10 +25915,16 @@ type CreateEmailBroadcastInput struct {
 	// Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An
 	// archived integration, or one of another Channel, is refused with 400.
 	IntegrationID OptNilEntityID `json:"integrationId"`
+	// Test share %, default 20.
+	TestShare OptNilSplitTestShare `json:"testShare"`
+	// Default click_rate.
+	WinnerMetric OptNilWinnerMetric `json:"winnerMetric"`
+	// Test hours; default 4, 24 on revenue.
+	TestDuration OptNilSplitTestHours `json:"testDuration"`
 	// Sender email address: it must be on a verified Sending domain of the workspace, or the create is a
 	// 400. Null or omitted means the integration's default.
 	FromEmail OptNilEmailAddress `json:"fromEmail"`
-	// What the broadcast says, one Variant for now; omitted is an empty subject and body from the
+	// Its content: one Variant, or up to 8 to split test; omitted is an empty subject and body from the
 	// integration's default sender.
 	Variants []EmailBroadcastVariantInput `json:"variants"`
 }
@@ -25562,6 +25947,21 @@ func (s *CreateEmailBroadcastInput) GetTopicID() OptNilEntityID {
 // GetIntegrationID returns the value of IntegrationID.
 func (s *CreateEmailBroadcastInput) GetIntegrationID() OptNilEntityID {
 	return s.IntegrationID
+}
+
+// GetTestShare returns the value of TestShare.
+func (s *CreateEmailBroadcastInput) GetTestShare() OptNilSplitTestShare {
+	return s.TestShare
+}
+
+// GetWinnerMetric returns the value of WinnerMetric.
+func (s *CreateEmailBroadcastInput) GetWinnerMetric() OptNilWinnerMetric {
+	return s.WinnerMetric
+}
+
+// GetTestDuration returns the value of TestDuration.
+func (s *CreateEmailBroadcastInput) GetTestDuration() OptNilSplitTestHours {
+	return s.TestDuration
 }
 
 // GetFromEmail returns the value of FromEmail.
@@ -25592,6 +25992,21 @@ func (s *CreateEmailBroadcastInput) SetTopicID(val OptNilEntityID) {
 // SetIntegrationID sets the value of IntegrationID.
 func (s *CreateEmailBroadcastInput) SetIntegrationID(val OptNilEntityID) {
 	s.IntegrationID = val
+}
+
+// SetTestShare sets the value of TestShare.
+func (s *CreateEmailBroadcastInput) SetTestShare(val OptNilSplitTestShare) {
+	s.TestShare = val
+}
+
+// SetWinnerMetric sets the value of WinnerMetric.
+func (s *CreateEmailBroadcastInput) SetWinnerMetric(val OptNilWinnerMetric) {
+	s.WinnerMetric = val
+}
+
+// SetTestDuration sets the value of TestDuration.
+func (s *CreateEmailBroadcastInput) SetTestDuration(val OptNilSplitTestHours) {
+	s.TestDuration = val
 }
 
 // SetFromEmail sets the value of FromEmail.
@@ -25885,7 +26300,13 @@ type CreateSMSBroadcastInput struct {
 	// Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An
 	// archived integration, or one of another Channel, is refused with 400.
 	IntegrationID OptNilEntityID `json:"integrationId"`
-	// What the broadcast says, one Variant for now; omitted is an empty text with link tracking on.
+	// Test share %, default 20.
+	TestShare OptNilSplitTestShare `json:"testShare"`
+	// Default click_rate.
+	WinnerMetric OptNilWinnerMetric `json:"winnerMetric"`
+	// Test hours; default 4, 24 on revenue.
+	TestDuration OptNilSplitTestHours `json:"testDuration"`
+	// Its content: one Variant, or up to 8 to split test; omitted is an empty text with link tracking on.
 	Variants []SMSBroadcastVariantInput `json:"variants"`
 }
 
@@ -25907,6 +26328,21 @@ func (s *CreateSMSBroadcastInput) GetTopicID() OptNilEntityID {
 // GetIntegrationID returns the value of IntegrationID.
 func (s *CreateSMSBroadcastInput) GetIntegrationID() OptNilEntityID {
 	return s.IntegrationID
+}
+
+// GetTestShare returns the value of TestShare.
+func (s *CreateSMSBroadcastInput) GetTestShare() OptNilSplitTestShare {
+	return s.TestShare
+}
+
+// GetWinnerMetric returns the value of WinnerMetric.
+func (s *CreateSMSBroadcastInput) GetWinnerMetric() OptNilWinnerMetric {
+	return s.WinnerMetric
+}
+
+// GetTestDuration returns the value of TestDuration.
+func (s *CreateSMSBroadcastInput) GetTestDuration() OptNilSplitTestHours {
+	return s.TestDuration
 }
 
 // GetVariants returns the value of Variants.
@@ -25932,6 +26368,21 @@ func (s *CreateSMSBroadcastInput) SetTopicID(val OptNilEntityID) {
 // SetIntegrationID sets the value of IntegrationID.
 func (s *CreateSMSBroadcastInput) SetIntegrationID(val OptNilEntityID) {
 	s.IntegrationID = val
+}
+
+// SetTestShare sets the value of TestShare.
+func (s *CreateSMSBroadcastInput) SetTestShare(val OptNilSplitTestShare) {
+	s.TestShare = val
+}
+
+// SetWinnerMetric sets the value of WinnerMetric.
+func (s *CreateSMSBroadcastInput) SetWinnerMetric(val OptNilWinnerMetric) {
+	s.WinnerMetric = val
+}
+
+// SetTestDuration sets the value of TestDuration.
+func (s *CreateSMSBroadcastInput) SetTestDuration(val OptNilSplitTestHours) {
+	s.TestDuration = val
 }
 
 // SetVariants sets the value of Variants.
@@ -26056,8 +26507,14 @@ type CreateTelegramBroadcastInput struct {
 	// Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An
 	// archived integration, or one of another Channel, is refused with 400.
 	IntegrationID OptNilEntityID `json:"integrationId"`
-	// What the broadcast says, one Variant for now; omitted is an empty text with no image, no buttons,
-	// the link preview on and no unsubscribe button.
+	// Test share %, default 20.
+	TestShare OptNilSplitTestShare `json:"testShare"`
+	// Default click_rate.
+	WinnerMetric OptNilWinnerMetric `json:"winnerMetric"`
+	// Test hours; default 4, 24 on revenue.
+	TestDuration OptNilSplitTestHours `json:"testDuration"`
+	// Its content: one Variant, or up to 8 to split test; omitted is an empty text with no image, no
+	// buttons, the link preview on and no unsubscribe button.
 	Variants []TelegramBroadcastVariantInput `json:"variants"`
 }
 
@@ -26079,6 +26536,21 @@ func (s *CreateTelegramBroadcastInput) GetTopicID() OptNilEntityID {
 // GetIntegrationID returns the value of IntegrationID.
 func (s *CreateTelegramBroadcastInput) GetIntegrationID() OptNilEntityID {
 	return s.IntegrationID
+}
+
+// GetTestShare returns the value of TestShare.
+func (s *CreateTelegramBroadcastInput) GetTestShare() OptNilSplitTestShare {
+	return s.TestShare
+}
+
+// GetWinnerMetric returns the value of WinnerMetric.
+func (s *CreateTelegramBroadcastInput) GetWinnerMetric() OptNilWinnerMetric {
+	return s.WinnerMetric
+}
+
+// GetTestDuration returns the value of TestDuration.
+func (s *CreateTelegramBroadcastInput) GetTestDuration() OptNilSplitTestHours {
+	return s.TestDuration
 }
 
 // GetVariants returns the value of Variants.
@@ -26104,6 +26576,21 @@ func (s *CreateTelegramBroadcastInput) SetTopicID(val OptNilEntityID) {
 // SetIntegrationID sets the value of IntegrationID.
 func (s *CreateTelegramBroadcastInput) SetIntegrationID(val OptNilEntityID) {
 	s.IntegrationID = val
+}
+
+// SetTestShare sets the value of TestShare.
+func (s *CreateTelegramBroadcastInput) SetTestShare(val OptNilSplitTestShare) {
+	s.TestShare = val
+}
+
+// SetWinnerMetric sets the value of WinnerMetric.
+func (s *CreateTelegramBroadcastInput) SetWinnerMetric(val OptNilWinnerMetric) {
+	s.WinnerMetric = val
+}
+
+// SetTestDuration sets the value of TestDuration.
+func (s *CreateTelegramBroadcastInput) SetTestDuration(val OptNilSplitTestHours) {
+	s.TestDuration = val
 }
 
 // SetVariants sets the value of Variants.
@@ -26333,7 +26820,13 @@ type CreateWhatsAppBroadcastInput struct {
 	// Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An
 	// archived integration, or one of another Channel, is refused with 400.
 	IntegrationID OptNilEntityID `json:"integrationId"`
-	// What the broadcast says, one Variant for now.
+	// Test share %, default 20.
+	TestShare OptNilSplitTestShare `json:"testShare"`
+	// Default click_rate.
+	WinnerMetric OptNilWinnerMetric `json:"winnerMetric"`
+	// Test hours; default 4, 24 on revenue.
+	TestDuration OptNilSplitTestHours `json:"testDuration"`
+	// Its content: one Variant, or up to 8 to split test.
 	Variants []WhatsAppBroadcastVariantInput `json:"variants"`
 }
 
@@ -26355,6 +26848,21 @@ func (s *CreateWhatsAppBroadcastInput) GetTopicID() OptNilEntityID {
 // GetIntegrationID returns the value of IntegrationID.
 func (s *CreateWhatsAppBroadcastInput) GetIntegrationID() OptNilEntityID {
 	return s.IntegrationID
+}
+
+// GetTestShare returns the value of TestShare.
+func (s *CreateWhatsAppBroadcastInput) GetTestShare() OptNilSplitTestShare {
+	return s.TestShare
+}
+
+// GetWinnerMetric returns the value of WinnerMetric.
+func (s *CreateWhatsAppBroadcastInput) GetWinnerMetric() OptNilWinnerMetric {
+	return s.WinnerMetric
+}
+
+// GetTestDuration returns the value of TestDuration.
+func (s *CreateWhatsAppBroadcastInput) GetTestDuration() OptNilSplitTestHours {
+	return s.TestDuration
 }
 
 // GetVariants returns the value of Variants.
@@ -26380,6 +26888,21 @@ func (s *CreateWhatsAppBroadcastInput) SetTopicID(val OptNilEntityID) {
 // SetIntegrationID sets the value of IntegrationID.
 func (s *CreateWhatsAppBroadcastInput) SetIntegrationID(val OptNilEntityID) {
 	s.IntegrationID = val
+}
+
+// SetTestShare sets the value of TestShare.
+func (s *CreateWhatsAppBroadcastInput) SetTestShare(val OptNilSplitTestShare) {
+	s.TestShare = val
+}
+
+// SetWinnerMetric sets the value of WinnerMetric.
+func (s *CreateWhatsAppBroadcastInput) SetWinnerMetric(val OptNilWinnerMetric) {
+	s.WinnerMetric = val
+}
+
+// SetTestDuration sets the value of TestDuration.
+func (s *CreateWhatsAppBroadcastInput) SetTestDuration(val OptNilSplitTestHours) {
+	s.TestDuration = val
 }
 
 // SetVariants sets the value of Variants.
@@ -29304,7 +29827,8 @@ type EmailBroadcastResource struct {
 	ID EntityID `json:"id"`
 	// Internal broadcast name.
 	Name string `json:"name"`
-	// What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.
+	// What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One, or up to 8
+	// for a Split test.
 	Variants []EmailBroadcastVariant `json:"variants"`
 	// Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR
 	// 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it pins
@@ -29323,6 +29847,20 @@ type EmailBroadcastResource struct {
 	SegmentVersion NilVersionNumber `json:"segmentVersion"`
 	// When the broadcast is scheduled to send, or null while it is not scheduled.
 	Schedule NilBroadcastSchedule `json:"schedule"`
+	// The percent of the audience that receives the test share; null for a broadcast that was never a
+	// Split test.
+	TestShare NilInt32 `json:"testShare"`
+	// What the Split test's Winner is picked by; null for a broadcast that was never a Split test.
+	WinnerMetric NilWinnerMetric `json:"winnerMetric"`
+	// How many hours the test window stays open; null for a broadcast that was never a Split test.
+	TestDuration NilInt32 `json:"testDuration"`
+	// When the Split test's window ends: the test duration after the last message of the test share went
+	// out. Null until it did, and for a broadcast that is no Split test.
+	TestEndsAt NilTimestamp `json:"testEndsAt"`
+	// The Variant picked as the Winner of the Split test; null while none is.
+	WinnerVariantID NilEntityID `json:"winnerVariantId"`
+	// How it was picked, read once; null while no Winner is.
+	WinnerVerdict NilWinnerVerdict `json:"winnerVerdict"`
 	// When the broadcast finished sending.
 	SentAt NilTimestamp `json:"sentAt"`
 	// When the broadcast failed.
@@ -29387,6 +29925,36 @@ func (s *EmailBroadcastResource) GetSegmentVersion() NilVersionNumber {
 // GetSchedule returns the value of Schedule.
 func (s *EmailBroadcastResource) GetSchedule() NilBroadcastSchedule {
 	return s.Schedule
+}
+
+// GetTestShare returns the value of TestShare.
+func (s *EmailBroadcastResource) GetTestShare() NilInt32 {
+	return s.TestShare
+}
+
+// GetWinnerMetric returns the value of WinnerMetric.
+func (s *EmailBroadcastResource) GetWinnerMetric() NilWinnerMetric {
+	return s.WinnerMetric
+}
+
+// GetTestDuration returns the value of TestDuration.
+func (s *EmailBroadcastResource) GetTestDuration() NilInt32 {
+	return s.TestDuration
+}
+
+// GetTestEndsAt returns the value of TestEndsAt.
+func (s *EmailBroadcastResource) GetTestEndsAt() NilTimestamp {
+	return s.TestEndsAt
+}
+
+// GetWinnerVariantID returns the value of WinnerVariantID.
+func (s *EmailBroadcastResource) GetWinnerVariantID() NilEntityID {
+	return s.WinnerVariantID
+}
+
+// GetWinnerVerdict returns the value of WinnerVerdict.
+func (s *EmailBroadcastResource) GetWinnerVerdict() NilWinnerVerdict {
+	return s.WinnerVerdict
 }
 
 // GetSentAt returns the value of SentAt.
@@ -29467,6 +30035,36 @@ func (s *EmailBroadcastResource) SetSegmentVersion(val NilVersionNumber) {
 // SetSchedule sets the value of Schedule.
 func (s *EmailBroadcastResource) SetSchedule(val NilBroadcastSchedule) {
 	s.Schedule = val
+}
+
+// SetTestShare sets the value of TestShare.
+func (s *EmailBroadcastResource) SetTestShare(val NilInt32) {
+	s.TestShare = val
+}
+
+// SetWinnerMetric sets the value of WinnerMetric.
+func (s *EmailBroadcastResource) SetWinnerMetric(val NilWinnerMetric) {
+	s.WinnerMetric = val
+}
+
+// SetTestDuration sets the value of TestDuration.
+func (s *EmailBroadcastResource) SetTestDuration(val NilInt32) {
+	s.TestDuration = val
+}
+
+// SetTestEndsAt sets the value of TestEndsAt.
+func (s *EmailBroadcastResource) SetTestEndsAt(val NilTimestamp) {
+	s.TestEndsAt = val
+}
+
+// SetWinnerVariantID sets the value of WinnerVariantID.
+func (s *EmailBroadcastResource) SetWinnerVariantID(val NilEntityID) {
+	s.WinnerVariantID = val
+}
+
+// SetWinnerVerdict sets the value of WinnerVerdict.
+func (s *EmailBroadcastResource) SetWinnerVerdict(val NilWinnerVerdict) {
+	s.WinnerVerdict = val
 }
 
 // SetSentAt sets the value of SentAt.
@@ -45736,6 +46334,138 @@ func (o NilWhatsAppTemplateHeader) Ptr() *WhatsAppTemplateHeader {
 	return &v
 }
 
+// NewNilWinnerMetric returns new NilWinnerMetric with value set to v.
+func NewNilWinnerMetric(v WinnerMetric) NilWinnerMetric {
+	return NilWinnerMetric{
+		Value: v,
+	}
+}
+
+// NilWinnerMetric is nullable WinnerMetric.
+type NilWinnerMetric struct {
+	Value WinnerMetric
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilWinnerMetric) SetTo(v WinnerMetric) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilWinnerMetric) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilWinnerMetric) SetToNull() {
+	o.Null = true
+	var v WinnerMetric
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilWinnerMetric) Get() (v WinnerMetric, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilWinnerMetric) Or(d WinnerMetric) WinnerMetric {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilWinnerMetricFromPtr returns new NilWinnerMetric with value set to *v.
+//
+// A nil v is null.
+func NewNilWinnerMetricFromPtr(v *WinnerMetric) NilWinnerMetric {
+	if v == nil {
+		return NilWinnerMetric{
+			Null: true,
+		}
+	}
+	return NewNilWinnerMetric(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilWinnerMetric) Ptr() *WinnerMetric {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilWinnerVerdict returns new NilWinnerVerdict with value set to v.
+func NewNilWinnerVerdict(v WinnerVerdict) NilWinnerVerdict {
+	return NilWinnerVerdict{
+		Value: v,
+	}
+}
+
+// NilWinnerVerdict is nullable WinnerVerdict.
+type NilWinnerVerdict struct {
+	Value WinnerVerdict
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilWinnerVerdict) SetTo(v WinnerVerdict) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilWinnerVerdict) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilWinnerVerdict) SetToNull() {
+	o.Null = true
+	var v WinnerVerdict
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilWinnerVerdict) Get() (v WinnerVerdict, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilWinnerVerdict) Or(d WinnerVerdict) WinnerVerdict {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilWinnerVerdictFromPtr returns new NilWinnerVerdict with value set to *v.
+//
+// A nil v is null.
+func NewNilWinnerVerdictFromPtr(v *WinnerVerdict) NilWinnerVerdict {
+	if v == nil {
+		return NilWinnerVerdict{
+			Null: true,
+		}
+	}
+	return NewNilWinnerVerdict(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilWinnerVerdict) Ptr() *WinnerVerdict {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // An Action that mails chosen Members of the Workspace a Notice about the Contact, from the System
 // sender, in a fixed frame that names the Rule, the Contact and links to the Contact. The recipients
 // are Memberships, never addresses: a Member who left the Workspace stops getting it. Over the
@@ -51864,6 +52594,188 @@ func (o OptNilName) Ptr() *Name {
 	return &v
 }
 
+// NewOptNilSplitTestHours returns new OptNilSplitTestHours with value set to v.
+func NewOptNilSplitTestHours(v SplitTestHours) OptNilSplitTestHours {
+	return OptNilSplitTestHours{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilSplitTestHours is optional nullable SplitTestHours.
+type OptNilSplitTestHours struct {
+	Value SplitTestHours
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilSplitTestHours was set.
+func (o OptNilSplitTestHours) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilSplitTestHours) Reset() {
+	var v SplitTestHours
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilSplitTestHours) SetTo(v SplitTestHours) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilSplitTestHours) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilSplitTestHours) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v SplitTestHours
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilSplitTestHours) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilSplitTestHours) Get() (v SplitTestHours, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilSplitTestHours) Or(d SplitTestHours) SplitTestHours {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilSplitTestHoursFromPtr returns new OptNilSplitTestHours with value set to *v.
+//
+// A nil v is an explicit null: the result is set and null. Use the zero
+// OptNilSplitTestHours for a value omitted from the payload.
+func NewOptNilSplitTestHoursFromPtr(v *SplitTestHours) OptNilSplitTestHours {
+	if v == nil {
+		return OptNilSplitTestHours{
+			Set:  true,
+			Null: true,
+		}
+	}
+	return NewOptNilSplitTestHours(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
+func (o OptNilSplitTestHours) Ptr() *SplitTestHours {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptNilSplitTestShare returns new OptNilSplitTestShare with value set to v.
+func NewOptNilSplitTestShare(v SplitTestShare) OptNilSplitTestShare {
+	return OptNilSplitTestShare{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilSplitTestShare is optional nullable SplitTestShare.
+type OptNilSplitTestShare struct {
+	Value SplitTestShare
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilSplitTestShare was set.
+func (o OptNilSplitTestShare) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilSplitTestShare) Reset() {
+	var v SplitTestShare
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilSplitTestShare) SetTo(v SplitTestShare) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilSplitTestShare) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilSplitTestShare) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v SplitTestShare
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilSplitTestShare) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilSplitTestShare) Get() (v SplitTestShare, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilSplitTestShare) Or(d SplitTestShare) SplitTestShare {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilSplitTestShareFromPtr returns new OptNilSplitTestShare with value set to *v.
+//
+// A nil v is an explicit null: the result is set and null. Use the zero
+// OptNilSplitTestShare for a value omitted from the payload.
+func NewOptNilSplitTestShareFromPtr(v *SplitTestShare) OptNilSplitTestShare {
+	if v == nil {
+		return OptNilSplitTestShare{
+			Set:  true,
+			Null: true,
+		}
+	}
+	return NewOptNilSplitTestShare(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
+func (o OptNilSplitTestShare) Ptr() *SplitTestShare {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewOptNilString returns new OptNilString with value set to v.
 func NewOptNilString(v string) OptNilString {
 	return OptNilString{
@@ -52221,6 +53133,97 @@ func NewOptNilWhatsAppContentFromPtr(v *WhatsAppContent) OptNilWhatsAppContent {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
 func (o OptNilWhatsAppContent) Ptr() *WhatsAppContent {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptNilWinnerMetric returns new OptNilWinnerMetric with value set to v.
+func NewOptNilWinnerMetric(v WinnerMetric) OptNilWinnerMetric {
+	return OptNilWinnerMetric{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptNilWinnerMetric is optional nullable WinnerMetric.
+type OptNilWinnerMetric struct {
+	Value WinnerMetric
+	Set   bool
+	Null  bool
+}
+
+// IsSet returns true if OptNilWinnerMetric was set.
+func (o OptNilWinnerMetric) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptNilWinnerMetric) Reset() {
+	var v WinnerMetric
+	o.Value = v
+	o.Set = false
+	o.Null = false
+}
+
+// SetTo sets value to v.
+func (o *OptNilWinnerMetric) SetTo(v WinnerMetric) {
+	o.Set = true
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o OptNilWinnerMetric) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *OptNilWinnerMetric) SetToNull() {
+	o.Set = true
+	o.Null = true
+	var v WinnerMetric
+	o.Value = v
+}
+
+// IsEmpty returns true if the field was omitted from the payload (not Set and not Null).
+func (o OptNilWinnerMetric) IsEmpty() bool {
+	return !o.Set && !o.Null
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptNilWinnerMetric) Get() (v WinnerMetric, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptNilWinnerMetric) Or(d WinnerMetric) WinnerMetric {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptNilWinnerMetricFromPtr returns new OptNilWinnerMetric with value set to *v.
+//
+// A nil v is an explicit null: the result is set and null. Use the zero
+// OptNilWinnerMetric for a value omitted from the payload.
+func NewOptNilWinnerMetricFromPtr(v *WinnerMetric) OptNilWinnerMetric {
+	if v == nil {
+		return OptNilWinnerMetric{
+			Set:  true,
+			Null: true,
+		}
+	}
+	return NewOptNilWinnerMetric(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set or is null.
+func (o OptNilWinnerMetric) Ptr() *WinnerMetric {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -53469,6 +54472,71 @@ func NewOptSkippedReasonFromPtr(v *SkippedReason) OptSkippedReason {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptSkippedReason) Ptr() *SkippedReason {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptSplitTestSampleSize returns new OptSplitTestSampleSize with value set to v.
+func NewOptSplitTestSampleSize(v SplitTestSampleSize) OptSplitTestSampleSize {
+	return OptSplitTestSampleSize{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSplitTestSampleSize is optional SplitTestSampleSize.
+type OptSplitTestSampleSize struct {
+	Value SplitTestSampleSize
+	Set   bool
+}
+
+// IsSet returns true if OptSplitTestSampleSize was set.
+func (o OptSplitTestSampleSize) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSplitTestSampleSize) Reset() {
+	var v SplitTestSampleSize
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSplitTestSampleSize) SetTo(v SplitTestSampleSize) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSplitTestSampleSize) Get() (v SplitTestSampleSize, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSplitTestSampleSize) Or(d SplitTestSampleSize) SplitTestSampleSize {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSplitTestSampleSizeFromPtr returns new OptSplitTestSampleSize with value set to *v.
+//
+// A nil v is not set.
+func NewOptSplitTestSampleSizeFromPtr(v *SplitTestSampleSize) OptSplitTestSampleSize {
+	if v == nil {
+		return OptSplitTestSampleSize{}
+	}
+	return NewOptSplitTestSampleSize(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSplitTestSampleSize) Ptr() *SplitTestSampleSize {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -58432,6 +59500,23 @@ func NewRecordOptOutStepPathStepSum(v RecordOptOutStep) PathStepSum {
 	return s
 }
 
+// The Variant picked as the Winner of a Split test.
+// Ref: #/components/schemas/PickBroadcastWinnerInput
+type PickBroadcastWinnerInput struct {
+	// A Variant's id.
+	VariantID EntityID `json:"variantId"`
+}
+
+// GetVariantID returns the value of VariantID.
+func (s *PickBroadcastWinnerInput) GetVariantID() EntityID {
+	return s.VariantID
+}
+
+// SetVariantID sets the value of VariantID.
+func (s *PickBroadcastWinnerInput) SetVariantID(val EntityID) {
+	s.VariantID = val
+}
+
 type PinnedAPIVersion string
 
 // A Workspace’s physical mailing address in the layout of its country (ADR 0183).
@@ -61843,10 +62928,11 @@ func (s *ReviewWarning) SetFigures(val ReviewWarningFigures) {
 type ReviewWarningCode string
 
 const (
-	ReviewWarningCodeContent       ReviewWarningCode = "content"
-	ReviewWarningCodeSendCap       ReviewWarningCode = "send_cap"
-	ReviewWarningCodeProviderLimit ReviewWarningCode = "provider_limit"
-	ReviewWarningCodeVolumeJump    ReviewWarningCode = "volume_jump"
+	ReviewWarningCodeContent           ReviewWarningCode = "content"
+	ReviewWarningCodeSendCap           ReviewWarningCode = "send_cap"
+	ReviewWarningCodeProviderLimit     ReviewWarningCode = "provider_limit"
+	ReviewWarningCodeVolumeJump        ReviewWarningCode = "volume_jump"
+	ReviewWarningCodeSplitTestVariants ReviewWarningCode = "split_test_variants"
 )
 
 // AllValues returns all ReviewWarningCode values.
@@ -61856,6 +62942,7 @@ func (ReviewWarningCode) AllValues() []ReviewWarningCode {
 		ReviewWarningCodeSendCap,
 		ReviewWarningCodeProviderLimit,
 		ReviewWarningCodeVolumeJump,
+		ReviewWarningCodeSplitTestVariants,
 	}
 }
 
@@ -61869,6 +62956,8 @@ func (s ReviewWarningCode) MarshalText() ([]byte, error) {
 	case ReviewWarningCodeProviderLimit:
 		return []byte(s), nil
 	case ReviewWarningCodeVolumeJump:
+		return []byte(s), nil
+	case ReviewWarningCodeSplitTestVariants:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -61889,6 +62978,9 @@ func (s *ReviewWarningCode) UnmarshalText(data []byte) error {
 		return nil
 	case ReviewWarningCodeVolumeJump:
 		*s = ReviewWarningCodeVolumeJump
+		return nil
+	case ReviewWarningCodeSplitTestVariants:
+		*s = ReviewWarningCodeSplitTestVariants
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -61926,7 +63018,8 @@ func (s *ReviewWarningConnection) SetName(val string) {
 // The figures behind a warning; each is present for the warnings it is about.
 // Ref: #/components/schemas/ReviewWarningFigures
 type ReviewWarningFigures struct {
-	// The recipients the broadcast would take now (`send_cap`, `provider_limit`, `volume_jump`).
+	// The recipients the broadcast would take now (`send_cap`, `provider_limit`, `volume_jump`,
+	// `split_test_variants`).
 	Recipients OptInt32 `json:"recipients"`
 	// The messages per 24 hours the send cap or the Provider limit lets broadcasts send (`send_cap`,
 	// `provider_limit`).
@@ -61938,6 +63031,10 @@ type ReviewWarningFigures struct {
 	// The most messages the sending domain sent in one day over the last 90 days, in the workspace's time
 	// zone, test sends left out; zero without history (`volume_jump`).
 	BusiestDay OptInt32 `json:"busiestDay"`
+	// How many Variants the broadcast has (`split_test_variants`).
+	Variants OptInt32 `json:"variants"`
+	// The recipients under which so many Variants are warned of (`split_test_variants`).
+	SmallAudience OptInt32 `json:"smallAudience"`
 	// The Connection whose Provider limit it is (`provider_limit`).
 	Connection OptReviewWarningConnection `json:"connection"`
 }
@@ -61965,6 +63062,16 @@ func (s *ReviewWarningFigures) GetSendingDomain() OptString {
 // GetBusiestDay returns the value of BusiestDay.
 func (s *ReviewWarningFigures) GetBusiestDay() OptInt32 {
 	return s.BusiestDay
+}
+
+// GetVariants returns the value of Variants.
+func (s *ReviewWarningFigures) GetVariants() OptInt32 {
+	return s.Variants
+}
+
+// GetSmallAudience returns the value of SmallAudience.
+func (s *ReviewWarningFigures) GetSmallAudience() OptInt32 {
+	return s.SmallAudience
 }
 
 // GetConnection returns the value of Connection.
@@ -61995,6 +63102,16 @@ func (s *ReviewWarningFigures) SetSendingDomain(val OptString) {
 // SetBusiestDay sets the value of BusiestDay.
 func (s *ReviewWarningFigures) SetBusiestDay(val OptInt32) {
 	s.BusiestDay = val
+}
+
+// SetVariants sets the value of Variants.
+func (s *ReviewWarningFigures) SetVariants(val OptInt32) {
+	s.Variants = val
+}
+
+// SetSmallAudience sets the value of SmallAudience.
+func (s *ReviewWarningFigures) SetSmallAudience(val OptInt32) {
+	s.SmallAudience = val
 }
 
 // SetConnection sets the value of Connection.
@@ -65192,7 +66309,8 @@ type SMSBroadcastResource struct {
 	ID EntityID `json:"id"`
 	// Internal broadcast name.
 	Name string `json:"name"`
-	// What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.
+	// What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One, or up to 8
+	// for a Split test.
 	Variants []SMSBroadcastVariant `json:"variants"`
 	// Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR
 	// 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it pins
@@ -65211,6 +66329,20 @@ type SMSBroadcastResource struct {
 	SegmentVersion NilVersionNumber `json:"segmentVersion"`
 	// When the broadcast is scheduled to send, or null while it is not scheduled.
 	Schedule NilBroadcastSchedule `json:"schedule"`
+	// The percent of the audience that receives the test share; null for a broadcast that was never a
+	// Split test.
+	TestShare NilInt32 `json:"testShare"`
+	// What the Split test's Winner is picked by; null for a broadcast that was never a Split test.
+	WinnerMetric NilWinnerMetric `json:"winnerMetric"`
+	// How many hours the test window stays open; null for a broadcast that was never a Split test.
+	TestDuration NilInt32 `json:"testDuration"`
+	// When the Split test's window ends: the test duration after the last message of the test share went
+	// out. Null until it did, and for a broadcast that is no Split test.
+	TestEndsAt NilTimestamp `json:"testEndsAt"`
+	// The Variant picked as the Winner of the Split test; null while none is.
+	WinnerVariantID NilEntityID `json:"winnerVariantId"`
+	// How it was picked, read once; null while no Winner is.
+	WinnerVerdict NilWinnerVerdict `json:"winnerVerdict"`
 	// When the broadcast finished sending.
 	SentAt NilTimestamp `json:"sentAt"`
 	// When the broadcast failed.
@@ -65270,6 +66402,36 @@ func (s *SMSBroadcastResource) GetSegmentVersion() NilVersionNumber {
 // GetSchedule returns the value of Schedule.
 func (s *SMSBroadcastResource) GetSchedule() NilBroadcastSchedule {
 	return s.Schedule
+}
+
+// GetTestShare returns the value of TestShare.
+func (s *SMSBroadcastResource) GetTestShare() NilInt32 {
+	return s.TestShare
+}
+
+// GetWinnerMetric returns the value of WinnerMetric.
+func (s *SMSBroadcastResource) GetWinnerMetric() NilWinnerMetric {
+	return s.WinnerMetric
+}
+
+// GetTestDuration returns the value of TestDuration.
+func (s *SMSBroadcastResource) GetTestDuration() NilInt32 {
+	return s.TestDuration
+}
+
+// GetTestEndsAt returns the value of TestEndsAt.
+func (s *SMSBroadcastResource) GetTestEndsAt() NilTimestamp {
+	return s.TestEndsAt
+}
+
+// GetWinnerVariantID returns the value of WinnerVariantID.
+func (s *SMSBroadcastResource) GetWinnerVariantID() NilEntityID {
+	return s.WinnerVariantID
+}
+
+// GetWinnerVerdict returns the value of WinnerVerdict.
+func (s *SMSBroadcastResource) GetWinnerVerdict() NilWinnerVerdict {
+	return s.WinnerVerdict
 }
 
 // GetSentAt returns the value of SentAt.
@@ -65345,6 +66507,36 @@ func (s *SMSBroadcastResource) SetSegmentVersion(val NilVersionNumber) {
 // SetSchedule sets the value of Schedule.
 func (s *SMSBroadcastResource) SetSchedule(val NilBroadcastSchedule) {
 	s.Schedule = val
+}
+
+// SetTestShare sets the value of TestShare.
+func (s *SMSBroadcastResource) SetTestShare(val NilInt32) {
+	s.TestShare = val
+}
+
+// SetWinnerMetric sets the value of WinnerMetric.
+func (s *SMSBroadcastResource) SetWinnerMetric(val NilWinnerMetric) {
+	s.WinnerMetric = val
+}
+
+// SetTestDuration sets the value of TestDuration.
+func (s *SMSBroadcastResource) SetTestDuration(val NilInt32) {
+	s.TestDuration = val
+}
+
+// SetTestEndsAt sets the value of TestEndsAt.
+func (s *SMSBroadcastResource) SetTestEndsAt(val NilTimestamp) {
+	s.TestEndsAt = val
+}
+
+// SetWinnerVariantID sets the value of WinnerVariantID.
+func (s *SMSBroadcastResource) SetWinnerVariantID(val NilEntityID) {
+	s.WinnerVariantID = val
+}
+
+// SetWinnerVerdict sets the value of WinnerVerdict.
+func (s *SMSBroadcastResource) SetWinnerVerdict(val NilWinnerVerdict) {
+	s.WinnerVerdict = val
 }
 
 // SetSentAt sets the value of SentAt.
@@ -71473,6 +72665,52 @@ func (s *SplitStepType) UnmarshalText(data []byte) error {
 	}
 }
 
+type SplitTestHours int32
+
+// A Split test's group size against the size needed.
+// Ref: #/components/schemas/SplitTestSampleSize
+type SplitTestSampleSize struct {
+	// Test recipients per Variant.
+	PerVariant int32 `json:"perVariant"`
+	// Messages per Variant needed to see `lift` on the recent click rate (two-sided alpha 0.05, power
+	// 0.8); absent without recent clicks.
+	Needed OptInt32 `json:"needed"`
+	// The relative lift `needed` is for (0–1).
+	Lift float64 `json:"lift"`
+}
+
+// GetPerVariant returns the value of PerVariant.
+func (s *SplitTestSampleSize) GetPerVariant() int32 {
+	return s.PerVariant
+}
+
+// GetNeeded returns the value of Needed.
+func (s *SplitTestSampleSize) GetNeeded() OptInt32 {
+	return s.Needed
+}
+
+// GetLift returns the value of Lift.
+func (s *SplitTestSampleSize) GetLift() float64 {
+	return s.Lift
+}
+
+// SetPerVariant sets the value of PerVariant.
+func (s *SplitTestSampleSize) SetPerVariant(val int32) {
+	s.PerVariant = val
+}
+
+// SetNeeded sets the value of Needed.
+func (s *SplitTestSampleSize) SetNeeded(val OptInt32) {
+	s.Needed = val
+}
+
+// SetLift sets the value of Lift.
+func (s *SplitTestSampleSize) SetLift(val float64) {
+	s.Lift = val
+}
+
+type SplitTestShare int32
+
 // An opt-out that stands on a Destination: the Sending source the person left, when, how, and the
 // message it answered.
 // Ref: #/components/schemas/StandingOptOut
@@ -74229,7 +75467,8 @@ type TelegramBroadcastResource struct {
 	ID EntityID `json:"id"`
 	// Internal broadcast name.
 	Name string `json:"name"`
-	// What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.
+	// What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One, or up to 8
+	// for a Split test.
 	Variants []TelegramBroadcastVariant `json:"variants"`
 	// Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR
 	// 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it pins
@@ -74248,6 +75487,20 @@ type TelegramBroadcastResource struct {
 	SegmentVersion NilVersionNumber `json:"segmentVersion"`
 	// When the broadcast is scheduled to send, or null while it is not scheduled.
 	Schedule NilBroadcastSchedule `json:"schedule"`
+	// The percent of the audience that receives the test share; null for a broadcast that was never a
+	// Split test.
+	TestShare NilInt32 `json:"testShare"`
+	// What the Split test's Winner is picked by; null for a broadcast that was never a Split test.
+	WinnerMetric NilWinnerMetric `json:"winnerMetric"`
+	// How many hours the test window stays open; null for a broadcast that was never a Split test.
+	TestDuration NilInt32 `json:"testDuration"`
+	// When the Split test's window ends: the test duration after the last message of the test share went
+	// out. Null until it did, and for a broadcast that is no Split test.
+	TestEndsAt NilTimestamp `json:"testEndsAt"`
+	// The Variant picked as the Winner of the Split test; null while none is.
+	WinnerVariantID NilEntityID `json:"winnerVariantId"`
+	// How it was picked, read once; null while no Winner is.
+	WinnerVerdict NilWinnerVerdict `json:"winnerVerdict"`
 	// When the broadcast finished sending.
 	SentAt NilTimestamp `json:"sentAt"`
 	// When the broadcast failed.
@@ -74307,6 +75560,36 @@ func (s *TelegramBroadcastResource) GetSegmentVersion() NilVersionNumber {
 // GetSchedule returns the value of Schedule.
 func (s *TelegramBroadcastResource) GetSchedule() NilBroadcastSchedule {
 	return s.Schedule
+}
+
+// GetTestShare returns the value of TestShare.
+func (s *TelegramBroadcastResource) GetTestShare() NilInt32 {
+	return s.TestShare
+}
+
+// GetWinnerMetric returns the value of WinnerMetric.
+func (s *TelegramBroadcastResource) GetWinnerMetric() NilWinnerMetric {
+	return s.WinnerMetric
+}
+
+// GetTestDuration returns the value of TestDuration.
+func (s *TelegramBroadcastResource) GetTestDuration() NilInt32 {
+	return s.TestDuration
+}
+
+// GetTestEndsAt returns the value of TestEndsAt.
+func (s *TelegramBroadcastResource) GetTestEndsAt() NilTimestamp {
+	return s.TestEndsAt
+}
+
+// GetWinnerVariantID returns the value of WinnerVariantID.
+func (s *TelegramBroadcastResource) GetWinnerVariantID() NilEntityID {
+	return s.WinnerVariantID
+}
+
+// GetWinnerVerdict returns the value of WinnerVerdict.
+func (s *TelegramBroadcastResource) GetWinnerVerdict() NilWinnerVerdict {
+	return s.WinnerVerdict
 }
 
 // GetSentAt returns the value of SentAt.
@@ -74382,6 +75665,36 @@ func (s *TelegramBroadcastResource) SetSegmentVersion(val NilVersionNumber) {
 // SetSchedule sets the value of Schedule.
 func (s *TelegramBroadcastResource) SetSchedule(val NilBroadcastSchedule) {
 	s.Schedule = val
+}
+
+// SetTestShare sets the value of TestShare.
+func (s *TelegramBroadcastResource) SetTestShare(val NilInt32) {
+	s.TestShare = val
+}
+
+// SetWinnerMetric sets the value of WinnerMetric.
+func (s *TelegramBroadcastResource) SetWinnerMetric(val NilWinnerMetric) {
+	s.WinnerMetric = val
+}
+
+// SetTestDuration sets the value of TestDuration.
+func (s *TelegramBroadcastResource) SetTestDuration(val NilInt32) {
+	s.TestDuration = val
+}
+
+// SetTestEndsAt sets the value of TestEndsAt.
+func (s *TelegramBroadcastResource) SetTestEndsAt(val NilTimestamp) {
+	s.TestEndsAt = val
+}
+
+// SetWinnerVariantID sets the value of WinnerVariantID.
+func (s *TelegramBroadcastResource) SetWinnerVariantID(val NilEntityID) {
+	s.WinnerVariantID = val
+}
+
+// SetWinnerVerdict sets the value of WinnerVerdict.
+func (s *TelegramBroadcastResource) SetWinnerVerdict(val NilWinnerVerdict) {
+	s.WinnerVerdict = val
 }
 
 // SetSentAt sets the value of SentAt.
@@ -77278,6 +78591,12 @@ type UpdateEmailBroadcastInput struct {
 	// The topic the broadcast belongs to (ADR 0276), chosen while it is a draft; null removes it, omitted
 	// keeps it. An unknown or archived topic is refused with 400; the stored one written again is kept.
 	TopicID OptNilEntityID `json:"topicId"`
+	// Test share %, default 20.
+	TestShare OptNilSplitTestShare `json:"testShare"`
+	// Default click_rate.
+	WinnerMetric OptNilWinnerMetric `json:"winnerMetric"`
+	// Test hours; default 4, 24 on revenue.
+	TestDuration OptNilSplitTestHours `json:"testDuration"`
 	// Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an
 	// archived integration, or to one of another Channel, is refused with 400; the stored one written
 	// again is kept.
@@ -77286,8 +78605,8 @@ type UpdateEmailBroadcastInput struct {
 	// write is a 400. An unchanged one is not re-checked, so a draft whose domain lost verification stays
 	// editable. Null goes back to the integration's default, omitted keeps it.
 	FromEmail OptNilEmailAddress `json:"fromEmail"`
-	// What the broadcast says, one Variant for now; an omitted field of it keeps its value. Omitted keeps
-	// the content.
+	// Its content: one Variant, or up to 8 to split test; an omitted field of it keeps its value. Omitted
+	// keeps the content.
 	Variants []UpdateEmailBroadcastVariantInput `json:"variants"`
 }
 
@@ -77304,6 +78623,21 @@ func (s *UpdateEmailBroadcastInput) GetSegmentID() OptEntityID {
 // GetTopicID returns the value of TopicID.
 func (s *UpdateEmailBroadcastInput) GetTopicID() OptNilEntityID {
 	return s.TopicID
+}
+
+// GetTestShare returns the value of TestShare.
+func (s *UpdateEmailBroadcastInput) GetTestShare() OptNilSplitTestShare {
+	return s.TestShare
+}
+
+// GetWinnerMetric returns the value of WinnerMetric.
+func (s *UpdateEmailBroadcastInput) GetWinnerMetric() OptNilWinnerMetric {
+	return s.WinnerMetric
+}
+
+// GetTestDuration returns the value of TestDuration.
+func (s *UpdateEmailBroadcastInput) GetTestDuration() OptNilSplitTestHours {
+	return s.TestDuration
 }
 
 // GetIntegrationID returns the value of IntegrationID.
@@ -77336,6 +78670,21 @@ func (s *UpdateEmailBroadcastInput) SetTopicID(val OptNilEntityID) {
 	s.TopicID = val
 }
 
+// SetTestShare sets the value of TestShare.
+func (s *UpdateEmailBroadcastInput) SetTestShare(val OptNilSplitTestShare) {
+	s.TestShare = val
+}
+
+// SetWinnerMetric sets the value of WinnerMetric.
+func (s *UpdateEmailBroadcastInput) SetWinnerMetric(val OptNilWinnerMetric) {
+	s.WinnerMetric = val
+}
+
+// SetTestDuration sets the value of TestDuration.
+func (s *UpdateEmailBroadcastInput) SetTestDuration(val OptNilSplitTestHours) {
+	s.TestDuration = val
+}
+
 // SetIntegrationID sets the value of IntegrationID.
 func (s *UpdateEmailBroadcastInput) SetIntegrationID(val OptNilEntityID) {
 	s.IntegrationID = val
@@ -77354,8 +78703,8 @@ func (s *UpdateEmailBroadcastInput) SetVariants(val []UpdateEmailBroadcastVarian
 // The Variant of an email Broadcast as an update writes it: an omitted field keeps its value.
 // Ref: #/components/schemas/UpdateEmailBroadcastVariantInput
 type UpdateEmailBroadcastVariantInput struct {
-	// The id of the Variant to write; omitted is the Broadcast's one Variant. An id the Broadcast has no
-	// Variant of is refused with 400.
+	// The id of the Variant to write; omitted is the Variant at its place in the list when no Variant
+	// names an id, else a new one. An id the Broadcast has no Variant of is refused with 400.
 	ID OptEntityID `json:"id"`
 	// The Channel the content is for: the Broadcast's own, which an update cannot change.
 	Channel UpdateEmailBroadcastVariantInputChannel `json:"channel"`
@@ -77654,12 +79003,18 @@ type UpdateSMSBroadcastInput struct {
 	// The topic the broadcast belongs to (ADR 0276), chosen while it is a draft; null removes it, omitted
 	// keeps it. An unknown or archived topic is refused with 400; the stored one written again is kept.
 	TopicID OptNilEntityID `json:"topicId"`
+	// Test share %, default 20.
+	TestShare OptNilSplitTestShare `json:"testShare"`
+	// Default click_rate.
+	WinnerMetric OptNilWinnerMetric `json:"winnerMetric"`
+	// Test hours; default 4, 24 on revenue.
+	TestDuration OptNilSplitTestHours `json:"testDuration"`
 	// Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an
 	// archived integration, or to one of another Channel, is refused with 400; the stored one written
 	// again is kept.
 	IntegrationID OptNilEntityID `json:"integrationId"`
-	// What the broadcast says, one Variant for now; an omitted field of it keeps its value. Omitted keeps
-	// the content.
+	// Its content: one Variant, or up to 8 to split test; an omitted field of it keeps its value. Omitted
+	// keeps the content.
 	Variants []UpdateSMSBroadcastVariantInput `json:"variants"`
 }
 
@@ -77676,6 +79031,21 @@ func (s *UpdateSMSBroadcastInput) GetSegmentID() OptEntityID {
 // GetTopicID returns the value of TopicID.
 func (s *UpdateSMSBroadcastInput) GetTopicID() OptNilEntityID {
 	return s.TopicID
+}
+
+// GetTestShare returns the value of TestShare.
+func (s *UpdateSMSBroadcastInput) GetTestShare() OptNilSplitTestShare {
+	return s.TestShare
+}
+
+// GetWinnerMetric returns the value of WinnerMetric.
+func (s *UpdateSMSBroadcastInput) GetWinnerMetric() OptNilWinnerMetric {
+	return s.WinnerMetric
+}
+
+// GetTestDuration returns the value of TestDuration.
+func (s *UpdateSMSBroadcastInput) GetTestDuration() OptNilSplitTestHours {
+	return s.TestDuration
 }
 
 // GetIntegrationID returns the value of IntegrationID.
@@ -77703,6 +79073,21 @@ func (s *UpdateSMSBroadcastInput) SetTopicID(val OptNilEntityID) {
 	s.TopicID = val
 }
 
+// SetTestShare sets the value of TestShare.
+func (s *UpdateSMSBroadcastInput) SetTestShare(val OptNilSplitTestShare) {
+	s.TestShare = val
+}
+
+// SetWinnerMetric sets the value of WinnerMetric.
+func (s *UpdateSMSBroadcastInput) SetWinnerMetric(val OptNilWinnerMetric) {
+	s.WinnerMetric = val
+}
+
+// SetTestDuration sets the value of TestDuration.
+func (s *UpdateSMSBroadcastInput) SetTestDuration(val OptNilSplitTestHours) {
+	s.TestDuration = val
+}
+
 // SetIntegrationID sets the value of IntegrationID.
 func (s *UpdateSMSBroadcastInput) SetIntegrationID(val OptNilEntityID) {
 	s.IntegrationID = val
@@ -77716,8 +79101,8 @@ func (s *UpdateSMSBroadcastInput) SetVariants(val []UpdateSMSBroadcastVariantInp
 // The Variant of an SMS Broadcast as an update writes it: an omitted field keeps its value.
 // Ref: #/components/schemas/UpdateSmsBroadcastVariantInput
 type UpdateSMSBroadcastVariantInput struct {
-	// The id of the Variant to write; omitted is the Broadcast's one Variant. An id the Broadcast has no
-	// Variant of is refused with 400.
+	// The id of the Variant to write; omitted is the Variant at its place in the list when no Variant
+	// names an id, else a new one. An id the Broadcast has no Variant of is refused with 400.
 	ID OptEntityID `json:"id"`
 	// The Channel the content is for: the Broadcast's own, which an update cannot change.
 	Channel UpdateSMSBroadcastVariantInputChannel `json:"channel"`
@@ -77876,12 +79261,18 @@ type UpdateTelegramBroadcastInput struct {
 	// The topic the broadcast belongs to (ADR 0276), chosen while it is a draft; null removes it, omitted
 	// keeps it. An unknown or archived topic is refused with 400; the stored one written again is kept.
 	TopicID OptNilEntityID `json:"topicId"`
+	// Test share %, default 20.
+	TestShare OptNilSplitTestShare `json:"testShare"`
+	// Default click_rate.
+	WinnerMetric OptNilWinnerMetric `json:"winnerMetric"`
+	// Test hours; default 4, 24 on revenue.
+	TestDuration OptNilSplitTestHours `json:"testDuration"`
 	// Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an
 	// archived integration, or to one of another Channel, is refused with 400; the stored one written
 	// again is kept.
 	IntegrationID OptNilEntityID `json:"integrationId"`
-	// What the broadcast says, one Variant for now; an omitted field of it keeps its value. Omitted keeps
-	// the content.
+	// Its content: one Variant, or up to 8 to split test; an omitted field of it keeps its value. Omitted
+	// keeps the content.
 	Variants []UpdateTelegramBroadcastVariantInput `json:"variants"`
 }
 
@@ -77898,6 +79289,21 @@ func (s *UpdateTelegramBroadcastInput) GetSegmentID() OptEntityID {
 // GetTopicID returns the value of TopicID.
 func (s *UpdateTelegramBroadcastInput) GetTopicID() OptNilEntityID {
 	return s.TopicID
+}
+
+// GetTestShare returns the value of TestShare.
+func (s *UpdateTelegramBroadcastInput) GetTestShare() OptNilSplitTestShare {
+	return s.TestShare
+}
+
+// GetWinnerMetric returns the value of WinnerMetric.
+func (s *UpdateTelegramBroadcastInput) GetWinnerMetric() OptNilWinnerMetric {
+	return s.WinnerMetric
+}
+
+// GetTestDuration returns the value of TestDuration.
+func (s *UpdateTelegramBroadcastInput) GetTestDuration() OptNilSplitTestHours {
+	return s.TestDuration
 }
 
 // GetIntegrationID returns the value of IntegrationID.
@@ -77925,6 +79331,21 @@ func (s *UpdateTelegramBroadcastInput) SetTopicID(val OptNilEntityID) {
 	s.TopicID = val
 }
 
+// SetTestShare sets the value of TestShare.
+func (s *UpdateTelegramBroadcastInput) SetTestShare(val OptNilSplitTestShare) {
+	s.TestShare = val
+}
+
+// SetWinnerMetric sets the value of WinnerMetric.
+func (s *UpdateTelegramBroadcastInput) SetWinnerMetric(val OptNilWinnerMetric) {
+	s.WinnerMetric = val
+}
+
+// SetTestDuration sets the value of TestDuration.
+func (s *UpdateTelegramBroadcastInput) SetTestDuration(val OptNilSplitTestHours) {
+	s.TestDuration = val
+}
+
 // SetIntegrationID sets the value of IntegrationID.
 func (s *UpdateTelegramBroadcastInput) SetIntegrationID(val OptNilEntityID) {
 	s.IntegrationID = val
@@ -77938,8 +79359,8 @@ func (s *UpdateTelegramBroadcastInput) SetVariants(val []UpdateTelegramBroadcast
 // The Variant of a Telegram Broadcast as an update writes it: an omitted field keeps its value.
 // Ref: #/components/schemas/UpdateTelegramBroadcastVariantInput
 type UpdateTelegramBroadcastVariantInput struct {
-	// The id of the Variant to write; omitted is the Broadcast's one Variant. An id the Broadcast has no
-	// Variant of is refused with 400.
+	// The id of the Variant to write; omitted is the Variant at its place in the list when no Variant
+	// names an id, else a new one. An id the Broadcast has no Variant of is refused with 400.
 	ID OptEntityID `json:"id"`
 	// The Channel the content is for: the Broadcast's own, which an update cannot change.
 	Channel UpdateTelegramBroadcastVariantInputChannel `json:"channel"`
@@ -78237,11 +79658,17 @@ type UpdateWhatsAppBroadcastInput struct {
 	// The topic the broadcast belongs to (ADR 0276), chosen while it is a draft; null removes it, omitted
 	// keeps it. An unknown or archived topic is refused with 400; the stored one written again is kept.
 	TopicID OptNilEntityID `json:"topicId"`
+	// Test share %, default 20.
+	TestShare OptNilSplitTestShare `json:"testShare"`
+	// Default click_rate.
+	WinnerMetric OptNilWinnerMetric `json:"winnerMetric"`
+	// Test hours; default 4, 24 on revenue.
+	TestDuration OptNilSplitTestHours `json:"testDuration"`
 	// Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an
 	// archived integration, or to one of another Channel, is refused with 400; the stored one written
 	// again is kept.
 	IntegrationID OptNilEntityID `json:"integrationId"`
-	// What the broadcast says, one Variant for now. Omitted keeps the content.
+	// Its content: one Variant, or up to 8 to split test. Omitted keeps the content.
 	Variants []UpdateWhatsAppBroadcastVariantInput `json:"variants"`
 }
 
@@ -78258,6 +79685,21 @@ func (s *UpdateWhatsAppBroadcastInput) GetSegmentID() OptEntityID {
 // GetTopicID returns the value of TopicID.
 func (s *UpdateWhatsAppBroadcastInput) GetTopicID() OptNilEntityID {
 	return s.TopicID
+}
+
+// GetTestShare returns the value of TestShare.
+func (s *UpdateWhatsAppBroadcastInput) GetTestShare() OptNilSplitTestShare {
+	return s.TestShare
+}
+
+// GetWinnerMetric returns the value of WinnerMetric.
+func (s *UpdateWhatsAppBroadcastInput) GetWinnerMetric() OptNilWinnerMetric {
+	return s.WinnerMetric
+}
+
+// GetTestDuration returns the value of TestDuration.
+func (s *UpdateWhatsAppBroadcastInput) GetTestDuration() OptNilSplitTestHours {
+	return s.TestDuration
 }
 
 // GetIntegrationID returns the value of IntegrationID.
@@ -78285,6 +79727,21 @@ func (s *UpdateWhatsAppBroadcastInput) SetTopicID(val OptNilEntityID) {
 	s.TopicID = val
 }
 
+// SetTestShare sets the value of TestShare.
+func (s *UpdateWhatsAppBroadcastInput) SetTestShare(val OptNilSplitTestShare) {
+	s.TestShare = val
+}
+
+// SetWinnerMetric sets the value of WinnerMetric.
+func (s *UpdateWhatsAppBroadcastInput) SetWinnerMetric(val OptNilWinnerMetric) {
+	s.WinnerMetric = val
+}
+
+// SetTestDuration sets the value of TestDuration.
+func (s *UpdateWhatsAppBroadcastInput) SetTestDuration(val OptNilSplitTestHours) {
+	s.TestDuration = val
+}
+
 // SetIntegrationID sets the value of IntegrationID.
 func (s *UpdateWhatsAppBroadcastInput) SetIntegrationID(val OptNilEntityID) {
 	s.IntegrationID = val
@@ -78298,7 +79755,8 @@ func (s *UpdateWhatsAppBroadcastInput) SetVariants(val []UpdateWhatsAppBroadcast
 // The Variant of a WhatsApp Broadcast as an update writes it.
 // Ref: #/components/schemas/UpdateWhatsAppBroadcastVariantInput
 type UpdateWhatsAppBroadcastVariantInput struct {
-	// The id of the Variant to write; omitted is the Broadcast's one Variant.
+	// The id of the Variant to write; omitted is the Variant at its place in the list when no Variant
+	// names an id, else a new one.
 	ID OptEntityID `json:"id"`
 	// The Channel the content is for: the Broadcast's own.
 	Channel UpdateWhatsAppBroadcastVariantInputChannel `json:"channel"`
@@ -83114,7 +84572,8 @@ type WhatsAppBroadcastResource struct {
 	ID EntityID `json:"id"`
 	// Internal broadcast name.
 	Name string `json:"name"`
-	// What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now.
+	// What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One, or up to 8
+	// for a Split test.
 	Variants []WhatsAppBroadcastVariant `json:"variants"`
 	// Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR
 	// 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it pins
@@ -83133,6 +84592,20 @@ type WhatsAppBroadcastResource struct {
 	SegmentVersion NilVersionNumber `json:"segmentVersion"`
 	// When the broadcast is scheduled to send, or null while it is not scheduled.
 	Schedule NilBroadcastSchedule `json:"schedule"`
+	// The percent of the audience that receives the test share; null for a broadcast that was never a
+	// Split test.
+	TestShare NilInt32 `json:"testShare"`
+	// What the Split test's Winner is picked by; null for a broadcast that was never a Split test.
+	WinnerMetric NilWinnerMetric `json:"winnerMetric"`
+	// How many hours the test window stays open; null for a broadcast that was never a Split test.
+	TestDuration NilInt32 `json:"testDuration"`
+	// When the Split test's window ends: the test duration after the last message of the test share went
+	// out. Null until it did, and for a broadcast that is no Split test.
+	TestEndsAt NilTimestamp `json:"testEndsAt"`
+	// The Variant picked as the Winner of the Split test; null while none is.
+	WinnerVariantID NilEntityID `json:"winnerVariantId"`
+	// How it was picked, read once; null while no Winner is.
+	WinnerVerdict NilWinnerVerdict `json:"winnerVerdict"`
 	// When the broadcast finished sending.
 	SentAt NilTimestamp `json:"sentAt"`
 	// When the broadcast failed.
@@ -83192,6 +84665,36 @@ func (s *WhatsAppBroadcastResource) GetSegmentVersion() NilVersionNumber {
 // GetSchedule returns the value of Schedule.
 func (s *WhatsAppBroadcastResource) GetSchedule() NilBroadcastSchedule {
 	return s.Schedule
+}
+
+// GetTestShare returns the value of TestShare.
+func (s *WhatsAppBroadcastResource) GetTestShare() NilInt32 {
+	return s.TestShare
+}
+
+// GetWinnerMetric returns the value of WinnerMetric.
+func (s *WhatsAppBroadcastResource) GetWinnerMetric() NilWinnerMetric {
+	return s.WinnerMetric
+}
+
+// GetTestDuration returns the value of TestDuration.
+func (s *WhatsAppBroadcastResource) GetTestDuration() NilInt32 {
+	return s.TestDuration
+}
+
+// GetTestEndsAt returns the value of TestEndsAt.
+func (s *WhatsAppBroadcastResource) GetTestEndsAt() NilTimestamp {
+	return s.TestEndsAt
+}
+
+// GetWinnerVariantID returns the value of WinnerVariantID.
+func (s *WhatsAppBroadcastResource) GetWinnerVariantID() NilEntityID {
+	return s.WinnerVariantID
+}
+
+// GetWinnerVerdict returns the value of WinnerVerdict.
+func (s *WhatsAppBroadcastResource) GetWinnerVerdict() NilWinnerVerdict {
+	return s.WinnerVerdict
 }
 
 // GetSentAt returns the value of SentAt.
@@ -83267,6 +84770,36 @@ func (s *WhatsAppBroadcastResource) SetSegmentVersion(val NilVersionNumber) {
 // SetSchedule sets the value of Schedule.
 func (s *WhatsAppBroadcastResource) SetSchedule(val NilBroadcastSchedule) {
 	s.Schedule = val
+}
+
+// SetTestShare sets the value of TestShare.
+func (s *WhatsAppBroadcastResource) SetTestShare(val NilInt32) {
+	s.TestShare = val
+}
+
+// SetWinnerMetric sets the value of WinnerMetric.
+func (s *WhatsAppBroadcastResource) SetWinnerMetric(val NilWinnerMetric) {
+	s.WinnerMetric = val
+}
+
+// SetTestDuration sets the value of TestDuration.
+func (s *WhatsAppBroadcastResource) SetTestDuration(val NilInt32) {
+	s.TestDuration = val
+}
+
+// SetTestEndsAt sets the value of TestEndsAt.
+func (s *WhatsAppBroadcastResource) SetTestEndsAt(val NilTimestamp) {
+	s.TestEndsAt = val
+}
+
+// SetWinnerVariantID sets the value of WinnerVariantID.
+func (s *WhatsAppBroadcastResource) SetWinnerVariantID(val NilEntityID) {
+	s.WinnerVariantID = val
+}
+
+// SetWinnerVerdict sets the value of WinnerVerdict.
+func (s *WhatsAppBroadcastResource) SetWinnerVerdict(val NilWinnerVerdict) {
+	s.WinnerVerdict = val
 }
 
 // SetSentAt sets the value of SentAt.
@@ -84380,6 +85913,99 @@ func (s *WhatsappBroadcastsGetOKHeaders) SetETag(val string) {
 // SetResponse sets the value of Response.
 func (s *WhatsappBroadcastsGetOKHeaders) SetResponse(val WhatsAppBroadcastResource) {
 	s.Response = val
+}
+
+// Picks by.
+// Ref: #/components/schemas/WinnerMetric
+type WinnerMetric string
+
+const (
+	WinnerMetricClickRate           WinnerMetric = "click_rate"
+	WinnerMetricRevenuePerRecipient WinnerMetric = "revenue_per_recipient"
+)
+
+// AllValues returns all WinnerMetric values.
+func (WinnerMetric) AllValues() []WinnerMetric {
+	return []WinnerMetric{
+		WinnerMetricClickRate,
+		WinnerMetricRevenuePerRecipient,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s WinnerMetric) MarshalText() ([]byte, error) {
+	switch s {
+	case WinnerMetricClickRate:
+		return []byte(s), nil
+	case WinnerMetricRevenuePerRecipient:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *WinnerMetric) UnmarshalText(data []byte) error {
+	switch WinnerMetric(data) {
+	case WinnerMetricClickRate:
+		*s = WinnerMetricClickRate
+		return nil
+	case WinnerMetricRevenuePerRecipient:
+		*s = WinnerMetricRevenuePerRecipient
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// How the Winner was picked.
+// Ref: #/components/schemas/WinnerVerdict
+type WinnerVerdict string
+
+const (
+	WinnerVerdictPickedByHand        WinnerVerdict = "picked_by_hand"
+	WinnerVerdictSignificant         WinnerVerdict = "significant"
+	WinnerVerdictNoSignificantWinner WinnerVerdict = "no_significant_winner"
+)
+
+// AllValues returns all WinnerVerdict values.
+func (WinnerVerdict) AllValues() []WinnerVerdict {
+	return []WinnerVerdict{
+		WinnerVerdictPickedByHand,
+		WinnerVerdictSignificant,
+		WinnerVerdictNoSignificantWinner,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s WinnerVerdict) MarshalText() ([]byte, error) {
+	switch s {
+	case WinnerVerdictPickedByHand:
+		return []byte(s), nil
+	case WinnerVerdictSignificant:
+		return []byte(s), nil
+	case WinnerVerdictNoSignificantWinner:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *WinnerVerdict) UnmarshalText(data []byte) error {
+	switch WinnerVerdict(data) {
+	case WinnerVerdictPickedByHand:
+		*s = WinnerVerdictPickedByHand
+		return nil
+	case WinnerVerdictSignificant:
+		*s = WinnerVerdictSignificant
+		return nil
+	case WinnerVerdictNoSignificantWinner:
+		*s = WinnerVerdictNoSignificantWinner
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // A test of a moment: within the last `days` days up to now, so a moment still to come is not within.

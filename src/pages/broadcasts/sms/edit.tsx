@@ -100,10 +100,17 @@ function SmsBroadcastEditForm({ broadcast }: { broadcast: SiteSmsBroadcastResour
       channel="sms"
       form={form}
       submits={submits}
+      splitTest={broadcast.variants.length > 1}
       saving={update.isPending}
       testSend={<SmsTestSendForm path={path} />}
     >
-      {(checklist) => <SmsBroadcastForm form={form} {...checklist} />}
+      {(checklist) => (
+        <SmsBroadcastForm
+          form={form}
+          splitTestDefaults={broadcast.splitTestDefaults}
+          {...checklist}
+        />
+      )}
     </BroadcastEditor>
   )
 }

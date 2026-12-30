@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/ent/broadcastvariant"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
@@ -69,6 +70,40 @@ func (_u *BroadcastRecipientUpdate) SetNillableContactID(v *int64) *BroadcastRec
 // ClearContactID clears the value of the "contact_id" field.
 func (_u *BroadcastRecipientUpdate) ClearContactID() *BroadcastRecipientUpdate {
 	_u.mutation.ClearContactID()
+	return _u
+}
+
+// SetVariantID sets the "variant_id" field.
+func (_u *BroadcastRecipientUpdate) SetVariantID(v int64) *BroadcastRecipientUpdate {
+	_u.mutation.SetVariantID(v)
+	return _u
+}
+
+// SetNillableVariantID sets the "variant_id" field if the given value is not nil.
+func (_u *BroadcastRecipientUpdate) SetNillableVariantID(v *int64) *BroadcastRecipientUpdate {
+	if v != nil {
+		_u.SetVariantID(*v)
+	}
+	return _u
+}
+
+// ClearVariantID clears the value of the "variant_id" field.
+func (_u *BroadcastRecipientUpdate) ClearVariantID() *BroadcastRecipientUpdate {
+	_u.mutation.ClearVariantID()
+	return _u
+}
+
+// SetInTest sets the "in_test" field.
+func (_u *BroadcastRecipientUpdate) SetInTest(v bool) *BroadcastRecipientUpdate {
+	_u.mutation.SetInTest(v)
+	return _u
+}
+
+// SetNillableInTest sets the "in_test" field if the given value is not nil.
+func (_u *BroadcastRecipientUpdate) SetNillableInTest(v *bool) *BroadcastRecipientUpdate {
+	if v != nil {
+		_u.SetInTest(*v)
+	}
 	return _u
 }
 
@@ -202,6 +237,11 @@ func (_u *BroadcastRecipientUpdate) SetContact(v *Contact) *BroadcastRecipientUp
 	return _u.SetContactID(v.ID)
 }
 
+// SetVariant sets the "variant" edge to the BroadcastVariant entity.
+func (_u *BroadcastRecipientUpdate) SetVariant(v *BroadcastVariant) *BroadcastRecipientUpdate {
+	return _u.SetVariantID(v.ID)
+}
+
 // Mutation returns the BroadcastRecipientMutation object of the builder.
 func (_u *BroadcastRecipientUpdate) Mutation() *BroadcastRecipientMutation {
 	return _u.mutation
@@ -216,6 +256,12 @@ func (_u *BroadcastRecipientUpdate) ClearBroadcast() *BroadcastRecipientUpdate {
 // ClearContact clears the "contact" edge to the Contact entity.
 func (_u *BroadcastRecipientUpdate) ClearContact() *BroadcastRecipientUpdate {
 	_u.mutation.ClearContact()
+	return _u
+}
+
+// ClearVariant clears the "variant" edge to the BroadcastVariant entity.
+func (_u *BroadcastRecipientUpdate) ClearVariant() *BroadcastRecipientUpdate {
+	_u.mutation.ClearVariant()
 	return _u
 }
 
@@ -291,6 +337,9 @@ func (_u *BroadcastRecipientUpdate) sqlSave(ctx context.Context) (_node int, err
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(broadcastrecipient.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.InTest(); ok {
+		_spec.SetField(broadcastrecipient.FieldInTest, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.DeferredUntil(); ok {
 		_spec.SetField(broadcastrecipient.FieldDeferredUntil, field.TypeTime, value)
@@ -386,6 +435,35 @@ func (_u *BroadcastRecipientUpdate) sqlSave(ctx context.Context) (_node int, err
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.VariantCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   broadcastrecipient.VariantTable,
+			Columns: []string{broadcastrecipient.VariantColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastvariant.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.VariantIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   broadcastrecipient.VariantTable,
+			Columns: []string{broadcastrecipient.VariantColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastvariant.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -445,6 +523,40 @@ func (_u *BroadcastRecipientUpdateOne) SetNillableContactID(v *int64) *Broadcast
 // ClearContactID clears the value of the "contact_id" field.
 func (_u *BroadcastRecipientUpdateOne) ClearContactID() *BroadcastRecipientUpdateOne {
 	_u.mutation.ClearContactID()
+	return _u
+}
+
+// SetVariantID sets the "variant_id" field.
+func (_u *BroadcastRecipientUpdateOne) SetVariantID(v int64) *BroadcastRecipientUpdateOne {
+	_u.mutation.SetVariantID(v)
+	return _u
+}
+
+// SetNillableVariantID sets the "variant_id" field if the given value is not nil.
+func (_u *BroadcastRecipientUpdateOne) SetNillableVariantID(v *int64) *BroadcastRecipientUpdateOne {
+	if v != nil {
+		_u.SetVariantID(*v)
+	}
+	return _u
+}
+
+// ClearVariantID clears the value of the "variant_id" field.
+func (_u *BroadcastRecipientUpdateOne) ClearVariantID() *BroadcastRecipientUpdateOne {
+	_u.mutation.ClearVariantID()
+	return _u
+}
+
+// SetInTest sets the "in_test" field.
+func (_u *BroadcastRecipientUpdateOne) SetInTest(v bool) *BroadcastRecipientUpdateOne {
+	_u.mutation.SetInTest(v)
+	return _u
+}
+
+// SetNillableInTest sets the "in_test" field if the given value is not nil.
+func (_u *BroadcastRecipientUpdateOne) SetNillableInTest(v *bool) *BroadcastRecipientUpdateOne {
+	if v != nil {
+		_u.SetInTest(*v)
+	}
 	return _u
 }
 
@@ -578,6 +690,11 @@ func (_u *BroadcastRecipientUpdateOne) SetContact(v *Contact) *BroadcastRecipien
 	return _u.SetContactID(v.ID)
 }
 
+// SetVariant sets the "variant" edge to the BroadcastVariant entity.
+func (_u *BroadcastRecipientUpdateOne) SetVariant(v *BroadcastVariant) *BroadcastRecipientUpdateOne {
+	return _u.SetVariantID(v.ID)
+}
+
 // Mutation returns the BroadcastRecipientMutation object of the builder.
 func (_u *BroadcastRecipientUpdateOne) Mutation() *BroadcastRecipientMutation {
 	return _u.mutation
@@ -592,6 +709,12 @@ func (_u *BroadcastRecipientUpdateOne) ClearBroadcast() *BroadcastRecipientUpdat
 // ClearContact clears the "contact" edge to the Contact entity.
 func (_u *BroadcastRecipientUpdateOne) ClearContact() *BroadcastRecipientUpdateOne {
 	_u.mutation.ClearContact()
+	return _u
+}
+
+// ClearVariant clears the "variant" edge to the BroadcastVariant entity.
+func (_u *BroadcastRecipientUpdateOne) ClearVariant() *BroadcastRecipientUpdateOne {
+	_u.mutation.ClearVariant()
 	return _u
 }
 
@@ -698,6 +821,9 @@ func (_u *BroadcastRecipientUpdateOne) sqlSave(ctx context.Context) (_node *Broa
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(broadcastrecipient.FieldUpdatedAt, field.TypeTime, value)
 	}
+	if value, ok := _u.mutation.InTest(); ok {
+		_spec.SetField(broadcastrecipient.FieldInTest, field.TypeBool, value)
+	}
 	if value, ok := _u.mutation.DeferredUntil(); ok {
 		_spec.SetField(broadcastrecipient.FieldDeferredUntil, field.TypeTime, value)
 	}
@@ -785,6 +911,35 @@ func (_u *BroadcastRecipientUpdateOne) sqlSave(ctx context.Context) (_node *Broa
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(contact.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.VariantCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   broadcastrecipient.VariantTable,
+			Columns: []string{broadcastrecipient.VariantColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastvariant.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.VariantIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   broadcastrecipient.VariantTable,
+			Columns: []string{broadcastrecipient.VariantColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastvariant.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

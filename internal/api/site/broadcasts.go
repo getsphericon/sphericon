@@ -114,6 +114,16 @@ func (h *Handlers) SiteBroadcastsCancel(ctx context.Context, params siteapi.Site
 	return new(mapper.BroadcastToSummary(v)), nil
 }
 
+// SiteBroadcastsPickWinner picks the Winner of a Split test by hand (ADR 0152) and answers the
+// broadcast with the rest of its audience released.
+func (h *Handlers) SiteBroadcastsPickWinner(ctx context.Context, req *siteapi.PickBroadcastWinnerInput, params siteapi.SiteBroadcastsPickWinnerParams) (*siteapi.SiteBroadcastSummary, error) {
+	v, err := h.BroadcastViews.PickWinner(ctx, workspaceScope(ctx), resources.EntityKey(params.BroadcastID), resources.EntityKey(req.VariantID))
+	if err != nil {
+		return nil, err
+	}
+	return new(mapper.BroadcastToSummary(v)), nil
+}
+
 // SiteBroadcastsContinue lifts a Broadcast's review Hold with the revision its Member saw.
 func (h *Handlers) SiteBroadcastsContinue(ctx context.Context, req *siteapi.RevisionInput, params siteapi.SiteBroadcastsContinueParams) (*siteapi.SiteBroadcastSummary, error) {
 	v, err := h.BroadcastViews.Continue(ctx, workspaceScope(ctx), resources.EntityKey(params.BroadcastID), int64(req.Revision))

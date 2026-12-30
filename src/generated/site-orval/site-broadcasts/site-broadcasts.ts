@@ -29,6 +29,7 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  PickBroadcastWinnerInput,
   RevisionInput,
   SiteBroadcastLinkClicksList,
   SiteBroadcastReview,
@@ -1133,7 +1134,108 @@ export function useSiteBroadcastLinksListSuspense<TData = Awaited<ReturnType<typ
 
 
 
-export const getSiteBroadcastsReviewUrl = (workspaceId: string,
+export const getSiteBroadcastsPickWinnerUrl = (workspaceId: string,
+    broadcastId: string,) => {
+
+
+
+
+  return `/ui/workspaces/${workspaceId}/broadcasts/${broadcastId}/pick-winner`
+}
+
+/**
+ * Pick the Winner of a Split test by hand (ADR 0152) while its `winnerPickable` is true: the rest of the audience is sent the Winner's content at once, and a broadcast already sent, which has no rest left, only gets its Winner marked. The pick is final, so a second one is a 409, and so is a broadcast that is no Split test or is neither sending nor sent. A Variant the broadcast has none of is a 400 naming `variantId`.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param broadcastId Unique identifier
+ */
+export const siteBroadcastsPickWinner = async (workspaceId: string,
+    broadcastId: string,
+    pickBroadcastWinnerInput: PickBroadcastWinnerInput, options?: RequestInit): Promise<SiteBroadcastSummary> => {
+
+  const res = await fetch(getSiteBroadcastsPickWinnerUrl(workspaceId,broadcastId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(pickBroadcastWinnerInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteBroadcastSummary, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteBroadcastSummary = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteBroadcastsPickWinnerMutationKey = () => ['siteBroadcastsPickWinner'] as const;
+
+export const getSiteBroadcastsPickWinnerMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteBroadcastsPickWinner>>, TError,SiteBroadcastsPickWinnerMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteBroadcastsPickWinner>>, TError,SiteBroadcastsPickWinnerMutationVariables, TContext> => {
+
+const mutationKey = getSiteBroadcastsPickWinnerMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteBroadcastsPickWinner>>, SiteBroadcastsPickWinnerMutationVariables> = (props) => {
+          const {workspaceId,broadcastId,data} = props ?? {};
+
+          return  siteBroadcastsPickWinner(workspaceId,broadcastId,data,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SiteBroadcastsPickWinnerMutationResult = NonNullable<Awaited<ReturnType<typeof siteBroadcastsPickWinner>>>
+    export type SiteBroadcastsPickWinnerMutationBody = PickBroadcastWinnerInput
+    export type SiteBroadcastsPickWinnerMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteBroadcastsPickWinnerMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+broadcastId: string;data: PickBroadcastWinnerInput}
+
+    /** Pick the Winner of a Split test by hand (ADR 0152) while its `winnerPickable` is true: the rest of the audience is sent the Winner's content at once, and a broadcast already sent, which has no rest left, only gets its Winner marked. The pick is final, so a second one is a 409, and so is a broadcast that is no Split test or is neither sending nor sent. A Variant the broadcast has none of is a 400 naming `variantId`. */
+export const useSiteBroadcastsPickWinner = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteBroadcastsPickWinner>>, TError,SiteBroadcastsPickWinnerMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof siteBroadcastsPickWinner>>,
+        TError,
+        SiteBroadcastsPickWinnerMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSiteBroadcastsPickWinnerMutationOptions(options), queryClient);
+    }
+    export const getSiteBroadcastsReviewUrl = (workspaceId: string,
     broadcastId: string,
     params?: SiteBroadcastsReviewParams,) => {
   const normalizedParams = new URLSearchParams();

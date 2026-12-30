@@ -678,6 +678,15 @@ func (UnimplementedHandler) EmailBroadcastsGetSegment(ctx context.Context, param
 	return r, ht.ErrNotImplemented
 }
 
+// EmailBroadcastsPickWinner implements EmailBroadcasts_pickWinner operation.
+//
+// Pick a Split test's Winner once it is sending; the rest gets its content. Final.
+//
+// POST /email-broadcasts/{broadcastId}/pick-winner
+func (UnimplementedHandler) EmailBroadcastsPickWinner(ctx context.Context, req *PickBroadcastWinnerInput, params EmailBroadcastsPickWinnerParams) (r *BroadcastSummaryHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // EmailBroadcastsReport implements EmailBroadcasts_report operation.
 //
 // Read the delivery report: sent, skipped, failed, opened and clicked counts, the orders and revenue
@@ -1474,6 +1483,15 @@ func (UnimplementedHandler) SMSBroadcastsGetSegment(ctx context.Context, params 
 	return r, ht.ErrNotImplemented
 }
 
+// SMSBroadcastsPickWinner implements SmsBroadcasts_pickWinner operation.
+//
+// Pick a Split test's Winner once it is sending; the rest gets its content. Final.
+//
+// POST /sms-broadcasts/{broadcastId}/pick-winner
+func (UnimplementedHandler) SMSBroadcastsPickWinner(ctx context.Context, req *PickBroadcastWinnerInput, params SMSBroadcastsPickWinnerParams) (r *BroadcastSummaryHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SMSBroadcastsReport implements SmsBroadcasts_report operation.
 //
 // Read the delivery report: sent, skipped, failed, opened and clicked counts, the orders and revenue
@@ -1963,6 +1981,15 @@ func (UnimplementedHandler) TelegramBroadcastsGet(ctx context.Context, params Te
 //
 // GET /telegram-broadcasts/{broadcastId}/segment
 func (UnimplementedHandler) TelegramBroadcastsGetSegment(ctx context.Context, params TelegramBroadcastsGetSegmentParams) (r *BroadcastSummaryHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// TelegramBroadcastsPickWinner implements TelegramBroadcasts_pickWinner operation.
+//
+// Pick a Split test's Winner once it is sending; the rest gets its content. Final.
+//
+// POST /telegram-broadcasts/{broadcastId}/pick-winner
+func (UnimplementedHandler) TelegramBroadcastsPickWinner(ctx context.Context, req *PickBroadcastWinnerInput, params TelegramBroadcastsPickWinnerParams) (r *BroadcastSummaryHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -2579,6 +2606,15 @@ func (UnimplementedHandler) WhatsappBroadcastsGet(ctx context.Context, params Wh
 //
 // GET /whatsapp-broadcasts/{broadcastId}/segment
 func (UnimplementedHandler) WhatsappBroadcastsGetSegment(ctx context.Context, params WhatsappBroadcastsGetSegmentParams) (r *BroadcastSummaryHeaders, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// WhatsappBroadcastsPickWinner implements WhatsappBroadcasts_pickWinner operation.
+//
+// Pick a Split test's Winner once it is sending; the rest gets its content. Final.
+//
+// POST /whatsapp-broadcasts/{broadcastId}/pick-winner
+func (UnimplementedHandler) WhatsappBroadcastsPickWinner(ctx context.Context, req *PickBroadcastWinnerInput, params WhatsappBroadcastsPickWinnerParams) (r *BroadcastSummaryHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

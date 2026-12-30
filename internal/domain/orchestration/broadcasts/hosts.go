@@ -9,9 +9,13 @@ import (
 // whose host is decided per recipient (ADR 0132): what its content reaches (Content.Hosts), as an
 // Automation's send step's is read.
 func hostsOf(b *ent.Broadcast) ([]contenthosts.Host, error) {
-	content, err := contentOf(b)
+	contents, err := contentsOf(b)
 	if err != nil {
 		return nil, err
 	}
-	return contenthosts.List(contenthosts.Of(content.Hosts())), nil
+	var refs []contenthosts.Ref
+	for _, content := range contents {
+		refs = append(refs, contenthosts.Of(content.Hosts())...)
+	}
+	return contenthosts.List(refs), nil
 }

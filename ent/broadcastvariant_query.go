@@ -4,6 +4,7 @@ package ent
 
 import (
 	"context"
+	"database/sql/driver"
 	"fmt"
 	"math"
 
@@ -13,6 +14,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/broadcast"
+	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/broadcastvariant"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/workspace"
@@ -21,13 +23,14 @@ import (
 // BroadcastVariantQuery is the builder for querying BroadcastVariant entities.
 type BroadcastVariantQuery struct {
 	config
-	ctx           *QueryContext
-	order         []broadcastvariant.OrderOption
-	inters        []Interceptor
-	predicates    []predicate.BroadcastVariant
-	withWorkspace *WorkspaceQuery
-	withBroadcast *BroadcastQuery
-	modifiers     []func(*sql.Selector)
+	ctx            *QueryContext
+	order          []broadcastvariant.OrderOption
+	inters         []Interceptor
+	predicates     []predicate.BroadcastVariant
+	withWorkspace  *WorkspaceQuery
+	withRecipients *BroadcastRecipientQuery
+	withBroadcast  *BroadcastQuery
+	modifiers      []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -79,6 +82,28 @@ func (_q *BroadcastVariantQuery) QueryWorkspace() *WorkspaceQuery {
 			sqlgraph.From(broadcastvariant.Table, broadcastvariant.FieldID, selector),
 			sqlgraph.To(workspace.Table, workspace.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, broadcastvariant.WorkspaceTable, broadcastvariant.WorkspaceColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryRecipients chains the current query on the "recipients" edge.
+func (_q *BroadcastVariantQuery) QueryRecipients() *BroadcastRecipientQuery {
+	query := (&BroadcastRecipientClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(broadcastvariant.Table, broadcastvariant.FieldID, selector),
+			sqlgraph.To(broadcastrecipient.Table, broadcastrecipient.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, true, broadcastvariant.RecipientsTable, broadcastvariant.RecipientsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -295,13 +320,14 @@ func (_q *BroadcastVariantQuery) Clone() *BroadcastVariantQuery {
 		return nil
 	}
 	return &BroadcastVariantQuery{
-		config:        _q.config,
-		ctx:           _q.ctx.Clone(),
-		order:         append([]broadcastvariant.OrderOption{}, _q.order...),
-		inters:        append([]Interceptor{}, _q.inters...),
-		predicates:    append([]predicate.BroadcastVariant{}, _q.predicates...),
-		withWorkspace: _q.withWorkspace.Clone(),
-		withBroadcast: _q.withBroadcast.Clone(),
+		config:         _q.config,
+		ctx:            _q.ctx.Clone(),
+		order:          append([]broadcastvariant.OrderOption{}, _q.order...),
+		inters:         append([]Interceptor{}, _q.inters...),
+		predicates:     append([]predicate.BroadcastVariant{}, _q.predicates...),
+		withWorkspace:  _q.withWorkspace.Clone(),
+		withRecipients: _q.withRecipients.Clone(),
+		withBroadcast:  _q.withBroadcast.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -317,6 +343,17 @@ func (_q *BroadcastVariantQuery) WithWorkspace(opts ...func(*WorkspaceQuery)) *B
 		opt(query)
 	}
 	_q.withWorkspace = query
+	return _q
+}
+
+// WithRecipients tells the query-builder to eager-load the nodes that are connected to
+// the "recipients" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *BroadcastVariantQuery) WithRecipients(opts ...func(*BroadcastRecipientQuery)) *BroadcastVariantQuery {
+	query := (&BroadcastRecipientClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withRecipients = query
 	return _q
 }
 
@@ -409,8 +446,9 @@ func (_q *BroadcastVariantQuery) sqlAll(ctx context.Context, hooks ...queryHook)
 	var (
 		nodes       = []*BroadcastVariant{}
 		_spec       = _q.querySpec()
-		loadedTypes = [2]bool{
+		loadedTypes = [3]bool{
 			_q.withWorkspace != nil,
+			_q.withRecipients != nil,
 			_q.withBroadcast != nil,
 		}
 	)
@@ -438,6 +476,13 @@ func (_q *BroadcastVariantQuery) sqlAll(ctx context.Context, hooks ...queryHook)
 	if query := _q.withWorkspace; query != nil {
 		if err := _q.loadWorkspace(ctx, query, nodes, nil,
 			func(n *BroadcastVariant, e *Workspace) { n.Edges.Workspace = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withRecipients; query != nil {
+		if err := _q.loadRecipients(ctx, query, nodes,
+			func(n *BroadcastVariant) { n.Edges.Recipients = []*BroadcastRecipient{} },
+			func(n *BroadcastVariant, e *BroadcastRecipient) { n.Edges.Recipients = append(n.Edges.Recipients, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -476,6 +521,39 @@ func (_q *BroadcastVariantQuery) loadWorkspace(ctx context.Context, query *Works
 		for i := range nodes {
 			assign(nodes[i], n)
 		}
+	}
+	return nil
+}
+func (_q *BroadcastVariantQuery) loadRecipients(ctx context.Context, query *BroadcastRecipientQuery, nodes []*BroadcastVariant, init func(*BroadcastVariant), assign func(*BroadcastVariant, *BroadcastRecipient)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*BroadcastVariant)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(broadcastrecipient.FieldVariantID)
+	}
+	query.Where(predicate.BroadcastRecipient(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(broadcastvariant.RecipientsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.VariantID
+		if fk == nil {
+			return fmt.Errorf(`foreign-key "variant_id" is nil for node %v`, n.ID)
+		}
+		node, ok := nodeids[*fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "variant_id" returned %v for node %v`, *fk, n.ID)
+		}
+		assign(node, n)
 	}
 	return nil
 }

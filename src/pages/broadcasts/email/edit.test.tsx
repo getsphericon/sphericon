@@ -123,6 +123,9 @@ function broadcast(sendState: string, content: Record<string, unknown> = {}) {
     segmentVersion: null,
     topicId: null,
     integrationId: null,
+    testShare: null,
+    winnerMetric: null,
+    testDuration: null,
   }
 }
 

@@ -43,6 +43,7 @@ const (
 	secondFactorCode      = "code"
 	sendEmailInput        = "SendTransactionalEmailInput"
 	outboundMessagesOwner = "internal/domain/sending/outboundmessages"
+	broadcastsOwner       = "internal/domain/orchestration/broadcasts"
 )
 
 // Bounds are the contract's bounds on the input of a domain write, in the order they are written.
@@ -533,34 +534,33 @@ var Bounds = []Bound{
 		Name: "RegionalFormat", Doc: "is the BCP 47 tag of how the app shows a User dates, times and numbers.",
 		Spec: site, Schema: "RegionalFormat", Owners: []string{"User"},
 	},
+	{Name: "SplitTestShare", Doc: "is the percent of the audience in a Split test's test share.", Spec: external, Schema: "SplitTestShare", Owners: []string{broadcastsOwner}},
+	{Name: "SplitTestHours", Doc: "is how many hours a Split test's window stays open.", Spec: external, Schema: "SplitTestHours", Owners: []string{broadcastsOwner}},
+	{Name: variantsBound, Doc: "is how many Variants a Broadcast has.", Spec: external, Schema: "CreateEmailBroadcastInput", Property: variantsProperty, Owners: []string{broadcastsOwner}},
+	{Name: variantsBound, Spec: external, Schema: "CreateSmsBroadcastInput", Property: variantsProperty},
+	{Name: variantsBound, Spec: external, Schema: "CreateTelegramBroadcastInput", Property: variantsProperty},
+	{Name: variantsBound, Spec: external, Schema: "CreateWhatsAppBroadcastInput", Property: variantsProperty},
+	{Name: variantsBound, Spec: external, Schema: "UpdateEmailBroadcastInput", Property: variantsProperty},
+	{Name: variantsBound, Spec: external, Schema: "UpdateSmsBroadcastInput", Property: variantsProperty},
+	{Name: variantsBound, Spec: external, Schema: "UpdateTelegramBroadcastInput", Property: variantsProperty},
+	{Name: variantsBound, Spec: external, Schema: "UpdateWhatsAppBroadcastInput", Property: variantsProperty},
+	{Name: variantsBound, Spec: site, Schema: "SiteCreateEmailBroadcastInput", Property: variantsProperty},
+	{Name: variantsBound, Spec: site, Schema: "SiteCreateSmsBroadcastInput", Property: variantsProperty},
+	{Name: variantsBound, Spec: site, Schema: "SiteCreateTelegramBroadcastInput", Property: variantsProperty},
+	{Name: variantsBound, Spec: site, Schema: "SiteCreateWhatsAppBroadcastInput", Property: variantsProperty},
+	{Name: variantsBound, Spec: site, Schema: "SiteUpdateEmailBroadcastInput", Property: variantsProperty},
+	{Name: variantsBound, Spec: site, Schema: "SiteUpdateSmsBroadcastInput", Property: variantsProperty},
+	{Name: variantsBound, Spec: site, Schema: "SiteUpdateTelegramBroadcastInput", Property: variantsProperty},
+	{Name: variantsBound, Spec: site, Schema: "SiteUpdateWhatsAppBroadcastInput", Property: variantsProperty},
 }
 
 // TransportOnly are the bounds of what a client sends that no write meets, each with the reason.
-var TransportOnly = slices.Concat(transportReads, pageNumberReads, broadcastVariants)
+var TransportOnly = slices.Concat(transportReads, pageNumberReads)
 
-// oneVariant is why a Broadcast's count of Variants is the transport's alone.
-const oneVariant = "is one Variant until the Split test (ADR 0152): the domain write takes one Variant's content, so no write meets a second."
-
-const variantsProperty = "variants"
-
-var broadcastVariants = []TransportBound{
-	{Spec: external, Schema: "CreateEmailBroadcastInput", Property: variantsProperty, Doc: oneVariant},
-	{Spec: external, Schema: "CreateSmsBroadcastInput", Property: variantsProperty, Doc: oneVariant},
-	{Spec: external, Schema: "CreateTelegramBroadcastInput", Property: variantsProperty, Doc: oneVariant},
-	{Spec: external, Schema: "CreateWhatsAppBroadcastInput", Property: variantsProperty, Doc: oneVariant},
-	{Spec: external, Schema: "UpdateEmailBroadcastInput", Property: variantsProperty, Doc: oneVariant},
-	{Spec: external, Schema: "UpdateSmsBroadcastInput", Property: variantsProperty, Doc: oneVariant},
-	{Spec: external, Schema: "UpdateTelegramBroadcastInput", Property: variantsProperty, Doc: oneVariant},
-	{Spec: external, Schema: "UpdateWhatsAppBroadcastInput", Property: variantsProperty, Doc: oneVariant},
-	{Spec: site, Schema: "SiteCreateEmailBroadcastInput", Property: variantsProperty, Doc: oneVariant},
-	{Spec: site, Schema: "SiteCreateSmsBroadcastInput", Property: variantsProperty, Doc: oneVariant},
-	{Spec: site, Schema: "SiteCreateTelegramBroadcastInput", Property: variantsProperty, Doc: oneVariant},
-	{Spec: site, Schema: "SiteCreateWhatsAppBroadcastInput", Property: variantsProperty, Doc: oneVariant},
-	{Spec: site, Schema: "SiteUpdateEmailBroadcastInput", Property: variantsProperty, Doc: oneVariant},
-	{Spec: site, Schema: "SiteUpdateSmsBroadcastInput", Property: variantsProperty, Doc: oneVariant},
-	{Spec: site, Schema: "SiteUpdateTelegramBroadcastInput", Property: variantsProperty, Doc: oneVariant},
-	{Spec: site, Schema: "SiteUpdateWhatsAppBroadcastInput", Property: variantsProperty, Doc: oneVariant},
-}
+const (
+	variantsProperty = "variants"
+	variantsBound    = "BroadcastVariants"
+)
 
 var transportReads = []TransportBound{
 	{Spec: collect, Schema: "CollectLibrary", Property: "name", Doc: "limits the name of the code that sent a batch, which no write keeps."},

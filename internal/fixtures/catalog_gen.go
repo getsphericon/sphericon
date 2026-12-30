@@ -3867,6 +3867,62 @@ const (
 	BroadcastDraftOnSesID = 946601
 	// BroadcastDraftOnSesName is from fixtures/broadcasts.
 	BroadcastDraftOnSesName = "Draft on SES"
+	// BroadcastDuetDeferredID is from fixtures/broadcasts.
+	BroadcastDuetDeferredID = 977709
+	// BroadcastDuetDeferredName is from fixtures/broadcasts.
+	BroadcastDuetDeferredName = "Duet Deferred"
+	// BroadcastDuetDraftID is from fixtures/broadcasts.
+	BroadcastDuetDraftID = 977701
+	// BroadcastDuetDraftName is from fixtures/broadcasts.
+	BroadcastDuetDraftName = "Duet Draft"
+	// BroadcastDuetHeldID is from fixtures/broadcasts.
+	BroadcastDuetHeldID = 977703
+	// BroadcastDuetHeldName is from fixtures/broadcasts.
+	BroadcastDuetHeldName = "Duet Held"
+	// BroadcastDuetLastSendID is from fixtures/broadcasts.
+	BroadcastDuetLastSendID = 977708
+	// BroadcastDuetLastSendName is from fixtures/broadcasts.
+	BroadcastDuetLastSendName = "Duet LastSend"
+	// BroadcastDuetNoRestID is from fixtures/broadcasts.
+	BroadcastDuetNoRestID = 977710
+	// BroadcastDuetNoRestName is from fixtures/broadcasts.
+	BroadcastDuetNoRestName = "Duet NoRest"
+	// BroadcastDuetNobodyID is from fixtures/broadcasts.
+	BroadcastDuetNobodyID = 977714
+	// BroadcastDuetNobodyName is from fixtures/broadcasts.
+	BroadcastDuetNobodyName = "Duet Nobody"
+	// BroadcastDuetRevenueID is from fixtures/broadcasts.
+	BroadcastDuetRevenueID = 977707
+	// BroadcastDuetRevenueName is from fixtures/broadcasts.
+	BroadcastDuetRevenueName = "Duet Revenue"
+	// BroadcastDuetTestingID is from fixtures/broadcasts.
+	BroadcastDuetTestingID = 977702
+	// BroadcastDuetTestingName is from fixtures/broadcasts.
+	BroadcastDuetTestingName = "Duet Testing"
+	// BroadcastDuetTextedID is from fixtures/broadcasts.
+	BroadcastDuetTextedID = 977711
+	// BroadcastDuetTextedName is from fixtures/broadcasts.
+	BroadcastDuetTextedName = "Duet Texted"
+	// BroadcastDuetTextsTrioID is from fixtures/broadcasts.
+	BroadcastDuetTextsTrioID = 977713
+	// BroadcastDuetTextsTrioName is from fixtures/broadcasts.
+	BroadcastDuetTextsTrioName = "Duet TextsTrio"
+	// BroadcastDuetTextsUntrackedID is from fixtures/broadcasts.
+	BroadcastDuetTextsUntrackedID = 977712
+	// BroadcastDuetTextsUntrackedName is from fixtures/broadcasts.
+	BroadcastDuetTextsUntrackedName = "Duet TextsUntracked"
+	// BroadcastDuetTrioID is from fixtures/broadcasts.
+	BroadcastDuetTrioID = 977706
+	// BroadcastDuetTrioName is from fixtures/broadcasts.
+	BroadcastDuetTrioName = "Duet Trio"
+	// BroadcastDuetWholeID is from fixtures/broadcasts.
+	BroadcastDuetWholeID = 977704
+	// BroadcastDuetWholeName is from fixtures/broadcasts.
+	BroadcastDuetWholeName = "Duet Whole"
+	// BroadcastDuetWithdrawnID is from fixtures/broadcasts.
+	BroadcastDuetWithdrawnID = 977705
+	// BroadcastDuetWithdrawnName is from fixtures/broadcasts.
+	BroadcastDuetWithdrawnName = "Duet Withdrawn"
 	// BroadcastDunderArchivedID is from fixtures/broadcasts.
 	BroadcastDunderArchivedID = 7962
 	// BroadcastDunderArchivedName is from fixtures/broadcasts.
@@ -4393,6 +4449,20 @@ const (
 	BroadcastRecipientDispatchABBobID = 903126
 	// BroadcastRecipientDomDeferredID is from fixtures/broadcast_recipients.
 	BroadcastRecipientDomDeferredID = 950061
+	// BroadcastRecipientDuetDeferredGoneID is from fixtures/broadcast_recipients.
+	BroadcastRecipientDuetDeferredGoneID = 977709001
+	// BroadcastRecipientDuetDeferredLaterID is from fixtures/broadcast_recipients.
+	BroadcastRecipientDuetDeferredLaterID = 977709002
+	// BroadcastRecipientDuetLastSendGoingID is from fixtures/broadcast_recipients.
+	BroadcastRecipientDuetLastSendGoingID = 977708002
+	// BroadcastRecipientDuetLastSendGoneID is from fixtures/broadcast_recipients.
+	BroadcastRecipientDuetLastSendGoneID = 977708001
+	// BroadcastRecipientDuetNoRestFirstID is from fixtures/broadcast_recipients.
+	BroadcastRecipientDuetNoRestFirstID = 977710001
+	// BroadcastRecipientDuetNoRestSecondID is from fixtures/broadcast_recipients.
+	BroadcastRecipientDuetNoRestSecondID = 977710002
+	// BroadcastRecipientDuetTextedBuyerID is from fixtures/broadcast_recipients.
+	BroadcastRecipientDuetTextedBuyerID = 977711004
 	// BroadcastRecipientErasableID is from fixtures/broadcast_recipients.
 	BroadcastRecipientErasableID = 3000
 	// BroadcastRecipientErasablePendingID is from fixtures/broadcast_recipients.
@@ -4735,6 +4805,112 @@ const (
 	BroadcastVandelayContinuedID = 7350
 	// BroadcastVandelayContinuedName is from fixtures/broadcasts.
 	BroadcastVandelayContinuedName = "Vandelay continued"
+	// BroadcastVariantDuetDeferredAID is from fixtures/broadcast_variants.
+	BroadcastVariantDuetDeferredAID = 9777090
+	// BroadcastVariantDuetDeferredASubject is from fixtures/broadcast_variants.
+	BroadcastVariantDuetDeferredASubject = "A"
+	// BroadcastVariantDuetDeferredBID is from fixtures/broadcast_variants.
+	BroadcastVariantDuetDeferredBID = 9777091
+	// BroadcastVariantDuetDeferredBSubject is from fixtures/broadcast_variants.
+	BroadcastVariantDuetDeferredBSubject = "B"
+	// BroadcastVariantDuetDraftAID is from fixtures/broadcast_variants.
+	BroadcastVariantDuetDraftAID = 9777010
+	// BroadcastVariantDuetDraftASubject is from fixtures/broadcast_variants.
+	BroadcastVariantDuetDraftASubject = "A"
+	// BroadcastVariantDuetDraftBID is from fixtures/broadcast_variants.
+	BroadcastVariantDuetDraftBID = 9777011
+	// BroadcastVariantDuetDraftBSubject is from fixtures/broadcast_variants.
+	BroadcastVariantDuetDraftBSubject = "B"
+	// BroadcastVariantDuetHeldAID is from fixtures/broadcast_variants.
+	BroadcastVariantDuetHeldAID = 9777030
+	// BroadcastVariantDuetHeldASubject is from fixtures/broadcast_variants.
+	BroadcastVariantDuetHeldASubject = "A"
+	// BroadcastVariantDuetHeldBID is from fixtures/broadcast_variants.
+	BroadcastVariantDuetHeldBID = 9777031
+	// BroadcastVariantDuetHeldBSubject is from fixtures/broadcast_variants.
+	BroadcastVariantDuetHeldBSubject = "B"
+	// BroadcastVariantDuetLastSendAID is from fixtures/broadcast_variants.
+	BroadcastVariantDuetLastSendAID = 9777080
+	// BroadcastVariantDuetLastSendASubject is from fixtures/broadcast_variants.
+	BroadcastVariantDuetLastSendASubject = "A"
+	// BroadcastVariantDuetLastSendBID is from fixtures/broadcast_variants.
+	BroadcastVariantDuetLastSendBID = 9777081
+	// BroadcastVariantDuetLastSendBSubject is from fixtures/broadcast_variants.
+	BroadcastVariantDuetLastSendBSubject = "B"
+	// BroadcastVariantDuetNoRestAID is from fixtures/broadcast_variants.
+	BroadcastVariantDuetNoRestAID = 9777100
+	// BroadcastVariantDuetNoRestASubject is from fixtures/broadcast_variants.
+	BroadcastVariantDuetNoRestASubject = "A"
+	// BroadcastVariantDuetNoRestBID is from fixtures/broadcast_variants.
+	BroadcastVariantDuetNoRestBID = 9777101
+	// BroadcastVariantDuetNoRestBSubject is from fixtures/broadcast_variants.
+	BroadcastVariantDuetNoRestBSubject = "B"
+	// BroadcastVariantDuetNobodyAID is from fixtures/broadcast_variants.
+	BroadcastVariantDuetNobodyAID = 9777140
+	// BroadcastVariantDuetNobodyASubject is from fixtures/broadcast_variants.
+	BroadcastVariantDuetNobodyASubject = "A"
+	// BroadcastVariantDuetNobodyBID is from fixtures/broadcast_variants.
+	BroadcastVariantDuetNobodyBID = 9777141
+	// BroadcastVariantDuetNobodyBSubject is from fixtures/broadcast_variants.
+	BroadcastVariantDuetNobodyBSubject = "B"
+	// BroadcastVariantDuetRevenueAID is from fixtures/broadcast_variants.
+	BroadcastVariantDuetRevenueAID = 9777070
+	// BroadcastVariantDuetRevenueASubject is from fixtures/broadcast_variants.
+	BroadcastVariantDuetRevenueASubject = "A"
+	// BroadcastVariantDuetRevenueBID is from fixtures/broadcast_variants.
+	BroadcastVariantDuetRevenueBID = 9777071
+	// BroadcastVariantDuetRevenueBSubject is from fixtures/broadcast_variants.
+	BroadcastVariantDuetRevenueBSubject = "B"
+	// BroadcastVariantDuetTestingAID is from fixtures/broadcast_variants.
+	BroadcastVariantDuetTestingAID = 9777020
+	// BroadcastVariantDuetTestingASubject is from fixtures/broadcast_variants.
+	BroadcastVariantDuetTestingASubject = "A"
+	// BroadcastVariantDuetTestingBID is from fixtures/broadcast_variants.
+	BroadcastVariantDuetTestingBID = 9777021
+	// BroadcastVariantDuetTestingBSubject is from fixtures/broadcast_variants.
+	BroadcastVariantDuetTestingBSubject = "B"
+	// BroadcastVariantDuetTextedAID is from fixtures/broadcast_variants.
+	BroadcastVariantDuetTextedAID = 9777110
+	// BroadcastVariantDuetTextedBID is from fixtures/broadcast_variants.
+	BroadcastVariantDuetTextedBID = 9777111
+	// BroadcastVariantDuetTextsTrioAID is from fixtures/broadcast_variants.
+	BroadcastVariantDuetTextsTrioAID = 9777130
+	// BroadcastVariantDuetTextsTrioBID is from fixtures/broadcast_variants.
+	BroadcastVariantDuetTextsTrioBID = 9777131
+	// BroadcastVariantDuetTextsTrioCID is from fixtures/broadcast_variants.
+	BroadcastVariantDuetTextsTrioCID = 9777132
+	// BroadcastVariantDuetTextsUntrackedAID is from fixtures/broadcast_variants.
+	BroadcastVariantDuetTextsUntrackedAID = 9777120
+	// BroadcastVariantDuetTextsUntrackedBID is from fixtures/broadcast_variants.
+	BroadcastVariantDuetTextsUntrackedBID = 9777121
+	// BroadcastVariantDuetTrioAID is from fixtures/broadcast_variants.
+	BroadcastVariantDuetTrioAID = 9777060
+	// BroadcastVariantDuetTrioASubject is from fixtures/broadcast_variants.
+	BroadcastVariantDuetTrioASubject = "A"
+	// BroadcastVariantDuetTrioBID is from fixtures/broadcast_variants.
+	BroadcastVariantDuetTrioBID = 9777061
+	// BroadcastVariantDuetTrioBSubject is from fixtures/broadcast_variants.
+	BroadcastVariantDuetTrioBSubject = "B"
+	// BroadcastVariantDuetTrioCID is from fixtures/broadcast_variants.
+	BroadcastVariantDuetTrioCID = 9777062
+	// BroadcastVariantDuetTrioCSubject is from fixtures/broadcast_variants.
+	BroadcastVariantDuetTrioCSubject = "C"
+	// BroadcastVariantDuetWholeAID is from fixtures/broadcast_variants.
+	BroadcastVariantDuetWholeAID = 9777040
+	// BroadcastVariantDuetWholeASubject is from fixtures/broadcast_variants.
+	BroadcastVariantDuetWholeASubject = "A"
+	// BroadcastVariantDuetWholeBID is from fixtures/broadcast_variants.
+	BroadcastVariantDuetWholeBID = 9777041
+	// BroadcastVariantDuetWholeBSubject is from fixtures/broadcast_variants.
+	BroadcastVariantDuetWholeBSubject = "B"
+	// BroadcastVariantDuetWithdrawnAID is from fixtures/broadcast_variants.
+	BroadcastVariantDuetWithdrawnAID = 9777050
+	// BroadcastVariantDuetWithdrawnASubject is from fixtures/broadcast_variants.
+	BroadcastVariantDuetWithdrawnASubject = "A"
+	// BroadcastVariantDuetWithdrawnBID is from fixtures/broadcast_variants.
+	BroadcastVariantDuetWithdrawnBID = 9777051
+	// BroadcastVariantDuetWithdrawnBSubject is from fixtures/broadcast_variants.
+	BroadcastVariantDuetWithdrawnBSubject = "B"
 	// BroadcastWhatsAppDraftID is from fixtures/broadcasts.
 	BroadcastWhatsAppDraftID = 7351
 	// BroadcastWhatsAppDraftName is from fixtures/broadcasts.
@@ -5339,6 +5515,14 @@ const (
 	ConnectionDoomedPausedID = 4062000
 	// ConnectionDoomedPausedName is from fixtures/connections.
 	ConnectionDoomedPausedName = "Doomed paused relay"
+	// ConnectionDuetID is from fixtures/connections.
+	ConnectionDuetID = 977701
+	// ConnectionDuetName is from fixtures/connections.
+	ConnectionDuetName = "Duet SMTP"
+	// ConnectionDuetSmsID is from fixtures/connections.
+	ConnectionDuetSmsID = 977702
+	// ConnectionDuetSmsName is from fixtures/connections.
+	ConnectionDuetSmsName = "Duet Twilio"
 	// ConnectionGlobexVonageID is from fixtures/connections.
 	ConnectionGlobexVonageID = 900
 	// ConnectionGlobexVonageName is from fixtures/connections.
@@ -8539,6 +8723,22 @@ const (
 	DualingOwnerName = "Dualing owner"
 	// DualingOwnerPassword is from fixtures/users.
 	DualingOwnerPassword = "password"
+	// DuetCollectKey is from fixtures/workspaces.
+	DuetCollectKey = "omck_test_duet_collect_key"
+	// DuetID is from fixtures/workspaces.
+	DuetID = 977700
+	// DuetName is from fixtures/workspaces.
+	DuetName = "Duet"
+	// DuetOwnerEmail is from fixtures/users.
+	DuetOwnerEmail = "owner@duet.test"
+	// DuetOwnerID is from fixtures/users.
+	DuetOwnerID = 977700
+	// DuetOwnerMembershipID is from fixtures/memberships.
+	DuetOwnerMembershipID = 977700
+	// DuetOwnerName is from fixtures/users.
+	DuetOwnerName = "Duet owner"
+	// DuetOwnerPassword is from fixtures/users.
+	DuetOwnerPassword = "password"
 	// DuffCollectKey is from fixtures/workspaces.
 	DuffCollectKey = "omck_test_duff_collect_key"
 	// DuffDanMembershipID is from fixtures/memberships.
@@ -11623,6 +11823,18 @@ const (
 	IntegrationDoomedPausedIngestKey = "omik_test_integrationdoomedpaused"
 	// IntegrationDoomedPausedName is from fixtures/integrations.
 	IntegrationDoomedPausedName = "Doomed paused relay"
+	// IntegrationDuetID is from fixtures/integrations.
+	IntegrationDuetID = 977701
+	// IntegrationDuetIngestKey is from fixtures/integrations.
+	IntegrationDuetIngestKey = "omik_test_integrationduet"
+	// IntegrationDuetName is from fixtures/integrations.
+	IntegrationDuetName = "Duet SMTP"
+	// IntegrationDuetSmsID is from fixtures/integrations.
+	IntegrationDuetSmsID = 977702
+	// IntegrationDuetSmsIngestKey is from fixtures/integrations.
+	IntegrationDuetSmsIngestKey = "omik_test_duetsms"
+	// IntegrationDuetSmsName is from fixtures/integrations.
+	IntegrationDuetSmsName = "Duet Twilio"
 	// IntegrationDuffTelegramID is from fixtures/integrations.
 	IntegrationDuffTelegramID = 7700
 	// IntegrationDuffTelegramIngestKey is from fixtures/integrations.
@@ -14277,6 +14489,30 @@ const (
 	OutboundMessageDomWindow820PendingDestination = "+16175559111"
 	// OutboundMessageDomWindow820PendingID is from fixtures/outbound_messages.
 	OutboundMessageDomWindow820PendingID = 964003
+	// OutboundMessageDuetDeferredGoneDestination is from fixtures/outbound_messages.
+	OutboundMessageDuetDeferredGoneDestination = "reader-977700001@duet.example.com"
+	// OutboundMessageDuetDeferredGoneID is from fixtures/outbound_messages.
+	OutboundMessageDuetDeferredGoneID = 977709001
+	// OutboundMessageDuetLastSendGoingDestination is from fixtures/outbound_messages.
+	OutboundMessageDuetLastSendGoingDestination = "reader-977700002@duet.example.com"
+	// OutboundMessageDuetLastSendGoingID is from fixtures/outbound_messages.
+	OutboundMessageDuetLastSendGoingID = 977708002
+	// OutboundMessageDuetLastSendGoneDestination is from fixtures/outbound_messages.
+	OutboundMessageDuetLastSendGoneDestination = "reader-977700001@duet.example.com"
+	// OutboundMessageDuetLastSendGoneID is from fixtures/outbound_messages.
+	OutboundMessageDuetLastSendGoneID = 977708001
+	// OutboundMessageDuetNoRestFirstDestination is from fixtures/outbound_messages.
+	OutboundMessageDuetNoRestFirstDestination = "reader-977700001@duet.example.com"
+	// OutboundMessageDuetNoRestFirstID is from fixtures/outbound_messages.
+	OutboundMessageDuetNoRestFirstID = 977710001
+	// OutboundMessageDuetNoRestSecondDestination is from fixtures/outbound_messages.
+	OutboundMessageDuetNoRestSecondDestination = "reader-977700002@duet.example.com"
+	// OutboundMessageDuetNoRestSecondID is from fixtures/outbound_messages.
+	OutboundMessageDuetNoRestSecondID = 977710002
+	// OutboundMessageDuetTextedBuyerDestination is from fixtures/outbound_messages.
+	OutboundMessageDuetTextedBuyerDestination = "+16175700004"
+	// OutboundMessageDuetTextedBuyerID is from fixtures/outbound_messages.
+	OutboundMessageDuetTextedBuyerID = 977711004
 	// OutboundMessageErasableAnonymousDestination is from fixtures/outbound_messages.
 	OutboundMessageErasableAnonymousDestination = "erin@initech.test"
 	// OutboundMessageErasableAnonymousID is from fixtures/outbound_messages.
@@ -16265,6 +16501,14 @@ const (
 	SegmentDoomedAllID = 902100
 	// SegmentDoomedAllName is from fixtures/segments.
 	SegmentDoomedAllName = "All contacts"
+	// SegmentDuetAllID is from fixtures/segments.
+	SegmentDuetAllID = 977700
+	// SegmentDuetAllName is from fixtures/segments.
+	SegmentDuetAllName = "All contacts"
+	// SegmentDuetNobodyID is from fixtures/segments.
+	SegmentDuetNobodyID = 977701
+	// SegmentDuetNobodyName is from fixtures/segments.
+	SegmentDuetNobodyName = "Nobody"
 	// SegmentDuffEndsSoonID is from fixtures/segments.
 	SegmentDuffEndsSoonID = 7700
 	// SegmentDuffEndsSoonName is from fixtures/segments.
@@ -16777,6 +17021,10 @@ const (
 	SendingDomainDoomedDomain = "mail.doomed.test"
 	// SendingDomainDoomedID is from fixtures/sending_domains.
 	SendingDomainDoomedID = 902100
+	// SendingDomainDuetDomain is from fixtures/sending_domains.
+	SendingDomainDuetDomain = "mail.duet.test"
+	// SendingDomainDuetID is from fixtures/sending_domains.
+	SendingDomainDuetID = 977700
 	// SendingDomainEnvelopeGlobexSesID is from fixtures/sending_domain_envelopes.
 	SendingDomainEnvelopeGlobexSesID = 2
 	// SendingDomainEnvelopeOfBrokenFallbackID is from fixtures/sending_domain_envelopes.

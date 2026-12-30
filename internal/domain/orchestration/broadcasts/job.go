@@ -15,8 +15,8 @@ import (
 
 // RunQueued runs a queued plan job: the delivery sequence of a Broadcast that was claimed for the
 // job (Send or Schedule). Its plan may not claim a draft, so a Broadcast unscheduled since the job
-// was queued stays one. A wake of a Continue (args.Resume) plans nothing: it schedules the sends of the
-// Recipients the Broadcast has. A delayed job whose schedule was superseded, and a stale job, whose
+// was queued stays one. A wake of a Continue (args.Resume) or of a pick (args.Release) plans nothing: it
+// schedules the sends of the Recipients the Broadcast has. A delayed job whose schedule was superseded, and a stale job, whose
 // Broadcast is past its plan or back in draft, are done with nothing planned.
 func (d *Delivery) RunQueued(ctx context.Context, s *ent.Scoped, args SendArgs) jobrun.Outcome {
 	c := change{trigger: triggerResume}
@@ -26,9 +26,12 @@ func (d *Delivery) RunQueued(ctx context.Context, s *ent.Scoped, args SendArgs) 
 		c.scheduledAt = &at
 	}
 	var err error
-	if args.Resume {
+	switch {
+	case args.Resume:
 		err = d.resume(ctx, s, args.BroadcastID)
-	} else {
+	case args.Release:
+		err = d.release(ctx, s, args.BroadcastID)
+	default:
 		err = d.run(ctx, s, args.BroadcastID, c)
 	}
 	if errors.Is(err, lifecycle.ErrInvalidTransition) {

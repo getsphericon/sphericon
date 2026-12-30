@@ -131,6 +131,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappmessage"
+	"github.com/getsphericon/sphericon/internal/vocabulary/winnermetric"
+	"github.com/getsphericon/sphericon/internal/vocabulary/winnerverdict"
 	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	"github.com/getsphericon/sphericon/libs/calendar/window"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
@@ -443,6 +445,7 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend optAttentionContentRefusals
 // goverter:extend optAttentionProviderLimit
 // goverter:extend optReviewWarningConnection
+// goverter:extend optSplitTestSampleSize
 // goverter:extend nilTimestamp
 // goverter:extend nilSchedule
 // goverter:extend nilEntityID
@@ -455,6 +458,8 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend emailBlocks
 // goverter:extend broadcastStyle
 // goverter:extend openCount
+// goverter:extend nilWinnerMetric
+// goverter:extend nilWinnerVerdict
 // goverter:extend automationChannelFigure
 // goverter:extend analyticsChannel
 // goverter:extend automationEmailFiguresChannel
@@ -689,6 +694,8 @@ type Converter interface {
 	AttentionContentRefusalsToResource(source needsattentionreport.ContentRefusals) externalapi.AttentionContentRefusals
 	AttentionProviderLimitToResource(source needsattentionreport.ProviderLimit) externalapi.AttentionProviderLimit
 	ReviewWarningConnectionToResource(source broadcasts.WarningConnection) externalapi.ReviewWarningConnection
+	// goverter:map Needed | optInt32
+	SplitTestSampleSizeToResource(source broadcasts.SampleSize) externalapi.SplitTestSampleSize
 	// goverter:enum:transform value
 	AbuseMetricToResource(source reputation.Metric) externalapi.AbuseMetric
 	// The arms of the object an item is about, the one of its type that attentionObject wraps; a
@@ -760,6 +767,7 @@ type Converter interface {
 	// goverter:map Broadcast Schedule | nilSchedule
 	// goverter:map Stats | broadcastFigures
 	// goverter:map Segment | nilSegmentRef
+	// goverter:map Broadcast WinnerVariantID | winnerVariantID
 	BroadcastToSummary(source broadcasts.View) externalapi.BroadcastSummary
 	// A Segment as a use names it (ADR 0316): live, with its latest version.
 	SegmentRefToResource(source segments.Ref) externalapi.SegmentRef
@@ -775,6 +783,21 @@ type Converter interface {
 	// goverter:map Cancelled CancelledCount
 	// goverter:map Untracked UntrackedCount
 	BroadcastFiguresToResource(source broadcasts.Figures) externalapi.BroadcastFigures
+	// What one Variant of a Split test did (ADR 0152), counted as the Broadcast's figures are.
+	// goverter:autoMap Figures
+	// goverter:autoMap Earned
+	// goverter:map Figures.Recipients RecipientsTotal
+	// goverter:map Figures.Sent SentCount
+	// goverter:map Figures.Skipped SkippedCount
+	// goverter:map Figures.Pending PendingCount
+	// goverter:map Figures.Opened OpenedCount
+	// goverter:map Figures.Clicked ClickedCount
+	// goverter:map Figures.Unsubscribed UnsubscribedCount
+	// goverter:map Figures.Failed FailedCount
+	// goverter:map Figures.Unconfirmed UnconfirmedCount
+	// goverter:map Figures.Cancelled CancelledCount
+	// goverter:map Figures.Untracked UntrackedCount
+	BroadcastVariantFiguresToResource(source broadcasts.VariantFigures) externalapi.BroadcastVariantFigures
 	// The figure of one Result of the Results list, as a report shows it (ADR 0404).
 	// goverter:autoMap Figure
 	WorkspaceResultFigureToResource(source workspaceresults.ResultFigure) externalapi.WorkspaceResultNamedFigure
@@ -800,15 +823,19 @@ type Converter interface {
 	// A Broadcast as `/<channel>-broadcasts/{broadcastId}` answers it: its Variants are its Channel's.
 	// goverter:map Edges.Variants Variants
 	// goverter:map . Schedule | nilSchedule
+	// goverter:map . WinnerVariantID | winnerVariantID
 	EmailBroadcastToResource(source *ent.Broadcast) externalapi.EmailBroadcastResource
 	// goverter:map Edges.Variants Variants
 	// goverter:map . Schedule | nilSchedule
+	// goverter:map . WinnerVariantID | winnerVariantID
 	SmsBroadcastToResource(source *ent.Broadcast) externalapi.SMSBroadcastResource
 	// goverter:map Edges.Variants Variants
 	// goverter:map . Schedule | nilSchedule
+	// goverter:map . WinnerVariantID | winnerVariantID
 	WhatsAppBroadcastToResource(source *ent.Broadcast) externalapi.WhatsAppBroadcastResource
 	// goverter:map Edges.Variants Variants
 	// goverter:map . Schedule | nilSchedule
+	// goverter:map . WinnerVariantID | winnerVariantID
 	TelegramBroadcastToResource(source *ent.Broadcast) externalapi.TelegramBroadcastResource
 	// An email Broadcast a read or an update answers: its Revision is the ETag (ADR 0222).
 	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
@@ -1074,6 +1101,7 @@ type Converter interface {
 	// goverter:map FinishesAt | optTimestamp
 	// goverter:map SendingDomain | optNonEmpty
 	// goverter:map BusiestDay | optInt32
+	// goverter:map SmallAudience | optInt32
 	ReviewWarningFiguresToResource(source broadcasts.WarningFigures) externalapi.ReviewWarningFigures
 	// An author's User, token and client are columns of its row, nested in the contract, each only
 	// when the author has one.
@@ -1824,6 +1852,10 @@ type Converter interface {
 	OptOutViaToResource(source unsubscribevia.Via) externalapi.OptOutVia
 	// goverter:enum:transform value
 	HoldReasonToResource(source holdreason.Reason) externalapi.HoldReason
+	// goverter:enum:transform value
+	WinnerVerdictToResource(source winnerverdict.Verdict) externalapi.WinnerVerdict
+	// goverter:enum:transform value
+	WinnerMetricToResource(source winnermetric.Metric) externalapi.WinnerMetric
 	// goverter:enum:transform value
 	CustomFieldTypeToResource(source customfieldtype.Type) externalapi.CustomFieldType
 	// goverter:enum:transform value
@@ -3059,6 +3091,11 @@ func optReviewWarningConnection(c Converter, v *broadcasts.WarningConnection) ex
 	return convert.OptVia[externalapi.OptReviewWarningConnection](v, c.ReviewWarningConnectionToResource)
 }
 
+// optSplitTestSampleSize is a Split test's sample size, absent where a review has none.
+func optSplitTestSampleSize(c Converter, v *broadcasts.SampleSize) externalapi.OptSplitTestSampleSize {
+	return convert.OptVia[externalapi.OptSplitTestSampleSize](v, c.SplitTestSampleSizeToResource)
+}
+
 func optAttentionContentRefusals(c Converter, v *needsattentionreport.ContentRefusals) externalapi.OptAttentionContentRefusals {
 	return convert.OptVia[externalapi.OptAttentionContentRefusals](v, c.AttentionContentRefusalsToResource)
 }
@@ -3556,4 +3593,24 @@ func nilPersonOrganizationRole(role *orgrole.Role) externalapi.NilOrganizationPe
 // invitedAddress is the address a new Invitation goes to.
 func invitedAddress(email *emailaddress.Address) externalapi.EmailAddress {
 	return externalapi.EmailAddress(lo.FromPtr(email))
+}
+
+// winnerVariantID is the id of the Winner of a Split test (ADR 0152), null before one is picked.
+func winnerVariantID(b *ent.Broadcast) externalapi.NilEntityID {
+	var out externalapi.NilEntityID
+	if winner := broadcasts.WinnerOf(b.Edges.Variants); winner != nil {
+		out.SetTo(convert.ID[externalapi.EntityID](winner.ID))
+	} else {
+		out.SetToNull()
+	}
+	return out
+}
+
+// nilWinnerVerdict is how the Winner of a Split test was picked, null before one is.
+func nilWinnerVerdict(c Converter, v *winnerverdict.Verdict) externalapi.NilWinnerVerdict {
+	return convert.NilVia[externalapi.NilWinnerVerdict](v, c.WinnerVerdictToResource)
+}
+
+func nilWinnerMetric(c Converter, v *winnermetric.Metric) externalapi.NilWinnerMetric {
+	return convert.NilVia[externalapi.NilWinnerMetric](v, c.WinnerMetricToResource)
 }

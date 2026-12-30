@@ -989,3 +989,15 @@
   written_xid: '10'
 # {{end}}
 # {{end}}
+# Duet: the Order credited to the click of Texted's second Variant.
+- id: 977711
+  order_id: 'DUET-1'
+  contact_id: 977700004
+  currency: 'USD'
+  broadcast_id: 977711
+  credited_click_at: '{{hoursAgo 1}}'
+  credited_message_id: 977711004
+  credited_channel: 'sms'
+  workspace_id: 977700
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'

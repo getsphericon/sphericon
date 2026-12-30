@@ -5194,6 +5194,22 @@ func (c *BroadcastRecipientClient) QueryContact(_m *BroadcastRecipient) *Contact
 	return query
 }
 
+// QueryVariant queries the variant edge of a BroadcastRecipient.
+func (c *BroadcastRecipientClient) QueryVariant(_m *BroadcastRecipient) *BroadcastVariantQuery {
+	query := (&BroadcastVariantClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(broadcastrecipient.Table, broadcastrecipient.FieldID, id),
+			sqlgraph.To(broadcastvariant.Table, broadcastvariant.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, broadcastrecipient.VariantTable, broadcastrecipient.VariantColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // Hooks returns the client hooks.
 func (c *BroadcastRecipientClient) Hooks() []Hook {
 	return c.hooks.BroadcastRecipient
@@ -5336,6 +5352,22 @@ func (c *BroadcastVariantClient) QueryWorkspace(_m *BroadcastVariant) *Workspace
 			sqlgraph.From(broadcastvariant.Table, broadcastvariant.FieldID, id),
 			sqlgraph.To(workspace.Table, workspace.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, broadcastvariant.WorkspaceTable, broadcastvariant.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryRecipients queries the recipients edge of a BroadcastVariant.
+func (c *BroadcastVariantClient) QueryRecipients(_m *BroadcastVariant) *BroadcastRecipientQuery {
+	query := (&BroadcastRecipientClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(broadcastvariant.Table, broadcastvariant.FieldID, id),
+			sqlgraph.To(broadcastrecipient.Table, broadcastrecipient.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, true, broadcastvariant.RecipientsTable, broadcastvariant.RecipientsColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil

@@ -3370,3 +3370,261 @@
   workspace_id: 977600
   created_at: '{{hoursAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+# Duet: the Recipients of its Split tests. An id is the Broadcast's followed by the reader's number, and so is the
+# id of the message it was sent.
+# {{range $i := seq 1 14}}
+- id: '977702{{printf "%03d" $i}}'
+  broadcast_id: 977702
+  contact_id: '977700{{printf "%03d" $i}}'
+  variant_id: 9777020
+  in_test: true
+  workspace_id: 977700
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# {{end}}
+# {{range $i := seq 15 28}}
+- id: '977702{{printf "%03d" $i}}'
+  broadcast_id: 977702
+  contact_id: '977700{{printf "%03d" $i}}'
+  variant_id: 9777021
+  in_test: true
+  workspace_id: 977700
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# {{end}}
+# {{range $i := seq 29 40}}
+- id: '977702{{printf "%03d" $i}}'
+  broadcast_id: 977702
+  contact_id: '977700{{printf "%03d" $i}}'
+  in_test: false
+  workspace_id: 977700
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# {{end}}
+# {{range $i := seq 1 4}}
+- id: '977703{{printf "%03d" $i}}'
+  broadcast_id: 977703
+  contact_id: '977700{{printf "%03d" $i}}'
+  variant_id: 9777030
+  in_test: true
+  workspace_id: 977700
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# {{end}}
+# {{range $i := seq 5 8}}
+- id: '977703{{printf "%03d" $i}}'
+  broadcast_id: 977703
+  contact_id: '977700{{printf "%03d" $i}}'
+  variant_id: 9777031
+  in_test: true
+  workspace_id: 977700
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# {{end}}
+# {{range $i := seq 9 12}}
+- id: '977703{{printf "%03d" $i}}'
+  broadcast_id: 977703
+  contact_id: '977700{{printf "%03d" $i}}'
+  in_test: false
+  workspace_id: 977700
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# {{end}}
+# {{range $i := seq 1 20}}
+- id: '977704{{printf "%03d" $i}}'
+  broadcast_id: 977704
+  contact_id: '977700{{printf "%03d" $i}}'
+  variant_id: 9777040
+  in_test: true
+  workspace_id: 977700
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# {{end}}
+# {{range $i := seq 21 40}}
+- id: '977704{{printf "%03d" $i}}'
+  broadcast_id: 977704
+  contact_id: '977700{{printf "%03d" $i}}'
+  variant_id: 9777041
+  in_test: true
+  workspace_id: 977700
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# {{end}}
+# {{range $i := seq 1 4}}
+- id: '977705{{printf "%03d" $i}}'
+  broadcast_id: 977705
+  contact_id: '977700{{printf "%03d" $i}}'
+  variant_id: 9777050
+  in_test: true
+  workspace_id: 977700
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# {{end}}
+# {{range $i := seq 5 6}}
+- id: '977705{{printf "%03d" $i}}'
+  broadcast_id: 977705
+  contact_id: '977700{{printf "%03d" $i}}'
+  variant_id: 9777050
+  in_test: true
+  workspace_id: 977700
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# {{end}}
+# {{range $i := seq 7 10}}
+- id: '977705{{printf "%03d" $i}}'
+  broadcast_id: 977705
+  contact_id: '977700{{printf "%03d" $i}}'
+  variant_id: 9777050
+  in_test: true
+  workspace_id: 977700
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# {{end}}
+# {{range $i := seq 11 18}}
+- id: '977705{{printf "%03d" $i}}'
+  broadcast_id: 977705
+  contact_id: '977700{{printf "%03d" $i}}'
+  variant_id: 9777051
+  in_test: true
+  workspace_id: 977700
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# {{end}}
+# {{range $i := seq 19 20}}
+- id: '977705{{printf "%03d" $i}}'
+  broadcast_id: 977705
+  contact_id: '977700{{printf "%03d" $i}}'
+  variant_id: 9777051
+  in_test: true
+  workspace_id: 977700
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# {{end}}
+# {{range $i := seq 1 13}}
+- id: '977706{{printf "%03d" $i}}'
+  broadcast_id: 977706
+  contact_id: '977700{{printf "%03d" $i}}'
+  variant_id: 9777060
+  in_test: true
+  workspace_id: 977700
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# {{end}}
+# {{range $i := seq 14 26}}
+- id: '977706{{printf "%03d" $i}}'
+  broadcast_id: 977706
+  contact_id: '977700{{printf "%03d" $i}}'
+  variant_id: 9777061
+  in_test: true
+  workspace_id: 977700
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# {{end}}
+# {{range $i := seq 27 39}}
+- id: '977706{{printf "%03d" $i}}'
+  broadcast_id: 977706
+  contact_id: '977700{{printf "%03d" $i}}'
+  variant_id: 9777062
+  in_test: true
+  workspace_id: 977700
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# {{end}}
+# {{range $i := seq 1 20}}
+- id: '977707{{printf "%03d" $i}}'
+  broadcast_id: 977707
+  contact_id: '977700{{printf "%03d" $i}}'
+  variant_id: 9777070
+  in_test: true
+  workspace_id: 977700
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# {{end}}
+# {{range $i := seq 21 40}}
+- id: '977707{{printf "%03d" $i}}'
+  broadcast_id: 977707
+  contact_id: '977700{{printf "%03d" $i}}'
+  variant_id: 9777071
+  in_test: true
+  workspace_id: 977700
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# {{end}}
+- id: 977708001 # fixture: BroadcastRecipientDuetLastSendGone
+  broadcast_id: 977708
+  contact_id: 977700001
+  variant_id: 9777080
+  in_test: true
+  workspace_id: 977700
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 977708002 # fixture: BroadcastRecipientDuetLastSendGoing
+  broadcast_id: 977708
+  contact_id: 977700002
+  variant_id: 9777081
+  in_test: true
+  workspace_id: 977700
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 977709001 # fixture: BroadcastRecipientDuetDeferredGone
+  broadcast_id: 977709
+  contact_id: 977700001
+  variant_id: 9777090
+  in_test: true
+  workspace_id: 977700
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 977709002 # fixture: BroadcastRecipientDuetDeferredLater
+  broadcast_id: 977709
+  contact_id: 977700002
+  variant_id: 9777091
+  in_test: true
+  deferred_until: '{{hoursAhead 1}}'
+  deferral_cause: send_cap
+  deferred_since: '{{hoursAgo 1}}'
+  workspace_id: 977700
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# {{range $i := seq 3 6}}
+- id: '977709{{printf "%03d" $i}}'
+  broadcast_id: 977709
+  contact_id: '977700{{printf "%03d" $i}}'
+  in_test: false
+  workspace_id: 977700
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# {{end}}
+- id: 977710001 # fixture: BroadcastRecipientDuetNoRestFirst
+  broadcast_id: 977710
+  contact_id: 977700001
+  variant_id: 9777100
+  in_test: true
+  workspace_id: 977700
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 977710002 # fixture: BroadcastRecipientDuetNoRestSecond
+  broadcast_id: 977710
+  contact_id: 977700002
+  variant_id: 9777101
+  in_test: true
+  workspace_id: 977700
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# {{range $i := seq 1 3}}
+- id: '977711{{printf "%03d" $i}}'
+  broadcast_id: 977711
+  contact_id: '977700{{printf "%03d" $i}}'
+  variant_id: 9777110
+  in_test: true
+  workspace_id: 977700
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# {{end}}
+- id: 977711004 # fixture: BroadcastRecipientDuetTextedBuyer
+  broadcast_id: 977711
+  contact_id: 977700004
+  variant_id: 9777111
+  in_test: true
+  workspace_id: 977700
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'

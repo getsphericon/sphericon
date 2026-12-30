@@ -1488,6 +1488,21 @@ func ScopedEntities() []*ScopedEntity {
 						b.SetIntegrationID(to)
 					}
 				}
+				if src.TestShare != nil {
+					b.SetTestShare(*src.TestShare)
+				}
+				if src.WinnerMetric != nil {
+					b.SetWinnerMetric(*src.WinnerMetric)
+				}
+				if src.TestDuration != nil {
+					b.SetTestDuration(*src.TestDuration)
+				}
+				if src.TestEndsAt != nil {
+					b.SetTestEndsAt(*src.TestEndsAt)
+				}
+				if src.WinnerVerdict != nil {
+					b.SetWinnerVerdict(*src.WinnerVerdict)
+				}
 				b.SetSendState(src.SendState)
 				if src.ScheduledAt != nil {
 					b.SetScheduledAt(*src.ScheduledAt)
@@ -1720,6 +1735,16 @@ func ScopedEntities() []*ScopedEntity {
 						b.SetContactID(to)
 					}
 				}
+				{
+					var stored int64
+					if src.VariantID != nil {
+						stored = *src.VariantID
+					}
+					if to := remap("variant", "BroadcastVariant", stored); to != 0 {
+						b.SetVariantID(to)
+					}
+				}
+				b.SetInTest(src.InTest)
 				if src.DeferredUntil != nil {
 					b.SetDeferredUntil(*src.DeferredUntil)
 				}
@@ -1771,6 +1796,12 @@ func ScopedEntities() []*ScopedEntity {
 						return s.BroadcastRecipient().UpdateOneID(id).SetContactID(target).Exec(ctx)
 					},
 				},
+				{
+					Name: "variant", Target: "BroadcastVariant", OwnsKey: true,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.BroadcastRecipient().UpdateOneID(id).SetVariantID(target).Exec(ctx)
+					},
+				},
 			},
 		},
 		{
@@ -1806,6 +1837,9 @@ func ScopedEntities() []*ScopedEntity {
 				b := s.BroadcastVariant().Create()
 				b.SetBroadcastID(remap("broadcast", "Broadcast", src.BroadcastID))
 				b.SetPosition(src.Position)
+				if src.WonAt != nil {
+					b.SetWonAt(*src.WonAt)
+				}
 				if src.Subject != nil {
 					b.SetSubject(*src.Subject)
 				}
@@ -1857,7 +1891,14 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				return created.WorkspaceID, nil
 			},
-			Refs: []ScopedRef{},
+			Refs: []ScopedRef{
+				{
+					Name: "recipients", Target: "BroadcastRecipient", OwnsKey: false,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.BroadcastVariant().UpdateOneID(id).AddRecipientIDs(target).Exec(ctx)
+					},
+				},
+			},
 		},
 		{
 			Kind:           Kinds["BusinessEventDelivery"],

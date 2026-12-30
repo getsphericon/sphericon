@@ -102,10 +102,17 @@ function TelegramBroadcastEditForm({ broadcast }: { broadcast: SiteTelegramBroad
       channel="telegram"
       form={form}
       submits={submits}
+      splitTest={broadcast.variants.length > 1}
       saving={update.isPending}
       testSend={null}
     >
-      {(checklist) => <TelegramBroadcastForm form={form} {...checklist} />}
+      {(checklist) => (
+        <TelegramBroadcastForm
+          form={form}
+          splitTestDefaults={broadcast.splitTestDefaults}
+          {...checklist}
+        />
+      )}
     </BroadcastEditor>
   )
 }

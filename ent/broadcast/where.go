@@ -12,6 +12,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/winnermetric"
+	"github.com/getsphericon/sphericon/internal/vocabulary/winnerverdict"
 )
 
 // ID filters vertices based on their ID field.
@@ -113,6 +115,21 @@ func SegmentVersion(v int64) predicate.Broadcast {
 // IntegrationID applies equality check predicate on the "integration_id" field. It's identical to IntegrationIDEQ.
 func IntegrationID(v int64) predicate.Broadcast {
 	return predicate.Broadcast(sql.FieldEQ(FieldIntegrationID, v))
+}
+
+// TestShare applies equality check predicate on the "test_share" field. It's identical to TestShareEQ.
+func TestShare(v int) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldEQ(FieldTestShare, v))
+}
+
+// TestDuration applies equality check predicate on the "test_duration" field. It's identical to TestDurationEQ.
+func TestDuration(v int) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldEQ(FieldTestDuration, v))
+}
+
+// TestEndsAt applies equality check predicate on the "test_ends_at" field. It's identical to TestEndsAtEQ.
+func TestEndsAt(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldEQ(FieldTestEndsAt, v))
 }
 
 // ScheduledAt applies equality check predicate on the "scheduled_at" field. It's identical to ScheduledAtEQ.
@@ -707,6 +724,236 @@ func IntegrationIDIsNil() predicate.Broadcast {
 // IntegrationIDNotNil applies the NotNil predicate on the "integration_id" field.
 func IntegrationIDNotNil() predicate.Broadcast {
 	return predicate.Broadcast(sql.FieldNotNull(FieldIntegrationID))
+}
+
+// TestShareEQ applies the EQ predicate on the "test_share" field.
+func TestShareEQ(v int) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldEQ(FieldTestShare, v))
+}
+
+// TestShareNEQ applies the NEQ predicate on the "test_share" field.
+func TestShareNEQ(v int) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNEQ(FieldTestShare, v))
+}
+
+// TestShareIn applies the In predicate on the "test_share" field.
+func TestShareIn(vs ...int) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldIn(FieldTestShare, vs...))
+}
+
+// TestShareNotIn applies the NotIn predicate on the "test_share" field.
+func TestShareNotIn(vs ...int) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNotIn(FieldTestShare, vs...))
+}
+
+// TestShareGT applies the GT predicate on the "test_share" field.
+func TestShareGT(v int) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldGT(FieldTestShare, v))
+}
+
+// TestShareGTE applies the GTE predicate on the "test_share" field.
+func TestShareGTE(v int) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldGTE(FieldTestShare, v))
+}
+
+// TestShareLT applies the LT predicate on the "test_share" field.
+func TestShareLT(v int) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldLT(FieldTestShare, v))
+}
+
+// TestShareLTE applies the LTE predicate on the "test_share" field.
+func TestShareLTE(v int) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldLTE(FieldTestShare, v))
+}
+
+// TestShareIsNil applies the IsNil predicate on the "test_share" field.
+func TestShareIsNil() predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldIsNull(FieldTestShare))
+}
+
+// TestShareNotNil applies the NotNil predicate on the "test_share" field.
+func TestShareNotNil() predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNotNull(FieldTestShare))
+}
+
+// WinnerMetricEQ applies the EQ predicate on the "winner_metric" field.
+func WinnerMetricEQ(v winnermetric.Metric) predicate.Broadcast {
+	vc := v
+	return predicate.Broadcast(sql.FieldEQ(FieldWinnerMetric, vc))
+}
+
+// WinnerMetricNEQ applies the NEQ predicate on the "winner_metric" field.
+func WinnerMetricNEQ(v winnermetric.Metric) predicate.Broadcast {
+	vc := v
+	return predicate.Broadcast(sql.FieldNEQ(FieldWinnerMetric, vc))
+}
+
+// WinnerMetricIn applies the In predicate on the "winner_metric" field.
+func WinnerMetricIn(vs ...winnermetric.Metric) predicate.Broadcast {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Broadcast(sql.FieldIn(FieldWinnerMetric, v...))
+}
+
+// WinnerMetricNotIn applies the NotIn predicate on the "winner_metric" field.
+func WinnerMetricNotIn(vs ...winnermetric.Metric) predicate.Broadcast {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Broadcast(sql.FieldNotIn(FieldWinnerMetric, v...))
+}
+
+// WinnerMetricIsNil applies the IsNil predicate on the "winner_metric" field.
+func WinnerMetricIsNil() predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldIsNull(FieldWinnerMetric))
+}
+
+// WinnerMetricNotNil applies the NotNil predicate on the "winner_metric" field.
+func WinnerMetricNotNil() predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNotNull(FieldWinnerMetric))
+}
+
+// TestDurationEQ applies the EQ predicate on the "test_duration" field.
+func TestDurationEQ(v int) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldEQ(FieldTestDuration, v))
+}
+
+// TestDurationNEQ applies the NEQ predicate on the "test_duration" field.
+func TestDurationNEQ(v int) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNEQ(FieldTestDuration, v))
+}
+
+// TestDurationIn applies the In predicate on the "test_duration" field.
+func TestDurationIn(vs ...int) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldIn(FieldTestDuration, vs...))
+}
+
+// TestDurationNotIn applies the NotIn predicate on the "test_duration" field.
+func TestDurationNotIn(vs ...int) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNotIn(FieldTestDuration, vs...))
+}
+
+// TestDurationGT applies the GT predicate on the "test_duration" field.
+func TestDurationGT(v int) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldGT(FieldTestDuration, v))
+}
+
+// TestDurationGTE applies the GTE predicate on the "test_duration" field.
+func TestDurationGTE(v int) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldGTE(FieldTestDuration, v))
+}
+
+// TestDurationLT applies the LT predicate on the "test_duration" field.
+func TestDurationLT(v int) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldLT(FieldTestDuration, v))
+}
+
+// TestDurationLTE applies the LTE predicate on the "test_duration" field.
+func TestDurationLTE(v int) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldLTE(FieldTestDuration, v))
+}
+
+// TestDurationIsNil applies the IsNil predicate on the "test_duration" field.
+func TestDurationIsNil() predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldIsNull(FieldTestDuration))
+}
+
+// TestDurationNotNil applies the NotNil predicate on the "test_duration" field.
+func TestDurationNotNil() predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNotNull(FieldTestDuration))
+}
+
+// TestEndsAtEQ applies the EQ predicate on the "test_ends_at" field.
+func TestEndsAtEQ(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldEQ(FieldTestEndsAt, v))
+}
+
+// TestEndsAtNEQ applies the NEQ predicate on the "test_ends_at" field.
+func TestEndsAtNEQ(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNEQ(FieldTestEndsAt, v))
+}
+
+// TestEndsAtIn applies the In predicate on the "test_ends_at" field.
+func TestEndsAtIn(vs ...time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldIn(FieldTestEndsAt, vs...))
+}
+
+// TestEndsAtNotIn applies the NotIn predicate on the "test_ends_at" field.
+func TestEndsAtNotIn(vs ...time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNotIn(FieldTestEndsAt, vs...))
+}
+
+// TestEndsAtGT applies the GT predicate on the "test_ends_at" field.
+func TestEndsAtGT(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldGT(FieldTestEndsAt, v))
+}
+
+// TestEndsAtGTE applies the GTE predicate on the "test_ends_at" field.
+func TestEndsAtGTE(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldGTE(FieldTestEndsAt, v))
+}
+
+// TestEndsAtLT applies the LT predicate on the "test_ends_at" field.
+func TestEndsAtLT(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldLT(FieldTestEndsAt, v))
+}
+
+// TestEndsAtLTE applies the LTE predicate on the "test_ends_at" field.
+func TestEndsAtLTE(v time.Time) predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldLTE(FieldTestEndsAt, v))
+}
+
+// TestEndsAtIsNil applies the IsNil predicate on the "test_ends_at" field.
+func TestEndsAtIsNil() predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldIsNull(FieldTestEndsAt))
+}
+
+// TestEndsAtNotNil applies the NotNil predicate on the "test_ends_at" field.
+func TestEndsAtNotNil() predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNotNull(FieldTestEndsAt))
+}
+
+// WinnerVerdictEQ applies the EQ predicate on the "winner_verdict" field.
+func WinnerVerdictEQ(v winnerverdict.Verdict) predicate.Broadcast {
+	vc := v
+	return predicate.Broadcast(sql.FieldEQ(FieldWinnerVerdict, vc))
+}
+
+// WinnerVerdictNEQ applies the NEQ predicate on the "winner_verdict" field.
+func WinnerVerdictNEQ(v winnerverdict.Verdict) predicate.Broadcast {
+	vc := v
+	return predicate.Broadcast(sql.FieldNEQ(FieldWinnerVerdict, vc))
+}
+
+// WinnerVerdictIn applies the In predicate on the "winner_verdict" field.
+func WinnerVerdictIn(vs ...winnerverdict.Verdict) predicate.Broadcast {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Broadcast(sql.FieldIn(FieldWinnerVerdict, v...))
+}
+
+// WinnerVerdictNotIn applies the NotIn predicate on the "winner_verdict" field.
+func WinnerVerdictNotIn(vs ...winnerverdict.Verdict) predicate.Broadcast {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Broadcast(sql.FieldNotIn(FieldWinnerVerdict, v...))
+}
+
+// WinnerVerdictIsNil applies the IsNil predicate on the "winner_verdict" field.
+func WinnerVerdictIsNil() predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldIsNull(FieldWinnerVerdict))
+}
+
+// WinnerVerdictNotNil applies the NotNil predicate on the "winner_verdict" field.
+func WinnerVerdictNotNil() predicate.Broadcast {
+	return predicate.Broadcast(sql.FieldNotNull(FieldWinnerVerdict))
 }
 
 // SendStateEQ applies the EQ predicate on the "send_state" field.

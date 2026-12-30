@@ -43,7 +43,7 @@ func TestALargeArgumentSchemaIsReadOnDemand(t *testing.T) {
 	assert.Equal(t, []string{"label", "tree"}, listed.Required)
 	assert.Equal(t, "#/$defs/Label", listed.Properties["label"]["$ref"])
 	assert.NotContains(t, listed.Defs, "Tree")
-	assert.Equal(t, map[string]any{"type": "object", "description": "What to plant. Its JSON Schema is not here: read it first with tool_schema for this tool."}, listed.Properties["tree"])
+	assert.Equal(t, map[string]any{"type": "object", "description": "What to plant. Read its schema with tool_schema first."}, listed.Properties["tree"])
 	require.False(t, res.IsError, res.Text)
 	var full toolInput
 	require.NoError(t, json.Unmarshal([]byte(res.Text), &full))

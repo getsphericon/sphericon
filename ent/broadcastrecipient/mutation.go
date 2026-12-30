@@ -19,6 +19,7 @@ type Mutation struct {
 	typ              string
 	created_at       *time.Time
 	updated_at       *time.Time
+	in_test          *bool
 	deferred_until   *time.Time
 	deferral_cause   *deferralcause.Cause
 	deferred_since   *time.Time
@@ -32,6 +33,8 @@ type Mutation struct {
 	clearedbroadcast bool
 	contact          *int64
 	clearedcontact   bool
+	variant          *int64
+	clearedvariant   bool
 	predicates       []predicate.BroadcastRecipient
 }
 
@@ -155,6 +158,57 @@ func (m *Mutation) ContactIDCleared() bool {
 func (m *Mutation) ResetContactID() {
 	m.contact = nil
 	delete(m.clearedFields, FieldContactID)
+}
+
+// SetVariantID sets the "variant_id" field.
+func (m *Mutation) SetVariantID(i int64) {
+	m.variant = &i
+}
+
+// VariantID returns the value of the "variant_id" field in the mutation.
+func (m *Mutation) VariantID() (r int64, exists bool) {
+	v := m.variant
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearVariantID clears the value of the "variant_id" field.
+func (m *Mutation) ClearVariantID() {
+	m.variant = nil
+	m.clearedFields[FieldVariantID] = struct{}{}
+}
+
+// VariantIDCleared returns if the "variant_id" field was cleared in this mutation.
+func (m *Mutation) VariantIDCleared() bool {
+	_, ok := m.clearedFields[FieldVariantID]
+	return ok
+}
+
+// ResetVariantID resets all changes to the "variant_id" field.
+func (m *Mutation) ResetVariantID() {
+	m.variant = nil
+	delete(m.clearedFields, FieldVariantID)
+}
+
+// SetInTest sets the "in_test" field.
+func (m *Mutation) SetInTest(b bool) {
+	m.in_test = &b
+}
+
+// InTest returns the value of the "in_test" field in the mutation.
+func (m *Mutation) InTest() (r bool, exists bool) {
+	v := m.in_test
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetInTest resets all changes to the "in_test" field.
+func (m *Mutation) ResetInTest() {
+	m.in_test = nil
 }
 
 // SetDeferredUntil sets the "deferred_until" field.
@@ -430,6 +484,33 @@ func (m *Mutation) ResetContact() {
 	m.clearedcontact = false
 }
 
+// ClearVariant clears the "variant" edge to the BroadcastVariant entity.
+func (m *Mutation) ClearVariant() {
+	m.clearedvariant = true
+	m.clearedFields[FieldVariantID] = struct{}{}
+}
+
+// VariantCleared reports if the "variant" edge to the BroadcastVariant entity was cleared.
+func (m *Mutation) VariantCleared() bool {
+	return m.VariantIDCleared() || m.clearedvariant
+}
+
+// VariantIDs returns the "variant" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// VariantID instead. It exists only for internal usage by the builders.
+func (m *Mutation) VariantIDs() (ids []int64) {
+	if id := m.variant; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetVariant resets all changes to the "variant" edge.
+func (m *Mutation) ResetVariant() {
+	m.variant = nil
+	m.clearedvariant = false
+}
+
 // Where appends a list predicates to the Mutation builder.
 func (m *Mutation) Where(ps ...predicate.BroadcastRecipient) {
 	m.predicates = append(m.predicates, ps...)
@@ -464,7 +545,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 11)
+	fields := make([]string, 0, 13)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -479,6 +560,12 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.contact != nil {
 		fields = append(fields, FieldContactID)
+	}
+	if m.variant != nil {
+		fields = append(fields, FieldVariantID)
+	}
+	if m.in_test != nil {
+		fields = append(fields, FieldInTest)
 	}
 	if m.deferred_until != nil {
 		fields = append(fields, FieldDeferredUntil)
@@ -516,6 +603,10 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.BroadcastID()
 	case FieldContactID:
 		return m.ContactID()
+	case FieldVariantID:
+		return m.VariantID()
+	case FieldInTest:
+		return m.InTest()
 	case FieldDeferredUntil:
 		return m.DeferredUntil()
 	case FieldDeferralCause:
@@ -578,6 +669,20 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetContactID(v)
+		return nil
+	case FieldVariantID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetVariantID(v)
+		return nil
+	case FieldInTest:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInTest(v)
 		return nil
 	case FieldDeferredUntil:
 		v, ok := value.(time.Time)
@@ -657,6 +762,9 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldContactID) {
 		fields = append(fields, FieldContactID)
 	}
+	if m.FieldCleared(FieldVariantID) {
+		fields = append(fields, FieldVariantID)
+	}
 	if m.FieldCleared(FieldDeferredUntil) {
 		fields = append(fields, FieldDeferredUntil)
 	}
@@ -691,6 +799,9 @@ func (m *Mutation) ClearField(name string) error {
 	switch name {
 	case FieldContactID:
 		m.ClearContactID()
+		return nil
+	case FieldVariantID:
+		m.ClearVariantID()
 		return nil
 	case FieldDeferredUntil:
 		m.ClearDeferredUntil()
@@ -733,6 +844,12 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldContactID:
 		m.ResetContactID()
 		return nil
+	case FieldVariantID:
+		m.ResetVariantID()
+		return nil
+	case FieldInTest:
+		m.ResetInTest()
+		return nil
 	case FieldDeferredUntil:
 		m.ResetDeferredUntil()
 		return nil
@@ -757,7 +874,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 4)
 	if m.workspace != nil {
 		edges = append(edges, EdgeWorkspace)
 	}
@@ -766,6 +883,9 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.contact != nil {
 		edges = append(edges, EdgeContact)
+	}
+	if m.variant != nil {
+		edges = append(edges, EdgeVariant)
 	}
 	return edges
 }
@@ -786,13 +906,17 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 		if id := m.contact; id != nil {
 			return []ent.Value{*id}
 		}
+	case EdgeVariant:
+		if id := m.variant; id != nil {
+			return []ent.Value{*id}
+		}
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 4)
 	return edges
 }
 
@@ -804,7 +928,7 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 4)
 	if m.clearedworkspace {
 		edges = append(edges, EdgeWorkspace)
 	}
@@ -813,6 +937,9 @@ func (m *Mutation) ClearedEdges() []string {
 	}
 	if m.clearedcontact {
 		edges = append(edges, EdgeContact)
+	}
+	if m.clearedvariant {
+		edges = append(edges, EdgeVariant)
 	}
 	return edges
 }
@@ -827,6 +954,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedbroadcast
 	case EdgeContact:
 		return m.clearedcontact
+	case EdgeVariant:
+		return m.clearedvariant
 	}
 	return false
 }
@@ -844,6 +973,9 @@ func (m *Mutation) ClearEdge(name string) error {
 	case EdgeContact:
 		m.ClearContact()
 		return nil
+	case EdgeVariant:
+		m.ClearVariant()
+		return nil
 	}
 	return fmt.Errorf("unknown BroadcastRecipient unique edge %s", name)
 }
@@ -860,6 +992,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeContact:
 		m.ResetContact()
+		return nil
+	case EdgeVariant:
+		m.ResetVariant()
 		return nil
 	}
 	return fmt.Errorf("unknown BroadcastRecipient edge %s", name)

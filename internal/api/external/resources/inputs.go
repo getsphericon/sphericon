@@ -72,6 +72,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/warehousefeedstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptoutcome"
 	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappmessage"
+	"github.com/getsphericon/sphericon/internal/vocabulary/winnermetric"
 	"github.com/getsphericon/sphericon/libs/calendar/localcalendar"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
 )
@@ -134,6 +135,9 @@ import (
 // goverter:extend boolPtrIn
 // goverter:extend whatsAppVariablePtrIn
 // goverter:extend whatsAppMediaPtrIn
+// goverter:extend splitShareIn
+// goverter:extend splitMetricIn
+// goverter:extend splitHoursIn
 // goverter:extend int32ToInt
 // goverter:extend entityIDIn
 // goverter:extend integrationCreateConfigIn
@@ -246,36 +250,54 @@ type Inputs interface {
 	// defaults on create and the stored content on update (ADR 0119). The Revision of an update is
 	// the request's If-Match (ifMatch), as response.RevisionOf reads it.
 	// goverter:map . Content | emailCreateContent
+	// goverter:map . MoreContent | emailMoreContent
+	// goverter:map . Split
 	EmailBroadcastCreate(source externalapi.CreateEmailBroadcastInput) broadcasts.CreateInput
 	// goverter:map SegmentID SegmentID | entityIDPatch
-	// goverter:map . Content | emailContentPatch
-	// goverter:map . VariantID | emailVariantID
 	// goverter:map Revision | ifMatchRevisionPtr
 	// goverter:context ifMatch
+	// goverter:map FromEmail Content | emailContentPatch
+	// goverter:map Variants Variants | emailVariants
+	// goverter:map . Split
 	EmailBroadcastUpdate(source externalapi.UpdateEmailBroadcastInput, ifMatch string) (broadcasts.UpdateInput, error)
 	// goverter:map . Content | smsCreateContent
+	// goverter:map . MoreContent | smsMoreContent
+	// goverter:map . Split
 	SmsBroadcastCreate(source externalapi.CreateSMSBroadcastInput) broadcasts.CreateInput
 	// goverter:map SegmentID SegmentID | entityIDPatch
-	// goverter:map . Content | smsContentPatch
-	// goverter:map . VariantID | smsVariantID
 	// goverter:map Revision | ifMatchRevisionPtr
 	// goverter:context ifMatch
+	// The Broadcast's own content is email's From address alone, so this Channel's edit has none: its Variants
+	// carry theirs.
+	// goverter:ignore Content
+	// goverter:map Variants Variants | smsVariants
+	// goverter:map . Split
 	SmsBroadcastUpdate(source externalapi.UpdateSMSBroadcastInput, ifMatch string) (broadcasts.UpdateInput, error)
 	// goverter:map . Content | whatsAppCreateContent
+	// goverter:map . MoreContent | whatsAppMoreContent
+	// goverter:map . Split
 	WhatsAppBroadcastCreate(source externalapi.CreateWhatsAppBroadcastInput) broadcasts.CreateInput
 	// goverter:map SegmentID SegmentID | entityIDPatch
-	// goverter:map . Content | whatsAppContentPatch
-	// goverter:map . VariantID | whatsAppVariantID
 	// goverter:map Revision | ifMatchRevisionPtr
 	// goverter:context ifMatch
+	// The Broadcast's own content is email's From address alone, so this Channel's edit has none: its Variants
+	// carry theirs.
+	// goverter:ignore Content
+	// goverter:map Variants Variants | whatsAppVariants
+	// goverter:map . Split
 	WhatsAppBroadcastUpdate(source externalapi.UpdateWhatsAppBroadcastInput, ifMatch string) (broadcasts.UpdateInput, error)
 	// goverter:map . Content | telegramCreateContent
+	// goverter:map . MoreContent | telegramMoreContent
+	// goverter:map . Split
 	TelegramBroadcastCreate(source externalapi.CreateTelegramBroadcastInput) broadcasts.CreateInput
 	// goverter:map SegmentID SegmentID | entityIDPatch
-	// goverter:map . Content | telegramContentPatch
-	// goverter:map . VariantID | telegramVariantID
 	// goverter:map Revision | ifMatchRevisionPtr
 	// goverter:context ifMatch
+	// The Broadcast's own content is email's From address alone, so this Channel's edit has none: its Variants
+	// carry theirs.
+	// goverter:ignore Content
+	// goverter:map Variants Variants | telegramVariants
+	// goverter:map . Split
 	TelegramBroadcastUpdate(source externalapi.UpdateTelegramBroadcastInput, ifMatch string) (broadcasts.UpdateInput, error)
 	// The list's filter: the API lists every send state and name, the newest first (the zero Order).
 	// goverter:map Channel Channels | broadcastChannelsIn
@@ -1384,27 +1406,6 @@ func emailCreateContent(c Inputs, in externalapi.CreateEmailBroadcastInput) broa
 	return content
 }
 
-// emailContentPatch is the content of an email Broadcast's update: absent keeps the content.
-func emailContentPatch(c Inputs, in externalapi.UpdateEmailBroadcastInput) broadcasts.ContentPatch {
-	if len(in.Variants) == 0 && !in.FromEmail.Set {
-		return nil
-	}
-	var content broadcasts.EmailContentPatch
-	if len(in.Variants) > 0 {
-		content = c.EmailBroadcastVariantPatch(in.Variants[0])
-	}
-	content.FromEmail = nilEmailPatch(in.FromEmail)
-	return content
-}
-
-// emailVariantID is the Variant an update names, nil for none.
-func emailVariantID(in externalapi.UpdateEmailBroadcastInput) *int64 {
-	if len(in.Variants) == 0 {
-		return nil
-	}
-	return entityIDPtrIn(in.Variants[0].ID)
-}
-
 // smsCreateContent is the content of a new SMS Broadcast (ADR 0210): its one Variant, an omitted
 // one taking SMS's defaults.
 func smsCreateContent(c Inputs, in externalapi.CreateSMSBroadcastInput) broadcasts.ContentInput {
@@ -1413,22 +1414,6 @@ func smsCreateContent(c Inputs, in externalapi.CreateSMSBroadcastInput) broadcas
 		variant = in.Variants[0]
 	}
 	return c.SmsBroadcastVariantIn(variant)
-}
-
-// smsContentPatch is the content of an SMS Broadcast's update: absent keeps the content.
-func smsContentPatch(c Inputs, in externalapi.UpdateSMSBroadcastInput) broadcasts.ContentPatch {
-	if len(in.Variants) == 0 {
-		return nil
-	}
-	return c.SmsBroadcastVariantPatch(in.Variants[0])
-}
-
-// smsVariantID is the Variant an update names, nil for none.
-func smsVariantID(in externalapi.UpdateSMSBroadcastInput) *int64 {
-	if len(in.Variants) == 0 {
-		return nil
-	}
-	return entityIDPtrIn(in.Variants[0].ID)
 }
 
 // whatsAppCreateContent is the content of a new WhatsApp Broadcast: its one Variant, an omitted one
@@ -1441,23 +1426,6 @@ func whatsAppCreateContent(c Inputs, in externalapi.CreateWhatsAppBroadcastInput
 	return broadcasts.WhatsAppContentInput{Content: convert.PtrVia(content, c.WhatsAppContent)}
 }
 
-// whatsAppContentPatch is the content of a WhatsApp Broadcast's update: absent keeps the content,
-// and so does a Variant that carries none.
-func whatsAppContentPatch(c Inputs, in externalapi.UpdateWhatsAppBroadcastInput) broadcasts.ContentPatch {
-	if len(in.Variants) == 0 {
-		return nil
-	}
-	return broadcasts.WhatsAppContentPatch{Content: convert.PtrVia(in.Variants[0].Content, c.WhatsAppContent)}
-}
-
-// whatsAppVariantID is the Variant an update names, nil for none.
-func whatsAppVariantID(in externalapi.UpdateWhatsAppBroadcastInput) *int64 {
-	if len(in.Variants) == 0 {
-		return nil
-	}
-	return entityIDPtrIn(in.Variants[0].ID)
-}
-
 // telegramCreateContent is the content of a new Telegram Broadcast (ADR 0210): its one Variant, an omitted
 // one taking Telegram's defaults.
 func telegramCreateContent(c Inputs, in externalapi.CreateTelegramBroadcastInput) broadcasts.ContentInput {
@@ -1466,22 +1434,6 @@ func telegramCreateContent(c Inputs, in externalapi.CreateTelegramBroadcastInput
 		variant = in.Variants[0]
 	}
 	return c.TelegramBroadcastVariantIn(variant)
-}
-
-// telegramContentPatch is the content of a Telegram Broadcast's update: absent keeps the content.
-func telegramContentPatch(c Inputs, in externalapi.UpdateTelegramBroadcastInput) broadcasts.ContentPatch {
-	if len(in.Variants) == 0 {
-		return nil
-	}
-	return c.TelegramBroadcastVariantPatch(in.Variants[0])
-}
-
-// telegramVariantID is the Variant an update names, nil for none.
-func telegramVariantID(in externalapi.UpdateTelegramBroadcastInput) *int64 {
-	if len(in.Variants) == 0 {
-		return nil
-	}
-	return entityIDPtrIn(in.Variants[0].ID)
 }
 
 // consentChannelIn is the Channel of an opt-out: the contract's default, `email`, is set on the
@@ -1640,4 +1592,95 @@ func whatsAppVariablePtrIn(c Inputs, o externalapi.OptWhatsAppVariable) *outboun
 // whatsAppMediaPtrIn is the media header's file, nil when the request names none.
 func whatsAppMediaPtrIn(c Inputs, o externalapi.OptWhatsAppHeaderMedia) *outboundmessages.WhatsAppMedia {
 	return convert.PtrVia(o, c.WhatsAppHeaderMedia)
+}
+
+// emailMoreContent is the content of the Variants of a new Email Broadcast after its first.
+func emailMoreContent(c Inputs, in externalapi.CreateEmailBroadcastInput) []broadcasts.ContentInput {
+	return lo.Map(lo.Drop(in.Variants, 1), func(v externalapi.EmailBroadcastVariantInput, _ int) broadcasts.ContentInput {
+		return c.EmailBroadcastVariantIn(v)
+	})
+}
+
+// emailVariants is the list of Variants an update writes, nil when it keeps them.
+func emailVariants(c Inputs, variants []externalapi.UpdateEmailBroadcastVariantInput) []broadcasts.VariantEdit {
+	if variants == nil {
+		return nil
+	}
+	return lo.Map(variants, func(v externalapi.UpdateEmailBroadcastVariantInput, _ int) broadcasts.VariantEdit {
+		return broadcasts.VariantEdit{ID: entityIDPtrIn(v.ID), Content: c.EmailBroadcastVariantPatch(v)}
+	})
+}
+
+// emailContentPatch is the part of an email Broadcast's update that is the Broadcast's own, its From
+// address; an update that names none keeps it.
+func emailContentPatch(from externalapi.OptNilEmailAddress) broadcasts.ContentPatch {
+	if !from.Set {
+		return nil
+	}
+	return broadcasts.EmailContentPatch{FromEmail: nilEmailPatch(from)}
+}
+
+// smsMoreContent is the content of the Variants of a new SMS Broadcast after its first.
+func smsMoreContent(c Inputs, in externalapi.CreateSMSBroadcastInput) []broadcasts.ContentInput {
+	return lo.Map(lo.Drop(in.Variants, 1), func(v externalapi.SMSBroadcastVariantInput, _ int) broadcasts.ContentInput {
+		return c.SmsBroadcastVariantIn(v)
+	})
+}
+
+// smsVariants is the list of Variants an update writes, nil when it keeps them.
+func smsVariants(c Inputs, variants []externalapi.UpdateSMSBroadcastVariantInput) []broadcasts.VariantEdit {
+	if variants == nil {
+		return nil
+	}
+	return lo.Map(variants, func(v externalapi.UpdateSMSBroadcastVariantInput, _ int) broadcasts.VariantEdit {
+		return broadcasts.VariantEdit{ID: entityIDPtrIn(v.ID), Content: c.SmsBroadcastVariantPatch(v)}
+	})
+}
+
+// whatsAppMoreContent is the content of the Variants of a new WhatsApp Broadcast after its first.
+func whatsAppMoreContent(c Inputs, in externalapi.CreateWhatsAppBroadcastInput) []broadcasts.ContentInput {
+	return lo.Map(lo.Drop(in.Variants, 1), func(v externalapi.WhatsAppBroadcastVariantInput, _ int) broadcasts.ContentInput {
+		return broadcasts.WhatsAppContentInput{Content: convert.PtrVia(v.Content, c.WhatsAppContent)}
+	})
+}
+
+// whatsAppVariants is the list of Variants an update writes, nil when it keeps them.
+func whatsAppVariants(c Inputs, variants []externalapi.UpdateWhatsAppBroadcastVariantInput) []broadcasts.VariantEdit {
+	if variants == nil {
+		return nil
+	}
+	return lo.Map(variants, func(v externalapi.UpdateWhatsAppBroadcastVariantInput, _ int) broadcasts.VariantEdit {
+		return broadcasts.VariantEdit{ID: entityIDPtrIn(v.ID), Content: broadcasts.WhatsAppContentPatch{Content: convert.PtrVia(v.Content, c.WhatsAppContent)}}
+	})
+}
+
+// telegramMoreContent is the content of the Variants of a new Telegram Broadcast after its first.
+func telegramMoreContent(c Inputs, in externalapi.CreateTelegramBroadcastInput) []broadcasts.ContentInput {
+	return lo.Map(lo.Drop(in.Variants, 1), func(v externalapi.TelegramBroadcastVariantInput, _ int) broadcasts.ContentInput {
+		return c.TelegramBroadcastVariantIn(v)
+	})
+}
+
+// telegramVariants is the list of Variants an update writes, nil when it keeps them.
+func telegramVariants(c Inputs, variants []externalapi.UpdateTelegramBroadcastVariantInput) []broadcasts.VariantEdit {
+	if variants == nil {
+		return nil
+	}
+	return lo.Map(variants, func(v externalapi.UpdateTelegramBroadcastVariantInput, _ int) broadcasts.VariantEdit {
+		return broadcasts.VariantEdit{ID: entityIDPtrIn(v.ID), Content: c.TelegramBroadcastVariantPatch(v)}
+	})
+}
+
+// splitShareIn, splitMetricIn and splitHoursIn are the settings of a Split test a request names
+// (ADR 0152): omitted keeps, null takes the default.
+func splitShareIn(o externalapi.OptNilSplitTestShare) patch.Field[int] {
+	return patch.Of(int(o.Value), o.Set, o.Null)
+}
+
+func splitMetricIn(o externalapi.OptNilWinnerMetric) patch.Field[winnermetric.Metric] {
+	return patch.Of(winnermetric.Metric(o.Value), o.Set, o.Null)
+}
+
+func splitHoursIn(o externalapi.OptNilSplitTestHours) patch.Field[int] {
+	return patch.Of(int(o.Value), o.Set, o.Null)
 }

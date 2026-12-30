@@ -80,6 +80,11 @@ func Position(v int) predicate.BroadcastVariant {
 	return predicate.BroadcastVariant(sql.FieldEQ(FieldPosition, v))
 }
 
+// WonAt applies equality check predicate on the "won_at" field. It's identical to WonAtEQ.
+func WonAt(v time.Time) predicate.BroadcastVariant {
+	return predicate.BroadcastVariant(sql.FieldEQ(FieldWonAt, v))
+}
+
 // Subject applies equality check predicate on the "subject" field. It's identical to SubjectEQ.
 func Subject(v string) predicate.BroadcastVariant {
 	return predicate.BroadcastVariant(sql.FieldEQ(FieldSubject, v))
@@ -283,6 +288,56 @@ func PositionLT(v int) predicate.BroadcastVariant {
 // PositionLTE applies the LTE predicate on the "position" field.
 func PositionLTE(v int) predicate.BroadcastVariant {
 	return predicate.BroadcastVariant(sql.FieldLTE(FieldPosition, v))
+}
+
+// WonAtEQ applies the EQ predicate on the "won_at" field.
+func WonAtEQ(v time.Time) predicate.BroadcastVariant {
+	return predicate.BroadcastVariant(sql.FieldEQ(FieldWonAt, v))
+}
+
+// WonAtNEQ applies the NEQ predicate on the "won_at" field.
+func WonAtNEQ(v time.Time) predicate.BroadcastVariant {
+	return predicate.BroadcastVariant(sql.FieldNEQ(FieldWonAt, v))
+}
+
+// WonAtIn applies the In predicate on the "won_at" field.
+func WonAtIn(vs ...time.Time) predicate.BroadcastVariant {
+	return predicate.BroadcastVariant(sql.FieldIn(FieldWonAt, vs...))
+}
+
+// WonAtNotIn applies the NotIn predicate on the "won_at" field.
+func WonAtNotIn(vs ...time.Time) predicate.BroadcastVariant {
+	return predicate.BroadcastVariant(sql.FieldNotIn(FieldWonAt, vs...))
+}
+
+// WonAtGT applies the GT predicate on the "won_at" field.
+func WonAtGT(v time.Time) predicate.BroadcastVariant {
+	return predicate.BroadcastVariant(sql.FieldGT(FieldWonAt, v))
+}
+
+// WonAtGTE applies the GTE predicate on the "won_at" field.
+func WonAtGTE(v time.Time) predicate.BroadcastVariant {
+	return predicate.BroadcastVariant(sql.FieldGTE(FieldWonAt, v))
+}
+
+// WonAtLT applies the LT predicate on the "won_at" field.
+func WonAtLT(v time.Time) predicate.BroadcastVariant {
+	return predicate.BroadcastVariant(sql.FieldLT(FieldWonAt, v))
+}
+
+// WonAtLTE applies the LTE predicate on the "won_at" field.
+func WonAtLTE(v time.Time) predicate.BroadcastVariant {
+	return predicate.BroadcastVariant(sql.FieldLTE(FieldWonAt, v))
+}
+
+// WonAtIsNil applies the IsNil predicate on the "won_at" field.
+func WonAtIsNil() predicate.BroadcastVariant {
+	return predicate.BroadcastVariant(sql.FieldIsNull(FieldWonAt))
+}
+
+// WonAtNotNil applies the NotNil predicate on the "won_at" field.
+func WonAtNotNil() predicate.BroadcastVariant {
+	return predicate.BroadcastVariant(sql.FieldNotNull(FieldWonAt))
 }
 
 // SubjectEQ applies the EQ predicate on the "subject" field.
@@ -885,6 +940,29 @@ func HasWorkspace() predicate.BroadcastVariant {
 func HasWorkspaceWith(preds ...predicate.Workspace) predicate.BroadcastVariant {
 	return predicate.BroadcastVariant(func(s *sql.Selector) {
 		step := newWorkspaceStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasRecipients applies the HasEdge predicate on the "recipients" edge.
+func HasRecipients() predicate.BroadcastVariant {
+	return predicate.BroadcastVariant(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, true, RecipientsTable, RecipientsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasRecipientsWith applies the HasEdge predicate on the "recipients" edge with a given conditions (other predicates).
+func HasRecipientsWith(preds ...predicate.BroadcastRecipient) predicate.BroadcastVariant {
+	return predicate.BroadcastVariant(func(s *sql.Selector) {
+		step := newRecipientsStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

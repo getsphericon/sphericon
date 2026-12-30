@@ -70,10 +70,16 @@ model BroadcastReview {
   /** The recipients the broadcast would take now, the count Schedule answers (ADR 0149): absent while no audience is chosen or the audience cannot be counted */
   recipients?: int32;
 
+  /** Of `recipients`, how many the test share of a Split test would take; absent for a broadcast that is no Split test */
+  testRecipients?: int32;
+
+  /** The size of a Split test's groups; absent for a broadcast that is no Split test or has no countable audience */
+  sampleSize?: SplitTestSampleSize;
+
   /** Every reason Schedule and Send would refuse the broadcast now, each with the code Schedule refuses with; empty for a broadcast that is ready */
   refusals: ReviewRefusal[];
 
-  /** Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the content checks of an email, the send cap or the Provider limit, a jump in the sending domain's volume. Empty for a broadcast with none, and always for a channel other than email beyond the send cap and the Provider limit */
+  /** Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the content checks of an email, the send cap or the Provider limit, a jump in the sending domain's volume. Empty for a broadcast with none, and always for a channel other than email beyond the send cap, the Provider limit and the Variants of a Split test */
   warnings: ReviewWarning[];
 }
 
@@ -87,6 +93,24 @@ model BroadcastLifecycle {
 
   /** When the broadcast is scheduled to send, or null while it is not scheduled */
   schedule: BroadcastSchedule | null;
+
+  /** The percent of the audience that receives the test share; null for a broadcast that was never a Split test */
+  testShare: int32 | null;
+
+  /** What the Split test's Winner is picked by; null for a broadcast that was never a Split test */
+  winnerMetric: WinnerMetric | null;
+
+  /** How many hours the test window stays open; null for a broadcast that was never a Split test */
+  testDuration: int32 | null;
+
+  /** When the Split test's window ends: the test duration after the last message of the test share went out. Null until it did, and for a broadcast that is no Split test */
+  testEndsAt: Timestamp | null;
+
+  /** The Variant picked as the Winner of the Split test; null while none is */
+  winnerVariantId: EntityId | null;
+
+  /** How it was picked, read once; null while no Winner is */
+  winnerVerdict: WinnerVerdict | null;
 
   /** When the broadcast finished sending */
   sentAt: Timestamp | null;
@@ -140,6 +164,9 @@ model BroadcastSummary {
   /** The recipients the broadcast would take at the moment it was scheduled: its audience's contacts with a destination on its Channel that is neither suppressed nor unsubscribed (ADR 0149). Answered by Schedule only. It is the count at Schedule, not a promise: recipients are resolved at send time from the pinned segment version (ADR 0316). */
   recipients?: int32;
 
+  /** Of `recipients`, how many the test share of a Split test would take; absent for a broadcast that is no Split test */
+  testRecipients?: int32;
+
   /** The recipients Cancel left unsent: those with no message when it landed (ADR 0150). A message already handed to the provider goes out and is not counted. Answered by Cancel only. */
   unsent?: int32;
 
@@ -156,9 +183,9 @@ model BroadcastOf<Variant> {
   /** Internal broadcast name */
   name: string;
 
-  /** What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One for now. */
+  /** What the broadcast says: its Variants, each in the shape of its Channel (ADR 0152). One, or up to 8 for a Split test. */
   @minItems(1)
-  @maxItems(1)
+  @maxItems(8)
   variants: Variant[];
 
   /** Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it pins the segment's latest version (`segmentVersion`), which its recipients are resolved from. */
@@ -230,6 +257,15 @@ model CreateBroadcastFields {
 
   /** Sending integration, of the broadcast's Channel; null or omitted means the Channel's default. An archived integration, or one of another Channel, is refused with 400. */
   integrationId?: EntityId | null;
+
+  /** Test share %, default 20 */
+  testShare?: SplitTestShare | null;
+
+  /** Default click_rate */
+  winnerMetric?: WinnerMetric | null;
+
+  /** Test hours; default 4, 24 on revenue */
+  testDuration?: SplitTestHours | null;
 }
 
 /** Request body for creating an email broadcast: an omitted field takes its default */
@@ -250,9 +286,9 @@ model CreateEmailBroadcastInput {
   /** Sender email address: it must be on a verified Sending domain of the workspace, or the create is a 400. Null or omitted means the integration's default. */
   fromEmail?: EmailAddress | null;
 
-  /** What the broadcast says, one Variant for now; omitted is an empty subject and body from the integration's default sender */
+  /** Its content: one Variant, or up to 8 to split test; omitted is an empty subject and body from the integration's default sender */
   @minItems(1)
-  @maxItems(1)
+  @maxItems(8)
   variants?: EmailBroadcastVariantInput[];
 }
 
@@ -267,9 +303,9 @@ model CreateEmailBroadcastInput {
 model CreateSmsBroadcastInput {
   ...CreateBroadcastFields;
 
-  /** What the broadcast says, one Variant for now; omitted is an empty text with link tracking on */
+  /** Its content: one Variant, or up to 8 to split test; omitted is an empty text with link tracking on */
   @minItems(1)
-  @maxItems(1)
+  @maxItems(8)
   variants?: SmsBroadcastVariantInput[];
 }
 
@@ -282,9 +318,9 @@ model CreateSmsBroadcastInput {
 model CreateTelegramBroadcastInput {
   ...CreateBroadcastFields;
 
-  /** What the broadcast says, one Variant for now; omitted is an empty text with no image, no buttons, the link preview on and no unsubscribe button */
+  /** Its content: one Variant, or up to 8 to split test; omitted is an empty text with no image, no buttons, the link preview on and no unsubscribe button */
   @minItems(1)
-  @maxItems(1)
+  @maxItems(8)
   variants?: TelegramBroadcastVariantInput[];
 }
 
@@ -309,9 +345,9 @@ model CreateTelegramBroadcastInput {
 model CreateWhatsAppBroadcastInput {
   ...CreateBroadcastFields;
 
-  /** What the broadcast says, one Variant for now */
+  /** Its content: one Variant, or up to 8 to split test */
   @minItems(1)
-  @maxItems(1)
+  @maxItems(8)
   variants?: WhatsAppBroadcastVariantInput[];
 }
 
@@ -325,6 +361,15 @@ model UpdateBroadcastFields {
 
   /** The topic the broadcast belongs to (ADR 0276), chosen while it is a draft; null removes it, omitted keeps it. An unknown or archived topic is refused with 400; the stored one written again is kept. */
   topicId?: EntityId | null;
+
+  /** Test share %, default 20 */
+  testShare?: SplitTestShare | null;
+
+  /** Default click_rate */
+  winnerMetric?: WinnerMetric | null;
+
+  /** Test hours; default 4, 24 on revenue */
+  testDuration?: SplitTestHours | null;
 
   /** Sending integration, of the broadcast's Channel; null means the Channel's default. A change to an archived integration, or to one of another Channel, is refused with 400; the stored one written again is kept. */
   integrationId?: EntityId | null;
@@ -341,9 +386,9 @@ model UpdateEmailBroadcastInput {
   /** Sender email address: a new value must be on a verified Sending domain of the workspace, or the write is a 400. An unchanged one is not re-checked, so a draft whose domain lost verification stays editable. Null goes back to the integration's default, omitted keeps it. */
   fromEmail?: EmailAddress | null;
 
-  /** What the broadcast says, one Variant for now; an omitted field of it keeps its value. Omitted keeps the content. */
+  /** Its content: one Variant, or up to 8 to split test; an omitted field of it keeps its value. Omitted keeps the content. */
   @minItems(1)
-  @maxItems(1)
+  @maxItems(8)
   variants?: UpdateEmailBroadcastVariantInput[];
 }
 
@@ -357,9 +402,9 @@ model UpdateEmailBroadcastInput {
 model UpdateSmsBroadcastInput {
   ...UpdateBroadcastFields;
 
-  /** What the broadcast says, one Variant for now; an omitted field of it keeps its value. Omitted keeps the content. */
+  /** Its content: one Variant, or up to 8 to split test; an omitted field of it keeps its value. Omitted keeps the content. */
   @minItems(1)
-  @maxItems(1)
+  @maxItems(8)
   variants?: UpdateSmsBroadcastVariantInput[];
 }
 
@@ -371,9 +416,9 @@ model UpdateSmsBroadcastInput {
 model UpdateTelegramBroadcastInput {
   ...UpdateBroadcastFields;
 
-  /** What the broadcast says, one Variant for now; an omitted field of it keeps its value. Omitted keeps the content. */
+  /** Its content: one Variant, or up to 8 to split test; an omitted field of it keeps its value. Omitted keeps the content. */
   @minItems(1)
-  @maxItems(1)
+  @maxItems(8)
   variants?: UpdateTelegramBroadcastVariantInput[];
 }
 
@@ -397,9 +442,9 @@ model UpdateTelegramBroadcastInput {
 model UpdateWhatsAppBroadcastInput {
   ...UpdateBroadcastFields;
 
-  /** What the broadcast says, one Variant for now. Omitted keeps the content. */
+  /** Its content: one Variant, or up to 8 to split test. Omitted keeps the content. */
   @minItems(1)
-  @maxItems(1)
+  @maxItems(8)
   variants?: UpdateWhatsAppBroadcastVariantInput[];
 }
 
@@ -480,6 +525,7 @@ model TestSendSmsBroadcastInput {
     }
   ],
   results: #[],
+  variants: #[],
 })
 model BroadcastReport {
   /** Where the broadcast is in its sending */
@@ -568,6 +614,10 @@ model BroadcastReport {
 
   /** The email messages sent, split by the Mailbox provider of their recipient domain (ADR 0185): one row per provider in the table's order, other last, then the row of the domains not yet looked up; the rows add up to the sent, delivered, bounced, complained and clicked counts. Read from the messages at any age (ADR 0215); null off email. */
   mailboxProviders: MailboxProviderFigures[] | null;
+
+  /** The figures of each Variant of a Split test, in the Variants' order; empty for a broadcast that is no Split test */
+  @maxItems(8)
+  variants: BroadcastVariantFigures[];
 
   /** Each Result after a click (ADR 0404) */
   @maxItems(20)
@@ -661,6 +711,18 @@ interface ChannelBroadcastLifecycle<R extends {}, One extends valueof string> {
   cancel(...IdempotencyKeyHeader, ...ResourceParameters<R>):
     | ETagged<BroadcastSummary>
     | ApiProblem;
+
+  /** Pick a Split test's Winner once it is sending; the rest gets its content. Final. */
+  @summary("Pick the Winner of ${One}")
+  @action("pick-winner")
+  @autoRoute
+  @requiresScopes(#[ApiTokenScope.broadcastsWrite])
+  @effect(Effect.change)
+  pickWinner(
+    ...IdempotencyKeyHeader,
+    ...ResourceParameters<R>,
+    @body body: PickBroadcastWinnerInput,
+  ): ETagged<BroadcastSummary> | ApiProblem;
 }
 
 /** An email broadcast's create, read and update, which sends on email from then on (ADR 0222, ADR 0330). What every Channel shares (the lifecycle, the report, the review and the segment) is under the same address. A broadcast of another Channel is a 404 here, as one that does not exist. */
@@ -1093,6 +1155,12 @@ const EXAMPLE_BROADCAST_SUMMARY: BroadcastSummary = #{
   sendState: BroadcastSendState.sent,
   segmentVersion: 1,
   schedule: #{ kind: "moment", at: "2026-03-20T08:00:00Z" },
+  testShare: null,
+  winnerMetric: null,
+  testDuration: null,
+  testEndsAt: null,
+  winnerVariantId: null,
+  winnerVerdict: null,
   sentAt: "2026-03-20T08:05:00Z",
   failedAt: null,
   archivedAt: null,
@@ -1133,6 +1201,12 @@ const EXAMPLE_EMAIL_BROADCAST: EmailBroadcastResource = #{
   sendState: BroadcastSendState.draft,
   segmentVersion: null,
   schedule: null,
+  testShare: null,
+  winnerMetric: null,
+  testDuration: null,
+  testEndsAt: null,
+  winnerVariantId: null,
+  winnerVerdict: null,
   sentAt: null,
   failedAt: null,
   archivedAt: null,
@@ -1159,6 +1233,12 @@ const EXAMPLE_SMS_BROADCAST: SmsBroadcastResource = #{
   sendState: BroadcastSendState.draft,
   segmentVersion: null,
   schedule: null,
+  testShare: null,
+  winnerMetric: null,
+  testDuration: null,
+  testEndsAt: null,
+  winnerVariantId: null,
+  winnerVerdict: null,
   sentAt: null,
   failedAt: null,
   archivedAt: null,
@@ -1188,6 +1268,12 @@ const EXAMPLE_TELEGRAM_BROADCAST: TelegramBroadcastResource = #{
   sendState: BroadcastSendState.draft,
   segmentVersion: null,
   schedule: null,
+  testShare: null,
+  winnerMetric: null,
+  testDuration: null,
+  testEndsAt: null,
+  winnerVariantId: null,
+  winnerVerdict: null,
   sentAt: null,
   failedAt: null,
   archivedAt: null,
@@ -1220,6 +1306,12 @@ const EXAMPLE_WHATSAPP_BROADCAST: WhatsAppBroadcastResource = #{
   sendState: BroadcastSendState.draft,
   segmentVersion: null,
   schedule: null,
+  testShare: null,
+  winnerMetric: null,
+  testDuration: null,
+  testEndsAt: null,
+  winnerVariantId: null,
+  winnerVerdict: null,
   sentAt: null,
   failedAt: null,
   archivedAt: null,

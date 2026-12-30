@@ -69,10 +69,24 @@ on small lists to test only large differences (the sender's name, the offer, the
   Variant's tracked messages. A message sent untracked (ADR 0120) counts in neither the numerator nor
   the denominator. The click rate is the default. Every Channel with tracked links can be tested.
 - **The leading Variant goes to the rest even when the difference is not significant**: something has
-  to be sent, and the leader is no worse on average. Below 95% confidence (a two-proportion test on
-  the click rate, Welch's t-test on revenue per tracked message) the report names no Winner but "no
-  significant winner", so no one learns a lesson from noise. An exact tie goes to the first
-  Variant.
+  to be sent, and the leader is no worse on average. An exact tie goes to the first Variant.
+- **One rule says whether the lead is significant**, for the click rate and for revenue: when the test
+  ends, the leader is compared with the runner-up, and with no other Variant. The difference of the two
+  means over `sqrt(v1/n1 + v2/n2)`, each Variant's own sample variance over its tracked messages, is
+  significant above 1.96 (95%). Then the report names the Winner, otherwise it says "no significant
+  winner", so no one learns a lesson from noise. There is no correction for the number of Variants and
+  no minimum size: against the runner-up, more Variants only make a false Winner rarer. Where no
+  standard error exists (a Variant with fewer than two tracked messages, or two that do not vary at
+  all), the lead is not significant.
+- **The verdict is read once and stored** with the Broadcast: later clicks and Orders move the figures
+  and not the verdict. While the test runs the report shows figures only, with no word on significance,
+  and a Winner picked by hand is reported as picked by hand, with no word on significance either.
+- **It is not ADR 0192's comparison.** An Automation Split has no end and is read at any time, so it
+  needs an interval that holds however often it is read. A Split test is read once, at a time fixed
+  before it starts, and there the always-valid comparison would need about 2.4 times the Recipients to
+  find the same difference. The known cost of one rule for both metrics: on revenue, two Variants with
+  very different Order values can give a false Winner more often than 5% (8% in a simulation). It
+  touches the label only, never which Variant goes to the rest.
 - **The sample size is a warning, not a gate.** Before Schedule the console shows the group size per
   Variant against the size needed to see a 20% lift on the Workspace's recent click rate (two-sided
   alpha 0.05, power 0.8), and below it advises testing large differences only. More than two Variants on an audience under

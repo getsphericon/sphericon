@@ -44,6 +44,8 @@ type ContentPatch interface {
 type newDraft struct {
 	broadcast *ent.BroadcastScopedCreate
 	variant   *ent.BroadcastVariantScopedCreate
+	// at is the request field of the Variant, such as `variants[1]`.
+	at string
 }
 
 // draftEdit is a draft as it is stored and the edit of its rows: the Broadcast's and its Variant's.
@@ -52,6 +54,8 @@ type draftEdit struct {
 	variant   *ent.BroadcastVariant
 	broadcast *ent.BroadcastScopedUpdateOne
 	content   *ent.BroadcastVariantScopedUpdateOne
+	// at is the request field of the Variant, as newDraft's.
+	at string
 }
 
 // EmailContentInput is the email content of a new Broadcast. A nil field takes its default: an
@@ -82,7 +86,7 @@ func (c EmailContentInput) create(ctx context.Context, m *Module, s *ent.Scoped,
 		return err
 	}
 	written := emailrender.Written{Subject: c.Subject, PreviewText: c.PreviewText, Style: style, Doc: c.Doc}
-	body, err := build(written)
+	body, err := build(to.at, written)
 	if err != nil {
 		return err
 	}
@@ -137,7 +141,7 @@ func (c EmailContentPatch) update(ctx context.Context, _ *Module, s *ent.Scoped,
 			Style:       lo.FromPtr(cur.Style),
 			Doc:         cur.Doc,
 		})
-		body, err := build(written)
+		body, err := build(to.at, written)
 		if err != nil {
 			return err
 		}
@@ -174,14 +178,14 @@ func (c EmailContentPatch) update(ctx context.Context, _ *Module, s *ent.Scoped,
 }
 
 // build is the body of the content (emailrender.Build), a refusal of its document or style naming
-// each field under the request's one Variant, where a Broadcast's write holds them.
-func build(w emailrender.Written) (string, error) {
+// each field under the Variant at, where a Broadcast's write holds them.
+func build(at string, w emailrender.Written) (string, error) {
 	body, err := emailrender.Build(w)
 	refused, ok := errors.AsType[*validation.FieldsError](err)
 	if !ok {
 		return body, err
 	}
-	return "", refused.Under(variantAt)
+	return "", refused.Under(at)
 }
 
 // TelegramContentInput is the Telegram content of a new Broadcast, the same Message content as a
@@ -206,7 +210,7 @@ func (c TelegramContentInput) create(_ context.Context, _ *Module, _ *ent.Scoped
 	content := outboundmessages.TelegramContent{
 		Text: lo.FromPtr(c.Text), ImageURL: lo.FromPtr(c.ImageURL), Buttons: lo.FromPtr(c.Buttons), UnsubscribeButton: lo.FromPtr(c.UnsubscribeButton),
 	}
-	if err := checkContent(content, 0); err != nil {
+	if err := checkContent(to.at, content, 0); err != nil {
 		return err
 	}
 	q.SetText(lo.FromPtr(c.Text))
@@ -240,7 +244,7 @@ func (c TelegramContentPatch) update(_ context.Context, _ *Module, _ *ent.Scoped
 	buttons, _ := c.Buttons.Get()
 	unsubscribe, _ := c.UnsubscribeButton.Get()
 	content := outboundmessages.TelegramContent{Text: text, ImageURL: image, Buttons: buttons, UnsubscribeButton: unsubscribe}
-	if err := checkContent(content, 0); err != nil {
+	if err := checkContent(to.at, content, 0); err != nil {
 		return err
 	}
 	c.Text.ApplySet(u.SetText)
@@ -268,7 +272,7 @@ func (SMSContentInput) Channel() channels.Channel { return channels.SMS }
 func (c SMSContentInput) create(ctx context.Context, m *Module, s *ent.Scoped, to newDraft) error {
 	tracked := lo.FromPtrOr(c.LinkTracking, true)
 	if c.Text != nil {
-		if err := m.checkSMS(ctx, s, *c.Text, tracked); err != nil {
+		if err := m.checkSMS(ctx, s, to.at, *c.Text, tracked); err != nil {
 			return err
 		}
 	}
@@ -299,7 +303,7 @@ func (c SMSContentPatch) update(ctx context.Context, m *Module, s *ent.Scoped, t
 		if !trackingSet {
 			tracked = cur.LinkTracking
 		}
-		if err := m.checkSMS(ctx, s, text, tracked); err != nil {
+		if err := m.checkSMS(ctx, s, to.at, text, tracked); err != nil {
 			return err
 		}
 	}
@@ -310,7 +314,7 @@ func (c SMSContentPatch) update(ctx context.Context, m *Module, s *ent.Scoped, t
 
 // checkSMS refuses the text as an SMS step's save does (Content.Check): its links counted as the
 // Workspace's short links when tracked, as written when not.
-func (m *Module) checkSMS(ctx context.Context, s *ent.Scoped, text string, tracked bool) error {
+func (m *Module) checkSMS(ctx context.Context, s *ent.Scoped, at, text string, tracked bool) error {
 	linkLength := 0
 	if tracked {
 		var err error
@@ -318,7 +322,7 @@ func (m *Module) checkSMS(ctx context.Context, s *ent.Scoped, text string, track
 			return err
 		}
 	}
-	return checkContent(outboundmessages.SMSContent{Text: text, NoLinkTracking: !tracked}, linkLength)
+	return checkContent(at, outboundmessages.SMSContent{Text: text, NoLinkTracking: !tracked}, linkLength)
 }
 
 // WhatsAppContentInput is the WhatsApp content of a new Broadcast, the same Message content as a
@@ -336,7 +340,7 @@ func (c WhatsAppContentInput) create(_ context.Context, _ *Module, _ *ent.Scoped
 	if c.Content == nil {
 		return nil
 	}
-	if err := checkContent(*c.Content, 0); err != nil {
+	if err := checkContent(to.at, *c.Content, 0); err != nil {
 		return err
 	}
 	to.variant.SetWhatsappContent((*whatsappmessage.Content)(c.Content))
@@ -355,7 +359,7 @@ func (c WhatsAppContentPatch) update(_ context.Context, _ *Module, _ *ent.Scoped
 	if c.Content == nil {
 		return nil
 	}
-	if err := checkContent(*c.Content, 0); err != nil {
+	if err := checkContent(to.at, *c.Content, 0); err != nil {
 		return err
 	}
 	to.content.SetWhatsappContent((*whatsappmessage.Content)(c.Content))
@@ -371,32 +375,35 @@ func blankToClear(f patch.Field[string]) patch.Field[string] {
 }
 
 // checkContent refuses the parts of the content its own check refuses (Content.Check), every
-// refused part against its field in one form (validation.Fields). A bound of the contract is the
-// kernel's refusal as it is; any other reason is content that cannot render (invalidContent).
-func checkContent(content outboundmessages.Content, linkLength int) error {
+// refused part against its field of the Variant at in one form (validation.Fields). A bound of the
+// contract is the kernel's refusal as it is; any other reason is content that cannot render
+// (invalidContent).
+func checkContent(at string, content outboundmessages.Content, linkLength int) error {
 	parts := outboundmessages.Parts(content.Check(linkLength))
-	refusals := lo.Map(parts, func(p *outboundmessages.PartError, _ int) error { return invalidContent(p.Field, p.Err) })
-	return contentLabels.Fields(refusals...)
+	refusals := lo.Map(parts, func(p *outboundmessages.PartError, _ int) error { return invalidContent(at, p.Field, p.Err) })
+	return contentLabels(at).Fields(refusals...)
 }
 
-// contentLabels word the fields of a message's content, a refusal of several of which names them.
-var contentLabels = validation.Labels{
-	variantField(fieldname.Text):              i18n.FieldsMessageText,
-	variantField(fieldname.ImageURL):          i18n.FieldsImage,
-	variantField(fieldname.Buttons):           i18n.FieldsButtons,
-	variantField(fieldname.UnsubscribeButton): i18n.FieldsUnsubscribeButton,
+// contentLabels word the fields of the message content of the Variant at, a refusal of several of
+// which names them.
+func contentLabels(at string) validation.Labels {
+	return validation.Labels{
+		validation.Nested(at, fieldname.Text):              i18n.FieldsMessageText,
+		validation.Nested(at, fieldname.ImageURL):          i18n.FieldsImage,
+		validation.Nested(at, fieldname.Buttons):           i18n.FieldsButtons,
+		validation.Nested(at, fieldname.UnsubscribeButton): i18n.FieldsUnsubscribeButton,
+	}
 }
 
 // invalidContent is err, a reason the field of the content named field cannot be stored, as a
-// refusal of that field within the request's one Variant: a bound of the contract the kernel refused
-// against the field it checked, and any other reason as emailrender.ErrInvalidContent with it. Nil
-// for nil.
-func invalidContent(field string, err error) error {
+// refusal of that field within the Variant at: a bound of the contract the kernel refused against
+// the field it checked, and any other reason as emailrender.ErrInvalidContent with it. Nil for nil.
+func invalidContent(at, field string, err error) error {
 	if err == nil {
 		return nil
 	}
 	if bound, ok := errors.AsType[*validation.RefusalError](err); ok && bound.Field() != "" {
-		return bound.On(variantField(bound.Field()))
+		return bound.On(validation.Nested(at, bound.Field()))
 	}
-	return emailrender.InvalidContent(variantField(field), validation.TextOf(err))
+	return emailrender.InvalidContent(validation.Nested(at, field), validation.TextOf(err))
 }

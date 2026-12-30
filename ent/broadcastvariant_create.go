@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/broadcast"
+	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/broadcastvariant"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
@@ -69,6 +70,20 @@ func (_c *BroadcastVariantCreate) SetBroadcastID(v int64) *BroadcastVariantCreat
 // SetPosition sets the "position" field.
 func (_c *BroadcastVariantCreate) SetPosition(v int) *BroadcastVariantCreate {
 	_c.mutation.SetPosition(v)
+	return _c
+}
+
+// SetWonAt sets the "won_at" field.
+func (_c *BroadcastVariantCreate) SetWonAt(v time.Time) *BroadcastVariantCreate {
+	_c.mutation.SetWonAt(v)
+	return _c
+}
+
+// SetNillableWonAt sets the "won_at" field if the given value is not nil.
+func (_c *BroadcastVariantCreate) SetNillableWonAt(v *time.Time) *BroadcastVariantCreate {
+	if v != nil {
+		_c.SetWonAt(*v)
+	}
 	return _c
 }
 
@@ -217,6 +232,21 @@ func (_c *BroadcastVariantCreate) SetWorkspace(v *Workspace) *BroadcastVariantCr
 	return _c.SetWorkspaceID(v.ID)
 }
 
+// AddRecipientIDs adds the "recipients" edge to the BroadcastRecipient entity by IDs.
+func (_c *BroadcastVariantCreate) AddRecipientIDs(ids ...int64) *BroadcastVariantCreate {
+	_c.mutation.AddRecipientIDs(ids...)
+	return _c
+}
+
+// AddRecipients adds the "recipients" edges to the BroadcastRecipient entity.
+func (_c *BroadcastVariantCreate) AddRecipients(v ...*BroadcastRecipient) *BroadcastVariantCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddRecipientIDs(ids...)
+}
+
 // SetBroadcast sets the "broadcast" edge to the Broadcast entity.
 func (_c *BroadcastVariantCreate) SetBroadcast(v *Broadcast) *BroadcastVariantCreate {
 	return _c.SetBroadcastID(v.ID)
@@ -345,6 +375,10 @@ func (_c *BroadcastVariantCreate) createSpec() (*BroadcastVariant, *sqlgraph.Cre
 		_spec.SetField(broadcastvariant.FieldPosition, field.TypeInt, value)
 		_node.Position = value
 	}
+	if value, ok := _c.mutation.WonAt(); ok {
+		_spec.SetField(broadcastvariant.FieldWonAt, field.TypeTime, value)
+		_node.WonAt = &value
+	}
 	if value, ok := _c.mutation.Subject(); ok {
 		_spec.SetField(broadcastvariant.FieldSubject, field.TypeString, value)
 		_node.Subject = &value
@@ -412,6 +446,22 @@ func (_c *BroadcastVariantCreate) createSpec() (*BroadcastVariant, *sqlgraph.Cre
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.WorkspaceID = nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.RecipientsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   broadcastvariant.RecipientsTable,
+			Columns: []string{broadcastvariant.RecipientsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastrecipient.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.BroadcastIDs(); len(nodes) > 0 {
