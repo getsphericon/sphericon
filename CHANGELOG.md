@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.30.1](https://github.com/getsphericon/sphericon/compare/v0.30.0...v0.30.1) (2026-12-30)
+
+
+### Features
+
+* **connections:** copy a Workspace's data into the customer's own database ([#4330](https://github.com/getsphericon/sphericon/issues/4330)) ([56aa590](https://github.com/getsphericon/sphericon/commit/56aa59098f49c9de534555102958cc68080fcaa5))
+* **connections:** take the ClickHouse feed in, and name what its check found ([#4371](https://github.com/getsphericon/sphericon/issues/4371)) ([c144472](https://github.com/getsphericon/sphericon/commit/c14447293af5b51cd9b56c326b5308073f506574))
+* **console:** group the settings and give each section of General its page ([#4366](https://github.com/getsphericon/sphericon/issues/4366)) ([ebc0d20](https://github.com/getsphericon/sphericon/commit/ebc0d2016edab94ba947b3b351e67e483c567120))
+* **console:** group the settings, and give each section of General its page ([ebc0d20](https://github.com/getsphericon/sphericon/commit/ebc0d2016edab94ba947b3b351e67e483c567120))
+* **console:** one place for each thing in the menu and in Analytics ([#4364](https://github.com/getsphericon/sphericon/issues/4364)) ([118e2d8](https://github.com/getsphericon/sphericon/commit/118e2d882da6e5caad1147a13a51acac896b503c))
+* **integrations:** one section for every service that does not send, and one page for its Connection ([#4347](https://github.com/getsphericon/sphericon/issues/4347)) ([0220fba](https://github.com/getsphericon/sphericon/commit/0220fba9295b9071d9e3f6c63fdd94cfa54da1c6))
+* **onsite:** add and edit banners and every Format of an On-site form in the console ([#4365](https://github.com/getsphericon/sphericon/issues/4365)) ([f2cec62](https://github.com/getsphericon/sphericon/commit/f2cec62297d522681f400f7c5594eed5846049a6))
+
+
+### Bug Fixes
+
+* **connections:** apply the subscriptions again once the credentials are replaced ([#4351](https://github.com/getsphericon/sphericon/issues/4351)) ([62b3cfe](https://github.com/getsphericon/sphericon/commit/62b3cfed24bb1567e0e2e437f7833ac29108e44d)), refs [#4350](https://github.com/getsphericon/sphericon/issues/4350)
+* **insights:** keep a Warehouse feed going after a killed process, and take PostgreSQL in ([#4372](https://github.com/getsphericon/sphericon/issues/4372)) ([1be89ea](https://github.com/getsphericon/sphericon/commit/1be89ea7faee12429c36cfb4cebda938b56e198c))
+* **insights:** say what keeps a Warehouse feed from being turned on or loaded ([#4373](https://github.com/getsphericon/sphericon/issues/4373)) ([0673e7a](https://github.com/getsphericon/sphericon/commit/0673e7afd3a9493bbb56c7dd6af6d086b90ba411))
+* **notifies:** print the contact's email in a notice as inert text ([#4362](https://github.com/getsphericon/sphericon/issues/4362)) ([fab3e39](https://github.com/getsphericon/sphericon/commit/fab3e390732ef0fd9bd9d1c1131e95109eb1dd76))
+* **sending:** render a Custom field whose key has dots in a message ([#4359](https://github.com/getsphericon/sphericon/issues/4359)) ([d0105ad](https://github.com/getsphericon/sphericon/commit/d0105adeb7da229aaff2a726c84a914859c4a9e4)), refs [#4352](https://github.com/getsphericon/sphericon/issues/4352)
+
 ## [0.30.0](https://github.com/getsphericon/sphericon/compare/v0.29.1...v0.30.0) (2026-12-30)
 
 
