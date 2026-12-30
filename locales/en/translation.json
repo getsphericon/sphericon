@@ -4312,7 +4312,8 @@
       "balance": "Account balance",
       "balancePermission": "Permission to read the balance",
       "callbacksSetupRequired": "Finish setting up signed delivery callbacks.",
-      "foreignTables": "The database already has tables with these names: {{tables, list}}. The feed did not create them, so it needs a database of its own: create one and connect it.",
+      "featureSettingWrong": "The account works, but not for this feature: “{{setting}}” is blank, or what it names cannot be used here, for example because of the database's engine. The provider's instructions say what is needed.",
+      "foreignTables": "The database already has tables with these names: {{tables, list}}. This feed did not create them, so it needs a database of its own: create one and connect it.",
       "hookConfigured": "A signature secret is saved.",
       "hookSetupRequired": "The delivery callback is waiting for setup.",
       "hookVerified": "The callback is verified.",
@@ -4323,7 +4324,7 @@
       "recipientsPerDay_other": "{{count, number}} recipients a day",
       "requestRefused": "The provider refused the request without saying what to change. If this keeps happening, ask your instance operator.",
       "settingWrong": "The current value of “{{setting}}” does not work. Check it against the provider's instructions, then test the connection again.",
-      "setupRequired": "The setup is not finished. Check the settings here and at the provider.",
+      "setupRequired": "The setup is not finished. Compare the settings here and at the provider with the provider's instructions.",
       "unavailable": "Unavailable",
       "unknown": "Unverified",
       "unsupported": "The selected provider executor cannot check this account."
@@ -5641,7 +5642,7 @@
         "authorizationRejected": "Check the credentials in this connection",
         "permissionDenied": "Let the database user create tables, write to them and delete from them",
         "recordsRejected": "Ask your instance operator",
-        "settingsRejected": "Check the settings in this connection",
+        "settingsRejected": "Check the settings in this connection, then what the provider's instructions ask of the database",
         "setupRequired": "Connect a database made for the feed alone",
         "unavailable": "Check that the database is running and reachable"
       },
@@ -5650,8 +5651,8 @@
         "permissionDenied": "The database user lacks a permission",
         "recordsRejected": "The database could not take some of the rows",
         "requestRefused": "The database refused the load and gave no closer reason",
-        "settingsRejected": "The database no longer accepts the saved settings",
-        "setupRequired": "The database has a table with this name that the feed did not create",
+        "settingsRejected": "The database refused the load because of how it or this connection is set up",
+        "setupRequired": "The database has a table with this name that this feed did not create",
         "unavailable": "The database did not answer",
         "unsupported": "This connection can no longer take this table"
       },
@@ -5693,7 +5694,7 @@
       },
       "startOver": {
         "action": "Start over",
-        "description": "Everything is loaded again into new tables beside the present ones, so your database needs room for a second copy. The present tables stay readable and are replaced as soon as the new ones are full. Rebuild any materialized views you made over them afterwards.",
+        "description": "Everything is loaded again into new tables beside the present ones, so your database needs room for a second copy. The present tables stay readable and are replaced as soon as the new ones are full. A materialized view you made over them does not get the rows that are loaded again: refresh it or create it again if it needs them.",
         "error": "Could not start the Warehouse feed over",
         "loading": "Everything is being loaded again",
         "loadingPaused": "The load of everything again waits until the feed is resumed",

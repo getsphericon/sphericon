@@ -4420,7 +4420,8 @@
       "balance": "Saldo de la cuenta",
       "balancePermission": "Permiso para consultar el saldo",
       "callbacksSetupRequired": "Termina de configurar los callbacks de entrega firmados.",
-      "foreignTables": "La base de datos ya tiene tablas con estos nombres: {{tables, list}}. No las creó la copia, así que necesita una base de datos propia: créala y conéctala.",
+      "featureSettingWrong": "La cuenta funciona, pero no para esta función: «{{setting}}» está vacío, o lo que indica no se puede usar aquí, por ejemplo, por el motor de la base de datos. Las instrucciones del proveedor dicen qué se necesita.",
+      "foreignTables": "La base de datos ya tiene tablas con estos nombres: {{tables, list}}. No las creó esta copia, así que necesita una base de datos propia: créala y conéctala.",
       "hookConfigured": "Hay un secreto de firma guardado.",
       "hookSetupRequired": "El callback de entrega está pendiente de configuración.",
       "hookVerified": "El callback está verificado.",
@@ -4432,7 +4433,7 @@
       "recipientsPerDay_other": "{{count, number}} destinatarios al día",
       "requestRefused": "El proveedor rechazó la solicitud sin indicar qué hay que cambiar. Si sigue ocurriendo, consulta al operador de la instancia.",
       "settingWrong": "El valor actual de «{{setting}}» no funciona. Compruébalo con las instrucciones del proveedor y vuelve a probar la conexión.",
-      "setupRequired": "La configuración no está terminada. Revisa los ajustes aquí y en el proveedor.",
+      "setupRequired": "La configuración no está terminada. Compara los ajustes de aquí y los del proveedor con sus instrucciones.",
       "unavailable": "No disponible",
       "unknown": "Sin verificar",
       "unsupported": "El ejecutor de proveedor seleccionado no puede comprobar esta cuenta."
@@ -5769,7 +5770,7 @@
         "authorizationRejected": "Revisa las credenciales en esta conexión",
         "permissionDenied": "Permite al usuario de la base de datos crear tablas, escribir en ellas y borrar de ellas",
         "recordsRejected": "Pregunta al operador de tu instancia",
-        "settingsRejected": "Revisa los ajustes en esta conexión",
+        "settingsRejected": "Revisa los ajustes de esta conexión y, después, lo que las instrucciones del proveedor piden a la base de datos",
         "setupRequired": "Conecta una base de datos creada solo para la copia",
         "unavailable": "Comprueba que la base de datos funciona y está accesible"
       },
@@ -5778,8 +5779,8 @@
         "permissionDenied": "Al usuario de la base de datos le falta un permiso",
         "recordsRejected": "La base de datos no pudo aceptar algunas filas",
         "requestRefused": "La base de datos rechazó la carga sin indicar el motivo",
-        "settingsRejected": "La base de datos ya no acepta los ajustes guardados",
-        "setupRequired": "La base de datos tiene una tabla ajena con este nombre",
+        "settingsRejected": "La base de datos rechazó la carga por su configuración o por la de esta conexión",
+        "setupRequired": "La base de datos tiene una tabla con este nombre que no creó esta copia",
         "unavailable": "La base de datos no respondió",
         "unsupported": "Esta conexión ya no puede recibir esta tabla"
       },
@@ -5823,7 +5824,7 @@
       },
       "startOver": {
         "action": "Empezar de nuevo",
-        "description": "Todo se carga otra vez en tablas nuevas junto a las actuales, así que tu base de datos necesita espacio para una segunda copia. Las tablas actuales se pueden seguir leyendo y se sustituyen en cuanto las nuevas están completas. Después, reconstruye las vistas materializadas que hayas creado sobre ellas.",
+        "description": "Todo se carga otra vez en tablas nuevas junto a las actuales, así que tu base de datos necesita espacio para una segunda copia. Las tablas actuales se pueden seguir leyendo y se sustituyen en cuanto las nuevas están completas. Una vista materializada que hayas creado sobre ellas no recibe las filas que se cargan de nuevo: si las necesita, actualízala o vuelve a crearla.",
         "error": "No se pudo empezar de nuevo la copia",
         "loading": "Todo se está cargando de nuevo",
         "loadingPaused": "La nueva carga de todo espera a que se reanude la copia",

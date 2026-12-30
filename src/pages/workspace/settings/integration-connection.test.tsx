@@ -1529,7 +1529,7 @@ test.for<{ name: string; found: Partial<ConnectionCheck>; said: RegExp }>([
     said: /lacks these rights: CREATE VIEW and DROP TABLE\./,
   },
   {
-    name: 'the setting it cannot use, by its title',
+    name: 'the setting that only the feed cannot use, by its title',
     found: {
       features: [
         {
@@ -1540,7 +1540,7 @@ test.for<{ name: string; found: Partial<ConnectionCheck>; said: RegExp }>([
         },
       ],
     },
-    said: /value of “Database name” does not work/,
+    said: /not for this feature: “Database name”/,
   },
   {
     name: 'a setup that is not finished, with nothing about callbacks',
