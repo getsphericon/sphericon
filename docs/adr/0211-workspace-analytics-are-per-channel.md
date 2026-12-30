@@ -1,5 +1,4 @@
 ---
-status: accepted
 build: [2209, 2210, 2211, 2212, 2213, 2214, 2215, 2216]
 ---
 
@@ -23,8 +22,6 @@ build: [2209, 2210, 2211, 2212, 2213, 2214, 2215, 2216]
 > the report of an Automation is per Channel and per Step.
 
 > **Amended by [[0191-revenue-per-recipient-is-attributed-revenue-over-the-same-tracked-messages]]:** the Channels table leads with revenue and Revenue per recipient, and shows no tracked column.
-
-> **Amended by [[0215-facts-are-never-deleted-by-age]]:** every Event is kept, so the flow does not rest on a kept list.
 
 > Applies [[0210-a-broadcasts-pages-and-contract-are-per-channel]] to the analytics section and the
 > Workspace overview. Amends [[0053-delivery-and-engagement-events-cover-every-send]] (the overview's open and click
@@ -96,17 +93,14 @@ click-to-open can exceed 1 (#2206, fixed on its own by restricting the cohort to
   `telegram.bound` and `telegram.resubscribed` on Telegram) and unsubscribed
   (`<channel>.unsubscribed`). The current number is read from state, never rebuilt from the flow.
   There is no number of the Contacts reachable on any Channel.
-- **The flow survives Event retention.** `sms.unsubscribed`, `telegram.unsubscribed`,
-  `telegram.bound` and the new `telegram.resubscribed` are kept like `email.unsubscribed` and
-  `sms.confirmed`: they are evidence of consent. A `/start` or an unblock that lifts a Telegram
+- **A return on Telegram is recorded, so the flow shows it.** A `/start` or an unblock that lifts a Telegram
   opt-out without a new Binding records `telegram.resubscribed`, as a fresh confirmation link
   records `email.resubscribed`; until now it recorded nothing, and the flow would show only the
   leaving. The unblock counts because blocking the bot records `telegram.unsubscribed`, and because
   restarting a blocked bot unblocks it before its `/start`, which then has nothing to lift.
 - **Revenue stays one total, split by Channel.** `credited` and `creditedOrders` are split by the
   Channel of the click an Order is credited to, which the credit stores beside the message it names
-  (`credited_channel`): the message is deleted with age (ADR 0143), and the Channel is known when
-  the credit is set. One Attribution window and a click on any Channel stay as ADR 0083 decided. The
+  (`credited_channel`), since the Channel is known when the credit is set. One Attribution window and a click on any Channel stay as ADR 0083 decided. The
   split is shown in the overview's revenue block; the section has no revenue page.
 - **Clicks by link, Events, New people and Recent activity stay shared.** Links and Events mix
   Channels; each link owner carries its Channel (ADR 0210). The comments and descriptions that still

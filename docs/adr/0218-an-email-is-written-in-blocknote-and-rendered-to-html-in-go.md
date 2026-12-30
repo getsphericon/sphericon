@@ -1,5 +1,4 @@
 ---
-status: accepted
 build: [2277, 2271, 2272, 2273, 2274, 2275, 2276]
 terms: [Email block]
 ---
@@ -21,8 +20,7 @@ terms: [Email block]
 > Replaces points 3 and 5 of [[0040-email-content-is-html-authored-in-an-embedded-editor]] (the
 > editor's export run in goja; `@react-email/editor`) and the schema its point 4 gives an agent.
 > Amends [[0216-an-email-is-always-written-as-the-editors-document]]: the editor's document is
-> BlockNote's. Supersedes [[0217-an-email-document-holds-its-blocks-in-the-editors-container]]: a
-> BlockNote document has no container. Amends point 6 of ADR 0040: the editor offers
+> BlockNote's. Amends point 6 of ADR 0040: the editor offers
 > BlockNote's named colors, and the Brand kit sets the style a message starts with. Amends point 7 of
 > ADR 0040: the lint warns of no value outside the Brand kit.
 
@@ -131,4 +129,3 @@ lists, duplicating a block. An email has no condition
   conflict with `exactOptionalPropertyTypes`, which one module of ours wraps.
 - A link whose whole URL is a variable (`{{ unsubscribe_url }}`) is prefixed with `https://` by
   BlockNote's link toolbar; the unsubscribe link of a marketing send is the footer's.
-- ADR 0217's container rule, its refusal and its fixtures go with the old format.

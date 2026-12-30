@@ -1,5 +1,4 @@
 ---
-status: accepted
 build: [1801, 1802, 1803]
 ---
 
@@ -7,8 +6,6 @@ build: [1801, 1802, 1803]
 
 > **Amended by [[0398-the-queue-holds-a-few-recipient-jobs-of-each-sending-account]]:** a Recipient waits in the backlog until its due moment, and its job
 > is queued then.
-
-> **Amended by [[0266-a-finished-broadcasts-unreached-recipients-get-no-retry]]:** there is no Retry, so the rule on a Retry's schedule falls.
 
 > **Revised before it was built:** the zones that bound the send are the Earth's, not the
 > audience's: it runs from the time in UTC+14 to the time in UTC−12, Schedule refuses it once the time
@@ -72,8 +69,6 @@ does not help time-sensitive content or small lists.
   0152), so Schedule refuses a Local-time schedule for a Broadcast with several Variants.
 - **Not for a Broadcast series.** A series makes its issues in the Workspace time zone (ADR 0135), and
   an issue is armed for a moment, until a local time is asked for there.
-- **A Retry takes its own schedule** (ADR 0151): it is a Broadcast like any other, scheduled in either
-  form, and inherits nothing from its source's.
 - **Unschedule returns it to draft** as any scheduled Broadcast, and a new Schedule may choose either
   form.
 

@@ -45,7 +45,7 @@ var (
 	ErrNoHook = errors.New("inbound: no hook at this key")
 )
 
-// Callback is one request to an Ingest hook (ADR 0037), `/hooks/{key}` of an Integration or `/hooks/connections/{key}` of a
+// Callback is one request to an Ingest hook (ADR 0254), `/hooks/{key}` of an Integration or `/hooks/connections/{key}` of a
 // Connection.
 type Callback struct {
 	// Key is the secret of the hook's address: it belongs to one Integration or Connection.
@@ -172,7 +172,7 @@ const (
 	MaxPayloadChars = 1024
 )
 
-// InboundMessage is what a person sent on a Channel, as the Inbound adapter parsed it (ADR 0076): a text
+// InboundMessage is what a person sent on a Channel, as the Inbound adapter parsed it (ADR 0254): a text
 // they wrote or the payload of a button they pressed. What it means (a `/start` token, a STOP
 // keyword) is read by the core, per Channel, never by the adapter.
 type InboundMessage struct {
@@ -241,7 +241,7 @@ const (
 )
 
 // ReachabilityChange is a provider saying on its own that a Destination can or can no longer be
-// reached (ADR 0076). Reason is set exactly when it can no longer be.
+// reached (ADR 0254). Reason is set exactly when it can no longer be.
 type ReachabilityChange struct {
 	// ID is the provider's event id, as on an Inbound message.
 	ID          string         `json:"id"`

@@ -1,5 +1,4 @@
 ---
-status: accepted
 build: [3058, 3069, 3070, 3071, 3072]
 ---
 
@@ -14,12 +13,9 @@ build: [3058, 3069, 3070, 3071, 3072]
 > **Amended by [[0360-a-form-observation-is-dated-by-its-age-and-names-a-form-step]]:** an observation counts on the day of its age, and a step rollup counts
 > `reached`.
 
-> **Amended by [[0215-facts-are-never-deleted-by-age]]:** Events no longer expire; the daily rollup stands on read speed.
-
 An On-site form records `onsite_form.shown`, `.closed`, `.submitted` and `.clicked` on the Visitor
-and its Contact, naming the form, its version and the device (ADR 0086). Events expire (ADR 0019),
-so figures read only from them would forget a form's history; a Broadcast's figures come from its
-Recipients and Outbound messages for the same reason. Revenue is credited to the Broadcast or
+and its Contact, naming the form, its version and the device (ADR 0086). Counting
+them on every read of a form's page or of the forms list is slow, so the figures need rows of their own. Revenue is credited to the Broadcast or
 Automation of a Contact's last human click on any Channel (ADR 0083). Decided in the reporting
 ticket (getsphericon/sphericon#959); the maintainer asked for best practice.
 
@@ -32,8 +28,7 @@ ticket (getsphericon/sphericon#959); the maintainer asked for best practice.
   time zone (ADR 0057), split by device. Unique visitors are not counted. A form shown on purpose
   (the URL parameter or a draft preview, ADR 0089) records nothing.
 - **A daily rollup keeps them.** One row per form, version, day and device holds the counters,
-  added to as the Events are recorded, and lives as long as the form; it does not expire with the
-  Events.
+  added to as the Events are recorded, and lives as long as the form.
 - **A form takes no attribution.** It is not a send, so Attributed revenue stays the messages'
   (ADR 0083). A form has its own figure, **Captured revenue**: Orders of the Contacts it captured,
   placed inside the Attribution window after their Form submit. One Order may count for a message

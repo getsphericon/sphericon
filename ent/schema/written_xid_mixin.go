@@ -16,7 +16,7 @@ import (
 const WrittenXIDColumn = tablecolumn.WrittenXID
 
 // WrittenXIDMixin gives a table whose changes are followed the transaction that last wrote each row
-// (ADR 0347, which reuses ADR 0251's horizon): `xid8`, which never wraps. Its two readers, the
+// (ADR 0347): `xid8`, which never wraps. Its two readers, the
 // Analytics store and a Warehouse feed (ADR 0417), read rows up to the oldest transaction still
 // running, so neither passes a row that has yet to commit. internal/app/entclient's WrittenXID hook
 // stamps it on every create and update, the transaction's id read once; a row written past ent (the

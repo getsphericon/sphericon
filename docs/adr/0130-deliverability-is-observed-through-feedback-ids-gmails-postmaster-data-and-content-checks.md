@@ -1,12 +1,9 @@
 ---
-status: accepted
 build: none
 terms: [Content check, Feedback-ID]
 ---
 
 # Deliverability is observed through Feedback-IDs, Gmail's Postmaster data and content checks
-
-> **Amended by [[0215-facts-are-never-deleted-by-age]]:** Postmaster data is never deleted by age.
 
 > **Amended by [[0185-the-complaint-rate-counts-mail-to-providers-that-report-complaints]]:** Gmail's spam rate is shown beside the Workspace's Complaint rate, which leaves Gmail out.
 
@@ -101,7 +98,7 @@ requirements, `COMPLIANT` or `NEEDS_WORK`, per requirement. The read scope is
   expired or revoked grant is an item of Needs attention of its own, never figures quietly growing
   old.
 - **What Gmail reported is stored by day**, per Sending domain and identifier, because it cannot be
-  derived from the app's own Events. It is deleted by age as analytical Events are (ADR 0019), and
+  derived from the app's own Events. It is never deleted by age (ADR 0215), only
   with its Sending domain. A disconnected account keeps what was read and reads nothing more.
 
 ### Content checks
@@ -119,8 +116,7 @@ requirements, `COMPLIANT` or `NEEDS_WORK`, per requirement. The read scope is
 
 ## Consequences
 
-- Outbound send writes or passes the `Feedback-ID` by route; a Preset declares how its provider
-  takes it; the Instance gains a SenderId setting.
+- Outbound send writes or passes the `Feedback-ID` by route; the Instance gains a SenderId setting.
 - The Workspace gains a Postmaster Tools connection, a daily read and its stored days; the Instance
   gains the Google OAuth client settings; Needs attention gains Gmail's `NEEDS_WORK` and a lost
   grant.

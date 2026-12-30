@@ -14,7 +14,7 @@ namespace Sphericon;
 @@mcp(Tokens.delete, #{ hidden: true });
 @@mcp(InitialTokens.create, #{ hidden: true });
 
-// Regenerating an Integration's hook key breaks a working URL and needs a person (ADR 0037).
+// Regenerating an Integration's hook key breaks a working URL and needs a person (ADR 0254).
 @@mcp(IntegrationKeyRotations.create, #{ hidden: true });
 
 // Rotating a Webhook endpoint's signing secret hands out the new secret; an agent never handles one (ADR 0345).

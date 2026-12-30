@@ -1,5 +1,4 @@
 ---
-status: accepted
 build: [2926]
 ---
 
@@ -33,8 +32,7 @@ in ADR 0074 remain future work. Declare features such as raw MIME, expiry, repli
 reports per Capability. A Provider can combine SMTP delivery with its own inbound parser, as for
 Postmark and Mailgun. Plain SMTP may have no feedback. Expose missing coverage explicitly.
 
-This supersedes ADR 0289 and amends ADRs 0232 and 0254. Retire SMS over HTTP and the generic
-Ingest hook adapter together. A custom provider implements the published interfaces or serves the
+SMS over HTTP and the generic Ingest hook adapter are retired together (see Considered options). A custom provider implements the published interfaces or serves the
 versioned RPCs. Keep provider-specific Ingest hooks, the external API, outgoing Webhooks and the HTTP
 step. Preserve the semantics of SMS replies, delivery correlation and unknown outcomes.
 
@@ -69,3 +67,14 @@ unknown feature is required for safe operation.
 Version stored configuration separately per Provider. The adapter translates old settings.
 The app validates and saves the result or requests new authorization. Check all affected versions
 before a switch or rollback. Block incompatible choices. Reverse migrations are optional.
+
+## Considered options
+
+- **SMS over HTTP, a sender that posts each message to an endpoint of the operator's**, with reports back through a
+  generic Ingest hook adapter. We did this and dropped it: a custom provider implements the same interfaces as the
+  shipped ones.
+- **Imitating Twilio's API** as the way to add an SMS provider. Its form encoding, its signature over the URL and its
+  error codes would be a contract we do not own, imitated in part by everyone.
+- **SMPP in the core.** It is a session to keep open, not a request per message.
+- **Plugins loaded into the process.** A Go build per installation breaks the one image, and a module shares the
+  process's memory and secrets.

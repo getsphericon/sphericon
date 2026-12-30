@@ -23,7 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
-// sms reads the texts people send an SMS Integration's sender (ADR 0076, ADR 0077). A text the
+// sms reads the texts people send an SMS Integration's sender (ADR 0254, ADR 0077). A text the
 // provider itself took as an opt-out is one, whatever it says. The sender's
 // number is read in E.164 (ADR 0075), with the country the provider says it is in. A text that is
 // exactly a STOP keyword is the number's Channel-wide opt-out, from any number, a Contact's or not;

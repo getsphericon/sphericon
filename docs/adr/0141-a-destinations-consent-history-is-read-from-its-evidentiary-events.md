@@ -1,11 +1,8 @@
 ---
-status: accepted
 build: [2234, 2235, 2237, 2241]
 ---
 
 # A Destination's consent history is read from its evidentiary Events
-
-> **Amended by [[0215-facts-are-never-deleted-by-age]]:** no Event is deleted by age, so the history reads every consent Event.
 
 > **Amended by [[0138-contacts-come-in-by-a-mapped-csv-import-and-leave-by-a-streamed-csv-export]]:** the state above the history
 > and the CSV export's Channel state are one set-based read beside Send eligibility.
@@ -19,8 +16,8 @@ build: [2234, 2235, 2237, 2241]
 A Workspace asked by a regulator or by a person "what consent do you hold, and did you honour my
 opt-out?" has the facts but no place that shows them together. Consent facts are keyed by
 Destination: a Confirmation with its provenance and evidence, an Unsubscribe with its scope and
-provenance, a Suppression, an Engagement tracking consent (ADR 0120). Each rests on an evidentiary
-System event that Retention never deletes. One Contact's Data export already carries them all as
+provenance, a Suppression, an Engagement tracking consent (ADR 0120). Each rests on a System
+event, and no Event is deleted by age (ADR 0215). One Contact's Data export already carries them all as
 JSON (ADR 0021). An Erasure deletes the consent proof of a person who is gone (`marketing.confirmed`,
 `sms.confirmed`) and keeps what refuses: Unsubscribes, active Suppressions and an Engagement tracking
 `denied`. A User's Consent record is about legal documents, not a Contact.
@@ -36,9 +33,9 @@ JSON (ADR 0021). An Erasure deletes the consent proof of a person who is gone (`
   now, derived from Send eligibility as the CSV export's Channel state is (ADR 0138), so the two never
   disagree.
 - **It is read from what is already kept**: the consent rows, which hold the Destination, the time and
-  the provenance, and the evidentiary Events that name the Destination, directly (`marketing.confirmed`
+  the provenance, and the consent Events that name the Destination, directly (`marketing.confirmed`
   carries the address) or through the Outbound message they answer (an unsubscribe). A fact with no
-  Event, such as an opt-out from an unknown sender (ADR 0076), stands on its row alone; a past opt-out
+  Event, such as an opt-out from an unknown sender (ADR 0254), stands on its row alone; a past opt-out
   whose row a return removed stands on its Events. No model of its own is added.
 - **Tracker consent is not in it**: it belongs to a Visitor's browser, not to a Destination.
 - **The Privacy request lookup by address shows what still stands, not only counts.** It already
@@ -62,6 +59,6 @@ JSON (ADR 0021). An Erasure deletes the consent proof of a person who is gone (`
 
 ## Considered options
 
-- **A consent ledger of its own.** It would copy what the evidentiary Events already prove.
+- **A consent ledger of its own.** It would copy what the consent Events already prove.
 - **A regulator's report in a new format.** The Data export carries the same facts.
 - **Showing an erased person's past Confirmations.** An Erasure deletes them on purpose (ADR 0021).

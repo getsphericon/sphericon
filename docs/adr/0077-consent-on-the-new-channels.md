@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 > **Amended by [[0155-a-whatsapp-user-id-is-a-second-key-of-the-phone-destination]]:** turning
 > marketing messages off inside WhatsApp is a Channel stop, and on again lifts it.
 
@@ -17,8 +13,6 @@ status: accepted
 
 > **Amended by [[0274-an-email-confirmation-follows-the-person-to-a-new-address-and-a-phones-does-not]]:**
 > a Confirmation of a phone never follows its Contact to a new number, and the write that changes it warns.
-
-> **Amended by [[0215-facts-are-never-deleted-by-age]]:** every Event is kept, so there is no evidentiary class: a consent Event is kept like any other.
 
 > **Amended by [[0121-a-preference-page-per-destination-and-only-the-person-lifts-a-refusal]]:** besides
 > a Test send to the number its author types, the non-marketing message the app sends on Telegram
@@ -39,8 +33,7 @@ status: accepted
 > **Amended by #1037:** an SMS Confirmation, `imported` or `keyword`, is recorded with an immutable
 > `sms.confirmed` Event, never `marketing.confirmed`, which stays email's. An Automation trigger is
 > an action with no property filter, so a welcome email's Automation on `marketing.confirmed` would
-> otherwise enroll every Contact whose phone consented. `sms.confirmed` is consent proof, kept
-> whatever its age (ADR 0019).
+> otherwise enroll every Contact whose phone consented. `sms.confirmed` is consent proof.
 >
 > **Amended by #1041:** on SMS the `{{ unsubscribe_url }}` link of a text is Channel-wide too
 > (`everything`), like every other SMS opt-out, so no source-scoped opt-out exists on SMS. A START
@@ -78,7 +71,7 @@ GDPR, WhatsApp policy), and that providers report both a person's choice and a d
   link to the unsubscribe page that the author puts in the message.
 - **A reversal made in the Channel lifts it.** START or UNSTOP, WhatsApp's resume and an unblocked
   bot lift the Unsubscribe; on Telegram any `/start` does too, a bare one or one with a Start token
-  (ADR 0076: a bare `/start` still creates no Contact and no Binding, and from a Destination with
+  (ADR 0254: a bare `/start` still creates no Contact and no Binding, and from a Destination with
   no opt-out it records nothing); on SMS and WhatsApp a START also records a Confirmation with the
   provenance `keyword`, since the person asked to receive again.
 - **A dead address is not an opt-out.** A web push 404 or 410 and a deactivated Telegram user remove

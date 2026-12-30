@@ -3,7 +3,7 @@
 // Visitor's (ADR 0075). A Visitor's Binding reaches nobody until an Identify the customer's server
 // proved hands it, on whatever Channel, to the Contact (ADR 0171, ADR 0179). On Telegram a Binding
 // is a chat: the Start token a start link carries and the Binding a `/start <token>` makes
-// (ADR 0076), made only by what the bot receives, never written through an API; the token is
+// (ADR 0254), made only by what the bot receives, never written through an API; the token is
 // issued for a Contact through the APIs, and for a Visitor by the tracker. A Start token also
 // serves WhatsApp, where it binds nothing (ADR 0088).
 package bindings
@@ -34,7 +34,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
-// TokenTTL is how long a start link works: a link waits in an inbox for weeks (ADR 0076).
+// TokenTTL is how long a start link works: a link waits in an inbox for weeks (ADR 0254).
 const TokenTTL = 30 * 24 * time.Hour
 
 // tokenPattern is what a Start token may be: Telegram's limit on a deep-link parameter.

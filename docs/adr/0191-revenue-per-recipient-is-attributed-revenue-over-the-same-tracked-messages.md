@@ -1,5 +1,4 @@
 ---
-status: accepted
 build: [1824, 1825, 1826, 1827, 1828, 2013, 2014]
 terms: [Revenue per recipient]
 ---
@@ -7,8 +6,6 @@ terms: [Revenue per recipient]
 # Revenue per recipient is attributed revenue over the same tracked messages
 
 > **Amended by [[0405-money-is-an-exact-decimal-in-the-currencys-main-unit]]:** the revenue is a decimal string and the value a number, both in the main unit of the Reporting currency.
-
-> **Amended by [[0215-facts-are-never-deleted-by-age]]:** there is no Withdrawal tombstone: the withdrawal stays on the Outbound message, which is never deleted by age.
 
 > Amends [[0064-revenue-is-read-from-order-events-and-credited-to-the-last-clicked-message]] (the
 > denominator of a per-recipient figure) and
@@ -34,8 +31,7 @@ read what a Broadcast earned.
   turned to `dont_track` deletes nothing: the credit stays in the attributed revenue, but it counts
   on neither side of this figure, as the message's click counts in no rate. The credit records
   that withdrawal. The click stays as it was recorded (Events are immutable, ADR 0002) and credits
-  no later Order: the message says its tracking was withdrawn, and once message retention deletes
-  it, a tombstone of its id says so until Event retention ends the click (ADR 0143). An Order in
+  no later Order: the message, which is never deleted by age (ADR 0215), says its tracking was withdrawn. An Order in
   another currency counts in no sum, as everywhere. Delivered is not the denominator: Telegram
   reports no delivery, and a message that bounced takes no credit either way.
 - **The numerator and the denominator are always the same messages.** For a Broadcast and for an
@@ -67,8 +63,6 @@ read what a Broadcast earned.
 
 ## Consequences
 
-- Message retention keeps the denominator: a frozen Broadcast figure and an Automation figure keep
-  their untracked count from the freeze (ADR 0143), as they keep what they sent.
 - A period's and a Step's figures need an Order to name the message whose click it took; until it
   does, only a Broadcast's and an Automation's whole-history figures can be given.
 - The denominator reads the tracked stamp of ADR 0120: an SMS sent with link tracking off is

@@ -1,15 +1,8 @@
----
-status: accepted
----
-
 # One Integration per Channel, and Destinations bound to their Integration
 
 > **Amended by [[0320-a-site-message-is-one-outbound-message-with-a-display-and-an-inbox-item]]:**
 > a seventh Channel, `site`, whose Destination is the Contact itself, sent through one Built-in
 > provider Integration per Workspace.
-
-> **Amended by [[0289-an-sms-provider-the-app-does-not-ship-is-reached-over-http]]:**
-> an SMS provider the app does not ship is reached over HTTP, so a Self-hoster can add one.
 
 sphericon sends email only. The Integration already carries a `channel` with `sms` reserved, and
 Send-eligibility is keyed by (channel, Destination), but nothing beyond email was designed. Adding
@@ -45,12 +38,8 @@ The research behind this was done for the map issue
   `subject_id` is skipped on the Channel. Sending to APNs or FCM directly is rejected for now: it
   makes sphericon the device registry, and its delivered and opened signals exist only if the app
   reports them back.
-- **Inbound stays declarative; sending stays code.** A Preset (ADR 0037) keeps its closed set of
-  verification schemes, which grows by the schemes the new providers use, and its output grows from
-  Delivery notices to a closed set of inbound facts: opt-outs, inbound messages and bindings of a
-  Destination to a Contact, on the channels that have them. The shape of each is decided with the
-  inbound model. How a provider is sent through stays a Go adapter in the catalogue; a declarative
-  send description is not built.
+- **Both sides of a provider are a Go adapter** (ADR 0254, ADR 0293): how it is sent through, and how its
+  callbacks become a closed set of facts. A declarative description of either is not built.
 - **Prefer what an external service already does.** Where a provider or service already does a job
   (delivery, device registration, template review, retries), sphericon integrates with it rather
   than repeating it. Send-eligibility is the exception: providers block a STOP only per sender, some
@@ -63,4 +52,4 @@ The research behind this was done for the map issue
   Workspace that replaces its Telegram bot or its VAPID key starts that audience over.
 - Mobile push reaches only Contacts the customer's app has logged in to the push service with the
   same `subject_id`; delivered and opened depend on what that service reports.
-- Self-hosters can add an inbound Preset for a provider but not a new provider to send through.
+- A provider the app does not ship implements the adapter interface or serves it over gRPC (ADR 0293).

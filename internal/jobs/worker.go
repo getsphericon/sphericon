@@ -184,7 +184,7 @@ type Deps struct {
 	// Telegram bot's webhook (ADR 0145).
 	Integrations  *integrations.Module
 	EmailProvider *integrations.EmailProvider
-	// Chats prunes the lapsed and used Start tokens (ADR 0076).
+	// Chats prunes the lapsed and used Start tokens (ADR 0254).
 	Chats           *bindings.Chats
 	TrackingDomains *trackingdomains.Module
 	Machine         *privaterelayranges.Detector
@@ -509,7 +509,7 @@ func corePeriodic(deps Deps) []jobextension.Registration {
 		jobextension.Scheduled(dailyUTC(5), NewPeriodicWorker[PruneIdempotencyKeysArgs](deps)),
 		// Delete spent Passkey challenges (ADR 0051).
 		jobextension.Scheduled(dailyUTC(5), NewPeriodicWorker[PrunePasskeyChallengesArgs](deps)),
-		// Delete the lapsed and used Start tokens (ADR 0076).
+		// Delete the lapsed and used Start tokens (ADR 0254).
 		jobextension.Scheduled(dailyUTC(4), NewPeriodicWorker[PruneStartTokensArgs](deps)),
 		// Delete the CSV imports' abandoned uploads and expired reports, and queue again a run whose
 		// job is gone (ADR 0138).

@@ -1,10 +1,4 @@
----
-status: accepted
----
-
 # A Rule is deleted, not archived
-
-> **Amended by [[0215-facts-are-never-deleted-by-age]]:** no retention removes a Firing.
 
 > Amended by [[0100-archive-is-not-discard]]: Delete always discards, a Rule with no Firings too, and
 > the field is `discardedAt`.
@@ -21,8 +15,8 @@ the one way to remove one, as ADR 0097 did for an Integration and a Sending doma
   goes with it. The Rules list has no archived view and its rows no Archive.
 - **Delete keeps the history.** A Rule with no Firings is purged, with its versions. One with
   Firings is discarded (`discarded_at`, the mechanism of ADR 0049) under the lock Publish takes, so
-  it is made inactive in the same move and never fires again; its Firings stay until retention or
-  erasure removes them (ADR 0019, ADR 0021). The Audit entry is `rule.discard`, labelled as a delete
+  it is made inactive in the same move and never fires again; its Firings stay until an
+  erasure removes them (ADR 0021). The Audit entry is `rule.discard`, labelled as a delete
   that keeps the Firings.
 - **A deleted Rule is read, never changed.** As for an Integration (ADR 0097), Get still answers for
   it, with `deletedAt` set, and so does the list of its Firings, so its page shows what it did. The

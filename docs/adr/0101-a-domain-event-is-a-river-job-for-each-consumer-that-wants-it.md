@@ -1,10 +1,4 @@
----
-status: accepted
----
-
 # A domain event is a River job for each consumer that wants it
-
-> **Amended by [[0215-facts-are-never-deleted-by-age]]:** ADR 0019 is superseded whole: no Event is pruned by age.
 
 > **Amended by [[0235-a-rule-or-trigger-of-an-order-event-runs-after-the-order-is-recorded]]:** an
 > order Event's Rule and Trigger jobs are queued by the orders consumer once it has recorded the
@@ -104,7 +98,6 @@ rows claimed with `SKIP LOCKED`.
     job comes.
 - A consumer added later sees only the events published after it is deployed. The `events` table
   stays the durable record, and a one-off job can replay it when a consumer needs the history.
-- The outbox part of ADR 0019 (its prune and floor) no longer applies. River's job cleaner keeps
-  completed jobs for its default period.
+- River's job cleaner keeps completed jobs for its default period.
 - Tests assert what is now true: the `events` rows and the inserted jobs of a kind. They run a
   consumer's job with `rivertest`, not through an outbox.

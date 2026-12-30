@@ -1,5 +1,4 @@
 ---
-status: accepted
 build: [2323]
 ---
 
@@ -35,8 +34,7 @@ build: [2323]
 
 > Amends [[0119-an-edit-names-the-revision-it-was-made-on]] (the revision travels as `ETag` and
 > `If-Match`), [[0103-every-error-is-the-default-problem-response]] (every problem carries a code;
-> field errors are a list), [[0045-export-streams-are-a-pull-api-with-a-time-cursor]] (rows are
-> camelCase) and [[0025-rate-limiting-hybrid-store-workspace-key]] (`RateLimit` and
+> field errors are a list), [[0025-rate-limiting-hybrid-store-workspace-key]] (`RateLimit` and
 > `RateLimit-Policy` replace `X-RateLimit-*`) and [[0210-a-broadcasts-pages-and-contract-are-per-channel]]
 > (the external contract has one `/broadcasts` resource; the console's per-Channel contract stays).
 > The API's version travels in the `Sphericon-Version` header, not in the path (see Decisions). `/site`, `/staff` and the other surfaces keep their design; only their documents move

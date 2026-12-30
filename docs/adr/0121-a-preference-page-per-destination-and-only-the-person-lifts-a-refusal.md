@@ -1,5 +1,4 @@
 ---
-status: accepted
 build: [1812, 1813, 1815, 1816, 1817, 1818, 1819]
 terms: [Preference page, Public name]
 ---
@@ -21,8 +20,6 @@ terms: [Preference page, Public name]
 > footer is the author's: ordinary paragraphs carrying `{{ unsubscribe_url }}` (the link to the page)
 > and `{{ postal_address }}`, with a system line added only when the tag is missing. A Transactional
 > email may not use `{{ unsubscribe_url }}`: the content check refuses it.
-
-> **Amended by [[0215-facts-are-never-deleted-by-age]]:** every Event is kept, so there is no evidentiary class.
 
 > **Amended below:** a return from `everything` on email from an older link goes through the
 > confirmation email, and the `preference` message carries every other widening; a link's age is its
@@ -83,7 +80,7 @@ tracking grant, ADR 0120) is different: it is recorded where no refusal stands, 
   Destination (amended below: on email and Telegram only; from an older link a return from
   `everything` on email is the confirmation email itself).
 - **A return** deletes the Unsubscribe row of its source and records `<channel>.resubscribed` with
-  that source, an evidentiary Event (ADR 0019). A return from `everything` on email also records a
+  that source. A return from `everything` on email also records a
   Confirmation with provenance `double_opt_in`, whatever the opt-in policy, since the proof is the
   same: a person acting on a fresh link delivered to the address. Its `marketing.confirmed` starts
   what a Workspace triggers on it, a welcome Automation included. A return enrolls nobody again in
@@ -152,8 +149,7 @@ open or had drifted.
   by the sender to ask whether they changed their mind.
 - **A link's age is its message's.** The unsubscribe token names its Outbound message; the link is
   fresh when that message was sent no more than 7 days ago. A link that names no message (an opt-out
-  recorded without one, an author's variable in a message whose row retention removed) counts as
-  older. The tokens already in people's mailboxes keep working: they never expire, and none needs to
+  recorded without one, or whose message is gone) counts as older. The tokens already in people's mailboxes keep working: they never expire, and none needs to
   change. The fresh link carries a token of its own kind, with its own audience, valid 7 days, naming
   the Workspace, the Channel, the Destination and, on Telegram, the Integration; it names no action,
   so the person chooses on the page it opens. Neither token binds an identity (ADR 0160).

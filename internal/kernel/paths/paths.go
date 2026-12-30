@@ -75,7 +75,7 @@ var (
 	ShortLinkEndpoint   = applink.NewEndpoint(ShortLink + "{token}")
 )
 
-// Hooks is the prefix of an Integration's inbound hook, followed by its ingest key (ADR 0037).
+// Hooks is the prefix of an Integration's inbound hook, followed by its ingest key (ADR 0254).
 const Hooks = "/hooks/"
 
 // HookEndpoint is an Integration's inbound hook: the Integrations build its URL, and the hooks'

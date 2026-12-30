@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Paths embedded in sent mail and customer sites outlive a Major
 
 > **Browser SDK deployment (ADR 0296):** the published SDK path is `/t.js` on the Form host.
@@ -31,7 +27,7 @@ and integrations the Self-hoster does not control, long after the Upgrade.
   | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
   | Customers' sites                                  | `/t.js`, `/collect/*`, `/forms/*` with `/forms/display.js` and `/forms/solver.js`                                                                                                 |
   | Delivered mail and messages                       | `/e/o/`, `/e/c/`, `/e/u/`, `/e/confirm/`, `/c/`, `/media/`, and the pages `/invitations/{token}` and `/join/{token}`                                                              |
-  | A provider's, store's or data platform's settings | `/hooks/{key}` (ADR 0037), `/hooks/connections/{key}` (ADR 0294), `/sources/{platform}` (ADR 0236)                                                                                |
+  | A provider's, store's or data platform's settings | `/hooks/{key}` (ADR 0254), `/hooks/connections/{key}` (ADR 0294), `/sources/{platform}` (ADR 0236)                                                                                |
   | An application registered with a provider         | `/oauth/provider`, `/ui/sign-in-providers/{provider}/callback`                                                                                                                    |
   | An agent's or a script's settings                 | `/mcp`, `/api/*`, `/oauth/register`, `/oauth/authorize`, `/oauth/token`, `/.well-known/oauth-protected-resource` (and `/mcp` under it), `/.well-known/oauth-authorization-server` |
 

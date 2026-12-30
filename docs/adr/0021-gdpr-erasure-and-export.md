@@ -1,5 +1,4 @@
 ---
-status: superseded in part by ADR 0101 (queued work is River jobs: the outbox rows and dead letters it purged no longer exist)
 build: [3540]
 ---
 
@@ -17,8 +16,6 @@ build: [3540]
 > **Amended by [[0283-the-contacts-of-a-segment-are-erased-by-hand]]:**
 > the Contacts of a Segment are erased by hand in the console, each by the Erasure below.
 
-> **Amended by [[0215-facts-are-never-deleted-by-age]]:** there are no evidentiary or analytical Events: Erasure is one of the three things that remove an Event.
-
 > **Amended by [[0141-a-destinations-consent-history-is-read-from-its-evidentiary-events]]:**
 > the lookup by address also lists the opt-outs, Suppressions and tracking denials that outlive an
 > Erasure, matching a phone number by its hash.
@@ -26,9 +23,8 @@ build: [3540]
 Workspaces sending to the EU need Art. 17 erasure and Art. 15/20 export. Competitors split (Mailchimp
 anonymizes reports, Klaviyo keeps a contact-info record, Customer.io suppresses hashed identifiers,
 Segment propagates asynchronously); we pick the smallest mechanism consistent with ADR 0001 and the
-Event model. Both are **AGPL core** (table-stakes for EU senders); retention policies (auto-purge,
-data residency) are a separate backlog item. Age-based Event pruning is already core (ADR 0019); this ADR
-adds the per-person path that ADR 0019's "evidentiary Events are never deleted" must yield to.
+Event model. Both are **AGPL core** (table-stakes for EU senders); data residency
+is a separate backlog item. No Event is deleted by age (ADR 0215); this ADR adds the per-person path.
 
 ## Decisions
 
@@ -44,14 +40,14 @@ adds the per-person path that ADR 0019's "evidentiary Events are never deleted" 
   module as the External API runs by it. Erase is offered for every email address and phone number (see the
   amendments below); a lookup after an Erasure shows just the kept opt-outs. The Contacts list has no
   delete action.
-- **Events: the one exception to append-only, and to ADR 0019's "evidentiary Events are kept".**
+- **Events: an exception to append-only, and to "facts are never deleted" (ADR 0215).**
   Customer-tracked Events of the Contact are deleted. Every reserved system Event is anonymized in
   place (`contact_id`, `visitor_id`, `email`, `phone`, `subject_id` and `properties` cleared, except the two non-personal keys the rates are computed
   from, `sendingDomain` and `bounceKind`, which are kept): the
   `email.*` family (`sent`, `opened`, `clicked`, `bounced`, `complained`, `unsubscribed`) so
   complaint/bounce rates (ADR 0011) and metering (ADR 0009) are unchanged, and `contact.created`.
   `marketing.confirmed` is deleted, not anonymized: it is consent proof for a person who is gone and
-  carries IP and provenance. Suppression and Unsubscribe do not depend on the Events (ADR 0019), so
+  carries IP and provenance. Suppression and Unsubscribe do not depend on the Events, so
   the refusal stays honored. Events are found by `contact_id` and by the Contact's visitor ids
   (Identify stitches earlier anonymous Events onto the Contact, so `contact_id` already covers them).
 - **What survives:** `Unsubscribe` and `Suppression` rows keep their plaintext `destination`

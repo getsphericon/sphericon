@@ -56,7 +56,7 @@ type joinedKey struct{}
 
 // WithTx is ctx with t as the transaction every statement of a mutation of a client outside any
 // transaction runs in: the WrittenXID hook opens one for a write that has none, so the row takes the
-// id of the transaction that wrote it (ADR 0251). The driver reads it and nothing else does.
+// id of the transaction that wrote it (ADR 0347). The driver reads it and nothing else does.
 func WithTx(ctx context.Context, t *Tx) context.Context {
 	return context.WithValue(ctx, joinedKey{}, t)
 }
@@ -257,7 +257,7 @@ func InTransaction(ctx context.Context, m ent.Mutation, fn func(context.Context,
 }
 
 // XID is the id of the transaction, `pg_current_xact_id()` (`xid8`, which never wraps), read once
-// when first asked and kept: a transaction that writes many rows asks the database once (ADR 0251).
+// when first asked and kept: a transaction that writes many rows asks the database once (ADR 0347).
 func (t *Tx) XID(ctx context.Context) (uint64, error) {
 	t.mu.Lock()
 	defer t.mu.Unlock()

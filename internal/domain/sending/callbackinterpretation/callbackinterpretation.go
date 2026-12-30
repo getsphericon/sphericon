@@ -2,7 +2,7 @@
 // hook: it reads the facts an Inbound adapter parsed from an Integration's callbacks for what they
 // mean (ADR 0254): the adapter parses, the core interprets. Each Channel has one Interpreter, picked by the
 // Integration's Channel in interpreterFor, the one place a Channel plugs in; every fact is written
-// before the Ingest hook answers 2xx (ADR 0037), a large callback's in several transactions (ADR
+// before the Ingest hook answers 2xx (ADR 0254), a large callback's in several transactions (ADR
 // 0389). It is a domain module of the
 // sending context without a table (ADR 0112): the Outbound messages it stamps and the Bindings it
 // changes go through their modules (outboundmessages, bindings), and the rest is published as

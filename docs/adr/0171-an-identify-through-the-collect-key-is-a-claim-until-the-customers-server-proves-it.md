@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # An Identify through the collect key is a claim until the customer's server proves it
 
 > **Amended by [[0265-the-customers-server-replaces-a-contacts-email-and-phone-and-its-opt-outs-follow-them]]:**
@@ -16,8 +12,7 @@ status: accepted
 > Amends [[0002-unified-contact-identity]] (Identify moves a Visitor only
 > with a proof), [[0006-custom-fields-not-traits]] (the collect key declares none),
 > [[0072-identify-writes-a-contacts-core-attributes]] (a claim only fills),
-> [[0075-destinations-are-contact-attributes-or-bindings]] and
-> [[0076-presets-parse-inbound-and-the-core-reads-what-it-means]] (a Visitor's Binding reaches no
+> [[0075-destinations-are-contact-attributes-or-bindings]] (a Visitor's Binding reaches no
 > Contact), [[0086-a-form-submit-binds-only-an-anonymous-visitor-and-only-fills-a-known-contact]]
 > (a submit fills no alias key), [[0088-phone-consent-from-an-on-site-form-comes-from-a-message-the-person-sends]]
 > and [[0160-a-tracked-links-identity-token-binds-only-an-anonymous-visitor]].
@@ -29,7 +24,7 @@ call Identify with any `subjectId`, email or phone. Identify was built for the c
 after a sign-in (ADR 0086): it moved the Visitor to the Contact the keys resolved, filled the
 Contact's empty alias keys, overwrote its core attributes (ADR 0072), declared a Custom field for
 every other trait (ADR 0006), and the Telegram chats started from the Visitor reached that Contact
-(ADR 0075, ADR 0076). A form submit (ADR 0086) and a Link identity token (ADR 0160) already treat
+(ADR 0075). A form submit (ADR 0086) and a Link identity token (ADR 0160) already treat
 what comes through the collect key as unproven. Platforms that route messages to a device sign the
 identity on the customer's server and check the signature before the device is tied to a person.
 

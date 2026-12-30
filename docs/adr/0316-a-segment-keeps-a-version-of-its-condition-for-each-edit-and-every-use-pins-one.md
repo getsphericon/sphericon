@@ -1,12 +1,9 @@
 ---
-status: accepted
 build: [3279, 3280, 3281, 3282, 3283, 3284, 3285]
 terms: [Segment version]
 ---
 
 # A Segment keeps a version of its Condition for each edit, and every use pins one
-
-> **Amended by [[0346-an-automation-does-not-start-on-segment-entry]]:** the Segment entry Trigger is removed.
 
 > **Amended by [[0326-form-figures-identify-receipts-and-an-archived-segment-at-publish]]:** a
 > Confirmation counts on its form's day, a time zone change is not re-counted, an Identify receipt
@@ -15,16 +12,14 @@ terms: [Segment version]
 Amends [[0065-a-live-automation-or-rule-changes-only-by-publish]],
 [[0089-display-rules-the-browser-decides-when-the-server-decides-whom]],
 [[0135-a-broadcast-series-makes-an-ordinary-broadcast-at-each-occurrence]],
-[[0202-a-broadcasts-audience-is-a-segment-chosen-in-its-editor]],
-[[0283-the-contacts-of-a-segment-are-erased-by-hand]] and
-[[0303-an-automation-can-start-when-a-contact-enters-a-segment]].
+[[0202-a-broadcasts-audience-is-a-segment-chosen-in-its-editor]] and
+[[0283-the-contacts-of-a-segment-are-erased-by-hand]].
 
 ADR 0065 closed a hole: editing a Segment changed who a scheduled Broadcast reached, with only a
 write scope. It did so by copying the Segment's Condition into each use when the use is armed: a
-Broadcast at Schedule, a Segment entry Trigger and an On-site form at Publish, the erasure of a
+Broadcast at Schedule, an On-site form at Publish, the erasure of a
 Segment's Contacts at its start, and, once built, a Broadcast series at Publish. Each copy
-can drift from its Segment, so a Segment entry Trigger needs a refresh action and a "differs from
-source" mark, and it recorded the Segment's Revision to tell, a number a rename moves too. A sent
+can drift from its Segment. A sent
 Broadcast's report names the live Segment, whose Condition may no longer be the one that sent.
 
 The rule this ADR sets: **a Condition a use has pinned never changes; a name is a label.**
@@ -39,21 +34,20 @@ The rule this ADR sets: **a Condition a use has pinned never changes; a name is 
   and the version number is a separate one. A Revision never marks content a reader pinned; pinned
   content is a version. This holds for every resource.
 - **A use pins a version when it is armed.** A Broadcast pins the latest version at Schedule (Send
-  now included) and drops the pin at Unschedule. A Broadcast series, a Segment entry Trigger and an
+  now included) and drops the pin at Unschedule. A Broadcast series and an
   On-site form pin it at Publish, in their live version; each issue of a series inherits its
   series' pin. The erasure of a Segment's Contacts pins the version at its start, and its Audit log
   entry names that version instead of copying the Condition. A draft follows the latest version: its preview and its count read it.
 - **No copy remains.** A use holds the Segment id and the version number, null while it follows the
-  latest. A copied Condition, the Segment entry Trigger's recorded name and Revision, and its refresh
-  action are removed. The Condition of a version is read through its Segment.
+  latest. A copied Condition is removed. The Condition of a version is read through its Segment.
 - **The audience is still resolved at send.** Recipients come from the pinned version when the send
   runs, so a Contact who matches after Schedule still receives it (ADR 0065).
 - **A name is the Segment's own, read live.** A rename clarifies; it does not change what a use
-  sent to. Reports, lists and Triggers show the Segment's current name and its archived mark, and
+  sent to. Reports and lists show the Segment's current name and its archived mark, and
   no use keeps a copy of the name.
 - **A newer version is a mark, adopted by a send-class act.** A report or an editor of a use shows
   its pinned version's Condition and, when the Segment has a newer version, that it changed since.
-  Schedule again adopts it for a Broadcast; a series, a Trigger or a form adopts it through its
+  Schedule again adopts it for a Broadcast; a series or a form adopts it through its
   draft, which follows the latest, and Publish.
 - **A Segment shows where it is used and its history.** Its page lists the armed uses with the
   version each pinned, and the saved versions with their time, author and Condition. A save that

@@ -1,5 +1,4 @@
 ---
-status: accepted
 build: [1839, 1840, 1841, 1842, 1843, 1844, 1845, 1846, 1847, 1848, 1849]
 ---
 
@@ -31,8 +30,8 @@ A Workspace moving from another platform brings a CSV of its Contacts, and one l
 away. Today the API's batch upsert, the Contact intake, takes up to 1000 rows a call: each row in a
 transaction of its own, SMS consent evidence in its columns (ADR 0077), no `contact.field_changed`,
 one `contact.import` Audit entry per batch. A Contact it creates records `contact.created`, which
-starts Automations (ADR 0016). The app exports one Contact (ADR 0021) and, to a warehouse, Export
-streams (ADR 0045), both streamed with no file kept; its file storage holds only the Images of a
+starts Automations (ADR 0016). The app exports one Contact (ADR 0021), streamed with no
+file kept; its file storage holds only the Images of a
 Workspace's image library (ADR 0078).
 
 ## Decision
@@ -101,7 +100,7 @@ Workspace's image library (ADR 0078).
   Segment's Contacts, the ones chosen on a page of the list, or all of them, with the columns the Member chooses, read through a cursor and
   written as it is read, with no job and no file kept. It needs `contacts:export` and is audited (ADR
   0022). It is not on the external API or MCP: a Connection's `contacts:export` reaches the one-Contact
-  export only, and bulk reads for a warehouse are Export streams (ADR 0045).
+  export only, and a copy for a warehouse is a Warehouse feed (ADR 0417).
 - **Its columns include each Channel's state**: whether the Destination may receive, is opted out
   (and of which scopes) or is suppressed, beside the alias keys, core attributes, Custom fields and
   Tags. A Workspace that leaves takes its refusals with it, so its next platform does not mail the

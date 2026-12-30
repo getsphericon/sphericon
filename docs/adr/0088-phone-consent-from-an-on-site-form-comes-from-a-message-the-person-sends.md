@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # Phone consent from an On-site form comes from a message the person sends
 
 > **Amended by [[0428-marketing-email-goes-only-to-a-verified-address]]:** a form that asks for an email sends the confirmation email
@@ -34,11 +30,11 @@ code sent through the customer's SMS Integration. Decided in the consent ticket
   rules out. ADR 0077 stands: sphericon runs no SMS double opt-in of its own.
 - **The phone writes first.** A form's SMS or WhatsApp element opens an `sms:` or `wa.me` link
   prefilled with `START <token>` on a phone, and shows the same as a QR code on a desktop, as
-  Klaviyo's tap-to-text and Attentive's Two-Tap do. The token is a Start token (ADR 0076) issued to
+  Klaviyo's tap-to-text and Attentive's Two-Tap do. The token is a Start token (ADR 0254) issued to
   the current Visitor. Nothing is sent to the number before the person writes. The START records a
   Confirmation with the existing provenance `keyword` and lifts an opt-out, as ADR 0077 already has
   it; a provider that recognises START with trailing text also lifts its own block.
-- **A valid token makes the sender known.** ADR 0076 creates nothing for an unknown sender; a token
+- **A valid token makes the sender known.** ADR 0254 creates nothing for an unknown sender; a token
   sphericon issued is the exception. The Confirmation is recorded on the (Channel, number) in any
   case. If the Visitor's Contact has no phone and no other Contact holds the number, the number is
   given to it; if another Contact holds it, the message is that Contact's and the Visitor stays
@@ -64,7 +60,7 @@ code sent through the customer's SMS Integration. Decided in the consent ticket
   email, whatever the policy.
 - **Web push and Telegram need nothing new:** the push button calls `subscribeToPush()` on the
   click, the Telegram button opens `t.me` with the Visitor's Start token, and the Binding is the
-  opt-in (ADR 0075, 0076).
+  opt-in (ADR 0075, 0254).
 - **Bots are slowed by proof-of-work.** Every Form submit carries an invisible proof-of-work
   solution (ALTCHA-style, verified in Go) beside the existing per-Workspace and per-IP collect
   limits. Hosted captchas need an account and registered hostnames, which a self-hosted Instance

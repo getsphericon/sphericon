@@ -11,7 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// The purge of Start tokens (ADR 0076) removes those that lapsed or were used, in every Workspace,
+// The purge of Start tokens (ADR 0254) removes those that lapsed or were used, in every Workspace,
 // and keeps the ones a link in an inbox can still redeem.
 func TestThePurgeRemovesLapsedAndUsedStartTokensAndKeepsOpenOnes(t *testing.T) {
 	env := testhelper.Setup(t)

@@ -19,7 +19,7 @@ type TelegramBot interface {
 	AnswerCallbackQuery(ctx context.Context, callbackID string) error
 }
 
-// TelegramUnsubscribePayload is the fixed payload of the unsubscribe button's callback (ADR 0076).
+// TelegramUnsubscribePayload is the fixed payload of the unsubscribe button's callback (ADR 0254).
 const TelegramUnsubscribePayload = "unsubscribe"
 
 // TelegramMessage is a message to one chat (the Binding's chat id), its text in Telegram's HTML

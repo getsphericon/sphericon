@@ -1,18 +1,12 @@
 ---
-status: accepted
 build: none
 ---
 
 # Email replies arrive through the provider's inbound route
 
-> **Amended by [[0254-a-providers-inbound-callbacks-are-parsed-by-its-go-adapter]]:** the provider's
-> inbound route is read by that provider's Go adapter on the Ingest hook, not a Preset.
-
 > **Amended by [[0257-reply-to-belongs-to-reply-handling-and-the-sending-domain]]:** an Integration
 > carries no `Reply-To`. With Reply handling off, a Sending domain's optional default `Reply-To`
 > applies, else none; the System sender sets its own from configuration.
-
-> **Amended by [[0215-facts-are-never-deleted-by-age]]:** a reply is an Event like any other, never deleted by age; its 1 KiB cut stands.
 
 > **Amended by [[0184-spf-is-the-integrations-and-is-shown-per-integration]]:** the Return-Path
 > stays the provider's when it sits on a subdomain the sender delegates to it (SES's custom MAIL FROM).
@@ -26,9 +20,9 @@ replies (left out of ADR 0124), an Event a Rule can react to when a Contact writ
 feedback loop reports Yahoo sends by mail (moved here by ADR 0130), and a `mailto:` in
 `List-Unsubscribe` (deferred by ADR 0012, which ships only what it can act on).
 
-SMS and Telegram already receive: a provider calls the Integration's Ingest hook, a Preset parses
-the callback into an Inbound message, and the core reads what it means (ADR 0037, ADR 0076). ADR
-0037 rejected a bare MTA, with VERP return paths and a mailbox parsing bounce reports: production
+SMS and Telegram already receive: a provider calls the Integration's Ingest hook, its Go
+adapter parses the callback into an Inbound message, and the core reads what it means (ADR 0254). That
+ADR rejects a bare MTA, with VERP return paths and a mailbox parsing bounce reports: production
 mail goes through a provider, and providers report bounces by callback. An email's `Reply-To` is
 today only an Integration's default.
 
@@ -37,15 +31,14 @@ today only an Integration's default.
 ### What it is for, and how mail arrives
 
 - **Inbound email serves replies, Yahoo's feedback loop and `mailto:` unsubscribes.** Bounce reports
-  by mail (DSN) stay out, as ADR 0037 decided, and `Return-Path` stays the provider's. Microsoft's
+  by mail (DSN) stay out, as ADR 0254 decided, and `Return-Path` stays the provider's. Microsoft's
   JMRP is registered by IP, and a provider's IPs are shared, so the provider receives it.
-- **Mail arrives through the provider's inbound route, as a Preset on the email Integration's Ingest
-  hook**: an SES receipt rule through SNS, a Mailgun route, Postmark's inbound webhook, and
-  `generic`; each verifies with a scheme ADR 0037 already has (SNS, Mailgun's body fields, a token
-  or basic auth). sphericon runs no SMTP server. The email Inbound message carries what the core
+- **Mail arrives through the provider's inbound route, on the email Integration's Ingest hook**, read by
+  that provider's adapter: an SES receipt rule through SNS, a Mailgun route, Postmark's inbound webhook;
+  each verifies as its other callbacks do (ADR 0254). sphericon runs no SMTP server. The email Inbound message carries what the core
   needs: the address it was sent to, `Message-ID`, `In-Reply-To`, the auto-reply headers, the
   provider's SPF, DKIM, DMARC and spam verdicts, the text, and the raw message for forwarding.
-- **A message over the route's limit is kept by its headers.** The Preset engine parses at most
+- **A message over the route's limit is kept by its headers.** A callback's body is at most
   1 MiB, and a provider may send less (SES puts at most 150 KB of content in an SNS notification).
   Such a reply is recorded from its headers and the text that arrived, and forwarded without the
   original, saying it was too large to carry.
@@ -93,8 +86,8 @@ today only an Integration's default.
 ### What is recorded
 
 - **A reply from the Contact the token names is recorded as `email.replied`, an auto-reply as
-  `email.auto_replied`**: analytical System events, the text cut at 1 KiB, as `<channel>.received`
-  is (ADR 0076). Each names the Outbound message, so the Broadcast or Automation it answers. They are
+  `email.auto_replied`**: System events, the text cut at 1 KiB, as `<channel>.received`
+  is (ADR 0254). Each names the Outbound message, so the Broadcast or Automation it answers. They are
   named for what they are: on email only mail carrying a reply token is recorded, so each answers a
   message, unlike a `<channel>.received`, which may begin a conversation.
 - **`email.auto_replied` is a machine Event** (ADR 0053): it triggers no Rule and no Automation and
@@ -122,7 +115,7 @@ today only an Integration's default.
 - **The Workspace enrols its DKIM domain in Yahoo's feedback loop, giving `fbl@reply.<domain>`**:
   Yahoo's loop is keyed by the `d=` of the DKIM signature, and sphericon signs every email with the
   Workspace's domain (ADR 0010). The app shows how.
-- **The core parses the ARF report, not a Preset**: ARF is a format, not a provider. A report
+- **The core parses the ARF report, not an adapter**: ARF is a format, not a provider. A report
   carries the original's full headers, so the message-token header finds the Outbound message
   whatever Yahoo does with the recipient's address. A report is accepted only when its DKIM signature
   passes for a domain on the Instance's list of feedback loop operators; Yahoo signs as
@@ -139,7 +132,7 @@ today only an Integration's default.
 
 ## Consequences
 
-- The email Presets gain inbound routes, and the email Inbound message its fields; the Sending
+- The email adapters gain inbound routes, and the email Inbound message its fields; the Sending
   domain gains reply handling, its subdomain check, a confirmed reply mailbox, and names the
   Integration whose route receives; an Outbound message gains a reply token.
 - Outbound send writes the `Reply-To`, the `mailto:` and the message-token header when reply
@@ -151,7 +144,7 @@ today only an Integration's default.
 ## Considered options
 
 - **An SMTP server of sphericon's own.** It needs port 25, which many clouds close, MX, TLS and
-  spam filtering, a subsystem ADR 0037 already declined.
+  spam filtering, a subsystem ADR 0254 already declined.
 - **VERP `Return-Path` for bounce reports.** Providers report bounces by callback; rewriting their
   return path breaks that.
 - **Keeping `Reply-To` as the team's address.** Replies would never pass through the app, so none

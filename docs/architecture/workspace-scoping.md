@@ -170,7 +170,7 @@ They take a `*ent.Scoped` (modules: an explicit `s *ent.Scoped` parameter) and n
    (from `memberships.Module.OfUserIn`), to revoke the User's Personal tokens and Agent connections there
    (`apitokens.Module.RevokeOfUser`);
 6. the Workspace comes from a secret rather than a login: the ingest hook
-   `POST /hooks/{key}` (driver `internal/api/hooks`, ADR 0037), where the key belongs to one
+   `POST /hooks/{key}` (driver `internal/api/hooks`, ADR 0254), where the key belongs to one
    Integration, so the Callback interpretation (`callbackinterpretation.Receiver.Receive`) finds
    the Integration by key (`integrations.Module.ByIngestKey`, on an `*ent.Unscoped`) and then
    scopes to its Workspace (`row.WorkspaceID`); the hook of a Connection's Business events
@@ -244,7 +244,7 @@ Edition's `Deps` take; the test harness's `env.Unscoped` is the same provider's.
 that reaches across Workspaces takes `*ent.Unscoped` in its scope slot (`callshape` accepts it
 there), so the grants that were once "only this function of the package" are now its signature:
 `Chats.PruneStartTokens` (`bindings`, the Instance-wide purge of lapsed and used Start tokens, ADR
-0076), `Module.Sweep` and `Module.expire` (`contactimports`, the expiry of abandoned uploads and old
+0254), `Module.Sweep` and `Module.expire` (`contactimports`, the expiry of abandoned uploads and old
 reports, ADR 0138), `Module.ActiveEverywhere` (`bulkerasure`, the Instance-wide recovery sweep for
 Bulk erasure jobs, ADR 0283), `Module.Prune` of `frequencycap` (ADR 0178), `Pruner.Prune` of `analyticsstore` (ADR 0347: the removals of every Workspace, over the `*ent.Unscoped` its constructor takes; `RecordContact` and `RecordWorkspace` take the erasure transaction's through `Bus.UnscopedIn`, and the `Removed` hook of `internal/app/entclient` records a hard delete on the mutation's own client), `Module.Purge` of `capturedmessages` (the Test inbox's
 retention, which holds no `*ent.Unscoped` of its own) and `Prune` of `trackingattempts`,

@@ -1,5 +1,4 @@
 ---
-status: accepted
 build: [1597, 1598, 1599]
 ---
 
@@ -7,8 +6,6 @@ build: [1597, 1598, 1599]
 
 > **Amended by [[0364-a-site-messages-report-is-emails-with-views-and-its-split-test-reaches-everyone-at-once]]:**
 > on `site` every Recipient gets a Variant at once, the test lasts 7 days, and its Winner is not sent.
-
-> **Amended by [[0266-a-finished-broadcasts-unreached-recipients-get-no-retry]]:** there is no Retry, so the rule on a Retry's Variant falls.
 
 > **Amended by [[0191-revenue-per-recipient-is-attributed-revenue-over-the-same-tracked-messages]]:**
 > the revenue Winner metric is the Variant's Revenue per recipient, read from the one computation
@@ -43,9 +40,8 @@ on small lists to test only large differences (the sender's name, the offer, the
 - **More than one Variant makes a Split test**, with three settings fixed before the Broadcast is
   armed: the **test share** of the audience (10 to 100%, 20 by default), the **winner metric** and the **test
   duration**.
-- **Only a hand-made Broadcast can be tested.** A Broadcast series issue (its content comes from the
-  series, ADR 0135) and a Retry (ADR 0151) have one Variant. A Retry of a tested Broadcast copies the
-  Winner, or the first Variant if none was picked.
+- **Only a hand-made Broadcast can be tested.** A Broadcast series issue has one Variant: its content
+  comes from the series (ADR 0135).
 
 ### The test share, then the Winner to the rest
 

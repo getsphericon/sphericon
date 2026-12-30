@@ -1,7 +1,3 @@
----
-status: accepted
----
-
 # A request body is a closed object
 
 > Amends [[0016-mcp-surface-projection-of-external-api]] (what MCP refuses) and
@@ -42,7 +38,7 @@ reach the decoder and are skipped.
   how the contract grows additively (ADR 0016, ADR 0033).
 - **Surfaces the app does not write the client of stay tolerant**: `/collect` and the tracker, whose
   code lives on customers' sites longer than a release (ADR 0036); the inbound callbacks of providers,
-  which add fields when they choose (ADR 0037); the telemetry report a newer Instance sends. They
+  which add fields when they choose (ADR 0254); the telemetry report a newer Instance sends. They
   skip what they do not know.
 - **No compatibility mode.** No external client depends on a skipped property (ADR 0119 found none to
   keep), so the change is made at once, on every operation.
