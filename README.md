@@ -1,7 +1,7 @@
 <h1 align="center">Sphericon</h1>
 
 <p align="center">
-  Source-available marketing automation you can run yourself.<br />
+  Source-available customer data platform and marketing automation you can run yourself.<br />
   <a href="https://getsphericon.com/docs/">Documentation</a> ·
   <a href="https://getsphericon.com/docs/self-hosting">Self-hosting</a> ·
   <a href="sdks/README.md">Server SDKs</a> ·
@@ -22,7 +22,8 @@
 
 ## About
 
-Sphericon helps a business know its audience and talk to it at the right moment: it collects who
+Sphericon is a customer data platform and marketing automation in one product. It helps a business
+know its audience and talk to it at the right moment: it collects who
 your contacts are and what they do on your site or in your product, groups them into segments,
 and messages them by email and Telegram. Everything lives in your own workspace on your own infrastructure, so the
 customer data stays yours. It is a self-hostable alternative to tools like Drip, without the

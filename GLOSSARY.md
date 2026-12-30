@@ -1,6 +1,6 @@
 # sphericon
 
-Marketing automation platform. The domain is workspace-scoped (multi-tenant): every
+Customer data and marketing automation platform. The domain is workspace-scoped (multi-tenant): every
 contact, event, segment, and tracking entity belongs to exactly one Workspace.
 
 ## Language
