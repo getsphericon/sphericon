@@ -13,6 +13,8 @@ enum WarehouseFeedInterval {
 /** A table of a Warehouse feed, by the name it has in the customer's database. */
 enum WarehouseFeedTableName {
   events,
+  contacts,
+  tags,
   orders,
   order_movements,
 }
