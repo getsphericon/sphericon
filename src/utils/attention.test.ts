@@ -270,6 +270,14 @@ test.each<Row>([
       'A delivery that is still waiting 72 hours after its event is given up. Check how fast your receiver accepts requests. The endpoint’s page shows how many wait.',
   },
   {
+    kind: 'warehouseFeedFailing',
+    severity: 'notice',
+    names: ['Reports'],
+    title: 'The Warehouse feed of Reports is failing',
+    detail:
+      'Its tables in your database lack what was written since. The connection’s page says why and what to do.',
+  },
+  {
     kind: 'consentStatementMissing',
     severity: 'blocked',
     names: [''],

@@ -54,9 +54,16 @@ func (WarehouseFeedTable) Fields() []ent.Field {
 		field.Time("next_load_at").
 			Annotations(Attribute("when the next call is due")),
 		field.Time("last_loaded_at").Optional().Nillable().
-			Annotations(Attribute("when the table last had all there was")),
+			Annotations(Attribute("the moment up to which the table last had all there was")),
 		// Why the last call failed, null once one succeeds.
 		field.Enum("error_code").GoType(syncrun.ErrorCode("")).Optional().Nillable(),
+		// How many calls in a row failed, which is what the pauses between the tries grow with.
+		field.Int("failures").NonNegative().Default(0),
+		field.Time("failing_since").Optional().Nillable().
+			Annotations(Attribute("when the first of the failures in a row was recorded")),
+		// Set by a failure that no other try mends: nothing loads the table until its Connection is
+		// authorized again.
+		field.Time("stopped_at").Optional().Nillable().Annotations(Machine()),
 		// Lease: until it ends no other job loads the table. It outlasts the deadline of the call it was taken
 		// for, so that nothing of a call that was never answered still runs in the customer's database.
 		field.Time("lease_ends_at").Optional().Nillable().

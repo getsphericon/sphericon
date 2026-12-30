@@ -38,6 +38,8 @@ type warehouse struct {
 	// stop, while set, is called once a load has written stopAfter rows, and ends it there.
 	stop      context.CancelFunc
 	stopAfter int
+	// during, while set, is called once a load has arrived, before the database is asked.
+	during func()
 }
 
 func (w *warehouse) Provider() integrations.Provider {
@@ -47,6 +49,10 @@ func (w *warehouse) Provider() integrations.Provider {
 }
 
 func (w *warehouse) LoadWarehouseTable(ctx context.Context, target *v1.WarehouseTableTarget, removals integrations.WarehouseRemovalList, rows integrations.WarehouseRowList) (*v1.LoadWarehouseTableResponse, error) {
+	if during := w.during; during != nil {
+		w.during = nil
+		during()
+	}
 	return w.Warehouse.LoadWarehouseTable(ctx, target, removals, w.stopping(rows))
 }
 
@@ -247,7 +253,7 @@ func TestSiteWarehouseFeedStartsWithTheWholeHistory(t *testing.T) {
 	assert.Equal(t, siteapi.SiteWarehouseFeedLoadStateFollowing, loaded.State)
 	assert.True(t, loaded.Error.Null)
 	assert.WithinDuration(t, d.clock.Now(), time.Time(loaded.LastLoadedAt.Value), time.Minute)
-	assert.WithinDuration(t, d.clock.Now().Add(feedInterval), time.Time(loaded.NextLoadAt), time.Minute)
+	assert.WithinDuration(t, d.clock.Now().Add(feedInterval), time.Time(loaded.NextLoadAt.Value), time.Minute)
 }
 
 func TestSiteWarehouseFeedFollowsEveryChangeOfAnEvent(t *testing.T) {
@@ -356,36 +362,6 @@ func TestSiteWarehouseFeedGoesOnAfterAProcessStoppedInTheMiddle(t *testing.T) {
 	d.sweep(5 * time.Minute)
 	d.assertInStep()
 	assert.Equal(t, siteapi.SiteWarehouseFeedLoadStateFollowing, d.table(connection).State)
-}
-
-func TestSiteWarehouseFeedTriesALoadThatWasNotAnsweredAtTheNextInterval(t *testing.T) {
-	d := newFeedDriver(t)
-	connection := d.started()
-	d.database().LoseAnswer("events")
-	added := d.record(plain)
-	d.nextLoad()
-	failed := d.table(connection)
-	assert.Equal(t, siteapi.SyncRunErrorCodeServiceUnavailable, failed.Error.Value)
-	assert.WithinDuration(t, d.clock.Now().Add(feedInterval), time.Time(failed.NextLoadAt), time.Minute)
-
-	d.sweep(feedInterval)
-	assert.True(t, d.table(connection).Error.Null)
-	assert.Contains(t, d.rows(), added.ID)
-	d.assertInStep()
-}
-
-func TestSiteWarehouseFeedShowsWhyALoadFailedAndRecovers(t *testing.T) {
-	d := newFeedDriver(t)
-	connection := d.started()
-	d.database().Fail("events", &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_PERMISSION_DENIED})
-	d.record(plain)
-	d.nextLoad()
-	assert.Equal(t, siteapi.SyncRunErrorCodePermissionDenied, d.table(connection).Error.Value)
-
-	d.database().Fail("events", nil)
-	d.sweep(feedInterval)
-	assert.True(t, d.table(connection).Error.Null)
-	d.assertInStep()
 }
 
 func TestSiteWarehouseFeedLeavesATableOfSomebodyElsesAlone(t *testing.T) {

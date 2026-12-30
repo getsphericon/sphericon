@@ -30,11 +30,11 @@ func (m *Module) Due(ctx context.Context, u *ent.Unscoped) ([]LoadArgs, error) {
 	return out, nil
 }
 
-// due is a table whose load is due and no job holds.
+// due is a table whose load is due, which no failure stopped and no job holds.
 func (m *Module) due() predicate.WarehouseFeedTable {
 	now := m.now()
 	return warehousefeedtable.And(
-		warehousefeedtable.NextLoadAtLTE(now),
+		warehousefeedtable.NextLoadAtLTE(now), warehousefeedtable.StoppedAtIsNil(),
 		warehousefeedtable.Or(warehousefeedtable.LeaseEndsAtIsNil(), warehousefeedtable.LeaseEndsAtLTE(now)),
 	)
 }

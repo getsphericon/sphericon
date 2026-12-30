@@ -1627,9 +1627,9 @@ marketing comes with the customer: a subscription is a **Confirmation**, and an 
 **Unsubscribe** from everything, which the store never lifts.
 
 **Sync run**:
-One execution of an **Import stream**, a historical import or a reconciliation of later changes, with
-its result and counts. A record the app refuses, or the adapter cannot return, is skipped, and the run names the last one. A resumed import goes
-on in the same run, and the retries of a failing reconciliation are one run.
+One execution of an **Import stream**, a historical import or a reconciliation of later changes, or one load
+of a table of a **Warehouse feed**, with its result and counts. A record the app refuses, or the adapter cannot return, is skipped, and the run names the last one. A resumed import goes
+on in the same run, and the retries of a failing reconciliation or of a failing load are one run.
 _Avoid_: Sync job, import (for one execution)
 
 **Ad platform**:
@@ -1647,7 +1647,9 @@ _Avoid_: Audience (alone), custom audience, retargeting list, ad segment
 **Warehouse feed**:
 A continuous copy of a Workspace's data in a database of the customer's own, such as ClickHouse or BigQuery,
 written by the app through a **Connection** for the customer's reports. It carries Events, Contacts, Orders
-and the names of what they refer to, and not the content of the messages sent. An **Erasure** reaches it. Not
+and the names of what they refer to, and not the content of the messages sent. An **Erasure** reaches it. Each
+table is loaded on its own: a failed load is tried again after a pause that grows, and one that only a person can
+mend, such as a refused password, stops the table until the **Connection** is authorized again. Not
 a **Data sync**, which brings records in (ADR 0417).
 _Avoid_: Destination (that is an address), export, Export stream, sync, warehouse (alone)
 
@@ -2534,8 +2536,8 @@ sandbox, a provider that has not answered an account for an hour while its mail 
 without DMARC, a Mailbox provider that rejects a Sending domain's mail (**Sender rejection**), an email Sender with no Inbound adapter, so no bounce or
 complaint of its mail comes back, or one whose **Ingest hook** went quiet, a **Quiet Event source input**, listing the Automations it left quiet, a live Automation whose Event Trigger went quiet for another cause); notice, sending is not hurt now (what failed without a
 retry this week, Automation runs or a Broadcast, a disabled Webhook endpoint, turned off by its
-deliveries or by a member, and an enabled one with a **Webhook delivery** that has waited for its turn for more
-than 24 hours). A Broadcast series whose feed cannot be read is an item too. Every item is read live from the rows that hold the fact;
+deliveries or by a member, an enabled one with a **Webhook delivery** that has waited for its turn for more
+than 24 hours, and a **Warehouse feed** that stopped or has failed for 3 hours). A Broadcast series whose feed cannot be read is an item too. Every item is read live from the rows that hold the fact;
 none is stored. A Workspace suspension and a Staff hold are banners of their own, not items, and a
 Recommendation is not one either.
 _Avoid_: Alerts, notifications, issues, health

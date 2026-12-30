@@ -1908,6 +1908,8 @@ func (s AttentionKind) Validate() error {
 		return nil
 	case "webhookDeliveriesLate":
 		return nil
+	case "warehouseFeedFailing":
+		return nil
 	case "sendingDomainNotBulkReady":
 		return nil
 	case "integrationNoInboundAdapter":
@@ -34700,6 +34702,8 @@ func (s SyncRunKind) Validate() error {
 	case "import":
 		return nil
 	case "reconciliation":
+		return nil
+	case "warehouse_feed":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)

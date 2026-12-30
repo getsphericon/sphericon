@@ -22,17 +22,24 @@ import {
   SiteWarehouseFeedInterval,
   SiteWarehouseFeedLoadState,
   SiteWarehouseFeedTableName,
-  SyncRunErrorCode
+  SyncRunAction,
+  SyncRunErrorCode,
+  SyncRunKind,
+  SyncRunSkipReason,
+  SyncRunState
 } from '../models.ts';
 import type {
   SiteTurnOnWarehouseFeedInput,
-  SiteWarehouseFeed
+  SiteWarehouseFeed,
+  SiteWarehouseFeedsListSyncRuns200
 } from '../models.ts';
 
 
-export const getSiteWarehouseFeedsTurnOnResponseMock = (overrideResponse: Partial<Extract<SiteWarehouseFeed, object>> = {}): SiteWarehouseFeed => ({feed: faker.helpers.arrayElement([{interval: faker.helpers.arrayElement(Object.values(SiteWarehouseFeedInterval)), tables: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({name: faker.helpers.arrayElement(Object.values(SiteWarehouseFeedTableName)), state: faker.helpers.arrayElement(Object.values(SiteWarehouseFeedLoadState)), lastLoadedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), nextLoadAt: faker.date.past().toISOString().slice(0, 19) + 'Z', error: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(SyncRunErrorCode)),null,])}))},null,]), ...overrideResponse})
+export const getSiteWarehouseFeedsTurnOnResponseMock = (overrideResponse: Partial<Extract<SiteWarehouseFeed, object>> = {}): SiteWarehouseFeed => ({feed: faker.helpers.arrayElement([{interval: faker.helpers.arrayElement(Object.values(SiteWarehouseFeedInterval)), tables: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({name: faker.helpers.arrayElement(Object.values(SiteWarehouseFeedTableName)), state: faker.helpers.arrayElement(Object.values(SiteWarehouseFeedLoadState)), lastLoadedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), nextLoadAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), error: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(SyncRunErrorCode)),null,]), stoppedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,])}))},null,]), ...overrideResponse})
 
-export const getSiteWarehouseFeedsGetResponseMock = (overrideResponse: Partial<Extract<SiteWarehouseFeed, object>> = {}): SiteWarehouseFeed => ({feed: faker.helpers.arrayElement([{interval: faker.helpers.arrayElement(Object.values(SiteWarehouseFeedInterval)), tables: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({name: faker.helpers.arrayElement(Object.values(SiteWarehouseFeedTableName)), state: faker.helpers.arrayElement(Object.values(SiteWarehouseFeedLoadState)), lastLoadedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), nextLoadAt: faker.date.past().toISOString().slice(0, 19) + 'Z', error: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(SyncRunErrorCode)),null,])}))},null,]), ...overrideResponse})
+export const getSiteWarehouseFeedsGetResponseMock = (overrideResponse: Partial<Extract<SiteWarehouseFeed, object>> = {}): SiteWarehouseFeed => ({feed: faker.helpers.arrayElement([{interval: faker.helpers.arrayElement(Object.values(SiteWarehouseFeedInterval)), tables: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({name: faker.helpers.arrayElement(Object.values(SiteWarehouseFeedTableName)), state: faker.helpers.arrayElement(Object.values(SiteWarehouseFeedLoadState)), lastLoadedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), nextLoadAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), error: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(SyncRunErrorCode)),null,]), stoppedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,])}))},null,]), ...overrideResponse})
+
+export const getSiteWarehouseFeedsListSyncRunsResponseMock = (overrideResponse: Partial<Extract<SiteWarehouseFeedsListSyncRuns200, object>> = {}): SiteWarehouseFeedsListSyncRuns200 => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), kind: faker.helpers.arrayElement(Object.values(SyncRunKind)), runState: faker.helpers.arrayElement(Object.values(SyncRunState)), startedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...(faker.datatype.boolean() ? {finishedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'} : {}), counts: {created: faker.number.int(), updated: faker.number.int(), skipped: faker.number.int(), processed: faker.number.int()}, ...(faker.datatype.boolean() ? {error: {code: faker.helpers.arrayElement(Object.values(SyncRunErrorCode)), action: faker.helpers.arrayElement(Object.values(SyncRunAction))}} : {}), ...(faker.datatype.boolean() ? {lastSkipped: {id: faker.string.alpha({length: {min: 10, max: 20}}), reason: faker.helpers.arrayElement(Object.values(SyncRunSkipReason))}} : {})})), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
 
 
 export const getSiteWarehouseFeedsTurnOnMockHandler = (overrideResponse?: SiteWarehouseFeed | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }, SiteTurnOnWarehouseFeedInput>>[0]) => Promise<SiteWarehouseFeed> | SiteWarehouseFeed), options?: RequestHandlerOptions) => {
@@ -58,7 +65,20 @@ export const getSiteWarehouseFeedsGetMockHandler = (overrideResponse?: SiteWareh
       })
   }, options)
 }
+
+export const getSiteWarehouseFeedsListSyncRunsMockHandler = (overrideResponse?: SiteWarehouseFeedsListSyncRuns200 | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => Promise<SiteWarehouseFeedsListSyncRuns200> | SiteWarehouseFeedsListSyncRuns200), options?: RequestHandlerOptions) => {
+  return http.get<{ workspaceId: string; connectionId: string }>('*/ui/workspaces/:workspaceId/connections/:connectionId/warehouse-feed/sync-runs', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSiteWarehouseFeedsListSyncRunsResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
 export const getSiteWarehouseFeedsMock = () => [
   getSiteWarehouseFeedsTurnOnMockHandler(),
-  getSiteWarehouseFeedsGetMockHandler()
+  getSiteWarehouseFeedsGetMockHandler(),
+  getSiteWarehouseFeedsListSyncRunsMockHandler()
 ]

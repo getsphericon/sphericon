@@ -8583,6 +8583,13 @@ func ScopedEntities() []*ScopedEntity {
 				if src.ErrorCode != nil {
 					b.SetErrorCode(*src.ErrorCode)
 				}
+				b.SetFailures(src.Failures)
+				if src.FailingSince != nil {
+					b.SetFailingSince(*src.FailingSince)
+				}
+				if src.StoppedAt != nil {
+					b.SetStoppedAt(*src.StoppedAt)
+				}
 				if src.LeaseEndsAt != nil {
 					b.SetLeaseEndsAt(*src.LeaseEndsAt)
 				}

@@ -183,10 +183,13 @@ func (m *Module) SetReportedRate(ctx context.Context, s *ent.Scoped, id int64, p
 // read the save schedules says what the new account allows. What was told of the old account, a
 // silence or a stop, is forgotten with it: its Owner knows. The write moves the state's updated_at
 // even where nothing was set, so a late refusal of the credentials it replaced misses
-// (RecordRefused).
+// (RecordRefused). What waits for the new authorization goes on after it (AuthorizedArgs).
 func (m *Module) RenewCredentials(ctx context.Context, s *ent.Scoped, id int64) error {
 	before, err := lockState(ctx, s, id)
 	if err != nil {
+		return err
+	}
+	if err := m.announceAuthorized(ctx, s, id); err != nil {
 		return err
 	}
 	if err := endSilence(ctx, s, before); err != nil {

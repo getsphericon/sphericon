@@ -595,6 +595,8 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 		externalapiAttentionKind = external.AttentionKindSendingDomainNotBulkReady
 	case needsattentionreport.KindSendingDomainVerificationLost:
 		externalapiAttentionKind = external.AttentionKindSendingDomainVerificationLost
+	case needsattentionreport.KindWarehouseFeedFailing:
+		externalapiAttentionKind = external.AttentionKindWarehouseFeedFailing
 	case needsattentionreport.KindWebhookDeliveriesLate:
 		externalapiAttentionKind = external.AttentionKindWebhookDeliveriesLate
 	case needsattentionreport.KindWebhookDisabled:
@@ -6109,6 +6111,8 @@ func (c *ConverterImpl) SyncRunKindToResource(source syncrun.Kind) external.Sync
 		externalapiSyncRunKind = external.SyncRunKindImport
 	case syncrun.Reconciliation:
 		externalapiSyncRunKind = external.SyncRunKindReconciliation
+	case syncrun.WarehouseFeed:
+		externalapiSyncRunKind = external.SyncRunKindWarehouseFeed
 	default:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}

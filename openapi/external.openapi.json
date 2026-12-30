@@ -42471,6 +42471,7 @@
           "broadcastFailed",
           "webhookDisabled",
           "webhookDeliveriesLate",
+          "warehouseFeedFailing",
           "sendingDomainNotBulkReady",
           "integrationNoInboundAdapter",
           "integrationSilentIngestHook",
@@ -42816,6 +42817,7 @@
           "broadcastFailed",
           "webhookDisabled",
           "webhookDeliveriesLate",
+          "warehouseFeedFailing",
           "sendingDomainNotBulkReady",
           "integrationNoInboundAdapter",
           "integrationSilentIngestHook",
@@ -72710,7 +72712,7 @@
           "processed": {
             "type": "integer",
             "format": "int64",
-            "description": "Order operations processed."
+            "description": "Order operations processed, or the rows a Warehouse feed sent."
           }
         },
         "description": "What the run has applied up to its last committed page."
@@ -73042,8 +73044,8 @@
       },
       "SyncRunKind": {
         "type": "string",
-        "enum": ["import", "reconciliation"],
-        "description": "What started a Sync run: a Member's import, or the schedule's reconciliation."
+        "enum": ["import", "reconciliation", "warehouse_feed"],
+        "description": "What runs: a Member's import, the schedule's reconciliation, or a load of a Warehouse feed."
       },
       "SyncRunPage": {
         "type": "object",

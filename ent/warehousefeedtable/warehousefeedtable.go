@@ -43,6 +43,12 @@ const (
 	FieldLastLoadedAt = "last_loaded_at"
 	// FieldErrorCode holds the string denoting the error_code field in the database.
 	FieldErrorCode = "error_code"
+	// FieldFailures holds the string denoting the failures field in the database.
+	FieldFailures = "failures"
+	// FieldFailingSince holds the string denoting the failing_since field in the database.
+	FieldFailingSince = "failing_since"
+	// FieldStoppedAt holds the string denoting the stopped_at field in the database.
+	FieldStoppedAt = "stopped_at"
 	// FieldLeaseEndsAt holds the string denoting the lease_ends_at field in the database.
 	FieldLeaseEndsAt = "lease_ends_at"
 	// FieldOperation holds the string denoting the operation field in the database.
@@ -85,6 +91,9 @@ var Columns = []string{
 	FieldNextLoadAt,
 	FieldLastLoadedAt,
 	FieldErrorCode,
+	FieldFailures,
+	FieldFailingSince,
+	FieldStoppedAt,
 	FieldLeaseEndsAt,
 	FieldOperation,
 }
@@ -110,6 +119,10 @@ var (
 	RemovedLastValidator func(int64) error
 	// LoadedLastValidator is a validator for the "loaded_last" field. It is called by the builders before save.
 	LoadedLastValidator func(int64) error
+	// DefaultFailures holds the default value on creation for the "failures" field.
+	DefaultFailures int
+	// FailuresValidator is a validator for the "failures" field. It is called by the builders before save.
+	FailuresValidator func(int) error
 )
 
 // TableNameValidator is a validator for the "table_name" field enum values. It is called by the builders before save.
@@ -213,6 +226,21 @@ func ByLastLoadedAt(opts ...sql.OrderTermOption) OrderOption {
 // ByErrorCode orders the results by the error_code field.
 func ByErrorCode(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldErrorCode, opts...).ToFunc()
+}
+
+// ByFailures orders the results by the failures field.
+func ByFailures(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldFailures, opts...).ToFunc()
+}
+
+// ByFailingSince orders the results by the failing_since field.
+func ByFailingSince(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldFailingSince, opts...).ToFunc()
+}
+
+// ByStoppedAt orders the results by the stopped_at field.
+func ByStoppedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldStoppedAt, opts...).ToFunc()
 }
 
 // ByLeaseEndsAt orders the results by the lease_ends_at field.

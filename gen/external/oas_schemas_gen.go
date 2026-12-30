@@ -3694,6 +3694,7 @@ const (
 	AttentionKindBroadcastFailed                     AttentionKind = "broadcastFailed"
 	AttentionKindWebhookDisabled                     AttentionKind = "webhookDisabled"
 	AttentionKindWebhookDeliveriesLate               AttentionKind = "webhookDeliveriesLate"
+	AttentionKindWarehouseFeedFailing                AttentionKind = "warehouseFeedFailing"
 	AttentionKindSendingDomainNotBulkReady           AttentionKind = "sendingDomainNotBulkReady"
 	AttentionKindIntegrationNoInboundAdapter         AttentionKind = "integrationNoInboundAdapter"
 	AttentionKindIntegrationSilentIngestHook         AttentionKind = "integrationSilentIngestHook"
@@ -3731,6 +3732,7 @@ func (AttentionKind) AllValues() []AttentionKind {
 		AttentionKindBroadcastFailed,
 		AttentionKindWebhookDisabled,
 		AttentionKindWebhookDeliveriesLate,
+		AttentionKindWarehouseFeedFailing,
 		AttentionKindSendingDomainNotBulkReady,
 		AttentionKindIntegrationNoInboundAdapter,
 		AttentionKindIntegrationSilentIngestHook,
@@ -3790,6 +3792,8 @@ func (s AttentionKind) MarshalText() ([]byte, error) {
 	case AttentionKindWebhookDisabled:
 		return []byte(s), nil
 	case AttentionKindWebhookDeliveriesLate:
+		return []byte(s), nil
+	case AttentionKindWarehouseFeedFailing:
 		return []byte(s), nil
 	case AttentionKindSendingDomainNotBulkReady:
 		return []byte(s), nil
@@ -3884,6 +3888,9 @@ func (s *AttentionKind) UnmarshalText(data []byte) error {
 		return nil
 	case AttentionKindWebhookDeliveriesLate:
 		*s = AttentionKindWebhookDeliveriesLate
+		return nil
+	case AttentionKindWarehouseFeedFailing:
+		*s = AttentionKindWarehouseFeedFailing
 		return nil
 	case AttentionKindSendingDomainNotBulkReady:
 		*s = AttentionKindSendingDomainNotBulkReady
@@ -72272,7 +72279,7 @@ type StreamImportProgress struct {
 	Updated int64 `json:"updated"`
 	// Records left out.
 	Skipped int64 `json:"skipped"`
-	// Order operations processed.
+	// Order operations processed, or the rows a Warehouse feed sent.
 	Processed int64 `json:"processed"`
 }
 
@@ -72886,13 +72893,14 @@ func (s *SyncRunErrorCode) UnmarshalText(data []byte) error {
 	}
 }
 
-// What started a Sync run: a Member's import, or the schedule's reconciliation.
+// What runs: a Member's import, the schedule's reconciliation, or a load of a Warehouse feed.
 // Ref: #/components/schemas/SyncRunKind
 type SyncRunKind string
 
 const (
 	SyncRunKindImport         SyncRunKind = "import"
 	SyncRunKindReconciliation SyncRunKind = "reconciliation"
+	SyncRunKindWarehouseFeed  SyncRunKind = "warehouse_feed"
 )
 
 // AllValues returns all SyncRunKind values.
@@ -72900,6 +72908,7 @@ func (SyncRunKind) AllValues() []SyncRunKind {
 	return []SyncRunKind{
 		SyncRunKindImport,
 		SyncRunKindReconciliation,
+		SyncRunKindWarehouseFeed,
 	}
 }
 
@@ -72909,6 +72918,8 @@ func (s SyncRunKind) MarshalText() ([]byte, error) {
 	case SyncRunKindImport:
 		return []byte(s), nil
 	case SyncRunKindReconciliation:
+		return []byte(s), nil
+	case SyncRunKindWarehouseFeed:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -72923,6 +72934,9 @@ func (s *SyncRunKind) UnmarshalText(data []byte) error {
 		return nil
 	case SyncRunKindReconciliation:
 		*s = SyncRunKindReconciliation
+		return nil
+	case SyncRunKindWarehouseFeed:
+		*s = SyncRunKindWarehouseFeed
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

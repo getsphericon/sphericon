@@ -7240,6 +7240,8 @@ func (s *AttentionKind) Decode(d *jx.Decoder) error {
 		*s = AttentionKindWebhookDisabled
 	case AttentionKindWebhookDeliveriesLate:
 		*s = AttentionKindWebhookDeliveriesLate
+	case AttentionKindWarehouseFeedFailing:
+		*s = AttentionKindWarehouseFeedFailing
 	case AttentionKindSendingDomainNotBulkReady:
 		*s = AttentionKindSendingDomainNotBulkReady
 	case AttentionKindIntegrationNoInboundAdapter:
@@ -118009,6 +118011,8 @@ func (s *SyncRunKind) Decode(d *jx.Decoder) error {
 		*s = SyncRunKindImport
 	case SyncRunKindReconciliation:
 		*s = SyncRunKindReconciliation
+	case SyncRunKindWarehouseFeed:
+		*s = SyncRunKindWarehouseFeed
 	default:
 		*s = SyncRunKind(v)
 	}

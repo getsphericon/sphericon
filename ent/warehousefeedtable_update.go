@@ -189,6 +189,67 @@ func (_u *WarehouseFeedTableUpdate) ClearErrorCode() *WarehouseFeedTableUpdate {
 	return _u
 }
 
+// SetFailures sets the "failures" field.
+func (_u *WarehouseFeedTableUpdate) SetFailures(v int) *WarehouseFeedTableUpdate {
+	_u.mutation.ResetFailures()
+	_u.mutation.SetFailures(v)
+	return _u
+}
+
+// SetNillableFailures sets the "failures" field if the given value is not nil.
+func (_u *WarehouseFeedTableUpdate) SetNillableFailures(v *int) *WarehouseFeedTableUpdate {
+	if v != nil {
+		_u.SetFailures(*v)
+	}
+	return _u
+}
+
+// AddFailures adds value to the "failures" field.
+func (_u *WarehouseFeedTableUpdate) AddFailures(v int) *WarehouseFeedTableUpdate {
+	_u.mutation.AddFailures(v)
+	return _u
+}
+
+// SetFailingSince sets the "failing_since" field.
+func (_u *WarehouseFeedTableUpdate) SetFailingSince(v time.Time) *WarehouseFeedTableUpdate {
+	_u.mutation.SetFailingSince(v)
+	return _u
+}
+
+// SetNillableFailingSince sets the "failing_since" field if the given value is not nil.
+func (_u *WarehouseFeedTableUpdate) SetNillableFailingSince(v *time.Time) *WarehouseFeedTableUpdate {
+	if v != nil {
+		_u.SetFailingSince(*v)
+	}
+	return _u
+}
+
+// ClearFailingSince clears the value of the "failing_since" field.
+func (_u *WarehouseFeedTableUpdate) ClearFailingSince() *WarehouseFeedTableUpdate {
+	_u.mutation.ClearFailingSince()
+	return _u
+}
+
+// SetStoppedAt sets the "stopped_at" field.
+func (_u *WarehouseFeedTableUpdate) SetStoppedAt(v time.Time) *WarehouseFeedTableUpdate {
+	_u.mutation.SetStoppedAt(v)
+	return _u
+}
+
+// SetNillableStoppedAt sets the "stopped_at" field if the given value is not nil.
+func (_u *WarehouseFeedTableUpdate) SetNillableStoppedAt(v *time.Time) *WarehouseFeedTableUpdate {
+	if v != nil {
+		_u.SetStoppedAt(*v)
+	}
+	return _u
+}
+
+// ClearStoppedAt clears the value of the "stopped_at" field.
+func (_u *WarehouseFeedTableUpdate) ClearStoppedAt() *WarehouseFeedTableUpdate {
+	_u.mutation.ClearStoppedAt()
+	return _u
+}
+
 // SetLeaseEndsAt sets the "lease_ends_at" field.
 func (_u *WarehouseFeedTableUpdate) SetLeaseEndsAt(v time.Time) *WarehouseFeedTableUpdate {
 	_u.mutation.SetLeaseEndsAt(v)
@@ -292,6 +353,11 @@ func (_u *WarehouseFeedTableUpdate) check() error {
 			return &ValidationError{Name: "error_code", err: fmt.Errorf(`ent: validator failed for field "WarehouseFeedTable.error_code": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.Failures(); ok {
+		if err := warehousefeedtable.FailuresValidator(v); err != nil {
+			return &ValidationError{Name: "failures", err: fmt.Errorf(`ent: validator failed for field "WarehouseFeedTable.failures": %w`, err)}
+		}
+	}
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "WarehouseFeedTable.workspace"`)
 	}
@@ -363,6 +429,24 @@ func (_u *WarehouseFeedTableUpdate) sqlSave(ctx context.Context) (_node int, err
 	}
 	if _u.mutation.ErrorCodeCleared() {
 		_spec.ClearField(warehousefeedtable.FieldErrorCode, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.Failures(); ok {
+		_spec.SetField(warehousefeedtable.FieldFailures, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedFailures(); ok {
+		_spec.AddField(warehousefeedtable.FieldFailures, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.FailingSince(); ok {
+		_spec.SetField(warehousefeedtable.FieldFailingSince, field.TypeTime, value)
+	}
+	if _u.mutation.FailingSinceCleared() {
+		_spec.ClearField(warehousefeedtable.FieldFailingSince, field.TypeTime)
+	}
+	if value, ok := _u.mutation.StoppedAt(); ok {
+		_spec.SetField(warehousefeedtable.FieldStoppedAt, field.TypeTime, value)
+	}
+	if _u.mutation.StoppedAtCleared() {
+		_spec.ClearField(warehousefeedtable.FieldStoppedAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.LeaseEndsAt(); ok {
 		_spec.SetField(warehousefeedtable.FieldLeaseEndsAt, field.TypeTime, value)
@@ -556,6 +640,67 @@ func (_u *WarehouseFeedTableUpdateOne) ClearErrorCode() *WarehouseFeedTableUpdat
 	return _u
 }
 
+// SetFailures sets the "failures" field.
+func (_u *WarehouseFeedTableUpdateOne) SetFailures(v int) *WarehouseFeedTableUpdateOne {
+	_u.mutation.ResetFailures()
+	_u.mutation.SetFailures(v)
+	return _u
+}
+
+// SetNillableFailures sets the "failures" field if the given value is not nil.
+func (_u *WarehouseFeedTableUpdateOne) SetNillableFailures(v *int) *WarehouseFeedTableUpdateOne {
+	if v != nil {
+		_u.SetFailures(*v)
+	}
+	return _u
+}
+
+// AddFailures adds value to the "failures" field.
+func (_u *WarehouseFeedTableUpdateOne) AddFailures(v int) *WarehouseFeedTableUpdateOne {
+	_u.mutation.AddFailures(v)
+	return _u
+}
+
+// SetFailingSince sets the "failing_since" field.
+func (_u *WarehouseFeedTableUpdateOne) SetFailingSince(v time.Time) *WarehouseFeedTableUpdateOne {
+	_u.mutation.SetFailingSince(v)
+	return _u
+}
+
+// SetNillableFailingSince sets the "failing_since" field if the given value is not nil.
+func (_u *WarehouseFeedTableUpdateOne) SetNillableFailingSince(v *time.Time) *WarehouseFeedTableUpdateOne {
+	if v != nil {
+		_u.SetFailingSince(*v)
+	}
+	return _u
+}
+
+// ClearFailingSince clears the value of the "failing_since" field.
+func (_u *WarehouseFeedTableUpdateOne) ClearFailingSince() *WarehouseFeedTableUpdateOne {
+	_u.mutation.ClearFailingSince()
+	return _u
+}
+
+// SetStoppedAt sets the "stopped_at" field.
+func (_u *WarehouseFeedTableUpdateOne) SetStoppedAt(v time.Time) *WarehouseFeedTableUpdateOne {
+	_u.mutation.SetStoppedAt(v)
+	return _u
+}
+
+// SetNillableStoppedAt sets the "stopped_at" field if the given value is not nil.
+func (_u *WarehouseFeedTableUpdateOne) SetNillableStoppedAt(v *time.Time) *WarehouseFeedTableUpdateOne {
+	if v != nil {
+		_u.SetStoppedAt(*v)
+	}
+	return _u
+}
+
+// ClearStoppedAt clears the value of the "stopped_at" field.
+func (_u *WarehouseFeedTableUpdateOne) ClearStoppedAt() *WarehouseFeedTableUpdateOne {
+	_u.mutation.ClearStoppedAt()
+	return _u
+}
+
 // SetLeaseEndsAt sets the "lease_ends_at" field.
 func (_u *WarehouseFeedTableUpdateOne) SetLeaseEndsAt(v time.Time) *WarehouseFeedTableUpdateOne {
 	_u.mutation.SetLeaseEndsAt(v)
@@ -672,6 +817,11 @@ func (_u *WarehouseFeedTableUpdateOne) check() error {
 			return &ValidationError{Name: "error_code", err: fmt.Errorf(`ent: validator failed for field "WarehouseFeedTable.error_code": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.Failures(); ok {
+		if err := warehousefeedtable.FailuresValidator(v); err != nil {
+			return &ValidationError{Name: "failures", err: fmt.Errorf(`ent: validator failed for field "WarehouseFeedTable.failures": %w`, err)}
+		}
+	}
 	if _u.mutation.WorkspaceCleared() && len(_u.mutation.WorkspaceIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "WarehouseFeedTable.workspace"`)
 	}
@@ -760,6 +910,24 @@ func (_u *WarehouseFeedTableUpdateOne) sqlSave(ctx context.Context) (_node *Ware
 	}
 	if _u.mutation.ErrorCodeCleared() {
 		_spec.ClearField(warehousefeedtable.FieldErrorCode, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.Failures(); ok {
+		_spec.SetField(warehousefeedtable.FieldFailures, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedFailures(); ok {
+		_spec.AddField(warehousefeedtable.FieldFailures, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.FailingSince(); ok {
+		_spec.SetField(warehousefeedtable.FieldFailingSince, field.TypeTime, value)
+	}
+	if _u.mutation.FailingSinceCleared() {
+		_spec.ClearField(warehousefeedtable.FieldFailingSince, field.TypeTime)
+	}
+	if value, ok := _u.mutation.StoppedAt(); ok {
+		_spec.SetField(warehousefeedtable.FieldStoppedAt, field.TypeTime, value)
+	}
+	if _u.mutation.StoppedAtCleared() {
+		_spec.ClearField(warehousefeedtable.FieldStoppedAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.LeaseEndsAt(); ok {
 		_spec.SetField(warehousefeedtable.FieldLeaseEndsAt, field.TypeTime, value)

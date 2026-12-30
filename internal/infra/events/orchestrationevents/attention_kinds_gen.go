@@ -28,6 +28,7 @@ const (
 	AttentionBroadcastFailed                     AttentionKind = "broadcastFailed"
 	AttentionWebhookDisabled                     AttentionKind = "webhookDisabled"
 	AttentionWebhookDeliveriesLate               AttentionKind = "webhookDeliveriesLate"
+	AttentionWarehouseFeedFailing                AttentionKind = "warehouseFeedFailing"
 	AttentionSendingDomainNotBulkReady           AttentionKind = "sendingDomainNotBulkReady"
 	AttentionIntegrationNoInboundAdapter         AttentionKind = "integrationNoInboundAdapter"
 	AttentionIntegrationSilentIngestHook         AttentionKind = "integrationSilentIngestHook"
@@ -66,6 +67,7 @@ var AttentionKinds = []AttentionKind{
 	AttentionBroadcastFailed,
 	AttentionWebhookDisabled,
 	AttentionWebhookDeliveriesLate,
+	AttentionWarehouseFeedFailing,
 	AttentionSendingDomainNotBulkReady,
 	AttentionIntegrationNoInboundAdapter,
 	AttentionIntegrationSilentIngestHook,

@@ -107,6 +107,21 @@ func LastLoadedAt(v time.Time) predicate.WarehouseFeedTable {
 	return predicate.WarehouseFeedTable(sql.FieldEQ(FieldLastLoadedAt, v))
 }
 
+// Failures applies equality check predicate on the "failures" field. It's identical to FailuresEQ.
+func Failures(v int) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldEQ(FieldFailures, v))
+}
+
+// FailingSince applies equality check predicate on the "failing_since" field. It's identical to FailingSinceEQ.
+func FailingSince(v time.Time) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldEQ(FieldFailingSince, v))
+}
+
+// StoppedAt applies equality check predicate on the "stopped_at" field. It's identical to StoppedAtEQ.
+func StoppedAt(v time.Time) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldEQ(FieldStoppedAt, v))
+}
+
 // LeaseEndsAt applies equality check predicate on the "lease_ends_at" field. It's identical to LeaseEndsAtEQ.
 func LeaseEndsAt(v time.Time) predicate.WarehouseFeedTable {
 	return predicate.WarehouseFeedTable(sql.FieldEQ(FieldLeaseEndsAt, v))
@@ -585,6 +600,146 @@ func ErrorCodeIsNil() predicate.WarehouseFeedTable {
 // ErrorCodeNotNil applies the NotNil predicate on the "error_code" field.
 func ErrorCodeNotNil() predicate.WarehouseFeedTable {
 	return predicate.WarehouseFeedTable(sql.FieldNotNull(FieldErrorCode))
+}
+
+// FailuresEQ applies the EQ predicate on the "failures" field.
+func FailuresEQ(v int) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldEQ(FieldFailures, v))
+}
+
+// FailuresNEQ applies the NEQ predicate on the "failures" field.
+func FailuresNEQ(v int) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldNEQ(FieldFailures, v))
+}
+
+// FailuresIn applies the In predicate on the "failures" field.
+func FailuresIn(vs ...int) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldIn(FieldFailures, vs...))
+}
+
+// FailuresNotIn applies the NotIn predicate on the "failures" field.
+func FailuresNotIn(vs ...int) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldNotIn(FieldFailures, vs...))
+}
+
+// FailuresGT applies the GT predicate on the "failures" field.
+func FailuresGT(v int) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldGT(FieldFailures, v))
+}
+
+// FailuresGTE applies the GTE predicate on the "failures" field.
+func FailuresGTE(v int) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldGTE(FieldFailures, v))
+}
+
+// FailuresLT applies the LT predicate on the "failures" field.
+func FailuresLT(v int) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldLT(FieldFailures, v))
+}
+
+// FailuresLTE applies the LTE predicate on the "failures" field.
+func FailuresLTE(v int) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldLTE(FieldFailures, v))
+}
+
+// FailingSinceEQ applies the EQ predicate on the "failing_since" field.
+func FailingSinceEQ(v time.Time) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldEQ(FieldFailingSince, v))
+}
+
+// FailingSinceNEQ applies the NEQ predicate on the "failing_since" field.
+func FailingSinceNEQ(v time.Time) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldNEQ(FieldFailingSince, v))
+}
+
+// FailingSinceIn applies the In predicate on the "failing_since" field.
+func FailingSinceIn(vs ...time.Time) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldIn(FieldFailingSince, vs...))
+}
+
+// FailingSinceNotIn applies the NotIn predicate on the "failing_since" field.
+func FailingSinceNotIn(vs ...time.Time) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldNotIn(FieldFailingSince, vs...))
+}
+
+// FailingSinceGT applies the GT predicate on the "failing_since" field.
+func FailingSinceGT(v time.Time) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldGT(FieldFailingSince, v))
+}
+
+// FailingSinceGTE applies the GTE predicate on the "failing_since" field.
+func FailingSinceGTE(v time.Time) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldGTE(FieldFailingSince, v))
+}
+
+// FailingSinceLT applies the LT predicate on the "failing_since" field.
+func FailingSinceLT(v time.Time) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldLT(FieldFailingSince, v))
+}
+
+// FailingSinceLTE applies the LTE predicate on the "failing_since" field.
+func FailingSinceLTE(v time.Time) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldLTE(FieldFailingSince, v))
+}
+
+// FailingSinceIsNil applies the IsNil predicate on the "failing_since" field.
+func FailingSinceIsNil() predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldIsNull(FieldFailingSince))
+}
+
+// FailingSinceNotNil applies the NotNil predicate on the "failing_since" field.
+func FailingSinceNotNil() predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldNotNull(FieldFailingSince))
+}
+
+// StoppedAtEQ applies the EQ predicate on the "stopped_at" field.
+func StoppedAtEQ(v time.Time) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldEQ(FieldStoppedAt, v))
+}
+
+// StoppedAtNEQ applies the NEQ predicate on the "stopped_at" field.
+func StoppedAtNEQ(v time.Time) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldNEQ(FieldStoppedAt, v))
+}
+
+// StoppedAtIn applies the In predicate on the "stopped_at" field.
+func StoppedAtIn(vs ...time.Time) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldIn(FieldStoppedAt, vs...))
+}
+
+// StoppedAtNotIn applies the NotIn predicate on the "stopped_at" field.
+func StoppedAtNotIn(vs ...time.Time) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldNotIn(FieldStoppedAt, vs...))
+}
+
+// StoppedAtGT applies the GT predicate on the "stopped_at" field.
+func StoppedAtGT(v time.Time) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldGT(FieldStoppedAt, v))
+}
+
+// StoppedAtGTE applies the GTE predicate on the "stopped_at" field.
+func StoppedAtGTE(v time.Time) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldGTE(FieldStoppedAt, v))
+}
+
+// StoppedAtLT applies the LT predicate on the "stopped_at" field.
+func StoppedAtLT(v time.Time) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldLT(FieldStoppedAt, v))
+}
+
+// StoppedAtLTE applies the LTE predicate on the "stopped_at" field.
+func StoppedAtLTE(v time.Time) predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldLTE(FieldStoppedAt, v))
+}
+
+// StoppedAtIsNil applies the IsNil predicate on the "stopped_at" field.
+func StoppedAtIsNil() predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldIsNull(FieldStoppedAt))
+}
+
+// StoppedAtNotNil applies the NotNil predicate on the "stopped_at" field.
+func StoppedAtNotNil() predicate.WarehouseFeedTable {
+	return predicate.WarehouseFeedTable(sql.FieldNotNull(FieldStoppedAt))
 }
 
 // LeaseEndsAtEQ applies the EQ predicate on the "lease_ends_at" field.

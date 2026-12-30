@@ -47,6 +47,12 @@ type WarehouseFeedTable struct {
 	LastLoadedAt *time.Time `json:"last_loaded_at,omitempty"`
 	// ErrorCode holds the value of the "error_code" field.
 	ErrorCode *syncrun.ErrorCode `json:"error_code,omitempty"`
+	// Failures holds the value of the "failures" field.
+	Failures int `json:"failures,omitempty"`
+	// FailingSince holds the value of the "failing_since" field.
+	FailingSince *time.Time `json:"failing_since,omitempty"`
+	// StoppedAt holds the value of the "stopped_at" field.
+	StoppedAt *time.Time `json:"stopped_at,omitempty"`
 	// LeaseEndsAt holds the value of the "lease_ends_at" field.
 	LeaseEndsAt *time.Time `json:"lease_ends_at,omitempty"`
 	// Operation holds the value of the "operation" field.
@@ -95,11 +101,11 @@ func (*WarehouseFeedTable) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case warehousefeedtable.FieldID, warehousefeedtable.FieldWorkspaceID, warehousefeedtable.FieldFeedID, warehousefeedtable.FieldRemovedXid, warehousefeedtable.FieldRemovedLast, warehousefeedtable.FieldLoadedXid, warehousefeedtable.FieldLoadedLast:
+		case warehousefeedtable.FieldID, warehousefeedtable.FieldWorkspaceID, warehousefeedtable.FieldFeedID, warehousefeedtable.FieldRemovedXid, warehousefeedtable.FieldRemovedLast, warehousefeedtable.FieldLoadedXid, warehousefeedtable.FieldLoadedLast, warehousefeedtable.FieldFailures:
 			values[i] = new(sql.NullInt64)
 		case warehousefeedtable.FieldTableName, warehousefeedtable.FieldLoadState, warehousefeedtable.FieldErrorCode, warehousefeedtable.FieldOperation:
 			values[i] = new(sql.NullString)
-		case warehousefeedtable.FieldCreatedAt, warehousefeedtable.FieldUpdatedAt, warehousefeedtable.FieldNextLoadAt, warehousefeedtable.FieldLastLoadedAt, warehousefeedtable.FieldLeaseEndsAt:
+		case warehousefeedtable.FieldCreatedAt, warehousefeedtable.FieldUpdatedAt, warehousefeedtable.FieldNextLoadAt, warehousefeedtable.FieldLastLoadedAt, warehousefeedtable.FieldFailingSince, warehousefeedtable.FieldStoppedAt, warehousefeedtable.FieldLeaseEndsAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -202,6 +208,26 @@ func (_m *WarehouseFeedTable) assignValues(columns []string, values []any) error
 				_m.ErrorCode = new(syncrun.ErrorCode)
 				*_m.ErrorCode = syncrun.ErrorCode(value.String)
 			}
+		case warehousefeedtable.FieldFailures:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field failures", values[i])
+			} else if value.Valid {
+				_m.Failures = int(value.Int64)
+			}
+		case warehousefeedtable.FieldFailingSince:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field failing_since", values[i])
+			} else if value.Valid {
+				_m.FailingSince = new(time.Time)
+				*_m.FailingSince = value.Time
+			}
+		case warehousefeedtable.FieldStoppedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field stopped_at", values[i])
+			} else if value.Valid {
+				_m.StoppedAt = new(time.Time)
+				*_m.StoppedAt = value.Time
+			}
 		case warehousefeedtable.FieldLeaseEndsAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field lease_ends_at", values[i])
@@ -302,6 +328,19 @@ func (_m *WarehouseFeedTable) String() string {
 	if v := _m.ErrorCode; v != nil {
 		builder.WriteString("error_code=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	builder.WriteString("failures=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Failures))
+	builder.WriteString(", ")
+	if v := _m.FailingSince; v != nil {
+		builder.WriteString("failing_since=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.StoppedAt; v != nil {
+		builder.WriteString("stopped_at=")
+		builder.WriteString(v.Format(time.ANSIC))
 	}
 	builder.WriteString(", ")
 	if v := _m.LeaseEndsAt; v != nil {
