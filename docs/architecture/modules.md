@@ -237,6 +237,8 @@ columns are the contract's
 (`integrations.WarehouseTables`). What a failed load leads to is the rule `insights/stateless/feedretry`; the loads are
 Sync runs, which `connections` keeps (`Module.RecordFeedCall`), and a new authorization of the Connection gives a stopped
 table another try (`connections.AuthorizedArgs`, `Module.GoOn`). It holds no raw client: `analyticsstore.Removals` reads the log, which belongs to no Workspace.
+The views of the System events that the table of Events carries are described in the same module (`viewsOf`),
+from the contract's catalogue (`systemevent.Actions`, `systemevent.PropertiesOf`).
 Besides the tiers, `internal/` holds the drivers, the wiring (with `internal/healthcheck`, the
 image's HEALTHCHECK command), the packages of the repository's own commands (component `tools`:
 `contractcopy`, `upgradecheck`, `scopegen`, `goverterenum`, `entgen` (the rules of

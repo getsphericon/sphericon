@@ -219,6 +219,7 @@ Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mo
   | `@rateLimited("login" \| "forgot_password" \| "signup" \| "human")` on an operation                    | `x-rate-limit`                 | `lib/main.tsp`                     |
   | `@sunset(#{ deprecated, sunset })` on a `#deprecated` operation                                        | `x-sunset`                     | `lib/main.tsp`                     |
   | `@untrusted`                                                                                           | `x-untrusted`                  | `lib/main.tsp`                     |
+  | `@contactAddress` on a property of a System event                                                      | `x-contact-address`            | `lib/main.tsp`                     |
   | `@effect(Effect.…)`                                                                                    | `x-effect`                     | `lib/effect.tsp`                   |
   | `@mcp(#{ hidden?, name? })`                                                                            | `x-mcp`                        | `lib/main.tsp`                     |
   | `@everyOperationDeclares("scopes" \| "workspacePermissions" \| "problem" \| "effect", …)` on a surface | (a check)                      | `lib/main.tsp`                     |

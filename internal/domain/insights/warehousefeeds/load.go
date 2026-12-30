@@ -11,6 +11,7 @@ import (
 	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/riverqueue/river"
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
@@ -196,7 +197,7 @@ func (m *Module) call(ctx context.Context, s *ent.Scoped, c *claim) (answer, err
 	return m.connections.CallAs(ctx, s, binding, func(as connections.AccountBinding) (answer, bool, error) {
 		result, err := m.loadAs(ctx, s, c, &v1.WarehouseTableTarget{
 			ProviderId: string(as.ProviderID), SettingsVersion: as.Version, Credentials: as.Credentials, Oauth: as.OAuth,
-			Feed: feed, Table: contractOf(c.row.TableName),
+			Feed: feed, Table: contractOf(c.row.TableName), Views: viewsOf(c.row.TableName),
 		})
 		return result, result.code == syncrun.AuthorizationRejected, err
 	})
@@ -263,7 +264,7 @@ func (m *Module) prepare(ctx context.Context, s *ent.Scoped, row *ent.WarehouseF
 	}
 	l.removed, err = m.removals.List(ctx, s, analyticsstore.Span{
 		After: analyticsstore.Mark{XID: row.RemovedXid, Last: row.RemovedLast}, Before: before, Limit: callRemovals,
-	}, []analyticsremovalkind.Kind{analyticsremovalkind.Contact, l.table.removed})
+	}, lo.Compact([]analyticsremovalkind.Kind{analyticsremovalkind.Contact, l.table.removed}))
 	if err != nil {
 		return nil, err
 	}

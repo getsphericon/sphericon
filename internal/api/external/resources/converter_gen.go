@@ -6788,6 +6788,10 @@ func (c *ConverterImpl) WarehouseFeedLoadStateToResource(source warehousefeedsta
 func (c *ConverterImpl) WarehouseFeedTableNameToResource(source warehousefeedstate.Table) external.WarehouseFeedTableName {
 	var externalapiWarehouseFeedTableName external.WarehouseFeedTableName
 	switch source {
+	case warehousefeedstate.Automations:
+		externalapiWarehouseFeedTableName = external.WarehouseFeedTableNameAutomations
+	case warehousefeedstate.Broadcasts:
+		externalapiWarehouseFeedTableName = external.WarehouseFeedTableNameBroadcasts
 	case warehousefeedstate.Contacts:
 		externalapiWarehouseFeedTableName = external.WarehouseFeedTableNameContacts
 	case warehousefeedstate.Events:

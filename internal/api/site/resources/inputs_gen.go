@@ -3222,6 +3222,10 @@ func (c *InputsImpl) WarehouseFeedInterval(source site.SiteWarehouseFeedInterval
 func (c *InputsImpl) WarehouseFeedTable(source site.SiteWarehouseFeedTableName) warehousefeedstate.Table {
 	var warehousefeedstateTable warehousefeedstate.Table
 	switch source {
+	case site.SiteWarehouseFeedTableNameAutomations:
+		warehousefeedstateTable = warehousefeedstate.Automations
+	case site.SiteWarehouseFeedTableNameBroadcasts:
+		warehousefeedstateTable = warehousefeedstate.Broadcasts
 	case site.SiteWarehouseFeedTableNameContacts:
 		warehousefeedstateTable = warehousefeedstate.Contacts
 	case site.SiteWarehouseFeedTableNameEvents:
