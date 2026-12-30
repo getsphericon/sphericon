@@ -1744,6 +1744,15 @@ export default interface Resources {
       "deleteTemplateTitle": "Delete template",
       "typeToConfirm": "Type {{name}} to confirm"
     },
+    "connectionAudiences": {
+      "empty": "No ad audiences",
+      "emptyHint": "An ad audience is turned on at a segment",
+      "loadError": "Could not load the ad audiences",
+      "openSegments": "Open segments",
+      "segment": "Segment",
+      "status": "Status",
+      "title": "Ad audiences"
+    },
     "consentLabels": {
       "provenances": {
         "carried": "Carried from the previous address",

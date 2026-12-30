@@ -10,6 +10,7 @@ import type {
 } from '../../../generated/site-orval/models.ts'
 import { can } from '../../../utils/permissions.ts'
 import { importStreamUnavailable, useConnectionCheck } from './connection/useAccountAccess.ts'
+import { ConnectionAdAudiences } from './ConnectionAdAudiences.tsx'
 import { DirectReception } from './DirectReception.tsx'
 import { StreamImport } from './StreamImport.tsx'
 import { TopicSubscriptions } from './TopicSubscriptions.tsx'
@@ -31,6 +32,7 @@ export function ConnectionBlocks(props: ConnectionBlockProps) {
       <EventReception {...props} />
       <EventSubscriptions {...props} />
       <Imports {...props} />
+      <AdAudiences {...props} />
     </>
   )
 }
@@ -85,6 +87,14 @@ function Imports({ workspace, connection, provider, canManage }: ConnectionBlock
       ))}
     </Stack>
   )
+}
+
+// Any Member reads them, as on the Segment.
+function AdAudiences({ workspace, connection, provider }: ConnectionBlockProps) {
+  if (!provider?.adAudiences) {
+    return null
+  }
+  return <ConnectionAdAudiences workspaceId={workspace.id} connectionId={connection.id} />
 }
 
 function ImportStreamControl(props: {

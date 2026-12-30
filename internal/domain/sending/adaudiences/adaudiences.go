@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/adaudience"
 	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/ent/segment"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
@@ -141,6 +142,34 @@ type Listing struct {
 	Connections []Choice
 }
 
+// OfSegment is an Ad audience with the Segment whose people it holds.
+type OfSegment struct {
+	Audience
+
+	SegmentName string
+}
+
+// ListOfConnection returns the Ad audiences of the Connection, of whatever Segments, in id order, or
+// connections.ErrNotFound.
+func (m *Module) ListOfConnection(ctx context.Context, s *ent.Scoped, connectionID int64) ([]OfSegment, error) {
+	if _, err := m.connections.Get(ctx, s, connectionID); err != nil {
+		return nil, err
+	}
+	rows, err := s.AdAudience().Query().Where(adaudience.ConnectionID(connectionID)).
+		WithSegmentVersion().WithSegment(func(q *ent.SegmentQuery) { q.Select(segment.FieldName) }).
+		Order(ent.Asc(adaudience.FieldID)).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	items, err := m.audiences(ctx, s, rows)
+	if err != nil {
+		return nil, err
+	}
+	return lo.Map(items, func(a Audience, _ int) OfSegment {
+		return OfSegment{Audience: a, SegmentName: a.Row.Edges.Segment.Name}
+	}), nil
+}
+
 // Key names an Ad audience of a Segment.
 type Key struct{ SegmentID, ID int64 }
 
@@ -261,11 +290,11 @@ func holdOf(account *ent.Connection) Hold {
 }
 
 // platformName is the Segment's name cut to fit, with a random end that makes it the audience's own.
-func platformName(segment string) string {
+func platformName(segmentName string) string {
 	suffix := " " + strings.ToLower(rand.Text()[:nameSuffixLength])
 	room := maxNameRunes - utf8.RuneCountInString(suffix)
-	if runes := []rune(segment); len(runes) > room {
-		segment = string(runes[:room])
+	if runes := []rune(segmentName); len(runes) > room {
+		segmentName = string(runes[:room])
 	}
-	return segment + suffix
+	return segmentName + suffix
 }

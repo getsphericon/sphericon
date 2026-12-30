@@ -31,6 +31,15 @@ func (UnimplementedHandler) SiteAdAudiencesList(ctx context.Context, params Site
 	return r, ht.ErrNotImplemented
 }
 
+// SiteAdAudiencesListOfConnection implements SiteAdAudiences_listOfConnection operation.
+//
+// List the Ad audiences of a Connection, of whatever Segments, for the Connection's page.
+//
+// GET /workspaces/{workspaceId}/connections/{connectionId}/ad-audiences
+func (UnimplementedHandler) SiteAdAudiencesListOfConnection(ctx context.Context, params SiteAdAudiencesListOfConnectionParams) (r []SiteConnectionAdAudience, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteAdAudiencesSync implements SiteAdAudiences_sync operation.
 //
 // Send the list now, or try the deletion of a turned-off Ad audience now.

@@ -98,6 +98,45 @@ func run(hook *func()) {
 	}
 }
 
+func TestSiteAdAudiencesOfAConnection(t *testing.T) {
+	d := newAdDriver(t)
+	ctx := t.Context()
+	connection := d.connect()
+	for _, segment := range []int64{fixtures.SegmentActiveID, fixtures.SegmentNewsletterID} {
+		_, err := d.turnOn(segment, connection)
+		require.NoError(t, err)
+	}
+	d.work()
+	globex := testhelper.EID[siteapi.EntityID](fixtures.GlobexID)
+	jane := d.env.SiteActor(t, fixtures.OwnerJaneEmail)
+	member := d.env.SiteActor(t, fixtures.MemberMaryEmail)
+	params := siteapi.SiteAdAudiencesListOfConnectionParams{WorkspaceID: d.acme, ConnectionID: connection}
+
+	rows, err := member.SiteAdAudiencesListOfConnection(ctx, params)
+	require.NoError(t, err)
+	require.Equal(t, []string{fixtures.SegmentActiveName, fixtures.SegmentNewsletterName},
+		lo.Map(rows, func(r siteapi.SiteConnectionAdAudience, _ int) string { return r.SegmentName }))
+	assert.Equal(t, testhelper.EID[siteapi.EntityID](fixtures.SegmentNewsletterID), rows[1].SegmentID)
+	assert.Equal(t, d.only(fixtures.SegmentActiveID), rows[0].Audience, "it reads as on the Segment")
+
+	// Another Connection of the Workspace has none of them.
+	accounts, err := d.owner.SiteConnectionsList(ctx, siteapi.SiteConnectionsListParams{WorkspaceID: d.acme})
+	require.NoError(t, err)
+	other, found := lo.Find(accounts, func(c siteapi.ConnectionResource) bool { return c.ID != connection })
+	require.True(t, found)
+	rows, err = d.owner.SiteAdAudiencesListOfConnection(ctx, siteapi.SiteAdAudiencesListOfConnectionParams{WorkspaceID: d.acme, ConnectionID: other.ID})
+	require.NoError(t, err)
+	assert.Empty(t, rows)
+
+	// Another Workspace's Connection is not found, whichever way round.
+	_, err = jane.SiteAdAudiencesListOfConnection(ctx, siteapi.SiteAdAudiencesListOfConnectionParams{WorkspaceID: globex, ConnectionID: connection})
+	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+	_, err = d.owner.SiteAdAudiencesListOfConnection(ctx, siteapi.SiteAdAudiencesListOfConnectionParams{
+		WorkspaceID: d.acme, ConnectionID: testhelper.EID[siteapi.EntityID](fixtures.ConnectionGlobexVonageID),
+	})
+	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+}
+
 // adPlatformApps is the Instance's OAuth app of the AdPlatform.
 func adPlatformApps() config.ProviderOAuthApps {
 	return config.ProviderOAuthApps{providers.ID(integrationstest.AdPlatformID): {ClientID: "fixture-app", ClientSecret: "fixture-app-secret"}}

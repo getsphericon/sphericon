@@ -1,11 +1,11 @@
-import type { StatusType } from '../../components/StatusIndicator.tsx'
-import { SiteAdAudienceState, SiteAdAudienceWanted } from '../../generated/site-orval/models.ts'
+import type { StatusType } from '../components/StatusIndicator.tsx'
+import { SiteAdAudienceState, SiteAdAudienceWanted } from '../generated/site-orval/models.ts'
 import type {
   SiteAdAudienceHold,
   SiteAdAudienceIssue,
   SiteAdAudienceResource,
-} from '../../generated/site-orval/models.ts'
-import { minutesUntil } from '../../utils/datetime.ts'
+} from '../generated/site-orval/models.ts'
+import { minutesUntil } from './datetime.ts'
 
 // What an Ad audience's row says and offers, read from what the API answers (ADR 0402).
 

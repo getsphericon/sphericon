@@ -15124,6 +15124,15 @@ export interface SiteConnectionActivity {
   lastActivityAt: Timestamp | null;
 }
 
+/**
+ * An Ad audience of a Connection, with the Segment whose people it holds.
+ */
+export interface SiteConnectionAdAudience {
+  segmentId: EntityId;
+  segmentName: string;
+  audience: SiteAdAudienceResource;
+}
+
 export interface SiteConnectionDependencies {
   senders: ConnectionSender[];
   /** Topic subscriptions must be released before the Connection can be removed. */

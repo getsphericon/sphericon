@@ -1876,6 +1876,15 @@
     "renewedTitle": "Revisa tu bandeja de entrada",
     "title": "Confirma tu suscripción"
   },
+  "connectionAudiences": {
+    "empty": "No hay audiencias publicitarias",
+    "emptyHint": "Una audiencia publicitaria se activa en un segmento",
+    "loadError": "No se pudieron cargar las audiencias publicitarias",
+    "openSegments": "Abrir segmentos",
+    "segment": "Segmento",
+    "status": "Estado",
+    "title": "Audiencias publicitarias"
+  },
   "consentLabels": {
     "provenances": {
       "carried": "Heredado de la dirección anterior",

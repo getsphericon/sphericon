@@ -80932,6 +80932,44 @@ func (s *SiteConnectionActivity) SetLastActivityAt(val NilTimestamp) {
 	s.LastActivityAt = val
 }
 
+// An Ad audience of a Connection, with the Segment whose people it holds.
+// Ref: #/components/schemas/SiteConnectionAdAudience
+type SiteConnectionAdAudience struct {
+	SegmentID   EntityID               `json:"segmentId"`
+	SegmentName string                 `json:"segmentName"`
+	Audience    SiteAdAudienceResource `json:"audience"`
+}
+
+// GetSegmentID returns the value of SegmentID.
+func (s *SiteConnectionAdAudience) GetSegmentID() EntityID {
+	return s.SegmentID
+}
+
+// GetSegmentName returns the value of SegmentName.
+func (s *SiteConnectionAdAudience) GetSegmentName() string {
+	return s.SegmentName
+}
+
+// GetAudience returns the value of Audience.
+func (s *SiteConnectionAdAudience) GetAudience() SiteAdAudienceResource {
+	return s.Audience
+}
+
+// SetSegmentID sets the value of SegmentID.
+func (s *SiteConnectionAdAudience) SetSegmentID(val EntityID) {
+	s.SegmentID = val
+}
+
+// SetSegmentName sets the value of SegmentName.
+func (s *SiteConnectionAdAudience) SetSegmentName(val string) {
+	s.SegmentName = val
+}
+
+// SetAudience sets the value of Audience.
+func (s *SiteConnectionAdAudience) SetAudience(val SiteAdAudienceResource) {
+	s.Audience = val
+}
+
 // Ref: #/components/schemas/SiteConnectionDependencies
 type SiteConnectionDependencies struct {
 	Senders []ConnectionSender `json:"senders"`

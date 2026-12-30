@@ -9022,6 +9022,15 @@ export const SiteConnectionActivity = zod.object({
 export type SiteConnectionActivity = zod.input<typeof SiteConnectionActivity>;
 export type SiteConnectionActivityOutput = zod.output<typeof SiteConnectionActivity>;
 
+export const SiteConnectionAdAudience = zod.object({
+  "segmentId": EntityId,
+  "segmentName": zod.string(),
+  "audience": SiteAdAudienceResource
+}).describe('An Ad audience of a Connection, with the Segment whose people it holds.');
+
+export type SiteConnectionAdAudience = zod.input<typeof SiteConnectionAdAudience>;
+export type SiteConnectionAdAudienceOutput = zod.output<typeof SiteConnectionAdAudience>;
+
 export const SiteConnectionDependencies = zod.object({
   "senders": zod.array(ConnectionSender),
   "topicSubscriptions": zod.boolean().describe('Topic subscriptions must be released before the Connection can be removed.'),
@@ -17067,6 +17076,18 @@ export const SiteConnectionsDeleteParams = zod.object({
 })
 
 export const SiteConnectionsDeleteResponse = zod.void()
+
+
+/**
+ * List the Ad audiences of a Connection, of whatever Segments, for the Connection's page
+ */
+export const SiteAdAudiencesListOfConnectionParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "connectionId": EntityId
+})
+
+export const SiteAdAudiencesListOfConnectionResponseItem = SiteConnectionAdAudience
+export const SiteAdAudiencesListOfConnectionResponse = zod.array(SiteAdAudiencesListOfConnectionResponseItem)
 
 
 /**

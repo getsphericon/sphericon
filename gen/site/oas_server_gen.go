@@ -20,6 +20,12 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/segments/{segmentId}/ad-audiences
 	SiteAdAudiencesList(ctx context.Context, params SiteAdAudiencesListParams) (*SiteAdAudienceList, error)
+	// SiteAdAudiencesListOfConnection implements SiteAdAudiences_listOfConnection operation.
+	//
+	// List the Ad audiences of a Connection, of whatever Segments, for the Connection's page.
+	//
+	// GET /workspaces/{workspaceId}/connections/{connectionId}/ad-audiences
+	SiteAdAudiencesListOfConnection(ctx context.Context, params SiteAdAudiencesListOfConnectionParams) ([]SiteConnectionAdAudience, error)
 	// SiteAdAudiencesSync implements SiteAdAudiences_sync operation.
 	//
 	// Send the list now, or try the deletion of a turned-off Ad audience now.

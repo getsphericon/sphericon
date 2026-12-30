@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 
-import type { SiteAdAudienceResource } from '../../generated/site-orval/models.ts'
+import type { SiteAdAudienceResource } from '../generated/site-orval/models.ts'
 import {
   adAudienceActions,
   adAudienceExplanation,

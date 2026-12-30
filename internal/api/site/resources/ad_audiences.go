@@ -52,3 +52,12 @@ func AdAudienceList(c Converter, listing adaudiences.Listing) *siteapi.SiteAdAud
 		}),
 	}
 }
+
+// ConnectionAdAudiences are the Ad audiences of a Connection, each with its Segment.
+func ConnectionAdAudiences(c Converter, items []adaudiences.OfSegment) []siteapi.SiteConnectionAdAudience {
+	return lo.Map(items, func(a adaudiences.OfSegment, _ int) siteapi.SiteConnectionAdAudience {
+		return siteapi.SiteConnectionAdAudience{
+			SegmentID: EntityID(a.Row.SegmentID), SegmentName: a.SegmentName, Audience: *AdAudience(c, a.Audience),
+		}
+	})
+}

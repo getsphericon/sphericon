@@ -6,12 +6,15 @@ import { BusinessOperationLeftOut } from '../../../generated/site-orval/models.t
 import type {
   ConnectionDetails,
   Permission,
+  SiteAdAudienceResource,
+  SiteConnectionAdAudience,
   SiteStartConnectionOAuthInput,
   SiteProviderCatalogEntry,
   SiteReception,
   SiteTopicSubscription,
   StreamImport,
 } from '../../../generated/site-orval/models.ts'
+import { getSiteAdAudiencesListOfConnectionMockHandler } from '../../../generated/site-orval/site-ad-audiences/site-ad-audiences.msw.ts'
 import {
   getSiteConnectionsCatalogMockHandler,
   getSiteConnectionsListMockHandler,
@@ -112,6 +115,7 @@ const inactiveOrderTopic: SiteTopicSubscription = {
 }
 
 beforeEach(() => {
+  worker.use(getSiteAdAudiencesListOfConnectionMockHandler([]))
   worker.use(
     getSiteStreamImportsListSyncRunsMockHandler({
       items: [],
@@ -244,6 +248,111 @@ test('a paused account that takes audiences says that people who left stay in th
   const { screen } = await openStore(leadAds.providerId)
 
   await expect.element(screen.getByText(/stay in the lists at the platform/)).toBeVisible()
+})
+
+function adAudience(
+  segmentId: number,
+  segmentName: string,
+  extra: Partial<SiteAdAudienceResource> = {},
+): SiteConnectionAdAudience {
+  return {
+    segmentId: testId(segmentId),
+    segmentName,
+    audience: {
+      id: testId(segmentId + 100),
+      connectionId: leadAccount.id,
+      connectionName: leadAccount.name,
+      providerId: leadAds.providerId,
+      providerName: leadAds.displayName,
+      minimumMembers: 100,
+      name: `${segmentName} x1`,
+      segmentVersion: 1,
+      wanted: 'on',
+      state: 'ready',
+      issue: null,
+      hold: null,
+      listMayStand: true,
+      peopleSent: 1234,
+      lastListAt: new Date().toISOString(),
+      nextSyncAt: new Date().toISOString(),
+      statedAt: '2026-03-01T00:00:00Z',
+      statedBy: 'john@example.com',
+      ...extra,
+    },
+  }
+}
+
+test.each([
+  { screenName: 'a desktop', width: 1280, height: 900 },
+  { screenName: 'a phone', width: 390, height: 844 },
+])(
+  'the Ad audiences of an account are listed, each linked to its Segment, on $screenName',
+  async ({ width, height }) => {
+    await browser.viewport(width, height)
+    serveLeadAds(['ad_audiences:manage', 'integrations:manage'])
+    worker.use(
+      getSiteAdAudiencesListOfConnectionMockHandler([
+        adAudience(1, 'VIP customers'),
+        adAudience(2, 'Readers', { state: 'pending', lastListAt: null, peopleSent: 0 }),
+      ]),
+    )
+
+    const { screen } = await openStore(leadAds.providerId)
+
+    const table = screen.getByRole('table', { name: 'Ad audiences' })
+    await expect
+      .element(table.getByRole('link', { name: 'VIP customers', exact: true }))
+      .toHaveAttribute('href', `/workspaces/101/segments/${testId(1)}?tab=ads`)
+    await expect
+      .element(table.getByRole('link', { name: 'Readers', exact: true }))
+      .toHaveAttribute('href', `/workspaces/101/segments/${testId(2)}?tab=ads`)
+    await expect.element(table.getByText('VIP customers x1')).toBeVisible()
+    await expect.element(table.getByText('Ready', { exact: true })).toBeVisible()
+    await expect.element(table.getByText('1,234')).toBeVisible()
+    await expect.element(table.getByText('Waiting to send', { exact: true })).toBeVisible()
+    // The statement is made at the Segment: nothing is turned on, updated or off here.
+    expect(table.getByRole('button').elements()).toEqual([])
+    await expectAccessible()
+  },
+)
+
+test("an Ad audience that is off the normal path says so in the words of the Segment's page", async () => {
+  serveLeadAds([])
+  worker.use(
+    getSiteAdAudiencesListOfConnectionMockHandler([
+      adAudience(1, 'Leaving', { wanted: 'removed' }),
+      adAudience(2, 'Held', { hold: 'connectionRefused' }),
+      adAudience(3, 'Refused', { state: 'failed' }),
+    ]),
+  )
+
+  const { screen } = await openStore(leadAds.providerId)
+
+  const row = (name: string) => screen.getByRole('row').filter({ hasText: name })
+  await expect.element(row('Leaving x1').getByText('Turning off', { exact: true })).toBeVisible()
+  await expect
+    .element(row('Leaving x1').getByText(/is being deleted at Example Lead Ads/))
+    .toBeVisible()
+  await expect.element(row('Held x1').getByText('Access refused', { exact: true })).toBeVisible()
+  await expect
+    .element(row('Held x1').getByText(/refuses the connection’s credentials/))
+    .toBeVisible()
+  await expect.element(row('Refused x1').getByText('Not processed', { exact: true })).toBeVisible()
+  await expect.element(row('Refused x1').getByText(/could not process the list/)).toBeVisible()
+  expect(
+    screen.getByRole('table', { name: 'Ad audiences' }).getByRole('button').elements(),
+  ).toEqual([])
+})
+
+test('an account with no Ad audience says that one is turned on at a Segment', async () => {
+  serveLeadAds([])
+
+  const { screen } = await openStore(leadAds.providerId)
+
+  await expect.element(screen.getByText('An ad audience is turned on at a segment')).toBeVisible()
+  await expect
+    .element(screen.getByRole('link', { name: 'Open segments' }))
+    .toHaveAttribute('href', '/workspaces/101/segments')
 })
 
 test('an account whose Provider has no role yet has its page, its check and its authorization', async () => {

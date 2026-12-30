@@ -12118,6 +12118,68 @@
         "x-required-permissions": ["integrations:manage"]
       }
     },
+    "/workspaces/{workspaceId}/connections/{connectionId}/ad-audiences": {
+      "get": {
+        "operationId": "SiteAdAudiences_listOfConnection",
+        "description": "List the Ad audiences of a Connection, of whatever Segments, for the Connection's page",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.connectionId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SiteConnectionAdAudience"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Ad audiences"],
+        "x-required-permissions": []
+      }
+    },
     "/workspaces/{workspaceId}/connections/{connectionId}/authorization": {
       "delete": {
         "operationId": "SiteConnections_deleteAuthorization",
@@ -54427,6 +54489,22 @@
           }
         },
         "description": "Last activity observed for one Connection."
+      },
+      "SiteConnectionAdAudience": {
+        "type": "object",
+        "required": ["segmentId", "segmentName", "audience"],
+        "properties": {
+          "segmentId": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "segmentName": {
+            "type": "string"
+          },
+          "audience": {
+            "$ref": "#/components/schemas/SiteAdAudienceResource"
+          }
+        },
+        "description": "An Ad audience of a Connection, with the Segment whose people it holds."
       },
       "SiteConnectionDependencies": {
         "type": "object",

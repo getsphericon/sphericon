@@ -119,6 +119,13 @@ model SiteAdAudienceList {
   connections: SiteAdAudienceConnection[];
 }
 
+/** An Ad audience of a Connection, with the Segment whose people it holds. */
+model SiteConnectionAdAudience {
+  segmentId: EntityId;
+  segmentName: string;
+  audience: SiteAdAudienceResource;
+}
+
 /** The statement a Member makes for the people of one Segment version. */
 model SiteAdAudienceStatement {
   /** The Segment's latest version, whose people the statement is about. */
@@ -142,6 +149,18 @@ namespace SiteAdAudiences {
   @autoRoute
   op list(...ResourceCollectionParameters<SiteAdAudienceResource>):
     | SiteAdAudienceList
+    | SiteErrorResponse;
+
+  /** List the Ad audiences of a Connection, of whatever Segments, for the Connection's page */
+  // A noun under another resource than the model's parent, which @autoRoute cannot build from the model.
+  @route("/workspaces/{workspaceId}/connections/{connectionId}/ad-audiences")
+  @get
+  @requiresPermissions(#[])
+  op listOfConnection(...ResourceParameters<ConnectionResource>):
+    | {
+        @statusCode statusCode: 200;
+        @body body: SiteConnectionAdAudience[];
+      }
     | SiteErrorResponse;
 
   /**

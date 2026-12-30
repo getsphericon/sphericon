@@ -17,12 +17,12 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { AdAudienceExplanation, AdAudienceStatus } from '../../components/AdAudienceState.tsx'
 import { Icon } from '../../components/Icon.tsx'
 import { ProviderLogo } from '../../components/ProviderLogo.tsx'
 import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { ButtonLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
-import { StatusIndicator } from '../../components/StatusIndicator.tsx'
 import { TableRefresh } from '../../components/TableRefresh.tsx'
 import type {
   SiteAdAudienceConnection,
@@ -41,15 +41,9 @@ import { useFormat } from '../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { useProviderEntry } from '../../hooks/useProviderEntry.ts'
 import { Route as adPlatformsRoute } from '../../routes/workspaces/$workspaceId/settings/ad-platforms.tsx'
+import { adAudienceActions, listIsStale } from '../../utils/adAudienceStatus.ts'
 import { can } from '../../utils/permissions.ts'
 import { AdAudienceStatementForm } from './AdAudienceStatementForm.tsx'
-import {
-  adAudienceActions,
-  adAudienceExplanation,
-  adAudienceStatus,
-  listIsStale,
-  STATUS_TYPES,
-} from './adAudienceStatus.ts'
 
 interface Segment {
   workspaceId: string
@@ -202,14 +196,7 @@ function AdAudienceCard({
     providerId: audience.providerId,
   })
   const provider = audience.providerName
-  const status = adAudienceStatus(audience)
-  const explanation = adAudienceExplanation(audience)
   const actions = adAudienceActions(audience, segment)
-  const values = {
-    provider,
-    count: audience.minimumMembers,
-    formatted: formatNumber(audience.minimumMembers),
-  }
   const listed = audience.lastListAt !== null
   // Nothing is due for a list the platform lost, and a held call waits for the Connection.
   const next = audience.hold === null && audience.state !== 'missing' ? audience.nextSyncAt : null
@@ -227,15 +214,13 @@ function AdAudienceCard({
             </Stack>
           </Group>
           <Group gap="sm" wrap="nowrap">
-            <StatusIndicator type={STATUS_TYPES[status]}>
-              {t(($) => $.adAudiences.status[status])}
-            </StatusIndicator>
+            <AdAudienceStatus audience={audience} />
             {canManage && (
               <AdAudienceMenu segment={segment} audience={audience} actions={actions} />
             )}
           </Group>
         </Group>
-        <Text size="sm">{t(($) => $.adAudiences.explanation[explanation], values)}</Text>
+        <AdAudienceExplanation audience={audience} />
         {listIsStale(audience) && <Alert>{t(($) => $.adAudiences.stale, { provider })}</Alert>}
         <DataList orientation="horizontal">
           <Fact label={t(($) => $.adAudiences.listName)}>{audience.name}</Fact>
