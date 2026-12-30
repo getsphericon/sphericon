@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '../../components/DataTable.tsx'
 import { OpenFigure } from '../../components/openFigure/OpenFigure.tsx'
+import { ResultCreditNote } from '../../components/results/ResultCreditNote.tsx'
+import { StillCounting } from '../../components/results/StillCounting.tsx'
 import { RevenuePerRecipientFigure } from '../../components/RevenuePerRecipientFigure.tsx'
 import type {
   BroadcastVariantFigures,
@@ -22,7 +24,8 @@ type TestedBroadcast = SiteBroadcastState & Pick<SiteBroadcastFields, 'name'>
 
 // The figures of each Variant of a Split test, beside the Broadcast's totals (ADR 0152): when the
 // test ends, which Variant won or that none did significantly, and the pick by hand, which is final.
-// While the test runs nothing is said of significance.
+// While the test runs nothing is said of significance, and of a Result nothing is ever said of it
+// (ADR 0404).
 export function VariantFigures({
   broadcast,
   variants,
@@ -31,7 +34,7 @@ export function VariantFigures({
   variants: BroadcastVariantFigures[]
 }) {
   const { t } = useTranslation()
-  const { formatNumber, formatPercent, formatZonedDateTime, locale } = useFormat()
+  const { formatNumber, formatPercent, formatRate, formatZonedDateTime, locale } = useFormat()
   const { workspaceId } = workspaceRoute.useParams()
   const actionFeedback = useMutationFeedback()
   const confirm = useConfirmation()
@@ -46,6 +49,8 @@ export function VariantFigures({
     },
   })
   const rows = variants.map((figures, index) => ({ ...figures, letter: variantLetter(index) }))
+  // Every Variant has every Result of the list, in its order.
+  const results = variants[0]?.results ?? []
   const { outcome, named, window } = splitTestStanding(
     broadcast,
     rows.map((row) => row.variantId),
@@ -135,6 +140,29 @@ export function VariantFigures({
               <RevenuePerRecipientFigure figure={row.revenuePerRecipient} />
             ),
           },
+          ...results.map(({ resultId, name, counting }) => ({
+            id: resultId,
+            header: () => (
+              <>
+                {name}
+                <StillCounting counting={counting} />
+              </>
+            ),
+            meta: { align: 'end' as const },
+            cell: ({ row: { original: row } }: { row: { original: (typeof rows)[number] } }) => {
+              const figure = row.results.find((result) => result.resultId === resultId)
+              return figure === undefined ? (
+                '-'
+              ) : (
+                <>
+                  <Text size="sm">{formatNumber(figure.count)}</Text>
+                  <Text size="xs" c="dimmed">
+                    {formatRate(figure.rate)} {t(($) => $.broadcastReport.base.tracked)}
+                  </Text>
+                </>
+              )
+            },
+          })),
           ...(broadcast.winnerPickable
             ? [
                 {
@@ -159,6 +187,12 @@ export function VariantFigures({
             : []),
         ]}
       />
+      {results.length > 0 && (
+        <>
+          <Text size="sm">{t(($) => $.broadcasts.splitTest.noWinnerByResult)}</Text>
+          <ResultCreditNote />
+        </>
+      )}
     </Stack>
   )
 }

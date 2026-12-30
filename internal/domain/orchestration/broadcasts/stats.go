@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/aggregates"
 	"github.com/getsphericon/sphericon/internal/kernel/ratio"
@@ -528,13 +529,17 @@ func engagementOf(ctx context.Context, s *ent.Scoped, within narrowed, ids []int
 }
 
 // VariantFigures are what one Variant of a Split test did (ADR 0152), counted as the Broadcast's
-// own figures are: its recipients, their messages and the Orders credited to clicks of them. A
-// recipient of the rest that still waits for the Winner is in no Variant's.
+// own figures are: its recipients, their messages and the Orders and Results credited to clicks of
+// them. A recipient of the rest that still waits for the Winner is in no Variant's.
 type VariantFigures struct {
 	Figures
 	Earned
 
 	VariantID int64
+	// Results is the figure of every Result of the list over the Variant's messages (ADR 0404). No
+	// Winner is picked by one and no difference in one is judged: the Split test's verdict reads the
+	// winner metric alone.
+	Results []workspaceresults.ResultFigure
 }
 
 // variantFigures reads the figures of each Variant of b, in their order: none for a Broadcast that
@@ -556,8 +561,13 @@ func (v *Views) variantFigures(ctx context.Context, s *ent.Scoped, b *ent.Broadc
 			return nil, err
 		}
 		tracked := orders.Tracked{Messages: st.Tracked(), LastSentAt: st.LastTrackedSentAt}
+		results, err := v.results.BroadcastFigures(ctx, s, b.ID,
+			workspaceresults.BroadcastFiguresInput{Tracked: st.Tracked(), Within: ofVariant(variant.ID).messages})
+		if err != nil {
+			return nil, err
+		}
 		out[i] = VariantFigures{
-			VariantID: variant.ID, Figures: st.Figures(),
+			VariantID: variant.ID, Figures: st.Figures(), Results: results,
 			Revenue: revenue.Of(b.ID), RevenuePerRecipient: revenue.PerRecipient(tracked, b.ID),
 		}
 	}

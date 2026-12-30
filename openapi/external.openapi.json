@@ -50910,7 +50910,8 @@
           "openedCount",
           "openRate",
           "revenue",
-          "revenuePerRecipient"
+          "revenuePerRecipient",
+          "results"
         ],
         "properties": {
           "variantId": {
@@ -51025,6 +51026,14 @@
           "revenuePerRecipient": {
             "$ref": "#/components/schemas/RevenuePerRecipient",
             "description": "The Variant's attributed revenue over its tracked messages (ADR 0191)"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkspaceResultNamedFigure"
+            },
+            "maxItems": 20,
+            "description": "Each Result after a click on this Variant (ADR 0404), in the list's order. No Winner is picked by one"
           }
         },
         "description": "What one Variant of a Split test did (ADR 0152), counted as the broadcast's own figures are.\nRecipients of the rest that wait for a Winner belong to no Variant yet."

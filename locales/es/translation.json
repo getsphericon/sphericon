@@ -1661,6 +1661,7 @@
         "revenue_per_recipient": "Ingresos por destinatario"
       },
       "noLocalTime": "No disponible en una prueba A/B: el resto se envía después de la prueba",
+      "noWinnerByResult": "No se elige ninguna ganadora por un resultado.",
       "pick": {
         "action": "Elegir la variante {{letter}}",
         "confirm": "Elegir ganadora",

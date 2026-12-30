@@ -39,13 +39,20 @@ func CreditedToSentTracked(where ...predicate.OutboundMessage) predicate.Order {
 // own predicate (the Result credits, ADR 0404): it selects the rows whose column messageColumn names
 // a sent tracked message of their Workspace that where selects.
 func ClickedSentTracked(workspaceColumn, messageColumn string, where ...predicate.OutboundMessage) func(*sql.Selector) {
+	return Clicked(workspaceColumn, messageColumn, append([]predicate.OutboundMessage{SentTracked()}, where...)...)
+}
+
+// Clicked is ClickedSentTracked whether tracked or not: it selects the rows whose column
+// messageColumn names a message of their Workspace that where selects, such as what a count of
+// Result credits takes (ADR 0404).
+func Clicked(workspaceColumn, messageColumn string, where ...predicate.OutboundMessage) func(*sql.Selector) {
 	return func(sel *sql.Selector) {
 		m := sql.Table(outboundmessage.Table).As("credited_message")
 		credited := sql.Select(m.C(outboundmessage.FieldID)).From(m).Where(sql.And(
 			sql.ColumnsEQ(m.C(outboundmessage.FieldWorkspaceID), sel.C(workspaceColumn)),
 			sql.ColumnsEQ(m.C(outboundmessage.FieldID), sel.C(messageColumn)),
 		))
-		outboundmessage.And(append([]predicate.OutboundMessage{SentTracked()}, where...)...)(credited)
+		outboundmessage.And(where...)(credited)
 		sel.Where(sql.Exists(credited))
 	}
 }

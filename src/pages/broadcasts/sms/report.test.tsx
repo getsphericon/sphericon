@@ -200,10 +200,15 @@ test('a content hold can be cancelled with the remaining recipient count', async
 })
 
 // A Variant's figures as the report reads them, of one that sent `sentCount`.
-const variantFigures = (variantId: string, sentCount: number) => ({
+const variantFigures = (
+  variantId: string,
+  sentCount: number,
+  results: { resultId: string; name: string; count: number; rate: number }[] = [],
+) => ({
   ...SUMMARY_FIGURES,
   variantId,
   sentCount,
+  results: results.map((result) => ({ counting: null, ...result })),
   openedCount: null,
   openRate: null,
   revenue: SMS_BROADCAST_FIGURES.revenue,
@@ -279,4 +284,45 @@ test('reports the Winner of a Split test', async () => {
   await expect.element(screen.getByText('Variant B won the test')).toBeVisible()
   await expect.element(screen.getByText('Winner', { exact: true })).toBeVisible()
   expect(screen.getByRole('button', { name: 'Pick variant A' }).query()).toBeNull()
+  // The Workspace's list of Results is empty, so nothing is said of them (ADR 0404).
+  expect(screen.getByText('No Winner is picked by a Result.').query()).toBeNull()
+})
+
+// A Variant's figures of one Result, "Trial started".
+const trials = (count: number, rate: number) => [
+  { resultId: testId(20), name: 'Trial started', count, rate },
+]
+
+// Each Variant's Results stand beside its other figures, and no Winner is picked by one (ADR 0404).
+test('shows the Results of a Split test by Variant', async () => {
+  serve(
+    smsBroadcast({
+      ...NO_AUDIENCE,
+      sendState: 'sent',
+      testShare: 20,
+      variants: [
+        { id: testId(9), channel: 'sms', text: 'A', linkTracking: true },
+        { id: testId(10), channel: 'sms', text: 'B', linkTracking: true },
+      ],
+      stats: {
+        ...SMS_BROADCAST_FIGURES,
+        variants: [
+          variantFigures(testId(9), 11, trials(3, 0.25)),
+          variantFigures(testId(10), 12, trials(7, 0.5)),
+        ],
+      },
+    }),
+  )
+  const { screen } = await renderWithRouter(<SmsBroadcastReportPage />, REPORT_ROUTE)
+
+  await screen.getByRole('tab', { name: 'Variants' }).click()
+
+  const row = (letter: string) =>
+    screen.getByRole('row', { name: new RegExp(`^Variant ${letter}`) })
+  await expect.element(row('A').getByText('3', { exact: true })).toBeVisible()
+  await expect.element(row('A').getByText('25% of tracked sent')).toBeVisible()
+  await expect.element(row('B').getByText('7', { exact: true })).toBeVisible()
+  await expect.element(row('B').getByText('50% of tracked sent')).toBeVisible()
+  await expect.element(screen.getByText('No Winner is picked by a Result.')).toBeVisible()
+  await expectAccessible()
 })

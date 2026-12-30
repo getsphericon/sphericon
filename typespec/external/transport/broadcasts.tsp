@@ -350,6 +350,10 @@ model BroadcastVariantFigures {
 
   /** The Variant's attributed revenue over its tracked messages (ADR 0191) */
   revenuePerRecipient: RevenuePerRecipient;
+
+  /** Each Result after a click on this Variant (ADR 0404), in the list's order. No Winner is picked by one */
+  @maxItems(20)
+  results: WorkspaceResultNamedFigure[];
 }
 
 /**

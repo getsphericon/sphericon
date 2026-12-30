@@ -2245,6 +2245,10 @@ func (c *ConverterImpl) BroadcastVariantFiguresToResource(source broadcasts.Vari
 	siteapiBroadcastVariantFigures.OpenRate = nilOpenRate(source.Figures.OpenRate)
 	siteapiBroadcastVariantFigures.Revenue = c.MessageRevenueToResource(source.Earned.Revenue)
 	siteapiBroadcastVariantFigures.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.Earned.RevenuePerRecipient)
+	siteapiBroadcastVariantFigures.Results = make([]site.WorkspaceResultNamedFigure, len(source.Results))
+	for k := 0; k < len(source.Results); k++ {
+		siteapiBroadcastVariantFigures.Results[k] = c.WorkspaceResultFigureToResource(source.Results[k])
+	}
 	return siteapiBroadcastVariantFigures
 }
 func (c *ConverterImpl) BroadcastsListPage(source pagination.Page[site.SiteBroadcastSummary]) *site.SiteBroadcastsListOK {

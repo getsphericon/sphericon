@@ -22883,9 +22883,17 @@ func (s *BroadcastVariantFigures) encodeFields(e *jx.Encoder) {
 		e.FieldStart("revenuePerRecipient")
 		s.RevenuePerRecipient.Encode(e)
 	}
+	{
+		e.FieldStart("results")
+		e.ArrStart()
+		for _, elem := range s.Results {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
 }
 
-var jsonFieldsNameOfBroadcastVariantFigures = [20]string{
+var jsonFieldsNameOfBroadcastVariantFigures = [21]string{
 	0:  "variantId",
 	1:  "recipientsTotal",
 	2:  "sentCount",
@@ -22906,6 +22914,7 @@ var jsonFieldsNameOfBroadcastVariantFigures = [20]string{
 	17: "openRate",
 	18: "revenue",
 	19: "revenuePerRecipient",
+	20: "results",
 }
 
 // Decode decodes BroadcastVariantFigures from json.
@@ -23159,6 +23168,24 @@ func (s *BroadcastVariantFigures) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"revenuePerRecipient\"")
 			}
+		case "results":
+			requiredBitSet[2] |= 1 << 4
+			if err := func() error {
+				s.Results = make([]WorkspaceResultNamedFigure, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem WorkspaceResultNamedFigure
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Results = append(s.Results, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"results\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -23171,7 +23198,7 @@ func (s *BroadcastVariantFigures) Decode(d *jx.Decoder) error {
 	for i, mask := range [3]uint8{
 		0b11111111,
 		0b11111111,
-		0b00001111,
+		0b00011111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

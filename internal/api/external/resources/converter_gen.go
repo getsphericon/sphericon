@@ -1979,6 +1979,10 @@ func (c *ConverterImpl) BroadcastVariantFiguresToResource(source broadcasts.Vari
 	externalapiBroadcastVariantFigures.OpenRate = nilOpenRate(source.Figures.OpenRate)
 	externalapiBroadcastVariantFigures.Revenue = c.MessageRevenueToResource(source.Earned.Revenue)
 	externalapiBroadcastVariantFigures.RevenuePerRecipient = c.RevenuePerRecipientToResource(source.Earned.RevenuePerRecipient)
+	externalapiBroadcastVariantFigures.Results = make([]external.WorkspaceResultNamedFigure, len(source.Results))
+	for k := 0; k < len(source.Results); k++ {
+		externalapiBroadcastVariantFigures.Results[k] = c.WorkspaceResultFigureToResource(source.Results[k])
+	}
 	return externalapiBroadcastVariantFigures
 }
 func (c *ConverterImpl) BusinessEventDeliveriesToResources(source []*ent.BusinessEventDelivery) []external.BusinessEventDeliveryResource {
