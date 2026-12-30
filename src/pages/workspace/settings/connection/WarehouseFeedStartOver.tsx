@@ -39,7 +39,7 @@ export function WarehouseFeedStartOver({
         label={t(($) => $.settings.warehouseFeed.availableOnceResumed)}
         events={{ hover: true, focus: true, touch: true }}
       >
-        <Menu.Item leftSection={<Icon icon={IconRefresh} />} data-disabled>
+        <Menu.Item leftSection={<Icon icon={IconRefresh} />} data-disabled aria-disabled>
           {t(($) => $.settings.warehouseFeed.startOver.action)}
         </Menu.Item>
       </Tooltip>
