@@ -3060,11 +3060,11 @@ export default interface Resources {
       "breadcrumbs": "Breadcrumbs",
       "breadcrumbsHidden": "Show the rest of the path",
       "broadcasts": "Broadcasts",
-      "capturedMessages": "Captured messages",
       "contacts": "Contacts",
+      "content": "Content",
       "customFields": "Custom fields",
-      "emails": "Emails",
       "messages": "Messages",
+      "onsite": "On-site",
       "onsiteForms": "On-site forms",
       "overview": "Overview",
       "people": "People",
@@ -3578,6 +3578,10 @@ export default interface Resources {
       "templates": "A template is an email that new messages start from, such as a newsletter layout",
       "topics": "A topic is a subject a person can leave as a whole, such as \"Promotions\"",
       "webhooks": "A webhook sends events to your server as they happen, such as a delivery"
+    },
+    "pageTabs": {
+      "sent": "Sent",
+      "testInbox": "Test inbox"
     },
     "pageTitles": {
       "automationReport": "Automation report",

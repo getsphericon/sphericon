@@ -23,6 +23,6 @@ export const Route = createFileRoute('/workspaces/$workspaceId/onsite-forms')({
   head: (context) =>
     workspacePageHead(
       context,
-      i18n.t(($) => $.nav.onsiteForms),
+      i18n.t(($) => $.nav.onsite),
     ),
 })

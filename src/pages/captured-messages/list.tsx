@@ -4,6 +4,7 @@ import { linkOptions } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import { PagedTable } from '../../components/PagedTable.tsx'
+import { useMessagesTabs } from '../../components/pageTabSets.ts'
 import { RowLink } from '../../components/RowLink.tsx'
 import { StatusIndicator } from '../../components/StatusIndicator.tsx'
 import { TableToolbarAction } from '../../components/TableRefresh.tsx'
@@ -43,6 +44,7 @@ export function CapturedMessagesListPage() {
     },
   })
 
+  const tabs = useMessagesTabs()
   return (
     <PagedTable
       onPageChange={(next) => void navigate({ search: withPage(next) })}
@@ -54,6 +56,7 @@ export function CapturedMessagesListPage() {
       loadErrorTitle={t(($) => $.capturedMessages.loadError)}
       collection={t(($) => $.capturedMessages.title)}
       pageHeader={{
+        tabs,
         description: 'capturedMessages',
         search: <DataGrid.GlobalFilter placeholder={t(($) => $.table.searchRecipientSubject)} />,
       }}

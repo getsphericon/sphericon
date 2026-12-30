@@ -12,6 +12,7 @@ import { Route as contactsRoute } from '../routes/workspaces/$workspaceId/contac
 import { Route as customFieldsRoute } from '../routes/workspaces/$workspaceId/custom-fields/index.tsx'
 import { Route as overviewRoute } from '../routes/workspaces/$workspaceId/index.tsx'
 import { Route as workspaceRoute } from '../routes/workspaces/$workspaceId/route.tsx'
+import { Route as rulesRoute } from '../routes/workspaces/$workspaceId/rules/index.tsx'
 import { expectAccessible } from '../test/expectAccessible.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../test/routeMount.ts'
@@ -74,6 +75,22 @@ test.each([
   },
 )
 
+// A page that is a tab, or under one, keeps its entry lit and its group open.
+test.each([
+  {
+    page: 'the Test inbox',
+    mount: routeMount(capturedMessagesRoute, { workspaceId: '1' }),
+    entry: 'Messages',
+  },
+  { page: 'Rules', mount: routeMount(rulesRoute, { workspaceId: '1' }), entry: 'Rules' },
+])('on $page the entry $entry is lit', async ({ mount, entry }) => {
+  const { screen } = await renderWithRouter(<AppNavbar workspaceId="1" />, mount)
+
+  await expect
+    .element(screen.getByRole('link', { name: entry, exact: true }))
+    .toHaveAttribute('aria-current', 'page')
+})
+
 test('only the section being viewed is current, the overview not on a page under it', async () => {
   const { screen } = await renderWithRouter(
     <AppNavbar workspaceId="1" />,
@@ -86,19 +103,6 @@ test('only the section being viewed is current, the overview not on a page under
   await expect
     .element(screen.getByRole('link', { name: 'Overview', exact: true }))
     .not.toHaveAttribute('aria-current')
-})
-
-test.each([
-  { group: 'people', mount: routeMount(customFieldsRoute, { workspaceId: '1' }), link: 'Contacts' },
-  {
-    group: 'email',
-    mount: routeMount(capturedMessagesRoute, { workspaceId: '1' }),
-    link: 'Templates',
-  },
-])('the $group group is open on one of its pages', async ({ mount, link }) => {
-  const { screen } = await renderWithRouter(<AppNavbar workspaceId="1" />, mount)
-
-  await expect.element(screen.getByRole('link', { name: link, exact: true })).toBeVisible()
 })
 
 // The navigation stays mounted from page to page, as under the workspace layout: a page of a closed

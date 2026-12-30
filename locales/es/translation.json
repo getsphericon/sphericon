@@ -3214,11 +3214,11 @@
     "breadcrumbs": "Ruta de navegación",
     "breadcrumbsHidden": "Mostrar el resto de la ruta",
     "broadcasts": "Campañas",
-    "capturedMessages": "Mensajes capturados",
     "contacts": "Contactos",
+    "content": "Contenido",
     "customFields": "Campos personalizados",
-    "emails": "Correos",
     "messages": "Mensajes",
+    "onsite": "En el sitio",
     "onsiteForms": "Formularios del sitio",
     "overview": "Resumen",
     "people": "Personas",
@@ -3750,6 +3750,10 @@
     "templates": "Una plantilla es la base de los mensajes nuevos, como el diseño de un boletín",
     "topics": "Un tema es un tipo de mensajes del que darse de baja, como «Promociones»",
     "webhooks": "Un webhook envía eventos a tu servidor al momento, como una entrega"
+  },
+  "pageTabs": {
+    "sent": "Enviados",
+    "testInbox": "Buzón de prueba"
   },
   "pageTitles": {
     "automationReport": "Informe de la automatización",

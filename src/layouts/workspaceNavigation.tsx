@@ -1,12 +1,13 @@
 import {
   IconActivity,
+  IconBroadcast,
   IconChartBar,
   IconHash,
   IconLayoutDashboard,
-  IconMail,
   IconMailOff,
   IconMailbox,
   IconPalette,
+  IconPhoto,
   IconSend,
   IconTag,
   IconUsers,
@@ -16,6 +17,8 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Icon } from '../components/Icon.tsx'
+import { useMessagesTabs } from '../components/pageTabSets.ts'
+import type { PageTabSet } from '../components/pageTabSets.ts'
 import { useAnalyticsChannelNames } from '../hooks/useAnalyticsChannelNames.ts'
 import { Route as clicksByLinkRoute } from '../routes/workspaces/$workspaceId/analytics/clicks-by-link.tsx'
 import { Route as eventsRoute } from '../routes/workspaces/$workspaceId/analytics/events.tsx'
@@ -27,12 +30,10 @@ import { Route as summaryRoute } from '../routes/workspaces/$workspaceId/analyti
 import { Route as automationsRoute } from '../routes/workspaces/$workspaceId/automations.tsx'
 import { Route as brandKitRoute } from '../routes/workspaces/$workspaceId/brand-kit.tsx'
 import { Route as broadcastsRoute } from '../routes/workspaces/$workspaceId/broadcasts.tsx'
-import { Route as capturedMessagesRoute } from '../routes/workspaces/$workspaceId/captured-messages/index.tsx'
 import { Route as contactsRoute } from '../routes/workspaces/$workspaceId/contacts.tsx'
 import { Route as customFieldsRoute } from '../routes/workspaces/$workspaceId/custom-fields/index.tsx'
 import { Route as overviewRoute } from '../routes/workspaces/$workspaceId/index.tsx'
 import { Route as liveEventsRoute } from '../routes/workspaces/$workspaceId/live-events.tsx'
-import { Route as messagesRoute } from '../routes/workspaces/$workspaceId/messages/index.tsx'
 import { Route as onsiteFormsRoute } from '../routes/workspaces/$workspaceId/onsite-forms.tsx'
 import { Route as rulesRoute } from '../routes/workspaces/$workspaceId/rules/index.tsx'
 import { Route as segmentsRoute } from '../routes/workspaces/$workspaceId/segments/index.tsx'
@@ -56,10 +57,17 @@ export interface WorkspaceNavGroup {
 // An entry of the Workspace's navigation, in its order: a page of its own or a group of pages.
 export type WorkspaceNavEntry = { page: WorkspaceNavPage } | { group: WorkspaceNavGroup }
 
+// The entry of pages that share one: it opens the first tab.
+function tabbed({ title, tabs }: PageTabSet): WorkspaceNavPage {
+  return { route: tabs[0].route, label: title, tabs }
+}
+
 // useWorkspaceNavigation is the Workspace's pages in the order of its sidebar, which renders them.
+// A Channel adds a tab and no entry (ADR 0423).
 export function useWorkspaceNavigation(): WorkspaceNavEntry[] {
   const { t } = useTranslation()
   const channelNames = useAnalyticsChannelNames()
+  const messages = useMessagesTabs()
   // The analytics period rides along from one report to the next; outside analytics it is the
   // default.
   const search = useMatch({
@@ -95,18 +103,24 @@ export function useWorkspaceNavigation(): WorkspaceNavEntry[] {
     },
   ]
 
-  const emails = [
+  // What reacts to people on its own.
+  const automations = [
+    {
+      route: automationsRoute,
+      label: t(($) => $.nav.automations),
+      icon: <Icon icon={resourceIcons.automation} />,
+    },
+    { route: rulesRoute, label: t(($) => $.nav.rules), icon: <Icon icon={resourceIcons.rule} /> },
+  ]
+
+  // What a message or a form is made of.
+  const content = [
     {
       route: templatesRoute,
       label: t(($) => $.nav.templates),
       icon: <Icon icon={resourceIcons.template} />,
     },
     { route: brandKitRoute, label: t(($) => $.nav.brandKit), icon: <Icon icon={IconPalette} /> },
-    {
-      route: capturedMessagesRoute,
-      label: t(($) => $.nav.capturedMessages),
-      icon: <Icon icon={resourceIcons.capturedMessage} />,
-    },
   ]
 
   // The reports, grouped by what they measure; every link carries the chosen window. A Channel's
@@ -126,6 +140,16 @@ export function useWorkspaceNavigation(): WorkspaceNavEntry[] {
     { route: eventsRoute, label: t(($) => $.analytics.nav.events) },
   ]
 
+  // What went out and what came in.
+  const activity = [
+    { ...tabbed(messages), icon: <Icon icon={IconSend} /> },
+    {
+      route: liveEventsRoute,
+      label: t(($) => $.liveEvents.title),
+      icon: <Icon icon={IconBroadcast} />,
+    },
+  ]
+
   return [
     {
       page: {
@@ -135,8 +159,7 @@ export function useWorkspaceNavigation(): WorkspaceNavEntry[] {
         exact: true,
       },
     },
-    // What a workspace sends and does on its own sits on top, a click away: Broadcasts go out once,
-    // Automations walk a contact through steps, Rules react to a single Event. The groups follow.
+    // Broadcasts go out once and are a click away; the groups and what shows on the site follow.
     {
       page: {
         route: broadcastsRoute,
@@ -145,28 +168,21 @@ export function useWorkspaceNavigation(): WorkspaceNavEntry[] {
       },
     },
     {
-      page: {
-        route: automationsRoute,
+      group: {
         label: t(($) => $.nav.automations),
         icon: <Icon icon={resourceIcons.automation} />,
-      },
-    },
-    {
-      page: {
-        route: rulesRoute,
-        label: t(($) => $.nav.rules),
-        icon: <Icon icon={resourceIcons.rule} />,
+        pages: automations,
       },
     },
     {
       page: {
         route: onsiteFormsRoute,
-        label: t(($) => $.nav.onsiteForms),
+        label: t(($) => $.nav.onsite),
         icon: <Icon icon={resourceIcons.onsiteForm} />,
       },
     },
     { group: { label: t(($) => $.nav.people), icon: <Icon icon={IconUsers} />, pages: people } },
-    { group: { label: t(($) => $.nav.emails), icon: <Icon icon={IconMail} />, pages: emails } },
+    { group: { label: t(($) => $.nav.content), icon: <Icon icon={IconPhoto} />, pages: content } },
     {
       group: {
         label: t(($) => $.nav.analytics),
@@ -175,19 +191,11 @@ export function useWorkspaceNavigation(): WorkspaceNavEntry[] {
         ...(period ? { search: period } : {}),
       },
     },
-    // Every message the Workspace sent, of any kind and Channel, so it sits under no one Channel's group.
     {
-      page: {
-        route: messagesRoute,
-        label: t(($) => $.nav.messages),
-        icon: <Icon icon={IconSend} />,
-      },
-    },
-    {
-      page: {
-        route: liveEventsRoute,
-        label: t(($) => $.liveEvents.title),
+      group: {
+        label: t(($) => $.nav.activity),
         icon: <Icon icon={IconActivity} />,
+        pages: activity,
       },
     },
   ]
