@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connectionimportstream"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connectionsubscribers"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/subscriberstanding"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -101,6 +102,6 @@ func (m *Module) RecordSubscriberIn(ctx context.Context, s *ent.Scoped, id int64
 		return nil //nolint:nilerr // no consent was recorded for what is no address
 	}
 	return m.subscribers.RecordIn(ctx, s, id, connectionsubscribers.Report{
-		Before: in.Before, Sayings: []connectionsubscribers.Saying{{Email: address, Subscribed: true, ContactID: in.ContactID}},
+		Before: in.Before, Sayings: []subscriberstanding.Saying{{Email: address, Subscribed: true, ContactID: in.ContactID}},
 	})
 }

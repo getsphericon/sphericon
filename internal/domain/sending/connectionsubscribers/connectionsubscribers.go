@@ -6,9 +6,7 @@
 package connectionsubscribers
 
 import (
-	"cmp"
 	"context"
-	"maps"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -21,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/subscriberstanding"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
@@ -47,35 +46,6 @@ func New(bus *events.Bus, people *contacts.Module, now func() time.Time) *Module
 	return &Module{bus: bus, contacts: people, now: now}
 }
 
-// Saying is what one record of a service says of an address.
-type Saying struct {
-	// Record is the service's own id of the record, empty for the answer to a form.
-	Record string
-	// Email is empty of a record that names no address any more.
-	Email emailaddress.Address
-	// Subscribed says that the record calls the address subscribed.
-	Subscribed bool
-	// ContactID is the Contact that consent was recorded for, 0 when it was for none.
-	ContactID int64
-	// Refused says that the person left the list, which a record without an answer does not.
-	Refused bool
-	// Click is the click in an email to the address that the record says the person made, nil when it says
-	// nothing of one, which takes none back.
-	Click *Click
-}
-
-// Click is a person's click in an email to their address, as a service recorded it.
-type Click struct {
-	// At is the zero time when the service does not say it.
-	At time.Time
-}
-
-// after reports whether the click is another than the one read before it, at last. One without a time is
-// told from no other. The database keeps last to the microsecond.
-func (c *Click) after(last *time.Time) bool {
-	return last == nil || c.At.Truncate(time.Microsecond).After(*last)
-}
-
 // Covered is the Contact of each address a word for the Connection was about before a write of it.
 type Covered map[emailaddress.Address]int64
 
@@ -97,7 +67,7 @@ func (m *Module) CoveredIn(ctx context.Context, s *ent.Scoped, id int64, emails 
 // Report is what a service said at once, in its order.
 type Report struct {
 	Before  Covered
-	Sayings []Saying
+	Sayings []subscriberstanding.Saying
 }
 
 // RecordIn keeps what the service of the Connection id said of its subscribers, once their Contacts and
@@ -141,14 +111,10 @@ func (m *Module) RecordIn(ctx context.Context, s *ent.Scoped, id int64, report R
 //
 // A click is known as read per Connection and as long as its row stands: after a server's false, another
 // Connection to the same store verifies again, and so does a record that stops and starts naming the person
-// subscribed. A false given before the first read does not outweigh the click.
-func (m *Module) verifyClicked(ctx context.Context, s *ent.Scoped, id int64, sayings []Saying) error {
-	clicks := map[emailaddress.Address]*Click{}
-	for _, say := range sayings {
-		if say.ContactID != 0 && say.Click != nil && (clicks[say.Email] == nil || say.Click.At.After(clicks[say.Email].At)) {
-			clicks[say.Email] = say.Click
-		}
-	}
+// subscribed. A false given before the first read does not outweigh the click. A record that moves to an address
+// another record's row holds loses the click it had read (subscriberstanding.After).
+func (m *Module) verifyClicked(ctx context.Context, s *ent.Scoped, id int64, sayings []subscriberstanding.Saying) error {
+	clicks := subscriberstanding.Clicks(sayings)
 	if len(clicks) == 0 {
 		return nil
 	}
@@ -157,7 +123,9 @@ func (m *Module) verifyClicked(ctx context.Context, s *ent.Scoped, id int64, say
 	if err != nil {
 		return err
 	}
-	rows = lo.Filter(rows, func(row *ent.ConnectionSubscriber, _ int) bool { return clicks[row.Email].after(row.EmailProvenAt) })
+	rows = lo.Filter(rows, func(row *ent.ConnectionSubscriber, _ int) bool {
+		return clicks[row.Email].After(lo.FromPtr(row.EmailProvenAt))
+	})
 	for _, row := range rows {
 		at := clicks[row.Email].At
 		if at.IsZero() {
@@ -170,68 +138,22 @@ func (m *Module) verifyClicked(ctx context.Context, s *ent.Scoped, id int64, say
 	return m.contacts.VerifyClickedIn(ctx, s, addressesOf(rows))
 }
 
-// keep brings the rows of the addresses in line with the sayings, one after the other, and returns the
-// addresses that are subscribed. A record speaks for one address, so what it said of another ends. One that
-// says nothing of the list ends only what it said itself: a service may keep its customers and its list
-// apart. The Workspace lock leaves no other writer.
-//
-// The click read of a record at one address goes with it to the next: a store may keep its time when the
-// address changes, and nobody clicked in the new one. An address the record names before its Contact holds it
-// is kept for that, with the Contact of the one before, whom no word or click reaches there yet (covered).
-func (m *Module) keep(ctx context.Context, s *ent.Scoped, id int64, sayings []Saying) ([]emailaddress.Address, error) {
-	type said struct {
-		record    string
-		contactID int64
-		// clicked is the time of the last click read, zero when none was.
-		clicked time.Time
-	}
-	saidIn := func(row *ent.ConnectionSubscriber) said {
-		return said{record: row.Record, contactID: row.ContactID, clicked: lo.FromPtr(row.EmailProvenAt)}
-	}
+// keep brings the rows of the addresses in line with the sayings (subscriberstanding.After) and returns the
+// addresses that are subscribed. The Workspace lock leaves no other writer.
+func (m *Module) keep(ctx context.Context, s *ent.Scoped, id int64, sayings []subscriberstanding.Saying) ([]emailaddress.Address, error) {
 	// The answers to forms have no record.
-	records := lo.FilterMap(sayings, func(say Saying, _ int) (string, bool) { return say.Record, say.Record != "" })
+	records := lo.FilterMap(sayings, func(say subscriberstanding.Saying, _ int) (string, bool) { return say.Record, say.Record != "" })
 	rows, err := s.ConnectionSubscriber().Query().Where(connectionsubscriber.ConnectionID(id), connectionsubscriber.Or(
-		connectionsubscriber.EmailIn(lo.Map(sayings, func(say Saying, _ int) emailaddress.Address { return say.Email })...),
+		connectionsubscriber.EmailIn(lo.Map(sayings, func(say subscriberstanding.Saying, _ int) emailaddress.Address { return say.Email })...),
 		connectionsubscriber.RecordIn(records...),
 	)).All(ctx)
 	if err != nil {
 		return nil, err
 	}
-	now := lo.SliceToMap(rows, func(row *ent.ConnectionSubscriber) (emailaddress.Address, said) {
-		return row.Email, saidIn(row)
+	stood := lo.SliceToMap(rows, func(row *ent.ConnectionSubscriber) (emailaddress.Address, subscriberstanding.Standing) {
+		return row.Email, subscriberstanding.Standing{Record: row.Record, ContactID: row.ContactID, ClickRead: lo.FromPtr(row.EmailProvenAt)}
 	})
-	for _, say := range sayings {
-		if say.Record != "" {
-			maps.DeleteFunc(now, func(email emailaddress.Address, standing said) bool {
-				return standing.record == say.Record && email != say.Email
-			})
-		}
-		standing, stands := now[say.Email]
-		// elsewhere is what the record said of another address whose click was read, the newest one.
-		var elsewhere said
-		for _, row := range rows {
-			if say.Record != "" && row.Record == say.Record && row.Email != say.Email && saidIn(row).clicked.After(elsewhere.clicked) {
-				elsewhere = saidIn(row)
-			}
-		}
-		switch {
-		case say.ContactID != 0:
-			// An answer to a form leaves the record that speaks for the address.
-			next := said{record: cmp.Or(say.Record, standing.record), contactID: say.ContactID, clicked: standing.clicked}
-			if next.contactID != standing.contactID && next.record != standing.record {
-				// The click read was another person's.
-				next.clicked = time.Time{}
-			}
-			if elsewhere.clicked.After(next.clicked) {
-				next.clicked = elsewhere.clicked
-			}
-			now[say.Email] = next
-		case say.Subscribed && !stands && !elsewhere.clicked.IsZero():
-			now[say.Email] = elsewhere
-		case stands && !say.Subscribed && (say.Refused || standing.record == say.Record):
-			delete(now, say.Email)
-		}
-	}
+	now := subscriberstanding.After(stood, sayings)
 	subscribed := lo.Keys(now)
 	var gone []int64
 	for _, row := range rows {
@@ -240,12 +162,12 @@ func (m *Module) keep(ctx context.Context, s *ent.Scoped, id int64, sayings []Sa
 		switch {
 		case !stands:
 			gone = append(gone, row.ID)
-		case next != saidIn(row):
-			update := s.ConnectionSubscriber().UpdateOneID(row.ID).SetRecord(next.record).SetContactID(next.contactID)
-			if next.clicked.IsZero() {
+		case next != stood[row.Email]:
+			update := s.ConnectionSubscriber().UpdateOneID(row.ID).SetRecord(next.Record).SetContactID(next.ContactID)
+			if next.ClickRead.IsZero() {
 				update.ClearEmailProvenAt()
 			} else {
-				update.SetEmailProvenAt(next.clicked)
+				update.SetEmailProvenAt(next.ClickRead)
 			}
 			if err := update.Exec(ctx); err != nil {
 				return nil, err
@@ -257,9 +179,9 @@ func (m *Module) keep(ctx context.Context, s *ent.Scoped, id int64, sayings []Sa
 			return nil, err
 		}
 	}
-	return subscribed, s.ConnectionSubscriber().CreateBulk(lo.MapToSlice(now, func(email emailaddress.Address, added said) *ent.ConnectionSubscriberScopedCreate {
-		return s.ConnectionSubscriber().Create().SetConnectionID(id).SetEmail(email).SetRecord(added.record).SetContactID(added.contactID).
-			SetNillableEmailProvenAt(lo.EmptyableToPtr(added.clicked))
+	return subscribed, s.ConnectionSubscriber().CreateBulk(lo.MapToSlice(now, func(email emailaddress.Address, added subscriberstanding.Standing) *ent.ConnectionSubscriberScopedCreate {
+		return s.ConnectionSubscriber().Create().SetConnectionID(id).SetEmail(email).SetRecord(added.Record).SetContactID(added.ContactID).
+			SetNillableEmailProvenAt(lo.EmptyableToPtr(added.ClickRead))
 	})...).Exec(ctx)
 }
 

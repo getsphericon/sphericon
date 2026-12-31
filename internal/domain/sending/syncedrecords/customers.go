@@ -22,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connectionsubscribers"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/subscriberstanding"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/batch"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -174,8 +175,8 @@ func (m *Module) prepareCustomers(ctx context.Context, source Source, page *v1.R
 
 // sayingOf is what the customer's record says of whether their address is subscribed. One it calls subscribed
 // and the Contact does not hold has no Contact: no consent was recorded for it.
-func sayingOf(customer *v1.Customer, item batch.Item[contacts.Result]) connectionsubscribers.Saying {
-	saying := connectionsubscribers.Saying{Record: customer.GetExternalId()}
+func sayingOf(customer *v1.Customer, item batch.Item[contacts.Result]) subscriberstanding.Saying {
+	saying := subscriberstanding.Saying{Record: customer.GetExternalId()}
 	address, err := emailaddress.Parse(customer.GetEmail())
 	if err != nil {
 		return saying
@@ -187,7 +188,7 @@ func sayingOf(customer *v1.Customer, item batch.Item[contacts.Result]) connectio
 	if saying.Subscribed && item.Err == nil && lo.FromPtr(item.Value.Contact.Email) == address {
 		saying.ContactID = item.Value.Contact.ID
 		if customer.GetEmailProven() {
-			saying.Click = &connectionsubscribers.Click{At: recordedAt(customer.GetEmailSubscription())}
+			saying.Click = &subscriberstanding.Click{At: recordedAt(customer.GetEmailSubscription())}
 		}
 	}
 	return saying
