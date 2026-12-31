@@ -87,7 +87,7 @@ func genericSender(provider string, id externalapi.EntityID, from string, extra 
 
 func smtpInput(id externalapi.EntityID) externalapi.CreateIntegrationConfigInput {
 	return externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewGenericConfigInputCreateIntegrationConfigInputSum(
-		genericSender("smtp", id, "sender@acme.test"),
+		genericSender("smtp", id, "sender@mail.acme.com"),
 	)}
 }
 
@@ -133,7 +133,7 @@ func TestExternalIntegrationsCreateNeverReturnsSecrets(t *testing.T) {
 	smtp, ok := created.Config.OneOf.GetGenericConfig()
 	require.True(t, ok)
 	assert.NotEmpty(t, smtp.ConnectionID)
-	assert.Equal(t, "sender@acme.test", smtp.Address)
+	assert.Equal(t, "sender@mail.acme.com", smtp.Address)
 
 	row, err := env.DB.Scoped(fixtures.AcmeID).Integration().Get(ctx, testhelper.Key(created.ID))
 	require.NoError(t, err)
@@ -158,7 +158,7 @@ func TestExternalIntegrationsCreateValidates(t *testing.T) {
 
 	unnamed, err := c.IntegrationsCreate(ctx, &externalapi.CreateIntegrationInput{Name: "  ", Config: smtpInput(smtpAccount(t, c, "smtp"))}, externalapi.IntegrationsCreateParams{})
 	require.NoError(t, err)
-	assert.Equal(t, "sender@acme.test", unnamed.Response.Name, "a blank name takes the address")
+	assert.Equal(t, "sender@mail.acme.com", unnamed.Response.Name, "a blank name takes the address")
 
 	_, err = c.IntegrationsCreate(ctx, &externalapi.CreateIntegrationInput{Name: "no host", Config: smtpInput(entityIDString(999999))}, externalapi.IntegrationsCreateParams{})
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound, "a missing Connection cannot send")

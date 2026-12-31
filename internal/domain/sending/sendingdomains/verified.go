@@ -32,7 +32,7 @@ func NewVerification() *Verification { return &Verification{} }
 
 // HasFrom reports whether the From address belongs to a verified Sending domain in the Workspace.
 func (*Verification) HasFrom(ctx context.Context, s *ent.Scoped, from emailaddress.Address) (bool, error) {
-	return domaincheck.HasFrom(ctx, s, from)
+	return domaincheck.New().HasFrom(ctx, s, from)
 }
 
 // SendSettings is what the Sending domain of a From address gives a message.

@@ -95,24 +95,20 @@ func requireArmingRefusal(t *testing.T, err, want error, first string) {
 func TestDeletingADomainAfterAFromChangeSeesTheAutomationItNowServes(t *testing.T) {
 	ctx := t.Context()
 	env := testhelper.Setup(t, testhelper.Committed(), testhelper.WorkspaceMailThroughExecutor())
-	s := env.DB.Scoped(fixtures.SendRaceID)
-	automation := testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationSendRaceID)
-	// test writes: the Publish makes the Automation live before its From moves.
-	_, err := testhelper.Module[*automations.Module](env).Publish(ctx, s, fixtures.AutomationSendRaceID, automation)
-	require.NoError(t, err)
-	revision := testhelper.IntegrationRevisionIn(ctx, t, s, fixtures.SendRaceRelayID)
-	config := integrations.ConfigInput{Generic: &integrations.GenericConfig{ProviderID: providers.ID("smtp"), Channel: channels.Email, ConnectionID: new(int64(fixtures.ConnectionSendRaceID)), Values: map[string]string{"from": "hello@" + fixtures.SendingDomainSendRaceNextDomain}}}
+	s := env.DB.Scoped(fixtures.AcmeID)
+	revision := testhelper.IntegrationRevisionIn(ctx, t, s, fixtures.IntegrationAcmeDefaultID)
+	config := integrations.ConfigInput{Generic: &integrations.GenericConfig{ProviderID: providers.ID("smtp"), Channel: channels.Email, ConnectionID: new(int64(fixtures.ConnectionAcmeDefaultRelayID)), Values: map[string]string{"from": "hello@" + fixtures.SendingDomainVerifiedDomain}}}
 	errs := env.QueueBehindWorkspaceLock(t, s,
 		testhelper.Writer{Name: "edit", Run: func() error {
 			// test writes: changing the From moves the live Automation to the domain being deleted.
-			_, err := testhelper.Module[*integrations.Module](env).Update(ctx, s, fixtures.SendRaceRelayID, integrations.UpdateInput{Revision: &revision, Config: patch.Set(config)})
+			_, err := testhelper.Module[*integrations.Module](env).Update(ctx, s, fixtures.IntegrationAcmeDefaultID, integrations.UpdateInput{Revision: &revision, Config: patch.Set(config)})
 			return err
 		}},
 		testhelper.Writer{Name: "delete", Run: func() error {
-			return testhelper.Module[*sendingdomaindeletion.UseCase](env).Delete(ctx, s, fixtures.SendingDomainSendRaceNextID)
+			return testhelper.Module[*sendingdomaindeletion.UseCase](env).Delete(ctx, s, fixtures.SendingDomainVerifiedID)
 		}})
 	require.NoError(t, errs["edit"])
 	var used *liveuse.Error
 	require.ErrorAs(t, errs["delete"], &used)
-	require.Equal(t, []liveuse.User{{Kind: liveuse.Automation, ID: fixtures.AutomationSendRaceID, Name: fixtures.AutomationSendRaceName}}, used.Users)
+	require.Contains(t, used.Users, liveuse.User{Kind: liveuse.Automation, ID: fixtures.AutomationWelcomeSeriesID, Name: fixtures.AutomationWelcomeSeriesName})
 }

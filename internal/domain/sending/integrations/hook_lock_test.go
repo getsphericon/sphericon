@@ -212,7 +212,7 @@ func TestASaveIsRefusedWhenTheSenderChangedWhileItsHookWasAsked(t *testing.T) {
 		h := newAccountHookEnv(t)
 		row := h.saved(t, "key", "news@example.com", false)
 		var meanwhile error
-		h.hooks.OnNextConfigure(func() { meanwhile = h.edit(t, row.ID, "offers@example.com") })
+		h.hooks.OnNextConfigure(func() { meanwhile = h.edit(t, row.ID, "offers@mail.acme.com") })
 
 		// test writes: enabling the sender while another edit of it lands is the operation under test
 		err := h.enable(t, row.ID)
@@ -244,7 +244,7 @@ func TestASaveIsRefusedWhenTheSenderChangedWhileItsHookWasAsked(t *testing.T) {
 		h := newAccountHookEnv(t)
 		row := h.saved(t, "key", "news@example.com", true)
 		var meanwhile error
-		h.hooks.OnNextConfigure(func() { meanwhile = h.edit(t, row.ID, "offers@example.com") })
+		h.hooks.OnNextConfigure(func() { meanwhile = h.edit(t, row.ID, "offers@mail.acme.com") })
 
 		// test writes: a rotation while an edit lands is the operation under test
 		_, err := h.module.RotateKey(t.Context(), h.acme, row.ID)

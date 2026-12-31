@@ -12,14 +12,14 @@ import (
 // ArmingChecks checks a write under the same lock as a removal (ADR 0140).
 func (m *Module) ArmingChecks(ctx context.Context, l *ent.WorkspaceLocked, in ArmingChecksInput) []func() error {
 	return m.checks(ctx, l.Scope(), in, func(from emailaddress.Address, name string) error {
-		return domaincheck.RequireFrom(ctx, l, from, name)
+		return domaincheck.New().RequireFrom(ctx, l, from, name)
 	})
 }
 
 // ReviewChecks previews the same refusals without taking a write lock.
 func (m *Module) ReviewChecks(ctx context.Context, s *ent.Scoped, in ArmingChecksInput) []func() error {
 	return m.checks(ctx, s, in, func(from emailaddress.Address, name string) error {
-		return domaincheck.ReviewFrom(ctx, s, from, name)
+		return domaincheck.New().ReviewFrom(ctx, s, from, name)
 	})
 }
 

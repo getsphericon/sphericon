@@ -72,13 +72,13 @@ func TestSiteGenericSenderOfAMadeUpProvider(t *testing.T) {
 
 	updated, err := c.SiteIntegrationsSaveCredentials(ctx, &siteapi.SiteSaveIntegrationCredentialsInput{
 		Config: siteapi.SiteIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteIntegrationConfigInputSum(
-			genericSender(connection, siteapi.IntegrationChannelEmail, siteapi.SiteSenderValues{"from": "news@example.com"}),
+			genericSender(connection, siteapi.IntegrationChannelEmail, siteapi.SiteSenderValues{"from": "news@mail.acme.com"}),
 		)},
 	}, siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceID: workspace, IntegrationID: created.ID})
 	require.NoError(t, err)
 	updatedConfig, ok := updated.Config.OneOf.GetSiteGenericConfig()
 	require.True(t, ok)
-	assert.Equal(t, "news@example.com", updatedConfig.Address)
+	assert.Equal(t, "news@mail.acme.com", updatedConfig.Address)
 
 	t.Run("the identity of another Channel's schema is its own field", func(t *testing.T) {
 		telegram, err := create(siteapi.IntegrationChannelTelegram, siteapi.SiteSenderValues{"chat": "@acme"})

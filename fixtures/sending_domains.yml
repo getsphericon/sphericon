@@ -1589,14 +1589,3 @@
   workspace_id: 977700
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-# SendRace's new From moves a live Automation onto this domain.
-- id: 1040004 # fixture: SendingDomainSendRaceNext
-  domain: next.sendrace.test
-  dkim_selector: 'sphericon'
-  dkim_private_key_encrypted: *sealedDKIMKey
-  dkim_public_key: *publicDKIMKey
-  last_checked_at: '{{daysAgo 1}}'
-  verified_at: '{{daysAgo 20}}'
-  workspace_id: 1040002
-  created_at: '{{daysAgo 20}}'
-  updated_at: '{{daysAgo 1}}'

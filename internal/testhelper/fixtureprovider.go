@@ -27,7 +27,7 @@ const FixtureWarningAPIKey = "key-with-warning"
 
 // FixtureUncheckedFrom is the From address of an email sender of the made-up sending Provider that its
 // account does not know: the check warns of the property `from`.
-const FixtureUncheckedFrom = "ghost@example.com"
+const FixtureUncheckedFrom = "ghost@mail.initech.test"
 
 type fixtureSendingProvider struct{}
 

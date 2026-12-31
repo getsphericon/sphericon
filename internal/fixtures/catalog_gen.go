@@ -5447,6 +5447,10 @@ const (
 	ConnectionAcmeCallbackPlainID = 985101
 	// ConnectionAcmeCallbackPlainName is from fixtures/connections.
 	ConnectionAcmeCallbackPlainName = "Acme callback-less SMS account"
+	// ConnectionAcmeDefaultRelayID is from fixtures/connections.
+	ConnectionAcmeDefaultRelayID = 31000000
+	// ConnectionAcmeDefaultRelayName is from fixtures/connections.
+	ConnectionAcmeDefaultRelayName = "smtp fixture account"
 	// ConnectionAcmeDeletedID is from fixtures/connections.
 	ConnectionAcmeDeletedID = 985008
 	// ConnectionAcmeDeletedName is from fixtures/connections.
@@ -17293,10 +17297,6 @@ const (
 	SendingDomainSendRaceDomain = "codebasics.dev"
 	// SendingDomainSendRaceID is from fixtures/sending_domains.
 	SendingDomainSendRaceID = 1040003
-	// SendingDomainSendRaceNextDomain is from fixtures/sending_domains.
-	SendingDomainSendRaceNextDomain = "next.sendrace.test"
-	// SendingDomainSendRaceNextID is from fixtures/sending_domains.
-	SendingDomainSendRaceNextID = 1040004
 	// SendingDomainSmugglerDomain is from fixtures/sending_domains.
 	SendingDomainSmugglerDomain = "mail.smuggler.test"
 	// SendingDomainSmugglerID is from fixtures/sending_domains.
