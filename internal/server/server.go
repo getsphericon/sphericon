@@ -204,7 +204,7 @@ func NewPublicRoutes(cfg *config.Config, db *sql.DB, site *apisite.Deps, collect
 
 	// Catch-all: the SPA, an Edition's or the embedded one (release builds with -tags embed_spa). Most
 	// specific pattern wins, so this never shadows the API prefixes above.
-	mux.Handle("/", spaHandler(surfaces.Frontend, spa.Settings{Locale: cfg.Locale, RequireEmailVerification: cfg.RequireEmailVerification, SentryDSN: cfg.SentryDSN}))
+	mux.Handle("/", spaHandler(surfaces.Frontend, spa.Settings{Locale: cfg.Locale, RequireEmailVerification: cfg.RequireEmailVerification}))
 
 	return &PublicRoutes{mux: mux, files: NewUploads(siteSrv, surfaces.External.routes, cfg.BodyLimits),
 		unrouted: intakerecord.NewUnrouted(colSrv, surfaces.External.routes), now: site.Clock, links: surfaces.Links}, nil

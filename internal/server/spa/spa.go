@@ -8,7 +8,6 @@ import (
 	"path"
 	"strconv"
 	"strings"
-	"text/template"
 )
 
 // localeSentinel is the placeholder baked into index.html (see repo-root
@@ -23,15 +22,10 @@ const localeSentinel = "{{APP_LOCALE}}"
 // Sign-up collects a password (window.__REQUIRE_EMAIL_VERIFICATION__).
 const verificationSentinel = "{{REQUIRE_EMAIL_VERIFICATION}}"
 
-// sentryDSNSentinel is the placeholder for the browser error reporter's DSN: empty when
-// SPHERICON_SENTRY_DSN is unset, which keeps the reporter off (window.__SENTRY_DSN__).
-const sentryDSNSentinel = "{{SENTRY_DSN}}"
-
 // Settings is what the app shell carries from the Instance's configuration to the SPA at boot.
 type Settings struct {
 	Locale                   string
 	RequireEmailVerification bool
-	SentryDSN                string
 }
 
 // Handler serves the built frontend from sub. Real files (the hashed /assets/* bundles) are
@@ -66,9 +60,8 @@ func Handler(sub fs.FS, settings Settings) http.Handler {
 	})
 }
 
-// buildIndexShell reads index.html and substitutes the instance locale, the email
-// verification gate and the browser reporter's DSN for their sentinels. Returns nil if
-// index.html cannot be read.
+// buildIndexShell reads index.html and substitutes the instance locale and the email
+// verification gate for their sentinels. Returns nil if index.html cannot be read.
 func buildIndexShell(sub fs.FS, settings Settings) []byte {
 	b, err := fs.ReadFile(sub, "index.html")
 	if err != nil {
@@ -77,8 +70,5 @@ func buildIndexShell(sub fs.FS, settings Settings) []byte {
 	return []byte(strings.NewReplacer(
 		localeSentinel, settings.Locale,
 		verificationSentinel, strconv.FormatBool(settings.RequireEmailVerification),
-		// Escaped for the inside of a single-quoted JavaScript string in an inline <script>, so an
-		// operator's value can end neither the string nor the script element.
-		sentryDSNSentinel, template.JSEscapeString(settings.SentryDSN),
 	).Replace(string(b)))
 }

@@ -36,7 +36,6 @@
     "@rjsf/mantine": "7.0.0-beta.5",
     "@rjsf/utils": "7.0.0-beta.5",
     "@rjsf/validator-ajv8": "7.0.0-beta.5",
-    "@sentry/react": "^11.30.0",
     "@simplewebauthn/browser": "^14.2.0",
     "@sphericon/analytics": "workspace:*",
     "@sphericon/email-editor": "workspace:*",

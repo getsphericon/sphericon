@@ -320,8 +320,6 @@ When upgrading a deployment that sets `DO_NOT_TRACK`, rename it to `SPHERICON_DO
 Release check and the Telemetry report, and decides the email verification gate, the
 Sign-up survey and whether sign-up starts open or closed, which a Staff member's switch in
 the Staff console overrides (ADR 0237). Any other value stops the start.
- - `SPHERICON_SENTRY_DSN` - The Sentry-compatible DSN the browser app reports its errors to, handed to the page when it is
-served. Empty leaves the browser reporting off.
  - The Sign-in providers' OAuth clients (ADR 0048).
    - Google enables "Continue with Google". Register
 `<SPHERICON_APP_URL>/ui/sign-in-providers/google/callback` as the redirect URI of the Instance's

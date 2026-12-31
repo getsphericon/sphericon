@@ -17,9 +17,6 @@
       // on, as in the saas Mode, a Sign-up waits for the link mailed to the address; with it off the
       // account is usable at once (src/instance.ts).
       window.__REQUIRE_EMAIL_VERIFICATION__ = '{{REQUIRE_EMAIL_VERIFICATION}}' !== 'false'
-      // DSN of the browser error reporter, empty (reporting off) unless the Instance sets
-      // SPHERICON_SENTRY_DSN; substituted the same way (see src/sentry.ts).
-      window.__SENTRY_DSN__ = '{{SENTRY_DSN}}'
       // A module of the app that fails to load (a dev server that answers 502 while it restarts, a
       // chunk a deploy replaced) leaves the whole module graph unrun: React never mounts and the
       // page stays blank, with no error the app itself could show. The browser fires `error` on
