@@ -24244,7 +24244,11 @@ func (s *ContactBatchStatus) UnmarshalText(data []byte) error {
 // that had a confirmation and the new number has none, so consent to texts did not move with it and
 // texts to the contact stop until the new number is confirmed; the item is written, and the old number
 // keeps its confirmation. To avoid it, send `smsConsent` or `whatsappConsent` with the new number, or
-// ask the person to confirm it. A changed `email` raises no such warning.
+// ask the person to confirm it. A changed `email` raises no such warning. `email_not_verified`: the
+// item gave the contact an email address it did not have, and nobody has said that it is the person's;
+// `emailConsent` does not say so. Marketing email skips the address while the Workspace's
+// `requireVerifiedAddress` is on. Once your site has verified it, send `emailVerified: true` with the
+// `email`.
 // Ref: #/components/schemas/ContactBatchWarning
 type ContactBatchWarning string
 
@@ -24255,6 +24259,7 @@ const (
 	ContactBatchWarningConsentTimeInFuture    ContactBatchWarning = "consent_time_in_future"
 	ContactBatchWarningKeysNameTwoContacts    ContactBatchWarning = "keys_name_two_contacts"
 	ContactBatchWarningPhoneConsentNotCarried ContactBatchWarning = "phone_consent_not_carried"
+	ContactBatchWarningEmailNotVerified       ContactBatchWarning = "email_not_verified"
 )
 
 // AllValues returns all ContactBatchWarning values.
@@ -24266,6 +24271,7 @@ func (ContactBatchWarning) AllValues() []ContactBatchWarning {
 		ContactBatchWarningConsentTimeInFuture,
 		ContactBatchWarningKeysNameTwoContacts,
 		ContactBatchWarningPhoneConsentNotCarried,
+		ContactBatchWarningEmailNotVerified,
 	}
 }
 
@@ -24283,6 +24289,8 @@ func (s ContactBatchWarning) MarshalText() ([]byte, error) {
 	case ContactBatchWarningKeysNameTwoContacts:
 		return []byte(s), nil
 	case ContactBatchWarningPhoneConsentNotCarried:
+		return []byte(s), nil
+	case ContactBatchWarningEmailNotVerified:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -24309,6 +24317,9 @@ func (s *ContactBatchWarning) UnmarshalText(data []byte) error {
 		return nil
 	case ContactBatchWarningPhoneConsentNotCarried:
 		*s = ContactBatchWarningPhoneConsentNotCarried
+		return nil
+	case ContactBatchWarningEmailNotVerified:
+		*s = ContactBatchWarningEmailNotVerified
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -24371,6 +24382,53 @@ func (s *ContactConsent) SetBroadcasts(val []ConsentBroadcast) {
 // SetTopics sets the value of Topics.
 func (s *ContactConsent) SetTopics(val []ConsentTopic) {
 	s.Topics = val
+}
+
+// What of a new contact is worth a look; the contact is created all the same. `email_not_verified`:
+// nobody has said that its email address is the person's. Marketing email skips the address while the
+// Workspace's `requireVerifiedAddress` is on. Once your site has verified it, send
+// `emailVerified: true` with the `email`. `email_typo`: the address's domain looks like a typo of a
+// big mailbox domain; it is never corrected, and `suggestedEmail` holds the likely address.
+// Ref: #/components/schemas/ContactCreateWarning
+type ContactCreateWarning string
+
+const (
+	ContactCreateWarningEmailNotVerified ContactCreateWarning = "email_not_verified"
+	ContactCreateWarningEmailTypo        ContactCreateWarning = "email_typo"
+)
+
+// AllValues returns all ContactCreateWarning values.
+func (ContactCreateWarning) AllValues() []ContactCreateWarning {
+	return []ContactCreateWarning{
+		ContactCreateWarningEmailNotVerified,
+		ContactCreateWarningEmailTypo,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ContactCreateWarning) MarshalText() ([]byte, error) {
+	switch s {
+	case ContactCreateWarningEmailNotVerified:
+		return []byte(s), nil
+	case ContactCreateWarningEmailTypo:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ContactCreateWarning) UnmarshalText(data []byte) error {
+	switch ContactCreateWarning(data) {
+	case ContactCreateWarningEmailNotVerified:
+		*s = ContactCreateWarningEmailNotVerified
+		return nil
+	case ContactCreateWarningEmailTypo:
+		*s = ContactCreateWarningEmailTypo
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // How the contact first came to exist.
@@ -26264,18 +26322,12 @@ func (s *ContactResource) SetUpdatedAt(val Timestamp) {
 // ContactResourceHeaders wraps ContactResource with response headers.
 type ContactResourceHeaders struct {
 	ETag     string
-	Location string
 	Response ContactResource
 }
 
 // GetETag returns the value of ETag.
 func (s *ContactResourceHeaders) GetETag() string {
 	return s.ETag
-}
-
-// GetLocation returns the value of Location.
-func (s *ContactResourceHeaders) GetLocation() string {
-	return s.Location
 }
 
 // GetResponse returns the value of Response.
@@ -26286,11 +26338,6 @@ func (s *ContactResourceHeaders) GetResponse() ContactResource {
 // SetETag sets the value of ETag.
 func (s *ContactResourceHeaders) SetETag(val string) {
 	s.ETag = val
-}
-
-// SetLocation sets the value of Location.
-func (s *ContactResourceHeaders) SetLocation(val string) {
-	s.Location = val
 }
 
 // SetResponse sets the value of Response.
@@ -26581,32 +26628,6 @@ func (s *ContactTagPage) SetTotalPages(val int32) {
 
 // ContactsDeleteNoContent is response for ContactsDelete operation.
 type ContactsDeleteNoContent struct{}
-
-// ContactsGetOKHeaders wraps ContactResource with response headers.
-type ContactsGetOKHeaders struct {
-	ETag     string
-	Response ContactResource
-}
-
-// GetETag returns the value of ETag.
-func (s *ContactsGetOKHeaders) GetETag() string {
-	return s.ETag
-}
-
-// GetResponse returns the value of Response.
-func (s *ContactsGetOKHeaders) GetResponse() ContactResource {
-	return s.Response
-}
-
-// SetETag sets the value of ETag.
-func (s *ContactsGetOKHeaders) SetETag(val string) {
-	s.ETag = val
-}
-
-// SetResponse sets the value of Response.
-func (s *ContactsGetOKHeaders) SetResponse(val ContactResource) {
-	s.Response = val
-}
 
 // One figure of a Control group period, for the Control group and for the rest of the Contacts: the
 // difference is the rest's minus the Control group's, which is what the marketing adds, with its 95%
@@ -28990,6 +29011,306 @@ func (s *CreateWorkspaceResultInput) SetName(val Name) {
 // SetMatcher sets the value of Matcher.
 func (s *CreateWorkspaceResultInput) SetMatcher(val ResultMatcherInput) {
 	s.Matcher = val
+}
+
+// A created contact, with what of it is worth a look.
+// Ref: #/components/schemas/CreatedContact
+type CreatedContact struct {
+	// Unique identifier.
+	ID EntityID `json:"id"`
+	// The customer's own user id — an alias key. May be null.
+	SubjectID NilString `json:"subjectId"`
+	// Email address — an alias key. May be null for anonymous contacts.
+	Email NilEmailAddress `json:"email"`
+	// Whether the email address is known to be the person's. It says nothing about consent.
+	EmailVerified bool `json:"emailVerified"`
+	// Phone number in E.164 (`+14155550100`) — an alias key. May be null.
+	Phone NilString `json:"phone"`
+	// First name.
+	FirstName NilContactName `json:"firstName"`
+	// Last name.
+	LastName NilContactName `json:"lastName"`
+	// IANA time zone identifier.
+	TimeZone NilTimeZoneName `json:"timeZone"`
+	// ISO 3166-1 alpha-2 country code.
+	Country NilCountryCode `json:"country"`
+	// BCP 47 language tag of the language the contact reads in.
+	Locale NilLocaleTag `json:"locale"`
+	// Date of birth.
+	Birthday NilDate `json:"birthday"`
+	// City.
+	City NilContactCity `json:"city"`
+	// Https URL of the contact's photo.
+	Avatar NilImageURL `json:"avatar"`
+	// Typed custom field values keyed by the field's machine key.
+	CustomFields NilJSONObject `json:"customFields"`
+	// What brought the contact first: its earliest visit seen or ad lead, a direct visit included. Null
+	// when unknown: no visit or lead was seen, as of an imported contact or one that refused tracking,
+	// which is not `direct`.
+	FirstSource NilContactSource `json:"firstSource"`
+	// What brought the contact last: its latest visit or ad lead that was not direct, and a direct one
+	// only when there is no other. Null when unknown. A change of the sources alone does not move
+	// `updatedAt` or `revision`.
+	LastSource NilContactSource `json:"lastSource"`
+	// The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an
+	// update names it in `If-Match`. Every write of the contact moves it: an update, an Identify or import
+	// that changes it, a tag applied or removed.
+	Revision Revision `json:"revision"`
+	// Creation timestamp.
+	CreatedAt Timestamp `json:"createdAt"`
+	// Last update timestamp.
+	UpdatedAt Timestamp `json:"updatedAt"`
+	// The warnings that hold for the contact's email address; empty when none does.
+	Warnings []ContactCreateWarning `json:"warnings"`
+	// The address the contact likely meant, set with the `email_typo` warning; null otherwise.
+	SuggestedEmail NilEmailAddress `json:"suggestedEmail"`
+}
+
+// GetID returns the value of ID.
+func (s *CreatedContact) GetID() EntityID {
+	return s.ID
+}
+
+// GetSubjectID returns the value of SubjectID.
+func (s *CreatedContact) GetSubjectID() NilString {
+	return s.SubjectID
+}
+
+// GetEmail returns the value of Email.
+func (s *CreatedContact) GetEmail() NilEmailAddress {
+	return s.Email
+}
+
+// GetEmailVerified returns the value of EmailVerified.
+func (s *CreatedContact) GetEmailVerified() bool {
+	return s.EmailVerified
+}
+
+// GetPhone returns the value of Phone.
+func (s *CreatedContact) GetPhone() NilString {
+	return s.Phone
+}
+
+// GetFirstName returns the value of FirstName.
+func (s *CreatedContact) GetFirstName() NilContactName {
+	return s.FirstName
+}
+
+// GetLastName returns the value of LastName.
+func (s *CreatedContact) GetLastName() NilContactName {
+	return s.LastName
+}
+
+// GetTimeZone returns the value of TimeZone.
+func (s *CreatedContact) GetTimeZone() NilTimeZoneName {
+	return s.TimeZone
+}
+
+// GetCountry returns the value of Country.
+func (s *CreatedContact) GetCountry() NilCountryCode {
+	return s.Country
+}
+
+// GetLocale returns the value of Locale.
+func (s *CreatedContact) GetLocale() NilLocaleTag {
+	return s.Locale
+}
+
+// GetBirthday returns the value of Birthday.
+func (s *CreatedContact) GetBirthday() NilDate {
+	return s.Birthday
+}
+
+// GetCity returns the value of City.
+func (s *CreatedContact) GetCity() NilContactCity {
+	return s.City
+}
+
+// GetAvatar returns the value of Avatar.
+func (s *CreatedContact) GetAvatar() NilImageURL {
+	return s.Avatar
+}
+
+// GetCustomFields returns the value of CustomFields.
+func (s *CreatedContact) GetCustomFields() NilJSONObject {
+	return s.CustomFields
+}
+
+// GetFirstSource returns the value of FirstSource.
+func (s *CreatedContact) GetFirstSource() NilContactSource {
+	return s.FirstSource
+}
+
+// GetLastSource returns the value of LastSource.
+func (s *CreatedContact) GetLastSource() NilContactSource {
+	return s.LastSource
+}
+
+// GetRevision returns the value of Revision.
+func (s *CreatedContact) GetRevision() Revision {
+	return s.Revision
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *CreatedContact) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// GetUpdatedAt returns the value of UpdatedAt.
+func (s *CreatedContact) GetUpdatedAt() Timestamp {
+	return s.UpdatedAt
+}
+
+// GetWarnings returns the value of Warnings.
+func (s *CreatedContact) GetWarnings() []ContactCreateWarning {
+	return s.Warnings
+}
+
+// GetSuggestedEmail returns the value of SuggestedEmail.
+func (s *CreatedContact) GetSuggestedEmail() NilEmailAddress {
+	return s.SuggestedEmail
+}
+
+// SetID sets the value of ID.
+func (s *CreatedContact) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetSubjectID sets the value of SubjectID.
+func (s *CreatedContact) SetSubjectID(val NilString) {
+	s.SubjectID = val
+}
+
+// SetEmail sets the value of Email.
+func (s *CreatedContact) SetEmail(val NilEmailAddress) {
+	s.Email = val
+}
+
+// SetEmailVerified sets the value of EmailVerified.
+func (s *CreatedContact) SetEmailVerified(val bool) {
+	s.EmailVerified = val
+}
+
+// SetPhone sets the value of Phone.
+func (s *CreatedContact) SetPhone(val NilString) {
+	s.Phone = val
+}
+
+// SetFirstName sets the value of FirstName.
+func (s *CreatedContact) SetFirstName(val NilContactName) {
+	s.FirstName = val
+}
+
+// SetLastName sets the value of LastName.
+func (s *CreatedContact) SetLastName(val NilContactName) {
+	s.LastName = val
+}
+
+// SetTimeZone sets the value of TimeZone.
+func (s *CreatedContact) SetTimeZone(val NilTimeZoneName) {
+	s.TimeZone = val
+}
+
+// SetCountry sets the value of Country.
+func (s *CreatedContact) SetCountry(val NilCountryCode) {
+	s.Country = val
+}
+
+// SetLocale sets the value of Locale.
+func (s *CreatedContact) SetLocale(val NilLocaleTag) {
+	s.Locale = val
+}
+
+// SetBirthday sets the value of Birthday.
+func (s *CreatedContact) SetBirthday(val NilDate) {
+	s.Birthday = val
+}
+
+// SetCity sets the value of City.
+func (s *CreatedContact) SetCity(val NilContactCity) {
+	s.City = val
+}
+
+// SetAvatar sets the value of Avatar.
+func (s *CreatedContact) SetAvatar(val NilImageURL) {
+	s.Avatar = val
+}
+
+// SetCustomFields sets the value of CustomFields.
+func (s *CreatedContact) SetCustomFields(val NilJSONObject) {
+	s.CustomFields = val
+}
+
+// SetFirstSource sets the value of FirstSource.
+func (s *CreatedContact) SetFirstSource(val NilContactSource) {
+	s.FirstSource = val
+}
+
+// SetLastSource sets the value of LastSource.
+func (s *CreatedContact) SetLastSource(val NilContactSource) {
+	s.LastSource = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *CreatedContact) SetRevision(val Revision) {
+	s.Revision = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *CreatedContact) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+// SetUpdatedAt sets the value of UpdatedAt.
+func (s *CreatedContact) SetUpdatedAt(val Timestamp) {
+	s.UpdatedAt = val
+}
+
+// SetWarnings sets the value of Warnings.
+func (s *CreatedContact) SetWarnings(val []ContactCreateWarning) {
+	s.Warnings = val
+}
+
+// SetSuggestedEmail sets the value of SuggestedEmail.
+func (s *CreatedContact) SetSuggestedEmail(val NilEmailAddress) {
+	s.SuggestedEmail = val
+}
+
+// CreatedContactHeaders wraps CreatedContact with response headers.
+type CreatedContactHeaders struct {
+	ETag     string
+	Location string
+	Response CreatedContact
+}
+
+// GetETag returns the value of ETag.
+func (s *CreatedContactHeaders) GetETag() string {
+	return s.ETag
+}
+
+// GetLocation returns the value of Location.
+func (s *CreatedContactHeaders) GetLocation() string {
+	return s.Location
+}
+
+// GetResponse returns the value of Response.
+func (s *CreatedContactHeaders) GetResponse() CreatedContact {
+	return s.Response
+}
+
+// SetETag sets the value of ETag.
+func (s *CreatedContactHeaders) SetETag(val string) {
+	s.ETag = val
+}
+
+// SetLocation sets the value of Location.
+func (s *CreatedContactHeaders) SetLocation(val string) {
+	s.Location = val
+}
+
+// SetResponse sets the value of Response.
+func (s *CreatedContactHeaders) SetResponse(val CreatedContact) {
+	s.Response = val
 }
 
 // What an invite came to: one Invitation for each address invited somewhere, and each Workspace an

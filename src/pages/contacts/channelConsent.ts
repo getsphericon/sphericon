@@ -4,6 +4,7 @@ import type {
   ChannelState,
   ChannelStateChannel,
   ContactConsent,
+  SiteEmailVerification,
 } from '../../generated/site-orval/models.ts'
 
 // channelConsent is a Channel's entry of the Contact's consent read, undefined while the read loads
@@ -33,4 +34,19 @@ export const channelStateTypes: Record<ChannelState, StatusType> = {
   not_verified: 'pending',
   opted_out: 'error',
   suppressed: 'error',
+}
+
+// asksForVerification reports whether the page says that the site has not said the address is verified,
+// and what to do: it is no Verified address (a click in a Captured message makes none), whether or not
+// the Workspace holds such an address back. Where a Suppression or an opt-out of everything keeps mail
+// away it does not: verifying changes nothing there, and a Confirmation request is refused.
+export function asksForVerification(
+  verification: SiteEmailVerification | null,
+  email: Pick<ChannelConsent, 'suppression' | 'optOuts'>,
+): boolean {
+  const unverified = verification === null || verification.captured
+  const keptAway =
+    email.suppression !== null ||
+    email.optOuts.some((optOut) => optOut.sendingSource.kind === 'everything')
+  return unverified && !keptAway
 }

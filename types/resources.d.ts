@@ -2666,6 +2666,7 @@ export default interface Resources {
       "emailLoadError": "Failed to load the email consent",
       "emailNoConfirmation": "No confirmation recorded",
       "emailNotVerified": "Not verified",
+      "emailNotVerifiedHint": "Your site has not said that this address is verified. Once the person has verified it there, send emailVerified: true with the address from your server. You can also send them a confirmation request from this page.",
       "emailOnlyThePerson": "Only the person can undo an opt-out",
       "emailOptOutAt": "When",
       "emailOptOutMessage": "Message",
@@ -3136,6 +3137,7 @@ export default interface Resources {
       "guide-segments": "Segments guide",
       "guide-sending": "Sending guide",
       "guide-tracking": "Tracking guide",
+      "guide-verified-address": "Verified addresses guide",
       "guide-webhooks": "Webhooks guide"
     },
     "help": {
@@ -4970,7 +4972,7 @@ export default interface Resources {
         "serverOnlyConfirm": "Declare server-only",
         "serverOnlyConfirmDescription": "This revokes all existing Keys and issues a fresh Key. Use it only with senders that run exclusively on a server.",
         "serverOnlyConfirmTitle": "Declare input server-only",
-        "serverOnlyDescription": "Connect only server-side sources in the platform, or browser calls could overwrite Contacts. When this is on, an identify through this Event source is trusted: it overwrites a person's details and fills their email, phone and Subject ID. When it is off, an identify only fills what is empty.",
+        "serverOnlyDescription": "Connect only server-side sources in the platform, or browser calls could overwrite Contacts. When this is on, an identify through this Event source is trusted: it overwrites a person's details and fills their email, phone and Subject ID, and can verify their email address with the emailVerified trait. When it is off, an identify only fills what is empty.",
         "serverOnlyError": "Failed to change the Event source",
         "serverOnlyOff": "Browser or mixed sources can send to this input",
         "setupGuide": "How to set up the webhook in {{platform}}",
@@ -4983,6 +4985,8 @@ export default interface Resources {
         "testSetup": "Test this setup",
         "unavailable": "Unavailable",
         "url": "URL to paste into the platform",
+        "verifiedAddress": "An identify verifies an email address only through an input with the setting <strong>Only server-side sources are connected</strong> on. Send the <code>emailVerified</code> trait as true beside <code>email</code>. Any other input ignores the trait.",
+        "verifiedAddressTitle": "Verified email addresses",
         "waitingForEvents": "Waiting for events"
       },
       "excludedReferrers": {
@@ -5003,11 +5007,11 @@ export default interface Resources {
         "workspace": "Workspace"
       },
       "identitySecret": {
-        "description": "Prove who is signed in on your site. Your server signs an identity token (a JWT, HS256) with this secret for the signed-in person: their subjectId as sub, their email or phone, and an exp at most a day ahead. An identify that carries the token may update the person's details and gives them the Telegram chats started in that browser; one without it only fills what is empty.",
+        "description": "Prove who is signed in on your site. Your server signs an identity token (a JWT, HS256) with this secret for the signed-in person: their subjectId as sub, their email or phone, and an exp at most a day ahead. An identify that carries the token may update the person's details and gives them the Telegram chats started in that browser; one without it only fills what is empty. An emailVerified claim of true, beside the email, says that your site has verified the address.",
         "generate": "Generate secret",
         "generateError": "Could not generate the identity secret",
         "generated": "Identity secret generated",
-        "mobileDescription": "Prove who is signed in to your app. Your server signs an identity token (a JWT, HS256) with this secret for the signed-in person: their subjectId as sub, their email or phone, and an exp at most a day ahead. An identify that carries the token may update the person's details; one without it only fills what is empty.",
+        "mobileDescription": "Prove who is signed in to your app. Your server signs an identity token (a JWT, HS256) with this secret for the signed-in person: their subjectId as sub, their email or phone, and an exp at most a day ahead. An identify that carries the token may update the person's details; one without it only fills what is empty. An emailVerified claim of true, beside the email, says that your site has verified the address.",
         "none": "No identity secret yet: every identify sent to this Workspace is unproven",
         "regenerate": "Regenerate secret",
         "regenerateConfirmBody": "The current secret stops verifying at once. Update your server with the new one.",
@@ -5932,6 +5936,17 @@ export default interface Resources {
         "saved": "Verified address setting updated",
         "switchLabel": "Send marketing email only to verified addresses",
         "title": "Verified addresses"
+      },
+      "verifiedAddressSetup": {
+        "browser": "A browser cannot verify an address: <code>emailVerified</code> sent with the public collect key is ignored. Send it from your server, or as a claim of an identity token.",
+        "copySample": "Copy verified address request",
+        "register": "When the person registers, send the contact with your user ID and their email address. The address starts out not verified.",
+        "rule": "While <privacy>Send marketing email only to verified addresses</privacy> is on, broadcasts and automations skip an address until it is verified. Your server says so in three steps.",
+        "sample": "Use a Workspace API token with <code>contacts:write</code>. Replace WORKSPACE_API_TOKEN, user_42 and ada@example.com with your token, your user ID and the address the person verified, then run this command from your server.",
+        "sampleTitle": "Sample request for a verified address",
+        "tell": "Send <code>emailVerified: true</code> from your server with the same address. This records no consent to marketing.",
+        "title": "Verified email addresses",
+        "verify": "Verify the address on your site, for example with a link you email to the person"
       },
       "viewActivity": "Open Live Events",
       "vouchedSubscribers": {

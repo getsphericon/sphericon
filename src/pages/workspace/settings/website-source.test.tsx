@@ -33,7 +33,7 @@ test('a manager can install Website tracking and manage identity and consent', a
     .element(screen.getByRole('link', { name: 'Browser SDK (@sphericon/analytics)' }))
     .toBeVisible()
   await expect.element(screen.getByRole('heading', { name: 'Authentication' })).toBeVisible()
-  await expect.element(screen.getByText(/public collect key/)).toBeVisible()
+  await expect.element(screen.getByText(/uses a public collect key/)).toBeVisible()
   await expect.element(screen.getByRole('link', { name: 'Open Live Events' })).toBeVisible()
   await expect.element(screen.getByText(/x-collect-key: omck_test_key/)).toBeVisible()
   await expect.element(screen.getByRole('button', { name: 'Generate secret' })).toBeVisible()
@@ -43,6 +43,23 @@ test('a manager can install Website tracking and manage identity and consent', a
   await expect
     .element(screen.getByRole('switch', { name: /^Require visitor consent before tracking/ }))
     .toBeVisible()
+  await expect.element(screen.getByText(/An emailVerified claim of true/)).toBeVisible()
+  await expectAccessible()
+})
+
+test('a Member reads how the site says that an address is verified, and that a browser cannot', async () => {
+  worker.use(
+    getSiteWorkspacesListMockHandler([
+      workspace({ role: 'member', permissions: [], apiUrl: 'https://api.example.com' }),
+    ]),
+    getSiteLiveEventsListMockHandler(page([])),
+  )
+  const { screen } = await renderWithRouter(<WebsiteSourcePage />, WEBSITE_ROUTE)
+
+  const setup = screen.getByRole('region', { name: 'Verified email addresses' })
+  await expect.element(setup.getByText(/^A browser cannot verify an address/)).toBeVisible()
+  expect(setup.element().textContent).toContain('POST "https://api.example.com/contacts/batch"')
+  expect(setup.element().textContent).toContain('"emailVerified": true')
   await expectAccessible()
 })
 
@@ -82,7 +99,7 @@ test('a restricted Member can check Website activity and read the consent policy
   const { screen } = await renderWithRouter(<WebsiteSourcePage />, WEBSITE_ROUTE)
 
   await expect.element(screen.getByRole('heading', { name: 'Authentication' })).toBeVisible()
-  await expect.element(screen.getByText(/public collect key/)).toBeVisible()
+  await expect.element(screen.getByText(/uses a public collect key/)).toBeVisible()
   await expect.element(screen.getByRole('link', { name: 'Open Live Events' })).toBeVisible()
   await expect.element(screen.getByText(/x-collect-key: omck_test_key/)).toBeVisible()
   await expect.element(screen.getByText('Tracking waits for visitor consent')).toBeVisible()

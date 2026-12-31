@@ -461,7 +461,7 @@ type Handler interface {
 	// Create a Contact.
 	//
 	// POST /contacts
-	ContactsCreate(ctx context.Context, req *CreateContactInput, params ContactsCreateParams) (*ContactResourceHeaders, error)
+	ContactsCreate(ctx context.Context, req *CreateContactInput, params ContactsCreateParams) (*CreatedContactHeaders, error)
 	// ContactsDelete implements Contacts_delete operation.
 	//
 	// Erase a contact (GDPR Art. 17): its personal data is removed, delivery records are anonymized and
@@ -474,7 +474,7 @@ type Handler interface {
 	// Read a Contact by its id. The answer's `ETag` is its Revision.
 	//
 	// GET /contacts/{contactId}
-	ContactsGet(ctx context.Context, params ContactsGetParams) (*ContactsGetOKHeaders, error)
+	ContactsGet(ctx context.Context, params ContactsGetParams) (*ContactResourceHeaders, error)
 	// ContactsList implements Contacts_list operation.
 	//
 	// List Contacts, a page at a time.
@@ -487,7 +487,7 @@ type Handler interface {
 	// `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 	//
 	// PATCH /contacts/{contactId}
-	ContactsUpdate(ctx context.Context, req *UpdateContactInput, params ContactsUpdateParams) (*ContactsGetOKHeaders, error)
+	ContactsUpdate(ctx context.Context, req *UpdateContactInput, params ContactsUpdateParams) (*ContactResourceHeaders, error)
 	// CustomFieldsGet implements CustomFields_get operation.
 	//
 	// Get a custom field by ID. The answer's `ETag` is its Revision.

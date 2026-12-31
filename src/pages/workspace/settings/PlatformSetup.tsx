@@ -1,9 +1,10 @@
-import { Code, Stack, Text, Title } from '@mantine/core'
-import { useTranslation } from 'react-i18next'
+import { Anchor, Code, Stack, Text, Title } from '@mantine/core'
+import { Trans, useTranslation } from 'react-i18next'
 
 import { CopyField } from '../../../components/CopyField.tsx'
 import { ProviderGuide } from '../../../components/ProviderGuide.tsx'
 import type { SiteProviderCatalogEntry } from '../../../generated/site-orval/models.ts'
+import { docsLink } from '../../../utils/docs.ts'
 
 export function PlatformTestEndpoints({
   urls,
@@ -49,6 +50,19 @@ export function PlatformSetup({ entry }: { entry: SiteProviderCatalogEntry | und
           <Text variant="description">{t(($) => $.settings.eventSources.switchGuide)}</Text>
         </Stack>
       )}
+      <Stack gap="xs" align="flex-start">
+        <Title order={2}>{t(($) => $.settings.eventSources.verifiedAddressTitle)}</Title>
+        <Text>
+          <Trans
+            t={t}
+            i18nKey={($) => $.settings.eventSources.verifiedAddress}
+            components={{ code: <Code />, strong: <strong /> }}
+          />
+        </Text>
+        <Anchor href={docsLink('guide-verified-address')} target="_blank" rel="noreferrer">
+          {t(($) => $.guides['guide-verified-address'])}
+        </Anchor>
+      </Stack>
       <ProviderGuide
         entry={entry}
         fallback={t(($) => $.settings.eventSources.description)}

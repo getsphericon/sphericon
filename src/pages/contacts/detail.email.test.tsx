@@ -80,6 +80,20 @@ test('an unverified address the Workspace holds back says so', async () => {
     .toBeInTheDocument()
 })
 
+test('an unverified address says what the site has not said, and what to do', async () => {
+  worker.use(emailConsent({ state: 'not_verified' }))
+
+  const { screen } = await renderChannels()
+
+  await expect
+    .element(screen.getByText(/^Your site has not said that this address is verified/))
+    .toBeVisible()
+  await expect
+    .element(screen.getByRole('link', { name: 'Verified addresses guide' }))
+    .toHaveAttribute('href', 'https://getsphericon.com/docs/guide/verified-address')
+  await expectAccessible()
+})
+
 const BROADCASTS_OPT_OUT = optOut(
   { kind: 'broadcasts' },
   { optedOutAt: '2026-03-04T10:00:00Z', via: 'link' },

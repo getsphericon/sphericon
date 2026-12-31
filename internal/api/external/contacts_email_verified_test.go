@@ -33,7 +33,7 @@ func readContact(t *testing.T, c *externalapi.Client, id int64) externalapi.Cont
 }
 
 // updateContact patches the Contact at its present revision.
-func updateContact(t *testing.T, c *externalapi.Client, id int64, in *externalapi.UpdateContactInput) (*externalapi.ContactsGetOKHeaders, error) {
+func updateContact(t *testing.T, c *externalapi.Client, id int64, in *externalapi.UpdateContactInput) (*externalapi.ContactResourceHeaders, error) {
 	t.Helper()
 	revision := int64(readContact(t, c, id).Revision)
 	// test writes: the update is the operation under test: every caller asserts what it answers

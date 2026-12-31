@@ -6843,6 +6843,16 @@
   workspace_id: 87
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# The person of the setup pages' sample request (src/examples/verify-address.json), registered with an address nobody has
+# verified (contacts_unverified_warning_test.go of the external API).
+- id: 2785053 # fixture: ContactVerifySample
+  source: api
+  revision: 1
+  subject_id: user_42
+  email: ada@example.com
+  workspace_id: 87
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 # Beirut (workspace 1160000): seen_at in the last second of 28 March, in the first of the 29th, and the bare date of the 29th
 # (compare_test.go in condition).
 - id: 1160000 # fixture: BeirutEvening

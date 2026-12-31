@@ -541,7 +541,7 @@ type Invoker interface {
 	// Create a Contact.
 	//
 	// POST /contacts
-	ContactsCreate(ctx context.Context, request *CreateContactInput, params ContactsCreateParams, options ...RequestOption) (*ContactResourceHeaders, error)
+	ContactsCreate(ctx context.Context, request *CreateContactInput, params ContactsCreateParams, options ...RequestOption) (*CreatedContactHeaders, error)
 	// ContactsDelete invokes Contacts_delete operation.
 	//
 	// Erase a contact (GDPR Art. 17): its personal data is removed, delivery records are anonymized and
@@ -554,7 +554,7 @@ type Invoker interface {
 	// Read a Contact by its id. The answer's `ETag` is its Revision.
 	//
 	// GET /contacts/{contactId}
-	ContactsGet(ctx context.Context, params ContactsGetParams, options ...RequestOption) (*ContactsGetOKHeaders, error)
+	ContactsGet(ctx context.Context, params ContactsGetParams, options ...RequestOption) (*ContactResourceHeaders, error)
 	// ContactsList invokes Contacts_list operation.
 	//
 	// List Contacts, a page at a time.
@@ -567,7 +567,7 @@ type Invoker interface {
 	// `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 	//
 	// PATCH /contacts/{contactId}
-	ContactsUpdate(ctx context.Context, request *UpdateContactInput, params ContactsUpdateParams, options ...RequestOption) (*ContactsGetOKHeaders, error)
+	ContactsUpdate(ctx context.Context, request *UpdateContactInput, params ContactsUpdateParams, options ...RequestOption) (*ContactResourceHeaders, error)
 	// CustomFieldsGet invokes CustomFields_get operation.
 	//
 	// Get a custom field by ID. The answer's `ETag` is its Revision.
@@ -12167,12 +12167,12 @@ func (c *Client) sendContactsBatchUpsert(ctx context.Context, request *UpsertCon
 // Create a Contact.
 //
 // POST /contacts
-func (c *Client) ContactsCreate(ctx context.Context, request *CreateContactInput, params ContactsCreateParams, options ...RequestOption) (*ContactResourceHeaders, error) {
+func (c *Client) ContactsCreate(ctx context.Context, request *CreateContactInput, params ContactsCreateParams, options ...RequestOption) (*CreatedContactHeaders, error) {
 	res, err := c.sendContactsCreate(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendContactsCreate(ctx context.Context, request *CreateContactInput, params ContactsCreateParams, requestOptions ...RequestOption) (res *ContactResourceHeaders, err error) {
+func (c *Client) sendContactsCreate(ctx context.Context, request *CreateContactInput, params ContactsCreateParams, requestOptions ...RequestOption) (res *CreatedContactHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Contacts_create"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -12487,12 +12487,12 @@ func (c *Client) sendContactsDelete(ctx context.Context, params ContactsDeletePa
 // Read a Contact by its id. The answer's `ETag` is its Revision.
 //
 // GET /contacts/{contactId}
-func (c *Client) ContactsGet(ctx context.Context, params ContactsGetParams, options ...RequestOption) (*ContactsGetOKHeaders, error) {
+func (c *Client) ContactsGet(ctx context.Context, params ContactsGetParams, options ...RequestOption) (*ContactResourceHeaders, error) {
 	res, err := c.sendContactsGet(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendContactsGet(ctx context.Context, params ContactsGetParams, requestOptions ...RequestOption) (res *ContactsGetOKHeaders, err error) {
+func (c *Client) sendContactsGet(ctx context.Context, params ContactsGetParams, requestOptions ...RequestOption) (res *ContactResourceHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Contacts_get"),
 		semconv.HTTPRequestMethodKey.String("GET"),
@@ -12902,12 +12902,12 @@ func (c *Client) sendContactsList(ctx context.Context, params ContactsListParams
 // `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 //
 // PATCH /contacts/{contactId}
-func (c *Client) ContactsUpdate(ctx context.Context, request *UpdateContactInput, params ContactsUpdateParams, options ...RequestOption) (*ContactsGetOKHeaders, error) {
+func (c *Client) ContactsUpdate(ctx context.Context, request *UpdateContactInput, params ContactsUpdateParams, options ...RequestOption) (*ContactResourceHeaders, error) {
 	res, err := c.sendContactsUpdate(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendContactsUpdate(ctx context.Context, request *UpdateContactInput, params ContactsUpdateParams, requestOptions ...RequestOption) (res *ContactsGetOKHeaders, err error) {
+func (c *Client) sendContactsUpdate(ctx context.Context, request *UpdateContactInput, params ContactsUpdateParams, requestOptions ...RequestOption) (res *ContactResourceHeaders, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("Contacts_update"),
 		semconv.HTTPRequestMethodKey.String("PATCH"),

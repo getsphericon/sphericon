@@ -34,16 +34,16 @@ func (h *Handlers) ContactsList(ctx context.Context, params externalapi.Contacts
 	return mapper.ContactPage(page), nil
 }
 
-func (h *Handlers) ContactsCreate(ctx context.Context, req *externalapi.CreateContactInput, _ externalapi.ContactsCreateParams) (*externalapi.ContactResourceHeaders, error) {
+func (h *Handlers) ContactsCreate(ctx context.Context, req *externalapi.CreateContactInput, _ externalapi.ContactsCreateParams) (*externalapi.CreatedContactHeaders, error) {
 	c, err := h.Contacts.Create(ctx, auth.TokenScoped(ctx), createdvia.API, inputs.ContactCreate(req))
 	if err != nil {
 		return nil, err
 	}
 
-	return new(mapper.ContactCreated(c.Contact)), nil
+	return new(mapper.ContactCreated(c)), nil
 }
 
-func (h *Handlers) ContactsGet(ctx context.Context, params externalapi.ContactsGetParams) (*externalapi.ContactsGetOKHeaders, error) {
+func (h *Handlers) ContactsGet(ctx context.Context, params externalapi.ContactsGetParams) (*externalapi.ContactResourceHeaders, error) {
 	id := resources.EntityKey(params.ContactID)
 
 	c, err := h.Contacts.Get(ctx, auth.TokenScoped(ctx), id)
@@ -55,7 +55,7 @@ func (h *Handlers) ContactsGet(ctx context.Context, params externalapi.ContactsG
 }
 
 // ContactsUpdate applies a merge patch to the Contact the request's If-Match names (ADR 0222).
-func (h *Handlers) ContactsUpdate(ctx context.Context, req *externalapi.UpdateContactInput, params externalapi.ContactsUpdateParams) (*externalapi.ContactsGetOKHeaders, error) {
+func (h *Handlers) ContactsUpdate(ctx context.Context, req *externalapi.UpdateContactInput, params externalapi.ContactsUpdateParams) (*externalapi.ContactResourceHeaders, error) {
 	id := resources.EntityKey(params.ContactID)
 
 	in, err := inputs.ContactUpdate(req, params.IfMatch)

@@ -93,6 +93,7 @@ import (
 	emailverifiedvia "github.com/getsphericon/sphericon/internal/vocabulary/emailverifiedvia"
 	entrypolicy "github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	eventmatcher "github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
+	exactjson "github.com/getsphericon/sphericon/internal/vocabulary/exactjson"
 	holdreason "github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	imagetype "github.com/getsphericon/sphericon/internal/vocabulary/imagetype"
 	importstream "github.com/getsphericon/sphericon/internal/vocabulary/importstream"
@@ -3005,6 +3006,8 @@ func (c *ConverterImpl) ContactBatchWarning(source contacts.Warning) external.Co
 		externalapiContactBatchWarning = external.ContactBatchWarningConsentTimeInFuture
 	case contacts.WarningDisposableEmail:
 		externalapiContactBatchWarning = external.ContactBatchWarningDisposableEmail
+	case contacts.WarningEmailNotVerified:
+		externalapiContactBatchWarning = external.ContactBatchWarningEmailNotVerified
 	case contacts.WarningEmailTypo:
 		externalapiContactBatchWarning = external.ContactBatchWarningEmailTypo
 	case contacts.WarningKeysNameTwoContacts:
@@ -3046,14 +3049,12 @@ func (c *ConverterImpl) ContactConsentToResource(source consentview.View) extern
 	}
 	return externalapiContactConsent
 }
-func (c *ConverterImpl) ContactCreated(source *ent.Contact) external.ContactResourceHeaders {
-	var externalapiContactResourceHeaders external.ContactResourceHeaders
-	if source != nil {
-		externalapiContactResourceHeaders.ETag = etag.Of((*source).Revision)
-		externalapiContactResourceHeaders.Location = contactLocation(source)
-		externalapiContactResourceHeaders.Response = contactResource(c, source)
-	}
-	return externalapiContactResourceHeaders
+func (c *ConverterImpl) ContactCreated(source contacts.Creation) external.CreatedContactHeaders {
+	var externalapiCreatedContactHeaders external.CreatedContactHeaders
+	externalapiCreatedContactHeaders.ETag = contactETag(source.Contact)
+	externalapiCreatedContactHeaders.Location = contactLocation(source.Contact)
+	externalapiCreatedContactHeaders.Response = createdContact(c, source)
+	return externalapiCreatedContactHeaders
 }
 func (c *ConverterImpl) ContactCreatedViaToResource(source createdvia.Via) external.ContactCreatedVia {
 	var externalapiContactCreatedVia external.ContactCreatedVia
@@ -3079,13 +3080,106 @@ func (c *ConverterImpl) ContactCreatedViaToResource(source createdvia.Via) exter
 	}
 	return externalapiContactCreatedVia
 }
-func (c *ConverterImpl) ContactETagged(source *ent.Contact) external.ContactsGetOKHeaders {
-	var externalapiContactsGetOKHeaders external.ContactsGetOKHeaders
-	if source != nil {
-		externalapiContactsGetOKHeaders.ETag = etag.Of((*source).Revision)
-		externalapiContactsGetOKHeaders.Response = contactResource(c, source)
+func (c *ConverterImpl) ContactCreationToResource(source contacts.Creation) external.CreatedContact {
+	var externalapiCreatedContact external.CreatedContact
+	var pInt64 *int64
+	if source.Contact != nil {
+		pInt64 = &source.Contact.ID
 	}
-	return externalapiContactsGetOKHeaders
+	if pInt64 != nil {
+		externalapiCreatedContact.ID = EntityID(*pInt64)
+	}
+	var pString *string
+	if source.Contact != nil {
+		pString = source.Contact.SubjectID
+	}
+	externalapiCreatedContact.SubjectID = external.NewNilStringFromPtr(pString)
+	var pEmailaddressAddress *emailaddress.Address
+	if source.Contact != nil {
+		pEmailaddressAddress = source.Contact.Email
+	}
+	externalapiCreatedContact.Email = nilAddress(pEmailaddressAddress)
+	externalapiCreatedContact.EmailVerified = contactEmailVerified(source.Contact)
+	var pString2 *string
+	if source.Contact != nil {
+		pString2 = source.Contact.Phone
+	}
+	externalapiCreatedContact.Phone = external.NewNilStringFromPtr(pString2)
+	var pString3 *string
+	if source.Contact != nil {
+		pString3 = source.Contact.FirstName
+	}
+	externalapiCreatedContact.FirstName = nilContactName(pString3)
+	var pString4 *string
+	if source.Contact != nil {
+		pString4 = source.Contact.LastName
+	}
+	externalapiCreatedContact.LastName = nilContactName(pString4)
+	var pString5 *string
+	if source.Contact != nil {
+		pString5 = source.Contact.TimeZone
+	}
+	externalapiCreatedContact.TimeZone = nilTimeZone(pString5)
+	var pString6 *string
+	if source.Contact != nil {
+		pString6 = source.Contact.Country
+	}
+	externalapiCreatedContact.Country = nilCountry(pString6)
+	var pString7 *string
+	if source.Contact != nil {
+		pString7 = source.Contact.Locale
+	}
+	externalapiCreatedContact.Locale = nilLocale(pString7)
+	var pTimeTime *time.Time
+	if source.Contact != nil {
+		pTimeTime = source.Contact.Birthday
+	}
+	externalapiCreatedContact.Birthday = external.NewNilDateFromPtr(pTimeTime)
+	var pString8 *string
+	if source.Contact != nil {
+		pString8 = source.Contact.City
+	}
+	externalapiCreatedContact.City = nilContactCity(pString8)
+	var pString9 *string
+	if source.Contact != nil {
+		pString9 = source.Contact.Avatar
+	}
+	externalapiCreatedContact.Avatar = nilImageURL(pString9)
+	var pExactjsonObject *exactjson.Object
+	if source.Contact != nil {
+		pExactjsonObject = &source.Contact.CustomFields
+	}
+	externalapiCreatedContact.CustomFields = c.pExactjsonObjectToExternalapiNilJSONObject(pExactjsonObject)
+	externalapiCreatedContact.FirstSource = firstSource(c, source.Contact)
+	externalapiCreatedContact.LastSource = lastSource(c, source.Contact)
+	var pInt642 *int64
+	if source.Contact != nil {
+		pInt642 = &source.Contact.Revision
+	}
+	if pInt642 != nil {
+		externalapiCreatedContact.Revision = revision(*pInt642)
+	}
+	var pTimeTime2 *time.Time
+	if source.Contact != nil {
+		pTimeTime2 = &source.Contact.CreatedAt
+	}
+	externalapiCreatedContact.CreatedAt = c.pTimeTimeToExternalapiTimestamp(pTimeTime2)
+	var pTimeTime3 *time.Time
+	if source.Contact != nil {
+		pTimeTime3 = &source.Contact.UpdatedAt
+	}
+	externalapiCreatedContact.UpdatedAt = c.pTimeTimeToExternalapiTimestamp(pTimeTime3)
+	externalapiCreatedContact.Warnings = contactCreateWarnings(source)
+	externalapiCreatedContact.SuggestedEmail = nilSuggestedEmail(source.AddressTraits.SuggestedEmail)
+	return externalapiCreatedContact
+}
+func (c *ConverterImpl) ContactETagged(source *ent.Contact) external.ContactResourceHeaders {
+	var externalapiContactResourceHeaders external.ContactResourceHeaders
+	if source != nil {
+		externalapiContactResourceHeaders.ETag = etag.Of((*source).Revision)
+		externalapiContactResourceHeaders.Response = contactResource(c, source)
+	}
+	return externalapiContactResourceHeaders
 }
 func (c *ConverterImpl) ContactLookupToResource(source contacts.Found) external.LookupContactResult {
 	var externalapiLookupContactResult external.LookupContactResult
@@ -8196,6 +8290,13 @@ func (c *ConverterImpl) ordersCurrencyOrdersToExternalapiCampaignOrdersInCurrenc
 	externalapiCampaignOrdersInCurrency.Currency = external.CurrencyCode(source.Currency)
 	externalapiCampaignOrdersInCurrency.Orders = count(source.Orders)
 	return externalapiCampaignOrdersInCurrency
+}
+func (c *ConverterImpl) pExactjsonObjectToExternalapiNilJSONObject(source *exactjson.Object) external.NilJSONObject {
+	var externalapiNilJSONObject external.NilJSONObject
+	if source != nil {
+		externalapiNilJSONObject = customFieldValues((*source))
+	}
+	return externalapiNilJSONObject
 }
 func (c *ConverterImpl) pTimeTimeToExternalapiTimestamp(source *time.Time) external.Timestamp {
 	var externalapiTimestamp external.Timestamp

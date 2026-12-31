@@ -10,6 +10,7 @@ import { ExcludedReferrersSection } from './ExcludedReferrersSection.tsx'
 import { IdentitySecretSection } from './IdentitySecretSection.tsx'
 import { LinkIdentitySection } from './LinkIdentitySection.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
+import { VerifiedAddressSetup } from './VerifiedAddressSetup.tsx'
 import { TrackerConsentSetting, TrackerSetup } from './WebsiteTracking.tsx'
 
 // The identify a signed-in page sends: the token is what the site's server signs with the secret.
@@ -51,6 +52,7 @@ export function WebsiteSourcePage() {
             )}
             <LinkIdentitySection workspace={workspace} />
           </Stack>
+          <VerifiedAddressSetup workspace={workspace} fromBrowser />
           <Stack gap="md">
             <Title order={2}>{t(($) => $.settings.dataSources.consent)}</Title>
             <TrackerConsentSetting workspace={workspace} />

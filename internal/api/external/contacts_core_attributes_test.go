@@ -99,7 +99,7 @@ func TestExternalUpsertReplacesTheKeysOfAContactFoundBySubjectID(t *testing.T) {
 	holder, err := env.Unscoped.Contact.Get(ctx, fixtures.ContactAddress2OtherID)
 	require.NoError(t, err)
 
-	assert.Empty(t, out.Results[0].Warnings)
+	assert.Equal(t, []externalapi.ContactBatchWarning{externalapi.ContactBatchWarningEmailNotVerified}, out.Results[0].Warnings)
 	assert.Equal(t, []externalapi.ContactBatchWarning{externalapi.ContactBatchWarningKeysNameTwoContacts}, out.Results[1].Warnings)
 	assert.Equal(t, "new.replace1@example.com", stored.Email.String(), "a taken address and a null leave the replaced one")
 	assert.Equal(t, "+14155572852", lo.FromPtr(stored.Phone))

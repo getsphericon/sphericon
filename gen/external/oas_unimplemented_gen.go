@@ -634,7 +634,7 @@ func (UnimplementedHandler) ContactsBatchUpsert(ctx context.Context, req *Upsert
 // Create a Contact.
 //
 // POST /contacts
-func (UnimplementedHandler) ContactsCreate(ctx context.Context, req *CreateContactInput, params ContactsCreateParams) (r *ContactResourceHeaders, _ error) {
+func (UnimplementedHandler) ContactsCreate(ctx context.Context, req *CreateContactInput, params ContactsCreateParams) (r *CreatedContactHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -653,7 +653,7 @@ func (UnimplementedHandler) ContactsDelete(ctx context.Context, params ContactsD
 // Read a Contact by its id. The answer's `ETag` is its Revision.
 //
 // GET /contacts/{contactId}
-func (UnimplementedHandler) ContactsGet(ctx context.Context, params ContactsGetParams) (r *ContactsGetOKHeaders, _ error) {
+func (UnimplementedHandler) ContactsGet(ctx context.Context, params ContactsGetParams) (r *ContactResourceHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -672,7 +672,7 @@ func (UnimplementedHandler) ContactsList(ctx context.Context, params ContactsLis
 // `null` clears it. Requires `If-Match`. The answer's `ETag` is the new Revision.
 //
 // PATCH /contacts/{contactId}
-func (UnimplementedHandler) ContactsUpdate(ctx context.Context, req *UpdateContactInput, params ContactsUpdateParams) (r *ContactsGetOKHeaders, _ error) {
+func (UnimplementedHandler) ContactsUpdate(ctx context.Context, req *UpdateContactInput, params ContactsUpdateParams) (r *ContactResourceHeaders, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

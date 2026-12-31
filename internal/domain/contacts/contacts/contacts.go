@@ -243,7 +243,8 @@ type Result struct {
 	// without it (UpsertInput.LeavesOutBadPhone, UpsertInput.PhoneNotText).
 	PhoneLeftOut bool
 	// Warnings are what of a Contact intake row the importer should see (ADR 0117, ADR 0138): a
-	// disposable address, a role's, a likely typo, a consent time dropped. The Contact intake sets these;
+	// disposable address, a role's, a likely typo, a consent time dropped, a new address left not
+	// verified. The Contact intake sets these;
 	// UpsertIn sets WarningPhoneConsentNotCarried too.
 	Warnings []Warning
 	// SuggestedEmail is the row's address with its likely typo corrected, set with
@@ -261,14 +262,21 @@ type Result struct {
 	// replacedPhone is the phone the write replaced with another one, "" when it replaced none
 	// (a filled, cleared or kept phone replaces nothing): the one warnPhoneConsent looks at.
 	replacedPhone string
+	// emailNotVerified is true when the write gave the Contact an address it did not have and left it
+	// not verified: what the Contact intake warns of (WarningEmailNotVerified).
+	emailNotVerified bool
 }
 
-// Creation is the outcome of a Create: the Contact, and the likely typo of its address (ADR
-// 0238), the one trait a create warns of. ADR 0117's traits are the Contact intake's alone.
+// Creation is the outcome of a Create: the Contact, the likely typo of its address (ADR
+// 0238), the one trait of it a create warns of, and whether the address is left not verified. ADR
+// 0117's traits are the Contact intake's alone.
 type Creation struct {
 	AddressTraits
 
 	Contact *ent.Contact
+	// EmailNotVerified is true when the new Contact has an address nobody said is the person's (ADR
+	// 0428): what WarningEmailNotVerified is on a row of the Contact intake.
+	EmailNotVerified bool
 }
 
 // keysLeftOut says which alias keys of a vouched write were left out as another Contact's.
@@ -360,7 +368,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, via createdvia.Via, 
 		return Creation{}, err
 	}
 	address := lo.FromPtr(created.Email).String()
-	return Creation{Contact: created, AddressTraits: typoTraits(address)}, nil
+	return Creation{Contact: created, AddressTraits: typoTraits(address), EmailNotVerified: leavesUnverified(nil, created)}, nil
 }
 
 // Update applies a patch to a Contact, its Tags included, in one transaction and returns it with
@@ -643,15 +651,12 @@ func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, via createdvia.Via
 	}
 	write := contactWrite{module: m, origin: via, record: ch == recordChanges}
 	if existing != nil {
-		c, left, err := write.enrich(ctx, s, existing.ID, in, typed)
+		res, err := write.enrich(ctx, s, existing.ID, in, typed)
 		if err != nil {
 			return Result{}, err
 		}
-		res := Result{Contact: c, Phone: in.Phone, PhoneLeftOut: phoneLeftOut, leftOut: left}
-		if existing.Phone != nil && c.Phone != nil && *existing.Phone != *c.Phone {
-			res.replacedPhone = *existing.Phone
-		}
-		if left.email || left.phone {
+		res.Phone, res.PhoneLeftOut = in.Phone, phoneLeftOut
+		if res.leftOut.email || res.leftOut.phone {
 			res.Warnings = []Warning{WarningKeysNameTwoContacts}
 		}
 		return res, nil
@@ -676,7 +681,9 @@ func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, via createdvia.Via
 	if err != nil {
 		return Result{}, err
 	}
-	return Result{Contact: c, Created: true, Phone: in.Phone, PhoneLeftOut: phoneLeftOut}, nil
+	return Result{
+		Contact: c, Created: true, Phone: in.Phone, PhoneLeftOut: phoneLeftOut, emailNotVerified: leavesUnverified(nil, c),
+	}, nil
 }
 
 // contactWrite holds the origin and event policy of a Contact write, including any retries.
@@ -833,11 +840,14 @@ func createCore(q *ent.ContactScopedCreate, c Core) {
 //
 // A vouched write retries without each email or phone another Contact holds, whether it
 // would fill a missing key or replace one. The unique constraint decides under contention (ADR 0265).
-func (w contactWrite) enrich(ctx context.Context, s *ent.Scoped, id int64, in UpsertInput, typed map[string]any) (_ *ent.Contact, left keysLeftOut, _ error) {
+//
+// The Result says what the write did to the Contact found under the lock (enriched).
+func (w contactWrite) enrich(ctx context.Context, s *ent.Scoped, id int64, in UpsertInput, typed map[string]any) (Result, error) {
 	locked, err := w.module.locks.Lock(ctx, s, id)
 	if err != nil {
-		return nil, left, err
+		return Result{}, err
 	}
+	var left keysLeftOut
 	existing := locked.Contact()
 	if in.Claimed {
 		in, typed = in.claimedOver(existing), fillOnlyFields(typed, existing.CustomFields)
@@ -847,10 +857,10 @@ func (w contactWrite) enrich(ctx context.Context, s *ent.Scoped, id int64, in Up
 		email, said := in.emailOver(existing)
 		verified, err := w.module.verification(existing, email, emailOf(in.Email), heard(w.origin, email, said))
 		if err != nil {
-			return nil, left, err
+			return Result{}, err
 		}
 		if !enriches(existing, in, core, typed) && optional.Equal(VerificationOf(existing), verified) {
-			return existing, left, nil
+			return enriched(existing, existing, left), nil
 		}
 		q := s.Contact().UpdateOneID(existing.ID)
 		if existing.SubjectID == nil {
@@ -873,10 +883,22 @@ func (w contactWrite) enrich(ctx context.Context, s *ent.Scoped, id int64, in Up
 			in, left.email = in.withoutEmail(), true
 		case in.VouchedKeys && in.Phone != nil && errors.Is(err, ErrPhoneTaken):
 			in.Phone, left.phone = nil, true
+		case err != nil:
+			return Result{}, err
 		default:
-			return c, left, err
+			return enriched(existing, c, left), nil
 		}
 	}
+}
+
+// enriched is the Result of an enrichment that turned before, as the lock read it, into after: a
+// Contact read before the lock may have been written since.
+func enriched(before, after *ent.Contact, left keysLeftOut) Result {
+	res := Result{Contact: after, leftOut: left, emailNotVerified: leavesUnverified(before, after)}
+	if before.Phone != nil && after.Phone != nil && *before.Phone != *after.Phone {
+		res.replacedPhone = *before.Phone
+	}
+	return res
 }
 
 // replaces reports whether the write replaces the email and phone of existing instead of filling

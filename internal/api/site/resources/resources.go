@@ -450,6 +450,7 @@ type Converter interface {
 	// goverter:enum:transform value
 	// goverter:enum:map WarningConsentTimeInFuture @panic
 	// goverter:enum:map WarningDisposableEmail @panic
+	// goverter:enum:map WarningEmailNotVerified @panic
 	// goverter:enum:map WarningKeysNameTwoContacts @panic
 	// goverter:enum:map WarningPhoneConsentNotCarried @panic
 	// goverter:enum:map WarningRoleEmail @panic
@@ -1486,6 +1487,7 @@ type Converter interface {
 	// and the two-Contacts warnings are the run's.
 	// goverter:enum:transform value
 	// goverter:enum:map WarningConsentTimeInFuture @panic
+	// goverter:enum:map WarningEmailNotVerified @panic
 	// goverter:enum:map WarningKeysNameTwoContacts @panic
 	// goverter:enum:map WarningPhoneConsentNotCarried @panic
 	ContactImportWarning(source contacts.Warning) siteapi.ContactImportWarning

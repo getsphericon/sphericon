@@ -115,6 +115,16 @@ func (m *Module) publishVerified(ctx context.Context, s *ent.Scoped, before, aft
 	})
 }
 
+// leavesUnverified reports whether the write that turned before into after gave the Contact an
+// address it did not have and left it not verified. before is nil for a new Contact.
+func leavesUnverified(before, after *ent.Contact) bool {
+	if after.Email == nil {
+		return false
+	}
+	newAddress := before == nil || !optional.Equal(before.Email, after.Email)
+	return emailverification.LeavesUnverified(VerificationOf(after), newAddress)
+}
+
 // createVerification sets the fact on a new Contact.
 func createVerification(q *ent.ContactScopedCreate, v *emailverification.Verification) {
 	if v == nil {

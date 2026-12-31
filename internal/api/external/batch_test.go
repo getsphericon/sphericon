@@ -94,13 +94,15 @@ func TestExternalContactsBatchUpsertChecksAddresses(t *testing.T) {
 	assert.Equal(t, externalapi.ContactBatchStatusCreated, ok.Results[1].Status)
 	assert.Equal(t, []externalapi.ContactBatchWarning{
 		externalapi.ContactBatchWarningDisposableEmail, externalapi.ContactBatchWarningRoleEmail,
+		externalapi.ContactBatchWarningEmailNotVerified,
 	}, ok.Results[1].Warnings)
 	assert.Equal(t, externalapi.ContactBatchStatusCreated, ok.Results[2].Status)
-	assert.Empty(t, ok.Results[2].Warnings)
+	assert.Equal(t, []externalapi.ContactBatchWarning{externalapi.ContactBatchWarningEmailNotVerified}, ok.Results[2].Warnings)
 	assert.True(t, ok.Results[2].SuggestedEmail.Null)
 	assert.Equal(t, externalapi.ContactBatchStatusCreated, ok.Results[3].Status)
 	assert.Equal(t, []externalapi.ContactBatchWarning{
 		externalapi.ContactBatchWarningDisposableEmail, externalapi.ContactBatchWarningEmailTypo,
+		externalapi.ContactBatchWarningEmailNotVerified,
 	}, ok.Results[3].Warnings, "gmial.com is on the disposable list as well")
 	assert.Equal(t, externalapi.NewNilEmailAddress("jane@gmail.com"), ok.Results[3].SuggestedEmail)
 }
