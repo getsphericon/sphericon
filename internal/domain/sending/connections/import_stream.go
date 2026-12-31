@@ -50,7 +50,8 @@ func (m *Module) saveImportSettings(ctx context.Context, s *ent.Scoped, id int64
 		}
 		reader := stream.GetReader()
 		before := saved
-		saved = importstream.State{DisplayName: stream.GetDisplayName(), Phase: importstream.Idle, Settings: nextSettings, Revision: saved.Revision + 1}
+		saved = importstream.State{DisplayName: stream.GetDisplayName(), Phase: importstream.Idle, Settings: nextSettings, Revision: saved.Revision + 1,
+			Progress: importstream.Progress{KeepsSubscribers: saved.Progress.KeepsSubscribers}}
 		if err := m.saveStreamIn(ctx, lock, id, binding, streamUpdate{id: streamID, state: saved}); err != nil {
 			return err
 		}

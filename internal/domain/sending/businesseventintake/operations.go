@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connectionsubscribers"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/businesseventprocessing"
@@ -80,9 +81,15 @@ func (m *Module) recordBusinessOperation(ctx context.Context, ts *ent.Scoped, ro
 		identified = person.ContactID
 		record = eventrecording.BusinessRecord{Taken: identified != 0, LeftOut: person.LeftOut}
 	} else {
+		var before connectionsubscribers.Covered
+		if in.ConsentEvidence != nil {
+			if before, err = m.connections.CoveredSubscriberIn(ctx, ts, row.ID, operation.GetEmail()); err != nil {
+				return attempted{}, err
+			}
+		}
 		record, err = m.recording.RecordBusinessEventIn(ctx, ts, in)
 		if err == nil && record.Consented != 0 {
-			err = m.connections.RecordSubscriberIn(ctx, ts, row.ID, connections.RecordSubscriberInInput{ContactID: record.Consented, Email: operation.GetEmail()})
+			err = m.connections.RecordSubscriberIn(ctx, ts, row.ID, connections.RecordSubscriberInInput{ContactID: record.Consented, Email: operation.GetEmail(), Before: before})
 		}
 	}
 	switch {

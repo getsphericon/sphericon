@@ -4414,7 +4414,8 @@ export type ConnectionWonDeals = zod.input<typeof ConnectionWonDeals>;
 export type ConnectionWonDealsOutput = zod.output<typeof ConnectionWonDeals>;
 
 export const ConnectionSubscribers = zod.object({
-  "unverified": zod.int().describe('How many of them have an email address that is not verified, so no marketing email goes to it while the Workspace asks for a Verified address.')
+  "unverified": zod.int().describe('How many of them have an email address that is not verified, so no marketing email goes to it while the Workspace asks for a Verified address.'),
+  "applying": zod.boolean().describe('Whether the app still brings the addresses in line with the setting, so the count still changes.')
 }).describe('What a Member is told of the subscribers a Connection brought (ADR 0428).');
 
 export type ConnectionSubscribers = zod.input<typeof ConnectionSubscribers>;
@@ -4449,7 +4450,8 @@ export const ConnectionDetails = zod.object({
   "oauthMetadata": ConnectionOAuthMetadata.exactOptional().describe('Present for a Connection tied to an OAuth account.'),
   "waitingDeliveries": zod.int().describe('How many Business event deliveries a paused Connection keeps to process when it is resumed; zero while it is not paused.'),
   "wonDeals": ConnectionWonDeals.exactOptional().describe('What became of the account\'s won deals; absent for a Provider that reports none.'),
-  "subscribers": ConnectionSubscribers.exactOptional().describe('The people the service said are subscribed and whose consent is recorded; absent while there are none and nobody vouches for them.')
+  "subscribers": ConnectionSubscribers.exactOptional().describe('The people the service said are subscribed and whose consent is recorded; absent while there are none and nobody vouches for them.'),
+  "subscribersUnread": zod.boolean().describe('Whether running the import of the Connection\'s customers again brings subscribers the count leaves out: it was last run by a release that did not keep them.')
 });
 
 export type ConnectionDetails = zod.input<typeof ConnectionDetails>;
@@ -14166,7 +14168,8 @@ export const SiteUpdateConnectionInput = zod.object({
   "oauthMetadata": zod.unknown().exactOptional().describe('The resource\'s `oauthMetadata` as read: taken and ignored'),
   "waitingDeliveries": zod.unknown().exactOptional().describe('The resource\'s `waitingDeliveries` as read: taken and ignored'),
   "wonDeals": zod.unknown().exactOptional().describe('The resource\'s `wonDeals` as read: taken and ignored'),
-  "subscribers": zod.unknown().exactOptional().describe('The resource\'s `subscribers` as read: taken and ignored')
+  "subscribers": zod.unknown().exactOptional().describe('The resource\'s `subscribers` as read: taken and ignored'),
+  "subscribersUnread": zod.unknown().exactOptional().describe('The resource\'s `subscribersUnread` as read: taken and ignored')
 }).describe('Request body for updating a Connection from the console. It takes what an update takes, and the\nread\'s other members are taken and ignored (ADR 0206).');
 
 export type SiteUpdateConnectionInput = zod.input<typeof SiteUpdateConnectionInput>;

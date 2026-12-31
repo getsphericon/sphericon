@@ -327,7 +327,7 @@ func (m *Module) run(ctx context.Context, s *ent.Scoped, command StreamImportCom
 		next.Phase, next.Progress.Failures = importstream.InProgress, 0
 		fromBeginning := next.Progress.StartedAt == nil
 		if fromBeginning {
-			next.Progress.StartedAt = new(m.now())
+			next.Progress.StartedAt, next.Progress.KeepsSubscribers = new(m.now()), true
 		}
 		next.Revision++
 		if err := m.saveStreamIn(ctx, lock, id, access.account, streamUpdate{id: streamID, state: next}); err != nil {

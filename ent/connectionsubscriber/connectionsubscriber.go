@@ -24,6 +24,8 @@ const (
 	FieldConnectionID = "connection_id"
 	// FieldEmail holds the string denoting the email field in the database.
 	FieldEmail = "email"
+	// FieldRecord holds the string denoting the record field in the database.
+	FieldRecord = "record"
 	// FieldContactID holds the string denoting the contact_id field in the database.
 	FieldContactID = "contact_id"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
@@ -65,6 +67,7 @@ var Columns = []string{
 	FieldWorkspaceID,
 	FieldConnectionID,
 	FieldEmail,
+	FieldRecord,
 	FieldContactID,
 }
 
@@ -87,6 +90,8 @@ var (
 	UpdateDefaultUpdatedAt func() time.Time
 	// EmailValidator is a validator for the "email" field. It is called by the builders before save.
 	EmailValidator func(string) error
+	// DefaultRecord holds the default value on creation for the "record" field.
+	DefaultRecord string
 )
 
 // OrderOption defines the ordering options for the ConnectionSubscriber queries.
@@ -120,6 +125,11 @@ func ByConnectionID(opts ...sql.OrderTermOption) OrderOption {
 // ByEmail orders the results by the email field.
 func ByEmail(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldEmail, opts...).ToFunc()
+}
+
+// ByRecord orders the results by the record field.
+func ByRecord(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldRecord, opts...).ToFunc()
 }
 
 // ByContactID orders the results by the contact_id field.

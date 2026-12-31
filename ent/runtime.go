@@ -914,6 +914,10 @@ func init() {
 	connectionsubscriberDescEmail := connectionsubscriberFields[1].Descriptor()
 	// connectionsubscriber.EmailValidator is a validator for the "email" field. It is called by the builders before save.
 	connectionsubscriber.EmailValidator = connectionsubscriberDescEmail.Validators[0].(func(string) error)
+	// connectionsubscriberDescRecord is the schema descriptor for record field.
+	connectionsubscriberDescRecord := connectionsubscriberFields[2].Descriptor()
+	// connectionsubscriber.DefaultRecord holds the default value on creation for the record field.
+	connectionsubscriber.DefaultRecord = connectionsubscriberDescRecord.Default.(string)
 	connectionsyncrunMixin := schema.ConnectionSyncRun{}.Mixin()
 	connectionsyncrunMixinFields0 := connectionsyncrunMixin[0].Fields()
 	_ = connectionsyncrunMixinFields0

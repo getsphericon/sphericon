@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailverifiedvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
@@ -83,8 +84,11 @@ func (u *UseCase) Read(ctx context.Context, s *ent.Scoped, contactID int64) (Vie
 
 // verifiedThrough is the Connection the Contact's verified address rests on, nil when it rests on none.
 func verifiedThrough(ctx context.Context, s *ent.Scoped, contactID int64) (*ent.Connection, error) {
-	c, err := s.Contact().Query().Where(contact.ID(contactID)).Select(contact.FieldEmailVerifiedConnectionID).Only(ctx)
-	if ent.IsNotFound(err) || (err == nil && c.EmailVerifiedConnectionID == nil) {
+	// The release before this one writes another way and leaves the id (ADR 0368).
+	c, err := s.Contact().Query().Where(
+		contact.ID(contactID), contact.EmailVerifiedViaEQ(emailverifiedvia.Connection), contact.EmailVerifiedConnectionIDNotNil(),
+	).Select(contact.FieldEmailVerifiedConnectionID).Only(ctx)
+	if ent.IsNotFound(err) {
 		return nil, nil
 	}
 	if err != nil {

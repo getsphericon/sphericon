@@ -39,12 +39,18 @@ model ConnectionDetails {
 
   /** The people the service said are subscribed and whose consent is recorded; absent while there are none and nobody vouches for them. */
   subscribers?: ConnectionSubscribers;
+
+  /** Whether running the import of the Connection's customers again brings subscribers the count leaves out: it was last run by a release that did not keep them. */
+  subscribersUnread: boolean;
 }
 
 /** What a Member is told of the subscribers a Connection brought (ADR 0428). */
 model ConnectionSubscribers {
   /** How many of them have an email address that is not verified, so no marketing email goes to it while the Workspace asks for a Verified address. */
   unverified: int64;
+
+  /** Whether the app still brings the addresses in line with the setting, so the count still changes. */
+  applying: boolean;
 }
 
 /** What a Member is told of counting won deals as Orders (ADR 0426). */

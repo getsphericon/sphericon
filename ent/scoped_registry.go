@@ -2856,6 +2856,7 @@ func ScopedEntities() []*ScopedEntity {
 				b := s.ConnectionSubscriber().Create()
 				b.SetConnectionID(remap("connection", "Connection", src.ConnectionID))
 				b.SetEmail(src.Email)
+				b.SetRecord(src.Record)
 				b.SetContactID(remap("contact", "Contact", src.ContactID))
 				switch via {
 				case ReplantBulk:

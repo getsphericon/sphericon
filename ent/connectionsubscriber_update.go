@@ -36,6 +36,20 @@ func (_u *ConnectionSubscriberUpdate) SetUpdatedAt(v time.Time) *ConnectionSubsc
 	return _u
 }
 
+// SetRecord sets the "record" field.
+func (_u *ConnectionSubscriberUpdate) SetRecord(v string) *ConnectionSubscriberUpdate {
+	_u.mutation.SetRecord(v)
+	return _u
+}
+
+// SetNillableRecord sets the "record" field if the given value is not nil.
+func (_u *ConnectionSubscriberUpdate) SetNillableRecord(v *string) *ConnectionSubscriberUpdate {
+	if v != nil {
+		_u.SetRecord(*v)
+	}
+	return _u
+}
+
 // SetContactID sets the "contact_id" field.
 func (_u *ConnectionSubscriberUpdate) SetContactID(v int64) *ConnectionSubscriberUpdate {
 	_u.mutation.SetContactID(v)
@@ -137,6 +151,9 @@ func (_u *ConnectionSubscriberUpdate) sqlSave(ctx context.Context) (_node int, e
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(connectionsubscriber.FieldUpdatedAt, field.TypeTime, value)
 	}
+	if value, ok := _u.mutation.Record(); ok {
+		_spec.SetField(connectionsubscriber.FieldRecord, field.TypeString, value)
+	}
 	if _u.mutation.ContactCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -191,6 +208,20 @@ type ConnectionSubscriberUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *ConnectionSubscriberUpdateOne) SetUpdatedAt(v time.Time) *ConnectionSubscriberUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
+	return _u
+}
+
+// SetRecord sets the "record" field.
+func (_u *ConnectionSubscriberUpdateOne) SetRecord(v string) *ConnectionSubscriberUpdateOne {
+	_u.mutation.SetRecord(v)
+	return _u
+}
+
+// SetNillableRecord sets the "record" field if the given value is not nil.
+func (_u *ConnectionSubscriberUpdateOne) SetNillableRecord(v *string) *ConnectionSubscriberUpdateOne {
+	if v != nil {
+		_u.SetRecord(*v)
+	}
 	return _u
 }
 
@@ -324,6 +355,9 @@ func (_u *ConnectionSubscriberUpdateOne) sqlSave(ctx context.Context) (_node *Co
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(connectionsubscriber.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.Record(); ok {
+		_spec.SetField(connectionsubscriber.FieldRecord, field.TypeString, value)
 	}
 	if _u.mutation.ContactCleared() {
 		edge := &sqlgraph.EdgeSpec{

@@ -60,10 +60,12 @@ func VerificationOf(c *ent.Contact) *emailverification.Verification {
 	if c.EmailVerifiedAt == nil || c.EmailVerifiedVia == nil {
 		return nil
 	}
-	return &emailverification.Verification{
-		Via: *c.EmailVerifiedVia, VerifiedAt: *c.EmailVerifiedAt, Captured: c.EmailVerifiedCaptured,
-		ConnectionID: lo.FromPtr(c.EmailVerifiedConnectionID),
+	v := &emailverification.Verification{Via: *c.EmailVerifiedVia, VerifiedAt: *c.EmailVerifiedAt, Captured: c.EmailVerifiedCaptured}
+	// The release before this one writes another way and leaves the id (ADR 0368).
+	if v.Via == emailverifiedvia.Connection {
+		v.ConnectionID = lo.FromPtr(c.EmailVerifiedConnectionID)
 	}
+	return v
 }
 
 // verifiesUnnamed reports whether said verifies an address the write does not name, named being

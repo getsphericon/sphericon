@@ -26557,9 +26557,13 @@ func (s *ConnectionDetails) encodeFields(e *jx.Encoder) {
 			s.Subscribers.Encode(e)
 		}
 	}
+	{
+		e.FieldStart("subscribersUnread")
+		e.Bool(s.SubscribersUnread)
+	}
 }
 
-var jsonFieldsNameOfConnectionDetails = [25]string{
+var jsonFieldsNameOfConnectionDetails = [26]string{
 	0:  "id",
 	1:  "name",
 	2:  "providerId",
@@ -26585,6 +26589,7 @@ var jsonFieldsNameOfConnectionDetails = [25]string{
 	22: "waitingDeliveries",
 	23: "wonDeals",
 	24: "subscribers",
+	25: "subscribersUnread",
 }
 
 // Decode decodes ConnectionDetails from json.
@@ -26880,6 +26885,18 @@ func (s *ConnectionDetails) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"subscribers\"")
 			}
+		case "subscribersUnread":
+			requiredBitSet[3] |= 1 << 1
+			if err := func() error {
+				v, err := d.Bool()
+				s.SubscribersUnread = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"subscribersUnread\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -26893,7 +26910,7 @@ func (s *ConnectionDetails) Decode(d *jx.Decoder) error {
 		0b11111111,
 		0b11111111,
 		0b01011111,
-		0b00000000,
+		0b00000010,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -29238,10 +29255,15 @@ func (s *ConnectionSubscribers) encodeFields(e *jx.Encoder) {
 		e.FieldStart("unverified")
 		e.Int64(s.Unverified)
 	}
+	{
+		e.FieldStart("applying")
+		e.Bool(s.Applying)
+	}
 }
 
-var jsonFieldsNameOfConnectionSubscribers = [1]string{
+var jsonFieldsNameOfConnectionSubscribers = [2]string{
 	0: "unverified",
+	1: "applying",
 }
 
 // Decode decodes ConnectionSubscribers from json.
@@ -29265,6 +29287,18 @@ func (s *ConnectionSubscribers) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"unverified\"")
 			}
+		case "applying":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Bool()
+				s.Applying = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"applying\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -29275,7 +29309,7 @@ func (s *ConnectionSubscribers) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000001,
+		0b00000011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -191249,9 +191283,15 @@ func (s *SiteUpdateConnectionInput) encodeFields(e *jx.Encoder) {
 			e.Raw(s.Subscribers)
 		}
 	}
+	{
+		if len(s.SubscribersUnread) != 0 {
+			e.FieldStart("subscribersUnread")
+			e.Raw(s.SubscribersUnread)
+		}
+	}
 }
 
-var jsonFieldsNameOfSiteUpdateConnectionInput = [28]string{
+var jsonFieldsNameOfSiteUpdateConnectionInput = [29]string{
 	0:  "name",
 	1:  "authorization",
 	2:  "maxPerSecond",
@@ -191280,6 +191320,7 @@ var jsonFieldsNameOfSiteUpdateConnectionInput = [28]string{
 	25: "waitingDeliveries",
 	26: "wonDeals",
 	27: "subscribers",
+	28: "subscribersUnread",
 }
 
 // Decode decodes SiteUpdateConnectionInput from json.
@@ -191592,6 +191633,17 @@ func (s *SiteUpdateConnectionInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"subscribers\"")
+			}
+		case "subscribersUnread":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.SubscribersUnread = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"subscribersUnread\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)

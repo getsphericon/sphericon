@@ -41177,6 +41177,24 @@ func (x *ConnectionSubscriberScopedCreate) SetEmail(v emailaddress.Address) *Con
 
 const RoleOf_ConnectionSubscriberScopedCreate_SetEmail = RoleStep
 
+// SetRecord sets the "record" field.
+func (x *ConnectionSubscriberScopedCreate) SetRecord(v string) *ConnectionSubscriberScopedCreate {
+	x.set = append(x.set, func(b *ConnectionSubscriberCreate) { b.SetRecord(v) })
+	return x
+}
+
+const RoleOf_ConnectionSubscriberScopedCreate_SetRecord = RoleStep
+
+// SetNillableRecord sets the "record" field if the given value is not nil.
+func (x *ConnectionSubscriberScopedCreate) SetNillableRecord(v *string) *ConnectionSubscriberScopedCreate {
+	if v != nil {
+		x.SetRecord(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionSubscriberScopedCreate_SetNillableRecord = RoleStep
+
 // SetContactID sets the "contact_id" field.
 func (x *ConnectionSubscriberScopedCreate) SetContactID(v int64) *ConnectionSubscriberScopedCreate {
 	x.set = append(x.set, func(b *ConnectionSubscriberCreate) { b.SetContactID(v) })
@@ -41323,6 +41341,24 @@ func (x *ConnectionSubscriberScopedUpdateOne) SetUpdatedAt(v time.Time) *Connect
 
 const RoleOf_ConnectionSubscriberScopedUpdateOne_SetUpdatedAt = RoleStep
 
+// SetRecord sets the "record" field.
+func (x *ConnectionSubscriberScopedUpdateOne) SetRecord(v string) *ConnectionSubscriberScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionSubscriberUpdateOne) { b.SetRecord(v) })
+	return x
+}
+
+const RoleOf_ConnectionSubscriberScopedUpdateOne_SetRecord = RoleStep
+
+// SetNillableRecord sets the "record" field if the given value is not nil.
+func (x *ConnectionSubscriberScopedUpdateOne) SetNillableRecord(v *string) *ConnectionSubscriberScopedUpdateOne {
+	if v != nil {
+		x.SetRecord(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionSubscriberScopedUpdateOne_SetNillableRecord = RoleStep
+
 // SetContactID sets the "contact_id" field.
 func (x *ConnectionSubscriberScopedUpdateOne) SetContactID(v int64) *ConnectionSubscriberScopedUpdateOne {
 	x.set = append(x.set, func(b *ConnectionSubscriberUpdateOne) { b.SetContactID(v) })
@@ -41446,6 +41482,24 @@ func (x *ConnectionSubscriberScopedUpdate) SetUpdatedAt(v time.Time) *Connection
 }
 
 const RoleOf_ConnectionSubscriberScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetRecord sets the "record" field.
+func (x *ConnectionSubscriberScopedUpdate) SetRecord(v string) *ConnectionSubscriberScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionSubscriberUpdate) { b.SetRecord(v) })
+	return x
+}
+
+const RoleOf_ConnectionSubscriberScopedUpdate_SetRecord = RoleStep
+
+// SetNillableRecord sets the "record" field if the given value is not nil.
+func (x *ConnectionSubscriberScopedUpdate) SetNillableRecord(v *string) *ConnectionSubscriberScopedUpdate {
+	if v != nil {
+		x.SetRecord(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionSubscriberScopedUpdate_SetNillableRecord = RoleStep
 
 // SetContactID sets the "contact_id" field.
 func (x *ConnectionSubscriberScopedUpdate) SetContactID(v int64) *ConnectionSubscriberScopedUpdate {

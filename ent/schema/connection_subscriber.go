@@ -30,6 +30,9 @@ func (ConnectionSubscriber) Fields() []ent.Field {
 		field.Int64("connection_id").Immutable(),
 		// The address the service named, which the Contact may have left since.
 		field.String("email").GoType(emailaddress.Address("")).NotEmpty().Immutable(),
+		// The service's own id of the record that last said so, which alone ends it by saying nothing any
+		// more; empty for the answer to a form.
+		field.String("record").Default(""),
 		// The Contact the service last named with it.
 		field.Int64("contact_id"),
 	}

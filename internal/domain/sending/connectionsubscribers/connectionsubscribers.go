@@ -5,6 +5,7 @@
 package connectionsubscribers
 
 import (
+	"cmp"
 	"context"
 
 	"entgo.io/ent/dialect/sql"
@@ -22,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailverifiedvia"
 )
 
 // The unique constraint of the table (ADR 0106): one row per address of a Connection.
@@ -40,23 +42,55 @@ func New(bus *events.Bus, people *contacts.Module) *Module {
 	return &Module{bus: bus, contacts: people}
 }
 
-// Subscriber is an address a service said is subscribed, and the Contact it said so of.
-type Subscriber struct {
+// Saying is what one record of a service says of an address.
+type Saying struct {
+	// Record is the service's own id of the record, empty for the answer to a form.
+	Record string
+	Email  emailaddress.Address
+	// ContactID is the Contact the record says is subscribed, 0 when it does not say so.
 	ContactID int64
-	Email     emailaddress.Address
+	// Refused says that the person left the list, which a record without an answer does not.
+	Refused bool
+}
+
+// Covered is the Contact of each address a word for the Connection was about before a write of it.
+type Covered map[emailaddress.Address]int64
+
+// CoveredIn reads which of the addresses a word for the Connection id is about, before the Contacts and the
+// consent of what the service says are written (Report.Before). What is no address is about nobody.
+func (m *Module) CoveredIn(ctx context.Context, s *ent.Scoped, id int64, emails []string) (Covered, error) {
+	addresses := lo.FilterMap(emails, func(email string, _ int) (emailaddress.Address, bool) {
+		address, err := emailaddress.Parse(email)
+		return address, err == nil
+	})
+	if len(addresses) == 0 {
+		return nil, nil
+	}
+	rows, err := s.ConnectionSubscriber().Query().
+		Where(connectionsubscriber.ConnectionID(id), connectionsubscriber.EmailIn(addresses...), covered()).All(ctx)
+	return lo.SliceToMap(rows, func(row *ent.ConnectionSubscriber) (emailaddress.Address, int64) { return row.Email, row.ContactID }), err
+}
+
+// Report is what a service said at once, in its order.
+type Report struct {
+	Before  Covered
+	Sayings []Saying
 }
 
 // RecordIn keeps what the service of the Connection id said of its subscribers, once their Contacts and
-// their consent are written, and verifies their addresses while somebody vouches for them. It runs in
-// the transaction s is bound to, which holds the Workspace lock, so a change of the setting sees either
-// the rows of this one or is seen by it. The Events of the addresses are of the cause of ctx.
-func (m *Module) RecordIn(ctx context.Context, s *ent.Scoped, id int64, told []Subscriber) error {
-	// The last word on an address stands: one statement cannot write a row twice.
-	byEmail := lo.SliceToMap(told, func(t Subscriber) (emailaddress.Address, int64) { return t.Email, t.ContactID })
-	if len(byEmail) == 0 {
+// their consent are written, and verifies the addresses it made subscribers of while somebody vouches for
+// them. An address that was covered before is not verified again: the customer's server may have taken its
+// verification back since (ADR 0428). One whose person left the list is no subscriber any more, and stays
+// verified if it was, as when they take their consent back: whose address it is did not change.
+//
+// It runs in the transaction s is bound to, which holds the Workspace lock, so a change of the setting
+// sees either the rows of this one or is seen by it. The Events of the addresses are of the cause of ctx.
+func (m *Module) RecordIn(ctx context.Context, s *ent.Scoped, id int64, report Report) error {
+	if len(report.Sayings) == 0 {
 		return nil
 	}
-	if err := m.keep(ctx, s, id, byEmail); err != nil {
+	subscribed, err := m.keep(ctx, s, id, report.Sayings)
+	if err != nil || len(subscribed) == 0 {
 		return err
 	}
 	vouched, err := vouchedFor(ctx, s, id)
@@ -64,32 +98,62 @@ func (m *Module) RecordIn(ctx context.Context, s *ent.Scoped, id int64, told []S
 		return err
 	}
 	found, err := s.ConnectionSubscriber().Query().
-		Where(connectionsubscriber.ConnectionID(id), connectionsubscriber.EmailIn(lo.Keys(byEmail)...), covered(unverified())).All(ctx)
+		Where(connectionsubscriber.ConnectionID(id), connectionsubscriber.EmailIn(subscribed...), covered(unverified())).All(ctx)
 	if err != nil {
 		return err
 	}
-	return m.contacts.VouchIn(ctx, s, id, addressesOf(found))
+	return m.contacts.VouchIn(ctx, s, id, addressesOf(lo.Reject(found, func(row *ent.ConnectionSubscriber, _ int) bool {
+		return report.Before[row.Email] == row.ContactID
+	})))
 }
 
-// keep writes the rows of byEmail, the Contact each address was last named with. What a repeated read of the
-// service says again is not written. The Workspace lock leaves no other writer.
-func (m *Module) keep(ctx context.Context, s *ent.Scoped, id int64, byEmail map[emailaddress.Address]int64) error {
-	kept, err := s.ConnectionSubscriber().Query().
-		Where(connectionsubscriber.ConnectionID(id), connectionsubscriber.EmailIn(lo.Keys(byEmail)...)).All(ctx)
-	if err != nil {
-		return err
+// keep brings the rows of the addresses in line with the sayings, one after the other, and returns the
+// addresses that are subscribed. A record that says nothing of the list ends only what it said itself: a
+// service may keep its customers and its list apart. The Workspace lock leaves no other writer.
+func (m *Module) keep(ctx context.Context, s *ent.Scoped, id int64, sayings []Saying) ([]emailaddress.Address, error) {
+	type said struct {
+		record    string
+		contactID int64
 	}
-	added := lo.Assign(byEmail)
-	for _, row := range kept {
-		delete(added, row.Email)
-		if contactID := byEmail[row.Email]; contactID != row.ContactID {
-			if err := s.ConnectionSubscriber().UpdateOneID(row.ID).SetContactID(contactID).Exec(ctx); err != nil {
-				return err
+	rows, err := s.ConnectionSubscriber().Query().Where(connectionsubscriber.ConnectionID(id),
+		connectionsubscriber.EmailIn(lo.Map(sayings, func(say Saying, _ int) emailaddress.Address { return say.Email })...)).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	now := lo.SliceToMap(rows, func(row *ent.ConnectionSubscriber) (emailaddress.Address, said) {
+		return row.Email, said{record: row.Record, contactID: row.ContactID}
+	})
+	for _, say := range sayings {
+		standing, stands := now[say.Email]
+		switch {
+		case say.ContactID != 0:
+			// An answer to a form leaves the record that speaks for the address.
+			now[say.Email] = said{record: cmp.Or(say.Record, standing.record), contactID: say.ContactID}
+		case stands && (say.Refused || standing.record == say.Record):
+			delete(now, say.Email)
+		}
+	}
+	subscribed := lo.Keys(now)
+	var gone []int64
+	for _, row := range rows {
+		next, stands := now[row.Email]
+		delete(now, row.Email)
+		switch {
+		case !stands:
+			gone = append(gone, row.ID)
+		case next != said{record: row.Record, contactID: row.ContactID}:
+			if err := s.ConnectionSubscriber().UpdateOneID(row.ID).SetRecord(next.record).SetContactID(next.contactID).Exec(ctx); err != nil {
+				return nil, err
 			}
 		}
 	}
-	return s.ConnectionSubscriber().CreateBulk(lo.MapToSlice(added, func(email emailaddress.Address, contactID int64) *ent.ConnectionSubscriberScopedCreate {
-		return s.ConnectionSubscriber().Create().SetConnectionID(id).SetEmail(email).SetContactID(contactID)
+	if len(gone) != 0 {
+		if _, err := s.ConnectionSubscriber().Delete().Where(connectionsubscriber.IDIn(gone...)).Exec(ctx); err != nil {
+			return nil, err
+		}
+	}
+	return subscribed, s.ConnectionSubscriber().CreateBulk(lo.MapToSlice(now, func(email emailaddress.Address, added said) *ent.ConnectionSubscriberScopedCreate {
+		return s.ConnectionSubscriber().Create().SetConnectionID(id).SetEmail(email).SetRecord(added.record).SetContactID(added.contactID)
 	})...).Exec(ctx)
 }
 
@@ -97,6 +161,35 @@ func (m *Module) keep(ctx context.Context, s *ent.Scoped, id int64, byEmail map[
 type Told struct {
 	// Unverified is how many of them have an address that is not verified.
 	Unverified int64
+	// Applying says that a job still brings their addresses in line with the setting.
+	Applying bool
+}
+
+// ApplyingIn reports whether a job still brings the addresses of the Connection id in line with its setting,
+// as the bus transaction s is bound to sees it. A job that failed for good is over.
+func (m *Module) ApplyingIn(ctx context.Context, s *ent.Scoped, id int64) (bool, error) {
+	return m.bus.UnfinishedIn(ctx, s, SettleArgs{}.Kind(), map[string]any{jobkind.WorkspaceArg: s.WorkspaceID(), settleConnectionArg: id})
+}
+
+// Unread reports whether an address holds a consent that the service named source brought and that the
+// Connection id has no subscriber for.
+func (m *Module) Unread(ctx context.Context, s *ent.Scoped, id int64, source string) (bool, error) {
+	return s.Confirmation().Query().Where(
+		confirmation.ChannelEQ(channels.Email), confirmation.Source(source), confirmation.Captured(false),
+		func(sel *sql.Selector) {
+			people, kept := sql.Table(contact.Table), sql.Table(connectionsubscriber.Table)
+			holder := sql.Dialect(sel.Dialect()).Select(people.C(contact.FieldID)).From(people).Where(sql.And(
+				sql.ColumnsEQ(people.C(contact.FieldWorkspaceID), sel.C(confirmation.FieldWorkspaceID)),
+				sql.ColumnsEQ(people.C(contact.FieldEmail), sel.C(confirmation.FieldDestination)),
+			))
+			row := sql.Dialect(sel.Dialect()).Select(kept.C(connectionsubscriber.FieldID)).From(kept).Where(sql.And(
+				sql.ColumnsEQ(kept.C(connectionsubscriber.FieldWorkspaceID), sel.C(confirmation.FieldWorkspaceID)),
+				sql.EQ(kept.C(connectionsubscriber.FieldConnectionID), id),
+				sql.ColumnsEQ(kept.C(connectionsubscriber.FieldEmail), sel.C(confirmation.FieldDestination)),
+			))
+			sel.Where(sql.And(sql.Exists(holder), sql.NotExists(row)))
+		},
+	).Exist(ctx)
 }
 
 // Any reports whether the Connection id brought a subscriber whose consent is recorded.
@@ -128,7 +221,8 @@ const (
 
 // SettleArgs is the job that brings the Contacts of a Connection in line with its setting: On verifies
 // its subscribers from the row after After, and off takes the word back from the Contacts that rest on
-// it. Every change of the setting queues its own in its transaction.
+// it, After being the last of those it could not change. Every change of the setting queues its own in its
+// transaction.
 type SettleArgs struct {
 	jobkind.Workspace
 
@@ -136,6 +230,9 @@ type SettleArgs struct {
 	On           bool  `json:"on"`
 	After        int64 `json:"after"`
 }
+
+// settleConnectionArg is SettleArgs' connection_id, as a job's args name it.
+const settleConnectionArg = "connection_id"
 
 func (SettleArgs) Kind() string { return "connection_subscribers_settle" }
 
@@ -169,7 +266,7 @@ func (m *Module) settleBatch(ctx context.Context, s *ent.Scoped, args *SettleArg
 		if args.On {
 			more, err = m.verifyBatch(ctx, ts, args)
 		} else {
-			more, err = m.withdrawBatch(ctx, ts, args.ConnectionID)
+			more, err = m.withdrawBatch(ctx, ts, args)
 		}
 		return err
 	})
@@ -194,9 +291,14 @@ func (m *Module) verifyBatch(ctx context.Context, s *ent.Scoped, args *SettleArg
 
 // withdrawBatch takes the word for the Connection id back from the next Contacts that rest on it. One
 // whose address another Connection brought, for which somebody still vouches, rests on that one. When
-// none is left, the subscribers of a deleted Connection go.
-func (m *Module) withdrawBatch(ctx context.Context, s *ent.Scoped, id int64) (bool, error) {
-	ids, err := s.Contact().Query().Where(contact.EmailVerifiedConnectionID(id)).
+// none is left, the subscribers of a deleted Connection go. Every batch either changes a Contact, which
+// then rests on the word no more, or passes over those it read, so the job ends.
+func (m *Module) withdrawBatch(ctx context.Context, s *ent.Scoped, args *SettleArgs) (bool, error) {
+	id := args.ConnectionID
+	// The release before this one writes another proof and leaves the Connection's id, which then says
+	// nothing (ADR 0368).
+	ids, err := s.Contact().Query().Where(
+		contact.EmailVerifiedConnectionID(id), contact.EmailVerifiedViaEQ(emailverifiedvia.Connection), contact.IDGT(args.After)).
 		Order(ent.Asc(contact.FieldID)).Limit(settleBatch).IDs(ctx)
 	if err != nil {
 		return false, err
@@ -215,7 +317,11 @@ func (m *Module) withdrawBatch(ctx context.Context, s *ent.Scoped, id int64) (bo
 	for _, row := range rows {
 		others[row.ContactID] = row.ConnectionID
 	}
-	return true, m.contacts.WithdrawVouchIn(ctx, s, id, others)
+	changed, err := m.contacts.WithdrawVouchIn(ctx, s, id, others)
+	if changed == 0 {
+		args.After = ids[len(ids)-1]
+	}
+	return true, err
 }
 
 // dropDeleted deletes the next subscribers of the Connection id if it is deleted, and says whether more

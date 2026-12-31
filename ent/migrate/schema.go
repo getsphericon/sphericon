@@ -1901,6 +1901,7 @@ var (
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "email", Type: field.TypeString},
+		{Name: "record", Type: field.TypeString, Default: ""},
 		{Name: "connection_id", Type: field.TypeInt64},
 		{Name: "contact_id", Type: field.TypeInt64},
 		{Name: "workspace_id", Type: field.TypeInt64},
@@ -1913,19 +1914,19 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "connection_subscribers_connections_connection",
-				Columns:    []*schema.Column{ConnectionSubscribersColumns[4]},
+				Columns:    []*schema.Column{ConnectionSubscribersColumns[5]},
 				RefColumns: []*schema.Column{ConnectionsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "connection_subscribers_contacts_contact",
-				Columns:    []*schema.Column{ConnectionSubscribersColumns[5]},
+				Columns:    []*schema.Column{ConnectionSubscribersColumns[6]},
 				RefColumns: []*schema.Column{ContactsColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
 				Symbol:     "connection_subscribers_workspaces_connection_subscribers",
-				Columns:    []*schema.Column{ConnectionSubscribersColumns[6]},
+				Columns:    []*schema.Column{ConnectionSubscribersColumns[7]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -1934,17 +1935,17 @@ var (
 			{
 				Name:    "connectionsubscriber_workspace_id_connection_id_email",
 				Unique:  true,
-				Columns: []*schema.Column{ConnectionSubscribersColumns[6], ConnectionSubscribersColumns[4], ConnectionSubscribersColumns[3]},
+				Columns: []*schema.Column{ConnectionSubscribersColumns[7], ConnectionSubscribersColumns[5], ConnectionSubscribersColumns[3]},
 			},
 			{
 				Name:    "connectionsubscriber_workspace_id_connection_id_id",
 				Unique:  false,
-				Columns: []*schema.Column{ConnectionSubscribersColumns[6], ConnectionSubscribersColumns[4], ConnectionSubscribersColumns[0]},
+				Columns: []*schema.Column{ConnectionSubscribersColumns[7], ConnectionSubscribersColumns[5], ConnectionSubscribersColumns[0]},
 			},
 			{
 				Name:    "connectionsubscriber_workspace_id_contact_id",
 				Unique:  false,
-				Columns: []*schema.Column{ConnectionSubscribersColumns[6], ConnectionSubscribersColumns[5]},
+				Columns: []*schema.Column{ConnectionSubscribersColumns[7], ConnectionSubscribersColumns[6]},
 			},
 		},
 	}

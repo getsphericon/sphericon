@@ -23,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connectionsubscribers"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/batch"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -127,11 +128,18 @@ func (m *Module) prepareCustomers(ctx context.Context, source Source, page *v1.R
 	}
 	intake := m.people.PrepareBackfill(ctx, rows)
 	return func(ctx context.Context, ts *ent.Scoped, applied *Applied) error {
+		covered, err := m.subscribers.CoveredIn(ctx, ts, source.ConnectionID, lo.FilterMap(page.GetOperations(), func(operation *v1.ImportOperation, _ int) (string, bool) {
+			email := operation.GetCustomer().GetEmail()
+			return email, email != ""
+		}))
+		if err != nil {
+			return err
+		}
 		items := intake(ctx, ts).Items
 		// row is the next customer of rows and items: the page's records in their order, so that the
 		// last one skipped is the page's last.
 		row := 0
-		var subscribed []connectionsubscribers.Subscriber
+		report := connectionsubscribers.Report{Before: covered}
 		for _, operation := range page.GetOperations() {
 			if record := operation.GetSkipped(); record != nil {
 				applied.skip(record)
@@ -142,7 +150,7 @@ func (m *Module) prepareCustomers(ctx context.Context, source Source, page *v1.R
 				applied.countSkipped("", syncrun.RecordUnreadable)
 				continue
 			}
-			item, email, consent := items[row], rows[row].Email, rows[row].EmailConsent
+			item, email := items[row], rows[row].Email
 			row++
 			switch {
 			case item.Err == nil && item.Value.Created:
@@ -157,17 +165,35 @@ func (m *Module) prepareCustomers(ctx context.Context, source Source, page *v1.R
 			if err := m.recordStoreSubscription(ctx, ts, store, email, customer.GetEmailSubscription()); err != nil {
 				return err
 			}
-			if item.Err != nil || consent == nil {
-				continue
-			}
-			// The intake took the row, so its address is one.
-			if address, err := emailaddress.Parse(*email); err == nil {
-				subscribed = append(subscribed, connectionsubscribers.Subscriber{ContactID: item.Value.Contact.ID, Email: address})
+			if saying, says := sayingOf(customer, item); says {
+				report.Sayings = append(report.Sayings, saying)
 			}
 		}
 		// What an import brings is history, and so is that its addresses became verified (ADR 0428).
-		return m.subscribers.RecordIn(events.WithCause(ctx, events.Backfill()), ts, source.ConnectionID, subscribed)
+		return m.subscribers.RecordIn(events.WithCause(ctx, events.Backfill()), ts, source.ConnectionID, report)
 	}, nil
+}
+
+// sayingOf is what the customer's record says of whether their address is subscribed. It says nothing when
+// it names no address, or calls subscribed one the Contact does not hold: no consent was recorded for it.
+func sayingOf(customer *v1.Customer, item batch.Item[contacts.Result]) (connectionsubscribers.Saying, bool) {
+	address, err := emailaddress.Parse(customer.GetEmail())
+	if err != nil {
+		return connectionsubscribers.Saying{}, false
+	}
+	state := customer.GetEmailSubscription().GetState()
+	saying := connectionsubscribers.Saying{
+		Record: customer.GetExternalId(), Email: address,
+		Refused: state == v1.EmailSubscriptionState_EMAIL_SUBSCRIPTION_STATE_UNSUBSCRIBED,
+	}
+	if state != v1.EmailSubscriptionState_EMAIL_SUBSCRIPTION_STATE_SUBSCRIBED {
+		return saying, true
+	}
+	if item.Err != nil || lo.FromPtr(item.Value.Contact.Email) != address {
+		return connectionsubscribers.Saying{}, false
+	}
+	saying.ContactID = item.Value.Contact.ID
+	return saying, true
 }
 
 // recordStoreSubscription opts the address out of marketing when the store says the customer

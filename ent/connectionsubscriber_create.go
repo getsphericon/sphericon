@@ -70,6 +70,20 @@ func (_c *ConnectionSubscriberCreate) SetEmail(v emailaddress.Address) *Connecti
 	return _c
 }
 
+// SetRecord sets the "record" field.
+func (_c *ConnectionSubscriberCreate) SetRecord(v string) *ConnectionSubscriberCreate {
+	_c.mutation.SetRecord(v)
+	return _c
+}
+
+// SetNillableRecord sets the "record" field if the given value is not nil.
+func (_c *ConnectionSubscriberCreate) SetNillableRecord(v *string) *ConnectionSubscriberCreate {
+	if v != nil {
+		_c.SetRecord(*v)
+	}
+	return _c
+}
+
 // SetContactID sets the "contact_id" field.
 func (_c *ConnectionSubscriberCreate) SetContactID(v int64) *ConnectionSubscriberCreate {
 	_c.mutation.SetContactID(v)
@@ -140,6 +154,10 @@ func (_c *ConnectionSubscriberCreate) defaults() {
 		v := connectionsubscriber.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
 	}
+	if _, ok := _c.mutation.Record(); !ok {
+		v := connectionsubscriber.DefaultRecord
+		_c.mutation.SetRecord(v)
+	}
 }
 
 // check runs all checks and user-defined validators on the builder.
@@ -163,6 +181,9 @@ func (_c *ConnectionSubscriberCreate) check() error {
 		if err := connectionsubscriber.EmailValidator(string(v)); err != nil {
 			return &ValidationError{Name: "email", err: fmt.Errorf(`ent: validator failed for field "ConnectionSubscriber.email": %w`, err)}
 		}
+	}
+	if _, ok := _c.mutation.Record(); !ok {
+		return &ValidationError{Name: "record", err: errors.New(`ent: missing required field "ConnectionSubscriber.record"`)}
 	}
 	if _, ok := _c.mutation.ContactID(); !ok {
 		return &ValidationError{Name: "contact_id", err: errors.New(`ent: missing required field "ConnectionSubscriber.contact_id"`)}
@@ -219,6 +240,10 @@ func (_c *ConnectionSubscriberCreate) createSpec() (*ConnectionSubscriber, *sqlg
 	if value, ok := _c.mutation.Email(); ok {
 		_spec.SetField(connectionsubscriber.FieldEmail, field.TypeString, value)
 		_node.Email = value
+	}
+	if value, ok := _c.mutation.Record(); ok {
+		_spec.SetField(connectionsubscriber.FieldRecord, field.TypeString, value)
+		_node.Record = value
 	}
 	if nodes := _c.mutation.WorkspaceIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{

@@ -1,13 +1,18 @@
 package connections
 
 import (
+	"cmp"
 	"context"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/connectionimportstream"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connectionsubscribers"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
@@ -42,17 +47,49 @@ func (m *Module) vouchForSubscribers(ctx context.Context, s *ent.Scoped, id int6
 // vouches.
 func (m *Module) toldOfSubscribers(ctx context.Context, s *ent.Scoped, row *ent.Connection) (*connectionsubscribers.Told, error) {
 	told, err := m.subscribers.Read(ctx, s, row.ID)
-	if err != nil || told != nil || row.SubscribersVouchedSince == nil {
-		return told, err
+	if err != nil || (told == nil && row.SubscribersVouchedSince == nil) {
+		return nil, err
 	}
-	return &connectionsubscribers.Told{}, nil
+	told = cmp.Or(told, &connectionsubscribers.Told{})
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) (err error) {
+		told.Applying, err = m.subscribers.ApplyingIn(ctx, ts, row.ID)
+		return err
+	})
+	return told, err
 }
 
-// RecordSubscriberInInput is the person who answered a consent question: their Contact, and the address as the
-// service gave it.
+// subscribersUnread reports whether the Connection holds subscribers only a new run of its import brings:
+// an import of its customers was read before the app kept whom a service calls subscribed, and brought
+// consents that no subscriber of the Connection has.
+func (m *Module) subscribersUnread(ctx context.Context, s *ent.Scoped, row *ent.Connection) (bool, error) {
+	streams, err := s.ConnectionImportStream().Query().
+		Where(connectionimportstream.ConnectionID(row.ID), connectionimportstream.ImportStartedAtNotNil()).All(ctx)
+	if err != nil {
+		return false, err
+	}
+	before := lo.ContainsBy(streams, func(stream *ent.ConnectionImportStream) bool {
+		// The mode is of a stream of customers alone.
+		mode := stream.Settings.Mode
+		return !stream.Progress.KeepsSubscribers && mode != "" && mode != customerimportmode.Disabled
+	})
+	if !before {
+		return false, nil
+	}
+	return m.subscribers.Unread(ctx, s, row.ID, string(row.ProviderID))
+}
+
+// CoveredSubscriberIn is which Contact a word for the Connection id is about by the address, before the
+// answer to a form is recorded (RecordSubscriberInInput.Before).
+func (m *Module) CoveredSubscriberIn(ctx context.Context, s *ent.Scoped, id int64, email string) (connectionsubscribers.Covered, error) {
+	return m.subscribers.CoveredIn(ctx, s, id, []string{email})
+}
+
+// RecordSubscriberInInput is the person who answered a consent question: their Contact, the address as the
+// service gave it, and what was covered before the answer.
 type RecordSubscriberInInput struct {
 	ContactID int64
 	Email     string
+	Before    connectionsubscribers.Covered
 }
 
 // RecordSubscriberIn keeps that the service of the Connection id said the address of in is subscribed, by
@@ -63,5 +100,7 @@ func (m *Module) RecordSubscriberIn(ctx context.Context, s *ent.Scoped, id int64
 	if err != nil {
 		return nil //nolint:nilerr // no consent was recorded for what is no address
 	}
-	return m.subscribers.RecordIn(ctx, s, id, []connectionsubscribers.Subscriber{{ContactID: in.ContactID, Email: address}})
+	return m.subscribers.RecordIn(ctx, s, id, connectionsubscribers.Report{
+		Before: in.Before, Sayings: []connectionsubscribers.Saying{{Email: address, ContactID: in.ContactID}},
+	})
 }

@@ -238,6 +238,8 @@ type Details struct {
 	// Subscribers is what the Connection says of the subscribers it brought, nil when it brought none and
 	// nobody vouches for them.
 	Subscribers *connectionsubscribers.Told
+	// SubscribersUnread says that a new run of the import brings subscribers the Connection does not know of.
+	SubscribersUnread bool
 }
 
 // Details reads the account and the last recorded grant.
@@ -270,7 +272,14 @@ func (m *Module) Details(ctx context.Context, s *ent.Scoped, id int64) (Details,
 	if err != nil {
 		return Details{}, err
 	}
-	return Details{Account: account, OAuthMetadata: metadata, WaitingDeliveries: int64(waiting), WonDeals: deals, Subscribers: subscribers}, nil
+	unread, err := m.subscribersUnread(ctx, s, row)
+	if err != nil {
+		return Details{}, err
+	}
+	return Details{
+		Account: account, OAuthMetadata: metadata, WaitingDeliveries: int64(waiting), WonDeals: deals,
+		Subscribers: subscribers, SubscribersUnread: unread,
+	}, nil
 }
 
 func readConnection(ctx context.Context, s *ent.Scoped, id int64, fields []string) (*ent.Connection, error) {

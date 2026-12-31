@@ -102,6 +102,7 @@ const store: ConnectionDetails = {
   waitingDeliveries: 0,
   wonDealsCountedSince: null,
   subscribersVouchedSince: null,
+  subscribersUnread: false,
   status: 'working',
   oauthMetadata: {
     account: 'example-store.myshopify.com',
@@ -373,28 +374,41 @@ test('an account whose Provider reports no won deals has no setting of them', as
 // An account that brings subscribers and keeps the word of who vouches for them. It returns the bodies the
 // account was updated with.
 function serveNewsletter(permissions: Permission[], account: Partial<ConnectionDetails> = {}) {
-  let stored: ConnectionDetails = { ...leadAccount, subscribers: { unverified: 3 }, ...account }
+  let stored: ConnectionDetails = {
+    ...leadAccount,
+    subscribers: { unverified: 3, applying: false },
+    ...account,
+  }
   const updates: unknown[] = []
+  let reads = 0
   serveLeadAds(permissions)
   worker.use(
-    getSiteConnectionsGetMockHandler(() => stored),
+    getSiteConnectionsGetMockHandler(() => {
+      reads += 1
+      return stored
+    }),
     getSiteConnectionsUpdateMockHandler(async ({ request }) => {
       const input = await request.json()
       updates.push(input)
       stored = {
         ...stored,
+        subscribers: { unverified: 3, applying: true },
         subscribersVouchedSince: input.vouchForSubscribers ? '2026-03-01T10:00:00Z' : null,
       }
       return stored
     }),
   )
-  return updates
+  // The job of the setting ends: whoever is left is one the word cannot cover.
+  const settle = (unverified: number) => {
+    stored = { ...stored, subscribers: { unverified, applying: false } }
+  }
+  return { updates, settle, reads: () => reads }
 }
 
 const VOUCH = "Treat the addresses of this service's subscribers as verified"
 
 test('an Owner vouches for the subscribers of an account, whose unverified addresses it counts', async () => {
-  const updates = serveNewsletter(['integrations:manage'])
+  const { updates, settle, reads } = serveNewsletter(['integrations:manage'])
   const { screen } = await openStore(leadAds.providerId)
 
   await expect
@@ -407,10 +421,51 @@ test('an Owner vouches for the subscribers of an account, whose unverified addre
   await expect.poll(() => updates).toEqual([{ name: leadAccount.name, vouchForSubscribers: true }])
   await expect.element(setting).toBeChecked()
   await expect.element(screen.getByText(/^Vouched for since /)).toBeVisible()
+  settle(1)
+  await expect
+    .element(screen.getByText('1 subscriber has an address that is not verified'), {
+      timeout: 5000,
+    })
+    .toBeVisible()
+  // The one left does not keep the page asking.
+  const settled = reads()
+  await new Promise<void>((resolve) => {
+    setTimeout(resolve, 2500)
+  })
+  expect(reads()).toBe(settled)
+})
+
+const RUN_AGAIN = /Run the import again to count them/
+
+test('says beside the count that a new import brings the rest', async () => {
+  serveNewsletter(['integrations:manage'], { subscribersUnread: true })
+  const { screen } = await openStore(leadAds.providerId)
+
+  await expect.element(screen.getByText(RUN_AGAIN)).toBeVisible()
+  await expect.element(screen.getByRole('switch', { name: VOUCH })).toBeVisible()
+  await expectAccessible()
+})
+
+test('says that a new import brings the subscribers when it knows of none', async () => {
+  serveLeadAds(['integrations:manage'])
+  worker.use(getSiteConnectionsGetMockHandler({ ...leadAccount, subscribersUnread: true }))
+  const { screen } = await openStore(leadAds.providerId)
+
+  await expect.element(screen.getByText(RUN_AGAIN)).toBeVisible()
+  await expect.element(screen.getByRole('switch', { name: VOUCH })).not.toBeInTheDocument()
+  await expectAccessible()
+})
+
+test('says nothing of a new import that would bring nobody', async () => {
+  serveNewsletter(['integrations:manage'])
+  const { screen } = await openStore(leadAds.providerId)
+
+  await expect.element(screen.getByRole('switch', { name: VOUCH })).toBeVisible()
+  await expect.element(screen.getByText(RUN_AGAIN)).not.toBeInTheDocument()
 })
 
 test('says what stops being verified before it takes the word back', async () => {
-  const updates = serveNewsletter(['integrations:manage'], {
+  const { updates } = serveNewsletter(['integrations:manage'], {
     subscribersVouchedSince: '2026-03-01T10:00:00Z',
   })
   const { screen } = await openStore(leadAds.providerId)

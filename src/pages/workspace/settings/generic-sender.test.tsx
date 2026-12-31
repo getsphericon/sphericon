@@ -77,6 +77,7 @@ const account: ConnectionDetails = {
   ...noProviderLimit(),
   wonDealsCountedSince: null,
   subscribersVouchedSince: null,
+  subscribersUnread: false,
   standing: standing(),
   status: 'working',
   waitingDeliveries: 0,

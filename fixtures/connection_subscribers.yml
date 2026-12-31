@@ -21,3 +21,11 @@
   email: 'liam.python+inrazedall@codebasics.dev'
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+# Unheld: Mona, whom its store named with the address no Contact holds now.
+- id: 3374000
+  workspace_id: 3374000
+  connection_id: 3374000
+  contact_id: 3374000
+  email: left@unheld.test
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'

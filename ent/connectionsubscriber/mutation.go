@@ -20,6 +20,7 @@ type Mutation struct {
 	created_at        *time.Time
 	updated_at        *time.Time
 	email             *emailaddress.Address
+	record            *string
 	clearedFields     map[string]struct{}
 	workspace         *int64
 	clearedworkspace  bool
@@ -137,6 +138,25 @@ func (m *Mutation) Email() (r emailaddress.Address, exists bool) {
 // ResetEmail resets all changes to the "email" field.
 func (m *Mutation) ResetEmail() {
 	m.email = nil
+}
+
+// SetRecord sets the "record" field.
+func (m *Mutation) SetRecord(s string) {
+	m.record = &s
+}
+
+// Record returns the value of the "record" field in the mutation.
+func (m *Mutation) Record() (r string, exists bool) {
+	v := m.record
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetRecord resets all changes to the "record" field.
+func (m *Mutation) ResetRecord() {
+	m.record = nil
 }
 
 // SetContactID sets the "contact_id" field.
@@ -273,7 +293,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 6)
+	fields := make([]string, 0, 7)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -288,6 +308,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.email != nil {
 		fields = append(fields, FieldEmail)
+	}
+	if m.record != nil {
+		fields = append(fields, FieldRecord)
 	}
 	if m.contact != nil {
 		fields = append(fields, FieldContactID)
@@ -310,6 +333,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.ConnectionID()
 	case FieldEmail:
 		return m.Email()
+	case FieldRecord:
+		return m.Record()
 	case FieldContactID:
 		return m.ContactID()
 	}
@@ -362,6 +387,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetEmail(v)
+		return nil
+	case FieldRecord:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRecord(v)
 		return nil
 	case FieldContactID:
 		v, ok := value.(int64)
@@ -436,6 +468,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldEmail:
 		m.ResetEmail()
+		return nil
+	case FieldRecord:
+		m.ResetRecord()
 		return nil
 	case FieldContactID:
 		m.ResetContactID()

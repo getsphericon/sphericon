@@ -12850,6 +12850,23 @@ func (m *ConnectionSubscriberMutation) OldEmail(ctx context.Context) (v emailadd
 	return oldValue.Email, nil
 }
 
+// OldRecord returns the old "record" field's value of the ConnectionSubscriber entity.
+// If the ConnectionSubscriber object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConnectionSubscriberMutation) OldRecord(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldRecord is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldRecord requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRecord: %w", err)
+	}
+	return oldValue.Record, nil
+}
+
 // OldContactID returns the old "contact_id" field's value of the ConnectionSubscriber entity.
 // If the ConnectionSubscriber object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -12882,6 +12899,8 @@ func (m *ConnectionSubscriberMutation) OldField(ctx context.Context, name string
 		return m.OldConnectionID(ctx)
 	case connectionsubscriber.FieldEmail:
 		return m.OldEmail(ctx)
+	case connectionsubscriber.FieldRecord:
+		return m.OldRecord(ctx)
 	case connectionsubscriber.FieldContactID:
 		return m.OldContactID(ctx)
 	}

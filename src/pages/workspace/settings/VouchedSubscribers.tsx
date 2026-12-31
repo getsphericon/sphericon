@@ -33,8 +33,21 @@ export function VouchedSubscribers({
     },
   })
   const { subscribers, subscribersVouchedSince: since } = connection
+  // What an import read before the app kept subscribers is counted once the import is run again.
+  const unread = connection.subscribersUnread && (
+    <Text variant="description" size="sm">
+      {t(($) => $.settings.vouchedSubscribers.unread)}
+    </Text>
+  )
   if (!subscribers) {
-    return null
+    return (
+      unread && (
+        <Stack gap="sm">
+          <Title order={2}>{t(($) => $.settings.vouchedSubscribers.title)}</Title>
+          {unread}
+        </Stack>
+      )
+    )
   }
   const save = (vouchForSubscribers: boolean) =>
     mutation.mutate({
@@ -74,6 +87,7 @@ export function VouchedSubscribers({
       <Text variant="description" size="sm">
         {t(($) => $.settings.vouchedSubscribers.unverified, { count: subscribers.unverified })}
       </Text>
+      {unread}
     </Stack>
   )
 }

@@ -82,6 +82,11 @@ func Email(v emailaddress.Address) predicate.ConnectionSubscriber {
 	return predicate.ConnectionSubscriber(sql.FieldEQ(FieldEmail, vc))
 }
 
+// Record applies equality check predicate on the "record" field. It's identical to RecordEQ.
+func Record(v string) predicate.ConnectionSubscriber {
+	return predicate.ConnectionSubscriber(sql.FieldEQ(FieldRecord, v))
+}
+
 // ContactID applies equality check predicate on the "contact_id" field. It's identical to ContactIDEQ.
 func ContactID(v int64) predicate.ConnectionSubscriber {
 	return predicate.ConnectionSubscriber(sql.FieldEQ(FieldContactID, v))
@@ -289,6 +294,71 @@ func EmailEqualFold(v emailaddress.Address) predicate.ConnectionSubscriber {
 func EmailContainsFold(v emailaddress.Address) predicate.ConnectionSubscriber {
 	vc := string(v)
 	return predicate.ConnectionSubscriber(sql.FieldContainsFold(FieldEmail, vc))
+}
+
+// RecordEQ applies the EQ predicate on the "record" field.
+func RecordEQ(v string) predicate.ConnectionSubscriber {
+	return predicate.ConnectionSubscriber(sql.FieldEQ(FieldRecord, v))
+}
+
+// RecordNEQ applies the NEQ predicate on the "record" field.
+func RecordNEQ(v string) predicate.ConnectionSubscriber {
+	return predicate.ConnectionSubscriber(sql.FieldNEQ(FieldRecord, v))
+}
+
+// RecordIn applies the In predicate on the "record" field.
+func RecordIn(vs ...string) predicate.ConnectionSubscriber {
+	return predicate.ConnectionSubscriber(sql.FieldIn(FieldRecord, vs...))
+}
+
+// RecordNotIn applies the NotIn predicate on the "record" field.
+func RecordNotIn(vs ...string) predicate.ConnectionSubscriber {
+	return predicate.ConnectionSubscriber(sql.FieldNotIn(FieldRecord, vs...))
+}
+
+// RecordGT applies the GT predicate on the "record" field.
+func RecordGT(v string) predicate.ConnectionSubscriber {
+	return predicate.ConnectionSubscriber(sql.FieldGT(FieldRecord, v))
+}
+
+// RecordGTE applies the GTE predicate on the "record" field.
+func RecordGTE(v string) predicate.ConnectionSubscriber {
+	return predicate.ConnectionSubscriber(sql.FieldGTE(FieldRecord, v))
+}
+
+// RecordLT applies the LT predicate on the "record" field.
+func RecordLT(v string) predicate.ConnectionSubscriber {
+	return predicate.ConnectionSubscriber(sql.FieldLT(FieldRecord, v))
+}
+
+// RecordLTE applies the LTE predicate on the "record" field.
+func RecordLTE(v string) predicate.ConnectionSubscriber {
+	return predicate.ConnectionSubscriber(sql.FieldLTE(FieldRecord, v))
+}
+
+// RecordContains applies the Contains predicate on the "record" field.
+func RecordContains(v string) predicate.ConnectionSubscriber {
+	return predicate.ConnectionSubscriber(sql.FieldContains(FieldRecord, v))
+}
+
+// RecordHasPrefix applies the HasPrefix predicate on the "record" field.
+func RecordHasPrefix(v string) predicate.ConnectionSubscriber {
+	return predicate.ConnectionSubscriber(sql.FieldHasPrefix(FieldRecord, v))
+}
+
+// RecordHasSuffix applies the HasSuffix predicate on the "record" field.
+func RecordHasSuffix(v string) predicate.ConnectionSubscriber {
+	return predicate.ConnectionSubscriber(sql.FieldHasSuffix(FieldRecord, v))
+}
+
+// RecordEqualFold applies the EqualFold predicate on the "record" field.
+func RecordEqualFold(v string) predicate.ConnectionSubscriber {
+	return predicate.ConnectionSubscriber(sql.FieldEqualFold(FieldRecord, v))
+}
+
+// RecordContainsFold applies the ContainsFold predicate on the "record" field.
+func RecordContainsFold(v string) predicate.ConnectionSubscriber {
+	return predicate.ConnectionSubscriber(sql.FieldContainsFold(FieldRecord, v))
 }
 
 // ContactIDEQ applies the EQ predicate on the "contact_id" field.

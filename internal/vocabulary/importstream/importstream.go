@@ -40,6 +40,9 @@ type Progress struct {
 	// StartedAt is when the run started from the beginning: a change made since then may have been
 	// missed by a page read before it, so the stream's first reconciliation reads from there.
 	StartedAt *time.Time `json:",omitempty"`
+	// KeepsSubscribers says that the run keeps whom the service calls subscribed (ADR 0428). A run of a
+	// release that did not has none, and a save of the settings keeps what the last run says.
+	KeepsSubscribers bool `json:",omitempty"`
 }
 
 // State is the configuration and most recent committed position of a single stream.

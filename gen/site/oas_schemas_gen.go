@@ -16342,6 +16342,9 @@ type ConnectionDetails struct {
 	// The people the service said are subscribed and whose consent is recorded; absent while there are
 	// none and nobody vouches for them.
 	Subscribers OptConnectionSubscribers `json:"subscribers"`
+	// Whether running the import of the Connection's customers again brings subscribers the count leaves
+	// out: it was last run by a release that did not keep them.
+	SubscribersUnread bool `json:"subscribersUnread"`
 }
 
 // GetID returns the value of ID.
@@ -16469,6 +16472,11 @@ func (s *ConnectionDetails) GetSubscribers() OptConnectionSubscribers {
 	return s.Subscribers
 }
 
+// GetSubscribersUnread returns the value of SubscribersUnread.
+func (s *ConnectionDetails) GetSubscribersUnread() bool {
+	return s.SubscribersUnread
+}
+
 // SetID sets the value of ID.
 func (s *ConnectionDetails) SetID(val EntityID) {
 	s.ID = val
@@ -16592,6 +16600,11 @@ func (s *ConnectionDetails) SetWonDeals(val OptConnectionWonDeals) {
 // SetSubscribers sets the value of Subscribers.
 func (s *ConnectionDetails) SetSubscribers(val OptConnectionSubscribers) {
 	s.Subscribers = val
+}
+
+// SetSubscribersUnread sets the value of SubscribersUnread.
+func (s *ConnectionDetails) SetSubscribersUnread(val bool) {
+	s.SubscribersUnread = val
 }
 
 // Ref: #/components/schemas/ConnectionFeatureCheck
@@ -17753,6 +17766,8 @@ type ConnectionSubscribers struct {
 	// How many of them have an email address that is not verified, so no marketing email goes to it while
 	// the Workspace asks for a Verified address.
 	Unverified int64 `json:"unverified"`
+	// Whether the app still brings the addresses in line with the setting, so the count still changes.
+	Applying bool `json:"applying"`
 }
 
 // GetUnverified returns the value of Unverified.
@@ -17760,9 +17775,19 @@ func (s *ConnectionSubscribers) GetUnverified() int64 {
 	return s.Unverified
 }
 
+// GetApplying returns the value of Applying.
+func (s *ConnectionSubscribers) GetApplying() bool {
+	return s.Applying
+}
+
 // SetUnverified sets the value of Unverified.
 func (s *ConnectionSubscribers) SetUnverified(val int64) {
 	s.Unverified = val
+}
+
+// SetApplying sets the value of Applying.
+func (s *ConnectionSubscribers) SetApplying(val bool) {
+	s.Applying = val
 }
 
 // Something wrong with one use of a Connection alone, a Data source or a Warehouse feed, that a Member
@@ -112218,6 +112243,8 @@ type SiteUpdateConnectionInput struct {
 	WonDeals jx.Raw `json:"wonDeals"`
 	// The resource's `subscribers` as read: taken and ignored.
 	Subscribers jx.Raw `json:"subscribers"`
+	// The resource's `subscribersUnread` as read: taken and ignored.
+	SubscribersUnread jx.Raw `json:"subscribersUnread"`
 }
 
 // GetName returns the value of Name.
@@ -112360,6 +112387,11 @@ func (s *SiteUpdateConnectionInput) GetSubscribers() jx.Raw {
 	return s.Subscribers
 }
 
+// GetSubscribersUnread returns the value of SubscribersUnread.
+func (s *SiteUpdateConnectionInput) GetSubscribersUnread() jx.Raw {
+	return s.SubscribersUnread
+}
+
 // SetName sets the value of Name.
 func (s *SiteUpdateConnectionInput) SetName(val Name) {
 	s.Name = val
@@ -112498,6 +112530,11 @@ func (s *SiteUpdateConnectionInput) SetWonDeals(val jx.Raw) {
 // SetSubscribers sets the value of Subscribers.
 func (s *SiteUpdateConnectionInput) SetSubscribers(val jx.Raw) {
 	s.Subscribers = val
+}
+
+// SetSubscribersUnread sets the value of SubscribersUnread.
+func (s *SiteUpdateConnectionInput) SetSubscribersUnread(val jx.Raw) {
+	s.SubscribersUnread = val
 }
 
 // Site request body for updating a contact: the fields the console edits, written whole (ADR 0203). A

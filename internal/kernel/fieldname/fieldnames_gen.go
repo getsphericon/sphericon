@@ -470,6 +470,7 @@ const (
 	SubjectID                          = "subjectId"
 	Sublocality                        = "sublocality"
 	Subscribers                        = "subscribers"
+	SubscribersUnread                  = "subscribersUnread"
 	SubscribersVouchedSince            = "subscribersVouchedSince"
 	Suffix                             = "suffix"
 	Sunday                             = "sunday"

@@ -3091,6 +3091,7 @@ func (c *ConverterImpl) ConnectionDetailsToResource(source connections.Details) 
 	siteapiConnectionDetails.WaitingDeliveries = source.WaitingDeliveries
 	siteapiConnectionDetails.WonDeals = optConnectionWonDeals(c, source.WonDeals)
 	siteapiConnectionDetails.Subscribers = optConnectionSubscribers(c, source.Subscribers)
+	siteapiConnectionDetails.SubscribersUnread = source.SubscribersUnread
 	return siteapiConnectionDetails
 }
 func (c *ConverterImpl) ConnectionFeatureCheckToResource(source accountcheck.Feature[providercatalog.Capability]) site.ConnectionFeatureCheck {
@@ -3215,6 +3216,7 @@ func (c *ConverterImpl) ConnectionStatusToResource(source connectionstatus.Statu
 func (c *ConverterImpl) ConnectionSubscribersToResource(source connectionsubscribers.Told) site.ConnectionSubscribers {
 	var siteapiConnectionSubscribers site.ConnectionSubscribers
 	siteapiConnectionSubscribers.Unverified = source.Unverified
+	siteapiConnectionSubscribers.Applying = source.Applying
 	return siteapiConnectionSubscribers
 }
 func (c *ConverterImpl) ConnectionToResource(source connections.Account) site.ConnectionResource {

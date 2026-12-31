@@ -31,6 +31,8 @@ type ConnectionSubscriber struct {
 	ConnectionID int64 `json:"connection_id,omitempty"`
 	// Email holds the value of the "email" field.
 	Email emailaddress.Address `json:"email,omitempty"`
+	// Record holds the value of the "record" field.
+	Record string `json:"record,omitempty"`
 	// ContactID holds the value of the "contact_id" field.
 	ContactID int64 `json:"contact_id,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -92,7 +94,7 @@ func (*ConnectionSubscriber) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case connectionsubscriber.FieldID, connectionsubscriber.FieldWorkspaceID, connectionsubscriber.FieldConnectionID, connectionsubscriber.FieldContactID:
 			values[i] = new(sql.NullInt64)
-		case connectionsubscriber.FieldEmail:
+		case connectionsubscriber.FieldEmail, connectionsubscriber.FieldRecord:
 			values[i] = new(sql.NullString)
 		case connectionsubscriber.FieldCreatedAt, connectionsubscriber.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
@@ -146,6 +148,12 @@ func (_m *ConnectionSubscriber) assignValues(columns []string, values []any) err
 				return fmt.Errorf("unexpected type %T for field email", values[i])
 			} else if value.Valid {
 				_m.Email = emailaddress.Address(value.String)
+			}
+		case connectionsubscriber.FieldRecord:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field record", values[i])
+			} else if value.Valid {
+				_m.Record = value.String
 			}
 		case connectionsubscriber.FieldContactID:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -218,6 +226,9 @@ func (_m *ConnectionSubscriber) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("email=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Email))
+	builder.WriteString(", ")
+	builder.WriteString("record=")
+	builder.WriteString(_m.Record)
 	builder.WriteString(", ")
 	builder.WriteString("contact_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.ContactID))

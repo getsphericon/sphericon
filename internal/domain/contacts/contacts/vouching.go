@@ -22,7 +22,7 @@ import (
 // under the cause of ctx; no Audit entry is recorded, as the setting's own names who gave the word.
 func (m *Module) VouchIn(ctx context.Context, s *ent.Scoped, id int64, addresses map[int64]emailaddress.Address) error {
 	at := m.now()
-	return m.reverify(ctx, s, lo.Keys(addresses), func(c *ent.Contact) *emailverification.Verification {
+	_, err := m.reverify(ctx, s, lo.Keys(addresses), func(c *ent.Contact) *emailverification.Verification {
 		standing := VerificationOf(c)
 		if c.Email == nil || *c.Email != addresses[c.ID] {
 			return standing
@@ -31,24 +31,26 @@ func (m *Module) VouchIn(ctx context.Context, s *ent.Scoped, id int64, addresses
 			Said: patch.Set(emailverifiedvia.Connection), At: at, ConnectionID: id,
 		})
 	})
+	return err
 }
 
 // WithdrawVouchIn takes the word for the Connection id back from the Contacts others is keyed by, inside
 // the transaction s is bound to: an address that rests on it alone stops being verified. The value is
 // another Connection that somebody vouches for and that brought the address too, on which it rests from
-// then on, 0 when there is none.
-func (m *Module) WithdrawVouchIn(ctx context.Context, s *ent.Scoped, id int64, others map[int64]int64) error {
+// then on, 0 when there is none. It returns how many Contacts it changed.
+func (m *Module) WithdrawVouchIn(ctx context.Context, s *ent.Scoped, id int64, others map[int64]int64) (int, error) {
 	return m.reverify(ctx, s, lo.Keys(others), func(c *ent.Contact) *emailverification.Verification {
 		return emailverification.Withdrawn(VerificationOf(c), id, others[c.ID])
 	})
 }
 
-// reverify gives each of the Contacts the verification that after says, and writes none that has it.
-func (m *Module) reverify(ctx context.Context, s *ent.Scoped, contactIDs []int64, after func(*ent.Contact) *emailverification.Verification) error {
+// reverify gives each of the Contacts the verification that after says, writes none that has it, and
+// returns how many it wrote.
+func (m *Module) reverify(ctx context.Context, s *ent.Scoped, contactIDs []int64, after func(*ent.Contact) *emailverification.Verification) (written int, err error) {
 	s = events.Unaudited(s)
 	locked, err := m.locks.LockAll(ctx, s, contactIDs)
 	if err != nil {
-		return err
+		return 0, err
 	}
 	write := contactWrite{module: m, origin: createdvia.DataSource}
 	for _, l := range locked {
@@ -60,8 +62,9 @@ func (m *Module) reverify(ctx context.Context, s *ent.Scoped, contactIDs []int64
 		q := s.Contact().UpdateOneID(before.ID)
 		WriteVerification(q, before, verified)
 		if _, err := write.save(ctx, s, before, q.Save, Core{}); err != nil {
-			return err
+			return written, err
 		}
+		written++
 	}
-	return nil
+	return written, nil
 }
