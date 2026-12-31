@@ -1,5 +1,33 @@
 # Changelog
 
+## [0.31.0](https://github.com/getsphericon/sphericon/compare/v0.30.2...v0.31.0) (2026-12-31)
+
+
+### ⚠ BREAKING CHANGES
+
+* **warehouse:** the contacts table of a Warehouse feed has created_via in place of source, with the same values. Change the queries and reports that read source. Upgrade: start the Warehouse feed of each Connection over, in the console or by the API, once the release runs. Until then created_via is empty for every Contact not changed since. In PostgreSQL the column source stays and is no longer written; in ClickHouse it goes with the start over.
+* **contacts:** a Contact's source is createdVia in the contracts, the CSV export and contact.created. Change API clients and webhook receivers. Upgrade: make again under createdVia every filter on source of the contact.created Event, in Segments, Rules, Results and in the triggers, goals, exits and waits of Automations. Until then a Rule with one fails alone, but one Automation trigger with it stops every Automation that contact.created starts in the Workspace, and one Result matcher stops the crediting of contact.created for every Result on it. Events recorded before keep source.
+
+### Features
+
+* **account:** fold the authenticator's setup key and show when a Passkey was added ([#4452](https://github.com/getsphericon/sphericon/issues/4452)) ([cd1d7c2](https://github.com/getsphericon/sphericon/commit/cd1d7c27f1f782099398fc3352faa025911b8c51))
+* **broadcasts:** show a Split test's Results by Variant ([#4434](https://github.com/getsphericon/sphericon/issues/4434)) ([1acefa5](https://github.com/getsphericon/sphericon/commit/1acefa5bc81dc1add07a17c343baf27af6b8e404))
+* **broadcasts:** split test a Broadcast's Variants and send the Winner to the rest ([#4381](https://github.com/getsphericon/sphericon/issues/4381)) ([2c85c60](https://github.com/getsphericon/sphericon/commit/2c85c60f583f39c469d024e08b94b281c58d977d))
+* **connections:** take integrations with Usedesk, and name its executor and warehouse packages ([#4427](https://github.com/getsphericon/sphericon/issues/4427)) ([88488e9](https://github.com/getsphericon/sphericon/commit/88488e9395a7c78cb1a75286030695cb7510205d))
+* **contacts:** rename a Contact's source to Created via ([#4418](https://github.com/getsphericon/sphericon/issues/4418)) ([b3ff171](https://github.com/getsphericon/sphericon/commit/b3ff171832be6ae863114eb761e733e4d51ce257))
+* **contacts:** the customer's server says an email address is verified ([#4431](https://github.com/getsphericon/sphericon/issues/4431)) ([93dc351](https://github.com/getsphericon/sphericon/commit/93dc35175b126b81773a95218bdba6544d4fbac4))
+* **integrations:** make the catalog a tab beside the services in use ([#4420](https://github.com/getsphericon/sphericon/issues/4420)) ([8a162a8](https://github.com/getsphericon/sphericon/commit/8a162a8037822502893fe0303f73e7471323a42f))
+* **tracking:** record the start of a visit from the tracker and an Event source's pages ([#4417](https://github.com/getsphericon/sphericon/issues/4417)) ([7c548d9](https://github.com/getsphericon/sphericon/commit/7c548d96372ca2a4b2edf3fd3136f44d25c1550c))
+* **warehouse:** name a Contact's Created via created_via in a Warehouse feed ([#4449](https://github.com/getsphericon/sphericon/issues/4449)) ([ce3c1f2](https://github.com/getsphericon/sphericon/commit/ce3c1f2cd78c6937aa7027966715050cf2e174f0))
+
+
+### Bug Fixes
+
+* **forms:** tell the password manager whose password a form asks for ([9f57b53](https://github.com/getsphericon/sphericon/commit/9f57b5312ecc62e96145f4a5e73bb2ec3a14eaaa))
+* **identity:** lock the User row first when a link is undone and a Second factor is reset ([#4421](https://github.com/getsphericon/sphericon/issues/4421)) ([32a312b](https://github.com/getsphericon/sphericon/commit/32a312b1d4ccef300c10c7b2febc10f328b4c0c7))
+* **oauth:** ask for a new proof of identity on the consent screen instead of blaming the role ([#4422](https://github.com/getsphericon/sphericon/issues/4422)) ([f50ad53](https://github.com/getsphericon/sphericon/commit/f50ad5350610ab74d5d640bc30fc043eee0ae7f3))
+* **orchestration:** keep every digit of an Event's numbers in Rules and Automations ([#4374](https://github.com/getsphericon/sphericon/issues/4374)) ([#4433](https://github.com/getsphericon/sphericon/issues/4433)) ([1ed6fa0](https://github.com/getsphericon/sphericon/commit/1ed6fa0de863a3a812ff76f2e9372a4244feae2c))
+
 ## [0.30.2](https://github.com/getsphericon/sphericon/compare/v0.30.1...v0.30.2) (2026-12-30)
 
 
