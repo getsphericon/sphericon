@@ -20,7 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
-func leaveWhatsAppBroadcasts(t *testing.T, env whatsAppEnv) string {
+func whatsAppBroadcastToken(t *testing.T, env whatsAppEnv) string {
 	t.Helper()
 	sent := env.send(t, "first", env.first, plainTemplate())
 	require.Equal(t, outboundmessages.Sent, sent.Outcome)
@@ -28,8 +28,14 @@ func leaveWhatsAppBroadcasts(t *testing.T, env whatsAppEnv) string {
 	require.NoError(t, err)
 	_, token, ok := strings.Cut(link, "/e/u/")
 	require.True(t, ok)
+	return token
+}
+
+func leaveWhatsAppBroadcasts(t *testing.T, env whatsAppEnv) string {
+	t.Helper()
+	token := whatsAppBroadcastToken(t, env)
 	// test writes: the source opt-out is the one the person returns from.
-	_, err = env.SiteAnonymous(t).SitePublicPreferencesCreateOptOut(t.Context(), &siteapi.SitePreferenceOptOutInput{}, siteapi.SitePublicPreferencesCreateOptOutParams{Token: token})
+	_, err := env.SiteAnonymous(t).SitePublicPreferencesCreateOptOut(t.Context(), &siteapi.SitePreferenceOptOutInput{}, siteapi.SitePublicPreferencesCreateOptOutParams{Token: token})
 	require.NoError(t, err)
 	return token
 }
@@ -115,10 +121,16 @@ func whatsAppReturns(t *testing.T, env whatsAppEnv) []string {
 
 func TestWhatsAppStartBeforeAnEarlierLinkStopCommits(t *testing.T) {
 	env := confirmedWhatsApp(t)
-	// The provider's occurrence is later than the link click that reaches us second.
-	code := env.deliver(t, textWebhook("wamid.later", "START", inMinutes(1)))
+	var token string
+	env.Earlier(3*time.Minute, func() { token = whatsAppBroadcastToken(t, env) })
+	code := env.deliver(t, textWebhook("wamid.later", "START", inMinutes(-1)))
 	require.Equal(t, http.StatusOK, code)
-	leaveWhatsAppBroadcasts(t, env)
+	// The click occurred before START but reaches the consent writer second.
+	env.Earlier(2*time.Minute, func() {
+		// test writes: replay the delayed link refusal.
+		_, err := env.SiteAnonymous(t).SitePublicPreferencesCreateOptOut(t.Context(), &siteapi.SitePreferenceOptOutInput{}, siteapi.SitePublicPreferencesCreateOptOutParams{Token: token})
+		require.NoError(t, err)
+	})
 	stopped := env.optedOut(t)
 	require.False(t, stopped)
 }
