@@ -188,7 +188,7 @@ func TestTheTombstoneClassifiesEveryColumn(t *testing.T) {
 		workspace.FieldAbuseExempt, workspace.FieldOrganizationID,
 	}
 	cleared := []string{
-		workspace.FieldName, workspace.FieldCollectKey, workspace.FieldRequireVerifiedAddress, workspace.FieldConsentStatedBy,
+		workspace.FieldName, workspace.FieldCollectKey, workspace.FieldRequireVerifiedAddress, workspace.FieldVerifiedAddressRuleHeldBackAt, workspace.FieldConsentStatedBy,
 		workspace.FieldConfirmationFromEmail, workspace.FieldConfirmationFromName, workspace.FieldConfirmationSubject,
 		workspace.FieldConfirmationIntro, workspace.FieldConfirmationButtonLabel, workspace.FieldConfirmationClosing, workspace.FieldPostalCountry, workspace.FieldPostalLine1, workspace.FieldPostalLine2,
 		workspace.FieldPostalLine3, workspace.FieldPostalSublocality, workspace.FieldPostalLocality, workspace.FieldPostalRegion,
@@ -209,7 +209,8 @@ func TestTheTombstoneKeepsNoTextOrSettingOfTheCustomer(t *testing.T) {
 
 	ws := env.DB.Workspace.GetX(t.Context(), fixtures.RazedSecondID)
 	require.NotNil(t, ws.ErasedAt)
-	assert.False(t, ws.RequireVerifiedAddress)
+	assert.True(t, ws.RequireVerifiedAddress, "as a new Workspace has it")
+	assert.Nil(t, ws.VerifiedAddressRuleHeldBackAt)
 	assert.Nil(t, ws.ConsentStatedBy)
 	assert.NotNil(t, ws.ConsentStatedAt)
 	assert.Nil(t, ws.ConfirmationFromEmail)

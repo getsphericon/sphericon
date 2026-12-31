@@ -9197,6 +9197,8 @@ func (s *AttentionKind) Decode(d *jx.Decoder) error {
 		*s = AttentionKindPostalAddressMissing
 	case AttentionKindConsentStatementMissing:
 		*s = AttentionKindConsentStatementMissing
+	case AttentionKindVerifiedAddressRuleHeldBack:
+		*s = AttentionKindVerifiedAddressRuleHeldBack
 	case AttentionKindNotifyCapReached:
 		*s = AttentionKindNotifyCapReached
 	case AttentionKindMailboxProviderRejectsSendingDomain:

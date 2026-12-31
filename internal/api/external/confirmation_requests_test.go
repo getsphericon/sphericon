@@ -112,14 +112,14 @@ func TestAConfirmationRequestForAConfirmedAddressSendsNothing(t *testing.T) {
 }
 
 // The Workspace's request is refused for an address that opted out of everything or is suppressed,
-// naming which, and while no confirmation email is set up (Acme has none); none queues an email.
+// naming which, and while no confirmation email is set up (FormsHeldBack has none); none queues an email.
 func TestAConfirmationRequestIsRefused(t *testing.T) {
 	cases := map[string]struct {
 		workspace int64
 		contact   int64
 		detail    string
 	}{
-		"no confirmation email":   {fixtures.AcmeID, fixtures.ContactAliceID, "confirmation email"},
+		"no confirmation email":   {fixtures.FormsHeldBackID, fixtures.ContactFormsHeldBackKnownID, "confirmation email"},
 		"opted out of everything": {fixtures.SqConfirmerID, fixtures.ContactSqConfirmerLeftID, "opted out of everything"},
 		"suppressed":              {fixtures.SqConfirmerID, fixtures.ContactSqConfirmerBouncedID, "suppressed"},
 	}

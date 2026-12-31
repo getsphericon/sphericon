@@ -23,15 +23,16 @@ import (
 // Two of Acme's Contacts: one whose address its server verified, one nothing verified.
 const (
 	verifiedAddress   = fixtures.ContactPaymentFailedEmail
-	unverifiedAddress = fixtures.ContactEmmaEmail
+	unverifiedAddress = fixtures.ContactTexterEmail
 )
 
-// requireVerifiedAddress turns Acme's verified address rule on, as its owner does in the frontend.
-func requireVerifiedAddress(t *testing.T, env *testhelper.TestEnv) {
+// setVerifiedAddressRule sets Acme's verified address rule, on in the fixtures as in a new Workspace, as
+// its owner does in the frontend.
+func setVerifiedAddressRule(t *testing.T, env *testhelper.TestEnv, on bool) {
 	t.Helper()
-	// test writes: the rule is what the callers' sends are held to
+	// test writes: the callers are about a write with the rule off, or the rule turned on under way
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteWorkspacesSetVerifiedAddressRule(t.Context(),
-		&siteapi.SiteSetVerifiedAddressRuleInput{RequireVerifiedAddress: true},
+		&siteapi.SiteSetVerifiedAddressRuleInput{RequireVerifiedAddress: on},
 		siteapi.SiteWorkspacesSetVerifiedAddressRuleParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 }
@@ -67,7 +68,6 @@ func completeCourse(t *testing.T, env *testhelper.TestEnv) []string {
 // With the rule on an Automation skips an address nobody verified, with a reason of its own (ADR 0428).
 func TestAnAutomationSkipsAnUnverifiedAddressWithTheRuleOn(t *testing.T) {
 	env := testhelper.Setup(t)
-	requireVerifiedAddress(t, env)
 
 	messages := completeCourse(t, env)
 
@@ -75,20 +75,24 @@ func TestAnAutomationSkipsAnUnverifiedAddressWithTheRuleOn(t *testing.T) {
 	assert.Equal(t, []string{verifiedAddress}, mailedOf(env))
 }
 
-// With the rule off nobody is held back for it, an unverified address included.
+// With the rule off nobody is held back for it: Reach has turned it off, and no address of its is verified.
 func TestAnAutomationMailsAnUnverifiedAddressWithTheRuleOff(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	messages := completeCourse(t, env)
+	// test writes: the Event enrolls the Contact in the Automation whose send is under test
+	err := testhelper.RecordEvents(t.Context(), env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.ReachID, apitokens.ScopeEventsWrite)), &externalapi.RecordEventsInput{
+		Events: []externalapi.EventInput{{Action: "active_reach", Email: externalapi.NewOptNilEmailAddress(fixtures.ContactReachProEmail)}},
+	})
+	require.NoError(t, err)
+	env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
+	env.RunQueuedSteps(t, unfencedSteps(env))
 
-	assert.ElementsMatch(t, []string{verifiedAddress + " sent ", unverifiedAddress + " sent "}, messages)
-	assert.ElementsMatch(t, []string{verifiedAddress, unverifiedAddress}, mailedOf(env))
+	assert.Equal(t, []string{fixtures.ContactReachProEmail}, testhelper.MailRecipients(env.CustomerMail.Messages()))
 }
 
 // With the rule on a Broadcast's audience leaves an unverified address out.
 func TestABroadcastLeavesAnUnverifiedAddressOutWithTheRuleOn(t *testing.T) {
 	env := testhelper.Setup(t)
-	requireVerifiedAddress(t, env)
 
 	// test writes: the Broadcast's send is the operation under test
 	err := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastDraftID)
@@ -101,10 +105,10 @@ func TestABroadcastMailsAnUnverifiedAddressWithTheRuleOff(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	// test writes: the Broadcast's send is the operation under test
-	err := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastDraftID)
+	err := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastReachProDraftID)
 	require.NoError(t, err)
 
-	assert.ElementsMatch(t, []string{verifiedAddress, unverifiedAddress}, mailedOf(env))
+	assert.Equal(t, []string{fixtures.ContactReachProEmail}, testhelper.MailRecipients(env.CustomerMail.Messages()))
 }
 
 // The send asks again: the rule turned on after a Broadcast froze its recipients skips the unverified
@@ -112,13 +116,14 @@ func TestABroadcastMailsAnUnverifiedAddressWithTheRuleOff(t *testing.T) {
 func TestABroadcastUnderWaySkipsAnUnverifiedAddressOnceTheRuleIsOn(t *testing.T) {
 	env := testhelper.Setup(t)
 	const id = int64(fixtures.BroadcastDraftID)
+	setVerifiedAddressRule(t, env, false)
 	// test writes: the Send whose recipients are frozen before the rule is turned on
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteBroadcastsSend(t.Context(),
 		&siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, id))},
 		siteapi.SiteBroadcastsSendParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: testhelper.EID[siteapi.EntityID](id)})
 	require.NoError(t, err)
 	env.PlanQueuedBroadcastsThrough(t, testhelper.Module[*outboundmessages.Module](env))
-	requireVerifiedAddress(t, env)
+	setVerifiedAddressRule(t, env, true)
 
 	env.DeliverQueuedBroadcasts(t)
 
@@ -131,7 +136,6 @@ func TestABroadcastUnderWaySkipsAnUnverifiedAddressOnceTheRuleIsOn(t *testing.T)
 // A transactional email needs no Verified address.
 func TestATransactionalEmailReachesAnUnverifiedAddressWithTheRuleOn(t *testing.T) {
 	env := testhelper.Setup(t)
-	requireVerifiedAddress(t, env)
 
 	// test writes: the transactional send is the operation under test
 	_, err := env.ExternalScoped(t, apitokens.ScopeEmailsSend).EmailsSend(t.Context(), &externalapi.SendTransactionalEmailInput{

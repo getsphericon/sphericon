@@ -1001,6 +1001,8 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 		siteapiAttentionKind = site.AttentionKindSendingDomainNotBulkReady
 	case needsattentionreport.KindSendingDomainVerificationLost:
 		siteapiAttentionKind = site.AttentionKindSendingDomainVerificationLost
+	case needsattentionreport.KindVerifiedAddressRuleHeldBack:
+		siteapiAttentionKind = site.AttentionKindVerifiedAddressRuleHeldBack
 	case needsattentionreport.KindWarehouseFeedFailing:
 		siteapiAttentionKind = site.AttentionKindWarehouseFeedFailing
 	case needsattentionreport.KindWebhookDeliveriesLate:
@@ -10967,6 +10969,7 @@ func (c *ConverterImpl) VerifiedAddressRuleToResource(source *ent.Workspace) sit
 	var siteapiSiteVerifiedAddressRuleResource site.SiteVerifiedAddressRuleResource
 	if source != nil {
 		siteapiSiteVerifiedAddressRuleResource.RequireVerifiedAddress = (*source).RequireVerifiedAddress
+		siteapiSiteVerifiedAddressRuleResource.HeldBackAt = nilTimestamp((*source).VerifiedAddressRuleHeldBackAt)
 		siteapiSiteVerifiedAddressRuleResource.Revision = revision((*source).Revision)
 	}
 	return siteapiSiteVerifiedAddressRuleResource

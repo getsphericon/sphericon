@@ -30251,7 +30251,7 @@
       },
       "put": {
         "operationId": "SiteWorkspaces_setVerifiedAddressRule",
-        "description": "Set whether marketing email goes only to a Verified address (Owner and Admin, ADR 0428). Only a\nperson changes it, here: neither `/api` nor MCP does. It decides every marketing email sent from\nthen on. Turning it on verifies no address and needs no confirmation email, unless a live On-site\nform asks for an email: 409 `confirmation_email_required` until that email is set up on a Sending\ndomain that is verified now. Setting the value it has changes nothing. A change is recorded as an Audit entry.",
+        "description": "Set whether marketing email goes only to a Verified address (Owner and Admin, ADR 0428). Only a\nperson changes it, here: neither `/api` nor MCP does. It decides every marketing email sent from\nthen on. Turning it on verifies no address and needs no confirmation email, unless a live On-site\nform asks for an email: 409 `confirmation_email_required` until that email is set up on a Sending\ndomain that is verified now. Setting the value it has changes nothing but `heldBackAt`, which it clears.\nA change is recorded as an Audit entry.",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
@@ -33598,6 +33598,7 @@
           "integrationNumberlessMessages",
           "postalAddressMissing",
           "consentStatementMissing",
+          "verifiedAddressRuleHeldBack",
           "notifyCapReached",
           "mailboxProviderRejectsSendingDomain",
           "eventSourceQuiet",
@@ -69069,6 +69070,9 @@
             "type": "boolean",
             "description": "On: a Broadcast and an Automation skip an email address that is not a Verified address. Off:\nno address is held back for being unverified. A contact whose consent is required needs it\neither way."
           },
+          "heldBackAt": {
+            "description": "The resource's `heldBackAt` as read: taken and ignored"
+          },
           "revision": {
             "description": "The resource's `revision` as read: taken and ignored"
           }
@@ -72962,11 +72966,22 @@
       },
       "SiteVerifiedAddressRuleResource": {
         "type": "object",
-        "required": ["requireVerifiedAddress", "revision"],
+        "required": ["requireVerifiedAddress", "heldBackAt", "revision"],
         "properties": {
           "requireVerifiedAddress": {
             "type": "boolean",
-            "description": "On: marketing email goes only to a Verified address. Off: no address is held back for being\nunverified. Off until an Owner or Admin turns it on."
+            "description": "On: marketing email goes only to a Verified address. Off: no address is held back for being\nunverified. On in a new Workspace, until an Owner or Admin turns it off."
+          },
+          "heldBackAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When an upgrade left the rule off, since a live On-site form asked for an email and no\nconfirmation email was set up on a verified Sending domain. Null once an Owner or Admin sets the rule, on or off."
           },
           "revision": {
             "$ref": "#/components/schemas/Revision",
@@ -74031,7 +74046,7 @@
           },
           "requireVerifiedAddress": {
             "type": "boolean",
-            "description": "Whether marketing email goes only to a Verified address (ADR 0428). Off until an Owner or Admin\nturns it on in the frontend."
+            "description": "Whether marketing email goes only to a Verified address (ADR 0428). On in a new Workspace, until\nan Owner or Admin turns it off in the frontend."
           },
           "engagementTrackingDefault": {
             "$ref": "#/components/schemas/EngagementTrackingDecision",

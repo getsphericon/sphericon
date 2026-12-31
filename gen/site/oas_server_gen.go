@@ -3391,8 +3391,8 @@ type Handler interface {
 	// person changes it, here: neither `/api` nor MCP does. It decides every marketing email sent from
 	// then on. Turning it on verifies no address and needs no confirmation email, unless a live On-site
 	// form asks for an email: 409 `confirmation_email_required` until that email is set up on a Sending
-	// domain that is verified now. Setting the value it has changes nothing. A change is recorded as an
-	// Audit entry.
+	// domain that is verified now. Setting the value it has changes nothing but `heldBackAt`, which it
+	// clears. A change is recorded as an Audit entry.
 	//
 	// PUT /workspaces/{workspaceId}/verified-address-rule
 	SiteWorkspacesSetVerifiedAddressRule(ctx context.Context, req *SiteSetVerifiedAddressRuleInput, params SiteWorkspacesSetVerifiedAddressRuleParams) (*SiteVerifiedAddressRuleResource, error)

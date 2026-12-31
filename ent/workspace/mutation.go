@@ -29,6 +29,7 @@ type Mutation struct {
 	collect_key                              *string
 	require_confirmed_opt_in                 *bool
 	require_verified_address                 *bool
+	verified_address_rule_held_back_at       *time.Time
 	consent_stated_at                        *time.Time
 	confirmation_from_email                  *emailaddress.Address
 	confirmation_from_name                   *string
@@ -653,6 +654,38 @@ func (m *Mutation) RequireVerifiedAddress() (r bool, exists bool) {
 // ResetRequireVerifiedAddress resets all changes to the "require_verified_address" field.
 func (m *Mutation) ResetRequireVerifiedAddress() {
 	m.require_verified_address = nil
+}
+
+// SetVerifiedAddressRuleHeldBackAt sets the "verified_address_rule_held_back_at" field.
+func (m *Mutation) SetVerifiedAddressRuleHeldBackAt(t time.Time) {
+	m.verified_address_rule_held_back_at = &t
+}
+
+// VerifiedAddressRuleHeldBackAt returns the value of the "verified_address_rule_held_back_at" field in the mutation.
+func (m *Mutation) VerifiedAddressRuleHeldBackAt() (r time.Time, exists bool) {
+	v := m.verified_address_rule_held_back_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearVerifiedAddressRuleHeldBackAt clears the value of the "verified_address_rule_held_back_at" field.
+func (m *Mutation) ClearVerifiedAddressRuleHeldBackAt() {
+	m.verified_address_rule_held_back_at = nil
+	m.clearedFields[FieldVerifiedAddressRuleHeldBackAt] = struct{}{}
+}
+
+// VerifiedAddressRuleHeldBackAtCleared returns if the "verified_address_rule_held_back_at" field was cleared in this mutation.
+func (m *Mutation) VerifiedAddressRuleHeldBackAtCleared() bool {
+	_, ok := m.clearedFields[FieldVerifiedAddressRuleHeldBackAt]
+	return ok
+}
+
+// ResetVerifiedAddressRuleHeldBackAt resets all changes to the "verified_address_rule_held_back_at" field.
+func (m *Mutation) ResetVerifiedAddressRuleHeldBackAt() {
+	m.verified_address_rule_held_back_at = nil
+	delete(m.clearedFields, FieldVerifiedAddressRuleHeldBackAt)
 }
 
 // SetConsentStatedAt sets the "consent_stated_at" field.
@@ -8572,7 +8605,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 49)
+	fields := make([]string, 0, 50)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -8596,6 +8629,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.require_verified_address != nil {
 		fields = append(fields, FieldRequireVerifiedAddress)
+	}
+	if m.verified_address_rule_held_back_at != nil {
+		fields = append(fields, FieldVerifiedAddressRuleHeldBackAt)
 	}
 	if m.consent_stated_at != nil {
 		fields = append(fields, FieldConsentStatedAt)
@@ -8744,6 +8780,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.RequireConfirmedOptIn()
 	case FieldRequireVerifiedAddress:
 		return m.RequireVerifiedAddress()
+	case FieldVerifiedAddressRuleHeldBackAt:
+		return m.VerifiedAddressRuleHeldBackAt()
 	case FieldConsentStatedAt:
 		return m.ConsentStatedAt()
 	case FieldConsentStatedBy:
@@ -8897,6 +8935,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetRequireVerifiedAddress(v)
+		return nil
+	case FieldVerifiedAddressRuleHeldBackAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetVerifiedAddressRuleHeldBackAt(v)
 		return nil
 	case FieldConsentStatedAt:
 		v, ok := value.(time.Time)
@@ -9284,6 +9329,9 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldRequireConfirmedOptIn) {
 		fields = append(fields, FieldRequireConfirmedOptIn)
 	}
+	if m.FieldCleared(FieldVerifiedAddressRuleHeldBackAt) {
+		fields = append(fields, FieldVerifiedAddressRuleHeldBackAt)
+	}
 	if m.FieldCleared(FieldConsentStatedAt) {
 		fields = append(fields, FieldConsentStatedAt)
 	}
@@ -9399,6 +9447,9 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldRequireConfirmedOptIn:
 		m.ClearRequireConfirmedOptIn()
+		return nil
+	case FieldVerifiedAddressRuleHeldBackAt:
+		m.ClearVerifiedAddressRuleHeldBackAt()
 		return nil
 	case FieldConsentStatedAt:
 		m.ClearConsentStatedAt()
@@ -9527,6 +9578,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldRequireVerifiedAddress:
 		m.ResetRequireVerifiedAddress()
+		return nil
+	case FieldVerifiedAddressRuleHeldBackAt:
+		m.ResetVerifiedAddressRuleHeldBackAt()
 		return nil
 	case FieldConsentStatedAt:
 		m.ResetConsentStatedAt()

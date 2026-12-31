@@ -298,7 +298,7 @@ func cycleStorage(c *ent.WorkspaceClient, id int64, now time.Time) lifecycle.Sto
 func forgetCustomer(u *ent.WorkspaceUpdate) {
 	u.SetName("").
 		SetCollectKey(credentials.GenerateCollectKey()).
-		SetRequireVerifiedAddress(false).
+		SetRequireVerifiedAddress(workspaces.NewRequireVerifiedAddress).ClearVerifiedAddressRuleHeldBackAt().
 		ClearConsentStatedBy().
 		ClearConfirmationFromEmail().ClearConfirmationFromName().ClearConfirmationSubject().ClearConfirmationIntro().
 		ClearConfirmationButtonLabel().ClearConfirmationClosing().
@@ -322,8 +322,10 @@ func forgetCustomer(u *ent.WorkspaceUpdate) {
 // SetVerifiedAddressRule sets whether marketing email goes only to a Verified address (ADR 0428), an edit
 // made on revision as every edit of its settings is (ADR 0119). It verifies no address. The use case checks
 // first, under the Workspace lock, that no live On-site form needs a confirmation email that is not set up.
+// Whichever way it is set, the person has decided, so the mark of the upgrade that left it off goes.
 func (m *Module) SetVerifiedAddressRule(ctx context.Context, l *ent.WorkspaceLocked, revision *int64, required bool) (*ent.Workspace, error) {
-	return l.Scope().EditWorkspaceAt(revision).Refusing(workspaces.ErrNotFound, workspaces.ErrRevisionChanged).SetRequireVerifiedAddress(required).Save(ctx)
+	return l.Scope().EditWorkspaceAt(revision).Refusing(workspaces.ErrNotFound, workspaces.ErrRevisionChanged).
+		SetRequireVerifiedAddress(required).ClearVerifiedAddressRuleHeldBackAt().Save(ctx)
 }
 
 // ConfirmationEmail is a save of the confirmation email's settings, opened on its input with the

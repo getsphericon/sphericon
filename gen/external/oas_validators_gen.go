@@ -2578,6 +2578,8 @@ func (s AttentionKind) Validate() error {
 		return nil
 	case "consentStatementMissing":
 		return nil
+	case "verifiedAddressRuleHeldBack":
+		return nil
 	case "notifyCapReached":
 		return nil
 	case "mailboxProviderRejectsSendingDomain":

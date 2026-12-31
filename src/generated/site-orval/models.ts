@@ -332,6 +332,7 @@ export const AttentionKind = {
   integrationNumberlessMessages: 'integrationNumberlessMessages',
   postalAddressMissing: 'postalAddressMissing',
   consentStatementMissing: 'consentStatementMissing',
+  verifiedAddressRuleHeldBack: 'verifiedAddressRuleHeldBack',
   notifyCapReached: 'notifyCapReached',
   mailboxProviderRejectsSendingDomain: 'mailboxProviderRejectsSendingDomain',
   eventSourceQuiet: 'eventSourceQuiet',
@@ -22207,6 +22208,8 @@ export interface SiteSetVerifiedAddressRuleInput {
      * either way.
      */
   requireVerifiedAddress: boolean;
+  /** The resource's `heldBackAt` as read: taken and ignored */
+  heldBackAt?: unknown;
   /** The resource's `revision` as read: taken and ignored */
   revision?: unknown;
 }
@@ -24171,9 +24174,14 @@ export interface SiteVerificationRequestAccepted {
 export interface SiteVerifiedAddressRuleResource {
   /**
      * On: marketing email goes only to a Verified address. Off: no address is held back for being
-     * unverified. Off until an Owner or Admin turns it on.
+     * unverified. On in a new Workspace, until an Owner or Admin turns it off.
      */
   requireVerifiedAddress: boolean;
+  /**
+     * When an upgrade left the rule off, since a live On-site form asked for an email and no
+     * confirmation email was set up on a verified Sending domain. Null once an Owner or Admin sets the rule, on or off.
+     */
+  heldBackAt: Timestamp | null;
   /** The Workspace's revision this answer shows (ADR 0119): a change of the rule may carry it, and it is ignored (ADR 0205) */
   revision: Revision;
 }
@@ -24717,8 +24725,8 @@ export interface SiteWorkspaceResource {
      */
   consentStatementRequired: boolean;
   /**
-     * Whether marketing email goes only to a Verified address (ADR 0428). Off until an Owner or Admin
-     * turns it on in the frontend.
+     * Whether marketing email goes only to a Verified address (ADR 0428). On in a new Workspace, until
+     * an Owner or Admin turns it off in the frontend.
      */
   requireVerifiedAddress: boolean;
   /**

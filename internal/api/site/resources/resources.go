@@ -662,6 +662,7 @@ type Converter interface {
 	// Workspace, with its revision.
 	EngagementTrackingDefaultToResource(source *ent.Workspace) siteapi.SiteEngagementTrackingDefaultResource
 	TrackerConsentToResource(source *ent.Workspace) siteapi.SiteTrackerConsentResource
+	// goverter:map VerifiedAddressRuleHeldBackAt HeldBackAt | nilTimestamp
 	VerifiedAddressRuleToResource(source *ent.Workspace) siteapi.SiteVerifiedAddressRuleResource
 	LinkIdentityToResource(source *ent.Workspace) siteapi.SiteLinkIdentityResource
 	ExcludedReferrersToResource(source *ent.Workspace) siteapi.SiteExcludedReferrersResource

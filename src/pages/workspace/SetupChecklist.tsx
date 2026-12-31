@@ -1,12 +1,14 @@
 import { ActionIcon, Button, Group, Menu, Paper, Progress, Stack, Text, Title } from '@mantine/core'
 import { IconChevronDown, IconX } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Icon } from '../../components/Icon.tsx'
 import { AnchorLink, ButtonLink, MenuItemLink } from '../../components/RouterLink.tsx'
 import { ContinueSetupLink } from '../../components/sending-setup/ContinueSetupLink.tsx'
 import { senderPageLink } from '../../components/sending-setup/senderLink.ts'
+import { VerifiedAddressHint } from '../../components/sending-setup/VerifiedAddressHint.tsx'
 import { StatusIndicator } from '../../components/StatusIndicator.tsx'
 import type {
   SiteIntegrationResource,
@@ -60,16 +62,20 @@ const sendingReady = ({ senders }: SiteSetupProgress) =>
 // read before the block shows: a link that first led to the list would change under the cursor.
 export function SetupChecklist(props: ChecklistProps) {
   const { data: workspace } = useSuspenseQuery(workspaceOptions(props.workspaceId))
+  // Only email needs a Verified address.
+  const hint = workspace && props.checklist.senders.some(({ channel }) => channel === 'email') && (
+    <VerifiedAddressHint workspace={workspace} />
+  )
   const canManage = can(workspace, 'integrations:manage')
   // Only an unfinished sender's link reads the integrations.
   return canManage && !sendingReady(props.checklist) && props.checklist.senders.length > 0 ? (
-    <ManagerChecklist {...props} />
+    <ManagerChecklist {...props} hint={hint} />
   ) : (
-    <ChecklistBlock {...props} canManage={canManage} senders={[]} />
+    <ChecklistBlock {...props} hint={hint} canManage={canManage} senders={[]} />
   )
 }
 
-function ManagerChecklist(props: ChecklistProps) {
+function ManagerChecklist(props: ChecklistProps & { hint: ReactNode }) {
   const { data: records } = useSuspenseQuery(
     getSiteIntegrationsListSuspenseQueryOptions(props.workspaceId),
   )
@@ -108,9 +114,12 @@ function SenderLink({
 function ChecklistBlock({
   workspaceId,
   checklist,
+  hint,
   canManage,
   senders,
 }: ChecklistProps & {
+  // What the first marketing email needs of its recipients.
+  hint: ReactNode
   canManage: boolean
   senders: SiteIntegrationResource[]
 }) {
@@ -220,6 +229,7 @@ function ChecklistBlock({
             <Text size="sm" c="dimmed">
               {t(($) => $.setupChecklist.steps.firstMessage.description)}
             </Text>
+            {hint}
           </Stack>
           <FirstMessageMenu workspaceId={workspaceId} />
         </Group>

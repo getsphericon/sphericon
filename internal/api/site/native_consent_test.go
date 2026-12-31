@@ -85,6 +85,7 @@ func nativeConsentJourney(t *testing.T, env *testhelper.TestEnv) {
 		return match.Recipients.Value
 	}
 	deliver(integrationstest.SupportDeskClosureWithEmail(secret, "closure", subject, "42", email))
+	verifyEmail(t, env, email)
 	assert.Zero(t, preview())
 	assert.Empty(t, env.CustomerMail.Messages())
 

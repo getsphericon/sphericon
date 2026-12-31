@@ -1572,6 +1572,8 @@ func (s *AttentionKind) Decode(d *jx.Decoder) error {
 		*s = AttentionKindPostalAddressMissing
 	case AttentionKindConsentStatementMissing:
 		*s = AttentionKindConsentStatementMissing
+	case AttentionKindVerifiedAddressRuleHeldBack:
+		*s = AttentionKindVerifiedAddressRuleHeldBack
 	case AttentionKindNotifyCapReached:
 		*s = AttentionKindNotifyCapReached
 	case AttentionKindMailboxProviderRejectsSendingDomain:
@@ -183998,6 +184000,12 @@ func (s *SiteSetVerifiedAddressRuleInput) encodeFields(e *jx.Encoder) {
 		e.Bool(s.RequireVerifiedAddress)
 	}
 	{
+		if len(s.HeldBackAt) != 0 {
+			e.FieldStart("heldBackAt")
+			e.Raw(s.HeldBackAt)
+		}
+	}
+	{
 		if len(s.Revision) != 0 {
 			e.FieldStart("revision")
 			e.Raw(s.Revision)
@@ -184005,9 +184013,10 @@ func (s *SiteSetVerifiedAddressRuleInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteSetVerifiedAddressRuleInput = [2]string{
+var jsonFieldsNameOfSiteSetVerifiedAddressRuleInput = [3]string{
 	0: "requireVerifiedAddress",
-	1: "revision",
+	1: "heldBackAt",
+	2: "revision",
 }
 
 // Decode decodes SiteSetVerifiedAddressRuleInput from json.
@@ -184030,6 +184039,17 @@ func (s *SiteSetVerifiedAddressRuleInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"requireVerifiedAddress\"")
+			}
+		case "heldBackAt":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.HeldBackAt = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"heldBackAt\"")
 			}
 		case "revision":
 			if err := func() error {
@@ -201011,14 +201031,19 @@ func (s *SiteVerifiedAddressRuleResource) encodeFields(e *jx.Encoder) {
 		e.Bool(s.RequireVerifiedAddress)
 	}
 	{
+		e.FieldStart("heldBackAt")
+		s.HeldBackAt.Encode(e)
+	}
+	{
 		e.FieldStart("revision")
 		s.Revision.Encode(e)
 	}
 }
 
-var jsonFieldsNameOfSiteVerifiedAddressRuleResource = [2]string{
+var jsonFieldsNameOfSiteVerifiedAddressRuleResource = [3]string{
 	0: "requireVerifiedAddress",
-	1: "revision",
+	1: "heldBackAt",
+	2: "revision",
 }
 
 // Decode decodes SiteVerifiedAddressRuleResource from json.
@@ -201042,8 +201067,18 @@ func (s *SiteVerifiedAddressRuleResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"requireVerifiedAddress\"")
 			}
-		case "revision":
+		case "heldBackAt":
 			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.HeldBackAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"heldBackAt\"")
+			}
+		case "revision":
+			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
 				if err := s.Revision.Decode(d); err != nil {
 					return err
@@ -201062,7 +201097,7 @@ func (s *SiteVerifiedAddressRuleResource) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000011,
+		0b00000111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

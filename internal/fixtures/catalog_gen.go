@@ -6729,6 +6729,22 @@ const (
 	ContactForkingBobEmail = "bob@forking.test"
 	// ContactForkingBobID is from fixtures/contacts.
 	ContactForkingBobID = 947201
+	// ContactFormsHeldBackKnownEmail is from fixtures/contacts.
+	ContactFormsHeldBackKnownEmail = "known@formsheldback.test"
+	// ContactFormsHeldBackKnownID is from fixtures/contacts.
+	ContactFormsHeldBackKnownID = 974058
+	// ContactFormsHeldBackLeftEmail is from fixtures/contacts.
+	ContactFormsHeldBackLeftEmail = "left@formsheldback.test"
+	// ContactFormsHeldBackLeftID is from fixtures/contacts.
+	ContactFormsHeldBackLeftID = 974059
+	// ContactFormsMessageUnverifiedEmail is from fixtures/contacts.
+	ContactFormsMessageUnverifiedEmail = "unverified@formsmessage.test"
+	// ContactFormsMessageUnverifiedID is from fixtures/contacts.
+	ContactFormsMessageUnverifiedID = 974055
+	// ContactFormsMessageVerifiedEmail is from fixtures/contacts.
+	ContactFormsMessageVerifiedEmail = "verified@formsmessage.test"
+	// ContactFormsMessageVerifiedID is from fixtures/contacts.
+	ContactFormsMessageVerifiedID = 974054
 	// ContactFormsReadyKnownEmail is from fixtures/contacts.
 	ContactFormsReadyKnownEmail = "known@formsready.test"
 	// ContactFormsReadyKnownID is from fixtures/contacts.
@@ -7881,6 +7897,8 @@ const (
 	ContactPaymentFailedEmail = "payment.failed@codebasics.dev"
 	// ContactPaymentFailedID is from fixtures/contacts.
 	ContactPaymentFailedID = 133
+	// ContactPaymentFailedPhone is from fixtures/contacts.
+	ContactPaymentFailedPhone = "+14155550133"
 	// ContactPennantAdaID is from fixtures/contacts.
 	ContactPennantAdaID = 996000
 	// ContactPennantAdaPhone is from fixtures/contacts.
@@ -8301,6 +8319,10 @@ const (
 	ContactTwinrouteCatEmail = "cat@twinroute.example.com"
 	// ContactTwinrouteCatID is from fixtures/contacts.
 	ContactTwinrouteCatID = 977513
+	// ContactUmbrellaReaderEmail is from fixtures/contacts.
+	ContactUmbrellaReaderEmail = "reader@umbrella.test"
+	// ContactUmbrellaReaderID is from fixtures/contacts.
+	ContactUmbrellaReaderID = 974056
 	// ContactUnheldMonaEmail is from fixtures/contacts.
 	ContactUnheldMonaEmail = "mona@unheld.test"
 	// ContactUnheldMonaID is from fixtures/contacts.
@@ -10635,6 +10657,14 @@ const (
 	FormsDomainLostName = "FormsDomainLost"
 	// FormsDomainLostOwnerMembershipID is from fixtures/memberships.
 	FormsDomainLostOwnerMembershipID = 974064
+	// FormsHeldBackCollectKey is from fixtures/workspaces.
+	FormsHeldBackCollectKey = "omck_test_formsheldback_collect_key"
+	// FormsHeldBackID is from fixtures/workspaces.
+	FormsHeldBackID = 974058
+	// FormsHeldBackName is from fixtures/workspaces.
+	FormsHeldBackName = "FormsHeldBack"
+	// FormsHeldBackOwnerMembershipID is from fixtures/memberships.
+	FormsHeldBackOwnerMembershipID = 974058
 	// FormsMessageCollectKey is from fixtures/workspaces.
 	FormsMessageCollectKey = "omck_test_formsmessage_collect_key"
 	// FormsMessageID is from fixtures/workspaces.
@@ -14659,6 +14689,10 @@ const (
 	OnsiteFormFormsDomainLostDraftID = 974064
 	// OnsiteFormFormsDomainLostDraftName is from fixtures/onsite_forms.
 	OnsiteFormFormsDomainLostDraftName = "Draft signup"
+	// OnsiteFormFormsHeldBackSignupID is from fixtures/onsite_forms.
+	OnsiteFormFormsHeldBackSignupID = 974062
+	// OnsiteFormFormsHeldBackSignupName is from fixtures/onsite_forms.
+	OnsiteFormFormsHeldBackSignupName = "Signup"
 	// OnsiteFormFormsMessageLiveID is from fixtures/onsite_forms.
 	OnsiteFormFormsMessageLiveID = 974054
 	// OnsiteFormFormsMessageLiveName is from fixtures/onsite_forms.
@@ -17687,6 +17721,10 @@ const (
 	SendingDomainFormsDomainLostDomain = "formsdomainlost.test"
 	// SendingDomainFormsDomainLostID is from fixtures/sending_domains.
 	SendingDomainFormsDomainLostID = 974064
+	// SendingDomainFormsHeldBackDomain is from fixtures/sending_domains.
+	SendingDomainFormsHeldBackDomain = "formsheldback.test"
+	// SendingDomainFormsHeldBackID is from fixtures/sending_domains.
+	SendingDomainFormsHeldBackID = 974058
 	// SendingDomainFormsReadyDomain is from fixtures/sending_domains.
 	SendingDomainFormsReadyDomain = "formsready.test"
 	// SendingDomainFormsReadyID is from fixtures/sending_domains.
@@ -17903,6 +17941,10 @@ const (
 	SendingDomainRazedDomain = "mail.razed.test"
 	// SendingDomainRazedID is from fixtures/sending_domains.
 	SendingDomainRazedID = 902200
+	// SendingDomainReachDefaultFromDomain is from fixtures/sending_domains.
+	SendingDomainReachDefaultFromDomain = "codebasics.dev"
+	// SendingDomainReachDefaultFromID is from fixtures/sending_domains.
+	SendingDomainReachDefaultFromID = 904001
 	// SendingDomainReachDomain is from fixtures/sending_domains.
 	SendingDomainReachDomain = "mail.reach.test"
 	// SendingDomainReachID is from fixtures/sending_domains.

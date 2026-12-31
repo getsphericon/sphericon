@@ -185,17 +185,8 @@ func (w *Workspace) exportedContact(email string) externalapi.ContactExportDocum
 	return doc
 }
 
-// RequireVerifiedAddress sets up the Workspace's confirmation email, from its own From and with
-// subject, and turns the verified address rule on, as its owner does in the settings: only a person
-// changes the rule (ADR 0428), so the step goes through the SPA's API.
-func (w *Workspace) RequireVerifiedAddress(subject string) {
-	w.t.Helper()
-	w.setConfirmationEmail(subject)
-	_, err := w.site.SiteWorkspacesSetVerifiedAddressRule(w.t.Context(), &siteapi.SiteSetVerifiedAddressRuleInput{RequireVerifiedAddress: true},
-		siteapi.SiteWorkspacesSetVerifiedAddressRuleParams{WorkspaceID: w.workspaceID})
-	require.NoError(w.t, err, "turn the verified address rule on")
-}
-
+// setConfirmationEmail sets up the Workspace's confirmation email, from its own From and with subject,
+// as its owner does in the settings.
 func (w *Workspace) setConfirmationEmail(subject string) {
 	w.t.Helper()
 	_, err := w.site.SiteWorkspacesSetConfirmationEmail(w.t.Context(), &siteapi.SiteUpdateConfirmationEmailInput{
@@ -205,7 +196,7 @@ func (w *Workspace) setConfirmationEmail(subject string) {
 }
 
 // RequestConfirmation asks, through the external API, for a confirmation email to the Contact with
-// this email, which ImportContacts made.
+// this email.
 func (w *Workspace) RequestConfirmation(email string) {
 	w.t.Helper()
 	result := w.upsertContacts(externalapi.UpsertContactInput{Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email))})

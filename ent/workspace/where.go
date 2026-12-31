@@ -98,6 +98,11 @@ func RequireVerifiedAddress(v bool) predicate.Workspace {
 	return predicate.Workspace(sql.FieldEQ(FieldRequireVerifiedAddress, v))
 }
 
+// VerifiedAddressRuleHeldBackAt applies equality check predicate on the "verified_address_rule_held_back_at" field. It's identical to VerifiedAddressRuleHeldBackAtEQ.
+func VerifiedAddressRuleHeldBackAt(v time.Time) predicate.Workspace {
+	return predicate.Workspace(sql.FieldEQ(FieldVerifiedAddressRuleHeldBackAt, v))
+}
+
 // ConsentStatedAt applies equality check predicate on the "consent_stated_at" field. It's identical to ConsentStatedAtEQ.
 func ConsentStatedAt(v time.Time) predicate.Workspace {
 	return predicate.Workspace(sql.FieldEQ(FieldConsentStatedAt, v))
@@ -607,6 +612,56 @@ func RequireVerifiedAddressEQ(v bool) predicate.Workspace {
 // RequireVerifiedAddressNEQ applies the NEQ predicate on the "require_verified_address" field.
 func RequireVerifiedAddressNEQ(v bool) predicate.Workspace {
 	return predicate.Workspace(sql.FieldNEQ(FieldRequireVerifiedAddress, v))
+}
+
+// VerifiedAddressRuleHeldBackAtEQ applies the EQ predicate on the "verified_address_rule_held_back_at" field.
+func VerifiedAddressRuleHeldBackAtEQ(v time.Time) predicate.Workspace {
+	return predicate.Workspace(sql.FieldEQ(FieldVerifiedAddressRuleHeldBackAt, v))
+}
+
+// VerifiedAddressRuleHeldBackAtNEQ applies the NEQ predicate on the "verified_address_rule_held_back_at" field.
+func VerifiedAddressRuleHeldBackAtNEQ(v time.Time) predicate.Workspace {
+	return predicate.Workspace(sql.FieldNEQ(FieldVerifiedAddressRuleHeldBackAt, v))
+}
+
+// VerifiedAddressRuleHeldBackAtIn applies the In predicate on the "verified_address_rule_held_back_at" field.
+func VerifiedAddressRuleHeldBackAtIn(vs ...time.Time) predicate.Workspace {
+	return predicate.Workspace(sql.FieldIn(FieldVerifiedAddressRuleHeldBackAt, vs...))
+}
+
+// VerifiedAddressRuleHeldBackAtNotIn applies the NotIn predicate on the "verified_address_rule_held_back_at" field.
+func VerifiedAddressRuleHeldBackAtNotIn(vs ...time.Time) predicate.Workspace {
+	return predicate.Workspace(sql.FieldNotIn(FieldVerifiedAddressRuleHeldBackAt, vs...))
+}
+
+// VerifiedAddressRuleHeldBackAtGT applies the GT predicate on the "verified_address_rule_held_back_at" field.
+func VerifiedAddressRuleHeldBackAtGT(v time.Time) predicate.Workspace {
+	return predicate.Workspace(sql.FieldGT(FieldVerifiedAddressRuleHeldBackAt, v))
+}
+
+// VerifiedAddressRuleHeldBackAtGTE applies the GTE predicate on the "verified_address_rule_held_back_at" field.
+func VerifiedAddressRuleHeldBackAtGTE(v time.Time) predicate.Workspace {
+	return predicate.Workspace(sql.FieldGTE(FieldVerifiedAddressRuleHeldBackAt, v))
+}
+
+// VerifiedAddressRuleHeldBackAtLT applies the LT predicate on the "verified_address_rule_held_back_at" field.
+func VerifiedAddressRuleHeldBackAtLT(v time.Time) predicate.Workspace {
+	return predicate.Workspace(sql.FieldLT(FieldVerifiedAddressRuleHeldBackAt, v))
+}
+
+// VerifiedAddressRuleHeldBackAtLTE applies the LTE predicate on the "verified_address_rule_held_back_at" field.
+func VerifiedAddressRuleHeldBackAtLTE(v time.Time) predicate.Workspace {
+	return predicate.Workspace(sql.FieldLTE(FieldVerifiedAddressRuleHeldBackAt, v))
+}
+
+// VerifiedAddressRuleHeldBackAtIsNil applies the IsNil predicate on the "verified_address_rule_held_back_at" field.
+func VerifiedAddressRuleHeldBackAtIsNil() predicate.Workspace {
+	return predicate.Workspace(sql.FieldIsNull(FieldVerifiedAddressRuleHeldBackAt))
+}
+
+// VerifiedAddressRuleHeldBackAtNotNil applies the NotNil predicate on the "verified_address_rule_held_back_at" field.
+func VerifiedAddressRuleHeldBackAtNotNil() predicate.Workspace {
+	return predicate.Workspace(sql.FieldNotNull(FieldVerifiedAddressRuleHeldBackAt))
 }
 
 // ConsentStatedAtEQ applies the EQ predicate on the "consent_stated_at" field.

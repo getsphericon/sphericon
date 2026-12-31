@@ -148,8 +148,8 @@ func TestAPlanRacingCancelSchedulesNothing(t *testing.T) {
 	messages := d.env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastRecipientIDIn(recipientIDs...)).IDsX(d.t.Context())
 	assert.Empty(t, messages, "a cancelled recipient has no message")
 	stats := d.stats()
-	// The fixtures give Acme's sending Broadcast an audience of 31 eligible Contacts.
-	assert.Equal(t, broadcasts.Stats{Recipients: 31, Cancelled: 31}, stats)
+	// The fixtures give Acme's sending Broadcast an audience of 30 eligible Contacts.
+	assert.Equal(t, broadcasts.Stats{Recipients: 30, Cancelled: 30}, stats)
 }
 
 // cancelAfterTheClaim cancels the sending Broadcast once, right after the first row the hooked

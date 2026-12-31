@@ -6,6 +6,8 @@
   source: manual
   revision: 1
   email: alice@example.com
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: server
   first_name: Alice
   last_name: Smith
   workspace_id: 1
@@ -15,6 +17,8 @@
   source: manual
   revision: 1
   email: bob@example.com
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: server
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -22,6 +26,8 @@
   source: manual
   revision: 1
   email: carol@example.com
+  email_verified_at: '2026-01-02 00:00:00'
+  email_verified_via: server
   first_name: Carol
   workspace_id: 1
   created_at: '2026-01-02 00:00:00'
@@ -32,6 +38,8 @@
   source: manual
   revision: 1
   email: liam.python@codebasics.dev
+  email_verified_at: '{{daysAgo 2}}'
+  email_verified_via: server
   first_name: Liam
   last_name: Walker
   locale: en-US
@@ -48,6 +56,8 @@
   source: manual
   revision: 1
   email: emma.sql@codebasics.dev
+  email_verified_at: '{{daysAgo 4}}'
+  email_verified_via: server
   first_name: Emma
   last_name: Johnson
   locale: en-GB
@@ -63,6 +73,8 @@
   source: manual
   revision: 1
   email: noah.js@codebasics.dev
+  email_verified_at: '{{daysAgo 6}}'
+  email_verified_via: server
   first_name: Noah
   last_name: Brown
   locale: de
@@ -76,6 +88,8 @@
   source: manual
   revision: 1
   email: ava.devops@codebasics.dev
+  email_verified_at: '{{daysAgo 9}}'
+  email_verified_via: server
   first_name: Ava
   last_name: Garcia
   country: BR
@@ -87,6 +101,8 @@
   source: manual
   revision: 1
   email: ethan.data@codebasics.dev
+  email_verified_at: '{{daysAgo 12}}'
+  email_verified_via: server
   first_name: Ethan
   last_name: Miller
   country: IN
@@ -98,6 +114,8 @@
   source: manual
   revision: 1
   email: sophia.python@codebasics.dev
+  email_verified_at: '{{daysAgo 15}}'
+  email_verified_via: server
   first_name: Sophia
   last_name: Davis
   country: CA
@@ -109,6 +127,8 @@
   source: manual
   revision: 1
   email: mason.sql@codebasics.dev
+  email_verified_at: '{{daysAgo 18}}'
+  email_verified_via: server
   first_name: Mason
   last_name: Wilson
   country: US
@@ -120,6 +140,8 @@
   source: manual
   revision: 1
   email: isabella.js@codebasics.dev
+  email_verified_at: '{{daysAgo 21}}'
+  email_verified_via: server
   first_name: Isabella
   last_name: Moore
   country: FR
@@ -131,6 +153,8 @@
   source: manual
   revision: 1
   email: lucas.devops@codebasics.dev
+  email_verified_at: '{{daysAgo 24}}'
+  email_verified_via: server
   first_name: Lucas
   last_name: Taylor
   country: ES
@@ -142,6 +166,8 @@
   source: manual
   revision: 1
   email: mia.data@codebasics.dev
+  email_verified_at: '{{daysAgo 27}}'
+  email_verified_via: server
   first_name: Mia
   last_name: Anderson
   country: PL
@@ -153,6 +179,8 @@
   source: manual
   revision: 1
   email: logan.python@codebasics.dev
+  email_verified_at: '{{daysAgo 33}}'
+  email_verified_via: server
   first_name: Logan
   last_name: Thomas
   country: NL
@@ -164,6 +192,8 @@
   source: manual
   revision: 1
   email: amelia.sql@codebasics.dev
+  email_verified_at: '{{daysAgo 38}}'
+  email_verified_via: server
   first_name: Amelia
   last_name: Jackson
   country: US
@@ -175,6 +205,8 @@
   source: manual
   revision: 1
   email: jacob.js@codebasics.dev
+  email_verified_at: '{{daysAgo 42}}'
+  email_verified_via: server
   first_name: Jacob
   last_name: White
   country: GB
@@ -186,6 +218,8 @@
   source: manual
   revision: 1
   email: harper.devops@codebasics.dev
+  email_verified_at: '{{daysAgo 46}}'
+  email_verified_via: server
   first_name: Harper
   last_name: Harris
   country: DE
@@ -197,6 +231,8 @@
   source: manual
   revision: 1
   email: aiden.data@codebasics.dev
+  email_verified_at: '{{daysAgo 51}}'
+  email_verified_via: server
   first_name: Aiden
   last_name: Martin
   country: IN
@@ -208,6 +244,8 @@
   source: manual
   revision: 1
   email: evelyn.python@codebasics.dev
+  email_verified_at: '{{daysAgo 56}}'
+  email_verified_via: server
   first_name: Evelyn
   last_name: Lee
   country: BR
@@ -219,6 +257,8 @@
   source: manual
   revision: 1
   email: daniel.sql@codebasics.dev
+  email_verified_at: '{{daysAgo 61}}'
+  email_verified_via: server
   first_name: Daniel
   last_name: Perez
   country: CA
@@ -230,6 +270,8 @@
   source: manual
   revision: 1
   email: abigail.js@codebasics.dev
+  email_verified_at: '{{daysAgo 67}}'
+  email_verified_via: server
   first_name: Abigail
   last_name: Thompson
   country: FR
@@ -241,6 +283,8 @@
   source: manual
   revision: 1
   email: matthew.devops@codebasics.dev
+  email_verified_at: '{{daysAgo 73}}'
+  email_verified_via: server
   first_name: Matthew
   last_name: Young
   country: ES
@@ -252,6 +296,8 @@
   source: manual
   revision: 1
   email: ella.data@codebasics.dev
+  email_verified_at: '{{daysAgo 80}}'
+  email_verified_via: server
   first_name: Ella
   last_name: King
   country: PL
@@ -263,6 +309,8 @@
   source: manual
   revision: 1
   email: henry.python@codebasics.dev
+  email_verified_at: '{{daysAgo 88}}'
+  email_verified_via: server
   first_name: Henry
   last_name: Wright
   country: US
@@ -274,6 +322,8 @@
   source: manual
   revision: 1
   email: scarlett.sql@codebasics.dev
+  email_verified_at: '{{daysAgo 95}}'
+  email_verified_via: server
   first_name: Scarlett
   last_name: Lopez
   country: GB
@@ -285,6 +335,8 @@
   source: manual
   revision: 1
   email: sebastian.js@codebasics.dev
+  email_verified_at: '{{daysAgo 104}}'
+  email_verified_via: server
   first_name: Sebastian
   last_name: Hill
   country: DE
@@ -296,6 +348,8 @@
   source: manual
   revision: 1
   email: grace.devops@codebasics.dev
+  email_verified_at: '{{daysAgo 112}}'
+  email_verified_via: server
   first_name: Grace
   last_name: Scott
   country: IN
@@ -307,6 +361,8 @@
   source: manual
   revision: 1
   email: jack.data@codebasics.dev
+  email_verified_at: '{{daysAgo 120}}'
+  email_verified_via: server
   first_name: Jack
   last_name: Green
   country: BR
@@ -318,6 +374,8 @@
   source: manual
   revision: 1
   email: chloe.python@codebasics.dev
+  email_verified_at: '{{daysAgo 128}}'
+  email_verified_via: server
   first_name: Chloe
   last_name: Adams
   country: CA
@@ -344,6 +402,8 @@
   source: manual
   revision: 1
   email: zoe.js@codebasics.dev
+  email_verified_at: '{{daysAgo 145}}'
+  email_verified_via: server
   first_name: Zoe
   last_name: Nelson
   country: ES
@@ -355,6 +415,8 @@
   source: manual
   revision: 1
   email: leo.devops@codebasics.dev
+  email_verified_at: '{{daysAgo 152}}'
+  email_verified_via: server
   first_name: Leo
   last_name: Carter
   country: PL
@@ -366,6 +428,8 @@
   source: manual
   revision: 1
   email: nora.data@codebasics.dev
+  email_verified_at: '{{daysAgo 160}}'
+  email_verified_via: server
   first_name: Nora
   last_name: Mitchell
   country: NL
@@ -379,6 +443,8 @@
   source: manual
   revision: 1
   email: hold.demo@codebasics.dev
+  email_verified_at: '{{daysAgo 10}}'
+  email_verified_via: server
   first_name: Hal
   last_name: Demo
   workspace_id: 1
@@ -389,6 +455,8 @@
   source: manual
   revision: 1
   email: lifted@codebasics.dev
+  email_verified_at: '{{daysAgo 30}}'
+  email_verified_via: server
   workspace_id: 1
   created_at: '{{daysAgo 30}}'
   updated_at: '{{daysAgo 2}}'
@@ -400,6 +468,8 @@
   source: manual
   revision: 1
   email: paid.early@codebasics.dev
+  email_verified_at: '{{daysAgo 30}}'
+  email_verified_via: server
   workspace_id: 1
   created_at: '{{daysAgo 30}}'
   updated_at: '{{daysAgo 30}}'
@@ -408,10 +478,11 @@
 - id: 133 # fixture: ContactPaymentFailed
   source: manual
   revision: 1
+  # The Acme Contact with both a verified address and a phone (whatsapp_automation_test.go of the external API).
   email: payment.failed@codebasics.dev
-  # Verified address (ADR 0428): the one Acme's rule mails (verified_address_mailing_test.go of the external API).
   email_verified_at: '2026-01-01 00:00:00'
   email_verified_via: server
+  phone: '+14155550133'
   first_name: Dana
   workspace_id: 1
   created_at: '{{daysAgo 30}}'
@@ -422,6 +493,8 @@
   source: manual
   revision: 1
   email: pat@globex.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: server
   first_name: Pat
   workspace_id: 2
   created_at: '2026-01-01 00:00:00'
@@ -433,6 +506,8 @@
   source: manual
   revision: 1
   email: reader@globex.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: server
   first_name: Reese
   birthday: '1988-06-21'
   workspace_id: 2
@@ -447,6 +522,8 @@
   revision: 1
   subject_id: user-erin-300
   email: erin@initech.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: server
   phone: '+14155550300'
   first_name: Erin
   last_name: Ersatz
@@ -459,6 +536,8 @@
   source: manual
   revision: 1
   email: ben@initech.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: server
   first_name: Ben
   workspace_id: 3
   created_at: '2026-01-01 00:00:00'
@@ -470,6 +549,8 @@
   source: manual
   revision: 1
   email: rita@initech.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: server
   phone: '+14155550302'
   first_name: Rita
   workspace_id: 3
@@ -497,6 +578,7 @@
 - id: 810 # fixture: ContactTexter
   source: manual
   revision: 1
+  # Not verified: whom Acme's verified address rule holds back (ADR 0428; verified_address_mailing_test.go of the external API).
   email: texter@example.com
   phone: '+14155550810'
   first_name: Tess
@@ -539,6 +621,8 @@
 - id: 20001 # fixture: BrightpathContactSofia
   revision: 1
   email: 'sofia.marino@northwind.example'
+  email_verified_at: '{{hoursAgo 72}}'
+  email_verified_via: server
   first_name: 'Sofia'
   last_name: 'Marino'
   time_zone: 'Europe/Rome'
@@ -551,6 +635,8 @@
 - id: 20002
   revision: 1
   email: 'daniel.okafor@fabrikam.example'
+  email_verified_at: '{{hoursAgo 96}}'
+  email_verified_via: server
   first_name: 'Daniel'
   last_name: 'Okafor'
   time_zone: 'Africa/Lagos'
@@ -563,6 +649,8 @@
 - id: 20003
   revision: 1
   email: 'hana.kobayashi@contoso.example'
+  email_verified_at: '{{hoursAgo 120}}'
+  email_verified_via: server
   first_name: 'Hana'
   last_name: 'Kobayashi'
   time_zone: 'Asia/Tokyo'
@@ -575,6 +663,8 @@
 - id: 20004 # fixture: BrightpathContactLucas
   revision: 1
   email: 'lucas.ferreira@tailspin.example'
+  email_verified_at: '{{hoursAgo 144}}'
+  email_verified_via: server
   first_name: 'Lucas'
   last_name: 'Ferreira'
   time_zone: 'America/Sao_Paulo'
@@ -587,6 +677,8 @@
 - id: 20005
   revision: 1
   email: 'priya.raman@litware.example'
+  email_verified_at: '{{hoursAgo 168}}'
+  email_verified_via: server
   first_name: 'Priya'
   last_name: 'Raman'
   time_zone: 'Asia/Kolkata'
@@ -599,6 +691,8 @@
 - id: 20006
   revision: 1
   email: 'oliver.bennett@adatum.example'
+  email_verified_at: '{{hoursAgo 192}}'
+  email_verified_via: server
   phone: '+447700900006'
   first_name: 'Oliver'
   last_name: 'Bennett'
@@ -612,6 +706,8 @@
 - id: 20007 # fixture: BrightpathContactAmara
   revision: 1
   email: 'amara.diallo@proseware.example'
+  email_verified_at: '{{hoursAgo 216}}'
+  email_verified_via: server
   first_name: 'Amara'
   last_name: 'Diallo'
   time_zone: 'Europe/Paris'
@@ -624,6 +720,8 @@
 - id: 20008
   revision: 1
   email: 'mateo.rojas@wingtip.example'
+  email_verified_at: '{{hoursAgo 240}}'
+  email_verified_via: server
   first_name: 'Mateo'
   last_name: 'Rojas'
   time_zone: 'America/Bogota'
@@ -636,6 +734,8 @@
 - id: 20009
   revision: 1
   email: 'ingrid.solberg@northwind.example'
+  email_verified_at: '{{hoursAgo 264}}'
+  email_verified_via: server
   first_name: 'Ingrid'
   last_name: 'Solberg'
   time_zone: 'Europe/Oslo'
@@ -648,6 +748,8 @@
 - id: 20010
   revision: 1
   email: 'tomasz.wrobel@fabrikam.example'
+  email_verified_at: '{{hoursAgo 288}}'
+  email_verified_via: server
   first_name: 'Tomasz'
   last_name: 'Wrobel'
   time_zone: 'Europe/Warsaw'
@@ -660,6 +762,8 @@
 - id: 20011
   revision: 1
   email: 'chloe.nguyen@contoso.example'
+  email_verified_at: '{{hoursAgo 312}}'
+  email_verified_via: server
   first_name: 'Chloe'
   last_name: 'Nguyen'
   time_zone: 'Australia/Sydney'
@@ -672,6 +776,8 @@
 - id: 20012
   revision: 1
   email: 'ethan.walker@tailspin.example'
+  email_verified_at: '{{hoursAgo 336}}'
+  email_verified_via: server
   phone: '+12125550112'
   first_name: 'Ethan'
   last_name: 'Walker'
@@ -685,6 +791,8 @@
 - id: 20013
   revision: 1
   email: 'layla.haddad@litware.example'
+  email_verified_at: '{{hoursAgo 360}}'
+  email_verified_via: server
   first_name: 'Layla'
   last_name: 'Haddad'
   time_zone: 'Asia/Dubai'
@@ -697,6 +805,8 @@
 - id: 20014
   revision: 1
   email: 'noah.fischer@adatum.example'
+  email_verified_at: '{{hoursAgo 384}}'
+  email_verified_via: server
   first_name: 'Noah'
   last_name: 'Fischer'
   time_zone: 'Europe/Berlin'
@@ -709,6 +819,8 @@
 - id: 20015
   revision: 1
   email: 'mei.lin@proseware.example'
+  email_verified_at: '{{hoursAgo 1680}}'
+  email_verified_via: server
   first_name: 'Mei'
   last_name: 'Lin'
   time_zone: 'Asia/Singapore'
@@ -721,6 +833,8 @@
 - id: 20016
   revision: 1
   email: 'santiago.ibarra@wingtip.example'
+  email_verified_at: '{{hoursAgo 1728}}'
+  email_verified_via: server
   first_name: 'Santiago'
   last_name: 'Ibarra'
   time_zone: 'America/Mexico_City'
@@ -733,6 +847,8 @@
 - id: 20017
   revision: 1
   email: 'emily.carter@northwind.example'
+  email_verified_at: '{{hoursAgo 1776}}'
+  email_verified_via: server
   first_name: 'Emily'
   last_name: 'Carter'
   time_zone: 'America/Chicago'
@@ -745,6 +861,8 @@
 - id: 20018
   revision: 1
   email: 'yusuf.demir@fabrikam.example'
+  email_verified_at: '{{hoursAgo 1824}}'
+  email_verified_via: server
   first_name: 'Yusuf'
   last_name: 'Demir'
   time_zone: 'Europe/Istanbul'
@@ -757,6 +875,8 @@
 - id: 20019
   revision: 1
   email: 'anya.petrova@contoso.example'
+  email_verified_at: '{{hoursAgo 1872}}'
+  email_verified_via: server
   first_name: 'Anya'
   last_name: 'Petrova'
   time_zone: 'Europe/Berlin'
@@ -769,6 +889,8 @@
 - id: 20020
   revision: 1
   email: 'jack.murphy@tailspin.example'
+  email_verified_at: '{{hoursAgo 1920}}'
+  email_verified_via: server
   first_name: 'Jack'
   last_name: 'Murphy'
   time_zone: 'Europe/Dublin'
@@ -781,6 +903,8 @@
 - id: 20021
   revision: 1
   email: 'valentina.rossi@litware.example'
+  email_verified_at: '{{hoursAgo 1968}}'
+  email_verified_via: server
   first_name: 'Valentina'
   last_name: 'Rossi'
   time_zone: 'Europe/Rome'
@@ -793,6 +917,8 @@
 - id: 20022
   revision: 1
   email: 'kofi.mensah@adatum.example'
+  email_verified_at: '{{hoursAgo 2016}}'
+  email_verified_via: server
   first_name: 'Kofi'
   last_name: 'Mensah'
   time_zone: 'Africa/Accra'
@@ -805,6 +931,8 @@
 - id: 20023
   revision: 1
   email: 'isabela.costa@proseware.example'
+  email_verified_at: '{{hoursAgo 2064}}'
+  email_verified_via: server
   first_name: 'Isabela'
   last_name: 'Costa'
   time_zone: 'America/Sao_Paulo'
@@ -817,6 +945,8 @@
 - id: 20024
   revision: 1
   email: 'henrik.larsen@wingtip.example'
+  email_verified_at: '{{hoursAgo 2112}}'
+  email_verified_via: server
   first_name: 'Henrik'
   last_name: 'Larsen'
   time_zone: 'Europe/Copenhagen'
@@ -829,6 +959,8 @@
 - id: 20025
   revision: 1
   email: 'zara.khan@northwind.example'
+  email_verified_at: '{{hoursAgo 2160}}'
+  email_verified_via: server
   first_name: 'Zara'
   last_name: 'Khan'
   time_zone: 'Asia/Karachi'
@@ -841,6 +973,8 @@
 - id: 20026
   revision: 1
   email: 'leo.martin@fabrikam.example'
+  email_verified_at: '{{hoursAgo 2208}}'
+  email_verified_via: server
   first_name: 'Leo'
   last_name: 'Martin'
   time_zone: 'Europe/Paris'
@@ -853,6 +987,8 @@
 - id: 20027
   revision: 1
   email: 'nina.kowalski@contoso.example'
+  email_verified_at: '{{hoursAgo 2256}}'
+  email_verified_via: server
   first_name: 'Nina'
   last_name: 'Kowalski'
   time_zone: 'America/Toronto'
@@ -865,6 +1001,8 @@
 - id: 20028
   revision: 1
   email: 'omar.salem@tailspin.example'
+  email_verified_at: '{{hoursAgo 2304}}'
+  email_verified_via: server
   first_name: 'Omar'
   last_name: 'Salem'
   time_zone: 'Africa/Cairo'
@@ -877,6 +1015,8 @@
 - id: 20029
   revision: 1
   email: 'grace.taylor@litware.example'
+  email_verified_at: '{{hoursAgo 2352}}'
+  email_verified_via: server
   phone: '+14155550129'
   first_name: 'Grace'
   last_name: 'Taylor'
@@ -890,6 +1030,8 @@
 - id: 20030
   revision: 1
   email: 'felix.weber@adatum.example'
+  email_verified_at: '{{hoursAgo 2400}}'
+  email_verified_via: server
   first_name: 'Felix'
   last_name: 'Weber'
   time_zone: 'Europe/Zurich'
@@ -902,6 +1044,8 @@
 - id: 20031
   revision: 1
   email: 'aiko.sato@proseware.example'
+  email_verified_at: '{{hoursAgo 2448}}'
+  email_verified_via: server
   first_name: 'Aiko'
   last_name: 'Sato'
   time_zone: 'Asia/Tokyo'
@@ -914,6 +1058,8 @@
 - id: 20032
   revision: 1
   email: 'diego.vargas@wingtip.example'
+  email_verified_at: '{{hoursAgo 1536}}'
+  email_verified_via: server
   first_name: 'Diego'
   last_name: 'Vargas'
   time_zone: 'America/Santiago'
@@ -926,6 +1072,8 @@
 - id: 20033
   revision: 1
   email: 'maria.lopez@northwind.example'
+  email_verified_at: '{{hoursAgo 1584}}'
+  email_verified_via: server
   first_name: 'Maria'
   last_name: 'Lopez'
   time_zone: 'Europe/Madrid'
@@ -938,6 +1086,8 @@
 - id: 20034
   revision: 1
   email: 'arjun.mehta@fabrikam.example'
+  email_verified_at: '{{hoursAgo 1632}}'
+  email_verified_via: server
   first_name: 'Arjun'
   last_name: 'Mehta'
   time_zone: 'Asia/Kolkata'
@@ -950,6 +1100,8 @@
 - id: 20035
   revision: 1
   email: 'freya.johansson@contoso.example'
+  email_verified_at: '{{hoursAgo 1680}}'
+  email_verified_via: server
   first_name: 'Freya'
   last_name: 'Johansson'
   time_zone: 'Europe/Stockholm'
@@ -962,6 +1114,8 @@
 - id: 20036
   revision: 1
   email: 'samuel.adeyemi@tailspin.example'
+  email_verified_at: '{{hoursAgo 1728}}'
+  email_verified_via: server
   first_name: 'Samuel'
   last_name: 'Adeyemi'
   time_zone: 'Africa/Lagos'
@@ -974,6 +1128,8 @@
 - id: 20037
   revision: 1
   email: 'lena.hoffmann@litware.example'
+  email_verified_at: '{{hoursAgo 1776}}'
+  email_verified_via: server
   first_name: 'Lena'
   last_name: 'Hoffmann'
   time_zone: 'Europe/Vienna'
@@ -986,6 +1142,8 @@
 - id: 20038
   revision: 1
   email: 'ravi.patel@adatum.example'
+  email_verified_at: '{{hoursAgo 1824}}'
+  email_verified_via: server
   first_name: 'Ravi'
   last_name: 'Patel'
   time_zone: 'Europe/London'
@@ -998,6 +1156,8 @@
 - id: 20039
   revision: 1
   email: 'camila.torres@proseware.example'
+  email_verified_at: '{{hoursAgo 1872}}'
+  email_verified_via: server
   first_name: 'Camila'
   last_name: 'Torres'
   time_zone: 'America/Argentina/Buenos_Aires'
@@ -1010,6 +1170,8 @@
 - id: 20040
   revision: 1
   email: 'jonas.becker@wingtip.example'
+  email_verified_at: '{{hoursAgo 1920}}'
+  email_verified_via: server
   first_name: 'Jonas'
   last_name: 'Becker'
   time_zone: 'Europe/Berlin'
@@ -1022,6 +1184,8 @@
 - id: 20041
   revision: 1
   email: 'elena.popescu@northwind.example'
+  email_verified_at: '{{hoursAgo 1968}}'
+  email_verified_via: server
   first_name: 'Elena'
   last_name: 'Popescu'
   time_zone: 'Europe/Bucharest'
@@ -1034,6 +1198,8 @@
 - id: 20042
   revision: 1
   email: 'ahmed.rahman@fabrikam.example'
+  email_verified_at: '{{hoursAgo 2016}}'
+  email_verified_via: server
   first_name: 'Ahmed'
   last_name: 'Rahman'
   time_zone: 'Asia/Dhaka'
@@ -1046,6 +1212,8 @@
 - id: 20043
   revision: 1
   email: 'sara.lindqvist@contoso.example'
+  email_verified_at: '{{hoursAgo 2064}}'
+  email_verified_via: server
   first_name: 'Sara'
   last_name: 'Lindqvist'
   time_zone: 'Europe/Stockholm'
@@ -1058,6 +1226,8 @@
 - id: 20044
   revision: 1
   email: 'tyler.brooks@tailspin.example'
+  email_verified_at: '{{hoursAgo 2112}}'
+  email_verified_via: server
   phone: '+13035550144'
   first_name: 'Tyler'
   last_name: 'Brooks'
@@ -1071,6 +1241,8 @@
 - id: 20045
   revision: 1
   email: 'yara.nasser@litware.example'
+  email_verified_at: '{{hoursAgo 2160}}'
+  email_verified_via: server
   first_name: 'Yara'
   last_name: 'Nasser'
   time_zone: 'Asia/Riyadh'
@@ -1083,6 +1255,8 @@
 - id: 20046
   revision: 1
   email: 'pavel.novak@adatum.example'
+  email_verified_at: '{{hoursAgo 2208}}'
+  email_verified_via: server
   first_name: 'Pavel'
   last_name: 'Novak'
   time_zone: 'Europe/Prague'
@@ -1095,6 +1269,8 @@
 - id: 20047
   revision: 1
   email: 'emma.dubois@proseware.example'
+  email_verified_at: '{{hoursAgo 2256}}'
+  email_verified_via: server
   first_name: 'Emma'
   last_name: 'Dubois'
   time_zone: 'Europe/Brussels'
@@ -1107,6 +1283,8 @@
 - id: 20048
   revision: 1
   email: 'kenji.watanabe@wingtip.example'
+  email_verified_at: '{{hoursAgo 2304}}'
+  email_verified_via: server
   first_name: 'Kenji'
   last_name: 'Watanabe'
   time_zone: 'Asia/Tokyo'
@@ -1119,6 +1297,8 @@
 - id: 21001
   revision: 1
   email: 'liam.chen@adatum.example'
+  email_verified_at: '{{hoursAgo 240}}'
+  email_verified_via: server
   first_name: 'Liam'
   last_name: 'Chen'
   source: 'manual'
@@ -1130,6 +1310,8 @@
 - id: 21101
   revision: 1
   email: 'hana.sato@lakeside.example'
+  email_verified_at: '{{daysAgo 80}}'
+  email_verified_via: server
   first_name: 'Hana'
   last_name: 'Sato'
   source: 'manual'
@@ -1139,6 +1321,8 @@
 - id: 21102
   revision: 1
   email: 'oscar.lind@lakeside.example'
+  email_verified_at: '{{daysAgo 40}}'
+  email_verified_via: server
   first_name: 'Oscar'
   last_name: 'Lind'
   source: 'api'
@@ -1148,6 +1332,8 @@
 - id: 21103
   revision: 1
   email: 'irene.duarte@lakeside.example'
+  email_verified_at: '{{daysAgo 5}}'
+  email_verified_via: server
   first_name: 'Irene'
   source: 'manual'
   workspace_id: 21
@@ -1156,6 +1342,8 @@
 - id: 22101
   revision: 1
   email: 'tomas.novak@orbit.example'
+  email_verified_at: '{{daysAgo 50}}'
+  email_verified_via: server
   first_name: 'Tomas'
   last_name: 'Novak'
   source: 'manual'
@@ -1165,6 +1353,8 @@
 - id: 22102
   revision: 1
   email: 'priya.raman@orbit.example'
+  email_verified_at: '{{daysAgo 12}}'
+  email_verified_via: server
   first_name: 'Priya'
   last_name: 'Raman'
   source: 'api'
@@ -1535,6 +1725,8 @@
   source: manual
   revision: 1
   email: export.heavy@example.com
+  email_verified_at: '{{daysAgo 20}}'
+  email_verified_via: server
   first_name: Hugo
   last_name: Heavy
   workspace_id: 1
@@ -5050,6 +5242,53 @@
   workspace_id: 974052
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Umbrella: the reader its marketing email goes to (tracking_host_test, text_part_test).
+- id: 974056 # fixture: ContactUmbrellaReader
+  source: manual
+  revision: 1
+  email: reader@umbrella.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: server
+  first_name: Rae
+  workspace_id: 4
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# FormsMessage: one verified address and one nobody verified, both reached until the verified address rule is turned on.
+- id: 974054 # fixture: ContactFormsMessageVerified
+  source: manual
+  revision: 1
+  email: verified@formsmessage.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: server
+  first_name: Vera
+  workspace_id: 974051
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 974055 # fixture: ContactFormsMessageUnverified
+  source: manual
+  revision: 1
+  email: unverified@formsmessage.test
+  first_name: Una
+  workspace_id: 974051
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# FormsHeldBack: the address a form's answer is about, known to the Workspace, and one that left everything.
+- id: 974058 # fixture: ContactFormsHeldBackKnown
+  source: manual
+  revision: 1
+  email: known@formsheldback.test
+  first_name: Lee
+  workspace_id: 974058
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 974059 # fixture: ContactFormsHeldBackLeft
+  source: manual
+  revision: 1
+  email: left@formsheldback.test
+  first_name: Lee
+  workspace_id: 974058
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 # JeHeld: the Contact its Automation sends to.
 - id: 913000 # fixture: ContactJeHeldHana
   source: manual
@@ -6018,6 +6257,8 @@
   source: manual
   revision: 1
   email: rae@initech.example
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: server
   first_name: Rae
   workspace_id: 3
   created_at: '2026-01-01 00:00:00'
@@ -6038,6 +6279,8 @@
   source: manual
   revision: 1
   email: lee@initech.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: server
   first_name: Lee
   workspace_id: 3
   created_at: '2026-01-01 00:00:00'
@@ -6048,6 +6291,8 @@
   source: manual
   revision: 1
   email: ron@initech.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: server
   first_name: Ron
   workspace_id: 3
   created_at: '2026-01-01 00:00:00'

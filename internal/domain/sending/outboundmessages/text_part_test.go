@@ -31,7 +31,7 @@ const textPartBody = `<style>p{color:#123456}</style>` +
 // returns the message that reached the provider.
 func sendUmbrella(t *testing.T, env *testhelper.TestEnv, req outboundmessages.Request) messaging.EmailMessage {
 	t.Helper()
-	req.Destination = "reader@example.com"
+	req.Destination = fixtures.ContactUmbrellaReaderEmail
 	req.Content = outboundmessages.EmailContent{Subject: "News", Body: textPartBody, FromEmail: "news@" + fixtures.SendingDomainUmbrellaDomain}
 	req.Variables = map[string]any{"name": "Grace"}
 	// test writes: Send is the operation under test: every caller asserts the message it sends

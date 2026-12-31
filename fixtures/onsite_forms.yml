@@ -110,6 +110,16 @@
   workspace_id: 974052
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
+# FormsHeldBack: the live form that kept the verified address rule off.
+- id: 974062 # fixture: OnsiteFormFormsHeldBackSignup
+  name: Signup
+  format: popup
+  revision: 2
+  activity_state: active
+  activated_at: '{{daysAgo 1}}'
+  workspace_id: 974058
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'
 - id: 974063 # fixture: OnsiteFormFormsDomainDeletedSignup
   name: Signup
   format: popup

@@ -1,7 +1,7 @@
 import { http, delay, HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 
-import type { SiteAnalyticsOverview } from '../../generated/site-orval/models.ts'
+import type { Permission, SiteAnalyticsOverview } from '../../generated/site-orval/models.ts'
 import {
   getSiteAnalyticsOverviewMockHandler,
   getSiteAnalyticsRevenueMockHandler,
@@ -77,6 +77,61 @@ function servePendingSender(accountId: string | undefined) {
   )
   return sender
 }
+
+// The first Contact is often the author's own, added by hand and so not verified (ADR 0428).
+test.each<{ who: string; permissions: Permission[]; links: string[] }>([
+  {
+    who: 'one who may change it, with links to its settings',
+    permissions: ['workspace:update'],
+    links: [
+      '/workspaces/101/settings/privacy#confirmation-email',
+      '/workspaces/101/settings/privacy#verified-address',
+    ],
+  },
+  { who: 'a member, with no link to settings', permissions: [], links: [] },
+])(
+  'before the first email the verified address rule is told to $who',
+  async ({ permissions, links }) => {
+    worker.use(
+      getSiteSetupChecklistGetMockHandler(pending),
+      getSiteWorkspacesListMockHandler([workspace({ permissions, requireVerifiedAddress: true })]),
+    )
+
+    const { screen } = await renderWithRouter(<OverviewPage />, base)
+
+    await expect
+      .element(screen.getByRole('link', { name: 'Verified addresses guide' }))
+      .toBeVisible()
+    expect(
+      screen
+        .getByRole('link')
+        .elements()
+        .map((link) => link.getAttribute('href'))
+        .filter((href) => href?.startsWith('/workspaces/101/settings/privacy')),
+    ).toEqual(links)
+    await expectAccessible()
+  },
+)
+
+test.each([
+  { name: 'the rule off', requireVerifiedAddress: false, channel: 'email' },
+  { name: 'no email sender', requireVerifiedAddress: true, channel: 'sms' },
+] as const)(
+  'the first message says nothing of verified addresses with $name',
+  async ({ requireVerifiedAddress, channel }) => {
+    worker.use(
+      getSiteSetupChecklistGetMockHandler({ ...pending, senders: [{ ...pendingSender, channel }] }),
+      getSiteWorkspacesListMockHandler([workspace({ permissions: [], requireVerifiedAddress })]),
+    )
+
+    const { screen } = await renderWithRouter(<OverviewPage />, base)
+
+    await expect.element(screen.getByText('Send your first message')).toBeVisible()
+    await expect
+      .element(screen.getByRole('link', { name: 'Verified addresses guide' }))
+      .not.toBeInTheDocument()
+  },
+)
 
 test('Continue setup links to the account page from its first render', async () => {
   const sender = servePendingSender(testId(10))

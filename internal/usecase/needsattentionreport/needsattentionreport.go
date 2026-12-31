@@ -112,7 +112,7 @@ type Item struct {
 	Kind     Kind
 	Severity Severity
 	// Subject is the object the item is about; nil for the Workspace's own Send cap, postal
-	// address and Consent statement; the observer publishes a missing postal address or statement as
+	// address, Consent statement and verified address rule; the observer publishes a missing postal address or statement as
 	// about the Workspace (ADR 0209).
 	Subject *Subject
 	// AffectedAutomations are the quiet Triggers explained by a Quiet Event source input.
@@ -176,7 +176,7 @@ func severitiesOf(kind Kind) []Severity {
 		KindIntegrationNumberlessMessages:
 		return []Severity{SeverityDegraded}
 	case KindEnrollmentsFailed, KindBroadcastFailed, KindWebhookDisabled, KindWebhookDeliveriesLate, KindConnectionImportStreamNotOffered,
-		KindConnectionTopicNotOffered, KindWarehouseFeedFailing, KindAdSpendReadingFailing, KindAdSpendOverlap:
+		KindConnectionTopicNotOffered, KindWarehouseFeedFailing, KindAdSpendReadingFailing, KindAdSpendOverlap, KindVerifiedAddressRuleHeldBack:
 		return []Severity{SeverityNotice}
 	}
 	panic("needsattentionreport: no severity for kind " + string(kind))
@@ -309,6 +309,7 @@ func (m *UseCase) readers() []reader {
 		{m.domainsNotBulkReady, []Kind{KindSendingDomainNotBulkReady}},
 		{m.postalAddressMissing, []Kind{KindPostalAddressMissing}},
 		{m.consentStatementMissing, []Kind{KindConsentStatementMissing}},
+		{m.verifiedAddressRuleHeldBack, []Kind{KindVerifiedAddressRuleHeldBack}},
 		{m.notifyCap, []Kind{KindNotifyCapReached}},
 		{m.providerRejections, []Kind{KindMailboxProviderRejectsSendingDomain}},
 		{m.quietEventTraffic, []Kind{KindEventSourceQuiet, KindAutomationTriggerQuiet}},
@@ -653,6 +654,16 @@ func (m *UseCase) consentStatementMissing(ctx context.Context, s *ent.Scoped, re
 		return nil, err
 	}
 	return []Item{{Kind: KindConsentStatementMissing, Count: 1}}, nil
+}
+
+// verifiedAddressRuleHeldBack reads whether an upgrade left the Workspace's verified address rule off and
+// nobody has decided on it since (ADR 0428). A Workspace that turned the rule off itself has no such mark.
+// With the rule on nothing is left to decide: the release before turns it on without clearing the mark.
+func (m *UseCase) verifiedAddressRuleHeldBack(_ context.Context, _ *ent.Scoped, report at) ([]Item, error) {
+	if report.ws.RequireVerifiedAddress || report.ws.VerifiedAddressRuleHeldBackAt == nil {
+		return nil, nil
+	}
+	return []Item{{Kind: KindVerifiedAddressRuleHeldBack, Count: 1, Since: report.ws.VerifiedAddressRuleHeldBackAt}}, nil
 }
 
 // failedRuns reads, per kept Automation, the runs that failed recently, counted and dated by the

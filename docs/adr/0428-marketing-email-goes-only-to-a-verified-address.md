@@ -41,6 +41,14 @@ email address before subscribing them", and Spamhaus and M3AAWG hold confirmed o
 - **One switch of the Workspace, on by default**, takes the place of the require-confirmed-opt-in policy. An Owner
   or Admin turns it off in the console; `/api` and MCP read it. Off, no email address is held back for being unverified, one sent
   with `emailVerified: false` included.
+- **It is on in a Workspace made before the rule too**, but for one with a live form that asks for an email and no
+  confirmation email set up on a Sending domain that is verified: on there would break the form. Such a Workspace
+  keeps the mark of when it was left out, and Needs attention and the setting ask an Owner or Admin to set that
+  email up and turn the switch on. Saving the switch either way ends the notice, so a Workspace that turns it off
+  after the upgrade is not asked. The mark is a column, since neither the switch nor the forms tell the two apart,
+  and the Audit log forgets.
+- **An "off" chosen before that upgrade does not last.** Release 0.33.0 had the switch with "off" as the default, and
+  nothing stored tells a choice from the default, so the upgrade turns it on there too.
 - **Turning it on marks nobody.** The provenance `grandfathered` goes: no address becomes verified by a switch.
 - **A Contact whose consent is required still needs it** (ADR 0339), beside a Verified address.
 - **The other Channels are unchanged**: SMS and WhatsApp ask for a Confirmation (ADR 0077).

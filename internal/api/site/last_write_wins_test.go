@@ -53,15 +53,15 @@ func TestSiteVerifiedAddressRuleOnAnOldRevisionSwitchesOverANewerOne(t *testing.
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	read := acmeRevision(t, env)
-	_, err := setUpConfirmationEmail(t, owner, siteapi.SiteUpdateConfirmationEmailInput{FromEmail: verifiedFrom})
+	_, err := setUpConfirmationEmail(t, owner, siteapi.SiteUpdateConfirmationEmailInput{FromEmail: verifiedFrom, Subject: siteapi.NewOptString("Please confirm")})
 	require.NoError(t, err)
 
-	_, err = owner.SiteWorkspacesSetVerifiedAddressRule(t.Context(), &siteapi.SiteSetVerifiedAddressRuleInput{Revision: asRead(read), RequireVerifiedAddress: true},
+	_, err = owner.SiteWorkspacesSetVerifiedAddressRule(t.Context(), &siteapi.SiteSetVerifiedAddressRuleInput{Revision: asRead(read), RequireVerifiedAddress: false},
 		siteapi.SiteWorkspacesSetVerifiedAddressRuleParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 
 	require.NoError(t, err)
 	stored := env.DB.Workspace.GetX(t.Context(), fixtures.AcmeID)
-	assert.True(t, stored.RequireVerifiedAddress)
+	assert.False(t, stored.RequireVerifiedAddress)
 	assert.Greater(t, stored.Revision, int64(read)+1)
 }
 

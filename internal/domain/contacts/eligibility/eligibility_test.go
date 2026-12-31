@@ -44,7 +44,7 @@ func decide(t *testing.T, env *testhelper.TestEnv, ws int64, destination string,
 func TestCheckEligibleByDefault(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	d := decide(t, env, fixtures.AcmeID, "fresh@example.com", eligibility.Marketing(sendingsource.Broadcasts()))
+	d := decide(t, env, fixtures.AcmeID, fixtures.ContactPaymentFailedEmail, eligibility.Marketing(sendingsource.Broadcasts()))
 	assert.True(t, d.Eligible)
 	assert.Empty(t, d.Reason)
 }

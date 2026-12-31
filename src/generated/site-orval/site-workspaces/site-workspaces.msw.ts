@@ -137,9 +137,9 @@ export const getSiteWorkspacesGetTrackerConsentResponseMock = (overrideResponse:
 
 export const getSiteWorkspacesSetTrackerConsentResponseMock = (overrideResponse: Partial<Extract<SiteTrackerConsentResource, object>> = {}): SiteTrackerConsentResource => ({requireTrackerConsent: faker.datatype.boolean(), revision: getRevisionMock(), ...overrideResponse})
 
-export const getSiteWorkspacesGetVerifiedAddressRuleResponseMock = (overrideResponse: Partial<Extract<SiteVerifiedAddressRuleResource, object>> = {}): SiteVerifiedAddressRuleResource => ({requireVerifiedAddress: faker.datatype.boolean(), revision: getRevisionMock(), ...overrideResponse})
+export const getSiteWorkspacesGetVerifiedAddressRuleResponseMock = (overrideResponse: Partial<Extract<SiteVerifiedAddressRuleResource, object>> = {}): SiteVerifiedAddressRuleResource => ({requireVerifiedAddress: faker.datatype.boolean(), heldBackAt: faker.helpers.arrayElement([getTimestampMock(),null,]), revision: getRevisionMock(), ...overrideResponse})
 
-export const getSiteWorkspacesSetVerifiedAddressRuleResponseMock = (overrideResponse: Partial<Extract<SiteVerifiedAddressRuleResource, object>> = {}): SiteVerifiedAddressRuleResource => ({requireVerifiedAddress: faker.datatype.boolean(), revision: getRevisionMock(), ...overrideResponse})
+export const getSiteWorkspacesSetVerifiedAddressRuleResponseMock = (overrideResponse: Partial<Extract<SiteVerifiedAddressRuleResource, object>> = {}): SiteVerifiedAddressRuleResource => ({requireVerifiedAddress: faker.datatype.boolean(), heldBackAt: faker.helpers.arrayElement([getTimestampMock(),null,]), revision: getRevisionMock(), ...overrideResponse})
 
 
 export const getSiteWorkspaceDeletionsListMockHandler = (overrideResponse?: SiteDeletedWorkspaceResource[] | ((info: Parameters<HttpResponseResolver>[0]) => Promise<SiteDeletedWorkspaceResource[]> | SiteDeletedWorkspaceResource[]), options?: RequestHandlerOptions) => {

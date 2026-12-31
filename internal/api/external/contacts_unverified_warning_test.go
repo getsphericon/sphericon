@@ -101,10 +101,10 @@ func TestExternalBatchDoesNotWarnOfAnAddressTheContactHolds(t *testing.T) {
 }
 
 // The warning is a fact of the write: the Workspace's switch changes who is mailed, not what is said.
-func TestExternalWarnsOfAnUnverifiedAddressWithTheRuleOnToo(t *testing.T) {
+func TestExternalWarnsOfAnUnverifiedAddressWithTheRuleOffToo(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
-	requireVerifiedAddress(t, env)
+	setVerifiedAddressRule(t, env, false)
 
 	created := upsertOne(t, c, &externalapi.UpsertContactInput{Email: externalapi.NewOptNilEmailAddress("silent@verified.example.com")})
 

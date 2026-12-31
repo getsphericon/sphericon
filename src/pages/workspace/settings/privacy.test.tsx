@@ -139,6 +139,7 @@ test('without contacts:erase the requests are not offered and the verified addre
     ]),
     getSiteWorkspacesGetVerifiedAddressRuleMockHandler({
       requireVerifiedAddress: true,
+      heldBackAt: null,
       revision: 1,
     }),
   )
@@ -198,6 +199,7 @@ async function openSetting(anchor: string) {
     ...appShell(),
     getSiteWorkspacesGetVerifiedAddressRuleMockHandler({
       requireVerifiedAddress: false,
+      heldBackAt: null,
       revision: 1,
     }),
     getSiteWorkspacesGetConfirmationEmailMockHandler({

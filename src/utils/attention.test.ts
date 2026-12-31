@@ -302,6 +302,14 @@ test.each<Row>([
       'Its marketing email cannot be scheduled, sent or published until an owner or admin states that the people on its list agreed to receive it',
   },
   {
+    kind: 'verifiedAddressRuleHeldBack',
+    severity: 'notice',
+    names: [''],
+    title: 'Marketing email here still goes to unverified addresses',
+    detail:
+      'A live form asked for an email address, and no confirmation email was set up on a verified sending domain, so the upgrade did not turn on “Send marketing email only to verified addresses”. An owner or admin sets up the confirmation email if it is not set up yet and then turns the setting on, or keeps it off in Privacy and consent.',
+  },
+  {
     kind: 'postalAddressMissing',
     severity: 'blocked',
     names: [''],

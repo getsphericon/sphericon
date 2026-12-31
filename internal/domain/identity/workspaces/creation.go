@@ -23,6 +23,10 @@ var _ = db.Declare(
 // tombstone of an erased Workspace goes back to.
 const NewAttributionWindowDays = workspacebounds.NewAttributionWindowDaysDefault
 
+// NewRequireVerifiedAddress is the verified address rule a new Workspace starts with, on (ADR 0428),
+// and the one the tombstone of an erased Workspace goes back to.
+const NewRequireVerifiedAddress = true
+
 // NewWorkspace is a Workspace to write: its name, the Send cap it starts with, nil for none, and the
 // Organization it belongs to (ADR 0411).
 type NewWorkspace struct {
@@ -48,6 +52,7 @@ func (m *Module) CreateIn(ctx context.Context, tx *ent.Client, in NewWorkspace) 
 	ws, err := tx.Workspace.Create().
 		SetName(name).
 		SetCollectKey(credentials.GenerateCollectKey()).
+		SetRequireVerifiedAddress(NewRequireVerifiedAddress).
 		SetEngagementTrackingDefault(trackingdecision.Track).
 		SetAttributionWindowDays(NewAttributionWindowDays).
 		SetNillableSendCap(in.SendCap).

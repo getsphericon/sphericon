@@ -522,6 +522,7 @@ export default interface Resources {
         "postalAddress": "Set the postal address",
         "sender": "Open the sender",
         "suppressions": "Review suppressions",
+        "verifiedAddress": "Open the verified address setting",
         "webhooks": "Open webhook endpoints"
       },
       "affectedAutomations": "Affected automations",
@@ -659,6 +660,10 @@ export default interface Resources {
         "sendingDomainVerificationLost": {
           "detail": "Mail from it is held until the domain verifies again. Publish its DKIM record, then verify the domain." | "Mail from them is held until they verify again. Publish their DKIM records, then verify the domains.",
           "title": "The DKIM record of {{name}} is gone" | "The DKIM records of {{count, number}} sending domains are gone"
+        },
+        "verifiedAddressRuleHeldBack": {
+          "detail": "A live form asked for an email address, and no confirmation email was set up on a verified sending domain, so the upgrade did not turn on “Send marketing email only to verified addresses”. An owner or admin sets up the confirmation email if it is not set up yet and then turns the setting on, or keeps it off in Privacy and consent.",
+          "title": "Marketing email here still goes to unverified addresses"
         },
         "warehouseFeedFailing": {
           "detail": "Its tables in your database lack what was written since. The connection’s page says why and what to do." | "Their tables in your databases lack what was written since. The page of each connection says why and what to do.",
@@ -5936,6 +5941,9 @@ export default interface Resources {
       "verifiedAddress": {
         "description": "When this is on, broadcasts and automations send email only to verified addresses. An address is verified when the person confirms it with the link in your confirmation email, when your server tells us it is, when a CSV import says so, when a connected service recorded that the person confirmed it from an email, or when you vouch for the subscribers of a connected service. Transactional email and the confirmation email are sent either way.",
         "errorTitle": "Could not change the verified address setting",
+        "heldBack": "An upgrade left this setting off",
+        "heldBackDetail": "A live form asked for an email address, and no confirmation email was set up on a verified sending domain. Set up the confirmation email if it is not set up yet, then turn this on. If you want marketing email to go to unverified addresses too, keep it off.",
+        "keepOff": "Keep it off",
         "loadError": "Failed to load the verified address setting",
         "off": "Off: marketing email also goes to unverified addresses",
         "offConfirm": "Turn off",
@@ -6516,6 +6524,10 @@ export default interface Resources {
     },
     "validation": {
       "required": "This field is required"
+    },
+    "verifiedAddressHint": {
+      "settings": "A confirmation request needs <emailLink>your confirmation email</emailLink> set up. You can also <ruleLink>turn the rule off</ruleLink>.",
+      "text": "Broadcasts and automations send email only to verified addresses. A contact you add by hand is not verified: open the contact and send a confirmation request. When you import a CSV file, you can say that its addresses are verified."
     },
     "verifyEmail": {
       "confirmPasswordLabel": "Confirm password",

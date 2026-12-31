@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailverifiedvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
@@ -165,7 +166,7 @@ func TestAnEmailChangeCarriesATopicOptOutToTheNewAddress(t *testing.T) {
 	require.NoError(t, err)
 
 	_, err = m.Update(ctx, s, id, contacts.UpdateInput{Origin: createdvia.Manual, Revision: new(testhelper.ContactRevisionIn(ctx, t, s, id)),
-		Email: patch.Set("alice.new@example.com")})
+		Email: patch.Set("alice.new@example.com"), EmailVerified: patch.Set(emailverifiedvia.Server)})
 	require.NoError(t, err)
 
 	email := channelOf(t, env, s, id, channels.Email)

@@ -24,12 +24,12 @@ import (
 func TestAMergeMovesTheChosenAddressAndFillsTheSurvivorsEmptyFields(t *testing.T) {
 	env := testhelper.Setup(t)
 	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	chosen := linkedContact{fixtures.OwnerJohnEmail, fixtures.AcmeID, fixtures.ContactAliceID, fixtures.ContactAliceEmail}
+	chosen := linkedContact{fixtures.OwnerJohnEmail, fixtures.AcmeID, fixtures.ContactTexterID, fixtures.ContactTexterEmail}
 	chosen.confirms(t, env, true)
 	proof := chosen.verification(t, env)
 	require.True(t, proof.Value.Captured)
 	params := siteapi.SiteContactMergesPreviewParams{WorkspaceID: idStr(fixtures.AcmeID), ContactID: idStr(fixtures.ContactBobID)}
-	choice := siteapi.SiteContactMergeChoice{OtherID: idStr(fixtures.ContactAliceID), TakeEmail: true}
+	choice := siteapi.SiteContactMergeChoice{OtherID: idStr(fixtures.ContactTexterID), TakeEmail: true}
 	preview, err := actor.SiteContactMergesPreview(t.Context(), &choice, params)
 	require.NoError(t, err)
 	assert.Equal(t, []string{"email"}, preview.DroppedKeys)
@@ -37,15 +37,15 @@ func TestAMergeMovesTheChosenAddressAndFillsTheSurvivorsEmptyFields(t *testing.T
 	require.NoError(t, err)
 	got, err := actor.SiteContactsGet(t.Context(), siteapi.SiteContactsGetParams(params))
 	require.NoError(t, err)
-	assert.Equal(t, fixtures.ContactAliceEmail, got.Email)
+	assert.Equal(t, fixtures.ContactTexterEmail, got.Email)
 	assert.Equal(t, proof, got.EmailVerification)
-	assert.Equal(t, "Alice", got.FirstName)
+	assert.Equal(t, "Tess", got.FirstName)
 	entries := env.AuditEntries(t, fixtures.AcmeID, auditaction.ContactDelete)
 	actions := auditActions(entries)
 	require.Equal(t, []auditaction.Action{auditaction.ContactDelete}, actions)
 	assert.Equal(t, string(choice.OtherID), entries[0].TargetID)
-	aliceExists := env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactAliceID)).ExistX(t.Context())
-	assert.False(t, aliceExists)
+	merged := env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactTexterID)).ExistX(t.Context())
+	assert.False(t, merged)
 }
 
 func TestARegularMemberCannotPreviewOrMergeContacts(t *testing.T) {

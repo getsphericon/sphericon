@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 )
 
 // Manual suppression CRUD: create (normalized + idempotent), list, delete.
@@ -56,7 +57,7 @@ func TestSiteSuppressionsCRUD(t *testing.T) {
 	assert.NotNil(t, row.LiftedAt, "the lifted row stays with its lift time")
 	verdict, err := eligibility.New().Check(ctx, env.DB.Scoped(fixtures.AcmeID), eligibility.CheckInput{Channel: channels.Email, Destination: "blocked@example.com", Mode: eligibility.Marketing(sendingsource.Broadcasts())})
 	require.NoError(t, err)
-	assert.True(t, verdict.Eligible, "a lifted destination receives mail again")
+	assert.Equal(t, skipreason.AddressNotVerified, verdict.Reason, "a lifted destination is held back only for being unverified")
 
 	// Lifting it a second time is not-found.
 	err = c.SiteSuppressionsDelete(ctx, siteapi.SiteSuppressionsDeleteParams{WorkspaceID: workspaceID, SuppressionID: res.ID})

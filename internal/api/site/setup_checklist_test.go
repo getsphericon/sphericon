@@ -249,32 +249,37 @@ func TestSiteSetupChecklistCompletesOnTelegramBroadcastAcceptance(t *testing.T) 
 	assert.False(t, checklist.CompletedAt.Null, "Telegram acceptance needs no delivery receipt")
 }
 
+// Reach has turned the verified address rule off, so the Contact the Event itself creates, whose address
+// nothing verified, is mailed (ADR 0428).
 func TestSiteSetupChecklistCompletesOnAutomationAcceptanceForAnEventSuppliedRecipient(t *testing.T) {
 	resolver := dnstest.Resolver(t, map[string]mockdns.Zone{
 		"example.com.": {MX: []net.MX{{Host: "mail.example.com.", Pref: 10}}},
 	})
 	// A send step holds its Enrollment fence while the provider send uses a separate transaction.
 	env := testhelper.Setup(t, testhelper.Committed(), testhelper.WithMailResolver(resolver))
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	owner := env.SiteActor(t, fixtures.ReachOwnerEmail)
+	workspace := idStr(fixtures.ReachID)
 	// test writes: the generated key is used to prove the Event source accepts the first recipient
-	key := issueKey(t, owner, "segment")
+	key, err := owner.SiteEventSourcesAddInput(t.Context(), &siteapi.SiteCreateEventSourceInput{Name: "Website"},
+		siteapi.SiteEventSourcesAddInputParams{WorkspaceID: workspace, Platform: "segment"})
+	require.NoError(t, err)
 	const recipient = "new-recipient@example.com"
 	const event = `{
-		"type":"track", "channel":"server", "userId":"new-recipient", "messageId":"first-payment-failed",
-		"event":"payment_failed", "context":{"traits":{"email":"` + recipient + `"}}
+		"type":"track", "channel":"server", "userId":"new-recipient", "messageId":"first-event",
+		"event":"active_reach", "context":{"traits":{"email":"` + recipient + `"}}
 	}`
 	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/sources/segment", strings.NewReader(event))
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Authorization", "Bearer "+key.Key)
 	result := env.Serve(req)
 	require.Equal(t, http.StatusOK, result.Code, result.Body.String())
-	before := readSetupChecklist(t, owner, acme())
+	before := readSetupChecklist(t, owner, workspace)
 	assert.True(t, before.CompletedAt.Null, "recording a new recipient does not complete setup")
 
 	env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{}, automations.RunStepArgs{})
 
 	require.Contains(t, testhelper.MailRecipients(env.CustomerMail.Messages()), recipient)
-	checklist := readSetupChecklist(t, owner, acme())
+	checklist := readSetupChecklist(t, owner, workspace)
 	assert.False(t, checklist.CompletedAt.Null)
 }
 

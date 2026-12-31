@@ -4608,6 +4608,7 @@ const (
 	AttentionKindIntegrationNumberlessMessages       AttentionKind = "integrationNumberlessMessages"
 	AttentionKindPostalAddressMissing                AttentionKind = "postalAddressMissing"
 	AttentionKindConsentStatementMissing             AttentionKind = "consentStatementMissing"
+	AttentionKindVerifiedAddressRuleHeldBack         AttentionKind = "verifiedAddressRuleHeldBack"
 	AttentionKindNotifyCapReached                    AttentionKind = "notifyCapReached"
 	AttentionKindMailboxProviderRejectsSendingDomain AttentionKind = "mailboxProviderRejectsSendingDomain"
 	AttentionKindEventSourceQuiet                    AttentionKind = "eventSourceQuiet"
@@ -4648,6 +4649,7 @@ func (AttentionKind) AllValues() []AttentionKind {
 		AttentionKindIntegrationNumberlessMessages,
 		AttentionKindPostalAddressMissing,
 		AttentionKindConsentStatementMissing,
+		AttentionKindVerifiedAddressRuleHeldBack,
 		AttentionKindNotifyCapReached,
 		AttentionKindMailboxProviderRejectsSendingDomain,
 		AttentionKindEventSourceQuiet,
@@ -4719,6 +4721,8 @@ func (s AttentionKind) MarshalText() ([]byte, error) {
 	case AttentionKindPostalAddressMissing:
 		return []byte(s), nil
 	case AttentionKindConsentStatementMissing:
+		return []byte(s), nil
+	case AttentionKindVerifiedAddressRuleHeldBack:
 		return []byte(s), nil
 	case AttentionKindNotifyCapReached:
 		return []byte(s), nil
@@ -4828,6 +4832,9 @@ func (s *AttentionKind) UnmarshalText(data []byte) error {
 		return nil
 	case AttentionKindConsentStatementMissing:
 		*s = AttentionKindConsentStatementMissing
+		return nil
+	case AttentionKindVerifiedAddressRuleHeldBack:
+		*s = AttentionKindVerifiedAddressRuleHeldBack
 		return nil
 	case AttentionKindNotifyCapReached:
 		*s = AttentionKindNotifyCapReached
@@ -90629,7 +90636,8 @@ type WorkspaceResource struct {
 	ConsentStatementRequired bool `json:"consentStatementRequired"`
 	// Whether marketing email goes only to a Verified address (`emailVerified` of the contact, ADR 0428):
 	// an address that is not is skipped with `address_not_verified`. Off, no address is held back for
-	// being unverified. Read-only: only a person changes it, in the app's Workspace settings.
+	// being unverified. On in a new Workspace. Read-only: only a person changes it, in the app's Workspace
+	// settings.
 	RequireVerifiedAddress bool `json:"requireVerifiedAddress"`
 	// The Engagement tracking default (ADR 0120): whether a Destination with no Engagement tracking
 	// consent recorded has its opens and clicks tracked. Read-only: only a person changes it, in the app's

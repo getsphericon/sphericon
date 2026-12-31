@@ -371,15 +371,15 @@ func TestExternalConsentVerifiesNoAddressAndAVerifiedAddressIsNoConsent(t *testi
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
 
 	_, err := c.ConfirmationsCreate(t.Context(), &externalapi.CreateConfirmationInput{
-		Channel: externalapi.ConsentChannelEmail, Destination: fixtures.ContactAliceEmail,
+		Channel: externalapi.ConsentChannelEmail, Destination: fixtures.ContactTexterEmail,
 		Wording: "Send me the newsletter", Source: "old platform", Brand: "Acme",
 	}, externalapi.ConfirmationsCreateParams{})
 	require.NoError(t, err)
 	upsertOne(t, c, &externalapi.UpsertContactInput{
-		Email: externalapi.NewOptNilEmailAddress(fixtures.ContactBobEmail), EmailConsent: emailConsentAt(time.Time{}),
+		Email: externalapi.NewOptNilEmailAddress("consented@example.com"), EmailConsent: emailConsentAt(time.Time{}),
 	})
 	upsertOne(t, c, &externalapi.UpsertContactInput{
-		Email: externalapi.NewOptNilEmailAddress(fixtures.ContactCarolEmail), EmailVerified: externalapi.NewOptBool(true),
+		Email: externalapi.NewOptNilEmailAddress("verified@example.com"), EmailVerified: externalapi.NewOptBool(true),
 	})
 	upsertOne(t, c, &externalapi.UpsertContactInput{
 		Email: externalapi.NewOptNilEmailAddress("both@example.com"), EmailVerified: externalapi.NewOptBool(true), EmailConsent: emailConsentAt(time.Time{}),
@@ -389,7 +389,7 @@ func TestExternalConsentVerifiesNoAddressAndAVerifiedAddressIsNoConsent(t *testi
 		return append([]any{!doc.Contact.EmailVerifiedAt.Null}, lo.Map(doc.Confirmations, func(c externalapi.ContactExportConfirmation, _ int) any { return c.Provenance })...)
 	}
 
-	confirmed, consented, verified, both := facts(fixtures.ContactAliceEmail), facts(fixtures.ContactBobEmail), facts(fixtures.ContactCarolEmail), facts("both@example.com")
+	confirmed, consented, verified, both := facts(fixtures.ContactTexterEmail), facts("consented@example.com"), facts("verified@example.com"), facts("both@example.com")
 	assert.Equal(t, []any{false, "imported"}, confirmed)
 	assert.Equal(t, []any{false, "imported"}, consented)
 	assert.Equal(t, []any{true}, verified)

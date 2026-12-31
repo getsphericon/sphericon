@@ -57,7 +57,12 @@ const byObjects =
 // plain says a row of a kind whose words name nothing of its item.
 const plain =
   (
-    kind: 'notifyCapReached' | 'sendCapSpent' | 'postalAddressMissing' | 'consentStatementMissing',
+    kind:
+      | 'notifyCapReached'
+      | 'sendCapSpent'
+      | 'postalAddressMissing'
+      | 'consentStatementMissing'
+      | 'verifiedAddressRuleHeldBack',
   ): Say =>
   (t) => ({
     title: t(($) => $.attention.kinds[kind].title),
@@ -79,6 +84,8 @@ export const ACTION_LABELS = {
   automation: (t: TFunction) => t(($) => $.attention.actions.automation),
   postalAddress: (t: TFunction) => t(($) => $.attention.actions.postalAddress),
   consentStatement: (t: TFunction) => t(($) => $.attention.actions.consentStatement),
+  confirmationEmail: (t: TFunction) => t(($) => $.settings.confirmationEmail.setUpLink),
+  verifiedAddress: (t: TFunction) => t(($) => $.attention.actions.verifiedAddress),
   webhooks: (t: TFunction) => t(($) => $.attention.actions.webhooks),
   suppressions: (t: TFunction) => t(($) => $.attention.actions.suppressions),
   eventSources: (t: TFunction) => t(($) => $.attention.actions.eventSources),
@@ -86,9 +93,11 @@ export const ACTION_LABELS = {
 
 export type Action = keyof typeof ACTION_LABELS
 
-interface Kind {
+export interface Kind {
   grouped: boolean
   action: Action | null
+  // The second place of a fix in two steps, opened after the first.
+  next?: Action
   say: Say
 }
 
@@ -387,6 +396,12 @@ export const KINDS = {
     grouped: false,
     action: 'consentStatement',
     say: plain('consentStatementMissing'),
+  },
+  verifiedAddressRuleHeldBack: {
+    grouped: false,
+    action: 'confirmationEmail',
+    next: 'verifiedAddress',
+    say: plain('verifiedAddressRuleHeldBack'),
   },
 } as const satisfies Record<AttentionKind, Kind>
 

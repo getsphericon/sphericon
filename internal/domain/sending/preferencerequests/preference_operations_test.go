@@ -69,9 +69,9 @@ func TestPreferenceRequestFromLinkPassesTheSpentInstanceCap(t *testing.T) {
 func TestPreferenceRequestFromLinkWithNoSenderSendsNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	scope := env.DB.Scoped(fixtures.AcmeID)
+	scope := env.DB.Scoped(fixtures.FormsHeldBackID)
 	requests := testhelper.Module[*preferencerequests.Module](env)
-	target := linktarget.Unsubscribe{WorkspaceID: fixtures.AcmeID, Channel: channels.Email, Destination: fixtures.ContactLiamEmail}
+	target := linktarget.Unsubscribe{WorkspaceID: fixtures.FormsHeldBackID, Channel: channels.Email, Destination: fixtures.ContactFormsHeldBackKnownEmail}
 
 	availability, err := requests.AvailableFor(ctx, scope, linktarget.Preference{
 		WorkspaceID: target.WorkspaceID, Channel: target.Channel, Destination: target.Destination,

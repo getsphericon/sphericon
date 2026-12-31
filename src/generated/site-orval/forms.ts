@@ -177,7 +177,7 @@ export const AttentionContentRefusals = zod.object({
 export type AttentionContentRefusals = zod.input<typeof AttentionContentRefusals>;
 export type AttentionContentRefusalsOutput = zod.output<typeof AttentionContentRefusals>;
 
-export const AttentionKind = zod.enum(['sendingDomainVerificationLost', 'sendingDomainEnvelopeBroken', 'connectionProviderStopped', 'connectionProviderRefused', 'integrationProviderRefused', 'connectionSettingsUnusable', 'connectionImportStreamNotOffered', 'connectionTopicNotOffered', 'broadcastHeld', 'automationCannotSend', 'deliverabilityWarning', 'sendCapSpent', 'providerLimitSpent', 'scheduledBroadcastOverSendCap', 'scheduledBroadcastOverProviderLimit', 'connectionProviderProbation', 'connectionProviderSandbox', 'connectionProviderSilent', 'enrollmentsFailed', 'broadcastFailed', 'webhookDisabled', 'webhookDeliveriesLate', 'warehouseFeedFailing', 'adSpendReadingFailing', 'adSpendOverlap', 'sendingDomainNotBulkReady', 'integrationNoInboundAdapter', 'integrationSilentIngestHook', 'integrationNumberlessMessages', 'postalAddressMissing', 'consentStatementMissing', 'notifyCapReached', 'mailboxProviderRejectsSendingDomain', 'eventSourceQuiet', 'automationTriggerQuiet']).describe('What a Needs attention item is about');
+export const AttentionKind = zod.enum(['sendingDomainVerificationLost', 'sendingDomainEnvelopeBroken', 'connectionProviderStopped', 'connectionProviderRefused', 'integrationProviderRefused', 'connectionSettingsUnusable', 'connectionImportStreamNotOffered', 'connectionTopicNotOffered', 'broadcastHeld', 'automationCannotSend', 'deliverabilityWarning', 'sendCapSpent', 'providerLimitSpent', 'scheduledBroadcastOverSendCap', 'scheduledBroadcastOverProviderLimit', 'connectionProviderProbation', 'connectionProviderSandbox', 'connectionProviderSilent', 'enrollmentsFailed', 'broadcastFailed', 'webhookDisabled', 'webhookDeliveriesLate', 'warehouseFeedFailing', 'adSpendReadingFailing', 'adSpendOverlap', 'sendingDomainNotBulkReady', 'integrationNoInboundAdapter', 'integrationSilentIngestHook', 'integrationNumberlessMessages', 'postalAddressMissing', 'consentStatementMissing', 'verifiedAddressRuleHeldBack', 'notifyCapReached', 'mailboxProviderRejectsSendingDomain', 'eventSourceQuiet', 'automationTriggerQuiet']).describe('What a Needs attention item is about');
 
 export type AttentionKind = zod.input<typeof AttentionKind>;
 export type AttentionKindOutput = zod.output<typeof AttentionKind>;
@@ -13643,6 +13643,7 @@ export type SiteSetTrackerConsentInputOutput = zod.output<typeof SiteSetTrackerC
 
 export const SiteSetVerifiedAddressRuleInput = zod.object({
   "requireVerifiedAddress": zod.boolean().describe('On: a Broadcast and an Automation skip an email address that is not a Verified address. Off:\nno address is held back for being unverified. A contact whose consent is required needs it\neither way.'),
+  "heldBackAt": zod.unknown().exactOptional().describe('The resource\'s `heldBackAt` as read: taken and ignored'),
   "revision": zod.unknown().exactOptional().describe('The resource\'s `revision` as read: taken and ignored')
 }).describe('Set the verified address rule (ADR 0428)');
 
@@ -14819,7 +14820,8 @@ export type SiteVerificationRequestAccepted = zod.input<typeof SiteVerificationR
 export type SiteVerificationRequestAcceptedOutput = zod.output<typeof SiteVerificationRequestAccepted>;
 
 export const SiteVerifiedAddressRuleResource = zod.object({
-  "requireVerifiedAddress": zod.boolean().describe('On: marketing email goes only to a Verified address. Off: no address is held back for being\nunverified. Off until an Owner or Admin turns it on.'),
+  "requireVerifiedAddress": zod.boolean().describe('On: marketing email goes only to a Verified address. Off: no address is held back for being\nunverified. On in a new Workspace, until an Owner or Admin turns it off.'),
+  "heldBackAt": zod.union([Timestamp,zod.null()]).describe('When an upgrade left the rule off, since a live On-site form asked for an email and no\nconfirmation email was set up on a verified Sending domain. Null once an Owner or Admin sets the rule, on or off.'),
   "revision": Revision.describe('The Workspace\'s revision this answer shows (ADR 0119): a change of the rule may carry it, and it is ignored (ADR 0205)')
 }).describe('The Workspace\'s verified address rule (ADR 0428)');
 
@@ -15122,7 +15124,7 @@ export const SiteWorkspaceResource = zod.object({
   "timezone": TimeZoneName.describe('The Workspace time zone (ADR 0057): the IANA name every analytics report counts its days\nin. UTC until an Owner or Admin sets it.'),
   "consentStatement": zod.union([SiteConsentStatement,zod.null()]).describe('The Consent statement (ADR 0268): that the people the Workspace mails agreed to receive its\nmarketing, stated once by an Owner or Admin and never withdrawn. Null until stated.'),
   "consentStatementRequired": zod.boolean().describe('Whether the Consent statement is still required before marketing email is armed: the Instance\nasks for it and none is stated. While true,\nSchedule and Send of an email Broadcast and Publish of an Automation with an email send step\nare a 409 consent_statement_required.'),
-  "requireVerifiedAddress": zod.boolean().describe('Whether marketing email goes only to a Verified address (ADR 0428). Off until an Owner or Admin\nturns it on in the frontend.'),
+  "requireVerifiedAddress": zod.boolean().describe('Whether marketing email goes only to a Verified address (ADR 0428). On in a new Workspace, until\nan Owner or Admin turns it off in the frontend.'),
   "engagementTrackingDefault": EngagementTrackingDecision.describe('The Engagement tracking default (ADR 0120): whether a Destination with no Engagement tracking\nconsent recorded has its opens and clicks tracked. `track` until an Owner or Admin changes it.'),
   "requireTrackerConsent": zod.boolean().describe('Require an explicit site grant before browser tracking (ADR 0296).'),
   "linkIdentityEnabled": zod.boolean().describe('Whether the click of a tracked link adds a Link identity token to a destination on one of\n`linkIdentityHosts` (ADR 0160), so the tracker there binds the anonymous visitor to the\nrecipient\'s contact. Off until an Owner or Admin turns it on.'),
@@ -22053,7 +22055,8 @@ export const SiteWorkspacesGetVerifiedAddressRuleResponse = SiteVerifiedAddressR
  * person changes it, here: neither `/api` nor MCP does. It decides every marketing email sent from
  * then on. Turning it on verifies no address and needs no confirmation email, unless a live On-site
  * form asks for an email: 409 `confirmation_email_required` until that email is set up on a Sending
- * domain that is verified now. Setting the value it has changes nothing. A change is recorded as an Audit entry.
+ * domain that is verified now. Setting the value it has changes nothing but `heldBackAt`, which it clears.
+ * A change is recorded as an Audit entry.
  */
 export const SiteWorkspacesSetVerifiedAddressRuleParams = zod.object({
   "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')

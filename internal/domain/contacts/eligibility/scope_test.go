@@ -26,7 +26,7 @@ func TestCheckIsConfinedToTheScopedWorkspace(t *testing.T) {
 
 	d, err = eligibility.New().Check(ctx, env.DB.Scoped(fixtures.AcmeID), eligibility.CheckInput{Channel: channels.Email, Destination: fixtures.SuppressionGlobexDestination, Mode: eligibility.Marketing(sendingsource.Broadcasts())})
 	require.NoError(t, err)
-	assert.True(t, d.Eligible, "a Globex suppression does not reach Acme")
+	assert.Equal(t, skipreason.AddressNotVerified, d.Reason, "a Globex suppression does not reach Acme, where only the last layer holds the address back")
 
 	d, err = eligibility.New().Check(ctx, env.DB.Scoped(fixtures.HooliID), eligibility.CheckInput{Channel: channels.Email, Destination: "anyone@example.com", Mode: eligibility.Marketing(sendingsource.Broadcasts())})
 	require.NoError(t, err)

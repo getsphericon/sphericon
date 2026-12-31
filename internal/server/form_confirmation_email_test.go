@@ -181,13 +181,13 @@ func TestAFormIsPublishedWithTheConfirmationEmailSetUpOrWithoutAnEmailField(t *t
 // The refusal names a live form that holds the rule off, and the rule stays off.
 func TestTheVerifiedAddressRuleIsNotTurnedOnOverALiveFormWithoutTheConfirmationEmail(t *testing.T) {
 	env := testhelper.Setup(t)
-	owner := ownerOfForms(t, env, "maya@brightpath.example", fixtures.BrightpathID)
+	owner := ownerOfForms(t, env, fixtures.SqOwnerEmail, fixtures.FormsHeldBackID)
 
 	refused := owner.turnRuleOn(t)
 
 	answer := requireConfirmationEmailRefusal(t, refused)
 	on := owner.requiresVerifiedAddress(t)
-	assert.Contains(t, answer.Form.Value, fixtures.OnsiteFormBrightpathWelcomeName)
+	assert.Contains(t, answer.Form.Value, fixtures.OnsiteFormFormsHeldBackSignupName)
 	assert.False(t, on)
 }
 

@@ -149,6 +149,7 @@ func (w *acmeSplit) shoppersByPath(t *testing.T, n int) [][]string {
 		email := fmt.Sprintf("split-%d@example.com", w.next)
 		in.Contacts = append(in.Contacts, externalapi.UpsertContactInput{
 			SubjectID: externalapi.NewOptNilString("shopper-" + email), Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)),
+			EmailVerified: externalapi.NewOptBool(true),
 		})
 	}
 	return w.drawn(t, in, func(c externalapi.UpsertContactInput) string { return string(c.Email.Value) })

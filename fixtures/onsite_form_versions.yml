@@ -327,6 +327,27 @@
   workspace_id: 974030
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
+- id: 974062
+  onsite_form_id: 974062
+  version: 1
+  publication_state: live
+  audience: everyone
+  content: >-
+    {"root": {"props": {
+      "theme": {"background": "#ffffff", "text": "#172b4d", "accent": "#1459c7", "accentText": "#ffffff"},
+      "capture": [
+        {"type": "Email", "props": {"id": "email", "label": "Email"}},
+        {"type": "FirstName", "props": {"id": "first-name", "label": "First name"}},
+        {"type": "Permission", "props": {"id": "permission", "label": "Allow engagement tracking"}},
+        {"type": "Button", "props": {"id": "submit", "label": "Submit", "action": "submit"}}
+      ],
+      "success": [{"type": "Text", "props": {"id": "success", "text": "Thank you."}}]
+    }}, "content": []}
+  display_rules: '{}'
+  published_at: '{{daysAgo 1}}'
+  workspace_id: 974058
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'
 - id: 974050 # fixture: OnsiteFormVersionFormsUnsetStopped
   onsite_form_id: 974050
   version: 1

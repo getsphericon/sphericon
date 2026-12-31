@@ -352,6 +352,19 @@
   workspace_id: 904000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Reach's second: the From the tests' email sender answers for a message that names none.
+- id: 904001 # fixture: SendingDomainReachDefaultFrom
+  domain: codebasics.dev
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 904000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 - id: 904100 # fixture: SendingDomainControlled
   domain: mail.controlled.test
   dkim_selector: 'sphericon'
@@ -1157,6 +1170,19 @@
   dmarc_checked_at: '{{daysAgo 1}}'
   dmarc_found_at: '{{daysAgo 29}}'
   workspace_id: 974052
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# FormsHeldBack: the verified Sending domain its confirmation email can be set up on.
+- id: 974058 # fixture: SendingDomainFormsHeldBack
+  domain: formsheldback.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '{{daysAgo 1}}'
+  verified_at: '{{daysAgo 30}}'
+  dmarc_checked_at: '{{daysAgo 1}}'
+  dmarc_found_at: '{{daysAgo 29}}'
+  workspace_id: 974058
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 # FormsDomainDeleted: the Sending domain of its confirmation email, deleted since.

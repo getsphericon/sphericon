@@ -383,14 +383,7 @@ func TestARecentLinkAllowsReturnUntilSevenDaysAfterTheSend(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 	page, err = visitor.SitePublicPreferencesRead(ctx, read)
 	require.NoError(t, err)
-	assert.Equal(t, siteapi.SitePreferenceGrantUnavailable, page.Widening)
-	assert.Equal(t, siteapi.NewOptSitePreferenceWideningReason(siteapi.SitePreferenceWideningReasonNoSender), page.WideningReason)
-	// test writes: request a fresh link when the Workspace lacks a sender.
-	_, freshLinkErr := visitor.SitePublicPreferencesCreateFreshLink(ctx, siteapi.SitePublicPreferencesCreateFreshLinkParams{Token: token})
-	require.NoError(t, freshLinkErr)
-	env.PerformEnqueuedJobs(t, preferencerequests.SendArgs{})
-	recipients := testhelper.MailRecipients(env.CustomerMail.Messages())
-	assert.Empty(t, recipients)
+	assert.Equal(t, siteapi.SitePreferenceGrantFreshLink, page.Widening)
 	require.True(t, optedOut())
 
 	clock.Set(deadline)
@@ -413,6 +406,28 @@ func TestARecentLinkAllowsReturnUntilSevenDaysAfterTheSend(t *testing.T) {
 	// test writes: apply the stop whose ordering relative to the return is under test.
 	env.OptOutByLink(t, target)
 	assert.True(t, optedOut(), "a stop that occurred after the return stands")
+}
+
+// A Workspace with no confirmation email set up, FormsHeldBack, has no sender for the fresh link: the page
+// says so and a request sends nothing.
+func TestAnOldLinkOffersNoFreshLinkWithoutASender(t *testing.T) {
+	env := testhelper.Setup(t)
+	token := preferenceToken(t, env, linktarget.Unsubscribe{
+		WorkspaceID: fixtures.FormsHeldBackID, Channel: channels.Email, Destination: fixtures.ContactFormsHeldBackLeftEmail, Source: sendingsource.Broadcasts(),
+	})
+	visitor := env.SiteAnonymous(t)
+
+	page, err := visitor.SitePublicPreferencesRead(t.Context(), siteapi.SitePublicPreferencesReadParams{Token: token})
+	require.NoError(t, err)
+	// test writes: request a fresh link when the Workspace lacks a sender.
+	_, requested := visitor.SitePublicPreferencesCreateFreshLink(t.Context(), siteapi.SitePublicPreferencesCreateFreshLinkParams{Token: token})
+	require.NoError(t, requested)
+	env.PerformEnqueuedJobs(t, preferencerequests.SendArgs{})
+
+	recipients := testhelper.MailRecipients(env.CustomerMail.Messages())
+	assert.Equal(t, siteapi.SitePreferenceGrantUnavailable, page.Widening)
+	assert.Equal(t, siteapi.NewOptSitePreferenceWideningReason(siteapi.SitePreferenceWideningReasonNoSender), page.WideningReason)
+	assert.Empty(t, recipients)
 }
 
 func preferenceToken(t *testing.T, env *testhelper.TestEnv, target linktarget.Unsubscribe) string {
