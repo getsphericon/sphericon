@@ -147,11 +147,11 @@ func TestUpsertBatchFlagsDisposableAndRoleAddresses(t *testing.T) {
 	require.NoError(t, err)
 
 	require.NoError(t, out.Items[0].Err)
-	assert.Equal(t, []contacts.Warning{contacts.WarningDisposableEmail}, out.Items[0].Value.Warnings)
+	assert.Equal(t, []contacts.Warning{contacts.WarningDisposableEmail, contacts.WarningEmailNotVerified}, out.Items[0].Value.Warnings)
 	require.NoError(t, out.Items[1].Err)
-	assert.Equal(t, []contacts.Warning{contacts.WarningRoleEmail}, out.Items[1].Value.Warnings)
+	assert.Equal(t, []contacts.Warning{contacts.WarningRoleEmail, contacts.WarningEmailNotVerified}, out.Items[1].Value.Warnings)
 	require.NoError(t, out.Items[2].Err)
-	assert.Empty(t, out.Items[2].Value.Warnings)
+	assert.Equal(t, []contacts.Warning{contacts.WarningEmailNotVerified}, out.Items[2].Value.Warnings)
 }
 
 // A likely typo of a big mailbox domain is warned with the suggested address (ADR 0238), and the
@@ -173,12 +173,12 @@ func TestUpsertBatchWarnsOfALikelyTypoAndStoresTheAddressAsSent(t *testing.T) {
 	written := itemEmails(out)
 
 	// gmial.com is on the disposable list as well: the typo warning stands beside that one.
-	assert.Equal(t, []contacts.Warning{contacts.WarningDisposableEmail, contacts.WarningEmailTypo}, out.Items[0].Value.Warnings)
+	assert.Equal(t, []contacts.Warning{contacts.WarningDisposableEmail, contacts.WarningEmailTypo, contacts.WarningEmailNotVerified}, out.Items[0].Value.Warnings)
 	assert.Equal(t, "jane.doe@gmail.com", out.Items[0].Value.SuggestedEmail)
 	assert.Equal(t, []string{"jane.doe@gmial.com", "bob@hotmail.con", "fay@mx.test", ""}, written)
-	assert.Equal(t, []contacts.Warning{contacts.WarningEmailTypo}, out.Items[1].Value.Warnings)
+	assert.Equal(t, []contacts.Warning{contacts.WarningEmailTypo, contacts.WarningEmailNotVerified}, out.Items[1].Value.Warnings)
 	assert.Equal(t, "bob@hotmail.com", out.Items[1].Value.SuggestedEmail)
-	assert.Empty(t, out.Items[2].Value.Warnings)
+	assert.Equal(t, []contacts.Warning{contacts.WarningEmailNotVerified}, out.Items[2].Value.Warnings)
 	assert.Empty(t, out.Items[2].Value.SuggestedEmail)
 	require.ErrorIs(t, out.Items[3].Err, contacts.ErrEmailDomainNoMail, "a typo without mail")
 }

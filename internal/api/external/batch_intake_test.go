@@ -204,7 +204,9 @@ func TestAConsentTimeInTheFutureIsStampedNowWithAWarning(t *testing.T) {
 	withdrawn := exportedConfirmations(t, env, "early@example.com")
 
 	assert.Equal(t, externalapi.ContactBatchStatusCreated, result.Status)
-	assert.Equal(t, []externalapi.ContactBatchWarning{externalapi.ContactBatchWarningConsentTimeInFuture}, result.Warnings)
+	assert.Equal(t, []externalapi.ContactBatchWarning{
+		externalapi.ContactBatchWarningEmailNotVerified, externalapi.ContactBatchWarningConsentTimeInFuture,
+	}, result.Warnings)
 	confirmedSources := lo.Map(confirmed, func(c externalapi.ContactExportConfirmation, _ int) string { return c.Source.Value })
 	assert.Equal(t, []string{"old platform"}, confirmedSources)
 	assert.Empty(t, withdrawn, "the opt-out an hour later withdrew it")

@@ -1,4 +1,4 @@
-import { Button, Group, Stack, Text } from '@mantine/core'
+import { Anchor, Button, Group, Stack, Text } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
@@ -21,6 +21,7 @@ import { useConfirmation } from '../../hooks/useConfirmation.tsx'
 import { useEmailVerifiedVias, useOptOutVias } from '../../hooks/useConsentLabels.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
+import { docsLink } from '../../utils/docs.ts'
 import { AttributeList } from './AttributeList.tsx'
 import { channelConsent, channelStateTypes } from './channelConsent.ts'
 import { ConfirmationList } from './ConfirmationList.tsx'
@@ -88,6 +89,7 @@ function EmailConsent({ workspaceId, contactId, verification }: Props) {
       <EmailState email={email} />
       <AddressVerification
         verification={verification}
+        email={email}
         connectionName={consent.emailVerifiedThrough?.name}
       />
       {email.confirmation ? (
@@ -154,12 +156,17 @@ function ConfirmationRequestButton({
 }
 
 // AddressVerification says whether the address was shown to be the person's, and how and when; one
-// confirmed in a Captured message says that it counts for a Test inbox alone. There is no way to mark
-// it by hand: a Member sends the confirmation email.
+// confirmed in a Captured message says that it counts for a Test inbox alone. One that is not a
+// Verified address says why and what to do, whether or not the Workspace holds such an address back,
+// unless a Suppression or an opt-out of everything keeps mail away: verifying changes nothing there, and
+// a Confirmation request is refused.
+// There is no way to mark it by hand: a Member sends the confirmation email.
 function AddressVerification({
   verification,
+  email,
   connectionName,
 }: Pick<Props, 'verification'> & {
+  email: ChannelConsent
   // The Connection whose subscribers somebody vouched for, when the address rests on that.
   connectionName: string | undefined
 }) {
@@ -181,7 +188,23 @@ function AddressVerification({
       at: formatDateTime(verification.verifiedAt),
     })
   }
-  return <AttributeList rows={[{ label: t(($) => $.contacts.emailAddress), value: describe() }]} />
+  const unverified = !verification || verification.captured
+  const closed =
+    email.suppression !== null ||
+    email.optOuts.some((optOut) => optOut.sendingSource.kind === 'everything')
+  return (
+    <Stack gap="xs">
+      <AttributeList rows={[{ label: t(($) => $.contacts.emailAddress), value: describe() }]} />
+      {unverified && !closed && (
+        <Text c="dimmed" size="sm">
+          {t(($) => $.contacts.emailNotVerifiedHint)}{' '}
+          <Anchor href={docsLink('guide-verified-address')} target="_blank" rel="noreferrer">
+            {t(($) => $.guides['guide-verified-address'])}
+          </Anchor>
+        </Text>
+      )}
+    </Stack>
+  )
 }
 
 // EmailState is the address's one status, and in its popover why it holds.

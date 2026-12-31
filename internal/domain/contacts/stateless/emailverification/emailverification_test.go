@@ -253,3 +253,14 @@ func TestWithdrawn(t *testing.T) {
 		t.Run(c.name, func(t *testing.T) { assert.Equal(t, c.want, emailverification.Withdrawn(c.standing, one, c.other)) })
 	}
 }
+
+// ADR 0428: a write is told that it left an address not verified only of an address new to the
+// Contact, and a click in a Captured message verifies none.
+func TestLeavesUnverified(t *testing.T) {
+	delivered, captured := &emailverification.Verification{}, &emailverification.Verification{Captured: true}
+
+	assert.True(t, emailverification.LeavesUnverified(nil, true))
+	assert.True(t, emailverification.LeavesUnverified(captured, true))
+	assert.False(t, emailverification.LeavesUnverified(delivered, true))
+	assert.False(t, emailverification.LeavesUnverified(nil, false))
+}

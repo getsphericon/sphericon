@@ -8271,7 +8271,7 @@ func decodeContactsBatchUpsertResponse(resp *http.Response) (res *UpsertContacts
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeContactsCreateResponse(resp *http.Response) (res *ContactResourceHeaders, _ error) {
+func decodeContactsCreateResponse(resp *http.Response) (res *CreatedContactHeaders, _ error) {
 	switch resp.StatusCode {
 	case 201:
 		// Code 201.
@@ -8287,7 +8287,7 @@ func decodeContactsCreateResponse(resp *http.Response) (res *ContactResourceHead
 			}
 			d := jx.DecodeBytes(buf)
 
-			var response ContactResource
+			var response CreatedContact
 			if err := func() error {
 				if err := response.Decode(d); err != nil {
 					return err
@@ -8313,7 +8313,7 @@ func decodeContactsCreateResponse(resp *http.Response) (res *ContactResourceHead
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ContactResourceHeaders
+			var wrapper CreatedContactHeaders
 			wrapper.Response = response
 			h := uri.NewHeaderDecoder(resp.Header)
 			// Parse "ETag" header.
@@ -8575,7 +8575,7 @@ func decodeContactsDeleteResponse(resp *http.Response) (res *ContactsDeleteNoCon
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeContactsGetResponse(resp *http.Response) (res *ContactsGetOKHeaders, _ error) {
+func decodeContactsGetResponse(resp *http.Response) (res *ContactResourceHeaders, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -8617,7 +8617,7 @@ func decodeContactsGetResponse(resp *http.Response) (res *ContactsGetOKHeaders, 
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ContactsGetOKHeaders
+			var wrapper ContactResourceHeaders
 			wrapper.Response = response
 			h := uri.NewHeaderDecoder(resp.Header)
 			// Parse "ETag" header.
@@ -8888,7 +8888,7 @@ func decodeContactsListResponse(resp *http.Response) (res *ContactPage, _ error)
 	return res, errors.Wrap(defRes, "error")
 }
 
-func decodeContactsUpdateResponse(resp *http.Response) (res *ContactsGetOKHeaders, _ error) {
+func decodeContactsUpdateResponse(resp *http.Response) (res *ContactResourceHeaders, _ error) {
 	switch resp.StatusCode {
 	case 200:
 		// Code 200.
@@ -8930,7 +8930,7 @@ func decodeContactsUpdateResponse(resp *http.Response) (res *ContactsGetOKHeader
 			}(); err != nil {
 				return res, errors.Wrap(err, "validate")
 			}
-			var wrapper ContactsGetOKHeaders
+			var wrapper ContactResourceHeaders
 			wrapper.Response = response
 			h := uri.NewHeaderDecoder(resp.Header)
 			// Parse "ETag" header.

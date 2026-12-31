@@ -96,3 +96,9 @@ func (v *Verification) givesWay(given *Verification) bool {
 	}
 	return v.Via == emailverifiedvia.Connection && given.Via != emailverifiedvia.Connection
 }
+
+// LeavesUnverified reports whether a write that ended in after left an address new to the Contact
+// (Write.NewAddress) not verified: what the answer of the write says, whoever the Workspace mails.
+func LeavesUnverified(after *Verification, newAddress bool) bool {
+	return newAddress && !after.CountsFor(false)
+}

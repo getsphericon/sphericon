@@ -110,7 +110,7 @@ func TestReplacingAnEmailRaisesNoPhoneConsentWarning(t *testing.T) {
 	require.NoError(t, err)
 	require.NoError(t, out.Items[0].Err)
 
-	assert.Empty(t, out.Items[0].Value.Warnings)
+	assert.Equal(t, []contacts.Warning{contacts.WarningEmailNotVerified}, out.Items[0].Value.Warnings)
 }
 
 // UpsertIn, the door of an Identify, which carries no consent, warns the same.

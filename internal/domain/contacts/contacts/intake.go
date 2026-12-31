@@ -74,6 +74,10 @@ const (
 	// phone has none once the write is done, consent sent with it included (ADR 0274). Consent to
 	// texts is for a number, so the texts to this Contact stop until the new number has its own.
 	WarningPhoneConsentNotCarried Warning = "phone_consent_not_carried"
+	// WarningEmailNotVerified: the write gave the Contact an email address it did not have, and left
+	// it not verified (ADR 0428). It says so whether or not the Workspace asks for a Verified address:
+	// turning the switch on later verifies nobody.
+	WarningEmailNotVerified Warning = "email_not_verified"
 )
 
 // intakeMode is how a Contact intake writes its rows: onlyNew leaves a Contact the Workspace has as
@@ -287,6 +291,9 @@ func (m *Intake) intakeIn(ctx context.Context, ts *ent.Scoped, via createdvia.Vi
 	}
 	if err := m.recordTracking(ctx, ts, res, row); err != nil {
 		return Result{}, err
+	}
+	if res.emailNotVerified {
+		res.Warnings = append(res.Warnings, WarningEmailNotVerified)
 	}
 	err = m.people.warnPhoneConsent(ctx, ts, &res)
 	return res, err

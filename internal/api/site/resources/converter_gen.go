@@ -3576,6 +3576,8 @@ func (c *ConverterImpl) ContactCreateWarning(source contacts.Warning) site.SiteC
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	case contacts.WarningDisposableEmail:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	case contacts.WarningEmailNotVerified:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	case contacts.WarningEmailTypo:
 		siteapiSiteContactCreateWarning = site.SiteContactCreateWarningEmailTypo
 	case contacts.WarningKeysNameTwoContacts:
@@ -4116,6 +4118,8 @@ func (c *ConverterImpl) ContactImportWarning(source contacts.Warning) site.Conta
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	case contacts.WarningDisposableEmail:
 		siteapiContactImportWarning = site.ContactImportWarningDisposableEmail
+	case contacts.WarningEmailNotVerified:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	case contacts.WarningEmailTypo:
 		siteapiContactImportWarning = site.ContactImportWarningEmailTypo
 	case contacts.WarningKeysNameTwoContacts:

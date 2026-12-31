@@ -12100,7 +12100,7 @@ func (s *Server) handleContactsCreateRequest(args [0]string, argsEscaped bool, w
 		}
 	}()
 
-	var response *ContactResourceHeaders
+	var response *CreatedContactHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -12122,7 +12122,7 @@ func (s *Server) handleContactsCreateRequest(args [0]string, argsEscaped bool, w
 		type (
 			Request  = *CreateContactInput
 			Params   = ContactsCreateParams
-			Response = *ContactResourceHeaders
+			Response = *CreatedContactHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -12511,7 +12511,7 @@ func (s *Server) handleContactsGetRequest(args [1]string, argsEscaped bool, w ht
 
 	var rawBody []byte
 
-	var response *ContactsGetOKHeaders
+	var response *ContactResourceHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -12533,7 +12533,7 @@ func (s *Server) handleContactsGetRequest(args [1]string, argsEscaped bool, w ht
 		type (
 			Request  = struct{}
 			Params   = ContactsGetParams
-			Response = *ContactsGetOKHeaders
+			Response = *ContactResourceHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -12958,7 +12958,7 @@ func (s *Server) handleContactsUpdateRequest(args [1]string, argsEscaped bool, w
 		}
 	}()
 
-	var response *ContactsGetOKHeaders
+	var response *ContactResourceHeaders
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
@@ -12984,7 +12984,7 @@ func (s *Server) handleContactsUpdateRequest(args [1]string, argsEscaped bool, w
 		type (
 			Request  = *UpdateContactInput
 			Params   = ContactsUpdateParams
-			Response = *ContactsGetOKHeaders
+			Response = *ContactResourceHeaders
 		)
 		response, err = middleware.HookMiddleware[
 			Request,

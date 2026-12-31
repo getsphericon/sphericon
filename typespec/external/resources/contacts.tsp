@@ -126,6 +126,35 @@ model ContactResource {
   updatedAt: Timestamp;
 }
 
+/**
+ * What of a new contact is worth a look; the contact is created all the same.
+ * `email_not_verified`: nobody has said that its email address is the person's. Marketing email skips
+ * the address while the Workspace's `requireVerifiedAddress` is on. Once your site has verified it, send
+ * `emailVerified: true` with the `email`. `email_typo`: the address's domain looks like a typo of a big
+ * mailbox domain; it is never corrected, and `suggestedEmail` holds the likely address.
+ */
+enum ContactCreateWarning {
+  email_not_verified,
+  email_typo,
+}
+
+/** A created contact, with what of it is worth a look */
+@example(#{
+  ...ExampleContact,
+  emailVerified: false,
+  warnings: #[ContactCreateWarning.email_not_verified],
+  suggestedEmail: null,
+})
+model CreatedContact {
+  ...ContactResource;
+
+  /** The warnings that hold for the contact's email address; empty when none does */
+  warnings: ContactCreateWarning[];
+
+  /** The address the contact likely meant, set with the `email_typo` warning; null otherwise */
+  suggestedEmail: EmailAddress | null;
+}
+
 /** A page of the Workspace's Contacts, ascending by id, with the exact totals of the list (ADR 0342) */
 @example(#{ items: #[ExampleContact], totalItems: 1, totalPages: 1 })
 model ContactPage is NumberedPage<ContactResource>;
@@ -162,7 +191,8 @@ interface Contacts
       ApiTokenScope.contactsWrite,
       ApiTokenScope.contactsErase,
       ContactsListFilter,
-      ContactPage
+      ContactPage,
+      CreatedContact
     > {}
 
 /**
@@ -311,6 +341,10 @@ enum ContactBatchStatus {
  * texts to the contact stop until the new number is confirmed; the item is written, and the old
  * number keeps its confirmation. To avoid it, send `smsConsent` or `whatsappConsent` with the new number, or ask the
  * person to confirm it. A changed `email` raises no such warning.
+ * `email_not_verified`: the item gave the contact an email address it did not have, and nobody has said
+ * that it is the person's; `emailConsent` does not say so. Marketing email skips the address while the
+ * Workspace's `requireVerifiedAddress` is on. Once your site has verified it, send
+ * `emailVerified: true` with the `email`.
  */
 enum ContactBatchWarning {
   disposable_email,
@@ -319,6 +353,7 @@ enum ContactBatchWarning {
   consent_time_in_future,
   keys_name_two_contacts,
   phone_consent_not_carried,
+  email_not_verified,
 }
 
 /** Per-item result of a contacts batch, in request order */

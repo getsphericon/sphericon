@@ -192,9 +192,11 @@ func TestAnImportRowWithALikelyTypoIsWrittenAsGivenAndWarned(t *testing.T) {
 	require.NoError(t, out.Items[1].Err)
 	written := itemEmails(out)
 	assert.Equal(t, []string{"ann@yaho.com", "ben@gmail.com"}, written)
-	assert.Equal(t, warned, out.Items[0].Value.Warnings)
+	assert.Equal(t, []contacts.Warning{
+		contacts.WarningDisposableEmail, contacts.WarningEmailTypo, contacts.WarningEmailNotVerified,
+	}, out.Items[0].Value.Warnings)
 	assert.Equal(t, "ann@yahoo.com", out.Items[0].Value.SuggestedEmail)
-	assert.Empty(t, out.Items[1].Value.Warnings)
+	assert.Equal(t, []contacts.Warning{contacts.WarningEmailNotVerified}, out.Items[1].Value.Warnings)
 	assert.Empty(t, out.Items[1].Value.SuggestedEmail)
 }
 

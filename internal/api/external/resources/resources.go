@@ -767,12 +767,20 @@ type Converter interface {
 	// A Contact a read or an update answers: its Revision is the ETag (ADR 0222). The server-written headers (RateLimit, Sphericon-Version, Idempotent-Replayed) are not fields of the wrappers (openapi/ogen-server.jq).
 	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
 	// goverter:map . Response | contactResource
-	ContactETagged(source *ent.Contact) externalapi.ContactsGetOKHeaders
+	ContactETagged(source *ent.Contact) externalapi.ContactResourceHeaders
 	// A Contact a create answers: where it is read and its Revision as the ETag.
-	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
-	// goverter:map . Location | contactLocation
-	// goverter:map . Response | contactResource
-	ContactCreated(source *ent.Contact) externalapi.ContactResourceHeaders
+	// goverter:map Contact ETag | contactETag
+	// goverter:map Contact Location | contactLocation
+	// goverter:map . Response | createdContact
+	ContactCreated(source contacts.Creation) externalapi.CreatedContactHeaders
+	// A created contact, with what of it is worth a look.
+	// goverter:autoMap Contact
+	// goverter:map Contact EmailVerified | contactEmailVerified
+	// goverter:map Contact FirstSource | firstSource
+	// goverter:map Contact LastSource | lastSource
+	// goverter:map . Warnings | contactCreateWarnings
+	// goverter:map AddressTraits.SuggestedEmail SuggestedEmail | nilSuggestedEmail
+	ContactCreationToResource(source contacts.Creation) externalapi.CreatedContact
 	ContactsToResources(source []*ent.Contact) []externalapi.ContactResource
 	// What a lookup by alias key answers: the Contact, or null.
 	ContactLookupToResource(source contacts.Found) externalapi.LookupContactResult
@@ -2950,6 +2958,9 @@ func nilSendCap(c Converter, v *providerlimit.SendCapStatus) externalapi.NilSend
 	return convert.NilVia[externalapi.NilSendCap](v, c.SendCapToResource)
 }
 
+// contactETag is the created Contact's Revision as its ETag.
+func contactETag(c *ent.Contact) string { return etag.Of(c.Revision) }
+
 // contactLocation is where the Contact is read.
 func contactLocation(c *ent.Contact) string {
 	return apilinks.ContactsGet(convert.ID[string](c.ID)).String()
@@ -2966,6 +2977,30 @@ func ruleLocation(id int64) string { return apilinks.RulesGet(convert.ID[string]
 // contactResource is the Contact inside an answer with headers.
 func contactResource(c Converter, source *ent.Contact) externalapi.ContactResource {
 	return c.ContactToResource(source)
+}
+
+// createdContact is the created Contact inside an answer with headers.
+func createdContact(c Converter, source contacts.Creation) externalapi.CreatedContact {
+	return c.ContactCreationToResource(source)
+}
+
+// contactCreateWarnings are what of a created Contact's address is worth a look: that nobody has
+// said it is the person's (ADR 0428), and its likely typo (ADR 0238), the one trait a create looks
+// for. Its answer never lists none as null.
+func contactCreateWarnings(source contacts.Creation) []externalapi.ContactCreateWarning {
+	warnings := []externalapi.ContactCreateWarning{}
+	if source.EmailNotVerified {
+		warnings = append(warnings, externalapi.ContactCreateWarningEmailNotVerified)
+	}
+	if lo.Contains(source.Warnings, contacts.WarningEmailTypo) {
+		warnings = append(warnings, externalapi.ContactCreateWarningEmailTypo)
+	}
+	return warnings
+}
+
+// nilSuggestedEmail is the address a likely typo meant, null when there is none (ADR 0238).
+func nilSuggestedEmail(suggested string) externalapi.NilEmailAddress {
+	return convert.NilNonZero[externalapi.NilEmailAddress](externalapi.EmailAddress(suggested))
 }
 
 // contactEmailVerified is whether the Contact's address is a Verified address: one confirmed in a
@@ -3487,7 +3522,7 @@ func contactBatchResults(c Converter, items []batch.Item[contacts.Result], ctx c
 	for i, o := range items {
 		results[i].Index = narrow.Int32(i)
 		results[i].Error = externalapi.NilProblemDetails{Null: true}
-		results[i].SuggestedEmail = convert.NilNonZero[externalapi.NilEmailAddress](externalapi.EmailAddress(o.Value.SuggestedEmail))
+		results[i].SuggestedEmail = nilSuggestedEmail(o.Value.SuggestedEmail)
 		switch {
 		case o.Err != nil:
 			results[i].Status = externalapi.ContactBatchStatusFailed

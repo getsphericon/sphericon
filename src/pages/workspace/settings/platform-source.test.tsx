@@ -344,6 +344,9 @@ test('a Member opening a manual-only platform directly can read how to authorize
   await expect.element(screen.getByRole('heading', { name: 'Authentication' })).toBeVisible()
   await expect.element(screen.getByText('Authorization: Bearer <key>')).toBeVisible()
   await expect
+    .element(screen.getByText(/^An identify verifies an email address only through an input/))
+    .toBeVisible()
+  await expect
     .element(screen.getByRole('textbox', { name: 'URL to paste into the platform' }))
     .toHaveValue('https://ingest.sphericon.test/sources/segment')
   await expect

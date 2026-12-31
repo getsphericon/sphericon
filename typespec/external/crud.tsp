@@ -136,7 +136,8 @@ interface ExternalConditionalCrud<
   ReadScope extends valueof ApiTokenScope,
   WriteScope extends valueof ApiTokenScope,
   ListFilter extends {} = {},
-  ListPage extends {} = NumberedPage<Resource>
+  ListPage extends {} = NumberedPage<Resource>,
+  CreatedResource extends {} = Resource
 >
   extends ExternalListCreate<
       Resource,
@@ -147,7 +148,7 @@ interface ExternalConditionalCrud<
       WriteScope,
       ListFilter,
       ListPage,
-      CreatedETagged<Resource>
+      CreatedETagged<CreatedResource>
     > {
   @summary("Read ${One}")
   @doc("Read ${One} by its id. The answer's `ETag` is its Revision")
@@ -172,7 +173,7 @@ interface ExternalConditionalCrud<
 }
 
 /** Flat external CRUD of a resource whose Revision is its `ETag` (ADR 0222), with a delete that
- * needs `DeleteScope`. */
+ * needs `DeleteScope`. A create answers `CreatedResource`: the resource, unless it says more. */
 interface ExternalCrudConditional<
   Resource extends {},
   One extends valueof string,
@@ -183,7 +184,8 @@ interface ExternalCrudConditional<
   WriteScope extends valueof ApiTokenScope,
   DeleteScope extends valueof ApiTokenScope,
   ListFilter extends {} = {},
-  ListPage extends {} = NumberedPage<Resource>
+  ListPage extends {} = NumberedPage<Resource>,
+  CreatedResource extends {} = Resource
 >
   extends ExternalConditionalCrud<
       Resource,
@@ -194,7 +196,8 @@ interface ExternalCrudConditional<
       ReadScope,
       WriteScope,
       ListFilter,
-      ListPage
+      ListPage,
+      CreatedResource
     > {
   @summary("Delete ${One}")
   @doc("Delete ${One}")

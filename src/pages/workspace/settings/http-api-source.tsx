@@ -9,6 +9,7 @@ import { ApiEventAuthentication } from './ApiEventAuthentication.tsx'
 import { ApiEventSample } from './ApiEventSample.tsx'
 import { OwnSourceLogo } from './DataSourceLogo.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
+import { VerifiedAddressSetup } from './VerifiedAddressSetup.tsx'
 
 export function HttpApiSourcePage() {
   const params = httpApiRoute.useParams()
@@ -34,6 +35,7 @@ export function HttpApiSourcePage() {
             <Text>{t(($) => $.settings.dataSources.workflowMapping)}</Text>
           </Stack>
           <ApiEventSample format="curl" apiUrl={workspace.apiUrl} />
+          <VerifiedAddressSetup workspace={workspace} />
           <Anchor href={docsLink('guide-api')}>
             {t(($) => $.settings.dataSources.httpApiGuide)}
           </Anchor>

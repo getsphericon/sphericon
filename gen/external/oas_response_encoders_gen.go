@@ -1443,7 +1443,7 @@ func encodeContactsBatchUpsertResponse(response *UpsertContactsResult, w http.Re
 	return nil
 }
 
-func encodeContactsCreateResponse(response *ContactResourceHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeContactsCreateResponse(response *CreatedContactHeaders, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err
@@ -1499,7 +1499,7 @@ func encodeContactsDeleteResponse(response *ContactsDeleteNoContent, w http.Resp
 	return nil
 }
 
-func encodeContactsGetResponse(response *ContactsGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeContactsGetResponse(response *ContactResourceHeaders, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err
@@ -1558,7 +1558,7 @@ func encodeContactsListResponse(response *ContactPage, w http.ResponseWriter, sp
 	return nil
 }
 
-func encodeContactsUpdateResponse(response *ContactsGetOKHeaders, w http.ResponseWriter, span trace.Span) error {
+func encodeContactsUpdateResponse(response *ContactResourceHeaders, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err

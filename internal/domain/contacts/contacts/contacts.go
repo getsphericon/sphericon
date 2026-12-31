@@ -243,7 +243,8 @@ type Result struct {
 	// without it (UpsertInput.LeavesOutBadPhone, UpsertInput.PhoneNotText).
 	PhoneLeftOut bool
 	// Warnings are what of a Contact intake row the importer should see (ADR 0117, ADR 0138): a
-	// disposable address, a role's, a likely typo, a consent time dropped. The Contact intake sets these;
+	// disposable address, a role's, a likely typo, a consent time dropped, a new address left not
+	// verified. The Contact intake sets these;
 	// UpsertIn sets WarningPhoneConsentNotCarried too.
 	Warnings []Warning
 	// SuggestedEmail is the row's address with its likely typo corrected, set with
@@ -261,14 +262,21 @@ type Result struct {
 	// replacedPhone is the phone the write replaced with another one, "" when it replaced none
 	// (a filled, cleared or kept phone replaces nothing): the one warnPhoneConsent looks at.
 	replacedPhone string
+	// emailNotVerified is true when the write gave the Contact an address it did not have and left it
+	// not verified: what the Contact intake warns of (WarningEmailNotVerified).
+	emailNotVerified bool
 }
 
-// Creation is the outcome of a Create: the Contact, and the likely typo of its address (ADR
-// 0238), the one trait a create warns of. ADR 0117's traits are the Contact intake's alone.
+// Creation is the outcome of a Create: the Contact, the likely typo of its address (ADR
+// 0238), the one trait of it a create warns of, and whether the address is left not verified. ADR
+// 0117's traits are the Contact intake's alone.
 type Creation struct {
 	AddressTraits
 
 	Contact *ent.Contact
+	// EmailNotVerified is true when the new Contact has an address nobody said is the person's (ADR
+	// 0428): what WarningEmailNotVerified is on a row of the Contact intake.
+	EmailNotVerified bool
 }
 
 // keysLeftOut says which alias keys of a vouched write were left out as another Contact's.
@@ -360,7 +368,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, via createdvia.Via, 
 		return Creation{}, err
 	}
 	address := lo.FromPtr(created.Email).String()
-	return Creation{Contact: created, AddressTraits: typoTraits(address)}, nil
+	return Creation{Contact: created, AddressTraits: typoTraits(address), EmailNotVerified: leavesUnverified(nil, created)}, nil
 }
 
 // Update applies a patch to a Contact, its Tags included, in one transaction and returns it with
@@ -647,7 +655,7 @@ func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, via createdvia.Via
 		if err != nil {
 			return Result{}, err
 		}
-		res := Result{Contact: c, Phone: in.Phone, PhoneLeftOut: phoneLeftOut, leftOut: left}
+		res := Result{Contact: c, Phone: in.Phone, PhoneLeftOut: phoneLeftOut, leftOut: left, emailNotVerified: leavesUnverified(existing, c)}
 		if existing.Phone != nil && c.Phone != nil && *existing.Phone != *c.Phone {
 			res.replacedPhone = *existing.Phone
 		}
@@ -676,7 +684,9 @@ func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, via createdvia.Via
 	if err != nil {
 		return Result{}, err
 	}
-	return Result{Contact: c, Created: true, Phone: in.Phone, PhoneLeftOut: phoneLeftOut}, nil
+	return Result{
+		Contact: c, Created: true, Phone: in.Phone, PhoneLeftOut: phoneLeftOut, emailNotVerified: leavesUnverified(nil, c),
+	}, nil
 }
 
 // contactWrite holds the origin and event policy of a Contact write, including any retries.

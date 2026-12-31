@@ -2838,6 +2838,7 @@
     "emailLoadError": "No se pudo cargar el consentimiento de correo",
     "emailNoConfirmation": "No hay ninguna confirmación registrada",
     "emailNotVerified": "Sin verificar",
+    "emailNotVerifiedHint": "Tu sitio no ha indicado que esta dirección esté verificada. Cuando la persona la haya verificado allí, envía emailVerified: true con la dirección desde tu servidor. También puedes enviarle una solicitud de confirmación desde esta página.",
     "emailOnlyThePerson": "Solo la persona puede deshacer una baja",
     "emailOptedOutOfBroadcasts": "De baja de todas las campañas",
     "emailOptedOutOfEverything": "De baja de todo",
@@ -3322,6 +3323,7 @@
     "guide-segments": "Guía de segmentos",
     "guide-sending": "Guía de envío",
     "guide-tracking": "Guía de seguimiento",
+    "guide-verified-address": "Guía de direcciones verificadas",
     "guide-webhooks": "Guía de webhooks"
   },
   "help": {
@@ -5220,7 +5222,7 @@
       "serverOnlyConfirm": "Declarar solo de servidor",
       "serverOnlyConfirmDescription": "Esto revoca todas las claves existentes y emite una clave nueva. Úsalo solo con remitentes que se ejecutan exclusivamente en un servidor.",
       "serverOnlyConfirmTitle": "Declarar la entrada solo de servidor",
-      "serverOnlyDescription": "Conecta en la plataforma solo fuentes del servidor; de lo contrario, las llamadas del navegador podrían sobrescribir contactos. Cuando está activado, una identificación a través de esta fuente de eventos es de confianza: sobrescribe los datos de una persona y rellena su correo, teléfono e ID del sujeto. Cuando está desactivado, una identificación solo rellena lo que está vacío.",
+      "serverOnlyDescription": "Conecta en la plataforma solo fuentes del servidor; de lo contrario, las llamadas del navegador podrían sobrescribir contactos. Cuando está activado, una identificación a través de esta fuente de eventos es de confianza: sobrescribe los datos de una persona y rellena su correo, teléfono e ID del sujeto, y puede verificar su dirección de correo con el atributo emailVerified. Cuando está desactivado, una identificación solo rellena lo que está vacío.",
       "serverOnlyError": "No se pudo cambiar la fuente de eventos",
       "serverOnlyOff": "Pueden enviar a esta entrada fuentes del navegador o mixtas",
       "setupGuide": "Cómo configurar el webhook en {{platform}}",
@@ -5233,6 +5235,8 @@
       "testSetup": "Probar esta configuración",
       "unavailable": "No disponible",
       "url": "URL para pegar en la plataforma",
+      "verifiedAddress": "Una identificación solo verifica una dirección de correo a través de una entrada con el ajuste <strong>Solo se conectan fuentes del servidor</strong> activado. Envía el atributo <code>emailVerified</code> con el valor true junto a <code>email</code>. Cualquier otra entrada ignora el atributo.",
+      "verifiedAddressTitle": "Direcciones de correo verificadas",
       "waitingForEvents": "Esperando eventos"
     },
     "excludedReferrers": {
@@ -5253,11 +5257,11 @@
       "workspace": "Espacio de trabajo"
     },
     "identitySecret": {
-      "description": "Demuestra quién ha iniciado sesión en tu sitio. Tu servidor firma con este secreto un token de identidad (un JWT, HS256) para la persona que ha iniciado sesión: su subjectId como sub, su correo o teléfono y un exp de como máximo un día. Una identificación que lleva el token puede actualizar los datos de la persona y le asigna los chats de Telegram iniciados en ese navegador; una sin él solo rellena lo que está vacío.",
+      "description": "Demuestra quién ha iniciado sesión en tu sitio. Tu servidor firma con este secreto un token de identidad (un JWT, HS256) para la persona que ha iniciado sesión: su subjectId como sub, su correo o teléfono y un exp de como máximo un día. Una identificación que lleva el token puede actualizar los datos de la persona y le asigna los chats de Telegram iniciados en ese navegador; una sin él solo rellena lo que está vacío. Un claim emailVerified con el valor true, junto al correo, indica que tu sitio ha verificado la dirección.",
       "generate": "Generar secreto",
       "generated": "Secreto de identidad generado",
       "generateError": "No se pudo generar el secreto de identidad",
-      "mobileDescription": "Demuestra quién ha iniciado sesión en tu aplicación. Tu servidor firma con este secreto un token de identidad (un JWT, HS256) para la persona que ha iniciado sesión: su subjectId como sub, su correo o teléfono y un exp de como máximo un día. Una identificación que lleva el token puede actualizar los datos de la persona; una sin él solo rellena lo que está vacío.",
+      "mobileDescription": "Demuestra quién ha iniciado sesión en tu aplicación. Tu servidor firma con este secreto un token de identidad (un JWT, HS256) para la persona que ha iniciado sesión: su subjectId como sub, su correo o teléfono y un exp de como máximo un día. Una identificación que lleva el token puede actualizar los datos de la persona; una sin él solo rellena lo que está vacío. Un claim emailVerified con el valor true, junto al correo, indica que tu sitio ha verificado la dirección.",
       "none": "Aún no hay secreto de identidad: todas las identificaciones enviadas a este espacio de trabajo están sin verificar",
       "regenerate": "Regenerar secreto",
       "regenerateConfirmBody": "El secreto actual deja de verificar de inmediato. Actualiza tu servidor con el nuevo.",
@@ -6218,6 +6222,17 @@
       "saved": "Ajuste de direcciones verificadas actualizado",
       "switchLabel": "Enviar correo de marketing solo a direcciones verificadas",
       "title": "Direcciones verificadas"
+    },
+    "verifiedAddressSetup": {
+      "browser": "Un navegador no puede verificar una dirección: <code>emailVerified</code> enviado con la clave pública de recogida se ignora. Envíalo desde tu servidor o como un claim de un token de identidad.",
+      "copySample": "Copiar solicitud de dirección verificada",
+      "register": "Cuando la persona se registre, envía el contacto con tu ID de usuario y su correo electrónico. La dirección empieza sin verificar.",
+      "rule": "Mientras <privacy>Enviar correo de marketing solo a direcciones verificadas</privacy> está activado, las campañas y las automatizaciones omiten una dirección hasta que esté verificada. Tu servidor lo indica en tres pasos.",
+      "sample": "Usa un token de API del espacio de trabajo con <code>contacts:write</code>. Sustituye WORKSPACE_API_TOKEN, user_42 y ada@example.com por tu token, tu ID de usuario y la dirección que la persona ha verificado, y ejecuta este comando desde tu servidor.",
+      "sampleTitle": "Solicitud de ejemplo para una dirección verificada",
+      "tell": "Envía <code>emailVerified: true</code> desde tu servidor con la misma dirección. Esto no registra ningún consentimiento de marketing.",
+      "title": "Direcciones de correo verificadas",
+      "verify": "Verifica la dirección en tu sitio, por ejemplo con un enlace que envías por correo a la persona"
     },
     "viewActivity": "Abrir Eventos en vivo",
     "vouchedSubscribers": {

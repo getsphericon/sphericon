@@ -11068,7 +11068,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ContactResource"
+                  "$ref": "#/components/schemas/CreatedContact"
                 }
               }
             }
@@ -55966,9 +55966,10 @@
           "email_typo",
           "consent_time_in_future",
           "keys_name_two_contacts",
-          "phone_consent_not_carried"
+          "phone_consent_not_carried",
+          "email_not_verified"
         ],
-        "description": "A trait of an item worth the importer's attention; the contact is stored all the same.\n`disposable_email`: an address at a throwaway mailbox provider. `role_email`: an address of a\nfunction rather than a person, such as `info@` or `sales@`. `email_typo`: an address whose domain\nlooks like a typo of a big mailbox domain; it is never corrected, and `suggestedEmail` holds the\nlikely address. `consent_time_in_future`: a consent's\n`occurredAt` was in the future, so it was dropped and the consent recorded as given now.\n`keys_name_two_contacts`: another contact holds the item's `email` or `phone`. Each taken key\nwas left out, even if the matched contact had none. A skipped email verifies neither contact.\n`phone_consent_not_carried`: the item replaced a `phone`\nthat had a confirmation and the new number has none, so consent to texts did not move with it and\ntexts to the contact stop until the new number is confirmed; the item is written, and the old\nnumber keeps its confirmation. To avoid it, send `smsConsent` or `whatsappConsent` with the new number, or ask the\nperson to confirm it. A changed `email` raises no such warning."
+        "description": "A trait of an item worth the importer's attention; the contact is stored all the same.\n`disposable_email`: an address at a throwaway mailbox provider. `role_email`: an address of a\nfunction rather than a person, such as `info@` or `sales@`. `email_typo`: an address whose domain\nlooks like a typo of a big mailbox domain; it is never corrected, and `suggestedEmail` holds the\nlikely address. `consent_time_in_future`: a consent's\n`occurredAt` was in the future, so it was dropped and the consent recorded as given now.\n`keys_name_two_contacts`: another contact holds the item's `email` or `phone`. Each taken key\nwas left out, even if the matched contact had none. A skipped email verifies neither contact.\n`phone_consent_not_carried`: the item replaced a `phone`\nthat had a confirmation and the new number has none, so consent to texts did not move with it and\ntexts to the contact stop until the new number is confirmed; the item is written, and the old\nnumber keeps its confirmation. To avoid it, send `smsConsent` or `whatsappConsent` with the new number, or ask the\nperson to confirm it. A changed `email` raises no such warning.\n`email_not_verified`: the item gave the contact an email address it did not have, and nobody has said\nthat it is the person's; `emailConsent` does not say so. Marketing email skips the address while the\nWorkspace's `requireVerifiedAddress` is on. Once your site has verified it, send\n`emailVerified: true` with the `email`."
       },
       "ContactCity": {
         "type": "string",
@@ -56212,6 +56213,11 @@
           "city",
           "avatar"
         ]
+      },
+      "ContactCreateWarning": {
+        "type": "string",
+        "enum": ["email_not_verified", "email_typo"],
+        "description": "What of a new contact is worth a look; the contact is created all the same.\n`email_not_verified`: nobody has said that its email address is the person's. Marketing email skips\nthe address while the Workspace's `requireVerifiedAddress` is on. Once your site has verified it, send\n`emailVerified: true` with the `email`. `email_typo`: the address's domain looks like a typo of a big\nmailbox domain; it is never corrected, and `suggestedEmail` holds the likely address."
       },
       "ContactCreatedEventProperties": {
         "type": "object",
@@ -60562,6 +60568,289 @@
           }
         ],
         "additionalProperties": false
+      },
+      "CreatedContact": {
+        "type": "object",
+        "required": [
+          "id",
+          "subjectId",
+          "email",
+          "emailVerified",
+          "phone",
+          "firstName",
+          "lastName",
+          "timeZone",
+          "country",
+          "locale",
+          "birthday",
+          "city",
+          "avatar",
+          "customFields",
+          "firstSource",
+          "lastSource",
+          "revision",
+          "createdAt",
+          "updatedAt",
+          "warnings",
+          "suggestedEmail"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "Unique identifier"
+          },
+          "subjectId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The customer's own user id — an alias key. May be null.",
+            "x-untrusted": true
+          },
+          "email": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EmailAddress"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Email address — an alias key. May be null for anonymous contacts."
+          },
+          "emailVerified": {
+            "type": "boolean",
+            "description": "Whether the email address is known to be the person's. It says nothing about consent"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Phone number in E.164 (`+14155550100`) — an alias key. May be null."
+          },
+          "firstName": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContactName"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "First name",
+            "x-untrusted": true
+          },
+          "lastName": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContactName"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Last name",
+            "x-untrusted": true
+          },
+          "timeZone": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TimeZoneName"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "IANA time zone identifier",
+            "x-untrusted": true
+          },
+          "country": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CountryCode"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "ISO 3166-1 alpha-2 country code",
+            "x-untrusted": true
+          },
+          "locale": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LocaleTag"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "BCP 47 language tag of the language the contact reads in",
+            "x-untrusted": true
+          },
+          "birthday": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Date of birth",
+            "x-untrusted": true
+          },
+          "city": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContactCity"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "City",
+            "x-untrusted": true
+          },
+          "avatar": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ImageUrl"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "https URL of the contact's photo",
+            "x-untrusted": true
+          },
+          "customFields": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JsonObject"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Typed custom field values keyed by the field's machine key",
+            "x-untrusted": true
+          },
+          "firstSource": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContactSource"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What brought the contact first: its earliest visit seen or ad lead, a direct visit included. Null\nwhen unknown: no visit or lead was seen, as of an imported contact or one that refused tracking, which is not `direct`"
+          },
+          "lastSource": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContactSource"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What brought the contact last: its latest visit or ad lead that was not direct, and a direct one only\nwhen there is no other. Null when unknown. A change of the sources alone does not move `updatedAt` or `revision`"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision",
+            "description": "The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an update names it in `If-Match`. Every write of the contact moves it: an update, an Identify or import that changes it, a tag applied or removed"
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Creation timestamp"
+          },
+          "updatedAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "Last update timestamp"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContactCreateWarning"
+            },
+            "description": "The warnings that hold for the contact's email address; empty when none does"
+          },
+          "suggestedEmail": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EmailAddress"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The address the contact likely meant, set with the `email_typo` warning; null otherwise"
+          }
+        },
+        "description": "A created contact, with what of it is worth a look",
+        "examples": [
+          {
+            "id": "1042",
+            "subjectId": "user_8841",
+            "email": "ann@example.com",
+            "emailVerified": false,
+            "phone": "+14155550100",
+            "firstName": "Ann",
+            "lastName": "Lee",
+            "timeZone": "America/New_York",
+            "country": "US",
+            "locale": "en-US",
+            "birthday": "1990-05-17",
+            "city": "New York",
+            "avatar": "https://example.com/avatars/ann.png",
+            "customFields": {
+              "plan": "pro"
+            },
+            "firstSource": {
+              "kind": "paid_search",
+              "occurredAt": "2026-03-01T09:52:00Z",
+              "campaignId": "21000000001",
+              "campaignName": "spring",
+              "utmSource": "google",
+              "utmMedium": "cpc",
+              "utmTerm": null,
+              "utmContent": null,
+              "referrer": "https://www.google.com/",
+              "broadcastId": null,
+              "automationId": null
+            },
+            "lastSource": {
+              "kind": "paid_search",
+              "occurredAt": "2026-03-01T09:52:00Z",
+              "campaignId": "21000000001",
+              "campaignName": "spring",
+              "utmSource": "google",
+              "utmMedium": "cpc",
+              "utmTerm": null,
+              "utmContent": null,
+              "referrer": "https://www.google.com/",
+              "broadcastId": null,
+              "automationId": null
+            },
+            "revision": 2,
+            "createdAt": "2026-03-01T10:00:00Z",
+            "updatedAt": "2026-03-14T09:30:00Z",
+            "warnings": ["email_not_verified"],
+            "suggestedEmail": null
+          }
+        ]
       },
       "CreatedOrganizationInvitations": {
         "type": "object",
