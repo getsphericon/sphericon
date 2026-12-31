@@ -1,7 +1,7 @@
 // Refresh mise/ci-go-test-times.json, the times go-test-shard.ts splits the CI Go suite by: each
 // package's test time from the `ok` lines of the test jobs of the last successful CI runs, the
-// newest that ran it (a cached result says nothing of its time). The package two shards share takes
-// the sum of its parts, from a run that ran both. A package no run ran keeps its time; one `go list` no longer lists is dropped.
+// newest that ran it (a cached result says nothing of its time). The package all shards share takes
+// the sum of its parts, from a run that ran all parts. A package no run ran keeps its time; one `go list` no longer lists is dropped.
 //
 //   mise run ci:go-test-times -- [<runs>]   (default 10)
 import { execFileSync, spawnSync } from 'node:child_process'
@@ -72,7 +72,7 @@ for (const run of workflow_runs) {
       }
     }
   }
-  if (parts.length === 2 && !fresh.has(split.pkg)) {
+  if (parts.length === split.parts.length && !fresh.has(split.pkg)) {
     fresh.set(
       split.pkg,
       parts.reduce((sum, t) => sum + t, 0),

@@ -2,7 +2,7 @@
 // first: each package, slowest first, goes to the shard with the least time so far, by the times of
 // mise/ci-go-test-times.json (`mise run ci:go-test-times` refreshes them); a package without a time
 // weighs a second. Every shard computes the same split from the same tree, so each package lands in
-// exactly one, and the two parts of the package that two shards share (go-test-parts.ts) in two.
+// exactly one, except for the site package whose parts go to distinct shards.
 //
 // A part needs a go test of its own, as -run and -skip hold for every package of the command. It is
 // not picked with -exec or the environment: go test keeps no result of a run with -exec, and would
@@ -59,14 +59,11 @@ const weight = (pkg: string): number => timeOf.get(pkg) ?? 1
 interface Unit {
   pkg: string
   weight: number
-  flag?: 'run' | 'skip'
+  part?: (typeof split.parts)[number]
 }
 const units = packages.flatMap((pkg): Unit[] =>
-  pkg === split.pkg && shards > 1
-    ? [
-        { pkg, weight: weight(pkg) / 2, flag: 'run' },
-        { pkg, weight: weight(pkg) / 2, flag: 'skip' },
-      ]
+  pkg === split.pkg && shards >= split.parts.length
+    ? split.parts.map((part) => ({ pkg, weight: weight(pkg) / split.parts.length, part }))
     : [{ pkg, weight: weight(pkg) }],
 )
 
@@ -75,7 +72,7 @@ const bins = Array.from({ length: shards }, () => ({ total: 0, units: [] as Unit
 for (const unit of units.toSorted((a, b) => b.weight - a.weight)) {
   let lightest: (typeof bins)[number] | undefined
   for (const bin of bins) {
-    // go test runs a package once, so the two parts never meet in a shard.
+    // go test runs a package once, so the parts never meet in a shard.
     if (bin.units.some((u) => u.pkg === unit.pkg)) {
       continue
     }
@@ -119,17 +116,17 @@ if (raceCover) {
   test.push(...instrumented, '-shuffle=on', '-p=2', '-timeout=30m')
 }
 // Slowest first, so go test starts the long ones early.
-const commands = [[...test, ...own.filter((u) => u.flag === undefined).map((u) => u.pkg)]]
-const part = own.find((u) => u.flag !== undefined)
-if (part?.flag !== undefined) {
-  commands.unshift([...test, `-${part.flag}=${split.pattern}`, part.pkg])
+const commands = [[...test, ...own.filter((u) => u.part === undefined).map((u) => u.pkg)]]
+const part = own.find((u) => u.part !== undefined)?.part
+if (part !== undefined) {
+  commands.unshift([...test, `-${part.flag}=${part.pattern}`, split.pkg])
   // The harness holds the whole program: what is left after it is each package's own tests. A build
   // that fails is reported by the tests that need it. With coverage the part's test binary holds
   // nearly every package counted: building it, and throwing it away, builds them.
   await go(
     raceCover
-      ? ['test', '-vet=off', ...instrumented, '-c', '-o', devNull, part.pkg]
-      : ['build', './internal/testhelper', part.pkg],
+      ? ['test', '-vet=off', ...instrumented, '-c', '-o', devNull, split.pkg]
+      : ['build', './internal/testhelper', split.pkg],
   )
 }
 const statuses = await Promise.all(
