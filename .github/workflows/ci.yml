@@ -319,7 +319,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pass: [coreport, standard]
+        pass: [baseline, noopt]
 
     steps:
       - name: Checkout repository
@@ -381,6 +381,8 @@ jobs:
           restore-keys: golangci-lint-pr-${{ matrix.pass }}-${{ runner.os }}-${{ github.event.pull_request.number }}-
 
       - name: Run golangci-lint
+        env:
+          SPHERICON_LINT_COMPILER: ${{ matrix.pass }}
         run: |
           while true; do
             echo "[DEBUG-a4f2] $(df -Pm . | tail -1)"
@@ -389,7 +391,7 @@ jobs:
             sleep 10
           done &
           trap 'kill "$!" || true' EXIT
-          mise run check:go -- --pass ${{ matrix.pass }}
+          mise run check:go
 
       # On a pull request after a red run too: the push that fixes it is the next one. check:go left
       # only the current linter's results in it: with those of older builds tar took minutes.
