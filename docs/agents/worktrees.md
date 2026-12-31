@@ -20,8 +20,9 @@ linters and the link check), rather than the one Claude Code picks by default
   rebase origin/main && git push origin HEAD:main`): the repository ruleset lets the admin role
   bypass the pull request. Nothing else is pushed from the primary checkout, which stays on a clean `main`.
 - Never use `git worktree add ../sphericon-<name>` or any other sibling directory.
-- The directory name feeds the checkout's database and origin (`sphericon_<dir>`,
-  `<dir>.sphericon.localhost`), so keep `<name>` short and unique.
+- The directory name feeds the worktree's database and origin (`sphericon_<dir>`,
+  `<dir>.sphericon.localhost`), so keep `<name>` short and unique, and never `main`: `sphericon_main` is
+  the primary checkout's database, and `worktrees:rm` would drop it.
 - Cleanup after a merge is in `docs/agents/landing.md`. A session standing in the
   worktree leaves it with `ExitWorktree`: `remove` runs `mise run worktrees:rm <path>` through the
   `WorktreeRemove` hook, and `keep` leaves it. Elsewhere run the task from the primary checkout. A plain `git worktree remove` leaves the worktree's databases behind. `--force` removes

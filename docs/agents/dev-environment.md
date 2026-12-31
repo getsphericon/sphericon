@@ -35,8 +35,9 @@ commit that has this setup.
 
 `PGHOST`, `PGPORT`, `PGUSER`, `PGDATABASE` and `SPHERICON_DATABASE_URL` are set in `[env]`, so they are
 identical in every checkout without a daemon (a `db` daemon exports its own offset port and
-database for a linked worktree, which `[env]` overrides). The database is `sphericon_<dir>`: the
-checkout's directory name lowercased to `[a-z0-9_]`, cut to 31 characters plus a hash of the path
+database for a linked worktree, which `[env]` overrides). The database is `sphericon_main` in the
+primary checkout, whatever its directory is called, and `sphericon_<dir>` in a linked worktree: the
+worktree's directory name lowercased to `[a-z0-9_]`, cut to 31 characters plus a hash of the path
 when it exceeds 40, so with the `_test`, `_e2e` and `_diff` twins (`SPHERICON_TEST_DATABASE_URL`, `SPHERICON_E2E_DATABASE_URL`,
 `SPHERICON_DIFF_DATABASE_URL`; `SPHERICON_DB_NAMES` lists all four) every name stays under Postgres's 63-byte identifier
 limit and nothing is truncated or collides. The twins are derived like `SPHERICON_DATABASE_URL`, never

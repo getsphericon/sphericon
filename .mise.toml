@@ -231,14 +231,15 @@ SPHERICON_BLOB_URL = "file://{{ config_root }}/tmp/uploads?create_dir=true&no_tm
 # One Postgres serves every checkout: the primary checkout's `db` daemon (below), started
 # by `mise run db:up`. A daemon declared in a linked worktree would export its own offset port
 # and database, so the connection is spelled out here, from the checkout's directory name:
-# sphericon_<dir> (lowercased, [a-z0-9_]; over 40 characters it is cut to 31 plus a hash of the path),
+# sphericon_main in the primary checkout (its .git is a directory, a linked worktree's is a file), whatever
+# its directory is called, and in a worktree sphericon_<dir> (lowercased, [a-z0-9_]; over 40 characters it is cut to 31 plus a hash of the path),
 # with the _test, _e2e and _diff twins, so each name fits Postgres's 63-byte identifier limit.
 # SPHERICON_PG_HOST / SPHERICON_PG_PORT point every checkout at another server (an external Postgres,
 # a CI service); a server that already answers there is used as is and never started.
 PGHOST = "{{ get_env(name='SPHERICON_PG_HOST', default='127.0.0.1') }}"
 PGPORT = "{{ get_env(name='SPHERICON_PG_PORT', default='15432') }}"
 PGUSER = "postgres"
-PGDATABASE = "{% set n = config_root | basename | lower | slugify | replace(from='-', to='_') %}sphericon_{% if n | length > 40 %}{{ n | truncate(length=31, end='') }}_{{ config_root | hash(len=8) }}{% else %}{{ n }}{% endif %}"
+PGDATABASE = "{% set n = config_root | basename | lower | slugify | replace(from='-', to='_') %}{% set git = config_root ~ '/.git' %}sphericon_{% if git is dir %}main{% elif n | length > 40 %}{{ n | truncate(length=31, end='') }}_{{ config_root | hash(len=8) }}{% else %}{{ n }}{% endif %}"
 SPHERICON_DATABASE_URL = "postgres://{{ env.PGUSER }}@{{ env.PGHOST }}:{{ env.PGPORT }}/{{ env.PGDATABASE }}?sslmode=disable"
 # Every database of this checkout; db:up creates them, worktrees:gc keeps them.
 SPHERICON_DB_NAMES = "{{ env.PGDATABASE }} {{ env.PGDATABASE }}_test {{ env.PGDATABASE }}_e2e {{ env.PGDATABASE }}_diff"
