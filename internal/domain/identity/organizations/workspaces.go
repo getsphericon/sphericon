@@ -246,7 +246,11 @@ func (m *Module) HoldActorIn(ctx context.Context, tx events.InTx, c Caller) erro
 	if c.UserID == 0 {
 		return nil
 	}
-	_, err := memberships.NewUserHold().In(ctx, m.bus, tx, c.UserID)
+	u, err := m.bus.UnscopedIn(tx)
+	if err != nil {
+		return err
+	}
+	_, err = memberships.NewUserHold().KeyShare(ctx, u.User, c.UserID)
 	if ent.IsNotFound(err) {
 		return memberships.RequireOrganizationRole("", orgrole.Owner)
 	}

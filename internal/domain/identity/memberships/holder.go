@@ -32,7 +32,11 @@ func (ms *Module) RequireMemberIn(ctx context.Context, ts *ent.Scoped, userID in
 // HoldManagerIn holds the acting User before the Memberships of a change that
 // references them. RequireMemberIn still checks their right under the Membership lock.
 func (ms *Module) HoldManagerIn(ctx context.Context, ts *ent.Scoped, id int64) error {
-	_, err := NewUserHold().In(ctx, ms.bus, ts, id)
+	u, err := ms.bus.UnscopedIn(ts)
+	if err != nil {
+		return err
+	}
+	_, err = NewUserHold().KeyShare(ctx, u.User, id)
 	if ent.IsNotFound(err) {
 		return Require("", PermMembersManage)
 	}

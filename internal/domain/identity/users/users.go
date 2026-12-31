@@ -118,7 +118,11 @@ func (a *Module) VerifiedIn(ctx context.Context, tx *ent.Client, id int64) (*ent
 // the transaction ends: a deletion under way is waited for, and one that comes later waits. A
 // caller must hold the User before the Memberships, Owners and feed locks a deletion takes next.
 func (a *Module) HoldIn(ctx context.Context, tx events.InTx, id int64) (*ent.User, error) {
-	return memberships.NewUserHold().In(ctx, a.bus, tx, id)
+	u, err := a.bus.UnscopedIn(tx)
+	if err != nil {
+		return nil, err
+	}
+	return memberships.NewUserHold().KeyShare(ctx, u.User, id)
 }
 
 // User loads a User by id.
