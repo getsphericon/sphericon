@@ -119,20 +119,31 @@ test('a deleted message leaves its page for the list', async () => {
   await expect.poll(() => router.state.location.pathname).toBe('/workspaces/101/captured-messages')
 })
 
-test.each([
-  ['another page', '/account'],
-  [
-    'another message',
-    routeMount(capturedMessageRoute, { workspaceId: '101', messageId: testId(2) }).initialPath,
-  ],
-])('a deletion that succeeds once the person is at %s leaves them there', async (_, elsewhere) => {
+test('a deletion that succeeds after the person left the page does not pull them back', async () => {
   const gate = requestGate()
   const { screen, router } = await confirmDeletion(gate)
-  await router.navigate({ to: elsewhere })
+  await router.navigate({ to: '/account' })
 
   gate.release()
 
   await expect.element(screen.getByText('Captured message deleted')).toBeVisible()
   await idle()
-  expect(router.state.location.pathname).toBe(elsewhere)
+  expect(router.state.location.pathname).toBe('/account')
+})
+
+test('a deletion that succeeds once the person reads another message leaves them there', async () => {
+  const gate = requestGate()
+  const { screen, router } = await confirmDeletion(gate)
+  const other = routeMount(capturedMessageRoute, { workspaceId: '101', messageId: testId(2) })
+  worker.use(
+    getSiteCapturedMessagesGetMockHandler({ ...MESSAGE, id: testId(2), subject: 'Your receipt' }),
+  )
+  await router.navigate({ to: other.initialPath })
+  await expect.element(screen.getByRole('heading', { name: 'Your receipt' })).toBeVisible()
+
+  gate.release()
+
+  await expect.element(screen.getByText('Captured message deleted')).toBeVisible()
+  await idle()
+  expect(router.state.location.pathname).toBe(other.initialPath)
 })
