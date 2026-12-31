@@ -13,6 +13,7 @@ import { SignUpForm } from '../../components/SignUpForm.tsx'
 import type { SignUpFormProps } from '../../components/SignUpForm.tsx'
 import { signinProvidersOptions } from '../../hooks/signinProvidersOptions.ts'
 import { useSignUpNotice } from '../../hooks/useSignUpNotice.ts'
+import { useStillHere } from '../../hooks/useStillHere.ts'
 import { requiresEmailVerification } from '../../instance.ts'
 import { Route as loginRoute } from '../../routes/sign-in.tsx'
 import { Route as checkEmailRoute } from '../../routes/sign-up/check-email.tsx'
@@ -24,6 +25,7 @@ export function SignUpPage() {
   const usableAtOnce = !requiresEmailVerification()
   const editedAddress = useLocation({ select: (location) => location.state.signUpEmail ?? '' })
   const navigate = useNavigate()
+  const stillHere = useStillHere()
   const [, setNotice] = useSignUpNotice()
   const [created, setCreated] = useState(false)
 
@@ -58,7 +60,9 @@ export function SignUpPage() {
               setCreated(true)
             } else {
               setNotice(email)
-              await navigate({ to: checkEmailRoute.to })
+              if (stillHere()) {
+                await navigate({ to: checkEmailRoute.to })
+              }
             }
           }}
         />

@@ -122,7 +122,9 @@ function JoinWorkspace() {
             verificationRequired={verificationRequired}
             joinLink={token}
             onSignedUp={async () => {
-              await navigate({ to: loginRoute.to })
+              if (stillHere()) {
+                await navigate({ to: loginRoute.to })
+              }
             }}
           />
           <Divider label={t(($) => $.joinWorkspace.haveAccount)} labelPosition="center" />

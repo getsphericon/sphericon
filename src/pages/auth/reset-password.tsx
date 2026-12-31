@@ -18,7 +18,6 @@ import { useSiteAuthPasswordUpdate } from '../../generated/site-orval/site-auth/
 import { getSiteSignUpItemsListSuspenseQueryOptions } from '../../generated/site-orval/site-sign-up-items/site-sign-up-items.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { useNotify } from '../../hooks/useNotify.ts'
-import { useStillHere } from '../../hooks/useStillHere.ts'
 import { Route as resetPasswordRoute } from '../../routes/reset-password.tsx'
 import { Route as loginRoute } from '../../routes/sign-in.tsx'
 import {
@@ -50,7 +49,6 @@ function ResetForm({
   const notify = useNotify()
   const actionFeedback = useMutationFeedback()
   const navigate = useNavigate()
-  const stillHere = useStillHere()
 
   const form = useAppForm({
     defaultValues: {
@@ -71,9 +69,8 @@ function ResetForm({
     mutation: {
       onSuccess: () => {
         actionFeedback.success(t(($) => $.resetPassword.successMessage))
-        if (stillHere()) {
-          void navigate({ to: loginRoute.to })
-        }
+        // The reset ends every session: it navigates without asking whether the person is still here.
+        void navigate({ to: loginRoute.to })
       },
       onError: (error, { data }) => {
         // The reset completes a sign-up outside the browser it began in (428).

@@ -236,13 +236,14 @@ function WebhookDetail() {
 }
 
 export function WebhookDetailPage() {
+  const { webhookId } = Route.useParams()
   const { t } = useTranslation()
   return (
     <QueryBoundary
       fallback={<TableSkeleton />}
       errorTitle={t(($) => $.settings.webhooks.loadError)}
     >
-      <WebhookDetail />
+      <WebhookDetail key={webhookId} />
     </QueryBoundary>
   )
 }

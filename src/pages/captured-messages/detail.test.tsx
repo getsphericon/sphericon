@@ -86,11 +86,13 @@ test('keeps the images of the message from loading until they are shown', async 
 
 // The deletion, held until `gate` lets it answer, confirmed from the page's menu.
 async function confirmDeletion(gate: ReturnType<typeof requestGate>) {
+  let asked = false
   serve()
   worker.use(
     http.delete<{ workspaceId: string; capturedMessageId: string }>(
       getSiteCapturedMessagesDeleteUrl(':workspaceId', ':capturedMessageId'),
       async () => {
+        asked = true
         await gate.hold()
         return new HttpResponse(null, { status: 204 })
       },
@@ -101,6 +103,8 @@ async function confirmDeletion(gate: ReturnType<typeof requestGate>) {
   await screen.getByRole('menuitem', { name: 'Delete' }).click()
   const dialog = screen.getByRole('dialog', { name: 'Delete captured message' })
   await expect.element(dialog.getByText('Welcome aboard', { exact: true })).toBeVisible()
+  await idle()
+  expect(asked).toBe(false)
   await dialog.getByRole('button', { name: 'Delete' }).click()
   await gate.received
   return { screen, router }
@@ -115,14 +119,20 @@ test('a deleted message leaves its page for the list', async () => {
   await expect.poll(() => router.state.location.pathname).toBe('/workspaces/101/captured-messages')
 })
 
-test('a deletion that succeeds after the person left the page does not pull them back', async () => {
+test.each([
+  ['another page', '/account'],
+  [
+    'another message',
+    routeMount(capturedMessageRoute, { workspaceId: '101', messageId: testId(2) }).initialPath,
+  ],
+])('a deletion that succeeds once the person is at %s leaves them there', async (_, elsewhere) => {
   const gate = requestGate()
   const { screen, router } = await confirmDeletion(gate)
-  await router.navigate({ to: '/account' })
+  await router.navigate({ to: elsewhere })
 
   gate.release()
 
   await expect.element(screen.getByText('Captured message deleted')).toBeVisible()
   await idle()
-  expect(router.state.location.pathname).toBe('/account')
+  expect(router.state.location.pathname).toBe(elsewhere)
 })

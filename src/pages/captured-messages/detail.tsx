@@ -24,13 +24,14 @@ import { Route as capturedMessagesRoute } from '../../routes/workspaces/$workspa
 import { formatMailbox } from '../../utils/emailAddress.ts'
 
 export function CapturedMessagePage() {
+  const { messageId } = capturedMessageRoute.useParams()
   const { t } = useTranslation()
   return (
     <QueryBoundary
       fallback={<PageSkeleton />}
       errorTitle={t(($) => $.capturedMessages.messageLoadError)}
     >
-      <CapturedMessage />
+      <CapturedMessage key={messageId} />
     </QueryBoundary>
   )
 }

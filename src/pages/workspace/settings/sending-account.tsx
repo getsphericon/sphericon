@@ -154,6 +154,7 @@ function AccountSections({
 }
 
 export function SendingAccountPage() {
+  const { accountId } = Route.useParams()
   const { t } = useTranslation()
   return (
     <QueryBoundary
@@ -161,7 +162,7 @@ export function SendingAccountPage() {
       errorTitle={t(($) => $.settings.integrations.loadError)}
       renderError={(error) => (hasErrorStatus(error, [404]) ? <NotFoundPage /> : undefined)}
     >
-      <SendingAccount />
+      <SendingAccount key={accountId} />
     </QueryBoundary>
   )
 }

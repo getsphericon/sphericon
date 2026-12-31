@@ -2,7 +2,7 @@ import { Alert, Button, Menu, Stack, Switch, Tabs, Text } from '@mantine/core'
 import { DataGrid, selectFilterFn } from '@mantine/data-grid'
 import { useDisclosure } from '@mantine/hooks'
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { Link, useLocation, useNavigate } from '@tanstack/react-router'
+import { Link, useLocation, useNavigate, useRouter } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -76,7 +76,11 @@ function ContactActions({
   const [open, dialog] = useDisclosure()
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const stillHere = useStillHere()
+  const router = useRouter()
+  const stillHere = useStillHere(
+    router.buildLocation({ to: contactsDetailRoute.to, params: { workspaceId, contactId } })
+      .pathname,
+  )
   const actions = useContactActions(workspaceId, async () => {
     if (stillHere()) {
       await navigate({ to: contactsRoute.to, params: { workspaceId } })
@@ -391,6 +395,7 @@ function ContactDetail({ workspaceId, contactId, activeTab, children }: ContactF
         }
       >
         <ContactActions
+          key={contactId}
           workspaceId={workspaceId}
           contact={contact}
           name={identifier ?? contactId}

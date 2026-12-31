@@ -35,6 +35,7 @@ import { SettingsFrame } from './SettingsFrame.tsx'
 // The page of a Connection that does not send, whatever it is for (ADR 0422): its account, then what
 // it is used for.
 export function IntegrationConnectionPage() {
+  const { connectionId } = connectionRoute.useParams()
   const { t } = useTranslation()
   return (
     <QueryBoundary
@@ -42,7 +43,7 @@ export function IntegrationConnectionPage() {
       errorTitle={t(($) => $.settings.connections.loadError)}
       renderError={(error) => (hasErrorStatus(error, [404]) ? <NotFoundPage /> : undefined)}
     >
-      <IntegrationConnection />
+      <IntegrationConnection key={connectionId} />
     </QueryBoundary>
   )
 }
