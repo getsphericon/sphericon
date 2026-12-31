@@ -57,6 +57,7 @@ import (
 	contenthosts "github.com/getsphericon/sphericon/internal/kernel/contenthosts"
 	emailrender "github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	etag "github.com/getsphericon/sphericon/internal/kernel/etag"
+	money "github.com/getsphericon/sphericon/internal/kernel/money"
 	narrow "github.com/getsphericon/sphericon/internal/kernel/narrow"
 	pagination "github.com/getsphericon/sphericon/internal/kernel/pagination"
 	postaladdress "github.com/getsphericon/sphericon/internal/kernel/postaladdress"
@@ -2273,6 +2274,85 @@ func (c *ConverterImpl) CallbackSetupToResource(source messaging.CallbackSetup) 
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return externalapiCallbackSetup
+}
+func (c *ConverterImpl) CampaignAmountToResource(source money.Amount) external.CampaignAmount {
+	var externalapiCampaignAmount external.CampaignAmount
+	externalapiCampaignAmount.Currency = currencyOf(source)
+	externalapiCampaignAmount.Amount = moneyAmount(source)
+	return externalapiCampaignAmount
+}
+func (c *ConverterImpl) CampaignOverlapToResource(source analyticsreport.CampaignOverlap) external.CampaignOverlap {
+	var externalapiCampaignOverlap external.CampaignOverlap
+	externalapiCampaignOverlap.Origins = make([]external.AdSpendOrigin, len(source.Origins))
+	for i := 0; i < len(source.Origins); i++ {
+		externalapiCampaignOverlap.Origins[i] = c.AdSpendOriginToResource(source.Origins[i])
+	}
+	externalapiCampaignOverlap.Days = make([]external.AnalyticsDays, len(source.Days))
+	for j := 0; j < len(source.Days); j++ {
+		externalapiCampaignOverlap.Days[j] = c.analyticsreportDaysToExternalapiAnalyticsDays(source.Days[j])
+	}
+	return externalapiCampaignOverlap
+}
+func (c *ConverterImpl) CampaignReportToResource(source *analyticsreport.Campaigns) *external.CampaignReport {
+	var pExternalapiCampaignReport *external.CampaignReport
+	if source != nil {
+		var externalapiCampaignReport external.CampaignReport
+		externalapiCampaignReport.Items = make([]external.CampaignRow, len((*source).Rows.Items))
+		for i := 0; i < len((*source).Rows.Items); i++ {
+			externalapiCampaignReport.Items[i] = c.CampaignRowToResource((*source).Rows.Items[i])
+		}
+		externalapiCampaignReport.TotalItems = count((*source).Rows.TotalItems)
+		externalapiCampaignReport.TotalPages = count((*source).Rows.TotalPages)
+		externalapiCampaignReport.Period = c.analyticsreportDaysToExternalapiAnalyticsDays((*source).Period)
+		externalapiCampaignReport.AdWindowDays = count((*source).AdWindowDays)
+		externalapiCampaignReport.ReportingCurrency = nilCurrencyCode((*source).ReportingCurrency)
+		externalapiCampaignReport.Total = c.analyticsreportCampaignFiguresToExternalapiCampaignFigures((*source).Total)
+		externalapiCampaignReport.OverlappingCampaigns = count((*source).OverlappingCampaigns)
+		externalapiCampaignReport.OtherCurrencyOrders = make([]external.CampaignOrdersInCurrency, len((*source).OtherCurrencyOrders))
+		for j := 0; j < len((*source).OtherCurrencyOrders); j++ {
+			externalapiCampaignReport.OtherCurrencyOrders[j] = c.ordersCurrencyOrdersToExternalapiCampaignOrdersInCurrency((*source).OtherCurrencyOrders[j])
+		}
+		externalapiCampaignReport.AllVisitsRead = (*source).AllVisitsRead
+		pExternalapiCampaignReport = &externalapiCampaignReport
+	}
+	return pExternalapiCampaignReport
+}
+func (c *ConverterImpl) CampaignRowKindToResource(source analyticsreport.CampaignRowKind) external.CampaignRowKind {
+	var externalapiCampaignRowKind external.CampaignRowKind
+	switch source {
+	case analyticsreport.RowCampaign:
+		externalapiCampaignRowKind = external.CampaignRowKindCampaign
+	case analyticsreport.RowOrdersWithoutSource:
+		externalapiCampaignRowKind = external.CampaignRowKindOrdersWithoutSource
+	case analyticsreport.RowSpendWithoutVisits:
+		externalapiCampaignRowKind = external.CampaignRowKindSpendWithoutVisits
+	case analyticsreport.RowVisitsWithoutCampaign:
+		externalapiCampaignRowKind = external.CampaignRowKindVisitsWithoutCampaign
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiCampaignRowKind
+}
+func (c *ConverterImpl) CampaignRowToResource(source analyticsreport.CampaignRow) external.CampaignRow {
+	var externalapiCampaignRow external.CampaignRow
+	externalapiCampaignRow.Kind = c.CampaignRowKindToResource(source.Kind)
+	externalapiCampaignRow.CampaignID = external.NewNilStringFromPtr(source.CampaignID)
+	externalapiCampaignRow.CampaignName = external.NewNilStringFromPtr(source.CampaignName)
+	externalapiCampaignRow.Spend = make([]external.CampaignAmount, len(source.CampaignFigures.Spend))
+	for i := 0; i < len(source.CampaignFigures.Spend); i++ {
+		externalapiCampaignRow.Spend[i] = c.CampaignAmountToResource(source.CampaignFigures.Spend[i])
+	}
+	externalapiCampaignRow.Impressions = external.NewNilInt64FromPtr(source.CampaignFigures.Impressions)
+	externalapiCampaignRow.Clicks = external.NewNilInt64FromPtr(source.CampaignFigures.Clicks)
+	externalapiCampaignRow.NewContacts = count(source.CampaignFigures.NewContacts)
+	externalapiCampaignRow.NewBuyers = count(source.CampaignFigures.NewBuyers)
+	externalapiCampaignRow.Orders = count(source.CampaignFigures.Orders)
+	externalapiCampaignRow.Revenue = moneyAmount(source.CampaignFigures.Revenue)
+	externalapiCampaignRow.CostOfNewBuyer = nilMoneyAmount(source.CostOfNewBuyer)
+	externalapiCampaignRow.ReturnOnAdSpend = external.NewNilFloat64FromPtr(source.ReturnOnAdSpend)
+	externalapiCampaignRow.Overlap = nilCampaignOverlap(c, source.Overlap)
+	externalapiCampaignRow.NameShared = source.NameShared
+	return externalapiCampaignRow
 }
 func (c *ConverterImpl) CapturedMessagePage(source pagination.Page[*ent.CapturedMessage]) *external.CapturedMessagePage {
 	var externalapiCapturedMessagePage external.CapturedMessagePage
@@ -7760,6 +7840,20 @@ func (c *ConverterImpl) analyticsreportAdLinksToExternalapiAnalyticsDays(source 
 	externalapiAnalyticsDays.To = source.To
 	return externalapiAnalyticsDays
 }
+func (c *ConverterImpl) analyticsreportCampaignFiguresToExternalapiCampaignFigures(source analyticsreport.CampaignFigures) external.CampaignFigures {
+	var externalapiCampaignFigures external.CampaignFigures
+	externalapiCampaignFigures.Spend = make([]external.CampaignAmount, len(source.Spend))
+	for i := 0; i < len(source.Spend); i++ {
+		externalapiCampaignFigures.Spend[i] = c.CampaignAmountToResource(source.Spend[i])
+	}
+	externalapiCampaignFigures.Impressions = external.NewNilInt64FromPtr(source.Impressions)
+	externalapiCampaignFigures.Clicks = external.NewNilInt64FromPtr(source.Clicks)
+	externalapiCampaignFigures.NewContacts = count(source.NewContacts)
+	externalapiCampaignFigures.NewBuyers = count(source.NewBuyers)
+	externalapiCampaignFigures.Orders = count(source.Orders)
+	externalapiCampaignFigures.Revenue = moneyAmount(source.Revenue)
+	return externalapiCampaignFigures
+}
 func (c *ConverterImpl) analyticsreportClickCohortToExternalapiAnalyticsClickCohort(source analyticsreport.ClickCohort) external.AnalyticsClickCohort {
 	var externalapiAnalyticsClickCohort external.AnalyticsClickCohort
 	externalapiAnalyticsClickCohort.Tracked = count(source.Tracked)
@@ -7767,6 +7861,12 @@ func (c *ConverterImpl) analyticsreportClickCohortToExternalapiAnalyticsClickCoh
 	externalapiAnalyticsClickCohort.Untracked = count(source.Untracked)
 	externalapiAnalyticsClickCohort.ClickRate = source.ClickRate
 	return externalapiAnalyticsClickCohort
+}
+func (c *ConverterImpl) analyticsreportDaysToExternalapiAnalyticsDays(source analyticsreport.Days) external.AnalyticsDays {
+	var externalapiAnalyticsDays external.AnalyticsDays
+	externalapiAnalyticsDays.From = source.From
+	externalapiAnalyticsDays.To = source.To
+	return externalapiAnalyticsDays
 }
 func (c *ConverterImpl) analyticsreportSurfacesToExternalapiAnalyticsSurfaces(source analyticsreport.Surfaces) external.AnalyticsSurfaces {
 	var externalapiAnalyticsSurfaces external.AnalyticsSurfaces
@@ -8090,6 +8190,12 @@ func (c *ConverterImpl) messagingWhatsAppTemplateVariableToExternalapiWhatsAppTe
 	externalapiWhatsAppTemplateVariable.Placeholder = source.Placeholder
 	externalapiWhatsAppTemplateVariable.ParameterName = source.ParameterName
 	return externalapiWhatsAppTemplateVariable
+}
+func (c *ConverterImpl) ordersCurrencyOrdersToExternalapiCampaignOrdersInCurrency(source orders.CurrencyOrders) external.CampaignOrdersInCurrency {
+	var externalapiCampaignOrdersInCurrency external.CampaignOrdersInCurrency
+	externalapiCampaignOrdersInCurrency.Currency = external.CurrencyCode(source.Currency)
+	externalapiCampaignOrdersInCurrency.Orders = count(source.Orders)
+	return externalapiCampaignOrdersInCurrency
 }
 func (c *ConverterImpl) pTimeTimeToExternalapiTimestamp(source *time.Time) external.Timestamp {
 	var externalapiTimestamp external.Timestamp

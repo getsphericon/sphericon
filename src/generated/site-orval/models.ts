@@ -114,6 +114,13 @@ export const AdSpendOrigin = {
 } as const;
 
 /**
+ * A whole number of days the Ad window lasts: 1 to 90 (ADR 0427)
+ * @minimum 1
+ * @maximum 90
+ */
+export type AdWindowDays = number;
+
+/**
  * Every API token scope: the one vocabulary of the external API
  */
 export type ApiTokenScope = typeof ApiTokenScope[keyof typeof ApiTokenScope];
@@ -15962,6 +15969,132 @@ export interface SiteBulkTagStart {
 }
 
 /**
+ * An amount of money in its currency
+ */
+export interface SiteCampaignAmount {
+  currency: CurrencyCode;
+  amount: MoneyAmount;
+}
+
+/**
+ * What campaigns cost and brought in the period (ADR 0427)
+ */
+export interface SiteCampaignFigures {
+  /** What was spent, an amount for each currency, never added up. Empty when no spend is known, which is not zero. */
+  spend: SiteCampaignAmount[];
+  /** How often the ads were shown, as far as it is known; null when unknown */
+  impressions: number | null;
+  /** How often the ads were clicked, as far as it is known; null when unknown */
+  clicks: number | null;
+  /** Contacts whose first Source came in the period */
+  newContacts: number;
+  /** Contacts whose first Order ever was placed in the period */
+  newBuyers: number;
+  /** Orders placed in the period, in the Reporting currency */
+  orders: number;
+  /** What those Orders came to, less their refunds and cancellations whenever they were, in the Reporting currency */
+  revenue: MoneyAmount;
+}
+
+/**
+ * The spend of one campaign and day given by more than one origin, which is added up
+ */
+export interface SiteCampaignOverlap {
+  origins: AdSpendOrigin[];
+  /** The days more than one of them holds spend for, in runs of days without a gap */
+  days: SiteReportPeriod[];
+}
+
+/**
+ * What a row of the report of campaigns is of (ADR 0427)
+ */
+export type SiteCampaignRowKind = typeof SiteCampaignRowKind[keyof typeof SiteCampaignRowKind];
+
+
+export const SiteCampaignRowKind = {
+  campaign: 'campaign',
+  spend_without_visits: 'spend_without_visits',
+  visits_without_campaign: 'visits_without_campaign',
+  orders_without_source: 'orders_without_source',
+} as const;
+
+/**
+ * A row of the report of campaigns
+ */
+export interface SiteCampaignRow {
+  kind: SiteCampaignRowKind;
+  /** The campaign's id at its platform; null when it is known by its name alone, and in a row of no campaign */
+  campaignId: string | null;
+  /** The campaign's name, the latest one its spend has; null when it is known by its id alone, and in a row of no campaign */
+  campaignName: string | null;
+  /** What was spent, an amount for each currency, never added up. Empty when no spend is known, which is not zero. */
+  spend: SiteCampaignAmount[];
+  /** How often the ads were shown, as far as it is known; null when unknown */
+  impressions: number | null;
+  /** How often the ads were clicked, as far as it is known; null when unknown */
+  clicks: number | null;
+  /** Contacts whose first Source came in the period */
+  newContacts: number;
+  /** Contacts whose first Order ever was placed in the period */
+  newBuyers: number;
+  /** Orders placed in the period, in the Reporting currency */
+  orders: number;
+  /** What those Orders came to, less their refunds and cancellations whenever they were, in the Reporting currency */
+  revenue: MoneyAmount;
+  /**
+     * Spend divided by new buyers, in the Reporting currency; null with no new buyer, and unless all the
+     * spend known is in that currency
+     */
+  costOfNewBuyer: MoneyAmount | null;
+  /** Revenue divided by spend; null unless all the spend known is in the Reporting currency and is not zero */
+  returnOnAdSpend: number | null;
+  /** Null unless more than one origin holds spend of the campaign for one day */
+  overlap: SiteCampaignOverlap | null;
+  /**
+     * Several campaigns have this name, and a visit or a lead gave the name alone. What came by it is in the row of
+     * the name, and once that has an Order, `costOfNewBuyer` and `returnOnAdSpend` of all of them are null. `utm_id` in
+     * the links tells the campaigns apart.
+     */
+  nameShared: boolean;
+}
+
+/**
+ * What each campaign cost and brought (ADR 0427): an Order belongs to the last Source before it that is
+ * not direct, within the Ad window. It is apart from the revenue credited to messages: an Order may stand
+ * in both, and the two are never added up. The rows are the two of no campaign, when anything
+ * came to them, then the campaigns, the most spent first.
+ */
+export interface SiteCampaignReport {
+  /** List of items */
+  items: SiteCampaignRow[];
+  /** Page number (1-based) */
+  page: number;
+  /** Page size */
+  pageSize: number;
+  /** Total number of elements */
+  totalItems: number;
+  /** Total number of pages */
+  totalPages: number;
+  /** The period asked for */
+  period: SiteReportPeriod;
+  /** The Ad window in force now, by which the whole period is read */
+  adWindowDays: AdWindowDays;
+  /** The Reporting currency; null until the first Order or an Owner or Admin sets it, and every revenue is zero */
+  reportingCurrency: CurrencyCode | null;
+  /** All the rows of every page together, each Order once */
+  total: SiteCampaignFigures;
+  /** How many campaigns more than one origin holds spend of for one day */
+  overlappingCampaigns: number;
+  /** Orders placed in the period in another currency, which are in no figure */
+  otherCurrencyOrders: SiteOrdersInCurrency[];
+  /**
+     * False when the visits of the period, or its leads, name more than 10,000 campaigns: only the most visited of
+     * them have a row then, and no campaign is told to have no visits
+     */
+  allVisitsRead: boolean;
+}
+
+/**
  * What a Captured message list shows of each message: everything but the content
  */
 export interface SiteCapturedMessageFields {
@@ -21298,7 +21431,8 @@ export interface SiteResetPasswordInput {
 
 /**
  * The Workspace's revenue settings (ADR 0064): the Reporting currency every revenue figure is
- * in, and the Attribution window an Order may follow a click by. Every member reads them.
+ * in, the Attribution window an Order may follow a click by, and the Ad window it may follow a visit
+ * by (ADR 0427). Every member reads them.
  */
 export interface SiteRevenueSettingsResource {
   /**
@@ -21311,6 +21445,12 @@ export interface SiteRevenueSettingsResource {
      * affects only Orders that arrive afterwards.
      */
   attributionWindowDays: AttributionWindowDays;
+  /**
+     * The Ad window in whole days: how long before an Order the visit it belongs to may be, in the report
+     * of campaigns; its default holds until set. The report is read by it, so a change changes the whole
+     * past alike.
+     */
+  adWindowDays: AdWindowDays;
   /** The authoritative feeds for new order facts. An empty list lets both feeds submit facts. */
   authoritativeOrderFeeds: SiteOrderFeedRule[];
   /** The Workspace's revision this answer shows (ADR 0119): a change of the revenue settings may carry it, and it is ignored (ADR 0205) */
@@ -23440,6 +23580,8 @@ export interface SiteUpdateRevenueSettingsInput {
   reportingCurrency?: CurrencyCode | null;
   /** The Attribution window in whole days */
   attributionWindowDays?: AttributionWindowDays;
+  /** The Ad window in whole days */
+  adWindowDays?: AdWindowDays;
   /**
      * Replace the authoritative feeds. For these stores, only the chosen feed records new facts.
      * This does not rewrite accepted orders. An empty list clears all choices.
@@ -25934,6 +26076,26 @@ export type SiteAdSpendPreviewFileParams = {
   dateFormat: SiteAdSpendFileQueryDateFormatParameter;
   /** The character a file's numbers write their decimals after: a point (`.`) or a comma (`,`) */
   decimalSeparator: SiteAdSpendFileQueryDecimalSeparatorParameter;
+};
+
+export type SiteAnalyticsCampaignsParams = {
+  /** Window to report over (defaults to 30d) */
+  range?: SiteAnalyticsRange;
+  /** The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`. With either date, `range` is not read. */
+  from?: SiteReportDatesFromParameter;
+  /** The last Report day, included, at most 366 days from `from`. Not after today, and today without it. */
+  to?: SiteReportDatesToParameter;
+  /**
+   * Page number (1-based)
+   * @minimum 1
+   */
+  page?: PageQueryPageParameter;
+  /**
+   * Page size
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: PageQueryPageSizeParameter;
 };
 
 export type SiteAnalyticsClicksByLinkParams = {

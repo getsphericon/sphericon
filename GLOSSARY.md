@@ -1689,6 +1689,21 @@ from then on for the origin and ad account it was made for, and any other is ask
 with its Connection deleted, the reading ends and what it brought stays.
 _Avoid_: Ad cost, budget (that is what a campaign may spend), marketing expense
 
+**Ad window**:
+How long before an Order the **Source** it belongs to may be, in the **Report of campaigns**: 30 days until the Workspace
+sets another. The report is read by it, so a change changes the whole past alike, where a change of the **Attribution
+window** is for the Orders after it (ADR 0427).
+_Avoid_: Attribution window (that of messages), lookback
+
+**Report of campaigns**:
+What each advertising campaign cost and brought over a period: its **Ad spend**, the Contacts whose first **Source** it is,
+the new buyers (the people whose first Order is in the period), the Orders and their revenue. An Order belongs to the last
+Source before it that is not `direct`, within the **Ad window**. It is found when the report is read and kept nowhere.
+Visits without a campaign, Orders without a Source and a campaign whose spend no visit names have rows of their own, and
+spend that is not known is unknown, not zero. An Order may also be credited to a message, by another rule, so the two are
+not added up (ADR 0427).
+_Avoid_: ROI report, ad attribution, campaign analytics
+
 **Warehouse feed**:
 A continuous copy of a Workspace's data in a database of the customer's own, such as ClickHouse or BigQuery,
 written by the app through a **Connection** for the customer's reports. It carries Events, Contacts, Orders

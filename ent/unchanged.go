@@ -523,6 +523,9 @@ func (m *WorkspaceMutation) ifChanged() (func(context.Context) (Value, error), b
 	if v, ok := m.AddedAttributionWindowDays(); ok && v != 0 {
 		return nil, false
 	}
+	if v, ok := m.AddedAdWindowDays(); ok && v != 0 {
+		return nil, false
+	}
 	if v, ok := m.AddedSendCap(); ok && v != 0 {
 		return nil, false
 	}

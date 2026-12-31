@@ -116,6 +116,18 @@ func (UnimplementedHandler) AdSpendReadingsTurnOn(ctx context.Context, params Ad
 	return r, ht.ErrNotImplemented
 }
 
+// AnalyticsCampaignsList implements AnalyticsCampaigns_list operation.
+//
+// Read what each campaign cost and brought over a period, the last 30 days without dates. An Order
+// belongs to the last source before it that is not direct, within the Ad window. This is another rule
+// than that of `attributedRevenue`, the credit of messages: an Order may stand in both, so never add
+// the two up. Never add up amounts of two currencies.
+//
+// GET /analytics/campaigns
+func (UnimplementedHandler) AnalyticsCampaignsList(ctx context.Context, params AnalyticsCampaignsListParams) (r *CampaignReport, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // AnalyticsOverviewGet implements AnalyticsOverview_get operation.
 //
 // Read how the Workspace did over a period and over as many days just before it: Contacts, revenue,

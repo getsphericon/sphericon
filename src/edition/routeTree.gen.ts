@@ -77,6 +77,7 @@ import { Route as OrganizationsOrganizationIdTokensNewRouteImport } from './../r
 import { Route as WorkspacesWorkspaceIdAnalyticsIndexRouteImport } from './../routes/workspaces/$workspaceId/analytics/index.tsx'
 import { Route as WorkspacesWorkspaceIdAnalyticsAdLinksRouteImport } from './../routes/workspaces/$workspaceId/analytics/ad-links.tsx'
 import { Route as WorkspacesWorkspaceIdAnalyticsAdSpendRouteImport } from './../routes/workspaces/$workspaceId/analytics/ad-spend.tsx'
+import { Route as WorkspacesWorkspaceIdAnalyticsCampaignsRouteImport } from './../routes/workspaces/$workspaceId/analytics/campaigns.tsx'
 import { Route as WorkspacesWorkspaceIdAnalyticsClicksByLinkRouteImport } from './../routes/workspaces/$workspaceId/analytics/clicks-by-link.tsx'
 import { Route as WorkspacesWorkspaceIdAnalyticsControlGroupRouteImport } from './../routes/workspaces/$workspaceId/analytics/control-group.tsx'
 import { Route as WorkspacesWorkspaceIdAnalyticsEventsRouteImport } from './../routes/workspaces/$workspaceId/analytics/events.tsx'
@@ -738,6 +739,16 @@ const WorkspacesWorkspaceIdAnalyticsAdSpendRoute =
     getParentRoute: () => WorkspacesWorkspaceIdAnalyticsRouteRoute,
   } as any).lazy(() =>
     import('./../routes/workspaces/$workspaceId/analytics/ad-spend.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
+const WorkspacesWorkspaceIdAnalyticsCampaignsRoute =
+  WorkspacesWorkspaceIdAnalyticsCampaignsRouteImport.update({
+    id: '/campaigns',
+    path: '/campaigns',
+    getParentRoute: () => WorkspacesWorkspaceIdAnalyticsRouteRoute,
+  } as any).lazy(() =>
+    import('./../routes/workspaces/$workspaceId/analytics/campaigns.lazy.tsx').then(
       (d) => d.Route,
     ),
   )
@@ -1889,6 +1900,7 @@ export interface FileRoutesByFullPath {
   '/organizations/$organizationId/tokens/new': typeof OrganizationsOrganizationIdTokensNewRoute
   '/workspaces/$workspaceId/analytics/ad-links': typeof WorkspacesWorkspaceIdAnalyticsAdLinksRoute
   '/workspaces/$workspaceId/analytics/ad-spend': typeof WorkspacesWorkspaceIdAnalyticsAdSpendRouteWithChildren
+  '/workspaces/$workspaceId/analytics/campaigns': typeof WorkspacesWorkspaceIdAnalyticsCampaignsRoute
   '/workspaces/$workspaceId/analytics/clicks-by-link': typeof WorkspacesWorkspaceIdAnalyticsClicksByLinkRoute
   '/workspaces/$workspaceId/analytics/control-group': typeof WorkspacesWorkspaceIdAnalyticsControlGroupRoute
   '/workspaces/$workspaceId/analytics/events': typeof WorkspacesWorkspaceIdAnalyticsEventsRoute
@@ -2057,6 +2069,7 @@ export interface FileRoutesByTo {
   '/organizations/$organizationId/tokens/new': typeof OrganizationsOrganizationIdTokensNewRoute
   '/workspaces/$workspaceId/analytics/ad-links': typeof WorkspacesWorkspaceIdAnalyticsAdLinksRoute
   '/workspaces/$workspaceId/analytics/ad-spend': typeof WorkspacesWorkspaceIdAnalyticsAdSpendRouteWithChildren
+  '/workspaces/$workspaceId/analytics/campaigns': typeof WorkspacesWorkspaceIdAnalyticsCampaignsRoute
   '/workspaces/$workspaceId/analytics/clicks-by-link': typeof WorkspacesWorkspaceIdAnalyticsClicksByLinkRoute
   '/workspaces/$workspaceId/analytics/control-group': typeof WorkspacesWorkspaceIdAnalyticsControlGroupRoute
   '/workspaces/$workspaceId/analytics/events': typeof WorkspacesWorkspaceIdAnalyticsEventsRoute
@@ -2232,6 +2245,7 @@ export interface FileRoutesById {
   '/organizations/$organizationId/tokens/new': typeof OrganizationsOrganizationIdTokensNewRoute
   '/workspaces/$workspaceId/analytics/ad-links': typeof WorkspacesWorkspaceIdAnalyticsAdLinksRoute
   '/workspaces/$workspaceId/analytics/ad-spend': typeof WorkspacesWorkspaceIdAnalyticsAdSpendRouteWithChildren
+  '/workspaces/$workspaceId/analytics/campaigns': typeof WorkspacesWorkspaceIdAnalyticsCampaignsRoute
   '/workspaces/$workspaceId/analytics/clicks-by-link': typeof WorkspacesWorkspaceIdAnalyticsClicksByLinkRoute
   '/workspaces/$workspaceId/analytics/control-group': typeof WorkspacesWorkspaceIdAnalyticsControlGroupRoute
   '/workspaces/$workspaceId/analytics/events': typeof WorkspacesWorkspaceIdAnalyticsEventsRoute
@@ -2409,6 +2423,7 @@ export interface FileRouteTypes {
     | '/organizations/$organizationId/tokens/new'
     | '/workspaces/$workspaceId/analytics/ad-links'
     | '/workspaces/$workspaceId/analytics/ad-spend'
+    | '/workspaces/$workspaceId/analytics/campaigns'
     | '/workspaces/$workspaceId/analytics/clicks-by-link'
     | '/workspaces/$workspaceId/analytics/control-group'
     | '/workspaces/$workspaceId/analytics/events'
@@ -2577,6 +2592,7 @@ export interface FileRouteTypes {
     | '/organizations/$organizationId/tokens/new'
     | '/workspaces/$workspaceId/analytics/ad-links'
     | '/workspaces/$workspaceId/analytics/ad-spend'
+    | '/workspaces/$workspaceId/analytics/campaigns'
     | '/workspaces/$workspaceId/analytics/clicks-by-link'
     | '/workspaces/$workspaceId/analytics/control-group'
     | '/workspaces/$workspaceId/analytics/events'
@@ -2751,6 +2767,7 @@ export interface FileRouteTypes {
     | '/organizations/$organizationId/tokens/new'
     | '/workspaces/$workspaceId/analytics/ad-links'
     | '/workspaces/$workspaceId/analytics/ad-spend'
+    | '/workspaces/$workspaceId/analytics/campaigns'
     | '/workspaces/$workspaceId/analytics/clicks-by-link'
     | '/workspaces/$workspaceId/analytics/control-group'
     | '/workspaces/$workspaceId/analytics/events'
@@ -3364,6 +3381,13 @@ declare module '@tanstack/react-router' {
       path: '/ad-spend'
       fullPath: '/workspaces/$workspaceId/analytics/ad-spend'
       preLoaderRoute: typeof WorkspacesWorkspaceIdAnalyticsAdSpendRouteImport
+      parentRoute: typeof WorkspacesWorkspaceIdAnalyticsRouteRoute
+    }
+    '/workspaces/$workspaceId/analytics/campaigns': {
+      id: '/workspaces/$workspaceId/analytics/campaigns'
+      path: '/campaigns'
+      fullPath: '/workspaces/$workspaceId/analytics/campaigns'
+      preLoaderRoute: typeof WorkspacesWorkspaceIdAnalyticsCampaignsRouteImport
       parentRoute: typeof WorkspacesWorkspaceIdAnalyticsRouteRoute
     }
     '/workspaces/$workspaceId/analytics/clicks-by-link': {
@@ -4311,6 +4335,7 @@ const WorkspacesWorkspaceIdAnalyticsResultsRouteWithChildren =
 interface WorkspacesWorkspaceIdAnalyticsRouteRouteChildren {
   WorkspacesWorkspaceIdAnalyticsAdLinksRoute: typeof WorkspacesWorkspaceIdAnalyticsAdLinksRoute
   WorkspacesWorkspaceIdAnalyticsAdSpendRoute: typeof WorkspacesWorkspaceIdAnalyticsAdSpendRouteWithChildren
+  WorkspacesWorkspaceIdAnalyticsCampaignsRoute: typeof WorkspacesWorkspaceIdAnalyticsCampaignsRoute
   WorkspacesWorkspaceIdAnalyticsClicksByLinkRoute: typeof WorkspacesWorkspaceIdAnalyticsClicksByLinkRoute
   WorkspacesWorkspaceIdAnalyticsControlGroupRoute: typeof WorkspacesWorkspaceIdAnalyticsControlGroupRoute
   WorkspacesWorkspaceIdAnalyticsEventsRoute: typeof WorkspacesWorkspaceIdAnalyticsEventsRoute
@@ -4334,6 +4359,8 @@ const WorkspacesWorkspaceIdAnalyticsRouteRouteChildren: WorkspacesWorkspaceIdAna
       WorkspacesWorkspaceIdAnalyticsAdLinksRoute,
     WorkspacesWorkspaceIdAnalyticsAdSpendRoute:
       WorkspacesWorkspaceIdAnalyticsAdSpendRouteWithChildren,
+    WorkspacesWorkspaceIdAnalyticsCampaignsRoute:
+      WorkspacesWorkspaceIdAnalyticsCampaignsRoute,
     WorkspacesWorkspaceIdAnalyticsClicksByLinkRoute:
       WorkspacesWorkspaceIdAnalyticsClicksByLinkRoute,
     WorkspacesWorkspaceIdAnalyticsControlGroupRoute:

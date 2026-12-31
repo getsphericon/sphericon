@@ -9710,3 +9710,217 @@
   occurred_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
 # {{end}}
+# Adstock: the visits that led to its Orders, and one of nobody known.
+# Reader 1 came by the ad, came back directly, bought, and came by another ad after that.
+- id: 439701
+  contact_id: 439701
+  action: visit.started
+  properties: '{"url":"https://shop.test/","utm_source":"google","utm_medium":"cpc","utm_id":"1001","utm_campaign":"Spring sale"}'
+  workspace_id: 439700
+  occurred_at: '2026-06-01 15:00:00'
+  created_at: '2026-06-01 15:00:00'
+- id: 439702
+  contact_id: 439701
+  action: visit.started
+  properties: '{"url":"https://shop.test/"}'
+  workspace_id: 439700
+  occurred_at: '2026-06-04 15:00:00'
+  created_at: '2026-06-04 15:00:00'
+- id: 439703
+  contact_id: 439701
+  action: visit.started
+  properties: '{"url":"https://shop.test/","utm_source":"google","utm_medium":"cpc","utm_id":"1002","utm_campaign":"Too late"}'
+  workspace_id: 439700
+  occurred_at: '2026-06-05 18:00:00'
+  created_at: '2026-06-05 18:00:00'
+# Reader 2, a buyer of before, came by the same ad, whose link has its name alone.
+- id: 439704
+  contact_id: 439702
+  action: visit.started
+  properties: '{"url":"https://shop.test/","utm_source":"google","utm_medium":"cpc","utm_campaign":"Spring sale"}'
+  workspace_id: 439700
+  occurred_at: '2026-06-02 15:00:00'
+  created_at: '2026-06-02 15:00:00'
+# Reader 3 came by a name that two campaigns have.
+- id: 439705
+  contact_id: 439703
+  action: visit.started
+  properties: '{"url":"https://shop.test/","utm_source":"google","utm_medium":"cpc","utm_campaign":"Brand"}'
+  workspace_id: 439700
+  occurred_at: '2026-06-03 15:00:00'
+  created_at: '2026-06-03 15:00:00'
+# Reader 4 came by a link of no campaign, and reader 5 directly.
+- id: 439706
+  contact_id: 439704
+  action: visit.started
+  properties: '{"url":"https://shop.test/","referrer":"https://blog.example/post"}'
+  workspace_id: 439700
+  occurred_at: '2026-06-07 15:00:00'
+  created_at: '2026-06-07 15:00:00'
+- id: 439707
+  contact_id: 439705
+  action: visit.started
+  properties: '{"url":"https://shop.test/"}'
+  workspace_id: 439700
+  occurred_at: '2026-06-09 14:00:00'
+  created_at: '2026-06-09 14:00:00'
+# Reader 6 came by the ad 26 days before the Order.
+- id: 439708
+  contact_id: 439706
+  action: visit.started
+  properties: '{"url":"https://shop.test/","utm_source":"google","utm_medium":"cpc","utm_id":"1001","utm_campaign":"Spring sale"}'
+  workspace_id: 439700
+  occurred_at: '2026-05-20 15:00:00'
+  created_at: '2026-05-20 15:00:00'
+- id: 439709
+  contact_id: 439707
+  action: visit.started
+  properties: '{"url":"https://shop.test/","utm_source":"google","utm_medium":"cpc","utm_id":"1001","utm_campaign":"Spring sale"}'
+  workspace_id: 439700
+  occurred_at: '2026-06-11 15:00:00'
+  created_at: '2026-06-11 15:00:00'
+- id: 439710
+  contact_id: 439708
+  action: visit.started
+  properties: '{"url":"https://shop.test/","utm_source":"google","utm_medium":"cpc","utm_campaign":"Newsletter ads"}'
+  workspace_id: 439700
+  occurred_at: '2026-06-10 15:00:00'
+  created_at: '2026-06-10 15:00:00'
+# The address gives the id of the campaign as its name.
+- id: 439711
+  action: visit.started
+  properties: '{"url":"https://shop.test/","utm_source":"google","utm_medium":"cpc","utm_campaign":"1006"}'
+  workspace_id: 439700
+  occurred_at: '2026-06-12 15:00:00'
+  created_at: '2026-06-12 15:00:00'
+# Reader 8 came directly on five days after the ad and before the Order.
+# {{range $day := seq 20 24}}
+- id: '4397{{$day}}'
+  contact_id: 439708
+  action: visit.started
+  properties: '{"url":"https://shop.test/"}'
+  workspace_id: 439700
+  occurred_at: '2026-06-{{$day}} 15:00:00'
+  created_at: '2026-06-{{$day}} 15:00:00'
+# {{end}}
+# Nobody known came by a campaign without spend, once by its id and name and once by the id as the name, and by the id
+# of a campaign whose spend ended in May.
+- id: 439730
+  action: visit.started
+  properties: '{"url":"https://shop.test/","utm_source":"google","utm_medium":"cpc","utm_id":"3001","utm_campaign":"Lookbook"}'
+  workspace_id: 439700
+  occurred_at: '2026-06-13 15:00:00'
+  created_at: '2026-06-13 15:00:00'
+- id: 439731
+  action: visit.started
+  properties: '{"url":"https://shop.test/","utm_source":"google","utm_medium":"cpc","utm_campaign":"3001"}'
+  workspace_id: 439700
+  occurred_at: '2026-06-14 15:00:00'
+  created_at: '2026-06-14 15:00:00'
+- id: 439732
+  action: visit.started
+  properties: '{"url":"https://shop.test/","utm_source":"google","utm_medium":"cpc","utm_id":"1007"}'
+  workspace_id: 439700
+  occurred_at: '2026-06-15 15:00:00'
+  created_at: '2026-06-15 15:00:00'
+# March: reader 9 left a lead in a form of an ad platform.
+- id: 439740
+  contact_id: 439709
+  action: Lead Form Submitted
+  properties: '{"leadId":"lead-1","platform":"facebook","campaignId":"4001","campaignName":"Lead form"}'
+  workspace_id: 439700
+  occurred_at: '2026-03-02 15:00:00'
+  created_at: '2026-03-02 15:00:00'
+# Reader 10 came by an ad, and later by the link of a message.
+- id: 439741
+  contact_id: 439710
+  action: visit.started
+  properties: '{"url":"https://shop.test/","utm_source":"google","utm_medium":"cpc","utm_id":"1006","utm_campaign":"Awareness"}'
+  workspace_id: 439700
+  occurred_at: '2026-03-03 15:00:00'
+  created_at: '2026-03-03 15:00:00'
+- id: 439742
+  contact_id: 439710
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"broadcastId":439700,"url":"https://shop.test/offer"}'
+  broadcast_id: 439700
+  url: 'https://shop.test/offer'
+  workspace_id: 439700
+  occurred_at: '2026-03-05 15:00:00'
+  created_at: '2026-03-05 15:00:00'
+- id: 439743
+  contact_id: 439710
+  action: visit.started
+  properties: '{"url":"https://shop.test/offer"}'
+  workspace_id: 439700
+  occurred_at: '2026-03-05 15:01:00'
+  created_at: '2026-03-05 15:01:00'
+# Reader 11 came by an ad, and back from the payment page that the Workspace leaves out.
+- id: 439744
+  contact_id: 439711
+  action: visit.started
+  properties: '{"url":"https://shop.test/","utm_source":"google","utm_medium":"cpc","utm_id":"4002","utm_campaign":"Before the payment"}'
+  workspace_id: 439700
+  occurred_at: '2026-03-03 15:00:00'
+  created_at: '2026-03-03 15:00:00'
+- id: 439745
+  contact_id: 439711
+  action: visit.started
+  properties: '{"url":"https://shop.test/","referrer":"https://pay.shop-payments.test/done"}'
+  workspace_id: 439700
+  occurred_at: '2026-03-04 15:00:00'
+  created_at: '2026-03-04 15:00:00'
+# Reader 12 cancelled the Order.
+- id: 439746
+  contact_id: 439712
+  action: visit.started
+  properties: '{"url":"https://shop.test/","utm_source":"google","utm_medium":"cpc","utm_id":"4003","utm_campaign":"Cancelled"}'
+  workspace_id: 439700
+  occurred_at: '2026-03-06 15:00:00'
+  created_at: '2026-03-06 15:00:00'
+# Reader 13 came by a second ad at the very moment of the Order.
+- id: 439747
+  contact_id: 439713
+  action: visit.started
+  properties: '{"url":"https://shop.test/","utm_source":"google","utm_medium":"cpc","utm_id":"4004","utm_campaign":"Before the order"}'
+  workspace_id: 439700
+  occurred_at: '2026-03-09 15:00:00'
+  created_at: '2026-03-09 15:00:00'
+- id: 439748
+  contact_id: 439713
+  action: visit.started
+  properties: '{"url":"https://shop.test/","utm_source":"google","utm_medium":"cpc","utm_id":"4005","utm_campaign":"Same moment"}'
+  workspace_id: 439700
+  occurred_at: '2026-03-10 15:00:00'
+  created_at: '2026-03-10 15:00:00'
+# Reader 14 came by a name that a campaign of the year before has too.
+- id: 439749
+  contact_id: 439714
+  action: visit.started
+  properties: '{"url":"https://shop.test/","utm_source":"google","utm_medium":"cpc","utm_campaign":"Winter"}'
+  workspace_id: 439700
+  occurred_at: '2026-03-11 15:00:00'
+  created_at: '2026-03-11 15:00:00'
+# Reader 15 came by an id that no spend has, with the name of a campaign of another id.
+- id: 439750
+  contact_id: 439715
+  action: visit.started
+  properties: '{"url":"https://shop.test/","utm_source":"google","utm_medium":"cpc","utm_id":"777","utm_campaign":"Dead links"}'
+  workspace_id: 439700
+  occurred_at: '2026-03-12 15:00:00'
+  created_at: '2026-03-12 15:00:00'
+# Nobody known came by the name of a campaign that has spend in May alone.
+- id: 439751
+  action: visit.started
+  properties: '{"url":"https://shop.test/","utm_source":"google","utm_medium":"cpc","utm_campaign":"May push"}'
+  workspace_id: 439700
+  occurred_at: '2026-03-13 15:00:00'
+  created_at: '2026-03-13 15:00:00'
+# Reader 16 came by an ad whose platform filled no placeholder of the link.
+- id: 439752
+  contact_id: 439716
+  action: visit.started
+  properties: '{"url":"https://shop.test/","utm_source":"google","utm_medium":"cpc","utm_id":"{campaignid}","utm_campaign":"{{"{{campaign.name}}"}}"}'
+  workspace_id: 439700
+  occurred_at: '2026-03-14 15:00:00'
+  created_at: '2026-03-14 15:00:00'

@@ -139,6 +139,12 @@ func (Workspace) Fields() []ent.Field {
 		// The Attribution window (ADR 0064) in whole days; its bounds are declared in the contract.
 		field.Int("attribution_window_days").
 			Positive(),
+		// The Ad window (ADR 0427) in whole days, null until the Workspace sets one
+		// (workspaces.AdWindowDays reads it); its bounds are declared in the contract.
+		field.Int("ad_window_days").
+			Optional().
+			Nillable().
+			Positive(),
 		// The Send cap (ADR 0067): the most messages the Workspace may send per rolling 24 hours,
 		// across all its Integrations, as a Staff member set it. NULL: no Send cap. It applies only
 		// on an Instance that has Send caps (the send path is built with them); elsewhere a stored

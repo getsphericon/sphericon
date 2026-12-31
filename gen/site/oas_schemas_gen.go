@@ -706,6 +706,8 @@ func (s *AdSpendOrigin) UnmarshalText(data []byte) error {
 	}
 }
 
+type AdWindowDays int32
+
 // Request body for applying a tag to a contact.
 // Ref: #/components/schemas/ApplyTagInput
 type ApplyTagInput struct {
@@ -46279,6 +46281,72 @@ func (o NilMessageReadEventProperties) Ptr() *MessageReadEventProperties {
 	return &v
 }
 
+// NewNilMoneyAmount returns new NilMoneyAmount with value set to v.
+func NewNilMoneyAmount(v MoneyAmount) NilMoneyAmount {
+	return NilMoneyAmount{
+		Value: v,
+	}
+}
+
+// NilMoneyAmount is nullable MoneyAmount.
+type NilMoneyAmount struct {
+	Value MoneyAmount
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilMoneyAmount) SetTo(v MoneyAmount) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilMoneyAmount) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilMoneyAmount) SetToNull() {
+	o.Null = true
+	var v MoneyAmount
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilMoneyAmount) Get() (v MoneyAmount, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilMoneyAmount) Or(d MoneyAmount) MoneyAmount {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilMoneyAmountFromPtr returns new NilMoneyAmount with value set to *v.
+//
+// A nil v is null.
+func NewNilMoneyAmountFromPtr(v *MoneyAmount) NilMoneyAmount {
+	if v == nil {
+		return NilMoneyAmount{
+			Null: true,
+		}
+	}
+	return NewNilMoneyAmount(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilMoneyAmount) Ptr() *MoneyAmount {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilName returns new NilName with value set to v.
 func NewNilName(v Name) NilName {
 	return NilName{
@@ -47988,6 +48056,72 @@ func NewNilSiteBroadcastProgressFromPtr(v *SiteBroadcastProgress) NilSiteBroadca
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilSiteBroadcastProgress) Ptr() *SiteBroadcastProgress {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilSiteCampaignOverlap returns new NilSiteCampaignOverlap with value set to v.
+func NewNilSiteCampaignOverlap(v SiteCampaignOverlap) NilSiteCampaignOverlap {
+	return NilSiteCampaignOverlap{
+		Value: v,
+	}
+}
+
+// NilSiteCampaignOverlap is nullable SiteCampaignOverlap.
+type NilSiteCampaignOverlap struct {
+	Value SiteCampaignOverlap
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilSiteCampaignOverlap) SetTo(v SiteCampaignOverlap) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilSiteCampaignOverlap) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilSiteCampaignOverlap) SetToNull() {
+	o.Null = true
+	var v SiteCampaignOverlap
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilSiteCampaignOverlap) Get() (v SiteCampaignOverlap, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilSiteCampaignOverlap) Or(d SiteCampaignOverlap) SiteCampaignOverlap {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilSiteCampaignOverlapFromPtr returns new NilSiteCampaignOverlap with value set to *v.
+//
+// A nil v is null.
+func NewNilSiteCampaignOverlapFromPtr(v *SiteCampaignOverlap) NilSiteCampaignOverlap {
+	if v == nil {
+		return NilSiteCampaignOverlap{
+			Null: true,
+		}
+	}
+	return NewNilSiteCampaignOverlap(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilSiteCampaignOverlap) Ptr() *SiteCampaignOverlap {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -51964,6 +52098,71 @@ func (s *OperationalWebhookSelectionKind) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// NewOptAdWindowDays returns new OptAdWindowDays with value set to v.
+func NewOptAdWindowDays(v AdWindowDays) OptAdWindowDays {
+	return OptAdWindowDays{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptAdWindowDays is optional AdWindowDays.
+type OptAdWindowDays struct {
+	Value AdWindowDays
+	Set   bool
+}
+
+// IsSet returns true if OptAdWindowDays was set.
+func (o OptAdWindowDays) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptAdWindowDays) Reset() {
+	var v AdWindowDays
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptAdWindowDays) SetTo(v AdWindowDays) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptAdWindowDays) Get() (v AdWindowDays, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptAdWindowDays) Or(d AdWindowDays) AdWindowDays {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptAdWindowDaysFromPtr returns new OptAdWindowDays with value set to *v.
+//
+// A nil v is not set.
+func NewOptAdWindowDaysFromPtr(v *AdWindowDays) OptAdWindowDays {
+	if v == nil {
+		return OptAdWindowDays{}
+	}
+	return NewOptAdWindowDays(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptAdWindowDays) Ptr() *AdWindowDays {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
 }
 
 // NewOptAttentionContentRefusals returns new OptAttentionContentRefusals with value set to v.
@@ -85619,6 +85818,543 @@ func (s *SiteBulkTagStart) SetCount(val int32) {
 	s.Count = val
 }
 
+// An amount of money in its currency.
+// Ref: #/components/schemas/SiteCampaignAmount
+type SiteCampaignAmount struct {
+	Currency CurrencyCode `json:"currency"`
+	Amount   MoneyAmount  `json:"amount"`
+}
+
+// GetCurrency returns the value of Currency.
+func (s *SiteCampaignAmount) GetCurrency() CurrencyCode {
+	return s.Currency
+}
+
+// GetAmount returns the value of Amount.
+func (s *SiteCampaignAmount) GetAmount() MoneyAmount {
+	return s.Amount
+}
+
+// SetCurrency sets the value of Currency.
+func (s *SiteCampaignAmount) SetCurrency(val CurrencyCode) {
+	s.Currency = val
+}
+
+// SetAmount sets the value of Amount.
+func (s *SiteCampaignAmount) SetAmount(val MoneyAmount) {
+	s.Amount = val
+}
+
+// What campaigns cost and brought in the period (ADR 0427).
+// Ref: #/components/schemas/SiteCampaignFigures
+type SiteCampaignFigures struct {
+	// What was spent, an amount for each currency, never added up. Empty when no spend is known, which is
+	// not zero.
+	Spend []SiteCampaignAmount `json:"spend"`
+	// How often the ads were shown, as far as it is known; null when unknown.
+	Impressions NilInt64 `json:"impressions"`
+	// How often the ads were clicked, as far as it is known; null when unknown.
+	Clicks NilInt64 `json:"clicks"`
+	// Contacts whose first Source came in the period.
+	NewContacts int32 `json:"newContacts"`
+	// Contacts whose first Order ever was placed in the period.
+	NewBuyers int32 `json:"newBuyers"`
+	// Orders placed in the period, in the Reporting currency.
+	Orders int32 `json:"orders"`
+	// What those Orders came to, less their refunds and cancellations whenever they were, in the Reporting
+	// currency.
+	Revenue MoneyAmount `json:"revenue"`
+}
+
+// GetSpend returns the value of Spend.
+func (s *SiteCampaignFigures) GetSpend() []SiteCampaignAmount {
+	return s.Spend
+}
+
+// GetImpressions returns the value of Impressions.
+func (s *SiteCampaignFigures) GetImpressions() NilInt64 {
+	return s.Impressions
+}
+
+// GetClicks returns the value of Clicks.
+func (s *SiteCampaignFigures) GetClicks() NilInt64 {
+	return s.Clicks
+}
+
+// GetNewContacts returns the value of NewContacts.
+func (s *SiteCampaignFigures) GetNewContacts() int32 {
+	return s.NewContacts
+}
+
+// GetNewBuyers returns the value of NewBuyers.
+func (s *SiteCampaignFigures) GetNewBuyers() int32 {
+	return s.NewBuyers
+}
+
+// GetOrders returns the value of Orders.
+func (s *SiteCampaignFigures) GetOrders() int32 {
+	return s.Orders
+}
+
+// GetRevenue returns the value of Revenue.
+func (s *SiteCampaignFigures) GetRevenue() MoneyAmount {
+	return s.Revenue
+}
+
+// SetSpend sets the value of Spend.
+func (s *SiteCampaignFigures) SetSpend(val []SiteCampaignAmount) {
+	s.Spend = val
+}
+
+// SetImpressions sets the value of Impressions.
+func (s *SiteCampaignFigures) SetImpressions(val NilInt64) {
+	s.Impressions = val
+}
+
+// SetClicks sets the value of Clicks.
+func (s *SiteCampaignFigures) SetClicks(val NilInt64) {
+	s.Clicks = val
+}
+
+// SetNewContacts sets the value of NewContacts.
+func (s *SiteCampaignFigures) SetNewContacts(val int32) {
+	s.NewContacts = val
+}
+
+// SetNewBuyers sets the value of NewBuyers.
+func (s *SiteCampaignFigures) SetNewBuyers(val int32) {
+	s.NewBuyers = val
+}
+
+// SetOrders sets the value of Orders.
+func (s *SiteCampaignFigures) SetOrders(val int32) {
+	s.Orders = val
+}
+
+// SetRevenue sets the value of Revenue.
+func (s *SiteCampaignFigures) SetRevenue(val MoneyAmount) {
+	s.Revenue = val
+}
+
+// The spend of one campaign and day given by more than one origin, which is added up.
+// Ref: #/components/schemas/SiteCampaignOverlap
+type SiteCampaignOverlap struct {
+	Origins []AdSpendOrigin `json:"origins"`
+	// The days more than one of them holds spend for, in runs of days without a gap.
+	Days []SiteReportPeriod `json:"days"`
+}
+
+// GetOrigins returns the value of Origins.
+func (s *SiteCampaignOverlap) GetOrigins() []AdSpendOrigin {
+	return s.Origins
+}
+
+// GetDays returns the value of Days.
+func (s *SiteCampaignOverlap) GetDays() []SiteReportPeriod {
+	return s.Days
+}
+
+// SetOrigins sets the value of Origins.
+func (s *SiteCampaignOverlap) SetOrigins(val []AdSpendOrigin) {
+	s.Origins = val
+}
+
+// SetDays sets the value of Days.
+func (s *SiteCampaignOverlap) SetDays(val []SiteReportPeriod) {
+	s.Days = val
+}
+
+// What each campaign cost and brought (ADR 0427): an Order belongs to the last Source before it that
+// is not direct, within the Ad window. It is apart from the revenue credited to messages: an Order may
+// stand in both, and the two are never added up. The rows are the two of no campaign, when anything
+// came to them, then the campaigns, the most spent first.
+// Ref: #/components/schemas/SiteCampaignReport
+type SiteCampaignReport struct {
+	// List of items.
+	Items []SiteCampaignRow `json:"items"`
+	// Page number (1-based).
+	Page int32 `json:"page"`
+	// Page size.
+	PageSize int32 `json:"pageSize"`
+	// Total number of elements.
+	TotalItems int32 `json:"totalItems"`
+	// Total number of pages.
+	TotalPages int32 `json:"totalPages"`
+	// The period asked for.
+	Period SiteReportPeriod `json:"period"`
+	// The Ad window in force now, by which the whole period is read.
+	AdWindowDays AdWindowDays `json:"adWindowDays"`
+	// The Reporting currency; null until the first Order or an Owner or Admin sets it, and every revenue
+	// is zero.
+	ReportingCurrency NilCurrencyCode `json:"reportingCurrency"`
+	// All the rows of every page together, each Order once.
+	Total SiteCampaignFigures `json:"total"`
+	// How many campaigns more than one origin holds spend of for one day.
+	OverlappingCampaigns int32 `json:"overlappingCampaigns"`
+	// Orders placed in the period in another currency, which are in no figure.
+	OtherCurrencyOrders []SiteOrdersInCurrency `json:"otherCurrencyOrders"`
+	// False when the visits of the period, or its leads, name more than 10,000 campaigns: only the most
+	// visited of them have a row then, and no campaign is told to have no visits.
+	AllVisitsRead bool `json:"allVisitsRead"`
+}
+
+// GetItems returns the value of Items.
+func (s *SiteCampaignReport) GetItems() []SiteCampaignRow {
+	return s.Items
+}
+
+// GetPage returns the value of Page.
+func (s *SiteCampaignReport) GetPage() int32 {
+	return s.Page
+}
+
+// GetPageSize returns the value of PageSize.
+func (s *SiteCampaignReport) GetPageSize() int32 {
+	return s.PageSize
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *SiteCampaignReport) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *SiteCampaignReport) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// GetPeriod returns the value of Period.
+func (s *SiteCampaignReport) GetPeriod() SiteReportPeriod {
+	return s.Period
+}
+
+// GetAdWindowDays returns the value of AdWindowDays.
+func (s *SiteCampaignReport) GetAdWindowDays() AdWindowDays {
+	return s.AdWindowDays
+}
+
+// GetReportingCurrency returns the value of ReportingCurrency.
+func (s *SiteCampaignReport) GetReportingCurrency() NilCurrencyCode {
+	return s.ReportingCurrency
+}
+
+// GetTotal returns the value of Total.
+func (s *SiteCampaignReport) GetTotal() SiteCampaignFigures {
+	return s.Total
+}
+
+// GetOverlappingCampaigns returns the value of OverlappingCampaigns.
+func (s *SiteCampaignReport) GetOverlappingCampaigns() int32 {
+	return s.OverlappingCampaigns
+}
+
+// GetOtherCurrencyOrders returns the value of OtherCurrencyOrders.
+func (s *SiteCampaignReport) GetOtherCurrencyOrders() []SiteOrdersInCurrency {
+	return s.OtherCurrencyOrders
+}
+
+// GetAllVisitsRead returns the value of AllVisitsRead.
+func (s *SiteCampaignReport) GetAllVisitsRead() bool {
+	return s.AllVisitsRead
+}
+
+// SetItems sets the value of Items.
+func (s *SiteCampaignReport) SetItems(val []SiteCampaignRow) {
+	s.Items = val
+}
+
+// SetPage sets the value of Page.
+func (s *SiteCampaignReport) SetPage(val int32) {
+	s.Page = val
+}
+
+// SetPageSize sets the value of PageSize.
+func (s *SiteCampaignReport) SetPageSize(val int32) {
+	s.PageSize = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *SiteCampaignReport) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *SiteCampaignReport) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// SetPeriod sets the value of Period.
+func (s *SiteCampaignReport) SetPeriod(val SiteReportPeriod) {
+	s.Period = val
+}
+
+// SetAdWindowDays sets the value of AdWindowDays.
+func (s *SiteCampaignReport) SetAdWindowDays(val AdWindowDays) {
+	s.AdWindowDays = val
+}
+
+// SetReportingCurrency sets the value of ReportingCurrency.
+func (s *SiteCampaignReport) SetReportingCurrency(val NilCurrencyCode) {
+	s.ReportingCurrency = val
+}
+
+// SetTotal sets the value of Total.
+func (s *SiteCampaignReport) SetTotal(val SiteCampaignFigures) {
+	s.Total = val
+}
+
+// SetOverlappingCampaigns sets the value of OverlappingCampaigns.
+func (s *SiteCampaignReport) SetOverlappingCampaigns(val int32) {
+	s.OverlappingCampaigns = val
+}
+
+// SetOtherCurrencyOrders sets the value of OtherCurrencyOrders.
+func (s *SiteCampaignReport) SetOtherCurrencyOrders(val []SiteOrdersInCurrency) {
+	s.OtherCurrencyOrders = val
+}
+
+// SetAllVisitsRead sets the value of AllVisitsRead.
+func (s *SiteCampaignReport) SetAllVisitsRead(val bool) {
+	s.AllVisitsRead = val
+}
+
+// A row of the report of campaigns.
+// Ref: #/components/schemas/SiteCampaignRow
+type SiteCampaignRow struct {
+	Kind SiteCampaignRowKind `json:"kind"`
+	// The campaign's id at its platform; null when it is known by its name alone, and in a row of no
+	// campaign.
+	CampaignID NilString `json:"campaignId"`
+	// The campaign's name, the latest one its spend has; null when it is known by its id alone, and in a
+	// row of no campaign.
+	CampaignName NilString `json:"campaignName"`
+	// What was spent, an amount for each currency, never added up. Empty when no spend is known, which is
+	// not zero.
+	Spend []SiteCampaignAmount `json:"spend"`
+	// How often the ads were shown, as far as it is known; null when unknown.
+	Impressions NilInt64 `json:"impressions"`
+	// How often the ads were clicked, as far as it is known; null when unknown.
+	Clicks NilInt64 `json:"clicks"`
+	// Contacts whose first Source came in the period.
+	NewContacts int32 `json:"newContacts"`
+	// Contacts whose first Order ever was placed in the period.
+	NewBuyers int32 `json:"newBuyers"`
+	// Orders placed in the period, in the Reporting currency.
+	Orders int32 `json:"orders"`
+	// What those Orders came to, less their refunds and cancellations whenever they were, in the Reporting
+	// currency.
+	Revenue MoneyAmount `json:"revenue"`
+	// Spend divided by new buyers, in the Reporting currency; null with no new buyer, and unless all the
+	// spend known is in that currency.
+	CostOfNewBuyer NilMoneyAmount `json:"costOfNewBuyer"`
+	// Revenue divided by spend; null unless all the spend known is in the Reporting currency and is not
+	// zero.
+	ReturnOnAdSpend NilFloat64 `json:"returnOnAdSpend"`
+	// Null unless more than one origin holds spend of the campaign for one day.
+	Overlap NilSiteCampaignOverlap `json:"overlap"`
+	// Several campaigns have this name, and a visit or a lead gave the name alone. What came by it is in
+	// the row of the name, and once that has an Order, `costOfNewBuyer` and `returnOnAdSpend` of all of
+	// them are null. `utm_id` in the links tells the campaigns apart.
+	NameShared bool `json:"nameShared"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SiteCampaignRow) GetKind() SiteCampaignRowKind {
+	return s.Kind
+}
+
+// GetCampaignID returns the value of CampaignID.
+func (s *SiteCampaignRow) GetCampaignID() NilString {
+	return s.CampaignID
+}
+
+// GetCampaignName returns the value of CampaignName.
+func (s *SiteCampaignRow) GetCampaignName() NilString {
+	return s.CampaignName
+}
+
+// GetSpend returns the value of Spend.
+func (s *SiteCampaignRow) GetSpend() []SiteCampaignAmount {
+	return s.Spend
+}
+
+// GetImpressions returns the value of Impressions.
+func (s *SiteCampaignRow) GetImpressions() NilInt64 {
+	return s.Impressions
+}
+
+// GetClicks returns the value of Clicks.
+func (s *SiteCampaignRow) GetClicks() NilInt64 {
+	return s.Clicks
+}
+
+// GetNewContacts returns the value of NewContacts.
+func (s *SiteCampaignRow) GetNewContacts() int32 {
+	return s.NewContacts
+}
+
+// GetNewBuyers returns the value of NewBuyers.
+func (s *SiteCampaignRow) GetNewBuyers() int32 {
+	return s.NewBuyers
+}
+
+// GetOrders returns the value of Orders.
+func (s *SiteCampaignRow) GetOrders() int32 {
+	return s.Orders
+}
+
+// GetRevenue returns the value of Revenue.
+func (s *SiteCampaignRow) GetRevenue() MoneyAmount {
+	return s.Revenue
+}
+
+// GetCostOfNewBuyer returns the value of CostOfNewBuyer.
+func (s *SiteCampaignRow) GetCostOfNewBuyer() NilMoneyAmount {
+	return s.CostOfNewBuyer
+}
+
+// GetReturnOnAdSpend returns the value of ReturnOnAdSpend.
+func (s *SiteCampaignRow) GetReturnOnAdSpend() NilFloat64 {
+	return s.ReturnOnAdSpend
+}
+
+// GetOverlap returns the value of Overlap.
+func (s *SiteCampaignRow) GetOverlap() NilSiteCampaignOverlap {
+	return s.Overlap
+}
+
+// GetNameShared returns the value of NameShared.
+func (s *SiteCampaignRow) GetNameShared() bool {
+	return s.NameShared
+}
+
+// SetKind sets the value of Kind.
+func (s *SiteCampaignRow) SetKind(val SiteCampaignRowKind) {
+	s.Kind = val
+}
+
+// SetCampaignID sets the value of CampaignID.
+func (s *SiteCampaignRow) SetCampaignID(val NilString) {
+	s.CampaignID = val
+}
+
+// SetCampaignName sets the value of CampaignName.
+func (s *SiteCampaignRow) SetCampaignName(val NilString) {
+	s.CampaignName = val
+}
+
+// SetSpend sets the value of Spend.
+func (s *SiteCampaignRow) SetSpend(val []SiteCampaignAmount) {
+	s.Spend = val
+}
+
+// SetImpressions sets the value of Impressions.
+func (s *SiteCampaignRow) SetImpressions(val NilInt64) {
+	s.Impressions = val
+}
+
+// SetClicks sets the value of Clicks.
+func (s *SiteCampaignRow) SetClicks(val NilInt64) {
+	s.Clicks = val
+}
+
+// SetNewContacts sets the value of NewContacts.
+func (s *SiteCampaignRow) SetNewContacts(val int32) {
+	s.NewContacts = val
+}
+
+// SetNewBuyers sets the value of NewBuyers.
+func (s *SiteCampaignRow) SetNewBuyers(val int32) {
+	s.NewBuyers = val
+}
+
+// SetOrders sets the value of Orders.
+func (s *SiteCampaignRow) SetOrders(val int32) {
+	s.Orders = val
+}
+
+// SetRevenue sets the value of Revenue.
+func (s *SiteCampaignRow) SetRevenue(val MoneyAmount) {
+	s.Revenue = val
+}
+
+// SetCostOfNewBuyer sets the value of CostOfNewBuyer.
+func (s *SiteCampaignRow) SetCostOfNewBuyer(val NilMoneyAmount) {
+	s.CostOfNewBuyer = val
+}
+
+// SetReturnOnAdSpend sets the value of ReturnOnAdSpend.
+func (s *SiteCampaignRow) SetReturnOnAdSpend(val NilFloat64) {
+	s.ReturnOnAdSpend = val
+}
+
+// SetOverlap sets the value of Overlap.
+func (s *SiteCampaignRow) SetOverlap(val NilSiteCampaignOverlap) {
+	s.Overlap = val
+}
+
+// SetNameShared sets the value of NameShared.
+func (s *SiteCampaignRow) SetNameShared(val bool) {
+	s.NameShared = val
+}
+
+// What a row of the report of campaigns is of (ADR 0427).
+// Ref: #/components/schemas/SiteCampaignRowKind
+type SiteCampaignRowKind string
+
+const (
+	SiteCampaignRowKindCampaign              SiteCampaignRowKind = "campaign"
+	SiteCampaignRowKindSpendWithoutVisits    SiteCampaignRowKind = "spend_without_visits"
+	SiteCampaignRowKindVisitsWithoutCampaign SiteCampaignRowKind = "visits_without_campaign"
+	SiteCampaignRowKindOrdersWithoutSource   SiteCampaignRowKind = "orders_without_source"
+)
+
+// AllValues returns all SiteCampaignRowKind values.
+func (SiteCampaignRowKind) AllValues() []SiteCampaignRowKind {
+	return []SiteCampaignRowKind{
+		SiteCampaignRowKindCampaign,
+		SiteCampaignRowKindSpendWithoutVisits,
+		SiteCampaignRowKindVisitsWithoutCampaign,
+		SiteCampaignRowKindOrdersWithoutSource,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteCampaignRowKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteCampaignRowKindCampaign:
+		return []byte(s), nil
+	case SiteCampaignRowKindSpendWithoutVisits:
+		return []byte(s), nil
+	case SiteCampaignRowKindVisitsWithoutCampaign:
+		return []byte(s), nil
+	case SiteCampaignRowKindOrdersWithoutSource:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteCampaignRowKind) UnmarshalText(data []byte) error {
+	switch SiteCampaignRowKind(data) {
+	case SiteCampaignRowKindCampaign:
+		*s = SiteCampaignRowKindCampaign
+		return nil
+	case SiteCampaignRowKindSpendWithoutVisits:
+		*s = SiteCampaignRowKindSpendWithoutVisits
+		return nil
+	case SiteCampaignRowKindVisitsWithoutCampaign:
+		*s = SiteCampaignRowKindVisitsWithoutCampaign
+		return nil
+	case SiteCampaignRowKindOrdersWithoutSource:
+		*s = SiteCampaignRowKindOrdersWithoutSource
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // One header line of a Captured message.
 // Ref: #/components/schemas/SiteCapturedMessageHeader
 type SiteCapturedMessageHeader struct {
@@ -104370,8 +105106,9 @@ func (s *SiteRevenuePoint) SetOrders(val int32) {
 	s.Orders = val
 }
 
-// The Workspace's revenue settings (ADR 0064): the Reporting currency every revenue figure is in, and
-// the Attribution window an Order may follow a click by. Every member reads them.
+// The Workspace's revenue settings (ADR 0064): the Reporting currency every revenue figure is in, the
+// Attribution window an Order may follow a click by, and the Ad window it may follow a visit by (ADR
+// 0427). Every member reads them.
 // Ref: #/components/schemas/SiteRevenueSettingsResource
 type SiteRevenueSettingsResource struct {
 	// The Reporting currency; the currency of the first Order unless an Owner or Admin chooses one, and
@@ -104380,6 +105117,10 @@ type SiteRevenueSettingsResource struct {
 	// The Attribution window in whole days; its default is a new Workspace's, until set. A change affects
 	// only Orders that arrive afterwards.
 	AttributionWindowDays AttributionWindowDays `json:"attributionWindowDays"`
+	// The Ad window in whole days: how long before an Order the visit it belongs to may be, in the report
+	// of campaigns; its default holds until set. The report is read by it, so a change changes the whole
+	// past alike.
+	AdWindowDays AdWindowDays `json:"adWindowDays"`
 	// The authoritative feeds for new order facts. An empty list lets both feeds submit facts.
 	AuthoritativeOrderFeeds []SiteOrderFeedRule `json:"authoritativeOrderFeeds"`
 	// The Workspace's revision this answer shows (ADR 0119): a change of the revenue settings may carry
@@ -104395,6 +105136,11 @@ func (s *SiteRevenueSettingsResource) GetReportingCurrency() NilCurrencyCode {
 // GetAttributionWindowDays returns the value of AttributionWindowDays.
 func (s *SiteRevenueSettingsResource) GetAttributionWindowDays() AttributionWindowDays {
 	return s.AttributionWindowDays
+}
+
+// GetAdWindowDays returns the value of AdWindowDays.
+func (s *SiteRevenueSettingsResource) GetAdWindowDays() AdWindowDays {
+	return s.AdWindowDays
 }
 
 // GetAuthoritativeOrderFeeds returns the value of AuthoritativeOrderFeeds.
@@ -104415,6 +105161,11 @@ func (s *SiteRevenueSettingsResource) SetReportingCurrency(val NilCurrencyCode) 
 // SetAttributionWindowDays sets the value of AttributionWindowDays.
 func (s *SiteRevenueSettingsResource) SetAttributionWindowDays(val AttributionWindowDays) {
 	s.AttributionWindowDays = val
+}
+
+// SetAdWindowDays sets the value of AdWindowDays.
+func (s *SiteRevenueSettingsResource) SetAdWindowDays(val AdWindowDays) {
+	s.AdWindowDays = val
 }
 
 // SetAuthoritativeOrderFeeds sets the value of AuthoritativeOrderFeeds.
@@ -114240,6 +114991,8 @@ type SiteUpdateRevenueSettingsInput struct {
 	ReportingCurrency OptNilCurrencyCode `json:"reportingCurrency"`
 	// The Attribution window in whole days.
 	AttributionWindowDays OptAttributionWindowDays `json:"attributionWindowDays"`
+	// The Ad window in whole days.
+	AdWindowDays OptAdWindowDays `json:"adWindowDays"`
 	// Replace the authoritative feeds. For these stores, only the chosen feed records new facts. This does
 	// not rewrite accepted orders. An empty list clears all choices.
 	AuthoritativeOrderFeeds []SiteOrderFeedRuleInput `json:"authoritativeOrderFeeds"`
@@ -114255,6 +115008,11 @@ func (s *SiteUpdateRevenueSettingsInput) GetReportingCurrency() OptNilCurrencyCo
 // GetAttributionWindowDays returns the value of AttributionWindowDays.
 func (s *SiteUpdateRevenueSettingsInput) GetAttributionWindowDays() OptAttributionWindowDays {
 	return s.AttributionWindowDays
+}
+
+// GetAdWindowDays returns the value of AdWindowDays.
+func (s *SiteUpdateRevenueSettingsInput) GetAdWindowDays() OptAdWindowDays {
+	return s.AdWindowDays
 }
 
 // GetAuthoritativeOrderFeeds returns the value of AuthoritativeOrderFeeds.
@@ -114275,6 +115033,11 @@ func (s *SiteUpdateRevenueSettingsInput) SetReportingCurrency(val OptNilCurrency
 // SetAttributionWindowDays sets the value of AttributionWindowDays.
 func (s *SiteUpdateRevenueSettingsInput) SetAttributionWindowDays(val OptAttributionWindowDays) {
 	s.AttributionWindowDays = val
+}
+
+// SetAdWindowDays sets the value of AdWindowDays.
+func (s *SiteUpdateRevenueSettingsInput) SetAdWindowDays(val OptAdWindowDays) {
+	s.AdWindowDays = val
 }
 
 // SetAuthoritativeOrderFeeds sets the value of AuthoritativeOrderFeeds.

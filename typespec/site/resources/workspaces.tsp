@@ -524,6 +524,11 @@ model SiteDeletedWorkspaceResource {
 @maxValue(90)
 scalar AttributionWindowDays extends int32;
 
+/** A whole number of days the Ad window lasts: 1 to 90 (ADR 0427) */
+@minValue(1)
+@maxValue(90)
+scalar AdWindowDays extends int32;
+
 /** The intake a Workspace chooses for financial facts from one store. */
 enum OrderFeed {
   direct,
@@ -546,7 +551,8 @@ model SiteOrderFeedRuleInput {
 }
 
 /** The Workspace's revenue settings (ADR 0064): the Reporting currency every revenue figure is
- * in, and the Attribution window an Order may follow a click by. Every member reads them. */
+ * in, the Attribution window an Order may follow a click by, and the Ad window it may follow a visit
+ * by (ADR 0427). Every member reads them. */
 model SiteRevenueSettingsResource {
   /** The Reporting currency; the currency of the first Order unless an Owner or Admin
    * chooses one, and null with no figure shown before either */
@@ -555,6 +561,11 @@ model SiteRevenueSettingsResource {
   /** The Attribution window in whole days; its default is a new Workspace's, until set. A change
    * affects only Orders that arrive afterwards. */
   attributionWindowDays: AttributionWindowDays = 5;
+
+  /** The Ad window in whole days: how long before an Order the visit it belongs to may be, in the report
+   * of campaigns; its default holds until set. The report is read by it, so a change changes the whole
+   * past alike. */
+  adWindowDays: AdWindowDays = 30;
 
   /** The authoritative feeds for new order facts. An empty list lets both feeds submit facts. */
   authoritativeOrderFeeds: SiteOrderFeedRule[];
@@ -572,6 +583,9 @@ model SiteUpdateRevenueSettingsInput {
 
   /** The Attribution window in whole days */
   attributionWindowDays?: AttributionWindowDays;
+
+  /** The Ad window in whole days */
+  adWindowDays?: AdWindowDays;
 
   /**
    * Replace the authoritative feeds. For these stores, only the chosen feed records new facts.

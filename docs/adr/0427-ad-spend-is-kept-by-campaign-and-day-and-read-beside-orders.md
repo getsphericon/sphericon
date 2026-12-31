@@ -54,13 +54,36 @@ platform. A blogger or a billboard has no platform at all, and an agency's fee i
 - **Definitions.** A new Contact counts by its first source, on the day it came. A new buyer is a person with their first
   Order in the period. Revenue is by the Order's day, less refunds and cancellations. Cost of a new buyer is spend divided
   by new buyers; return is revenue divided by spend.
-- **A campaign is matched** by `utm_id`, then by an ID in `utm_campaign`, then by its exact name. A match that fits two
-  campaigns is none.
+- **A campaign is matched** by `utm_id`. A visit without one is matched by an ID in `utm_campaign`, else by the exact name.
+  A `utm_id` that no spend has rules out every campaign with an ID, so the name beside it matches only spend that has no
+  ID at all.
+- **A name that several campaigns have matches none of them.** What came by it has a row of its own. Once that has an
+  Order, the cost of a new buyer and the return of each campaign with the name are unknown, and the report says why.
+- **The names are those of all the Workspace's spend, whatever its day**, so a visit is of the same campaign in every
+  report, whatever its period and the Ad window. A name that a later campaign uses again is then of several, in the
+  reports of the past too, and only `utm_id` tells them apart.
 - **What does not match has rows of its own**: visits without a campaign, and spend without visits. A campaign with visits
   and no spend says the spend is unknown, not zero.
 - **Currencies are not converted.** Spend is shown in each currency, and return only where spend and revenue share one.
 - **It is a report apart from that of messages.** An Order may stand in both, under two rules. Each names its rule and
   says that the two are not added up. The credit of messages does not change (ADR 0064).
+
+How it is built:
+
+- **The source of an Order is found by the rule that finds a Contact's own**, over the visits and the leads in the window
+  before it, from the newest back. Nothing is kept on the Order. The cost is that of the Orders in the period, not of the
+  Workspace's Contacts or its history.
+- **A cost of a new buyer is shown as a return is**: only where all the spend known is in the Reporting currency. An Order
+  in another currency is in no figure and is listed.
+- **A day of an ad account counts as the Report day of the same date**, though the two may begin at different hours.
+- **An Order that has no source but a direct one in its window has a row of its own**, beside the visits without a
+  campaign.
+- **The database groups the visits of the period by what they call their campaign**, so millions of them are read. The
+  report takes the 10,000 most visited campaigns, since anybody can send a visit, and says when there are more: one that
+  only visits name may be missing then, and none is said to have no visits.
+- **The names of all the spend are read by a loose scan of an index**, one probe for each campaign and not each day.
+- **Campaigns without any spend are joined by the names that the visits of the same report give.**
+- **A campaign with an Order by a visit before the period is not said to have no visits**: its links carry their tags.
 
 ### The Warehouse feed
 

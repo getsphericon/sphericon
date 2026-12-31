@@ -1843,7 +1843,7 @@ var usecasePackage = do.Package(
 			Clicks: do.MustInvoke[*linkclick.Module](i), Rates: do.MustInvoke[*reputation.Module](i), Split: do.MustInvoke[*mailboxproviders.Split](i),
 			Broadcasts: do.MustInvoke[*broadcasts.Module](i), Automations: do.MustInvoke[*automations.Module](i),
 			Revenues: do.MustInvoke[*orders.Revenues](i), Results: do.MustInvoke[*workspaceresults.Module](i),
-			Bus: do.MustInvoke[*events.Bus](i),
+			Bus: do.MustInvoke[*events.Bus](i), Spend: do.MustInvoke[*adspend.Module](i), Sources: do.MustInvoke[*contactsources.Module](i),
 		}, do.MustInvoke[Clock](i)), nil
 	}),
 )

@@ -19,11 +19,13 @@ import type {
 } from 'msw';
 
 import {
+  AdSpendOrigin,
   BroadcastChannel,
   FigureConfidence,
   MailboxProvider,
   SiteAdLinkStep,
-  SiteAnalyticsChannel
+  SiteAnalyticsChannel,
+  SiteCampaignRowKind
 } from '../models.ts';
 import type {
   SiteAdLinks,
@@ -41,12 +43,15 @@ import type {
   SiteAnalyticsSubscribedPeople,
   SiteAnalyticsTelegramReport,
   SiteAnalyticsWhatsAppReport,
+  SiteCampaignReport,
   SiteNewPeopleReport,
   SiteRecentActivity
 } from '../models.ts';
 
 
 export const getSiteAnalyticsAdLinksResponseMock = (overrideResponse: Partial<Extract<SiteAdLinks, object>> = {}): SiteAdLinks => ({links: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.string.alpha({length: {min: 10, max: 20}}), name: faker.string.alpha({length: {min: 10, max: 20}}), field: faker.string.alpha({length: {min: 10, max: 20}}), step: faker.helpers.arrayElement(Object.values(SiteAdLinkStep)), suffix: faker.string.alpha({length: {min: 10, max: 20}})})), period: {from: faker.string.alpha({length: {min: 10, max: 20}}), to: faker.string.alpha({length: {min: 10, max: 20}})}, lastTaggedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), untaggedVisits: faker.number.int(), untagged: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({source: faker.string.alpha({length: {min: 10, max: 20}}), medium: faker.string.alpha({length: {min: 10, max: 20}}), campaign: faker.string.alpha({length: {min: 10, max: 20}}), clickId: faker.string.alpha({length: {min: 10, max: 20}}), visits: faker.number.int(), lastAt: faker.date.past().toISOString().slice(0, 19) + 'Z'})), ...overrideResponse})
+
+export const getSiteAnalyticsCampaignsResponseMock = (overrideResponse: Partial<Extract<SiteCampaignReport, object>> = {}): SiteCampaignReport => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({kind: faker.helpers.arrayElement(Object.values(SiteCampaignRowKind)), campaignId: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), campaignName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), spend: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({currency: faker.helpers.fromRegExp("^[A-Z]{3}$"), amount: faker.helpers.fromRegExp("^-?\\d+(\\.\\d+)?$")})), impressions: faker.helpers.arrayElement([faker.number.int(),null,]), clicks: faker.helpers.arrayElement([faker.number.int(),null,]), newContacts: faker.number.int(), newBuyers: faker.number.int(), orders: faker.number.int(), revenue: faker.helpers.fromRegExp("^-?\\d+(\\.\\d+)?$"), costOfNewBuyer: faker.helpers.arrayElement([faker.helpers.fromRegExp("^-?\\d+(\\.\\d+)?$"),null,]), returnOnAdSpend: faker.helpers.arrayElement([faker.number.float({fractionDigits: 2}),null,]), overlap: faker.helpers.arrayElement([{origins: faker.helpers.arrayElements(Object.values(AdSpendOrigin)), days: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({from: faker.string.alpha({length: {min: 10, max: 20}}), to: faker.string.alpha({length: {min: 10, max: 20}})}))},null,]), nameShared: faker.datatype.boolean()})), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), period: {from: faker.string.alpha({length: {min: 10, max: 20}}), to: faker.string.alpha({length: {min: 10, max: 20}})}, adWindowDays: faker.number.int({min: 1, max: 90}), reportingCurrency: faker.helpers.arrayElement([faker.helpers.fromRegExp("^[A-Z]{3}$"),null,]), total: {spend: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({currency: faker.helpers.fromRegExp("^[A-Z]{3}$"), amount: faker.helpers.fromRegExp("^-?\\d+(\\.\\d+)?$")})), impressions: faker.helpers.arrayElement([faker.number.int(),null,]), clicks: faker.helpers.arrayElement([faker.number.int(),null,]), newContacts: faker.number.int(), newBuyers: faker.number.int(), orders: faker.number.int(), revenue: faker.helpers.fromRegExp("^-?\\d+(\\.\\d+)?$")}, overlappingCampaigns: faker.number.int(), otherCurrencyOrders: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({currency: faker.helpers.fromRegExp("^[A-Z]{3}$"), orders: faker.number.int()})), allVisitsRead: faker.datatype.boolean(), ...overrideResponse})
 
 export const getSiteAnalyticsClicksByLinkResponseSiteAnalyticsBroadcastLinkOwnerMock = (overrideResponse: Partial<SiteAnalyticsBroadcastLinkOwner> = {}): SiteAnalyticsBroadcastLinkOwner => ({...{kind: faker.helpers.arrayElement(['broadcast'] as const), id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), channel: faker.helpers.arrayElement(Object.values(BroadcastChannel)), clicks: faker.number.int()}, ...overrideResponse});
 
@@ -88,6 +93,18 @@ export const getSiteAnalyticsAdLinksMockHandler = (overrideResponse?: SiteAdLink
     return HttpResponse.json(overrideResponse !== undefined
     ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
     : getSiteAnalyticsAdLinksResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
+export const getSiteAnalyticsCampaignsMockHandler = (overrideResponse?: SiteCampaignReport | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteCampaignReport> | SiteCampaignReport), options?: RequestHandlerOptions) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/analytics/campaigns', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSiteAnalyticsCampaignsResponseMock(),
       { status: 200
       })
   }, options)
@@ -262,6 +279,7 @@ export const getSiteAnalyticsWhatsAppReportMockHandler = (overrideResponse?: Sit
 }
 export const getSiteAnalyticsMock = () => [
   getSiteAnalyticsAdLinksMockHandler(),
+  getSiteAnalyticsCampaignsMockHandler(),
   getSiteAnalyticsClicksByLinkMockHandler(),
   getSiteAnalyticsEmailReportMockHandler(),
   getSiteAnalyticsDeliverabilityMockHandler(),

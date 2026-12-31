@@ -7481,3 +7481,13 @@
   workspace_id: 4411000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Adstock: the people its campaigns brought, reader 1 (439701) to 16.
+# {{range $i := seq 439701 439716}}
+- id: '{{$i}}'
+  source: manual
+  revision: 1
+  email: 'reader-{{$i}}@adstock.example.com'
+  workspace_id: 439700
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# {{end}}

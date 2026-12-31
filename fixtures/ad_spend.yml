@@ -98,3 +98,178 @@
   workspace_id: 985000
   created_at: '{{daysAgo 45}}'
   updated_at: '{{daysAgo 45}}'
+# Adstock: June 2026. "Spring sale" is given with its id by a file and by its name alone through the API, on the 2nd
+# and the 3rd by both; two campaigns are called "Brand"; no visit names "Dead links".
+- id: 439701
+  origin: file
+  account_id: 'A'
+  campaign_id: '1001'
+  campaign_name: 'Spring sale'
+  day: '2026-06-01'
+  currency: USD
+  spend: '100.00'
+  impressions: 1000
+  clicks: 50
+  workspace_id: 439700
+  created_at: '2026-06-01 12:00:00'
+  updated_at: '2026-06-01 12:00:00'
+- id: 439702
+  origin: file
+  account_id: 'A'
+  campaign_id: '1001'
+  campaign_name: 'Spring sale'
+  day: '2026-06-02'
+  currency: USD
+  spend: '100.00'
+  impressions: 1000
+  clicks: 50
+  workspace_id: 439700
+  created_at: '2026-06-02 12:00:00'
+  updated_at: '2026-06-02 12:00:00'
+- id: 439703
+  origin: file
+  account_id: 'A'
+  campaign_id: '1001'
+  campaign_name: 'Spring sale'
+  day: '2026-06-03'
+  currency: USD
+  spend: '100.00'
+  impressions: 1000
+  clicks: 50
+  workspace_id: 439700
+  created_at: '2026-06-03 12:00:00'
+  updated_at: '2026-06-03 12:00:00'
+- id: 439704
+  origin: api
+  account_id: ''
+  campaign_id: ''
+  campaign_name: 'Spring sale'
+  day: '2026-06-02'
+  currency: USD
+  spend: '50.00'
+  workspace_id: 439700
+  created_at: '2026-06-02 12:00:00'
+  updated_at: '2026-06-02 12:00:00'
+- id: 439705
+  origin: api
+  account_id: ''
+  campaign_id: ''
+  campaign_name: 'Spring sale'
+  day: '2026-06-03'
+  currency: USD
+  spend: '50.00'
+  workspace_id: 439700
+  created_at: '2026-06-03 12:00:00'
+  updated_at: '2026-06-03 12:00:00'
+- id: 439706
+  origin: file
+  account_id: 'A'
+  campaign_id: '1003'
+  campaign_name: 'Dead links'
+  day: '2026-06-05'
+  currency: USD
+  spend: '40.00'
+  workspace_id: 439700
+  created_at: '2026-06-05 12:00:00'
+  updated_at: '2026-06-05 12:00:00'
+- id: 439707
+  origin: file
+  account_id: 'X'
+  campaign_id: ''
+  campaign_name: 'Newsletter ads'
+  day: '2026-06-10'
+  currency: USD
+  spend: '30.00'
+  workspace_id: 439700
+  created_at: '2026-06-10 12:00:00'
+  updated_at: '2026-06-10 12:00:00'
+- id: 439708
+  origin: file
+  account_id: 'Y'
+  campaign_id: ''
+  campaign_name: 'Newsletter ads'
+  day: '2026-06-10'
+  currency: EUR
+  spend: '20.00'
+  workspace_id: 439700
+  created_at: '2026-06-10 12:00:00'
+  updated_at: '2026-06-10 12:00:00'
+- id: 439709
+  origin: file
+  account_id: 'A'
+  campaign_id: '2001'
+  campaign_name: 'Brand'
+  day: '2026-06-03'
+  currency: USD
+  spend: '10.00'
+  workspace_id: 439700
+  created_at: '2026-06-03 12:00:00'
+  updated_at: '2026-06-03 12:00:00'
+- id: 439710
+  origin: file
+  account_id: 'B'
+  campaign_id: '2002'
+  campaign_name: 'Brand'
+  day: '2026-06-03'
+  currency: USD
+  spend: '10.00'
+  workspace_id: 439700
+  created_at: '2026-06-03 12:00:00'
+  updated_at: '2026-06-03 12:00:00'
+- id: 439711
+  origin: file
+  account_id: 'A'
+  campaign_id: '1006'
+  campaign_name: 'Awareness'
+  day: '2026-06-12'
+  currency: USD
+  spend: '5.00'
+  workspace_id: 439700
+  created_at: '2026-06-12 12:00:00'
+  updated_at: '2026-06-12 12:00:00'
+- id: 439712
+  origin: file
+  account_id: 'A'
+  campaign_id: '1001'
+  campaign_name: 'Spring sale'
+  day: '2026-07-01'
+  currency: USD
+  spend: '999.00'
+  workspace_id: 439700
+  created_at: '2026-07-01 12:00:00'
+  updated_at: '2026-07-01 12:00:00'
+# The spend of "May push" ended before June.
+- id: 439713
+  origin: file
+  account_id: 'A'
+  campaign_id: '1007'
+  campaign_name: 'May push'
+  day: '2026-05-25'
+  currency: USD
+  spend: '70.00'
+  workspace_id: 439700
+  created_at: '2026-05-25 12:00:00'
+  updated_at: '2026-05-25 12:00:00'
+# "Winter" was a campaign of 2025, and is another one in March 2026.
+- id: 439714
+  origin: file
+  account_id: 'A'
+  campaign_id: '5001'
+  campaign_name: 'Winter'
+  day: '2025-01-10'
+  currency: USD
+  spend: '10.00'
+  workspace_id: 439700
+  created_at: '2025-01-10 12:00:00'
+  updated_at: '2025-01-10 12:00:00'
+- id: 439715
+  origin: file
+  account_id: 'A'
+  campaign_id: '5002'
+  campaign_name: 'Winter'
+  day: '2026-03-15'
+  currency: USD
+  spend: '10.00'
+  workspace_id: 439700
+  created_at: '2026-03-15 12:00:00'
+  updated_at: '2026-03-15 12:00:00'

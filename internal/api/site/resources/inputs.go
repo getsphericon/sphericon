@@ -155,6 +155,7 @@ import (
 // goverter:extend entityIDIn
 // goverter:extend currencyCodePtrIn
 // goverter:extend attributionWindowDaysPtrIn
+// goverter:extend adWindowDaysPtrIn
 // goverter:extend controlGroupSharePtrIn
 // goverter:extend personalTokenLifetimeDaysPtrIn
 // goverter:extend nilCountryIn
@@ -1117,6 +1118,8 @@ func entityIDIn(o siteapi.OptEntityID) int64 { return convert.OptKey[siteapi.Ent
 // currencyCodePtrIn is the Reporting currency an update sets, or nil to keep it: absent, or null as
 // a read gives it before one is chosen (ADR 0206).
 func currencyCodePtrIn(o siteapi.OptNilCurrencyCode) *string { return (*string)(o.Ptr()) }
+
+func adWindowDaysPtrIn(o siteapi.OptAdWindowDays) *int { return intPtr(o) }
 
 func attributionWindowDaysPtrIn(o siteapi.OptAttributionWindowDays) *int { return intPtr(o) }
 func controlGroupSharePtrIn(o siteapi.OptControlGroupShare) *int         { return intPtr(o) }

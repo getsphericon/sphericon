@@ -105,6 +105,10 @@ func (s *SiteRevenueSettingsResource) setDefaults() {
 		val := int32(5)
 		s.AttributionWindowDays = AttributionWindowDays(val)
 	}
+	{
+		val := int32(30)
+		s.AdWindowDays = AdWindowDays(val)
+	}
 }
 
 // setDefaults set default value of fields.

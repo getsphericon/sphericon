@@ -249,6 +249,15 @@ func (UnimplementedHandler) SiteAnalyticsAdLinks(ctx context.Context, params Sit
 	return r, ht.ErrNotImplemented
 }
 
+// SiteAnalyticsCampaigns implements SiteAnalytics_campaigns operation.
+//
+// What each campaign cost and brought in the range (ADR 0427). Open to every member.
+//
+// GET /workspaces/{workspaceId}/analytics/campaigns
+func (UnimplementedHandler) SiteAnalyticsCampaigns(ctx context.Context, params SiteAnalyticsCampaignsParams) (r *SiteCampaignReport, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteAnalyticsClicksByLink implements SiteAnalytics_clicksByLink operation.
 //
 // Clicks by link over the whole workspace, split by the Broadcast or Automation that carried each link.

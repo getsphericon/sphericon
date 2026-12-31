@@ -411,6 +411,9 @@ func awaitedEvent(a automationstep.AwaitedEvent) (externalapi.AwaitedEvent, erro
 // goverter:extend EntityKey
 // goverter:extend timestamp
 // goverter:extend moneyAmount
+// goverter:extend nilMoneyAmount
+// goverter:extend nilCampaignOverlap
+// goverter:extend github.com/getsphericon/sphericon/gen/external:NewNilInt64FromPtr
 // goverter:extend nilVersionNumber
 // goverter:extend github.com/getsphericon/sphericon/gen/external:NewNilFloat32FromPtr
 // goverter:extend revision
@@ -1237,6 +1240,18 @@ type Converter interface {
 	AdLinksToResource(source *analyticsreport.AdLinks) externalapi.AdLinksResource
 	// goverter:enum:transform value
 	AdLinkStepToResource(source adlinks.Step) externalapi.AdLinkStep
+
+	// The report of campaigns (ADR 0427).
+	// goverter:autoMap Rows
+	CampaignReportToResource(source *analyticsreport.Campaigns) *externalapi.CampaignReport
+	// goverter:autoMap CampaignFigures
+	CampaignRowToResource(source analyticsreport.CampaignRow) externalapi.CampaignRow
+	// goverter:enum:transform value
+	CampaignRowKindToResource(source analyticsreport.CampaignRowKind) externalapi.CampaignRowKind
+	CampaignOverlapToResource(source analyticsreport.CampaignOverlap) externalapi.CampaignOverlap
+	// goverter:map . Currency | currencyOf
+	// goverter:map . Amount
+	CampaignAmountToResource(source money.Amount) externalapi.CampaignAmount
 	// goverter:map Contacts.Total Total
 	// goverter:map Current.NewContacts Created
 	// goverter:map Previous.NewContacts PreviousCreated
@@ -2377,6 +2392,26 @@ func adSpendAmount(r *ent.AdSpend) externalapi.MoneyAmount {
 }
 
 func moneyAmount(a money.Amount) externalapi.MoneyAmount { return externalapi.MoneyAmount(a.String()) }
+
+func currencyOf(a money.Amount) externalapi.CurrencyCode {
+	return externalapi.CurrencyCode(a.Currency())
+}
+
+// nilMoneyAmount is an amount that is null while there is nothing to say it of.
+func nilMoneyAmount(a *money.Amount) externalapi.NilMoneyAmount {
+	if a == nil {
+		return externalapi.NilMoneyAmount{Null: true}
+	}
+	return externalapi.NewNilMoneyAmount(moneyAmount(*a))
+}
+
+// nilCampaignOverlap is null unless more than one origin holds spend of the campaign for one day.
+func nilCampaignOverlap(c Converter, v *analyticsreport.CampaignOverlap) externalapi.NilCampaignOverlap {
+	if v == nil {
+		return externalapi.NilCampaignOverlap{Null: true}
+	}
+	return externalapi.NewNilCampaignOverlap(c.CampaignOverlapToResource(*v))
+}
 
 func timestamp(t time.Time) externalapi.Timestamp {
 	return externalapi.Timestamp(t)

@@ -3743,3 +3743,22 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   api_version: "RAW='2026-12-10'"
+# Adstock: the tokens that read its report of campaigns, and one that may not read what was spent.
+- id: 949002 # key: [439700, "", 0, "", ["ad_spend:read", "analytics:read"]]
+  name: 'scoped ad_spend:read,analytics:read'
+  prefix: 'sc0000949002'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000949002"}}'
+  scopes: '["ad_spend:read","analytics:read"]'
+  workspace_id: 439700
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+- id: 949003 # key: [439700, "", 0, "", ["analytics:read"]]
+  name: 'scoped analytics:read'
+  prefix: 'sc0000949003'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000949003"}}'
+  scopes: '["analytics:read"]'
+  workspace_id: 439700
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"

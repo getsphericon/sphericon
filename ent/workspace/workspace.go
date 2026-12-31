@@ -77,6 +77,8 @@ const (
 	FieldReportingCurrency = "reporting_currency"
 	// FieldAttributionWindowDays holds the string denoting the attribution_window_days field in the database.
 	FieldAttributionWindowDays = "attribution_window_days"
+	// FieldAdWindowDays holds the string denoting the ad_window_days field in the database.
+	FieldAdWindowDays = "ad_window_days"
 	// FieldSendCap holds the string denoting the send_cap field in the database.
 	FieldSendCap = "send_cap"
 	// FieldDomainJoinEnabled holds the string denoting the domain_join_enabled field in the database.
@@ -1274,6 +1276,7 @@ var Columns = []string{
 	FieldAuthoritativeOrderFeeds,
 	FieldReportingCurrency,
 	FieldAttributionWindowDays,
+	FieldAdWindowDays,
 	FieldSendCap,
 	FieldDomainJoinEnabled,
 	FieldDomainJoinOpenerID,
@@ -1360,6 +1363,8 @@ var (
 	ReportingCurrencyValidator func(string) error
 	// AttributionWindowDaysValidator is a validator for the "attribution_window_days" field. It is called by the builders before save.
 	AttributionWindowDaysValidator func(int) error
+	// AdWindowDaysValidator is a validator for the "ad_window_days" field. It is called by the builders before save.
+	AdWindowDaysValidator func(int) error
 	// SendCapValidator is a validator for the "send_cap" field. It is called by the builders before save.
 	SendCapValidator func(int) error
 	// DefaultDomainJoinEnabled holds the default value on creation for the "domain_join_enabled" field.
@@ -1549,6 +1554,11 @@ func ByReportingCurrency(opts ...sql.OrderTermOption) OrderOption {
 // ByAttributionWindowDays orders the results by the attribution_window_days field.
 func ByAttributionWindowDays(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldAttributionWindowDays, opts...).ToFunc()
+}
+
+// ByAdWindowDays orders the results by the ad_window_days field.
+func ByAdWindowDays(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAdWindowDays, opts...).ToFunc()
 }
 
 // BySendCap orders the results by the send_cap field.

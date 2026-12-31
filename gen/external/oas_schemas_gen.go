@@ -19961,6 +19961,536 @@ func (s *CallbackSetup) UnmarshalText(data []byte) error {
 	}
 }
 
+// An amount of money in its currency.
+// Ref: #/components/schemas/CampaignAmount
+type CampaignAmount struct {
+	Currency CurrencyCode `json:"currency"`
+	Amount   MoneyAmount  `json:"amount"`
+}
+
+// GetCurrency returns the value of Currency.
+func (s *CampaignAmount) GetCurrency() CurrencyCode {
+	return s.Currency
+}
+
+// GetAmount returns the value of Amount.
+func (s *CampaignAmount) GetAmount() MoneyAmount {
+	return s.Amount
+}
+
+// SetCurrency sets the value of Currency.
+func (s *CampaignAmount) SetCurrency(val CurrencyCode) {
+	s.Currency = val
+}
+
+// SetAmount sets the value of Amount.
+func (s *CampaignAmount) SetAmount(val MoneyAmount) {
+	s.Amount = val
+}
+
+// What campaigns cost and brought in the period.
+// Ref: #/components/schemas/CampaignFigures
+type CampaignFigures struct {
+	// What was spent, by currency. Empty when unknown, which is not zero.
+	Spend []CampaignAmount `json:"spend"`
+	// How often the ads were shown, as far as known; null when unknown.
+	Impressions NilInt64 `json:"impressions"`
+	// How often the ads were clicked, as far as known; null when unknown.
+	Clicks NilInt64 `json:"clicks"`
+	// Contacts whose first source came in the period.
+	NewContacts int32 `json:"newContacts"`
+	// Contacts whose first Order ever was placed in the period.
+	NewBuyers int32 `json:"newBuyers"`
+	// Orders placed in the period, in the Reporting currency.
+	Orders int32 `json:"orders"`
+	// What those Orders came to, less their refunds and cancellations to date, in the Reporting currency.
+	Revenue MoneyAmount `json:"revenue"`
+}
+
+// GetSpend returns the value of Spend.
+func (s *CampaignFigures) GetSpend() []CampaignAmount {
+	return s.Spend
+}
+
+// GetImpressions returns the value of Impressions.
+func (s *CampaignFigures) GetImpressions() NilInt64 {
+	return s.Impressions
+}
+
+// GetClicks returns the value of Clicks.
+func (s *CampaignFigures) GetClicks() NilInt64 {
+	return s.Clicks
+}
+
+// GetNewContacts returns the value of NewContacts.
+func (s *CampaignFigures) GetNewContacts() int32 {
+	return s.NewContacts
+}
+
+// GetNewBuyers returns the value of NewBuyers.
+func (s *CampaignFigures) GetNewBuyers() int32 {
+	return s.NewBuyers
+}
+
+// GetOrders returns the value of Orders.
+func (s *CampaignFigures) GetOrders() int32 {
+	return s.Orders
+}
+
+// GetRevenue returns the value of Revenue.
+func (s *CampaignFigures) GetRevenue() MoneyAmount {
+	return s.Revenue
+}
+
+// SetSpend sets the value of Spend.
+func (s *CampaignFigures) SetSpend(val []CampaignAmount) {
+	s.Spend = val
+}
+
+// SetImpressions sets the value of Impressions.
+func (s *CampaignFigures) SetImpressions(val NilInt64) {
+	s.Impressions = val
+}
+
+// SetClicks sets the value of Clicks.
+func (s *CampaignFigures) SetClicks(val NilInt64) {
+	s.Clicks = val
+}
+
+// SetNewContacts sets the value of NewContacts.
+func (s *CampaignFigures) SetNewContacts(val int32) {
+	s.NewContacts = val
+}
+
+// SetNewBuyers sets the value of NewBuyers.
+func (s *CampaignFigures) SetNewBuyers(val int32) {
+	s.NewBuyers = val
+}
+
+// SetOrders sets the value of Orders.
+func (s *CampaignFigures) SetOrders(val int32) {
+	s.Orders = val
+}
+
+// SetRevenue sets the value of Revenue.
+func (s *CampaignFigures) SetRevenue(val MoneyAmount) {
+	s.Revenue = val
+}
+
+// Orders in a currency other than the Reporting currency.
+// Ref: #/components/schemas/CampaignOrdersInCurrency
+type CampaignOrdersInCurrency struct {
+	Currency CurrencyCode `json:"currency"`
+	Orders   int32        `json:"orders"`
+}
+
+// GetCurrency returns the value of Currency.
+func (s *CampaignOrdersInCurrency) GetCurrency() CurrencyCode {
+	return s.Currency
+}
+
+// GetOrders returns the value of Orders.
+func (s *CampaignOrdersInCurrency) GetOrders() int32 {
+	return s.Orders
+}
+
+// SetCurrency sets the value of Currency.
+func (s *CampaignOrdersInCurrency) SetCurrency(val CurrencyCode) {
+	s.Currency = val
+}
+
+// SetOrders sets the value of Orders.
+func (s *CampaignOrdersInCurrency) SetOrders(val int32) {
+	s.Orders = val
+}
+
+// The days more than one origin holds spend of a campaign for, which is added up.
+// Ref: #/components/schemas/CampaignOverlap
+type CampaignOverlap struct {
+	Origins []AdSpendOrigin `json:"origins"`
+	// Runs of days without a gap.
+	Days []AnalyticsDays `json:"days"`
+}
+
+// GetOrigins returns the value of Origins.
+func (s *CampaignOverlap) GetOrigins() []AdSpendOrigin {
+	return s.Origins
+}
+
+// GetDays returns the value of Days.
+func (s *CampaignOverlap) GetDays() []AnalyticsDays {
+	return s.Days
+}
+
+// SetOrigins sets the value of Origins.
+func (s *CampaignOverlap) SetOrigins(val []AdSpendOrigin) {
+	s.Origins = val
+}
+
+// SetDays sets the value of Days.
+func (s *CampaignOverlap) SetDays(val []AnalyticsDays) {
+	s.Days = val
+}
+
+// What each campaign cost and brought. The two rows of no campaign come first, when anything came to
+// them, then the campaigns, the most spent first.
+// Ref: #/components/schemas/CampaignReport
+type CampaignReport struct {
+	// The items of the page, in the order of the list.
+	Items []CampaignRow `json:"items"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
+	// The period asked for.
+	Period AnalyticsDays `json:"period"`
+	// How many days before an Order its source may be.
+	AdWindowDays int32 `json:"adWindowDays"`
+	// The currency of every `revenue`; null until the first Order or an owner or admin sets it.
+	ReportingCurrency NilCurrencyCode `json:"reportingCurrency"`
+	// The rows of every page together, each Order once.
+	Total CampaignFigures `json:"total"`
+	// How many campaigns have an `overlap`.
+	OverlappingCampaigns int32 `json:"overlappingCampaigns"`
+	// Orders placed in the period in another currency, in no figure.
+	OtherCurrencyOrders []CampaignOrdersInCurrency `json:"otherCurrencyOrders"`
+	// False when the visits of the period, or its leads, name more than 10,000 campaigns: only the most
+	// visited of them have a row then, and no campaign is told to have no visits.
+	AllVisitsRead bool `json:"allVisitsRead"`
+}
+
+// GetItems returns the value of Items.
+func (s *CampaignReport) GetItems() []CampaignRow {
+	return s.Items
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *CampaignReport) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *CampaignReport) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// GetPeriod returns the value of Period.
+func (s *CampaignReport) GetPeriod() AnalyticsDays {
+	return s.Period
+}
+
+// GetAdWindowDays returns the value of AdWindowDays.
+func (s *CampaignReport) GetAdWindowDays() int32 {
+	return s.AdWindowDays
+}
+
+// GetReportingCurrency returns the value of ReportingCurrency.
+func (s *CampaignReport) GetReportingCurrency() NilCurrencyCode {
+	return s.ReportingCurrency
+}
+
+// GetTotal returns the value of Total.
+func (s *CampaignReport) GetTotal() CampaignFigures {
+	return s.Total
+}
+
+// GetOverlappingCampaigns returns the value of OverlappingCampaigns.
+func (s *CampaignReport) GetOverlappingCampaigns() int32 {
+	return s.OverlappingCampaigns
+}
+
+// GetOtherCurrencyOrders returns the value of OtherCurrencyOrders.
+func (s *CampaignReport) GetOtherCurrencyOrders() []CampaignOrdersInCurrency {
+	return s.OtherCurrencyOrders
+}
+
+// GetAllVisitsRead returns the value of AllVisitsRead.
+func (s *CampaignReport) GetAllVisitsRead() bool {
+	return s.AllVisitsRead
+}
+
+// SetItems sets the value of Items.
+func (s *CampaignReport) SetItems(val []CampaignRow) {
+	s.Items = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *CampaignReport) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *CampaignReport) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// SetPeriod sets the value of Period.
+func (s *CampaignReport) SetPeriod(val AnalyticsDays) {
+	s.Period = val
+}
+
+// SetAdWindowDays sets the value of AdWindowDays.
+func (s *CampaignReport) SetAdWindowDays(val int32) {
+	s.AdWindowDays = val
+}
+
+// SetReportingCurrency sets the value of ReportingCurrency.
+func (s *CampaignReport) SetReportingCurrency(val NilCurrencyCode) {
+	s.ReportingCurrency = val
+}
+
+// SetTotal sets the value of Total.
+func (s *CampaignReport) SetTotal(val CampaignFigures) {
+	s.Total = val
+}
+
+// SetOverlappingCampaigns sets the value of OverlappingCampaigns.
+func (s *CampaignReport) SetOverlappingCampaigns(val int32) {
+	s.OverlappingCampaigns = val
+}
+
+// SetOtherCurrencyOrders sets the value of OtherCurrencyOrders.
+func (s *CampaignReport) SetOtherCurrencyOrders(val []CampaignOrdersInCurrency) {
+	s.OtherCurrencyOrders = val
+}
+
+// SetAllVisitsRead sets the value of AllVisitsRead.
+func (s *CampaignReport) SetAllVisitsRead(val bool) {
+	s.AllVisitsRead = val
+}
+
+// A row of the report of campaigns.
+// Ref: #/components/schemas/CampaignRow
+type CampaignRow struct {
+	Kind CampaignRowKind `json:"kind"`
+	// The campaign's id at its platform; null when only its name is known, or the row is of no campaign.
+	CampaignID NilString `json:"campaignId"`
+	// The campaign's name; null when only its id is known, or the row is of no campaign.
+	CampaignName NilString `json:"campaignName"`
+	// What was spent, by currency. Empty when unknown, which is not zero.
+	Spend []CampaignAmount `json:"spend"`
+	// How often the ads were shown, as far as known; null when unknown.
+	Impressions NilInt64 `json:"impressions"`
+	// How often the ads were clicked, as far as known; null when unknown.
+	Clicks NilInt64 `json:"clicks"`
+	// Contacts whose first source came in the period.
+	NewContacts int32 `json:"newContacts"`
+	// Contacts whose first Order ever was placed in the period.
+	NewBuyers int32 `json:"newBuyers"`
+	// Orders placed in the period, in the Reporting currency.
+	Orders int32 `json:"orders"`
+	// What those Orders came to, less their refunds and cancellations to date, in the Reporting currency.
+	Revenue MoneyAmount `json:"revenue"`
+	// Spend ÷ new buyers, in the Reporting currency; null with no new buyer, or unless all the spend is
+	// in it.
+	CostOfNewBuyer NilMoneyAmount `json:"costOfNewBuyer"`
+	// Revenue ÷ spend; null unless all the spend is in the Reporting currency and above zero.
+	ReturnOnAdSpend NilFloat64 `json:"returnOnAdSpend"`
+	// The spend may be counted twice on these days; null with none.
+	Overlap NilCampaignOverlap `json:"overlap"`
+	// Several campaigns have this name, and visits gave it without `utm_id`. What came by it is in the row
+	// of the name; with an Order there, `costOfNewBuyer` and `returnOnAdSpend` of all of them are null.
+	// Add `utm_id` to the links.
+	NameShared bool `json:"nameShared"`
+}
+
+// GetKind returns the value of Kind.
+func (s *CampaignRow) GetKind() CampaignRowKind {
+	return s.Kind
+}
+
+// GetCampaignID returns the value of CampaignID.
+func (s *CampaignRow) GetCampaignID() NilString {
+	return s.CampaignID
+}
+
+// GetCampaignName returns the value of CampaignName.
+func (s *CampaignRow) GetCampaignName() NilString {
+	return s.CampaignName
+}
+
+// GetSpend returns the value of Spend.
+func (s *CampaignRow) GetSpend() []CampaignAmount {
+	return s.Spend
+}
+
+// GetImpressions returns the value of Impressions.
+func (s *CampaignRow) GetImpressions() NilInt64 {
+	return s.Impressions
+}
+
+// GetClicks returns the value of Clicks.
+func (s *CampaignRow) GetClicks() NilInt64 {
+	return s.Clicks
+}
+
+// GetNewContacts returns the value of NewContacts.
+func (s *CampaignRow) GetNewContacts() int32 {
+	return s.NewContacts
+}
+
+// GetNewBuyers returns the value of NewBuyers.
+func (s *CampaignRow) GetNewBuyers() int32 {
+	return s.NewBuyers
+}
+
+// GetOrders returns the value of Orders.
+func (s *CampaignRow) GetOrders() int32 {
+	return s.Orders
+}
+
+// GetRevenue returns the value of Revenue.
+func (s *CampaignRow) GetRevenue() MoneyAmount {
+	return s.Revenue
+}
+
+// GetCostOfNewBuyer returns the value of CostOfNewBuyer.
+func (s *CampaignRow) GetCostOfNewBuyer() NilMoneyAmount {
+	return s.CostOfNewBuyer
+}
+
+// GetReturnOnAdSpend returns the value of ReturnOnAdSpend.
+func (s *CampaignRow) GetReturnOnAdSpend() NilFloat64 {
+	return s.ReturnOnAdSpend
+}
+
+// GetOverlap returns the value of Overlap.
+func (s *CampaignRow) GetOverlap() NilCampaignOverlap {
+	return s.Overlap
+}
+
+// GetNameShared returns the value of NameShared.
+func (s *CampaignRow) GetNameShared() bool {
+	return s.NameShared
+}
+
+// SetKind sets the value of Kind.
+func (s *CampaignRow) SetKind(val CampaignRowKind) {
+	s.Kind = val
+}
+
+// SetCampaignID sets the value of CampaignID.
+func (s *CampaignRow) SetCampaignID(val NilString) {
+	s.CampaignID = val
+}
+
+// SetCampaignName sets the value of CampaignName.
+func (s *CampaignRow) SetCampaignName(val NilString) {
+	s.CampaignName = val
+}
+
+// SetSpend sets the value of Spend.
+func (s *CampaignRow) SetSpend(val []CampaignAmount) {
+	s.Spend = val
+}
+
+// SetImpressions sets the value of Impressions.
+func (s *CampaignRow) SetImpressions(val NilInt64) {
+	s.Impressions = val
+}
+
+// SetClicks sets the value of Clicks.
+func (s *CampaignRow) SetClicks(val NilInt64) {
+	s.Clicks = val
+}
+
+// SetNewContacts sets the value of NewContacts.
+func (s *CampaignRow) SetNewContacts(val int32) {
+	s.NewContacts = val
+}
+
+// SetNewBuyers sets the value of NewBuyers.
+func (s *CampaignRow) SetNewBuyers(val int32) {
+	s.NewBuyers = val
+}
+
+// SetOrders sets the value of Orders.
+func (s *CampaignRow) SetOrders(val int32) {
+	s.Orders = val
+}
+
+// SetRevenue sets the value of Revenue.
+func (s *CampaignRow) SetRevenue(val MoneyAmount) {
+	s.Revenue = val
+}
+
+// SetCostOfNewBuyer sets the value of CostOfNewBuyer.
+func (s *CampaignRow) SetCostOfNewBuyer(val NilMoneyAmount) {
+	s.CostOfNewBuyer = val
+}
+
+// SetReturnOnAdSpend sets the value of ReturnOnAdSpend.
+func (s *CampaignRow) SetReturnOnAdSpend(val NilFloat64) {
+	s.ReturnOnAdSpend = val
+}
+
+// SetOverlap sets the value of Overlap.
+func (s *CampaignRow) SetOverlap(val NilCampaignOverlap) {
+	s.Overlap = val
+}
+
+// SetNameShared sets the value of NameShared.
+func (s *CampaignRow) SetNameShared(val bool) {
+	s.NameShared = val
+}
+
+// What a row of the report of campaigns is of.
+// Ref: #/components/schemas/CampaignRowKind
+type CampaignRowKind string
+
+const (
+	CampaignRowKindCampaign              CampaignRowKind = "campaign"
+	CampaignRowKindSpendWithoutVisits    CampaignRowKind = "spend_without_visits"
+	CampaignRowKindVisitsWithoutCampaign CampaignRowKind = "visits_without_campaign"
+	CampaignRowKindOrdersWithoutSource   CampaignRowKind = "orders_without_source"
+)
+
+// AllValues returns all CampaignRowKind values.
+func (CampaignRowKind) AllValues() []CampaignRowKind {
+	return []CampaignRowKind{
+		CampaignRowKindCampaign,
+		CampaignRowKindSpendWithoutVisits,
+		CampaignRowKindVisitsWithoutCampaign,
+		CampaignRowKindOrdersWithoutSource,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s CampaignRowKind) MarshalText() ([]byte, error) {
+	switch s {
+	case CampaignRowKindCampaign:
+		return []byte(s), nil
+	case CampaignRowKindSpendWithoutVisits:
+		return []byte(s), nil
+	case CampaignRowKindVisitsWithoutCampaign:
+		return []byte(s), nil
+	case CampaignRowKindOrdersWithoutSource:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *CampaignRowKind) UnmarshalText(data []byte) error {
+	switch CampaignRowKind(data) {
+	case CampaignRowKindCampaign:
+		*s = CampaignRowKindCampaign
+		return nil
+	case CampaignRowKindSpendWithoutVisits:
+		*s = CampaignRowKindSpendWithoutVisits
+		return nil
+	case CampaignRowKindVisitsWithoutCampaign:
+		*s = CampaignRowKindVisitsWithoutCampaign
+		return nil
+	case CampaignRowKindOrdersWithoutSource:
+		*s = CampaignRowKindOrdersWithoutSource
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // One header line of a Captured message.
 // Ref: #/components/schemas/CapturedMessageHeader
 type CapturedMessageHeader struct {
@@ -44019,6 +44549,72 @@ func (o NilBroadcastSchedule) Ptr() *BroadcastSchedule {
 	return &v
 }
 
+// NewNilCampaignOverlap returns new NilCampaignOverlap with value set to v.
+func NewNilCampaignOverlap(v CampaignOverlap) NilCampaignOverlap {
+	return NilCampaignOverlap{
+		Value: v,
+	}
+}
+
+// NilCampaignOverlap is nullable CampaignOverlap.
+type NilCampaignOverlap struct {
+	Value CampaignOverlap
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilCampaignOverlap) SetTo(v CampaignOverlap) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilCampaignOverlap) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilCampaignOverlap) SetToNull() {
+	o.Null = true
+	var v CampaignOverlap
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilCampaignOverlap) Get() (v CampaignOverlap, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilCampaignOverlap) Or(d CampaignOverlap) CampaignOverlap {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilCampaignOverlapFromPtr returns new NilCampaignOverlap with value set to *v.
+//
+// A nil v is null.
+func NewNilCampaignOverlapFromPtr(v *CampaignOverlap) NilCampaignOverlap {
+	if v == nil {
+		return NilCampaignOverlap{
+			Null: true,
+		}
+	}
+	return NewNilCampaignOverlap(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilCampaignOverlap) Ptr() *CampaignOverlap {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilChannelStateChannel returns new NilChannelStateChannel with value set to v.
 func NewNilChannelStateChannel(v ChannelStateChannel) NilChannelStateChannel {
 	return NilChannelStateChannel{
@@ -46124,6 +46720,72 @@ func NewNilMailboxProviderFromPtr(v *MailboxProvider) NilMailboxProvider {
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilMailboxProvider) Ptr() *MailboxProvider {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilMoneyAmount returns new NilMoneyAmount with value set to v.
+func NewNilMoneyAmount(v MoneyAmount) NilMoneyAmount {
+	return NilMoneyAmount{
+		Value: v,
+	}
+}
+
+// NilMoneyAmount is nullable MoneyAmount.
+type NilMoneyAmount struct {
+	Value MoneyAmount
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilMoneyAmount) SetTo(v MoneyAmount) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilMoneyAmount) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilMoneyAmount) SetToNull() {
+	o.Null = true
+	var v MoneyAmount
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilMoneyAmount) Get() (v MoneyAmount, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilMoneyAmount) Or(d MoneyAmount) MoneyAmount {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilMoneyAmountFromPtr returns new NilMoneyAmount with value set to *v.
+//
+// A nil v is null.
+func NewNilMoneyAmountFromPtr(v *MoneyAmount) NilMoneyAmount {
+	if v == nil {
+		return NilMoneyAmount{
+			Null: true,
+		}
+	}
+	return NewNilMoneyAmount(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilMoneyAmount) Ptr() *MoneyAmount {
 	v, ok := o.Get()
 	if !ok {
 		return nil

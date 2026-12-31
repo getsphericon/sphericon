@@ -32,10 +32,11 @@ export function ReportBoundary({ errorTitle, children }: ReportBoundaryProps) {
         onChange={(next) =>
           // The report being viewed stays. Resolved against the section itself, the target would
           // be its index, which redirects to the first report.
-          // The period keeps the scroll too: it is the same report, not a new page.
+          // The period keeps the scroll too: it is the same report, not a new page. A report read by
+          // pages starts again from the first.
           void navigate({
             to: '.',
-            search: (prev) => ({ ...prev, ...periodSearch(next) }),
+            search: (prev) => ({ ...prev, ...periodSearch(next), page: undefined }),
             resetScroll: false,
           })
         }

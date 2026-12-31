@@ -19,6 +19,7 @@ const (
 	ActorKind                          = "actorKind"
 	AdAudienceID                       = "adAudienceId"
 	AdSpendID                          = "adSpendId"
+	AdWindowDays                       = "adWindowDays"
 	Adapter                            = "adapter"
 	Address                            = "address"
 	AgentConnectionID                  = "agentConnectionId"

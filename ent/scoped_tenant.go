@@ -2525,6 +2525,40 @@ func (x *WorkspaceScopedUpdateOne) AddAttributionWindowDays(v int) *WorkspaceSco
 
 const RoleOf_WorkspaceScopedUpdateOne_AddAttributionWindowDays = RoleStep
 
+// SetAdWindowDays sets the "ad_window_days" field.
+func (x *WorkspaceScopedUpdateOne) SetAdWindowDays(v int) *WorkspaceScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.SetAdWindowDays(v) })
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_SetAdWindowDays = RoleStep
+
+// SetNillableAdWindowDays sets the "ad_window_days" field if the given value is not nil.
+func (x *WorkspaceScopedUpdateOne) SetNillableAdWindowDays(v *int) *WorkspaceScopedUpdateOne {
+	if v != nil {
+		x.SetAdWindowDays(*v)
+	}
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_SetNillableAdWindowDays = RoleStep
+
+// AddAdWindowDays adds value to the "ad_window_days" field.
+func (x *WorkspaceScopedUpdateOne) AddAdWindowDays(v int) *WorkspaceScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.AddAdWindowDays(v) })
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_AddAdWindowDays = RoleStep
+
+// ClearAdWindowDays clears the value of the "ad_window_days" field.
+func (x *WorkspaceScopedUpdateOne) ClearAdWindowDays() *WorkspaceScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.ClearAdWindowDays() })
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_ClearAdWindowDays = RoleStep
+
 // SetSendCap sets the "send_cap" field.
 func (x *WorkspaceScopedUpdateOne) SetSendCap(v int) *WorkspaceScopedUpdateOne {
 	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.SetSendCap(v) })

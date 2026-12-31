@@ -30,7 +30,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/visitsource"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/visitstart"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
@@ -398,16 +397,12 @@ func (h history) walk(ctx context.Context, d direction, take func(moment) bool) 
 		if err != nil {
 			return err
 		}
-		clicks, err := h.clicksBefore(ctx, page)
+		near, err := readNear(ctx, h.scope, page)
 		if err != nil {
 			return err
 		}
 		for _, ev := range page {
-			at, ok, err := h.momentOf(ctx, ev, clicks)
-			if err != nil {
-				return err
-			}
-			if ok && !take(at) {
+			if at, ok := near.momentOf(ev, h.excluded); ok && !take(at) {
 				return nil
 			}
 		}
@@ -434,7 +429,7 @@ func (h history) page(ctx context.Context, d direction, last *ent.Event) ([]*ent
 	default:
 		q.Where(event.Or(event.OccurredAtGT(last.OccurredAt), event.And(event.OccurredAt(last.OccurredAt), event.IDGT(last.ID))))
 	}
-	rows, err := q.Select(event.FieldID, event.FieldAction, event.FieldOccurredAt, event.FieldProperties).All(ctx)
+	rows, err := q.Select(visitFields...).All(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("read the visits: %w", err)
 	}
@@ -444,51 +439,4 @@ func (h history) page(ctx context.Context, d direction, last *ent.Event) ([]*ent
 // before is an Event earlier in the history than ev.
 func before(ev *ent.Event) predicate.Event {
 	return event.Or(event.OccurredAtLT(ev.OccurredAt), event.And(event.OccurredAt(ev.OccurredAt), event.IDLT(ev.ID)))
-}
-
-// clicksBefore are the clicks of a person (events.HumanOnly) on messages of the Contact that one of the visits of page may be of.
-func (h history) clicksBefore(ctx context.Context, page []*ent.Event) ([]visitsource.Click, error) {
-	if len(page) == 0 {
-		return nil, nil
-	}
-	from, to := page[0].OccurredAt, page[len(page)-1].OccurredAt
-	if to.Before(from) {
-		from, to = to, from
-	}
-	rows, err := h.scope.Event().Query().Where(
-		event.ContactID(h.contactID), event.Action(systemevent.MessageClicked), events.HumanOnly(),
-		event.OccurredAtGTE(from.Add(-visitsource.ClickWindow)), event.OccurredAtLTE(to),
-		event.Or(event.BroadcastIDNotNil(), event.AutomationIDNotNil()),
-	).Select(event.FieldID, event.FieldOccurredAt, event.FieldURL, event.FieldBroadcastID, event.FieldAutomationID).All(ctx)
-	if err != nil {
-		return nil, fmt.Errorf("read the clicks before the visits: %w", err)
-	}
-	return lo.Map(rows, func(r *ent.Event, _ int) visitsource.Click {
-		return visitsource.Click{ID: r.ID, At: r.OccurredAt, URL: lo.FromPtr(r.URL), BroadcastID: lo.FromPtr(r.BroadcastID), AutomationID: lo.FromPtr(r.AutomationID)}
-	}), nil
-}
-
-// momentOf is the Source ev says; false when it says none.
-func (h history) momentOf(ctx context.Context, ev *ent.Event, clicks []visitsource.Click) (moment, bool, error) {
-	if ev.Action == visitsource.ActionLead {
-		source, ok := visitsource.OfLead(ev.Properties)
-		return moment{Source: source, at: ev.OccurredAt}, ok, nil
-	}
-	entry := visitstart.Kept(ev.Properties)
-	click := visitsource.MessageBefore(entry, ev.OccurredAt, clicks)
-	if click != nil {
-		// A click opens one page: the visit after that one came another way.
-		used, err := h.scope.Event().Query().Where(
-			event.ContactID(h.contactID), event.Action(systemevent.VisitStarted),
-			event.OccurredAtGTE(click.At), before(ev),
-		).Exist(ctx)
-		if err != nil {
-			return moment{}, false, fmt.Errorf("look for a visit between a click and a visit: %w", err)
-		}
-		if used {
-			click = nil
-		}
-	}
-	source, ok := visitsource.OfVisit(entry, click, h.excluded)
-	return moment{Source: source, at: ev.OccurredAt}, ok, nil
 }

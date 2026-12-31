@@ -21,6 +21,7 @@ var ExternalOperationScopes = map[externalapi.OperationName][]apitokens.Scope{
 	externalapi.AdSpendReadingsSettleOverlapOperation:       {apitokens.ScopeIntegrationsWrite, apitokens.ScopeAdSpendWrite},
 	externalapi.AdSpendReadingsTurnOffOperation:             {apitokens.ScopeIntegrationsWrite, apitokens.ScopeAdSpendWrite},
 	externalapi.AdSpendReadingsTurnOnOperation:              {apitokens.ScopeIntegrationsWrite, apitokens.ScopeAdSpendWrite},
+	externalapi.AnalyticsCampaignsListOperation:             {apitokens.ScopeAnalyticsRead, apitokens.ScopeAdSpendRead},
 	externalapi.AnalyticsOverviewGetOperation:               {apitokens.ScopeAnalyticsRead},
 	externalapi.AttentionGetOperation:                       {apitokens.ScopeAttentionRead},
 	externalapi.AuditEntriesListOperation:                   {apitokens.ScopeAuditRead},

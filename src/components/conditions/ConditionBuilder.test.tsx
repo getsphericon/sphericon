@@ -580,6 +580,7 @@ function serveReportingCurrency(reportingCurrency: 'EUR' | null) {
     getSiteWorkspacesGetRevenueSettingsMockHandler({
       reportingCurrency,
       attributionWindowDays: 5,
+      adWindowDays: 30,
       revision: 1,
       authoritativeOrderFeeds: [],
     }),

@@ -1346,6 +1346,7 @@ func (e *Workspace) auditFields() map[string]any {
 		"authoritative_order_feeds":   e.AuthoritativeOrderFeeds,
 		"reporting_currency":          derefAudit(e.ReportingCurrency),
 		"attribution_window_days":     e.AttributionWindowDays,
+		"ad_window_days":              derefAudit(e.AdWindowDays),
 		"send_cap":                    derefAudit(e.SendCap),
 		"domain_join_enabled":         e.DomainJoinEnabled,
 		"domain_join_opener_id":       derefAudit(e.DomainJoinOpenerID),

@@ -232,6 +232,11 @@ var (
 				Columns: []*schema.Column{AdSpendColumns[16], AdSpendColumns[8], AdSpendColumns[0]},
 			},
 			{
+				Name:    "ad_spend_campaign_names",
+				Unique:  false,
+				Columns: []*schema.Column{AdSpendColumns[16], AdSpendColumns[6], AdSpendColumns[7], AdSpendColumns[8]},
+			},
+			{
 				Name:    "adspend_workspace_id_ad_spend_entry_id",
 				Unique:  false,
 				Columns: []*schema.Column{AdSpendColumns[16], AdSpendColumns[14]},
@@ -2567,6 +2572,14 @@ var (
 				Name:    "contact_sources_contact_position",
 				Unique:  true,
 				Columns: []*schema.Column{ContactSourcesColumns[16], ContactSourcesColumns[13], ContactSourcesColumns[3]},
+			},
+			{
+				Name:    "contact_sources_first_occurred_at",
+				Unique:  false,
+				Columns: []*schema.Column{ContactSourcesColumns[16], ContactSourcesColumns[5]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "position = 'first'",
+				},
 			},
 			{
 				Name:    "contactsource_workspace_id_broadcast_id",
@@ -7978,6 +7991,7 @@ var (
 		{Name: "authoritative_order_feeds", Type: field.TypeJSON, Nullable: true},
 		{Name: "reporting_currency", Type: field.TypeString, Nullable: true},
 		{Name: "attribution_window_days", Type: field.TypeInt},
+		{Name: "ad_window_days", Type: field.TypeInt, Nullable: true},
 		{Name: "send_cap", Type: field.TypeInt, Nullable: true},
 		{Name: "domain_join_enabled", Type: field.TypeBool, Default: false},
 		{Name: "domain_join_notify", Type: field.TypeBool, Default: false},
@@ -8006,19 +8020,19 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "workspaces_organizations_workspaces",
-				Columns:    []*schema.Column{WorkspacesColumns[46]},
+				Columns:    []*schema.Column{WorkspacesColumns[47]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "workspaces_memberships_domain_join_opener",
-				Columns:    []*schema.Column{WorkspacesColumns[47]},
+				Columns:    []*schema.Column{WorkspacesColumns[48]},
 				RefColumns: []*schema.Column{MembershipsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "workspaces_users_consent_stater",
-				Columns:    []*schema.Column{WorkspacesColumns[48]},
+				Columns:    []*schema.Column{WorkspacesColumns[49]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -8027,17 +8041,17 @@ var (
 			{
 				Name:    "workspace_consent_stated_by",
 				Unique:  false,
-				Columns: []*schema.Column{WorkspacesColumns[48]},
+				Columns: []*schema.Column{WorkspacesColumns[49]},
 			},
 			{
 				Name:    "workspace_domain_join_opener_id",
 				Unique:  false,
-				Columns: []*schema.Column{WorkspacesColumns[47]},
+				Columns: []*schema.Column{WorkspacesColumns[48]},
 			},
 			{
 				Name:    "workspace_organization_id",
 				Unique:  false,
-				Columns: []*schema.Column{WorkspacesColumns[46]},
+				Columns: []*schema.Column{WorkspacesColumns[47]},
 			},
 		},
 	}

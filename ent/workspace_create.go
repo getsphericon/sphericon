@@ -526,6 +526,20 @@ func (_c *WorkspaceCreate) SetAttributionWindowDays(v int) *WorkspaceCreate {
 	return _c
 }
 
+// SetAdWindowDays sets the "ad_window_days" field.
+func (_c *WorkspaceCreate) SetAdWindowDays(v int) *WorkspaceCreate {
+	_c.mutation.SetAdWindowDays(v)
+	return _c
+}
+
+// SetNillableAdWindowDays sets the "ad_window_days" field if the given value is not nil.
+func (_c *WorkspaceCreate) SetNillableAdWindowDays(v *int) *WorkspaceCreate {
+	if v != nil {
+		_c.SetAdWindowDays(*v)
+	}
+	return _c
+}
+
 // SetSendCap sets the "send_cap" field.
 func (_c *WorkspaceCreate) SetSendCap(v int) *WorkspaceCreate {
 	_c.mutation.SetSendCap(v)
@@ -2813,6 +2827,11 @@ func (_c *WorkspaceCreate) check() error {
 			return &ValidationError{Name: "attribution_window_days", err: fmt.Errorf(`ent: validator failed for field "Workspace.attribution_window_days": %w`, err)}
 		}
 	}
+	if v, ok := _c.mutation.AdWindowDays(); ok {
+		if err := workspace.AdWindowDaysValidator(v); err != nil {
+			return &ValidationError{Name: "ad_window_days", err: fmt.Errorf(`ent: validator failed for field "Workspace.ad_window_days": %w`, err)}
+		}
+	}
 	if v, ok := _c.mutation.SendCap(); ok {
 		if err := workspace.SendCapValidator(v); err != nil {
 			return &ValidationError{Name: "send_cap", err: fmt.Errorf(`ent: validator failed for field "Workspace.send_cap": %w`, err)}
@@ -2991,6 +3010,10 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.AttributionWindowDays(); ok {
 		_spec.SetField(workspace.FieldAttributionWindowDays, field.TypeInt, value)
 		_node.AttributionWindowDays = value
+	}
+	if value, ok := _c.mutation.AdWindowDays(); ok {
+		_spec.SetField(workspace.FieldAdWindowDays, field.TypeInt, value)
+		_node.AdWindowDays = &value
 	}
 	if value, ok := _c.mutation.SendCap(); ok {
 		_spec.SetField(workspace.FieldSendCap, field.TypeInt, value)

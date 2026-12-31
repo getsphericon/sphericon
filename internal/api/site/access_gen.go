@@ -38,6 +38,7 @@ var operationAccess = map[siteapi.OperationName]access{
 	siteapi.SiteAgentConnectionsDeleteOperation:                           {workspace: true},
 	siteapi.SiteAgentConnectionsListOperation:                             {workspace: true},
 	siteapi.SiteAnalyticsAdLinksOperation:                                 {workspace: true},
+	siteapi.SiteAnalyticsCampaignsOperation:                               {workspace: true},
 	siteapi.SiteAnalyticsClicksByLinkOperation:                            {workspace: true},
 	siteapi.SiteAnalyticsDeliverabilityOperation:                          {workspace: true},
 	siteapi.SiteAnalyticsEmailReportOperation:                             {workspace: true},

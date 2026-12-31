@@ -2632,6 +2632,87 @@ func (c *ConverterImpl) CallbackSetupToResource(source messaging.CallbackSetup) 
 	}
 	return siteapiCallbackSetup
 }
+func (c *ConverterImpl) CampaignAmountToResource(source money.Amount) site.SiteCampaignAmount {
+	var siteapiSiteCampaignAmount site.SiteCampaignAmount
+	siteapiSiteCampaignAmount.Currency = adSpendTotalCurrency(source)
+	siteapiSiteCampaignAmount.Amount = moneyAmount(source)
+	return siteapiSiteCampaignAmount
+}
+func (c *ConverterImpl) CampaignOverlapToResource(source analyticsreport.CampaignOverlap) site.SiteCampaignOverlap {
+	var siteapiSiteCampaignOverlap site.SiteCampaignOverlap
+	siteapiSiteCampaignOverlap.Origins = make([]site.AdSpendOrigin, len(source.Origins))
+	for i := 0; i < len(source.Origins); i++ {
+		siteapiSiteCampaignOverlap.Origins[i] = c.AdSpendOriginToResource(source.Origins[i])
+	}
+	siteapiSiteCampaignOverlap.Days = make([]site.SiteReportPeriod, len(source.Days))
+	for j := 0; j < len(source.Days); j++ {
+		siteapiSiteCampaignOverlap.Days[j] = c.analyticsreportDaysToSiteapiSiteReportPeriod(source.Days[j])
+	}
+	return siteapiSiteCampaignOverlap
+}
+func (c *ConverterImpl) CampaignReportToResource(source *analyticsreport.Campaigns) *site.SiteCampaignReport {
+	var pSiteapiSiteCampaignReport *site.SiteCampaignReport
+	if source != nil {
+		var siteapiSiteCampaignReport site.SiteCampaignReport
+		siteapiSiteCampaignReport.Items = make([]site.SiteCampaignRow, len((*source).Rows.Items))
+		for i := 0; i < len((*source).Rows.Items); i++ {
+			siteapiSiteCampaignReport.Items[i] = c.CampaignRowToResource((*source).Rows.Items[i])
+		}
+		siteapiSiteCampaignReport.Page = count((*source).Rows.Page)
+		siteapiSiteCampaignReport.PageSize = count((*source).Rows.PageSize)
+		siteapiSiteCampaignReport.TotalItems = count((*source).Rows.TotalItems)
+		siteapiSiteCampaignReport.TotalPages = count((*source).Rows.TotalPages)
+		siteapiSiteCampaignReport.Period = c.analyticsreportDaysToSiteapiSiteReportPeriod((*source).Period)
+		siteapiSiteCampaignReport.AdWindowDays = adWindowDays((*source).AdWindowDays)
+		siteapiSiteCampaignReport.ReportingCurrency = nilCurrencyCode((*source).ReportingCurrency)
+		siteapiSiteCampaignReport.Total = c.analyticsreportCampaignFiguresToSiteapiSiteCampaignFigures((*source).Total)
+		siteapiSiteCampaignReport.OverlappingCampaigns = count((*source).OverlappingCampaigns)
+		siteapiSiteCampaignReport.OtherCurrencyOrders = make([]site.SiteOrdersInCurrency, len((*source).OtherCurrencyOrders))
+		for j := 0; j < len((*source).OtherCurrencyOrders); j++ {
+			siteapiSiteCampaignReport.OtherCurrencyOrders[j] = c.ordersCurrencyOrdersToSiteapiSiteOrdersInCurrency((*source).OtherCurrencyOrders[j])
+		}
+		siteapiSiteCampaignReport.AllVisitsRead = (*source).AllVisitsRead
+		pSiteapiSiteCampaignReport = &siteapiSiteCampaignReport
+	}
+	return pSiteapiSiteCampaignReport
+}
+func (c *ConverterImpl) CampaignRowKindToResource(source analyticsreport.CampaignRowKind) site.SiteCampaignRowKind {
+	var siteapiSiteCampaignRowKind site.SiteCampaignRowKind
+	switch source {
+	case analyticsreport.RowCampaign:
+		siteapiSiteCampaignRowKind = site.SiteCampaignRowKindCampaign
+	case analyticsreport.RowOrdersWithoutSource:
+		siteapiSiteCampaignRowKind = site.SiteCampaignRowKindOrdersWithoutSource
+	case analyticsreport.RowSpendWithoutVisits:
+		siteapiSiteCampaignRowKind = site.SiteCampaignRowKindSpendWithoutVisits
+	case analyticsreport.RowVisitsWithoutCampaign:
+		siteapiSiteCampaignRowKind = site.SiteCampaignRowKindVisitsWithoutCampaign
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiSiteCampaignRowKind
+}
+func (c *ConverterImpl) CampaignRowToResource(source analyticsreport.CampaignRow) site.SiteCampaignRow {
+	var siteapiSiteCampaignRow site.SiteCampaignRow
+	siteapiSiteCampaignRow.Kind = c.CampaignRowKindToResource(source.Kind)
+	siteapiSiteCampaignRow.CampaignID = site.NewNilStringFromPtr(source.CampaignID)
+	siteapiSiteCampaignRow.CampaignName = site.NewNilStringFromPtr(source.CampaignName)
+	siteapiSiteCampaignRow.Spend = make([]site.SiteCampaignAmount, len(source.CampaignFigures.Spend))
+	for i := 0; i < len(source.CampaignFigures.Spend); i++ {
+		siteapiSiteCampaignRow.Spend[i] = c.CampaignAmountToResource(source.CampaignFigures.Spend[i])
+	}
+	siteapiSiteCampaignRow.Impressions = site.NewNilInt64FromPtr(source.CampaignFigures.Impressions)
+	siteapiSiteCampaignRow.Clicks = site.NewNilInt64FromPtr(source.CampaignFigures.Clicks)
+	siteapiSiteCampaignRow.NewContacts = count(source.CampaignFigures.NewContacts)
+	siteapiSiteCampaignRow.NewBuyers = count(source.CampaignFigures.NewBuyers)
+	siteapiSiteCampaignRow.Orders = count(source.CampaignFigures.Orders)
+	siteapiSiteCampaignRow.Revenue = moneyAmount(source.CampaignFigures.Revenue)
+	siteapiSiteCampaignRow.CostOfNewBuyer = nilMoneyAmount(source.CostOfNewBuyer)
+	siteapiSiteCampaignRow.ReturnOnAdSpend = site.NewNilFloat64FromPtr(source.ReturnOnAdSpend)
+	siteapiSiteCampaignRow.Overlap = nilCampaignOverlap(c, source.Overlap)
+	siteapiSiteCampaignRow.NameShared = source.NameShared
+	return siteapiSiteCampaignRow
+}
 func (c *ConverterImpl) CapturedMessageSurfaceToResource(source capturedsurface.Surface) site.CapturedMessageSurface {
 	var siteapiCapturedMessageSurface site.CapturedMessageSurface
 	switch source {
@@ -8276,6 +8357,7 @@ func (c *ConverterImpl) RevenueSettingsToResource(source *ent.Workspace) site.Si
 	if source != nil {
 		siteapiSiteRevenueSettingsResource.ReportingCurrency = nilCurrencyCode((*source).ReportingCurrency)
 		siteapiSiteRevenueSettingsResource.AttributionWindowDays = attributionWindowDays((*source).AttributionWindowDays)
+		siteapiSiteRevenueSettingsResource.AdWindowDays = adWindowDaysOf(source)
 		siteapiSiteRevenueSettingsResource.AuthoritativeOrderFeeds = make([]site.SiteOrderFeedRule, len((*source).AuthoritativeOrderFeeds))
 		for i := 0; i < len((*source).AuthoritativeOrderFeeds); i++ {
 			siteapiSiteRevenueSettingsResource.AuthoritativeOrderFeeds[i] = c.orderoriginRuleToSiteapiSiteOrderFeedRule((*source).AuthoritativeOrderFeeds[i])
@@ -11818,6 +11900,20 @@ func (c *ConverterImpl) analyticsreportAutomationsToSiteapiSiteAnalyticsAutomati
 	siteapiSiteAnalyticsAutomations.RunsCompleted = count(source.RunsCompleted)
 	return siteapiSiteAnalyticsAutomations
 }
+func (c *ConverterImpl) analyticsreportCampaignFiguresToSiteapiSiteCampaignFigures(source analyticsreport.CampaignFigures) site.SiteCampaignFigures {
+	var siteapiSiteCampaignFigures site.SiteCampaignFigures
+	siteapiSiteCampaignFigures.Spend = make([]site.SiteCampaignAmount, len(source.Spend))
+	for i := 0; i < len(source.Spend); i++ {
+		siteapiSiteCampaignFigures.Spend[i] = c.CampaignAmountToResource(source.Spend[i])
+	}
+	siteapiSiteCampaignFigures.Impressions = site.NewNilInt64FromPtr(source.Impressions)
+	siteapiSiteCampaignFigures.Clicks = site.NewNilInt64FromPtr(source.Clicks)
+	siteapiSiteCampaignFigures.NewContacts = count(source.NewContacts)
+	siteapiSiteCampaignFigures.NewBuyers = count(source.NewBuyers)
+	siteapiSiteCampaignFigures.Orders = count(source.Orders)
+	siteapiSiteCampaignFigures.Revenue = moneyAmount(source.Revenue)
+	return siteapiSiteCampaignFigures
+}
 func (c *ConverterImpl) analyticsreportChannelFiguresToSiteapiSiteAnalyticsChannelFigures(source analyticsreport.ChannelFigures) site.SiteAnalyticsChannelFigures {
 	var siteapiSiteAnalyticsChannelFigures site.SiteAnalyticsChannelFigures
 	siteapiSiteAnalyticsChannelFigures.Sent = count(source.Sent)
@@ -11860,6 +11956,12 @@ func (c *ConverterImpl) analyticsreportContactTimelinePointToSiteapiSiteContactT
 	siteapiSiteContactTimelinePoint.Action = source.Action
 	siteapiSiteContactTimelinePoint.Count = count(source.Count)
 	return siteapiSiteContactTimelinePoint
+}
+func (c *ConverterImpl) analyticsreportDaysToSiteapiSiteReportPeriod(source analyticsreport.Days) site.SiteReportPeriod {
+	var siteapiSiteReportPeriod site.SiteReportPeriod
+	siteapiSiteReportPeriod.From = source.From
+	siteapiSiteReportPeriod.To = source.To
+	return siteapiSiteReportPeriod
 }
 func (c *ConverterImpl) analyticsreportEmailPointToSiteapiSiteAnalyticsEmailPoint(source analyticsreport.EmailPoint) site.SiteAnalyticsEmailPoint {
 	var siteapiSiteAnalyticsEmailPoint site.SiteAnalyticsEmailPoint

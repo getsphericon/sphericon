@@ -52854,6 +52854,23 @@ func (m *WorkspaceMutation) OldAttributionWindowDays(ctx context.Context) (v int
 	return oldValue.AttributionWindowDays, nil
 }
 
+// OldAdWindowDays returns the old "ad_window_days" field's value of the Workspace entity.
+// If the Workspace object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WorkspaceMutation) OldAdWindowDays(ctx context.Context) (v *int, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldAdWindowDays is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldAdWindowDays requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAdWindowDays: %w", err)
+	}
+	return oldValue.AdWindowDays, nil
+}
+
 // OldSendCap returns the old "send_cap" field's value of the Workspace entity.
 // If the Workspace object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -53225,6 +53242,8 @@ func (m *WorkspaceMutation) OldField(ctx context.Context, name string) (ent.Valu
 		return m.OldReportingCurrency(ctx)
 	case workspace.FieldAttributionWindowDays:
 		return m.OldAttributionWindowDays(ctx)
+	case workspace.FieldAdWindowDays:
+		return m.OldAdWindowDays(ctx)
 	case workspace.FieldSendCap:
 		return m.OldSendCap(ctx)
 	case workspace.FieldDomainJoinEnabled:

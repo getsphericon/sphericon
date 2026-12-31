@@ -81,6 +81,15 @@ type Handler interface {
 	//
 	// POST /connections/{connectionId}/ad-spend-reading/turn-on
 	AdSpendReadingsTurnOn(ctx context.Context, params AdSpendReadingsTurnOnParams) (*AdSpendReading, error)
+	// AnalyticsCampaignsList implements AnalyticsCampaigns_list operation.
+	//
+	// Read what each campaign cost and brought over a period, the last 30 days without dates. An Order
+	// belongs to the last source before it that is not direct, within the Ad window. This is another rule
+	// than that of `attributedRevenue`, the credit of messages: an Order may stand in both, so never add
+	// the two up. Never add up amounts of two currencies.
+	//
+	// GET /analytics/campaigns
+	AnalyticsCampaignsList(ctx context.Context, params AnalyticsCampaignsListParams) (*CampaignReport, error)
 	// AnalyticsOverviewGet implements AnalyticsOverview_get operation.
 	//
 	// Read how the Workspace did over a period and over as many days just before it: Contacts, revenue,

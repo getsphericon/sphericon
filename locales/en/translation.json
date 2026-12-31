@@ -314,6 +314,45 @@
     "topicSaveErrorTitle": "Failed to save topic"
   },
   "analytics": {
+    "campaigns": {
+      "campaign": "Campaign",
+      "changeWindow": "Change the ad window",
+      "checkSpend": "Check the ad spend",
+      "clicks": "Clicks",
+      "costOfNewBuyer": "Cost of a new buyer",
+      "days": "Spend is by the days of the ad account's own time zone, and orders by those of the workspace. A refund lowers the revenue of the day of its order, unlike in the revenue report, where it counts on its own day. Impressions and clicks add up what the origins give.",
+      "empty": "No campaigns in this period",
+      "emptyHint": "Campaigns appear here once visits carry UTM tags or ad spend is added",
+      "impressions": "Impressions",
+      "kindHints": {
+        "orders_without_source": "Before the order there was no visit within the ad window, or only direct ones",
+        "spend_without_visits": "No visit names this campaign. Check the UTM tags of its links.",
+        "visits_without_campaign": "They came by a link or a page that names no campaign"
+      },
+      "kinds": {
+        "orders_without_source": "Orders without a source",
+        "spend_without_visits": "No visits",
+        "visits_without_campaign": "Visits without a campaign"
+      },
+      "loadError": "Failed to load the report of campaigns",
+      "nameShared": "Several campaigns have this name, so what came by the name alone may belong to any of them. Add utm_id to the links.",
+      "newBuyers": "New buyers",
+      "newContacts": "New contacts",
+      "orders": "Orders",
+      "overlap_one": "{{count, number}} campaign has spend from several origins on the same days, which is added up. Its row names the days.",
+      "overlap_other": "{{count, number}} campaigns have spend from several origins on the same days, which is added up. Their rows name the days.",
+      "overlapDays": "{{origins}}: {{days}}",
+      "overlapTitle": "Spend may be counted twice",
+      "returnOnAdSpend": "Return on ad spend",
+      "revenue": "Revenue",
+      "rule_one": "An order belongs to the last source its contact came by within {{count, number}} day before it, direct visits aside. This is not the rule of the revenue credited to messages: an order may be in both reports, so do not add the two up.",
+      "rule_other": "An order belongs to the last source its contact came by within {{count, number}} days before it, direct visits aside. This is not the rule of the revenue credited to messages: an order may be in both reports, so do not add the two up.",
+      "spend": "Spend",
+      "title": "Campaigns",
+      "total": "All campaigns and the rest",
+      "unknown": "Unknown",
+      "visitsNotAllRead": "The visits of this period name more than 10,000 campaigns. Only the most visited of them are here, and none is marked as having no visits."
+    },
     "channels": {
       "email": "Email",
       "sms": "SMS",
@@ -5507,9 +5546,12 @@
       "title": "Results"
     },
     "revenue": {
+      "adWindowDescription": "In the report of campaigns, an order belongs to the last source its contact came by within this many days before it (1 to 90), direct visits aside. A change applies to all past orders too.",
+      "adWindowLabel": "Ad window (days)",
       "currencyDescription": "Every revenue figure is shown in this currency. The first order your shop sends sets it; an order in another currency is kept but counted in no sum.",
       "currencyLabel": "Reporting currency",
       "currencyPlaceholder": "Set by the first order",
+      "editAdWindow": "Edit ad window",
       "editCurrency": "Edit reporting currency",
       "editWindow": "Edit attribution window",
       "errorTitle": "Could not save the revenue settings",

@@ -23,6 +23,19 @@ const (
 	NewAttributionWindowDaysDefault = 5
 )
 
+// AdWindowDays is how many days a Workspace's Ad window lasts.
+// From site AdWindowDays.
+const (
+	AdWindowDaysMin = 1
+	AdWindowDaysMax = 90
+)
+
+// NewAdWindowDays is the Ad window in days until a Workspace sets one (ADR 0427).
+// From site SiteRevenueSettingsResource.adWindowDays.
+const (
+	NewAdWindowDaysDefault = 30
+)
+
 // RetentionDays is how many days a Workspace's Audit log is kept.
 // From site RetentionDays.
 const (
@@ -63,6 +76,9 @@ var Owners = map[string][]string{
 	"AttributionWindowDaysMin":        {"Workspace"},
 	"AttributionWindowDaysMax":        {"Workspace"},
 	"NewAttributionWindowDaysDefault": {"Workspace"},
+	"AdWindowDaysMin":                 {"Workspace"},
+	"AdWindowDaysMax":                 {"Workspace"},
+	"NewAdWindowDaysDefault":          {"Workspace"},
 	"RetentionDaysMin":                {"Workspace"},
 	"RetentionDaysMax":                {"Workspace"},
 	"HostnameMinLength":               {"Workspace"},

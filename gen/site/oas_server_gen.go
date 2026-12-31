@@ -169,6 +169,12 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/analytics/ad-links
 	SiteAnalyticsAdLinks(ctx context.Context, params SiteAnalyticsAdLinksParams) (*SiteAdLinks, error)
+	// SiteAnalyticsCampaigns implements SiteAnalytics_campaigns operation.
+	//
+	// What each campaign cost and brought in the range (ADR 0427). Open to every member.
+	//
+	// GET /workspaces/{workspaceId}/analytics/campaigns
+	SiteAnalyticsCampaigns(ctx context.Context, params SiteAnalyticsCampaignsParams) (*SiteCampaignReport, error)
 	// SiteAnalyticsClicksByLink implements SiteAnalytics_clicksByLink operation.
 	//
 	// Clicks by link over the whole workspace, split by the Broadcast or Automation that carried each link.
