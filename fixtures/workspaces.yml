@@ -2265,6 +2265,59 @@
   attribution_window_days: 5
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# RuleBook: a Rule in every state of its lifecycle, and no other Rule (internal/api/site rules*_test).
+- id: 3700400 # fixture: RuleBook
+  revision: 1
+  name: RuleBook
+  organization_id: 6
+  collect_key: omck_test_rulebook_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TopicDesk: accounts of a support desk with a topic subscription in every state (topic_subscription*_test.go). Their
+# Provider, fixture-topic-desk, is one only those tests register, so no other test reviews or sweeps them.
+- id: 3700300 # fixture: TopicDesk
+  revision: 1
+  name: TopicDesk
+  organization_id: 6
+  collect_key: omck_test_topicdesk_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# RuleReturns: Lia unsubscribed from everything and from broadcasts, Ron from nothing, and two live Rules wait for a Contact
+# to return, a third still a draft. Rose of RuleBook owns it.
+- id: 3700450 # fixture: RuleReturns
+  revision: 1
+  name: RuleReturns
+  organization_id: 6
+  collect_key: omck_test_rulereturns_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 # EventInputs: a Segment Event source with an input in every state (internal/api/site event_source*_test). A Key's value is
 # omes_<prefix>_event-inputs-<prefix>-secret, filled with zeros to 40 characters.
 - id: 3700200 # fixture: EventInputs

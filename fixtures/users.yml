@@ -526,6 +526,30 @@
   email_proven_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 3700400 # fixture: RuleBookOwner
+  name: Rose
+  email: rose@rulebook.test
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3700300 # fixture: TopicDeskOwner
+  name: Ivy
+  email: ivy@topicdesk.test
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3700301 # fixture: TopicDeskMember
+  name: Max
+  email: max@topicdesk.test
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 # PostalGap's owner.
 - id: 900000 # fixture: PostalGapOwnerPat
   name: Pat

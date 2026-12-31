@@ -5,77 +5,273 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
-	"sync/atomic"
+	"strings"
 	"testing"
 	"time"
 
+	"github.com/brianvoe/gofakeit/v7"
 	providerexec "github.com/getsphericon/integrations"
 	integrationexecutor "github.com/getsphericon/integrations/executor"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"google.golang.org/protobuf/proto"
 
-	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/topicstate"
 )
 
-// heldDesk is the support desk that can keep back its answer about one topic.
-type heldDesk struct {
+// topicDeskProvider is the Provider of the Connections of the Workspace TopicDesk.
+const topicDeskProvider = "fixture-topic-desk"
+
+// topicDesk is the support desk under topicDeskProvider. It keeps what it was asked, and takes the
+// answer of its next call from the test.
+type topicDesk struct {
 	*integrationstest.ManagedSupportDesk
 
-	held atomic.Pointer[heldAnswer]
+	// key is the one API key the desk takes.
+	key string
+	// signsByKey makes the desk return its API key as the secret its deliveries are signed with.
+	signsByKey bool
+	// takesAddressSecret makes the desk take the secret of an address from the app.
+	takesAddressSecret bool
+	// moved makes the credential answer for another account unless a check names one.
+	moved bool
+
+	// checkIssue and issue are what the next check and the next change of a subscription answer;
+	// whileChecked and whileAsked run before that answer.
+	checkIssue, issue        *v1.Issue
+	whileChecked, whileAsked func()
+
+	asked []*v1.TopicSubscriptionRequest
 }
 
-type heldAnswer struct {
-	topic             string
-	arrived, released chan struct{}
+func newTopicDesk() *topicDesk {
+	return &topicDesk{ManagedSupportDesk: &integrationstest.ManagedSupportDesk{}, key: "desk-key"}
 }
 
-func (d *heldDesk) Provider() providerexec.Provider {
+func (d *topicDesk) Provider() providerexec.Provider {
 	provider := d.ManagedSupportDesk.Provider()
-	provider.Topics = d
+	provider.Manifest = topicDeskManifest(provider.Manifest)
+	if d.takesAddressSecret {
+		reception := provider.Manifest.GetDataSource().GetReceiveEvents()
+		reception.AddressSecretSetting, reception.SettingsSchemaJson = "secret", ""
+	}
+	provider.Connection, provider.Topics = d, d
 	return provider
 }
 
-// holdNext keeps back the answer of the next change of topic: arrived closes once the desk has done
-// it, and the answer leaves once released is closed.
-func (d *heldDesk) holdNext(topic string) *heldAnswer {
-	answer := &heldAnswer{topic: topic, arrived: make(chan struct{}), released: make(chan struct{})}
-	d.held.Store(answer)
-	return answer
+// deskTopic starts the ids of the topics at the support desk, which topicDeskManifest leaves out.
+const deskTopic = "ticket-"
+
+// topicDeskManifest is the manifest of the support desk as TopicDesk's Provider declares it. Its topics have ids
+// of their own, so that a test that looks for a topic of the support desk finds none of TopicDesk's.
+func topicDeskManifest(manifest *v1.ProviderManifest) *v1.ProviderManifest {
+	out := proto.CloneOf(manifest)
+	out.ProviderId = topicDeskProvider
+	for _, topic := range out.GetDataSource().GetSubscriptionTopics() {
+		topic.Id = strings.TrimPrefix(topic.GetId(), deskTopic)
+	}
+	return out
 }
 
-func (d *heldDesk) SetTopicSubscription(ctx context.Context, req *v1.TopicSubscriptionRequest) (*v1.TopicSubscriptionResponse, error) {
-	response, err := d.ManagedSupportDesk.SetTopicSubscription(ctx, req)
-	if answer := d.held.Load(); answer != nil && answer.topic == req.GetTopicId() && d.held.CompareAndSwap(answer, nil) {
-		close(answer.arrived)
-		<-answer.released
+// admitted is the account as the embedded desk takes it, with no credentials for a key that is not the
+// current one.
+func (d *topicDesk) admitted(account *v1.Account) *v1.Account {
+	out := proto.CloneOf(account)
+	var credentials map[string]string
+	if account.GetCredentials().GetValues()["apiKey"] == d.key {
+		credentials = map[string]string{"apiKey": "desk-key"}
+	}
+	out.Access = providerexec.ByCredentials(credentials)
+	return out
+}
+
+func (d *topicDesk) CheckConnection(ctx context.Context, req *v1.CheckConnectionRequest) (*v1.CheckConnectionResponse, error) {
+	issue, meanwhile := d.checkIssue, d.whileChecked
+	d.checkIssue, d.whileChecked = nil, nil
+	if meanwhile != nil {
+		meanwhile()
+	}
+	if issue != nil {
+		return &v1.CheckConnectionResponse{Issue: issue}, nil
+	}
+	if d.moved && req.GetAccount().GetId() == "" {
+		return &v1.CheckConnectionResponse{Access: v1.CheckState_CHECK_STATE_AVAILABLE, AccountId: "desk-43"}, nil
+	}
+	asked := proto.CloneOf(req)
+	asked.Account = d.admitted(req.GetAccount())
+	response, err := d.ManagedSupportDesk.CheckConnection(ctx, asked)
+	for _, topic := range response.GetSubscriptionTopics() {
+		topic.Id = strings.TrimPrefix(topic.GetId(), deskTopic)
 	}
 	return response, err
 }
 
-// subscriptionDesk is one account of the support desk, ready to subscribe its topics, on a database
-// whose transactions meet.
+func (d *topicDesk) SetTopicSubscription(ctx context.Context, req *v1.TopicSubscriptionRequest) (*v1.TopicSubscriptionResponse, error) {
+	d.asked = append(d.asked, proto.CloneOf(req))
+	issue, meanwhile := d.issue, d.whileAsked
+	d.issue, d.whileAsked = nil, nil
+	asked := proto.CloneOf(req)
+	asked.Account, asked.TopicId = d.admitted(req.GetAccount()), deskTopic+req.GetTopicId()
+	response, err := d.ManagedSupportDesk.SetTopicSubscription(ctx, asked)
+	if err == nil && d.signsByKey {
+		response.VerificationSettings = map[string]string{"secret": req.GetAccount().GetCredentials().GetValues()["apiKey"]}
+	}
+	if err == nil && issue != nil {
+		response.Issue = issue
+	}
+	if meanwhile != nil {
+		meanwhile()
+	}
+	return response, err
+}
+
+// toldQueues are, of each change the desk was asked for, the queues it was told the subscription may still hold.
+func (d *topicDesk) toldQueues() [][]string {
+	return lo.Map(d.asked, func(req *v1.TopicSubscriptionRequest, _ int) []string {
+		return lo.Map(req.GetPreviousParameters(), func(set *v1.TopicParameters, _ int) string { return set.GetValues()["queue"] })
+	})
+}
+
+func setupTopicDesk(t *testing.T, desk *topicDesk, opts ...testhelper.Option) *testhelper.TestEnv {
+	t.Helper()
+	return testhelper.SetupAtFixturesNow(t, append([]testhelper.Option{testhelper.WithEmbeddedProvider(desk.Provider())}, opts...)...)
+}
+
+// closedTopicOf names the closed-ticket subscription of a Connection of TopicDesk.
+func closedTopicOf(connectionID int64) siteapi.SiteConnectionsPutTopicSubscriptionParams {
+	return siteapi.SiteConnectionsPutTopicSubscriptionParams{
+		WorkspaceID: eid(fixtures.TopicDeskID), ConnectionID: eid(connectionID), TopicID: "closed",
+	}
+}
+
+func storedTopic(t *testing.T, env *testhelper.TestEnv, connectionID int64, topic string) *ent.ConnectionTopicSubscription {
+	t.Helper()
+	row, err := env.Unscoped.ConnectionTopicSubscription.Query().Where(
+		connectiontopicsubscription.ConnectionID(connectionID), connectiontopicsubscription.TopicID(topic),
+	).Only(t.Context())
+	require.NoError(t, err)
+	return row
+}
+
+// topicSecretOf is the secret the app keeps for the address of the subscription.
+func topicSecretOf(t *testing.T, env *testhelper.TestEnv, row *ent.ConnectionTopicSubscription) string {
+	t.Helper()
+	settings, err := secrets.OpenJSON[map[string]string](env.Cipher, row.VerificationSettingsEncrypted)
+	require.NoError(t, err)
+	return settings["secret"]
+}
+
+// topicDeskAddress is where the addresses of TopicDesk's subscriptions start: a key follows.
+const topicDeskAddress = "https://app.example.com/hooks/connections/"
+
+// topicDeskSecret is the secret the service made for the closed-ticket subscriptions of TopicDesk.
+const topicDeskSecret = "madeSecretOfTheService01"
+
+// topicDeskRequest is the signed callback as the desk sends it to address.
+func topicDeskRequest(ctx context.Context, address string, signed *v1.VerifyCallbackRequest) *http.Request {
+	request := httptest.NewRequestWithContext(ctx, signed.GetMethod(), address, bytes.NewReader(signed.GetBody()))
+	for _, header := range signed.GetHeaders() {
+		for _, value := range header.GetValues() {
+			request.Header.Add(header.GetName(), string(value))
+		}
+	}
+	return request
+}
+
+// Changes of one subscription reach the desk one at a time.
+func TestSiteATopicSubscriptionIsNotChangedWhileAnotherChangeIsInFlight(t *testing.T) {
+	desk := newTopicDesk()
+	env := setupTopicDesk(t, desk)
+	ivy := env.SiteActor(t, fixtures.TopicDeskOwnerEmail)
+	params := closedTopicOf(fixtures.ConnectionTopicDeskChangingID)
+	form := &siteapi.SiteTopicSubscriptionChange{Active: false, Parameters: siteapi.ConnectionSettings{}}
+
+	// test writes: the change of the subscription is the operation under test.
+	_, err := ivy.SiteConnectionsPutTopicSubscription(t.Context(), form, params)
+
+	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
+	message := testhelper.SiteMessage(refused)
+	assert.Equal(t, "Another change of this subscription is still in progress. Try again in a minute.", message)
+	assert.Empty(t, desk.asked)
+	kept := storedTopic(t, env, fixtures.ConnectionTopicDeskChangingID, "closed")
+	assert.True(t, kept.DesiredActive)
+	assert.Equal(t, "fixture-changing", kept.Operation)
+}
+
+// A change whose process stopped before the answer blocks the subscription for the lease only.
+func TestSiteATopicSubscriptionChangeTakesOverALapsedOne(t *testing.T) {
+	desk := newTopicDesk()
+	env := setupTopicDesk(t, desk)
+	ivy := env.SiteActor(t, fixtures.TopicDeskOwnerEmail)
+	params := closedTopicOf(fixtures.ConnectionTopicDeskStoppedID)
+	form := fakeTopicSubscriptionForm(gofakeit.New(1))
+	form.Parameters["queue"] = "priority"
+
+	// test writes: the change of the subscription is the operation under test.
+	changed, err := ivy.SiteConnectionsPutTopicSubscription(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.TopicSubscriptionStateActive, changed.State)
+	assert.Equal(t, siteapi.ConnectionSettings{"queue": "priority"}, changed.Parameters)
+	told := desk.toldQueues()
+	assert.Equal(t, [][]string{{"general"}}, told)
+}
+
+// A Member who leaves the page while the desk is asked leaves no subscription in progress behind.
+func TestSiteAnAbandonedTopicSubscriptionRequestIsSettled(t *testing.T) {
+	desk := newTopicDesk()
+	env := setupTopicDesk(t, desk, testhelper.Committed())
+	ivy := env.SiteActor(t, fixtures.TopicDeskOwnerEmail)
+	params := closedTopicOf(fixtures.ConnectionTopicDeskFreshID)
+	form := fakeTopicSubscriptionForm(gofakeit.New(1))
+	ctx, leave := context.WithCancel(t.Context())
+	desk.whileAsked = leave
+
+	// test writes: the change of the subscription is the operation under test.
+	_, err := ivy.SiteConnectionsPutTopicSubscription(ctx, form, params)
+
+	t.Logf("the abandoned request ended with: %v", err)
+	require.Eventually(t, func() bool {
+		return storedTopic(t, env, fixtures.ConnectionTopicDeskFreshID, "closed").SubscriptionState != topicstate.Pending
+	}, 10*time.Second, 50*time.Millisecond)
+	settled := storedTopic(t, env, fixtures.ConnectionTopicDeskFreshID, "closed")
+	assert.Nil(t, settled.LeaseEndsAt)
+	assert.Empty(t, settled.Operation)
+}
+
+// heldAnswer is an answer a service keeps back: arrived closes once it is asked, and the answer leaves once
+// released is closed (connection_oauth_lease_test.go).
+type heldAnswer struct {
+	arrived, released chan struct{}
+}
+
+// subscriptionReceptionSecret signs the deliveries of a desk whose secret a Member entered
+// (dropped_function_test.go).
+const subscriptionReceptionSecret = "desk-secret"
+
+// subscriptionDesk is one account of the support desk in Acme, ready to subscribe its topics, for the
+// tests of a release that reads settings it does not know.
 type subscriptionDesk struct {
 	t          *testing.T
 	env        *testhelper.TestEnv
 	owner      *siteapi.Client
-	desk       *heldDesk
+	desk       *integrationstest.ManagedSupportDesk
 	connection siteapi.EntityID
 }
 
-const subscriptionReceptionSecret = "desk-secret"
-
 func newSubscriptionDesk(t *testing.T, mode string, opts ...testhelper.Option) *subscriptionDesk {
 	t.Helper()
-	desk := &heldDesk{ManagedSupportDesk: &integrationstest.ManagedSupportDesk{}}
-	execution := subscriptionExecution(t, desk.Provider(), mode)
-	env := testhelper.Setup(t, append([]testhelper.Option{execution}, opts...)...)
+	desk := &integrationstest.ManagedSupportDesk{}
+	env := testhelper.Setup(t, append([]testhelper.Option{managedSupportDeskExecution(t, desk, mode)}, opts...)...)
 	d := &subscriptionDesk{t: t, env: env, owner: env.SiteActor(t, fixtures.OwnerJohnEmail), desk: desk}
 	// test writes: an account of the desk with reception configured is what the subscriptions need.
 	row, err := d.owner.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
@@ -84,206 +280,25 @@ func newSubscriptionDesk(t *testing.T, mode string, opts ...testhelper.Option) *
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: acme()})
 	require.NoError(t, err)
 	d.connection = row.ID
-	// test writes: subscribing asks for the reception's verification settings.
-	_, err = d.owner.SiteConnectionsPutReception(t.Context(),
-		&siteapi.SiteReceptionInput{Settings: siteapi.ConnectionSettings{"secret": subscriptionReceptionSecret}, ConsentQuestions: siteapi.ConnectionSettings{}},
-		siteapi.SiteConnectionsPutReceptionParams{WorkspaceID: acme(), ConnectionID: row.ID})
-	require.NoError(t, err)
 	return d
-}
-
-func subscriptionExecution(t *testing.T, adapter providerexec.Provider, mode string) testhelper.Option {
-	t.Helper()
-	if mode == "remote" {
-		return testhelper.ConfiguredProviderExecution(t, adapter)
-	}
-	registry := integrationexecutor.NewRegistry()
-	require.NoError(t, registry.Register(adapter))
-	return testhelper.WithProviderExecutor(registry)
-}
-
-func (d *subscriptionDesk) set(ctx context.Context, topic string, active bool) (*siteapi.SiteTopicSubscription, error) {
-	parameters := siteapi.ConnectionSettings{}
-	if active && topic == "ticket-closed" {
-		parameters["queue"] = "general"
-	}
-	// test writes: changing a subscription is the operation under test.
-	return d.owner.SiteConnectionsPutTopicSubscription(ctx, &siteapi.SiteTopicSubscriptionChange{Active: active, Parameters: parameters},
-		siteapi.SiteConnectionsPutTopicSubscriptionParams{WorkspaceID: acme(), ConnectionID: d.connection, TopicID: topic})
 }
 
 func (d *subscriptionDesk) subscribe(topic string) {
 	d.t.Helper()
-	result, err := d.set(d.t.Context(), topic, true)
+	// test writes: a subscription in effect is what the settings under test belong to.
+	result, err := d.owner.SiteConnectionsPutTopicSubscription(d.t.Context(),
+		&siteapi.SiteTopicSubscriptionChange{Active: true, Parameters: siteapi.ConnectionSettings{"queue": "general"}},
+		siteapi.SiteConnectionsPutTopicSubscriptionParams{WorkspaceID: acme(), ConnectionID: d.connection, TopicID: topic})
 	require.NoError(d.t, err)
 	require.Equal(d.t, siteapi.TopicSubscriptionStateActive, result.State)
 }
 
-func (d *subscriptionDesk) states() map[string]siteapi.TopicSubscriptionState {
-	d.t.Helper()
-	topics, err := d.owner.SiteConnectionsListTopicSubscriptions(d.t.Context(),
-		siteapi.SiteConnectionsListTopicSubscriptionsParams{WorkspaceID: acme(), ConnectionID: d.connection})
-	require.NoError(d.t, err)
-	states := make(map[string]siteapi.TopicSubscriptionState, len(topics))
-	for _, topic := range topics {
-		states[topic.ID] = topic.State
+func managedSupportDeskExecution(t *testing.T, provider *integrationstest.ManagedSupportDesk, mode string) testhelper.Option {
+	t.Helper()
+	if mode == "remote" {
+		return testhelper.ConfiguredProviderExecution(t, provider.Provider())
 	}
-	return states
-}
-
-// delivery is a signed delivery of the topic to the address the desk registered for it, as env answers it.
-func (d *subscriptionDesk) delivery(env *testhelper.TestEnv, topic, id string) int {
-	d.t.Helper()
-	target, signed := d.desk.Registration(topic, id, "user:export-subject", "7")
-	require.NotEmpty(d.t, target, "the desk holds a registration of %s", topic)
-	request := httptest.NewRequestWithContext(d.t.Context(), signed.GetMethod(), target, bytes.NewReader(signed.GetBody()))
-	for _, header := range signed.GetHeaders() {
-		for _, value := range header.GetValues() {
-			request.Header.Add(header.GetName(), string(value))
-		}
-	}
-	return env.Serve(request).Code
-}
-
-// overlap changes the topic in the background, runs during while the desk's answer to it is
-// kept back, then lets the answer go and returns what the held change got.
-func (d *subscriptionDesk) overlap(topic string, active bool, during func(release func())) *siteapi.SiteTopicSubscription {
-	d.t.Helper()
-	return d.overlapAt(d.desk.holdNext(topic), topic, active, during)
-}
-
-// overlapAt is overlap with the answer to keep back.
-func (d *subscriptionDesk) overlapAt(answer *heldAnswer, topic string, active bool, during func(release func())) *siteapi.SiteTopicSubscription {
-	d.t.Helper()
-	type outcome struct {
-		item *siteapi.SiteTopicSubscription
-		err  error
-	}
-	done := make(chan outcome, 1)
-	go func() {
-		item, err := d.set(d.t.Context(), topic, active)
-		done <- outcome{item, err}
-	}()
-	select {
-	case <-answer.arrived:
-	case held := <-done:
-		require.FailNow(d.t, "the change ended before the desk was asked", "%v", held.err)
-	}
-	released := false
-	release := func() {
-		if !released {
-			released = true
-			close(answer.released)
-		}
-	}
-	defer release()
-	during(release)
-	release()
-	held := <-done
-	require.NoError(d.t, held.err)
-	return held.item
-}
-
-// Changes of one subscription reach the desk one at a time: a removal asked for while the addition
-// is in flight is refused, and goes through once the addition is answered.
-func TestSiteAChangeOfASubscriptionIsRefusedWhileAnotherIsInFlight(t *testing.T) {
-	d := newSubscriptionDesk(t, "embedded", testhelper.Committed())
-	held := d.overlap("ticket-closed", true, func(func()) {
-		ctx, cancel := context.WithTimeout(t.Context(), 20*time.Second)
-		defer cancel()
-		_, err := d.set(ctx, "ticket-closed", false)
-		refusal := testhelper.SiteRefusal(t, err, http.StatusConflict)
-		assert.Contains(t, testhelper.SiteMessage(refusal), "still in progress")
-	})
-	assert.Equal(t, siteapi.TopicSubscriptionStateActive, held.State)
-	_, err := d.set(t.Context(), "ticket-closed", false)
-	require.NoError(t, err)
-	assert.Equal(t, siteapi.TopicSubscriptionStateInactive, d.states()["ticket-closed"])
-	address, _ := d.desk.Registration("ticket-closed", "ticket-1", "user:export-subject", "7")
-	assert.Empty(t, address)
-}
-
-// A change whose process stopped before the answer blocks the subscription for the lease only, and
-// its answer, should it still come, changes nothing of the change that took over.
-func TestSiteASubscriptionChangeTakesOverALapsedOne(t *testing.T) {
-	clock := testhelper.NewClock(time.Now())
-	d := newSubscriptionDesk(t, "embedded", testhelper.Committed(), testhelper.WithClock(clock.Now))
-	d.overlap("ticket-closed", true, func(func()) {
-		clock.Advance(time.Minute + time.Second)
-		_, err := d.set(t.Context(), "ticket-closed", false)
-		require.NoError(t, err)
-	})
-	assert.Equal(t, siteapi.TopicSubscriptionStateInactive, d.states()["ticket-closed"])
-}
-
-// A Member who leaves the page while the desk is asked leaves no subscription in progress behind.
-func TestSiteAnAbandonedSubscriptionRequestIsSettled(t *testing.T) {
-	d := newSubscriptionDesk(t, "embedded", testhelper.Committed())
-	answer := d.desk.holdNext("ticket-closed")
-	ctx, leave := context.WithCancel(t.Context())
-	done := make(chan error, 1)
-	go func() {
-		_, err := d.set(ctx, "ticket-closed", true)
-		done <- err
-	}()
-	<-answer.arrived
-	leave()
-	close(answer.released)
-	t.Logf("the abandoned request ended with: %v", <-done)
-	require.Eventually(t, func() bool { return d.states()["ticket-closed"] != siteapi.TopicSubscriptionStatePending },
-		10*time.Second, 50*time.Millisecond)
-	d.subscribe("ticket-closed")
-}
-
-func TestSiteLostSubscriptionAnswerAndConnectionEditLeaveTheOthersAlone(t *testing.T) {
-	for _, mode := range []string{"embedded", "remote"} {
-		t.Run(mode, func(t *testing.T) {
-			d := newSubscriptionDesk(t, mode)
-			d.subscribe("ticket-resolved")
-			d.desk.LoseNextSubscriptionResponse()
-			lost, err := d.set(t.Context(), "ticket-closed", true)
-			require.NoError(t, err)
-			require.Equal(t, siteapi.TopicSubscriptionStateFailed, lost.State)
-			assert.Equal(t, siteapi.TopicSubscriptionStateActive, d.states()["ticket-resolved"])
-			assert.Equal(t, http.StatusNoContent, d.delivery(d.env, "ticket-resolved", "ticket-1"))
-
-			d.subscribe("ticket-closed")
-			assert.Equal(t, http.StatusNoContent, d.delivery(d.env, "ticket-closed", "ticket-2"))
-
-			before := d.states()
-			_, err = d.owner.SiteConnectionsUpdate(t.Context(), &siteapi.SiteUpdateConnectionInput{
-				Name: "Renamed desk", MaxPerDay: siteapi.NewOptNilMaxPerDay(500),
-			}, siteapi.SiteConnectionsUpdateParams{WorkspaceID: acme(), ConnectionID: d.connection})
-			require.NoError(t, err)
-			assert.Equal(t, before, d.states())
-			assert.Equal(t, http.StatusNoContent, d.delivery(d.env, "ticket-closed", "ticket-3"))
-			assert.Equal(t, http.StatusNoContent, d.delivery(d.env, "ticket-resolved", "ticket-4"))
-		})
-	}
-}
-
-// The operator's rotation: restart on the rotated keyset, re-encrypt, retire the old key.
-func TestSiteSubscriptionDeliveriesAreVerifiedAfterAKeyRotation(t *testing.T) {
-	database := testhelper.RealDBURL(t)
-	d := newSubscriptionDesk(t, "embedded", testhelper.CommittedOn(database))
-	d.subscribe("ticket-closed")
-	d.subscribe("ticket-resolved")
-	assert.Equal(t, http.StatusNoContent, d.delivery(d.env, "ticket-closed", "ticket-1"))
-	assert.Equal(t, http.StatusNoContent, d.delivery(d.env, "ticket-resolved", "ticket-2"))
-
-	cfg, err := config.Load(config.EnvTest)
-	require.NoError(t, err)
-	rotated, err := secrets.Rotate(cfg.EncryptionKey)
-	require.NoError(t, err)
-	cipher, err := secrets.NewCipher(rotated)
-	require.NoError(t, err)
-	_, err = cipher.Reencrypt(t.Context(), app.SecretSweeps(d.env.DB, d.env.Unscoped)...)
-	require.NoError(t, err)
-	retired, err := secrets.Retire(rotated)
-	require.NoError(t, err)
-
-	after := testhelper.Setup(t, subscriptionExecution(t, d.desk.Provider(), "embedded"), testhelper.CommittedOn(database),
-		testhelper.WithConfig(func(cfg *config.Config) { cfg.EncryptionKey = retired }))
-	assert.Equal(t, http.StatusNoContent, d.delivery(after, "ticket-closed", "ticket-3"))
-	assert.Equal(t, http.StatusNoContent, d.delivery(after, "ticket-resolved", "ticket-4"))
+	registry := integrationexecutor.NewRegistry()
+	require.NoError(t, registry.Register(provider.Provider()))
+	return testhelper.WithProviderExecutor(registry)
 }

@@ -450,6 +450,23 @@
   workspace_id: 903200
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+# RuleReturns: Lia.
+- id: 3700450
+  channel: email
+  destination: lia@rulereturns.test
+  sending_source: everything
+  contact_id: 3700450
+  workspace_id: 3700450
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3700451
+  channel: email
+  destination: lia@rulereturns.test
+  sending_source: broadcasts
+  contact_id: 3700450
+  workspace_id: 3700450
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 # TopicStates: Ann's opt-outs of a kept Topic and of an archived one.
 - id: 3700000 # fixture: UnsubscribeTopicStatesOffers
   channel: email

@@ -1534,6 +1534,79 @@
   provider_sandbox: false
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# TopicDesk.
+- id: 3700300
+  connection_id: 3700300
+  workspace_id: 3700300
+  provider_sandbox: false
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 3700301
+  connection_id: 3700301
+  workspace_id: 3700300
+  provider_sandbox: false
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 3700302
+  connection_id: 3700302
+  workspace_id: 3700300
+  provider_sandbox: false
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 3700303
+  connection_id: 3700303
+  workspace_id: 3700300
+  provider_sandbox: false
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 3700304
+  connection_id: 3700304
+  workspace_id: 3700300
+  provider_sandbox: false
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 3700305
+  connection_id: 3700305
+  workspace_id: 3700300
+  provider_sandbox: false
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 3700306
+  connection_id: 3700306
+  workspace_id: 3700300
+  provider_sandbox: false
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 3700307
+  connection_id: 3700307
+  workspace_id: 3700300
+  provider_sandbox: false
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 3700308
+  connection_id: 3700308
+  workspace_id: 3700300
+  provider_sandbox: false
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 3700309
+  connection_id: 3700309
+  workspace_id: 3700300
+  provider_sandbox: false
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 3700310
+  connection_id: 3700310
+  workspace_id: 3700300
+  provider_sandbox: false
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 3700311
+  connection_id: 3700311
+  workspace_id: 3700300
+  provider_sandbox: false
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
 # DomCapChats: its bot's state.
 - id: 950310
   connection_id: 950310

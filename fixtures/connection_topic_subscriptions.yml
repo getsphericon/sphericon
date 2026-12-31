@@ -39,6 +39,207 @@
   callback_url: https://app.example.com/hooks/connections/fixture-erased-order-key
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# TopicDesk. Its topics have ids of their own, so that a test that looks for a topic of the support desk finds
+# none of these. Two subscriptions in effect, applied again in five hours.
+- id: 3700300
+  workspace_id: 3700300
+  connection_id: 3700302
+  topic_id: closed
+  display_name: Ticket closed
+  parameters: '{"queue": "general"}'
+  asked_parameters: '[{"queue": "general"}]'
+  desired_active: true
+  active: true
+  subscription_state: active
+  verification_settings_encrypted: '{{ encrypt "{\"secret\":\"madeSecretOfTheService01\"}" }}'
+  registered_at: '{{daysAgo 1}}'
+  callback_key: topic-desk-confirmed-closed
+  callback_url: https://app.example.com/hooks/connections/topic-desk-confirmed-closed
+  reapply_at: '{{hoursAhead 5}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3700301
+  workspace_id: 3700300
+  connection_id: 3700302
+  topic_id: resolved
+  display_name: Ticket resolved
+  parameters: '{}'
+  asked_parameters: '[{}]'
+  desired_active: true
+  active: true
+  subscription_state: active
+  verification_settings_encrypted: '{{ encrypt "{\"secret\":\"madeSecretOfTheService02\"}" }}'
+  registered_at: '{{daysAgo 1}}'
+  callback_key: topic-desk-confirmed-resolved
+  callback_url: https://app.example.com/hooks/connections/topic-desk-confirmed-resolved
+  reapply_at: '{{hoursAhead 5}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# One due to be applied again.
+- id: 3700302
+  workspace_id: 3700300
+  connection_id: 3700303
+  topic_id: closed
+  display_name: Ticket closed
+  parameters: '{"queue": "general"}'
+  asked_parameters: '[{"queue": "general"}]'
+  desired_active: true
+  active: true
+  subscription_state: active
+  verification_settings_encrypted: '{{ encrypt "{\"secret\":\"madeSecretOfTheService01\"}" }}'
+  registered_at: '{{daysAgo 1}}'
+  callback_key: topic-desk-due-closed
+  callback_url: https://app.example.com/hooks/connections/topic-desk-due-closed
+  reapply_at: '{{hoursAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# One whose change from general to priority got no answer, due to be applied again.
+- id: 3700303
+  workspace_id: 3700300
+  connection_id: 3700304
+  topic_id: closed
+  display_name: Ticket closed
+  parameters: '{"queue": "priority"}'
+  asked_parameters: '[{"queue": "general"}, {"queue": "priority"}]'
+  desired_active: true
+  active: true
+  subscription_state: failed
+  verification_settings_encrypted: '{{ encrypt "{\"secret\":\"madeSecretOfTheService01\"}" }}'
+  registered_at: '{{daysAgo 1}}'
+  callback_key: topic-desk-failed-closed
+  callback_url: https://app.example.com/hooks/connections/topic-desk-failed-closed
+  issue: temporarilyUnavailable
+  reapply_at: '{{hoursAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# One whose first change waits for the service.
+- id: 3700304
+  workspace_id: 3700300
+  connection_id: 3700305
+  topic_id: closed
+  display_name: Ticket closed
+  parameters: '{"queue": "general"}'
+  asked_parameters: '[{"queue": "general"}]'
+  desired_active: true
+  active: false
+  subscription_state: pending
+  registered_at: '{{daysAgo 1}}'
+  callback_key: topic-desk-changing-closed
+  callback_url: https://app.example.com/hooks/connections/topic-desk-changing-closed
+  operation: fixture-changing
+  lease_ends_at: '{{hoursAhead 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# One whose first change lost its process an hour ago.
+- id: 3700305
+  workspace_id: 3700300
+  connection_id: 3700306
+  topic_id: closed
+  display_name: Ticket closed
+  parameters: '{"queue": "general"}'
+  asked_parameters: '[{"queue": "general"}]'
+  desired_active: true
+  active: false
+  subscription_state: pending
+  registered_at: '{{daysAgo 1}}'
+  callback_key: topic-desk-stopped-closed
+  callback_url: https://app.example.com/hooks/connections/topic-desk-stopped-closed
+  operation: fixture-stopped
+  lease_ends_at: '{{hoursAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# One whose re-apply lost its process an hour ago.
+- id: 3700306
+  workspace_id: 3700300
+  connection_id: 3700307
+  topic_id: closed
+  display_name: Ticket closed
+  parameters: '{"queue": "general"}'
+  asked_parameters: '[{"queue": "general"}]'
+  desired_active: true
+  active: true
+  subscription_state: active
+  verification_settings_encrypted: '{{ encrypt "{\"secret\":\"madeSecretOfTheService01\"}" }}'
+  registered_at: '{{daysAgo 1}}'
+  callback_key: topic-desk-reapplied-closed
+  callback_url: https://app.example.com/hooks/connections/topic-desk-reapplied-closed
+  operation: fixture-reapplied
+  lease_ends_at: '{{hoursAgo 1}}'
+  reapply_at: '{{hoursAgo 2}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# One due, of a paused Connection.
+- id: 3700307
+  workspace_id: 3700300
+  connection_id: 3700308
+  topic_id: closed
+  display_name: Ticket closed
+  parameters: '{"queue": "general"}'
+  asked_parameters: '[{"queue": "general"}]'
+  desired_active: true
+  active: true
+  subscription_state: active
+  verification_settings_encrypted: '{{ encrypt "{\"secret\":\"madeSecretOfTheService01\"}" }}'
+  registered_at: '{{daysAgo 1}}'
+  callback_key: topic-desk-paused-closed
+  callback_url: https://app.example.com/hooks/connections/topic-desk-paused-closed
+  reapply_at: '{{hoursAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# One switched off, whose removal got no answer.
+- id: 3700308
+  workspace_id: 3700300
+  connection_id: 3700309
+  topic_id: closed
+  display_name: Ticket closed
+  parameters: '{"queue": "general"}'
+  asked_parameters: '[{"queue": "general"}]'
+  desired_active: false
+  active: true
+  subscription_state: failed
+  verification_settings_encrypted: '{{ encrypt "{\"secret\":\"madeSecretOfTheService01\"}" }}'
+  registered_at: '{{daysAgo 1}}'
+  callback_key: topic-desk-leaving-closed
+  callback_url: https://app.example.com/hooks/connections/topic-desk-leaving-closed
+  issue: temporarilyUnavailable
+  reapply_at: '{{hoursAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# One verified by the secret a Member entered.
+- id: 3700309
+  workspace_id: 3700300
+  connection_id: 3700310
+  topic_id: closed
+  display_name: Ticket closed
+  parameters: '{"queue": "general"}'
+  asked_parameters: '[{"queue": "general"}]'
+  desired_active: true
+  active: true
+  subscription_state: active
+  registered_at: '{{daysAgo 1}}'
+  callback_key: topic-desk-entered-closed
+  callback_url: https://app.example.com/hooks/connections/topic-desk-entered-closed
+  reapply_at: '{{hoursAhead 5}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# One of an account authorized by OAuth.
+- id: 3700310
+  workspace_id: 3700300
+  connection_id: 3700311
+  topic_id: closed
+  display_name: Ticket closed
+  parameters: '{"queue": "general"}'
+  asked_parameters: '[{"queue": "general"}]'
+  desired_active: true
+  active: true
+  subscription_state: active
+  verification_settings_encrypted: '{{ encrypt "{\"secret\":\"madeSecretOfTheService01\"}" }}'
+  registered_at: '{{daysAgo 1}}'
+  callback_key: topic-desk-authorized-closed
+  callback_url: https://app.example.com/hooks/connections/topic-desk-authorized-closed
+  reapply_at: '{{hoursAhead 5}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
 # The Workspace isolation test: a row of Globex, on the store it keeps for that test.
 - id: 985003
   workspace_id: 2

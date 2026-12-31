@@ -1,6 +1,7 @@
 package site_test
 
 import (
+	"context"
 	"net/http"
 	"testing"
 	"time"
@@ -122,26 +123,26 @@ func TestSiteTopicsUpdateRefusesAnArchivedTopic(t *testing.T) {
 // Another Workspace's Topic is not found, however it is reached.
 func TestSiteTopicsOfAnotherWorkspaceAreNotFound(t *testing.T) {
 	params := topicParams(fixtures.TopicGlobexID)
-	for name, send := range map[string]func(t *testing.T, john *siteapi.Client) error{
-		"get": func(t *testing.T, john *siteapi.Client) error {
-			_, err := john.SiteTopicsGet(t.Context(), siteapi.SiteTopicsGetParams(params))
+	for name, send := range map[string]func(ctx context.Context, john *siteapi.Client) error{
+		"get": func(ctx context.Context, john *siteapi.Client) error {
+			_, err := john.SiteTopicsGet(ctx, siteapi.SiteTopicsGetParams(params))
 			return err
 		},
-		"update": func(t *testing.T, john *siteapi.Client) error {
-			return john.SiteTopicsUpdate(t.Context(), fakeTopicForm(gofakeit.New(1)), params)
+		"update": func(ctx context.Context, john *siteapi.Client) error {
+			return john.SiteTopicsUpdate(ctx, fakeTopicForm(gofakeit.New(1)), params)
 		},
-		"archive": func(t *testing.T, john *siteapi.Client) error {
-			return john.SiteTopicsArchive(t.Context(), siteapi.SiteTopicsArchiveParams(params))
+		"archive": func(ctx context.Context, john *siteapi.Client) error {
+			return john.SiteTopicsArchive(ctx, siteapi.SiteTopicsArchiveParams(params))
 		},
-		"unarchive": func(t *testing.T, john *siteapi.Client) error {
-			return john.SiteTopicsUnarchive(t.Context(), siteapi.SiteTopicsUnarchiveParams(params))
+		"unarchive": func(ctx context.Context, john *siteapi.Client) error {
+			return john.SiteTopicsUnarchive(ctx, siteapi.SiteTopicsUnarchiveParams(params))
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-			err := send(t, john)
+			err := send(t.Context(), john)
 
 			testhelper.SiteRefusal(t, err, http.StatusNotFound)
 			stored := env.Unscoped.Topic.GetX(t.Context(), fixtures.TopicGlobexID)
@@ -154,29 +155,29 @@ func TestSiteTopicsOfAnotherWorkspaceAreNotFound(t *testing.T) {
 // Each write is in the Audit log under the User that made it.
 func TestSiteTopicWritesAreAudited(t *testing.T) {
 	for name, tc := range map[string]struct {
-		send   func(t *testing.T, john *siteapi.Client) error
+		send   func(ctx context.Context, john *siteapi.Client) error
 		action auditaction.Action
 		target string
 	}{
-		"create": {func(t *testing.T, john *siteapi.Client) error {
-			_, err := john.SiteTopicsCreate(t.Context(), &siteapi.SiteCreateTopicInput{Name: "Receipts"}, siteapi.SiteTopicsCreateParams{WorkspaceID: eid(fixtures.AcmeID)})
+		"create": {func(ctx context.Context, john *siteapi.Client) error {
+			_, err := john.SiteTopicsCreate(ctx, &siteapi.SiteCreateTopicInput{Name: "Receipts"}, siteapi.SiteTopicsCreateParams{WorkspaceID: eid(fixtures.AcmeID)})
 			return err
 		}, "topic.create", "Receipts"},
-		"update": {func(t *testing.T, john *siteapi.Client) error {
-			return john.SiteTopicsUpdate(t.Context(), &siteapi.SiteUpdateTopicInput{Name: "Invoices"}, topicParams(fixtures.TopicPromotionsID))
+		"update": {func(ctx context.Context, john *siteapi.Client) error {
+			return john.SiteTopicsUpdate(ctx, &siteapi.SiteUpdateTopicInput{Name: "Invoices"}, topicParams(fixtures.TopicPromotionsID))
 		}, "topic.update", "Invoices"},
-		"archive": {func(t *testing.T, john *siteapi.Client) error {
-			return john.SiteTopicsArchive(t.Context(), siteapi.SiteTopicsArchiveParams(topicParams(fixtures.TopicProductUpdatesID)))
+		"archive": {func(ctx context.Context, john *siteapi.Client) error {
+			return john.SiteTopicsArchive(ctx, siteapi.SiteTopicsArchiveParams(topicParams(fixtures.TopicProductUpdatesID)))
 		}, "topic.archive", fixtures.TopicProductUpdatesName},
-		"unarchive": {func(t *testing.T, john *siteapi.Client) error {
-			return john.SiteTopicsUnarchive(t.Context(), siteapi.SiteTopicsUnarchiveParams(topicParams(fixtures.TopicArchivedID)))
+		"unarchive": {func(ctx context.Context, john *siteapi.Client) error {
+			return john.SiteTopicsUnarchive(ctx, siteapi.SiteTopicsUnarchiveParams(topicParams(fixtures.TopicArchivedID)))
 		}, "topic.unarchive", fixtures.TopicArchivedName},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-			err := tc.send(t, john)
+			err := tc.send(t.Context(), john)
 
 			require.NoError(t, err)
 			entries := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)

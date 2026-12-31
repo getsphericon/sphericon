@@ -1,16 +1,21 @@
 package site_test
 
 import (
+	"context"
 	"net/http"
 	"testing"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/ruleversion"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -63,255 +68,260 @@ func ruleEdit(t *testing.T, c *siteapi.Client, id siteapi.EntityID) siteapi.Site
 	return testhelper.Resend[siteapi.SiteUpdateRuleInput](t, read)
 }
 
-func TestSiteRulesCRUDPublishAndDeactivate(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+// ruleConditionOf is a Rule's Condition of the entries, each written as JSON.
+func ruleConditionOf(t *testing.T, entries string) siteapi.RuleConditionInput {
+	t.Helper()
+	return testhelper.ConditionInput[siteapi.RuleConditionInput](t, `{"kind":"group","combinator":"and","entries":[`+entries+`]}`)
+}
 
-	created, err := c.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{
-		Name:          siteapi.NewOptName("Tag the vips who clicked"),
-		TriggerEvents: testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, systemevent.MessageClicked, "link_followed", systemevent.MessageClicked),
-		Condition:     siteapi.NewOptRuleConditionInput(testhelper.ConditionInput[siteapi.RuleConditionInput](t, vipCondition)),
-		Actions:       []siteapi.SiteRuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "clicker"), tagAction(siteapi.RuleActionTypeRemoveTag, "cold")},
-	}, siteapi.SiteRulesCreateParams{WorkspaceID: workspaceID})
+// storedRule is what a refused or an accepted write leaves of a Rule: its name, its activity state and the
+// publication state of each of its versions, the oldest first.
+type storedRule struct {
+	Name     string
+	Activity definitionstate.ActivityState
+	Versions []definitionstate.PublicationState
+}
+
+func storedRuleOf(t *testing.T, env *testhelper.TestEnv, id int64) storedRule {
+	t.Helper()
+	rule, err := env.Unscoped.Rule.Get(t.Context(), id)
 	require.NoError(t, err)
-	res := created
-	assert.Equal(t, siteapi.RuleActivityStateInactive, res.ActivityState)
-	assert.True(t, res.Live.Null, "a new Rule is not live")
-	draft, drafted := res.Draft.Get()
-	require.True(t, drafted)
-	assert.EqualValues(t, 1, draft.Number)
-	draftActions := testhelper.RuleTriggerActions(t, draft.TriggerEvents)
-	assert.Equal(t, []string{systemevent.MessageClicked, "link_followed"}, draftActions, "a repeated Trigger event is kept once")
+	versions, err := env.Unscoped.RuleVersion.Query().Where(ruleversion.RuleID(id)).Order(ent.Asc(ruleversion.FieldVersion)).All(t.Context())
+	require.NoError(t, err)
+	states := lo.Map(versions, func(v *ent.RuleVersion, _ int) definitionstate.PublicationState { return v.PublicationState })
+	return storedRule{rule.Name, rule.ActivityState, states}
+}
+
+func TestSiteRulesCreateMakesAnInactiveDraft(t *testing.T) {
+	env := testhelper.Setup(t)
+	rose := env.SiteActor(t, fixtures.RuleBookOwnerEmail)
+	params := siteapi.SiteRulesCreateParams{WorkspaceID: eid(fixtures.RuleBookID)}
+	form := fakeNewRuleForm(gofakeit.New(1))
+	form.TriggerEvents = testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, systemevent.MessageClicked, "link_followed", systemevent.MessageClicked)
+	form.Condition = siteapi.NewOptRuleConditionInput(testhelper.ConditionInput[siteapi.RuleConditionInput](t, vipCondition))
+	form.Actions = []siteapi.SiteRuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "clicker"), tagAction(siteapi.RuleActionTypeRemoveTag, "cold")}
+
+	created, err := rose.SiteRulesCreate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, form.Name.Value, created.Name)
+	assert.Equal(t, siteapi.RuleActivityStateInactive, created.ActivityState)
+	assert.True(t, created.Live.Null, "a new Rule is not live")
+	assert.True(t, created.ActivatedAt.Null)
+	require.False(t, created.Draft.Null)
+	draft := created.Draft.Value
+	assert.Equal(t, int32(1), draft.Number)
+	triggers := testhelper.RuleTriggerActions(t, draft.TriggerEvents)
+	assert.Equal(t, []string{systemevent.MessageClicked, "link_followed"}, triggers, "a repeated Trigger event is kept once")
 	actions := ruleActionTypes(draft.Actions)
 	require.Equal(t, []siteapi.RuleActionType{siteapi.RuleActionTypeApplyTag, siteapi.RuleActionTypeRemoveTag}, actions)
 	assert.Equal(t, "clicker", draft.Actions[0].Tag)
+	assert.Equal(t, "cold", draft.Actions[1].Tag)
 	condition := testhelper.JSONOf(t, &draft.Condition)
 	assert.JSONEq(t, vipCondition, condition)
-	_, activated := res.ActivatedAt.Get()
-	assert.False(t, activated)
-
-	act, err := c.SiteRulesPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.RuleRevision(ctx, t, testhelper.Key(res.ID)))}, siteapi.SiteRulesPublishParams{WorkspaceID: workspaceID, RuleID: res.ID})
-	require.NoError(t, err)
-	actRes := act
-	assert.Equal(t, siteapi.RuleActivityStateActive, actRes.ActivityState)
-	_, activated = actRes.ActivatedAt.Get()
-	assert.True(t, activated)
-	published, isLive := actRes.Live.Get()
-	require.True(t, isLive)
-	assert.EqualValues(t, 1, published.Number, "the draft became live")
-	assert.True(t, actRes.Draft.Null)
-
-	edit := ruleEdit(t, c, res.ID)
-	edit.Name, edit.TriggerEvents = "Tag the clickers", testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, systemevent.MessageClicked)
-	upd, err := c.SiteRulesUpdate(ctx, &edit, siteapi.SiteRulesUpdateParams{WorkspaceID: workspaceID, RuleID: res.ID})
-	require.NoError(t, err)
-	updRes := upd
-	assert.EqualValues(t, "Tag the clickers", updRes.Name)
-	edited, drafted := updRes.Draft.Get()
-	require.True(t, drafted, "an edit of a live Rule is a draft")
-	assert.EqualValues(t, 2, edited.Number)
-	editedTriggers := testhelper.RuleTriggerActions(t, edited.TriggerEvents)
-	assert.Equal(t, []string{systemevent.MessageClicked}, editedTriggers)
-	editedActions := ruleActionTypes(edited.Actions)
-	assert.Equal(t, []siteapi.RuleActionType{siteapi.RuleActionTypeApplyTag, siteapi.RuleActionTypeRemoveTag}, editedActions,
-		"an update that resends the actions as read keeps them")
-	stillLive, _ := updRes.Live.Get()
-	stillLiveActions := testhelper.RuleTriggerActions(t, stillLive.TriggerEvents)
-	assert.Equal(t, []string{systemevent.MessageClicked, "link_followed"}, stillLiveActions, "the live version is untouched")
-	assert.Equal(t, siteapi.RuleActivityStateActive, updRes.ActivityState)
-
-	deact, err := c.SiteRulesDeactivate(ctx, siteapi.SiteRulesDeactivateParams{WorkspaceID: workspaceID, RuleID: res.ID})
-	require.NoError(t, err)
-	deactRes := deact
-	assert.Equal(t, siteapi.RuleActivityStateInactive, deactRes.ActivityState)
-
-	got, err := c.SiteRulesGet(ctx, siteapi.SiteRulesGetParams{WorkspaceID: workspaceID, RuleID: res.ID})
-	require.NoError(t, err)
-	gotRes := got
-	assert.Equal(t, res.ID, gotRes.ID)
 }
 
-func TestSiteRulesListIsTheWorkspacesOwn(t *testing.T) {
+func TestSiteRulesPublishMakesTheDraftLive(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	rose := env.SiteActor(t, fixtures.RuleBookOwnerEmail)
+	params := siteapi.SiteRulesPublishParams{WorkspaceID: eid(fixtures.RuleBookID), RuleID: eid(fixtures.RuleBookDraftID)}
 
-	list, err := c.SiteRulesList(t.Context(), siteapi.SiteRulesListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+	published, err := rose.SiteRulesPublish(t.Context(), &siteapi.RevisionInput{Revision: 1}, params)
+
 	require.NoError(t, err)
-
-	listed := list
-	ids := lo.Map(listed.Items, func(r siteapi.SiteRuleResource, _ int) int64 { return testhelper.Key(r.ID) })
-	assert.Contains(t, ids, int64(fixtures.RuleTagClickedID))
-	assert.NotContains(t, ids, int64(fixtures.RuleGlobexID))
+	assert.Equal(t, siteapi.RuleActivityStateActive, published.ActivityState)
+	assert.False(t, published.ActivatedAt.Null)
+	assert.True(t, published.Draft.Null)
+	require.False(t, published.Live.Null)
+	assert.Equal(t, int32(1), published.Live.Value.Number)
+	assert.Equal(t, "newcomer", published.Live.Value.Actions[0].Tag)
 }
 
-func TestSiteRulesAreRefusedWhenInvalid(t *testing.T) {
+// An edit of a live Rule is a draft above it: the live version goes on acting as it did.
+func TestSiteRulesUpdateOfAnActiveRuleIsADraft(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	unknownField := `{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"no_such_field","test":{"kind":"text","operator":"eq","value":"x"}}]}`
-	apply := []siteapi.SiteRuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "x")}
+	rose := env.SiteActor(t, fixtures.RuleBookOwnerEmail)
+	params := siteapi.SiteRulesUpdateParams{WorkspaceID: eid(fixtures.RuleBookID), RuleID: eid(fixtures.RuleBookActiveID)}
+	form := fakeRuleForm(gofakeit.New(1))
+	form.TriggerEvents = []siteapi.RuleTriggerEventInput{ruleTrigger("book_finished")}
 
-	_, unknown := c.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{
-		Name: siteapi.NewOptName("Typo"), TriggerEvents: testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, "a"), Actions: apply,
-		Condition: siteapi.NewOptRuleConditionInput(testhelper.ConditionInput[siteapi.RuleConditionInput](t, unknownField)),
-	}, siteapi.SiteRulesCreateParams{WorkspaceID: workspaceID})
-	testhelper.SiteRefusal(t, unknown, http.StatusBadRequest, "a custom field the Workspace does not have is refused on save")
+	updated, err := rose.SiteRulesUpdate(t.Context(), form, params)
 
-	_, noTag := c.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{
-		Name: siteapi.NewOptName("No tag"), TriggerEvents: testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, "a"),
-		Actions: []siteapi.SiteRuleActionInput{{Type: siteapi.RuleActionTypeApplyTag}},
-	}, siteapi.SiteRulesCreateParams{WorkspaceID: workspaceID})
-	testhelper.SiteRefusal(t, noTag, http.StatusBadRequest)
-
-	_, blankTrigger := c.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{
-		Name: siteapi.NewOptName("Blank trigger"), TriggerEvents: testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, "  "), Actions: apply,
-	}, siteapi.SiteRulesCreateParams{WorkspaceID: workspaceID})
-	testhelper.SiteRefusal(t, blankTrigger, http.StatusBadRequest)
-
-	typo := ruleEdit(t, c, testhelper.EID[siteapi.EntityID](fixtures.RuleTagClickedID))
-	typo.Condition = testhelper.ConditionInput[siteapi.RuleConditionInput](t, unknownField)
-	_, typoUpdate := c.SiteRulesUpdate(ctx, &typo, siteapi.SiteRulesUpdateParams{WorkspaceID: workspaceID, RuleID: testhelper.EID[siteapi.EntityID](fixtures.RuleTagClickedID)})
-	testhelper.SiteRefusal(t, typoUpdate, http.StatusBadRequest)
+	require.NoError(t, err)
+	assert.Equal(t, form.Name, updated.Name)
+	assert.Equal(t, siteapi.RuleActivityStateActive, updated.ActivityState)
+	require.False(t, updated.Draft.Null)
+	assert.Equal(t, int32(2), updated.Draft.Value.Number)
+	drafted := testhelper.RuleTriggerActions(t, updated.Draft.Value.TriggerEvents)
+	assert.Equal(t, []string{"book_finished"}, drafted)
+	assert.Equal(t, form.Actions[0].Tag, updated.Draft.Value.Actions[0].Tag)
+	assert.Equal(t, int32(1), updated.Live.Value.Number)
+	live := testhelper.RuleTriggerActions(t, updated.Live.Value.TriggerEvents)
+	assert.Equal(t, []string{"book_read", "book_opened"}, live)
+	liveActions := ruleActionTypes(updated.Live.Value.Actions)
+	assert.Equal(t, []siteapi.RuleActionType{siteapi.RuleActionTypeApplyTag, siteapi.RuleActionTypeRemoveTag}, liveActions)
 }
 
-// A Rule's Condition reads a text test of a Custom field's operand as the field's type, as a Segment
-// does (ADR 0247): in Acme, courses_completed is a number, and "ten" is none, on save and on edit.
-func TestSiteRulesRefuseAnOperandTheCustomFieldTypeDoesNotRead(t *testing.T) {
+func TestSiteRulesDeactivateKeepsTheLiveVersion(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	wrongOperand := `{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"courses_completed","test":{"kind":"text","operator":"eq","value":"ten"}}]}`
+	rose := env.SiteActor(t, fixtures.RuleBookOwnerEmail)
+	params := siteapi.SiteRulesDeactivateParams{WorkspaceID: eid(fixtures.RuleBookID), RuleID: eid(fixtures.RuleBookActiveID)}
 
-	_, created := c.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{
-		Name: siteapi.NewOptName("Wrong operand"), TriggerEvents: testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, "a"),
-		Actions:   []siteapi.SiteRuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "x")},
-		Condition: siteapi.NewOptRuleConditionInput(testhelper.ConditionInput[siteapi.RuleConditionInput](t, wrongOperand)),
-	}, siteapi.SiteRulesCreateParams{WorkspaceID: workspaceID})
-	testhelper.SiteRefusal(t, created, http.StatusBadRequest)
+	deactivated, err := rose.SiteRulesDeactivate(t.Context(), params)
 
-	edit := ruleEdit(t, c, testhelper.EID[siteapi.EntityID](fixtures.RuleTagClickedID))
-	edit.Condition = testhelper.ConditionInput[siteapi.RuleConditionInput](t, wrongOperand)
-	_, updated := c.SiteRulesUpdate(ctx, &edit, siteapi.SiteRulesUpdateParams{WorkspaceID: workspaceID, RuleID: testhelper.EID[siteapi.EntityID](fixtures.RuleTagClickedID)})
-	testhelper.SiteRefusal(t, updated, http.StatusBadRequest)
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.RuleActivityStateInactive, deactivated.ActivityState)
+	assert.Equal(t, int32(1), deactivated.Live.Value.Number)
+	assert.Equal(t, siteapi.SitePublicationDecisionResume, deactivated.PublicationDecision)
 }
 
-// A Rule compares a number property of its Event.
-func TestSiteRuleConditionComparesATriggerNumber(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	create := func(leaf string) error {
-		t.Helper()
-		def := `{"kind":"group","combinator":"and","entries":[` + leaf + `]}`
-		_, err := c.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{
-			Name: siteapi.NewOptName("Promoters"), TriggerEvents: testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, "nps_submitted"),
-			Actions:   []siteapi.SiteRuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "promoter")},
-			Condition: siteapi.NewOptRuleConditionInput(testhelper.ConditionInput[siteapi.RuleConditionInput](t, def)),
-		}, siteapi.SiteRulesCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-		return err
+// A Rule reads the number and the count tests of a Condition, which it shares with a Segment.
+func TestSiteRulesCreateTakesACondition(t *testing.T) {
+	for name, entry := range map[string]string{
+		"a number property of its Event": `{"kind":"property","of":{"kind":"trigger"},"key":"score","test":{"kind":"number","operator":"gte","value":9}}`,
+		"a count of Events":              `{"kind":"event","selection":{"kind":"customer","action":"pricing_viewed"},"operator":"atLeast","times":2,"withinDays":7}`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			rose := env.SiteActor(t, fixtures.RuleBookOwnerEmail)
+			params := siteapi.SiteRulesCreateParams{WorkspaceID: eid(fixtures.RuleBookID)}
+			form := fakeNewRuleForm(gofakeit.New(1))
+			form.Condition = siteapi.NewOptRuleConditionInput(ruleConditionOf(t, entry))
+
+			created, err := rose.SiteRulesCreate(t.Context(), form, params)
+
+			require.NoError(t, err)
+			saved := testhelper.JSONOf(t, &created.Draft.Value.Condition)
+			assert.JSONEq(t, `{"kind":"group","combinator":"and","entries":[`+entry+`]}`, saved)
+		})
 	}
-
-	promoters := create(`{"kind":"property","of":{"kind":"trigger"},"key":"score","test":{"kind":"number","operator":"gte","value":9}}`)
-
-	require.NoError(t, promoters)
 }
 
-// A Rule's Condition counts Events as a Segment's does, and refuses the same counts.
-func TestSiteRuleConditionCountsEvents(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	create := func(leaf string) error {
-		t.Helper()
-		def := `{"kind":"group","combinator":"and","entries":[` + leaf + `]}`
-		_, err := c.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{
-			Name: siteapi.NewOptName("Pricing twice"), TriggerEvents: testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, "pricing_viewed"),
-			Actions:   []siteapi.SiteRuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "keen")},
-			Condition: siteapi.NewOptRuleConditionInput(testhelper.ConditionInput[siteapi.RuleConditionInput](t, def)),
-		}, siteapi.SiteRulesCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-		return err
+// A Condition is refused at the test that is wrong, in words. A text test of a Custom field reads its operand
+// as the field's type, as a Segment does (ADR 0247): courses_completed is a number, and "ten" is none.
+func TestSiteRulesCreateRefusesAConditionAtItsWrongTest(t *testing.T) {
+	for name, tc := range map[string]struct{ entry, field, detail string }{
+		"an unknown Custom field": {
+			`{"kind":"customField","key":"no_such_field","test":{"kind":"text","operator":"eq","value":"x"}}`,
+			"condition.entries[0]", "no_such_field",
+		},
+		"an operand the field does not read": {
+			`{"kind":"customField","key":"courses_completed","test":{"kind":"text","operator":"eq","value":"ten"}}`,
+			"condition.entries[0]", "ten",
+		},
+		"a count of at least none": {
+			`{"kind":"event","selection":{"kind":"customer","action":"pricing_viewed"},"operator":"atLeast","times":0}`,
+			"condition.entries[0]", "1",
+		},
+		// An event test whose filter names a Tag the Workspace does not have (ADR 0153).
+		"a filter that names an unknown Tag": {
+			`{"kind":"event","selection":{"kind":"system","action":"contact.tagged","channels":[]},"operator":"atLeast","times":1,
+				"filter":{"kind":"group","combinator":"and","entries":[{"kind":"property","key":"tag","test":{"kind":"text","operator":"eq","value":"no-such-tag"}}]}}`,
+			"condition.entries[0].filter.entries[0]", `the filter names an unknown Tag "no-such-tag"`,
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			rose := env.SiteActor(t, fixtures.RuleBookOwnerEmail)
+			params := siteapi.SiteRulesCreateParams{WorkspaceID: eid(fixtures.RuleBookID)}
+			form := fakeNewRuleForm(gofakeit.New(1))
+			form.Condition = siteapi.NewOptRuleConditionInput(ruleConditionOf(t, tc.entry))
+
+			_, err := rose.SiteRulesCreate(t.Context(), form, params)
+
+			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			require.Equal(t, []string{tc.field}, lo.Keys(refused.Fields))
+			assert.Contains(t, refused.Fields[tc.field], tc.detail)
+		})
 	}
-
-	counted := create(`{"kind":"event","selection":{"kind":"customer","action":"pricing_viewed"},"operator":"atLeast","times":2,"withinDays":7}`)
-	atLeastNone := create(`{"kind":"event","selection":{"kind":"customer","action":"pricing_viewed"},"operator":"atLeast","times":0}`)
-
-	require.NoError(t, counted)
-	testhelper.SiteRefusal(t, atLeastNone, http.StatusBadRequest)
 }
 
-func TestSiteRulesPublishRefusesARuleWithNoActions(t *testing.T) {
+// The refusal of an edit leaves the Rule as it was: neither its name nor a draft is saved.
+func TestSiteRulesUpdateRefusedAtItsConditionSavesNothing(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+	rose := env.SiteActor(t, fixtures.RuleBookOwnerEmail)
+	params := siteapi.SiteRulesUpdateParams{WorkspaceID: eid(fixtures.RuleBookID), RuleID: eid(fixtures.RuleBookActiveID)}
+	form := fakeRuleForm(gofakeit.New(1))
+	form.Condition = ruleConditionOf(t, `{"kind":"customField","key":"courses_completed","test":{"kind":"text","operator":"eq","value":"ten"}}`)
 
-	_, err := c.SiteRulesPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.RuleRevision(ctx, t, int64(fixtures.RuleNoActionsID)))}, siteapi.SiteRulesPublishParams{WorkspaceID: workspaceID, RuleID: testhelper.EID[siteapi.EntityID](fixtures.RuleNoActionsID)})
+	_, err := rose.SiteRulesUpdate(t.Context(), form, params)
 
-	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Equal(t, []string{"condition.entries[0]"}, lo.Keys(refused.Fields))
+	stored := storedRuleOf(t, env, fixtures.RuleBookActiveID)
+	assert.Equal(t, storedRule{fixtures.RuleBookActiveName, definitionstate.ActivityStateActive, []definitionstate.PublicationState{definitionstate.PublicationStateLive}}, stored)
 }
 
-func TestSiteRulesStayInTheirWorkspace(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+func TestSiteRulesOfAnotherWorkspaceAreNotFound(t *testing.T) {
+	for name, call := range map[string]func(context.Context, *siteapi.Client) error{
+		"read": func(ctx context.Context, john *siteapi.Client) error {
+			_, err := john.SiteRulesGet(ctx, siteapi.SiteRulesGetParams{WorkspaceID: eid(fixtures.AcmeID), RuleID: eid(fixtures.RuleGlobexID)})
+			return err
+		},
+		"publish": func(ctx context.Context, john *siteapi.Client) error {
+			_, err := john.SiteRulesPublish(ctx, &siteapi.RevisionInput{Revision: 1},
+				siteapi.SiteRulesPublishParams{WorkspaceID: eid(fixtures.AcmeID), RuleID: eid(fixtures.RuleGlobexID)})
+			return err
+		},
+		"Firings": func(ctx context.Context, john *siteapi.Client) error {
+			_, err := john.SiteRuleFiringsList(ctx, siteapi.SiteRuleFiringsListParams{WorkspaceID: eid(fixtures.AcmeID), RuleID: eid(fixtures.RuleGlobexID)})
+			return err
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	_, get := c.SiteRulesGet(ctx, siteapi.SiteRulesGetParams{WorkspaceID: workspaceID, RuleID: testhelper.EID[siteapi.EntityID](fixtures.RuleGlobexID)})
-	testhelper.SiteRefusal(t, get, http.StatusNotFound)
+			err := call(t.Context(), john)
 
-	_, published := c.SiteRulesPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.RuleRevision(ctx, t, int64(fixtures.RuleGlobexID)))}, siteapi.SiteRulesPublishParams{WorkspaceID: workspaceID, RuleID: testhelper.EID[siteapi.EntityID](fixtures.RuleGlobexID)})
-	testhelper.SiteRefusal(t, published, http.StatusNotFound)
-
-	_, firings := c.SiteRuleFiringsList(ctx, siteapi.SiteRuleFiringsListParams{WorkspaceID: workspaceID, RuleID: testhelper.EID[siteapi.EntityID](fixtures.RuleGlobexID)})
-	testhelper.SiteRefusal(t, firings, http.StatusNotFound)
+			testhelper.SiteRefusal(t, err, http.StatusNotFound)
+		})
+	}
 }
 
 func TestSiteRuleFiringsShowWhatEachActionDid(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteRuleFiringsListParams{WorkspaceID: eid(fixtures.AcmeID), RuleID: eid(fixtures.RuleTagClickedID)}
 
-	out, err := c.SiteRuleFiringsList(t.Context(), siteapi.SiteRuleFiringsListParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), RuleID: testhelper.EID[siteapi.EntityID](fixtures.RuleTagClickedID),
-	})
+	firings, err := john.SiteRuleFiringsList(t.Context(), params)
 
 	require.NoError(t, err)
-	listed := out
-	firingIDs := lo.Map(listed.Items, func(f siteapi.RuleFiringResource, _ int) siteapi.EntityID { return f.ID })
-	require.Equal(t, []siteapi.EntityID{testhelper.EID[siteapi.EntityID](fixtures.RuleFiringPendingID), testhelper.EID[siteapi.EntityID](fixtures.RuleFiringDoneID)}, firingIDs, "newest first")
-	pending, done := listed.Items[0], listed.Items[1]
+	ids := lo.Map(firings.Items, func(f siteapi.RuleFiringResource, _ int) siteapi.EntityID { return f.ID })
+	require.Equal(t, []siteapi.EntityID{eid(fixtures.RuleFiringPendingID), eid(fixtures.RuleFiringDoneID)}, ids, "newest first")
+	pending, done := firings.Items[0], firings.Items[1]
 	assert.Empty(t, pending.Results)
-	_, finished := pending.CompletedAt.Get()
-	assert.False(t, finished)
-	assert.Equal(t, testhelper.EID[siteapi.EntityID](fixtures.ContactAliceID), done.ContactID)
+	assert.False(t, pending.CompletedAt.IsSet())
+	assert.True(t, done.CompletedAt.IsSet())
+	assert.Equal(t, eid(fixtures.ContactAliceID), done.ContactID)
 	assert.Equal(t, "rule_click", done.Action)
-	resultTypes := lo.Map(done.Results, func(r siteapi.RuleActionResult, _ int) siteapi.RuleActionType { return r.Type })
-	require.Equal(t, []siteapi.RuleActionType{siteapi.RuleActionTypeApplyTag}, resultTypes)
+	types := lo.Map(done.Results, func(r siteapi.RuleActionResult, _ int) siteapi.RuleActionType { return r.Type })
+	require.Equal(t, []siteapi.RuleActionType{siteapi.RuleActionTypeApplyTag}, types)
 	assert.Equal(t, siteapi.RuleActionStatusSucceeded, done.Results[0].Status)
 }
 
 func TestSiteRuleFiringsFilterBeforePaging(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	for _, tc := range []struct {
-		name, event, search string
-		want                []siteapi.EntityID
+	for name, tc := range map[string]struct {
+		event, search string
+		want          []siteapi.EntityID
 	}{
-		{"event and partial action label", fixtures.RuleFiringDoneAction, "PLY Ta", []siteapi.EntityID{testhelper.EID[siteapi.EntityID](fixtures.RuleFiringDoneID)}},
-		{"stored action type", "", "apply_tag", []siteapi.EntityID{testhelper.EID[siteapi.EntityID](fixtures.RuleFiringDoneID)}},
-		{"another event", "other_event", "tag", []siteapi.EntityID{}},
-		{"unknown action", "", "missing", []siteapi.EntityID{}},
+		"event and partial action label": {fixtures.RuleFiringDoneAction, "PLY Ta", []siteapi.EntityID{eid(fixtures.RuleFiringDoneID)}},
+		"stored action type":             {"", "apply_tag", []siteapi.EntityID{eid(fixtures.RuleFiringDoneID)}},
+		"another event":                  {"other_event", "tag", []siteapi.EntityID{}},
+		"unknown action":                 {"", "missing", []siteapi.EntityID{}},
 	} {
-		t.Run(tc.name, func(t *testing.T) {
-			out, err := c.SiteRuleFiringsList(t.Context(), siteapi.SiteRuleFiringsListParams{
-				WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), RuleID: testhelper.EID[siteapi.EntityID](fixtures.RuleTagClickedID), PageSize: siteapi.NewOptInt32(1),
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+			params := siteapi.SiteRuleFiringsListParams{
+				WorkspaceID: eid(fixtures.AcmeID), RuleID: eid(fixtures.RuleTagClickedID), PageSize: siteapi.NewOptInt32(1),
 				Action: siteapi.NewOptString(tc.event), Search: siteapi.NewOptString(tc.search),
-			})
+			}
+
+			firings, err := john.SiteRuleFiringsList(t.Context(), params)
+
 			require.NoError(t, err)
-			ids := lo.Map(out.Items, func(f siteapi.RuleFiringResource, _ int) siteapi.EntityID { return f.ID })
+			ids := lo.Map(firings.Items, func(f siteapi.RuleFiringResource, _ int) siteapi.EntityID { return f.ID })
 			assert.Equal(t, tc.want, ids)
 		})
 	}

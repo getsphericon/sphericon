@@ -38,14 +38,14 @@ func postToSegment(t *testing.T, env *testhelper.TestEnv, call, messageID string
 func hushed() siteapi.EntityID { return testhelper.EID[siteapi.EntityID](fixtures.HushedID) }
 
 // setupQuiet is the Instance on a clock that stands at the fixtures' present, three days after both
-// Event sources of Hushed last delivered, and that moment.
-func setupQuiet(t *testing.T) (*testhelper.TestEnv, *testhelper.Clock, time.Time) {
+// Event sources of Hushed last delivered.
+func setupQuiet(t *testing.T) (*testhelper.TestEnv, *testhelper.Clock) {
 	t.Helper()
 	clock := testhelper.NewClock(time.Now())
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
 	now := env.FixturesNow().UTC().Truncate(time.Second)
 	clock.Set(now)
-	return env, clock, now.Add(-72 * time.Hour)
+	return env, clock
 }
 
 // quietInput is what a report says of a quiet input.

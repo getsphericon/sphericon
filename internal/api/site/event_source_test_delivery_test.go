@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/trackingattempts"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -33,7 +34,9 @@ func TestEventSourceTestDeliveryReportsParsingAndRecordsNothingElse(t *testing.T
 	assert.NotContains(t, answer.Body.String(), key)
 	attempts := newInputAttempts(t, env)
 	outcomes := attemptOutcomeNames(attempts)
-	assert.Equal(t, []string{"testParsed", "testParsed", "testIgnored", "testRejected"}, outcomes)
+	assert.Equal(t, []string{
+		trackingattempts.OutcomeTestParsed, trackingattempts.OutcomeTestParsed, trackingattempts.OutcomeTestIgnored, trackingattempts.OutcomeTestRejected,
+	}, outcomes)
 	stored := inputAttemptsText(attempts)
 	assert.NotContains(t, stored, key)
 	assert.NotContains(t, stored, "opaque-private-data")

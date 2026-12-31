@@ -20,7 +20,7 @@ func liveEventIDs(items []siteapi.SiteTrackingAttempt) []siteapi.EntityID {
 // Any Member follows one input, or one platform, to what became of its messages (ADR 0236).
 func TestSiteLiveEventsListFollowsAnEventSource(t *testing.T) {
 	env := testhelper.Setup(t)
-	max := env.SiteActor(t, fixtures.EventInputsMemberEmail)
+	member := env.SiteActor(t, fixtures.EventInputsMemberEmail)
 	backend := []siteapi.EntityID{
 		eid(fixtures.AttemptEventInputsBackendAcceptedID), eid(fixtures.AttemptEventInputsBackendDuplicateID),
 		eid(fixtures.AttemptEventInputsBackendIgnoredID), eid(fixtures.AttemptEventInputsBackendRejectedID),
@@ -39,7 +39,7 @@ func TestSiteLiveEventsListFollowsAnEventSource(t *testing.T) {
 			params := tc.params
 			params.WorkspaceID = eid(fixtures.EventInputsID)
 
-			live, err := max.SiteLiveEventsList(t.Context(), params)
+			live, err := member.SiteLiveEventsList(t.Context(), params)
 
 			require.NoError(t, err)
 			ids := liveEventIDs(live.Items)

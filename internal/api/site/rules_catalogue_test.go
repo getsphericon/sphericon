@@ -4,9 +4,13 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/brianvoe/gofakeit/v7"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/rulefiring"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -16,91 +20,70 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
-func TestPublishedRuleFiresOnceOnMatchingEmailReturn(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	client := env.SiteActor(t, fixtures.ReachOwnerEmail)
-	ws := testhelper.EID[siteapi.EntityID](fixtures.ReachID)
-	publish := func(name, filterJSON string) *siteapi.SiteRuleResource {
-		t.Helper()
-		triggers := testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, systemevent.EmailResubscribed)
-		var filter siteapi.EventFilterInput
-		require.NoError(t, filter.UnmarshalJSON([]byte(filterJSON)))
-		triggers[0].Filter = siteapi.NewOptEventFilterInput(filter)
-		draft, err := client.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{
-			Name: siteapi.NewOptName(siteapi.Name(name)), TriggerEvents: triggers,
-			Actions: []siteapi.SiteRuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "returned")},
-		}, siteapi.SiteRulesCreateParams{WorkspaceID: ws})
-		require.NoError(t, err)
-		// test writes: Publish arms the Rule under test before the recipient's return.
-		live, err := client.SiteRulesPublish(ctx, &siteapi.RevisionInput{Revision: draft.Revision}, siteapi.SiteRulesPublishParams{
-			WorkspaceID: ws, RuleID: draft.ID,
+// A Contact who confirms after unsubscribing returns: the Rule whose filter names the source they return to
+// fires for them and the Rule of another source does not. A confirmation of a Contact who never left is no
+// return and fires nothing.
+func TestAnEmailReturnFiresTheRuleOfItsSource(t *testing.T) {
+	for name, tc := range map[string]struct {
+		contact int64
+		email   string
+		fired   []int64
+	}{
+		"a Contact who left":  {fixtures.ContactRuleReturnsLiaID, fixtures.ContactRuleReturnsLiaEmail, []int64{fixtures.RuleReturnsEverythingID}},
+		"a Contact who never": {fixtures.ContactRuleReturnsRonID, fixtures.ContactRuleReturnsRonEmail, []int64{}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			url, err := env.Tracker.ConfirmURL(linktarget.Confirmation{Destination: tc.email, WorkspaceID: fixtures.RuleReturnsID, ContactID: tc.contact})
+			require.NoError(t, err)
+			params := siteapi.SitePublicConfirmationsPerformParams{Token: tokenAfter(t, url, "/e/confirm/")}
+
+			err = env.SiteAnonymous(t).SitePublicConfirmationsPerform(t.Context(), params)
+			env.PerformEnqueuedJobs(t, jobs.EvaluateRulesArgs{}, rules.ActionsArgs{})
+
+			require.NoError(t, err)
+			firings := env.Unscoped.RuleFiring.Query().
+				Where(rulefiring.WorkspaceID(fixtures.RuleReturnsID), rulefiring.ContactID(tc.contact), rulefiring.Action(systemevent.EmailResubscribed)).
+				AllX(t.Context())
+			fired := lo.Map(firings, func(f *ent.RuleFiring, _ int) int64 { return f.RuleID })
+			assert.Equal(t, tc.fired, fired)
 		})
-		require.NoError(t, err)
-		return live
 	}
-	live := publish("Welcome back", `{"kind":"group","combinator":"and","entries":[
-	  {"kind":"property","key":"source","test":{"kind":"text","operator":"eq","value":"everything"}},
-	  {"kind":"property","key":"via","test":{"kind":"text","operator":"eq","value":"confirmation"}}
-	]}`)
-	otherSource := publish("Broadcast return", `{"kind":"group","combinator":"and","entries":[
-	  {"kind":"property","key":"source","test":{"kind":"text","operator":"eq","value":"broadcasts"}}
-	]}`)
-	actions := testhelper.RuleTriggerActions(t, live.Live.Value.TriggerEvents)
-	require.Equal(t, []string{systemevent.EmailResubscribed}, actions)
-	assert.Equal(t, []siteapi.ChannelStateChannel{siteapi.ChannelStateChannelEmail},
-		live.Live.Value.TriggerEvents[0].Selection.OneOf.RuleSystemEventSelection.Channels)
-
-	url, err := env.Tracker.ConfirmURL(linktarget.Confirmation{
-		Destination: fixtures.ContactReachLeftEmail, WorkspaceID: fixtures.ReachID, ContactID: fixtures.ContactReachLeftID,
-	})
-	require.NoError(t, err)
-	params := siteapi.SitePublicConfirmationsPerformParams{Token: tokenAfter(t, url, "/e/confirm/")}
-	anon := env.SiteAnonymous(t)
-	for range 2 {
-		// test writes: the same recipient's Confirmation is replayed through the public endpoint.
-		require.NoError(t, anon.SitePublicConfirmationsPerform(ctx, params))
-		env.PerformEnqueuedJobs(t, jobs.EvaluateRulesArgs{}, rules.ActionsArgs{})
-	}
-	firings, err := client.SiteRuleFiringsList(ctx, siteapi.SiteRuleFiringsListParams{WorkspaceID: ws, RuleID: live.ID})
-	require.NoError(t, err)
-	type reaction struct {
-		action  string
-		contact siteapi.EntityID
-	}
-	seen := make([]reaction, 0, len(firings.Items))
-	for _, firing := range firings.Items {
-		seen = append(seen, reaction{action: firing.Action, contact: firing.ContactID})
-	}
-	assert.Equal(t, []reaction{{action: systemevent.EmailResubscribed, contact: testhelper.EID[siteapi.EntityID](fixtures.ContactReachLeftID)}}, seen)
-	others, err := client.SiteRuleFiringsList(ctx, siteapi.SiteRuleFiringsListParams{WorkspaceID: ws, RuleID: otherSource.ID})
-	require.NoError(t, err)
-	assert.Empty(t, others.Items)
 }
 
-func TestRuleSelectionRefusesEmailDelivery(t *testing.T) {
-	ruleSelectionRefusal(t, "system", systemevent.EmailDelayed)
-}
-
-func TestRuleSelectionRefusesACustomerImpersonatingEmailDelivery(t *testing.T) {
-	refused := ruleSelectionRefusal(t, "customer", " EMAIL.Delivered ")
-	fields := map[string]string(refused.Fields)
-	assert.Contains(t, fields, "triggerEvents[0].selection.action")
-}
-
-func ruleSelectionRefusal(t *testing.T, kind, action string) siteapi.SiteError {
-	t.Helper()
+// Publishing settles the Channels a System event may come over, for a Trigger event that chose none.
+func TestSiteRulesPublishSettlesTheChannelsOfATriggerEvent(t *testing.T) {
 	env := testhelper.Setup(t)
-	client := env.SiteActorVia(t, fixtures.ReachOwnerEmail, siteapi.WithRequestEditor(testhelper.EditBody(func(body map[string]any) {
-		body["triggerEvents"] = []map[string]any{{
-			"selection": map[string]any{"kind": kind, "action": action},
-		}}
-	})))
-	// test writes: submit the raw selection to exercise the Rule creation refusal.
-	_, err := client.SiteRulesCreate(t.Context(), &siteapi.SiteCreateRuleInput{
-		Name:          siteapi.NewOptName("Receipt Rule"),
-		TriggerEvents: testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, "purchased"),
-		Actions:       []siteapi.SiteRuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "received")},
-	}, siteapi.SiteRulesCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.ReachID)})
-	return testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	rose := env.SiteActor(t, fixtures.RuleBookOwnerEmail)
+	params := siteapi.SiteRulesPublishParams{WorkspaceID: eid(fixtures.RuleReturnsID), RuleID: eid(fixtures.RuleReturnsUnpublishedID)}
+
+	// test writes: publishing is the operation under test.
+	published, err := rose.SiteRulesPublish(t.Context(), &siteapi.RevisionInput{Revision: 1}, params)
+
+	require.NoError(t, err)
+	trigger := published.Live.Value.TriggerEvents[0].Selection.OneOf.RuleSystemEventSelection
+	assert.Equal(t, []siteapi.ChannelStateChannel{siteapi.ChannelStateChannelEmail}, trigger.Channels)
+}
+
+// What became of a sent message is no Trigger event of a Rule, and neither is a customer's event that takes
+// the name of one.
+func TestSiteRuleRefusesADeliveryAsItsTriggerEvent(t *testing.T) {
+	for name, selection := range map[string]map[string]any{
+		"the System event":                  {"kind": "system", "action": systemevent.EmailDelayed},
+		"a customer's event named like one": {"kind": "customer", "action": " EMAIL.Delivered "},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			rose := env.SiteActorVia(t, fixtures.RuleBookOwnerEmail, siteapi.WithRequestEditor(testhelper.EditBody(func(body map[string]any) {
+				body["triggerEvents"] = []map[string]any{{"selection": selection}}
+			})))
+			params := siteapi.SiteRulesCreateParams{WorkspaceID: eid(fixtures.RuleBookID)}
+			form := fakeNewRuleForm(gofakeit.New(1))
+
+			_, err := rose.SiteRulesCreate(t.Context(), form, params)
+
+			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			assert.Equal(t, []string{"triggerEvents[0].selection.action"}, lo.Keys(refused.Fields))
+		})
+	}
 }

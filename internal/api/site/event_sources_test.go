@@ -1,6 +1,7 @@
 package site_test
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"testing"
@@ -75,10 +76,10 @@ type eventInputView struct {
 // predecessor is not one, and no Key is ever shown whole.
 func TestSiteEventSourcesList(t *testing.T) {
 	env := testhelper.Setup(t)
-	max := env.SiteActor(t, fixtures.EventInputsMemberEmail)
+	member := env.SiteActor(t, fixtures.EventInputsMemberEmail)
 	params := siteapi.SiteEventSourcesListParams{WorkspaceID: eid(fixtures.EventInputsID)}
 
-	inputs, err := max.SiteEventSourcesList(t.Context(), params)
+	inputs, err := member.SiteEventSourcesList(t.Context(), params)
 
 	require.NoError(t, err)
 	views := lo.SliceToMap(inputs, func(input siteapi.SiteEventSourceResource) (siteapi.EntityID, eventInputView) {
@@ -153,11 +154,11 @@ func TestSiteEventSourcesAddInput(t *testing.T) {
 
 func TestSiteEventSourcesAddInputRefusesAMember(t *testing.T) {
 	env := testhelper.Setup(t)
-	max := env.SiteActor(t, fixtures.EventInputsMemberEmail)
+	member := env.SiteActor(t, fixtures.EventInputsMemberEmail)
 	params := siteapi.SiteEventSourcesAddInputParams{WorkspaceID: eid(fixtures.EventInputsID), Platform: "rudderstack"}
 	form := fakeNewEventSourceForm(gofakeit.New(1))
 
-	_, err := max.SiteEventSourcesAddInput(t.Context(), form, params)
+	_, err := member.SiteEventSourcesAddInput(t.Context(), form, params)
 
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 	connected := env.Unscoped.EventSource.Query().Where(eventsource.WorkspaceID(fixtures.EventInputsID)).IDsX(t.Context())
@@ -313,43 +314,6 @@ func TestSiteEventSourcesRevokeKeysIsAudited(t *testing.T) {
 	assert.Equal(t, fixtures.EventInputsOwnerName, entries[0].Actor.Name)
 }
 
-// eventInputWrites are the changes an existing input takes, each as one request.
-var eventInputWrites = map[string]func(t *testing.T, c *siteapi.Client, workspaceID, inputID siteapi.EntityID) error{
-	"create key": func(t *testing.T, c *siteapi.Client, workspaceID, inputID siteapi.EntityID) error {
-		_, err := c.SiteEventSourcesCreateKey(t.Context(), siteapi.SiteEventSourcesCreateKeyParams{WorkspaceID: workspaceID, InputID: inputID})
-		return err
-	},
-	"rotate key": func(t *testing.T, c *siteapi.Client, workspaceID, inputID siteapi.EntityID) error {
-		_, err := c.SiteEventSourcesCreateKeyRotation(t.Context(), siteapi.SiteEventSourcesCreateKeyRotationParams{WorkspaceID: workspaceID, InputID: inputID})
-		return err
-	},
-	"retire key": func(t *testing.T, c *siteapi.Client, workspaceID, inputID siteapi.EntityID) error {
-		return c.SiteEventSourcesRetireKey(t.Context(), siteapi.SiteEventSourcesRetireKeyParams{
-			WorkspaceID: workspaceID, InputID: inputID, KeyID: eid(fixtures.EventInputsKeyWebsiteID),
-		})
-	},
-	"revoke keys": func(t *testing.T, c *siteapi.Client, workspaceID, inputID siteapi.EntityID) error {
-		return c.SiteEventSourcesRevokeKeys(t.Context(), siteapi.SiteEventSourcesRevokeKeysParams{WorkspaceID: workspaceID, InputID: inputID})
-	},
-	"update": func(t *testing.T, c *siteapi.Client, workspaceID, inputID siteapi.EntityID) error {
-		_, err := c.SiteEventSourcesUpdate(t.Context(), &siteapi.SiteUpdateEventSourceInput{Name: "Renamed", ServerOnly: true},
-			siteapi.SiteEventSourcesUpdateParams{WorkspaceID: workspaceID, InputID: inputID})
-		return err
-	},
-	"disable": func(t *testing.T, c *siteapi.Client, workspaceID, inputID siteapi.EntityID) error {
-		return c.SiteEventSourcesDisable(t.Context(), siteapi.SiteEventSourcesDisableParams{WorkspaceID: workspaceID, InputID: inputID})
-	},
-	"enable": func(t *testing.T, c *siteapi.Client, workspaceID, inputID siteapi.EntityID) error {
-		return c.SiteEventSourcesEnable(t.Context(), siteapi.SiteEventSourcesEnableParams{WorkspaceID: workspaceID, InputID: inputID})
-	},
-	"archive": func(t *testing.T, c *siteapi.Client, workspaceID, inputID siteapi.EntityID) error {
-		return c.SiteEventSourcesArchive(t.Context(), siteapi.SiteEventSourcesArchiveParams{WorkspaceID: workspaceID, InputID: inputID})
-	},
-	"unarchive": func(t *testing.T, c *siteapi.Client, workspaceID, inputID siteapi.EntityID) error {
-		return c.SiteEventSourcesUnarchive(t.Context(), siteapi.SiteEventSourcesUnarchiveParams{WorkspaceID: workspaceID, InputID: inputID})
-	},
-}
-
 // eventInputStanding is what the writes of an input change on its row.
 type eventInputStanding struct {
 	Name     string
@@ -363,6 +327,52 @@ func eventInputStandingOf(t *testing.T, env *testhelper.TestEnv, inputID int64) 
 	t.Helper()
 	input := env.Unscoped.EventSourceInput.Query().Where(eventsourceinput.ID(inputID)).OnlyX(t.Context())
 	return eventInputStanding{input.Name, input.Enabled, input.TrustState, input.ArchivedAt != nil, storedInputKeys(t, env, inputID)}
+}
+
+// eventInputWrites are the changes an existing input takes, each as one request.
+var eventInputWrites = map[string]func(ctx context.Context, c *siteapi.Client, workspaceID, inputID siteapi.EntityID) error{
+	"create key": func(ctx context.Context, c *siteapi.Client, workspaceID, inputID siteapi.EntityID) error {
+		// test writes: the change of the input is the operation its callers check.
+		_, err := c.SiteEventSourcesCreateKey(ctx, siteapi.SiteEventSourcesCreateKeyParams{WorkspaceID: workspaceID, InputID: inputID})
+		return err
+	},
+	"rotate key": func(ctx context.Context, c *siteapi.Client, workspaceID, inputID siteapi.EntityID) error {
+		// test writes: the change of the input is the operation its callers check.
+		_, err := c.SiteEventSourcesCreateKeyRotation(ctx, siteapi.SiteEventSourcesCreateKeyRotationParams{WorkspaceID: workspaceID, InputID: inputID})
+		return err
+	},
+	"retire key": func(ctx context.Context, c *siteapi.Client, workspaceID, inputID siteapi.EntityID) error {
+		// test writes: the change of the input is the operation its callers check.
+		return c.SiteEventSourcesRetireKey(ctx, siteapi.SiteEventSourcesRetireKeyParams{
+			WorkspaceID: workspaceID, InputID: inputID, KeyID: eid(fixtures.EventInputsKeyWebsiteID),
+		})
+	},
+	"revoke keys": func(ctx context.Context, c *siteapi.Client, workspaceID, inputID siteapi.EntityID) error {
+		// test writes: the change of the input is the operation its callers check.
+		return c.SiteEventSourcesRevokeKeys(ctx, siteapi.SiteEventSourcesRevokeKeysParams{WorkspaceID: workspaceID, InputID: inputID})
+	},
+	"update": func(ctx context.Context, c *siteapi.Client, workspaceID, inputID siteapi.EntityID) error {
+		// test writes: the change of the input is the operation its callers check.
+		_, err := c.SiteEventSourcesUpdate(ctx, &siteapi.SiteUpdateEventSourceInput{Name: "Renamed", ServerOnly: true},
+			siteapi.SiteEventSourcesUpdateParams{WorkspaceID: workspaceID, InputID: inputID})
+		return err
+	},
+	"disable": func(ctx context.Context, c *siteapi.Client, workspaceID, inputID siteapi.EntityID) error {
+		// test writes: the change of the input is the operation its callers check.
+		return c.SiteEventSourcesDisable(ctx, siteapi.SiteEventSourcesDisableParams{WorkspaceID: workspaceID, InputID: inputID})
+	},
+	"enable": func(ctx context.Context, c *siteapi.Client, workspaceID, inputID siteapi.EntityID) error {
+		// test writes: the change of the input is the operation its callers check.
+		return c.SiteEventSourcesEnable(ctx, siteapi.SiteEventSourcesEnableParams{WorkspaceID: workspaceID, InputID: inputID})
+	},
+	"archive": func(ctx context.Context, c *siteapi.Client, workspaceID, inputID siteapi.EntityID) error {
+		// test writes: the change of the input is the operation its callers check.
+		return c.SiteEventSourcesArchive(ctx, siteapi.SiteEventSourcesArchiveParams{WorkspaceID: workspaceID, InputID: inputID})
+	},
+	"unarchive": func(ctx context.Context, c *siteapi.Client, workspaceID, inputID siteapi.EntityID) error {
+		// test writes: the change of the input is the operation its callers check.
+		return c.SiteEventSourcesUnarchive(ctx, siteapi.SiteEventSourcesUnarchiveParams{WorkspaceID: workspaceID, InputID: inputID})
+	},
 }
 
 // Changing an input takes event_sources:manage (ADR 0300), and an input of another Workspace is not found.
@@ -380,7 +390,7 @@ func TestSiteEventSourceWritesRefuseWhoDoesNotManageTheInput(t *testing.T) {
 				env := testhelper.Setup(t)
 				actor := env.SiteActor(t, tc.actor)
 
-				err := send(t, actor, eid(tc.workspaceID), eid(fixtures.EventInputsWebsiteID))
+				err := send(t.Context(), actor, eid(tc.workspaceID), eid(fixtures.EventInputsWebsiteID))
 
 				testhelper.SiteRefusal(t, err, tc.status)
 				standing := eventInputStandingOf(t, env, fixtures.EventInputsWebsiteID)
@@ -415,7 +425,7 @@ func TestSiteEventSourceWritesRefuseWhatTheStateDoesNotTake(t *testing.T) {
 			env := testhelper.Setup(t)
 			ivy := env.SiteActor(t, fixtures.EventInputsOwnerEmail)
 
-			err := eventInputWrites[tc.write](t, ivy, eid(fixtures.EventInputsID), eid(tc.inputID))
+			err := eventInputWrites[tc.write](t.Context(), ivy, eid(fixtures.EventInputsID), eid(tc.inputID))
 
 			refusal := testhelper.SiteRefusal(t, err, http.StatusConflict)
 			assert.NotEmpty(t, testhelper.SiteMessage(refusal))

@@ -1,174 +1,83 @@
 package site_test
 
 import (
-	"bytes"
 	"net/http"
 	"net/http/httptest"
 	"sync/atomic"
 	"testing"
 
-	v1 "github.com/getsphericon/integrations/gen/integration/v1"
+	providerexec "github.com/getsphericon/integrations"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/automationrun"
+	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
+	"github.com/getsphericon/sphericon/ent/connectionimportstream"
+	"github.com/getsphericon/sphericon/ent/event"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/businesseventprocessing"
+	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
 )
 
-func TestWorkspaceSupportDeskLifecycle(t *testing.T) {
-	for _, mode := range []string{"embedded", "grpc"} {
-		t.Run(mode, func(t *testing.T) {
-			desk := &integrationstest.LifecycleSupportDesk{PersonEmail: fixtures.ContactAliceEmail}
-			execution := supportDeskExecutor(t, desk, mode)
-			var received atomic.Int32
-			receiver := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-				received.Add(1)
-				w.WriteHeader(http.StatusNoContent)
-			}))
-			t.Cleanup(receiver.Close)
-			env := testhelper.Setup(t, execution, testhelper.WithWebhookReceiver(receiver.URL), supportDeskJourneyFixtures())
-			owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-			workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-			person := testhelper.EID[siteapi.EntityID](fixtures.ContactExportSubjectID)
-			historyPerson := testhelper.EID[siteapi.EntityID](fixtures.ContactAliceID)
-			ctx := t.Context()
+// ticketDesk is the support desk with ticket history of TopicDesk's Nia, under topicDeskProvider.
+func ticketDesk() (*integrationstest.LifecycleSupportDesk, providerexec.Provider) {
+	desk := &integrationstest.LifecycleSupportDesk{PersonEmail: fixtures.ContactTopicDeskNiaEmail}
+	provider := desk.Provider()
+	provider.Manifest = topicDeskManifest(provider.Manifest)
+	return desk, provider
+}
 
-			assertSupportDeskCatalog(t, owner, workspace)
-
-			// test writes: authorize the unfamiliar Data source through its declared account schema.
-			connection, err := owner.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
-				ProviderID: integrationstest.SupportDeskProviderID, Name: "Support desk",
-				Authorization: siteapi.ConnectionSettings{"apiKey": "desk-key"},
-			}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
-			require.NoError(t, err)
-			const secret = "desk-fixture-secret"
-			// test writes: configure the signing secret and manage a topic using the source's declared parameters.
-			reception, err := owner.SiteConnectionsPutReception(ctx, &siteapi.SiteReceptionInput{
-				Settings: siteapi.ConnectionSettings{"secret": secret}, ConsentQuestions: siteapi.ConnectionSettings{},
-			}, siteapi.SiteConnectionsPutReceptionParams{WorkspaceID: workspace, ConnectionID: connection.ID})
-			require.NoError(t, err)
-			topic := siteapi.SiteConnectionsPutTopicSubscriptionParams{WorkspaceID: workspace, ConnectionID: connection.ID, TopicID: "ticket-closed"}
-			subscribe := &siteapi.SiteTopicSubscriptionChange{Active: true, Parameters: siteapi.ConnectionSettings{"queue": "general"}}
-			member := env.SiteActor(t, fixtures.MemberMaryEmail)
-			// test writes: verify a restricted Member cannot activate the topic.
-			_, err = member.SiteConnectionsPutTopicSubscription(ctx, subscribe, topic)
-			testhelper.SiteRefusal(t, err, http.StatusForbidden)
-			// test writes: activate the declared support desk topic.
-			subscription, err := owner.SiteConnectionsPutTopicSubscription(ctx, subscribe, topic)
-			require.NoError(t, err)
-			require.Equal(t, siteapi.TopicSubscriptionStateActive, subscription.State)
-
-			path := streamImportAt{WorkspaceID: workspace, ConnectionID: connection.ID}
-			for _, stream := range []string{"closures", "replies"} {
-				path.StreamID = stream
-				// test writes: configure each stream before running it independently.
-				saveStreamImport(t, owner, path, &siteapi.SetStreamImportInput{SyncMode: "backfill", Parameters: siteapi.ImportStreamParameters{}})
-			}
-			run := func(stream string) siteapi.StreamImportProgress {
-				t.Helper()
-				path := path
-				path.StreamID = stream
-				done := runStreamImport(t, env, owner, path)
-				require.Equal(t, siteapi.StreamImportStateComplete, done.State)
-				return done.Progress
-			}
-			closures := func(contact siteapi.OptEntityID) []siteapi.SiteEventResource {
-				t.Helper()
-				history, err := owner.SiteEventsList(ctx, siteapi.SiteEventsListParams{
-					WorkspaceID: workspace, ContactID: contact, Action: siteapi.NewOptString("Ticket Closed"),
-				})
-				require.NoError(t, err)
-				return history.Items
-			}
-
-			consents := siteapi.SiteContactConsentsGetParams{WorkspaceID: workspace, ContactID: person}
-			before, err := owner.SiteContactConsentsGet(ctx, consents)
-			require.NoError(t, err)
-			automationID := testhelper.EID[siteapi.EntityID](fixtures.AutomationTicketClosedID)
-
-			selection := testhelper.ConditionInput[siteapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[{"kind":"event","selection":{"kind":"customer","action":"Ticket Closed"},"operator":"atLeast","times":1}]}`)
-			segmentCount := func() int32 {
-				t.Helper()
-				preview, err := owner.SiteSegmentsPreview(ctx, &siteapi.SitePreviewSegmentInput{
-					Condition: siteapi.NewOptSegmentConditionInput(selection),
-				}, siteapi.SiteSegmentsPreviewParams{WorkspaceID: workspace})
-				require.NoError(t, err)
-				return preview.Count
-			}
-			assert.Zero(t, segmentCount())
-
-			target, live := desk.Registration("ticket-closed", "live-closure", "user:export-subject", "live")
-			require.NotEmpty(t, target)
-			require.NotNil(t, live)
-			deliver := supportDeskDelivery(t, env)
-			deliver(target, integrationstest.SupportDeskClosure("invalid", "live-closure", "user:export-subject", "live"), http.StatusForbidden)
-			recorded1 := closures(siteapi.NewOptEntityID(person))
-			require.Empty(t, recorded1)
-
-			deliver(target, live, http.StatusNoContent)
-			env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{}, jobs.EvaluateTriggerArgs{}, jobs.WebhookEventArgs{}, webhookendpoints.DeliverArgs{})
-			recorded2 := closures(siteapi.NewOptEntityID(person))
-			require.Equal(t, []string{`"live"`}, closureTickets(recorded2))
-			desk.SetCallbackAvailable(false)
-			deliver(target, live, http.StatusBadGateway)
-			recorded3 := closures(siteapi.NewOptEntityID(person))
-			require.Equal(t, []string{`"live"`}, closureTickets(recorded3))
-			desk.SetCallbackAvailable(true)
-			deliver(target, live, http.StatusNoContent)
-			env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{}, jobs.EvaluateTriggerArgs{}, jobs.WebhookEventArgs{}, webhookendpoints.DeliverArgs{})
-			recorded4 := closures(siteapi.NewOptEntityID(person))
-			require.Equal(t, []string{`"live"`}, closureTickets(recorded4))
-			require.EqualValues(t, 1, received.Load())
-			assert.EqualValues(t, 1, segmentCount())
-
-			applied5 := run("closures")
-			assert.Equal(t, siteapi.StreamImportProgress{Created: 2, Skipped: 2}, applied5)
-			applied6 := run("replies")
-			assert.Equal(t, siteapi.StreamImportProgress{Created: 1}, applied6)
-
-			history := closures(siteapi.NewOptEntityID(historyPerson))
-			require.ElementsMatch(t, []string{`"old-a"`, `"old-b"`}, closureTickets(history))
-			recorded7 := closures(siteapi.OptEntityID{})
-			assert.ElementsMatch(t, []string{`"live"`, `"old-a"`, `"old-b"`}, closureTickets(recorded7), "unknown people are omitted")
-			assert.Equal(t, history[0].OccurredAt, history[1].OccurredAt)
-			currentReception, err := owner.SiteConnectionsGetReception(ctx, siteapi.SiteConnectionsGetReceptionParams{WorkspaceID: workspace, ConnectionID: connection.ID})
-			require.NoError(t, err)
-			assert.Equal(t, reception.Address, currentReception.Address)
-			applied8 := run("closures")
-			assert.Equal(t, siteapi.StreamImportProgress{Skipped: 4}, applied8)
-			recorded9 := closures(siteapi.NewOptEntityID(historyPerson))
-			assert.Equal(t, history, recorded9)
-			assert.EqualValues(t, 2, segmentCount())
-			env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{}, jobs.WebhookEventArgs{}, webhookendpoints.DeliverArgs{})
-			enrolled, err := owner.SiteEnrollmentsList(ctx, siteapi.SiteEnrollmentsListParams{WorkspaceID: workspace, AutomationID: automationID})
-			require.NoError(t, err)
-			assert.Equal(t, []siteapi.EntityID{person}, lo.Map(enrolled.Items, func(item siteapi.EnrollmentResource, _ int) siteapi.EntityID {
-				return item.ContactID
-			}))
-			assert.EqualValues(t, 1, received.Load())
-			// test writes: the managed receiving address stops accepting deliveries after unsubscribe.
-			unsubscribed, err := owner.SiteConnectionsPutTopicSubscription(ctx, &siteapi.SiteTopicSubscriptionChange{Parameters: siteapi.ConnectionSettings{}}, topic)
-			require.NoError(t, err)
-			assert.Equal(t, siteapi.TopicSubscriptionStateInactive, unsubscribed.State)
-			deliver(target, live, http.StatusNotFound)
-			after, err := owner.SiteContactConsentsGet(ctx, consents)
-			require.NoError(t, err)
-			assert.Equal(t, before, after)
-		})
+// ticketDeskModes are the ways the app reaches the desk's adapter.
+func ticketDeskModes(t *testing.T) map[string]func(provider providerexec.Provider) testhelper.Option {
+	t.Helper()
+	return map[string]func(provider providerexec.Provider) testhelper.Option{
+		"embedded": testhelper.WithEmbeddedProvider,
+		"remote": func(provider providerexec.Provider) testhelper.Option {
+			return testhelper.ConfiguredProviderExecution(t, provider)
+		},
 	}
 }
 
-func supportDeskExecutor(t *testing.T, desk *integrationstest.LifecycleSupportDesk, mode string) testhelper.Option {
+// closureReceiver answers TopicDesk's Webhook endpoint and counts what it is sent.
+func closureReceiver(t *testing.T) (testhelper.Option, *atomic.Int32) {
 	t.Helper()
-	if mode == "grpc" {
-		return testhelper.ConfiguredProviderExecution(t, desk.Provider())
-	}
-	return testhelper.WithEmbeddedProvider(desk.Provider())
+	var received atomic.Int32
+	receiver := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		received.Add(1)
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	t.Cleanup(receiver.Close)
+	return testhelper.WithWebhookReceiver(receiver.URL), &received
+}
+
+// workClosures works all that follows from a ticket closure: its processing, the Automation it starts and
+// the Webhooks it is told by.
+func workClosures(t *testing.T, env *testhelper.TestEnv) {
+	t.Helper()
+	env.PerformEnqueuedJobs(t, connections.StreamReadArgs{}, jobs.ProcessBusinessEventDeliveryArgs{},
+		jobs.EvaluateTriggerArgs{}, jobs.WebhookEventArgs{}, webhookendpoints.DeliverArgs{})
+}
+
+// recordedClosures are the tickets of the closures recorded in TopicDesk, by the Contact they are of.
+func recordedClosures(t *testing.T, env *testhelper.TestEnv) map[any][]int64 {
+	t.Helper()
+	recorded, err := env.Unscoped.Event.Query().Where(event.WorkspaceID(fixtures.TopicDeskID), event.Action("Ticket Closed")).All(t.Context())
+	require.NoError(t, err)
+	return lo.MapValues(lo.GroupBy(recorded, func(row *ent.Event) any { return row.Properties["ticket"] }),
+		func(rows []*ent.Event, _ any) []int64 {
+			return lo.Map(rows, func(row *ent.Event, _ int) int64 { return lo.FromPtr(row.ContactID) })
+		})
 }
 
 func closureTickets(history []siteapi.SiteEventResource) []string {
@@ -177,42 +86,180 @@ func closureTickets(history []siteapi.SiteEventResource) []string {
 	})
 }
 
-func assertSupportDeskCatalog(t *testing.T, owner *siteapi.Client, workspace siteapi.EntityID) {
-	t.Helper()
-	ctx := t.Context()
-	catalog, err := owner.SiteConnectionsCatalog(ctx, siteapi.SiteConnectionsCatalogParams{WorkspaceID: workspace})
-	require.NoError(t, err)
-	source, found := lo.Find(catalog, func(entry siteapi.SiteProviderCatalogEntry) bool {
-		return entry.ProviderID == integrationstest.SupportDeskProviderID
-	})
-	require.True(t, found)
-	assert.Equal(t, "Example Support Desk", source.DisplayName)
-	assert.Equal(t, siteapi.ProviderSetupAccountSchema, source.Setup)
-	assert.Contains(t, source.AccountSchema, `"apiKey"`)
-	assert.NotEmpty(t, source.SetupSections)
-	require.True(t, source.DataSource.Value.ReceiveEvents.IsSet())
-	assert.Contains(t, source.DataSource.Value.ReceiveEvents.Value.SettingsSchema, `"secret"`)
-	assert.Equal(t, []string{"ticket-closed", "ticket-resolved", "ticket-private"}, lo.Map(
-		source.DataSource.Value.SubscriptionTopics, func(topic siteapi.SiteSubscriptionTopic, _ int) string { return topic.ID },
-	))
-	assert.ElementsMatch(t, []siteapi.SiteImportStream{
-		{ID: "closures", DisplayName: "Ticket closures", SyncModes: []string{"backfill"}, Reader: siteapi.SiteImportStreamReaderEvents},
-		{ID: "replies", DisplayName: "Ticket replies", SyncModes: []string{"backfill"}, Reader: siteapi.SiteImportStreamReaderEvents},
-	}, source.DataSource.Value.ImportStreams)
+func TestTicketClosureDeliveriesAreVerifiedByTheSecretOfTheirAddress(t *testing.T) {
+	const pending = businesseventprocessing.Pending
+	for name, tt := range map[string]struct {
+		key, secret string
+		status      int
+		recorded    []businesseventprocessing.State
+	}{
+		"the secret the service made":                {"topic-desk-confirmed-closed", topicDeskSecret, http.StatusNoContent, []businesseventprocessing.State{pending}},
+		"the secret of the other topic's address":    {"topic-desk-confirmed-resolved", "madeSecretOfTheService02", http.StatusNoContent, []businesseventprocessing.State{pending}},
+		"the secret a Member entered":                {"topic-desk-entered-closed", "entered-secret", http.StatusNoContent, []businesseventprocessing.State{pending}},
+		"a subscription whose last change failed":    {"topic-desk-failed-closed", topicDeskSecret, http.StatusNoContent, []businesseventprocessing.State{pending}},
+		"a removal that got no answer":               {"topic-desk-leaving-closed", topicDeskSecret, http.StatusNoContent, []businesseventprocessing.State{pending}},
+		"another secret":                             {"topic-desk-confirmed-closed", "another-secret", http.StatusForbidden, []businesseventprocessing.State{}},
+		"an address of a subscription no longer had": {"topic-desk-removed-closed", topicDeskSecret, http.StatusNotFound, []businesseventprocessing.State{}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := setupTopicDesk(t, newTopicDesk())
+			closure := integrationstest.SupportDeskClosure(tt.secret, "closure-1", "user:desk-nia", "7")
+
+			// test writes: the delivery is the operation under test.
+			reply := env.Serve(topicDeskRequest(t.Context(), topicDeskAddress+tt.key, closure))
+
+			assert.Equal(t, tt.status, reply.Code)
+			deliveries, err := env.Unscoped.BusinessEventDelivery.Query().Where(businesseventdelivery.WorkspaceID(fixtures.TopicDeskID)).All(t.Context())
+			require.NoError(t, err)
+			states := lo.Map(deliveries, func(row *ent.BusinessEventDelivery, _ int) businesseventprocessing.State { return row.ProcessingState })
+			assert.Equal(t, tt.recorded, states)
+		})
+	}
 }
 
-func supportDeskDelivery(t *testing.T, env *testhelper.TestEnv) func(string, *v1.VerifyCallbackRequest, int) {
-	t.Helper()
-	ctx := t.Context()
-	return func(address string, material *v1.VerifyCallbackRequest, expected int) {
-		t.Helper()
-		request := httptest.NewRequestWithContext(ctx, material.GetMethod(), address, bytes.NewReader(material.GetBody()))
-		for _, header := range material.GetHeaders() {
-			for _, value := range header.GetValues() {
-				request.Header.Add(header.GetName(), string(value))
-			}
-		}
-		// test writes: drive the public callback with the fixture's signed request.
-		require.Equal(t, expected, env.Serve(request).Code)
+// A closure delivered now starts the Automation and is told to the Webhook endpoint.
+func TestADeliveredTicketClosureStartsItsAutomationAndWebhook(t *testing.T) {
+	for name, execution := range ticketDeskModes(t) {
+		t.Run(name, func(t *testing.T) {
+			_, provider := ticketDesk()
+			receiver, received := closureReceiver(t)
+			env := testhelper.SetupAtFixturesNow(t, execution(provider), receiver)
+			closure := integrationstest.SupportDeskClosure(topicDeskSecret, "closure-1", "user:desk-nia", "7")
+
+			// test writes: the delivery is the operation under test.
+			reply := env.Serve(topicDeskRequest(t.Context(), topicDeskAddress+"topic-desk-confirmed-closed", closure))
+			workClosures(t, env)
+
+			assert.Equal(t, http.StatusNoContent, reply.Code)
+			recorded := recordedClosures(t, env)
+			assert.Equal(t, map[any][]int64{"7": {fixtures.ContactTopicDeskNiaID}}, recorded)
+			delivery, err := env.Unscoped.BusinessEventDelivery.Query().Where(businesseventdelivery.WorkspaceID(fixtures.TopicDeskID)).Only(t.Context())
+			require.NoError(t, err)
+			assert.Equal(t, businesseventprocessing.Applied, delivery.ProcessingState)
+			run, err := env.Unscoped.AutomationRun.Query().Where(automationrun.AutomationID(fixtures.AutomationTopicDeskClosureID)).Only(t.Context())
+			require.NoError(t, err)
+			assert.Equal(t, int64(fixtures.ContactTopicDeskNiaID), run.ContactID)
+			assert.Equal(t, int32(1), received.Load())
+		})
 	}
+}
+
+// The service sends again what gets a server error, so a delivery the adapter could not verify is not lost.
+func TestATicketClosureTheAdapterCannotVerifyIsAskedForAgain(t *testing.T) {
+	for name, execution := range ticketDeskModes(t) {
+		t.Run(name, func(t *testing.T) {
+			desk, provider := ticketDesk()
+			desk.SetCallbackAvailable(false)
+			env := testhelper.SetupAtFixturesNow(t, execution(provider))
+			closure := integrationstest.SupportDeskClosure(topicDeskSecret, "closure-1", "user:desk-nia", "7")
+
+			// test writes: the delivery is the operation under test.
+			reply := env.Serve(topicDeskRequest(t.Context(), topicDeskAddress+"topic-desk-confirmed-closed", closure))
+
+			assert.Equal(t, http.StatusBadGateway, reply.Code)
+			deliveries, err := env.Unscoped.BusinessEventDelivery.Query().Where(businesseventdelivery.WorkspaceID(fixtures.TopicDeskID)).All(t.Context())
+			require.NoError(t, err)
+			assert.Empty(t, deliveries)
+		})
+	}
+}
+
+// Imported history is recorded with its own time and starts nothing: no Automation, no Webhook. People the
+// Workspace does not know are left out.
+func TestSiteImportedTicketHistoryStartsNothing(t *testing.T) {
+	for name, execution := range ticketDeskModes(t) {
+		t.Run(name, func(t *testing.T) {
+			_, provider := ticketDesk()
+			receiver, received := closureReceiver(t)
+			env := testhelper.SetupAtFixturesNow(t, execution(provider), receiver)
+			ivy := env.SiteActor(t, fixtures.TopicDeskOwnerEmail)
+			params := siteapi.SiteStreamImportsStartParams{
+				WorkspaceID: eid(fixtures.TopicDeskID), ConnectionID: eid(fixtures.ConnectionTopicDeskFreshID), StreamID: "closures",
+			}
+
+			// test writes: the import is the operation under test.
+			started, err := ivy.SiteStreamImportsStart(t.Context(), params)
+			workClosures(t, env)
+
+			require.NoError(t, err)
+			assert.Equal(t, siteapi.StreamImportStateRunning, started.State)
+			stream, err := env.Unscoped.ConnectionImportStream.Query().Where(connectionimportstream.ConnectionID(fixtures.ConnectionTopicDeskFreshID)).Only(t.Context())
+			require.NoError(t, err)
+			assert.Equal(t, importstream.Complete, stream.ImportState)
+			assert.Equal(t, int64(2), stream.Progress.Created)
+			assert.Equal(t, int64(2), stream.Progress.Skipped)
+			recorded := recordedClosures(t, env)
+			assert.Equal(t, map[any][]int64{"old-a": {fixtures.ContactTopicDeskNiaID}, "old-b": {fixtures.ContactTopicDeskNiaID}}, recorded)
+			runs, err := env.Unscoped.AutomationRun.Query().Where(automationrun.AutomationID(fixtures.AutomationTopicDeskClosureID)).All(t.Context())
+			require.NoError(t, err)
+			assert.Empty(t, runs)
+			assert.Equal(t, int32(0), received.Load())
+		})
+	}
+}
+
+func TestSiteCatalogDescribesTheTopicsAndStreamsOfADataSource(t *testing.T) {
+	_, provider := ticketDesk()
+	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(provider))
+	ivy := env.SiteActor(t, fixtures.TopicDeskOwnerEmail)
+	params := siteapi.SiteConnectionsCatalogParams{WorkspaceID: eid(fixtures.TopicDeskID)}
+
+	catalog, err := ivy.SiteConnectionsCatalog(t.Context(), params)
+
+	require.NoError(t, err)
+	desk, found := lo.Find(catalog, func(entry siteapi.SiteProviderCatalogEntry) bool { return entry.ProviderID == topicDeskProvider })
+	require.True(t, found)
+	assert.Equal(t, "Example Support Desk", desk.DisplayName)
+	assert.Equal(t, siteapi.ProviderSetupAccountSchema, desk.Setup)
+	assert.Contains(t, desk.AccountSchema, `"apiKey"`)
+	sections := lo.Map(desk.SetupSections, func(section siteapi.SiteProviderSetupSection, _ int) string { return section.Title })
+	assert.Equal(t, []string{"Ticket notifications"}, sections)
+	assert.Contains(t, desk.DataSource.Value.ReceiveEvents.Value.SettingsSchema, `"secret"`)
+	topics := lo.Map(desk.DataSource.Value.SubscriptionTopics, func(topic siteapi.SiteSubscriptionTopic, _ int) string { return topic.ID })
+	assert.Equal(t, []string{"closed", "resolved", "private"}, topics)
+	assert.Equal(t, []siteapi.SiteImportStream{
+		{ID: "closures", DisplayName: "Ticket closures", SyncModes: []string{"backfill"}, Reader: siteapi.SiteImportStreamReaderEvents},
+		{ID: "replies", DisplayName: "Ticket replies", SyncModes: []string{"backfill"}, Reader: siteapi.SiteImportStreamReaderEvents},
+	}, desk.DataSource.Value.ImportStreams)
+}
+
+// The operator's rotation: re-encrypt under the rotated keyset, retire the old key, restart. Deliveries are
+// still verified, by the secret the service made and by the one a Member entered.
+func TestTicketClosuresAreVerifiedAfterAKeyRotation(t *testing.T) {
+	for name, tt := range map[string]struct{ key, secret string }{
+		"the secret the service made": {"topic-desk-confirmed-closed", topicDeskSecret},
+		"the secret a Member entered": {"topic-desk-entered-closed", "entered-secret"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			database := testhelper.RealDBURL(t)
+			provider := testhelper.WithEmbeddedProvider(newTopicDesk().Provider())
+			retired := rotateEncryptionKey(t, testhelper.Setup(t, provider, testhelper.CommittedOn(database)))
+			env := testhelper.Setup(t, provider, testhelper.CommittedOn(database),
+				testhelper.WithConfig(func(cfg *config.Config) { cfg.EncryptionKey = retired }))
+			closure := integrationstest.SupportDeskClosure(tt.secret, "closure-1", "user:desk-nia", "7")
+
+			// test writes: the delivery is the operation under test.
+			reply := env.Serve(topicDeskRequest(t.Context(), topicDeskAddress+tt.key, closure))
+
+			assert.Equal(t, http.StatusNoContent, reply.Code)
+		})
+	}
+}
+
+// rotateEncryptionKey re-encrypts the stored secrets under a new key and returns the keyset with the old one
+// retired.
+func rotateEncryptionKey(t *testing.T, env *testhelper.TestEnv) string {
+	t.Helper()
+	cfg, err := config.Load(config.EnvTest)
+	require.NoError(t, err)
+	rotated, err := secrets.Rotate(cfg.EncryptionKey)
+	require.NoError(t, err)
+	cipher, err := secrets.NewCipher(rotated)
+	require.NoError(t, err)
+	// test writes: a sequence under test: the rotation comes before the delivery it must not break.
+	_, err = cipher.Reencrypt(t.Context(), app.SecretSweeps(env.DB, env.Unscoped)...)
+	require.NoError(t, err)
+	retired, err := secrets.Retire(rotated)
+	require.NoError(t, err)
+	return retired
 }

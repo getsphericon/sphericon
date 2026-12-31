@@ -2942,6 +2942,191 @@
   authorization_encrypted: '{{ encrypt "{\"token\":\"1050001:AAfixturetokengrantingbot0000000000\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# TopicDesk: one account of the support desk for each state of its subscriptions, which are in
+# connection_topic_subscriptions.yml.
+- id: 3700300 # fixture: ConnectionTopicDeskFresh
+  workspace_id: 3700300
+  name: Desk fresh
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-topic-desk
+  provider_account_id: desk-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"desk-key\"}" }}'
+  reception_key: topic-desk-fresh
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 3700301 # fixture: ConnectionTopicDeskSigned
+  workspace_id: 3700300
+  name: Desk signed
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-topic-desk
+  provider_account_id: desk-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"desk-key\"}" }}'
+  reception_key: topic-desk-signed
+  reception_verification_encrypted: '{{ encrypt "{\"verification\":{\"secret\":\"entered-secret\"}}" }}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 3700302 # fixture: ConnectionTopicDeskConfirmed
+  workspace_id: 3700300
+  name: Desk confirmed
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-topic-desk
+  provider_account_id: desk-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"desk-key\"}" }}'
+  reception_key: topic-desk-confirmed
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 3700303 # fixture: ConnectionTopicDeskDue
+  workspace_id: 3700300
+  name: Desk due
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-topic-desk
+  provider_account_id: desk-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"desk-key\"}" }}'
+  reception_key: topic-desk-due
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 3700304 # fixture: ConnectionTopicDeskFailed
+  workspace_id: 3700300
+  name: Desk failed
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-topic-desk
+  provider_account_id: desk-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"desk-key\"}" }}'
+  reception_key: topic-desk-failed
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 3700305 # fixture: ConnectionTopicDeskChanging
+  workspace_id: 3700300
+  name: Desk changing
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-topic-desk
+  provider_account_id: desk-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"desk-key\"}" }}'
+  reception_key: topic-desk-changing
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 3700306 # fixture: ConnectionTopicDeskStopped
+  workspace_id: 3700300
+  name: Desk stopped
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-topic-desk
+  provider_account_id: desk-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"desk-key\"}" }}'
+  reception_key: topic-desk-stopped
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 3700307 # fixture: ConnectionTopicDeskReapplied
+  workspace_id: 3700300
+  name: Desk reapplied
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-topic-desk
+  provider_account_id: desk-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"desk-key\"}" }}'
+  reception_key: topic-desk-reapplied
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 3700308 # fixture: ConnectionTopicDeskPaused
+  workspace_id: 3700300
+  name: Desk paused
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  paused: true
+  provider_id: fixture-topic-desk
+  provider_account_id: desk-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"desk-key\"}" }}'
+  reception_key: topic-desk-paused
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 3700309 # fixture: ConnectionTopicDeskLeaving
+  workspace_id: 3700300
+  name: Desk leaving
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-topic-desk
+  provider_account_id: desk-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"desk-key\"}" }}'
+  reception_key: topic-desk-leaving
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 3700310 # fixture: ConnectionTopicDeskEntered
+  workspace_id: 3700300
+  name: Desk entered
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-topic-desk
+  provider_account_id: desk-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"desk-key\"}" }}'
+  reception_key: topic-desk-entered
+  reception_verification_encrypted: '{{ encrypt "{\"verification\":{\"secret\":\"entered-secret\"}}" }}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 3700311 # fixture: ConnectionTopicDeskAuthorized
+  workspace_id: 3700300
+  name: Desk authorized
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-topic-desk
+  external_account: example-advertiser
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt (printf "{\"AccessToken\":\"fixture-desk-access\",\"Settings\":{\"login\":\"example-advertiser\"},\"RefreshToken\":\"fixture-desk-refresh\",\"ExpiresAt\":\"%s\",\"RefreshExpiresAt\":\"%s\"}" (isoDaysAgo 1) (isoDaysAhead 30)) }}'
+  reception_key: topic-desk-authorized
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
 # Connections of their own for the Integrations whose Provider limit differs from their siblings' (ADR 0327).
 - id: 3372920002
   workspace_id: 920000

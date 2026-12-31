@@ -5,10 +5,13 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/rulefiring"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -17,125 +20,88 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-const ruleCategory = `{"kind":"property","of":{"kind":"trigger"},"key":"categories","test":{"kind":"list","filter":{"kind":"group","combinator":"and","entries":[
-	{"kind":"property","test":{"kind":"text","operator":"eq","value":"outdoors"}}
-]}}}`
-
-func TestRuleListConditionRoundTripsBetweenSiteAndExternalAPI(t *testing.T) {
+func TestSiteRuleSavesATestOfAListProperty(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	site := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ws := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	bearer := env.ScopedBearer(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite)
-	external := env.ExternalWithToken(t, bearer)
-	const condition = `{"kind":"group","combinator":"and","entries":[` + ruleCategory + `]}`
+	rose := env.SiteActor(t, fixtures.RuleBookOwnerEmail)
+	params := siteapi.SiteRulesUpdateParams{WorkspaceID: eid(fixtures.RuleBookID), RuleID: eid(fixtures.RuleBookDraftID)}
+	const camping = `{"kind":"property","of":{"kind":"trigger"},"key":"categories","test":{"kind":"list","filter":{"kind":"group","combinator":"and","entries":[
+		{"kind":"property","test":{"kind":"text","operator":"eq","value":"camping"}}
+	]}}}`
+	form := fakeRuleForm(gofakeit.New(1))
+	form.Condition = ruleConditionOf(t, camping)
 
-	created, err := site.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{
-		Name: siteapi.NewOptName("Outdoor categories"), TriggerEvents: testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, "list_checkout"),
-		Actions:   []siteapi.SiteRuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "outdoors")},
-		Condition: siteapi.NewOptRuleConditionInput(testhelper.ConditionInput[siteapi.RuleConditionInput](t, condition)),
-	}, siteapi.SiteRulesCreateParams{WorkspaceID: ws})
-	require.NoError(t, err)
-	id := externalapi.EntityID(created.ID)
-	read, err := external.RulesGet(ctx, externalapi.RulesGetParams{RuleID: id})
-	require.NoError(t, err)
-	readDraft, ok := read.Response.Draft.Get()
-	require.True(t, ok)
-	readCondition := testhelper.JSONOf(t, &readDraft.Condition)
-	assert.JSONEq(t, condition, readCondition)
+	updated, err := rose.SiteRulesUpdate(t.Context(), form, params)
 
-	const edited = `{"kind":"group","combinator":"and","entries":[
-		{"kind":"property","of":{"kind":"trigger"},"key":"categories","test":{"kind":"list","filter":{"kind":"group","combinator":"and","entries":[
-			{"kind":"property","test":{"kind":"text","operator":"eq","value":"camping"}}
-		]}}}
-	]}`
-	patch := &externalapi.UpdateRuleInput{
-		Condition: externalapi.NewOptRuleConditionInput(testhelper.ConditionInput[externalapi.RuleConditionInput](t, edited)),
-	}
-	// test writes: the external update changes the same draft that the frontend reads below.
-	updated, err := external.RulesUpdate(ctx, patch, externalapi.RulesUpdateParams{
-		RuleID: id, IfMatch: testhelper.ETag(int64(read.Response.Revision)),
-	})
 	require.NoError(t, err)
+	saved := testhelper.JSONOf(t, &updated.Draft.Value.Condition)
+	assert.JSONEq(t, `{"kind":"group","combinator":"and","entries":[`+camping+`]}`, saved)
+}
 
-	const invalid = `{"kind":"group","combinator":"and","entries":[
+// An element of a list is no list to test: a list test inside another is refused at its place, and the draft
+// keeps its Condition.
+func TestSiteRuleRefusesAListTestInsideAnother(t *testing.T) {
+	env := testhelper.Setup(t)
+	const nested = `{"kind":"group","combinator":"and","entries":[
 		{"kind":"property","of":{"kind":"trigger"},"key":"categories","test":{"kind":"list","filter":{"kind":"group","combinator":"and","entries":[
 			{"kind":"group","combinator":"or","entries":[
 				{"kind":"property","key":"subcategories","test":{"kind":"list","filter":{"kind":"group","combinator":"and","entries":[]}}}
 			]}
 		]}}}
 	]}`
-	const path = "condition.entries[0].test.filter.entries[0].entries[0].test"
-	var nested map[string]any
-	require.NoError(t, json.Unmarshal([]byte(invalid), &nested))
-	corrupt := testhelper.EditBody(func(body map[string]any) { body["condition"] = nested })
-	badSite := env.SiteActorVia(t, fixtures.OwnerJohnEmail, siteapi.WithRequestEditor(corrupt))
-	badExternal := env.ExternalVia(t, bearer, externalapi.WithRequestEditor(corrupt))
-	update := ruleEdit(t, site, created.ID)
-	_, err = badSite.SiteRulesUpdate(ctx, &update, siteapi.SiteRulesUpdateParams{WorkspaceID: ws, RuleID: created.ID})
-	siteProblem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, map[string]string(siteProblem.Fields), path)
-	// test writes: the external update also refuses the nested list without overwriting the draft.
-	_, err = badExternal.RulesUpdate(ctx, patch, externalapi.RulesUpdateParams{
-		RuleID: id, IfMatch: testhelper.ETag(int64(updated.Response.Revision)),
-	})
-	externalProblem := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(externalProblem.Errors), testhelper.FieldPointer(path))
+	var condition map[string]any
+	require.NoError(t, json.Unmarshal([]byte(nested), &condition))
+	rose := env.SiteActorVia(t, fixtures.RuleBookOwnerEmail, siteapi.WithRequestEditor(testhelper.EditBody(func(body map[string]any) {
+		body["condition"] = condition
+	})))
+	params := siteapi.SiteRulesUpdateParams{WorkspaceID: eid(fixtures.RuleBookID), RuleID: eid(fixtures.RuleBookEverythingID)}
+	form := fakeRuleForm(gofakeit.New(1))
 
-	saved, err := site.SiteRulesGet(ctx, siteapi.SiteRulesGetParams{WorkspaceID: ws, RuleID: created.ID})
+	_, err := rose.SiteRulesUpdate(t.Context(), form, params)
+
+	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Equal(t, []string{"condition.entries[0].test.filter.entries[0].entries[0].test"}, lo.Keys(refused.Fields))
+	kept := env.Unscoped.RuleVersion.GetX(t.Context(), fixtures.RuleBookEverythingVersionID)
+	stored, err := json.Marshal(kept.Condition)
 	require.NoError(t, err)
-	savedDraft, ok := saved.Draft.Get()
-	require.True(t, ok)
-	savedCondition := testhelper.JSONOf(t, &savedDraft.Condition)
-	assert.JSONEq(t, edited, savedCondition)
-	assert.Equal(t, int64(updated.Response.Revision), int64(saved.Revision))
+	assert.JSONEq(t, vipCondition, string(stored))
 }
 
+// RuleOutdoorPurchases fires for Alice's paid purchase of an outdoor category with more than one of the
+// product Y in it: every test reads the Event at hand, and a list's element is tested whole.
 func TestRuleFiresOnlyForTheCurrentEventsListAndItsContact(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	site := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ws := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	intake := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
-	const action = "outdoor_list_checkout"
-
-	record := func(email, body string) {
-		t.Helper()
-		var props externalapi.JSONObject
-		require.NoError(t, json.Unmarshal([]byte(body), &props))
-		// test writes: each recorded purchase is evaluated for a Firing by the published Rule.
-		recorded, err := intake.EventsCreate(ctx, &externalapi.RecordEventsInput{Events: []externalapi.EventInput{{
-			SubjectID: externalapi.NewOptNilString("user:" + email), Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)), Action: action,
-			Properties: externalapi.NewOptNilJSONObject(props),
-		}}}, externalapi.EventsCreateParams{})
-		require.NoError(t, err)
-		statuses := lo.Map(recorded.Results, func(result externalapi.EventResult, _ int) externalapi.EventResultStatus {
-			return result.Status
-		})
-		require.Equal(t, []externalapi.EventResultStatus{externalapi.EventResultStatusAccepted}, statuses)
-	}
 	const qualifying = `{"status":"paid","categories":["books","outdoors"],"products":[{"sku":"Y","quantity":2}]}`
-	params := siteapi.SiteRuleFiringsListParams{WorkspaceID: ws, RuleID: testhelper.EID[siteapi.EntityID](fixtures.RuleOutdoorPurchasesID)}
+	for name, tc := range map[string]struct {
+		email, properties string
+		fired             []int64
+	}{
+		"a qualifying purchase": {fixtures.ContactAliceEmail, qualifying, []int64{fixtures.ContactAliceID}},
+		"a quantity that is text": {fixtures.ContactAliceEmail,
+			`{"status":"paid","categories":["outdoors"],"products":[{"sku":"Y","quantity":"2"}]}`, []int64{}},
+		"no such category": {fixtures.ContactAliceEmail,
+			`{"status":"paid","categories":["books"],"products":[{"sku":"Y","quantity":2}]}`, []int64{}},
+		"not paid": {fixtures.ContactAliceEmail,
+			`{"status":"pending","categories":["outdoors"],"products":[{"sku":"Y","quantity":2}]}`, []int64{}},
+		"another Contact": {fixtures.ContactBobEmail, qualifying, []int64{}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			intake := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
+			var properties externalapi.JSONObject
+			require.NoError(t, json.Unmarshal([]byte(tc.properties), &properties))
+			form := &externalapi.RecordEventsInput{Events: []externalapi.EventInput{{
+				SubjectID: externalapi.NewOptNilString("user:" + tc.email), Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(tc.email)),
+				Action: "outdoor_list_checkout", Properties: externalapi.NewOptNilJSONObject(properties),
+			}}}
 
-	record(fixtures.ContactAliceEmail, qualifying)
-	env.PerformEnqueuedJobs(t, jobs.EvaluateRulesArgs{})
-	first, err := site.SiteRuleFiringsList(ctx, params)
-	require.NoError(t, err)
-	contacts := lo.Map(first.Items, func(firing siteapi.RuleFiringResource, _ int) siteapi.EntityID {
-		return firing.ContactID
-	})
-	require.Equal(t, []siteapi.EntityID{testhelper.EID[siteapi.EntityID](fixtures.ContactAliceID)}, contacts)
-	assert.Equal(t, action, first.Items[0].Action)
+			// test writes: recording the event is the operation under test, and the Firing is its outcome.
+			recorded, err := intake.EventsCreate(t.Context(), form, externalapi.EventsCreateParams{})
+			env.PerformEnqueuedJobs(t, jobs.EvaluateRulesArgs{})
 
-	record(fixtures.ContactAliceEmail, `{"status":"paid","categories":["outdoors"],"products":[{"sku":"Y","quantity":"2"}]}`)
-	record(fixtures.ContactAliceEmail, `{"status":"paid","categories":["books"],"products":[{"sku":"Y","quantity":2}]}`)
-	record(fixtures.ContactAliceEmail, `{"status":"pending","categories":["outdoors"],"products":[{"sku":"Y","quantity":2}]}`)
-	record(fixtures.ContactBobEmail, qualifying)
-	env.PerformEnqueuedJobs(t, jobs.EvaluateRulesArgs{})
-	read, err := site.SiteRuleFiringsList(ctx, params)
-	require.NoError(t, err)
-	firings := lo.Map(read.Items, func(firing siteapi.RuleFiringResource, _ int) siteapi.EntityID {
-		return firing.ID
-	})
-	assert.Equal(t, []siteapi.EntityID{first.Items[0].ID}, firings)
+			require.NoError(t, err)
+			require.Equal(t, externalapi.EventResultStatusAccepted, recorded.Results[0].Status)
+			firings := env.Unscoped.RuleFiring.Query().Where(rulefiring.RuleID(fixtures.RuleOutdoorPurchasesID)).AllX(t.Context())
+			fired := lo.Map(firings, func(f *ent.RuleFiring, _ int) int64 { return f.ContactID })
+			assert.Equal(t, tc.fired, fired)
+		})
+	}
 }

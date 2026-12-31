@@ -6,6 +6,15 @@
   expires_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
+# TopicDesk: Ivy authorizes the account of ConnectionTopicDeskAuthorized again.
+- id: 3700300
+  workspace_id: 3700300
+  state_hash: '{{secretHash "topic-desk-state"}}'
+  actor_id: '3700300'
+  payload_encrypted: '{{ encrypt "{\"ProviderID\":\"fixture-topic-desk\",\"Account\":\"example-advertiser\",\"Settings\":{\"login\":\"example-advertiser\"},\"Name\":\"\",\"ConnectionID\":3700311,\"Version\":1,\"Verifier\":\"fixture-verifier\"}" }}'
+  expires_at: '{{hoursAhead 1}}'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
 - id: 900 # fixture: ProviderOAuthAttemptGlobex
   workspace_id: 2
   state_hash: expired-Globex

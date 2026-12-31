@@ -2,11 +2,11 @@ package site_test
 
 import (
 	"context"
-	"net/http"
 	"net/url"
 	"testing"
 	"time"
 
+	"github.com/brianvoe/gofakeit/v7"
 	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
@@ -16,255 +16,221 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
+	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
-// keySigningDesk signs its deliveries with the API key of the account, which it returns as the secret of
-// a subscription. It takes no key but its current one.
-type keySigningDesk struct {
-	*integrationstest.ManagedSupportDesk
-
-	key string
-	// whileChecked and whileAsked run once while the desk answers a check, which it then refuses, and a
-	// change of a subscription.
-	whileChecked, whileAsked func()
-}
-
-func (d *keySigningDesk) Provider() providerexec.Provider {
-	provider := d.ManagedSupportDesk.Provider()
-	provider.Connection, provider.Topics = d, d
-	return provider
-}
-
-// admitted is the credentials the embedded desk takes, none for a key that is not the current one.
-func (d *keySigningDesk) admitted(credentials map[string]string) map[string]string {
-	if credentials["apiKey"] != d.key {
-		return nil
-	}
-	return map[string]string{"apiKey": "desk-key"}
-}
-
-func (d *keySigningDesk) CheckConnection(ctx context.Context, req *v1.CheckConnectionRequest) (*v1.CheckConnectionResponse, error) {
-	if d.whileChecked != nil {
-		run(&d.whileChecked)
-		return &v1.CheckConnectionResponse{Issue: &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_REQUEST_REFUSED}}, nil
-	}
-	asked := proto.CloneOf(req)
-	asked.Account.Access = providerexec.ByCredentials(d.admitted(req.GetAccount().GetCredentials().GetValues()))
-	return d.ManagedSupportDesk.CheckConnection(ctx, asked)
-}
-
-func (d *keySigningDesk) SetTopicSubscription(ctx context.Context, req *v1.TopicSubscriptionRequest) (*v1.TopicSubscriptionResponse, error) {
-	made := map[string]string{"secret": req.GetAccount().GetCredentials().GetValues()["apiKey"]}
-	asked := proto.CloneOf(req)
-	asked.Account.Access = providerexec.ByCredentials(d.admitted(req.GetAccount().GetCredentials().GetValues()))
-	asked.VerificationSettings = made
-	response, err := d.ManagedSupportDesk.SetTopicSubscription(ctx, asked)
-	if err == nil && response.GetIssue() == nil {
-		response.VerificationSettings = made
-	}
-	run(&d.whileAsked)
-	return response, err
-}
-
-func newKeySigningDesk(t *testing.T) (*madeSecretDesk, *keySigningDesk) {
-	t.Helper()
-	desk := &keySigningDesk{ManagedSupportDesk: &integrationstest.ManagedSupportDesk{}, key: "desk-key"}
-	return newMadeSecretDesk(t, desk.Provider(), desk.ManagedSupportDesk), desk
-}
-
-func (d *madeSecretDesk) edit(input *siteapi.SiteUpdateConnectionInput) {
-	d.t.Helper()
-	// test writes: the edit of the account is the operation under test.
-	_, err := d.owner.SiteConnectionsUpdate(d.t.Context(), input,
-		siteapi.SiteConnectionsUpdateParams{WorkspaceID: acme(), ConnectionID: d.connection})
-	require.NoError(d.t, err)
-}
-
-// replaceKey gives the account a new key at the desk, and then in the app.
-func (d *madeSecretDesk) replaceKey(desk *keySigningDesk, key string) {
-	d.t.Helper()
-	desk.key = key
-	d.edit(&siteapi.SiteUpdateConnectionInput{
-		Name: "Ticket notifications", Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"apiKey": key}),
-	})
-}
-
-func TestSiteAReplacedKeyVerifiesDeliveriesAfterTheNextSweep(t *testing.T) {
-	d, desk := newKeySigningDesk(t)
-	d.set("general")
-	before := d.deliver("desk-key", "ticket-1")
-	require.Equal(t, http.StatusNoContent, before)
-
-	d.replaceKey(desk, "second-key")
-	d.reapply(time.Minute)
-
-	byNew, byOld := d.deliver("second-key", "ticket-2"), d.deliver("desk-key", "ticket-3")
-	assert.Equal(t, http.StatusNoContent, byNew)
-	assert.Equal(t, http.StatusForbidden, byOld)
-	topic := d.topic()
-	assert.Equal(t, siteapi.TopicSubscriptionStateActive, topic.State)
-}
-
-func TestSiteAnEditThatKeepsTheKeyAppliesNoSubscriptionAgain(t *testing.T) {
-	d, _ := newKeySigningDesk(t)
-	d.set("general")
-	d.remove()
-
-	d.edit(&siteapi.SiteUpdateConnectionInput{Name: "Support tickets", MaxPerSecond: siteapi.NewOptNilMaxPerSecond(14)})
-	d.reapply(time.Minute)
-
-	registered := d.desk.Subscription("ticket-closed")
-	assert.Nil(t, registered)
-}
-
-func TestSiteAReplacedKeyStaysWhenTheServiceDoesNotAnswer(t *testing.T) {
-	d, desk := newKeySigningDesk(t)
-	d.set("general")
-	d.replaceKey(desk, "second-key")
-
-	d.desk.LoseNextSubscriptionResponse()
-	d.reapply(time.Minute)
-	unanswered := d.topic()
-	assert.Equal(t, siteapi.TopicSubscriptionStateActive, unanswered.State)
-	assert.True(t, unanswered.Active)
-
-	// The desk takes the new key alone, so the retry shows that it was kept.
-	d.reapply(16 * time.Minute)
-	delivered := d.deliver("second-key", "ticket-1")
-	assert.Equal(t, http.StatusNoContent, delivered)
-}
-
-func TestSiteAReplacedKeyOfAPausedConnectionWaitsForItsResume(t *testing.T) {
-	d, desk := newKeySigningDesk(t)
-	d.set("general")
-	d.remove()
-	_, err := d.owner.SiteConnectionsPause(t.Context(), siteapi.SiteConnectionsPauseParams{WorkspaceID: acme(), ConnectionID: d.connection})
-	require.NoError(t, err)
-
-	d.replaceKey(desk, "second-key")
-	d.reapply(time.Minute)
-	paused := d.desk.Subscription("ticket-closed")
-	assert.Nil(t, paused)
-
-	_, err = d.owner.SiteConnectionsResume(t.Context(), siteapi.SiteConnectionsResumeParams{WorkspaceID: acme(), ConnectionID: d.connection})
-	require.NoError(t, err)
-	d.reapply(time.Minute)
-	delivered := d.deliver("second-key", "ticket-1")
-	assert.Equal(t, http.StatusNoContent, delivered)
-}
-
-// The desk answers for the key it was asked with, which is the old one by then.
-func TestSiteAKeyReplacedWhileTheServiceIsAskedReachesTheSubscription(t *testing.T) {
-	for name, ask := range map[string]func(d *madeSecretDesk, desk *keySigningDesk, replace func()){
-		"a change": func(d *madeSecretDesk, desk *keySigningDesk, replace func()) {
-			desk.whileAsked = replace
-			d.set("priority")
-		},
-		"a re-apply": func(d *madeSecretDesk, desk *keySigningDesk, replace func()) {
-			desk.whileAsked = replace
-			d.reapplyNow()
-		},
-		"a re-apply whose answer is lost": func(d *madeSecretDesk, desk *keySigningDesk, replace func()) {
-			desk.whileAsked = replace
-			desk.LoseNextSubscriptionResponse()
-			d.reapplyNow()
-		},
-		"the check before a re-apply": func(d *madeSecretDesk, desk *keySigningDesk, replace func()) {
-			desk.whileChecked = replace
-			d.reapplyNow()
-		},
+// A service may sign its deliveries with the account's own key, which only its next answer brings.
+func TestSiteAReplacedKeyMakesTheTopicSubscriptionsDue(t *testing.T) {
+	for name, connectionID := range map[string]int64{
+		"of a Connection in use": fixtures.ConnectionTopicDeskConfirmedID,
+		"of a paused one":        fixtures.ConnectionTopicDeskPausedID,
 	} {
 		t.Run(name, func(t *testing.T) {
-			d, desk := newKeySigningDesk(t)
-			d.set("general")
-			ask(d, desk, func() { d.replaceKey(desk, "second-key") })
+			desk := newTopicDesk()
+			desk.key = "second-key"
+			env := setupTopicDesk(t, desk)
+			ivy := env.SiteActor(t, fixtures.TopicDeskOwnerEmail)
+			params := siteapi.SiteConnectionsUpdateParams{WorkspaceID: eid(fixtures.TopicDeskID), ConnectionID: eid(connectionID)}
+			form := fakeTopicDeskForm(gofakeit.New(1))
+			form.Authorization = siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"apiKey": "second-key"})
 
-			d.reapply(time.Minute)
+			// test writes: the edit of the account is the operation under test.
+			_, err := ivy.SiteConnectionsUpdate(t.Context(), form, params)
 
-			delivered := d.deliver("second-key", "ticket-1")
-			assert.Equal(t, http.StatusNoContent, delivered)
+			require.NoError(t, err)
+			stored := storedTopic(t, env, connectionID, "closed")
+			assert.Nil(t, stored.ReapplyAt)
+			assert.True(t, stored.Active)
 		})
 	}
 }
 
+// The credential answers for another account by itself, so the check of a new one names the Connection's.
+func TestSiteANewAuthorizationIsCheckedForTheAccountOfTheConnection(t *testing.T) {
+	desk := newTopicDesk()
+	desk.moved = true
+	env := setupTopicDesk(t, desk)
+	ivy := env.SiteActor(t, fixtures.TopicDeskOwnerEmail)
+	params := siteapi.SiteConnectionsUpdateParams{WorkspaceID: eid(fixtures.TopicDeskID), ConnectionID: eid(fixtures.ConnectionTopicDeskFreshID)}
+	form := fakeTopicDeskForm(gofakeit.New(1))
+	form.Authorization = siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"apiKey": "desk-key"})
+
+	// test writes: the edit of the account is the operation under test.
+	updated, err := ivy.SiteConnectionsUpdate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, form.Name, updated.Name)
+}
+
+func TestSiteAnEditThatKeepsTheKeyLeavesTheTopicSubscriptions(t *testing.T) {
+	desk := newTopicDesk()
+	env := setupTopicDesk(t, desk)
+	ivy := env.SiteActor(t, fixtures.TopicDeskOwnerEmail)
+	params := siteapi.SiteConnectionsUpdateParams{WorkspaceID: eid(fixtures.TopicDeskID), ConnectionID: eid(fixtures.ConnectionTopicDeskConfirmedID)}
+	form := fakeTopicDeskForm(gofakeit.New(1))
+	form.MaxPerSecond = siteapi.NewOptNilMaxPerSecond(14)
+
+	// test writes: the edit of the account is the operation under test.
+	updated, err := ivy.SiteConnectionsUpdate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, form.Name, updated.Name)
+	assert.Empty(t, desk.asked)
+	stored := storedTopic(t, env, fixtures.ConnectionTopicDeskConfirmedID, "closed")
+	assert.WithinDuration(t, env.FixturesNow().Add(5*time.Hour), *stored.ReapplyAt, time.Second)
+	assert.Equal(t, "topic-desk-confirmed-closed", stored.CallbackKey)
+}
+
+func TestATopicReapplyBringsTheKeyTheServiceSignsWith(t *testing.T) {
+	desk := newTopicDesk()
+	desk.signsByKey = true
+	env := setupTopicDesk(t, desk)
+
+	reapplyClosedTopic(t, env, fixtures.ConnectionTopicDeskDueID)
+
+	stored := storedTopic(t, env, fixtures.ConnectionTopicDeskDueID, "closed")
+	secret := topicSecretOf(t, env, stored)
+	assert.Equal(t, "desk-key", secret)
+}
+
+// replaceTopicDeskKey gives the account a new key at the desk, and then in the app.
+func replaceTopicDeskKey(t *testing.T, env *testhelper.TestEnv, desk *topicDesk, connectionID int64) error {
+	t.Helper()
+	desk.key = "second-key"
+	// test writes: a sequence under test: the key is replaced while the service is asked with the old one.
+	_, err := testhelper.Module[*integrations.Module](env).UpdateConnection(t.Context(), actAsIvy(env), connectionID,
+		connections.UpdateInput{Name: "Desk", Authorization: map[string]string{"apiKey": "second-key"}})
+	return err
+}
+
+// The desk answers for the key it was asked with, which is the old one by then: the subscription stays due.
+func TestSiteAKeyReplacedDuringATopicChangeLeavesTheSubscriptionDue(t *testing.T) {
+	desk := newTopicDesk()
+	desk.signsByKey = true
+	env := setupTopicDesk(t, desk)
+	ivy := env.SiteActor(t, fixtures.TopicDeskOwnerEmail)
+	params := closedTopicOf(fixtures.ConnectionTopicDeskConfirmedID)
+	form := fakeTopicSubscriptionForm(gofakeit.New(1))
+	form.Parameters["queue"] = "priority"
+	var replaceErr error
+	desk.whileAsked = func() { replaceErr = replaceTopicDeskKey(t, env, desk, fixtures.ConnectionTopicDeskConfirmedID) }
+
+	// test writes: the change of the subscription is the operation under test.
+	changed, err := ivy.SiteConnectionsPutTopicSubscription(t.Context(), form, params)
+
+	require.NoError(t, replaceErr)
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.TopicSubscriptionStateActive, changed.State)
+	stored := storedTopic(t, env, fixtures.ConnectionTopicDeskConfirmedID, "closed")
+	assert.Nil(t, stored.ReapplyAt)
+}
+
+func TestAKeyReplacedDuringATopicReapplyLeavesTheSubscriptionDue(t *testing.T) {
+	for name, script := range map[string]func(desk *topicDesk, replace func()){
+		"while the change is asked": func(desk *topicDesk, replace func()) { desk.whileAsked = replace },
+		"and the answer is lost": func(desk *topicDesk, replace func()) {
+			desk.whileAsked = replace
+			desk.LoseNextSubscriptionResponse()
+		},
+		"while the account is checked": func(desk *topicDesk, replace func()) {
+			desk.whileChecked = replace
+			desk.checkIssue = &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_REQUEST_REFUSED}
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			desk := newTopicDesk()
+			desk.signsByKey = true
+			env := setupTopicDesk(t, desk)
+			var replaceErr error
+			script(desk, func() { replaceErr = replaceTopicDeskKey(t, env, desk, fixtures.ConnectionTopicDeskDueID) })
+
+			reapplyClosedTopic(t, env, fixtures.ConnectionTopicDeskDueID)
+
+			require.NoError(t, replaceErr)
+			stored := storedTopic(t, env, fixtures.ConnectionTopicDeskDueID, "closed")
+			assert.Nil(t, stored.ReapplyAt)
+			assert.Equal(t, "desk-key", desk.keyAskedLast(), "the service was asked with the old key alone")
+		})
+	}
+}
+
+// keyAskedLast is the key of the last change asked for, the current one of the tests when none was.
+func (d *topicDesk) keyAskedLast() string {
+	if len(d.asked) == 0 {
+		return "desk-key"
+	}
+	return d.asked[len(d.asked)-1].GetAccount().GetCredentials().GetValues()["apiKey"]
+}
+
 // authorizedDesk is the desk whose account a Member authorizes by OAuth, at the AdPlatform.
 type authorizedDesk struct {
-	*integrationstest.ManagedSupportDesk
+	*topicDesk
 
 	platform  *integrationstest.AdPlatform
-	refreshed bool
+	refreshed int
 }
 
 func (d *authorizedDesk) Provider() providerexec.Provider {
-	provider, authorized := d.ManagedSupportDesk.Provider(), d.platform.Manifest()
+	provider, authorized := d.topicDesk.Provider(), d.platform.Manifest()
 	provider.Manifest.AccountSchemaJson, provider.Manifest.Oauth = authorized.GetAccountSchemaJson(), authorized.GetOauth()
 	provider.OAuth, provider.Connection, provider.Topics = d, d.platform, d
 	return provider
 }
 
 func (d *authorizedDesk) OAuth(ctx context.Context, req *v1.OAuthRequest) (*v1.OAuthResponse, error) {
-	d.refreshed = d.refreshed || req.GetRefresh() != nil
+	if req.GetRefresh() != nil {
+		d.refreshed++
+	}
 	return d.platform.OAuth(ctx, req)
 }
 
 func (d *authorizedDesk) SetTopicSubscription(ctx context.Context, req *v1.TopicSubscriptionRequest) (*v1.TopicSubscriptionResponse, error) {
 	asked := proto.CloneOf(req)
 	asked.Account.Id, asked.Account.Access = "desk-42", providerexec.ByCredentials(map[string]string{"apiKey": "desk-key"})
-	return d.ManagedSupportDesk.SetTopicSubscription(ctx, asked)
+	return d.topicDesk.SetTopicSubscription(ctx, asked)
 }
 
-// authorize goes through the authorization of the desk's account: of the Connection once there is one.
-func (d *madeSecretDesk) authorize() {
-	d.t.Helper()
-	input := &siteapi.SiteStartConnectionOAuthInput{
-		ProviderID: integrationstest.SupportDeskProviderID, Name: "Ticket notifications",
-		Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"login": integrationstest.AdPlatformAccount}),
-	}
-	if d.connection != "" {
-		input = &siteapi.SiteStartConnectionOAuthInput{ProviderID: integrationstest.SupportDeskProviderID, ConnectionID: siteapi.NewOptEntityID(d.connection)}
-	}
-	// test writes: the authorization of the account is the operation under test.
-	start, err := d.owner.SiteConnectionsCreateOAuthAttempt(d.t.Context(), input, siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceID: acme()})
-	require.NoError(d.t, err)
-	target, err := url.Parse(start.AuthorizationURL)
-	require.NoError(d.t, err)
-	callback := url.Values{"code": {"fixture-code"}, "state": {target.Query().Get("state")}}
+func setupAuthorizedDesk(t *testing.T) (*testhelper.TestEnv, *authorizedDesk) {
+	t.Helper()
+	desk := &authorizedDesk{topicDesk: newTopicDesk(), platform: &integrationstest.AdPlatform{}}
+	env := testhelper.SetupAtFixturesNow(t, testhelper.WithEmbeddedProvider(desk.Provider()), testhelper.WithConfig(func(cfg *config.Config) {
+		cfg.ProviderOAuthApps = config.ProviderOAuthApps{providers.ID(topicDeskProvider): {ClientID: "fixture-app", ClientSecret: "fixture-app-secret"}}
+	}))
+	return env, desk
+}
+
+func TestSiteANewOAuthAuthorizationMakesTheTopicSubscriptionsDue(t *testing.T) {
+	env, _ := setupAuthorizedDesk(t)
+	ivy := env.SiteActor(t, fixtures.TopicDeskOwnerEmail)
+	params := siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceID: eid(fixtures.TopicDeskID)}
+	callback := url.Values{"code": {"fixture-code"}, "state": {"topic-desk-state"}}
+	form := &siteapi.SiteCompleteConnectionOAuthInput{CallbackQuery: callback.Encode()}
+
 	// test writes: the completion of the authorization is the operation under test.
-	row, err := d.owner.SiteConnectionsCreateOAuthAttemptCompletion(d.t.Context(),
-		&siteapi.SiteCompleteConnectionOAuthInput{CallbackQuery: callback.Encode()},
-		siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceID: acme()})
-	require.NoError(d.t, err)
-	d.connection = row.ID
+	authorized, err := ivy.SiteConnectionsCreateOAuthAttemptCompletion(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, eid(fixtures.ConnectionTopicDeskAuthorizedID), authorized.ID)
+	stored := storedTopic(t, env, fixtures.ConnectionTopicDeskAuthorizedID, "closed")
+	assert.Nil(t, stored.ReapplyAt)
 }
 
-func TestSiteANewAuthorizationAppliesTheSubscriptionsAgainAndARefreshedTokenDoesNot(t *testing.T) {
-	desk := &authorizedDesk{ManagedSupportDesk: &integrationstest.ManagedSupportDesk{}, platform: &integrationstest.AdPlatform{}}
-	clock := testhelper.NewClock(time.Now())
-	env := testhelper.Setup(t, subscriptionExecution(t, desk.Provider(), "embedded"), testhelper.WithClock(clock.Now),
-		testhelper.WithConfig(func(cfg *config.Config) {
-			cfg.ProviderOAuthApps = config.ProviderOAuthApps{providers.ID(integrationstest.SupportDeskProviderID): {ClientID: "fixture-app", ClientSecret: "fixture-app-secret"}}
-		}))
-	d := &madeSecretDesk{t: t, env: env, owner: env.SiteActor(t, fixtures.OwnerJohnEmail), desk: desk.ManagedSupportDesk, clock: clock}
-	d.authorize()
-	d.set("general")
-	// The token lasts a day, and the last re-apply is an hour old when it ends.
-	d.reapply(23 * time.Hour)
-	d.remove()
+// A refreshed token is of the same authorization, and the service signs with nothing new.
+func TestSiteARefreshedTokenLeavesTheTopicSubscriptions(t *testing.T) {
+	env, desk := setupAuthorizedDesk(t)
+	ivy := env.SiteActor(t, fixtures.TopicDeskOwnerEmail)
+	params := siteapi.SiteConnectionsCheckParams{WorkspaceID: eid(fixtures.TopicDeskID), ConnectionID: eid(fixtures.ConnectionTopicDeskAuthorizedID)}
 
-	d.clock.Advance(time.Hour)
 	// test writes: the check refreshes the token, which is the operation under test.
-	_, err := d.owner.SiteConnectionsCheck(t.Context(), siteapi.SiteConnectionsCheckParams{WorkspaceID: acme(), ConnectionID: d.connection})
-	require.NoError(t, err)
-	require.True(t, desk.refreshed)
-	d.reapply(time.Minute)
-	afterRefresh := d.desk.Subscription("ticket-closed")
-	assert.Nil(t, afterRefresh)
+	report, err := ivy.SiteConnectionsCheck(t.Context(), params)
 
-	d.authorize()
-	d.reapply(time.Minute)
-	afterAuthorization := d.desk.Subscription("ticket-closed")
-	assert.NotNil(t, afterAuthorization)
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.ConnectionCheckStateAvailable, report.Access)
+	assert.Equal(t, 1, desk.refreshed)
+	stored := storedTopic(t, env, fixtures.ConnectionTopicDeskAuthorizedID, "closed")
+	assert.WithinDuration(t, env.FixturesNow().Add(5*time.Hour), *stored.ReapplyAt, time.Second)
 }

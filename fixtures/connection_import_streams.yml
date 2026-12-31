@@ -22,6 +22,18 @@
   revision: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# TopicDesk: the ticket closures of ConnectionTopicDeskFresh, never imported.
+- id: 3700300
+  workspace_id: 3700300
+  connection_id: 3700300
+  stream_id: closures
+  display_name: Ticket closures
+  settings: '{"SyncMode": "backfill", "Parameters": {}}'
+  import_state: idle
+  progress: '{}'
+  revision: 1
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
 # Started once and saved since: the list of Integrations still counts it (usecase/datasources).
 - id: 985003
   workspace_id: 2
