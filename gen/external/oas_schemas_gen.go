@@ -17697,7 +17697,7 @@ type BroadcastSummary struct {
 	// The Channel the broadcast sends on, fixed when it was created.
 	Channel BroadcastChannel `json:"channel"`
 	// Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR
-	// 0202). Once the broadcast leaves draft it pins the segment's latest version (`segmentVersion`),
+	// 0149). Once the broadcast leaves draft it pins the segment's latest version (`segmentVersion`),
 	// which its recipients are resolved from. The name is the segment's own, current one (ADR 0316): a
 	// rename shows at once.
 	Segment NilSegmentRef `json:"segment"`
@@ -29897,7 +29897,7 @@ type EmailBroadcastResource struct {
 	// for a Split test.
 	Variants []EmailBroadcastVariant `json:"variants"`
 	// Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR
-	// 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it pins
+	// 0149). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it pins
 	// the segment's latest version (`segmentVersion`), which its recipients are resolved from.
 	SegmentID NilEntityID `json:"segmentId"`
 	// The topic the broadcast belongs to (ADR 0276); null for none. An opt-out of it stops the broadcast's
@@ -66504,7 +66504,7 @@ type SMSBroadcastResource struct {
 	// for a Split test.
 	Variants []SMSBroadcastVariant `json:"variants"`
 	// Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR
-	// 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it pins
+	// 0149). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it pins
 	// the segment's latest version (`segmentVersion`), which its recipients are resolved from.
 	SegmentID NilEntityID `json:"segmentId"`
 	// The topic the broadcast belongs to (ADR 0276); null for none. An opt-out of it stops the broadcast's
@@ -75669,7 +75669,7 @@ type TelegramBroadcastResource struct {
 	// for a Split test.
 	Variants []TelegramBroadcastVariant `json:"variants"`
 	// Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR
-	// 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it pins
+	// 0149). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it pins
 	// the segment's latest version (`segmentVersion`), which its recipients are resolved from.
 	SegmentID NilEntityID `json:"segmentId"`
 	// The topic the broadcast belongs to (ADR 0276); null for none. An opt-out of it stops the broadcast's
@@ -84799,7 +84799,7 @@ type WhatsAppBroadcastResource struct {
 	// for a Split test.
 	Variants []WhatsAppBroadcastVariant `json:"variants"`
 	// Segment this broadcast goes to; null while its audience is not chosen, which Schedule refuses (ADR
-	// 0202). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it pins
+	// 0149). All contacts is a segment whose condition is empty. Once the broadcast leaves draft it pins
 	// the segment's latest version (`segmentVersion`), which its recipients are resolved from.
 	SegmentID NilEntityID `json:"segmentId"`
 	// The topic the broadcast belongs to (ADR 0276); null for none. An opt-out of it stops the broadcast's
