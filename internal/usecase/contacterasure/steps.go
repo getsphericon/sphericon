@@ -229,12 +229,13 @@ func (t *Target) held() []heldDestination {
 // and keeps their refusals, the phone's by its hash (ADR 0120). It comes after eraseConsentStamps,
 // which reads the refusals to keep their times.
 func (u *UseCase) eraseTracking(ctx context.Context, s *ent.Scoped, t *Target) error {
-	held := []engagementtrackingunchecked.EraseInput{
-		{Channel: channels.Email, Destinations: t.addresses()},
-		{Channel: channels.SMS, Destinations: lo.Compact([]string{t.Phone})},
-		{Channel: channels.WhatsApp, Destinations: lo.Compact([]string{t.Phone})},
-		{Channel: channels.Telegram, Destinations: t.TelegramUsers},
-	}
+	held := make([]engagementtrackingunchecked.EraseInput, 0, 4+len(t.mergedTracking))
+	held = append(held,
+		engagementtrackingunchecked.EraseInput{Channel: channels.Email, Destinations: t.addresses()},
+		engagementtrackingunchecked.EraseInput{Channel: channels.SMS, Destinations: lo.Compact([]string{t.Phone})},
+		engagementtrackingunchecked.EraseInput{Channel: channels.WhatsApp, Destinations: lo.Compact([]string{t.Phone})},
+		engagementtrackingunchecked.EraseInput{Channel: channels.Telegram, Destinations: t.TelegramUsers},
+	)
 	for _, d := range t.mergedTracking {
 		held = append(held, engagementtrackingunchecked.EraseInput{Channel: d.channel, Destinations: []string{d.address}})
 	}
