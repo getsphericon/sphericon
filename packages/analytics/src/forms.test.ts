@@ -202,7 +202,7 @@ test('keeps invalid draft targets out of the DOM and restores focus after a clos
       { type: 'CloseButton', props: { id: 'dismiss', label: 'No thanks' } },
     ]),
     { format: 'popup', mount: document.body },
-    { preview: true },
+    { preview: true, requireVerifiedAddress: () => false },
   )
   const dialog = page.getByRole('dialog', { name: 'Draft signup' })
   await expect.element(dialog.getByText('Draft image')).toBeVisible()
@@ -228,7 +228,13 @@ test('carries a hidden field a person never meets and sends what a bot writes in
   const element = renderForm(
     formTestDocument('Sign up', signupFields),
     { format: 'popup', mount },
-    { origin: window.location.origin, key: 'ck_public_form', id: '51', version: '82' },
+    {
+      origin: window.location.origin,
+      key: 'ck_public_form',
+      id: '51',
+      version: '82',
+      requireVerifiedAddress: () => false,
+    },
   )
   const dialog = page.getByRole('dialog', { name: 'Sign up' })
   const trap = element.querySelector<HTMLInputElement>('input[name="sph-extra"]')
@@ -265,7 +271,14 @@ test('shows a final message when the displayed version is closed', async () => {
   renderForm(
     formTestDocument('Sign up', signupFields),
     { format: 'popup', mount: document.body },
-    { origin: window.location.origin, key: 'ck_public_form', id: '51', version: '82', onComplete },
+    {
+      origin: window.location.origin,
+      key: 'ck_public_form',
+      id: '51',
+      version: '82',
+      requireVerifiedAddress: () => false,
+      onComplete,
+    },
   )
   const dialog = page.getByRole('dialog', { name: 'Sign up' })
   await dialog.getByLabelText('Email').fill('visitor@example.com')
@@ -296,7 +309,13 @@ test.each([
     renderForm(
       formTestDocument('Sign up', signupFields),
       { format: 'popup', mount: document.body },
-      { origin: window.location.origin, key: 'ck_public_form', id: '51', version: '82' },
+      {
+        origin: window.location.origin,
+        key: 'ck_public_form',
+        id: '51',
+        version: '82',
+        requireVerifiedAddress: () => false,
+      },
     )
     const dialog = page.getByRole('dialog', { name: 'Sign up' })
     await dialog.getByLabelText('Email').fill('visitor@example.com')
@@ -335,7 +354,14 @@ test('shows a refused email inline and submits the same filling once the address
   renderForm(
     formTestDocument('Sign up', signupFields),
     { format: 'popup', mount },
-    { origin: window.location.origin, key: 'ck_public_form', id: '51', version: '82', onComplete },
+    {
+      origin: window.location.origin,
+      key: 'ck_public_form',
+      id: '51',
+      version: '82',
+      requireVerifiedAddress: () => false,
+      onComplete,
+    },
   )
   const dialog = page.getByRole('dialog', { name: 'Sign up' })
   const email = dialog.getByLabelText('Email')
@@ -392,7 +418,13 @@ test('styles the form in the customer document under a restrictive style policy'
         { type: 'Button', props: { id: 'submit', label: 'Subscribe', action: 'submit' } },
       ]),
       { format: 'popup', mount: customer.body },
-      { origin: window.location.origin, key: 'ck_public_form', id: '51', version: '82' },
+      {
+        origin: window.location.origin,
+        key: 'ck_public_form',
+        id: '51',
+        version: '82',
+        requireVerifiedAddress: () => false,
+      },
     )
     expect(dialog.matches(':modal')).toBe(true)
     expect(view.getComputedStyle(dialog).fontSize).toBe('16px')
@@ -449,6 +481,7 @@ test.each([
         key: 'ck_public_form',
         id: '51',
         version: '82',
+        requireVerifiedAddress: () => false,
         onComplete: complete,
       },
     )

@@ -3965,7 +3965,7 @@
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
   attribution_window_days: 5
-# FormsReady: the verified address rule off and the confirmation email set up, with a live form that asks for an email (form_confirmation_email_test).
+# FormsReady: the verified address rule off and the confirmation email set up, with a live form that asks for an email and a draft of one with the "check your inbox" block (form_confirmation_email_test).
 - id: 974052 # fixture: FormsReady
   revision: 1
   name: FormsReady

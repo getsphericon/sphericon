@@ -39,6 +39,8 @@ type previewClaims struct {
 type PreviewContent struct {
 	Format  onsiteformdef.Format
 	Content onsiteformdef.Content
+	// RequireVerifiedAddress is the Workspace's switch, as PublicForm has it.
+	RequireVerifiedAddress bool
 }
 
 func (m *Module) IssuePreview(ctx context.Context, s *ent.Scoped, id, revision int64) (string, error) {
@@ -90,5 +92,11 @@ func (m *Module) ReadPreview(ctx context.Context, s *ent.Scoped, token string) (
 	if err != nil {
 		return PreviewContent{}, db.NotFoundAs(err, errPreviewGone)
 	}
-	return PreviewContent{Format: version.Edges.OnsiteForm.Format, Content: version.Content}, nil
+	ws, err := s.Workspace(ctx)
+	if err != nil {
+		return PreviewContent{}, err
+	}
+	return PreviewContent{
+		Format: version.Edges.OnsiteForm.Format, Content: version.Content, RequireVerifiedAddress: ws.RequireVerifiedAddress,
+	}, nil
 }

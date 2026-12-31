@@ -12090,6 +12090,14 @@ export const SiteOnsiteFormActivityState = zod.enum(['active', 'inactive']).desc
 export type SiteOnsiteFormActivityState = zod.input<typeof SiteOnsiteFormActivityState>;
 export type SiteOnsiteFormActivityStateOutput = zod.output<typeof SiteOnsiteFormActivityState>;
 
+export const SiteOnsiteFormAfterSubmit = zod.object({
+  "confirmationEmail": zod.boolean().describe('Whether the Workspace sends marketing email only to a Verified address, so that a submit asks for the\nconfirmation email. It is the switch, not the outcome of one submit: an address that opted out of\neverything is asked with the switch off too, and a Suppression or a limit can hold the email back\nwith it on.'),
+  "checkInbox": zod.boolean().describe('Whether the success step holds a "check your inbox" block, which shows only while that\nswitch is on, whatever one submit sends.')
+}).describe('What follows a submit of an On-site form that asks for an email (ADR 0428).');
+
+export type SiteOnsiteFormAfterSubmit = zod.input<typeof SiteOnsiteFormAfterSubmit>;
+export type SiteOnsiteFormAfterSubmitOutput = zod.output<typeof SiteOnsiteFormAfterSubmit>;
+
 export const SiteOnsiteFormAudience = zod.enum(['everyone', 'anonymous', 'known', 'inSegment', 'notInSegment']).describe('Who can see the On-site form.');
 
 export type SiteOnsiteFormAudience = zod.input<typeof SiteOnsiteFormAudience>;
@@ -12327,7 +12335,8 @@ export type SiteOnsiteFormResourceOutput = zod.output<typeof SiteOnsiteFormResou
 export const SiteOnsiteFormReview = zod.object({
   "revision": Revision.describe('The revision the publisher must name when approving this review.'),
   "authors": zod.array(Author).describe('The draft\'s unapproved authors, earliest first.'),
-  "hosts": zod.array(ReviewHost).describe('Hosts reached by the version under review, with unfamiliar hosts marked new.')
+  "hosts": zod.array(ReviewHost).describe('Hosts reached by the version under review, with unfamiliar hosts marked new.'),
+  "afterSubmit": zod.union([SiteOnsiteFormAfterSubmit,zod.null()]).describe('What follows a submit now, or null when the version asks for no email.')
 }).describe('What Publish would approve for the saved form.');
 
 export type SiteOnsiteFormReview = zod.input<typeof SiteOnsiteFormReview>;

@@ -102,6 +102,14 @@ export function canvasConfig(t: TFunction): FormConfig {
           <CanvasLeaf block={{ type: 'CloseButton', props: { id, label } }} />
         ),
       },
+      CheckInbox: {
+        label: blockLabel(t, 'CheckInbox'),
+        fields: { text: { type: 'textarea', label: textLabel } },
+        defaultProps: { text: t(($) => $.onsiteForms.checkInboxText) },
+        render: ({ id, text }) => (
+          <CanvasLeaf block={{ type: 'CheckInbox', props: { id, text } }} />
+        ),
+      },
       Email: {
         label: blockLabel(t, 'Email'),
         fields: { label: { type: 'text', label: labelField } },

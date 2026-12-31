@@ -303,6 +303,16 @@ func TestOnsiteFormPublishRefusesInvalidBlocks(t *testing.T) {
 			field:   "definition.content.root.props.capture[1].props.label",
 		},
 		{
+			name: "success step hidden with the switch off", capture: email + "," + button,
+			success: `{"type":"CheckInbox","props":{"id":"inbox","text":"Check your inbox."}}`,
+			field:   "definition.content.root.props.success",
+		},
+		{
+			name: "check your inbox before a submit", capture: email + "," + button + `,{"type":"CheckInbox","props":{"id":"inbox","text":"Check your inbox."}}`,
+			success: thanks,
+			field:   "definition.content.root.props.capture[2].type",
+		},
+		{
 			name: "answer on success", capture: email + "," + button, success: email,
 			field: "definition.content.root.props.success[0].type",
 		},

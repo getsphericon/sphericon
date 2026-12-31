@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
+	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
 )
 
 type PublicAudience string
@@ -32,6 +33,9 @@ type PublicForm struct {
 	Rules       onsiteformdef.Rules
 	StartsAt    *time.Time
 	EndsAt      *time.Time
+	// RequireVerifiedAddress is the Workspace's switch: the success step shows its "check your inbox"
+	// blocks while it is on (ADR 0428).
+	RequireVerifiedAddress bool
 }
 
 // PublicContent identifies the version whose content the browser fetched.
@@ -46,6 +50,10 @@ func (*Module) PublicList(ctx context.Context, s *ent.Scoped) ([]PublicForm, err
 		Select(onsiteformversion.FieldOnsiteFormID, onsiteformversion.FieldPublishedAt, onsiteformversion.FieldAudience, onsiteformversion.FieldDisplayRules).
 		WithOnsiteForm(func(q *ent.OnsiteFormQuery) { q.Select(onsiteform.FieldFormat) }).
 		Order(onsiteformversion.ByOnsiteFormID()).All(ctx)
+	if err != nil || len(versions) == 0 {
+		return []PublicForm{}, err
+	}
+	ws, err := s.Workspace(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -55,10 +63,11 @@ func (*Module) PublicList(ctx context.Context, s *ent.Scoped) ([]PublicForm, err
 		form := PublicForm{
 			ID: convert.ID[string](version.OnsiteFormID), Version: convert.ID[string](version.ID),
 			Format: version.Edges.OnsiteForm.Format, PublishedAt: *version.PublishedAt, Audience: publicAudience(version.Audience), Rules: version.DisplayRules,
+			RequireVerifiedAddress: ws.RequireVerifiedAddress,
 		}
 		if schedule := form.Rules.Schedule; schedule != (onsiteformdef.Schedule{}) {
 			if zone == nil {
-				zone, err = formScheduleZone(ctx, s)
+				zone, err = timezone.Zone(nil, ws.Timezone)
 				if err != nil {
 					return nil, err
 				}

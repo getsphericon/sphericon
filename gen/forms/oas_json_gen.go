@@ -1574,11 +1574,16 @@ func (s *FormPreviewContent) encodeFields(e *jx.Encoder) {
 			e.Raw(s.Content)
 		}
 	}
+	{
+		e.FieldStart("requireVerifiedAddress")
+		e.Bool(s.RequireVerifiedAddress)
+	}
 }
 
-var jsonFieldsNameOfFormPreviewContent = [2]string{
+var jsonFieldsNameOfFormPreviewContent = [3]string{
 	0: "format",
 	1: "content",
+	2: "requireVerifiedAddress",
 }
 
 // Decode decodes FormPreviewContent from json.
@@ -1612,6 +1617,18 @@ func (s *FormPreviewContent) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"content\"")
 			}
+		case "requireVerifiedAddress":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := d.Bool()
+				s.RequireVerifiedAddress = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"requireVerifiedAddress\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -1622,7 +1639,7 @@ func (s *FormPreviewContent) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000011,
+		0b00000111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -3968,9 +3985,13 @@ func (s *PublishedForm) encodeFields(e *jx.Encoder) {
 			s.EndsAt.Encode(e)
 		}
 	}
+	{
+		e.FieldStart("requireVerifiedAddress")
+		e.Bool(s.RequireVerifiedAddress)
+	}
 }
 
-var jsonFieldsNameOfPublishedForm = [8]string{
+var jsonFieldsNameOfPublishedForm = [9]string{
 	0: "id",
 	1: "version",
 	2: "format",
@@ -3979,6 +4000,7 @@ var jsonFieldsNameOfPublishedForm = [8]string{
 	5: "rules",
 	6: "startsAt",
 	7: "endsAt",
+	8: "requireVerifiedAddress",
 }
 
 // Decode decodes PublishedForm from json.
@@ -3986,7 +4008,7 @@ func (s *PublishedForm) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode PublishedForm to nil")
 	}
-	var requiredBitSet [1]uint8
+	var requiredBitSet [2]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -4070,6 +4092,18 @@ func (s *PublishedForm) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"endsAt\"")
 			}
+		case "requireVerifiedAddress":
+			requiredBitSet[1] |= 1 << 0
+			if err := func() error {
+				v, err := d.Bool()
+				s.RequireVerifiedAddress = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"requireVerifiedAddress\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -4079,8 +4113,9 @@ func (s *PublishedForm) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [1]uint8{
+	for i, mask := range [2]uint8{
 		0b00111111,
+		0b00000001,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

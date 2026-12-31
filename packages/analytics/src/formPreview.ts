@@ -35,7 +35,13 @@ async function readLive(
     { key, id, version: form.version },
     previewRequest,
   )
-  return content === undefined ? undefined : { content, format: form.format }
+  return content === undefined
+    ? undefined
+    : {
+        content,
+        format: form.format,
+        requireVerifiedAddress: form.requireVerifiedAddress,
+      }
 }
 
 export async function showFormPreview(
@@ -61,6 +67,6 @@ export async function showFormPreview(
       format: previewContent.format,
       mount: document.body,
     },
-    { preview: true },
+    { preview: true, requireVerifiedAddress: () => previewContent.requireVerifiedAddress },
   )
 }

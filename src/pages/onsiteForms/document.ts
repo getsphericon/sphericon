@@ -6,7 +6,10 @@ import { createContext } from 'react'
 import type { Refusal } from '../../forms/refusals.ts'
 import { onsiteFormRules } from '../../generated/onsiteFormRules.gen.ts'
 import { SiteOnsiteFormPurpose } from '../../generated/site-orval/models.ts'
-import type { SiteOnsiteFormFormat } from '../../generated/site-orval/models.ts'
+import type {
+  SiteOnsiteFormAfterSubmit,
+  SiteOnsiteFormFormat,
+} from '../../generated/site-orval/models.ts'
 
 export const CanvasStep = createContext<FormStep>('capture')
 
@@ -23,6 +26,20 @@ export function asksSignup(format: SiteOnsiteFormFormat, document: FormDocument)
   return (
     onsiteFormRules.signupFormats.some((asked) => asked === format) || hasAnswerControl(document)
   )
+}
+
+/** What follows a submit of a form that asks for an email, as the review before Publish has it; null for
+ * a form that asks for none. */
+export function afterSubmitOf(
+  { root }: FormDocument,
+  requireVerifiedAddress: boolean,
+): SiteOnsiteFormAfterSubmit | null {
+  return root.props.capture.some(({ type }) => type === 'Email')
+    ? {
+        confirmationEmail: requireVerifiedAddress,
+        checkInbox: root.props.success.some(({ type }) => type === 'CheckInbox'),
+      }
+    : null
 }
 
 export function starterDocument(
@@ -64,7 +81,12 @@ export function starterDocument(
           },
         ],
         success: [
+          // The heading stays true with the block under it hidden (ADR 0428).
           { type: 'Heading', props: { id: 'thank-you', text: t(($) => $.onsiteForms.thankYou) } },
+          {
+            type: 'CheckInbox',
+            props: { id: 'check-inbox', text: t(($) => $.onsiteForms.checkInboxText) },
+          },
         ],
       },
     },
@@ -125,7 +147,9 @@ export function documentErrors(
       })
     }
   }
-  if (document.root.props.success.length === 0) {
+  if (
+    document.root.props.success.every(({ type }) => 'conditional' in onsiteFormRules.blocks[type])
+  ) {
     issues.push({
       path: `content.root.props.${FormStep.success}`,
       message: t(($) => $.onsiteForms.missingSuccess),
@@ -175,6 +199,7 @@ const blockLabels = {
   Image: ($) => $.onsiteForms.imageBlock,
   UrlButton: ($) => $.onsiteForms.urlButtonBlock,
   CloseButton: ($) => $.onsiteForms.closeButtonBlock,
+  CheckInbox: ($) => $.onsiteForms.checkInboxBlock,
 } satisfies Record<FormBlock['type'], SelectorParam>
 
 export function blockLabel(t: TFunction, block: FormBlock['type']) {

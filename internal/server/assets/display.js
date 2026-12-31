@@ -46,7 +46,7 @@ var i = 2e3, a = 2048,
 // src/collectClient.ts
 o = {
 	name: "@sphericon/analytics",
-	version: "1"
+	version: "2"
 }, 
 // src/generated/forms/client.ts
 s = (...e) => {
@@ -274,7 +274,8 @@ function m(e) {
 	if (!h(e) || !h(e.props) || typeof e.props.id != "string") return !1;
 	switch (e.type) {
 		case "Heading":
-		case "Text": return typeof e.props.text == "string";
+		case "Text":
+		case "CheckInbox": return typeof e.props.text == "string";
 		case "Image": return typeof e.props.url == "string" && typeof e.props.alt == "string";
 		case "UrlButton": return typeof e.props.url == "string" && typeof e.props.label == "string";
 		case "CloseButton":
@@ -362,7 +363,7 @@ function w(e, { granted: t, whenConfirmed: n }) {
 	};
 }
 // ../../node_modules/.pnpm/preact@11.3.0/node_modules/preact/dist/preact.mjs
-var T, E, D, O, k, A, j, M, N, ee, P = Symbol.for("pv"), F = {}, I = [], te = /^m(i|n|o|s|text|space)$/, L = Array.isArray, R = I.slice, z = Object.assign;
+var T, E, D, O, k, A, j, M, N, P, F = Symbol.for("pv"), I = {}, L = [], ee = /^m(i|n|o|s|text|space)$/, te = Array.isArray, R = L.slice, z = Object.assign;
 function B(e) {
 	e && e.parentNode && e.remove();
 }
@@ -377,7 +378,7 @@ function V(e, t, n, r, i) {
 		__b: 0,
 		__e: null,
 		__c: null,
-		constructor: P,
+		constructor: F,
 		__v: i || ++E,
 		__i: -1,
 		__u: 0
@@ -402,7 +403,7 @@ function ne(e) {
 }
 function re() {
 	try {
-		for (var e, t, n, r, i, a, o, s = 1; D.length;) if (T.__k && T.__k(), D.length > s && D.sort(A), e = D.shift(), s = D.length, e && 8 & e.__g && (i = e.__P) && (r = (t = e.__v).__e, a = [], o = [], (n = z({ constructor: P }, t)).__v = t.__v + 1, T.vnode && T.vnode(n), ue(i, n, t, e.__n, i.namespaceURI, 32 & t.__u ? [r] : null, a, r || W(t), 32 & t.__u, o), n.__v = t.__v, n.__.__k[n.__i] = n, et(a, n, o), t.__ = t.__e = null, n.__e != r)) for (; (n = n.__) && n.__c && !n.props.__P;) n.__e = null, n.__k.some(function(e) {
+		for (var e, t, n, r, i, a, o, s = 1; D.length;) if (T.__k && T.__k(), D.length > s && D.sort(A), e = D.shift(), s = D.length, e && 8 & e.__g && (i = e.__P) && (r = (t = e.__v).__e, a = [], o = [], (n = z({ constructor: F }, t)).__v = t.__v + 1, T.vnode && T.vnode(n), ue(i, n, t, e.__n, i.namespaceURI, 32 & t.__u ? [r] : null, a, r || W(t), 32 & t.__u, o), n.__v = t.__v, n.__.__k[n.__i] = n, et(a, n, o), t.__ = t.__e = null, n.__e != r)) for (; (n = n.__) && n.__c && !n.props.__P;) n.__e = null, n.__k.some(function(e) {
 			return e && (n.__e = e.__e);
 		});
 	} finally {
@@ -410,13 +411,13 @@ function re() {
 	}
 }
 function ie(e, t, n, r, i, a, o, s, c, l, u) {
-	var d, f, p, m, h, g, _, v = r.__k || I;
-	for (L(t) || (t = [t]), c = ae(n, t, v, c, g = t.length), d = 0; d < g; d++) (p = n.__k[d]) != null && (f = ~p.__i && v[p.__i] || F, p.__i = d, _ = ue(e, p, f, i, a, o, s, c, l, u), m = p.__e, (f.ref != p.ref || 8 & f.__u) && (f.ref && nt(f.ref, null, p, f), p.ref && u.push(p.ref, p.__c || m, p)), h ||= m, !(4 & p.__u) || p.__v && c && c == f.__e && typeof p.type == "function" ? typeof p.type == "function" && _ !== void 0 ? c = _ : m && (c = m.nextSibling) : c = oe(p, c, e, !f.__v), f.__ && (f.__ = f.__e = null), p.__u &= -21);
+	var d, f, p, m, h, g, _, v = r.__k || L;
+	for (te(t) || (t = [t]), c = ae(n, t, v, c, g = t.length), d = 0; d < g; d++) (p = n.__k[d]) != null && (f = ~p.__i && v[p.__i] || I, p.__i = d, _ = ue(e, p, f, i, a, o, s, c, l, u), m = p.__e, (f.ref != p.ref || 8 & f.__u) && (f.ref && nt(f.ref, null, p, f), p.ref && u.push(p.ref, p.__c || m, p)), h ||= m, !(4 & p.__u) || p.__v && c && c == f.__e && typeof p.type == "function" ? typeof p.type == "function" && _ !== void 0 ? c = _ : m && (c = m.nextSibling) : c = oe(p, c, e, !f.__v), f.__ && (f.__ = f.__e = null), p.__u &= -21);
 	return n.__e = h, c;
 }
 function ae(e, t, n, r, i) {
 	var a, o, s, c, l, u, d, f, p, m = n.length, h = m, g = 0, _ = 0, v = e.__k = Array(i);
-	for (a = 0; a < i; a++) (o = t[a]) != null && typeof o != "boolean" && typeof o != "function" ? (typeof o != "object" || o.constructor === String ? o = v[a] = V(null, o) : L(o) ? o = v[a] = V(H, { children: o }) : o.constructor === P && o.__b ? o = v[a] = V(o.type, o.props, o.key, o.ref, o.__v) : v[a] = o, c = a + g, o.__ = e, o.__b = e.__b + 1, s = null, ~(l = o.__i = se(o, n, c, h)) && (h--, (s = n[l]) && (s.__u |= 2)), s && s.__v ? (o.__u |= 16, l == c - 1 ? g-- : l == c + 1 ? g++ : l != c && (l > c ? g-- : g++, _ = 1)) : (~l || (i > m ? g-- : i < m && g++), typeof o.type != "function" && (o.__u |= 4))) : v[a] = null;
+	for (a = 0; a < i; a++) (o = t[a]) != null && typeof o != "boolean" && typeof o != "function" ? (typeof o != "object" || o.constructor === String ? o = v[a] = V(null, o) : te(o) ? o = v[a] = V(H, { children: o }) : o.constructor === F && o.__b ? o = v[a] = V(o.type, o.props, o.key, o.ref, o.__v) : v[a] = o, c = a + g, o.__ = e, o.__b = e.__b + 1, s = null, ~(l = o.__i = se(o, n, c, h)) && (h--, (s = n[l]) && (s.__u |= 2)), s && s.__v ? (o.__u |= 16, l == c - 1 ? g-- : l == c + 1 ? g++ : l != c && (l > c ? g-- : g++, _ = 1)) : (~l || (i > m ? g-- : i < m && g++), typeof o.type != "function" && (o.__u |= 4))) : v[a] = null;
 	if (_) {
 		for (u = [], d = [], a = 0; a < i; a++) if ((o = v[a]) && 16 & o.__u) {
 			for (g = 0, f = u.length; g < f;) u[p = g + f >> 1] < o.__i ? g = p + 1 : f = p;
@@ -458,7 +459,7 @@ function G(e, t, n, r, i) {
 			if (typeof r == "string" && (e.style.cssText = r = ""), r) for (t in r) n && t in n || ce(e.style, t);
 			if (n) for (t in n) r && n[t] === r[t] || ce(e.style, t, n[t]);
 		}
-	} else if (t[0] == "o" && t[1] == "n") typeof n != "function" && (n = null), (e.__e ||= {})[t] = n, n && typeof r == "function" || (o = ee[t] || (ee[t] = le(t)), (e.__a ||= {})[t] = N, a = t != (t = t.replace(M, "$1")), (t = t.slice(2))[0] < "a" && (t = t.toLowerCase()), n ? e.addEventListener(t, o, a) : e.removeEventListener(t, o, a));
+	} else if (t[0] == "o" && t[1] == "n") typeof n != "function" && (n = null), (e.__e ||= {})[t] = n, n && typeof r == "function" || (o = P[t] || (P[t] = le(t)), (e.__a ||= {})[t] = N, a = t != (t = t.replace(M, "$1")), (t = t.slice(2))[0] < "a" && (t = t.toLowerCase()), n ? e.addEventListener(t, o, a) : e.removeEventListener(t, o, a));
 	else {
 		if (i == "http://www.w3.org/2000/svg") t = t.replace(/xlink(H|:h)/, "h").replace(/sName$/, "s");
 		else if (t != "width" && t != "height" && t != "href" && t != "list" && t != "form" && t != "tabIndex" && t != "download" && t != "rowSpan" && t != "colSpan" && t != "role" && t != "popover" && t in e) try {
@@ -481,7 +482,7 @@ function le(e) {
 }
 function ue(e, t, n, r, i, a, o, s, c, l) {
 	var u, d, f, p, m, h, g, _, v, y, b, x, S, C, w, E, D, O, k = t.type;
-	if (t.constructor !== P) return null;
+	if (t.constructor !== F) return null;
 	128 & n.__u && (c = 32 & n.__u, u = n.__c.__z) && (t.__u |= c, d = a = [], u.nodeType == 8 ? s = K(u, a) : a.push(u), s = a[0] || s), (u = T.__b) && u(t);
 	e: if (typeof k == "function") {
 		f = o.length;
@@ -490,7 +491,7 @@ function ue(e, t, n, r, i, a, o, s, c, l) {
 				if (_ !== m && v && !k.getDerivedStateFromProps && p.componentWillReceiveProps && p.componentWillReceiveProps(_, b), t.__v == n.__v && !(8 & p.__g) || !(4 & p.__g) && p.shouldComponentUpdate && !1 === p.shouldComponentUpdate(_, p.__s, b)) {
 					t.__v != n.__v && (p.props = _, p.state = p.__s, p.__g &= -9), t.__e = n.__e, t.__k = n.__k, t.__k.some(function(e) {
 						e && (e.__ = t);
-					}), I.push.apply(p.__h, p.__k), p.__k = [], p.__h.length && o.push(p), s = W(n);
+					}), L.push.apply(p.__h, p.__k), p.__k = [], p.__h.length && o.push(p), s = W(n);
 					break e;
 				}
 				p.componentWillUpdate && p.componentWillUpdate(_, p.__s, b), v && p.componentDidUpdate && p.__h.push(function() {
@@ -501,7 +502,7 @@ function ue(e, t, n, r, i, a, o, s, c, l) {
 			do
 				p.__g &= -9, x && x(t), u = p.render(p.props, p.state = p.__s, p.context);
 			while (8 & p.__g && --S);
-			v && (I.push.apply(p.__h, p.__k), p.__k = []), p.state = p.__s, p.getChildContext && (r = z({}, r, p.getChildContext())), v && n.__c && p.getSnapshotBeforeUpdate && (g = p.getSnapshotBeforeUpdate(m, h)), C = u && u.type === H && u.key == null ? u.props.children : u, _.__P && (u = s, i = (e = _.__P).namespaceURI, c = a = null, n.props && n.props.__P != e && (n.__k.some(function(e) {
+			v && (L.push.apply(p.__h, p.__k), p.__k = []), p.state = p.__s, p.getChildContext && (r = z({}, r, p.getChildContext())), v && n.__c && p.getSnapshotBeforeUpdate && (g = p.getSnapshotBeforeUpdate(m, h)), C = u && u.type === H && u.key == null ? u.props.children : u, _.__P && (u = s, i = (e = _.__P).namespaceURI, c = a = null, n.props && n.props.__P != e && (n.__k.some(function(e) {
 				e && rt(e, e);
 			}), n.__k = null), s = n.__k && W(n, 0)), s = ie(e, C, t, n, r, i, a, o, s, c, l), _.__P && (t.__e = null, s = u), t.__u &= -161, d && d.some(B), p.__h.length && o.push(p), 1 & p.__g && (p.__g &= -4);
 		} catch (e) {
@@ -557,7 +558,7 @@ function et(e, t, n) {
 	});
 }
 function tt(e, t, n, r, i, a, o, s, c, l) {
-	var u, d, f, p, m, h, g, _, v = n.props || F, y = t.props, b = t.type;
+	var u, d, f, p, m, h, g, _, v = n.props || I, y = t.props, b = t.type;
 	if (b == "svg" ? i = "http://www.w3.org/2000/svg" : b == "math" ? i = "http://www.w3.org/1998/Math/MathML" : i ||= "http://www.w3.org/1999/xhtml", a) {
 		for (u = 0; u < a.length; u++) if ((m = a[u]) && (b ? m.localName == b : m.nodeType == 3)) {
 			e = m, a[u] = null;
@@ -572,7 +573,7 @@ function tt(e, t, n, r, i, a, o, s, c, l) {
 		if (l = b == "template" && e.content || e, a = b == "textarea" && y.defaultValue != null ? null : a && R.call(l.childNodes), !s && a) for (v = {}, u = 0; u < e.attributes.length; u++) v[(m = e.attributes[u]).name] = m.value;
 		for (u in v) m = v[u], u == "dangerouslySetInnerHTML" ? f = m : u == "children" || u in y || u == "value" && "defaultValue" in y || u == "checked" && "defaultChecked" in y || G(e, u, null, m, i);
 		for (u in y) m = y[u], u == "children" ? p = m : u == "dangerouslySetInnerHTML" ? d = m : u == "value" ? h = m : u == "checked" ? g = m : s && typeof m != "function" || v[u] === m || G(e, u, m, v[u], i);
-		d ? (s || f && (d.__html == f.__html || d.__html == e.innerHTML) || (e.innerHTML = d.__html), t.__k = []) : (f && (e.textContent = ""), (b == "foreignObject" || i == "http://www.w3.org/1998/Math/MathML" && te.test(b)) && (i = "http://www.w3.org/1999/xhtml"), ie(l, p, t, n, r, i, a, o, a ? a[0] : n.__k && W(n, 0), s, c), a && a.some(B)), s && b != "textarea" || (u = "value", b == "progress" && h == null ? e.removeAttribute(u) : h == null || h === e[u] && (b != "progress" || h) || G(e, u, h, v[u], i), u = "checked", g != null && g != e[u] && G(e, u, g, v[u], i));
+		d ? (s || f && (d.__html == f.__html || d.__html == e.innerHTML) || (e.innerHTML = d.__html), t.__k = []) : (f && (e.textContent = ""), (b == "foreignObject" || i == "http://www.w3.org/1998/Math/MathML" && ee.test(b)) && (i = "http://www.w3.org/1999/xhtml"), ie(l, p, t, n, r, i, a, o, a ? a[0] : n.__k && W(n, 0), s, c), a && a.some(B)), s && b != "textarea" || (u = "value", b == "progress" && h == null ? e.removeAttribute(u) : h == null || h === e[u] && (b != "progress" || h) || G(e, u, h, v[u], i), u = "checked", g != null && g != e[u] && G(e, u, g, v[u], i));
 	} else v === y || s && e.data == y || (e.data = y);
 	return e;
 }
@@ -601,7 +602,7 @@ function it(e, t, n) {
 }
 function at(e, t) {
 	var n, r, i, a;
-	T.__ && T.__(e, t), t.nodeType == 9 && (t = t.documentElement), r = (n = e && 32 & e.__u) ? null : t.__k, t.__k = V(H, { children: [e] }), i = [], a = [], ue(t, t.__k, r || F, F, t.namespaceURI, r ? null : t.firstChild ? R.call(t.childNodes) : null, i, r ? r.__e : t.firstChild, n, a), et(i, t.__k, a), t.__k.props.children = null;
+	T.__ && T.__(e, t), t.nodeType == 9 && (t = t.documentElement), r = (n = e && 32 & e.__u) ? null : t.__k, t.__k = V(H, { children: [e] }), i = [], a = [], ue(t, t.__k, r || I, I, t.namespaceURI, r ? null : t.firstChild ? R.call(t.childNodes) : null, i, r ? r.__e : t.firstChild, n, a), et(i, t.__k, a), t.__k.props.children = null;
 }
 T = { __e: function(e, t, n, r) {
 	for (var i, a, o; t = t.__;) if ((i = t.__c) && (t = i.__v) && !(1 & i.__g)) {
@@ -620,7 +621,7 @@ T = { __e: function(e, t, n, r) {
 	this.__v && (this.__g |= 4, e && this.__h.push(e), ne(this));
 }, U.prototype.render = H, D = [], k = 0, A = function(e, t) {
 	return e.__v.__b - t.__v.__b;
-}, j = Symbol(), M = /(PointerCapture)$|Capture$/i, N = 0, ee = {};
+}, j = Symbol(), M = /(PointerCapture)$|Capture$/i, N = 0, P = {};
 // src/formPhrases.ts
 var ot = {
 	didYouMean: "Did you mean {{email}}?",
@@ -848,7 +849,8 @@ function ei({ block: e, disabled: t, emailError: n, emailWarning: r, onClose: i,
 	}();
 	switch (e.type) {
 		case "Heading": return /* @__PURE__ */ Q("h2", { children: e.props.text });
-		case "Text": return /* @__PURE__ */ Q("p", { children: e.props.text });
+		case "Text":
+		case "CheckInbox": return /* @__PURE__ */ Q("p", { children: e.props.text });
 		case "Image": {
 			let t = g(e.props.url);
 			return t ? /* @__PURE__ */ Q("img", {
@@ -974,7 +976,7 @@ function ni({ content: e, submission: t, filling: n, close: r }) {
 	return /* @__PURE__ */ Q(H, { children: [
 		/* @__PURE__ */ Q("div", {
 			"aria-live": "polite",
-			children: u === "complete" && e.root.props.success.map((e) => /* @__PURE__ */ Q(ei, {
+			children: u === "complete" && e.root.props.success.filter((e) => e.type !== "CheckInbox" || t.requireVerifiedAddress()).map((e) => /* @__PURE__ */ Q(ei, {
 				block: e,
 				onClose: r,
 				onClick: () => h?.("success")
@@ -1134,7 +1136,8 @@ async function ci(e, t, n) {
 	}, oi);
 	return o === void 0 ? void 0 : {
 		content: o,
-		format: a.format
+		format: a.format,
+		requireVerifiedAddress: a.requireVerifiedAddress
 	};
 }
 async function e(e, t, n) {
@@ -1144,7 +1147,10 @@ async function e(e, t, n) {
 	}), ii(r.content, {
 		format: r.format,
 		mount: document.body
-	}, { preview: !0 }));
+	}, {
+		preview: !0,
+		requireVerifiedAddress: () => r.requireVerifiedAddress
+	}));
 }
 // src/formDisplay.ts
 function li(e, t = location.href) {
@@ -1218,60 +1224,60 @@ function aa(e) {
 	}
 }
 function t(e, t, n) {
-	let i = u(e), s = w(t, n), c = [], l, d = 0, p = /* @__PURE__ */ new Set(), m = /* @__PURE__ */ new Map(), h = 0, g, _, v = /* @__PURE__ */ new Set(), y = /* @__PURE__ */ new Set(), x = /* @__PURE__ */ new Set(), S = !1, C = ea(), T = /* @__PURE__ */ new Set(), E = /* @__PURE__ */ new Set(), D = matchMedia("(hover: hover) and (pointer: fine)"), { getVisitorId: O } = n, k = f({
+	let i = u(e), s = w(t, n), c = [], l = !1, d, p = 0, m = /* @__PURE__ */ new Set(), h = /* @__PURE__ */ new Map(), g = 0, _, v, y = /* @__PURE__ */ new Set(), x = /* @__PURE__ */ new Set(), S = /* @__PURE__ */ new Set(), C = !1, T = ea(), E = /* @__PURE__ */ new Set(), D = /* @__PURE__ */ new Set(), O = matchMedia("(hover: hover) and (pointer: fine)"), { getVisitorId: k } = n, A = f({
 		origin: e,
 		key: t
 	}, {
 		granted: n.granted,
-		getVisitorId: O
-	}, F);
-	function A() {
-		let e = l;
-		return () => e.visit ?? l.visit;
+		getVisitorId: k
+	}, L);
+	function j() {
+		let e = d;
+		return () => e.visit ?? d.visit;
 	}
-	function j(e) {
+	function M(e) {
 		let { rules: t } = e;
-		return k.allows(e) && !s.suppressed(e, l.visit?.[0] ?? 0) && function(e, t) {
+		return A.allows(e) && !s.suppressed(e, d.visit?.[0] ?? 0) && function(e, t) {
 			return (!e.urlInclude || li(e.urlInclude)) && (!e.urlExclude || !li(e.urlExclude)) && (!e.device || e.device === (t ? "desktop" : "mobile"));
-		}(t, D.matches) && (!n.granted() || function(e, t) {
+		}(t, O.matches) && (!n.granted() || function(e, t) {
 			let { minPages: n, visitor: r, entryReferrer: i, entryCampaign: a } = e;
 			if (!n && !r && !i && !a) return !0;
 			if (!t || n && t[2] < n || r && r !== (t[3] ? "returning" : "new") || i && (!t[5] || !li(i, t[5]))) return !1;
 			let o = new URLSearchParams(t[4]);
 			return Object.entries(a ?? {}).every(([e, t]) => o.get(`utm_${e}`) === t);
-		}(t, l.visit));
+		}(t, d.visit));
 	}
-	function M({ rules: e, version: t, id: n }) {
-		return e.manual || e.clickSelector ? E.has(n) || T.has(t) : e.exitIntent === !0 && D.matches && S;
+	function N({ rules: e, version: t, id: n }) {
+		return e.manual || e.clickSelector ? D.has(n) || E.has(t) : e.exitIntent === !0 && O.matches && C;
 	}
-	function N(e) {
+	function P(e) {
 		return Math.max(function(e) {
 			let { format: t, rules: r } = e;
 			if (t === "embedded") return 0;
-			if (r.manual || r.clickSelector) return M(e) ? 0 : 1e400;
+			if (r.manual || r.clickSelector) return N(e) ? 0 : 1e400;
 			let { delaySeconds: i, scrollPercent: a, exitIntent: o, event: s } = r;
-			return !i && !a && !o && !s || a && C >= a || M(e) || s && n.granted() && l.events.has(s) ? 0 : i ? l.startedAt + i * 1e3 : 1e400;
+			return !i && !a && !o && !s || a && T >= a || N(e) || s && n.granted() && d.events.has(s) ? 0 : i ? d.startedAt + i * 1e3 : 1e400;
 		}(e), e.startsAt ? Date.parse(e.startsAt) : 0);
 	}
-	function ee(e) {
-		return y.has(e.version) && !M(e);
+	function F(e) {
+		return x.has(e.version) && !N(e);
 	}
-	function P(e) {
-		return p.has(e) || v.has(e);
+	function I(e) {
+		return m.has(e) || y.has(e);
 	}
-	function F() {
-		if (window.clearTimeout(g), Date.now() >= d || document.hidden) return;
+	function L() {
+		if (window.clearTimeout(_), Date.now() >= p || document.hidden) return;
 		(function() {
-			if (!_) return;
-			let { form: e, dialog: t, answer: n } = _, r = c.some(({ version: t }) => t === e.version);
-			r && k.pending(e) || (_ = void 0, t.isConnected && n(r && L(e, "overlay", !1)));
+			if (!v) return;
+			let { form: e, dialog: t, answer: n } = v, r = c.some(({ version: t }) => t === e.version);
+			r && A.pending(e) || (v = void 0, t.isConnected && n(r && R(e, "overlay", !1)));
 		})();
-		let e = d, t = Date.now(), n = /* @__PURE__ */ new Map(), r = ai();
+		let e = p, t = Date.now(), n = /* @__PURE__ */ new Map(), r = ai();
 		for (let i of c) {
 			if (r && i.id !== r) continue;
 			let a = i.id === r, o = a ? "overlay" : aa(i);
-			if (o === null || P(o) || x.has(i.version) || !a && (na(i, t) || !j(i))) continue;
-			let s = a ? t : N(i);
+			if (o === null || I(o) || S.has(i.version) || !a && (na(i, t) || !M(i))) continue;
+			let s = a ? t : P(i);
 			if (s > t) {
 				e = Math.min(e, s);
 				continue;
@@ -1279,108 +1285,112 @@ function t(e, t, n) {
 			let c = n.get(o);
 			(!c || ia(i, c) < 0) && n.set(o, i);
 		}
-		for (let [e, t] of n) ee(t) || te(t, e, t.id === r);
-		e < d && (g = window.setTimeout(F, e - Date.now()));
+		for (let [e, t] of n) F(t) || te(t, e, t.id === r);
+		e < p && (_ = window.setTimeout(L, e - Date.now()));
 	}
-	function I({ id: e, version: t, rules: n }) {
-		y.add(t), T.delete(t), E.delete(e), n.exitIntent && (S = !1);
+	function ee({ id: e, version: t, rules: n }) {
+		x.add(t), E.delete(t), D.delete(e), n.exitIntent && (C = !1);
 	}
-	async function te(l, u, f) {
-		let g = h, y = () => g === h && Date.now() < d && !document.hidden && L(l, u, f);
-		v.add(u);
+	async function te(u, d, f) {
+		let _ = g, x = () => _ === g && Date.now() < p && !document.hidden && R(u, d, f);
+		y.add(d);
 		try {
-			let S = await b(i, {
+			let C = await b(i, {
 				key: t,
-				id: l.id,
-				version: l.version
-			}, y);
-			if (g !== h) return;
-			if (typeof S == "string") {
-				S === "refused" ? x.add(l.version) : I(l), v.delete(u), F();
+				id: u.id,
+				version: u.version
+			}, x);
+			if (_ !== g) return;
+			if (typeof C == "string") {
+				C === "refused" ? S.add(u.version) : ee(u), y.delete(d), L();
 				return;
 			}
-			if (!y()) return;
-			let C = !1, w = () => {
-				let e = (location.origin + location.pathname).slice(0, a), t = A();
+			if (!x()) return;
+			let w = !1, T = () => {
+				let e = (location.origin + location.pathname).slice(0, a), t = j();
 				return () => ta(e, t());
-			}, T = D.matches ? "desktop" : "mobile", E = (e, t = "capture") => !f && n.observe({
-				formId: l.id,
-				versionId: l.version,
+			}, E = O.matches ? "desktop" : "mobile", D = (e, t = "capture") => !f && n.observe({
+				formId: u.id,
+				versionId: u.version,
 				kind: e,
 				step: t,
-				device: T,
+				device: E,
 				clientEventId: r(),
-				context: w()(),
+				context: T()(),
 				occurredAt: (/* @__PURE__ */ new Date()).toISOString(),
 				library: o
-			}), O = !1, j = ii(S, {
-				format: l.format,
-				mount: u instanceof HTMLElement ? u : document.body,
-				onTeaserClick: !f && l.format === "popup" && !D.matches && !l.rules.showPopupDirectly ? (e) => {
-					_ = {
-						form: l,
-						dialog: j,
+			}), k = () => l, M = !1, N = ii(C, {
+				format: u.format,
+				mount: d instanceof HTMLElement ? d : document.body,
+				onTeaserClick: !f && u.format === "popup" && !O.matches && !u.rules.showPopupDirectly ? (e) => {
+					v = {
+						form: u,
+						dialog: N,
 						answer: e
-					}, F();
+					}, L();
 				} : void 0,
 				onOpen: () => {
-					E("shown"), O = E("reached");
+					D("shown"), M = D("reached");
 				}
-			}, f ? { preview: !0 } : {
+			}, f ? {
+				preview: !0,
+				requireVerifiedAddress: k
+			} : {
+				requireVerifiedAddress: k,
 				origin: e,
 				key: t,
-				id: l.id,
-				version: l.version,
-				device: T,
+				id: u.id,
+				version: u.version,
+				device: E,
 				consent: n,
-				contextOfNow: w,
+				contextOfNow: T,
 				onClick: (e) => {
-					E("clicked", e);
+					D("clicked", e);
 				},
 				onComplete: () => {
-					C = !0, O && j.isConnected && E("reached", "success"), s.record(l.id, !0, A()), k.invalidate(), Date.now() < d && k.update(c);
+					w = !0, M && N.isConnected && D("reached", "success"), s.record(u.id, !0, j()), A.invalidate(), Date.now() < p && A.update(c);
 				}
 			});
-			m.set(u, j), j.addEventListener("close", () => {
-				m.delete(u), !f && !C && j.dataset.presented && (s.record(l.id, !1, A()), E("closed")), F();
-			}, { once: !0 }), p.add(u);
+			h.set(d, N), N.addEventListener("close", () => {
+				h.delete(d), !f && !w && N.dataset.presented && (s.record(u.id, !1, j()), D("closed")), L();
+			}, { once: !0 }), m.add(d);
 		} catch {
-			x.add(l.version);
+			S.add(u.version);
 		} finally {
-			g === h && v.delete(u);
+			_ === g && y.delete(d);
 		}
 	}
-	function L(e, t, n) {
-		return n ? ai() === e.id : !na(e, Date.now()) && aa(e) === t && j(e);
+	function R(e, t, n) {
+		return n ? ai() === e.id : !na(e, Date.now()) && aa(e) === t && M(e);
 	}
 	window.addEventListener("sphericon:show-form", (e) => {
-		e instanceof CustomEvent && typeof e.detail == "string" && (E.add(e.detail), F());
-	}), document.addEventListener("visibilitychange", F), D.addEventListener("change", F), window.addEventListener("scroll", () => {
-		C = Math.max(C, ea()), F();
+		e instanceof CustomEvent && typeof e.detail == "string" && (D.add(e.detail), L());
+	}), document.addEventListener("visibilitychange", L), O.addEventListener("change", L), window.addEventListener("scroll", () => {
+		T = Math.max(T, ea()), L();
 	}, { passive: !0 }), document.addEventListener("mouseout", (e) => {
-		D.matches && e.relatedTarget === null && e.clientY <= 0 && (S = !0, F());
+		O.matches && e.relatedTarget === null && e.clientY <= 0 && (C = !0, L());
 	}), document.addEventListener("click", ({ target: e }) => {
 		if (e instanceof Element) {
 			for (let t of c) {
 				let n = t.rules.clickSelector;
-				n && di(e, n) && T.add(t.version);
+				n && di(e, n) && E.add(t.version);
 			}
-			F();
+			L();
 		}
 	}, { capture: !0 });
-	let R = new MutationObserver(F);
+	let z = new MutationObserver(L);
 	return ({ forms: e, expiresAt: t }, n, r) => {
-		if (r && k.invalidate(), n !== l) {
-			l = n, p.clear();
-			for (let [e, t] of m) t.isConnected ? p.add(e) : m.delete(e);
-			S = !1, C = ea(), T.clear(), E.clear();
+		if (r && A.invalidate(), n !== d) {
+			d = n, m.clear();
+			for (let [e, t] of h) t.isConnected ? m.add(e) : h.delete(e);
+			C = !1, T = ea(), E.clear(), D.clear();
 		}
-		h++, v.clear(), c = e, R.disconnect(), c.some((e) => e.format === "embedded") && R.observe(document.body, {
+		g++, y.clear(), c = e, l = e[0]?.requireVerifiedAddress ?? l, z.disconnect(), c.some((e) => e.format === "embedded") && z.observe(document.body, {
 			childList: !0,
 			subtree: !0,
 			attributes: !0,
 			attributeFilter: ["data-sphericon-placement"]
-		}), t > d && y.clear(), d = t, Date.now() < d && !ai() && k.update(c), F();
+		}), t > p && x.clear(), p = t, Date.now() < p && !ai() && A.update(c), L();
 	};
 }
 export { t as createFormDisplay, e as showFormPreview };

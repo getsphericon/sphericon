@@ -71,7 +71,13 @@ function showForm(options: Pick<Parameters<typeof renderForm>[1], 'onTeaserClick
   renderForm(
     formTestDocument('Sign up', signupFields),
     { format: 'popup', mount, ...options },
-    { origin: window.location.origin, key: 'ck_public_form', id: '51', version: '82' },
+    {
+      origin: window.location.origin,
+      key: 'ck_public_form',
+      id: '51',
+      version: '82',
+      requireVerifiedAddress: () => false,
+    },
   )
   return page.getByRole('dialog', { name: 'Sign up' })
 }

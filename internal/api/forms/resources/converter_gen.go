@@ -105,6 +105,7 @@ func (c *ConverterImpl) PreviewContent(source onsiteforms.PreviewContent) forms.
 	var formsapiFormPreviewContent forms.FormPreviewContent
 	formsapiFormPreviewContent.Format = c.Format(source.Format)
 	formsapiFormPreviewContent.Content = formDocument(source.Content)
+	formsapiFormPreviewContent.RequireVerifiedAddress = source.RequireVerifiedAddress
 	return formsapiFormPreviewContent
 }
 func (c *ConverterImpl) Proof(source forms.FormProof) onsiteforms.Proof {
@@ -257,6 +258,7 @@ func (c *ConverterImpl) onsiteformsPublicFormToFormsapiPublishedForm(source onsi
 	formsapiPublishedForm.Rules = c.DisplayRules(source.Rules)
 	formsapiPublishedForm.StartsAt = formOptTimestamp(source.StartsAt)
 	formsapiPublishedForm.EndsAt = formOptTimestamp(source.EndsAt)
+	formsapiPublishedForm.RequireVerifiedAddress = source.RequireVerifiedAddress
 	return formsapiPublishedForm
 }
 func (c *ConverterImpl) onsiteformsSignedChallengeToFormsapiFormChallengeData(source onsiteforms.SignedChallenge) forms.FormChallengeData {

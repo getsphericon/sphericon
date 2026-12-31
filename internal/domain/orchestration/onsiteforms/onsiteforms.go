@@ -123,10 +123,22 @@ func (m *Module) Publish(ctx context.Context, s *ent.Scoped, id, revision int64)
 	return m.life.Publish(ctx, s, id, revision)
 }
 
+// Review is what a Publish would approve and what then follows a submit.
+type Review struct {
+	versioneddefinition.Review
+
+	// AfterSubmit is nil for a version that asks for no email.
+	AfterSubmit *AfterSubmit
+}
+
 // Review reads the Authors, hosts and Revision of the saved version a Publish would approve.
-func (m *Module) Review(ctx context.Context, s *ent.Scoped, id int64) (versioneddefinition.Review, error) {
+func (m *Module) Review(ctx context.Context, s *ent.Scoped, id int64) (Review, error) {
 	result, err := m.life.Review(ctx, s, id)
-	return result.Review, err
+	if err != nil {
+		return Review{}, err
+	}
+	after, err := afterSubmit(ctx, s, result.Version.Content)
+	return Review{Review: result.Review, AfterSubmit: after}, err
 }
 
 // Revert drops the saved draft and its pending approvals while leaving the live version in place.

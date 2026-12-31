@@ -23,7 +23,8 @@ export const onsiteFormRules = {
       "Text",
       "Image",
       "UrlButton",
-      "CloseButton"
+      "CloseButton",
+      "CheckInbox"
     ]
   },
   "blocks": {
@@ -36,6 +37,15 @@ export const onsiteFormRules = {
       },
       "single": true,
       "required": true
+    },
+    "CheckInbox": {
+      "fields": {
+        "text": {
+          "maxLength": 2000,
+          "pattern": "\\S"
+        }
+      },
+      "conditional": true
     },
     "CloseButton": {
       "fields": {

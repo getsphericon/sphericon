@@ -732,6 +732,8 @@ type FormPreviewContent struct {
 	Format SiteOnsiteFormFormat `json:"format"`
 	// The saved capture and success document.
 	Content jx.Raw `json:"content"`
+	// Whether the success step shows its "check your inbox" blocks, as `PublishedForm` has it.
+	RequireVerifiedAddress bool `json:"requireVerifiedAddress"`
 }
 
 // GetFormat returns the value of Format.
@@ -744,6 +746,11 @@ func (s *FormPreviewContent) GetContent() jx.Raw {
 	return s.Content
 }
 
+// GetRequireVerifiedAddress returns the value of RequireVerifiedAddress.
+func (s *FormPreviewContent) GetRequireVerifiedAddress() bool {
+	return s.RequireVerifiedAddress
+}
+
 // SetFormat sets the value of Format.
 func (s *FormPreviewContent) SetFormat(val SiteOnsiteFormFormat) {
 	s.Format = val
@@ -752,6 +759,11 @@ func (s *FormPreviewContent) SetFormat(val SiteOnsiteFormFormat) {
 // SetContent sets the value of Content.
 func (s *FormPreviewContent) SetContent(val jx.Raw) {
 	s.Content = val
+}
+
+// SetRequireVerifiedAddress sets the value of RequireVerifiedAddress.
+func (s *FormPreviewContent) SetRequireVerifiedAddress(val bool) {
+	s.RequireVerifiedAddress = val
 }
 
 // A temporary draft reference and the Workspace collect key from the page.
@@ -2748,6 +2760,9 @@ type PublishedForm struct {
 	// Condition (AND): the display window resolved in the Workspace zone.
 	StartsAt OptTimestamp `json:"startsAt"`
 	EndsAt   OptTimestamp `json:"endsAt"`
+	// Whether the Workspace sends marketing email only to a Verified address (ADR 0428): the success step
+	// then shows its "check your inbox" blocks. It says nothing about any address.
+	RequireVerifiedAddress bool `json:"requireVerifiedAddress"`
 }
 
 // GetID returns the value of ID.
@@ -2790,6 +2805,11 @@ func (s *PublishedForm) GetEndsAt() OptTimestamp {
 	return s.EndsAt
 }
 
+// GetRequireVerifiedAddress returns the value of RequireVerifiedAddress.
+func (s *PublishedForm) GetRequireVerifiedAddress() bool {
+	return s.RequireVerifiedAddress
+}
+
 // SetID sets the value of ID.
 func (s *PublishedForm) SetID(val EntityID) {
 	s.ID = val
@@ -2828,6 +2848,11 @@ func (s *PublishedForm) SetStartsAt(val OptTimestamp) {
 // SetEndsAt sets the value of EndsAt.
 func (s *PublishedForm) SetEndsAt(val OptTimestamp) {
 	s.EndsAt = val
+}
+
+// SetRequireVerifiedAddress sets the value of RequireVerifiedAddress.
+func (s *PublishedForm) SetRequireVerifiedAddress(val bool) {
+	s.RequireVerifiedAddress = val
 }
 
 // Ref: #/components/schemas/PublishedFormContent

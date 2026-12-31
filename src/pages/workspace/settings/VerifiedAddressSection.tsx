@@ -13,6 +13,7 @@ import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useConfirmationEmailRefusal } from '../../../hooks/useConfirmationEmailRefusal.tsx'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { can } from '../../../utils/permissions.ts'
+import { verifiedAddressAnchor } from '../../../utils/settingAnchors.ts'
 
 // VerifiedAddressSection is whether the Workspace sends marketing email only to a Verified address
 // (ADR 0428). Every member sees it; an Owner or Admin changes it, after a confirmation that says who
@@ -20,7 +21,7 @@ import { can } from '../../../utils/permissions.ts'
 export function VerifiedAddressSection({ workspace }: { workspace: SiteWorkspaceResource }) {
   const { t } = useTranslation()
   return (
-    <Stack gap="xs">
+    <Stack gap="xs" id={verifiedAddressAnchor}>
       <Title order={2}>{t(($) => $.settings.verifiedAddress.title)}</Title>
       <Text variant="description" size="sm" c="dimmed">
         {t(($) => $.settings.verifiedAddress.description)}

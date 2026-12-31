@@ -20,6 +20,7 @@ import { useReviewModal } from '../../hooks/useReviewModal.tsx'
 import { getSiteFieldErrors } from '../../utils/apiErrors.ts'
 import { can } from '../../utils/permissions.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
+import { AfterSubmit } from './AfterSubmit.tsx'
 import { stepLabel } from './document.ts'
 import { formDraftSaveKey } from './mutations.ts'
 
@@ -125,6 +126,9 @@ export function FormPublication({
           publish.mutate({ ...path, data: { revision: snapshot.revision } })
         }}
       >
+        {snapshot.afterSubmit && (
+          <AfterSubmit workspaceId={workspaceId} afterSubmit={snapshot.afterSubmit} />
+        )}
         {!canPublish && <Text size="sm">{t(($) => $.onsiteForms.publishPermission)}</Text>}
       </ReviewConfirmation>
     ),

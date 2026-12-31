@@ -29,6 +29,7 @@ export function FormBlockView({
     case 'Heading':
       return <h2>{block.props.text}</h2>
     case 'Text':
+    case 'CheckInbox':
       return <p>{block.props.text}</p>
     case 'Image': {
       const url = formBlockURL(block.props.url)

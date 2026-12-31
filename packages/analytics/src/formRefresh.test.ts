@@ -14,6 +14,7 @@ const delayed: PublicForm = {
   audience: 'everyone',
   format: 'popup',
   publishedAt: '2026-12-01T00:00:00Z',
+  requireVerifiedAddress: false,
   rules: { delaySeconds: 30 },
 }
 const replacement = { ...delayed, version: '83' }

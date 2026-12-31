@@ -40,6 +40,10 @@ function previewDocument(title: string) {
     { type: 'UrlButton', props: { ...link, label: 'Capture link' } },
   ])
   content.root.props.success.push({ type: 'UrlButton', props: { ...link, label: 'Success link' } })
+  content.root.props.success.push({
+    type: 'CheckInbox',
+    props: { id: 'check-inbox', text: 'Check your inbox' },
+  })
   return content
 }
 
@@ -59,6 +63,7 @@ test('the installed tracker previews drafts and live forms without affecting the
           id: '91',
           version: '100',
           format: 'popup',
+          requireVerifiedAddress: false,
           ...displayRule,
         },
       ],
@@ -75,6 +80,7 @@ test('the installed tracker previews drafts and live forms without affecting the
       return HttpResponse.json({
         format: 'popup',
         content: previewDocument('Saved draft'),
+        requireVerifiedAddress: true,
       })
     }),
     http.get('/forms/config', ({ request }) => {
@@ -99,7 +105,12 @@ test('the installed tracker previews drafts and live forms without affecting the
   const previousStorage = JSON.stringify(localStorage)
   const previousSession = JSON.stringify(sessionStorage)
   const previousCookies = document.cookie
-  async function tryPreview(link: string, heading: string, remaining: string) {
+  async function tryPreview({
+    link,
+    heading,
+    remaining,
+    success,
+  }: Record<'link' | 'heading' | 'remaining', string> & { success: string[] }) {
     history.replaceState(history.state, '', link)
     window._spq = [
       ['setTrackerConsent', 'granted'],
@@ -116,6 +127,13 @@ test('the installed tracker previews drafts and live forms without affecting the
     await dialog.getByLabelText('Email').fill('preview@example.com')
     await dialog.getByRole('button', { name: 'Submit' }).click()
     await expect.element(dialog.getByText('Thank you.')).toBeVisible()
+    // The "check your inbox" block follows the Workspace's switch, as it does for a visitor.
+    expect(
+      dialog
+        .getByRole('paragraph')
+        .elements()
+        .map((block) => block.textContent),
+    ).toEqual(success)
     await dialog.getByRole('link', { name: 'Success link' }).click()
     await expect.poll(() => location.hash).toBe('#preview-destination')
     await dialog.getByRole('button', { name: 'Close' }).click()
@@ -128,12 +146,18 @@ test('the installed tracker previews drafts and live forms without affecting the
   }
 
   try {
-    await tryPreview(
-      '?campaign=summer#section&sph_form_preview=private-token',
-      'Saved draft',
-      '?campaign=summer#section',
-    )
-    await tryPreview('?sph_form=91', 'Live version', '?sph_form=91')
+    await tryPreview({
+      link: '?campaign=summer#section&sph_form_preview=private-token',
+      heading: 'Saved draft',
+      remaining: '?campaign=summer#section',
+      success: ['Thank you.', 'Check your inbox'],
+    })
+    await tryPreview({
+      link: '?sph_form=91',
+      heading: 'Live version',
+      remaining: '?sph_form=91',
+      success: ['Thank you.'],
+    })
     expect(reads).toEqual(['/forms/preview', '/forms/config', '/forms/content'])
     displayRule = {
       audience: 'everyone',

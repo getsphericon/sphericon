@@ -16,6 +16,7 @@ function formOn(name: string, rules: PublicForm['rules']): PublicForm {
     audience: 'everyone',
     format: 'popup',
     publishedAt: '2026-12-01T00:00:00Z',
+    requireVerifiedAddress: false,
     rules: {
       showPopupDirectly: true,
       urlInclude: { operator: 'contains', value: `#${name}` },

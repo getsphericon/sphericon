@@ -1152,7 +1152,7 @@
   "errors.onsite_form.once": "Используйте этот элемент только один раз.",
   "errors.onsite_form.email_field": "Добавьте поле email.",
   "errors.onsite_form.submit_button": "Добавьте кнопку отправки.",
-  "errors.onsite_form.success": "Добавьте содержимое на шаг успеха.",
+  "errors.onsite_form.success": "Добавьте на шаг успеха ещё один блок: «Проверьте почту» показывается не всегда",
   "errors.onsite_form.placement": "Укажите место размещения встроенной формы.",
   "errors.organization_already_owner": "этот человек уже владелец организации",
   "errors.organization_hand_over_needs_owner": "передайте организацию владельцу одного из её рабочих пространств",

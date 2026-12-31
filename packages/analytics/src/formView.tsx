@@ -117,14 +117,16 @@ export function FormView({
     <>
       <div aria-live="polite">
         {status === 'complete' &&
-          content.root.props.success.map((block) => (
-            <FormBlockView
-              key={block.props.id}
-              block={block}
-              onClose={close}
-              onClick={() => observeClick?.('success')}
-            />
-          ))}
+          content.root.props.success
+            .filter((block) => block.type !== 'CheckInbox' || submission.requireVerifiedAddress())
+            .map((block) => (
+              <FormBlockView
+                key={block.props.id}
+                block={block}
+                onClose={close}
+                onClick={() => observeClick?.('success')}
+              />
+            ))}
       </div>
       {status !== 'complete' && (
         <form

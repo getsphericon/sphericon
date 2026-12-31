@@ -489,8 +489,8 @@ test('holds the Consent statement and the Engagement tracking default beside the
   await expectAccessible()
 })
 
-// The URL the refusals for the missing confirmation email link to.
-test('the link to the confirmation email opens the page with the setting and its form', async () => {
+// The app on the Privacy settings page as a link to one of its settings opens it.
+async function openSetting(anchor: string) {
   worker.use(
     getSiteWorkspacesListMockHandler([workspacePayload({ permissions: ['workspace:update'] })]),
     ...appShell(),
@@ -515,8 +515,27 @@ test('the link to the confirmation email opens the page with the setting and its
       revision: 1,
     }),
   )
+  return renderApp(`/workspaces/101/settings/privacy#${anchor}`)
+}
 
-  const { screen } = await renderApp('/workspaces/101/settings/privacy#confirmation-email')
+// The URL an On-site form's line on what follows a submit links to.
+test('the link to the verified address setting opens the page with its switch', async () => {
+  const { screen } = await openSetting('verified-address')
+
+  await expect
+    .element(screen.getByRole('heading', { name: 'Verified addresses', level: 2 }))
+    .toBeInViewport()
+  await expect
+    .element(
+      screen.getByRole('switch', { name: 'Send marketing email only to verified addresses' }),
+    )
+    .toBeEnabled()
+  await expectAccessible()
+})
+
+// The URL the refusals for the missing confirmation email link to.
+test('the link to the confirmation email opens the page with the setting and its form', async () => {
+  const { screen } = await openSetting('confirmation-email')
 
   await expect
     .element(screen.getByRole('heading', { name: 'Confirmation email', level: 2 }))

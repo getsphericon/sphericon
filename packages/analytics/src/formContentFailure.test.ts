@@ -32,6 +32,7 @@ function formOn(name: string, rules: PublicForm['rules'] = {}, id = name): Publi
     audience: 'everyone',
     format: 'popup',
     publishedAt: '2026-12-01T00:00:00Z',
+    requireVerifiedAddress: false,
     rules: {
       showPopupDirectly: true,
       urlInclude: { operator: 'wildcard', value: `*#${name}` },

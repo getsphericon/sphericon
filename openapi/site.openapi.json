@@ -64521,6 +64521,21 @@
         "enum": ["active", "inactive"],
         "description": "Whether an On-site form can be displayed."
       },
+      "SiteOnsiteFormAfterSubmit": {
+        "type": "object",
+        "required": ["confirmationEmail", "checkInbox"],
+        "properties": {
+          "confirmationEmail": {
+            "type": "boolean",
+            "description": "Whether the Workspace sends marketing email only to a Verified address, so that a submit asks for the\nconfirmation email. It is the switch, not the outcome of one submit: an address that opted out of\neverything is asked with the switch off too, and a Suppression or a limit can hold the email back\nwith it on."
+          },
+          "checkInbox": {
+            "type": "boolean",
+            "description": "Whether the success step holds a \"check your inbox\" block, which shows only while that\nswitch is on, whatever one submit sends."
+          }
+        },
+        "description": "What follows a submit of an On-site form that asks for an email (ADR 0428)."
+      },
       "SiteOnsiteFormAudience": {
         "type": "string",
         "enum": ["everyone", "anonymous", "known", "inSegment", "notInSegment"],
@@ -65089,7 +65104,7 @@
       },
       "SiteOnsiteFormReview": {
         "type": "object",
-        "required": ["revision", "authors", "hosts"],
+        "required": ["revision", "authors", "hosts", "afterSubmit"],
         "properties": {
           "revision": {
             "$ref": "#/components/schemas/Revision",
@@ -65108,6 +65123,17 @@
               "$ref": "#/components/schemas/ReviewHost"
             },
             "description": "Hosts reached by the version under review, with unfamiliar hosts marked new."
+          },
+          "afterSubmit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SiteOnsiteFormAfterSubmit"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What follows a submit now, or null when the version asks for no email."
           }
         },
         "description": "What Publish would approve for the saved form."

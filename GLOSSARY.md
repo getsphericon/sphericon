@@ -2930,7 +2930,8 @@ _Avoid_: Hidden input, tracking parameter
 **Form block**:
 One piece of content in the On-site form editor design (ADR 0094). Blocks include headings,
 text, images, email fields, Questions, Hidden fields, buttons and two columns of blocks. The design lets an author see
-what the site will show and change or hide a block on a phone. One opt-in block is planned:
+what the site will show and change or hide a block on a phone. The "check your inbox" block of the success
+step shows only while marketing email goes only to a **Verified address** (ADR 0428). One opt-in block is planned:
 a prefilled START link for SMS, with a QR code on desktop (ADR 0088).
 _Avoid_: Element, widget, component
 

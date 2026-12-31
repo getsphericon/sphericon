@@ -30,6 +30,7 @@ const (
 	imageBlock      = "Image"
 	urlButtonBlock  = "UrlButton"
 	closeBlock      = "CloseButton"
+	checkInboxBlock = "CheckInbox"
 	objectType      = "object"
 	stringType      = "string"
 )
@@ -58,6 +59,8 @@ type blockSchema struct {
 	properties map[string]*spec.Schema
 	capture    bool
 	success    bool
+	// conditional is a block the visitor does not always see, so a step cannot hold it alone.
+	conditional bool
 }
 
 func blocks() []blockSchema {
@@ -76,6 +79,7 @@ func blocks() []blockSchema {
 		{name: imageBlock, target: imageTarget, properties: map[string]*spec.Schema{"url": url, "alt": label}, capture: true, success: true},
 		{name: urlButtonBlock, target: linkTarget, properties: map[string]*spec.Schema{"url": url, labelProperty: label}, capture: true, success: true},
 		{name: closeBlock, properties: map[string]*spec.Schema{labelProperty: label}, capture: true, success: true},
+		{name: checkInboxBlock, conditional: true, properties: map[string]*spec.Schema{"text": text}, success: true},
 	}
 }
 
@@ -253,7 +257,7 @@ func checkBlocks(doc document, requireSignup bool) *Issue {
 			return &Issue{Path: capturePath, Reason: def.missing}
 		}
 	}
-	if len(success) == 0 {
+	if !slices.ContainsFunc(success, func(b block) bool { return !byName[b.Type].conditional }) {
 		return &Issue{Path: successPath, Reason: ReasonSuccess}
 	}
 	return nil

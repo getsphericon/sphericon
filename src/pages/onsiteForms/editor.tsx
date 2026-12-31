@@ -41,9 +41,12 @@ import { i18n } from '../../i18n.ts'
 import { Route } from '../../routes/workspaces/$workspaceId/onsite-forms_/$onsiteFormId/edit.tsx'
 import { Route as detailRoute } from '../../routes/workspaces/$workspaceId/onsite-forms_/$onsiteFormId/index.tsx'
 import { isOneOf } from '../../utils/oneOf.ts'
+import { workspaceOptions } from '../../utils/workspace.ts'
+import { AfterSubmit } from './AfterSubmit.tsx'
 import { canvasConfig, canvasOverrides, canvasPlugins } from './canvas.tsx'
 import { DisplayRules } from './DisplayRules.tsx'
 import {
+  afterSubmitOf,
   asksSignup,
   CanvasFieldError,
   CanvasFormat,
@@ -133,6 +136,7 @@ function DraftEditor({
   const { t } = useTranslation()
   const { workspaceId, onsiteFormId } = Route.useParams()
   const navigate = useNavigate()
+  const { data: workspace } = useSuspenseQuery(workspaceOptions(workspaceId))
   const saveId = useId()
   const target = { to: detailRoute.to, params: { workspaceId, onsiteFormId } } as const
   // Puck recomputes its starting viewport and replaces the first history entry when these change.
@@ -207,6 +211,7 @@ function DraftEditor({
           const { content } = field.state.value
           const hasSteps = asksSignup(form.format, content) || content.root.props.success.length > 0
           const shownStep = hasSteps ? step : FormStep.capture
+          const afterSubmit = workspace && afterSubmitOf(content, workspace.requireVerifiedAddress)
           function canvasError(id: string, prop: string) {
             const slots = field.state.value.content.root.props
             for (const stepKey of Object.values(FormStep)) {
@@ -262,6 +267,9 @@ function DraftEditor({
                       />
                     )}
                   </Group>
+                  {afterSubmit && (
+                    <AfterSubmit workspaceId={workspaceId} afterSubmit={afterSubmit} />
+                  )}
                   {issues
                     .filter(
                       ({ path }) =>

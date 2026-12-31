@@ -6655,6 +6655,12 @@ func (c *ConverterImpl) OnsiteFormActivityState(source definitionstate.ActivityS
 	}
 	return siteapiSiteOnsiteFormActivityState
 }
+func (c *ConverterImpl) OnsiteFormAfterSubmitToResource(source onsiteforms.AfterSubmit) site.SiteOnsiteFormAfterSubmit {
+	var siteapiSiteOnsiteFormAfterSubmit site.SiteOnsiteFormAfterSubmit
+	siteapiSiteOnsiteFormAfterSubmit.ConfirmationEmail = source.ConfirmationEmail
+	siteapiSiteOnsiteFormAfterSubmit.CheckInbox = source.CheckInbox
+	return siteapiSiteOnsiteFormAfterSubmit
+}
 func (c *ConverterImpl) OnsiteFormAudience(source onsiteformdef.Audience) site.SiteOnsiteFormAudience {
 	var siteapiSiteOnsiteFormAudience site.SiteOnsiteFormAudience
 	switch source {
@@ -6824,14 +6830,15 @@ func (c *ConverterImpl) OnsiteFormReportDevice(source onsiteformdef.FigureDevice
 	}
 	return siteapiOnsiteFormReportDevice
 }
-func (c *ConverterImpl) OnsiteFormReviewToResource(source versioneddefinition.Review) site.SiteOnsiteFormReview {
+func (c *ConverterImpl) OnsiteFormReviewToResource(source onsiteforms.Review) site.SiteOnsiteFormReview {
 	var siteapiSiteOnsiteFormReview site.SiteOnsiteFormReview
-	siteapiSiteOnsiteFormReview.Revision = revision(source.Revision)
-	siteapiSiteOnsiteFormReview.Authors = c.AuthorsToResources(source.Authors)
-	siteapiSiteOnsiteFormReview.Hosts = make([]site.ReviewHost, len(source.Hosts))
-	for i := 0; i < len(source.Hosts); i++ {
-		siteapiSiteOnsiteFormReview.Hosts[i] = c.ReviewHostToResource(source.Hosts[i])
+	siteapiSiteOnsiteFormReview.Revision = revision(source.Review.Revision)
+	siteapiSiteOnsiteFormReview.Authors = c.AuthorsToResources(source.Review.Authors)
+	siteapiSiteOnsiteFormReview.Hosts = make([]site.ReviewHost, len(source.Review.Hosts))
+	for i := 0; i < len(source.Review.Hosts); i++ {
+		siteapiSiteOnsiteFormReview.Hosts[i] = c.ReviewHostToResource(source.Review.Hosts[i])
 	}
+	siteapiSiteOnsiteFormReview.AfterSubmit = nilAfterSubmit(c, source.AfterSubmit)
 	return siteapiSiteOnsiteFormReview
 }
 func (c *ConverterImpl) OnsiteFormToResource(source *ent.OnsiteForm) site.SiteOnsiteFormResource {

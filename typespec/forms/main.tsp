@@ -44,6 +44,10 @@ model PublishedForm {
   startsAt?: Timestamp;
 
   endsAt?: Timestamp;
+
+  /** Whether the Workspace sends marketing email only to a Verified address (ADR 0428): the success
+   * step then shows its "check your inbox" blocks. It says nothing about any address. */
+  requireVerifiedAddress: boolean;
 }
 
 model FormCacheHeaders {
@@ -262,6 +266,9 @@ model FormPreviewContent {
 
   /** The saved capture and success document. */
   content: unknown;
+
+  /** Whether the success step shows its "check your inbox" blocks, as `PublishedForm` has it. */
+  requireVerifiedAddress: boolean;
 }
 
 /** Read a saved draft with a valid preview reference, without caching. */

@@ -184,6 +184,9 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
   const client = formClient(origin)
   const history = createFormHistory(key, context)
   let forms: PublicForm[] = []
+  // The Workspace's verified address switch as last known. Every form carries the same value, and an
+  // open form outlives the configuration that lists its version. One that lists no form does not tell it.
+  let switchOn = false
   let page: FormPage
   let expiresAt = 0
   const shown = new Set<FormSlot>()
@@ -395,6 +398,7 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
           library: LIBRARY,
         })
       }
+      const requireVerifiedAddress = () => switchOn
       // A funnel holds no more results than starts: the success step is reported after a reported start.
       let reportedStart = false
       const dialog = renderForm(
@@ -418,8 +422,9 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
           },
         },
         preview
-          ? { preview: true }
+          ? { preview: true, requireVerifiedAddress }
           : {
+              requireVerifiedAddress,
               origin,
               key,
               id: selected.id,
@@ -543,6 +548,7 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
     generation++
     loading.clear()
     forms = published
+    switchOn = published[0]?.requireVerifiedAddress ?? switchOn
     placements.disconnect()
     if (forms.some((form) => form.format === 'embedded')) {
       placements.observe(document.body, {
