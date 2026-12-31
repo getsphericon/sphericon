@@ -134,6 +134,8 @@ var ExplicitAuditActions = []auditaction.Action{
 	auditaction.AdAudienceTakeVersion,
 	auditaction.AdAudienceTurnOff,
 	auditaction.AdAudienceLeave,
+	auditaction.AdSpendImport,
+	auditaction.AdSpendDelete,
 	auditaction.WarehouseFeedEnable,
 	auditaction.WarehouseFeedPause,
 	auditaction.WarehouseFeedResume,

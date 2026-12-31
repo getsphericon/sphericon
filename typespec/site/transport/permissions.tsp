@@ -68,6 +68,9 @@ enum Permission {
   /** The Reporting currency, the Attribution window and the Control group */
   revenueConfigure: "revenue:configure",
 
+  /** Adding, importing, changing and deleting ad spend (reading it stays open) (ADR 0427) */
+  adSpendManage: "ad_spend:manage",
+
   /** The Brand kit and its starter Templates */
   brandKitManage: "brand_kit:manage",
 

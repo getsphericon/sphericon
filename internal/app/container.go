@@ -107,6 +107,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
 	"github.com/getsphericon/sphericon/internal/domain/sending/adaudiences"
+	"github.com/getsphericon/sphericon/internal/domain/sending/adspend"
 	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
 	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventintake"
 	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
@@ -1015,6 +1016,9 @@ var contactsPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*workspaceresults.Module, error) {
 		return workspaceresults.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*condition.Module](i),
 			do.MustInvoke[*orders.Module](i), do.MustInvoke[*orders.Revenues](i), do.MustInvoke[Clock](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*adspend.Module, error) {
+		return adspend.New(do.MustInvoke[*events.Bus](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*topics.Module, error) {
 		return topics.New(do.MustInvoke[Clock](i)), nil
@@ -1977,6 +1981,7 @@ func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 		WarehouseFeeds:       do.MustInvoke[*warehousefeeds.Module](i),
 		ConnectionView:       do.MustInvoke[*connectionview.UseCase](i),
 		ConnectionChecking:   do.MustInvoke[*connectionchecking.UseCase](i),
+		AdSpend:              do.MustInvoke[*adspend.Module](i),
 		Topics:               do.MustInvoke[*topics.Module](i),
 		WorkspaceResults:     do.MustInvoke[*workspaceresults.Module](i),
 		TopicArchiving:       do.MustInvoke[*topicarchiving.UseCase](i),

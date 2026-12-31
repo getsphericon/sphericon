@@ -6,6 +6,8 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent/adaudience"
+	"github.com/getsphericon/sphericon/ent/adspend"
+	"github.com/getsphericon/sphericon/ent/adspendentry"
 	"github.com/getsphericon/sphericon/ent/analyticsremoval"
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/attentionbaseline"
@@ -238,6 +240,72 @@ func init() {
 	adaudienceDescRevision := adaudienceFields[16].Descriptor()
 	// adaudience.RevisionValidator is a validator for the "revision" field. It is called by the builders before save.
 	adaudience.RevisionValidator = adaudienceDescRevision.Validators[0].(func(int64) error)
+	adspendMixin := schema.AdSpend{}.Mixin()
+	adspendMixinFields0 := adspendMixin[0].Fields()
+	_ = adspendMixinFields0
+	adspendFields := schema.AdSpend{}.Fields()
+	_ = adspendFields
+	// adspendDescCreatedAt is the schema descriptor for created_at field.
+	adspendDescCreatedAt := adspendMixinFields0[0].Descriptor()
+	// adspend.DefaultCreatedAt holds the default value on creation for the created_at field.
+	adspend.DefaultCreatedAt = adspendDescCreatedAt.Default.(func() time.Time)
+	// adspendDescUpdatedAt is the schema descriptor for updated_at field.
+	adspendDescUpdatedAt := adspendMixinFields0[1].Descriptor()
+	// adspend.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	adspend.DefaultUpdatedAt = adspendDescUpdatedAt.Default.(func() time.Time)
+	// adspend.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	adspend.UpdateDefaultUpdatedAt = adspendDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// adspendDescAccountID is the schema descriptor for account_id field.
+	adspendDescAccountID := adspendFields[1].Descriptor()
+	// adspend.DefaultAccountID holds the default value on creation for the account_id field.
+	adspend.DefaultAccountID = adspendDescAccountID.Default.(string)
+	// adspendDescCampaignID is the schema descriptor for campaign_id field.
+	adspendDescCampaignID := adspendFields[2].Descriptor()
+	// adspend.DefaultCampaignID holds the default value on creation for the campaign_id field.
+	adspend.DefaultCampaignID = adspendDescCampaignID.Default.(string)
+	// adspendDescCampaignName is the schema descriptor for campaign_name field.
+	adspendDescCampaignName := adspendFields[3].Descriptor()
+	// adspend.DefaultCampaignName holds the default value on creation for the campaign_name field.
+	adspend.DefaultCampaignName = adspendDescCampaignName.Default.(string)
+	// adspendDescCurrency is the schema descriptor for currency field.
+	adspendDescCurrency := adspendFields[5].Descriptor()
+	// adspend.CurrencyValidator is a validator for the "currency" field. It is called by the builders before save.
+	adspend.CurrencyValidator = adspendDescCurrency.Validators[0].(func(string) error)
+	// adspendDescImpressions is the schema descriptor for impressions field.
+	adspendDescImpressions := adspendFields[7].Descriptor()
+	// adspend.ImpressionsValidator is a validator for the "impressions" field. It is called by the builders before save.
+	adspend.ImpressionsValidator = adspendDescImpressions.Validators[0].(func(int64) error)
+	// adspendDescClicks is the schema descriptor for clicks field.
+	adspendDescClicks := adspendFields[8].Descriptor()
+	// adspend.ClicksValidator is a validator for the "clicks" field. It is called by the builders before save.
+	adspend.ClicksValidator = adspendDescClicks.Validators[0].(func(int64) error)
+	adspendentryMixin := schema.AdSpendEntry{}.Mixin()
+	adspendentryMixinFields0 := adspendentryMixin[0].Fields()
+	_ = adspendentryMixinFields0
+	adspendentryFields := schema.AdSpendEntry{}.Fields()
+	_ = adspendentryFields
+	// adspendentryDescCreatedAt is the schema descriptor for created_at field.
+	adspendentryDescCreatedAt := adspendentryMixinFields0[0].Descriptor()
+	// adspendentry.DefaultCreatedAt holds the default value on creation for the created_at field.
+	adspendentry.DefaultCreatedAt = adspendentryDescCreatedAt.Default.(func() time.Time)
+	// adspendentryDescUpdatedAt is the schema descriptor for updated_at field.
+	adspendentryDescUpdatedAt := adspendentryMixinFields0[1].Descriptor()
+	// adspendentry.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	adspendentry.DefaultUpdatedAt = adspendentryDescUpdatedAt.Default.(func() time.Time)
+	// adspendentry.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	adspendentry.UpdateDefaultUpdatedAt = adspendentryDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// adspendentryDescCampaignName is the schema descriptor for campaign_name field.
+	adspendentryDescCampaignName := adspendentryFields[0].Descriptor()
+	// adspendentry.CampaignNameValidator is a validator for the "campaign_name" field. It is called by the builders before save.
+	adspendentry.CampaignNameValidator = adspendentryDescCampaignName.Validators[0].(func(string) error)
+	// adspendentryDescCampaignID is the schema descriptor for campaign_id field.
+	adspendentryDescCampaignID := adspendentryFields[1].Descriptor()
+	// adspendentry.DefaultCampaignID holds the default value on creation for the campaign_id field.
+	adspendentry.DefaultCampaignID = adspendentryDescCampaignID.Default.(string)
+	// adspendentryDescCurrency is the schema descriptor for currency field.
+	adspendentryDescCurrency := adspendentryFields[4].Descriptor()
+	// adspendentry.CurrencyValidator is a validator for the "currency" field. It is called by the builders before save.
+	adspendentry.CurrencyValidator = adspendentryDescCurrency.Validators[0].(func(string) error)
 	analyticsremovalMixin := schema.AnalyticsRemoval{}.Mixin()
 	analyticsremovalMixinFields0 := analyticsremovalMixin[0].Fields()
 	_ = analyticsremovalMixinFields0

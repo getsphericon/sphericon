@@ -8,6 +8,8 @@ import (
 	"reflect"
 
 	"github.com/getsphericon/sphericon/ent/adaudience"
+	"github.com/getsphericon/sphericon/ent/adspend"
+	"github.com/getsphericon/sphericon/ent/adspendentry"
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/attentionbaseline"
 	"github.com/getsphericon/sphericon/ent/attentionitem"
@@ -380,6 +382,144 @@ func ScopedEntities() []*ScopedEntity {
 					Name: "segment_version", Target: "SegmentVersion", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.AdAudience().UpdateOneID(id).SetSegmentVersionID(target).Exec(ctx)
+					},
+				},
+			},
+		},
+		{
+			Kind:           Kinds["AdSpend"],
+			Name:           "AdSpend",
+			Wrapper:        reflect.TypeFor[*AdSpendScoped](),
+			Upsert:         true,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*AdSpendUpdate](), reflect.TypeFor[*AdSpendUpdateOne](), reflect.TypeFor[*AdSpendScopedUpdateOne]()},
+			AuditActions:   []auditaction.Action{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.AdSpend.Query().Where(adspend.WorkspaceID(ws)).Order(Asc(adspend.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.AdSpend().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.AdSpend().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.AdSpend().Update().Where(adspend.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.AdSpend().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.AdSpend().Delete().Where(adspend.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				src, err := s.c.AdSpend.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.AdSpend().Create()
+				b.SetWrittenXid(src.WrittenXid)
+				b.SetOrigin(src.Origin)
+				b.SetAccountID(src.AccountID)
+				b.SetCampaignID(src.CampaignID)
+				b.SetCampaignName(src.CampaignName)
+				b.SetDay(src.Day)
+				b.SetCurrency(src.Currency)
+				b.SetSpend(src.Spend)
+				if src.Impressions != nil {
+					b.SetImpressions(*src.Impressions)
+				}
+				if src.Clicks != nil {
+					b.SetClicks(*src.Clicks)
+				}
+				{
+					var stored int64
+					if src.AdSpendEntryID != nil {
+						stored = *src.AdSpendEntryID
+					}
+					if to := remap("entry", "AdSpendEntry", stored); to != 0 {
+						b.SetAdSpendEntryID(to)
+					}
+				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.AdSpend().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					// Ignore keeps the row a conflict finds, so the write refuses only what a key refuses.
+					if err := b.OnConflictColumns(adspend.FieldID).Ignore().Exec(ctx); err != nil {
+						return 0, err
+					}
+					return s.WorkspaceID(), nil
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{},
+		},
+		{
+			Kind:           Kinds["AdSpendEntry"],
+			Name:           "AdSpendEntry",
+			Wrapper:        reflect.TypeFor[*AdSpendEntryScoped](),
+			Upsert:         false,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*AdSpendEntryUpdate](), reflect.TypeFor[*AdSpendEntryUpdateOne](), reflect.TypeFor[*AdSpendEntryScopedUpdateOne]()},
+			AuditActions:   []auditaction.Action{"ad_spend_entry.create", "ad_spend_entry.update", "ad_spend_entry.delete"},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.AdSpendEntry.Query().Where(adspendentry.WorkspaceID(ws)).Order(Asc(adspendentry.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.AdSpendEntry().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.AdSpendEntry().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.AdSpendEntry().Update().Where(adspendentry.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.AdSpendEntry().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.AdSpendEntry().Delete().Where(adspendentry.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				src, err := s.c.AdSpendEntry.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.AdSpendEntry().Create()
+				b.SetCampaignName(src.CampaignName)
+				b.SetCampaignID(src.CampaignID)
+				b.SetFirstDay(src.FirstDay)
+				b.SetLastDay(src.LastDay)
+				b.SetCurrency(src.Currency)
+				b.SetSpend(src.Spend)
+				switch via {
+				case ReplantBulk:
+					created, err := s.AdSpendEntry().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					return 0, errReplantNoUpsert
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{
+				{
+					Name: "rows", Target: "AdSpend", OwnsKey: false,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.AdSpendEntry().UpdateOneID(id).AddRowIDs(target).Exec(ctx)
 					},
 				},
 			},

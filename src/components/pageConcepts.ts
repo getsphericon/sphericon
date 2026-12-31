@@ -4,6 +4,7 @@ import type { DocsLinkId } from '../utils/docs.ts'
 // (docs/standards/ui.md, "Page header"). The lines are `pageConcepts` in the translations, and the
 // guides' names `guides`.
 export const conceptGuides = {
+  adSpend: 'guide-tracking',
   automations: 'guide-sending',
   brandKit: 'guide-app',
   broadcasts: 'guide-sending',

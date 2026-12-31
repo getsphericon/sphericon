@@ -8,7 +8,6 @@ import {
   Popover,
   ScrollArea,
   Text,
-  Tooltip,
 } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { IconDownload, IconTag, IconTagOff, IconTrash } from '@tabler/icons-react'
@@ -23,6 +22,7 @@ import { ContactCsvExportModal } from '../../components/ContactCsvExportModal.ts
 import { Icon } from '../../components/Icon.tsx'
 import type { Selected } from '../../components/PagedTable.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
+import { UnavailableAction } from '../../components/UnavailableAction.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
@@ -163,33 +163,6 @@ export function ContactSelectionBar({
         }}
       />
     </>
-  )
-}
-
-// An action of the bar with nothing to act on yet: it looks disabled and says when it is available,
-// on hover and focus (docs/standards/ui.md, "Disabled actions").
-function UnavailableAction({
-  icon,
-  label,
-  reason,
-}: {
-  icon: ComponentProps<typeof Icon>['icon']
-  label: string
-  reason: string
-}) {
-  return (
-    <Tooltip label={reason} events={{ hover: true, focus: true, touch: true }}>
-      <Button
-        variant="default"
-        size="compact-sm"
-        leftSection={<Icon icon={icon} />}
-        data-disabled
-        aria-disabled
-        onClick={(event) => event.preventDefault()}
-      >
-        {label}
-      </Button>
-    </Tooltip>
   )
 }
 

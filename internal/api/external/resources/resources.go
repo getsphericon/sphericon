@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/organizationpeople"
 	"github.com/getsphericon/sphericon/internal/usecase/organizationprovisioning"
 	"github.com/getsphericon/sphericon/internal/usecase/teammembers"
+	"github.com/getsphericon/sphericon/internal/vocabulary/adspendorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 	orgrole "github.com/getsphericon/sphericon/internal/vocabulary/organizationrole"
@@ -963,6 +964,22 @@ type Converter interface {
 	// goverter:map . Response | topicResource
 	TopicCreated(source *ent.Topic) (externalapi.TopicResourceHeaders, error)
 	TopicToResource(source *ent.Topic) externalapi.TopicResource
+
+	// goverter:map AccountID | adSpendText
+	// goverter:map CampaignID | adSpendText
+	// goverter:map CampaignName | adSpendText
+	// goverter:map . Spend | adSpendAmount
+	// goverter:map Impressions | adSpendCount
+	// goverter:map Clicks | adSpendCount
+	// goverter:map Day | adSpendDay
+	AdSpendToResource(source *ent.AdSpend) externalapi.AdSpendResource
+	// goverter:enum:transform value
+	AdSpendOriginToResource(source adspendorigin.Origin) externalapi.AdSpendOrigin
+	AdSpendPage(source pagination.Page[*ent.AdSpend]) *externalapi.AdSpendPage
+	// The rows of a batch, each kept or refused on its own.
+	// goverter:context ctx
+	// goverter:map Items Results | adSpendBatchResults
+	AdSpendUpserted(source batch.Result[struct{}], ctx context.Context) externalapi.UpsertAdSpendResult
 	// A Result a read or an update answers: its Revision is the ETag (ADR 0222).
 	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
 	// goverter:map . Response | workspaceResultResource
@@ -2307,6 +2324,22 @@ func broadcastStyle(c Converter, style *emailblocks.Style) externalapi.MessageSt
 }
 
 // moneyAmount writes an amount with the places its currency has (ADR 0405).
+// adSpendText is a name of an ad account or a campaign, null when the origin gave none.
+func adSpendText(v string) externalapi.NilString {
+	return convert.NilNonZero[externalapi.NilString](v)
+}
+
+// adSpendDay is a calendar day, held as midnight UTC of it.
+func adSpendDay(t time.Time) time.Time { return t }
+
+// adSpendCount is how often the ads were shown or clicked, null when unknown.
+func adSpendCount(v *int64) externalapi.NilInt64 { return externalapi.NewNilInt64FromPtr(v) }
+
+// adSpendAmount is an amount with the places its currency has.
+func adSpendAmount(r *ent.AdSpend) externalapi.MoneyAmount {
+	return moneyAmount(money.New(r.Spend, r.Currency))
+}
+
 func moneyAmount(a money.Amount) externalapi.MoneyAmount { return externalapi.MoneyAmount(a.String()) }
 
 func timestamp(t time.Time) externalapi.Timestamp {
@@ -3393,6 +3426,24 @@ func contactBatchResults(c Converter, items []batch.Item[contacts.Result], ctx c
 		if o.Err == nil {
 			results[i].ContactID = externalapi.NewOptEntityID(convert.ID[externalapi.EntityID](o.Value.Contact.ID))
 			results[i].Warnings = c.ContactBatchWarnings(o.Value.Warnings)
+		}
+	}
+	return results
+}
+
+// adSpendBatchResults is the answer per row of a batch of ad spend, in the order of the request.
+// goverter:context ctx
+//
+//nolint:revive // goverter passes a context argument after the source
+func adSpendBatchResults(items []batch.Item[struct{}], ctx context.Context) []externalapi.AdSpendBatchItemResult {
+	results := make([]externalapi.AdSpendBatchItemResult, len(items))
+	for i, o := range items {
+		results[i] = externalapi.AdSpendBatchItemResult{
+			Index: narrow.Int32(i), Status: externalapi.AdSpendBatchStatusSaved, Error: externalapi.NilProblemDetails{Null: true},
+		}
+		if o.Err != nil {
+			results[i].Status = externalapi.AdSpendBatchStatusFailed
+			results[i].Error = externalapi.NewNilProblemDetails(externalproblem.Item(ctx, o.Err, "/rows/"+strconv.Itoa(i)))
 		}
 	}
 	return results

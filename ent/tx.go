@@ -18,6 +18,10 @@ type Tx struct {
 	APIToken *APITokenClient
 	// AdAudience is the client for interacting with the AdAudience builders.
 	AdAudience *AdAudienceClient
+	// AdSpend is the client for interacting with the AdSpend builders.
+	AdSpend *AdSpendClient
+	// AdSpendEntry is the client for interacting with the AdSpendEntry builders.
+	AdSpendEntry *AdSpendEntryClient
 	// AnalyticsRemoval is the client for interacting with the AnalyticsRemoval builders.
 	AnalyticsRemoval *AnalyticsRemovalClient
 	// AttentionBaseline is the client for interacting with the AttentionBaseline builders.
@@ -477,6 +481,8 @@ func (tx *Tx) Client() *Client {
 func (tx *Tx) init() {
 	tx.APIToken = NewAPITokenClient(tx.config)
 	tx.AdAudience = NewAdAudienceClient(tx.config)
+	tx.AdSpend = NewAdSpendClient(tx.config)
+	tx.AdSpendEntry = NewAdSpendEntryClient(tx.config)
 	tx.AnalyticsRemoval = NewAnalyticsRemovalClient(tx.config)
 	tx.AttentionBaseline = NewAttentionBaselineClient(tx.config)
 	tx.AttentionItem = NewAttentionItemClient(tx.config)

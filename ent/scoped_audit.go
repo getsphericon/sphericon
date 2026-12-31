@@ -262,6 +262,45 @@ func auditChangeAPIToken(verb string, before, after *APIToken) (change AuditChan
 	return change, changed
 }
 
+// auditSensitiveAdSpendEntry lists the AdSpendEntry fields whose values never reach the Audit log.
+var auditSensitiveAdSpendEntry = map[string]bool{}
+
+// auditFields maps every audited field of the AdSpendEntry to its value.
+func (e *AdSpendEntry) auditFields() map[string]any {
+	return map[string]any{
+		"campaign_name": e.CampaignName,
+		"campaign_id":   e.CampaignID,
+		"first_day":     e.FirstDay,
+		"last_day":      e.LastDay,
+		"currency":      e.Currency,
+		"spend":         e.Spend,
+	}
+}
+
+// auditChangeAdSpendEntry describes a AdSpendEntry create (before is nil), update or delete
+// (after is nil); changed is false when no audited field of the row differs, and such a
+// change records no entry.
+func auditChangeAdSpendEntry(verb string, before, after *AdSpendEntry) (change AuditChange, changed bool) {
+	var b, a map[string]any
+	target := before
+	if before != nil {
+		b = before.auditFields()
+	}
+	if after != nil {
+		a = after.auditFields()
+		target = after
+	}
+	change = AuditChange{
+		Action:     auditaction.Action("ad_spend_entry." + verb),
+		TargetType: "ad_spend_entry",
+		TargetID:   strconv.FormatInt(target.ID, 10),
+		Diff:       AuditDiff(b, a, auditSensitiveAdSpendEntry),
+	}
+	changed = len(change.Diff) > 0
+	change.TargetName = fmt.Sprint(derefAudit(target.CampaignName))
+	return change, changed
+}
+
 // auditSensitiveAutomation lists the Automation fields whose values never reach the Audit log.
 var auditSensitiveAutomation = map[string]bool{}
 

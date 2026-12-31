@@ -106,6 +106,10 @@ type File struct {
 	Malformed int
 }
 
+// Reader is the CSV reader of the file's body, its header row first: any number of cells per row,
+// quotes strict.
+func (f File) Reader() *csv.Reader { return newReader(bytes.NewReader(f.Body), f.Delimiter) }
+
 // Inspect reads a file whole as Upload keeps it, or refuses it as Upload says: ErrNUL, ErrNotUTF8,
 // ErrNoHeader, ErrTooManyColumns or ErrUnparsable.
 func Inspect(data []byte) (File, error) {
@@ -121,7 +125,7 @@ func Inspect(data []byte) (File, error) {
 	if widerThan(data, f.Delimiter, contactimportbounds.ColumnsMaxItems) {
 		return File{}, ErrTooManyColumns.Args(map[string]any{"Max": contactimportbounds.ColumnsMaxItems})
 	}
-	r := newReader(bytes.NewReader(data), f.Delimiter)
+	r := f.Reader()
 	header, err := r.Read()
 	if errors.Is(err, io.EOF) {
 		return File{}, ErrNoHeader

@@ -44,6 +44,7 @@ const (
 	sendEmailInput        = "SendTransactionalEmailInput"
 	outboundMessagesOwner = "internal/domain/sending/outboundmessages"
 	broadcastsOwner       = "internal/domain/orchestration/broadcasts"
+	adSpendOwner          = "internal/domain/sending/adspend"
 )
 
 // Bounds are the contract's bounds on the input of a domain write, in the order they are written.
@@ -355,6 +356,26 @@ var Bounds = []Bound{
 	{Name: "ContactSelection", Spec: site, Schema: "SiteContactCsvExportInput", Property: "contactIds"},
 	{Name: "ContactSelection", Spec: site, Schema: "SiteStartContactErasureInput", Property: "contactIds"},
 	{
+		Name: "AdPlatformID", Doc: "is what an ad platform calls an ad account or a campaign.",
+		Spec: external, Schema: "AdPlatformId", Owners: []string{adSpendOwner},
+	},
+	{
+		Name: "AdCampaignName", Doc: "is a campaign's name at its ad platform.",
+		Spec: external, Schema: "AdCampaignName", Owners: []string{adSpendOwner},
+	},
+	{
+		Name: "AdSpendCount", Doc: "is how often the ads of a campaign were shown or clicked in a day.",
+		Spec: external, Schema: "AdSpendCount", Owners: []string{adSpendOwner},
+	},
+	{
+		Name: "AdSpendBatch", Doc: "are the rows of ad spend one request of the external API keeps.",
+		Spec: external, Schema: "UpsertAdSpendInput", Property: "rows", Owners: []string{adSpendOwner},
+	},
+	{
+		Name: "AdSpendSelection", Doc: "are the rows of ad spend deleted at once, a page of the list at most.",
+		Spec: site, Schema: "SiteDeleteAdSpendInput", Property: "ids", Owners: []string{adSpendOwner},
+	},
+	{
 		Name: "ContactImportColumns", Doc: "are the columns a CSV import of Contacts maps: a file of more is refused at upload.",
 		Spec: site, Schema: "ContactImportMappingInput", Property: "columns", Owners: []string{contactImportOwner},
 	},
@@ -578,6 +599,14 @@ var transportReads = []TransportBound{
 		Doc: "rejects an empty name in the console form; the domain trims and checks the submitted Name.",
 	},
 	{
+		Spec: site, Schema: "MoneyAmount",
+		Doc: "rejects an amount that is no decimal; the domain reads the submitted amount in its currency.",
+	},
+	{
+		Spec: site, Schema: "SiteAdSpendEntryInput", Property: "campaignName",
+		Doc: "rejects an empty name in the console form; the domain trims and checks the submitted name.",
+	},
+	{
 		Spec: site, Schema: "SiteWorkspaceResultInput", Property: "name",
 		Doc: "rejects an empty name in the console form; the domain trims and checks the submitted Name.",
 	},
@@ -645,6 +674,7 @@ const signInBlankDoc = "is what a sign-in or a Second factor step is sent, never
 // page size of NumberedQuery, which only the transport checks: pagination.ParamsOf reads them, and
 // paginationbounds holds their range. A list that moves to page numbers adds one pageNumberRead.
 var pageNumberReads = slices.Concat(
+	pageNumberRead("AdSpend_list", "ad spend"),
 	pageNumberRead("Tags_list", "Tags"),
 	pageNumberRead("Connections_list", "Connections"),
 	pageNumberRead("BusinessEventDeliveries_list", "order deliveries of a Connection"),

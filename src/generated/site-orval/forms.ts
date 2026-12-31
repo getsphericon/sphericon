@@ -62,7 +62,30 @@ export const AccountOptionsLookup = zod.object({
 export type AccountOptionsLookup = zod.input<typeof AccountOptionsLookup>;
 export type AccountOptionsLookupOutput = zod.output<typeof AccountOptionsLookup>;
 
-export const ApiTokenScope = zod.enum(['analytics:read', 'attention:read', 'contacts:read', 'contacts:write', 'contacts:export', 'suppressions:write', 'events:read', 'events:write', 'segments:read', 'segments:write', 'topics:read', 'topics:write', 'results:read', 'results:write', 'broadcasts:read', 'broadcasts:write', 'automations:read', 'automations:write', 'enrollments:read', 'messages:read', 'templates:read', 'templates:write', 'webhooks:read', 'webhooks:rotate', 'webhooks:test', 'custom_fields:read', 'custom_fields:write', 'sending_domains:read', 'tracking_domains:read', 'integrations:read', 'emails:send', 'broadcasts:send', 'automations:publish', 'confirmations:send', 'mcp:send', 'mcp:persistent_approval', 'contacts:import', 'sending_domains:write', 'tracking_domains:write', 'integrations:write', 'webhooks:write', 'contacts:erase', 'captured_messages:read', 'captured_messages:write', 'tokens:read', 'tokens:write', 'audit:read']).describe('Every API token scope: the one vocabulary of the external API');
+export const AdCampaignNameMax = 400;
+
+
+
+export const AdCampaignName = zod.string().max(AdCampaignNameMax).describe('A campaign\'s name at its advertising platform, trimmed');
+
+export type AdCampaignName = zod.input<typeof AdCampaignName>;
+export type AdCampaignNameOutput = zod.output<typeof AdCampaignName>;
+
+export const AdPlatformIdMax = 100;
+
+
+
+export const AdPlatformId = zod.string().max(AdPlatformIdMax).describe('What an advertising platform calls an ad account or a campaign');
+
+export type AdPlatformId = zod.input<typeof AdPlatformId>;
+export type AdPlatformIdOutput = zod.output<typeof AdPlatformId>;
+
+export const AdSpendOrigin = zod.enum(['file', 'api', 'manual']).describe('Where a row of ad spend came from (ADR 0427): a file, the external API or an entry by hand');
+
+export type AdSpendOrigin = zod.input<typeof AdSpendOrigin>;
+export type AdSpendOriginOutput = zod.output<typeof AdSpendOrigin>;
+
+export const ApiTokenScope = zod.enum(['ad_spend:read', 'ad_spend:write', 'analytics:read', 'attention:read', 'contacts:read', 'contacts:write', 'contacts:export', 'suppressions:write', 'events:read', 'events:write', 'segments:read', 'segments:write', 'topics:read', 'topics:write', 'results:read', 'results:write', 'broadcasts:read', 'broadcasts:write', 'automations:read', 'automations:write', 'enrollments:read', 'messages:read', 'templates:read', 'templates:write', 'webhooks:read', 'webhooks:rotate', 'webhooks:test', 'custom_fields:read', 'custom_fields:write', 'sending_domains:read', 'tracking_domains:read', 'integrations:read', 'emails:send', 'broadcasts:send', 'automations:publish', 'confirmations:send', 'mcp:send', 'mcp:persistent_approval', 'contacts:import', 'sending_domains:write', 'tracking_domains:write', 'integrations:write', 'webhooks:write', 'contacts:erase', 'captured_messages:read', 'captured_messages:write', 'tokens:read', 'tokens:write', 'audit:read']).describe('Every API token scope: the one vocabulary of the external API');
 
 export type ApiTokenScope = zod.input<typeof ApiTokenScope>;
 export type ApiTokenScopeOutput = zod.output<typeof ApiTokenScope>;
@@ -258,7 +281,7 @@ export const AttributionWindowDays = zod.int().min(AttributionWindowDaysMin).max
 export type AttributionWindowDays = zod.input<typeof AttributionWindowDays>;
 export type AttributionWindowDaysOutput = zod.output<typeof AttributionWindowDays>;
 
-export const AuditAction = zod.enum(['ad_audience.enable', 'ad_audience.take_version', 'ad_audience.turn_off', 'ad_audience.leave', 'warehouse_feed.enable', 'warehouse_feed.pause', 'warehouse_feed.resume', 'warehouse_feed.update', 'warehouse_feed.turn_off', 'warehouse_feed.start_over', 'api_token.bootstrap', 'connection.configure', 'connection.setup_failed', 'connection.business_event_delivery_retry', 'connection.business_event_delivery_discard', 'connection.business_event_delivery_acknowledge', 'connection.create', 'connection.update', 'connection.delete', 'connection.discard', 'membership.update', 'membership.deactivate', 'membership.reactivate', 'membership.take_ownership', 'membership.delete', 'membership.domain_join', 'membership.link_join', 'join_link.create', 'join_link.revoke', 'invitation.create', 'invitation.accept', 'invitation.revoke', 'user.login', 'user.identity_link', 'user.identity_unlink', 'user.email_verify', 'user.password_change', 'user.sign_out_everywhere', 'user.second_factor_enroll', 'user.second_factor_disable', 'user.second_factor_reset', 'user.recovery_codes_regenerate', 'user.recovery_code_use', 'workspace.create', 'workspace.update', 'workspace.marketing_email_armed', 'workspace.delete', 'workspace.restore', 'workspace.suspend', 'workspace.unsuspend', 'workspace.abuse_exempt', 'workspace.abuse_unexempt', 'workspace.send_cap_change', 'workspace.sending_rules_change', 'workspace.control_group_change', 'contact.import', 'segment.erasure', 'contact.erasure', 'contact.export', 'unsubscribe.lift', 'audit_log.export', 'webhook_endpoint.test', 'api_token.create', 'api_token.update', 'api_token.delete', 'event_source.create', 'event_source.update', 'event_source.delete', 'event_source_input.create', 'event_source_input.update', 'event_source_input.archive', 'event_source_input.unarchive', 'event_source_input.delete', 'event_source_key.create', 'event_source_key.update', 'event_source_key.delete', 'integration_key_rotation.create', 'integration_key_rotation.update', 'integration_key_rotation.delete', 'automation.create', 'automation.update', 'automation.delete', 'automation.archive', 'automation.unarchive', 'automation.publish', 'automation.revert', 'automation.deactivate', 'brand_kit.create', 'brand_kit.update', 'brand_kit.delete', 'broadcast.create', 'broadcast.update', 'broadcast.delete', 'broadcast.archive', 'broadcast.unarchive', 'contact.create', 'contact.update', 'contact.delete', 'custom_field.create', 'custom_field.update', 'custom_field.delete', 'template.create', 'template.update', 'template.delete', 'hold.create', 'hold.update', 'hold.delete', 'identity_secret.create', 'identity_secret.update', 'identity_secret.delete', 'integration.create', 'integration.update', 'integration.delete', 'integration.discard', 'join_domain.create', 'join_domain.update', 'join_domain.delete', 'onsite_form.create', 'onsite_form.update', 'onsite_form.delete', 'onsite_form.archive', 'onsite_form.unarchive', 'onsite_form.publish', 'onsite_form.revert', 'onsite_form.deactivate', 'rule.create', 'rule.update', 'rule.delete', 'rule.discard', 'rule.publish', 'rule.revert', 'rule.deactivate', 'segment.create', 'segment.update', 'segment.delete', 'segment.archive', 'segment.unarchive', 'sending_domain.create', 'sending_domain.update', 'sending_domain.delete', 'sending_domain.discard', 'tag.create', 'tag.update', 'tag.delete', 'topic.create', 'topic.update', 'topic.delete', 'topic.archive', 'topic.unarchive', 'tracking_domain.create', 'tracking_domain.update', 'tracking_domain.delete', 'webhook_endpoint.create', 'webhook_endpoint.update', 'webhook_endpoint.delete', 'workspace_result.create', 'workspace_result.update', 'workspace_result.delete']).describe('What an Audit entry says was done, as `<entity>.<verb>`: an action the server records on its\nown, or the create, update or delete of an audited object');
+export const AuditAction = zod.enum(['ad_audience.enable', 'ad_audience.take_version', 'ad_audience.turn_off', 'ad_audience.leave', 'warehouse_feed.enable', 'warehouse_feed.pause', 'warehouse_feed.resume', 'warehouse_feed.update', 'warehouse_feed.turn_off', 'warehouse_feed.start_over', 'api_token.bootstrap', 'connection.configure', 'connection.setup_failed', 'connection.business_event_delivery_retry', 'connection.business_event_delivery_discard', 'connection.business_event_delivery_acknowledge', 'connection.create', 'connection.update', 'connection.delete', 'connection.discard', 'membership.update', 'membership.deactivate', 'membership.reactivate', 'membership.take_ownership', 'membership.delete', 'membership.domain_join', 'membership.link_join', 'join_link.create', 'join_link.revoke', 'invitation.create', 'invitation.accept', 'invitation.revoke', 'user.login', 'user.identity_link', 'user.identity_unlink', 'user.email_verify', 'user.password_change', 'user.sign_out_everywhere', 'user.second_factor_enroll', 'user.second_factor_disable', 'user.second_factor_reset', 'user.recovery_codes_regenerate', 'user.recovery_code_use', 'workspace.create', 'workspace.update', 'workspace.marketing_email_armed', 'workspace.delete', 'workspace.restore', 'workspace.suspend', 'workspace.unsuspend', 'workspace.abuse_exempt', 'workspace.abuse_unexempt', 'workspace.send_cap_change', 'workspace.sending_rules_change', 'workspace.control_group_change', 'contact.import', 'segment.erasure', 'contact.erasure', 'contact.export', 'unsubscribe.lift', 'audit_log.export', 'webhook_endpoint.test', 'api_token.create', 'api_token.update', 'api_token.delete', 'event_source.create', 'event_source.update', 'event_source.delete', 'event_source_input.create', 'event_source_input.update', 'event_source_input.archive', 'event_source_input.unarchive', 'event_source_input.delete', 'event_source_key.create', 'event_source_key.update', 'event_source_key.delete', 'integration_key_rotation.create', 'integration_key_rotation.update', 'integration_key_rotation.delete', 'automation.create', 'automation.update', 'automation.delete', 'automation.archive', 'automation.unarchive', 'automation.publish', 'automation.revert', 'automation.deactivate', 'brand_kit.create', 'brand_kit.update', 'brand_kit.delete', 'broadcast.create', 'broadcast.update', 'broadcast.delete', 'broadcast.archive', 'broadcast.unarchive', 'contact.create', 'contact.update', 'contact.delete', 'custom_field.create', 'custom_field.update', 'custom_field.delete', 'template.create', 'template.update', 'template.delete', 'hold.create', 'hold.update', 'hold.delete', 'identity_secret.create', 'identity_secret.update', 'identity_secret.delete', 'integration.create', 'integration.update', 'integration.delete', 'integration.discard', 'join_domain.create', 'join_domain.update', 'join_domain.delete', 'onsite_form.create', 'onsite_form.update', 'onsite_form.delete', 'onsite_form.archive', 'onsite_form.unarchive', 'onsite_form.publish', 'onsite_form.revert', 'onsite_form.deactivate', 'rule.create', 'rule.update', 'rule.delete', 'rule.discard', 'rule.publish', 'rule.revert', 'rule.deactivate', 'segment.create', 'segment.update', 'segment.delete', 'segment.archive', 'segment.unarchive', 'sending_domain.create', 'sending_domain.update', 'sending_domain.delete', 'sending_domain.discard', 'tag.create', 'tag.update', 'tag.delete', 'topic.create', 'topic.update', 'topic.delete', 'topic.archive', 'topic.unarchive', 'tracking_domain.create', 'tracking_domain.update', 'tracking_domain.delete', 'webhook_endpoint.create', 'webhook_endpoint.update', 'webhook_endpoint.delete', 'ad_spend.import', 'ad_spend.delete', 'ad_spend_entry.create', 'ad_spend_entry.update', 'ad_spend_entry.delete', 'workspace_result.create', 'workspace_result.update', 'workspace_result.delete']).describe('What an Audit entry says was done, as `<entity>.<verb>`: an action the server records on its\nown, or the create, update or delete of an audited object');
 
 export type AuditAction = zod.input<typeof AuditAction>;
 export type AuditActionOutput = zod.output<typeof AuditAction>;
@@ -6481,7 +6504,7 @@ export const GenericConfig = zod.object({
 export type GenericConfig = zod.input<typeof GenericConfig>;
 export type GenericConfigOutput = zod.output<typeof GenericConfig>;
 
-export const GrantableScope = zod.enum(['analytics:read', 'attention:read', 'contacts:read', 'contacts:write', 'contacts:export', 'suppressions:write', 'events:read', 'events:write', 'segments:read', 'segments:write', 'topics:read', 'topics:write', 'results:read', 'results:write', 'broadcasts:read', 'broadcasts:write', 'automations:read', 'automations:write', 'enrollments:read', 'messages:read', 'templates:read', 'templates:write', 'webhooks:read', 'webhooks:rotate', 'webhooks:test', 'custom_fields:read', 'custom_fields:write', 'sending_domains:read', 'tracking_domains:read', 'integrations:read']).describe('Scopes an OAuth client may be granted without any extra opt-in: the external\nAPI\'s read/write vocabulary. Token management scopes are deliberately absent,\nso a connector can never mint further credentials.');
+export const GrantableScope = zod.enum(['ad_spend:read', 'ad_spend:write', 'analytics:read', 'attention:read', 'contacts:read', 'contacts:write', 'contacts:export', 'suppressions:write', 'events:read', 'events:write', 'segments:read', 'segments:write', 'topics:read', 'topics:write', 'results:read', 'results:write', 'broadcasts:read', 'broadcasts:write', 'automations:read', 'automations:write', 'enrollments:read', 'messages:read', 'templates:read', 'templates:write', 'webhooks:read', 'webhooks:rotate', 'webhooks:test', 'custom_fields:read', 'custom_fields:write', 'sending_domains:read', 'tracking_domains:read', 'integrations:read']).describe('Scopes an OAuth client may be granted without any extra opt-in: the external\nAPI\'s read/write vocabulary. Token management scopes are deliberately absent,\nso a connector can never mint further credentials.');
 
 export type GrantableScope = zod.input<typeof GrantableScope>;
 export type GrantableScopeOutput = zod.output<typeof GrantableScope>;
@@ -7097,12 +7120,12 @@ export const PathPreviewResult = zod.object({
 export type PathPreviewResult = zod.input<typeof PathPreviewResult>;
 export type PathPreviewResultOutput = zod.output<typeof PathPreviewResult>;
 
-export const Permission = zod.enum(['members:manage', 'audit:read', 'audit:configure', 'tokens:manage', 'integrations:manage', 'event_sources:manage', 'webhooks:manage', 'sending_domains:manage', 'contacts:erase', 'contacts:export', 'contacts:import', 'custom_fields:manage', 'suppressions:manage', 'second_factor:manage', 'workspace:update', 'workspace:timezone', 'revenue:configure', 'brand_kit:manage', 'join_domains:manage', 'tracking_domains:manage', 'onsite_forms:publish', 'ad_audiences:manage', 'results:manage', 'holds:resolve', 'workspace:delete', 'owners:manage', 'release:read']).describe('A named action in a Workspace that a Role allows (ADR 0061, GLOSSARY "Permission"),\nwritten `resource:verb` like the API token scopes. A Role is a set of them; the table\nfrom Role to Permissions lives in the server, and the client reads a Membership\'s\nPermissions from its Workspace instead of computing them.');
+export const Permission = zod.enum(['members:manage', 'audit:read', 'audit:configure', 'tokens:manage', 'integrations:manage', 'event_sources:manage', 'webhooks:manage', 'sending_domains:manage', 'contacts:erase', 'contacts:export', 'contacts:import', 'custom_fields:manage', 'suppressions:manage', 'second_factor:manage', 'workspace:update', 'workspace:timezone', 'revenue:configure', 'ad_spend:manage', 'brand_kit:manage', 'join_domains:manage', 'tracking_domains:manage', 'onsite_forms:publish', 'ad_audiences:manage', 'results:manage', 'holds:resolve', 'workspace:delete', 'owners:manage', 'release:read']).describe('A named action in a Workspace that a Role allows (ADR 0061, GLOSSARY "Permission"),\nwritten `resource:verb` like the API token scopes. A Role is a set of them; the table\nfrom Role to Permissions lives in the server, and the client reads a Membership\'s\nPermissions from its Workspace instead of computing them.');
 
 export type Permission = zod.input<typeof Permission>;
 export type PermissionOutput = zod.output<typeof Permission>;
 
-export const PersonalScope = zod.enum(['analytics:read', 'attention:read', 'contacts:read', 'contacts:write', 'contacts:export', 'suppressions:write', 'events:read', 'events:write', 'segments:read', 'segments:write', 'topics:read', 'topics:write', 'results:read', 'results:write', 'broadcasts:read', 'broadcasts:write', 'automations:read', 'automations:write', 'enrollments:read', 'messages:read', 'templates:read', 'templates:write', 'webhooks:read', 'webhooks:rotate', 'webhooks:test', 'custom_fields:read', 'custom_fields:write', 'sending_domains:read', 'tracking_domains:read', 'integrations:read', 'emails:send', 'broadcasts:send', 'automations:publish', 'confirmations:send', 'mcp:send', 'mcp:persistent_approval', 'contacts:import', 'sending_domains:write', 'tracking_domains:write', 'integrations:write', 'webhooks:write']).describe('The scopes a User may give a credential of their own: an Agent connection by consenting, a Personal\ntoken by minting it (ADR 0061). The authorization server advertises these and no other, and the\nPersonal token form offers them. Each still needs the Permission its enum declares in\n`x-grant-permissions`; the token-only scopes are never a User\'s to give. Only /ui names it,\nso it is declared here and not with the external vocabulary.');
+export const PersonalScope = zod.enum(['ad_spend:read', 'ad_spend:write', 'analytics:read', 'attention:read', 'contacts:read', 'contacts:write', 'contacts:export', 'suppressions:write', 'events:read', 'events:write', 'segments:read', 'segments:write', 'topics:read', 'topics:write', 'results:read', 'results:write', 'broadcasts:read', 'broadcasts:write', 'automations:read', 'automations:write', 'enrollments:read', 'messages:read', 'templates:read', 'templates:write', 'webhooks:read', 'webhooks:rotate', 'webhooks:test', 'custom_fields:read', 'custom_fields:write', 'sending_domains:read', 'tracking_domains:read', 'integrations:read', 'emails:send', 'broadcasts:send', 'automations:publish', 'confirmations:send', 'mcp:send', 'mcp:persistent_approval', 'contacts:import', 'sending_domains:write', 'tracking_domains:write', 'integrations:write', 'webhooks:write']).describe('The scopes a User may give a credential of their own: an Agent connection by consenting, a Personal\ntoken by minting it (ADR 0061). The authorization server advertises these and no other, and the\nPersonal token form offers them. Each still needs the Permission its enum declares in\n`x-grant-permissions`; the token-only scopes are never a User\'s to give. Only /ui names it,\nso it is declared here and not with the external vocabulary.');
 
 export type PersonalScope = zod.input<typeof PersonalScope>;
 export type PersonalScopeOutput = zod.output<typeof PersonalScope>;
@@ -8048,6 +8071,114 @@ export const SiteAdAudienceStatement = zod.object({
 
 export type SiteAdAudienceStatement = zod.input<typeof SiteAdAudienceStatement>;
 export type SiteAdAudienceStatementOutput = zod.output<typeof SiteAdAudienceStatement>;
+
+export const siteAdSpendElsewhereCampaignsMax = 10;
+
+
+
+export const SiteAdSpendElsewhere = zod.object({
+  "origin": AdSpendOrigin,
+  "accountId": zod.union([zod.string(),zod.null()]).describe('The ad account; null for the rows of none'),
+  "campaigns": zod.array(zod.string()).max(siteAdSpendElsewhereCampaignsMax).describe('The first campaigns, in alphabetical order: the name of each, or its id where it has no name'),
+  "moreCampaigns": zod.int().describe('How many campaigns there are beyond those')
+}).describe('A place, an origin and an ad account of it, that holds spend of the same campaigns on the same days\nalready. Spend of two places is added up, so one spend given to both counts twice (ADR 0427)');
+
+export type SiteAdSpendElsewhere = zod.input<typeof SiteAdSpendElsewhere>;
+export type SiteAdSpendElsewhereOutput = zod.output<typeof SiteAdSpendElsewhere>;
+
+export const siteAdSpendEntryInputCampaignNameMin = 1;
+export const siteAdSpendEntryInputCampaignNameMax = 400;
+
+
+
+export const SiteAdSpendEntryInput = zod.object({
+  "campaignName": zod.string().min(siteAdSpendEntryInputCampaignNameMin).max(siteAdSpendEntryInputCampaignNameMax).describe('A campaign\'s name at its advertising platform, trimmed'),
+  "campaignId": AdPlatformId.describe('The campaign\'s id at its platform, empty when the Member does not give it'),
+  "firstDay": zod.iso.date(),
+  "lastDay": zod.iso.date().describe('The last day of the period, which counts in it: at most 366 days'),
+  "currency": CurrencyCode,
+  "spend": MoneyAmount.describe('The whole amount of the period, which is spread evenly over its days')
+}).describe('What a campaign spent over a period, as a Member enters it (ADR 0427)');
+
+export type SiteAdSpendEntryInput = zod.input<typeof SiteAdSpendEntryInput>;
+export type SiteAdSpendEntryInputOutput = zod.output<typeof SiteAdSpendEntryInput>;
+
+export const siteAdSpendEntryPreviewElsewhereMax = 50;
+
+
+
+export const SiteAdSpendEntryPreview = zod.object({
+  "elsewhere": zod.array(SiteAdSpendElsewhere).max(siteAdSpendEntryPreviewElsewhereMax).describe('The first places that hold spend of the campaign on days of the period already')
+}).describe('What to know of an entry before it is kept');
+
+export type SiteAdSpendEntryPreview = zod.input<typeof SiteAdSpendEntryPreview>;
+export type SiteAdSpendEntryPreviewOutput = zod.output<typeof SiteAdSpendEntryPreview>;
+
+export const SiteAdSpendEntryResource = zod.object({
+  "id": EntityId.describe('Unique identifier'),
+  "campaignName": zod.string(),
+  "campaignId": zod.string().describe('Empty when the Member gave none'),
+  "firstDay": zod.iso.date(),
+  "lastDay": zod.iso.date(),
+  "currency": CurrencyCode,
+  "spend": MoneyAmount
+}).describe('An entry of ad spend by hand (ADR 0427)');
+
+export type SiteAdSpendEntryResource = zod.input<typeof SiteAdSpendEntryResource>;
+export type SiteAdSpendEntryResourceOutput = zod.output<typeof SiteAdSpendEntryResource>;
+
+export const SiteAdSpendWrongRow = zod.object({
+  "line": zod.int().describe('The line of the file, its header the first'),
+  "reason": zod.string().describe('Why the row is refused, in the console\'s language')
+}).describe('A row of a file of ad spend that is not kept, and why');
+
+export type SiteAdSpendWrongRow = zod.input<typeof SiteAdSpendWrongRow>;
+export type SiteAdSpendWrongRowOutput = zod.output<typeof SiteAdSpendWrongRow>;
+
+export const SiteAdSpendTotal = zod.object({
+  "currency": CurrencyCode,
+  "spend": MoneyAmount
+}).describe('What the right rows of a file spent in one currency');
+
+export type SiteAdSpendTotal = zod.input<typeof SiteAdSpendTotal>;
+export type SiteAdSpendTotalOutput = zod.output<typeof SiteAdSpendTotal>;
+
+export const siteAdSpendFileWrongMax = 100;
+
+export const siteAdSpendFileElsewhereMax = 50;
+
+
+
+export const SiteAdSpendFile = zod.object({
+  "rightRows": zod.int().describe('How many rows are right'),
+  "wrongRows": zod.int().describe('How many rows are wrong'),
+  "wrong": zod.array(SiteAdSpendWrongRow).max(siteAdSpendFileWrongMax).describe('The first wrong rows, in the order of the file'),
+  "firstDay": zod.union([zod.iso.date(),zod.null()]).describe('The first day of the right rows; null with none'),
+  "lastDay": zod.union([zod.iso.date(),zod.null()]).describe('The last day of the right rows; null with none'),
+  "totals": zod.array(SiteAdSpendTotal).describe('What the right rows spent, by currency'),
+  "ignoredColumns": zod.array(zod.string()).describe('The columns of the file that hold nothing of ad spend, as its header names them'),
+  "elsewhere": zod.array(SiteAdSpendElsewhere).max(siteAdSpendFileElsewhereMax).describe('The first places, besides a file\'s rows of the same account, that hold spend of the right rows\'\ncampaigns on their days already. Only the preview says it: a load gives none')
+}).describe('What a file of ad spend holds: the rows that are right, and the ones that are not (ADR 0427)');
+
+export type SiteAdSpendFile = zod.input<typeof SiteAdSpendFile>;
+export type SiteAdSpendFileOutput = zod.output<typeof SiteAdSpendFile>;
+
+export const SiteAdSpendResource = zod.object({
+  "id": EntityId.describe('Unique identifier'),
+  "origin": AdSpendOrigin,
+  "accountId": zod.union([zod.string(),zod.null()]).describe('The ad account; null when the origin named none'),
+  "campaignId": zod.union([zod.string(),zod.null()]).describe('The campaign\'s id at its platform; null when the origin gave only the name'),
+  "campaignName": zod.union([zod.string(),zod.null()]).describe('The campaign\'s name; null when the origin gave only the id'),
+  "day": zod.iso.date().describe('The day, in the ad account\'s own time zone'),
+  "currency": CurrencyCode,
+  "spend": MoneyAmount,
+  "impressions": zod.union([zod.int(),zod.null()]).describe('Null when unknown'),
+  "clicks": zod.union([zod.int(),zod.null()]).describe('Null when unknown'),
+  "entryId": zod.union([EntityId,zod.null()]).describe('The entry by hand the row is a day of; null on a row of any other origin')
+}).describe('What one campaign spent on one day, as one origin gave it (ADR 0427)');
+
+export type SiteAdSpendResource = zod.input<typeof SiteAdSpendResource>;
+export type SiteAdSpendResourceOutput = zod.output<typeof SiteAdSpendResource>;
 
 export const SiteAddJoinDomainInput = zod.object({
   "domain": zod.string().describe('The domain, e.g. "acme.com"; any case or Unicode, stored canonical')
@@ -10222,6 +10353,13 @@ export const SiteCreateWorkspaceInput = zod.object({
 export type SiteCreateWorkspaceInput = zod.input<typeof SiteCreateWorkspaceInput>;
 export type SiteCreateWorkspaceInputOutput = zod.output<typeof SiteCreateWorkspaceInput>;
 
+export const SiteCreatedAdSpendEntry = zod.object({
+  "id": EntityId
+}).describe('The ID of the entry made in the console.');
+
+export type SiteCreatedAdSpendEntry = zod.input<typeof SiteCreatedAdSpendEntry>;
+export type SiteCreatedAdSpendEntryOutput = zod.output<typeof SiteCreatedAdSpendEntry>;
+
 export const siteCreatedContactEmailMax = 320;
 
 export const siteCreatedContactFirstNameMax = 255;
@@ -10353,6 +10491,18 @@ export const SiteDataSourceSummary = zod.object({
 
 export type SiteDataSourceSummary = zod.input<typeof SiteDataSourceSummary>;
 export type SiteDataSourceSummaryOutput = zod.output<typeof SiteDataSourceSummary>;
+
+export const siteDeleteAdSpendInputIdsMin = 1;
+export const siteDeleteAdSpendInputIdsMax = 100;
+
+
+
+export const SiteDeleteAdSpendInput = zod.object({
+  "ids": zod.array(EntityId).min(siteDeleteAdSpendInputIdsMin).max(siteDeleteAdSpendInputIdsMax)
+}).describe('The rows of ad spend to delete, a page of the list at most');
+
+export type SiteDeleteAdSpendInput = zod.input<typeof SiteDeleteAdSpendInput>;
+export type SiteDeleteAdSpendInputOutput = zod.output<typeof SiteDeleteAdSpendInput>;
 
 export const SiteDeletedWorkspaceResource = zod.object({
   "id": EntityId.describe('The Workspace id'),
@@ -16329,6 +16479,144 @@ export const SiteWorkspacesUpdateParams = zod.object({
 export const SiteWorkspacesUpdateBody = SiteUpdateWorkspaceInput
 
 export const SiteWorkspacesUpdateResponse = SiteWorkspaceUpdateResult
+
+
+/**
+ * List the Workspace's ad spend, the latest day first.
+ */
+export const SiteAdSpendListParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
+})
+
+export const siteAdSpendListQueryPageDefault = 1;
+export const siteAdSpendListQueryPageMin = 1;
+
+export const siteAdSpendListQueryPageSizeDefault = 25;
+export const siteAdSpendListQueryPageSizeMin = 1;
+export const siteAdSpendListQueryPageSizeMax = 100;
+
+
+
+export const SiteAdSpendListQueryParams = zod.object({
+  "page": zod.int().min(siteAdSpendListQueryPageMin).default(siteAdSpendListQueryPageDefault).describe('Page number (1-based)'),
+  "pageSize": zod.int().min(siteAdSpendListQueryPageSizeMin).max(siteAdSpendListQueryPageSizeMax).default(siteAdSpendListQueryPageSizeDefault).describe('Page size'),
+  "search": zod.string().exactOptional().describe('Text contained in the name or identifying text of a record'),
+  "origin": zod.array(AdSpendOrigin).exactOptional().describe('Only the rows of one of these origins; every origin when absent')
+})
+
+export const SiteAdSpendListResponse = zod.object({
+  "items": zod.array(SiteAdSpendResource).describe('List of items'),
+  "page": zod.int().describe('Page number (1-based)'),
+  "pageSize": zod.int().describe('Page size'),
+  "totalItems": zod.int().describe('Total number of elements'),
+  "totalPages": zod.int().describe('Total number of pages')
+}).describe('Paginated response')
+
+
+/**
+ * Enter what a campaign spent over a period. Refused with 409 when an entry of the campaign has one
+ * of the days.
+ */
+export const SiteAdSpendEntriesCreateParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
+})
+
+export const SiteAdSpendEntriesCreateBody = SiteAdSpendEntryInput
+
+export const SiteAdSpendEntriesCreateResponse = SiteCreatedAdSpendEntry
+
+
+/**
+ * Check an entry before it is kept, and say where else spend of its campaign is held on its days.
+ * Nothing is kept.
+ */
+export const SiteAdSpendEntriesPreviewParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
+})
+
+export const SiteAdSpendEntriesPreviewBody = SiteAdSpendEntryInput
+
+export const SiteAdSpendEntriesPreviewResponse = SiteAdSpendEntryPreview
+
+
+/**
+ * Read an entry as it was made.
+ */
+export const SiteAdSpendEntriesGetParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "entryId": EntityId.describe('Unique identifier')
+})
+
+export const SiteAdSpendEntriesGetResponse = SiteAdSpendEntryResource
+
+
+/**
+ * Correct an entry: its days are spread anew.
+ */
+export const SiteAdSpendEntriesUpdateParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "entryId": EntityId.describe('Unique identifier')
+})
+
+export const SiteAdSpendEntriesUpdateBody = SiteAdSpendEntryInput
+
+export const SiteAdSpendEntriesUpdateResponse = zod.void()
+
+
+/**
+ * Remove an entry with every day of it.
+ */
+export const SiteAdSpendEntriesDeleteParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "entryId": EntityId.describe('Unique identifier')
+})
+
+export const SiteAdSpendEntriesDeleteResponse = zod.void()
+
+
+/**
+ * Delete rows of ad spend. Refused with 409 while a row of an entry by hand is among them: the
+ * entry is changed or removed whole.
+ */
+export const SiteAdSpendDeleteManyParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
+})
+
+export const SiteAdSpendDeleteManyBody = SiteDeleteAdSpendInput
+
+export const SiteAdSpendDeleteManyResponse = zod.void()
+
+
+/**
+ * Keep the right rows of a CSV file of ad spend, each in place of the one a file gave before for
+ * its account, campaign and day. The wrong rows are left out and told.
+ */
+export const SiteAdSpendLoadFileParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
+})
+
+export const SiteAdSpendLoadFileQueryParams = zod.object({
+  "dateFormat": ContactImportDateFormat,
+  "decimalSeparator": ContactImportDecimalSeparator
+})
+
+export const SiteAdSpendLoadFileResponse = SiteAdSpendFile
+
+
+/**
+ * Read a CSV file of ad spend and say what it holds. Nothing is kept. The file is UTF-8, its cells
+ * separated by commas, semicolons or tabs, with a header row that names its columns.
+ */
+export const SiteAdSpendPreviewFileParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
+})
+
+export const SiteAdSpendPreviewFileQueryParams = zod.object({
+  "dateFormat": ContactImportDateFormat,
+  "decimalSeparator": ContactImportDecimalSeparator
+})
+
+export const SiteAdSpendPreviewFileResponse = SiteAdSpendFile
 
 
 /**

@@ -1,0 +1,129 @@
+package schema
+
+import (
+	"entgo.io/ent"
+	"entgo.io/ent/dialect"
+	"entgo.io/ent/dialect/entsql"
+	"entgo.io/ent/schema"
+	"entgo.io/ent/schema/edge"
+	"entgo.io/ent/schema/field"
+	"entgo.io/ent/schema/index"
+	"github.com/shopspring/decimal"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/adspendorigin"
+)
+
+// AdSpend is what one campaign spent on one day, as one origin gave it (ADR 0427). A row sent again
+// replaces the one before in place, so it keeps its id. The campaign is named by its id at the ad
+// platform, and by its exact name where the origin knows no id.
+type AdSpend struct {
+	ent.Schema
+}
+
+func (AdSpend) Annotations() []schema.Annotation {
+	return []schema.Annotation{
+		entsql.Annotation{Table: "ad_spend"},
+		entsql.WithUpsert(true),
+	}
+}
+
+func (AdSpend) Mixin() []ent.Mixin {
+	return []ent.Mixin{TimeMixin{}, WrittenXIDMixin{}, WorkspaceMixin{Ref: "ad_spend"}}
+}
+
+func (AdSpend) Fields() []ent.Field {
+	return []ent.Field{
+		field.Enum("origin").
+			GoType(adspendorigin.Origin("")).
+			Immutable(),
+		// The ad account, empty when the origin names none.
+		field.String("account_id").Default("").Immutable(),
+		// The campaign's id at the ad platform, empty when the origin gives only the name.
+		field.String("campaign_id").Default(""),
+		// The campaign's name, empty when the origin gives only the id.
+		field.String("campaign_name").Default(""),
+		// The day of the ad account, in the account's own time zone.
+		adSpendDay("day"),
+		// ISO 4217 code, in capitals.
+		field.String("currency").NotEmpty(),
+		// Exact, in the main unit of the currency (ADR 0405).
+		field.Other("spend", decimal.Decimal{}).SchemaType(exactDecimal),
+		// Null when the origin does not say: unknown is not zero.
+		field.Int64("impressions").Optional().Nillable().NonNegative(),
+		field.Int64("clicks").Optional().Nillable().NonNegative(),
+		// The entry a manual row is a day of, null on a row of any other origin.
+		field.Int64("ad_spend_entry_id").Optional().Nillable().Immutable(),
+	}
+}
+
+func (AdSpend) Edges() []ent.Edge {
+	return []ent.Edge{
+		edge.From("entry", AdSpendEntry.Type).
+			Ref("rows").
+			Field("ad_spend_entry_id").
+			Immutable().
+			Unique(),
+	}
+}
+
+func (AdSpend) Indexes() []ent.Index {
+	return []ent.Index{
+		// The two names of a row: by the campaign's id, and by its name where there is no id.
+		index.Fields("workspace_id", "origin", "account_id", "campaign_id", "day").
+			Unique().
+			Annotations(entsql.IndexWhere("campaign_id <> ''")).
+			StorageKey("ad_spend_campaign_id_day"),
+		index.Fields("workspace_id", "origin", "account_id", "campaign_name", "day").
+			Unique().
+			Annotations(entsql.IndexWhere("campaign_id = ''")).
+			StorageKey("ad_spend_campaign_name_day"),
+		// The list, and the spend of a period.
+		index.Fields("workspace_id", "day", "id"),
+		// The entry foreign key's index: an entry's rows, and the cascade.
+		index.Fields("workspace_id", "ad_spend_entry_id"),
+	}
+}
+
+// AdSpendEntry is what a Member entered by hand: what a campaign spent over a period (ADR 0427). The
+// amount is kept as entered, and its even parts are the AdSpend rows of its days.
+type AdSpendEntry struct {
+	ent.Schema
+}
+
+func (AdSpendEntry) Annotations() []schema.Annotation {
+	return []schema.Annotation{
+		entsql.Annotation{Table: "ad_spend_entries"},
+		Audited{Action: "ad_spend_entry", NameField: "campaign_name"},
+	}
+}
+
+func (AdSpendEntry) Mixin() []ent.Mixin {
+	return []ent.Mixin{TimeMixin{}, WorkspaceMixin{Ref: "ad_spend_entries"}}
+}
+
+func (AdSpendEntry) Fields() []ent.Field {
+	return []ent.Field{
+		field.String("campaign_name").NotEmpty(),
+		// The campaign's id at the ad platform, empty when the Member gave none.
+		field.String("campaign_id").Default(""),
+		adSpendDay("first_day"),
+		// The last day of the period, which counts in it.
+		adSpendDay("last_day"),
+		// ISO 4217 code, in capitals.
+		field.String("currency").NotEmpty(),
+		// The whole amount of the period, exact, in the main unit of the currency (ADR 0405).
+		field.Other("spend", decimal.Decimal{}).SchemaType(exactDecimal),
+	}
+}
+
+func (AdSpendEntry) Edges() []ent.Edge {
+	return []ent.Edge{
+		edge.To("rows", AdSpend.Type).
+			Annotations(entsql.OnDelete(entsql.Cascade)),
+	}
+}
+
+// adSpendDay is a calendar day, held as midnight UTC of it.
+func adSpendDay(name string) ent.Field {
+	return field.Time(name).SchemaType(map[string]string{dialect.Postgres: "date"})
+}

@@ -7,6 +7,7 @@ import externalapi "github.com/getsphericon/sphericon/gen/external"
 // idempotent are the operations of the external API that take an Idempotency-Key (ADR 0222): every
 // POST that creates or acts, by its declared effect.
 var idempotent = map[externalapi.OperationName]struct{}{
+	externalapi.AdSpendBatchUpsertOperation:               {},
 	externalapi.AutomationsArchiveOperation:               {},
 	externalapi.AutomationsCreateOperation:                {},
 	externalapi.AutomationsDeactivateOperation:            {},

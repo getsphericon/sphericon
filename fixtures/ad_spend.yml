@@ -1,0 +1,100 @@
+# Workspace acme (id 1): what its campaigns spent (ADR 0427), a row of each origin.
+- id: 1 # fixture: AdSpendLaunchFirstDay
+  origin: manual
+  account_id: ''
+  campaign_id: ''
+  campaign_name: 'Spring launch'
+  day: '2026-03-01'
+  currency: USD
+  spend: '33.34'
+  ad_spend_entry_id: 1
+  workspace_id: 1
+  created_at: '2026-03-04 00:00:00'
+  updated_at: '2026-03-04 00:00:00'
+- id: 2
+  origin: manual
+  account_id: ''
+  campaign_id: ''
+  campaign_name: 'Spring launch'
+  day: '2026-03-02'
+  currency: USD
+  spend: '33.33'
+  ad_spend_entry_id: 1
+  workspace_id: 1
+  created_at: '2026-03-04 00:00:00'
+  updated_at: '2026-03-04 00:00:00'
+- id: 3
+  origin: manual
+  account_id: ''
+  campaign_id: ''
+  campaign_name: 'Spring launch'
+  day: '2026-03-03'
+  currency: USD
+  spend: '33.33'
+  ad_spend_entry_id: 1
+  workspace_id: 1
+  created_at: '2026-03-04 00:00:00'
+  updated_at: '2026-03-04 00:00:00'
+- id: 4 # fixture: AdSpendOfAFile
+  origin: file
+  account_id: '123-456-7890'
+  campaign_id: '17000000001'
+  campaign_name: 'Brand search'
+  day: '2026-03-02'
+  currency: USD
+  spend: '12.5'
+  impressions: 1200
+  clicks: 45
+  workspace_id: 1
+  created_at: '2026-03-04 00:00:00'
+  updated_at: '2026-03-04 00:00:00'
+- id: 5 # fixture: AdSpendOfTheAPI
+  origin: api
+  account_id: 'act_1001'
+  campaign_id: '23850000000000001'
+  campaign_name: 'Lookalike'
+  day: '2026-03-02'
+  currency: JPY
+  spend: '1800'
+  workspace_id: 1
+  created_at: '2026-03-04 00:00:00'
+  updated_at: '2026-03-04 00:00:00'
+
+# --- Globex (workspace 2) foreign rows — DO NOT change ---
+- id: 900 # fixture: AdSpendGlobex
+  origin: file
+  account_id: ''
+  campaign_id: ''
+  campaign_name: 'Globex only campaign'
+  day: '2026-03-01'
+  currency: USD
+  spend: '5'
+  workspace_id: 2
+  created_at: '2026-03-04 00:00:00'
+  updated_at: '2026-03-04 00:00:00'
+- id: 901
+  origin: manual
+  account_id: ''
+  campaign_id: ''
+  campaign_name: 'Globex only campaign'
+  day: '2026-03-01'
+  currency: USD
+  spend: '10'
+  ad_spend_entry_id: 900
+  workspace_id: 2
+  created_at: '2026-03-04 00:00:00'
+  updated_at: '2026-03-04 00:00:00'
+
+# InRazedAll: its ad_spend rows (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  origin: manual
+  account_id: ''
+  campaign_id: ''
+  campaign_name: 'Spring launch'
+  day: '2026-03-01'
+  currency: USD
+  spend: '10'
+  ad_spend_entry_id: 985000
+  workspace_id: 985000
+  created_at: '{{daysAgo 45}}'
+  updated_at: '{{daysAgo 45}}'

@@ -88,7 +88,7 @@ interface PagedTableProps<TPage extends Page, TError, TKey extends QueryKey> {
   // A list with actions on several of its records: each row gets a checkbox, the header's selects
   // the rows of the page, and `bar` draws the actions on the ticked ones (docs/standards/ui.md,
   // "Lists and tables"). Another page, order, filter or text search clears the selection.
-  selection?: NoInfer<Selection<TPage['items'][number]>>
+  selection?: NoInfer<Selection<TPage['items'][number]>> | undefined
 }
 
 interface Selection<T> {

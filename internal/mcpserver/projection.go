@@ -156,6 +156,10 @@ func project(spec []byte) ([]*operation, error) {
 	return ops, nil
 }
 
+// entityID is the schema of an id. Every tool that takes one repeats it, and its description only says
+// its pattern again, so the tools go without (TestMCPListOfADefaultConnectionFitsItsBudget).
+const entityID = "EntityId"
+
 // componentSchemas is each component schema by its name, rewritten for the `$defs` of the input
 // schemas once: the tools that refer to one share it, and nothing changes it after.
 func componentSchemas(doc *openapi3.T) (map[string]map[string]any, error) {
@@ -167,6 +171,9 @@ func componentSchemas(doc *openapi3.T) (map[string]map[string]any, error) {
 		schema, err := copySchema(ref)
 		if err != nil {
 			return nil, fmt.Errorf("component schema %s: %w", name, err)
+		}
+		if name == entityID {
+			delete(schema, "description")
 		}
 		schemas[name] = schema
 	}

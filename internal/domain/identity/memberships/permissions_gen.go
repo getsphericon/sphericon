@@ -25,6 +25,7 @@ const (
 	PermWorkspaceUpdate       Permission = "workspace:update"
 	PermWorkspaceTimezone     Permission = "workspace:timezone"
 	PermRevenueConfigure      Permission = "revenue:configure"
+	PermAdSpendManage         Permission = "ad_spend:manage"
 	PermBrandKitManage        Permission = "brand_kit:manage"
 	PermJoinDomainsManage     Permission = "join_domains:manage"
 	PermTrackingDomainsManage Permission = "tracking_domains:manage"

@@ -358,6 +358,10 @@ func TestExternalListsRefuseAPageOutOfBounds(t *testing.T) {
 			_, err := env.ExternalScoped(t, apitokens.ScopeTemplatesRead).TemplatesList(t.Context(), externalapi.TemplatesListParams{Page: page, PageSize: size})
 			return err
 		},
+		"Ad spend": func(page, size externalapi.OptInt32) error {
+			_, err := env.ExternalScoped(t, apitokens.ScopeAdSpendRead).AdSpendList(t.Context(), externalapi.AdSpendListParams{Page: page, PageSize: size})
+			return err
+		},
 		"Topics": func(page, size externalapi.OptInt32) error {
 			_, err := env.ExternalScoped(t, apitokens.ScopeTopicsRead).TopicsList(t.Context(), externalapi.TopicsListParams{Page: page, PageSize: size})
 			return err

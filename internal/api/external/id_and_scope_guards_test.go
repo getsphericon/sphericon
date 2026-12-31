@@ -22,7 +22,7 @@ type guardCase struct {
 
 // idGuardCases is every id-addressed operation: the ones below and the Topics.
 func idGuardCases() []guardCase {
-	return slices.Concat(resourceGuardCases(), topicGuardCases(), resultGuardCases())
+	return slices.Concat(resourceGuardCases(), topicGuardCases(), resultGuardCases(), adSpendGuardCases())
 }
 
 func resourceGuardCases() []guardCase {
@@ -252,6 +252,15 @@ func resultGuardCases() []guardCase {
 		{"WorkspaceResultsDelete", func(c *externalapi.Client, id externalapi.EntityID) error {
 			// test writes: each case is the request the guard tests send without a credential, without its scope or with a malformed id: the callers assert the refusal and that nothing is changed
 			return c.WorkspaceResultsDelete(ctx, externalapi.WorkspaceResultsDeleteParams{ResultID: id})
+		}},
+	}
+}
+
+func adSpendGuardCases() []guardCase {
+	return []guardCase{
+		{"AdSpendDelete", func(c *externalapi.Client, id externalapi.EntityID) error {
+			// test writes: the case is the request the guard tests send without a credential, without its scope or with a malformed id: the callers assert the refusal and that nothing is changed
+			return c.AdSpendDelete(context.Background(), externalapi.AdSpendDeleteParams{AdSpendID: id})
 		}},
 	}
 }

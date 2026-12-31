@@ -75,7 +75,7 @@ func TestMCPRequiresBearerToken(t *testing.T) {
 var (
 	readTools = []string{
 		"integration_whatsapp_list_templates",
-		"analytics_overview_get", "attention_get", "automations_get", "automations_list", "automations_path_preview", "automations_report", "automations_review", "automations_skipped_entries_list",
+		"ad_spend_list", "analytics_overview_get", "attention_get", "automations_get", "automations_list", "automations_path_preview", "automations_report", "automations_review", "automations_skipped_entries_list",
 		"brand_get", "broadcasts_list", "email_broadcasts_get", "email_broadcasts_get_segment", "email_broadcasts_report", "email_broadcasts_review", "sms_broadcasts_get", "sms_broadcasts_get_segment", "sms_broadcasts_report", "sms_broadcasts_review", "telegram_broadcasts_get", "telegram_broadcasts_get_segment", "telegram_broadcasts_report", "telegram_broadcasts_review", "whatsapp_broadcasts_get", "whatsapp_broadcasts_get_segment", "whatsapp_broadcasts_report", "whatsapp_broadcasts_review",
 		"connections_create_check", "connections_dependencies", "connections_get", "stream_imports_create_preview", "stream_imports_get", "stream_imports_list_sync_runs", "warehouse_feeds_get", "warehouse_feeds_list_sync_runs", "connections_list", "connections_list_topic_subscriptions", "connections_sender_options",
 		"captured_messages_get", "captured_messages_list", "confirmations_get", "confirmations_list", "contact_consents_get", "contacts_get", "contacts_list", "custom_fields_get", "custom_fields_list", "custom_fields_unread_count",
@@ -94,7 +94,7 @@ var (
 	}
 	changeViaPost = []string{
 		"automations_archive", "automations_deactivate", "automations_revert", "automations_unarchive",
-		"email_broadcasts_archive", "email_broadcasts_cancel", "email_broadcasts_pick_winner", "email_broadcasts_unarchive", "sms_broadcasts_archive", "sms_broadcasts_cancel", "sms_broadcasts_pick_winner", "sms_broadcasts_unarchive", "telegram_broadcasts_archive", "telegram_broadcasts_cancel", "telegram_broadcasts_pick_winner", "telegram_broadcasts_unarchive", "whatsapp_broadcasts_archive", "whatsapp_broadcasts_cancel", "whatsapp_broadcasts_pick_winner", "whatsapp_broadcasts_unarchive", "privacy_erasures_create", "contacts_upsert_batch", "engagement_tracking_grants_create", "engagement_tracking_refusals_create",
+		"email_broadcasts_archive", "email_broadcasts_cancel", "email_broadcasts_pick_winner", "email_broadcasts_unarchive", "sms_broadcasts_archive", "sms_broadcasts_cancel", "sms_broadcasts_pick_winner", "sms_broadcasts_unarchive", "telegram_broadcasts_archive", "telegram_broadcasts_cancel", "telegram_broadcasts_pick_winner", "telegram_broadcasts_unarchive", "whatsapp_broadcasts_archive", "whatsapp_broadcasts_cancel", "whatsapp_broadcasts_pick_winner", "whatsapp_broadcasts_unarchive", "privacy_erasures_create", "ad_spend_upsert_batch", "contacts_upsert_batch", "engagement_tracking_grants_create", "engagement_tracking_refusals_create",
 		"connections_pause", "connections_resume", "stream_imports_start", "stream_imports_pause", "stream_imports_resume",
 		"warehouse_feeds_turn_on", "warehouse_feeds_load", "warehouse_feeds_pause", "warehouse_feeds_resume", "warehouse_feeds_start_over", "warehouse_feeds_turn_off",
 		"rules_deactivate", "rules_revert", "segments_archive", "segments_unarchive", "sending_domains_verify", "business_event_deliveries_retry",
@@ -108,7 +108,7 @@ var (
 	// A PUT replaces and repeats: idempotent as HTTP defines it.
 	changeViaPut = []string{"email_broadcasts_set_segment", "sms_broadcasts_set_segment", "telegram_broadcasts_set_segment", "whatsapp_broadcasts_set_segment"}
 	removeTools  = []string{
-		"email_broadcasts_delete_segment", "sms_broadcasts_delete_segment", "telegram_broadcasts_delete_segment", "whatsapp_broadcasts_delete_segment", "captured_messages_delete", "connections_delete", "connections_delete_authorization", "contacts_delete", "integrations_delete", "rules_delete",
+		"ad_spend_delete", "email_broadcasts_delete_segment", "sms_broadcasts_delete_segment", "telegram_broadcasts_delete_segment", "whatsapp_broadcasts_delete_segment", "captured_messages_delete", "connections_delete", "connections_delete_authorization", "contacts_delete", "integrations_delete", "rules_delete",
 		"sending_domains_delete", "tags_delete", "tags_remove", "templates_delete", "visitors_delete", "webhooks_delete", "workspace_results_delete",
 	}
 	authoringTools = slices.Concat(readTools, createTools, changeViaPost, changeViaPatch, changeViaPut, removeTools)

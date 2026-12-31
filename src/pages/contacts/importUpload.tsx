@@ -103,6 +103,7 @@ function ContactImportUpload({
               accept=".csv,text/csv"
               leftSection={<Icon icon={IconFileTypeCsv} />}
               clearable
+              clearButtonProps={{ 'aria-label': t(($) => $.actions.clear) }}
             />
           )}
         </form.AppField>

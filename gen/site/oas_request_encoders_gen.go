@@ -38,6 +38,82 @@ func encodeSiteAdAudiencesTurnOnRequest(
 	return nil
 }
 
+func encodeSiteAdSpendDeleteManyRequest(
+	req *SiteDeleteAdSpendInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteAdSpendEntriesCreateRequest(
+	req *SiteAdSpendEntryInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteAdSpendEntriesPreviewRequest(
+	req *SiteAdSpendEntryInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteAdSpendEntriesUpdateRequest(
+	req *SiteAdSpendEntryInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteAdSpendLoadFileRequest(
+	req SiteAdSpendLoadFileReq,
+	r *http.Request,
+) error {
+	const contentType = "text/csv"
+	body := req
+	ht.SetBody(r, body, contentType)
+	return nil
+}
+
+func encodeSiteAdSpendPreviewFileRequest(
+	req SiteAdSpendPreviewFileReq,
+	r *http.Request,
+) error {
+	const contentType = "text/csv"
+	body := req
+	ht.SetBody(r, body, contentType)
+	return nil
+}
+
 func encodeSiteAuditSetRetentionRequest(
 	req *SiteAuditRetentionInput,
 	r *http.Request,

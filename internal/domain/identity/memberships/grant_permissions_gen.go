@@ -6,6 +6,7 @@ package memberships
 // the contract declares it on each grantable scope (ADR 0061). A grantable scope absent here is
 // any member's to grant.
 var GrantPermissions = map[string]Permission{
+	"ad_spend:write":         PermAdSpendManage,
 	"contacts:export":        PermContactsExport,
 	"contacts:import":        PermContactsImport,
 	"custom_fields:write":    PermCustomFieldsManage,

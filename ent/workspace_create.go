@@ -11,6 +11,8 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/adaudience"
+	"github.com/getsphericon/sphericon/ent/adspend"
+	"github.com/getsphericon/sphericon/ent/adspendentry"
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/attentionbaseline"
 	"github.com/getsphericon/sphericon/ent/attentionitem"
@@ -2357,6 +2359,36 @@ func (_c *WorkspaceCreate) AddAdAudiences(v ...*AdAudience) *WorkspaceCreate {
 	return _c.AddAdAudienceIDs(ids...)
 }
 
+// AddAdSpendIDs adds the "ad_spend" edge to the AdSpend entity by IDs.
+func (_c *WorkspaceCreate) AddAdSpendIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddAdSpendIDs(ids...)
+	return _c
+}
+
+// AddAdSpend adds the "ad_spend" edges to the AdSpend entity.
+func (_c *WorkspaceCreate) AddAdSpend(v ...*AdSpend) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddAdSpendIDs(ids...)
+}
+
+// AddAdSpendEntryIDs adds the "ad_spend_entries" edge to the AdSpendEntry entity by IDs.
+func (_c *WorkspaceCreate) AddAdSpendEntryIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddAdSpendEntryIDs(ids...)
+	return _c
+}
+
+// AddAdSpendEntries adds the "ad_spend_entries" edges to the AdSpendEntry entity.
+func (_c *WorkspaceCreate) AddAdSpendEntries(v ...*AdSpendEntry) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddAdSpendEntryIDs(ids...)
+}
+
 // AddWarehouseFeedIDs adds the "warehouse_feeds" edge to the WarehouseFeed entity by IDs.
 func (_c *WorkspaceCreate) AddWarehouseFeedIDs(ids ...int64) *WorkspaceCreate {
 	_c.mutation.AddWarehouseFeedIDs(ids...)
@@ -4664,6 +4696,38 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(adaudience.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.AdSpendIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.AdSpendTable,
+			Columns: []string{workspace.AdSpendColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adspend.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.AdSpendEntriesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.AdSpendEntriesTable,
+			Columns: []string{workspace.AdSpendEntriesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adspendentry.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

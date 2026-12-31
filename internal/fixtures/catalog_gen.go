@@ -73,6 +73,18 @@ const (
 	AdAudienceInRazedAllID = 985000
 	// AdAudienceInRazedAllName is from fixtures/ad_audiences.
 	AdAudienceInRazedAllName = "Completed a course fixturerazed"
+	// AdSpendEntryGlobexID is from fixtures/ad_spend_entries.
+	AdSpendEntryGlobexID = 900
+	// AdSpendEntryLaunchID is from fixtures/ad_spend_entries.
+	AdSpendEntryLaunchID = 1
+	// AdSpendGlobexID is from fixtures/ad_spend.
+	AdSpendGlobexID = 900
+	// AdSpendLaunchFirstDayID is from fixtures/ad_spend.
+	AdSpendLaunchFirstDayID = 1
+	// AdSpendOfAFileID is from fixtures/ad_spend.
+	AdSpendOfAFileID = 4
+	// AdSpendOfTheAPIID is from fixtures/ad_spend.
+	AdSpendOfTheAPIID = 5
 	// AdminAliceEmail is from fixtures/users.
 	AdminAliceEmail = "alice@acme.test"
 	// AdminAliceID is from fixtures/users.

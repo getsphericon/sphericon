@@ -127,6 +127,24 @@ func workspaceResultScopeRefusals() []scopeRefusal {
 	}
 }
 
+func adSpendScopeRefusals() []scopeRefusal {
+	return []scopeRefusal{
+		{"AdSpendList", []apitokens.Scope{apitokens.ScopeAdSpendWrite}, func(ctx context.Context, c *externalapi.Client) error {
+			_, err := c.AdSpendList(ctx, externalapi.AdSpendListParams{})
+			return err
+		}},
+		{"AdSpendBatchUpsert", []apitokens.Scope{apitokens.ScopeAdSpendRead}, func(ctx context.Context, c *externalapi.Client) error {
+			// test writes: the callers assert the refusal of a token without the scope
+			_, err := c.AdSpendBatchUpsert(ctx, &externalapi.UpsertAdSpendInput{Rows: []externalapi.AdSpendInput{{Currency: "USD", Spend: "1"}}}, externalapi.AdSpendBatchUpsertParams{})
+			return err
+		}},
+		{"AdSpendDelete", []apitokens.Scope{apitokens.ScopeAdSpendRead}, func(ctx context.Context, c *externalapi.Client) error {
+			// test writes: the callers assert the refusal of a token without the scope
+			return c.AdSpendDelete(ctx, externalapi.AdSpendDeleteParams{AdSpendID: entityIDString(1)})
+		}},
+	}
+}
+
 func deliveryScopeRefusals(t *testing.T) []scopeRefusal {
 	t.Helper()
 	return []scopeRefusal{
@@ -294,7 +312,7 @@ func deliveryScopeRefusals(t *testing.T) []scopeRefusal {
 // other half of the same resource included, is refused.
 func TestExternalOperationsRefuseATokenWithoutTheirScope(t *testing.T) {
 	env := testhelper.Setup(t)
-	for _, tc := range slices.Concat(audienceScopeRefusals(t), enrollmentScopeRefusals(t), deliveryScopeRefusals(t), workspaceResultScopeRefusals()) {
+	for _, tc := range slices.Concat(audienceScopeRefusals(t), enrollmentScopeRefusals(t), deliveryScopeRefusals(t), workspaceResultScopeRefusals(), adSpendScopeRefusals()) {
 		t.Run(tc.operation, func(t *testing.T) {
 			err := tc.call(t.Context(), env.ExternalScoped(t, tc.scopes...))
 

@@ -47,6 +47,7 @@ namespace Sphericon;
 @@mcp(EventProperties.list, #{ name: "events_properties_list" });
 @@mcp(SkippedEntries.list, #{ name: "automations_skipped_entries_list" });
 @@mcp(ContactsBatch.upsert, #{ name: "contacts_upsert_batch" });
+@@mcp(AdSpendBatch.upsert, #{ name: "ad_spend_upsert_batch" });
 
 @@mcp(EmailSchema.get, #{ name: "email_schema" });
 @@mcp(BrandKit.get, #{ name: "brand_get" });

@@ -276,8 +276,8 @@ reports abuse. Empty shows none.
  - `SPHERICON_DB_MIGRATE_TIMEOUT` (default: `10m`) - With `SPHERICON_DB_AUTO_MIGRATE` on, the longest a start waits for the migration lock and
 the run before it fails, a Go duration; `0` is no limit. `sphericon migrate` has no limit.
  - The limits of an uploaded file.
-   - `SPHERICON_CSV_IMPORT_MAX_BYTES` (default: `52428800`) - The largest CSV file of Contacts a Member uploads to import, in bytes (50 MiB by default); a
-larger one is answered `413` with the limit. Raise it for a large migration.
+   - `SPHERICON_CSV_IMPORT_MAX_BYTES` (default: `52428800`) - The largest CSV file of Contacts or of ad spend a Member uploads to import, in bytes (50 MiB by
+default); a larger one is answered `413` with the limit. Raise it for a large migration.
    - `SPHERICON_IMAGE_MAX_BYTES` (default: `5242880`) - The largest picture uploaded to a Workspace's image library, by a Member or through the API, in
 bytes (5 MiB by default); a larger one is refused before it is stored, answered `413` with the limit.
  - `SPHERICON_RATE_LIMITS` (default: `true`) - `false` turns every rate limit off, those without a variable of their own too (failed logins,

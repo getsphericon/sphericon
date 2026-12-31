@@ -329,6 +329,10 @@ const (
 	EdgeConnectionTopicSubscriptions = "connection_topic_subscriptions"
 	// EdgeAdAudiences holds the string denoting the ad_audiences edge name in mutations.
 	EdgeAdAudiences = "ad_audiences"
+	// EdgeAdSpend holds the string denoting the ad_spend edge name in mutations.
+	EdgeAdSpend = "ad_spend"
+	// EdgeAdSpendEntries holds the string denoting the ad_spend_entries edge name in mutations.
+	EdgeAdSpendEntries = "ad_spend_entries"
 	// EdgeWarehouseFeeds holds the string denoting the warehouse_feeds edge name in mutations.
 	EdgeWarehouseFeeds = "warehouse_feeds"
 	// EdgeWarehouseFeedTables holds the string denoting the warehouse_feed_tables edge name in mutations.
@@ -1119,6 +1123,20 @@ const (
 	AdAudiencesInverseTable = "ad_audiences"
 	// AdAudiencesColumn is the table column denoting the ad_audiences relation/edge.
 	AdAudiencesColumn = "workspace_id"
+	// AdSpendTable is the table that holds the ad_spend relation/edge.
+	AdSpendTable = "ad_spend"
+	// AdSpendInverseTable is the table name for the AdSpend entity.
+	// It exists in this package in order to avoid circular dependency with the "adspend" package.
+	AdSpendInverseTable = "ad_spend"
+	// AdSpendColumn is the table column denoting the ad_spend relation/edge.
+	AdSpendColumn = "workspace_id"
+	// AdSpendEntriesTable is the table that holds the ad_spend_entries relation/edge.
+	AdSpendEntriesTable = "ad_spend_entries"
+	// AdSpendEntriesInverseTable is the table name for the AdSpendEntry entity.
+	// It exists in this package in order to avoid circular dependency with the "adspendentry" package.
+	AdSpendEntriesInverseTable = "ad_spend_entries"
+	// AdSpendEntriesColumn is the table column denoting the ad_spend_entries relation/edge.
+	AdSpendEntriesColumn = "workspace_id"
 	// WarehouseFeedsTable is the table that holds the warehouse_feeds relation/edge.
 	WarehouseFeedsTable = "warehouse_feeds"
 	// WarehouseFeedsInverseTable is the table name for the WarehouseFeed entity.
@@ -3086,6 +3104,34 @@ func ByAdAudiences(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByAdSpendCount orders the results by ad_spend count.
+func ByAdSpendCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newAdSpendStep(), opts...)
+	}
+}
+
+// ByAdSpend orders the results by ad_spend terms.
+func ByAdSpend(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newAdSpendStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByAdSpendEntriesCount orders the results by ad_spend_entries count.
+func ByAdSpendEntriesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newAdSpendEntriesStep(), opts...)
+	}
+}
+
+// ByAdSpendEntries orders the results by ad_spend_entries terms.
+func ByAdSpendEntries(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newAdSpendEntriesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByWarehouseFeedsCount orders the results by warehouse_feeds count.
 func ByWarehouseFeedsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -3967,6 +4013,20 @@ func newAdAudiencesStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, AdAudiencesTable, AdAudiencesColumn),
 	)
 }
+func newAdSpendStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(AdSpendInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, AdSpendTable, AdSpendColumn),
+	)
+}
+func newAdSpendEntriesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(AdSpendEntriesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, AdSpendEntriesTable, AdSpendEntriesColumn),
+	)
+}
 func newWarehouseFeedsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -4472,6 +4532,14 @@ const (
 	ReadsOf_HasAdAudiencesWith                    = "AdAudience"
 	ReadsOf_ByAdAudiencesCount                    = "AdAudience"
 	ReadsOf_ByAdAudiences                         = "AdAudience"
+	ReadsOf_HasAdSpend                            = "AdSpend"
+	ReadsOf_HasAdSpendWith                        = "AdSpend"
+	ReadsOf_ByAdSpendCount                        = "AdSpend"
+	ReadsOf_ByAdSpend                             = "AdSpend"
+	ReadsOf_HasAdSpendEntries                     = "AdSpendEntry"
+	ReadsOf_HasAdSpendEntriesWith                 = "AdSpendEntry"
+	ReadsOf_ByAdSpendEntriesCount                 = "AdSpendEntry"
+	ReadsOf_ByAdSpendEntries                      = "AdSpendEntry"
 	ReadsOf_HasWarehouseFeeds                     = "WarehouseFeed"
 	ReadsOf_HasWarehouseFeedsWith                 = "WarehouseFeed"
 	ReadsOf_ByWarehouseFeedsCount                 = "WarehouseFeed"

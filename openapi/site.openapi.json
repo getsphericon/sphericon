@@ -199,6 +199,9 @@
       "name": "Site Organization Owners"
     },
     {
+      "name": "Site Ad Spend"
+    },
+    {
       "name": "Site Workspace Results"
     },
     {
@@ -7104,6 +7107,618 @@
           }
         },
         "x-required-permissions": ["workspace:update"]
+      }
+    },
+    "/workspaces/{workspaceId}/ad-spend": {
+      "get": {
+        "operationId": "SiteAdSpend_list",
+        "description": "List the Workspace's ad spend, the latest day first.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteAdSpendResourceParentKey"
+          },
+          {
+            "$ref": "#/components/parameters/PageQuery.page"
+          },
+          {
+            "$ref": "#/components/parameters/PageQuery.pageSize"
+          },
+          {
+            "$ref": "#/components/parameters/SiteListSearch"
+          },
+          {
+            "name": "origin",
+            "in": "query",
+            "required": false,
+            "description": "Only the rows of one of these origins; every origin when absent",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/AdSpendOrigin"
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["items", "page", "pageSize", "totalItems", "totalPages"],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SiteAdSpendResource"
+                      },
+                      "description": "List of items"
+                    },
+                    "page": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Page number (1-based)"
+                    },
+                    "pageSize": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Page size"
+                    },
+                    "totalItems": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Total number of elements"
+                    },
+                    "totalPages": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Total number of pages"
+                    }
+                  },
+                  "description": "Paginated response"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Ad Spend"],
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/ad-spend-entries": {
+      "post": {
+        "operationId": "SiteAdSpendEntries_create",
+        "description": "Enter what a campaign spent over a period. Refused with 409 when an entry of the campaign has one\nof the days.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteAdSpendEntryResourceParentKey"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "The request has succeeded and a new resource has been created as a result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteCreatedAdSpendEntry"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Ad Spend"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteAdSpendEntryInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": ["ad_spend:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/ad-spend-entries/preview": {
+      "post": {
+        "operationId": "SiteAdSpendEntries_preview",
+        "description": "Check an entry before it is kept, and say where else spend of its campaign is held on its days.\nNothing is kept.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteAdSpendEntryResourceParentKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteAdSpendEntryPreview"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Ad Spend"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteAdSpendEntryInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": ["ad_spend:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/ad-spend-entries/{entryId}": {
+      "get": {
+        "operationId": "SiteAdSpendEntries_get",
+        "description": "Read an entry as it was made.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteAdSpendEntryResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteAdSpendEntryResourceKey.entryId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteAdSpendEntryResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Ad Spend"],
+        "x-required-permissions": []
+      },
+      "put": {
+        "operationId": "SiteAdSpendEntries_update",
+        "description": "Correct an entry: its days are spread anew.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteAdSpendEntryResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteAdSpendEntryResourceKey.entryId"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "There is no content to send for this request, but the headers may be useful."
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Ad Spend"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteAdSpendEntryInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": ["ad_spend:manage"]
+      },
+      "delete": {
+        "operationId": "SiteAdSpendEntries_delete",
+        "description": "Remove an entry with every day of it.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteAdSpendEntryResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteAdSpendEntryResourceKey.entryId"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "There is no content to send for this request, but the headers may be useful."
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Ad Spend"],
+        "x-required-permissions": ["ad_spend:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/ad-spend/delete": {
+      "post": {
+        "operationId": "SiteAdSpend_deleteMany",
+        "description": "Delete rows of ad spend. Refused with 409 while a row of an entry by hand is among them: the\nentry is changed or removed whole.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteAdSpendResourceParentKey"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "There is no content to send for this request, but the headers may be useful."
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Ad Spend"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteDeleteAdSpendInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": ["ad_spend:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/ad-spend/load-file": {
+      "post": {
+        "operationId": "SiteAdSpend_loadFile",
+        "description": "Keep the right rows of a CSV file of ad spend, each in place of the one a file gave before for\nits account, campaign and day. The wrong rows are left out and told.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteAdSpendResourceParentKey"
+          },
+          {
+            "$ref": "#/components/parameters/SiteAdSpendFileQuery.dateFormat"
+          },
+          {
+            "$ref": "#/components/parameters/SiteAdSpendFileQuery.decimalSeparator"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteAdSpendFile"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Ad Spend"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "text/csv": {
+              "schema": {
+                "contentMediaType": "text/csv"
+              }
+            }
+          }
+        },
+        "x-required-permissions": ["ad_spend:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/ad-spend/preview-file": {
+      "post": {
+        "operationId": "SiteAdSpend_previewFile",
+        "description": "Read a CSV file of ad spend and say what it holds. Nothing is kept. The file is UTF-8, its cells\nseparated by commas, semicolons or tabs, with a header row that names its columns.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteAdSpendResourceParentKey"
+          },
+          {
+            "$ref": "#/components/parameters/SiteAdSpendFileQuery.dateFormat"
+          },
+          {
+            "$ref": "#/components/parameters/SiteAdSpendFileQuery.decimalSeparator"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteAdSpendFile"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Ad Spend"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "text/csv": {
+              "schema": {
+                "contentMediaType": "text/csv"
+              }
+            }
+          }
+        },
+        "x-required-permissions": ["ad_spend:manage"]
       }
     },
     "/workspaces/{workspaceId}/agent-connections": {
@@ -30355,6 +30970,60 @@
           "$ref": "#/components/schemas/EntityId"
         }
       },
+      "SiteAdSpendEntryResourceKey.entryId": {
+        "name": "entryId",
+        "in": "path",
+        "required": true,
+        "description": "Unique identifier",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
+      "SiteAdSpendEntryResourceKey.workspaceId": {
+        "name": "workspaceId",
+        "in": "path",
+        "required": true,
+        "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
+      "SiteAdSpendEntryResourceParentKey": {
+        "name": "workspaceId",
+        "in": "path",
+        "required": true,
+        "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
+      "SiteAdSpendFileQuery.dateFormat": {
+        "name": "dateFormat",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/ContactImportDateFormat"
+        },
+        "explode": false
+      },
+      "SiteAdSpendFileQuery.decimalSeparator": {
+        "name": "decimalSeparator",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/ContactImportDecimalSeparator"
+        },
+        "explode": false
+      },
+      "SiteAdSpendResourceParentKey": {
+        "name": "workspaceId",
+        "in": "path",
+        "required": true,
+        "description": "The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
       "SiteAgentConnectionResourceKey.agentConnectionId": {
         "name": "agentConnectionId",
         "in": "path",
@@ -31767,9 +32436,26 @@
         "description": "The template for omitting properties.",
         "additionalProperties": false
       },
+      "AdCampaignName": {
+        "type": "string",
+        "maxLength": 400,
+        "description": "A campaign's name at its advertising platform, trimmed"
+      },
+      "AdPlatformId": {
+        "type": "string",
+        "maxLength": 100,
+        "description": "What an advertising platform calls an ad account or a campaign"
+      },
+      "AdSpendOrigin": {
+        "type": "string",
+        "enum": ["file", "api", "manual"],
+        "description": "Where a row of ad spend came from (ADR 0427): a file, the external API or an entry by hand"
+      },
       "ApiTokenScope": {
         "type": "string",
         "enum": [
+          "ad_spend:read",
+          "ad_spend:write",
           "analytics:read",
           "attention:read",
           "contacts:read",
@@ -32257,6 +32943,11 @@
           "webhook_endpoint.create",
           "webhook_endpoint.update",
           "webhook_endpoint.delete",
+          "ad_spend.import",
+          "ad_spend.delete",
+          "ad_spend_entry.create",
+          "ad_spend_entry.update",
+          "ad_spend_entry.delete",
           "workspace_result.create",
           "workspace_result.update",
           "workspace_result.delete"
@@ -45036,6 +45727,8 @@
       "GrantableScope": {
         "type": "string",
         "enum": [
+          "ad_spend:read",
+          "ad_spend:write",
           "analytics:read",
           "attention:read",
           "contacts:read",
@@ -45069,6 +45762,13 @@
         ],
         "description": "Scopes an OAuth client may be granted without any extra opt-in: the external\nAPI's read/write vocabulary. Token management scopes are deliberately absent,\nso a connector can never mint further credentials.",
         "x-grant-permissions": [
+          {
+            "scope": "ad_spend:read"
+          },
+          {
+            "scope": "ad_spend:write",
+            "permission": "ad_spend:manage"
+          },
           {
             "scope": "analytics:read"
           },
@@ -48695,6 +49395,7 @@
           "workspace:update",
           "workspace:timezone",
           "revenue:configure",
+          "ad_spend:manage",
           "brand_kit:manage",
           "join_domains:manage",
           "tracking_domains:manage",
@@ -48711,6 +49412,8 @@
       "PersonalScope": {
         "type": "string",
         "enum": [
+          "ad_spend:read",
+          "ad_spend:write",
           "analytics:read",
           "attention:read",
           "contacts:read",
@@ -52172,6 +52875,341 @@
         "type": "string",
         "enum": ["on", "removed"],
         "description": "What a Member wants of an Ad audience: kept in step, or its list deleted at the platform and then the Ad audience removed."
+      },
+      "SiteAdSpendElsewhere": {
+        "type": "object",
+        "required": ["origin", "accountId", "campaigns", "moreCampaigns"],
+        "properties": {
+          "origin": {
+            "$ref": "#/components/schemas/AdSpendOrigin"
+          },
+          "accountId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The ad account; null for the rows of none"
+          },
+          "campaigns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 10,
+            "description": "The first campaigns, in alphabetical order: the name of each, or its id where it has no name"
+          },
+          "moreCampaigns": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many campaigns there are beyond those"
+          }
+        },
+        "description": "A place, an origin and an ad account of it, that holds spend of the same campaigns on the same days\nalready. Spend of two places is added up, so one spend given to both counts twice (ADR 0427)"
+      },
+      "SiteAdSpendEntryInput": {
+        "type": "object",
+        "required": ["campaignName", "campaignId", "firstDay", "lastDay", "currency", "spend"],
+        "properties": {
+          "campaignName": {
+            "$ref": "#/components/schemas/AdCampaignName",
+            "minLength": 1
+          },
+          "campaignId": {
+            "$ref": "#/components/schemas/AdPlatformId",
+            "description": "The campaign's id at its platform, empty when the Member does not give it"
+          },
+          "firstDay": {
+            "type": "string",
+            "format": "date"
+          },
+          "lastDay": {
+            "type": "string",
+            "format": "date",
+            "description": "The last day of the period, which counts in it: at most 366 days"
+          },
+          "currency": {
+            "$ref": "#/components/schemas/CurrencyCode"
+          },
+          "spend": {
+            "$ref": "#/components/schemas/MoneyAmount",
+            "description": "The whole amount of the period, which is spread evenly over its days"
+          }
+        },
+        "description": "What a campaign spent over a period, as a Member enters it (ADR 0427)",
+        "additionalProperties": false
+      },
+      "SiteAdSpendEntryPreview": {
+        "type": "object",
+        "required": ["elsewhere"],
+        "properties": {
+          "elsewhere": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteAdSpendElsewhere"
+            },
+            "maxItems": 50,
+            "description": "The first places that hold spend of the campaign on days of the period already"
+          }
+        },
+        "description": "What to know of an entry before it is kept"
+      },
+      "SiteAdSpendEntryResource": {
+        "type": "object",
+        "required": [
+          "id",
+          "campaignName",
+          "campaignId",
+          "firstDay",
+          "lastDay",
+          "currency",
+          "spend"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "Unique identifier"
+          },
+          "campaignName": {
+            "type": "string"
+          },
+          "campaignId": {
+            "type": "string",
+            "description": "Empty when the Member gave none"
+          },
+          "firstDay": {
+            "type": "string",
+            "format": "date"
+          },
+          "lastDay": {
+            "type": "string",
+            "format": "date"
+          },
+          "currency": {
+            "$ref": "#/components/schemas/CurrencyCode"
+          },
+          "spend": {
+            "$ref": "#/components/schemas/MoneyAmount"
+          }
+        },
+        "description": "An entry of ad spend by hand (ADR 0427)"
+      },
+      "SiteAdSpendFile": {
+        "type": "object",
+        "required": [
+          "rightRows",
+          "wrongRows",
+          "wrong",
+          "firstDay",
+          "lastDay",
+          "totals",
+          "ignoredColumns",
+          "elsewhere"
+        ],
+        "properties": {
+          "rightRows": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many rows are right"
+          },
+          "wrongRows": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many rows are wrong"
+          },
+          "wrong": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteAdSpendWrongRow"
+            },
+            "maxItems": 100,
+            "description": "The first wrong rows, in the order of the file"
+          },
+          "firstDay": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The first day of the right rows; null with none"
+          },
+          "lastDay": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The last day of the right rows; null with none"
+          },
+          "totals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteAdSpendTotal"
+            },
+            "description": "What the right rows spent, by currency"
+          },
+          "ignoredColumns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The columns of the file that hold nothing of ad spend, as its header names them"
+          },
+          "elsewhere": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteAdSpendElsewhere"
+            },
+            "maxItems": 50,
+            "description": "The first places, besides a file's rows of the same account, that hold spend of the right rows'\ncampaigns on their days already. Only the preview says it: a load gives none"
+          }
+        },
+        "description": "What a file of ad spend holds: the rows that are right, and the ones that are not (ADR 0427)"
+      },
+      "SiteAdSpendResource": {
+        "type": "object",
+        "required": [
+          "id",
+          "origin",
+          "accountId",
+          "campaignId",
+          "campaignName",
+          "day",
+          "currency",
+          "spend",
+          "impressions",
+          "clicks",
+          "entryId"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "Unique identifier"
+          },
+          "origin": {
+            "$ref": "#/components/schemas/AdSpendOrigin"
+          },
+          "accountId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The ad account; null when the origin named none"
+          },
+          "campaignId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The campaign's id at its platform; null when the origin gave only the name"
+          },
+          "campaignName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The campaign's name; null when the origin gave only the id"
+          },
+          "day": {
+            "type": "string",
+            "format": "date",
+            "description": "The day, in the ad account's own time zone"
+          },
+          "currency": {
+            "$ref": "#/components/schemas/CurrencyCode"
+          },
+          "spend": {
+            "$ref": "#/components/schemas/MoneyAmount"
+          },
+          "impressions": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int64"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when unknown"
+          },
+          "clicks": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int64"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when unknown"
+          },
+          "entryId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The entry by hand the row is a day of; null on a row of any other origin"
+          }
+        },
+        "description": "What one campaign spent on one day, as one origin gave it (ADR 0427)"
+      },
+      "SiteAdSpendTotal": {
+        "type": "object",
+        "required": ["currency", "spend"],
+        "properties": {
+          "currency": {
+            "$ref": "#/components/schemas/CurrencyCode"
+          },
+          "spend": {
+            "$ref": "#/components/schemas/MoneyAmount"
+          }
+        },
+        "description": "What the right rows of a file spent in one currency"
+      },
+      "SiteAdSpendWrongRow": {
+        "type": "object",
+        "required": ["line", "reason"],
+        "properties": {
+          "line": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The line of the file, its header the first"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Why the row is refused, in the console's language"
+          }
+        },
+        "description": "A row of a file of ad spend that is not kept, and why"
       },
       "SiteAddJoinDomainInput": {
         "type": "object",
@@ -57953,6 +58991,16 @@
         "description": "Create a Workspace (ADR 0043)",
         "additionalProperties": false
       },
+      "SiteCreatedAdSpendEntry": {
+        "type": "object",
+        "required": ["id"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId"
+          }
+        },
+        "description": "The ID of the entry made in the console."
+      },
       "SiteCreatedContact": {
         "type": "object",
         "required": [
@@ -58287,6 +59335,22 @@
           }
         },
         "description": "Observable activity and configuration across the current Connections and Event source inputs of one outside service."
+      },
+      "SiteDeleteAdSpendInput": {
+        "type": "object",
+        "required": ["ids"],
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntityId"
+            },
+            "minItems": 1,
+            "maxItems": 100
+          }
+        },
+        "description": "The rows of ad spend to delete, a page of the list at most",
+        "additionalProperties": false
       },
       "SiteDeletedWorkspaceResource": {
         "type": "object",

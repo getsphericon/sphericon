@@ -67,6 +67,10 @@ const referenceTags = #[
     description: "The subjects of marketing a person can leave as a whole, such as \"Promotions\". Leaving one stops every Automation and Broadcast that belongs to it.",
   },
   #{
+    name: "Ad spend",
+    description: "What was spent on ads, by campaign and day. A row sent again for the same account, campaign and day replaces the one before.",
+  },
+  #{
     name: "Workspace Results",
     description: "The Workspace's Results list: up to 20 names, each over the Events it counts, in the order they matter. Reports credit each such Event to the message of the person's last click.",
   },

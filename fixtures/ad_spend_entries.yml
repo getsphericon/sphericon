@@ -1,0 +1,36 @@
+# Workspace acme (id 1): what a Member entered by hand (ADR 0427). Its days are the manual rows of
+# ad_spend.yml, whose amounts add up to it.
+- id: 1 # fixture: AdSpendEntryLaunch
+  campaign_name: Spring launch
+  campaign_id: ''
+  first_day: '2026-03-01'
+  last_day: '2026-03-03'
+  currency: USD
+  spend: '100'
+  workspace_id: 1
+  created_at: '2026-03-04 00:00:00'
+  updated_at: '2026-03-04 00:00:00'
+
+# --- Globex (workspace 2) foreign row — DO NOT change ---
+- id: 900 # fixture: AdSpendEntryGlobex
+  campaign_name: Globex only campaign
+  campaign_id: ''
+  first_day: '2026-03-01'
+  last_day: '2026-03-01'
+  currency: USD
+  spend: '10'
+  workspace_id: 2
+  created_at: '2026-03-04 00:00:00'
+  updated_at: '2026-03-04 00:00:00'
+
+# InRazedAll: its ad_spend_entries rows (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  campaign_name: Spring launch
+  campaign_id: ''
+  first_day: '2026-03-01'
+  last_day: '2026-03-01'
+  currency: USD
+  spend: '10'
+  workspace_id: 985000
+  created_at: '{{daysAgo 45}}'
+  updated_at: '{{daysAgo 45}}'

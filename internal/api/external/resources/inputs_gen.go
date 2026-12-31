@@ -24,6 +24,7 @@ import (
 	splitsettings "github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/splitsettings"
 	webhookendpoints "github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	workspaceresults "github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
+	adspend "github.com/getsphericon/sphericon/internal/domain/sending/adspend"
 	connections "github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	integrations "github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	outboundmessages "github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -64,6 +65,36 @@ import (
 
 type InputsImpl struct{}
 
+func (c *InputsImpl) AdSpendListFilter(source external.AdSpendListParams) adspend.ListFilter {
+	var adspendListFilter adspend.ListFilter
+	// adspendListFilter.Search: ignore
+	// adspendListFilter.Origins: ignore
+	adspendListFilter.From = adSpendDayPtrIn(source.From)
+	adspendListFilter.To = adSpendDayPtrIn(source.To)
+	return adspendListFilter
+}
+func (c *InputsImpl) AdSpendRow(source external.AdSpendInput) adspend.Row {
+	var adspendRow adspend.Row
+	adspendRow.AccountID = adPlatformIDIn(source.AccountID)
+	adspendRow.CampaignID = adPlatformIDIn(source.CampaignID)
+	adspendRow.CampaignName = adCampaignNameIn(source.CampaignName)
+	adspendRow.Day = adSpendDayIn(source.Day)
+	adspendRow.Currency = string(source.Currency)
+	adspendRow.Spend = adSpendAmountIn(source.Spend)
+	adspendRow.Impressions = adSpendCountIn(source.Impressions)
+	adspendRow.Clicks = adSpendCountIn(source.Clicks)
+	return adspendRow
+}
+func (c *InputsImpl) AdSpendRows(source []external.AdSpendInput) []adspend.Row {
+	var adspendRowList []adspend.Row
+	if source != nil {
+		adspendRowList = make([]adspend.Row, len(source))
+		for i := 0; i < len(source); i++ {
+			adspendRowList[i] = c.AdSpendRow(source[i])
+		}
+	}
+	return adspendRowList
+}
 func (c *InputsImpl) AnalyticsInterval(source external.AnalyticsInterval) reportday.Interval {
 	var reportdayInterval reportday.Interval
 	switch source {
@@ -123,6 +154,16 @@ func (c *InputsImpl) AuditActionIn(source external.AuditAction) auditaction.Acti
 		auditactionAction = auditaction.AdAudienceTakeVersion
 	case external.AuditActionAdAudienceTurnOff:
 		auditactionAction = auditaction.AdAudienceTurnOff
+	case external.AuditActionAdSpendDelete:
+		auditactionAction = auditaction.AdSpendDelete
+	case external.AuditActionAdSpendEntryCreate:
+		auditactionAction = auditaction.AdSpendEntryCreate
+	case external.AuditActionAdSpendEntryDelete:
+		auditactionAction = auditaction.AdSpendEntryDelete
+	case external.AuditActionAdSpendEntryUpdate:
+		auditactionAction = auditaction.AdSpendEntryUpdate
+	case external.AuditActionAdSpendImport:
+		auditactionAction = auditaction.AdSpendImport
 	case external.AuditActionAuditLogExport:
 		auditactionAction = auditaction.AuditLogExport
 	case external.AuditActionAutomationArchive:

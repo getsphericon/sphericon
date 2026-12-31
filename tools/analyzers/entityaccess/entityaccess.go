@@ -97,6 +97,9 @@ const workspacesPath = "internal/domain/identity/workspaces"
 // connectionsPath is the module of the Connections and of their streams, topics and Sync runs.
 const connectionsPath = "internal/domain/sending/connections"
 
+// adSpendPath owns the rows of ad spend and the entries made by hand.
+const adSpendPath = "internal/domain/sending/adspend"
+
 // owners names, for each ent entity, the package that owns its table: the only one that writes it
 // (ADR 0102). A domain module owns the tables of its domain; the infrastructure owns the few that
 // belong to no domain (the Events of the bus, the Login throttle's attempts, the schema state the
@@ -104,6 +107,8 @@ const connectionsPath = "internal/domain/sending/connections"
 var owners = map[string]string{
 	"APIToken":                      "internal/domain/identity/apitokens",
 	"AdAudience":                    "internal/domain/sending/adaudiences",
+	"AdSpend":                       adSpendPath,
+	"AdSpendEntry":                  adSpendPath,
 	"AuditEntry":                    "ee/domain/insights/auditentries",
 	"AuthAttempt":                   "internal/infra/throttle",
 	"Automation":                    automationsPath,

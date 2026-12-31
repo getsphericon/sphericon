@@ -15,6 +15,8 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/adaudience"
+	"github.com/getsphericon/sphericon/ent/adspend"
+	"github.com/getsphericon/sphericon/ent/adspendentry"
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/attentionbaseline"
 	"github.com/getsphericon/sphericon/ent/attentionitem"
@@ -131,6 +133,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/whatsappuserkey"
 	"github.com/getsphericon/sphericon/ent/workspaceresult"
 	"github.com/getsphericon/sphericon/internal/vocabulary/adaudiencestate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/adspendorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditactor"
@@ -261,6 +264,14 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"ad_audiences", "segment_version_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"ad_audiences", "segment_version_id"}]["AdAudience"] = edgeRef{edge: "segment_version", entity: "SegmentVersion"}
+	if serves[column{"ad_spend", "ad_spend_entry_id"}] == nil {
+		serves[column{"ad_spend", "ad_spend_entry_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"ad_spend", "ad_spend_entry_id"}]["AdSpend"] = edgeRef{edge: "entry", entity: "AdSpendEntry"}
+	if serves[column{"ad_spend", "ad_spend_entry_id"}] == nil {
+		serves[column{"ad_spend", "ad_spend_entry_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"ad_spend", "ad_spend_entry_id"}]["AdSpendEntry"] = edgeRef{edge: "rows", entity: "AdSpend"}
 	if serves[column{"automation_versions", "automation_id"}] == nil {
 		serves[column{"automation_versions", "automation_id"}] = map[string]edgeRef{}
 	}
@@ -3972,6 +3983,2252 @@ const (
 	RoleOf_AdAudienceScopedUpdate_Exec   = RoleStep
 )
 
+// AdSpendScoped reaches AdSpend entities of one Workspace.
+type AdSpendScoped struct{ s *Scoped }
+
+// AdSpend returns the AdSpend entities of the Workspace.
+func (s *Scoped) AdSpend() *AdSpendScoped { return &AdSpendScoped{s: s} }
+
+const (
+	TypeOf_AdSpendScoped             = TypeWrapper
+	EntityOf_AdSpendScoped           = "AdSpend"
+	RoleOf_Scoped_AdSpend            = RoleNone
+	RoleOf_AdSpendScoped_Query       = RoleRead
+	RoleOf_AdSpendScoped_Get         = RoleRead
+	RoleOf_AdSpendScoped_DeleteOneID = RoleStart
+	RoleOf_AdSpendScoped_UpdateOneID = RoleStart
+	RoleOf_AdSpendScoped_Delete      = RoleStart
+	RoleOf_AdSpendScoped_Create      = RoleStart
+	RoleOf_AdSpendScoped_CreateBulk  = RoleStart
+	RoleOf_AdSpendScoped_Update      = RoleStart
+)
+
+// inAdSpend confines predicates of AdSpend rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inAdSpend(ps ...predicate.AdSpend) []predicate.AdSpend {
+	return append([]predicate.AdSpend{adspend.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a AdSpend query already confined to the Workspace.
+func (t *AdSpendScoped) Query() *AdSpendQuery {
+	return t.s.c.AdSpend.Query().Where(t.s.inAdSpend()...)
+}
+
+// Get returns the AdSpend with the id; a row of another Workspace is not found.
+func (t *AdSpendScoped) Get(ctx context.Context, id int64) (*AdSpend, error) {
+	return t.Query().Where(adspend.ID(id)).Only(ctx)
+}
+
+// writeAdSpend runs a write of AdSpend rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeAdSpend(ctx context.Context, verb string, where []predicate.AdSpend, unchanged unchangedRows, run func(s *Scoped) (wrote[AdSpend], error)) error {
+	return refusedReference(s.unrefusedWriteAdSpend(ctx, verb, where, unchanged, run), "AdSpend")
+}
+
+// refusedParentsAdSpend is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
+// AdSpend rows set an edge whose key is a column of the target's table (the write sets that column on
+// the target's rows) and ent refused it as a constraint error: ent counts the rows it updated against
+// the targets it was given, and a target that is missing, or in another Workspace, or already taken,
+// updates none. The database's key, which refuses the same reference of an edge the row owns, is not
+// asked here; the targets are read again only after the write has failed, in the Workspace.
+func (s *Scoped) refusedParentsAdSpend(ctx context.Context, err error, ms ...*AdSpendMutation) error {
+	if err == nil || !IsConstraintError(err) {
+		return err
+	}
+	return err
+}
+
+// unrefusedWriteAdSpend is writeAdSpend before the database's refusal of a reference is read.
+func (s *Scoped) unrefusedWriteAdSpend(ctx context.Context, verb string, where []predicate.AdSpend, unchanged unchangedRows, run func(s *Scoped) (wrote[AdSpend], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// AdSpendScopedDeleteOne deletes one AdSpend: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type AdSpendScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.AdSpend
+}
+
+// DeleteOneID deletes the AdSpend with the id; a row of another Workspace is not found.
+func (t *AdSpendScoped) DeleteOneID(id int64) *AdSpendScopedDeleteOne {
+	return &AdSpendScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *AdSpendScopedDeleteOne) Where(ps ...predicate.AdSpend) *AdSpendScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_AdSpendScopedDeleteOne       = TypeScopedDelete
+	EntityOf_AdSpendScopedDeleteOne     = "AdSpend"
+	RoleOf_AdSpendScopedDeleteOne_Where = RoleStep
+	RoleOf_AdSpendScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *AdSpendScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inAdSpend(x.where...)
+	return x.s.writeAdSpend(ctx, "delete", append([]predicate.AdSpend{adspend.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[AdSpend], error) {
+		return wrote[AdSpend]{gone: true}, s.c.AdSpend.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// AdSpendScopedDelete deletes the AdSpend rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type AdSpendScopedDelete struct {
+	s     *Scoped
+	where []predicate.AdSpend
+}
+
+// Delete deletes the AdSpend entities of the Workspace that match the predicates.
+func (t *AdSpendScoped) Delete() *AdSpendScopedDelete {
+	return &AdSpendScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *AdSpendScopedDelete) Where(ps ...predicate.AdSpend) *AdSpendScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_AdSpendScopedDelete       = TypeScopedDelete
+	EntityOf_AdSpendScopedDelete     = "AdSpend"
+	RoleOf_AdSpendScopedDelete_Where = RoleStep
+	RoleOf_AdSpendScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *AdSpendScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inAdSpend(x.where...)
+	var n int
+	err := x.s.writeAdSpend(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[AdSpend], error) {
+		var err error
+		n, err = s.c.AdSpend.Delete().Where(where...).Exec(ctx)
+		return wrote[AdSpend]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// AdSpendScopedCreate creates a AdSpend of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type AdSpendScopedCreate struct {
+	s   *Scoped
+	set []func(*AdSpendCreate)
+}
+
+// Create starts a AdSpend in the Workspace.
+func (t *AdSpendScoped) Create() *AdSpendScopedCreate {
+	return &AdSpendScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace.
+func (x *AdSpendScopedCreate) raw(s *Scoped) *AdSpendCreate {
+	b := s.c.AdSpend.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s.
+func (x *AdSpendScopedCreate) build(s *Scoped) *AdSpendCreate {
+	return x.raw(s)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *AdSpendScopedCreate) SetCreatedAt(v time.Time) *AdSpendScopedCreate {
+	x.set = append(x.set, func(b *AdSpendCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *AdSpendScopedCreate) SetNillableCreatedAt(v *time.Time) *AdSpendScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *AdSpendScopedCreate) SetUpdatedAt(v time.Time) *AdSpendScopedCreate {
+	x.set = append(x.set, func(b *AdSpendCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *AdSpendScopedCreate) SetNillableUpdatedAt(v *time.Time) *AdSpendScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetWrittenXid sets the "written_xid" field.
+func (x *AdSpendScopedCreate) SetWrittenXid(v uint64) *AdSpendScopedCreate {
+	x.set = append(x.set, func(b *AdSpendCreate) { b.SetWrittenXid(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedCreate_SetWrittenXid = RoleStep
+
+// SetOrigin sets the "origin" field.
+func (x *AdSpendScopedCreate) SetOrigin(v adspendorigin.Origin) *AdSpendScopedCreate {
+	x.set = append(x.set, func(b *AdSpendCreate) { b.SetOrigin(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedCreate_SetOrigin = RoleStep
+
+// SetAccountID sets the "account_id" field.
+func (x *AdSpendScopedCreate) SetAccountID(v string) *AdSpendScopedCreate {
+	x.set = append(x.set, func(b *AdSpendCreate) { b.SetAccountID(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedCreate_SetAccountID = RoleStep
+
+// SetNillableAccountID sets the "account_id" field if the given value is not nil.
+func (x *AdSpendScopedCreate) SetNillableAccountID(v *string) *AdSpendScopedCreate {
+	if v != nil {
+		x.SetAccountID(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendScopedCreate_SetNillableAccountID = RoleStep
+
+// SetCampaignID sets the "campaign_id" field.
+func (x *AdSpendScopedCreate) SetCampaignID(v string) *AdSpendScopedCreate {
+	x.set = append(x.set, func(b *AdSpendCreate) { b.SetCampaignID(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedCreate_SetCampaignID = RoleStep
+
+// SetNillableCampaignID sets the "campaign_id" field if the given value is not nil.
+func (x *AdSpendScopedCreate) SetNillableCampaignID(v *string) *AdSpendScopedCreate {
+	if v != nil {
+		x.SetCampaignID(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendScopedCreate_SetNillableCampaignID = RoleStep
+
+// SetCampaignName sets the "campaign_name" field.
+func (x *AdSpendScopedCreate) SetCampaignName(v string) *AdSpendScopedCreate {
+	x.set = append(x.set, func(b *AdSpendCreate) { b.SetCampaignName(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedCreate_SetCampaignName = RoleStep
+
+// SetNillableCampaignName sets the "campaign_name" field if the given value is not nil.
+func (x *AdSpendScopedCreate) SetNillableCampaignName(v *string) *AdSpendScopedCreate {
+	if v != nil {
+		x.SetCampaignName(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendScopedCreate_SetNillableCampaignName = RoleStep
+
+// SetDay sets the "day" field.
+func (x *AdSpendScopedCreate) SetDay(v time.Time) *AdSpendScopedCreate {
+	x.set = append(x.set, func(b *AdSpendCreate) { b.SetDay(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedCreate_SetDay = RoleStep
+
+// SetCurrency sets the "currency" field.
+func (x *AdSpendScopedCreate) SetCurrency(v string) *AdSpendScopedCreate {
+	x.set = append(x.set, func(b *AdSpendCreate) { b.SetCurrency(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedCreate_SetCurrency = RoleStep
+
+// SetSpend sets the "spend" field.
+func (x *AdSpendScopedCreate) SetSpend(v decimal.Decimal) *AdSpendScopedCreate {
+	x.set = append(x.set, func(b *AdSpendCreate) { b.SetSpend(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedCreate_SetSpend = RoleStep
+
+// SetImpressions sets the "impressions" field.
+func (x *AdSpendScopedCreate) SetImpressions(v int64) *AdSpendScopedCreate {
+	x.set = append(x.set, func(b *AdSpendCreate) { b.SetImpressions(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedCreate_SetImpressions = RoleStep
+
+// SetNillableImpressions sets the "impressions" field if the given value is not nil.
+func (x *AdSpendScopedCreate) SetNillableImpressions(v *int64) *AdSpendScopedCreate {
+	if v != nil {
+		x.SetImpressions(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendScopedCreate_SetNillableImpressions = RoleStep
+
+// SetClicks sets the "clicks" field.
+func (x *AdSpendScopedCreate) SetClicks(v int64) *AdSpendScopedCreate {
+	x.set = append(x.set, func(b *AdSpendCreate) { b.SetClicks(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedCreate_SetClicks = RoleStep
+
+// SetNillableClicks sets the "clicks" field if the given value is not nil.
+func (x *AdSpendScopedCreate) SetNillableClicks(v *int64) *AdSpendScopedCreate {
+	if v != nil {
+		x.SetClicks(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendScopedCreate_SetNillableClicks = RoleStep
+
+// SetAdSpendEntryID sets the "ad_spend_entry_id" field.
+func (x *AdSpendScopedCreate) SetAdSpendEntryID(v int64) *AdSpendScopedCreate {
+	x.set = append(x.set, func(b *AdSpendCreate) { b.SetAdSpendEntryID(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedCreate_SetAdSpendEntryID = RoleStep
+
+// SetNillableAdSpendEntryID sets the "ad_spend_entry_id" field if the given value is not nil.
+func (x *AdSpendScopedCreate) SetNillableAdSpendEntryID(v *int64) *AdSpendScopedCreate {
+	if v != nil {
+		x.SetAdSpendEntryID(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendScopedCreate_SetNillableAdSpendEntryID = RoleStep
+
+// SetEntryID sets the "entry" edge to the AdSpendEntry entity by ID.
+func (x *AdSpendScopedCreate) SetEntryID(id int64) *AdSpendScopedCreate {
+	x.set = append(x.set, func(b *AdSpendCreate) { b.SetEntryID(id) })
+	return x
+}
+
+const RoleOf_AdSpendScopedCreate_SetEntryID = RoleStep
+
+// SetNillableEntryID sets the "entry" edge to the AdSpendEntry entity by ID if the given value is not nil.
+func (x *AdSpendScopedCreate) SetNillableEntryID(id *int64) *AdSpendScopedCreate {
+	if id != nil {
+		x.SetEntryID(*id)
+	}
+	return x
+}
+
+const RoleOf_AdSpendScopedCreate_SetNillableEntryID = RoleStep
+
+// SetEntry sets the "entry" edge to the AdSpendEntry entity.
+func (x *AdSpendScopedCreate) SetEntry(v *AdSpendEntry) *AdSpendScopedCreate {
+	x.set = append(x.set, func(b *AdSpendCreate) { b.SetEntry(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedCreate_SetEntry = RoleStep
+
+const (
+	TypeOf_AdSpendScopedCreate                        = TypeScopedCreate
+	EntityOf_AdSpendScopedCreate                      = "AdSpend"
+	RoleOf_AdSpendScopedCreate_Save                   = RoleStep
+	RoleOf_AdSpendScopedCreate_Exec                   = RoleStep
+	RoleOf_AdSpendScopedCreate_OnConflictColumns      = RoleStart
+	RoleOf_AdSpendScopedCreate_OnConflictColumnsWhere = RoleStart
+)
+
+// Save creates the AdSpend.
+func (x *AdSpendScopedCreate) Save(ctx context.Context) (*AdSpend, error) {
+	var created *AdSpend
+	err := x.s.writeAdSpend(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AdSpend], error) {
+		b := x.build(s)
+		var err error
+		if created, err = b.Save(ctx); err != nil {
+			err = s.refusedParentsAdSpend(ctx, err, b.Mutation())
+			return wrote[AdSpend]{}, err
+		}
+		return wrote[AdSpend]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *AdSpendScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// AdSpendScopedCreateBulk creates several AdSpend entities of one Workspace at once.
+type AdSpendScopedCreateBulk struct {
+	s  *Scoped
+	xs []*AdSpendScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *AdSpendScoped) CreateBulk(xs ...*AdSpendScopedCreate) *AdSpendScopedCreateBulk {
+	return &AdSpendScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *AdSpendScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("AdSpend: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace.
+func (b *AdSpendScopedCreateBulk) build(s *Scoped) *AdSpendCreateBulk {
+	builders := make([]*AdSpendCreate, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+	}
+	return s.c.AdSpend.CreateBulk(builders...)
+}
+
+// Save creates the AdSpend entities.
+func (b *AdSpendScopedCreateBulk) Save(ctx context.Context) ([]*AdSpend, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*AdSpend
+	err := b.s.writeAdSpend(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AdSpend], error) {
+		raw := b.build(s)
+		var err error
+		if created, err = raw.Save(ctx); err != nil {
+			err = s.refusedParentsAdSpend(ctx, err, bulkMutations(raw.builders)...)
+			return wrote[AdSpend]{}, err
+		}
+		return wrote[AdSpend]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *AdSpendScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_AdSpendScopedCreateBulk                        = TypeScopedCreate
+	EntityOf_AdSpendScopedCreateBulk                      = "AdSpend"
+	RoleOf_AdSpendScopedCreateBulk_Save                   = RoleStep
+	RoleOf_AdSpendScopedCreateBulk_Exec                   = RoleStep
+	RoleOf_AdSpendScopedCreateBulk_OnConflictColumns      = RoleStart
+	RoleOf_AdSpendScopedCreateBulk_OnConflictColumnsWhere = RoleStart
+)
+
+// ---------------------------------------------------------------- upsert
+
+// AdSpendScopedUpsert is the "ON CONFLICT ... DO UPDATE" setter. It cannot move a row to
+// another Workspace or point a reference at another Workspace's row: the composite keys refuse it.
+type AdSpendScopedUpsert struct{ u *sql.UpdateSet }
+
+const (
+	TypeOf_AdSpendScopedUpsert   = TypeScopedUpsert
+	EntityOf_AdSpendScopedUpsert = "AdSpend"
+)
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *AdSpendScopedUpsert) SetUpdatedAt(v time.Time) *AdSpendScopedUpsert {
+	u.u.Set(adspend.FieldUpdatedAt, v)
+	return u
+}
+
+const RoleOf_AdSpendScopedUpsert_SetUpdatedAt = RoleStep
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *AdSpendScopedUpsert) UpdateUpdatedAt() *AdSpendScopedUpsert {
+	u.u.SetExcluded(adspend.FieldUpdatedAt)
+	return u
+}
+
+const RoleOf_AdSpendScopedUpsert_UpdateUpdatedAt = RoleStep
+
+// SetWrittenXid sets the "written_xid" field.
+func (u *AdSpendScopedUpsert) SetWrittenXid(v uint64) *AdSpendScopedUpsert {
+	u.u.Set(adspend.FieldWrittenXid, v)
+	return u
+}
+
+const RoleOf_AdSpendScopedUpsert_SetWrittenXid = RoleStep
+
+// AddWrittenXid adds v to the "written_xid" field.
+func (u *AdSpendScopedUpsert) AddWrittenXid(v uint64) *AdSpendScopedUpsert {
+	u.u.Add(adspend.FieldWrittenXid, v)
+	return u
+}
+
+const RoleOf_AdSpendScopedUpsert_AddWrittenXid = RoleStep
+
+// UpdateWrittenXid sets the "written_xid" field to the value that was provided on create.
+func (u *AdSpendScopedUpsert) UpdateWrittenXid() *AdSpendScopedUpsert {
+	u.u.SetExcluded(adspend.FieldWrittenXid)
+	return u
+}
+
+const RoleOf_AdSpendScopedUpsert_UpdateWrittenXid = RoleStep
+
+// SetCampaignID sets the "campaign_id" field.
+func (u *AdSpendScopedUpsert) SetCampaignID(v string) *AdSpendScopedUpsert {
+	u.u.Set(adspend.FieldCampaignID, v)
+	return u
+}
+
+const RoleOf_AdSpendScopedUpsert_SetCampaignID = RoleStep
+
+// UpdateCampaignID sets the "campaign_id" field to the value that was provided on create.
+func (u *AdSpendScopedUpsert) UpdateCampaignID() *AdSpendScopedUpsert {
+	u.u.SetExcluded(adspend.FieldCampaignID)
+	return u
+}
+
+const RoleOf_AdSpendScopedUpsert_UpdateCampaignID = RoleStep
+
+// SetCampaignName sets the "campaign_name" field.
+func (u *AdSpendScopedUpsert) SetCampaignName(v string) *AdSpendScopedUpsert {
+	u.u.Set(adspend.FieldCampaignName, v)
+	return u
+}
+
+const RoleOf_AdSpendScopedUpsert_SetCampaignName = RoleStep
+
+// UpdateCampaignName sets the "campaign_name" field to the value that was provided on create.
+func (u *AdSpendScopedUpsert) UpdateCampaignName() *AdSpendScopedUpsert {
+	u.u.SetExcluded(adspend.FieldCampaignName)
+	return u
+}
+
+const RoleOf_AdSpendScopedUpsert_UpdateCampaignName = RoleStep
+
+// SetDay sets the "day" field.
+func (u *AdSpendScopedUpsert) SetDay(v time.Time) *AdSpendScopedUpsert {
+	u.u.Set(adspend.FieldDay, v)
+	return u
+}
+
+const RoleOf_AdSpendScopedUpsert_SetDay = RoleStep
+
+// UpdateDay sets the "day" field to the value that was provided on create.
+func (u *AdSpendScopedUpsert) UpdateDay() *AdSpendScopedUpsert {
+	u.u.SetExcluded(adspend.FieldDay)
+	return u
+}
+
+const RoleOf_AdSpendScopedUpsert_UpdateDay = RoleStep
+
+// SetCurrency sets the "currency" field.
+func (u *AdSpendScopedUpsert) SetCurrency(v string) *AdSpendScopedUpsert {
+	u.u.Set(adspend.FieldCurrency, v)
+	return u
+}
+
+const RoleOf_AdSpendScopedUpsert_SetCurrency = RoleStep
+
+// UpdateCurrency sets the "currency" field to the value that was provided on create.
+func (u *AdSpendScopedUpsert) UpdateCurrency() *AdSpendScopedUpsert {
+	u.u.SetExcluded(adspend.FieldCurrency)
+	return u
+}
+
+const RoleOf_AdSpendScopedUpsert_UpdateCurrency = RoleStep
+
+// SetSpend sets the "spend" field.
+func (u *AdSpendScopedUpsert) SetSpend(v decimal.Decimal) *AdSpendScopedUpsert {
+	u.u.Set(adspend.FieldSpend, v)
+	return u
+}
+
+const RoleOf_AdSpendScopedUpsert_SetSpend = RoleStep
+
+// UpdateSpend sets the "spend" field to the value that was provided on create.
+func (u *AdSpendScopedUpsert) UpdateSpend() *AdSpendScopedUpsert {
+	u.u.SetExcluded(adspend.FieldSpend)
+	return u
+}
+
+const RoleOf_AdSpendScopedUpsert_UpdateSpend = RoleStep
+
+// SetImpressions sets the "impressions" field.
+func (u *AdSpendScopedUpsert) SetImpressions(v int64) *AdSpendScopedUpsert {
+	u.u.Set(adspend.FieldImpressions, v)
+	return u
+}
+
+const RoleOf_AdSpendScopedUpsert_SetImpressions = RoleStep
+
+// AddImpressions adds v to the "impressions" field.
+func (u *AdSpendScopedUpsert) AddImpressions(v int64) *AdSpendScopedUpsert {
+	u.u.Add(adspend.FieldImpressions, v)
+	return u
+}
+
+const RoleOf_AdSpendScopedUpsert_AddImpressions = RoleStep
+
+// UpdateImpressions sets the "impressions" field to the value that was provided on create.
+func (u *AdSpendScopedUpsert) UpdateImpressions() *AdSpendScopedUpsert {
+	u.u.SetExcluded(adspend.FieldImpressions)
+	return u
+}
+
+const RoleOf_AdSpendScopedUpsert_UpdateImpressions = RoleStep
+
+// ClearImpressions clears the value of the "impressions" field.
+func (u *AdSpendScopedUpsert) ClearImpressions() *AdSpendScopedUpsert {
+	u.u.SetNull(adspend.FieldImpressions)
+	return u
+}
+
+const RoleOf_AdSpendScopedUpsert_ClearImpressions = RoleStep
+
+// SetClicks sets the "clicks" field.
+func (u *AdSpendScopedUpsert) SetClicks(v int64) *AdSpendScopedUpsert {
+	u.u.Set(adspend.FieldClicks, v)
+	return u
+}
+
+const RoleOf_AdSpendScopedUpsert_SetClicks = RoleStep
+
+// AddClicks adds v to the "clicks" field.
+func (u *AdSpendScopedUpsert) AddClicks(v int64) *AdSpendScopedUpsert {
+	u.u.Add(adspend.FieldClicks, v)
+	return u
+}
+
+const RoleOf_AdSpendScopedUpsert_AddClicks = RoleStep
+
+// UpdateClicks sets the "clicks" field to the value that was provided on create.
+func (u *AdSpendScopedUpsert) UpdateClicks() *AdSpendScopedUpsert {
+	u.u.SetExcluded(adspend.FieldClicks)
+	return u
+}
+
+const RoleOf_AdSpendScopedUpsert_UpdateClicks = RoleStep
+
+// ClearClicks clears the value of the "clicks" field.
+func (u *AdSpendScopedUpsert) ClearClicks() *AdSpendScopedUpsert {
+	u.u.SetNull(adspend.FieldClicks)
+	return u
+}
+
+const RoleOf_AdSpendScopedUpsert_ClearClicks = RoleStep
+
+// AdSpendScopedUpsertOne is the "upsert" of one AdSpend: the create it was started on, which a setter
+// called later still changes, and what to do on a conflict.
+type AdSpendScopedUpsertOne struct {
+	x        *AdSpendScopedCreate
+	conflict []sql.ConflictOption
+	set      []func(*AdSpendUpsertOne)
+}
+
+const (
+	TypeOf_AdSpendScopedUpsertOne                 = TypeScopedUpsert
+	EntityOf_AdSpendScopedUpsertOne               = "AdSpend"
+	RoleOf_AdSpendScopedUpsertOne_UpdateNewValues = RoleStep
+	RoleOf_AdSpendScopedUpsertOne_Ignore          = RoleStep
+	RoleOf_AdSpendScopedUpsertOne_DoNothing       = RoleStep
+	RoleOf_AdSpendScopedUpsertOne_Update          = RoleStep
+	RoleOf_AdSpendScopedUpsertOne_Exec            = RoleStep
+	RoleOf_AdSpendScopedUpsertOne_ID              = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (x *AdSpendScopedCreate) OnConflictColumns(columns ...string) *AdSpendScopedUpsertOne {
+	return x.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (x *AdSpendScopedCreate) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *AdSpendScopedUpsertOne {
+	return &AdSpendScopedUpsertOne{x: x, conflict: x.s.conflict(columns, target)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *AdSpendScopedUpsertOne) UpdateNewValues() *AdSpendScopedUpsertOne {
+	u.set = append(u.set, func(r *AdSpendUpsertOne) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *AdSpendScopedUpsertOne) Ignore() *AdSpendScopedUpsertOne {
+	u.set = append(u.set, func(r *AdSpendUpsertOne) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *AdSpendScopedUpsertOne) DoNothing() *AdSpendScopedUpsertOne {
+	u.set = append(u.set, func(r *AdSpendUpsertOne) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *AdSpendScopedUpsertOne) Update(set func(*AdSpendScopedUpsert)) *AdSpendScopedUpsertOne {
+	u.set = append(u.set, func(r *AdSpendUpsertOne) {
+		r.Update(func(s *AdSpendUpsert) { set(&AdSpendScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// build makes the ent upsert on the client of s.
+func (u *AdSpendScopedUpsertOne) build(s *Scoped) (*AdSpendUpsertOne, *AdSpendMutation) {
+	b := u.x.build(s)
+	r := b.OnConflict(u.conflict...)
+	for _, set := range u.set {
+		set(r)
+	}
+	return r, b.Mutation()
+}
+
+// Exec executes the upsert.
+func (u *AdSpendScopedUpsertOne) Exec(ctx context.Context) error {
+	_, err := u.ID(ctx)
+	return err
+}
+
+// ID is like Exec, returning the inserted or updated id.
+func (u *AdSpendScopedUpsertOne) ID(ctx context.Context) (int64, error) {
+	var id int64
+	err := u.x.s.writeAdSpend(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AdSpend], error) {
+		r, m := u.build(s)
+		var err error
+		if id, err = r.ID(ctx); err != nil {
+			err = s.refusedParentsAdSpend(ctx, err, m)
+			return wrote[AdSpend]{}, err
+		}
+		return wrote[AdSpend]{created: []int64{id}}, nil
+	})
+	return written(id, err)
+}
+
+// AdSpendScopedUpsertBulk is the "upsert" of several AdSpend entities.
+type AdSpendScopedUpsertBulk struct {
+	b        *AdSpendScopedCreateBulk
+	conflict []sql.ConflictOption
+	set      []func(*AdSpendUpsertBulk)
+}
+
+const (
+	TypeOf_AdSpendScopedUpsertBulk                 = TypeScopedUpsert
+	EntityOf_AdSpendScopedUpsertBulk               = "AdSpend"
+	RoleOf_AdSpendScopedUpsertBulk_UpdateNewValues = RoleStep
+	RoleOf_AdSpendScopedUpsertBulk_Ignore          = RoleStep
+	RoleOf_AdSpendScopedUpsertBulk_DoNothing       = RoleStep
+	RoleOf_AdSpendScopedUpsertBulk_Update          = RoleStep
+	RoleOf_AdSpendScopedUpsertBulk_Exec            = RoleStep
+)
+
+// OnConflictColumns configures the columns as conflict target. A conflicting row of
+// another Workspace is never updated.
+func (b *AdSpendScopedCreateBulk) OnConflictColumns(columns ...string) *AdSpendScopedUpsertBulk {
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *AdSpendScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *AdSpendScopedUpsertBulk {
+	return &AdSpendScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
+}
+
+// UpdateNewValues updates the mutable fields using the new values set on create.
+func (u *AdSpendScopedUpsertBulk) UpdateNewValues() *AdSpendScopedUpsertBulk {
+	u.set = append(u.set, func(r *AdSpendUpsertBulk) { r.UpdateNewValues() })
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+func (u *AdSpendScopedUpsertBulk) Ignore() *AdSpendScopedUpsertBulk {
+	u.set = append(u.set, func(r *AdSpendUpsertBulk) { r.Ignore() })
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+func (u *AdSpendScopedUpsertBulk) DoNothing() *AdSpendScopedUpsertBulk {
+	u.set = append(u.set, func(r *AdSpendUpsertBulk) { r.DoNothing() })
+	return u
+}
+
+// Update overrides fields' `UPDATE` values.
+func (u *AdSpendScopedUpsertBulk) Update(set func(*AdSpendScopedUpsert)) *AdSpendScopedUpsertBulk {
+	u.set = append(u.set, func(r *AdSpendUpsertBulk) {
+		r.Update(func(s *AdSpendUpsert) { set(&AdSpendScopedUpsert{u: s.UpdateSet}) })
+	})
+	return u
+}
+
+// Exec executes the upsert.
+func (u *AdSpendScopedUpsertBulk) Exec(ctx context.Context) error {
+	if err := u.b.refuseForeign(); err != nil {
+		return err
+	}
+	return u.b.s.writeAdSpend(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AdSpend], error) {
+		raw := u.b.build(s)
+		r := raw.OnConflict(u.conflict...)
+		for _, set := range u.set {
+			set(r)
+		}
+		return wrote[AdSpend]{}, s.refusedParentsAdSpend(ctx, r.Exec(ctx), bulkMutations(raw.builders)...)
+	})
+}
+
+// ---------------------------------------------------------------- update
+
+// AdSpendScopedUpdateOne updates one AdSpend. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type AdSpendScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.AdSpend
+	set   []func(*AdSpendUpdateOne)
+}
+
+// UpdateOneID updates the AdSpend with the id; a row of another Workspace is not found.
+func (t *AdSpendScoped) UpdateOneID(id int64) *AdSpendScopedUpdateOne {
+	return &AdSpendScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *AdSpendScopedUpdateOne) Where(ps ...predicate.AdSpend) *AdSpendScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *AdSpendScopedUpdateOne) SetUpdatedAt(v time.Time) *AdSpendScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// SetWrittenXid sets the "written_xid" field.
+func (x *AdSpendScopedUpdateOne) SetWrittenXid(v uint64) *AdSpendScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendUpdateOne) { b.SetWrittenXid(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdateOne_SetWrittenXid = RoleStep
+
+// SetNillableWrittenXid sets the "written_xid" field if the given value is not nil.
+func (x *AdSpendScopedUpdateOne) SetNillableWrittenXid(v *uint64) *AdSpendScopedUpdateOne {
+	if v != nil {
+		x.SetWrittenXid(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdateOne_SetNillableWrittenXid = RoleStep
+
+// AddWrittenXid adds value to the "written_xid" field.
+func (x *AdSpendScopedUpdateOne) AddWrittenXid(v int64) *AdSpendScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendUpdateOne) { b.AddWrittenXid(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdateOne_AddWrittenXid = RoleStep
+
+// SetCampaignID sets the "campaign_id" field.
+func (x *AdSpendScopedUpdateOne) SetCampaignID(v string) *AdSpendScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendUpdateOne) { b.SetCampaignID(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdateOne_SetCampaignID = RoleStep
+
+// SetNillableCampaignID sets the "campaign_id" field if the given value is not nil.
+func (x *AdSpendScopedUpdateOne) SetNillableCampaignID(v *string) *AdSpendScopedUpdateOne {
+	if v != nil {
+		x.SetCampaignID(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdateOne_SetNillableCampaignID = RoleStep
+
+// SetCampaignName sets the "campaign_name" field.
+func (x *AdSpendScopedUpdateOne) SetCampaignName(v string) *AdSpendScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendUpdateOne) { b.SetCampaignName(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdateOne_SetCampaignName = RoleStep
+
+// SetNillableCampaignName sets the "campaign_name" field if the given value is not nil.
+func (x *AdSpendScopedUpdateOne) SetNillableCampaignName(v *string) *AdSpendScopedUpdateOne {
+	if v != nil {
+		x.SetCampaignName(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdateOne_SetNillableCampaignName = RoleStep
+
+// SetDay sets the "day" field.
+func (x *AdSpendScopedUpdateOne) SetDay(v time.Time) *AdSpendScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendUpdateOne) { b.SetDay(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdateOne_SetDay = RoleStep
+
+// SetNillableDay sets the "day" field if the given value is not nil.
+func (x *AdSpendScopedUpdateOne) SetNillableDay(v *time.Time) *AdSpendScopedUpdateOne {
+	if v != nil {
+		x.SetDay(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdateOne_SetNillableDay = RoleStep
+
+// SetCurrency sets the "currency" field.
+func (x *AdSpendScopedUpdateOne) SetCurrency(v string) *AdSpendScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendUpdateOne) { b.SetCurrency(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdateOne_SetCurrency = RoleStep
+
+// SetNillableCurrency sets the "currency" field if the given value is not nil.
+func (x *AdSpendScopedUpdateOne) SetNillableCurrency(v *string) *AdSpendScopedUpdateOne {
+	if v != nil {
+		x.SetCurrency(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdateOne_SetNillableCurrency = RoleStep
+
+// SetSpend sets the "spend" field.
+func (x *AdSpendScopedUpdateOne) SetSpend(v decimal.Decimal) *AdSpendScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendUpdateOne) { b.SetSpend(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdateOne_SetSpend = RoleStep
+
+// SetNillableSpend sets the "spend" field if the given value is not nil.
+func (x *AdSpendScopedUpdateOne) SetNillableSpend(v *decimal.Decimal) *AdSpendScopedUpdateOne {
+	if v != nil {
+		x.SetSpend(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdateOne_SetNillableSpend = RoleStep
+
+// SetImpressions sets the "impressions" field.
+func (x *AdSpendScopedUpdateOne) SetImpressions(v int64) *AdSpendScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendUpdateOne) { b.SetImpressions(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdateOne_SetImpressions = RoleStep
+
+// SetNillableImpressions sets the "impressions" field if the given value is not nil.
+func (x *AdSpendScopedUpdateOne) SetNillableImpressions(v *int64) *AdSpendScopedUpdateOne {
+	if v != nil {
+		x.SetImpressions(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdateOne_SetNillableImpressions = RoleStep
+
+// AddImpressions adds value to the "impressions" field.
+func (x *AdSpendScopedUpdateOne) AddImpressions(v int64) *AdSpendScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendUpdateOne) { b.AddImpressions(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdateOne_AddImpressions = RoleStep
+
+// ClearImpressions clears the value of the "impressions" field.
+func (x *AdSpendScopedUpdateOne) ClearImpressions() *AdSpendScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendUpdateOne) { b.ClearImpressions() })
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdateOne_ClearImpressions = RoleStep
+
+// SetClicks sets the "clicks" field.
+func (x *AdSpendScopedUpdateOne) SetClicks(v int64) *AdSpendScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendUpdateOne) { b.SetClicks(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdateOne_SetClicks = RoleStep
+
+// SetNillableClicks sets the "clicks" field if the given value is not nil.
+func (x *AdSpendScopedUpdateOne) SetNillableClicks(v *int64) *AdSpendScopedUpdateOne {
+	if v != nil {
+		x.SetClicks(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdateOne_SetNillableClicks = RoleStep
+
+// AddClicks adds value to the "clicks" field.
+func (x *AdSpendScopedUpdateOne) AddClicks(v int64) *AdSpendScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendUpdateOne) { b.AddClicks(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdateOne_AddClicks = RoleStep
+
+// ClearClicks clears the value of the "clicks" field.
+func (x *AdSpendScopedUpdateOne) ClearClicks() *AdSpendScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendUpdateOne) { b.ClearClicks() })
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdateOne_ClearClicks = RoleStep
+
+// Save updates the AdSpend.
+func (x *AdSpendScopedUpdateOne) Save(ctx context.Context) (*AdSpend, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s.
+func (x *AdSpendScopedUpdateOne) build(s *Scoped) *AdSpendUpdateOne {
+	b := s.c.AdSpend.UpdateOneID(x.id).Where(s.inAdSpend(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *AdSpendScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*AdSpend, error) {
+	where := x.s.inAdSpend(x.where...)
+	var updated *AdSpend
+	err := x.s.writeAdSpend(ctx, verb, append([]predicate.AdSpend{adspend.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[AdSpend], error) {
+		b := x.build(s)
+		var err error
+		updated, err = b.Save(ctx)
+		err = s.refusedParentsAdSpend(ctx, err, b.Mutation())
+		return wrote[AdSpend]{rows: []*AdSpend{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *AdSpendScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_AdSpendScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_AdSpendScopedUpdateOne     = "AdSpend"
+	RoleOf_AdSpendScopedUpdateOne_Where = RoleStep
+	RoleOf_AdSpendScopedUpdateOne_Save  = RoleStep
+	RoleOf_AdSpendScopedUpdateOne_Exec  = RoleStep
+)
+
+// AdSpendScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type AdSpendScopedUpdate struct {
+	s     *Scoped
+	where []predicate.AdSpend
+	set   []func(*AdSpendUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the AdSpend entities of the Workspace that match the predicates.
+func (t *AdSpendScoped) Update() *AdSpendScopedUpdate {
+	return &AdSpendScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *AdSpendScopedUpdate) Where(ps ...predicate.AdSpend) *AdSpendScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *AdSpendScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *AdSpendScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(adspend.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *AdSpendUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *AdSpendScopedUpdate) SetUpdatedAt(v time.Time) *AdSpendScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetWrittenXid sets the "written_xid" field.
+func (x *AdSpendScopedUpdate) SetWrittenXid(v uint64) *AdSpendScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendUpdate) { b.SetWrittenXid(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdate_SetWrittenXid = RoleStep
+
+// SetNillableWrittenXid sets the "written_xid" field if the given value is not nil.
+func (x *AdSpendScopedUpdate) SetNillableWrittenXid(v *uint64) *AdSpendScopedUpdate {
+	if v != nil {
+		x.SetWrittenXid(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdate_SetNillableWrittenXid = RoleStep
+
+// AddWrittenXid adds value to the "written_xid" field.
+func (x *AdSpendScopedUpdate) AddWrittenXid(v int64) *AdSpendScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendUpdate) { b.AddWrittenXid(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdate_AddWrittenXid = RoleStep
+
+// SetCampaignID sets the "campaign_id" field.
+func (x *AdSpendScopedUpdate) SetCampaignID(v string) *AdSpendScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendUpdate) { b.SetCampaignID(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdate_SetCampaignID = RoleStep
+
+// SetNillableCampaignID sets the "campaign_id" field if the given value is not nil.
+func (x *AdSpendScopedUpdate) SetNillableCampaignID(v *string) *AdSpendScopedUpdate {
+	if v != nil {
+		x.SetCampaignID(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdate_SetNillableCampaignID = RoleStep
+
+// SetCampaignName sets the "campaign_name" field.
+func (x *AdSpendScopedUpdate) SetCampaignName(v string) *AdSpendScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendUpdate) { b.SetCampaignName(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdate_SetCampaignName = RoleStep
+
+// SetNillableCampaignName sets the "campaign_name" field if the given value is not nil.
+func (x *AdSpendScopedUpdate) SetNillableCampaignName(v *string) *AdSpendScopedUpdate {
+	if v != nil {
+		x.SetCampaignName(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdate_SetNillableCampaignName = RoleStep
+
+// SetDay sets the "day" field.
+func (x *AdSpendScopedUpdate) SetDay(v time.Time) *AdSpendScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendUpdate) { b.SetDay(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdate_SetDay = RoleStep
+
+// SetNillableDay sets the "day" field if the given value is not nil.
+func (x *AdSpendScopedUpdate) SetNillableDay(v *time.Time) *AdSpendScopedUpdate {
+	if v != nil {
+		x.SetDay(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdate_SetNillableDay = RoleStep
+
+// SetCurrency sets the "currency" field.
+func (x *AdSpendScopedUpdate) SetCurrency(v string) *AdSpendScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendUpdate) { b.SetCurrency(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdate_SetCurrency = RoleStep
+
+// SetNillableCurrency sets the "currency" field if the given value is not nil.
+func (x *AdSpendScopedUpdate) SetNillableCurrency(v *string) *AdSpendScopedUpdate {
+	if v != nil {
+		x.SetCurrency(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdate_SetNillableCurrency = RoleStep
+
+// SetSpend sets the "spend" field.
+func (x *AdSpendScopedUpdate) SetSpend(v decimal.Decimal) *AdSpendScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendUpdate) { b.SetSpend(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdate_SetSpend = RoleStep
+
+// SetNillableSpend sets the "spend" field if the given value is not nil.
+func (x *AdSpendScopedUpdate) SetNillableSpend(v *decimal.Decimal) *AdSpendScopedUpdate {
+	if v != nil {
+		x.SetSpend(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdate_SetNillableSpend = RoleStep
+
+// SetImpressions sets the "impressions" field.
+func (x *AdSpendScopedUpdate) SetImpressions(v int64) *AdSpendScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendUpdate) { b.SetImpressions(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdate_SetImpressions = RoleStep
+
+// SetNillableImpressions sets the "impressions" field if the given value is not nil.
+func (x *AdSpendScopedUpdate) SetNillableImpressions(v *int64) *AdSpendScopedUpdate {
+	if v != nil {
+		x.SetImpressions(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdate_SetNillableImpressions = RoleStep
+
+// AddImpressions adds value to the "impressions" field.
+func (x *AdSpendScopedUpdate) AddImpressions(v int64) *AdSpendScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendUpdate) { b.AddImpressions(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdate_AddImpressions = RoleStep
+
+// ClearImpressions clears the value of the "impressions" field.
+func (x *AdSpendScopedUpdate) ClearImpressions() *AdSpendScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendUpdate) { b.ClearImpressions() })
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdate_ClearImpressions = RoleStep
+
+// SetClicks sets the "clicks" field.
+func (x *AdSpendScopedUpdate) SetClicks(v int64) *AdSpendScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendUpdate) { b.SetClicks(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdate_SetClicks = RoleStep
+
+// SetNillableClicks sets the "clicks" field if the given value is not nil.
+func (x *AdSpendScopedUpdate) SetNillableClicks(v *int64) *AdSpendScopedUpdate {
+	if v != nil {
+		x.SetClicks(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdate_SetNillableClicks = RoleStep
+
+// AddClicks adds value to the "clicks" field.
+func (x *AdSpendScopedUpdate) AddClicks(v int64) *AdSpendScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendUpdate) { b.AddClicks(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdate_AddClicks = RoleStep
+
+// ClearClicks clears the value of the "clicks" field.
+func (x *AdSpendScopedUpdate) ClearClicks() *AdSpendScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendUpdate) { b.ClearClicks() })
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdate_ClearClicks = RoleStep
+
+// build makes the ent update on the client of s.
+func (x *AdSpendScopedUpdate) build(s *Scoped) *AdSpendUpdate {
+	b := s.c.AdSpend.Update().Where(s.inAdSpend(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// Save updates the rows and
+// returns how many changed.
+func (x *AdSpendScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inAdSpend(x.where...)
+	var n int
+	err := x.s.writeAdSpend(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[AdSpend], error) {
+		b := x.build(s)
+		var err error
+		n, err = b.Save(ctx)
+		err = s.refusedParentsAdSpend(ctx, err, b.Mutation())
+		return wrote[AdSpend]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *AdSpendScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_AdSpendScopedUpdate        = TypeScopedUpdate
+	EntityOf_AdSpendScopedUpdate      = "AdSpend"
+	RoleOf_AdSpendScopedUpdate_Where  = RoleStep
+	RoleOf_AdSpendScopedUpdate_Modify = RoleStep
+	RoleOf_AdSpendScopedUpdate_Save   = RoleStep
+	RoleOf_AdSpendScopedUpdate_Exec   = RoleStep
+)
+
+// AdSpendEntryScoped reaches AdSpendEntry entities of one Workspace.
+type AdSpendEntryScoped struct{ s *Scoped }
+
+// AdSpendEntry returns the AdSpendEntry entities of the Workspace.
+func (s *Scoped) AdSpendEntry() *AdSpendEntryScoped { return &AdSpendEntryScoped{s: s} }
+
+const (
+	TypeOf_AdSpendEntryScoped             = TypeWrapper
+	EntityOf_AdSpendEntryScoped           = "AdSpendEntry"
+	RoleOf_Scoped_AdSpendEntry            = RoleNone
+	RoleOf_AdSpendEntryScoped_Query       = RoleRead
+	RoleOf_AdSpendEntryScoped_Get         = RoleRead
+	RoleOf_AdSpendEntryScoped_DeleteOneID = RoleStart
+	RoleOf_AdSpendEntryScoped_UpdateOneID = RoleStart
+	RoleOf_AdSpendEntryScoped_Delete      = RoleStart
+	RoleOf_AdSpendEntryScoped_Create      = RoleStart
+	RoleOf_AdSpendEntryScoped_CreateBulk  = RoleStart
+	RoleOf_AdSpendEntryScoped_Update      = RoleStart
+)
+
+// inAdSpendEntry confines predicates of AdSpendEntry rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inAdSpendEntry(ps ...predicate.AdSpendEntry) []predicate.AdSpendEntry {
+	return append([]predicate.AdSpendEntry{adspendentry.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a AdSpendEntry query already confined to the Workspace.
+func (t *AdSpendEntryScoped) Query() *AdSpendEntryQuery {
+	return t.s.c.AdSpendEntry.Query().Where(t.s.inAdSpendEntry()...)
+}
+
+// Get returns the AdSpendEntry with the id; a row of another Workspace is not found.
+func (t *AdSpendEntryScoped) Get(ctx context.Context, id int64) (*AdSpendEntry, error) {
+	return t.Query().Where(adspendentry.ID(id)).Only(ctx)
+}
+
+// writeAdSpendEntry runs a write of AdSpendEntry rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. Through an audited scope (Scoped.As)
+// that scope is bound to the transaction that carries the write's Audit entries (ADR 0022), which it
+// joins or opens: the rows where matches are read before the write, then the same rows and the ones
+// run reports it created after it (but for the rows run read back itself, an update's), and verb is recorded for each of them whose audited fields
+// changed, or for every one of them when unchanged is recordUnchanged. Through any other scope run gets the scope itself.
+func (s *Scoped) writeAdSpendEntry(ctx context.Context, verb string, where []predicate.AdSpendEntry, unchanged unchangedRows, run func(s *Scoped) (wrote[AdSpendEntry], error)) error {
+	return refusedReference(s.unrefusedWriteAdSpendEntry(ctx, verb, where, unchanged, run), "AdSpendEntry")
+}
+
+// refusedParentsAdSpendEntry is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
+// AdSpendEntry rows set an edge whose key is a column of the target's table (the write sets that column on
+// the target's rows) and ent refused it as a constraint error: ent counts the rows it updated against
+// the targets it was given, and a target that is missing, or in another Workspace, or already taken,
+// updates none. The database's key, which refuses the same reference of an edge the row owns, is not
+// asked here; the targets are read again only after the write has failed, in the Workspace.
+func (s *Scoped) refusedParentsAdSpendEntry(ctx context.Context, err error, ms ...*AdSpendEntryMutation) error {
+	if err == nil || !IsConstraintError(err) {
+		return err
+	}
+	{
+		var ids []int64
+		for _, m := range ms {
+			ids = append(ids, m.RowsIDs()...)
+		}
+		slices.Sort(ids)
+		ids = slices.Compact(ids)
+		if len(ids) > 0 {
+			if n, countErr := s.c.AdSpend.Query().Where(adspend.IDIn(ids...), adspend.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("rows: AdSpend: %w", ErrNotInWorkspace)
+			}
+		}
+	}
+	return err
+}
+
+// unrefusedWriteAdSpendEntry is writeAdSpendEntry before the database's refusal of a reference is read.
+func (s *Scoped) unrefusedWriteAdSpendEntry(ctx context.Context, verb string, where []predicate.AdSpendEntry, unchanged unchangedRows, run func(s *Scoped) (wrote[AdSpendEntry], error)) error {
+	if s.auditing() {
+		return s.audited(ctx, func(ts *Scoped) error {
+			var before []*AdSpendEntry
+			if where != nil {
+				var err error
+				if before, err = ts.c.AdSpendEntry.Query().Where(where...).All(ctx); err != nil {
+					return err
+				}
+			}
+			w, err := run(ts)
+			if err != nil {
+				return err
+			}
+			ids := make([]int64, 0, len(before)+len(w.created))
+			beforeByID := make(map[int64]*AdSpendEntry, len(before))
+			for _, row := range before {
+				ids = append(ids, row.ID)
+				beforeByID[row.ID] = row
+			}
+			ids = append(ids, w.created...)
+			if len(ids) == 0 {
+				return nil
+			}
+			// The rows run read back (an update's) are the rows after it, and a delete by id leaves
+			// none; the others are read.
+			afterByID := make(map[int64]*AdSpendEntry, len(ids))
+			for _, row := range w.rows {
+				if row != nil {
+					afterByID[row.ID] = row
+				}
+			}
+			if unread := slices.DeleteFunc(slices.Clone(ids), func(id int64) bool { return afterByID[id] != nil }); !w.gone && len(unread) > 0 {
+				after, err := ts.c.AdSpendEntry.Query().Where(adspendentry.IDIn(unread...)).All(ctx)
+				if err != nil {
+					return err
+				}
+				for _, row := range after {
+					afterByID[row.ID] = row
+				}
+			}
+			for _, id := range ids {
+				if beforeByID[id] == nil && afterByID[id] == nil {
+					continue
+				}
+				if change, changed := auditChangeAdSpendEntry(verb, beforeByID[id], afterByID[id]); changed || unchanged == recordUnchanged {
+					if err := ts.record(ctx, change); err != nil {
+						return err
+					}
+				}
+			}
+			return nil
+		})
+	}
+	_, err := run(s)
+	return err
+}
+
+// AdSpendEntryScopedDeleteOne deletes one AdSpendEntry: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type AdSpendEntryScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.AdSpendEntry
+}
+
+// DeleteOneID deletes the AdSpendEntry with the id; a row of another Workspace is not found.
+func (t *AdSpendEntryScoped) DeleteOneID(id int64) *AdSpendEntryScopedDeleteOne {
+	return &AdSpendEntryScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *AdSpendEntryScopedDeleteOne) Where(ps ...predicate.AdSpendEntry) *AdSpendEntryScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_AdSpendEntryScopedDeleteOne       = TypeScopedDelete
+	EntityOf_AdSpendEntryScopedDeleteOne     = "AdSpendEntry"
+	RoleOf_AdSpendEntryScopedDeleteOne_Where = RoleStep
+	RoleOf_AdSpendEntryScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *AdSpendEntryScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inAdSpendEntry(x.where...)
+	return x.s.writeAdSpendEntry(ctx, "delete", append([]predicate.AdSpendEntry{adspendentry.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[AdSpendEntry], error) {
+		return wrote[AdSpendEntry]{gone: true}, s.c.AdSpendEntry.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// AdSpendEntryScopedDelete deletes the AdSpendEntry rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type AdSpendEntryScopedDelete struct {
+	s     *Scoped
+	where []predicate.AdSpendEntry
+}
+
+// Delete deletes the AdSpendEntry entities of the Workspace that match the predicates.
+func (t *AdSpendEntryScoped) Delete() *AdSpendEntryScopedDelete {
+	return &AdSpendEntryScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *AdSpendEntryScopedDelete) Where(ps ...predicate.AdSpendEntry) *AdSpendEntryScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_AdSpendEntryScopedDelete       = TypeScopedDelete
+	EntityOf_AdSpendEntryScopedDelete     = "AdSpendEntry"
+	RoleOf_AdSpendEntryScopedDelete_Where = RoleStep
+	RoleOf_AdSpendEntryScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *AdSpendEntryScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inAdSpendEntry(x.where...)
+	var n int
+	err := x.s.writeAdSpendEntry(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[AdSpendEntry], error) {
+		var err error
+		n, err = s.c.AdSpendEntry.Delete().Where(where...).Exec(ctx)
+		return wrote[AdSpendEntry]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// AdSpendEntryScopedCreate creates a AdSpendEntry of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type AdSpendEntryScopedCreate struct {
+	s   *Scoped
+	set []func(*AdSpendEntryCreate)
+}
+
+// Create starts a AdSpendEntry in the Workspace.
+func (t *AdSpendEntryScoped) Create() *AdSpendEntryScopedCreate {
+	return &AdSpendEntryScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace.
+func (x *AdSpendEntryScopedCreate) raw(s *Scoped) *AdSpendEntryCreate {
+	b := s.c.AdSpendEntry.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s.
+func (x *AdSpendEntryScopedCreate) build(s *Scoped) *AdSpendEntryCreate {
+	return x.raw(s)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *AdSpendEntryScopedCreate) SetCreatedAt(v time.Time) *AdSpendEntryScopedCreate {
+	x.set = append(x.set, func(b *AdSpendEntryCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_AdSpendEntryScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *AdSpendEntryScopedCreate) SetNillableCreatedAt(v *time.Time) *AdSpendEntryScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendEntryScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *AdSpendEntryScopedCreate) SetUpdatedAt(v time.Time) *AdSpendEntryScopedCreate {
+	x.set = append(x.set, func(b *AdSpendEntryCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_AdSpendEntryScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *AdSpendEntryScopedCreate) SetNillableUpdatedAt(v *time.Time) *AdSpendEntryScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendEntryScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetCampaignName sets the "campaign_name" field.
+func (x *AdSpendEntryScopedCreate) SetCampaignName(v string) *AdSpendEntryScopedCreate {
+	x.set = append(x.set, func(b *AdSpendEntryCreate) { b.SetCampaignName(v) })
+	return x
+}
+
+const RoleOf_AdSpendEntryScopedCreate_SetCampaignName = RoleStep
+
+// SetCampaignID sets the "campaign_id" field.
+func (x *AdSpendEntryScopedCreate) SetCampaignID(v string) *AdSpendEntryScopedCreate {
+	x.set = append(x.set, func(b *AdSpendEntryCreate) { b.SetCampaignID(v) })
+	return x
+}
+
+const RoleOf_AdSpendEntryScopedCreate_SetCampaignID = RoleStep
+
+// SetNillableCampaignID sets the "campaign_id" field if the given value is not nil.
+func (x *AdSpendEntryScopedCreate) SetNillableCampaignID(v *string) *AdSpendEntryScopedCreate {
+	if v != nil {
+		x.SetCampaignID(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendEntryScopedCreate_SetNillableCampaignID = RoleStep
+
+// SetFirstDay sets the "first_day" field.
+func (x *AdSpendEntryScopedCreate) SetFirstDay(v time.Time) *AdSpendEntryScopedCreate {
+	x.set = append(x.set, func(b *AdSpendEntryCreate) { b.SetFirstDay(v) })
+	return x
+}
+
+const RoleOf_AdSpendEntryScopedCreate_SetFirstDay = RoleStep
+
+// SetLastDay sets the "last_day" field.
+func (x *AdSpendEntryScopedCreate) SetLastDay(v time.Time) *AdSpendEntryScopedCreate {
+	x.set = append(x.set, func(b *AdSpendEntryCreate) { b.SetLastDay(v) })
+	return x
+}
+
+const RoleOf_AdSpendEntryScopedCreate_SetLastDay = RoleStep
+
+// SetCurrency sets the "currency" field.
+func (x *AdSpendEntryScopedCreate) SetCurrency(v string) *AdSpendEntryScopedCreate {
+	x.set = append(x.set, func(b *AdSpendEntryCreate) { b.SetCurrency(v) })
+	return x
+}
+
+const RoleOf_AdSpendEntryScopedCreate_SetCurrency = RoleStep
+
+// SetSpend sets the "spend" field.
+func (x *AdSpendEntryScopedCreate) SetSpend(v decimal.Decimal) *AdSpendEntryScopedCreate {
+	x.set = append(x.set, func(b *AdSpendEntryCreate) { b.SetSpend(v) })
+	return x
+}
+
+const RoleOf_AdSpendEntryScopedCreate_SetSpend = RoleStep
+
+// AddRowIDs adds the "rows" edge to the AdSpend entity by IDs.
+func (x *AdSpendEntryScopedCreate) AddRowIDs(ids ...int64) *AdSpendEntryScopedCreate {
+	x.set = append(x.set, func(b *AdSpendEntryCreate) { b.AddRowIDs(ids...) })
+	return x
+}
+
+const RoleOf_AdSpendEntryScopedCreate_AddRowIDs = RoleStep
+
+// AddRows adds the "rows" edges to the AdSpend entity.
+func (x *AdSpendEntryScopedCreate) AddRows(v ...*AdSpend) *AdSpendEntryScopedCreate {
+	x.set = append(x.set, func(b *AdSpendEntryCreate) { b.AddRows(v...) })
+	return x
+}
+
+const RoleOf_AdSpendEntryScopedCreate_AddRows = RoleStep
+
+const (
+	TypeOf_AdSpendEntryScopedCreate      = TypeScopedCreate
+	EntityOf_AdSpendEntryScopedCreate    = "AdSpendEntry"
+	RoleOf_AdSpendEntryScopedCreate_Save = RoleStep
+	RoleOf_AdSpendEntryScopedCreate_Exec = RoleStep
+)
+
+// Save creates the AdSpendEntry.
+func (x *AdSpendEntryScopedCreate) Save(ctx context.Context) (*AdSpendEntry, error) {
+	var created *AdSpendEntry
+	err := x.s.writeAdSpendEntry(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AdSpendEntry], error) {
+		b := x.build(s)
+		var err error
+		if created, err = b.Save(ctx); err != nil {
+			err = s.refusedParentsAdSpendEntry(ctx, err, b.Mutation())
+			return wrote[AdSpendEntry]{}, err
+		}
+		return wrote[AdSpendEntry]{created: []int64{created.ID}}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *AdSpendEntryScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// AdSpendEntryScopedCreateBulk creates several AdSpendEntry entities of one Workspace at once.
+type AdSpendEntryScopedCreateBulk struct {
+	s  *Scoped
+	xs []*AdSpendEntryScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *AdSpendEntryScoped) CreateBulk(xs ...*AdSpendEntryScopedCreate) *AdSpendEntryScopedCreateBulk {
+	return &AdSpendEntryScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *AdSpendEntryScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("AdSpendEntry: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace.
+func (b *AdSpendEntryScopedCreateBulk) build(s *Scoped) *AdSpendEntryCreateBulk {
+	builders := make([]*AdSpendEntryCreate, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+	}
+	return s.c.AdSpendEntry.CreateBulk(builders...)
+}
+
+// Save creates the AdSpendEntry entities.
+func (b *AdSpendEntryScopedCreateBulk) Save(ctx context.Context) ([]*AdSpendEntry, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*AdSpendEntry
+	err := b.s.writeAdSpendEntry(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AdSpendEntry], error) {
+		raw := b.build(s)
+		var err error
+		if created, err = raw.Save(ctx); err != nil {
+			err = s.refusedParentsAdSpendEntry(ctx, err, bulkMutations(raw.builders)...)
+			return wrote[AdSpendEntry]{}, err
+		}
+		ids := make([]int64, len(created))
+		for i, row := range created {
+			ids[i] = row.ID
+		}
+		return wrote[AdSpendEntry]{created: ids}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *AdSpendEntryScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_AdSpendEntryScopedCreateBulk      = TypeScopedCreate
+	EntityOf_AdSpendEntryScopedCreateBulk    = "AdSpendEntry"
+	RoleOf_AdSpendEntryScopedCreateBulk_Save = RoleStep
+	RoleOf_AdSpendEntryScopedCreateBulk_Exec = RoleStep
+)
+
+// ---------------------------------------------------------------- update
+
+// AdSpendEntryScopedUpdateOne updates one AdSpendEntry. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type AdSpendEntryScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.AdSpendEntry
+	set   []func(*AdSpendEntryUpdateOne)
+}
+
+// UpdateOneID updates the AdSpendEntry with the id; a row of another Workspace is not found.
+func (t *AdSpendEntryScoped) UpdateOneID(id int64) *AdSpendEntryScopedUpdateOne {
+	return &AdSpendEntryScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *AdSpendEntryScopedUpdateOne) Where(ps ...predicate.AdSpendEntry) *AdSpendEntryScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *AdSpendEntryScopedUpdateOne) SetUpdatedAt(v time.Time) *AdSpendEntryScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendEntryUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_AdSpendEntryScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// SetCampaignName sets the "campaign_name" field.
+func (x *AdSpendEntryScopedUpdateOne) SetCampaignName(v string) *AdSpendEntryScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendEntryUpdateOne) { b.SetCampaignName(v) })
+	return x
+}
+
+const RoleOf_AdSpendEntryScopedUpdateOne_SetCampaignName = RoleStep
+
+// SetNillableCampaignName sets the "campaign_name" field if the given value is not nil.
+func (x *AdSpendEntryScopedUpdateOne) SetNillableCampaignName(v *string) *AdSpendEntryScopedUpdateOne {
+	if v != nil {
+		x.SetCampaignName(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendEntryScopedUpdateOne_SetNillableCampaignName = RoleStep
+
+// SetCampaignID sets the "campaign_id" field.
+func (x *AdSpendEntryScopedUpdateOne) SetCampaignID(v string) *AdSpendEntryScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendEntryUpdateOne) { b.SetCampaignID(v) })
+	return x
+}
+
+const RoleOf_AdSpendEntryScopedUpdateOne_SetCampaignID = RoleStep
+
+// SetNillableCampaignID sets the "campaign_id" field if the given value is not nil.
+func (x *AdSpendEntryScopedUpdateOne) SetNillableCampaignID(v *string) *AdSpendEntryScopedUpdateOne {
+	if v != nil {
+		x.SetCampaignID(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendEntryScopedUpdateOne_SetNillableCampaignID = RoleStep
+
+// SetFirstDay sets the "first_day" field.
+func (x *AdSpendEntryScopedUpdateOne) SetFirstDay(v time.Time) *AdSpendEntryScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendEntryUpdateOne) { b.SetFirstDay(v) })
+	return x
+}
+
+const RoleOf_AdSpendEntryScopedUpdateOne_SetFirstDay = RoleStep
+
+// SetNillableFirstDay sets the "first_day" field if the given value is not nil.
+func (x *AdSpendEntryScopedUpdateOne) SetNillableFirstDay(v *time.Time) *AdSpendEntryScopedUpdateOne {
+	if v != nil {
+		x.SetFirstDay(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendEntryScopedUpdateOne_SetNillableFirstDay = RoleStep
+
+// SetLastDay sets the "last_day" field.
+func (x *AdSpendEntryScopedUpdateOne) SetLastDay(v time.Time) *AdSpendEntryScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendEntryUpdateOne) { b.SetLastDay(v) })
+	return x
+}
+
+const RoleOf_AdSpendEntryScopedUpdateOne_SetLastDay = RoleStep
+
+// SetNillableLastDay sets the "last_day" field if the given value is not nil.
+func (x *AdSpendEntryScopedUpdateOne) SetNillableLastDay(v *time.Time) *AdSpendEntryScopedUpdateOne {
+	if v != nil {
+		x.SetLastDay(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendEntryScopedUpdateOne_SetNillableLastDay = RoleStep
+
+// SetCurrency sets the "currency" field.
+func (x *AdSpendEntryScopedUpdateOne) SetCurrency(v string) *AdSpendEntryScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendEntryUpdateOne) { b.SetCurrency(v) })
+	return x
+}
+
+const RoleOf_AdSpendEntryScopedUpdateOne_SetCurrency = RoleStep
+
+// SetNillableCurrency sets the "currency" field if the given value is not nil.
+func (x *AdSpendEntryScopedUpdateOne) SetNillableCurrency(v *string) *AdSpendEntryScopedUpdateOne {
+	if v != nil {
+		x.SetCurrency(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendEntryScopedUpdateOne_SetNillableCurrency = RoleStep
+
+// SetSpend sets the "spend" field.
+func (x *AdSpendEntryScopedUpdateOne) SetSpend(v decimal.Decimal) *AdSpendEntryScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendEntryUpdateOne) { b.SetSpend(v) })
+	return x
+}
+
+const RoleOf_AdSpendEntryScopedUpdateOne_SetSpend = RoleStep
+
+// SetNillableSpend sets the "spend" field if the given value is not nil.
+func (x *AdSpendEntryScopedUpdateOne) SetNillableSpend(v *decimal.Decimal) *AdSpendEntryScopedUpdateOne {
+	if v != nil {
+		x.SetSpend(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendEntryScopedUpdateOne_SetNillableSpend = RoleStep
+
+// AddRowIDs adds the "rows" edge to the AdSpend entity by IDs.
+func (x *AdSpendEntryScopedUpdateOne) AddRowIDs(ids ...int64) *AdSpendEntryScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendEntryUpdateOne) { b.AddRowIDs(ids...) })
+	return x
+}
+
+const RoleOf_AdSpendEntryScopedUpdateOne_AddRowIDs = RoleStep
+
+// AddRows adds the "rows" edges to the AdSpend entity.
+func (x *AdSpendEntryScopedUpdateOne) AddRows(v ...*AdSpend) *AdSpendEntryScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendEntryUpdateOne) { b.AddRows(v...) })
+	return x
+}
+
+const RoleOf_AdSpendEntryScopedUpdateOne_AddRows = RoleStep
+
+// ClearRows clears the "rows" edges to the AdSpend entity.
+func (x *AdSpendEntryScopedUpdateOne) ClearRows() *AdSpendEntryScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendEntryUpdateOne) { b.ClearRows() })
+	return x
+}
+
+const RoleOf_AdSpendEntryScopedUpdateOne_ClearRows = RoleStep
+
+// RemoveRowIDs removes the "rows" edge to AdSpend entities by IDs.
+func (x *AdSpendEntryScopedUpdateOne) RemoveRowIDs(ids ...int64) *AdSpendEntryScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendEntryUpdateOne) { b.RemoveRowIDs(ids...) })
+	return x
+}
+
+const RoleOf_AdSpendEntryScopedUpdateOne_RemoveRowIDs = RoleStep
+
+// RemoveRows removes "rows" edges to AdSpend entities.
+func (x *AdSpendEntryScopedUpdateOne) RemoveRows(v ...*AdSpend) *AdSpendEntryScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendEntryUpdateOne) { b.RemoveRows(v...) })
+	return x
+}
+
+const RoleOf_AdSpendEntryScopedUpdateOne_RemoveRows = RoleStep
+
+// Save updates the AdSpendEntry.
+func (x *AdSpendEntryScopedUpdateOne) Save(ctx context.Context) (*AdSpendEntry, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s.
+func (x *AdSpendEntryScopedUpdateOne) build(s *Scoped) *AdSpendEntryUpdateOne {
+	b := s.c.AdSpendEntry.UpdateOneID(x.id).Where(s.inAdSpendEntry(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *AdSpendEntryScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*AdSpendEntry, error) {
+	where := x.s.inAdSpendEntry(x.where...)
+	var updated *AdSpendEntry
+	err := x.s.writeAdSpendEntry(ctx, verb, append([]predicate.AdSpendEntry{adspendentry.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[AdSpendEntry], error) {
+		b := x.build(s)
+		var err error
+		updated, err = b.Save(ctx)
+		err = s.refusedParentsAdSpendEntry(ctx, err, b.Mutation())
+		return wrote[AdSpendEntry]{rows: []*AdSpendEntry{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *AdSpendEntryScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_AdSpendEntryScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_AdSpendEntryScopedUpdateOne     = "AdSpendEntry"
+	RoleOf_AdSpendEntryScopedUpdateOne_Where = RoleStep
+	RoleOf_AdSpendEntryScopedUpdateOne_Save  = RoleStep
+	RoleOf_AdSpendEntryScopedUpdateOne_Exec  = RoleStep
+)
+
+// AdSpendEntryScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type AdSpendEntryScopedUpdate struct {
+	s     *Scoped
+	where []predicate.AdSpendEntry
+	set   []func(*AdSpendEntryUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the AdSpendEntry entities of the Workspace that match the predicates.
+func (t *AdSpendEntryScoped) Update() *AdSpendEntryScopedUpdate {
+	return &AdSpendEntryScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *AdSpendEntryScopedUpdate) Where(ps ...predicate.AdSpendEntry) *AdSpendEntryScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *AdSpendEntryScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *AdSpendEntryScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(adspendentry.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *AdSpendEntryUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *AdSpendEntryScopedUpdate) SetUpdatedAt(v time.Time) *AdSpendEntryScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendEntryUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_AdSpendEntryScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetCampaignName sets the "campaign_name" field.
+func (x *AdSpendEntryScopedUpdate) SetCampaignName(v string) *AdSpendEntryScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendEntryUpdate) { b.SetCampaignName(v) })
+	return x
+}
+
+const RoleOf_AdSpendEntryScopedUpdate_SetCampaignName = RoleStep
+
+// SetNillableCampaignName sets the "campaign_name" field if the given value is not nil.
+func (x *AdSpendEntryScopedUpdate) SetNillableCampaignName(v *string) *AdSpendEntryScopedUpdate {
+	if v != nil {
+		x.SetCampaignName(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendEntryScopedUpdate_SetNillableCampaignName = RoleStep
+
+// SetCampaignID sets the "campaign_id" field.
+func (x *AdSpendEntryScopedUpdate) SetCampaignID(v string) *AdSpendEntryScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendEntryUpdate) { b.SetCampaignID(v) })
+	return x
+}
+
+const RoleOf_AdSpendEntryScopedUpdate_SetCampaignID = RoleStep
+
+// SetNillableCampaignID sets the "campaign_id" field if the given value is not nil.
+func (x *AdSpendEntryScopedUpdate) SetNillableCampaignID(v *string) *AdSpendEntryScopedUpdate {
+	if v != nil {
+		x.SetCampaignID(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendEntryScopedUpdate_SetNillableCampaignID = RoleStep
+
+// SetFirstDay sets the "first_day" field.
+func (x *AdSpendEntryScopedUpdate) SetFirstDay(v time.Time) *AdSpendEntryScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendEntryUpdate) { b.SetFirstDay(v) })
+	return x
+}
+
+const RoleOf_AdSpendEntryScopedUpdate_SetFirstDay = RoleStep
+
+// SetNillableFirstDay sets the "first_day" field if the given value is not nil.
+func (x *AdSpendEntryScopedUpdate) SetNillableFirstDay(v *time.Time) *AdSpendEntryScopedUpdate {
+	if v != nil {
+		x.SetFirstDay(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendEntryScopedUpdate_SetNillableFirstDay = RoleStep
+
+// SetLastDay sets the "last_day" field.
+func (x *AdSpendEntryScopedUpdate) SetLastDay(v time.Time) *AdSpendEntryScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendEntryUpdate) { b.SetLastDay(v) })
+	return x
+}
+
+const RoleOf_AdSpendEntryScopedUpdate_SetLastDay = RoleStep
+
+// SetNillableLastDay sets the "last_day" field if the given value is not nil.
+func (x *AdSpendEntryScopedUpdate) SetNillableLastDay(v *time.Time) *AdSpendEntryScopedUpdate {
+	if v != nil {
+		x.SetLastDay(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendEntryScopedUpdate_SetNillableLastDay = RoleStep
+
+// SetCurrency sets the "currency" field.
+func (x *AdSpendEntryScopedUpdate) SetCurrency(v string) *AdSpendEntryScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendEntryUpdate) { b.SetCurrency(v) })
+	return x
+}
+
+const RoleOf_AdSpendEntryScopedUpdate_SetCurrency = RoleStep
+
+// SetNillableCurrency sets the "currency" field if the given value is not nil.
+func (x *AdSpendEntryScopedUpdate) SetNillableCurrency(v *string) *AdSpendEntryScopedUpdate {
+	if v != nil {
+		x.SetCurrency(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendEntryScopedUpdate_SetNillableCurrency = RoleStep
+
+// SetSpend sets the "spend" field.
+func (x *AdSpendEntryScopedUpdate) SetSpend(v decimal.Decimal) *AdSpendEntryScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendEntryUpdate) { b.SetSpend(v) })
+	return x
+}
+
+const RoleOf_AdSpendEntryScopedUpdate_SetSpend = RoleStep
+
+// SetNillableSpend sets the "spend" field if the given value is not nil.
+func (x *AdSpendEntryScopedUpdate) SetNillableSpend(v *decimal.Decimal) *AdSpendEntryScopedUpdate {
+	if v != nil {
+		x.SetSpend(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendEntryScopedUpdate_SetNillableSpend = RoleStep
+
+// AddRowIDs adds the "rows" edge to the AdSpend entity by IDs.
+func (x *AdSpendEntryScopedUpdate) AddRowIDs(ids ...int64) *AdSpendEntryScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendEntryUpdate) { b.AddRowIDs(ids...) })
+	return x
+}
+
+const RoleOf_AdSpendEntryScopedUpdate_AddRowIDs = RoleStep
+
+// AddRows adds the "rows" edges to the AdSpend entity.
+func (x *AdSpendEntryScopedUpdate) AddRows(v ...*AdSpend) *AdSpendEntryScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendEntryUpdate) { b.AddRows(v...) })
+	return x
+}
+
+const RoleOf_AdSpendEntryScopedUpdate_AddRows = RoleStep
+
+// ClearRows clears the "rows" edges to the AdSpend entity.
+func (x *AdSpendEntryScopedUpdate) ClearRows() *AdSpendEntryScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendEntryUpdate) { b.ClearRows() })
+	return x
+}
+
+const RoleOf_AdSpendEntryScopedUpdate_ClearRows = RoleStep
+
+// RemoveRowIDs removes the "rows" edge to AdSpend entities by IDs.
+func (x *AdSpendEntryScopedUpdate) RemoveRowIDs(ids ...int64) *AdSpendEntryScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendEntryUpdate) { b.RemoveRowIDs(ids...) })
+	return x
+}
+
+const RoleOf_AdSpendEntryScopedUpdate_RemoveRowIDs = RoleStep
+
+// RemoveRows removes "rows" edges to AdSpend entities.
+func (x *AdSpendEntryScopedUpdate) RemoveRows(v ...*AdSpend) *AdSpendEntryScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendEntryUpdate) { b.RemoveRows(v...) })
+	return x
+}
+
+const RoleOf_AdSpendEntryScopedUpdate_RemoveRows = RoleStep
+
+// build makes the ent update on the client of s.
+func (x *AdSpendEntryScopedUpdate) build(s *Scoped) *AdSpendEntryUpdate {
+	b := s.c.AdSpendEntry.Update().Where(s.inAdSpendEntry(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// Save updates the rows and
+// returns how many changed.
+func (x *AdSpendEntryScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inAdSpendEntry(x.where...)
+	var n int
+	err := x.s.writeAdSpendEntry(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[AdSpendEntry], error) {
+		b := x.build(s)
+		var err error
+		n, err = b.Save(ctx)
+		err = s.refusedParentsAdSpendEntry(ctx, err, b.Mutation())
+		return wrote[AdSpendEntry]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *AdSpendEntryScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_AdSpendEntryScopedUpdate        = TypeScopedUpdate
+	EntityOf_AdSpendEntryScopedUpdate      = "AdSpendEntry"
+	RoleOf_AdSpendEntryScopedUpdate_Where  = RoleStep
+	RoleOf_AdSpendEntryScopedUpdate_Modify = RoleStep
+	RoleOf_AdSpendEntryScopedUpdate_Save   = RoleStep
+	RoleOf_AdSpendEntryScopedUpdate_Exec   = RoleStep
+)
+
 // AttentionBaselineScoped reaches AttentionBaseline entities of one Workspace.
 type AttentionBaselineScoped struct{ s *Scoped }
 
@@ -5457,11 +7714,12 @@ func (b *AuditEntryScopedCreateBulk) Exec(ctx context.Context) error {
 }
 
 const (
-	TypeOf_AuditEntryScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_AuditEntryScopedCreateBulk                 = "AuditEntry"
-	RoleOf_AuditEntryScopedCreateBulk_Save              = RoleStep
-	RoleOf_AuditEntryScopedCreateBulk_Exec              = RoleStep
-	RoleOf_AuditEntryScopedCreateBulk_OnConflictColumns = RoleStart
+	TypeOf_AuditEntryScopedCreateBulk                        = TypeScopedCreate
+	EntityOf_AuditEntryScopedCreateBulk                      = "AuditEntry"
+	RoleOf_AuditEntryScopedCreateBulk_Save                   = RoleStep
+	RoleOf_AuditEntryScopedCreateBulk_Exec                   = RoleStep
+	RoleOf_AuditEntryScopedCreateBulk_OnConflictColumns      = RoleStart
+	RoleOf_AuditEntryScopedCreateBulk_OnConflictColumnsWhere = RoleStart
 )
 
 // ---------------------------------------------------------------- upsert
@@ -5647,7 +7905,13 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *AuditEntryScopedCreateBulk) OnConflictColumns(columns ...string) *AuditEntryScopedUpsertBulk {
-	return &AuditEntryScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *AuditEntryScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *AuditEntryScopedUpsertBulk {
+	return &AuditEntryScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -7857,11 +10121,12 @@ func (b *AutomationAuthorScopedCreateBulk) Exec(ctx context.Context) error {
 }
 
 const (
-	TypeOf_AutomationAuthorScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_AutomationAuthorScopedCreateBulk                 = "AutomationAuthor"
-	RoleOf_AutomationAuthorScopedCreateBulk_Save              = RoleStep
-	RoleOf_AutomationAuthorScopedCreateBulk_Exec              = RoleStep
-	RoleOf_AutomationAuthorScopedCreateBulk_OnConflictColumns = RoleStart
+	TypeOf_AutomationAuthorScopedCreateBulk                        = TypeScopedCreate
+	EntityOf_AutomationAuthorScopedCreateBulk                      = "AutomationAuthor"
+	RoleOf_AutomationAuthorScopedCreateBulk_Save                   = RoleStep
+	RoleOf_AutomationAuthorScopedCreateBulk_Exec                   = RoleStep
+	RoleOf_AutomationAuthorScopedCreateBulk_OnConflictColumns      = RoleStart
+	RoleOf_AutomationAuthorScopedCreateBulk_OnConflictColumnsWhere = RoleStart
 )
 
 // ---------------------------------------------------------------- upsert
@@ -8165,7 +10430,13 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *AutomationAuthorScopedCreateBulk) OnConflictColumns(columns ...string) *AutomationAuthorScopedUpsertBulk {
-	return &AutomationAuthorScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *AutomationAuthorScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *AutomationAuthorScopedUpsertBulk {
+	return &AutomationAuthorScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -9167,11 +11438,12 @@ func (b *AutomationOccurrenceCursorScopedCreateBulk) Exec(ctx context.Context) e
 }
 
 const (
-	TypeOf_AutomationOccurrenceCursorScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_AutomationOccurrenceCursorScopedCreateBulk                 = "AutomationOccurrenceCursor"
-	RoleOf_AutomationOccurrenceCursorScopedCreateBulk_Save              = RoleStep
-	RoleOf_AutomationOccurrenceCursorScopedCreateBulk_Exec              = RoleStep
-	RoleOf_AutomationOccurrenceCursorScopedCreateBulk_OnConflictColumns = RoleStart
+	TypeOf_AutomationOccurrenceCursorScopedCreateBulk                        = TypeScopedCreate
+	EntityOf_AutomationOccurrenceCursorScopedCreateBulk                      = "AutomationOccurrenceCursor"
+	RoleOf_AutomationOccurrenceCursorScopedCreateBulk_Save                   = RoleStep
+	RoleOf_AutomationOccurrenceCursorScopedCreateBulk_Exec                   = RoleStep
+	RoleOf_AutomationOccurrenceCursorScopedCreateBulk_OnConflictColumns      = RoleStart
+	RoleOf_AutomationOccurrenceCursorScopedCreateBulk_OnConflictColumnsWhere = RoleStart
 )
 
 // ---------------------------------------------------------------- upsert
@@ -9399,7 +11671,13 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *AutomationOccurrenceCursorScopedCreateBulk) OnConflictColumns(columns ...string) *AutomationOccurrenceCursorScopedUpsertBulk {
-	return &AutomationOccurrenceCursorScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *AutomationOccurrenceCursorScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *AutomationOccurrenceCursorScopedUpsertBulk {
+	return &AutomationOccurrenceCursorScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -10617,11 +12895,12 @@ func (b *AutomationRunScopedCreateBulk) Exec(ctx context.Context) error {
 }
 
 const (
-	TypeOf_AutomationRunScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_AutomationRunScopedCreateBulk                 = "AutomationRun"
-	RoleOf_AutomationRunScopedCreateBulk_Save              = RoleStep
-	RoleOf_AutomationRunScopedCreateBulk_Exec              = RoleStep
-	RoleOf_AutomationRunScopedCreateBulk_OnConflictColumns = RoleStart
+	TypeOf_AutomationRunScopedCreateBulk                        = TypeScopedCreate
+	EntityOf_AutomationRunScopedCreateBulk                      = "AutomationRun"
+	RoleOf_AutomationRunScopedCreateBulk_Save                   = RoleStep
+	RoleOf_AutomationRunScopedCreateBulk_Exec                   = RoleStep
+	RoleOf_AutomationRunScopedCreateBulk_OnConflictColumns      = RoleStart
+	RoleOf_AutomationRunScopedCreateBulk_OnConflictColumnsWhere = RoleStart
 )
 
 // ---------------------------------------------------------------- upsert
@@ -11187,7 +13466,13 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *AutomationRunScopedCreateBulk) OnConflictColumns(columns ...string) *AutomationRunScopedUpsertBulk {
-	return &AutomationRunScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *AutomationRunScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *AutomationRunScopedUpsertBulk {
+	return &AutomationRunScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -12965,11 +15250,12 @@ func (b *AutomationSkippedEntryScopedCreateBulk) Exec(ctx context.Context) error
 }
 
 const (
-	TypeOf_AutomationSkippedEntryScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_AutomationSkippedEntryScopedCreateBulk                 = "AutomationSkippedEntry"
-	RoleOf_AutomationSkippedEntryScopedCreateBulk_Save              = RoleStep
-	RoleOf_AutomationSkippedEntryScopedCreateBulk_Exec              = RoleStep
-	RoleOf_AutomationSkippedEntryScopedCreateBulk_OnConflictColumns = RoleStart
+	TypeOf_AutomationSkippedEntryScopedCreateBulk                        = TypeScopedCreate
+	EntityOf_AutomationSkippedEntryScopedCreateBulk                      = "AutomationSkippedEntry"
+	RoleOf_AutomationSkippedEntryScopedCreateBulk_Save                   = RoleStep
+	RoleOf_AutomationSkippedEntryScopedCreateBulk_Exec                   = RoleStep
+	RoleOf_AutomationSkippedEntryScopedCreateBulk_OnConflictColumns      = RoleStart
+	RoleOf_AutomationSkippedEntryScopedCreateBulk_OnConflictColumnsWhere = RoleStart
 )
 
 // ---------------------------------------------------------------- upsert
@@ -13107,7 +15393,13 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *AutomationSkippedEntryScopedCreateBulk) OnConflictColumns(columns ...string) *AutomationSkippedEntryScopedUpsertBulk {
-	return &AutomationSkippedEntryScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *AutomationSkippedEntryScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *AutomationSkippedEntryScopedUpsertBulk {
+	return &AutomationSkippedEntryScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -16387,11 +18679,12 @@ func (b *BindingScopedCreateBulk) Exec(ctx context.Context) error {
 }
 
 const (
-	TypeOf_BindingScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_BindingScopedCreateBulk                 = "Binding"
-	RoleOf_BindingScopedCreateBulk_Save              = RoleStep
-	RoleOf_BindingScopedCreateBulk_Exec              = RoleStep
-	RoleOf_BindingScopedCreateBulk_OnConflictColumns = RoleStart
+	TypeOf_BindingScopedCreateBulk                        = TypeScopedCreate
+	EntityOf_BindingScopedCreateBulk                      = "Binding"
+	RoleOf_BindingScopedCreateBulk_Save                   = RoleStep
+	RoleOf_BindingScopedCreateBulk_Exec                   = RoleStep
+	RoleOf_BindingScopedCreateBulk_OnConflictColumns      = RoleStart
+	RoleOf_BindingScopedCreateBulk_OnConflictColumnsWhere = RoleStart
 )
 
 // ---------------------------------------------------------------- upsert
@@ -16601,7 +18894,13 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *BindingScopedCreateBulk) OnConflictColumns(columns ...string) *BindingScopedUpsertBulk {
-	return &BindingScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *BindingScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *BindingScopedUpsertBulk {
+	return &BindingScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -17528,11 +19827,12 @@ func (b *BrandKitScopedCreateBulk) Exec(ctx context.Context) error {
 }
 
 const (
-	TypeOf_BrandKitScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_BrandKitScopedCreateBulk                 = "BrandKit"
-	RoleOf_BrandKitScopedCreateBulk_Save              = RoleStep
-	RoleOf_BrandKitScopedCreateBulk_Exec              = RoleStep
-	RoleOf_BrandKitScopedCreateBulk_OnConflictColumns = RoleStart
+	TypeOf_BrandKitScopedCreateBulk                        = TypeScopedCreate
+	EntityOf_BrandKitScopedCreateBulk                      = "BrandKit"
+	RoleOf_BrandKitScopedCreateBulk_Save                   = RoleStep
+	RoleOf_BrandKitScopedCreateBulk_Exec                   = RoleStep
+	RoleOf_BrandKitScopedCreateBulk_OnConflictColumns      = RoleStart
+	RoleOf_BrandKitScopedCreateBulk_OnConflictColumnsWhere = RoleStart
 )
 
 // ---------------------------------------------------------------- upsert
@@ -17877,7 +20177,13 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *BrandKitScopedCreateBulk) OnConflictColumns(columns ...string) *BrandKitScopedUpsertBulk {
-	return &BrandKitScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *BrandKitScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *BrandKitScopedUpsertBulk {
+	return &BrandKitScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -22399,11 +24705,12 @@ func (b *BroadcastAuthorScopedCreateBulk) Exec(ctx context.Context) error {
 }
 
 const (
-	TypeOf_BroadcastAuthorScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_BroadcastAuthorScopedCreateBulk                 = "BroadcastAuthor"
-	RoleOf_BroadcastAuthorScopedCreateBulk_Save              = RoleStep
-	RoleOf_BroadcastAuthorScopedCreateBulk_Exec              = RoleStep
-	RoleOf_BroadcastAuthorScopedCreateBulk_OnConflictColumns = RoleStart
+	TypeOf_BroadcastAuthorScopedCreateBulk                        = TypeScopedCreate
+	EntityOf_BroadcastAuthorScopedCreateBulk                      = "BroadcastAuthor"
+	RoleOf_BroadcastAuthorScopedCreateBulk_Save                   = RoleStep
+	RoleOf_BroadcastAuthorScopedCreateBulk_Exec                   = RoleStep
+	RoleOf_BroadcastAuthorScopedCreateBulk_OnConflictColumns      = RoleStart
+	RoleOf_BroadcastAuthorScopedCreateBulk_OnConflictColumnsWhere = RoleStart
 )
 
 // ---------------------------------------------------------------- upsert
@@ -22707,7 +25014,13 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *BroadcastAuthorScopedCreateBulk) OnConflictColumns(columns ...string) *BroadcastAuthorScopedUpsertBulk {
-	return &BroadcastAuthorScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *BroadcastAuthorScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *BroadcastAuthorScopedUpsertBulk {
+	return &BroadcastAuthorScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -23835,11 +26148,12 @@ func (b *BroadcastRecipientScopedCreateBulk) Exec(ctx context.Context) error {
 }
 
 const (
-	TypeOf_BroadcastRecipientScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_BroadcastRecipientScopedCreateBulk                 = "BroadcastRecipient"
-	RoleOf_BroadcastRecipientScopedCreateBulk_Save              = RoleStep
-	RoleOf_BroadcastRecipientScopedCreateBulk_Exec              = RoleStep
-	RoleOf_BroadcastRecipientScopedCreateBulk_OnConflictColumns = RoleStart
+	TypeOf_BroadcastRecipientScopedCreateBulk                        = TypeScopedCreate
+	EntityOf_BroadcastRecipientScopedCreateBulk                      = "BroadcastRecipient"
+	RoleOf_BroadcastRecipientScopedCreateBulk_Save                   = RoleStep
+	RoleOf_BroadcastRecipientScopedCreateBulk_Exec                   = RoleStep
+	RoleOf_BroadcastRecipientScopedCreateBulk_OnConflictColumns      = RoleStart
+	RoleOf_BroadcastRecipientScopedCreateBulk_OnConflictColumnsWhere = RoleStart
 )
 
 // ---------------------------------------------------------------- upsert
@@ -24177,7 +26491,13 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *BroadcastRecipientScopedCreateBulk) OnConflictColumns(columns ...string) *BroadcastRecipientScopedUpsertBulk {
-	return &BroadcastRecipientScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *BroadcastRecipientScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *BroadcastRecipientScopedUpsertBulk {
+	return &BroadcastRecipientScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -26957,11 +29277,12 @@ func (b *BusinessEventDeliveryScopedCreateBulk) Exec(ctx context.Context) error 
 }
 
 const (
-	TypeOf_BusinessEventDeliveryScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_BusinessEventDeliveryScopedCreateBulk                 = "BusinessEventDelivery"
-	RoleOf_BusinessEventDeliveryScopedCreateBulk_Save              = RoleStep
-	RoleOf_BusinessEventDeliveryScopedCreateBulk_Exec              = RoleStep
-	RoleOf_BusinessEventDeliveryScopedCreateBulk_OnConflictColumns = RoleStart
+	TypeOf_BusinessEventDeliveryScopedCreateBulk                        = TypeScopedCreate
+	EntityOf_BusinessEventDeliveryScopedCreateBulk                      = "BusinessEventDelivery"
+	RoleOf_BusinessEventDeliveryScopedCreateBulk_Save                   = RoleStep
+	RoleOf_BusinessEventDeliveryScopedCreateBulk_Exec                   = RoleStep
+	RoleOf_BusinessEventDeliveryScopedCreateBulk_OnConflictColumns      = RoleStart
+	RoleOf_BusinessEventDeliveryScopedCreateBulk_OnConflictColumnsWhere = RoleStart
 )
 
 // ---------------------------------------------------------------- upsert
@@ -27309,7 +29630,13 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *BusinessEventDeliveryScopedCreateBulk) OnConflictColumns(columns ...string) *BusinessEventDeliveryScopedUpsertBulk {
-	return &BusinessEventDeliveryScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *BusinessEventDeliveryScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *BusinessEventDeliveryScopedUpsertBulk {
+	return &BusinessEventDeliveryScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -29251,11 +31578,12 @@ func (b *ConfirmationScopedCreateBulk) Exec(ctx context.Context) error {
 }
 
 const (
-	TypeOf_ConfirmationScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_ConfirmationScopedCreateBulk                 = "Confirmation"
-	RoleOf_ConfirmationScopedCreateBulk_Save              = RoleStep
-	RoleOf_ConfirmationScopedCreateBulk_Exec              = RoleStep
-	RoleOf_ConfirmationScopedCreateBulk_OnConflictColumns = RoleStart
+	TypeOf_ConfirmationScopedCreateBulk                        = TypeScopedCreate
+	EntityOf_ConfirmationScopedCreateBulk                      = "Confirmation"
+	RoleOf_ConfirmationScopedCreateBulk_Save                   = RoleStep
+	RoleOf_ConfirmationScopedCreateBulk_Exec                   = RoleStep
+	RoleOf_ConfirmationScopedCreateBulk_OnConflictColumns      = RoleStart
+	RoleOf_ConfirmationScopedCreateBulk_OnConflictColumnsWhere = RoleStart
 )
 
 // ---------------------------------------------------------------- upsert
@@ -29545,7 +31873,13 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *ConfirmationScopedCreateBulk) OnConflictColumns(columns ...string) *ConfirmationScopedUpsertBulk {
-	return &ConfirmationScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *ConfirmationScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *ConfirmationScopedUpsertBulk {
+	return &ConfirmationScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -33932,11 +36266,12 @@ func (b *ConnectionLimiterScopedCreateBulk) Exec(ctx context.Context) error {
 }
 
 const (
-	TypeOf_ConnectionLimiterScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_ConnectionLimiterScopedCreateBulk                 = "ConnectionLimiter"
-	RoleOf_ConnectionLimiterScopedCreateBulk_Save              = RoleStep
-	RoleOf_ConnectionLimiterScopedCreateBulk_Exec              = RoleStep
-	RoleOf_ConnectionLimiterScopedCreateBulk_OnConflictColumns = RoleStart
+	TypeOf_ConnectionLimiterScopedCreateBulk                        = TypeScopedCreate
+	EntityOf_ConnectionLimiterScopedCreateBulk                      = "ConnectionLimiter"
+	RoleOf_ConnectionLimiterScopedCreateBulk_Save                   = RoleStep
+	RoleOf_ConnectionLimiterScopedCreateBulk_Exec                   = RoleStep
+	RoleOf_ConnectionLimiterScopedCreateBulk_OnConflictColumns      = RoleStart
+	RoleOf_ConnectionLimiterScopedCreateBulk_OnConflictColumnsWhere = RoleStart
 )
 
 // ---------------------------------------------------------------- upsert
@@ -34146,7 +36481,13 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *ConnectionLimiterScopedCreateBulk) OnConflictColumns(columns ...string) *ConnectionLimiterScopedUpsertBulk {
-	return &ConnectionLimiterScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *ConnectionLimiterScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *ConnectionLimiterScopedUpsertBulk {
+	return &ConnectionLimiterScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -37636,11 +39977,12 @@ func (b *ConnectionSystemStateScopedCreateBulk) Exec(ctx context.Context) error 
 }
 
 const (
-	TypeOf_ConnectionSystemStateScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_ConnectionSystemStateScopedCreateBulk                 = "ConnectionSystemState"
-	RoleOf_ConnectionSystemStateScopedCreateBulk_Save              = RoleStep
-	RoleOf_ConnectionSystemStateScopedCreateBulk_Exec              = RoleStep
-	RoleOf_ConnectionSystemStateScopedCreateBulk_OnConflictColumns = RoleStart
+	TypeOf_ConnectionSystemStateScopedCreateBulk                        = TypeScopedCreate
+	EntityOf_ConnectionSystemStateScopedCreateBulk                      = "ConnectionSystemState"
+	RoleOf_ConnectionSystemStateScopedCreateBulk_Save                   = RoleStep
+	RoleOf_ConnectionSystemStateScopedCreateBulk_Exec                   = RoleStep
+	RoleOf_ConnectionSystemStateScopedCreateBulk_OnConflictColumns      = RoleStart
+	RoleOf_ConnectionSystemStateScopedCreateBulk_OnConflictColumnsWhere = RoleStart
 )
 
 // ---------------------------------------------------------------- upsert
@@ -37874,7 +40216,13 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *ConnectionSystemStateScopedCreateBulk) OnConflictColumns(columns ...string) *ConnectionSystemStateScopedUpsertBulk {
-	return &ConnectionSystemStateScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *ConnectionSystemStateScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *ConnectionSystemStateScopedUpsertBulk {
+	return &ConnectionSystemStateScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -39880,11 +42228,12 @@ func (b *ConsentStampScopedCreateBulk) Exec(ctx context.Context) error {
 }
 
 const (
-	TypeOf_ConsentStampScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_ConsentStampScopedCreateBulk                 = "ConsentStamp"
-	RoleOf_ConsentStampScopedCreateBulk_Save              = RoleStep
-	RoleOf_ConsentStampScopedCreateBulk_Exec              = RoleStep
-	RoleOf_ConsentStampScopedCreateBulk_OnConflictColumns = RoleStart
+	TypeOf_ConsentStampScopedCreateBulk                        = TypeScopedCreate
+	EntityOf_ConsentStampScopedCreateBulk                      = "ConsentStamp"
+	RoleOf_ConsentStampScopedCreateBulk_Save                   = RoleStep
+	RoleOf_ConsentStampScopedCreateBulk_Exec                   = RoleStep
+	RoleOf_ConsentStampScopedCreateBulk_OnConflictColumns      = RoleStart
+	RoleOf_ConsentStampScopedCreateBulk_OnConflictColumnsWhere = RoleStart
 )
 
 // ---------------------------------------------------------------- upsert
@@ -40198,7 +42547,13 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *ConsentStampScopedCreateBulk) OnConflictColumns(columns ...string) *ConsentStampScopedUpsertBulk {
-	return &ConsentStampScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *ConsentStampScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *ConsentStampScopedUpsertBulk {
+	return &ConsentStampScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -46607,11 +48962,12 @@ func (b *ContactImportReportRowScopedCreateBulk) Exec(ctx context.Context) error
 }
 
 const (
-	TypeOf_ContactImportReportRowScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_ContactImportReportRowScopedCreateBulk                 = "ContactImportReportRow"
-	RoleOf_ContactImportReportRowScopedCreateBulk_Save              = RoleStep
-	RoleOf_ContactImportReportRowScopedCreateBulk_Exec              = RoleStep
-	RoleOf_ContactImportReportRowScopedCreateBulk_OnConflictColumns = RoleStart
+	TypeOf_ContactImportReportRowScopedCreateBulk                        = TypeScopedCreate
+	EntityOf_ContactImportReportRowScopedCreateBulk                      = "ContactImportReportRow"
+	RoleOf_ContactImportReportRowScopedCreateBulk_Save                   = RoleStep
+	RoleOf_ContactImportReportRowScopedCreateBulk_Exec                   = RoleStep
+	RoleOf_ContactImportReportRowScopedCreateBulk_OnConflictColumns      = RoleStart
+	RoleOf_ContactImportReportRowScopedCreateBulk_OnConflictColumnsWhere = RoleStart
 )
 
 // ---------------------------------------------------------------- upsert
@@ -46749,7 +49105,13 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *ContactImportReportRowScopedCreateBulk) OnConflictColumns(columns ...string) *ContactImportReportRowScopedUpsertBulk {
-	return &ContactImportReportRowScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *ContactImportReportRowScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *ContactImportReportRowScopedUpsertBulk {
+	return &ContactImportReportRowScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -48299,11 +50661,12 @@ func (b *CustomFieldScopedCreateBulk) Exec(ctx context.Context) error {
 }
 
 const (
-	TypeOf_CustomFieldScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_CustomFieldScopedCreateBulk                 = "CustomField"
-	RoleOf_CustomFieldScopedCreateBulk_Save              = RoleStep
-	RoleOf_CustomFieldScopedCreateBulk_Exec              = RoleStep
-	RoleOf_CustomFieldScopedCreateBulk_OnConflictColumns = RoleStart
+	TypeOf_CustomFieldScopedCreateBulk                        = TypeScopedCreate
+	EntityOf_CustomFieldScopedCreateBulk                      = "CustomField"
+	RoleOf_CustomFieldScopedCreateBulk_Save                   = RoleStep
+	RoleOf_CustomFieldScopedCreateBulk_Exec                   = RoleStep
+	RoleOf_CustomFieldScopedCreateBulk_OnConflictColumns      = RoleStart
+	RoleOf_CustomFieldScopedCreateBulk_OnConflictColumnsWhere = RoleStart
 )
 
 // ---------------------------------------------------------------- upsert
@@ -48504,7 +50867,13 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *CustomFieldScopedCreateBulk) OnConflictColumns(columns ...string) *CustomFieldScopedUpsertBulk {
-	return &CustomFieldScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *CustomFieldScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *CustomFieldScopedUpsertBulk {
+	return &CustomFieldScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -51034,11 +53403,12 @@ func (b *EmailTemplateAuthorScopedCreateBulk) Exec(ctx context.Context) error {
 }
 
 const (
-	TypeOf_EmailTemplateAuthorScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_EmailTemplateAuthorScopedCreateBulk                 = "EmailTemplateAuthor"
-	RoleOf_EmailTemplateAuthorScopedCreateBulk_Save              = RoleStep
-	RoleOf_EmailTemplateAuthorScopedCreateBulk_Exec              = RoleStep
-	RoleOf_EmailTemplateAuthorScopedCreateBulk_OnConflictColumns = RoleStart
+	TypeOf_EmailTemplateAuthorScopedCreateBulk                        = TypeScopedCreate
+	EntityOf_EmailTemplateAuthorScopedCreateBulk                      = "EmailTemplateAuthor"
+	RoleOf_EmailTemplateAuthorScopedCreateBulk_Save                   = RoleStep
+	RoleOf_EmailTemplateAuthorScopedCreateBulk_Exec                   = RoleStep
+	RoleOf_EmailTemplateAuthorScopedCreateBulk_OnConflictColumns      = RoleStart
+	RoleOf_EmailTemplateAuthorScopedCreateBulk_OnConflictColumnsWhere = RoleStart
 )
 
 // ---------------------------------------------------------------- upsert
@@ -51342,7 +53712,13 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *EmailTemplateAuthorScopedCreateBulk) OnConflictColumns(columns ...string) *EmailTemplateAuthorScopedUpsertBulk {
-	return &EmailTemplateAuthorScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *EmailTemplateAuthorScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *EmailTemplateAuthorScopedUpsertBulk {
+	return &EmailTemplateAuthorScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -52292,11 +54668,12 @@ func (b *EmailTemplateTransactionalUseScopedCreateBulk) Exec(ctx context.Context
 }
 
 const (
-	TypeOf_EmailTemplateTransactionalUseScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_EmailTemplateTransactionalUseScopedCreateBulk                 = "EmailTemplateTransactionalUse"
-	RoleOf_EmailTemplateTransactionalUseScopedCreateBulk_Save              = RoleStep
-	RoleOf_EmailTemplateTransactionalUseScopedCreateBulk_Exec              = RoleStep
-	RoleOf_EmailTemplateTransactionalUseScopedCreateBulk_OnConflictColumns = RoleStart
+	TypeOf_EmailTemplateTransactionalUseScopedCreateBulk                        = TypeScopedCreate
+	EntityOf_EmailTemplateTransactionalUseScopedCreateBulk                      = "EmailTemplateTransactionalUse"
+	RoleOf_EmailTemplateTransactionalUseScopedCreateBulk_Save                   = RoleStep
+	RoleOf_EmailTemplateTransactionalUseScopedCreateBulk_Exec                   = RoleStep
+	RoleOf_EmailTemplateTransactionalUseScopedCreateBulk_OnConflictColumns      = RoleStart
+	RoleOf_EmailTemplateTransactionalUseScopedCreateBulk_OnConflictColumnsWhere = RoleStart
 )
 
 // ---------------------------------------------------------------- upsert
@@ -52436,7 +54813,13 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *EmailTemplateTransactionalUseScopedCreateBulk) OnConflictColumns(columns ...string) *EmailTemplateTransactionalUseScopedUpsertBulk {
-	return &EmailTemplateTransactionalUseScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *EmailTemplateTransactionalUseScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *EmailTemplateTransactionalUseScopedUpsertBulk {
+	return &EmailTemplateTransactionalUseScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -54082,11 +56465,12 @@ func (b *EventScopedCreateBulk) Exec(ctx context.Context) error {
 }
 
 const (
-	TypeOf_EventScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_EventScopedCreateBulk                 = "Event"
-	RoleOf_EventScopedCreateBulk_Save              = RoleStep
-	RoleOf_EventScopedCreateBulk_Exec              = RoleStep
-	RoleOf_EventScopedCreateBulk_OnConflictColumns = RoleStart
+	TypeOf_EventScopedCreateBulk                        = TypeScopedCreate
+	EntityOf_EventScopedCreateBulk                      = "Event"
+	RoleOf_EventScopedCreateBulk_Save                   = RoleStep
+	RoleOf_EventScopedCreateBulk_Exec                   = RoleStep
+	RoleOf_EventScopedCreateBulk_OnConflictColumns      = RoleStart
+	RoleOf_EventScopedCreateBulk_OnConflictColumnsWhere = RoleStart
 )
 
 // ---------------------------------------------------------------- upsert
@@ -54536,7 +56920,13 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *EventScopedCreateBulk) OnConflictColumns(columns ...string) *EventScopedUpsertBulk {
-	return &EventScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *EventScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *EventScopedUpsertBulk {
+	return &EventScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -56058,11 +58448,12 @@ func (b *EventSourceScopedCreateBulk) Exec(ctx context.Context) error {
 }
 
 const (
-	TypeOf_EventSourceScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_EventSourceScopedCreateBulk                 = "EventSource"
-	RoleOf_EventSourceScopedCreateBulk_Save              = RoleStep
-	RoleOf_EventSourceScopedCreateBulk_Exec              = RoleStep
-	RoleOf_EventSourceScopedCreateBulk_OnConflictColumns = RoleStart
+	TypeOf_EventSourceScopedCreateBulk                        = TypeScopedCreate
+	EntityOf_EventSourceScopedCreateBulk                      = "EventSource"
+	RoleOf_EventSourceScopedCreateBulk_Save                   = RoleStep
+	RoleOf_EventSourceScopedCreateBulk_Exec                   = RoleStep
+	RoleOf_EventSourceScopedCreateBulk_OnConflictColumns      = RoleStart
+	RoleOf_EventSourceScopedCreateBulk_OnConflictColumnsWhere = RoleStart
 )
 
 // ---------------------------------------------------------------- upsert
@@ -56207,7 +58598,13 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *EventSourceScopedCreateBulk) OnConflictColumns(columns ...string) *EventSourceScopedUpsertBulk {
-	return &EventSourceScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *EventSourceScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *EventSourceScopedUpsertBulk {
+	return &EventSourceScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -56889,11 +59286,12 @@ func (b *EventSourceIdentifyScopedCreateBulk) Exec(ctx context.Context) error {
 }
 
 const (
-	TypeOf_EventSourceIdentifyScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_EventSourceIdentifyScopedCreateBulk                 = "EventSourceIdentify"
-	RoleOf_EventSourceIdentifyScopedCreateBulk_Save              = RoleStep
-	RoleOf_EventSourceIdentifyScopedCreateBulk_Exec              = RoleStep
-	RoleOf_EventSourceIdentifyScopedCreateBulk_OnConflictColumns = RoleStart
+	TypeOf_EventSourceIdentifyScopedCreateBulk                        = TypeScopedCreate
+	EntityOf_EventSourceIdentifyScopedCreateBulk                      = "EventSourceIdentify"
+	RoleOf_EventSourceIdentifyScopedCreateBulk_Save                   = RoleStep
+	RoleOf_EventSourceIdentifyScopedCreateBulk_Exec                   = RoleStep
+	RoleOf_EventSourceIdentifyScopedCreateBulk_OnConflictColumns      = RoleStart
+	RoleOf_EventSourceIdentifyScopedCreateBulk_OnConflictColumnsWhere = RoleStart
 )
 
 // ---------------------------------------------------------------- upsert
@@ -57031,7 +59429,13 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *EventSourceIdentifyScopedCreateBulk) OnConflictColumns(columns ...string) *EventSourceIdentifyScopedUpsertBulk {
-	return &EventSourceIdentifyScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *EventSourceIdentifyScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *EventSourceIdentifyScopedUpsertBulk {
+	return &EventSourceIdentifyScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -60417,11 +62821,12 @@ func (b *HeldOrderEventScopedCreateBulk) Exec(ctx context.Context) error {
 }
 
 const (
-	TypeOf_HeldOrderEventScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_HeldOrderEventScopedCreateBulk                 = "HeldOrderEvent"
-	RoleOf_HeldOrderEventScopedCreateBulk_Save              = RoleStep
-	RoleOf_HeldOrderEventScopedCreateBulk_Exec              = RoleStep
-	RoleOf_HeldOrderEventScopedCreateBulk_OnConflictColumns = RoleStart
+	TypeOf_HeldOrderEventScopedCreateBulk                        = TypeScopedCreate
+	EntityOf_HeldOrderEventScopedCreateBulk                      = "HeldOrderEvent"
+	RoleOf_HeldOrderEventScopedCreateBulk_Save                   = RoleStep
+	RoleOf_HeldOrderEventScopedCreateBulk_Exec                   = RoleStep
+	RoleOf_HeldOrderEventScopedCreateBulk_OnConflictColumns      = RoleStart
+	RoleOf_HeldOrderEventScopedCreateBulk_OnConflictColumnsWhere = RoleStart
 )
 
 // ---------------------------------------------------------------- upsert
@@ -60559,7 +62964,13 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *HeldOrderEventScopedCreateBulk) OnConflictColumns(columns ...string) *HeldOrderEventScopedUpsertBulk {
-	return &HeldOrderEventScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *HeldOrderEventScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *HeldOrderEventScopedUpsertBulk {
+	return &HeldOrderEventScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -61205,11 +63616,12 @@ func (b *HoldScopedCreateBulk) Exec(ctx context.Context) error {
 }
 
 const (
-	TypeOf_HoldScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_HoldScopedCreateBulk                 = "Hold"
-	RoleOf_HoldScopedCreateBulk_Save              = RoleStep
-	RoleOf_HoldScopedCreateBulk_Exec              = RoleStep
-	RoleOf_HoldScopedCreateBulk_OnConflictColumns = RoleStart
+	TypeOf_HoldScopedCreateBulk                        = TypeScopedCreate
+	EntityOf_HoldScopedCreateBulk                      = "Hold"
+	RoleOf_HoldScopedCreateBulk_Save                   = RoleStep
+	RoleOf_HoldScopedCreateBulk_Exec                   = RoleStep
+	RoleOf_HoldScopedCreateBulk_OnConflictColumns      = RoleStart
+	RoleOf_HoldScopedCreateBulk_OnConflictColumnsWhere = RoleStart
 )
 
 // ---------------------------------------------------------------- upsert
@@ -61466,7 +63878,13 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *HoldScopedCreateBulk) OnConflictColumns(columns ...string) *HoldScopedUpsertBulk {
-	return &HoldScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *HoldScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *HoldScopedUpsertBulk {
+	return &HoldScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -62330,11 +64748,12 @@ func (b *IdempotencyKeyScopedCreateBulk) Exec(ctx context.Context) error {
 }
 
 const (
-	TypeOf_IdempotencyKeyScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_IdempotencyKeyScopedCreateBulk                 = "IdempotencyKey"
-	RoleOf_IdempotencyKeyScopedCreateBulk_Save              = RoleStep
-	RoleOf_IdempotencyKeyScopedCreateBulk_Exec              = RoleStep
-	RoleOf_IdempotencyKeyScopedCreateBulk_OnConflictColumns = RoleStart
+	TypeOf_IdempotencyKeyScopedCreateBulk                        = TypeScopedCreate
+	EntityOf_IdempotencyKeyScopedCreateBulk                      = "IdempotencyKey"
+	RoleOf_IdempotencyKeyScopedCreateBulk_Save                   = RoleStep
+	RoleOf_IdempotencyKeyScopedCreateBulk_Exec                   = RoleStep
+	RoleOf_IdempotencyKeyScopedCreateBulk_OnConflictColumns      = RoleStart
+	RoleOf_IdempotencyKeyScopedCreateBulk_OnConflictColumnsWhere = RoleStart
 )
 
 // ---------------------------------------------------------------- upsert
@@ -62622,7 +65041,13 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *IdempotencyKeyScopedCreateBulk) OnConflictColumns(columns ...string) *IdempotencyKeyScopedUpsertBulk {
-	return &IdempotencyKeyScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *IdempotencyKeyScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *IdempotencyKeyScopedUpsertBulk {
+	return &IdempotencyKeyScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -63466,11 +65891,12 @@ func (b *IdentitySecretScopedCreateBulk) Exec(ctx context.Context) error {
 }
 
 const (
-	TypeOf_IdentitySecretScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_IdentitySecretScopedCreateBulk                 = "IdentitySecret"
-	RoleOf_IdentitySecretScopedCreateBulk_Save              = RoleStep
-	RoleOf_IdentitySecretScopedCreateBulk_Exec              = RoleStep
-	RoleOf_IdentitySecretScopedCreateBulk_OnConflictColumns = RoleStart
+	TypeOf_IdentitySecretScopedCreateBulk                        = TypeScopedCreate
+	EntityOf_IdentitySecretScopedCreateBulk                      = "IdentitySecret"
+	RoleOf_IdentitySecretScopedCreateBulk_Save                   = RoleStep
+	RoleOf_IdentitySecretScopedCreateBulk_Exec                   = RoleStep
+	RoleOf_IdentitySecretScopedCreateBulk_OnConflictColumns      = RoleStart
+	RoleOf_IdentitySecretScopedCreateBulk_OnConflictColumnsWhere = RoleStart
 )
 
 // ---------------------------------------------------------------- upsert
@@ -63631,7 +66057,13 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *IdentitySecretScopedCreateBulk) OnConflictColumns(columns ...string) *IdentitySecretScopedUpsertBulk {
-	return &IdentitySecretScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *IdentitySecretScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *IdentitySecretScopedUpsertBulk {
+	return &IdentitySecretScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -67572,11 +70004,12 @@ func (b *IntegrationLimiterScopedCreateBulk) Exec(ctx context.Context) error {
 }
 
 const (
-	TypeOf_IntegrationLimiterScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_IntegrationLimiterScopedCreateBulk                 = "IntegrationLimiter"
-	RoleOf_IntegrationLimiterScopedCreateBulk_Save              = RoleStep
-	RoleOf_IntegrationLimiterScopedCreateBulk_Exec              = RoleStep
-	RoleOf_IntegrationLimiterScopedCreateBulk_OnConflictColumns = RoleStart
+	TypeOf_IntegrationLimiterScopedCreateBulk                        = TypeScopedCreate
+	EntityOf_IntegrationLimiterScopedCreateBulk                      = "IntegrationLimiter"
+	RoleOf_IntegrationLimiterScopedCreateBulk_Save                   = RoleStep
+	RoleOf_IntegrationLimiterScopedCreateBulk_Exec                   = RoleStep
+	RoleOf_IntegrationLimiterScopedCreateBulk_OnConflictColumns      = RoleStart
+	RoleOf_IntegrationLimiterScopedCreateBulk_OnConflictColumnsWhere = RoleStart
 )
 
 // ---------------------------------------------------------------- upsert
@@ -67762,7 +70195,13 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *IntegrationLimiterScopedCreateBulk) OnConflictColumns(columns ...string) *IntegrationLimiterScopedUpsertBulk {
-	return &IntegrationLimiterScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *IntegrationLimiterScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *IntegrationLimiterScopedUpsertBulk {
+	return &IntegrationLimiterScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -71182,11 +73621,12 @@ func (b *KnownHostScopedCreateBulk) Exec(ctx context.Context) error {
 }
 
 const (
-	TypeOf_KnownHostScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_KnownHostScopedCreateBulk                 = "KnownHost"
-	RoleOf_KnownHostScopedCreateBulk_Save              = RoleStep
-	RoleOf_KnownHostScopedCreateBulk_Exec              = RoleStep
-	RoleOf_KnownHostScopedCreateBulk_OnConflictColumns = RoleStart
+	TypeOf_KnownHostScopedCreateBulk                        = TypeScopedCreate
+	EntityOf_KnownHostScopedCreateBulk                      = "KnownHost"
+	RoleOf_KnownHostScopedCreateBulk_Save                   = RoleStep
+	RoleOf_KnownHostScopedCreateBulk_Exec                   = RoleStep
+	RoleOf_KnownHostScopedCreateBulk_OnConflictColumns      = RoleStart
+	RoleOf_KnownHostScopedCreateBulk_OnConflictColumnsWhere = RoleStart
 )
 
 // ---------------------------------------------------------------- upsert
@@ -71324,7 +73764,13 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *KnownHostScopedCreateBulk) OnConflictColumns(columns ...string) *KnownHostScopedUpsertBulk {
-	return &KnownHostScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *KnownHostScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *KnownHostScopedUpsertBulk {
+	return &KnownHostScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -72062,11 +74508,12 @@ func (b *MembershipScopedCreateBulk) Exec(ctx context.Context) error {
 }
 
 const (
-	TypeOf_MembershipScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_MembershipScopedCreateBulk                 = "Membership"
-	RoleOf_MembershipScopedCreateBulk_Save              = RoleStep
-	RoleOf_MembershipScopedCreateBulk_Exec              = RoleStep
-	RoleOf_MembershipScopedCreateBulk_OnConflictColumns = RoleStart
+	TypeOf_MembershipScopedCreateBulk                        = TypeScopedCreate
+	EntityOf_MembershipScopedCreateBulk                      = "Membership"
+	RoleOf_MembershipScopedCreateBulk_Save                   = RoleStep
+	RoleOf_MembershipScopedCreateBulk_Exec                   = RoleStep
+	RoleOf_MembershipScopedCreateBulk_OnConflictColumns      = RoleStart
+	RoleOf_MembershipScopedCreateBulk_OnConflictColumnsWhere = RoleStart
 )
 
 // ---------------------------------------------------------------- upsert
@@ -72360,7 +74807,13 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *MembershipScopedCreateBulk) OnConflictColumns(columns ...string) *MembershipScopedUpsertBulk {
-	return &MembershipScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *MembershipScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *MembershipScopedUpsertBulk {
+	return &MembershipScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -73734,11 +76187,12 @@ func (b *NotifyScopedCreateBulk) Exec(ctx context.Context) error {
 }
 
 const (
-	TypeOf_NotifyScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_NotifyScopedCreateBulk                 = "Notify"
-	RoleOf_NotifyScopedCreateBulk_Save              = RoleStep
-	RoleOf_NotifyScopedCreateBulk_Exec              = RoleStep
-	RoleOf_NotifyScopedCreateBulk_OnConflictColumns = RoleStart
+	TypeOf_NotifyScopedCreateBulk                        = TypeScopedCreate
+	EntityOf_NotifyScopedCreateBulk                      = "Notify"
+	RoleOf_NotifyScopedCreateBulk_Save                   = RoleStep
+	RoleOf_NotifyScopedCreateBulk_Exec                   = RoleStep
+	RoleOf_NotifyScopedCreateBulk_OnConflictColumns      = RoleStart
+	RoleOf_NotifyScopedCreateBulk_OnConflictColumnsWhere = RoleStart
 )
 
 // ---------------------------------------------------------------- upsert
@@ -73876,7 +76330,13 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *NotifyScopedCreateBulk) OnConflictColumns(columns ...string) *NotifyScopedUpsertBulk {
-	return &NotifyScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *NotifyScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *NotifyScopedUpsertBulk {
+	return &NotifyScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -76293,11 +78753,12 @@ func (b *OnsiteFormAuthorScopedCreateBulk) Exec(ctx context.Context) error {
 }
 
 const (
-	TypeOf_OnsiteFormAuthorScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_OnsiteFormAuthorScopedCreateBulk                 = "OnsiteFormAuthor"
-	RoleOf_OnsiteFormAuthorScopedCreateBulk_Save              = RoleStep
-	RoleOf_OnsiteFormAuthorScopedCreateBulk_Exec              = RoleStep
-	RoleOf_OnsiteFormAuthorScopedCreateBulk_OnConflictColumns = RoleStart
+	TypeOf_OnsiteFormAuthorScopedCreateBulk                        = TypeScopedCreate
+	EntityOf_OnsiteFormAuthorScopedCreateBulk                      = "OnsiteFormAuthor"
+	RoleOf_OnsiteFormAuthorScopedCreateBulk_Save                   = RoleStep
+	RoleOf_OnsiteFormAuthorScopedCreateBulk_Exec                   = RoleStep
+	RoleOf_OnsiteFormAuthorScopedCreateBulk_OnConflictColumns      = RoleStart
+	RoleOf_OnsiteFormAuthorScopedCreateBulk_OnConflictColumnsWhere = RoleStart
 )
 
 // ---------------------------------------------------------------- upsert
@@ -76601,7 +79062,13 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *OnsiteFormAuthorScopedCreateBulk) OnConflictColumns(columns ...string) *OnsiteFormAuthorScopedUpsertBulk {
-	return &OnsiteFormAuthorScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *OnsiteFormAuthorScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *OnsiteFormAuthorScopedUpsertBulk {
+	return &OnsiteFormAuthorScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -77689,11 +80156,12 @@ func (b *OnsiteFormDailyFiguresScopedCreateBulk) Exec(ctx context.Context) error
 }
 
 const (
-	TypeOf_OnsiteFormDailyFiguresScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_OnsiteFormDailyFiguresScopedCreateBulk                 = "OnsiteFormDailyFigures"
-	RoleOf_OnsiteFormDailyFiguresScopedCreateBulk_Save              = RoleStep
-	RoleOf_OnsiteFormDailyFiguresScopedCreateBulk_Exec              = RoleStep
-	RoleOf_OnsiteFormDailyFiguresScopedCreateBulk_OnConflictColumns = RoleStart
+	TypeOf_OnsiteFormDailyFiguresScopedCreateBulk                        = TypeScopedCreate
+	EntityOf_OnsiteFormDailyFiguresScopedCreateBulk                      = "OnsiteFormDailyFigures"
+	RoleOf_OnsiteFormDailyFiguresScopedCreateBulk_Save                   = RoleStep
+	RoleOf_OnsiteFormDailyFiguresScopedCreateBulk_Exec                   = RoleStep
+	RoleOf_OnsiteFormDailyFiguresScopedCreateBulk_OnConflictColumns      = RoleStart
+	RoleOf_OnsiteFormDailyFiguresScopedCreateBulk_OnConflictColumnsWhere = RoleStart
 )
 
 // ---------------------------------------------------------------- upsert
@@ -77999,7 +80467,13 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *OnsiteFormDailyFiguresScopedCreateBulk) OnConflictColumns(columns ...string) *OnsiteFormDailyFiguresScopedUpsertBulk {
-	return &OnsiteFormDailyFiguresScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *OnsiteFormDailyFiguresScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *OnsiteFormDailyFiguresScopedUpsertBulk {
+	return &OnsiteFormDailyFiguresScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -78921,11 +81395,12 @@ func (b *OnsiteFormDailyStepFiguresScopedCreateBulk) Exec(ctx context.Context) e
 }
 
 const (
-	TypeOf_OnsiteFormDailyStepFiguresScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_OnsiteFormDailyStepFiguresScopedCreateBulk                 = "OnsiteFormDailyStepFigures"
-	RoleOf_OnsiteFormDailyStepFiguresScopedCreateBulk_Save              = RoleStep
-	RoleOf_OnsiteFormDailyStepFiguresScopedCreateBulk_Exec              = RoleStep
-	RoleOf_OnsiteFormDailyStepFiguresScopedCreateBulk_OnConflictColumns = RoleStart
+	TypeOf_OnsiteFormDailyStepFiguresScopedCreateBulk                        = TypeScopedCreate
+	EntityOf_OnsiteFormDailyStepFiguresScopedCreateBulk                      = "OnsiteFormDailyStepFigures"
+	RoleOf_OnsiteFormDailyStepFiguresScopedCreateBulk_Save                   = RoleStep
+	RoleOf_OnsiteFormDailyStepFiguresScopedCreateBulk_Exec                   = RoleStep
+	RoleOf_OnsiteFormDailyStepFiguresScopedCreateBulk_OnConflictColumns      = RoleStart
+	RoleOf_OnsiteFormDailyStepFiguresScopedCreateBulk_OnConflictColumnsWhere = RoleStart
 )
 
 // ---------------------------------------------------------------- upsert
@@ -79089,7 +81564,13 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *OnsiteFormDailyStepFiguresScopedCreateBulk) OnConflictColumns(columns ...string) *OnsiteFormDailyStepFiguresScopedUpsertBulk {
-	return &OnsiteFormDailyStepFiguresScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *OnsiteFormDailyStepFiguresScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *OnsiteFormDailyStepFiguresScopedUpsertBulk {
+	return &OnsiteFormDailyStepFiguresScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -81039,11 +83520,12 @@ func (b *OrderScopedCreateBulk) Exec(ctx context.Context) error {
 }
 
 const (
-	TypeOf_OrderScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_OrderScopedCreateBulk                 = "Order"
-	RoleOf_OrderScopedCreateBulk_Save              = RoleStep
-	RoleOf_OrderScopedCreateBulk_Exec              = RoleStep
-	RoleOf_OrderScopedCreateBulk_OnConflictColumns = RoleStart
+	TypeOf_OrderScopedCreateBulk                        = TypeScopedCreate
+	EntityOf_OrderScopedCreateBulk                      = "Order"
+	RoleOf_OrderScopedCreateBulk_Save                   = RoleStep
+	RoleOf_OrderScopedCreateBulk_Exec                   = RoleStep
+	RoleOf_OrderScopedCreateBulk_OnConflictColumns      = RoleStart
+	RoleOf_OrderScopedCreateBulk_OnConflictColumnsWhere = RoleStart
 )
 
 // ---------------------------------------------------------------- upsert
@@ -81427,7 +83909,13 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *OrderScopedCreateBulk) OnConflictColumns(columns ...string) *OrderScopedUpsertBulk {
-	return &OrderScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *OrderScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *OrderScopedUpsertBulk {
+	return &OrderScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -82843,11 +85331,12 @@ func (b *OrderFactScopedCreateBulk) Exec(ctx context.Context) error {
 }
 
 const (
-	TypeOf_OrderFactScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_OrderFactScopedCreateBulk                 = "OrderFact"
-	RoleOf_OrderFactScopedCreateBulk_Save              = RoleStep
-	RoleOf_OrderFactScopedCreateBulk_Exec              = RoleStep
-	RoleOf_OrderFactScopedCreateBulk_OnConflictColumns = RoleStart
+	TypeOf_OrderFactScopedCreateBulk                        = TypeScopedCreate
+	EntityOf_OrderFactScopedCreateBulk                      = "OrderFact"
+	RoleOf_OrderFactScopedCreateBulk_Save                   = RoleStep
+	RoleOf_OrderFactScopedCreateBulk_Exec                   = RoleStep
+	RoleOf_OrderFactScopedCreateBulk_OnConflictColumns      = RoleStart
+	RoleOf_OrderFactScopedCreateBulk_OnConflictColumnsWhere = RoleStart
 )
 
 // ---------------------------------------------------------------- upsert
@@ -82985,7 +85474,13 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *OrderFactScopedCreateBulk) OnConflictColumns(columns ...string) *OrderFactScopedUpsertBulk {
-	return &OrderFactScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *OrderFactScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *OrderFactScopedUpsertBulk {
+	return &OrderFactScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -86227,11 +88722,12 @@ func (b *OutboundMessageScopedCreateBulk) Exec(ctx context.Context) error {
 }
 
 const (
-	TypeOf_OutboundMessageScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_OutboundMessageScopedCreateBulk                 = "OutboundMessage"
-	RoleOf_OutboundMessageScopedCreateBulk_Save              = RoleStep
-	RoleOf_OutboundMessageScopedCreateBulk_Exec              = RoleStep
-	RoleOf_OutboundMessageScopedCreateBulk_OnConflictColumns = RoleStart
+	TypeOf_OutboundMessageScopedCreateBulk                        = TypeScopedCreate
+	EntityOf_OutboundMessageScopedCreateBulk                      = "OutboundMessage"
+	RoleOf_OutboundMessageScopedCreateBulk_Save                   = RoleStep
+	RoleOf_OutboundMessageScopedCreateBulk_Exec                   = RoleStep
+	RoleOf_OutboundMessageScopedCreateBulk_OnConflictColumns      = RoleStart
+	RoleOf_OutboundMessageScopedCreateBulk_OnConflictColumnsWhere = RoleStart
 )
 
 // ---------------------------------------------------------------- upsert
@@ -87341,7 +89837,13 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *OutboundMessageScopedCreateBulk) OnConflictColumns(columns ...string) *OutboundMessageScopedUpsertBulk {
-	return &OutboundMessageScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *OutboundMessageScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *OutboundMessageScopedUpsertBulk {
+	return &OutboundMessageScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -91093,11 +93595,12 @@ func (b *ResultCreditScopedCreateBulk) Exec(ctx context.Context) error {
 }
 
 const (
-	TypeOf_ResultCreditScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_ResultCreditScopedCreateBulk                 = "ResultCredit"
-	RoleOf_ResultCreditScopedCreateBulk_Save              = RoleStep
-	RoleOf_ResultCreditScopedCreateBulk_Exec              = RoleStep
-	RoleOf_ResultCreditScopedCreateBulk_OnConflictColumns = RoleStart
+	TypeOf_ResultCreditScopedCreateBulk                        = TypeScopedCreate
+	EntityOf_ResultCreditScopedCreateBulk                      = "ResultCredit"
+	RoleOf_ResultCreditScopedCreateBulk_Save                   = RoleStep
+	RoleOf_ResultCreditScopedCreateBulk_Exec                   = RoleStep
+	RoleOf_ResultCreditScopedCreateBulk_OnConflictColumns      = RoleStart
+	RoleOf_ResultCreditScopedCreateBulk_OnConflictColumnsWhere = RoleStart
 )
 
 // ---------------------------------------------------------------- upsert
@@ -91265,7 +93768,13 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *ResultCreditScopedCreateBulk) OnConflictColumns(columns ...string) *ResultCreditScopedUpsertBulk {
-	return &ResultCreditScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *ResultCreditScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *ResultCreditScopedUpsertBulk {
+	return &ResultCreditScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -93800,11 +96309,12 @@ func (b *RuleAuthorScopedCreateBulk) Exec(ctx context.Context) error {
 }
 
 const (
-	TypeOf_RuleAuthorScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_RuleAuthorScopedCreateBulk                 = "RuleAuthor"
-	RoleOf_RuleAuthorScopedCreateBulk_Save              = RoleStep
-	RoleOf_RuleAuthorScopedCreateBulk_Exec              = RoleStep
-	RoleOf_RuleAuthorScopedCreateBulk_OnConflictColumns = RoleStart
+	TypeOf_RuleAuthorScopedCreateBulk                        = TypeScopedCreate
+	EntityOf_RuleAuthorScopedCreateBulk                      = "RuleAuthor"
+	RoleOf_RuleAuthorScopedCreateBulk_Save                   = RoleStep
+	RoleOf_RuleAuthorScopedCreateBulk_Exec                   = RoleStep
+	RoleOf_RuleAuthorScopedCreateBulk_OnConflictColumns      = RoleStart
+	RoleOf_RuleAuthorScopedCreateBulk_OnConflictColumnsWhere = RoleStart
 )
 
 // ---------------------------------------------------------------- upsert
@@ -94108,7 +96618,13 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *RuleAuthorScopedCreateBulk) OnConflictColumns(columns ...string) *RuleAuthorScopedUpsertBulk {
-	return &RuleAuthorScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *RuleAuthorScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *RuleAuthorScopedUpsertBulk {
+	return &RuleAuthorScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -95138,11 +97654,12 @@ func (b *RuleFiringScopedCreateBulk) Exec(ctx context.Context) error {
 }
 
 const (
-	TypeOf_RuleFiringScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_RuleFiringScopedCreateBulk                 = "RuleFiring"
-	RoleOf_RuleFiringScopedCreateBulk_Save              = RoleStep
-	RoleOf_RuleFiringScopedCreateBulk_Exec              = RoleStep
-	RoleOf_RuleFiringScopedCreateBulk_OnConflictColumns = RoleStart
+	TypeOf_RuleFiringScopedCreateBulk                        = TypeScopedCreate
+	EntityOf_RuleFiringScopedCreateBulk                      = "RuleFiring"
+	RoleOf_RuleFiringScopedCreateBulk_Save                   = RoleStep
+	RoleOf_RuleFiringScopedCreateBulk_Exec                   = RoleStep
+	RoleOf_RuleFiringScopedCreateBulk_OnConflictColumns      = RoleStart
+	RoleOf_RuleFiringScopedCreateBulk_OnConflictColumnsWhere = RoleStart
 )
 
 // ---------------------------------------------------------------- upsert
@@ -95384,7 +97901,13 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *RuleFiringScopedCreateBulk) OnConflictColumns(columns ...string) *RuleFiringScopedUpsertBulk {
-	return &RuleFiringScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *RuleFiringScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *RuleFiringScopedUpsertBulk {
+	return &RuleFiringScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -99237,11 +101760,12 @@ func (b *SegmentAuthorScopedCreateBulk) Exec(ctx context.Context) error {
 }
 
 const (
-	TypeOf_SegmentAuthorScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_SegmentAuthorScopedCreateBulk                 = "SegmentAuthor"
-	RoleOf_SegmentAuthorScopedCreateBulk_Save              = RoleStep
-	RoleOf_SegmentAuthorScopedCreateBulk_Exec              = RoleStep
-	RoleOf_SegmentAuthorScopedCreateBulk_OnConflictColumns = RoleStart
+	TypeOf_SegmentAuthorScopedCreateBulk                        = TypeScopedCreate
+	EntityOf_SegmentAuthorScopedCreateBulk                      = "SegmentAuthor"
+	RoleOf_SegmentAuthorScopedCreateBulk_Save                   = RoleStep
+	RoleOf_SegmentAuthorScopedCreateBulk_Exec                   = RoleStep
+	RoleOf_SegmentAuthorScopedCreateBulk_OnConflictColumns      = RoleStart
+	RoleOf_SegmentAuthorScopedCreateBulk_OnConflictColumnsWhere = RoleStart
 )
 
 // ---------------------------------------------------------------- upsert
@@ -99545,7 +102069,13 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *SegmentAuthorScopedCreateBulk) OnConflictColumns(columns ...string) *SegmentAuthorScopedUpsertBulk {
-	return &SegmentAuthorScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *SegmentAuthorScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *SegmentAuthorScopedUpsertBulk {
+	return &SegmentAuthorScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -102634,11 +105164,12 @@ func (b *SendCapLimiterScopedCreateBulk) Exec(ctx context.Context) error {
 }
 
 const (
-	TypeOf_SendCapLimiterScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_SendCapLimiterScopedCreateBulk                 = "SendCapLimiter"
-	RoleOf_SendCapLimiterScopedCreateBulk_Save              = RoleStep
-	RoleOf_SendCapLimiterScopedCreateBulk_Exec              = RoleStep
-	RoleOf_SendCapLimiterScopedCreateBulk_OnConflictColumns = RoleStart
+	TypeOf_SendCapLimiterScopedCreateBulk                        = TypeScopedCreate
+	EntityOf_SendCapLimiterScopedCreateBulk                      = "SendCapLimiter"
+	RoleOf_SendCapLimiterScopedCreateBulk_Save                   = RoleStep
+	RoleOf_SendCapLimiterScopedCreateBulk_Exec                   = RoleStep
+	RoleOf_SendCapLimiterScopedCreateBulk_OnConflictColumns      = RoleStart
+	RoleOf_SendCapLimiterScopedCreateBulk_OnConflictColumnsWhere = RoleStart
 )
 
 // ---------------------------------------------------------------- upsert
@@ -102800,7 +105331,13 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *SendCapLimiterScopedCreateBulk) OnConflictColumns(columns ...string) *SendCapLimiterScopedUpsertBulk {
-	return &SendCapLimiterScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *SendCapLimiterScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *SendCapLimiterScopedUpsertBulk {
+	return &SendCapLimiterScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -104881,11 +107418,12 @@ func (b *SendingDomainEnvelopeScopedCreateBulk) Exec(ctx context.Context) error 
 }
 
 const (
-	TypeOf_SendingDomainEnvelopeScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_SendingDomainEnvelopeScopedCreateBulk                 = "SendingDomainEnvelope"
-	RoleOf_SendingDomainEnvelopeScopedCreateBulk_Save              = RoleStep
-	RoleOf_SendingDomainEnvelopeScopedCreateBulk_Exec              = RoleStep
-	RoleOf_SendingDomainEnvelopeScopedCreateBulk_OnConflictColumns = RoleStart
+	TypeOf_SendingDomainEnvelopeScopedCreateBulk                        = TypeScopedCreate
+	EntityOf_SendingDomainEnvelopeScopedCreateBulk                      = "SendingDomainEnvelope"
+	RoleOf_SendingDomainEnvelopeScopedCreateBulk_Save                   = RoleStep
+	RoleOf_SendingDomainEnvelopeScopedCreateBulk_Exec                   = RoleStep
+	RoleOf_SendingDomainEnvelopeScopedCreateBulk_OnConflictColumns      = RoleStart
+	RoleOf_SendingDomainEnvelopeScopedCreateBulk_OnConflictColumnsWhere = RoleStart
 )
 
 // ---------------------------------------------------------------- upsert
@@ -105263,7 +107801,13 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *SendingDomainEnvelopeScopedCreateBulk) OnConflictColumns(columns ...string) *SendingDomainEnvelopeScopedUpsertBulk {
-	return &SendingDomainEnvelopeScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *SendingDomainEnvelopeScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *SendingDomainEnvelopeScopedUpsertBulk {
+	return &SendingDomainEnvelopeScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -108665,11 +111209,12 @@ func (b *SuppressionScopedCreateBulk) Exec(ctx context.Context) error {
 }
 
 const (
-	TypeOf_SuppressionScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_SuppressionScopedCreateBulk                 = "Suppression"
-	RoleOf_SuppressionScopedCreateBulk_Save              = RoleStep
-	RoleOf_SuppressionScopedCreateBulk_Exec              = RoleStep
-	RoleOf_SuppressionScopedCreateBulk_OnConflictColumns = RoleStart
+	TypeOf_SuppressionScopedCreateBulk                        = TypeScopedCreate
+	EntityOf_SuppressionScopedCreateBulk                      = "Suppression"
+	RoleOf_SuppressionScopedCreateBulk_Save                   = RoleStep
+	RoleOf_SuppressionScopedCreateBulk_Exec                   = RoleStep
+	RoleOf_SuppressionScopedCreateBulk_OnConflictColumns      = RoleStart
+	RoleOf_SuppressionScopedCreateBulk_OnConflictColumnsWhere = RoleStart
 )
 
 // ---------------------------------------------------------------- upsert
@@ -108901,7 +111446,13 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *SuppressionScopedCreateBulk) OnConflictColumns(columns ...string) *SuppressionScopedUpsertBulk {
-	return &SuppressionScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *SuppressionScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *SuppressionScopedUpsertBulk {
+	return &SuppressionScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -109725,11 +112276,12 @@ func (b *TagScopedCreateBulk) Exec(ctx context.Context) error {
 }
 
 const (
-	TypeOf_TagScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_TagScopedCreateBulk                 = "Tag"
-	RoleOf_TagScopedCreateBulk_Save              = RoleStep
-	RoleOf_TagScopedCreateBulk_Exec              = RoleStep
-	RoleOf_TagScopedCreateBulk_OnConflictColumns = RoleStart
+	TypeOf_TagScopedCreateBulk                        = TypeScopedCreate
+	EntityOf_TagScopedCreateBulk                      = "Tag"
+	RoleOf_TagScopedCreateBulk_Save                   = RoleStep
+	RoleOf_TagScopedCreateBulk_Exec                   = RoleStep
+	RoleOf_TagScopedCreateBulk_OnConflictColumns      = RoleStart
+	RoleOf_TagScopedCreateBulk_OnConflictColumnsWhere = RoleStart
 )
 
 // ---------------------------------------------------------------- upsert
@@ -109890,7 +112442,13 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *TagScopedCreateBulk) OnConflictColumns(columns ...string) *TagScopedUpsertBulk {
-	return &TagScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *TagScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *TagScopedUpsertBulk {
+	return &TagScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -110550,11 +113108,12 @@ func (b *TemplateHoldScopedCreateBulk) Exec(ctx context.Context) error {
 }
 
 const (
-	TypeOf_TemplateHoldScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_TemplateHoldScopedCreateBulk                 = "TemplateHold"
-	RoleOf_TemplateHoldScopedCreateBulk_Save              = RoleStep
-	RoleOf_TemplateHoldScopedCreateBulk_Exec              = RoleStep
-	RoleOf_TemplateHoldScopedCreateBulk_OnConflictColumns = RoleStart
+	TypeOf_TemplateHoldScopedCreateBulk                        = TypeScopedCreate
+	EntityOf_TemplateHoldScopedCreateBulk                      = "TemplateHold"
+	RoleOf_TemplateHoldScopedCreateBulk_Save                   = RoleStep
+	RoleOf_TemplateHoldScopedCreateBulk_Exec                   = RoleStep
+	RoleOf_TemplateHoldScopedCreateBulk_OnConflictColumns      = RoleStart
+	RoleOf_TemplateHoldScopedCreateBulk_OnConflictColumnsWhere = RoleStart
 )
 
 // ---------------------------------------------------------------- upsert
@@ -110778,7 +113337,13 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *TemplateHoldScopedCreateBulk) OnConflictColumns(columns ...string) *TemplateHoldScopedUpsertBulk {
-	return &TemplateHoldScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *TemplateHoldScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *TemplateHoldScopedUpsertBulk {
+	return &TemplateHoldScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -112914,11 +115479,12 @@ func (b *TrackedLinkScopedCreateBulk) Exec(ctx context.Context) error {
 }
 
 const (
-	TypeOf_TrackedLinkScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_TrackedLinkScopedCreateBulk                 = "TrackedLink"
-	RoleOf_TrackedLinkScopedCreateBulk_Save              = RoleStep
-	RoleOf_TrackedLinkScopedCreateBulk_Exec              = RoleStep
-	RoleOf_TrackedLinkScopedCreateBulk_OnConflictColumns = RoleStart
+	TypeOf_TrackedLinkScopedCreateBulk                        = TypeScopedCreate
+	EntityOf_TrackedLinkScopedCreateBulk                      = "TrackedLink"
+	RoleOf_TrackedLinkScopedCreateBulk_Save                   = RoleStep
+	RoleOf_TrackedLinkScopedCreateBulk_Exec                   = RoleStep
+	RoleOf_TrackedLinkScopedCreateBulk_OnConflictColumns      = RoleStart
+	RoleOf_TrackedLinkScopedCreateBulk_OnConflictColumnsWhere = RoleStart
 )
 
 // ---------------------------------------------------------------- upsert
@@ -113056,7 +115622,13 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *TrackedLinkScopedCreateBulk) OnConflictColumns(columns ...string) *TrackedLinkScopedUpsertBulk {
-	return &TrackedLinkScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *TrackedLinkScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *TrackedLinkScopedUpsertBulk {
+	return &TrackedLinkScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -116018,11 +118590,12 @@ func (b *UnsubscribeScopedCreateBulk) Exec(ctx context.Context) error {
 }
 
 const (
-	TypeOf_UnsubscribeScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_UnsubscribeScopedCreateBulk                 = "Unsubscribe"
-	RoleOf_UnsubscribeScopedCreateBulk_Save              = RoleStep
-	RoleOf_UnsubscribeScopedCreateBulk_Exec              = RoleStep
-	RoleOf_UnsubscribeScopedCreateBulk_OnConflictColumns = RoleStart
+	TypeOf_UnsubscribeScopedCreateBulk                        = TypeScopedCreate
+	EntityOf_UnsubscribeScopedCreateBulk                      = "Unsubscribe"
+	RoleOf_UnsubscribeScopedCreateBulk_Save                   = RoleStep
+	RoleOf_UnsubscribeScopedCreateBulk_Exec                   = RoleStep
+	RoleOf_UnsubscribeScopedCreateBulk_OnConflictColumns      = RoleStart
+	RoleOf_UnsubscribeScopedCreateBulk_OnConflictColumnsWhere = RoleStart
 )
 
 // ---------------------------------------------------------------- upsert
@@ -116296,7 +118869,13 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *UnsubscribeScopedCreateBulk) OnConflictColumns(columns ...string) *UnsubscribeScopedUpsertBulk {
-	return &UnsubscribeScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *UnsubscribeScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *UnsubscribeScopedUpsertBulk {
+	return &UnsubscribeScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -117314,11 +119893,12 @@ func (b *UsageScopedCreateBulk) Exec(ctx context.Context) error {
 }
 
 const (
-	TypeOf_UsageScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_UsageScopedCreateBulk                 = "Usage"
-	RoleOf_UsageScopedCreateBulk_Save              = RoleStep
-	RoleOf_UsageScopedCreateBulk_Exec              = RoleStep
-	RoleOf_UsageScopedCreateBulk_OnConflictColumns = RoleStart
+	TypeOf_UsageScopedCreateBulk                        = TypeScopedCreate
+	EntityOf_UsageScopedCreateBulk                      = "Usage"
+	RoleOf_UsageScopedCreateBulk_Save                   = RoleStep
+	RoleOf_UsageScopedCreateBulk_Exec                   = RoleStep
+	RoleOf_UsageScopedCreateBulk_OnConflictColumns      = RoleStart
+	RoleOf_UsageScopedCreateBulk_OnConflictColumnsWhere = RoleStart
 )
 
 // ---------------------------------------------------------------- upsert
@@ -117558,7 +120138,13 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *UsageScopedCreateBulk) OnConflictColumns(columns ...string) *UsageScopedUpsertBulk {
-	return &UsageScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *UsageScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *UsageScopedUpsertBulk {
+	return &UsageScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -118406,11 +120992,12 @@ func (b *VisitorScopedCreateBulk) Exec(ctx context.Context) error {
 }
 
 const (
-	TypeOf_VisitorScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_VisitorScopedCreateBulk                 = "Visitor"
-	RoleOf_VisitorScopedCreateBulk_Save              = RoleStep
-	RoleOf_VisitorScopedCreateBulk_Exec              = RoleStep
-	RoleOf_VisitorScopedCreateBulk_OnConflictColumns = RoleStart
+	TypeOf_VisitorScopedCreateBulk                        = TypeScopedCreate
+	EntityOf_VisitorScopedCreateBulk                      = "Visitor"
+	RoleOf_VisitorScopedCreateBulk_Save                   = RoleStep
+	RoleOf_VisitorScopedCreateBulk_Exec                   = RoleStep
+	RoleOf_VisitorScopedCreateBulk_OnConflictColumns      = RoleStart
+	RoleOf_VisitorScopedCreateBulk_OnConflictColumnsWhere = RoleStart
 )
 
 // ---------------------------------------------------------------- upsert
@@ -118596,7 +121183,13 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *VisitorScopedCreateBulk) OnConflictColumns(columns ...string) *VisitorScopedUpsertBulk {
-	return &VisitorScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *VisitorScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *VisitorScopedUpsertBulk {
+	return &VisitorScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -122379,11 +124972,12 @@ func (b *WebhookDeliveryScopedCreateBulk) Exec(ctx context.Context) error {
 }
 
 const (
-	TypeOf_WebhookDeliveryScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_WebhookDeliveryScopedCreateBulk                 = "WebhookDelivery"
-	RoleOf_WebhookDeliveryScopedCreateBulk_Save              = RoleStep
-	RoleOf_WebhookDeliveryScopedCreateBulk_Exec              = RoleStep
-	RoleOf_WebhookDeliveryScopedCreateBulk_OnConflictColumns = RoleStart
+	TypeOf_WebhookDeliveryScopedCreateBulk                        = TypeScopedCreate
+	EntityOf_WebhookDeliveryScopedCreateBulk                      = "WebhookDelivery"
+	RoleOf_WebhookDeliveryScopedCreateBulk_Save                   = RoleStep
+	RoleOf_WebhookDeliveryScopedCreateBulk_Exec                   = RoleStep
+	RoleOf_WebhookDeliveryScopedCreateBulk_OnConflictColumns      = RoleStart
+	RoleOf_WebhookDeliveryScopedCreateBulk_OnConflictColumnsWhere = RoleStart
 )
 
 // ---------------------------------------------------------------- upsert
@@ -122551,7 +125145,13 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *WebhookDeliveryScopedCreateBulk) OnConflictColumns(columns ...string) *WebhookDeliveryScopedUpsertBulk {
-	return &WebhookDeliveryScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *WebhookDeliveryScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *WebhookDeliveryScopedUpsertBulk {
+	return &WebhookDeliveryScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.
@@ -126074,11 +128674,12 @@ func (b *WhatsAppUserKeyScopedCreateBulk) Exec(ctx context.Context) error {
 }
 
 const (
-	TypeOf_WhatsAppUserKeyScopedCreateBulk                   = TypeScopedCreate
-	EntityOf_WhatsAppUserKeyScopedCreateBulk                 = "WhatsAppUserKey"
-	RoleOf_WhatsAppUserKeyScopedCreateBulk_Save              = RoleStep
-	RoleOf_WhatsAppUserKeyScopedCreateBulk_Exec              = RoleStep
-	RoleOf_WhatsAppUserKeyScopedCreateBulk_OnConflictColumns = RoleStart
+	TypeOf_WhatsAppUserKeyScopedCreateBulk                        = TypeScopedCreate
+	EntityOf_WhatsAppUserKeyScopedCreateBulk                      = "WhatsAppUserKey"
+	RoleOf_WhatsAppUserKeyScopedCreateBulk_Save                   = RoleStep
+	RoleOf_WhatsAppUserKeyScopedCreateBulk_Exec                   = RoleStep
+	RoleOf_WhatsAppUserKeyScopedCreateBulk_OnConflictColumns      = RoleStart
+	RoleOf_WhatsAppUserKeyScopedCreateBulk_OnConflictColumnsWhere = RoleStart
 )
 
 // ---------------------------------------------------------------- upsert
@@ -126280,7 +128881,13 @@ const (
 // OnConflictColumns configures the columns as conflict target. A conflicting row of
 // another Workspace is never updated.
 func (b *WhatsAppUserKeyScopedCreateBulk) OnConflictColumns(columns ...string) *WhatsAppUserKeyScopedUpsertBulk {
-	return &WhatsAppUserKeyScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, nil)}
+	return b.OnConflictColumnsWhere(nil, columns...)
+}
+
+// OnConflictColumnsWhere is OnConflictColumns for a partial unique index: target is the
+// index's predicate, which Postgres needs to infer the index from the columns.
+func (b *WhatsAppUserKeyScopedCreateBulk) OnConflictColumnsWhere(target *sql.Predicate, columns ...string) *WhatsAppUserKeyScopedUpsertBulk {
+	return &WhatsAppUserKeyScopedUpsertBulk{b: b, conflict: b.s.conflict(columns, target)}
 }
 
 // UpdateNewValues updates the mutable fields using the new values set on create.

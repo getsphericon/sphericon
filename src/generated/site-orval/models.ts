@@ -89,12 +89,38 @@ export interface AccountOptionsLookup {
 }
 
 /**
+ * A campaign's name at its advertising platform, trimmed
+ * @maxLength 400
+ */
+export type AdCampaignName = string;
+
+/**
+ * What an advertising platform calls an ad account or a campaign
+ * @maxLength 100
+ */
+export type AdPlatformId = string;
+
+/**
+ * Where a row of ad spend came from (ADR 0427): a file, the external API or an entry by hand
+ */
+export type AdSpendOrigin = typeof AdSpendOrigin[keyof typeof AdSpendOrigin];
+
+
+export const AdSpendOrigin = {
+  file: 'file',
+  api: 'api',
+  manual: 'manual',
+} as const;
+
+/**
  * Every API token scope: the one vocabulary of the external API
  */
 export type ApiTokenScope = typeof ApiTokenScope[keyof typeof ApiTokenScope];
 
 
 export const ApiTokenScope = {
+  'ad_spend:read': 'ad_spend:read',
+  'ad_spend:write': 'ad_spend:write',
   'analytics:read': 'analytics:read',
   'attention:read': 'attention:read',
   'contacts:read': 'contacts:read',
@@ -672,6 +698,11 @@ export const AuditAction = {
   webhook_endpointcreate: 'webhook_endpoint.create',
   webhook_endpointupdate: 'webhook_endpoint.update',
   webhook_endpointdelete: 'webhook_endpoint.delete',
+  ad_spendimport: 'ad_spend.import',
+  ad_spenddelete: 'ad_spend.delete',
+  ad_spend_entrycreate: 'ad_spend_entry.create',
+  ad_spend_entryupdate: 'ad_spend_entry.update',
+  ad_spend_entrydelete: 'ad_spend_entry.delete',
   workspace_resultcreate: 'workspace_result.create',
   workspace_resultupdate: 'workspace_result.update',
   workspace_resultdelete: 'workspace_result.delete',
@@ -11003,6 +11034,8 @@ export type GrantableScope = typeof GrantableScope[keyof typeof GrantableScope];
 
 
 export const GrantableScope = {
+  'ad_spend:read': 'ad_spend:read',
+  'ad_spend:write': 'ad_spend:write',
   'analytics:read': 'analytics:read',
   'attention:read': 'attention:read',
   'contacts:read': 'contacts:read',
@@ -11968,6 +12001,7 @@ export const Permission = {
   'workspace:update': 'workspace:update',
   'workspace:timezone': 'workspace:timezone',
   'revenue:configure': 'revenue:configure',
+  'ad_spend:manage': 'ad_spend:manage',
   'brand_kit:manage': 'brand_kit:manage',
   'join_domains:manage': 'join_domains:manage',
   'tracking_domains:manage': 'tracking_domains:manage',
@@ -11991,6 +12025,8 @@ export type PersonalScope = typeof PersonalScope[keyof typeof PersonalScope];
 
 
 export const PersonalScope = {
+  'ad_spend:read': 'ad_spend:read',
+  'ad_spend:write': 'ad_spend:write',
   'analytics:read': 'analytics:read',
   'attention:read': 'attention:read',
   'contacts:read': 'contacts:read',
@@ -13498,6 +13534,137 @@ export interface SiteAdAudienceStatement {
   segmentVersion: VersionNumber;
   /** That these people may be passed on to the platform for advertising. */
   statementAccepted: boolean;
+}
+
+/**
+ * A place, an origin and an ad account of it, that holds spend of the same campaigns on the same days
+ * already. Spend of two places is added up, so one spend given to both counts twice (ADR 0427)
+ */
+export interface SiteAdSpendElsewhere {
+  origin: AdSpendOrigin;
+  /** The ad account; null for the rows of none */
+  accountId: string | null;
+  /**
+     * The first campaigns, in alphabetical order: the name of each, or its id where it has no name
+     * @maxItems 10
+     */
+  campaigns: string[];
+  /** How many campaigns there are beyond those */
+  moreCampaigns: number;
+}
+
+/**
+ * What a campaign spent over a period, as a Member enters it (ADR 0427)
+ */
+export interface SiteAdSpendEntryInput {
+  /** @minLength 1 */
+  campaignName: AdCampaignName;
+  /** The campaign's id at its platform, empty when the Member does not give it */
+  campaignId: AdPlatformId;
+  firstDay: string;
+  /** The last day of the period, which counts in it: at most 366 days */
+  lastDay: string;
+  currency: CurrencyCode;
+  /** The whole amount of the period, which is spread evenly over its days */
+  spend: MoneyAmount;
+}
+
+/**
+ * What to know of an entry before it is kept
+ */
+export interface SiteAdSpendEntryPreview {
+  /**
+     * The first places that hold spend of the campaign on days of the period already
+     * @maxItems 50
+     */
+  elsewhere: SiteAdSpendElsewhere[];
+}
+
+/**
+ * An entry of ad spend by hand (ADR 0427)
+ */
+export interface SiteAdSpendEntryResource {
+  /** Unique identifier */
+  id: EntityId;
+  campaignName: string;
+  /** Empty when the Member gave none */
+  campaignId: string;
+  firstDay: string;
+  lastDay: string;
+  currency: CurrencyCode;
+  spend: MoneyAmount;
+}
+
+/**
+ * A row of a file of ad spend that is not kept, and why
+ */
+export interface SiteAdSpendWrongRow {
+  /** The line of the file, its header the first */
+  line: number;
+  /** Why the row is refused, in the console's language */
+  reason: string;
+}
+
+/**
+ * What the right rows of a file spent in one currency
+ */
+export interface SiteAdSpendTotal {
+  currency: CurrencyCode;
+  spend: MoneyAmount;
+}
+
+/**
+ * What a file of ad spend holds: the rows that are right, and the ones that are not (ADR 0427)
+ */
+export interface SiteAdSpendFile {
+  /** How many rows are right */
+  rightRows: number;
+  /** How many rows are wrong */
+  wrongRows: number;
+  /**
+     * The first wrong rows, in the order of the file
+     * @maxItems 100
+     */
+  wrong: SiteAdSpendWrongRow[];
+  /** The first day of the right rows; null with none */
+  firstDay: string | null;
+  /** The last day of the right rows; null with none */
+  lastDay: string | null;
+  /** What the right rows spent, by currency */
+  totals: SiteAdSpendTotal[];
+  /** The columns of the file that hold nothing of ad spend, as its header names them */
+  ignoredColumns: string[];
+  /**
+     * The first places, besides a file's rows of the same account, that hold spend of the right rows'
+     * campaigns on their days already. Only the preview says it: a load gives none
+     * @maxItems 50
+     */
+  elsewhere: SiteAdSpendElsewhere[];
+}
+
+/**
+ * What one campaign spent on one day, as one origin gave it (ADR 0427)
+ */
+export interface SiteAdSpendResource {
+  /** Unique identifier */
+  id: EntityId;
+  origin: AdSpendOrigin;
+  /** The ad account; null when the origin named none */
+  accountId: string | null;
+  /** The campaign's id at its platform; null when the origin gave only the name */
+  campaignId: string | null;
+  /** The campaign's name; null when the origin gave only the id */
+  campaignName: string | null;
+  /** The day, in the ad account's own time zone */
+  day: string;
+  currency: CurrencyCode;
+  spend: MoneyAmount;
+  /** Null when unknown */
+  impressions: number | null;
+  /** Null when unknown */
+  clicks: number | null;
+  /** The entry by hand the row is a day of; null on a row of any other origin */
+  entryId: EntityId | null;
 }
 
 /**
@@ -16811,6 +16978,13 @@ export interface SiteCreateWorkspaceInput {
 }
 
 /**
+ * The ID of the entry made in the console.
+ */
+export interface SiteCreatedAdSpendEntry {
+  id: EntityId;
+}
+
+/**
  * A created contact, with what of its email address is worth a look
  */
 export interface SiteCreatedContact {
@@ -16990,6 +17164,17 @@ export interface SiteDataSourceSummary {
   /** Whether the configured Event source can be inspected in Live Events. */
   canViewLiveEvents: boolean;
   connectionActivity: SiteConnectionActivity[];
+}
+
+/**
+ * The rows of ad spend to delete, a page of the list at most
+ */
+export interface SiteDeleteAdSpendInput {
+  /**
+     * @minItems 1
+     * @maxItems 100
+     */
+  ids: EntityId[];
 }
 
 /**
@@ -24697,6 +24882,10 @@ export type PageQueryPageParameter = number;
  */
 export type PageQueryPageSizeParameter = number;
 
+export type SiteAdSpendFileQueryDateFormatParameter = ContactImportDateFormat;
+
+export type SiteAdSpendFileQueryDecimalSeparatorParameter = ContactImportDecimalSeparator;
+
 /**
  * true lists the archived automations instead of the kept ones; the default hides them
  */
@@ -25012,6 +25201,62 @@ export type SiteAuthSignInProviderCallbackParams = {
   state?: string;
   /** The provider's error code, present when consent was denied or the request failed */
   error?: string;
+};
+
+export type SiteAdSpendListParams = {
+  /**
+   * Page number (1-based)
+   * @minimum 1
+   */
+  page?: PageQueryPageParameter;
+  /**
+   * Page size
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: PageQueryPageSizeParameter;
+  /** Text contained in the name or identifying text of a record */
+  search?: SiteListSearchParameter;
+  /** Only the rows of one of these origins; every origin when absent */
+  origin?: AdSpendOrigin[];
+};
+
+/**
+ * Paginated response
+ */
+export type SiteAdSpendList200 = {
+  /** List of items */
+  items: SiteAdSpendResource[];
+  /** Page number (1-based) */
+  page: number;
+  /** Page size */
+  pageSize: number;
+  /** Total number of elements */
+  totalItems: number;
+  /** Total number of pages */
+  totalPages: number;
+};
+
+export type SiteAdSpendLoadFileParams = {
+  /**
+   * How a column writes its dates, which the Member chooses (ADR 0138): a date by the order of its
+   * day, month and year and their separator, or `rfc3339` for a date and time with its offset. A date
+   * without an offset is read in the Workspace time zone.
+   */
+  dateFormat: SiteAdSpendFileQueryDateFormatParameter;
+  /** The character a file's numbers write their decimals after: a point (`.`) or a comma (`,`) */
+  decimalSeparator: SiteAdSpendFileQueryDecimalSeparatorParameter;
+};
+
+export type SiteAdSpendPreviewFileParams = {
+  /**
+   * How a column writes its dates, which the Member chooses (ADR 0138): a date by the order of its
+   * day, month and year and their separator, or `rfc3339` for a date and time with its offset. A date
+   * without an offset is read in the Workspace time zone.
+   */
+  dateFormat: SiteAdSpendFileQueryDateFormatParameter;
+  /** The character a file's numbers write their decimals after: a point (`.`) or a comma (`,`) */
+  decimalSeparator: SiteAdSpendFileQueryDecimalSeparatorParameter;
 };
 
 export type SiteAnalyticsClicksByLinkParams = {

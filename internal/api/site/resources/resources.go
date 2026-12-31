@@ -64,6 +64,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
 	"github.com/getsphericon/sphericon/internal/domain/sending/adaudiences"
+	"github.com/getsphericon/sphericon/internal/domain/sending/adspend"
 	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
@@ -117,6 +118,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 	"github.com/getsphericon/sphericon/internal/vocabulary/adaudiencestate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/adspendorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
@@ -469,6 +471,41 @@ type Converter interface {
 	WorkspaceResultToResource(source *ent.WorkspaceResult) (siteapi.SiteWorkspaceResultResource, error)
 	WorkspaceResultsToResources(source []*ent.WorkspaceResult) ([]siteapi.SiteWorkspaceResultResource, error)
 	WorkspaceResultCreated(source *ent.WorkspaceResult) siteapi.SiteCreatedWorkspaceResult
+
+	// goverter:map AccountID | adSpendText
+	// goverter:map CampaignID | adSpendText
+	// goverter:map CampaignName | adSpendText
+	// goverter:map . Spend | adSpendAmount
+	// goverter:map Impressions | adSpendCount
+	// goverter:map Clicks | adSpendCount
+	// goverter:map AdSpendEntryID EntryID
+	// goverter:map Day | adSpendDay
+	AdSpendToResource(source *ent.AdSpend) siteapi.SiteAdSpendResource
+	// goverter:enum:transform value
+	AdSpendOriginToResource(source adspendorigin.Origin) siteapi.AdSpendOrigin
+	AdSpendListPage(source pagination.Page[*ent.AdSpend]) *siteapi.SiteAdSpendListOK
+	// goverter:map . Spend | adSpendEntryAmount
+	// goverter:map FirstDay | adSpendDay
+	// goverter:map LastDay | adSpendDay
+	AdSpendEntryToResource(source *ent.AdSpendEntry) siteapi.SiteAdSpendEntryResource
+	AdSpendEntryCreated(source *ent.AdSpendEntry) siteapi.SiteCreatedAdSpendEntry
+	// What a file of ad spend holds, each wrong row with its reason in the console's language.
+	// goverter:map RightRows | count
+	// goverter:map WrongRows | count
+	// goverter:map Ignored IgnoredColumns
+	AdSpendFileToResource(source adspend.File) siteapi.SiteAdSpendFile
+	// goverter:map Line | count
+	// goverter:map Why Reason | adSpendReason
+	AdSpendWrongRow(source adspend.WrongRow) siteapi.SiteAdSpendWrongRow
+	AdSpendWrongRows(source []adspend.WrongRow) []siteapi.SiteAdSpendWrongRow
+	// goverter:map AccountID | adSpendText
+	// goverter:map MoreCampaigns | count
+	AdSpendPlace(source adspend.Elsewhere) siteapi.SiteAdSpendElsewhere
+	AdSpendElsewhere(source []adspend.Elsewhere) []siteapi.SiteAdSpendElsewhere
+	// goverter:map . Currency | adSpendTotalCurrency
+	// goverter:map . Spend
+	AdSpendTotal(source money.Amount) siteapi.SiteAdSpendTotal
+	AdSpendTotals(source []money.Amount) []siteapi.SiteAdSpendTotal
 
 	// goverter:map ArchivedAt Archived | timeSet
 	TopicToChoice(source *ent.Topic) siteapi.SiteTopicChoice
@@ -2658,6 +2695,31 @@ func timeSet(t *time.Time) bool {
 }
 
 // moneyAmount writes an amount with the places its currency has (ADR 0405).
+// adSpendText is a name of an ad account or a campaign, null when the origin gave none.
+func adSpendText(v string) siteapi.NilString { return convert.NilNonZero[siteapi.NilString](v) }
+
+// adSpendDay is a calendar day, held as midnight UTC of it.
+func adSpendDay(t time.Time) time.Time { return t }
+
+// adSpendCount is how often the ads were shown or clicked, null when unknown.
+func adSpendCount(v *int64) siteapi.NilInt64 { return siteapi.NewNilInt64FromPtr(v) }
+
+// adSpendAmount and adSpendEntryAmount are an amount with the places its currency has.
+func adSpendAmount(r *ent.AdSpend) siteapi.MoneyAmount {
+	return moneyAmount(money.New(r.Spend, r.Currency))
+}
+
+func adSpendEntryAmount(e *ent.AdSpendEntry) siteapi.MoneyAmount {
+	return moneyAmount(money.New(e.Spend, e.Currency))
+}
+
+func adSpendTotalCurrency(a money.Amount) siteapi.CurrencyCode {
+	return siteapi.CurrencyCode(a.Currency())
+}
+
+// adSpendReason is why a row of a file is wrong, in the console's language (ADR 0381).
+func adSpendReason(why i18n.Text) string { return why.In(i18n.Instance()) }
+
 func moneyAmount(a money.Amount) siteapi.MoneyAmount { return siteapi.MoneyAmount(a.String()) }
 
 func timestamp(t time.Time) siteapi.Timestamp {

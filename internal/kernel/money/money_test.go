@@ -2,8 +2,10 @@ package money_test
 
 import (
 	"encoding/json"
+	"strings"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/shopspring/decimal"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -81,6 +83,7 @@ func TestAnAmountIsRefusedWithAReasonNeverRounded(t *testing.T) {
 		"a boolean":               {true, "USD", "must be a number"},
 		"negative":                {json.Number("-1"), "USD", "must not be negative"},
 		"too large":               {json.Number("10000000000000"), "USD", "too large"},
+		"endless digits":          {json.Number("1." + strings.Repeat("0", 64)), "USD", "too large"},
 		"large beyond reach":      {json.Number("1e9999"), "USD", "too large"},
 	} {
 		_, err := money.Parse(tc.amount, tc.currency)
@@ -124,4 +127,37 @@ func TestNoMoneyInNoCurrencyIsZero(t *testing.T) {
 // A currency may lose places after an amount was stored: it is shown whole, never rounded.
 func TestAStoredAmountWithMorePlacesThanItsCurrencyKeepsThem(t *testing.T) {
 	assert.Equal(t, "10.5", amount("10.5", "JPY").String())
+}
+
+func TestASplitAmountIsAsEvenAsItsCurrencyLetsItBe(t *testing.T) {
+	for name, tc := range map[string]struct {
+		amount   money.Amount
+		parts    int
+		expected []string
+	}{
+		"two places, the cents left over go first": {amount("100", "USD"), 3, []string{"33.34", "33.33", "33.33"}},
+		"no places":                 {amount("100", "JPY"), 3, []string{"34", "33", "33"}},
+		"three places":              {amount("1", "KWD"), 3, []string{"0.334", "0.333", "0.333"}},
+		"it divides":                {amount("10.50", "EUR"), 2, []string{"5.25", "5.25"}},
+		"less than a unit for each": {amount("0.02", "USD"), 3, []string{"0.01", "0.01", "0.00"}},
+		"one part":                  {amount("19.99", "USD"), 1, []string{"19.99"}},
+		"nothing":                   {amount("0", "USD"), 2, []string{"0.00", "0.00"}},
+	} {
+		got := lo.Map(tc.amount.Split(tc.parts), func(a money.Amount, _ int) string { return a.String() })
+		assert.Equal(t, tc.expected, got, name)
+	}
+}
+
+func TestThePartsOfASplitAmountAddUpToIt(t *testing.T) {
+	rapid.Check(t, func(t *rapid.T) {
+		code := rapid.SampledFrom([]string{"JPY", "USD", "KWD"}).Draw(t, "currency")
+		units := rapid.Int64Range(0, 999_999_999_999_999).Draw(t, "units")
+		places := map[string]int32{"JPY": 0, "USD": 2, "KWD": 3}[code]
+		whole := money.New(decimal.New(units, -places), code)
+
+		parts := whole.Split(rapid.IntRange(1, 366).Draw(t, "parts"))
+
+		sum := lo.Reduce(parts, func(sum, part money.Amount, _ int) money.Amount { return sum.Plus(part) }, money.Amount{})
+		assert.Equal(t, whole, sum)
+	})
 }

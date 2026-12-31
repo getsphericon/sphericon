@@ -12,6 +12,12 @@ type APIToken func(*sql.Selector)
 // AdAudience is the predicate function for adaudience builders.
 type AdAudience func(*sql.Selector)
 
+// AdSpend is the predicate function for adspend builders.
+type AdSpend func(*sql.Selector)
+
+// AdSpendEntry is the predicate function for adspendentry builders.
+type AdSpendEntry func(*sql.Selector)
+
 // AnalyticsRemoval is the predicate function for analyticsremoval builders.
 type AnalyticsRemoval func(*sql.Selector)
 

@@ -355,6 +355,8 @@ func (Workspace) Edges() []ent.Edge {
 		edge.To("connection_sync_runs", ConnectionSyncRun.Type),
 		edge.To("connection_topic_subscriptions", ConnectionTopicSubscription.Type),
 		edge.To("ad_audiences", AdAudience.Type),
+		edge.To("ad_spend", AdSpend.Type),
+		edge.To("ad_spend_entries", AdSpendEntry.Type),
 		edge.To("warehouse_feeds", WarehouseFeed.Type),
 		edge.To("warehouse_feed_tables", WarehouseFeedTable.Type),
 		edge.To("sending_domain_envelopes", SendingDomainEnvelope.Type),

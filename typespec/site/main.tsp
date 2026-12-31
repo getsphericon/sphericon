@@ -80,6 +80,7 @@ import "./resources/contact-csv-export.tsp";
 import "./resources/contact-erasures.tsp";
 import "./list-search.tsp";
 import "./resources/tags.tsp";
+import "./resources/ad-spend.tsp";
 import "./resources/topics.tsp";
 import "./resources/workspace-results.tsp";
 import "./resources/topic-choices.tsp";

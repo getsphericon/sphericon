@@ -159,6 +159,104 @@ var (
 			},
 		},
 	}
+	// AdSpendColumns holds the columns for the "ad_spend" table.
+	AdSpendColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "written_xid", Type: field.TypeUint64, Default: schema.Expr("pg_current_xact_id()"), SchemaType: map[string]string{"postgres": "xid8"}},
+		{Name: "origin", Type: field.TypeEnum, Enums: []string{"file", "api", "manual"}},
+		{Name: "account_id", Type: field.TypeString, Default: ""},
+		{Name: "campaign_id", Type: field.TypeString, Default: ""},
+		{Name: "campaign_name", Type: field.TypeString, Default: ""},
+		{Name: "day", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "date"}},
+		{Name: "currency", Type: field.TypeString},
+		{Name: "spend", Type: field.TypeOther, SchemaType: map[string]string{"postgres": "numeric"}},
+		{Name: "impressions", Type: field.TypeInt64, Nullable: true},
+		{Name: "clicks", Type: field.TypeInt64, Nullable: true},
+		{Name: "ad_spend_entry_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// AdSpendTable holds the schema information for the "ad_spend" table.
+	AdSpendTable = &schema.Table{
+		Name:       "ad_spend",
+		Columns:    AdSpendColumns,
+		PrimaryKey: []*schema.Column{AdSpendColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "ad_spend_ad_spend_entries_rows",
+				Columns:    []*schema.Column{AdSpendColumns[13]},
+				RefColumns: []*schema.Column{AdSpendEntriesColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "ad_spend_workspaces_ad_spend",
+				Columns:    []*schema.Column{AdSpendColumns[14]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "adspend_workspace_id_written_xid_id",
+				Unique:  false,
+				Columns: []*schema.Column{AdSpendColumns[14], AdSpendColumns[3], AdSpendColumns[0]},
+			},
+			{
+				Name:    "ad_spend_campaign_id_day",
+				Unique:  true,
+				Columns: []*schema.Column{AdSpendColumns[14], AdSpendColumns[4], AdSpendColumns[5], AdSpendColumns[6], AdSpendColumns[8]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "campaign_id <> ''",
+				},
+			},
+			{
+				Name:    "ad_spend_campaign_name_day",
+				Unique:  true,
+				Columns: []*schema.Column{AdSpendColumns[14], AdSpendColumns[4], AdSpendColumns[5], AdSpendColumns[7], AdSpendColumns[8]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "campaign_id = ''",
+				},
+			},
+			{
+				Name:    "adspend_workspace_id_day_id",
+				Unique:  false,
+				Columns: []*schema.Column{AdSpendColumns[14], AdSpendColumns[8], AdSpendColumns[0]},
+			},
+			{
+				Name:    "adspend_workspace_id_ad_spend_entry_id",
+				Unique:  false,
+				Columns: []*schema.Column{AdSpendColumns[14], AdSpendColumns[13]},
+			},
+		},
+	}
+	// AdSpendEntriesColumns holds the columns for the "ad_spend_entries" table.
+	AdSpendEntriesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "campaign_name", Type: field.TypeString},
+		{Name: "campaign_id", Type: field.TypeString, Default: ""},
+		{Name: "first_day", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "date"}},
+		{Name: "last_day", Type: field.TypeTime, SchemaType: map[string]string{"postgres": "date"}},
+		{Name: "currency", Type: field.TypeString},
+		{Name: "spend", Type: field.TypeOther, SchemaType: map[string]string{"postgres": "numeric"}},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// AdSpendEntriesTable holds the schema information for the "ad_spend_entries" table.
+	AdSpendEntriesTable = &schema.Table{
+		Name:       "ad_spend_entries",
+		Columns:    AdSpendEntriesColumns,
+		PrimaryKey: []*schema.Column{AdSpendEntriesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "ad_spend_entries_workspaces_ad_spend_entries",
+				Columns:    []*schema.Column{AdSpendEntriesColumns[9]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+	}
 	// AnalyticsRemovalsColumns holds the columns for the "analytics_removals" table.
 	AnalyticsRemovalsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt64, Increment: true},
@@ -7742,6 +7840,8 @@ var (
 	Tables = []*schema.Table{
 		APITokensTable,
 		AdAudiencesTable,
+		AdSpendTable,
+		AdSpendEntriesTable,
 		AnalyticsRemovalsTable,
 		AttentionBaselinesTable,
 		AttentionItemsTable,
@@ -7916,6 +8016,15 @@ func init() {
 	AdAudiencesTable.ForeignKeys[4].RefTable = WorkspacesTable
 	AdAudiencesTable.Annotation = &entsql.Annotation{
 		Table: "ad_audiences",
+	}
+	AdSpendTable.ForeignKeys[0].RefTable = AdSpendEntriesTable
+	AdSpendTable.ForeignKeys[1].RefTable = WorkspacesTable
+	AdSpendTable.Annotation = &entsql.Annotation{
+		Table: "ad_spend",
+	}
+	AdSpendEntriesTable.ForeignKeys[0].RefTable = WorkspacesTable
+	AdSpendEntriesTable.Annotation = &entsql.Annotation{
+		Table: "ad_spend_entries",
 	}
 	AnalyticsRemovalsTable.Annotation = &entsql.Annotation{
 		Table: "analytics_removals",
