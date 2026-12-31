@@ -18,18 +18,20 @@ import {
 import { useDeleteResource } from '../../hooks/useDeleteResource.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
+import { useStillHere } from '../../hooks/useStillHere.ts'
 import { Route as capturedMessageRoute } from '../../routes/workspaces/$workspaceId/captured-messages/$messageId/index.tsx'
 import { Route as capturedMessagesRoute } from '../../routes/workspaces/$workspaceId/captured-messages/index.tsx'
 import { formatMailbox } from '../../utils/emailAddress.ts'
 
 export function CapturedMessagePage() {
+  const { messageId } = capturedMessageRoute.useParams()
   const { t } = useTranslation()
   return (
     <QueryBoundary
       fallback={<PageSkeleton />}
       errorTitle={t(($) => $.capturedMessages.messageLoadError)}
     >
-      <CapturedMessage />
+      <CapturedMessage key={messageId} />
     </QueryBoundary>
   )
 }
@@ -41,6 +43,7 @@ function CapturedMessage() {
   const { t } = useTranslation()
   const { workspaceId, messageId } = capturedMessageRoute.useParams()
   const navigate = capturedMessageRoute.useNavigate()
+  const stillHere = useStillHere()
 
   const message = useSuspenseQuery(
     getSiteCapturedMessagesGetSuspenseQueryOptions(workspaceId, messageId),
@@ -49,7 +52,9 @@ function CapturedMessage() {
     mutation: {
       onSuccess: async () => {
         actionFeedback.success(t(($) => $.capturedMessages.deleted))
-        return navigate({ to: capturedMessagesRoute.to, params: { workspaceId } })
+        if (stillHere()) {
+          await navigate({ to: capturedMessagesRoute.to, params: { workspaceId } })
+        }
       },
       onError: (error) =>
         actionFeedback.error(

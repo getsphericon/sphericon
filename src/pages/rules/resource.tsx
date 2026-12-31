@@ -24,6 +24,7 @@ import {
   useSiteRulesRevert,
 } from '../../generated/site-orval/site-rules/site-rules.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
+import { useStillHere } from '../../hooks/useStillHere.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { Route as rulesEditRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'
 import { Route as rulesDetailRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/index.tsx'
@@ -45,6 +46,7 @@ export function RuleCreatePage() {
 
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const stillHere = useStillHere()
   const { workspaceId } = workspaceRoute.useParams()
   const form = useAppForm({
     defaultValues: blankRule,
@@ -58,7 +60,9 @@ export function RuleCreatePage() {
     mutation: {
       onSuccess: async (created) => {
         actionFeedback.success(t(($) => $.notifications.ruleCreated))
-        return navigate({ to: rulesEditRoute.to, params: { workspaceId, ruleId: created.id } })
+        if (stillHere()) {
+          await navigate({ to: rulesEditRoute.to, params: { workspaceId, ruleId: created.id } })
+        }
       },
       onError: (error) =>
         actionFeedback.error(

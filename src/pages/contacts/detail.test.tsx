@@ -59,6 +59,7 @@ import {
 } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { requestGate } from '../../test/requestGate.ts'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import {
@@ -232,6 +233,34 @@ test('contacts:erase erases a contact only after confirming the irreversible act
   await screen.getByRole('dialog').getByRole('button', { name: 'Erase' }).click()
 
   await expect.poll(() => erased).toEqual([testId(9)])
+  await expect
+    .poll(() => router.state.location.pathname)
+    .toBe(routeMount(contactsRoute, { workspaceId: '101' }).initialPath)
+})
+
+test('an erasure that succeeds once the person is at another tab of the contact leaves for the list', async () => {
+  const gate = requestGate()
+  worker.use(
+    getSiteContactsGetMockHandler(ADA),
+    NO_EVENTS,
+    holding(['contacts:erase']),
+    http.delete(getSiteContactsDeleteUrl(':workspaceId', ':contactId'), async () => {
+      await gate.hold()
+      return new HttpResponse(null, { status: 204 })
+    }),
+  )
+  const { screen, router } = await renderWithRouter(<ContactDetailPage />, {
+    ...DETAIL_ROUTE,
+    initialPath: `${mount.initialPath}/events`,
+  })
+  await screen.getByRole('button', { name: 'Contact actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Erase' }).click()
+  await screen.getByRole('dialog').getByRole('button', { name: 'Erase' }).click()
+  await gate.received
+  await router.navigate({ to: mount.initialPath })
+
+  gate.release()
+
   await expect
     .poll(() => router.state.location.pathname)
     .toBe(routeMount(contactsRoute, { workspaceId: '101' }).initialPath)

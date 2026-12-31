@@ -2,7 +2,7 @@ import { Alert, Button, Menu, Stack, Switch, Tabs, Text } from '@mantine/core'
 import { DataGrid, selectFilterFn } from '@mantine/data-grid'
 import { useDisclosure } from '@mantine/hooks'
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { Link, useLocation, useNavigate } from '@tanstack/react-router'
+import { Link, useLocation, useNavigate, useRouter } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -32,6 +32,7 @@ import { getSiteEventsListSuspenseQueryOptions } from '../../generated/site-orva
 import { getSiteMessagesListQueryOptions } from '../../generated/site-orval/site-messages/site-messages.ts'
 import { useHistoryActions } from '../../hooks/useHistoryActions.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
+import { useStillHere } from '../../hooks/useStillHere.ts'
 import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts.tsx'
 import { Route as channelsRoute } from '../../routes/workspaces/$workspaceId/contacts_/$contactId/channels.tsx'
 import { Route as contactsEditRoute } from '../../routes/workspaces/$workspaceId/contacts_/$contactId/edit.tsx'
@@ -75,9 +76,16 @@ function ContactActions({
   const [open, dialog] = useDisclosure()
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const actions = useContactActions(workspaceId, async () =>
-    navigate({ to: contactsRoute.to, params: { workspaceId } }),
+  const router = useRouter()
+  const stillHere = useStillHere(
+    router.buildLocation({ to: contactsDetailRoute.to, params: { workspaceId, contactId } })
+      .pathname,
   )
+  const actions = useContactActions(workspaceId, async () => {
+    if (stillHere()) {
+      await navigate({ to: contactsRoute.to, params: { workspaceId } })
+    }
+  })
 
   return (
     <>
@@ -387,6 +395,7 @@ function ContactDetail({ workspaceId, contactId, activeTab, children }: ContactF
         }
       >
         <ContactActions
+          key={contactId}
           workspaceId={workspaceId}
           contact={contact}
           name={identifier ?? contactId}

@@ -37,6 +37,7 @@ import {
   useSiteOnsiteFormsUpdate,
 } from '../../generated/site-orval/site-on-site-forms/site-on-site-forms.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
+import { useStillHere } from '../../hooks/useStillHere.ts'
 import { i18n } from '../../i18n.ts'
 import { Route } from '../../routes/workspaces/$workspaceId/onsite-forms_/$onsiteFormId/edit.tsx'
 import { Route as detailRoute } from '../../routes/workspaces/$workspaceId/onsite-forms_/$onsiteFormId/index.tsx'
@@ -136,6 +137,7 @@ function DraftEditor({
   const { t } = useTranslation()
   const { workspaceId, onsiteFormId } = Route.useParams()
   const navigate = useNavigate()
+  const stillHere = useStillHere()
   const { data: workspace } = useSuspenseQuery(workspaceOptions(workspaceId))
   const saveId = useId()
   const target = { to: detailRoute.to, params: { workspaceId, onsiteFormId } } as const
@@ -236,7 +238,11 @@ function DraftEditor({
                   form={form}
                   workspaceId={workspaceId}
                   dirty={dirty}
-                  onReverted={async () => navigate({ ...target, ignoreBlocker: true })}
+                  onReverted={async () => {
+                    if (stillHere()) {
+                      await navigate({ ...target, ignoreBlocker: true })
+                    }
+                  }}
                 >
                   <ViewLink target={target} />
                 </FormPublication>

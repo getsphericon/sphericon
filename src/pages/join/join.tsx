@@ -15,6 +15,7 @@ import {
 } from '../../generated/site-orval/site-join-link/site-join-link.ts'
 import { getSiteWorkspacesListSuspenseQueryOptions } from '../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
+import { useStillHere } from '../../hooks/useStillHere.ts'
 import { requiresEmailVerification } from '../../instance.ts'
 import { Route as joinRoute } from '../../routes/join/$token.tsx'
 import { Route as loginRoute } from '../../routes/sign-in.tsx'
@@ -68,6 +69,7 @@ function JoinWorkspace() {
 
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const stillHere = useStillHere()
   const { token } = joinRoute.useParams()
   const location = useLocation()
   // Set when the server's provider callback sent the person back here without joining.
@@ -80,8 +82,11 @@ function JoinWorkspace() {
 
   const join = useSitePublicJoinLinksAccept({
     mutation: {
-      onSuccess: async ({ workspaceId }) =>
-        navigate({ to: overviewRoute.to, params: { workspaceId } }).then(() => undefined),
+      onSuccess: async ({ workspaceId }) => {
+        if (stillHere()) {
+          await navigate({ to: overviewRoute.to, params: { workspaceId } })
+        }
+      },
       onError: (error) =>
         actionFeedback.error(
           error,
@@ -117,7 +122,9 @@ function JoinWorkspace() {
             verificationRequired={verificationRequired}
             joinLink={token}
             onSignedUp={async () => {
-              await navigate({ to: loginRoute.to })
+              if (stillHere()) {
+                await navigate({ to: loginRoute.to })
+              }
             }}
           />
           <Divider label={t(($) => $.joinWorkspace.haveAccount)} labelPosition="center" />

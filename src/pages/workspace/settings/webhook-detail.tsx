@@ -29,6 +29,7 @@ import {
 import { useAuditLogOffered } from '../../../hooks/useAuditLogOffered.ts'
 import { useFormat } from '../../../hooks/useFormat.ts'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
+import { useStillHere } from '../../../hooks/useStillHere.ts'
 import { Route as listRoute } from '../../../routes/workspaces/$workspaceId/settings/webhooks.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/webhooks_/$webhookId.tsx'
 import { withPage } from '../../../searchSchemas.ts'
@@ -176,6 +177,7 @@ function WebhookDetail() {
   const { data } = useSuspenseQuery(getSiteWebhooksGetSuspenseQueryOptions(workspaceId, webhookId))
 
   const navigate = Route.useNavigate()
+  const stillHere = useStillHere()
   const historyOffered = useAuditLogOffered(workspaceId)
   const { formatNumber } = useFormat()
 
@@ -197,7 +199,9 @@ function WebhookDetail() {
           record={data}
           history={historyOffered}
           onDeleted={async () => {
-            await navigate({ to: listRoute.to, params: { workspaceId } })
+            if (stillHere()) {
+              await navigate({ to: listRoute.to, params: { workspaceId } })
+            }
           }}
         />
       </PageHeader>
@@ -232,13 +236,14 @@ function WebhookDetail() {
 }
 
 export function WebhookDetailPage() {
+  const { webhookId } = Route.useParams()
   const { t } = useTranslation()
   return (
     <QueryBoundary
       fallback={<TableSkeleton />}
       errorTitle={t(($) => $.settings.webhooks.loadError)}
     >
-      <WebhookDetail />
+      <WebhookDetail key={webhookId} />
     </QueryBoundary>
   )
 }

@@ -69,6 +69,7 @@ function ResetForm({
     mutation: {
       onSuccess: () => {
         actionFeedback.success(t(($) => $.resetPassword.successMessage))
+        // The reset ends every session: it navigates without asking whether the person is still here.
         void navigate({ to: loginRoute.to })
       },
       onError: (error, { data }) => {

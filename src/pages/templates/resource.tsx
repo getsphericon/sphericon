@@ -22,6 +22,7 @@ import {
   useSiteTemplatesUpdate,
 } from '../../generated/site-orval/site-templates/site-templates.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
+import { useStillHere } from '../../hooks/useStillHere.ts'
 import { useUploadRunning } from '../../hooks/useUploadRunning.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
 import { Route as templatesEditRoute } from '../../routes/workspaces/$workspaceId/templates/$templateId/edit.tsx'
@@ -65,6 +66,7 @@ function TemplateCreate() {
 
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const stillHere = useStillHere()
   const { workspaceId } = workspaceRoute.useParams()
   const { data: kit } = useSuspenseQuery(getSiteBrandKitGetSuspenseQueryOptions(workspaceId))
   // Chosen here once, outside the form: a Template keeps its purpose (ADR 0255), so no edit form has it.
@@ -81,10 +83,12 @@ function TemplateCreate() {
     mutation: {
       onSuccess: async (created) => {
         actionFeedback.success(t(($) => $.notifications.templateCreated))
-        return navigate({
-          to: templatesEditRoute.to,
-          params: { workspaceId, templateId: created.id },
-        })
+        if (stillHere()) {
+          await navigate({
+            to: templatesEditRoute.to,
+            params: { workspaceId, templateId: created.id },
+          })
+        }
       },
       onError: (error) =>
         actionFeedback.error(
