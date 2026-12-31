@@ -8,7 +8,8 @@ min_version = "2026.12.19"
 # through mise, which sets the variables of [env] anew: a tool whose task or daemon overrides one of them (the
 # tests' database or the indexers' GOFLAGS) must not be lazy, it would get the [env] value.
 [tools]
-"github:agent-sh/agnix" = "0.67.1"
+# No release has the CLI for a Mac with an Intel processor: there check:agnix is left to CI.
+"github:agent-sh/agnix" = { version = "0.67.1", os = ["linux", "macos/arm64", "windows"] }
 # The browser an agent drives to see the app; `agent-browser install` downloads its Chrome for
 # Testing once per machine. From npm: the release binary mise takes by default comes without the skills that
 # `agent-browser skills get core` serves (vercel-labs/agent-browser#1983).

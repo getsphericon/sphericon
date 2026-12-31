@@ -1459,12 +1459,6 @@ url = "https://github.com/agent-sh/agnix/releases/download/v0.67.1/agnix-aarch64
 url_api = "https://api.github.com/repos/agent-sh/agnix/releases/assets/941545127"
 provenance = "github-attestations"
 
-[tools."github:agent-sh/agnix"."platforms.macos-x64"]
-checksum = "sha256:ec7a4c44076ea020f809eaee044cc147e0fba19a5b7d8a4944b7c15e5cfb1a2f"
-url = "https://github.com/agent-sh/agnix/releases/download/v0.67.1/agnix-lsp-x86_64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/agent-sh/agnix/releases/assets/941545141"
-provenance = "github-attestations"
-
 [tools."github:agent-sh/agnix"."platforms.windows-x64"]
 checksum = "sha256:cd112bf2c4a90cc3491386600d099e371a581413d416df0544e1d5d97f577006"
 url = "https://github.com/agent-sh/agnix/releases/download/v0.67.1/agnix-x86_64-pc-windows-msvc.zip"

@@ -950,7 +950,12 @@ run = "mise daemons logs contract --grep 'request failed' --grep 'panic recovere
 
 ["check:agnix"]
 description = "Agent configuration: AGENTS.md, hooks and settings (agnix --strict, .agnix.toml; the linked skills are excluded)"
-run = "agnix --strict"
+run = '''
+if [ "$(uname -sm)" = "Darwin x86_64" ]; then
+  echo "agnix has no release for this Mac: check:agnix is left to CI"; exit 0
+fi
+agnix --strict
+'''
 
 ["check:links"]
 description = "Links between the Markdown files of the repository and their #fragments resolve (lychee --offline, lychee.toml)"
