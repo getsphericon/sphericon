@@ -6,12 +6,10 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/contactdate"
 	"github.com/getsphericon/sphericon/ent/contacttag"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/vocabulary/exactjson"
 )
 
 // Merge joins two locked profiles. The use case has moved their history and chosen the keys.
@@ -48,10 +46,6 @@ func (m *Module) MergeIn(ctx context.Context, s *ent.Scoped, pair Merge) error {
 			return err
 		}
 	}
-	fields, err := mergedFields(ctx, s, a, b)
-	if err != nil {
-		return err
-	}
 	if err := m.DeleteIn(ctx, s, b.ID); err != nil {
 		return err
 	}
@@ -64,8 +58,8 @@ func (m *Module) MergeIn(ctx context.Context, s *ent.Scoped, pair Merge) error {
 		SetNillableBirthday(first(a.Birthday, b.Birthday)).
 		SetNillableCity(first(a.City, b.City)).
 		SetNillableAvatar(first(a.Avatar, b.Avatar))
-	if fields != nil {
-		q.SetCustomFields(fields)
+	if len(b.CustomFields) > 0 {
+		q.SetCustomFields(lo.Assign(b.CustomFields, a.CustomFields))
 	}
 	if b.Email != nil && (a.Email == nil || pair.TakeEmail) {
 		q.SetEmail(*b.Email)
@@ -89,24 +83,4 @@ func first[T any](a, b *T) *T {
 		return a
 	}
 	return b
-}
-
-// Read both locked objects as exact JSON. A Contact's ordinary map decodes numbers
-// as float64, and joining those maps would round values in unrelated fields.
-func mergedFields(ctx context.Context, s *ent.Scoped, a, b *ent.Contact) (exactjson.Object, error) {
-	if len(b.CustomFields) == 0 {
-		return nil, nil
-	}
-	var rows []struct {
-		ID     int64            `json:"id"`
-		Fields exactjson.Object `json:"custom_fields"`
-	}
-	if err := s.Contact().Query().Where(contact.IDIn(a.ID, b.ID)).Select(contact.FieldID, contact.FieldCustomFields).Scan(ctx, &rows); err != nil {
-		return nil, err
-	}
-	fields := map[int64]exactjson.Object{}
-	for _, row := range rows {
-		fields[row.ID] = row.Fields
-	}
-	return lo.Assign(fields[b.ID], fields[a.ID]), nil
 }
