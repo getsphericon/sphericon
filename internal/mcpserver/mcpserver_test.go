@@ -75,7 +75,7 @@ func TestMCPRequiresBearerToken(t *testing.T) {
 var (
 	readTools = []string{
 		"integration_whatsapp_list_templates",
-		"ad_links_get", "ad_spend_list", "analytics_overview_get", "attention_get", "automations_get", "automations_list", "automations_path_preview", "automations_report", "automations_review", "automations_skipped_entries_list",
+		"ad_links_get", "ad_spend_list", "analytics_campaigns_list", "analytics_overview_get", "attention_get", "automations_get", "automations_list", "automations_path_preview", "automations_report", "automations_review", "automations_skipped_entries_list",
 		"brand_get", "broadcasts_list", "email_broadcasts_get", "email_broadcasts_get_segment", "email_broadcasts_report", "email_broadcasts_review", "sms_broadcasts_get", "sms_broadcasts_get_segment", "sms_broadcasts_report", "sms_broadcasts_review", "telegram_broadcasts_get", "telegram_broadcasts_get_segment", "telegram_broadcasts_report", "telegram_broadcasts_review", "whatsapp_broadcasts_get", "whatsapp_broadcasts_get_segment", "whatsapp_broadcasts_report", "whatsapp_broadcasts_review",
 		"connections_create_check", "connections_dependencies", "connections_get", "stream_imports_create_preview", "stream_imports_get", "stream_imports_list_sync_runs", "warehouse_feeds_get", "warehouse_feeds_list_sync_runs", "ad_spend_readings_get", "ad_spend_readings_list_sync_runs", "connections_list", "connections_list_topic_subscriptions", "connections_sender_options",
 		"captured_messages_get", "captured_messages_list", "confirmations_get", "confirmations_list", "contact_consents_get", "contacts_get", "contacts_list", "custom_fields_get", "custom_fields_list", "custom_fields_unread_count",

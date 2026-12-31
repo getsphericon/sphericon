@@ -2523,6 +2523,7 @@ func (c *InputsImpl) RevenueSettingsSet(source *site.SiteUpdateRevenueSettingsIn
 		workspacesSetRevenueSettingsInput.Revision = noRevision((*source).Revision)
 		workspacesSetRevenueSettingsInput.ReportingCurrency = currencyCodePtrIn((*source).ReportingCurrency)
 		workspacesSetRevenueSettingsInput.AttributionWindowDays = attributionWindowDaysPtrIn((*source).AttributionWindowDays)
+		workspacesSetRevenueSettingsInput.AdWindowDays = adWindowDaysPtrIn((*source).AdWindowDays)
 		if (*source).AuthoritativeOrderFeeds != nil {
 			workspacesSetRevenueSettingsInput.AuthoritativeOrderFeeds = make([]orderorigin.Rule, len((*source).AuthoritativeOrderFeeds))
 			for i := 0; i < len((*source).AuthoritativeOrderFeeds); i++ {

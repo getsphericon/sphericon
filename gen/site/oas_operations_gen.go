@@ -31,6 +31,7 @@ const (
 	SiteAgentConnectionsDeleteOperation                           OperationName = "SiteAgentConnectionsDelete"
 	SiteAgentConnectionsListOperation                             OperationName = "SiteAgentConnectionsList"
 	SiteAnalyticsAdLinksOperation                                 OperationName = "SiteAnalyticsAdLinks"
+	SiteAnalyticsCampaignsOperation                               OperationName = "SiteAnalyticsCampaigns"
 	SiteAnalyticsClicksByLinkOperation                            OperationName = "SiteAnalyticsClicksByLink"
 	SiteAnalyticsDeliverabilityOperation                          OperationName = "SiteAnalyticsDeliverability"
 	SiteAnalyticsEmailReportOperation                             OperationName = "SiteAnalyticsEmailReport"

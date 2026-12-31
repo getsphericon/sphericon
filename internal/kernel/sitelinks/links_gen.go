@@ -47,6 +47,11 @@ func AnalyticsAdLinks(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/analytics/ad-links").Link(workspaceId)
 }
 
+// AnalyticsCampaigns is the link of GET /ui/workspaces/{workspaceId}/analytics/campaigns (SiteAnalytics_campaigns).
+func AnalyticsCampaigns(workspaceId string) applink.Link {
+	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/analytics/campaigns").Link(workspaceId)
+}
+
 // AnalyticsClicksByLink is the link of GET /ui/workspaces/{workspaceId}/analytics/clicks-by-link (SiteAnalytics_clicksByLink).
 func AnalyticsClicksByLink(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/analytics/clicks-by-link").Link(workspaceId)

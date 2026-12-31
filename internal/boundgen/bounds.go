@@ -136,6 +136,14 @@ var Bounds = []Bound{
 		Spec: site, Schema: "SiteRevenueSettingsResource", Property: "attributionWindowDays", Owners: []string{workspaceOwner},
 	},
 	{
+		Name: "AdWindowDays", Doc: "is how many days a Workspace's Ad window lasts.",
+		Spec: site, Schema: "AdWindowDays", Owners: []string{workspaceOwner},
+	},
+	{
+		Name: "NewAdWindowDays", Doc: "is the Ad window in days until a Workspace sets one (ADR 0427).",
+		Spec: site, Schema: "SiteRevenueSettingsResource", Property: "adWindowDays", Owners: []string{workspaceOwner},
+	},
+	{
 		Name: "ControlGroupShare", Doc: "is the percentage of a Workspace's Contacts its Control group holds back.",
 		Spec: site, Schema: "ControlGroupShare", Owners: []string{"ControlGroupPeriod"},
 	},
@@ -692,6 +700,7 @@ const signInBlankDoc = "is what a sign-in or a Second factor step is sent, never
 var pageNumberReads = slices.Concat(
 	pageNumberRead("AdSpend_list", "ad spend"),
 	pageNumberRead("AdSpendReadings_listSyncRuns", "Sync runs of a Connection's ad spend"),
+	pageNumberRead("AnalyticsCampaigns_list", "campaigns of the report"),
 	pageNumberRead("Tags_list", "Tags"),
 	pageNumberRead("Connections_list", "Connections"),
 	pageNumberRead("BusinessEventDeliveries_list", "order deliveries of a Connection"),

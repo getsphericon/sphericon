@@ -37,6 +37,7 @@ const unset: SiteRevenueSettingsResource = {
   authoritativeOrderFeeds: [],
   reportingCurrency: null,
   attributionWindowDays: 5,
+  adWindowDays: 30,
   revision: 1,
 }
 
@@ -88,7 +89,9 @@ test('revenue:configure chooses the reporting currency in its modal', async () =
   await expect.element(dialog).not.toBeInTheDocument()
   await expect.element(pencil).toHaveFocus()
   await expect.element(settingOf(screen, 'Reporting currency').getByText('EUR')).toBeInTheDocument()
-  expect(bodies).toEqual([{ reportingCurrency: 'EUR', attributionWindowDays: 5, revision: 1 }])
+  expect(bodies).toEqual([
+    { reportingCurrency: 'EUR', attributionWindowDays: 5, adWindowDays: 30, revision: 1 },
+  ])
 })
 
 // A read gives a currency not chosen yet as null, which the update takes and keeps (ADR 0206).
@@ -108,15 +111,37 @@ test('revenue:configure saves the attribution window before a currency is chosen
   await expect
     .element(settingOf(screen, 'Attribution window (days)').getByText('7'))
     .toBeInTheDocument()
-  expect(bodies).toEqual([{ reportingCurrency: null, attributionWindowDays: 7, revision: 1 }])
+  expect(bodies).toEqual([
+    { reportingCurrency: null, attributionWindowDays: 7, adWindowDays: 30, revision: 1 },
+  ])
 })
 
-test('without revenue:configure both values show as text', async () => {
+// The two windows are told apart by what a change of each does to the past.
+test('revenue:configure saves the ad window', async () => {
+  const bodies = serveRevenue()
+  const { screen } = await renderWithRouter(rows(['revenue:configure']))
+
+  await screen.getByRole('button', { name: 'Edit ad window' }).click()
+  const dialog = screen.getByRole('dialog', { name: 'Ad window (days)' })
+  await expectAccessible()
+  const days = dialog.getByRole('textbox', { name: 'Ad window (days)' })
+  await expect.element(days).toHaveAccessibleDescription(/all past orders too/)
+  await days.fill('60')
+  await dialog.getByRole('button', { name: 'Save' }).click()
+
+  await expect.element(settingOf(screen, 'Ad window (days)').getByText('60')).toBeInTheDocument()
+  expect(bodies).toEqual([
+    { reportingCurrency: null, attributionWindowDays: 5, adWindowDays: 60, revision: 1 },
+  ])
+})
+
+test('without revenue:configure the values show as text', async () => {
   worker.use(
     getSiteWorkspacesListMockHandler([workspace([])]),
     getSiteWorkspacesGetRevenueSettingsMockHandler({
       reportingCurrency: 'USD',
       attributionWindowDays: 9,
+      adWindowDays: 45,
       revision: 1,
       authoritativeOrderFeeds: [],
     }),
@@ -127,6 +152,7 @@ test('without revenue:configure both values show as text', async () => {
   await expect
     .element(settingOf(screen, 'Attribution window (days)').getByText('9'))
     .toBeInTheDocument()
+  await expect.element(settingOf(screen, 'Ad window (days)').getByText('45')).toBeInTheDocument()
   await expect.element(screen.getByRole('button')).not.toBeInTheDocument()
 })
 

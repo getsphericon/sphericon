@@ -99,6 +99,12 @@ func (a Amount) Plus(b Amount) Amount {
 	return New(a.value.Add(b.value), a.currency)
 }
 
+// Per is what each of n has of the amount, rounded to the places of its currency.
+func (a Amount) Per(n int) Amount {
+	places, _ := currency.GetDigits(a.currency)
+	return New(a.value.DivRound(decimal.NewFromInt(int64(n)), int32(places)), a.currency)
+}
+
 // Split is the nonnegative amount in n parts as even as the currency lets them be: no two differ by
 // more than its smallest unit, the larger ones come first, and together they are the amount.
 func (a Amount) Split(n int) []Amount {

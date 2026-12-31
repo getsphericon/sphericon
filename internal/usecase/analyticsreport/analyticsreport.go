@@ -26,10 +26,12 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsources"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
+	"github.com/getsphericon/sphericon/internal/domain/sending/adspend"
 	"github.com/getsphericon/sphericon/internal/domain/sending/handedover"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
@@ -54,11 +56,14 @@ type UseCase struct {
 	revenues         *orders.Revenues
 	workspaceResults *workspaceresults.Module
 	bus              *events.Bus
+	spend            *adspend.Module
+	sources          *contactsources.Module
 }
 
 // Modules are the modules the reports read: the count of the Link clicks, the Sending domains'
 // rates, the split of the messages by Mailbox provider, the Broadcasts and Automations whose
-// names a report shows, the reads of revenue, and the Workspace's Results.
+// names a report shows, the reads of revenue, the Workspace's Results, and the ad spend and the Sources
+// the report of campaigns puts side by side.
 type Modules struct {
 	Clicks      *linkclick.Module
 	Rates       *reputation.Module
@@ -68,6 +73,8 @@ type Modules struct {
 	Revenues    *orders.Revenues
 	Results     *workspaceresults.Module
 	Bus         *events.Bus
+	Spend       *adspend.Module
+	Sources     *contactsources.Module
 }
 
 // New builds the use case over the modules it reads and the Instance clock.
@@ -75,6 +82,7 @@ func New(m Modules, now func() time.Time) *UseCase {
 	return &UseCase{
 		clicks: m.Clicks, rates: m.Rates, split: m.Split, broadcasts: m.Broadcasts, automations: m.Automations,
 		now: now, revenues: m.Revenues, workspaceResults: m.Results, bus: m.Bus,
+		spend: m.Spend, sources: m.Sources,
 	}
 }
 

@@ -27,6 +27,7 @@ import type {
 import type {
   EntityId,
   SiteAdLinks,
+  SiteAnalyticsCampaignsParams,
   SiteAnalyticsClicksByLink,
   SiteAnalyticsClicksByLinkParams,
   SiteAnalyticsDeliverabilityParams,
@@ -53,6 +54,7 @@ import type {
   SiteAnalyticsTelegramReportParams,
   SiteAnalyticsWhatsAppReport,
   SiteAnalyticsWhatsAppReportParams,
+  SiteCampaignReport,
   SiteError,
   SiteNewPeopleReport,
   SiteRecentActivity
@@ -241,6 +243,199 @@ export function useSiteAnalyticsAdLinksSuspense<TData = Awaited<ReturnType<typeo
   const queryOptions = getSiteAnalyticsAdLinksSuspenseQueryOptions(workspaceId,options)
 
   const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsAdLinks>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteAnalyticsCampaignsUrl = (workspaceId: EntityId,
+    params?: SiteAnalyticsCampaignsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/analytics/campaigns?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/analytics/campaigns`
+}
+
+/**
+ * What each campaign cost and brought in the range (ADR 0427). Open to every member.
+ */
+export const siteAnalyticsCampaigns = async (workspaceId: EntityId,
+    params?: SiteAnalyticsCampaignsParams, options?: RequestInit): Promise<SiteCampaignReport> => {
+
+  const res = await fetch(getSiteAnalyticsCampaignsUrl(workspaceId,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteCampaignReport, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteCampaignReport = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteAnalyticsCampaignsQueryKey = (workspaceId: EntityId,
+    params?: SiteAnalyticsCampaignsParams,) => {
+    const queryKey = [
+    `/ui/workspaces/${workspaceId}/analytics/campaigns`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteAnalyticsCampaigns>>, globalThis.Error & { info?: SiteError; status?: number }>;
+    }
+
+
+export const getSiteAnalyticsCampaignsQueryOptions = <TData = Awaited<ReturnType<typeof siteAnalyticsCampaigns>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
+    params?: SiteAnalyticsCampaignsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsCampaigns>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteAnalyticsCampaignsQueryKey(workspaceId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteAnalyticsCampaigns>>> = ({ signal }) => siteAnalyticsCampaigns(workspaceId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsCampaigns>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsCampaigns>>, TError> }
+}
+
+export type SiteAnalyticsCampaignsQueryResult = NonNullable<Awaited<ReturnType<typeof siteAnalyticsCampaigns>>>
+export type SiteAnalyticsCampaignsQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** What each campaign cost and brought in the range (ADR 0427). Open to every member. */
+export function useSiteAnalyticsCampaigns<TData = Awaited<ReturnType<typeof siteAnalyticsCampaigns>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params: undefined |  SiteAnalyticsCampaignsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsCampaigns>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteAnalyticsCampaigns>>,
+          TError,
+          Awaited<ReturnType<typeof siteAnalyticsCampaigns>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsCampaigns>>, TError> }
+/** What each campaign cost and brought in the range (ADR 0427). Open to every member. */
+export function useSiteAnalyticsCampaigns<TData = Awaited<ReturnType<typeof siteAnalyticsCampaigns>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAnalyticsCampaignsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsCampaigns>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteAnalyticsCampaigns>>,
+          TError,
+          Awaited<ReturnType<typeof siteAnalyticsCampaigns>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsCampaigns>>, TError> }
+/** What each campaign cost and brought in the range (ADR 0427). Open to every member. */
+export function useSiteAnalyticsCampaigns<TData = Awaited<ReturnType<typeof siteAnalyticsCampaigns>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAnalyticsCampaignsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsCampaigns>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsCampaigns>>, TError> }
+/** What each campaign cost and brought in the range (ADR 0427). Open to every member. */
+export function useSiteAnalyticsCampaigns<TData = Awaited<ReturnType<typeof siteAnalyticsCampaigns>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAnalyticsCampaignsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsCampaigns>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsCampaigns>>, TError> } {
+
+  const queryOptions = getSiteAnalyticsCampaignsQueryOptions(workspaceId,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsCampaigns>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteAnalyticsCampaignsSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteAnalyticsCampaigns>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId,
+    params?: SiteAnalyticsCampaignsParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsCampaigns>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteAnalyticsCampaignsQueryKey(workspaceId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteAnalyticsCampaigns>>> = ({ signal }) => siteAnalyticsCampaigns(workspaceId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsCampaigns>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsCampaigns>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteAnalyticsCampaignsSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteAnalyticsCampaigns>>>
+export type SiteAnalyticsCampaignsSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** What each campaign cost and brought in the range (ADR 0427). Open to every member. */
+export function useSiteAnalyticsCampaignsSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsCampaigns>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params: undefined |  SiteAnalyticsCampaignsParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsCampaigns>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsCampaigns>>, TError> }
+/** What each campaign cost and brought in the range (ADR 0427). Open to every member. */
+export function useSiteAnalyticsCampaignsSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsCampaigns>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAnalyticsCampaignsParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsCampaigns>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsCampaigns>>, TError> }
+/** What each campaign cost and brought in the range (ADR 0427). Open to every member. */
+export function useSiteAnalyticsCampaignsSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsCampaigns>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAnalyticsCampaignsParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsCampaigns>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsCampaigns>>, TError> }
+/** What each campaign cost and brought in the range (ADR 0427). Open to every member. */
+export function useSiteAnalyticsCampaignsSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsCampaigns>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId,
+    params?: SiteAnalyticsCampaignsParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsCampaigns>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsCampaigns>>, TError> } {
+
+  const queryOptions = getSiteAnalyticsCampaignsSuspenseQueryOptions(workspaceId,params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsCampaigns>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

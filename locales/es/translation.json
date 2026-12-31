@@ -324,6 +324,47 @@
     "topicSaveErrorTitle": "No se pudo guardar el tema"
   },
   "analytics": {
+    "campaigns": {
+      "campaign": "Campaña",
+      "changeWindow": "Cambiar la ventana publicitaria",
+      "checkSpend": "Revisar el gasto publicitario",
+      "clicks": "Clics",
+      "costOfNewBuyer": "Coste de un comprador nuevo",
+      "days": "El gasto se cuenta por los días de la zona horaria de la cuenta publicitaria, y los pedidos por los del espacio de trabajo. Un reembolso reduce los ingresos del día de su pedido, a diferencia del informe de ingresos, donde cuenta en su propio día. Las impresiones y los clics suman lo que dan los orígenes.",
+      "empty": "No hay campañas en este período",
+      "emptyHint": "Las campañas aparecen aquí cuando las visitas llevan etiquetas UTM o se añade gasto publicitario",
+      "impressions": "Impresiones",
+      "kindHints": {
+        "orders_without_source": "Antes del pedido no hubo visitas dentro de la ventana publicitaria, o solo directas",
+        "spend_without_visits": "Ninguna visita nombra esta campaña. Revisa las etiquetas UTM de sus enlaces.",
+        "visits_without_campaign": "Llegaron por un enlace o una página que no nombra ninguna campaña"
+      },
+      "kinds": {
+        "orders_without_source": "Pedidos sin procedencia",
+        "spend_without_visits": "Sin visitas",
+        "visits_without_campaign": "Visitas sin campaña"
+      },
+      "loadError": "No se pudo cargar el informe de campañas",
+      "nameShared": "Varias campañas tienen este nombre, así que lo que llegó solo con el nombre puede ser de cualquiera de ellas. Añade utm_id a los enlaces.",
+      "newBuyers": "Compradores nuevos",
+      "newContacts": "Contactos nuevos",
+      "orders": "Pedidos",
+      "overlap_one": "{{count, number}} campaña tiene gasto de varios orígenes en los mismos días, que se suma. Su fila indica los días.",
+      "overlap_many": "{{count, number}} de campañas tienen gasto de varios orígenes en los mismos días, que se suma. Sus filas indican los días.",
+      "overlap_other": "{{count, number}} campañas tienen gasto de varios orígenes en los mismos días, que se suma. Sus filas indican los días.",
+      "overlapDays": "{{origins}}: {{days}}",
+      "overlapTitle": "El gasto puede estar contado dos veces",
+      "returnOnAdSpend": "Retorno del gasto publicitario",
+      "revenue": "Ingresos",
+      "rule_one": "Un pedido pertenece a la última procedencia por la que llegó su contacto en {{count, number}} día antes del pedido, sin contar las visitas directas. No es la regla de los ingresos atribuidos a mensajes: un pedido puede estar en ambos informes, así que no los sumes.",
+      "rule_many": "Un pedido pertenece a la última procedencia por la que llegó su contacto en {{count, number}} de días antes del pedido, sin contar las visitas directas. No es la regla de los ingresos atribuidos a mensajes: un pedido puede estar en ambos informes, así que no los sumes.",
+      "rule_other": "Un pedido pertenece a la última procedencia por la que llegó su contacto en {{count, number}} días antes del pedido, sin contar las visitas directas. No es la regla de los ingresos atribuidos a mensajes: un pedido puede estar en ambos informes, así que no los sumes.",
+      "spend": "Gasto",
+      "title": "Campañas",
+      "total": "Todas las campañas y el resto",
+      "unknown": "Desconocido",
+      "visitsNotAllRead": "Las visitas de este período nombran más de 10 000 campañas. Aquí están solo las más visitadas, y ninguna se marca como sin visitas."
+    },
     "channels": {
       "email": "Correo",
       "sms": "SMS",
@@ -5637,9 +5678,12 @@
       "title": "Resultados"
     },
     "revenue": {
+      "adWindowDescription": "En el informe de campañas, un pedido pertenece a la última procedencia por la que llegó su contacto en este número de días antes del pedido (de 1 a 90), sin contar las visitas directas. Un cambio afecta también a todos los pedidos anteriores.",
+      "adWindowLabel": "Ventana publicitaria (días)",
       "currencyDescription": "Todas las cifras de ingresos se muestran en esta moneda. El primer pedido que envía tu tienda la define; un pedido en otra moneda se conserva, pero no se cuenta en ninguna suma.",
       "currencyLabel": "Moneda de los informes",
       "currencyPlaceholder": "La define el primer pedido",
+      "editAdWindow": "Editar la ventana publicitaria",
       "editCurrency": "Editar la moneda de los informes",
       "editWindow": "Editar la ventana de atribución",
       "errorTitle": "No se pudieron guardar los ajustes de ingresos",

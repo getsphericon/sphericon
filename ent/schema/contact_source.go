@@ -86,6 +86,10 @@ func (ContactSource) Indexes() []ent.Index {
 		index.Fields("workspace_id", "contact_id", "position").
 			Unique().
 			StorageKey("contact_sources_contact_position"),
+		// Backs the report of campaigns (ADR 0427): the Contacts who first came in a window of time.
+		index.Fields("workspace_id", "occurred_at").
+			Annotations(entsql.IndexWhere("position = 'first'")).
+			StorageKey("contact_sources_first_occurred_at"),
 		// The composite foreign keys of the Broadcast and the Automation.
 		index.Fields("workspace_id", "broadcast_id"),
 		index.Fields("workspace_id", "automation_id"),

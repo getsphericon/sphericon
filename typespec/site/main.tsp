@@ -130,6 +130,7 @@ import "./resources/webhooks.tsp";
 import "./resources/sending-domains.tsp";
 import "./resources/tracking-domains.tsp";
 import "./resources/analytics.tsp";
+import "./resources/analytics-campaigns.tsp";
 import "./resources/analytics-email.tsp";
 import "./resources/analytics-sms.tsp";
 import "./resources/analytics-telegram.tsp";

@@ -47,6 +47,7 @@ var operationRolesBearerAuth = map[string][]string{
 	AdSpendReadingsSettleOverlapOperation:       []string{},
 	AdSpendReadingsTurnOffOperation:             []string{},
 	AdSpendReadingsTurnOnOperation:              []string{},
+	AnalyticsCampaignsListOperation:             []string{},
 	AnalyticsOverviewGetOperation:               []string{},
 	AttentionGetOperation:                       []string{},
 	AuditEntriesListOperation:                   []string{},

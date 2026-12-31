@@ -12,9 +12,9 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsources"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/adlinks"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/visitsource"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/visitstart"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -70,7 +70,7 @@ func adLinks(ctx context.Context, s *ent.Scoped, window reportday.Window) (*AdLi
 	}
 
 	tagged, err := visits().
-		Where(func(sel *sql.Selector) { sel.Where(notEmpty(campaignValue(sel, "utm_id"))) }).
+		Where(func(sel *sql.Selector) { sel.Where(notEmpty(contactsources.CampaignValue(sel, "utm_id"))) }).
 		Order(ent.Desc(event.FieldOccurredAt, event.FieldID)).First(ctx)
 	switch {
 	case err == nil:
@@ -102,23 +102,6 @@ func adLinks(ctx context.Context, s *ent.Scoped, window reportday.Window) (*AdLi
 	})
 	out.Untagged = lo.Slice(paid, 0, untaggedGroups)
 	return out, nil
-}
-
-// campaignValue is a campaign parameter of a visit as it is read (visitstart.Entry.Filled): "" when
-// the visit has none, or a placeholder no platform filled.
-func campaignValue(sel *sql.Selector, key string) sql.Querier {
-	properties := sel.C(event.FieldProperties)
-	// raw sql: ent selects no member of a JSON column as text, and has no CASE expression.
-	return sql.ExprFunc(func(b *sql.Builder) {
-		text := func() {
-			b.WriteString("COALESCE(").Ident(properties).WriteString(" ->> ").Arg(key).WriteString("::text, '')")
-		}
-		b.WriteString("CASE WHEN ")
-		text()
-		b.WriteString(" ~ ").Arg(visitstart.Placeholder).WriteString(" THEN '' ELSE ")
-		text()
-		b.WriteString(" END")
-	})
 }
 
 func notEmpty(value sql.Querier) *sql.Predicate {
@@ -156,16 +139,16 @@ func untaggedGroupsOf(ctx context.Context, visits *ent.EventQuery, limit int,
 	}
 	err := visits.Modify(func(sel *sql.Selector) {
 		has := func(click visitsource.AdClick) *sql.Predicate {
-			return sql.Or(lo.Map(click.Params, func(p string, _ int) *sql.Predicate { return notEmpty(campaignValue(sel, p)) })...)
+			return sql.Or(lo.Map(click.Params, func(p string, _ int) *sql.Predicate { return notEmpty(contactsources.CampaignValue(sel, p)) })...)
 		}
 		field := func(key string) func(string, string) *sql.Predicate {
 			return func(operator, pattern string) *sql.Predicate {
-				return matches(campaignValue(sel, key), operator, pattern)
+				return matches(contactsources.CampaignValue(sel, key), operator, pattern)
 			}
 		}
-		sel.Where(sql.And(sql.Not(notEmpty(campaignValue(sel, "utm_id"))), where(addressFields{
+		sel.Where(sql.And(sql.Not(notEmpty(contactsources.CampaignValue(sel, "utm_id"))), where(addressFields{
 			hasClick:  sql.Or(lo.Map(visitsource.AdClicks, func(c visitsource.AdClick, _ int) *sql.Predicate { return has(c) })...),
-			hasMedium: notEmpty(campaignValue(sel, "utm_medium")),
+			hasMedium: notEmpty(contactsources.CampaignValue(sel, "utm_medium")),
 			medium:    field("utm_medium"),
 			source:    field("utm_source"),
 		})))
@@ -180,9 +163,9 @@ func untaggedGroupsOf(ctx context.Context, visits *ent.EventQuery, limit int,
 		// raw sql: ent has no window function: the visits of every group, past the limit too.
 		total := sql.ExprFunc(func(b *sql.Builder) { b.WriteString("(SUM(COUNT(*)) OVER ())::bigint") })
 		sel.SelectExpr().
-			AppendSelectExprAs(campaignValue(sel, "utm_source"), "source").
-			AppendSelectExprAs(campaignValue(sel, "utm_medium"), "medium").
-			AppendSelectExprAs(campaignValue(sel, "utm_campaign"), "campaign").
+			AppendSelectExprAs(contactsources.CampaignValue(sel, "utm_source"), "source").
+			AppendSelectExprAs(contactsources.CampaignValue(sel, "utm_medium"), "medium").
+			AppendSelectExprAs(contactsources.CampaignValue(sel, "utm_campaign"), "campaign").
 			AppendSelectExprAs(click, "click_id").
 			AppendSelectAs(sql.Count("*"), "count").
 			AppendSelectExprAs(total, "total").

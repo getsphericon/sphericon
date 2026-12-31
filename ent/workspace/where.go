@@ -199,6 +199,11 @@ func AttributionWindowDays(v int) predicate.Workspace {
 	return predicate.Workspace(sql.FieldEQ(FieldAttributionWindowDays, v))
 }
 
+// AdWindowDays applies equality check predicate on the "ad_window_days" field. It's identical to AdWindowDaysEQ.
+func AdWindowDays(v int) predicate.Workspace {
+	return predicate.Workspace(sql.FieldEQ(FieldAdWindowDays, v))
+}
+
 // SendCap applies equality check predicate on the "send_cap" field. It's identical to SendCapEQ.
 func SendCap(v int) predicate.Workspace {
 	return predicate.Workspace(sql.FieldEQ(FieldSendCap, v))
@@ -2031,6 +2036,56 @@ func AttributionWindowDaysLT(v int) predicate.Workspace {
 // AttributionWindowDaysLTE applies the LTE predicate on the "attribution_window_days" field.
 func AttributionWindowDaysLTE(v int) predicate.Workspace {
 	return predicate.Workspace(sql.FieldLTE(FieldAttributionWindowDays, v))
+}
+
+// AdWindowDaysEQ applies the EQ predicate on the "ad_window_days" field.
+func AdWindowDaysEQ(v int) predicate.Workspace {
+	return predicate.Workspace(sql.FieldEQ(FieldAdWindowDays, v))
+}
+
+// AdWindowDaysNEQ applies the NEQ predicate on the "ad_window_days" field.
+func AdWindowDaysNEQ(v int) predicate.Workspace {
+	return predicate.Workspace(sql.FieldNEQ(FieldAdWindowDays, v))
+}
+
+// AdWindowDaysIn applies the In predicate on the "ad_window_days" field.
+func AdWindowDaysIn(vs ...int) predicate.Workspace {
+	return predicate.Workspace(sql.FieldIn(FieldAdWindowDays, vs...))
+}
+
+// AdWindowDaysNotIn applies the NotIn predicate on the "ad_window_days" field.
+func AdWindowDaysNotIn(vs ...int) predicate.Workspace {
+	return predicate.Workspace(sql.FieldNotIn(FieldAdWindowDays, vs...))
+}
+
+// AdWindowDaysGT applies the GT predicate on the "ad_window_days" field.
+func AdWindowDaysGT(v int) predicate.Workspace {
+	return predicate.Workspace(sql.FieldGT(FieldAdWindowDays, v))
+}
+
+// AdWindowDaysGTE applies the GTE predicate on the "ad_window_days" field.
+func AdWindowDaysGTE(v int) predicate.Workspace {
+	return predicate.Workspace(sql.FieldGTE(FieldAdWindowDays, v))
+}
+
+// AdWindowDaysLT applies the LT predicate on the "ad_window_days" field.
+func AdWindowDaysLT(v int) predicate.Workspace {
+	return predicate.Workspace(sql.FieldLT(FieldAdWindowDays, v))
+}
+
+// AdWindowDaysLTE applies the LTE predicate on the "ad_window_days" field.
+func AdWindowDaysLTE(v int) predicate.Workspace {
+	return predicate.Workspace(sql.FieldLTE(FieldAdWindowDays, v))
+}
+
+// AdWindowDaysIsNil applies the IsNil predicate on the "ad_window_days" field.
+func AdWindowDaysIsNil() predicate.Workspace {
+	return predicate.Workspace(sql.FieldIsNull(FieldAdWindowDays))
+}
+
+// AdWindowDaysNotNil applies the NotNil predicate on the "ad_window_days" field.
+func AdWindowDaysNotNil() predicate.Workspace {
+	return predicate.Workspace(sql.FieldNotNull(FieldAdWindowDays))
 }
 
 // SendCapEQ applies the EQ predicate on the "send_cap" field.

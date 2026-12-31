@@ -275,25 +275,40 @@ func CheckZone(name string) error {
 	return nil
 }
 
-// SetRevenueSettingsInput is the change of the Reporting currency and the Attribution window made
+// AdWindowDays is the Workspace's Ad window (ADR 0427) in days: the one it set, or that of a Workspace that
+// has set none.
+func AdWindowDays(ws *ent.Workspace) int {
+	if ws.AdWindowDays == nil {
+		return workspacebounds.NewAdWindowDaysDefault
+	}
+	return *ws.AdWindowDays
+}
+
+// SetRevenueSettingsInput is the change of the Reporting currency, the Attribution window and the Ad window made
 // on Revision (ADR 0119): a nil field stays as it is.
 type SetRevenueSettingsInput struct {
 	Revision                *int64
 	ReportingCurrency       *string
 	AttributionWindowDays   *int
+	AdWindowDays            *int
 	AuthoritativeOrderFeeds []orderorigin.Rule
 }
 
-// SetRevenueSettings changes the Reporting currency and the Attribution window (a nil field stays
-// as it is, ADR 0064). A code not in the contract's form (workspacebounds.CurrencyCode) is refused, one
+// SetRevenueSettings changes the Reporting currency, the Attribution window and the Ad window (a nil field
+// stays as it is, ADRs 0064 and 0427). A code not in the contract's form (workspacebounds.CurrencyCode) is refused, one
 // outside ISO 4217 with ErrUnknownCurrency, and a window outside the contract's bounds
-// (workspacebounds.AttributionWindowDays) too.
+// (workspacebounds.AttributionWindowDays, workspacebounds.AdWindowDays) too.
 // It is an edit made on in.Revision, as every edit of its settings is (ADR 0119): one that names neither writes nothing.
 func (m *Module) SetRevenueSettings(ctx context.Context, s *ent.Scoped, in SetRevenueSettingsInput) (*ent.Workspace, error) {
 	code, windowDays := in.ReportingCurrency, in.AttributionWindowDays
 	if windowDays != nil {
 		if err := validation.Range(fieldname.AttributionWindowDays, *windowDays,
 			workspacebounds.AttributionWindowDaysMin, workspacebounds.AttributionWindowDaysMax); err != nil {
+			return nil, err
+		}
+	}
+	if in.AdWindowDays != nil {
+		if err := validation.Range(fieldname.AdWindowDays, *in.AdWindowDays, workspacebounds.AdWindowDaysMin, workspacebounds.AdWindowDaysMax); err != nil {
 			return nil, err
 		}
 	}
@@ -305,7 +320,7 @@ func (m *Module) SetRevenueSettings(ctx context.Context, s *ent.Scoped, in SetRe
 			return nil, ErrUnknownCurrency
 		}
 	}
-	update := edit(s, in.Revision).SetNillableReportingCurrency(code).SetNillableAttributionWindowDays(windowDays)
+	update := edit(s, in.Revision).SetNillableReportingCurrency(code).SetNillableAttributionWindowDays(windowDays).SetNillableAdWindowDays(in.AdWindowDays)
 	if in.AuthoritativeOrderFeeds != nil {
 		if err := orderorigin.ValidateRules(in.AuthoritativeOrderFeeds); err != nil {
 			return nil, validation.RefuseField(fieldname.AuthoritativeOrderFeeds, "workspaces: invalid authoritative order feeds", i18n.ErrorsOrderEventInvalid).With(validation.TextOf(err))

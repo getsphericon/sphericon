@@ -131,6 +131,22 @@ const (
 	AdminAliceName = "Alice"
 	// AdminAlicePassword is from fixtures/users.
 	AdminAlicePassword = "password"
+	// AdstockCollectKey is from fixtures/workspaces.
+	AdstockCollectKey = "omck_test_adstock_collect_key"
+	// AdstockID is from fixtures/workspaces.
+	AdstockID = 439700
+	// AdstockName is from fixtures/workspaces.
+	AdstockName = "Adstock"
+	// AdstockOwnerEmail is from fixtures/users.
+	AdstockOwnerEmail = "owner@adstock.test"
+	// AdstockOwnerID is from fixtures/users.
+	AdstockOwnerID = 439700
+	// AdstockOwnerMembershipID is from fixtures/memberships.
+	AdstockOwnerMembershipID = 439700
+	// AdstockOwnerName is from fixtures/users.
+	AdstockOwnerName = "Adstock owner"
+	// AdstockOwnerPassword is from fixtures/users.
+	AdstockOwnerPassword = "password"
 	// AllowanceCollectKey is from fixtures/workspaces.
 	AllowanceCollectKey = "omck_test_allowance_collect_key"
 	// AllowanceID is from fixtures/workspaces.
@@ -3365,6 +3381,10 @@ const (
 	BrightpathID = 20
 	// BrightpathName is from fixtures/workspaces.
 	BrightpathName = "Brightpath"
+	// BroadcastAdstockID is from fixtures/broadcasts.
+	BroadcastAdstockID = 439700
+	// BroadcastAdstockName is from fixtures/broadcasts.
+	BroadcastAdstockName = "Adstock offer"
 	// BroadcastArchivedID is from fixtures/broadcasts.
 	BroadcastArchivedID = 107
 	// BroadcastArchivedName is from fixtures/broadcasts.

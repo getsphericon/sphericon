@@ -109,3 +109,76 @@
   occurred_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# Adstock: the first Sources of its readers.
+- id: 439701
+  workspace_id: 439700
+  contact_id: 439701
+  position: first
+  kind: paid_search
+  occurred_at: '2026-06-01 15:00:00'
+  campaign_id: '1001'
+  campaign_name: 'Spring sale'
+  created_at: '2026-06-01 15:00:00'
+  updated_at: '2026-06-01 15:00:00'
+- id: 439702
+  workspace_id: 439700
+  contact_id: 439702
+  position: first
+  kind: direct
+  occurred_at: '2026-04-01 15:00:00'
+  created_at: '2026-04-01 15:00:00'
+  updated_at: '2026-04-01 15:00:00'
+- id: 439703
+  workspace_id: 439700
+  contact_id: 439703
+  position: first
+  kind: paid_search
+  occurred_at: '2026-06-03 15:00:00'
+  campaign_name: 'Brand'
+  created_at: '2026-06-03 15:00:00'
+  updated_at: '2026-06-03 15:00:00'
+- id: 439704
+  workspace_id: 439700
+  contact_id: 439704
+  position: first
+  kind: referral
+  occurred_at: '2026-06-07 15:00:00'
+  created_at: '2026-06-07 15:00:00'
+  updated_at: '2026-06-07 15:00:00'
+- id: 439705
+  workspace_id: 439700
+  contact_id: 439705
+  position: first
+  kind: direct
+  occurred_at: '2026-06-09 14:00:00'
+  created_at: '2026-06-09 14:00:00'
+  updated_at: '2026-06-09 14:00:00'
+- id: 439706
+  workspace_id: 439700
+  contact_id: 439706
+  position: first
+  kind: paid_search
+  occurred_at: '2026-05-20 15:00:00'
+  campaign_id: '1001'
+  campaign_name: 'Spring sale'
+  created_at: '2026-05-20 15:00:00'
+  updated_at: '2026-05-20 15:00:00'
+- id: 439707
+  workspace_id: 439700
+  contact_id: 439707
+  position: first
+  kind: paid_search
+  occurred_at: '2026-06-11 15:00:00'
+  campaign_id: '1001'
+  campaign_name: 'Spring sale'
+  created_at: '2026-06-11 15:00:00'
+  updated_at: '2026-06-11 15:00:00'
+- id: 439708
+  workspace_id: 439700
+  contact_id: 439708
+  position: first
+  kind: paid_search
+  occurred_at: '2026-06-10 15:00:00'
+  campaign_name: 'Newsletter ads'
+  created_at: '2026-06-10 15:00:00'
+  updated_at: '2026-06-10 15:00:00'

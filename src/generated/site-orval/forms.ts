@@ -85,6 +85,16 @@ export const AdSpendOrigin = zod.enum(['file', 'api', 'manual', 'connection']).d
 export type AdSpendOrigin = zod.input<typeof AdSpendOrigin>;
 export type AdSpendOriginOutput = zod.output<typeof AdSpendOrigin>;
 
+export const AdWindowDaysMin = 1;
+export const AdWindowDaysMax = 90;
+
+
+
+export const AdWindowDays = zod.int().min(AdWindowDaysMin).max(AdWindowDaysMax).describe('A whole number of days the Ad window lasts: 1 to 90 (ADR 0427)');
+
+export type AdWindowDays = zod.input<typeof AdWindowDays>;
+export type AdWindowDaysOutput = zod.output<typeof AdWindowDays>;
+
 export const ApiTokenScope = zod.enum(['ad_spend:read', 'ad_spend:write', 'analytics:read', 'attention:read', 'contacts:read', 'contacts:write', 'contacts:export', 'suppressions:write', 'events:read', 'events:write', 'segments:read', 'segments:write', 'topics:read', 'topics:write', 'results:read', 'results:write', 'broadcasts:read', 'broadcasts:write', 'automations:read', 'automations:write', 'enrollments:read', 'messages:read', 'templates:read', 'templates:write', 'webhooks:read', 'webhooks:rotate', 'webhooks:test', 'custom_fields:read', 'custom_fields:write', 'sending_domains:read', 'tracking_domains:read', 'integrations:read', 'emails:send', 'broadcasts:send', 'automations:publish', 'confirmations:send', 'mcp:send', 'mcp:persistent_approval', 'contacts:import', 'sending_domains:write', 'tracking_domains:write', 'integrations:write', 'webhooks:write', 'contacts:erase', 'captured_messages:read', 'captured_messages:write', 'tokens:read', 'tokens:write', 'audit:read']).describe('Every API token scope: the one vocabulary of the external API');
 
 export type ApiTokenScope = zod.input<typeof ApiTokenScope>;
@@ -9523,6 +9533,78 @@ export const SiteBulkTagStart = zod.object({
 export type SiteBulkTagStart = zod.input<typeof SiteBulkTagStart>;
 export type SiteBulkTagStartOutput = zod.output<typeof SiteBulkTagStart>;
 
+export const SiteCampaignAmount = zod.object({
+  "currency": CurrencyCode,
+  "amount": MoneyAmount
+}).describe('An amount of money in its currency');
+
+export type SiteCampaignAmount = zod.input<typeof SiteCampaignAmount>;
+export type SiteCampaignAmountOutput = zod.output<typeof SiteCampaignAmount>;
+
+export const SiteCampaignFigures = zod.object({
+  "spend": zod.array(SiteCampaignAmount).describe('What was spent, an amount for each currency, never added up. Empty when no spend is known, which is not zero.'),
+  "impressions": zod.union([zod.int(),zod.null()]).describe('How often the ads were shown, as far as it is known; null when unknown'),
+  "clicks": zod.union([zod.int(),zod.null()]).describe('How often the ads were clicked, as far as it is known; null when unknown'),
+  "newContacts": zod.int().describe('Contacts whose first Source came in the period'),
+  "newBuyers": zod.int().describe('Contacts whose first Order ever was placed in the period'),
+  "orders": zod.int().describe('Orders placed in the period, in the Reporting currency'),
+  "revenue": MoneyAmount.describe('What those Orders came to, less their refunds and cancellations whenever they were, in the Reporting currency')
+}).describe('What campaigns cost and brought in the period (ADR 0427)');
+
+export type SiteCampaignFigures = zod.input<typeof SiteCampaignFigures>;
+export type SiteCampaignFiguresOutput = zod.output<typeof SiteCampaignFigures>;
+
+export const SiteCampaignOverlap = zod.object({
+  "origins": zod.array(AdSpendOrigin),
+  "days": zod.array(SiteReportPeriod).describe('The days more than one of them holds spend for, in runs of days without a gap')
+}).describe('The spend of one campaign and day given by more than one origin, which is added up');
+
+export type SiteCampaignOverlap = zod.input<typeof SiteCampaignOverlap>;
+export type SiteCampaignOverlapOutput = zod.output<typeof SiteCampaignOverlap>;
+
+export const SiteCampaignRowKind = zod.enum(['campaign', 'spend_without_visits', 'visits_without_campaign', 'orders_without_source']).describe('What a row of the report of campaigns is of (ADR 0427)');
+
+export type SiteCampaignRowKind = zod.input<typeof SiteCampaignRowKind>;
+export type SiteCampaignRowKindOutput = zod.output<typeof SiteCampaignRowKind>;
+
+export const SiteCampaignRow = zod.object({
+  "kind": SiteCampaignRowKind,
+  "campaignId": zod.union([zod.string(),zod.null()]).describe('The campaign\'s id at its platform; null when it is known by its name alone, and in a row of no campaign'),
+  "campaignName": zod.union([zod.string(),zod.null()]).describe('The campaign\'s name, the latest one its spend has; null when it is known by its id alone, and in a row of no campaign'),
+  "spend": zod.array(SiteCampaignAmount).describe('What was spent, an amount for each currency, never added up. Empty when no spend is known, which is not zero.'),
+  "impressions": zod.union([zod.int(),zod.null()]).describe('How often the ads were shown, as far as it is known; null when unknown'),
+  "clicks": zod.union([zod.int(),zod.null()]).describe('How often the ads were clicked, as far as it is known; null when unknown'),
+  "newContacts": zod.int().describe('Contacts whose first Source came in the period'),
+  "newBuyers": zod.int().describe('Contacts whose first Order ever was placed in the period'),
+  "orders": zod.int().describe('Orders placed in the period, in the Reporting currency'),
+  "revenue": MoneyAmount.describe('What those Orders came to, less their refunds and cancellations whenever they were, in the Reporting currency'),
+  "costOfNewBuyer": zod.union([MoneyAmount,zod.null()]).describe('Spend divided by new buyers, in the Reporting currency; null with no new buyer, and unless all the\nspend known is in that currency'),
+  "returnOnAdSpend": zod.union([zod.number(),zod.null()]).describe('Revenue divided by spend; null unless all the spend known is in the Reporting currency and is not zero'),
+  "overlap": zod.union([SiteCampaignOverlap,zod.null()]).describe('Null unless more than one origin holds spend of the campaign for one day'),
+  "nameShared": zod.boolean().describe('Several campaigns have this name, and a visit or a lead gave the name alone. What came by it is in the row of\nthe name, and once that has an Order, `costOfNewBuyer` and `returnOnAdSpend` of all of them are null. `utm_id` in\nthe links tells the campaigns apart.')
+}).describe('A row of the report of campaigns');
+
+export type SiteCampaignRow = zod.input<typeof SiteCampaignRow>;
+export type SiteCampaignRowOutput = zod.output<typeof SiteCampaignRow>;
+
+export const SiteCampaignReport = zod.object({
+  "items": zod.array(SiteCampaignRow).describe('List of items'),
+  "page": zod.int().describe('Page number (1-based)'),
+  "pageSize": zod.int().describe('Page size'),
+  "totalItems": zod.int().describe('Total number of elements'),
+  "totalPages": zod.int().describe('Total number of pages'),
+  "period": SiteReportPeriod.describe('The period asked for'),
+  "adWindowDays": AdWindowDays.describe('The Ad window in force now, by which the whole period is read'),
+  "reportingCurrency": zod.union([CurrencyCode,zod.null()]).describe('The Reporting currency; null until the first Order or an Owner or Admin sets it, and every revenue is zero'),
+  "total": SiteCampaignFigures.describe('All the rows of every page together, each Order once'),
+  "overlappingCampaigns": zod.int().describe('How many campaigns more than one origin holds spend of for one day'),
+  "otherCurrencyOrders": zod.array(SiteOrdersInCurrency).describe('Orders placed in the period in another currency, which are in no figure'),
+  "allVisitsRead": zod.boolean().describe('False when the visits of the period, or its leads, name more than 10,000 campaigns: only the most visited of\nthem have a row then, and no campaign is told to have no visits')
+}).describe('What each campaign cost and brought (ADR 0427): an Order belongs to the last Source before it that is\nnot direct, within the Ad window. It is apart from the revenue credited to messages: an Order may stand\nin both, and the two are never added up. The rows are the two of no campaign, when anything\ncame to them, then the campaigns, the most spent first.');
+
+export type SiteCampaignReport = zod.input<typeof SiteCampaignReport>;
+export type SiteCampaignReportOutput = zod.output<typeof SiteCampaignReport>;
+
 export const SiteCapturedMessageFields = zod.object({
   "integrationId": EntityId.describe('The Test inbox (Integration) that captured the message'),
   "outboundMessageId": zod.union([EntityId,zod.null()]).describe('The Outbound message of the send; null for a Test send, which records none'),
@@ -13071,13 +13153,15 @@ export type SiteResetPasswordInput = zod.input<typeof SiteResetPasswordInput>;
 export type SiteResetPasswordInputOutput = zod.output<typeof SiteResetPasswordInput>;
 
 export const siteRevenueSettingsResourceAttributionWindowDaysDefault = 5;
+export const siteRevenueSettingsResourceAdWindowDaysDefault = 30;
 
 export const SiteRevenueSettingsResource = zod.object({
   "reportingCurrency": zod.union([CurrencyCode,zod.null()]).describe('The Reporting currency; the currency of the first Order unless an Owner or Admin\nchooses one, and null with no figure shown before either'),
   "attributionWindowDays": AttributionWindowDays.default(siteRevenueSettingsResourceAttributionWindowDaysDefault).describe('The Attribution window in whole days; its default is a new Workspace\'s, until set. A change\naffects only Orders that arrive afterwards.'),
+  "adWindowDays": AdWindowDays.default(siteRevenueSettingsResourceAdWindowDaysDefault).describe('The Ad window in whole days: how long before an Order the visit it belongs to may be, in the report\nof campaigns; its default holds until set. The report is read by it, so a change changes the whole\npast alike.'),
   "authoritativeOrderFeeds": zod.array(SiteOrderFeedRule).describe('The authoritative feeds for new order facts. An empty list lets both feeds submit facts.'),
   "revision": Revision.describe('The Workspace\'s revision this answer shows (ADR 0119): a change of the revenue settings may carry it, and it is ignored (ADR 0205)')
-}).describe('The Workspace\'s revenue settings (ADR 0064): the Reporting currency every revenue figure is\nin, and the Attribution window an Order may follow a click by. Every member reads them.');
+}).describe('The Workspace\'s revenue settings (ADR 0064): the Reporting currency every revenue figure is\nin, the Attribution window an Order may follow a click by, and the Ad window it may follow a visit\nby (ADR 0427). Every member reads them.');
 
 export type SiteRevenueSettingsResource = zod.input<typeof SiteRevenueSettingsResource>;
 export type SiteRevenueSettingsResourceOutput = zod.output<typeof SiteRevenueSettingsResource>;
@@ -14403,6 +14487,7 @@ export type SiteUpdateOrganizationInputOutput = zod.output<typeof SiteUpdateOrga
 export const SiteUpdateRevenueSettingsInput = zod.object({
   "reportingCurrency": zod.union([CurrencyCode,zod.null()]).exactOptional().describe('The Reporting currency, an ISO 4217 code; null, as a read gives it before one is chosen,\nkeeps it as it is'),
   "attributionWindowDays": AttributionWindowDays.exactOptional().describe('The Attribution window in whole days'),
+  "adWindowDays": AdWindowDays.exactOptional().describe('The Ad window in whole days'),
   "authoritativeOrderFeeds": zod.array(SiteOrderFeedRuleInput).exactOptional().describe('Replace the authoritative feeds. For these stores, only the chosen feed records new facts.\nThis does not rewrite accepted orders. An empty list clears all choices.'),
   "revision": zod.unknown().exactOptional().describe('The resource\'s `revision` as read: taken and ignored')
 }).describe('Change the revenue settings; a field left out stays as it is');
@@ -17044,6 +17129,34 @@ export const SiteAnalyticsAdLinksParams = zod.object({
 })
 
 export const SiteAnalyticsAdLinksResponse = SiteAdLinks
+
+
+/**
+ * What each campaign cost and brought in the range (ADR 0427). Open to every member.
+ */
+export const SiteAnalyticsCampaignsParams = zod.object({
+  "workspaceId": EntityId
+})
+
+export const siteAnalyticsCampaignsQueryRangeDefault = '30d';
+export const siteAnalyticsCampaignsQueryPageDefault = 1;
+export const siteAnalyticsCampaignsQueryPageMin = 1;
+
+export const siteAnalyticsCampaignsQueryPageSizeDefault = 25;
+export const siteAnalyticsCampaignsQueryPageSizeMin = 1;
+export const siteAnalyticsCampaignsQueryPageSizeMax = 100;
+
+
+
+export const SiteAnalyticsCampaignsQueryParams = zod.object({
+  "range": SiteAnalyticsRange.default(siteAnalyticsCampaignsQueryRangeDefault).describe('Window to report over (defaults to 30d)'),
+  "from": zod.iso.date().exactOptional().describe('The first Report day, a date in the Workspace time zone. Without it, the 30 days that end on `to`. With either date, `range` is not read.'),
+  "to": zod.iso.date().exactOptional().describe('The last Report day, included, at most 366 days from `from`. Not after today, and today without it.'),
+  "page": zod.int().min(siteAnalyticsCampaignsQueryPageMin).default(siteAnalyticsCampaignsQueryPageDefault).describe('Page number (1-based)'),
+  "pageSize": zod.int().min(siteAnalyticsCampaignsQueryPageSizeMin).max(siteAnalyticsCampaignsQueryPageSizeMax).default(siteAnalyticsCampaignsQueryPageSizeDefault).describe('Page size')
+})
+
+export const SiteAnalyticsCampaignsResponse = SiteCampaignReport
 
 
 /**

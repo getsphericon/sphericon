@@ -1590,15 +1590,15 @@ func serverVerifiedIn(o externalapi.OptBool) contacts.EmailVerified {
 func theAPIVouches(externalapi.UpsertContactInput) bool { return true }
 
 func analyticsPeriodIn(source externalapi.AnalyticsOverviewGetParams) reportday.Period {
-	return reportPeriodIn(source.From, source.To)
+	return ReportPeriodIn(source.From, source.To)
 }
 
 func automationReportPeriodIn(source externalapi.AutomationsReportParams) reportday.Period {
-	return reportPeriodIn(source.From, source.To)
+	return ReportPeriodIn(source.From, source.To)
 }
 
-// reportPeriodIn is the period between two dates a request may name.
-func reportPeriodIn(from, to externalapi.OptDate) reportday.Period {
+// ReportPeriodIn is the period between two dates a request may name.
+func ReportPeriodIn(from, to externalapi.OptDate) reportday.Period {
 	date := func(d time.Time) time.Time { return d }
 	return reportday.Between(convert.PtrVia(from, date), convert.PtrVia(to, date))
 }

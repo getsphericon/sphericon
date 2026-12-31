@@ -16,6 +16,7 @@ const (
 	AdSpendReadingsSettleOverlapOperation       OperationName = "AdSpendReadingsSettleOverlap"
 	AdSpendReadingsTurnOffOperation             OperationName = "AdSpendReadingsTurnOff"
 	AdSpendReadingsTurnOnOperation              OperationName = "AdSpendReadingsTurnOn"
+	AnalyticsCampaignsListOperation             OperationName = "AnalyticsCampaignsList"
 	AnalyticsOverviewGetOperation               OperationName = "AnalyticsOverviewGet"
 	AttentionGetOperation                       OperationName = "AttentionGet"
 	AuditEntriesListOperation                   OperationName = "AuditEntriesList"

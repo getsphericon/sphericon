@@ -53,6 +53,8 @@ type Mutation struct {
 	reporting_currency                       *string
 	attribution_window_days                  *int
 	addattribution_window_days               *int
+	ad_window_days                           *int
+	addad_window_days                        *int
 	send_cap                                 *int
 	addsend_cap                              *int
 	domain_join_enabled                      *bool
@@ -1386,6 +1388,59 @@ func (m *Mutation) AddedAttributionWindowDays() (r int, exists bool) {
 func (m *Mutation) ResetAttributionWindowDays() {
 	m.attribution_window_days = nil
 	m.addattribution_window_days = nil
+}
+
+// SetAdWindowDays sets the "ad_window_days" field.
+func (m *Mutation) SetAdWindowDays(i int) {
+	m.ad_window_days = &i
+	m.addad_window_days = nil
+}
+
+// AdWindowDays returns the value of the "ad_window_days" field in the mutation.
+func (m *Mutation) AdWindowDays() (r int, exists bool) {
+	v := m.ad_window_days
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// AddAdWindowDays adds i to the "ad_window_days" field.
+func (m *Mutation) AddAdWindowDays(i int) {
+	if m.addad_window_days != nil {
+		*m.addad_window_days += i
+	} else {
+		m.addad_window_days = &i
+	}
+}
+
+// AddedAdWindowDays returns the value that was added to the "ad_window_days" field in this mutation.
+func (m *Mutation) AddedAdWindowDays() (r int, exists bool) {
+	v := m.addad_window_days
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearAdWindowDays clears the value of the "ad_window_days" field.
+func (m *Mutation) ClearAdWindowDays() {
+	m.ad_window_days = nil
+	m.addad_window_days = nil
+	m.clearedFields[FieldAdWindowDays] = struct{}{}
+}
+
+// AdWindowDaysCleared returns if the "ad_window_days" field was cleared in this mutation.
+func (m *Mutation) AdWindowDaysCleared() bool {
+	_, ok := m.clearedFields[FieldAdWindowDays]
+	return ok
+}
+
+// ResetAdWindowDays resets all changes to the "ad_window_days" field.
+func (m *Mutation) ResetAdWindowDays() {
+	m.ad_window_days = nil
+	m.addad_window_days = nil
+	delete(m.clearedFields, FieldAdWindowDays)
 }
 
 // SetSendCap sets the "send_cap" field.
@@ -8517,7 +8572,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 48)
+	fields := make([]string, 0, 49)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -8607,6 +8662,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.attribution_window_days != nil {
 		fields = append(fields, FieldAttributionWindowDays)
+	}
+	if m.ad_window_days != nil {
+		fields = append(fields, FieldAdWindowDays)
 	}
 	if m.send_cap != nil {
 		fields = append(fields, FieldSendCap)
@@ -8730,6 +8788,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.ReportingCurrency()
 	case FieldAttributionWindowDays:
 		return m.AttributionWindowDays()
+	case FieldAdWindowDays:
+		return m.AdWindowDays()
 	case FieldSendCap:
 		return m.SendCap()
 	case FieldDomainJoinEnabled:
@@ -8992,6 +9052,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetAttributionWindowDays(v)
 		return nil
+	case FieldAdWindowDays:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAdWindowDays(v)
+		return nil
 	case FieldSendCap:
 		v, ok := value.(int)
 		if !ok {
@@ -9135,6 +9202,9 @@ func (m *Mutation) AddedFields() []string {
 	if m.addattribution_window_days != nil {
 		fields = append(fields, FieldAttributionWindowDays)
 	}
+	if m.addad_window_days != nil {
+		fields = append(fields, FieldAdWindowDays)
+	}
 	if m.addsend_cap != nil {
 		fields = append(fields, FieldSendCap)
 	}
@@ -9152,6 +9222,8 @@ func (m *Mutation) AddedField(name string) (ent.Value, bool) {
 		return m.AddedRetentionDays()
 	case FieldAttributionWindowDays:
 		return m.AddedAttributionWindowDays()
+	case FieldAdWindowDays:
+		return m.AddedAdWindowDays()
 	case FieldSendCap:
 		return m.AddedSendCap()
 	}
@@ -9183,6 +9255,13 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.AddAttributionWindowDays(v)
+		return nil
+	case FieldAdWindowDays:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddAdWindowDays(v)
 		return nil
 	case FieldSendCap:
 		v, ok := value.(int)
@@ -9264,6 +9343,9 @@ func (m *Mutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(FieldReportingCurrency) {
 		fields = append(fields, FieldReportingCurrency)
+	}
+	if m.FieldCleared(FieldAdWindowDays) {
+		fields = append(fields, FieldAdWindowDays)
 	}
 	if m.FieldCleared(FieldSendCap) {
 		fields = append(fields, FieldSendCap)
@@ -9377,6 +9459,9 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldReportingCurrency:
 		m.ClearReportingCurrency()
+		return nil
+	case FieldAdWindowDays:
+		m.ClearAdWindowDays()
 		return nil
 	case FieldSendCap:
 		m.ClearSendCap()
@@ -9508,6 +9593,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldAttributionWindowDays:
 		m.ResetAttributionWindowDays()
+		return nil
+	case FieldAdWindowDays:
+		m.ResetAdWindowDays()
 		return nil
 	case FieldSendCap:
 		m.ResetSendCap()

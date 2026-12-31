@@ -91,3 +91,13 @@ func (h *Handlers) SiteAnalyticsAdLinks(ctx context.Context, _ siteapi.SiteAnaly
 	}
 	return new(mapper.AdLinksToResource(report)), nil
 }
+
+// SiteAnalyticsCampaigns maps the report of campaigns onto the DTO (ADR 0427).
+func (h *Handlers) SiteAnalyticsCampaigns(ctx context.Context, params siteapi.SiteAnalyticsCampaignsParams) (*siteapi.SiteCampaignReport, error) {
+	report, err := h.Analytics.Campaigns(ctx, workspaceScope(ctx), resources.ReportPeriodIn(params.Range, params.From, params.To),
+		pagination.ParamsOf(params.Page, params.PageSize))
+	if err != nil {
+		return nil, err
+	}
+	return mapper.CampaignReportToResource(report), nil
+}

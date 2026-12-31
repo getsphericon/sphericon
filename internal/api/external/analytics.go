@@ -5,6 +5,8 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
+	"github.com/getsphericon/sphericon/internal/api/external/resources"
+	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
 
 // AnalyticsOverviewGet reads the results of the Workspace the token acts in, over the period the
@@ -24,4 +26,14 @@ func (h *Handlers) AdLinksGet(ctx context.Context) (*externalapi.AdLinksResource
 		return nil, err
 	}
 	return new(mapper.AdLinksToResource(report)), nil
+}
+
+// AnalyticsCampaignsList reads what each campaign cost and brought (ADR 0427).
+func (h *Handlers) AnalyticsCampaignsList(ctx context.Context, params externalapi.AnalyticsCampaignsListParams) (*externalapi.CampaignReport, error) {
+	report, err := h.Analytics.Campaigns(ctx, auth.TokenScoped(ctx), resources.ReportPeriodIn(params.From, params.To),
+		pagination.ParamsOf(params.Page, params.PageSize))
+	if err != nil {
+		return nil, err
+	}
+	return mapper.CampaignReportToResource(report), nil
 }

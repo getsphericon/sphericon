@@ -6323,3 +6323,24 @@
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
   attribution_window_days: 5
+# Adstock: the report of campaigns (ADR 0427) over June 2026. What its campaigns spent is in ad_spend.yml, the
+# visits in events.yml, the first Sources in contact_sources.yml and the Orders in orders.yml. Its Ad window is
+# not set, and its days are New York's.
+- id: 439700 # fixture: Adstock
+  revision: 1
+  name: Adstock
+  organization_id: 439700
+  collect_key: omck_test_adstock_collect_key
+  excluded_referrers: '["shop-payments.test"]'
+  timezone: America/New_York
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5

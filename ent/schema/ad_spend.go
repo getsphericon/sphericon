@@ -90,6 +90,8 @@ func (AdSpend) Indexes() []ent.Index {
 			StorageKey("ad_spend_campaign_name_day"),
 		// The list, and the spend of a period.
 		index.Fields("workspace_id", "day", "id"),
+		// The names of all the campaigns with the latest day of each, read by a loose scan (adspend.Report).
+		index.Fields("workspace_id", "campaign_id", "campaign_name", "day").StorageKey("ad_spend_campaign_names"),
 		// The entry foreign key's index: an entry's rows, and the cascade.
 		index.Fields("workspace_id", "ad_spend_entry_id"),
 		// The Connection foreign key's index.

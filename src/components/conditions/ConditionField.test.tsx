@@ -73,6 +73,7 @@ beforeEach(() => {
     getSiteWorkspacesGetRevenueSettingsMockHandler({
       reportingCurrency: null,
       attributionWindowDays: 5,
+      adWindowDays: 30,
       revision: 1,
       authoritativeOrderFeeds: [],
     }),

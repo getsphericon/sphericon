@@ -130,3 +130,17 @@ func TestTheExternalAPIReadsTheAdLinks(t *testing.T) {
 	assert.False(t, got.LastTaggedAt.Null)
 	assert.Equal(t, int32(7), got.UntaggedVisits)
 }
+
+// The report of campaigns tells what was spent and what was earned, so it takes the scope of each (ADR 0427).
+func TestExternalReportOfCampaignsNeedsTheScopesOfSpendAndOfAnalytics(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	_, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.AdstockID, apitokens.ScopeAnalyticsRead)).
+		AnalyticsCampaignsList(t.Context(), externalapi.AnalyticsCampaignsListParams{})
+	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
+
+	report, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.AdstockID, apitokens.ScopeAdSpendRead, apitokens.ScopeAnalyticsRead)).
+		AnalyticsCampaignsList(t.Context(), externalapi.AnalyticsCampaignsListParams{})
+	require.NoError(t, err)
+	assert.EqualValues(t, 30, report.AdWindowDays)
+}

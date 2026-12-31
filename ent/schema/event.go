@@ -229,7 +229,8 @@ func (Event) Indexes() []ent.Index {
 		index.Fields("workspace_id", "source_id").Unique(),
 		// Backs event-based segment conditions: the correlated EXISTS joins the
 		// Contact to its Events by the stable contact_id (not email) and filters by
-		// the event type.
+		// the event type. The Sources of Contacts and of Orders (contactsources) read a
+		// Contact's visits by it too.
 		index.Fields("workspace_id", "contact_id", "action"),
 		// Backs the analytics reports over a window of time (opens by hour, events by action,
 		// subscriptions by day): a Workspace's Events of an action in [since, until), so a report

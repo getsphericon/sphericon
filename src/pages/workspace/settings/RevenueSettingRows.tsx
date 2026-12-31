@@ -11,6 +11,7 @@ import { SaveForm } from '../../../forms/SaveForm.tsx'
 import { useAppForm } from '../../../forms/useAppForm.ts'
 import { CURRENCIES } from '../../../generated/currencies.gen.ts'
 import {
+  AdWindowDays as zAdWindowDays,
   AttributionWindowDays as zAttributionWindowDays,
   SiteUpdateRevenueSettingsInput as zSiteUpdateRevenueSettingsInput,
 } from '../../../generated/site-orval/forms.ts'
@@ -23,22 +24,28 @@ import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
 import { boundsOf } from '../../../utils/bounds.ts'
 import { can } from '../../../utils/permissions.ts'
 
+type RevenueSetting = 'reportingCurrency' | WindowSetting
+type WindowSetting = 'attributionWindowDays' | 'adWindowDays'
+
 // The bounds the contract declares, read off its generated schema.
-const WINDOW_DAYS = boundsOf(zAttributionWindowDays)
+const WINDOW_DAYS = {
+  attributionWindowDays: boundsOf(zAttributionWindowDays),
+  adWindowDays: boundsOf(zAdWindowDays),
+}
 
 // The settings as the form holds them: the update's input, which the read is (ADR 0206). A
 // Reporting currency not chosen yet is null, which the update keeps as it is.
 type RevenueValues = z.input<typeof zSiteUpdateRevenueSettingsInput>
 
-// The Reporting currency or the Attribution window, each a setting of its own: the update sends the
-// settings as read with the one changed (ADR 0206), so the other goes back as it was.
+// The Reporting currency, the Attribution window or the Ad window, each a setting of its own: the update sends the
+// settings as read with the one changed (ADR 0206), so the others go back as they were.
 function RevenueForm({
   workspaceId,
   setting,
   onClose,
 }: {
   workspaceId: string
-  setting: 'reportingCurrency' | 'attributionWindowDays'
+  setting: RevenueSetting
   onClose: () => void
 }) {
   const actionFeedback = useMutationFeedback()
@@ -51,6 +58,7 @@ function RevenueForm({
   const values: RevenueValues = {
     reportingCurrency: data.reportingCurrency,
     attributionWindowDays: data.attributionWindowDays,
+    adWindowDays: data.adWindowDays,
     revision: data.revision,
   }
   const form = useAppForm({
@@ -61,6 +69,16 @@ function RevenueForm({
         refusedBy(formApi, save(value)),
     },
   })
+  const windows = {
+    attributionWindowDays: {
+      label: t(($) => $.settings.revenue.windowLabel),
+      description: t(($) => $.settings.revenue.windowDescription),
+    },
+    adWindowDays: {
+      label: t(($) => $.settings.revenue.adWindowLabel),
+      description: t(($) => $.settings.revenue.adWindowDescription),
+    },
+  }
   const mutation = useSiteWorkspacesUpdateRevenueSettings({
     mutation: {
       onSuccess: () => {
@@ -98,13 +116,13 @@ function RevenueForm({
               )}
             </form.AppField>
           ) : (
-            <form.AppField name="attributionWindowDays">
+            <form.AppField name={setting}>
               {(field) => (
                 <field.NumberField
-                  aria-label={t(($) => $.settings.revenue.windowLabel)}
-                  description={t(($) => $.settings.revenue.windowDescription)}
-                  min={WINDOW_DAYS.min}
-                  max={WINDOW_DAYS.max}
+                  aria-label={windows[setting].label}
+                  description={windows[setting].description}
+                  min={WINDOW_DAYS[setting].min}
+                  max={WINDOW_DAYS[setting].max}
                   allowDecimal={false}
                   allowNegative={false}
                   clampBehavior="strict"
@@ -123,8 +141,8 @@ function RevenueForm({
   )
 }
 
-// RevenueSettingRows are the rows of the Workspace's Reporting currency and Attribution window
-// (ADR 0064) in the list of the general settings. Every member sees them.
+// RevenueSettingRows are the rows of the Workspace's Reporting currency, Attribution window
+// (ADR 0064) and Ad window (ADR 0427) in the list of the general settings. Every member sees them.
 export function RevenueSettingRows({ workspace }: { workspace: SiteWorkspaceResource }) {
   const { t } = useTranslation()
   const workspaceId = workspace.id
@@ -152,6 +170,15 @@ export function RevenueSettingRows({ workspace }: { workspace: SiteWorkspaceReso
         errorTitle={errorTitle}
         renderForm={(close) => (
           <RevenueForm workspaceId={workspaceId} setting="attributionWindowDays" onClose={close} />
+        )}
+      />
+      <Setting
+        label={t(($) => $.settings.revenue.adWindowLabel)}
+        value={data.adWindowDays}
+        editLabel={canEdit ? t(($) => $.settings.revenue.editAdWindow) : undefined}
+        errorTitle={errorTitle}
+        renderForm={(close) => (
+          <RevenueForm workspaceId={workspaceId} setting="adWindowDays" onClose={close} />
         )}
       />
     </>

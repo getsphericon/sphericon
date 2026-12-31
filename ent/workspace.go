@@ -88,6 +88,8 @@ type Workspace struct {
 	ReportingCurrency *string `json:"reporting_currency,omitempty"`
 	// AttributionWindowDays holds the value of the "attribution_window_days" field.
 	AttributionWindowDays int `json:"attribution_window_days,omitempty"`
+	// AdWindowDays holds the value of the "ad_window_days" field.
+	AdWindowDays *int `json:"ad_window_days,omitempty"`
 	// SendCap holds the value of the "send_cap" field.
 	SendCap *int `json:"send_cap,omitempty"`
 	// DomainJoinEnabled holds the value of the "domain_join_enabled" field.
@@ -1529,7 +1531,7 @@ func (*Workspace) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case workspace.FieldRequireConfirmedOptIn, workspace.FieldRequireVerifiedAddress, workspace.FieldDomainJoinEnabled, workspace.FieldDomainJoinNotify, workspace.FieldRequireTrackerConsent, workspace.FieldLinkIdentityEnabled, workspace.FieldAbuseExempt:
 			values[i] = new(sql.NullBool)
-		case workspace.FieldID, workspace.FieldRevision, workspace.FieldConsentStatedBy, workspace.FieldRetentionDays, workspace.FieldAttributionWindowDays, workspace.FieldSendCap, workspace.FieldDomainJoinOpenerID, workspace.FieldOrganizationID:
+		case workspace.FieldID, workspace.FieldRevision, workspace.FieldConsentStatedBy, workspace.FieldRetentionDays, workspace.FieldAttributionWindowDays, workspace.FieldAdWindowDays, workspace.FieldSendCap, workspace.FieldDomainJoinOpenerID, workspace.FieldOrganizationID:
 			values[i] = new(sql.NullInt64)
 		case workspace.FieldName, workspace.FieldCollectKey, workspace.FieldConfirmationFromEmail, workspace.FieldConfirmationFromName, workspace.FieldConfirmationSubject, workspace.FieldConfirmationIntro, workspace.FieldConfirmationButtonLabel, workspace.FieldConfirmationClosing, workspace.FieldPostalCountry, workspace.FieldPostalLine1, workspace.FieldPostalLine2, workspace.FieldPostalLine3, workspace.FieldPostalSublocality, workspace.FieldPostalLocality, workspace.FieldPostalRegion, workspace.FieldPostalPostalCode, workspace.FieldTimezone, workspace.FieldEngagementTrackingDefault, workspace.FieldReportingCurrency, workspace.FieldSuspendedByKind, workspace.FieldSuspendedByID, workspace.FieldSuspensionReason:
 			values[i] = new(sql.NullString)
@@ -1757,6 +1759,13 @@ func (_m *Workspace) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field attribution_window_days", values[i])
 			} else if value.Valid {
 				_m.AttributionWindowDays = int(value.Int64)
+			}
+		case workspace.FieldAdWindowDays:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field ad_window_days", values[i])
+			} else if value.Valid {
+				_m.AdWindowDays = new(int)
+				*_m.AdWindowDays = int(value.Int64)
 			}
 		case workspace.FieldSendCap:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -2670,6 +2679,11 @@ func (_m *Workspace) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("attribution_window_days=")
 	builder.WriteString(fmt.Sprintf("%v", _m.AttributionWindowDays))
+	builder.WriteString(", ")
+	if v := _m.AdWindowDays; v != nil {
+		builder.WriteString("ad_window_days=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
 	builder.WriteString(", ")
 	if v := _m.SendCap; v != nil {
 		builder.WriteString("send_cap=")

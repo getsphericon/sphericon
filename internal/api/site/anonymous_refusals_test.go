@@ -41,6 +41,10 @@ func TestSiteOperationsRefuseAnAnonymousCaller(t *testing.T) {
 			_, err := c.SiteAnalyticsClicksByLink(ctx, siteapi.SiteAnalyticsClicksByLinkParams{WorkspaceID: acme()})
 			return err
 		},
+		"SiteAnalyticsCampaigns": func(ctx context.Context, c *siteapi.Client) error {
+			_, err := c.SiteAnalyticsCampaigns(ctx, siteapi.SiteAnalyticsCampaignsParams{WorkspaceID: acme()})
+			return err
+		},
 		"SiteAnalyticsDeliverability": func(ctx context.Context, c *siteapi.Client) error {
 			_, err := c.SiteAnalyticsDeliverability(ctx, siteapi.SiteAnalyticsDeliverabilityParams{WorkspaceID: acme()})
 			return err

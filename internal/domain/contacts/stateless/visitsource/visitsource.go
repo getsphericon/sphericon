@@ -57,6 +57,23 @@ var paid = map[origin]sourcekind.Kind{
 	fromAssistant: sourcekind.PaidOther, fromMail: sourcekind.PaidOther,
 }
 
+// The parameters of an address that name the campaign.
+const (
+	utmID       = "utm_id"
+	utmCampaign = "utm_campaign"
+)
+
+// PropertyNames are the properties of an Event that hold the id and the name of a campaign.
+type PropertyNames struct{ ID, Name string }
+
+// CampaignProperties are those of a visit, or of a lead for ActionLead.
+func CampaignProperties(action string) PropertyNames {
+	if action == ActionLead {
+		return PropertyNames{ID: propertyCampaignID, Name: propertyCampaignName}
+	}
+	return PropertyNames{ID: utmID, Name: utmCampaign}
+}
+
 // OfVisit is the Source of a visit that started with entry; false when the visit has none: it came
 // from a page a person only passes through or from the site itself, and goes on with the visit before
 // it. message is the click on a message that led to it (MessageBefore), nil when none did. excluded
@@ -73,7 +90,7 @@ func OfVisit(entry visitstart.Entry, message *Click, excluded []string) (Source,
 		}
 	}
 	source := Source{
-		CampaignID: entry.Campaign["utm_id"], CampaignName: entry.Campaign["utm_campaign"],
+		CampaignID: entry.Campaign[utmID], CampaignName: entry.Campaign[utmCampaign],
 		UTMSource: entry.Campaign["utm_source"], UTMMedium: entry.Campaign["utm_medium"],
 		UTMTerm: entry.Campaign["utm_term"], UTMContent: entry.Campaign["utm_content"],
 		Referrer: entry.Referrer,

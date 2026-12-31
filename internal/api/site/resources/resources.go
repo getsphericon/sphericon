@@ -208,6 +208,9 @@ import (
 // goverter:extend EntityKey
 // goverter:extend timestamp
 // goverter:extend moneyAmount
+// goverter:extend nilMoneyAmount
+// goverter:extend nilCampaignOverlap
+// goverter:extend github.com/getsphericon/sphericon/gen/site:NewNilInt64FromPtr
 // goverter:extend revision
 // goverter:extend versionNumber
 // goverter:extend controlGroupShare
@@ -240,6 +243,7 @@ import (
 // goverter:extend nilRegionalFormat
 // goverter:extend nilHoldActionURL
 // goverter:extend attributionWindowDays
+// goverter:extend adWindowDays
 // goverter:extend nilCountryCode
 // goverter:extend nilFrequencyCapMaxMessages
 // goverter:extend nilFrequencyCapPeriodMinutes
@@ -607,7 +611,8 @@ type Converter interface {
 	// Every field of the layout, a blank one as '' (ADR 0206).
 	AddressToResource(source postaladdress.Address) siteapi.SitePostalAddress
 
-	// The revenue settings are columns of the Workspace (ADRs 0064 and 0294).
+	// The revenue settings are columns of the Workspace (ADRs 0064, 0294 and 0427).
+	// goverter:map . AdWindowDays | adWindowDaysOf
 	RevenueSettingsToResource(source *ent.Workspace) siteapi.SiteRevenueSettingsResource
 	// goverter:enum:transform value
 	OrderFeedToResource(source orderorigin.Feed) siteapi.OrderFeed
@@ -665,6 +670,18 @@ type Converter interface {
 	// goverter:map Currency ReportingCurrency
 	RevenueToResource(source *orders.WorkspaceRevenue) siteapi.SiteAnalyticsRevenue
 	RevenuePeriodToResource(source orders.RevenuePeriod) siteapi.SiteAnalyticsRevenuePeriod
+
+	// The report of campaigns (ADR 0427).
+	// goverter:autoMap Rows
+	CampaignReportToResource(source *analyticsreport.Campaigns) *siteapi.SiteCampaignReport
+	// goverter:autoMap CampaignFigures
+	CampaignRowToResource(source analyticsreport.CampaignRow) siteapi.SiteCampaignRow
+	// goverter:enum:transform value
+	CampaignRowKindToResource(source analyticsreport.CampaignRowKind) siteapi.SiteCampaignRowKind
+	CampaignOverlapToResource(source analyticsreport.CampaignOverlap) siteapi.SiteCampaignOverlap
+	// goverter:map . Currency | adSpendTotalCurrency
+	// goverter:map . Amount
+	CampaignAmountToResource(source money.Amount) siteapi.SiteCampaignAmount
 	// goverter:autoMap Compared
 	AnalyticsResultToResource(source *analyticsreport.ResultSummary) *siteapi.SiteAnalyticsResult
 
@@ -2770,6 +2787,22 @@ func adSpendReason(why i18n.Text) string { return why.In(i18n.Instance()) }
 
 func moneyAmount(a money.Amount) siteapi.MoneyAmount { return siteapi.MoneyAmount(a.String()) }
 
+// nilMoneyAmount is an amount that is null while there is nothing to say it of.
+func nilMoneyAmount(a *money.Amount) siteapi.NilMoneyAmount {
+	if a == nil {
+		return siteapi.NilMoneyAmount{Null: true}
+	}
+	return siteapi.NewNilMoneyAmount(moneyAmount(*a))
+}
+
+// nilCampaignOverlap is null unless more than one origin holds spend of the campaign for one day.
+func nilCampaignOverlap(c Converter, v *analyticsreport.CampaignOverlap) siteapi.NilSiteCampaignOverlap {
+	if v == nil {
+		return siteapi.NilSiteCampaignOverlap{Null: true}
+	}
+	return siteapi.NewNilSiteCampaignOverlap(c.CampaignOverlapToResource(*v))
+}
+
 func timestamp(t time.Time) siteapi.Timestamp {
 	return siteapi.Timestamp(t)
 }
@@ -2827,6 +2860,13 @@ func nilHoldActionURL(v *string) siteapi.NilSiteHoldActionURL {
 func controlGroupShare(v int) siteapi.ControlGroupShare {
 	return siteapi.ControlGroupShare(narrow.Int32(v))
 }
+
+// adWindowDaysOf is the Ad window in force, the default while the Workspace has set none.
+func adWindowDaysOf(ws *ent.Workspace) siteapi.AdWindowDays {
+	return adWindowDays(workspaces.AdWindowDays(ws))
+}
+
+func adWindowDays(v int) siteapi.AdWindowDays { return siteapi.AdWindowDays(narrow.Int32(v)) }
 
 func attributionWindowDays(v int) siteapi.AttributionWindowDays {
 	return siteapi.AttributionWindowDays(narrow.Int32(v))

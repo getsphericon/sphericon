@@ -7893,6 +7893,90 @@
         "x-required-permissions": []
       }
     },
+    "/workspaces/{workspaceId}/analytics/campaigns": {
+      "get": {
+        "operationId": "SiteAnalytics_campaigns",
+        "description": "What each campaign cost and brought in the range (ADR 0427). Open to every member.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          {
+            "name": "range",
+            "in": "query",
+            "required": false,
+            "description": "Window to report over (defaults to 30d)",
+            "schema": {
+              "$ref": "#/components/schemas/SiteAnalyticsRange",
+              "default": "30d"
+            },
+            "explode": false
+          },
+          {
+            "$ref": "#/components/parameters/SiteReportDates.from"
+          },
+          {
+            "$ref": "#/components/parameters/SiteReportDates.to"
+          },
+          {
+            "$ref": "#/components/parameters/PageQuery.page"
+          },
+          {
+            "$ref": "#/components/parameters/PageQuery.pageSize"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteCampaignReport"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Analytics"],
+        "x-required-permissions": []
+      }
+    },
     "/workspaces/{workspaceId}/analytics/clicks-by-link": {
       "get": {
         "operationId": "SiteAnalytics_clicksByLink",
@@ -33294,6 +33378,13 @@
         "enum": ["file", "api", "manual", "connection"],
         "description": "Where a row of ad spend came from (ADR 0427): a file, the external API, an entry by hand or a Connection"
       },
+      "AdWindowDays": {
+        "type": "integer",
+        "format": "int32",
+        "minimum": 1,
+        "maximum": 90,
+        "description": "A whole number of days the Ad window lasts: 1 to 90 (ADR 0427)"
+      },
       "ApiTokenScope": {
         "type": "string",
         "enum": [
@@ -58044,6 +58135,335 @@
         },
         "description": "The answer to a bulk application or removal of a tag"
       },
+      "SiteCampaignAmount": {
+        "type": "object",
+        "required": ["currency", "amount"],
+        "properties": {
+          "currency": {
+            "$ref": "#/components/schemas/CurrencyCode"
+          },
+          "amount": {
+            "$ref": "#/components/schemas/MoneyAmount"
+          }
+        },
+        "description": "An amount of money in its currency"
+      },
+      "SiteCampaignFigures": {
+        "type": "object",
+        "required": [
+          "spend",
+          "impressions",
+          "clicks",
+          "newContacts",
+          "newBuyers",
+          "orders",
+          "revenue"
+        ],
+        "properties": {
+          "spend": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteCampaignAmount"
+            },
+            "description": "What was spent, an amount for each currency, never added up. Empty when no spend is known, which is not zero."
+          },
+          "impressions": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int64"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How often the ads were shown, as far as it is known; null when unknown"
+          },
+          "clicks": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int64"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How often the ads were clicked, as far as it is known; null when unknown"
+          },
+          "newContacts": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Contacts whose first Source came in the period"
+          },
+          "newBuyers": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Contacts whose first Order ever was placed in the period"
+          },
+          "orders": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Orders placed in the period, in the Reporting currency"
+          },
+          "revenue": {
+            "$ref": "#/components/schemas/MoneyAmount",
+            "description": "What those Orders came to, less their refunds and cancellations whenever they were, in the Reporting currency"
+          }
+        },
+        "description": "What campaigns cost and brought in the period (ADR 0427)"
+      },
+      "SiteCampaignOverlap": {
+        "type": "object",
+        "required": ["origins", "days"],
+        "properties": {
+          "origins": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdSpendOrigin"
+            }
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteReportPeriod"
+            },
+            "description": "The days more than one of them holds spend for, in runs of days without a gap"
+          }
+        },
+        "description": "The spend of one campaign and day given by more than one origin, which is added up"
+      },
+      "SiteCampaignReport": {
+        "type": "object",
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalItems",
+          "totalPages",
+          "period",
+          "adWindowDays",
+          "reportingCurrency",
+          "total",
+          "overlappingCampaigns",
+          "otherCurrencyOrders",
+          "allVisitsRead"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteCampaignRow"
+            },
+            "description": "List of items"
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Page number (1-based)"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Page size"
+          },
+          "totalItems": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Total number of elements"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Total number of pages"
+          },
+          "period": {
+            "$ref": "#/components/schemas/SiteReportPeriod",
+            "description": "The period asked for"
+          },
+          "adWindowDays": {
+            "$ref": "#/components/schemas/AdWindowDays",
+            "description": "The Ad window in force now, by which the whole period is read"
+          },
+          "reportingCurrency": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CurrencyCode"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Reporting currency; null until the first Order or an Owner or Admin sets it, and every revenue is zero"
+          },
+          "total": {
+            "$ref": "#/components/schemas/SiteCampaignFigures",
+            "description": "All the rows of every page together, each Order once"
+          },
+          "overlappingCampaigns": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many campaigns more than one origin holds spend of for one day"
+          },
+          "otherCurrencyOrders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteOrdersInCurrency"
+            },
+            "description": "Orders placed in the period in another currency, which are in no figure"
+          },
+          "allVisitsRead": {
+            "type": "boolean",
+            "description": "False when the visits of the period, or its leads, name more than 10,000 campaigns: only the most visited of\nthem have a row then, and no campaign is told to have no visits"
+          }
+        },
+        "description": "What each campaign cost and brought (ADR 0427): an Order belongs to the last Source before it that is\nnot direct, within the Ad window. It is apart from the revenue credited to messages: an Order may stand\nin both, and the two are never added up. The rows are the two of no campaign, when anything\ncame to them, then the campaigns, the most spent first."
+      },
+      "SiteCampaignRow": {
+        "type": "object",
+        "required": [
+          "kind",
+          "campaignId",
+          "campaignName",
+          "spend",
+          "impressions",
+          "clicks",
+          "newContacts",
+          "newBuyers",
+          "orders",
+          "revenue",
+          "costOfNewBuyer",
+          "returnOnAdSpend",
+          "overlap",
+          "nameShared"
+        ],
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/SiteCampaignRowKind"
+          },
+          "campaignId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The campaign's id at its platform; null when it is known by its name alone, and in a row of no campaign"
+          },
+          "campaignName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The campaign's name, the latest one its spend has; null when it is known by its id alone, and in a row of no campaign"
+          },
+          "spend": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteCampaignAmount"
+            },
+            "description": "What was spent, an amount for each currency, never added up. Empty when no spend is known, which is not zero."
+          },
+          "impressions": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int64"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How often the ads were shown, as far as it is known; null when unknown"
+          },
+          "clicks": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "format": "int64"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How often the ads were clicked, as far as it is known; null when unknown"
+          },
+          "newContacts": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Contacts whose first Source came in the period"
+          },
+          "newBuyers": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Contacts whose first Order ever was placed in the period"
+          },
+          "orders": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Orders placed in the period, in the Reporting currency"
+          },
+          "revenue": {
+            "$ref": "#/components/schemas/MoneyAmount",
+            "description": "What those Orders came to, less their refunds and cancellations whenever they were, in the Reporting currency"
+          },
+          "costOfNewBuyer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MoneyAmount"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Spend divided by new buyers, in the Reporting currency; null with no new buyer, and unless all the\nspend known is in that currency"
+          },
+          "returnOnAdSpend": {
+            "anyOf": [
+              {
+                "type": "number",
+                "format": "double"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Revenue divided by spend; null unless all the spend known is in the Reporting currency and is not zero"
+          },
+          "overlap": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SiteCampaignOverlap"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null unless more than one origin holds spend of the campaign for one day"
+          },
+          "nameShared": {
+            "type": "boolean",
+            "description": "Several campaigns have this name, and a visit or a lead gave the name alone. What came by it is in the row of\nthe name, and once that has an Order, `costOfNewBuyer` and `returnOnAdSpend` of all of them are null. `utm_id` in\nthe links tells the campaigns apart."
+          }
+        },
+        "description": "A row of the report of campaigns"
+      },
+      "SiteCampaignRowKind": {
+        "type": "string",
+        "enum": [
+          "campaign",
+          "spend_without_visits",
+          "visits_without_campaign",
+          "orders_without_source"
+        ],
+        "description": "What a row of the report of campaigns is of (ADR 0427)"
+      },
       "SiteCapturedMessageFields": {
         "type": "object",
         "required": [
@@ -66893,6 +67313,7 @@
         "required": [
           "reportingCurrency",
           "attributionWindowDays",
+          "adWindowDays",
           "authoritativeOrderFeeds",
           "revision"
         ],
@@ -66913,6 +67334,11 @@
             "description": "The Attribution window in whole days; its default is a new Workspace's, until set. A change\naffects only Orders that arrive afterwards.",
             "default": 5
           },
+          "adWindowDays": {
+            "$ref": "#/components/schemas/AdWindowDays",
+            "description": "The Ad window in whole days: how long before an Order the visit it belongs to may be, in the report\nof campaigns; its default holds until set. The report is read by it, so a change changes the whole\npast alike.",
+            "default": 30
+          },
           "authoritativeOrderFeeds": {
             "type": "array",
             "items": {
@@ -66925,7 +67351,7 @@
             "description": "The Workspace's revision this answer shows (ADR 0119): a change of the revenue settings may carry it, and it is ignored (ADR 0205)"
           }
         },
-        "description": "The Workspace's revenue settings (ADR 0064): the Reporting currency every revenue figure is\nin, and the Attribution window an Order may follow a click by. Every member reads them."
+        "description": "The Workspace's revenue settings (ADR 0064): the Reporting currency every revenue figure is\nin, the Attribution window an Order may follow a click by, and the Ad window it may follow a visit\nby (ADR 0427). Every member reads them."
       },
       "SiteReviewRefusal": {
         "type": "object",
@@ -71515,6 +71941,10 @@
           "attributionWindowDays": {
             "$ref": "#/components/schemas/AttributionWindowDays",
             "description": "The Attribution window in whole days"
+          },
+          "adWindowDays": {
+            "$ref": "#/components/schemas/AdWindowDays",
+            "description": "The Ad window in whole days"
           },
           "authoritativeOrderFeeds": {
             "type": "array",
