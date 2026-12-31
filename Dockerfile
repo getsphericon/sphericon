@@ -7,7 +7,7 @@ FROM node:26.15.1-alpine3.25@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f
 
 RUN npm install -g pnpm@12.31.0
 WORKDIR /src
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY packages/analytics/package.json packages/analytics/
 COPY libs/email-editor/editor/package.json libs/email-editor/editor/
 COPY libs/liquid/package.json libs/liquid/

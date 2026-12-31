@@ -6,11 +6,7 @@
 set -euo pipefail
 # A server answering at PGHOST:PGPORT is used as is: that is the no-op case, an external
 # Postgres (SPHERICON_PG_*), and what makes concurrent callers safe. Otherwise the primary
-# checkout's daemon is started, and we wait for the port ourselves. A pitchfork 2.34 supervisor
-# makes a start that finds the daemon still in its ready check (the preset's pg_isready) wait for
-# that check and return its result (jdx/pitchfork#1108); an older one answers "already running"
-# at once. The supervisor is shared by every project and outlives an upgrade of the CLI, so an
-# older one may still be serving: the loop stays until no such supervisor can be running.
+# checkout's daemon is started: the start, a second one meanwhile included, returns once it is ready.
 if ! nc -z "$PGHOST" "$PGPORT" 2>/dev/null; then
   case "$PGHOST" in
     127.0.0.1|localhost) ;;
@@ -18,8 +14,6 @@ if ! nc -z "$PGHOST" "$PGPORT" 2>/dev/null; then
   esac
   # stderr stays visible: a start that fails outright (Postgres refuses to run as root, say) says why.
   mise daemons start db >/dev/null || { echo "db:up: the db daemon did not start (error above)" >&2; exit 1; }
-  for _ in $(seq 1 120); do nc -z "$PGHOST" "$PGPORT" 2>/dev/null && break; sleep 0.5; done
-  nc -z "$PGHOST" "$PGPORT" 2>/dev/null || { echo "db:up: Postgres did not come up at $PGHOST:$PGPORT; see: mise daemons logs db" >&2; exit 1; }
 fi
 # One session under an advisory lock, so two checkouts creating at once cannot collide.
 psql -X -Atq -o /dev/null -d postgres -v ON_ERROR_STOP=1 <<SQL

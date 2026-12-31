@@ -61,10 +61,6 @@ deleted any other way; `--apply` to act, a dry run otherwise. It drops the share
 no live worktree's `SPHERICON_DB_NAMES` covers and runs `mise daemons prune --yes` for dead state; it
 refuses to drop anything when it cannot enumerate or read a live worktree, including one on a
 commit from before `SPHERICON_DB_NAMES` (rebase it onto main), and never touches the primary's daemon.
-The `testdb_tpl_*` databases are what pgtestdb left behind: `testhelper.RealDB` no longer uses it,
-but the server still holds its leftovers, owned by no checkout. gc drops an instance after a day (a
-plain `DROP DATABASE`, refused while anything is connected) and a template after a week. Delete
-that step of the gc task once none is left.
 `mise run worktrees:prune -- --apply` first removes the worktrees whose branch is already in
 `origin/main`. A worktree from before this setup still runs its own `db` daemon: it retires with
 its next rebase onto main plus `mise daemons stop`. Several tasks in one command need `:::` between

@@ -15,14 +15,8 @@
   "scripts": {
     "build": "vite build",
     "build:tracker": "pnpm --filter @sphericon/analytics build",
-    "fmt": "oxfmt",
-    "fmt:check": "oxfmt --check",
-    "i18n:extract": "i18next-cli extract",
     "i18n:types": "i18next-cli types",
-    "knip": "knip",
-    "lint:commits": "commitlint",
-    "lint": "oxlint",
-    "lint:fix": "oxlint --fix"
+    "lint:commits": "commitlint"
   },
   "dependencies": {
     "@dagrejs/dagre": "3.1.5",

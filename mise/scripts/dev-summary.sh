@@ -4,11 +4,6 @@ set -eu
 # The viewer of the Sentry local server takes the server's stream URL, encoded, as its `url`.
 spotlight_viewer="https://local.sentry.dev/?url=$(printf %s "$SENTRY_SPOTLIGHT" | sed 's#:#%3A#g; s#/#%2F#g')"
 
-port=""
-if [ "$CADDY_PORT" != 443 ]; then
-  port=":$CADDY_PORT"
-fi
-
 # Only when the backend exports to the containers of `mise run dev:telemetry`.
 grafana=""
 if [ -n "${SPHERICON_DEV_TELEMETRY:-}" ]; then
@@ -21,8 +16,8 @@ cat <<EOF
 Open in your browser
   Sphericon workspace         $SPHERICON_APP_URL
   Staff sign-in               $SPHERICON_APP_URL/console/sign-in
-  Mailpit · captured email    https://$SPHERICON_MAIL_HOST$port
-  Brightpath · demo site      https://$SPHERICON_DEMO_HOST$port
+  Mailpit · captured email    https://$SPHERICON_MAIL_HOST$SPHERICON_ORIGIN_PORT
+  Brightpath · demo site      https://$SPHERICON_DEMO_HOST$SPHERICON_ORIGIN_PORT
   Sentry · browser errors     $spotlight_viewer$grafana
 
 Connect from your code

@@ -177,7 +177,9 @@ SPHERICON_COLLECT_HOST = "collect.{{ env.SPHERICON_APP_HOST }}"
 # Mailpit's web UI behind Caddy, an external tool on a domain of its own: mailpit.localhost, or
 # mailpit.<dir>.sphericon.localhost in a linked worktree (like the Brightpath site's host).
 SPHERICON_MAIL_HOST = "{% if env.CADDY_PORT == '443' %}mailpit.localhost{% else %}mailpit.{{ env.SPHERICON_APP_HOST }}{% endif %}"
-SPHERICON_APP_URL = "https://{{ env.SPHERICON_APP_HOST }}{% if env.CADDY_PORT != '443' %}:{{ env.CADDY_PORT }}{% endif %}"
+# What follows the host in every origin of the stack: nothing in the primary checkout.
+SPHERICON_ORIGIN_PORT = "{% if env.CADDY_PORT != '443' %}:{{ env.CADDY_PORT }}{% endif %}"
+SPHERICON_APP_URL = "https://{{ env.SPHERICON_APP_HOST }}{{ env.SPHERICON_ORIGIN_PORT }}"
 # A daemon's second port is a named port of its declaration below. Caddy's HTTP listener alone is computed
 # here, since its two values share no base: 80 in the primary checkout, otherwise 4000 + the checkout's slot,
 # clear of every other range. A worktree reads this file as its parent config, and one on a commit from before
@@ -214,15 +216,15 @@ SPHERICON_ENCRYPTION_KEY = "CIamsc4JEmQKWAowdHlwZS5nb29nbGVhcGlzLmNvbS9nb29nbGUu
 # posts to the `collect.` host (not the `api.` host, where Caddy rewrites /collect to /api/collect) with
 # the Brightpath collect key from the fixtures.
 SPHERICON_DEMO_HOST = "{% if env.CADDY_PORT == '443' %}brightpath.localhost{% else %}brightpath.{{ env.SPHERICON_APP_HOST }}{% endif %}"
-SPHERICON_DEMO_COLLECT_URL = "https://{{ env.SPHERICON_COLLECT_HOST }}{% if env.CADDY_PORT != '443' %}:{{ env.CADDY_PORT }}{% endif %}"
+SPHERICON_DEMO_COLLECT_URL = "https://{{ env.SPHERICON_COLLECT_HOST }}{{ env.SPHERICON_ORIGIN_PORT }}"
 # The snippet on Settings → Data sources → Website shows the same tracker host.
 SPHERICON_TRACKER_URL = "{{ env.SPHERICON_DEMO_COLLECT_URL }}"
 SPHERICON_DEMO_COLLECT_KEY = "omck_test_brightpath_collect_key"
 # Its On-site forms come from the Form host, the app host: the `collect.` host serves only /collect.
-SPHERICON_DEMO_FORM_URL = "https://{{ env.SPHERICON_APP_HOST }}{% if env.CADDY_PORT != '443' %}:{{ env.CADDY_PORT }}{% endif %}"
+SPHERICON_DEMO_FORM_URL = "https://{{ env.SPHERICON_APP_HOST }}{{ env.SPHERICON_ORIGIN_PORT }}"
 # The site's server calls the external API at the api. host with the "Demo site" token
 # (committed dev secret: fixtures/api_tokens.yml).
-SPHERICON_DEMO_API_URL = "https://{{ env.SPHERICON_API_HOST }}{% if env.CADDY_PORT != '443' %}:{{ env.CADDY_PORT }}{% endif %}"
+SPHERICON_DEMO_API_URL = "https://{{ env.SPHERICON_API_HOST }}{{ env.SPHERICON_ORIGIN_PORT }}"
 SPHERICON_DEMO_API_TOKEN = "omtk_demosite0001_demo-token-secret-0000000000000000000000"
 SPHERICON_SYSTEM_EMAIL_PROVIDER = "smtp"
 SPHERICON_MAILPIT_SMTP_PORT = "{{ env.MAILPIT_SMTP_PORT | default(value='') }}"
