@@ -106,7 +106,7 @@ func StateValidator(s trackingconsent.State) error {
 // ProvenanceValidator is a validator for the "provenance" field enum values. It is called by the builders before save.
 func ProvenanceValidator(pr provenance.Tracking) error {
 	switch pr {
-	case "page", "manual", "imported", "onsite_form":
+	case "page", "manual", "imported", "onsite_form", "merge":
 		return nil
 	default:
 		return fmt.Errorf("engagementtrackingconsent: invalid enum value for provenance field: %q", pr)

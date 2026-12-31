@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/resultcredit"
 )
@@ -35,6 +36,20 @@ func (_u *ResultCreditUpdate) SetUpdatedAt(v time.Time) *ResultCreditUpdate {
 	return _u
 }
 
+// SetContactID sets the "contact_id" field.
+func (_u *ResultCreditUpdate) SetContactID(v int64) *ResultCreditUpdate {
+	_u.mutation.SetContactID(v)
+	return _u
+}
+
+// SetNillableContactID sets the "contact_id" field if the given value is not nil.
+func (_u *ResultCreditUpdate) SetNillableContactID(v *int64) *ResultCreditUpdate {
+	if v != nil {
+		_u.SetContactID(*v)
+	}
+	return _u
+}
+
 // SetTrackingWithdrawnAt sets the "tracking_withdrawn_at" field.
 func (_u *ResultCreditUpdate) SetTrackingWithdrawnAt(v time.Time) *ResultCreditUpdate {
 	_u.mutation.SetTrackingWithdrawnAt(v)
@@ -55,9 +70,20 @@ func (_u *ResultCreditUpdate) ClearTrackingWithdrawnAt() *ResultCreditUpdate {
 	return _u
 }
 
+// SetContact sets the "contact" edge to the Contact entity.
+func (_u *ResultCreditUpdate) SetContact(v *Contact) *ResultCreditUpdate {
+	return _u.SetContactID(v.ID)
+}
+
 // Mutation returns the ResultCreditMutation object of the builder.
 func (_u *ResultCreditUpdate) Mutation() *ResultCreditMutation {
 	return _u.mutation
+}
+
+// ClearContact clears the "contact" edge to the Contact entity.
+func (_u *ResultCreditUpdate) ClearContact() *ResultCreditUpdate {
+	_u.mutation.ClearContact()
+	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -146,6 +172,35 @@ func (_u *ResultCreditUpdate) sqlSave(ctx context.Context) (_node int, err error
 	if _u.mutation.TrackingWithdrawnAtCleared() {
 		_spec.ClearField(resultcredit.FieldTrackingWithdrawnAt, field.TypeTime)
 	}
+	if _u.mutation.ContactCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   resultcredit.ContactTable,
+			Columns: []string{resultcredit.ContactColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contact.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ContactIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   resultcredit.ContactTable,
+			Columns: []string{resultcredit.ContactColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contact.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -174,6 +229,20 @@ func (_u *ResultCreditUpdateOne) SetUpdatedAt(v time.Time) *ResultCreditUpdateOn
 	return _u
 }
 
+// SetContactID sets the "contact_id" field.
+func (_u *ResultCreditUpdateOne) SetContactID(v int64) *ResultCreditUpdateOne {
+	_u.mutation.SetContactID(v)
+	return _u
+}
+
+// SetNillableContactID sets the "contact_id" field if the given value is not nil.
+func (_u *ResultCreditUpdateOne) SetNillableContactID(v *int64) *ResultCreditUpdateOne {
+	if v != nil {
+		_u.SetContactID(*v)
+	}
+	return _u
+}
+
 // SetTrackingWithdrawnAt sets the "tracking_withdrawn_at" field.
 func (_u *ResultCreditUpdateOne) SetTrackingWithdrawnAt(v time.Time) *ResultCreditUpdateOne {
 	_u.mutation.SetTrackingWithdrawnAt(v)
@@ -194,9 +263,20 @@ func (_u *ResultCreditUpdateOne) ClearTrackingWithdrawnAt() *ResultCreditUpdateO
 	return _u
 }
 
+// SetContact sets the "contact" edge to the Contact entity.
+func (_u *ResultCreditUpdateOne) SetContact(v *Contact) *ResultCreditUpdateOne {
+	return _u.SetContactID(v.ID)
+}
+
 // Mutation returns the ResultCreditMutation object of the builder.
 func (_u *ResultCreditUpdateOne) Mutation() *ResultCreditMutation {
 	return _u.mutation
+}
+
+// ClearContact clears the "contact" edge to the Contact entity.
+func (_u *ResultCreditUpdateOne) ClearContact() *ResultCreditUpdateOne {
+	_u.mutation.ClearContact()
+	return _u
 }
 
 // Where appends a list predicates to the ResultCreditUpdate builder.
@@ -314,6 +394,35 @@ func (_u *ResultCreditUpdateOne) sqlSave(ctx context.Context) (_node *ResultCred
 	}
 	if _u.mutation.TrackingWithdrawnAtCleared() {
 		_spec.ClearField(resultcredit.FieldTrackingWithdrawnAt, field.TypeTime)
+	}
+	if _u.mutation.ContactCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   resultcredit.ContactTable,
+			Columns: []string{resultcredit.ContactColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contact.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ContactIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   resultcredit.ContactTable,
+			Columns: []string{resultcredit.ContactColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contact.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &ResultCredit{config: _u.config}

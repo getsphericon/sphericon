@@ -3564,6 +3564,8 @@ func (c *ConverterImpl) EngagementTrackingProvenanceToResource(source provenance
 		externalapiEngagementTrackingProvenance = external.EngagementTrackingProvenanceImported
 	case provenance.Manual:
 		externalapiEngagementTrackingProvenance = external.EngagementTrackingProvenanceManual
+	case provenance.Merge:
+		externalapiEngagementTrackingProvenance = external.EngagementTrackingProvenanceMerge
 	case provenance.OnsiteForm:
 		externalapiEngagementTrackingProvenance = external.EngagementTrackingProvenanceOnsiteForm
 	case provenance.Page:
@@ -4471,6 +4473,8 @@ func (c *ConverterImpl) OptOutViaToResource(source unsubscribevia.Via) external.
 		externalapiOptOutVia = external.OptOutViaLink
 	case unsubscribevia.Manual:
 		externalapiOptOutVia = external.OptOutViaManual
+	case unsubscribevia.Merge:
+		externalapiOptOutVia = external.OptOutViaMerge
 	case unsubscribevia.OneClick:
 		externalapiOptOutVia = external.OptOutViaOneClick
 	case unsubscribevia.RefusedSend:

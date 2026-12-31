@@ -561,6 +561,18 @@ func (u *ResultCreditUpsert) UpdateUpdatedAt() *ResultCreditUpsert {
 	return u
 }
 
+// SetContactID sets the "contact_id" field.
+func (u *ResultCreditUpsert) SetContactID(v int64) *ResultCreditUpsert {
+	u.Set(resultcredit.FieldContactID, v)
+	return u
+}
+
+// UpdateContactID sets the "contact_id" field to the value that was provided on create.
+func (u *ResultCreditUpsert) UpdateContactID() *ResultCreditUpsert {
+	u.SetExcluded(resultcredit.FieldContactID)
+	return u
+}
+
 // SetTrackingWithdrawnAt sets the "tracking_withdrawn_at" field.
 func (u *ResultCreditUpsert) SetTrackingWithdrawnAt(v time.Time) *ResultCreditUpsert {
 	u.Set(resultcredit.FieldTrackingWithdrawnAt, v)
@@ -607,9 +619,6 @@ func (u *ResultCreditUpsertOne) UpdateNewValues() *ResultCreditUpsertOne {
 		}
 		if _, exists := u.create.mutation.EventID(); exists {
 			s.SetIgnore(resultcredit.FieldEventID)
-		}
-		if _, exists := u.create.mutation.ContactID(); exists {
-			s.SetIgnore(resultcredit.FieldContactID)
 		}
 		if _, exists := u.create.mutation.OccurredAt(); exists {
 			s.SetIgnore(resultcredit.FieldOccurredAt)
@@ -680,6 +689,20 @@ func (u *ResultCreditUpsertOne) SetUpdatedAt(v time.Time) *ResultCreditUpsertOne
 func (u *ResultCreditUpsertOne) UpdateUpdatedAt() *ResultCreditUpsertOne {
 	return u.Update(func(s *ResultCreditUpsert) {
 		s.UpdateUpdatedAt()
+	})
+}
+
+// SetContactID sets the "contact_id" field.
+func (u *ResultCreditUpsertOne) SetContactID(v int64) *ResultCreditUpsertOne {
+	return u.Update(func(s *ResultCreditUpsert) {
+		s.SetContactID(v)
+	})
+}
+
+// UpdateContactID sets the "contact_id" field to the value that was provided on create.
+func (u *ResultCreditUpsertOne) UpdateContactID() *ResultCreditUpsertOne {
+	return u.Update(func(s *ResultCreditUpsert) {
+		s.UpdateContactID()
 	})
 }
 
@@ -898,9 +921,6 @@ func (u *ResultCreditUpsertBulk) UpdateNewValues() *ResultCreditUpsertBulk {
 			if _, exists := b.mutation.EventID(); exists {
 				s.SetIgnore(resultcredit.FieldEventID)
 			}
-			if _, exists := b.mutation.ContactID(); exists {
-				s.SetIgnore(resultcredit.FieldContactID)
-			}
 			if _, exists := b.mutation.OccurredAt(); exists {
 				s.SetIgnore(resultcredit.FieldOccurredAt)
 			}
@@ -971,6 +991,20 @@ func (u *ResultCreditUpsertBulk) SetUpdatedAt(v time.Time) *ResultCreditUpsertBu
 func (u *ResultCreditUpsertBulk) UpdateUpdatedAt() *ResultCreditUpsertBulk {
 	return u.Update(func(s *ResultCreditUpsert) {
 		s.UpdateUpdatedAt()
+	})
+}
+
+// SetContactID sets the "contact_id" field.
+func (u *ResultCreditUpsertBulk) SetContactID(v int64) *ResultCreditUpsertBulk {
+	return u.Update(func(s *ResultCreditUpsert) {
+		s.SetContactID(v)
+	})
+}
+
+// UpdateContactID sets the "contact_id" field to the value that was provided on create.
+func (u *ResultCreditUpsertBulk) UpdateContactID() *ResultCreditUpsertBulk {
+	return u.Update(func(s *ResultCreditUpsert) {
+		s.UpdateContactID()
 	})
 }
 

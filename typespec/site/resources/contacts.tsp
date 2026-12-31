@@ -428,3 +428,59 @@ namespace SiteContactDataExports {
     | ContactExportDownload
     | SiteErrorResponse;
 }
+
+/** Keep the contact in the path. Where both contacts have a key, choose whose value to keep. */
+model SiteContactMergeChoice {
+  otherId: EntityId;
+  takeEmail: boolean;
+  takePhone: boolean;
+  takeSubjectId: boolean;
+}
+
+/** A refusal on a dropped destination that follows the person to the kept destination. */
+model SiteMergeRefusal {
+  channel: string;
+  scope: string;
+  sourceId: string;
+}
+
+/** The effects of a merge. A change to either profile or these effects invalidates the token. */
+model SiteContactMergePreview {
+  token: string;
+  droppedKeys: string[];
+  refusals: SiteMergeRefusal[];
+  endingEnrollments: EntityId[];
+  events: int32;
+  orders: int32;
+  messages: int32;
+  enrollments: int32;
+}
+
+/** Confirm the exact preview, with the choices that produced it. */
+model SiteContactMergeInput {
+  choice: SiteContactMergeChoice;
+  token: string;
+}
+
+@tag("Site Contacts")
+namespace SiteContactMerges {
+  /** Preview a merge into this contact without changing either contact. */
+  @post
+  @requiresPermissions(#[Permission.contactsMerge])
+  @action("merge-previews")
+  @autoRoute
+  op preview(
+    ...ResourceParameters<SiteContactResource>,
+    @body body: SiteContactMergeChoice,
+  ): SiteContactMergePreview | SiteErrorResponse;
+
+  /** Move the other contact's history into this contact and delete the other contact permanently. */
+  @post
+  @requiresPermissions(#[Permission.contactsMerge])
+  @action("merges")
+  @autoRoute
+  op create(
+    ...ResourceParameters<SiteContactResource>,
+    @body body: SiteContactMergeInput,
+  ): NoContentResponse | SiteErrorResponse;
+}

@@ -19,6 +19,7 @@ func Register(r *events.Registry) {
 	r.Register(NameSmsSuppressionRecorded, func() events.DomainEvent { return &SmsSuppressionRecorded{} })
 	r.Register(NameMessageUnsubscribed, func() events.DomainEvent { return &MessageUnsubscribed{} })
 	r.Register(systemevent.VisitStarted, func() events.DomainEvent { return &VisitStarted{} })
+	r.Register(systemevent.ContactMerged, func() events.DomainEvent { return &ContactMerged{} })
 	r.Register(systemevent.ContactCreated, func() events.DomainEvent { return &ContactCreated{} })
 	r.Register(systemevent.ContactErased, func() events.DomainEvent { return &ContactErased{} })
 	r.Register(systemevent.EmailConfirmed, func() events.DomainEvent { return &EmailConfirmed{} })

@@ -418,6 +418,18 @@ func (u *NotifyUpsert) UpdateUpdatedAt() *NotifyUpsert {
 	return u
 }
 
+// SetContactID sets the "contact_id" field.
+func (u *NotifyUpsert) SetContactID(v int64) *NotifyUpsert {
+	u.Set(notify.FieldContactID, v)
+	return u
+}
+
+// UpdateContactID sets the "contact_id" field to the value that was provided on create.
+func (u *NotifyUpsert) UpdateContactID() *NotifyUpsert {
+	u.SetExcluded(notify.FieldContactID)
+	return u
+}
+
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
@@ -440,9 +452,6 @@ func (u *NotifyUpsertOne) UpdateNewValues() *NotifyUpsertOne {
 		}
 		if _, exists := u.create.mutation.WorkspaceID(); exists {
 			s.SetIgnore(notify.FieldWorkspaceID)
-		}
-		if _, exists := u.create.mutation.ContactID(); exists {
-			s.SetIgnore(notify.FieldContactID)
 		}
 		if _, exists := u.create.mutation.FiringID(); exists {
 			s.SetIgnore(notify.FieldFiringID)
@@ -504,6 +513,20 @@ func (u *NotifyUpsertOne) SetUpdatedAt(v time.Time) *NotifyUpsertOne {
 func (u *NotifyUpsertOne) UpdateUpdatedAt() *NotifyUpsertOne {
 	return u.Update(func(s *NotifyUpsert) {
 		s.UpdateUpdatedAt()
+	})
+}
+
+// SetContactID sets the "contact_id" field.
+func (u *NotifyUpsertOne) SetContactID(v int64) *NotifyUpsertOne {
+	return u.Update(func(s *NotifyUpsert) {
+		s.SetContactID(v)
+	})
+}
+
+// UpdateContactID sets the "contact_id" field to the value that was provided on create.
+func (u *NotifyUpsertOne) UpdateContactID() *NotifyUpsertOne {
+	return u.Update(func(s *NotifyUpsert) {
+		s.UpdateContactID()
 	})
 }
 
@@ -695,9 +718,6 @@ func (u *NotifyUpsertBulk) UpdateNewValues() *NotifyUpsertBulk {
 			if _, exists := b.mutation.WorkspaceID(); exists {
 				s.SetIgnore(notify.FieldWorkspaceID)
 			}
-			if _, exists := b.mutation.ContactID(); exists {
-				s.SetIgnore(notify.FieldContactID)
-			}
 			if _, exists := b.mutation.FiringID(); exists {
 				s.SetIgnore(notify.FieldFiringID)
 			}
@@ -759,6 +779,20 @@ func (u *NotifyUpsertBulk) SetUpdatedAt(v time.Time) *NotifyUpsertBulk {
 func (u *NotifyUpsertBulk) UpdateUpdatedAt() *NotifyUpsertBulk {
 	return u.Update(func(s *NotifyUpsert) {
 		s.UpdateUpdatedAt()
+	})
+}
+
+// SetContactID sets the "contact_id" field.
+func (u *NotifyUpsertBulk) SetContactID(v int64) *NotifyUpsertBulk {
+	return u.Update(func(s *NotifyUpsert) {
+		s.SetContactID(v)
+	})
+}
+
+// UpdateContactID sets the "contact_id" field to the value that was provided on create.
+func (u *NotifyUpsertBulk) UpdateContactID() *NotifyUpsertBulk {
+	return u.Update(func(s *NotifyUpsert) {
+		s.UpdateContactID()
 	})
 }
 

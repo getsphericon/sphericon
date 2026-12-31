@@ -152,6 +152,8 @@ var operationAccess = map[siteapi.OperationName]access{
 	siteapi.SiteContactImportsReportOperation:                             {workspace: true, permissions: []memberships.Permission{memberships.PermContactsImport}},
 	siteapi.SiteContactImportsRunOperation:                                {workspace: true, permissions: []memberships.Permission{memberships.PermContactsImport}},
 	siteapi.SiteContactImportsSaveMappingOperation:                        {workspace: true, permissions: []memberships.Permission{memberships.PermContactsImport}},
+	siteapi.SiteContactMergesCreateOperation:                              {workspace: true, permissions: []memberships.Permission{memberships.PermContactsMerge}},
+	siteapi.SiteContactMergesPreviewOperation:                             {workspace: true, permissions: []memberships.Permission{memberships.PermContactsMerge}},
 	siteapi.SiteContactOptOutsCreateOperation:                             {workspace: true},
 	siteapi.SiteContactSegmentsListOperation:                              {workspace: true},
 	siteapi.SiteContactTagCountsListOperation:                             {workspace: true},

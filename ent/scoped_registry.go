@@ -1212,7 +1212,14 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				return created.WorkspaceID, nil
 			},
-			Refs: []ScopedRef{},
+			Refs: []ScopedRef{
+				{
+					Name: "contact", Target: "Contact", OwnsKey: true,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.AutomationSkippedEntry().UpdateOneID(id).SetContactID(target).Exec(ctx)
+					},
+				},
+			},
 		},
 		{
 			Kind:           Kinds["AutomationStepRecord"],
@@ -3184,7 +3191,14 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				return created.WorkspaceID, nil
 			},
-			Refs: []ScopedRef{},
+			Refs: []ScopedRef{
+				{
+					Name: "contact", Target: "Contact", OwnsKey: true,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.ContactDate().UpdateOneID(id).SetContactID(target).Exec(ctx)
+					},
+				},
+			},
 		},
 		{
 			Kind:           Kinds["ContactImport"],
@@ -5452,7 +5466,14 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				return created.WorkspaceID, nil
 			},
-			Refs: []ScopedRef{},
+			Refs: []ScopedRef{
+				{
+					Name: "contact", Target: "Contact", OwnsKey: true,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.Notify().UpdateOneID(id).SetContactID(target).Exec(ctx)
+					},
+				},
+			},
 		},
 		{
 			Kind:           Kinds["OAuthCode"],
@@ -6702,7 +6723,14 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				return created.WorkspaceID, nil
 			},
-			Refs: []ScopedRef{},
+			Refs: []ScopedRef{
+				{
+					Name: "contact", Target: "Contact", OwnsKey: true,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.ResultCredit().UpdateOneID(id).SetContactID(target).Exec(ctx)
+					},
+				},
+			},
 		},
 		{
 			Kind:           Kinds["ResultRecount"],
@@ -7890,7 +7918,14 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				return created.WorkspaceID, nil
 			},
-			Refs: []ScopedRef{},
+			Refs: []ScopedRef{
+				{
+					Name: "contact", Target: "Contact", OwnsKey: true,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.StartToken().UpdateOneID(id).SetContactID(target).Exec(ctx)
+					},
+				},
+			},
 		},
 		{
 			Kind:           Kinds["Suppression"],
@@ -9005,7 +9040,14 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				return created.WorkspaceID, nil
 			},
-			Refs: []ScopedRef{},
+			Refs: []ScopedRef{
+				{
+					Name: "contact", Target: "Contact", OwnsKey: true,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.WebhookDelivery().UpdateOneID(id).SetContactID(target).Exec(ctx)
+					},
+				},
+			},
 		},
 		{
 			Kind:           Kinds["WebhookEndpoint"],

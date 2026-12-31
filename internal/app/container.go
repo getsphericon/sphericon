@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"github.com/getsphericon/sphericon/internal/usecase/contactmerge"
 	"log/slog"
 	"net"
 	"net/http"
@@ -1623,6 +1624,18 @@ var usecasePackage = do.Package(
 	do.Lazy(func(i do.Injector) (*unverifieduserprune.UseCase, error) {
 		return unverifieduserprune.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*users.Module](i), do.MustInvoke[*contacterasure.UseCase](i)), nil
 	}),
+	do.Lazy(func(i do.Injector) (*contactmerge.UseCase, error) {
+		return contactmerge.New(do.MustInvoke[*events.Bus](i), contactmerge.Owners{
+			Orders:      do.MustInvoke[*orders.Module](i),
+			Results:     do.MustInvoke[*workspaceresults.Module](i),
+			Contacts:    do.MustInvoke[*contacts.Module](i),
+			OptOuts:     do.MustInvoke[*unsubscribes.Module](i),
+			Tracking:    do.MustInvoke[*engagementtracking.Module](i),
+			Automations: do.MustInvoke[*automations.Module](i),
+			Messages:    do.MustInvoke[*outboundmessages.Module](i),
+			Deliveries:  do.MustInvoke[*businesseventdeliveries.Module](i),
+		}, do.MustInvoke[Clock](i)), nil
+	}),
 	do.Lazy(func(i do.Injector) (*contacterasure.UseCase, error) {
 		return contacterasure.New(do.MustInvoke[*events.Bus](i), contacterasure.ErasureOwners{
 			Contacts:           do.MustInvoke[*contacts.Module](i),
@@ -2088,6 +2101,7 @@ func siteDeps(i do.Injector) (*apisite.Deps, error) {
 		ContactsExport:       do.MustInvoke[*contactsexport.Module](i),
 		Exports:              dataexport.New(siteresources.ExportMapper{Converter: &siteresources.ConverterImpl{}}, bus),
 		BulkErasure:          do.MustInvoke[*bulkerasure.Module](i),
+		ContactMerge:         do.MustInvoke[*contactmerge.UseCase](i),
 		ContactMemberships:   do.MustInvoke[*contactmemberships.UseCase](i),
 		ContactImports:       do.MustInvoke[*contactimports.Module](i),
 		ContactImportReports: do.MustInvoke[*contactimports.Reports](i),

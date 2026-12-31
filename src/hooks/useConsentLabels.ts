@@ -20,6 +20,7 @@ export function useOptOutVias(): Record<OptOutVia, string> {
     manual: t(($) => $.consentLabels.vias.manual),
     api: t(($) => $.consentLabels.vias.api),
     imported: t(($) => $.consentLabels.vias.imported),
+    merge: t(($) => $.contactMerge.provenance),
     address_change: t(($) => $.consentLabels.vias.address_change),
     keyword: t(($) => $.consentLabels.vias.keyword),
     button: t(($) => $.consentLabels.vias.button),
@@ -59,6 +60,7 @@ export function useTrackingProvenances(): Record<EngagementTrackingProvenance, s
     page: t(($) => $.consentLabels.trackingProvenances.page),
     manual: t(($) => $.consentLabels.trackingProvenances.manual),
     imported: t(($) => $.consentLabels.trackingProvenances.imported),
+    merge: t(($) => $.contactMerge.provenance),
     onsite_form: t(($) => $.consentLabels.trackingProvenances.onsite_form),
   }
 }

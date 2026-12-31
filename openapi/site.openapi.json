@@ -16636,6 +16636,137 @@
         "x-required-permissions": []
       }
     },
+    "/workspaces/{workspaceId}/contacts/{contactId}/merge-previews": {
+      "post": {
+        "operationId": "SiteContactMerges_preview",
+        "description": "Preview a merge into this contact without changing either contact.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteContactResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactResourceKey.contactId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteContactMergePreview"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Contacts"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteContactMergeChoice"
+              }
+            }
+          }
+        },
+        "x-required-permissions": ["contacts:merge"]
+      }
+    },
+    "/workspaces/{workspaceId}/contacts/{contactId}/merges": {
+      "post": {
+        "operationId": "SiteContactMerges_create",
+        "description": "Move the other contact's history into this contact and delete the other contact permanently.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteContactResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/SiteContactResourceKey.contactId"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "There is no content to send for this request, but the headers may be useful."
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Contacts"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteContactMergeInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": ["contacts:merge"]
+      }
+    },
     "/workspaces/{workspaceId}/contacts/{contactId}/opt-outs": {
       "post": {
         "operationId": "SiteContactOptOuts_create",
@@ -41249,6 +41380,67 @@
         "enum": ["disposable_email", "role_email", "email_typo"],
         "description": "A trait of a previewed row worth a look; the row is written all the same. `disposable_email` and\n`role_email` are ADR 0117's verdicts on its address. `email_typo` is an address whose domain\nlooks like a typo of a big mailbox domain (ADR 0238); it is never corrected, and `suggestedEmail`\nholds the likely address."
       },
+      "ContactMergedEventProperties": {
+        "type": "object",
+        "required": ["mergedContactId", "userId", "droppedKeys"],
+        "properties": {
+          "mergedContactId": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "droppedKeys": {
+            "type": "string"
+          }
+        }
+      },
+      "ContactMergedHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["contact.merged"]
+          },
+          "channel": {
+            "type": "null"
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContactMergedEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "contact",
+          "identity": "linked",
+          "erasure": "anonymize",
+          "anonymousProperties": [],
+          "filterKeys": [],
+          "uses": {
+            "history": true,
+            "count": false,
+            "rule": false,
+            "start": false,
+            "exit": false,
+            "goal": false,
+            "wait": false,
+            "webhook": true,
+            "result": false
+          }
+        }
+      },
       "ContactName": {
         "type": "string",
         "maxLength": 255,
@@ -44374,7 +44566,7 @@
       },
       "EngagementTrackingProvenance": {
         "type": "string",
-        "enum": ["page", "manual", "imported", "onsite_form"],
+        "enum": ["page", "manual", "imported", "onsite_form", "merge"],
         "description": "Who recorded an Engagement tracking consent: the person on a page reached from a message (page), a member of the Workspace on the Contact card (manual), the customer through the API or an import (imported), or an On-site form's checkbox (onsite_form). A `denied` applies from any of them; only the person lifts one"
       },
       "EngagementTrackingReading": {
@@ -48804,6 +48996,7 @@
           "api",
           "imported",
           "address_change",
+          "merge",
           "action"
         ],
         "description": "How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or by an Agent connection, which reached the Workspace by another route (manual), one recorded through the external API by an API token (api), the one opt-out the customer's server lifts (ADR 0270), one brought by an import from another platform (imported), one carried from the Contact's previous email or phone when it changed (address_change), or one a Rule's Action or an Automation's Step recorded (action, ADR 0277)"
@@ -49577,6 +49770,7 @@
           "webhooks:manage",
           "sending_domains:manage",
           "contacts:erase",
+          "contacts:merge",
           "contacts:export",
           "contacts:import",
           "custom_fields:manage",
@@ -57938,6 +58132,93 @@
         },
         "description": "A contact as the site's list shows it: with its `ChannelState` on each Channel (ADR 0213), which the list filters by"
       },
+      "SiteContactMergeChoice": {
+        "type": "object",
+        "required": ["otherId", "takeEmail", "takePhone", "takeSubjectId"],
+        "properties": {
+          "otherId": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "takeEmail": {
+            "type": "boolean"
+          },
+          "takePhone": {
+            "type": "boolean"
+          },
+          "takeSubjectId": {
+            "type": "boolean"
+          }
+        },
+        "description": "Keep the contact in the path. Where both contacts have a key, choose whose value to keep.",
+        "additionalProperties": false
+      },
+      "SiteContactMergeInput": {
+        "type": "object",
+        "required": ["choice", "token"],
+        "properties": {
+          "choice": {
+            "$ref": "#/components/schemas/SiteContactMergeChoice"
+          },
+          "token": {
+            "type": "string"
+          }
+        },
+        "description": "Confirm the exact preview, with the choices that produced it.",
+        "additionalProperties": false
+      },
+      "SiteContactMergePreview": {
+        "type": "object",
+        "required": [
+          "token",
+          "droppedKeys",
+          "refusals",
+          "endingEnrollments",
+          "events",
+          "orders",
+          "messages",
+          "enrollments"
+        ],
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "droppedKeys": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "refusals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteMergeRefusal"
+            }
+          },
+          "endingEnrollments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          },
+          "events": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "orders": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "messages": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "enrollments": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "description": "The effects of a merge. A change to either profile or these effects invalidates the token."
+      },
       "SiteContactResource": {
         "type": "object",
         "required": [
@@ -62014,6 +62295,22 @@
         "type": "string",
         "enum": ["creator", "invitation", "domain", "link", "organization"],
         "description": "How a member got in"
+      },
+      "SiteMergeRefusal": {
+        "type": "object",
+        "required": ["channel", "scope", "sourceId"],
+        "properties": {
+          "channel": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "sourceId": {
+            "type": "string"
+          }
+        },
+        "description": "A refusal on a dropped destination that follows the person to the kept destination."
       },
       "SiteMessageResource": {
         "type": "object",
@@ -73622,6 +73919,7 @@
           "telegram.engagement_tracking_granted",
           "telegram.engagement_tracking_denied",
           "email.resubscribed",
+          "contact.merged",
           "contact.erased",
           "contact.consent_superseded",
           "contact.opt_outs_carried"
@@ -73668,6 +73966,9 @@
           },
           {
             "$ref": "#/components/schemas/ContactCreatedHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ContactMergedHistoryEvent"
           },
           {
             "$ref": "#/components/schemas/ContactErasedHistoryEvent"
@@ -73826,6 +74127,7 @@
             "onsite_form.submitted": "#/components/schemas/OnsiteFormSubmittedHistoryEvent",
             "visit.started": "#/components/schemas/VisitStartedHistoryEvent",
             "contact.created": "#/components/schemas/ContactCreatedHistoryEvent",
+            "contact.merged": "#/components/schemas/ContactMergedHistoryEvent",
             "contact.erased": "#/components/schemas/ContactErasedHistoryEvent",
             "message.clicked": "#/components/schemas/MessageClickedHistoryEvent",
             "message.sent": "#/components/schemas/MessageSentHistoryEvent",

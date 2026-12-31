@@ -33,8 +33,7 @@ func (Notify) Mixin() []ent.Mixin {
 func (Notify) Fields() []ent.Field {
 	return []ent.Field{
 		// The notify row dies with its Contact (ON DELETE CASCADE; Erasure deletes it).
-		field.Int64("contact_id").
-			Immutable(),
+		field.Int64("contact_id"),
 		// The Rule Firing whose Action ran and the Action's position in the version the Firing ran:
 		// the row's source, unique together. Null for a Step's Notify.
 		field.Int64("firing_id").
@@ -74,7 +73,7 @@ func (Notify) Fields() []ent.Field {
 
 func (Notify) Edges() []ent.Edge {
 	return []ent.Edge{
-		edge.To("contact", Contact.Type).Field("contact_id").Unique().Required().Immutable().
+		edge.To("contact", Contact.Type).Field("contact_id").Unique().Required().
 			Annotations(entsql.OnDelete(entsql.Cascade)),
 		edge.To("firing", RuleFiring.Type).Field("firing_id").Unique().Immutable().
 			Annotations(entsql.OnDelete(entsql.Cascade)),

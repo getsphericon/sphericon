@@ -1,5 +1,6 @@
-import { Alert, Button, Stack, Switch, Tabs, Text } from '@mantine/core'
+import { Alert, Button, Menu, Stack, Switch, Tabs, Text } from '@mantine/core'
 import { DataGrid, selectFilterFn } from '@mantine/data-grid'
+import { useDisclosure } from '@mantine/hooks'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link, useLocation, useNavigate } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
@@ -44,6 +45,7 @@ import { formatPhone } from '../../utils/phone.ts'
 import { AttributeList } from './AttributeList.tsx'
 import { ContactActionItems } from './ContactActionItems.tsx'
 import { ContactDetails } from './ContactDetails.tsx'
+import { ContactMergeDialog } from './ContactMergeDialog.tsx'
 import { contactValues } from './contactSchema.ts'
 import { ContactTimeline } from './ContactTimeline.tsx'
 import { EmailSection } from './EmailSection.tsx'
@@ -60,7 +62,17 @@ interface ContactParams {
 
 // Edit and the Actions menu as one button group, the same at every width: a contact has no state
 // action, so the page has no filled button (docs/standards/ui.md, "Page header").
-function ContactActions({ workspaceId, contactId, name }: ContactParams & { name: string }) {
+function ContactActions({
+  workspaceId,
+  contact,
+  name,
+}: {
+  workspaceId: string
+  contact: SiteContactResource
+  name: string
+}) {
+  const contactId = contact.id
+  const [open, dialog] = useDisclosure()
   const { t } = useTranslation()
   const navigate = useNavigate()
   const actions = useContactActions(workspaceId, async () =>
@@ -68,14 +80,28 @@ function ContactActions({ workspaceId, contactId, name }: ContactParams & { name
   )
 
   return (
-    <Button.Group>
-      <EditLink target={{ to: contactsEditRoute.to, params: { workspaceId, contactId } }} />
-      {(actions.canExport || actions.canErase) && (
-        <ResourceActionsChevron label={t(($) => $.contacts.actions)}>
-          <ContactActionItems actions={actions} contactId={contactId} name={name} />
-        </ResourceActionsChevron>
+    <>
+      {' '}
+      <Button.Group>
+        <EditLink target={{ to: contactsEditRoute.to, params: { workspaceId, contactId } }} />
+        {(actions.canExport || actions.canErase || actions.canMerge) && (
+          <ResourceActionsChevron label={t(($) => $.contacts.actions)}>
+            {actions.canMerge && (
+              <Menu.Item onClick={dialog.open}>{t(($) => $.contactMerge.title)}</Menu.Item>
+            )}
+            <ContactActionItems
+              afterOthers={actions.canMerge}
+              actions={actions}
+              contactId={contactId}
+              name={name}
+            />
+          </ResourceActionsChevron>
+        )}
+      </Button.Group>
+      {open && (
+        <ContactMergeDialog workspaceId={workspaceId} contact={contact} onClose={dialog.close} />
       )}
-    </Button.Group>
+    </>
   )
 }
 
@@ -362,7 +388,7 @@ function ContactDetail({ workspaceId, contactId, activeTab, children }: ContactF
       >
         <ContactActions
           workspaceId={workspaceId}
-          contactId={contactId}
+          contact={contact}
           name={identifier ?? contactId}
         />
       </PageHeader>

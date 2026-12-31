@@ -39,6 +39,7 @@ enum OptOutVia {
   api,
   imported,
   address_change,
+  merge,
   action,
 }
 

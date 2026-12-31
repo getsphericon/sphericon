@@ -31,8 +31,7 @@ func (StartToken) Fields() []ent.Field {
 		// Exactly one of the two owners.
 		field.Int64("contact_id").
 			Optional().
-			Nillable().
-			Immutable(),
+			Nillable(),
 		field.Int64("visitor_id").
 			Optional().
 			Nillable().
@@ -64,8 +63,7 @@ func (StartToken) Edges() []ent.Edge {
 		edge.From("contact", Contact.Type).
 			Ref("start_tokens").
 			Field("contact_id").
-			Unique().
-			Immutable(),
+			Unique(),
 		edge.From("visitor", Visitor.Type).
 			Ref("start_tokens").
 			Field("visitor_id").

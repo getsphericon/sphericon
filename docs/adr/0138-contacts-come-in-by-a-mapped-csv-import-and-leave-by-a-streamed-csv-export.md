@@ -48,8 +48,7 @@ only the Images of a Workspace's image library (ADR 0078).
   updated by default (keys filled, values given written); a box "only add new Contacts" leaves an
   existing one as it is but for its refusals, which narrow and are always recorded. An import adds Tags and never
   removes one.
-- **A row whose keys name two Contacts** is written to the one the keys' rank picks and reported with a warning,
-  until ADR 0128 makes it a Duplicate candidate whose door is the import.
+- **A row whose keys name two Contacts** is written to the one the keys' rank picks and reported with a warning.
 - **One import runs per Workspace at a time**; a second is refused while it runs. The job keeps its
   place after each batch of 1000 rows and, after a restart, runs at most that batch again, which the
   intake allows: keys are only filled, Tags only added, refusals recorded once. A Member holding

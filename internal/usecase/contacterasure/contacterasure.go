@@ -463,14 +463,14 @@ func (u *UseCase) steps() []step {
 			return u.confirmations.EraseNumber(ctx, s, t.Phone)
 		},
 		u.detachOptOuts,
+		// The Captured messages (Test inbox, ADR 0058) addressed to the subject's Destinations.
+		func(ctx context.Context, s *ent.Scoped, t *Target) error {
+			return u.captured.EraseTo(ctx, s, t.ContactID, t.addresses())
+		},
 		u.anonymizeDelivery,
 		// The subject in the Business event deliveries that wait or have failed (ADR 0337), before the Contact
 		// row goes: what names another Contact stays that Contact's.
 		u.eraseFromDeliveries,
-		// The Captured messages (Test inbox, ADR 0058) addressed to the subject's Destinations.
-		func(ctx context.Context, s *ent.Scoped, t *Target) error {
-			return u.captured.EraseTo(ctx, s, t.addresses())
-		},
 		// The person's Orders, which outlive them, before the row's foreign key would detach them
 		// without a stamp.
 		func(ctx context.Context, s *ent.Scoped, t *Target) error {

@@ -366,7 +366,7 @@ func (m *Module) checked(in RecordInput) (RecordInput, error) {
 	if engagementtrackingconsent.StateValidator(in.State) != nil {
 		return RecordInput{}, errState
 	}
-	if engagementtrackingconsent.ProvenanceValidator(in.Provenance) != nil {
+	if (in.Provenance == provenance.Merge && in.State != Denied) || engagementtrackingconsent.ProvenanceValidator(in.Provenance) != nil {
 		return RecordInput{}, errProvenance
 	}
 	now := m.now()
@@ -422,6 +422,10 @@ func (m *Module) write(ctx context.Context, s *ent.Scoped, standing *ent.Engagem
 	}
 	if err != nil {
 		return nil, fmt.Errorf("record engagement tracking consent: %w", err)
+	}
+	// A merge records one contact.merged, not another observation by the person.
+	if in.Provenance == provenance.Merge {
+		return row, nil
 	}
 	fact := contactevents.EngagementTracking{
 		WorkspaceID: s.WorkspaceID(), ContactID: holder, Channel: in.Channel, Destination: in.Destination,

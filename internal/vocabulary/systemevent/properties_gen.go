@@ -12,6 +12,7 @@ var properties = map[string][]Property{
 	ContactCreated:                    {{Key: "createdVia", Type: PropertyText}},
 	ContactErased:                     {{Key: "identifierKind", Type: PropertyText}, {Key: "requesterId", Type: PropertyInteger}, {Key: "requesterKind", Type: PropertyText}},
 	ContactFieldChanged:               {{Key: "coreField", Type: PropertyText}, {Key: "customFieldKey", Type: PropertyText}, {Key: "fieldKind", Type: PropertyText}, {Key: "newValue", Type: PropertyText}, {Key: "operation", Type: PropertyText}},
+	ContactMerged:                     {{Key: "droppedKeys", Type: PropertyText}, {Key: "mergedContactId", Type: PropertyText}, {Key: "userId", Type: PropertyText}},
 	ContactOptOutsCarried:             {{Key: "channel", Type: PropertyText}, {Key: "sources", Type: PropertyObjects}, {Key: "via", Type: PropertyText}},
 	ContactTagged:                     {{Key: "tag", Type: PropertyText}},
 	ContactUntagged:                   {{Key: "tag", Type: PropertyText}},

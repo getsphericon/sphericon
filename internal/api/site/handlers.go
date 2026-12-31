@@ -4,6 +4,7 @@ package site
 
 import (
 	"context"
+	"github.com/getsphericon/sphericon/internal/usecase/contactmerge"
 
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/identity/organizationpeople"
@@ -210,7 +211,8 @@ type Deps struct {
 	// (resources.ExportMapper).
 	Exports *dataexport.Exporter
 	// BulkErasure erases the Contacts of a Segment or of a selection (ADR 0283), in the console only.
-	BulkErasure *bulkerasure.Module
+	BulkErasure  *bulkerasure.Module
+	ContactMerge *contactmerge.UseCase
 	// ContactMemberships reads the Segments and the Enrollments of a Contact.
 	ContactMemberships *contactmemberships.UseCase
 	// ContactImports is the CSV import of Contacts (ADR 0138).

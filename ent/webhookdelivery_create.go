@@ -384,6 +384,24 @@ func (u *WebhookDeliveryUpsert) UpdateUpdatedAt() *WebhookDeliveryUpsert {
 	return u
 }
 
+// SetContactID sets the "contact_id" field.
+func (u *WebhookDeliveryUpsert) SetContactID(v int64) *WebhookDeliveryUpsert {
+	u.Set(webhookdelivery.FieldContactID, v)
+	return u
+}
+
+// UpdateContactID sets the "contact_id" field to the value that was provided on create.
+func (u *WebhookDeliveryUpsert) UpdateContactID() *WebhookDeliveryUpsert {
+	u.SetExcluded(webhookdelivery.FieldContactID)
+	return u
+}
+
+// ClearContactID clears the value of the "contact_id" field.
+func (u *WebhookDeliveryUpsert) ClearContactID() *WebhookDeliveryUpsert {
+	u.SetNull(webhookdelivery.FieldContactID)
+	return u
+}
+
 // SetWaitState sets the "wait_state" field.
 func (u *WebhookDeliveryUpsert) SetWaitState(v webhookwait.State) *WebhookDeliveryUpsert {
 	u.Set(webhookdelivery.FieldWaitState, v)
@@ -427,9 +445,6 @@ func (u *WebhookDeliveryUpsertOne) UpdateNewValues() *WebhookDeliveryUpsertOne {
 		}
 		if _, exists := u.create.mutation.WebhookEndpointID(); exists {
 			s.SetIgnore(webhookdelivery.FieldWebhookEndpointID)
-		}
-		if _, exists := u.create.mutation.ContactID(); exists {
-			s.SetIgnore(webhookdelivery.FieldContactID)
 		}
 		if _, exists := u.create.mutation.DeliveryID(); exists {
 			s.SetIgnore(webhookdelivery.FieldDeliveryID)
@@ -482,6 +497,27 @@ func (u *WebhookDeliveryUpsertOne) SetUpdatedAt(v time.Time) *WebhookDeliveryUps
 func (u *WebhookDeliveryUpsertOne) UpdateUpdatedAt() *WebhookDeliveryUpsertOne {
 	return u.Update(func(s *WebhookDeliveryUpsert) {
 		s.UpdateUpdatedAt()
+	})
+}
+
+// SetContactID sets the "contact_id" field.
+func (u *WebhookDeliveryUpsertOne) SetContactID(v int64) *WebhookDeliveryUpsertOne {
+	return u.Update(func(s *WebhookDeliveryUpsert) {
+		s.SetContactID(v)
+	})
+}
+
+// UpdateContactID sets the "contact_id" field to the value that was provided on create.
+func (u *WebhookDeliveryUpsertOne) UpdateContactID() *WebhookDeliveryUpsertOne {
+	return u.Update(func(s *WebhookDeliveryUpsert) {
+		s.UpdateContactID()
+	})
+}
+
+// ClearContactID clears the value of the "contact_id" field.
+func (u *WebhookDeliveryUpsertOne) ClearContactID() *WebhookDeliveryUpsertOne {
+	return u.Update(func(s *WebhookDeliveryUpsert) {
+		s.ClearContactID()
 	})
 }
 
@@ -697,9 +733,6 @@ func (u *WebhookDeliveryUpsertBulk) UpdateNewValues() *WebhookDeliveryUpsertBulk
 			if _, exists := b.mutation.WebhookEndpointID(); exists {
 				s.SetIgnore(webhookdelivery.FieldWebhookEndpointID)
 			}
-			if _, exists := b.mutation.ContactID(); exists {
-				s.SetIgnore(webhookdelivery.FieldContactID)
-			}
 			if _, exists := b.mutation.DeliveryID(); exists {
 				s.SetIgnore(webhookdelivery.FieldDeliveryID)
 			}
@@ -752,6 +785,27 @@ func (u *WebhookDeliveryUpsertBulk) SetUpdatedAt(v time.Time) *WebhookDeliveryUp
 func (u *WebhookDeliveryUpsertBulk) UpdateUpdatedAt() *WebhookDeliveryUpsertBulk {
 	return u.Update(func(s *WebhookDeliveryUpsert) {
 		s.UpdateUpdatedAt()
+	})
+}
+
+// SetContactID sets the "contact_id" field.
+func (u *WebhookDeliveryUpsertBulk) SetContactID(v int64) *WebhookDeliveryUpsertBulk {
+	return u.Update(func(s *WebhookDeliveryUpsert) {
+		s.SetContactID(v)
+	})
+}
+
+// UpdateContactID sets the "contact_id" field to the value that was provided on create.
+func (u *WebhookDeliveryUpsertBulk) UpdateContactID() *WebhookDeliveryUpsertBulk {
+	return u.Update(func(s *WebhookDeliveryUpsert) {
+		s.UpdateContactID()
+	})
+}
+
+// ClearContactID clears the value of the "contact_id" field.
+func (u *WebhookDeliveryUpsertBulk) ClearContactID() *WebhookDeliveryUpsertBulk {
+	return u.Update(func(s *WebhookDeliveryUpsert) {
+		s.ClearContactID()
 	})
 }
 

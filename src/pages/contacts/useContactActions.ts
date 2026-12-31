@@ -39,6 +39,7 @@ export function useContactActions(workspaceId: string, onErased?: () => Promise<
 
   return {
     canExport: can(workspace, 'contacts:export'),
+    canMerge: can(workspace, 'contacts:merge'),
     canErase: can(workspace, 'contacts:erase'),
     exporting: exportMutation.isPending,
     // The File for a DownloadTrigger: the trigger sits in a menu, which unmounts on click.

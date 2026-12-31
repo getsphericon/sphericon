@@ -995,6 +995,48 @@ func (u *AutomationRunUpsert) ClearEventProperties() *AutomationRunUpsert {
 	return u
 }
 
+// SetOccurrence sets the "occurrence" field.
+func (u *AutomationRunUpsert) SetOccurrence(v datetrigger.StoredOccurrence) *AutomationRunUpsert {
+	u.Set(automationrun.FieldOccurrence, v)
+	return u
+}
+
+// UpdateOccurrence sets the "occurrence" field to the value that was provided on create.
+func (u *AutomationRunUpsert) UpdateOccurrence() *AutomationRunUpsert {
+	u.SetExcluded(automationrun.FieldOccurrence)
+	return u
+}
+
+// AddOccurrence adds v to the "occurrence" field.
+func (u *AutomationRunUpsert) AddOccurrence(v datetrigger.StoredOccurrence) *AutomationRunUpsert {
+	u.Add(automationrun.FieldOccurrence, v)
+	return u
+}
+
+// ClearOccurrence clears the value of the "occurrence" field.
+func (u *AutomationRunUpsert) ClearOccurrence() *AutomationRunUpsert {
+	u.SetNull(automationrun.FieldOccurrence)
+	return u
+}
+
+// SetOrdinal sets the "ordinal" field.
+func (u *AutomationRunUpsert) SetOrdinal(v int) *AutomationRunUpsert {
+	u.Set(automationrun.FieldOrdinal, v)
+	return u
+}
+
+// UpdateOrdinal sets the "ordinal" field to the value that was provided on create.
+func (u *AutomationRunUpsert) UpdateOrdinal() *AutomationRunUpsert {
+	u.SetExcluded(automationrun.FieldOrdinal)
+	return u
+}
+
+// AddOrdinal adds v to the "ordinal" field.
+func (u *AutomationRunUpsert) AddOrdinal(v int) *AutomationRunUpsert {
+	u.Add(automationrun.FieldOrdinal, v)
+	return u
+}
+
 // SetKeyValue sets the "key_value" field.
 func (u *AutomationRunUpsert) SetKeyValue(v string) *AutomationRunUpsert {
 	u.Set(automationrun.FieldKeyValue, v)
@@ -1282,9 +1324,6 @@ func (u *AutomationRunUpsertOne) UpdateNewValues() *AutomationRunUpsertOne {
 		if _, exists := u.create.mutation.FiringID(); exists {
 			s.SetIgnore(automationrun.FieldFiringID)
 		}
-		if _, exists := u.create.mutation.Occurrence(); exists {
-			s.SetIgnore(automationrun.FieldOccurrence)
-		}
 		if _, exists := u.create.mutation.EnrollingRunID(); exists {
 			s.SetIgnore(automationrun.FieldEnrollingRunID)
 		}
@@ -1293,9 +1332,6 @@ func (u *AutomationRunUpsertOne) UpdateNewValues() *AutomationRunUpsertOne {
 		}
 		if _, exists := u.create.mutation.Chain(); exists {
 			s.SetIgnore(automationrun.FieldChain)
-		}
-		if _, exists := u.create.mutation.Ordinal(); exists {
-			s.SetIgnore(automationrun.FieldOrdinal)
 		}
 	}))
 	return u
@@ -1430,6 +1466,55 @@ func (u *AutomationRunUpsertOne) UpdateEventProperties() *AutomationRunUpsertOne
 func (u *AutomationRunUpsertOne) ClearEventProperties() *AutomationRunUpsertOne {
 	return u.Update(func(s *AutomationRunUpsert) {
 		s.ClearEventProperties()
+	})
+}
+
+// SetOccurrence sets the "occurrence" field.
+func (u *AutomationRunUpsertOne) SetOccurrence(v datetrigger.StoredOccurrence) *AutomationRunUpsertOne {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.SetOccurrence(v)
+	})
+}
+
+// AddOccurrence adds v to the "occurrence" field.
+func (u *AutomationRunUpsertOne) AddOccurrence(v datetrigger.StoredOccurrence) *AutomationRunUpsertOne {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.AddOccurrence(v)
+	})
+}
+
+// UpdateOccurrence sets the "occurrence" field to the value that was provided on create.
+func (u *AutomationRunUpsertOne) UpdateOccurrence() *AutomationRunUpsertOne {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.UpdateOccurrence()
+	})
+}
+
+// ClearOccurrence clears the value of the "occurrence" field.
+func (u *AutomationRunUpsertOne) ClearOccurrence() *AutomationRunUpsertOne {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.ClearOccurrence()
+	})
+}
+
+// SetOrdinal sets the "ordinal" field.
+func (u *AutomationRunUpsertOne) SetOrdinal(v int) *AutomationRunUpsertOne {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.SetOrdinal(v)
+	})
+}
+
+// AddOrdinal adds v to the "ordinal" field.
+func (u *AutomationRunUpsertOne) AddOrdinal(v int) *AutomationRunUpsertOne {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.AddOrdinal(v)
+	})
+}
+
+// UpdateOrdinal sets the "ordinal" field to the value that was provided on create.
+func (u *AutomationRunUpsertOne) UpdateOrdinal() *AutomationRunUpsertOne {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.UpdateOrdinal()
 	})
 }
 
@@ -1926,9 +2011,6 @@ func (u *AutomationRunUpsertBulk) UpdateNewValues() *AutomationRunUpsertBulk {
 			if _, exists := b.mutation.FiringID(); exists {
 				s.SetIgnore(automationrun.FieldFiringID)
 			}
-			if _, exists := b.mutation.Occurrence(); exists {
-				s.SetIgnore(automationrun.FieldOccurrence)
-			}
 			if _, exists := b.mutation.EnrollingRunID(); exists {
 				s.SetIgnore(automationrun.FieldEnrollingRunID)
 			}
@@ -1937,9 +2019,6 @@ func (u *AutomationRunUpsertBulk) UpdateNewValues() *AutomationRunUpsertBulk {
 			}
 			if _, exists := b.mutation.Chain(); exists {
 				s.SetIgnore(automationrun.FieldChain)
-			}
-			if _, exists := b.mutation.Ordinal(); exists {
-				s.SetIgnore(automationrun.FieldOrdinal)
 			}
 		}
 	}))
@@ -2075,6 +2154,55 @@ func (u *AutomationRunUpsertBulk) UpdateEventProperties() *AutomationRunUpsertBu
 func (u *AutomationRunUpsertBulk) ClearEventProperties() *AutomationRunUpsertBulk {
 	return u.Update(func(s *AutomationRunUpsert) {
 		s.ClearEventProperties()
+	})
+}
+
+// SetOccurrence sets the "occurrence" field.
+func (u *AutomationRunUpsertBulk) SetOccurrence(v datetrigger.StoredOccurrence) *AutomationRunUpsertBulk {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.SetOccurrence(v)
+	})
+}
+
+// AddOccurrence adds v to the "occurrence" field.
+func (u *AutomationRunUpsertBulk) AddOccurrence(v datetrigger.StoredOccurrence) *AutomationRunUpsertBulk {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.AddOccurrence(v)
+	})
+}
+
+// UpdateOccurrence sets the "occurrence" field to the value that was provided on create.
+func (u *AutomationRunUpsertBulk) UpdateOccurrence() *AutomationRunUpsertBulk {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.UpdateOccurrence()
+	})
+}
+
+// ClearOccurrence clears the value of the "occurrence" field.
+func (u *AutomationRunUpsertBulk) ClearOccurrence() *AutomationRunUpsertBulk {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.ClearOccurrence()
+	})
+}
+
+// SetOrdinal sets the "ordinal" field.
+func (u *AutomationRunUpsertBulk) SetOrdinal(v int) *AutomationRunUpsertBulk {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.SetOrdinal(v)
+	})
+}
+
+// AddOrdinal adds v to the "ordinal" field.
+func (u *AutomationRunUpsertBulk) AddOrdinal(v int) *AutomationRunUpsertBulk {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.AddOrdinal(v)
+	})
+}
+
+// UpdateOrdinal sets the "ordinal" field to the value that was provided on create.
+func (u *AutomationRunUpsertBulk) UpdateOrdinal() *AutomationRunUpsertBulk {
+	return u.Update(func(s *AutomationRunUpsert) {
+		s.UpdateOrdinal()
 	})
 }
 

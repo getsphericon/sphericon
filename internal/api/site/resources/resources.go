@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/getsphericon/sphericon/internal/usecase/contactmerge"
 	"slices"
 	"strconv"
 	"time"
@@ -1381,6 +1382,8 @@ type Converter interface {
 	// goverter:map ContactID ContactID | nilEntityID
 	SuppressionToResource(source *ent.Suppression) siteapi.SiteSuppressionResource
 	SuppressionsToResources(source []*ent.Suppression) []siteapi.SiteSuppressionResource
+	ContactMergePreview(source contactmerge.Preview) siteapi.SiteContactMergePreview
+
 	// A Privacy request lookup (ADR 0141): its counts, and the refusals that stand for the address,
 	// which carry no Destination, so a phone number looked up is never in the answer.
 	// goverter:map OptOuts StandingOptOuts

@@ -552,6 +552,19 @@ model ContactCreatedHistoryEvent is SystemEventOf<
   ContactCreatedEventProperties | null
 >;
 
+model ContactMergedEventProperties {
+  mergedContactId: string;
+  userId: string;
+  droppedKeys: string;
+}
+
+@systemEvent(contactMergedPolicy)
+model ContactMergedHistoryEvent is SystemEventOf<
+  SystemEventAction.contactMerged,
+  null,
+  ContactMergedEventProperties | null
+>;
+
 @systemEvent(contactErasedPolicy)
 model ContactErasedHistoryEvent is SystemEventOf<
   SystemEventAction.contactErased,
@@ -869,6 +882,7 @@ union SystemHistoryEvent {
   `onsite_form.submitted`: OnsiteFormSubmittedHistoryEvent,
   `visit.started`: VisitStartedHistoryEvent,
   `contact.created`: ContactCreatedHistoryEvent,
+  `contact.merged`: ContactMergedHistoryEvent,
   `contact.erased`: ContactErasedHistoryEvent,
   `message.clicked`: MessageClickedHistoryEvent,
   `message.sent`: MessageSentHistoryEvent,

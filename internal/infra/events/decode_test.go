@@ -18,6 +18,7 @@ func TestDecodeKnowsEveryEventName(t *testing.T) {
 	for _, name := range []string{
 		systemevent.ContactCreated,
 		systemevent.ContactErased,
+		systemevent.ContactMerged,
 		systemevent.MessageSent,
 		systemevent.MessageDelivered,
 		systemevent.EmailDelayed,

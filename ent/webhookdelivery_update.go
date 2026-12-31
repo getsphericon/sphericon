@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookwait"
@@ -36,6 +37,26 @@ func (_u *WebhookDeliveryUpdate) SetUpdatedAt(v time.Time) *WebhookDeliveryUpdat
 	return _u
 }
 
+// SetContactID sets the "contact_id" field.
+func (_u *WebhookDeliveryUpdate) SetContactID(v int64) *WebhookDeliveryUpdate {
+	_u.mutation.SetContactID(v)
+	return _u
+}
+
+// SetNillableContactID sets the "contact_id" field if the given value is not nil.
+func (_u *WebhookDeliveryUpdate) SetNillableContactID(v *int64) *WebhookDeliveryUpdate {
+	if v != nil {
+		_u.SetContactID(*v)
+	}
+	return _u
+}
+
+// ClearContactID clears the value of the "contact_id" field.
+func (_u *WebhookDeliveryUpdate) ClearContactID() *WebhookDeliveryUpdate {
+	_u.mutation.ClearContactID()
+	return _u
+}
+
 // SetWaitState sets the "wait_state" field.
 func (_u *WebhookDeliveryUpdate) SetWaitState(v webhookwait.State) *WebhookDeliveryUpdate {
 	_u.mutation.SetWaitState(v)
@@ -56,9 +77,20 @@ func (_u *WebhookDeliveryUpdate) ClearWaitState() *WebhookDeliveryUpdate {
 	return _u
 }
 
+// SetContact sets the "contact" edge to the Contact entity.
+func (_u *WebhookDeliveryUpdate) SetContact(v *Contact) *WebhookDeliveryUpdate {
+	return _u.SetContactID(v.ID)
+}
+
 // Mutation returns the WebhookDeliveryMutation object of the builder.
 func (_u *WebhookDeliveryUpdate) Mutation() *WebhookDeliveryMutation {
 	return _u.mutation
+}
+
+// ClearContact clears the "contact" edge to the Contact entity.
+func (_u *WebhookDeliveryUpdate) ClearContact() *WebhookDeliveryUpdate {
+	_u.mutation.ClearContact()
+	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -140,6 +172,35 @@ func (_u *WebhookDeliveryUpdate) sqlSave(ctx context.Context) (_node int, err er
 	if _u.mutation.WaitStateCleared() {
 		_spec.ClearField(webhookdelivery.FieldWaitState, field.TypeEnum)
 	}
+	if _u.mutation.ContactCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   webhookdelivery.ContactTable,
+			Columns: []string{webhookdelivery.ContactColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contact.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ContactIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   webhookdelivery.ContactTable,
+			Columns: []string{webhookdelivery.ContactColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contact.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -168,6 +229,26 @@ func (_u *WebhookDeliveryUpdateOne) SetUpdatedAt(v time.Time) *WebhookDeliveryUp
 	return _u
 }
 
+// SetContactID sets the "contact_id" field.
+func (_u *WebhookDeliveryUpdateOne) SetContactID(v int64) *WebhookDeliveryUpdateOne {
+	_u.mutation.SetContactID(v)
+	return _u
+}
+
+// SetNillableContactID sets the "contact_id" field if the given value is not nil.
+func (_u *WebhookDeliveryUpdateOne) SetNillableContactID(v *int64) *WebhookDeliveryUpdateOne {
+	if v != nil {
+		_u.SetContactID(*v)
+	}
+	return _u
+}
+
+// ClearContactID clears the value of the "contact_id" field.
+func (_u *WebhookDeliveryUpdateOne) ClearContactID() *WebhookDeliveryUpdateOne {
+	_u.mutation.ClearContactID()
+	return _u
+}
+
 // SetWaitState sets the "wait_state" field.
 func (_u *WebhookDeliveryUpdateOne) SetWaitState(v webhookwait.State) *WebhookDeliveryUpdateOne {
 	_u.mutation.SetWaitState(v)
@@ -188,9 +269,20 @@ func (_u *WebhookDeliveryUpdateOne) ClearWaitState() *WebhookDeliveryUpdateOne {
 	return _u
 }
 
+// SetContact sets the "contact" edge to the Contact entity.
+func (_u *WebhookDeliveryUpdateOne) SetContact(v *Contact) *WebhookDeliveryUpdateOne {
+	return _u.SetContactID(v.ID)
+}
+
 // Mutation returns the WebhookDeliveryMutation object of the builder.
 func (_u *WebhookDeliveryUpdateOne) Mutation() *WebhookDeliveryMutation {
 	return _u.mutation
+}
+
+// ClearContact clears the "contact" edge to the Contact entity.
+func (_u *WebhookDeliveryUpdateOne) ClearContact() *WebhookDeliveryUpdateOne {
+	_u.mutation.ClearContact()
+	return _u
 }
 
 // Where appends a list predicates to the WebhookDeliveryUpdate builder.
@@ -301,6 +393,35 @@ func (_u *WebhookDeliveryUpdateOne) sqlSave(ctx context.Context) (_node *Webhook
 	}
 	if _u.mutation.WaitStateCleared() {
 		_spec.ClearField(webhookdelivery.FieldWaitState, field.TypeEnum)
+	}
+	if _u.mutation.ContactCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   webhookdelivery.ContactTable,
+			Columns: []string{webhookdelivery.ContactColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contact.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ContactIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   webhookdelivery.ContactTable,
+			Columns: []string{webhookdelivery.ContactColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contact.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &WebhookDelivery{config: _u.config}

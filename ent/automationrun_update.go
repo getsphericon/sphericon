@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	"github.com/getsphericon/sphericon/internal/vocabulary/exactjson"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
@@ -122,6 +123,54 @@ func (_u *AutomationRunUpdate) SetEventProperties(v exactjson.Object) *Automatio
 // ClearEventProperties clears the value of the "event_properties" field.
 func (_u *AutomationRunUpdate) ClearEventProperties() *AutomationRunUpdate {
 	_u.mutation.ClearEventProperties()
+	return _u
+}
+
+// SetOccurrence sets the "occurrence" field.
+func (_u *AutomationRunUpdate) SetOccurrence(v datetrigger.StoredOccurrence) *AutomationRunUpdate {
+	_u.mutation.ResetOccurrence()
+	_u.mutation.SetOccurrence(v)
+	return _u
+}
+
+// SetNillableOccurrence sets the "occurrence" field if the given value is not nil.
+func (_u *AutomationRunUpdate) SetNillableOccurrence(v *datetrigger.StoredOccurrence) *AutomationRunUpdate {
+	if v != nil {
+		_u.SetOccurrence(*v)
+	}
+	return _u
+}
+
+// AddOccurrence adds value to the "occurrence" field.
+func (_u *AutomationRunUpdate) AddOccurrence(v datetrigger.StoredOccurrence) *AutomationRunUpdate {
+	_u.mutation.AddOccurrence(v)
+	return _u
+}
+
+// ClearOccurrence clears the value of the "occurrence" field.
+func (_u *AutomationRunUpdate) ClearOccurrence() *AutomationRunUpdate {
+	_u.mutation.ClearOccurrence()
+	return _u
+}
+
+// SetOrdinal sets the "ordinal" field.
+func (_u *AutomationRunUpdate) SetOrdinal(v int) *AutomationRunUpdate {
+	_u.mutation.ResetOrdinal()
+	_u.mutation.SetOrdinal(v)
+	return _u
+}
+
+// SetNillableOrdinal sets the "ordinal" field if the given value is not nil.
+func (_u *AutomationRunUpdate) SetNillableOrdinal(v *int) *AutomationRunUpdate {
+	if v != nil {
+		_u.SetOrdinal(*v)
+	}
+	return _u
+}
+
+// AddOrdinal adds value to the "ordinal" field.
+func (_u *AutomationRunUpdate) AddOrdinal(v int) *AutomationRunUpdate {
+	_u.mutation.AddOrdinal(v)
 	return _u
 }
 
@@ -611,6 +660,12 @@ func (_u *AutomationRunUpdate) sqlSave(ctx context.Context) (_node int, err erro
 	if _u.mutation.TriggerSourceIDCleared() {
 		_spec.ClearField(automationrun.FieldTriggerSourceID, field.TypeString)
 	}
+	if value, ok := _u.mutation.Occurrence(); ok {
+		_spec.SetField(automationrun.FieldOccurrence, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedOccurrence(); ok {
+		_spec.AddField(automationrun.FieldOccurrence, field.TypeInt, value)
+	}
 	if _u.mutation.OccurrenceCleared() {
 		_spec.ClearField(automationrun.FieldOccurrence, field.TypeInt)
 	}
@@ -619,6 +674,12 @@ func (_u *AutomationRunUpdate) sqlSave(ctx context.Context) (_node int, err erro
 	}
 	if _u.mutation.EnrollingStepIDCleared() {
 		_spec.ClearField(automationrun.FieldEnrollingStepID, field.TypeUUID)
+	}
+	if value, ok := _u.mutation.Ordinal(); ok {
+		_spec.SetField(automationrun.FieldOrdinal, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedOrdinal(); ok {
+		_spec.AddField(automationrun.FieldOrdinal, field.TypeInt, value)
 	}
 	if value, ok := _u.mutation.KeyValue(); ok {
 		_spec.SetField(automationrun.FieldKeyValue, field.TypeString, value)
@@ -933,6 +994,54 @@ func (_u *AutomationRunUpdateOne) SetEventProperties(v exactjson.Object) *Automa
 // ClearEventProperties clears the value of the "event_properties" field.
 func (_u *AutomationRunUpdateOne) ClearEventProperties() *AutomationRunUpdateOne {
 	_u.mutation.ClearEventProperties()
+	return _u
+}
+
+// SetOccurrence sets the "occurrence" field.
+func (_u *AutomationRunUpdateOne) SetOccurrence(v datetrigger.StoredOccurrence) *AutomationRunUpdateOne {
+	_u.mutation.ResetOccurrence()
+	_u.mutation.SetOccurrence(v)
+	return _u
+}
+
+// SetNillableOccurrence sets the "occurrence" field if the given value is not nil.
+func (_u *AutomationRunUpdateOne) SetNillableOccurrence(v *datetrigger.StoredOccurrence) *AutomationRunUpdateOne {
+	if v != nil {
+		_u.SetOccurrence(*v)
+	}
+	return _u
+}
+
+// AddOccurrence adds value to the "occurrence" field.
+func (_u *AutomationRunUpdateOne) AddOccurrence(v datetrigger.StoredOccurrence) *AutomationRunUpdateOne {
+	_u.mutation.AddOccurrence(v)
+	return _u
+}
+
+// ClearOccurrence clears the value of the "occurrence" field.
+func (_u *AutomationRunUpdateOne) ClearOccurrence() *AutomationRunUpdateOne {
+	_u.mutation.ClearOccurrence()
+	return _u
+}
+
+// SetOrdinal sets the "ordinal" field.
+func (_u *AutomationRunUpdateOne) SetOrdinal(v int) *AutomationRunUpdateOne {
+	_u.mutation.ResetOrdinal()
+	_u.mutation.SetOrdinal(v)
+	return _u
+}
+
+// SetNillableOrdinal sets the "ordinal" field if the given value is not nil.
+func (_u *AutomationRunUpdateOne) SetNillableOrdinal(v *int) *AutomationRunUpdateOne {
+	if v != nil {
+		_u.SetOrdinal(*v)
+	}
+	return _u
+}
+
+// AddOrdinal adds value to the "ordinal" field.
+func (_u *AutomationRunUpdateOne) AddOrdinal(v int) *AutomationRunUpdateOne {
+	_u.mutation.AddOrdinal(v)
 	return _u
 }
 
@@ -1452,6 +1561,12 @@ func (_u *AutomationRunUpdateOne) sqlSave(ctx context.Context) (_node *Automatio
 	if _u.mutation.TriggerSourceIDCleared() {
 		_spec.ClearField(automationrun.FieldTriggerSourceID, field.TypeString)
 	}
+	if value, ok := _u.mutation.Occurrence(); ok {
+		_spec.SetField(automationrun.FieldOccurrence, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedOccurrence(); ok {
+		_spec.AddField(automationrun.FieldOccurrence, field.TypeInt, value)
+	}
 	if _u.mutation.OccurrenceCleared() {
 		_spec.ClearField(automationrun.FieldOccurrence, field.TypeInt)
 	}
@@ -1460,6 +1575,12 @@ func (_u *AutomationRunUpdateOne) sqlSave(ctx context.Context) (_node *Automatio
 	}
 	if _u.mutation.EnrollingStepIDCleared() {
 		_spec.ClearField(automationrun.FieldEnrollingStepID, field.TypeUUID)
+	}
+	if value, ok := _u.mutation.Ordinal(); ok {
+		_spec.SetField(automationrun.FieldOrdinal, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedOrdinal(); ok {
+		_spec.AddField(automationrun.FieldOrdinal, field.TypeInt, value)
 	}
 	if value, ok := _u.mutation.KeyValue(); ok {
 		_spec.SetField(automationrun.FieldKeyValue, field.TypeString, value)

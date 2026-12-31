@@ -20,6 +20,9 @@ import {
   getSiteContactConsentsGetUrl,
 } from '../../generated/site-orval/site-consent/site-consent.ts'
 import {
+  getSiteContactMergesPreviewMockHandler,
+  getSiteContactMergesCreateMockHandler,
+  getSiteContactsListMockHandler,
   getSiteContactEnrollmentsListMockHandler,
   getSiteContactsGetMockHandler,
   getSiteContactSegmentsListMockHandler,
@@ -62,6 +65,7 @@ import {
   channelConsent,
   contactConsent,
   eventActions,
+  NO_CHANNEL_STATES,
   NO_CONDITION_TESTS,
   NO_CONSENT,
   optOut,
@@ -568,6 +572,50 @@ test('without contacts:export and contacts:erase the profile offers Edit and no 
   await expect
     .element(screen.getByRole('button', { name: 'Contact actions' }))
     .not.toBeInTheDocument()
+})
+
+test('merging shows the irreversible consequences before sending the confirmed preview', async () => {
+  const other = { ...ADA, ...NO_CHANNEL_STATES, id: testId(10), email: 'other@example.com' }
+  const confirmed: unknown[] = []
+  worker.use(
+    getSiteContactsGetMockHandler(ADA),
+    NO_EVENTS,
+    holding(['contacts:merge']),
+    getSiteContactsListMockHandler(page([other])),
+    getSiteContactMergesPreviewMockHandler({
+      token: 'preview-1',
+      events: 2,
+      orders: 1,
+      messages: 3,
+      enrollments: 1,
+      droppedKeys: ['email'],
+      endingEnrollments: [testId(50)],
+      refusals: [{ channel: 'email', scope: 'everything', sourceId: '' }],
+    }),
+    getSiteContactMergesCreateMockHandler(async ({ request }) => {
+      confirmed.push(await request.json())
+    }),
+  )
+  const { screen } = await renderWithRouter(<ContactDetailPage />, DETAIL_ROUTE)
+  await screen.getByRole('button', { name: 'Contact actions' }).click()
+  await screen.getByRole('menuitem', { name: 'Merge contacts' }).click()
+  const dialog = screen.getByRole('dialog')
+  await dialog.getByRole('combobox', { name: 'Other contact' }).click()
+  await screen.getByRole('option', { name: /other@example.com/ }).click()
+  await dialog.getByRole('button', { name: 'Preview merge' }).click()
+  await expect.element(dialog.getByText(/cannot be undone/)).toBeVisible()
+  await expect.element(dialog.getByText(/other@example.com will be dropped/)).toBeVisible()
+  await expectAccessible()
+  expect(confirmed).toEqual([])
+  await dialog.getByRole('button', { name: 'Merge contacts' }).click()
+  await expect
+    .poll(() => confirmed)
+    .toEqual([
+      {
+        choice: { otherId: testId(10), takePhone: false, takeEmail: false, takeSubjectId: false },
+        token: 'preview-1',
+      },
+    ])
 })
 
 test('contacts:erase erases a contact only after confirming the irreversible action', async () => {

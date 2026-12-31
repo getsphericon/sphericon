@@ -13032,6 +13032,62 @@ func (u *AutomationRunScopedUpsert) ClearEventProperties() *AutomationRunScopedU
 
 const RoleOf_AutomationRunScopedUpsert_ClearEventProperties = RoleStep
 
+// SetOccurrence sets the "occurrence" field.
+func (u *AutomationRunScopedUpsert) SetOccurrence(v datetrigger.StoredOccurrence) *AutomationRunScopedUpsert {
+	u.u.Set(automationrun.FieldOccurrence, v)
+	return u
+}
+
+const RoleOf_AutomationRunScopedUpsert_SetOccurrence = RoleStep
+
+// AddOccurrence adds v to the "occurrence" field.
+func (u *AutomationRunScopedUpsert) AddOccurrence(v datetrigger.StoredOccurrence) *AutomationRunScopedUpsert {
+	u.u.Add(automationrun.FieldOccurrence, v)
+	return u
+}
+
+const RoleOf_AutomationRunScopedUpsert_AddOccurrence = RoleStep
+
+// UpdateOccurrence sets the "occurrence" field to the value that was provided on create.
+func (u *AutomationRunScopedUpsert) UpdateOccurrence() *AutomationRunScopedUpsert {
+	u.u.SetExcluded(automationrun.FieldOccurrence)
+	return u
+}
+
+const RoleOf_AutomationRunScopedUpsert_UpdateOccurrence = RoleStep
+
+// ClearOccurrence clears the value of the "occurrence" field.
+func (u *AutomationRunScopedUpsert) ClearOccurrence() *AutomationRunScopedUpsert {
+	u.u.SetNull(automationrun.FieldOccurrence)
+	return u
+}
+
+const RoleOf_AutomationRunScopedUpsert_ClearOccurrence = RoleStep
+
+// SetOrdinal sets the "ordinal" field.
+func (u *AutomationRunScopedUpsert) SetOrdinal(v int) *AutomationRunScopedUpsert {
+	u.u.Set(automationrun.FieldOrdinal, v)
+	return u
+}
+
+const RoleOf_AutomationRunScopedUpsert_SetOrdinal = RoleStep
+
+// AddOrdinal adds v to the "ordinal" field.
+func (u *AutomationRunScopedUpsert) AddOrdinal(v int) *AutomationRunScopedUpsert {
+	u.u.Add(automationrun.FieldOrdinal, v)
+	return u
+}
+
+const RoleOf_AutomationRunScopedUpsert_AddOrdinal = RoleStep
+
+// UpdateOrdinal sets the "ordinal" field to the value that was provided on create.
+func (u *AutomationRunScopedUpsert) UpdateOrdinal() *AutomationRunScopedUpsert {
+	u.u.SetExcluded(automationrun.FieldOrdinal)
+	return u
+}
+
+const RoleOf_AutomationRunScopedUpsert_UpdateOrdinal = RoleStep
+
 // SetKeyValue sets the "key_value" field.
 func (u *AutomationRunScopedUpsert) SetKeyValue(v string) *AutomationRunScopedUpsert {
 	u.u.Set(automationrun.FieldKeyValue, v)
@@ -13656,6 +13712,66 @@ func (x *AutomationRunScopedUpdateOne) ClearEventProperties() *AutomationRunScop
 }
 
 const RoleOf_AutomationRunScopedUpdateOne_ClearEventProperties = RoleStep
+
+// SetOccurrence sets the "occurrence" field.
+func (x *AutomationRunScopedUpdateOne) SetOccurrence(v datetrigger.StoredOccurrence) *AutomationRunScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationRunUpdateOne) { b.SetOccurrence(v) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdateOne_SetOccurrence = RoleStep
+
+// SetNillableOccurrence sets the "occurrence" field if the given value is not nil.
+func (x *AutomationRunScopedUpdateOne) SetNillableOccurrence(v *datetrigger.StoredOccurrence) *AutomationRunScopedUpdateOne {
+	if v != nil {
+		x.SetOccurrence(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdateOne_SetNillableOccurrence = RoleStep
+
+// AddOccurrence adds value to the "occurrence" field.
+func (x *AutomationRunScopedUpdateOne) AddOccurrence(v datetrigger.StoredOccurrence) *AutomationRunScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationRunUpdateOne) { b.AddOccurrence(v) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdateOne_AddOccurrence = RoleStep
+
+// ClearOccurrence clears the value of the "occurrence" field.
+func (x *AutomationRunScopedUpdateOne) ClearOccurrence() *AutomationRunScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationRunUpdateOne) { b.ClearOccurrence() })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdateOne_ClearOccurrence = RoleStep
+
+// SetOrdinal sets the "ordinal" field.
+func (x *AutomationRunScopedUpdateOne) SetOrdinal(v int) *AutomationRunScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationRunUpdateOne) { b.SetOrdinal(v) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdateOne_SetOrdinal = RoleStep
+
+// SetNillableOrdinal sets the "ordinal" field if the given value is not nil.
+func (x *AutomationRunScopedUpdateOne) SetNillableOrdinal(v *int) *AutomationRunScopedUpdateOne {
+	if v != nil {
+		x.SetOrdinal(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdateOne_SetNillableOrdinal = RoleStep
+
+// AddOrdinal adds value to the "ordinal" field.
+func (x *AutomationRunScopedUpdateOne) AddOrdinal(v int) *AutomationRunScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationRunUpdateOne) { b.AddOrdinal(v) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdateOne_AddOrdinal = RoleStep
 
 // SetKeyValue sets the "key_value" field.
 func (x *AutomationRunScopedUpdateOne) SetKeyValue(v string) *AutomationRunScopedUpdateOne {
@@ -14302,6 +14418,66 @@ func (x *AutomationRunScopedUpdate) ClearEventProperties() *AutomationRunScopedU
 }
 
 const RoleOf_AutomationRunScopedUpdate_ClearEventProperties = RoleStep
+
+// SetOccurrence sets the "occurrence" field.
+func (x *AutomationRunScopedUpdate) SetOccurrence(v datetrigger.StoredOccurrence) *AutomationRunScopedUpdate {
+	x.set = append(x.set, func(b *AutomationRunUpdate) { b.SetOccurrence(v) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdate_SetOccurrence = RoleStep
+
+// SetNillableOccurrence sets the "occurrence" field if the given value is not nil.
+func (x *AutomationRunScopedUpdate) SetNillableOccurrence(v *datetrigger.StoredOccurrence) *AutomationRunScopedUpdate {
+	if v != nil {
+		x.SetOccurrence(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdate_SetNillableOccurrence = RoleStep
+
+// AddOccurrence adds value to the "occurrence" field.
+func (x *AutomationRunScopedUpdate) AddOccurrence(v datetrigger.StoredOccurrence) *AutomationRunScopedUpdate {
+	x.set = append(x.set, func(b *AutomationRunUpdate) { b.AddOccurrence(v) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdate_AddOccurrence = RoleStep
+
+// ClearOccurrence clears the value of the "occurrence" field.
+func (x *AutomationRunScopedUpdate) ClearOccurrence() *AutomationRunScopedUpdate {
+	x.set = append(x.set, func(b *AutomationRunUpdate) { b.ClearOccurrence() })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdate_ClearOccurrence = RoleStep
+
+// SetOrdinal sets the "ordinal" field.
+func (x *AutomationRunScopedUpdate) SetOrdinal(v int) *AutomationRunScopedUpdate {
+	x.set = append(x.set, func(b *AutomationRunUpdate) { b.SetOrdinal(v) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdate_SetOrdinal = RoleStep
+
+// SetNillableOrdinal sets the "ordinal" field if the given value is not nil.
+func (x *AutomationRunScopedUpdate) SetNillableOrdinal(v *int) *AutomationRunScopedUpdate {
+	if v != nil {
+		x.SetOrdinal(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdate_SetNillableOrdinal = RoleStep
+
+// AddOrdinal adds value to the "ordinal" field.
+func (x *AutomationRunScopedUpdate) AddOrdinal(v int) *AutomationRunScopedUpdate {
+	x.set = append(x.set, func(b *AutomationRunUpdate) { b.AddOrdinal(v) })
+	return x
+}
+
+const RoleOf_AutomationRunScopedUpdate_AddOrdinal = RoleStep
 
 // SetKeyValue sets the "key_value" field.
 func (x *AutomationRunScopedUpdate) SetKeyValue(v string) *AutomationRunScopedUpdate {
@@ -15287,6 +15463,46 @@ func (u *AutomationSkippedEntryScopedUpsert) UpdateUpdatedAt() *AutomationSkippe
 
 const RoleOf_AutomationSkippedEntryScopedUpsert_UpdateUpdatedAt = RoleStep
 
+// UpdateContactID sets the "contact_id" field to the value that was provided on create.
+func (u *AutomationSkippedEntryScopedUpsert) UpdateContactID() *AutomationSkippedEntryScopedUpsert {
+	u.u.SetExcluded(automationskippedentry.FieldContactID)
+	return u
+}
+
+const RoleOf_AutomationSkippedEntryScopedUpsert_UpdateContactID = RoleStep
+
+// SetOccurrence sets the "occurrence" field.
+func (u *AutomationSkippedEntryScopedUpsert) SetOccurrence(v datetrigger.StoredOccurrence) *AutomationSkippedEntryScopedUpsert {
+	u.u.Set(automationskippedentry.FieldOccurrence, v)
+	return u
+}
+
+const RoleOf_AutomationSkippedEntryScopedUpsert_SetOccurrence = RoleStep
+
+// AddOccurrence adds v to the "occurrence" field.
+func (u *AutomationSkippedEntryScopedUpsert) AddOccurrence(v datetrigger.StoredOccurrence) *AutomationSkippedEntryScopedUpsert {
+	u.u.Add(automationskippedentry.FieldOccurrence, v)
+	return u
+}
+
+const RoleOf_AutomationSkippedEntryScopedUpsert_AddOccurrence = RoleStep
+
+// UpdateOccurrence sets the "occurrence" field to the value that was provided on create.
+func (u *AutomationSkippedEntryScopedUpsert) UpdateOccurrence() *AutomationSkippedEntryScopedUpsert {
+	u.u.SetExcluded(automationskippedentry.FieldOccurrence)
+	return u
+}
+
+const RoleOf_AutomationSkippedEntryScopedUpsert_UpdateOccurrence = RoleStep
+
+// ClearOccurrence clears the value of the "occurrence" field.
+func (u *AutomationSkippedEntryScopedUpsert) ClearOccurrence() *AutomationSkippedEntryScopedUpsert {
+	u.u.SetNull(automationskippedentry.FieldOccurrence)
+	return u
+}
+
+const RoleOf_AutomationSkippedEntryScopedUpsert_ClearOccurrence = RoleStep
+
 // AutomationSkippedEntryScopedUpsertOne is the "upsert" of one AutomationSkippedEntry: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type AutomationSkippedEntryScopedUpsertOne struct {
@@ -15476,6 +15692,74 @@ func (x *AutomationSkippedEntryScopedUpdateOne) SetUpdatedAt(v time.Time) *Autom
 
 const RoleOf_AutomationSkippedEntryScopedUpdateOne_SetUpdatedAt = RoleStep
 
+// SetContactID sets the "contact_id" field.
+func (x *AutomationSkippedEntryScopedUpdateOne) SetContactID(v int64) *AutomationSkippedEntryScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationSkippedEntryUpdateOne) { b.SetContactID(v) })
+	return x
+}
+
+const RoleOf_AutomationSkippedEntryScopedUpdateOne_SetContactID = RoleStep
+
+// SetNillableContactID sets the "contact_id" field if the given value is not nil.
+func (x *AutomationSkippedEntryScopedUpdateOne) SetNillableContactID(v *int64) *AutomationSkippedEntryScopedUpdateOne {
+	if v != nil {
+		x.SetContactID(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationSkippedEntryScopedUpdateOne_SetNillableContactID = RoleStep
+
+// SetOccurrence sets the "occurrence" field.
+func (x *AutomationSkippedEntryScopedUpdateOne) SetOccurrence(v datetrigger.StoredOccurrence) *AutomationSkippedEntryScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationSkippedEntryUpdateOne) { b.SetOccurrence(v) })
+	return x
+}
+
+const RoleOf_AutomationSkippedEntryScopedUpdateOne_SetOccurrence = RoleStep
+
+// SetNillableOccurrence sets the "occurrence" field if the given value is not nil.
+func (x *AutomationSkippedEntryScopedUpdateOne) SetNillableOccurrence(v *datetrigger.StoredOccurrence) *AutomationSkippedEntryScopedUpdateOne {
+	if v != nil {
+		x.SetOccurrence(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationSkippedEntryScopedUpdateOne_SetNillableOccurrence = RoleStep
+
+// AddOccurrence adds value to the "occurrence" field.
+func (x *AutomationSkippedEntryScopedUpdateOne) AddOccurrence(v datetrigger.StoredOccurrence) *AutomationSkippedEntryScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationSkippedEntryUpdateOne) { b.AddOccurrence(v) })
+	return x
+}
+
+const RoleOf_AutomationSkippedEntryScopedUpdateOne_AddOccurrence = RoleStep
+
+// ClearOccurrence clears the value of the "occurrence" field.
+func (x *AutomationSkippedEntryScopedUpdateOne) ClearOccurrence() *AutomationSkippedEntryScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationSkippedEntryUpdateOne) { b.ClearOccurrence() })
+	return x
+}
+
+const RoleOf_AutomationSkippedEntryScopedUpdateOne_ClearOccurrence = RoleStep
+
+// SetContact sets the "contact" edge to the Contact entity.
+func (x *AutomationSkippedEntryScopedUpdateOne) SetContact(v *Contact) *AutomationSkippedEntryScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationSkippedEntryUpdateOne) { b.SetContact(v) })
+	return x
+}
+
+const RoleOf_AutomationSkippedEntryScopedUpdateOne_SetContact = RoleStep
+
+// ClearContact clears the "contact" edge to the Contact entity.
+func (x *AutomationSkippedEntryScopedUpdateOne) ClearContact() *AutomationSkippedEntryScopedUpdateOne {
+	x.set = append(x.set, func(b *AutomationSkippedEntryUpdateOne) { b.ClearContact() })
+	return x
+}
+
+const RoleOf_AutomationSkippedEntryScopedUpdateOne_ClearContact = RoleStep
+
 // Save updates the AutomationSkippedEntry.
 func (x *AutomationSkippedEntryScopedUpdateOne) Save(ctx context.Context) (*AutomationSkippedEntry, error) {
 	return x.save(ctx, "update", skipUnchanged)
@@ -15565,6 +15849,74 @@ func (x *AutomationSkippedEntryScopedUpdate) SetUpdatedAt(v time.Time) *Automati
 }
 
 const RoleOf_AutomationSkippedEntryScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetContactID sets the "contact_id" field.
+func (x *AutomationSkippedEntryScopedUpdate) SetContactID(v int64) *AutomationSkippedEntryScopedUpdate {
+	x.set = append(x.set, func(b *AutomationSkippedEntryUpdate) { b.SetContactID(v) })
+	return x
+}
+
+const RoleOf_AutomationSkippedEntryScopedUpdate_SetContactID = RoleStep
+
+// SetNillableContactID sets the "contact_id" field if the given value is not nil.
+func (x *AutomationSkippedEntryScopedUpdate) SetNillableContactID(v *int64) *AutomationSkippedEntryScopedUpdate {
+	if v != nil {
+		x.SetContactID(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationSkippedEntryScopedUpdate_SetNillableContactID = RoleStep
+
+// SetOccurrence sets the "occurrence" field.
+func (x *AutomationSkippedEntryScopedUpdate) SetOccurrence(v datetrigger.StoredOccurrence) *AutomationSkippedEntryScopedUpdate {
+	x.set = append(x.set, func(b *AutomationSkippedEntryUpdate) { b.SetOccurrence(v) })
+	return x
+}
+
+const RoleOf_AutomationSkippedEntryScopedUpdate_SetOccurrence = RoleStep
+
+// SetNillableOccurrence sets the "occurrence" field if the given value is not nil.
+func (x *AutomationSkippedEntryScopedUpdate) SetNillableOccurrence(v *datetrigger.StoredOccurrence) *AutomationSkippedEntryScopedUpdate {
+	if v != nil {
+		x.SetOccurrence(*v)
+	}
+	return x
+}
+
+const RoleOf_AutomationSkippedEntryScopedUpdate_SetNillableOccurrence = RoleStep
+
+// AddOccurrence adds value to the "occurrence" field.
+func (x *AutomationSkippedEntryScopedUpdate) AddOccurrence(v datetrigger.StoredOccurrence) *AutomationSkippedEntryScopedUpdate {
+	x.set = append(x.set, func(b *AutomationSkippedEntryUpdate) { b.AddOccurrence(v) })
+	return x
+}
+
+const RoleOf_AutomationSkippedEntryScopedUpdate_AddOccurrence = RoleStep
+
+// ClearOccurrence clears the value of the "occurrence" field.
+func (x *AutomationSkippedEntryScopedUpdate) ClearOccurrence() *AutomationSkippedEntryScopedUpdate {
+	x.set = append(x.set, func(b *AutomationSkippedEntryUpdate) { b.ClearOccurrence() })
+	return x
+}
+
+const RoleOf_AutomationSkippedEntryScopedUpdate_ClearOccurrence = RoleStep
+
+// SetContact sets the "contact" edge to the Contact entity.
+func (x *AutomationSkippedEntryScopedUpdate) SetContact(v *Contact) *AutomationSkippedEntryScopedUpdate {
+	x.set = append(x.set, func(b *AutomationSkippedEntryUpdate) { b.SetContact(v) })
+	return x
+}
+
+const RoleOf_AutomationSkippedEntryScopedUpdate_SetContact = RoleStep
+
+// ClearContact clears the "contact" edge to the Contact entity.
+func (x *AutomationSkippedEntryScopedUpdate) ClearContact() *AutomationSkippedEntryScopedUpdate {
+	x.set = append(x.set, func(b *AutomationSkippedEntryUpdate) { b.ClearContact() })
+	return x
+}
+
+const RoleOf_AutomationSkippedEntryScopedUpdate_ClearContact = RoleStep
 
 // build makes the ent update on the client of s.
 func (x *AutomationSkippedEntryScopedUpdate) build(s *Scoped) *AutomationSkippedEntryUpdate {
@@ -46081,6 +46433,40 @@ func (x *ContactDateScopedUpdateOne) SetUpdatedAt(v time.Time) *ContactDateScope
 
 const RoleOf_ContactDateScopedUpdateOne_SetUpdatedAt = RoleStep
 
+// SetContactID sets the "contact_id" field.
+func (x *ContactDateScopedUpdateOne) SetContactID(v int64) *ContactDateScopedUpdateOne {
+	x.set = append(x.set, func(b *ContactDateUpdateOne) { b.SetContactID(v) })
+	return x
+}
+
+const RoleOf_ContactDateScopedUpdateOne_SetContactID = RoleStep
+
+// SetNillableContactID sets the "contact_id" field if the given value is not nil.
+func (x *ContactDateScopedUpdateOne) SetNillableContactID(v *int64) *ContactDateScopedUpdateOne {
+	if v != nil {
+		x.SetContactID(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactDateScopedUpdateOne_SetNillableContactID = RoleStep
+
+// SetContact sets the "contact" edge to the Contact entity.
+func (x *ContactDateScopedUpdateOne) SetContact(v *Contact) *ContactDateScopedUpdateOne {
+	x.set = append(x.set, func(b *ContactDateUpdateOne) { b.SetContact(v) })
+	return x
+}
+
+const RoleOf_ContactDateScopedUpdateOne_SetContact = RoleStep
+
+// ClearContact clears the "contact" edge to the Contact entity.
+func (x *ContactDateScopedUpdateOne) ClearContact() *ContactDateScopedUpdateOne {
+	x.set = append(x.set, func(b *ContactDateUpdateOne) { b.ClearContact() })
+	return x
+}
+
+const RoleOf_ContactDateScopedUpdateOne_ClearContact = RoleStep
+
 // Save updates the ContactDate.
 func (x *ContactDateScopedUpdateOne) Save(ctx context.Context) (*ContactDate, error) {
 	return x.save(ctx, "update", skipUnchanged)
@@ -46170,6 +46556,40 @@ func (x *ContactDateScopedUpdate) SetUpdatedAt(v time.Time) *ContactDateScopedUp
 }
 
 const RoleOf_ContactDateScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetContactID sets the "contact_id" field.
+func (x *ContactDateScopedUpdate) SetContactID(v int64) *ContactDateScopedUpdate {
+	x.set = append(x.set, func(b *ContactDateUpdate) { b.SetContactID(v) })
+	return x
+}
+
+const RoleOf_ContactDateScopedUpdate_SetContactID = RoleStep
+
+// SetNillableContactID sets the "contact_id" field if the given value is not nil.
+func (x *ContactDateScopedUpdate) SetNillableContactID(v *int64) *ContactDateScopedUpdate {
+	if v != nil {
+		x.SetContactID(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactDateScopedUpdate_SetNillableContactID = RoleStep
+
+// SetContact sets the "contact" edge to the Contact entity.
+func (x *ContactDateScopedUpdate) SetContact(v *Contact) *ContactDateScopedUpdate {
+	x.set = append(x.set, func(b *ContactDateUpdate) { b.SetContact(v) })
+	return x
+}
+
+const RoleOf_ContactDateScopedUpdate_SetContact = RoleStep
+
+// ClearContact clears the "contact" edge to the Contact entity.
+func (x *ContactDateScopedUpdate) ClearContact() *ContactDateScopedUpdate {
+	x.set = append(x.set, func(b *ContactDateUpdate) { b.ClearContact() })
+	return x
+}
+
+const RoleOf_ContactDateScopedUpdate_ClearContact = RoleStep
 
 // build makes the ent update on the client of s.
 func (x *ContactDateScopedUpdate) build(s *Scoped) *ContactDateUpdate {
@@ -76970,6 +77390,14 @@ func (u *NotifyScopedUpsert) UpdateUpdatedAt() *NotifyScopedUpsert {
 
 const RoleOf_NotifyScopedUpsert_UpdateUpdatedAt = RoleStep
 
+// UpdateContactID sets the "contact_id" field to the value that was provided on create.
+func (u *NotifyScopedUpsert) UpdateContactID() *NotifyScopedUpsert {
+	u.u.SetExcluded(notify.FieldContactID)
+	return u
+}
+
+const RoleOf_NotifyScopedUpsert_UpdateContactID = RoleStep
+
 // NotifyScopedUpsertOne is the "upsert" of one Notify: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
 type NotifyScopedUpsertOne struct {
@@ -77159,6 +77587,40 @@ func (x *NotifyScopedUpdateOne) SetUpdatedAt(v time.Time) *NotifyScopedUpdateOne
 
 const RoleOf_NotifyScopedUpdateOne_SetUpdatedAt = RoleStep
 
+// SetContactID sets the "contact_id" field.
+func (x *NotifyScopedUpdateOne) SetContactID(v int64) *NotifyScopedUpdateOne {
+	x.set = append(x.set, func(b *NotifyUpdateOne) { b.SetContactID(v) })
+	return x
+}
+
+const RoleOf_NotifyScopedUpdateOne_SetContactID = RoleStep
+
+// SetNillableContactID sets the "contact_id" field if the given value is not nil.
+func (x *NotifyScopedUpdateOne) SetNillableContactID(v *int64) *NotifyScopedUpdateOne {
+	if v != nil {
+		x.SetContactID(*v)
+	}
+	return x
+}
+
+const RoleOf_NotifyScopedUpdateOne_SetNillableContactID = RoleStep
+
+// SetContact sets the "contact" edge to the Contact entity.
+func (x *NotifyScopedUpdateOne) SetContact(v *Contact) *NotifyScopedUpdateOne {
+	x.set = append(x.set, func(b *NotifyUpdateOne) { b.SetContact(v) })
+	return x
+}
+
+const RoleOf_NotifyScopedUpdateOne_SetContact = RoleStep
+
+// ClearContact clears the "contact" edge to the Contact entity.
+func (x *NotifyScopedUpdateOne) ClearContact() *NotifyScopedUpdateOne {
+	x.set = append(x.set, func(b *NotifyUpdateOne) { b.ClearContact() })
+	return x
+}
+
+const RoleOf_NotifyScopedUpdateOne_ClearContact = RoleStep
+
 // Save updates the Notify.
 func (x *NotifyScopedUpdateOne) Save(ctx context.Context) (*Notify, error) {
 	return x.save(ctx, "update", skipUnchanged)
@@ -77248,6 +77710,40 @@ func (x *NotifyScopedUpdate) SetUpdatedAt(v time.Time) *NotifyScopedUpdate {
 }
 
 const RoleOf_NotifyScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetContactID sets the "contact_id" field.
+func (x *NotifyScopedUpdate) SetContactID(v int64) *NotifyScopedUpdate {
+	x.set = append(x.set, func(b *NotifyUpdate) { b.SetContactID(v) })
+	return x
+}
+
+const RoleOf_NotifyScopedUpdate_SetContactID = RoleStep
+
+// SetNillableContactID sets the "contact_id" field if the given value is not nil.
+func (x *NotifyScopedUpdate) SetNillableContactID(v *int64) *NotifyScopedUpdate {
+	if v != nil {
+		x.SetContactID(*v)
+	}
+	return x
+}
+
+const RoleOf_NotifyScopedUpdate_SetNillableContactID = RoleStep
+
+// SetContact sets the "contact" edge to the Contact entity.
+func (x *NotifyScopedUpdate) SetContact(v *Contact) *NotifyScopedUpdate {
+	x.set = append(x.set, func(b *NotifyUpdate) { b.SetContact(v) })
+	return x
+}
+
+const RoleOf_NotifyScopedUpdate_SetContact = RoleStep
+
+// ClearContact clears the "contact" edge to the Contact entity.
+func (x *NotifyScopedUpdate) ClearContact() *NotifyScopedUpdate {
+	x.set = append(x.set, func(b *NotifyUpdate) { b.ClearContact() })
+	return x
+}
+
+const RoleOf_NotifyScopedUpdate_ClearContact = RoleStep
 
 // build makes the ent update on the client of s.
 func (x *NotifyScopedUpdate) build(s *Scoped) *NotifyUpdate {
@@ -94378,6 +94874,14 @@ func (u *ResultCreditScopedUpsert) UpdateUpdatedAt() *ResultCreditScopedUpsert {
 
 const RoleOf_ResultCreditScopedUpsert_UpdateUpdatedAt = RoleStep
 
+// UpdateContactID sets the "contact_id" field to the value that was provided on create.
+func (u *ResultCreditScopedUpsert) UpdateContactID() *ResultCreditScopedUpsert {
+	u.u.SetExcluded(resultcredit.FieldContactID)
+	return u
+}
+
+const RoleOf_ResultCreditScopedUpsert_UpdateContactID = RoleStep
+
 // SetTrackingWithdrawnAt sets the "tracking_withdrawn_at" field.
 func (u *ResultCreditScopedUpsert) SetTrackingWithdrawnAt(v time.Time) *ResultCreditScopedUpsert {
 	u.u.Set(resultcredit.FieldTrackingWithdrawnAt, v)
@@ -94597,6 +95101,24 @@ func (x *ResultCreditScopedUpdateOne) SetUpdatedAt(v time.Time) *ResultCreditSco
 
 const RoleOf_ResultCreditScopedUpdateOne_SetUpdatedAt = RoleStep
 
+// SetContactID sets the "contact_id" field.
+func (x *ResultCreditScopedUpdateOne) SetContactID(v int64) *ResultCreditScopedUpdateOne {
+	x.set = append(x.set, func(b *ResultCreditUpdateOne) { b.SetContactID(v) })
+	return x
+}
+
+const RoleOf_ResultCreditScopedUpdateOne_SetContactID = RoleStep
+
+// SetNillableContactID sets the "contact_id" field if the given value is not nil.
+func (x *ResultCreditScopedUpdateOne) SetNillableContactID(v *int64) *ResultCreditScopedUpdateOne {
+	if v != nil {
+		x.SetContactID(*v)
+	}
+	return x
+}
+
+const RoleOf_ResultCreditScopedUpdateOne_SetNillableContactID = RoleStep
+
 // SetTrackingWithdrawnAt sets the "tracking_withdrawn_at" field.
 func (x *ResultCreditScopedUpdateOne) SetTrackingWithdrawnAt(v time.Time) *ResultCreditScopedUpdateOne {
 	x.set = append(x.set, func(b *ResultCreditUpdateOne) { b.SetTrackingWithdrawnAt(v) })
@@ -94628,6 +95150,22 @@ func (x *ResultCreditScopedUpdateOne) ClearTrackingWithdrawnAt() *ResultCreditSc
 const RoleOf_ResultCreditScopedUpdateOne_ClearTrackingWithdrawnAt = RoleStep
 
 const ClearsState_ResultCreditScopedUpdateOne_ClearTrackingWithdrawnAt = "TrackingWithdrawnAt"
+
+// SetContact sets the "contact" edge to the Contact entity.
+func (x *ResultCreditScopedUpdateOne) SetContact(v *Contact) *ResultCreditScopedUpdateOne {
+	x.set = append(x.set, func(b *ResultCreditUpdateOne) { b.SetContact(v) })
+	return x
+}
+
+const RoleOf_ResultCreditScopedUpdateOne_SetContact = RoleStep
+
+// ClearContact clears the "contact" edge to the Contact entity.
+func (x *ResultCreditScopedUpdateOne) ClearContact() *ResultCreditScopedUpdateOne {
+	x.set = append(x.set, func(b *ResultCreditUpdateOne) { b.ClearContact() })
+	return x
+}
+
+const RoleOf_ResultCreditScopedUpdateOne_ClearContact = RoleStep
 
 // Save updates the ResultCredit.
 func (x *ResultCreditScopedUpdateOne) Save(ctx context.Context) (*ResultCredit, error) {
@@ -94719,6 +95257,24 @@ func (x *ResultCreditScopedUpdate) SetUpdatedAt(v time.Time) *ResultCreditScoped
 
 const RoleOf_ResultCreditScopedUpdate_SetUpdatedAt = RoleStep
 
+// SetContactID sets the "contact_id" field.
+func (x *ResultCreditScopedUpdate) SetContactID(v int64) *ResultCreditScopedUpdate {
+	x.set = append(x.set, func(b *ResultCreditUpdate) { b.SetContactID(v) })
+	return x
+}
+
+const RoleOf_ResultCreditScopedUpdate_SetContactID = RoleStep
+
+// SetNillableContactID sets the "contact_id" field if the given value is not nil.
+func (x *ResultCreditScopedUpdate) SetNillableContactID(v *int64) *ResultCreditScopedUpdate {
+	if v != nil {
+		x.SetContactID(*v)
+	}
+	return x
+}
+
+const RoleOf_ResultCreditScopedUpdate_SetNillableContactID = RoleStep
+
 // SetTrackingWithdrawnAt sets the "tracking_withdrawn_at" field.
 func (x *ResultCreditScopedUpdate) SetTrackingWithdrawnAt(v time.Time) *ResultCreditScopedUpdate {
 	x.set = append(x.set, func(b *ResultCreditUpdate) { b.SetTrackingWithdrawnAt(v) })
@@ -94750,6 +95306,22 @@ func (x *ResultCreditScopedUpdate) ClearTrackingWithdrawnAt() *ResultCreditScope
 const RoleOf_ResultCreditScopedUpdate_ClearTrackingWithdrawnAt = RoleStep
 
 const ClearsState_ResultCreditScopedUpdate_ClearTrackingWithdrawnAt = "TrackingWithdrawnAt"
+
+// SetContact sets the "contact" edge to the Contact entity.
+func (x *ResultCreditScopedUpdate) SetContact(v *Contact) *ResultCreditScopedUpdate {
+	x.set = append(x.set, func(b *ResultCreditUpdate) { b.SetContact(v) })
+	return x
+}
+
+const RoleOf_ResultCreditScopedUpdate_SetContact = RoleStep
+
+// ClearContact clears the "contact" edge to the Contact entity.
+func (x *ResultCreditScopedUpdate) ClearContact() *ResultCreditScopedUpdate {
+	x.set = append(x.set, func(b *ResultCreditUpdate) { b.ClearContact() })
+	return x
+}
+
+const RoleOf_ResultCreditScopedUpdate_ClearContact = RoleStep
 
 // build makes the ent update on the client of s.
 func (x *ResultCreditScopedUpdate) build(s *Scoped) *ResultCreditUpdate {
@@ -111390,6 +111962,32 @@ func (x *StartTokenScopedUpdateOne) SetUpdatedAt(v time.Time) *StartTokenScopedU
 
 const RoleOf_StartTokenScopedUpdateOne_SetUpdatedAt = RoleStep
 
+// SetContactID sets the "contact_id" field.
+func (x *StartTokenScopedUpdateOne) SetContactID(v int64) *StartTokenScopedUpdateOne {
+	x.set = append(x.set, func(b *StartTokenUpdateOne) { b.SetContactID(v) })
+	return x
+}
+
+const RoleOf_StartTokenScopedUpdateOne_SetContactID = RoleStep
+
+// SetNillableContactID sets the "contact_id" field if the given value is not nil.
+func (x *StartTokenScopedUpdateOne) SetNillableContactID(v *int64) *StartTokenScopedUpdateOne {
+	if v != nil {
+		x.SetContactID(*v)
+	}
+	return x
+}
+
+const RoleOf_StartTokenScopedUpdateOne_SetNillableContactID = RoleStep
+
+// ClearContactID clears the value of the "contact_id" field.
+func (x *StartTokenScopedUpdateOne) ClearContactID() *StartTokenScopedUpdateOne {
+	x.set = append(x.set, func(b *StartTokenUpdateOne) { b.ClearContactID() })
+	return x
+}
+
+const RoleOf_StartTokenScopedUpdateOne_ClearContactID = RoleStep
+
 // SetUsedAt sets the "used_at" field.
 func (x *StartTokenScopedUpdateOne) SetUsedAt(v time.Time) *StartTokenScopedUpdateOne {
 	x.set = append(x.set, func(b *StartTokenUpdateOne) { b.SetUsedAt(v) })
@@ -111421,6 +112019,22 @@ func (x *StartTokenScopedUpdateOne) ClearUsedAt() *StartTokenScopedUpdateOne {
 const RoleOf_StartTokenScopedUpdateOne_ClearUsedAt = RoleStep
 
 const ClearsState_StartTokenScopedUpdateOne_ClearUsedAt = "UsedAt"
+
+// SetContact sets the "contact" edge to the Contact entity.
+func (x *StartTokenScopedUpdateOne) SetContact(v *Contact) *StartTokenScopedUpdateOne {
+	x.set = append(x.set, func(b *StartTokenUpdateOne) { b.SetContact(v) })
+	return x
+}
+
+const RoleOf_StartTokenScopedUpdateOne_SetContact = RoleStep
+
+// ClearContact clears the "contact" edge to the Contact entity.
+func (x *StartTokenScopedUpdateOne) ClearContact() *StartTokenScopedUpdateOne {
+	x.set = append(x.set, func(b *StartTokenUpdateOne) { b.ClearContact() })
+	return x
+}
+
+const RoleOf_StartTokenScopedUpdateOne_ClearContact = RoleStep
 
 // Save updates the StartToken.
 func (x *StartTokenScopedUpdateOne) Save(ctx context.Context) (*StartToken, error) {
@@ -111512,6 +112126,32 @@ func (x *StartTokenScopedUpdate) SetUpdatedAt(v time.Time) *StartTokenScopedUpda
 
 const RoleOf_StartTokenScopedUpdate_SetUpdatedAt = RoleStep
 
+// SetContactID sets the "contact_id" field.
+func (x *StartTokenScopedUpdate) SetContactID(v int64) *StartTokenScopedUpdate {
+	x.set = append(x.set, func(b *StartTokenUpdate) { b.SetContactID(v) })
+	return x
+}
+
+const RoleOf_StartTokenScopedUpdate_SetContactID = RoleStep
+
+// SetNillableContactID sets the "contact_id" field if the given value is not nil.
+func (x *StartTokenScopedUpdate) SetNillableContactID(v *int64) *StartTokenScopedUpdate {
+	if v != nil {
+		x.SetContactID(*v)
+	}
+	return x
+}
+
+const RoleOf_StartTokenScopedUpdate_SetNillableContactID = RoleStep
+
+// ClearContactID clears the value of the "contact_id" field.
+func (x *StartTokenScopedUpdate) ClearContactID() *StartTokenScopedUpdate {
+	x.set = append(x.set, func(b *StartTokenUpdate) { b.ClearContactID() })
+	return x
+}
+
+const RoleOf_StartTokenScopedUpdate_ClearContactID = RoleStep
+
 // SetUsedAt sets the "used_at" field.
 func (x *StartTokenScopedUpdate) SetUsedAt(v time.Time) *StartTokenScopedUpdate {
 	x.set = append(x.set, func(b *StartTokenUpdate) { b.SetUsedAt(v) })
@@ -111543,6 +112183,22 @@ func (x *StartTokenScopedUpdate) ClearUsedAt() *StartTokenScopedUpdate {
 const RoleOf_StartTokenScopedUpdate_ClearUsedAt = RoleStep
 
 const ClearsState_StartTokenScopedUpdate_ClearUsedAt = "UsedAt"
+
+// SetContact sets the "contact" edge to the Contact entity.
+func (x *StartTokenScopedUpdate) SetContact(v *Contact) *StartTokenScopedUpdate {
+	x.set = append(x.set, func(b *StartTokenUpdate) { b.SetContact(v) })
+	return x
+}
+
+const RoleOf_StartTokenScopedUpdate_SetContact = RoleStep
+
+// ClearContact clears the "contact" edge to the Contact entity.
+func (x *StartTokenScopedUpdate) ClearContact() *StartTokenScopedUpdate {
+	x.set = append(x.set, func(b *StartTokenUpdate) { b.ClearContact() })
+	return x
+}
+
+const RoleOf_StartTokenScopedUpdate_ClearContact = RoleStep
 
 // build makes the ent update on the client of s.
 func (x *StartTokenScopedUpdate) build(s *Scoped) *StartTokenUpdate {
@@ -125755,6 +126411,22 @@ func (u *WebhookDeliveryScopedUpsert) UpdateUpdatedAt() *WebhookDeliveryScopedUp
 
 const RoleOf_WebhookDeliveryScopedUpsert_UpdateUpdatedAt = RoleStep
 
+// UpdateContactID sets the "contact_id" field to the value that was provided on create.
+func (u *WebhookDeliveryScopedUpsert) UpdateContactID() *WebhookDeliveryScopedUpsert {
+	u.u.SetExcluded(webhookdelivery.FieldContactID)
+	return u
+}
+
+const RoleOf_WebhookDeliveryScopedUpsert_UpdateContactID = RoleStep
+
+// ClearContactID clears the value of the "contact_id" field.
+func (u *WebhookDeliveryScopedUpsert) ClearContactID() *WebhookDeliveryScopedUpsert {
+	u.u.SetNull(webhookdelivery.FieldContactID)
+	return u
+}
+
+const RoleOf_WebhookDeliveryScopedUpsert_ClearContactID = RoleStep
+
 // SetWaitState sets the "wait_state" field.
 func (u *WebhookDeliveryScopedUpsert) SetWaitState(v webhookwait.State) *WebhookDeliveryScopedUpsert {
 	u.u.Set(webhookdelivery.FieldWaitState, v)
@@ -125974,6 +126646,32 @@ func (x *WebhookDeliveryScopedUpdateOne) SetUpdatedAt(v time.Time) *WebhookDeliv
 
 const RoleOf_WebhookDeliveryScopedUpdateOne_SetUpdatedAt = RoleStep
 
+// SetContactID sets the "contact_id" field.
+func (x *WebhookDeliveryScopedUpdateOne) SetContactID(v int64) *WebhookDeliveryScopedUpdateOne {
+	x.set = append(x.set, func(b *WebhookDeliveryUpdateOne) { b.SetContactID(v) })
+	return x
+}
+
+const RoleOf_WebhookDeliveryScopedUpdateOne_SetContactID = RoleStep
+
+// SetNillableContactID sets the "contact_id" field if the given value is not nil.
+func (x *WebhookDeliveryScopedUpdateOne) SetNillableContactID(v *int64) *WebhookDeliveryScopedUpdateOne {
+	if v != nil {
+		x.SetContactID(*v)
+	}
+	return x
+}
+
+const RoleOf_WebhookDeliveryScopedUpdateOne_SetNillableContactID = RoleStep
+
+// ClearContactID clears the value of the "contact_id" field.
+func (x *WebhookDeliveryScopedUpdateOne) ClearContactID() *WebhookDeliveryScopedUpdateOne {
+	x.set = append(x.set, func(b *WebhookDeliveryUpdateOne) { b.ClearContactID() })
+	return x
+}
+
+const RoleOf_WebhookDeliveryScopedUpdateOne_ClearContactID = RoleStep
+
 // SetWaitState sets the "wait_state" field.
 func (x *WebhookDeliveryScopedUpdateOne) SetWaitState(v webhookwait.State) *WebhookDeliveryScopedUpdateOne {
 	x.set = append(x.set, func(b *WebhookDeliveryUpdateOne) { b.SetWaitState(v) })
@@ -126005,6 +126703,22 @@ func (x *WebhookDeliveryScopedUpdateOne) ClearWaitState() *WebhookDeliveryScoped
 const RoleOf_WebhookDeliveryScopedUpdateOne_ClearWaitState = RoleStep
 
 const ClearsState_WebhookDeliveryScopedUpdateOne_ClearWaitState = "WaitState"
+
+// SetContact sets the "contact" edge to the Contact entity.
+func (x *WebhookDeliveryScopedUpdateOne) SetContact(v *Contact) *WebhookDeliveryScopedUpdateOne {
+	x.set = append(x.set, func(b *WebhookDeliveryUpdateOne) { b.SetContact(v) })
+	return x
+}
+
+const RoleOf_WebhookDeliveryScopedUpdateOne_SetContact = RoleStep
+
+// ClearContact clears the "contact" edge to the Contact entity.
+func (x *WebhookDeliveryScopedUpdateOne) ClearContact() *WebhookDeliveryScopedUpdateOne {
+	x.set = append(x.set, func(b *WebhookDeliveryUpdateOne) { b.ClearContact() })
+	return x
+}
+
+const RoleOf_WebhookDeliveryScopedUpdateOne_ClearContact = RoleStep
 
 // Save updates the WebhookDelivery.
 func (x *WebhookDeliveryScopedUpdateOne) Save(ctx context.Context) (*WebhookDelivery, error) {
@@ -126096,6 +126810,32 @@ func (x *WebhookDeliveryScopedUpdate) SetUpdatedAt(v time.Time) *WebhookDelivery
 
 const RoleOf_WebhookDeliveryScopedUpdate_SetUpdatedAt = RoleStep
 
+// SetContactID sets the "contact_id" field.
+func (x *WebhookDeliveryScopedUpdate) SetContactID(v int64) *WebhookDeliveryScopedUpdate {
+	x.set = append(x.set, func(b *WebhookDeliveryUpdate) { b.SetContactID(v) })
+	return x
+}
+
+const RoleOf_WebhookDeliveryScopedUpdate_SetContactID = RoleStep
+
+// SetNillableContactID sets the "contact_id" field if the given value is not nil.
+func (x *WebhookDeliveryScopedUpdate) SetNillableContactID(v *int64) *WebhookDeliveryScopedUpdate {
+	if v != nil {
+		x.SetContactID(*v)
+	}
+	return x
+}
+
+const RoleOf_WebhookDeliveryScopedUpdate_SetNillableContactID = RoleStep
+
+// ClearContactID clears the value of the "contact_id" field.
+func (x *WebhookDeliveryScopedUpdate) ClearContactID() *WebhookDeliveryScopedUpdate {
+	x.set = append(x.set, func(b *WebhookDeliveryUpdate) { b.ClearContactID() })
+	return x
+}
+
+const RoleOf_WebhookDeliveryScopedUpdate_ClearContactID = RoleStep
+
 // SetWaitState sets the "wait_state" field.
 func (x *WebhookDeliveryScopedUpdate) SetWaitState(v webhookwait.State) *WebhookDeliveryScopedUpdate {
 	x.set = append(x.set, func(b *WebhookDeliveryUpdate) { b.SetWaitState(v) })
@@ -126127,6 +126867,22 @@ func (x *WebhookDeliveryScopedUpdate) ClearWaitState() *WebhookDeliveryScopedUpd
 const RoleOf_WebhookDeliveryScopedUpdate_ClearWaitState = RoleStep
 
 const ClearsState_WebhookDeliveryScopedUpdate_ClearWaitState = "WaitState"
+
+// SetContact sets the "contact" edge to the Contact entity.
+func (x *WebhookDeliveryScopedUpdate) SetContact(v *Contact) *WebhookDeliveryScopedUpdate {
+	x.set = append(x.set, func(b *WebhookDeliveryUpdate) { b.SetContact(v) })
+	return x
+}
+
+const RoleOf_WebhookDeliveryScopedUpdate_SetContact = RoleStep
+
+// ClearContact clears the "contact" edge to the Contact entity.
+func (x *WebhookDeliveryScopedUpdate) ClearContact() *WebhookDeliveryScopedUpdate {
+	x.set = append(x.set, func(b *WebhookDeliveryUpdate) { b.ClearContact() })
+	return x
+}
+
+const RoleOf_WebhookDeliveryScopedUpdate_ClearContact = RoleStep
 
 // build makes the ent update on the client of s.
 func (x *WebhookDeliveryScopedUpdate) build(s *Scoped) *WebhookDeliveryUpdate {

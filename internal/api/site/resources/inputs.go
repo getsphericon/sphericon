@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/getsphericon/sphericon/internal/usecase/contactmerge"
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/domain/identity/organizationtokens"
@@ -742,6 +743,10 @@ type Inputs interface {
 	// goverter:ignore Selector
 	// goverter:map DefaultReplyTo | nilEmailPatch
 	SendingDomainReplyToUpdate(source *siteapi.UpdateSiteSendingDomainInput) sendingdomains.UpdateInput
+
+	ContactMergeChoice(source *siteapi.SiteContactMergeChoice) contactmerge.Choice
+	// goverter:ignore UserID
+	ContactMergeConfirmation(source *siteapi.SiteContactMergeInput) contactmerge.Confirmation
 
 	// goverter:map . Attributes
 	ContactCreate(source *siteapi.SiteCreateContactInput) contacts.CreateInput
