@@ -932,7 +932,7 @@ type Inputs interface {
 	// goverter:map . Mapping | contactImportMappingIn
 	// The Role of the Member who saves is the caller's, which the handler sets.
 	// The name of the Member who saves is the caller's too.
-	// goverter:ignore Role MemberName
+	// goverter:ignore Role MembershipID MemberName
 	ContactImportMapping(source *siteapi.ContactImportMappingInput) contactimports.MappingInput
 	// The session a link is followed in is the request's, which the handler sets.
 	// goverter:ignore Session

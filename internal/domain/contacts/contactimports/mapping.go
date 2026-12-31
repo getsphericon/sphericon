@@ -67,9 +67,10 @@ type MappingInput struct {
 	// Role is the saving Member's: a new Custom field needs custom_fields:manage, a Suppression
 	// suppressions:manage (ADR 0138).
 	Role memberrole.Role
-	// MemberName is the saving Member's, kept with the answer for the file when they give or
+	// MembershipID and MemberName are the saving Member's, kept with the answer for the file when they give or
 	// change it (ADR 0428). The answer's own By in Mapping is not read.
-	MemberName string
+	MembershipID int64
+	MemberName   string
 }
 
 // SaveMapping saves how the import id reads its file and makes it `ready`. A column per column of
@@ -102,7 +103,7 @@ func (m *Module) SaveMapping(ctx context.Context, s *ent.Scoped, id int64, in Ma
 		if err != nil {
 			return err
 		}
-		answeredBy(mapping.EmailVerified, standing.Mapping.EmailVerified, in.MemberName)
+		answeredBy(mapping, standing.Mapping, in)
 		return m.machine(ts, imp.ID, func(q *ent.ContactImportScopedUpdate) {
 			q.SetMapping(mapping).SetOnlyAddNew(in.OnlyAddNew).SetAsNewSignUps(in.AsNewSignUps)
 		}).FireCtx(ctx, triggerSaveMapping)
@@ -185,7 +186,7 @@ func checkedEmailVerified(in csvimport.Fact) (csvimport.Fact, error) {
 // email addresses and none saying which are verified needs one; any other keeps none, so that a
 // column wins over it.
 func checkedAnswer(mapping csvimport.Mapping) (*csvimport.VerifiedAnswer, error) {
-	named := lo.SomeBy(mapping.Columns, func(c csvimport.Column) bool { return targetOf(c) == "key:"+fieldname.Email })
+	named := addressColumn(mapping) >= 0
 	said := lo.SomeBy(mapping.Columns, func(c csvimport.Column) bool { return c.Kind == csvimport.KindEmailVerified })
 	switch {
 	case !named || said:
@@ -196,15 +197,23 @@ func checkedAnswer(mapping csvimport.Mapping) (*csvimport.VerifiedAnswer, error)
 	return &csvimport.VerifiedAnswer{Verified: mapping.EmailVerified.Verified}, nil
 }
 
-// answeredBy names who gave answer: who gave standing when it says the same, else member.
-func answeredBy(answer, standing *csvimport.VerifiedAnswer, member string) {
+// answeredBy names who gave the answer of mapping: who gave the standing one when it says the same
+// of the same column of addresses, else the Member saving.
+func answeredBy(mapping, standing csvimport.Mapping, in MappingInput) {
+	answer, before := mapping.EmailVerified, standing.EmailVerified
 	switch {
 	case answer == nil:
-	case standing != nil && standing.Verified == answer.Verified:
-		answer.By = standing.By
+	case before != nil && before.Verified == answer.Verified && addressColumn(standing) == addressColumn(mapping):
+		answer.By, answer.MembershipID = before.By, before.MembershipID
 	default:
-		answer.By = member
+		answer.By, answer.MembershipID = in.MemberName, in.MembershipID
 	}
+}
+
+// addressColumn is the position of the column of email addresses in mapping, -1 without one.
+func addressColumn(mapping csvimport.Mapping) int {
+	_, at, _ := lo.FindIndexOf(mapping.Columns, func(c csvimport.Column) bool { return targetOf(c) == "key:"+fieldname.Email })
+	return at
 }
 
 // refusedAs is err reported against the request field named field.

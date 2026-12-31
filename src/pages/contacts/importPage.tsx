@@ -19,7 +19,7 @@ import {
   useSuspenseQueries,
   useSuspenseQuery,
 } from '@tanstack/react-query'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
@@ -76,6 +76,7 @@ import {
   timesFacts,
 } from './importFacts.ts'
 import {
+  addressColumn,
   asksWhetherVerified,
   blankMapping,
   columnHeading,
@@ -418,6 +419,17 @@ function MappingForm({ workspaceId, imp }: { workspaceId: string; imp: SiteConta
     state.values.columns.some((column) => column.kind === 'undecided'),
   )
   const asksVerified = useSelector(form.store, (state) => asksWhetherVerified(state.values.columns))
+  const saved = save.data ?? imp
+  const addressAt = useSelector(form.store, (state) => addressColumn(state.values.columns))
+  // The answer for the file is about one column of addresses, and is given again for another.
+  const answeredFor = useRef(addressAt)
+  useEffect(() => {
+    if (answeredFor.current === addressAt) {
+      return
+    }
+    answeredFor.current = addressAt
+    form.setFieldValue('emailVerified', null)
+  }, [addressAt, form])
   const ready =
     (save.data?.progressState ?? imp.progressState) === 'ready' &&
     !changed &&
@@ -583,11 +595,13 @@ function MappingForm({ workspaceId, imp }: { workspaceId: string; imp: SiteConta
                 <field.RadioGroupOfField<boolean | null>
                   label={t(($) => $.contactImports.verified.question)}
                   description={
-                    imp.emailVerifiedAnsweredBy === null
-                      ? t(($) => $.contactImports.verified.hint)
-                      : t(($) => $.contactImports.verified.answeredBy, {
-                          name: imp.emailVerifiedAnsweredBy,
+                    saved.emailVerifiedAnsweredBy !== null &&
+                    field.state.value === saved.mapping.emailVerified &&
+                    addressAt === addressColumn(saved.mapping.columns)
+                      ? t(($) => $.contactImports.verified.answeredBy, {
+                          name: saved.emailVerifiedAnsweredBy,
                         })
+                      : t(($) => $.contactImports.verified.hint)
                   }
                   withAsterisk
                   toOption={(value) => (value === null ? null : String(value))}

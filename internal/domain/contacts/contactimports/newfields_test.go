@@ -150,3 +150,19 @@ func importFieldsRunner(t *testing.T, env *testhelper.TestEnv, role memberrole.R
 	ola := runner(t, env, fixtures.ImportFieldsOwnerMembershipID)
 	return &ent.Membership{ID: ola.ID, UserID: ola.UserID, Role: role, Edges: ola.Edges}
 }
+
+// A saved mapping with addresses and no answer for them, and no column that says it, does not run
+// (ADR 0428).
+func TestAReadyImportWithNoAnswerDoesNotRun(t *testing.T) {
+	env := testhelper.Setup(t)
+	acme := env.DB.Scoped(fixtures.ImportFieldsID)
+	imports := testhelper.Module[*contactimports.Module](env)
+	importID := int64(fixtures.ContactImportFieldsUnansweredID)
+
+	_, refused := imports.Run(t.Context(), acme, importID, importFieldsRunner(t, env, memberrole.Admin))
+	imp, err := imports.Get(t.Context(), acme, importID)
+	require.NoError(t, err)
+
+	require.ErrorIs(t, refused, contactimports.ErrEmailVerifiedUnanswered)
+	assert.Equal(t, csvimport.ProgressStateReady, imp.Import.ProgressState)
+}

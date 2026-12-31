@@ -79,3 +79,36 @@ test('says who answered on an import that has run', async () => {
     .element(screen.getByText('Jane answered that the addresses in the file are verified.'))
     .toBeVisible()
 })
+
+const ANSWERED = contactImport({
+  progressState: 'ready',
+  header: ['email', 'Work'],
+  emailVerifiedAnsweredBy: 'Jane',
+  mapping: { columns: [{ kind: 'key', key: 'email' }, { kind: 'ignore' }], emailVerified: true },
+})
+
+const answeredBy = 'Answered by Jane'
+
+test('asks again when another column takes the addresses', async () => {
+  const { screen } = await renderImport(ANSWERED)
+  await expect.element(screen.getByRole('radio', { name: 'Yes, verified' })).toBeChecked()
+
+  await screen.getByRole('combobox', { name: 'What email imports as' }).click()
+  await screen.getByRole('option', { name: 'Skip column' }).click()
+  await screen.getByRole('combobox', { name: 'What Work imports as' }).click()
+  await screen.getByRole('option', { name: 'Email', exact: true }).click()
+
+  await expect.element(screen.getByRole('radio', { name: 'Yes, verified' })).not.toBeChecked()
+  await expect.element(screen.getByRole('radio', { name: 'No' })).not.toBeChecked()
+})
+
+test('names who answered only while their answer is the selected one', async () => {
+  const { screen } = await renderImport(ANSWERED)
+  await expect.element(screen.getByText(answeredBy)).toBeVisible()
+
+  await screen.getByRole('radio', { name: 'No' }).click()
+  await expect.element(screen.getByText(answeredBy)).not.toBeInTheDocument()
+
+  await screen.getByRole('radio', { name: 'Yes, verified' }).click()
+  await expect.element(screen.getByText(answeredBy)).toBeVisible()
+})

@@ -146,6 +146,8 @@ type VerifiedAnswer struct {
 	Verified bool `json:"verified"`
 	// By is the name of the Member who gave it, kept after they leave.
 	By string `json:"by"`
+	// MembershipID is that Member's.
+	MembershipID int64 `json:"membershipId"`
 }
 
 // DecimalSeparator is the character a file's numbers write their decimals after, by name: the

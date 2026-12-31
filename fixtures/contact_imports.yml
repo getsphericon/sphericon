@@ -134,3 +134,15 @@
   workspace_id: 1130001
   created_at: '{{hoursAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+- id: 1130002 # fixture: ContactImportFieldsUnanswered
+  member_name: Ola
+  progress_state: ready
+  delimiter: comma
+  header: '["email"]'
+  size: 24
+  row_count: 1
+  malformed_rows: 0
+  mapping: '{"columns":[{"kind":"key","key":"email"}],"decimalSeparator":"point"}'
+  workspace_id: 1130001
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'

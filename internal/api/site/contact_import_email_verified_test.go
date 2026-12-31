@@ -12,11 +12,13 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailverifiedvia"
 )
 
@@ -34,6 +36,15 @@ func verifiedColumn(values ...string) siteapi.ContactImportColumnInput {
 func answered(in *siteapi.ContactImportMappingInput, verified bool) *siteapi.ContactImportMappingInput {
 	in.EmailVerified = siteapi.NewNilBool(verified)
 	return in
+}
+
+// answerer is the Membership kept as the one that answered for the file of Acme's import.
+func answerer(t *testing.T, env *testhelper.TestEnv, imp *siteapi.SiteContactImport) int64 {
+	t.Helper()
+	view, err := testhelper.Module[*contactimports.Module](env).Get(t.Context(), env.DB.Scoped(fixtures.AcmeID), testhelper.Key(imp.ID))
+	require.NoError(t, err)
+	require.NotNil(t, view.Mapping.EmailVerified)
+	return view.Mapping.EmailVerified.MembershipID
 }
 
 // verifiedVia is how the address of Acme's Contact of email was verified, "" when it is not.
@@ -106,11 +117,16 @@ func TestAnImportKeepsWhoGaveItsAnswer(t *testing.T) {
 
 	same, err := saveMapping(t, alice, imp, mappingInput(t, saved))
 	require.NoError(t, err)
+	kept := answerer(t, env, imp)
 	changed, err := saveMapping(t, alice, imp, answered(mappingInput(t, saved), false))
 	require.NoError(t, err)
 
+	replaced := answerer(t, env, imp)
+
 	assert.Equal(t, siteapi.NewNilString(fixtures.OwnerJohnName), same.EmailVerifiedAnsweredBy)
+	assert.Equal(t, int64(fixtures.AcmeOwnerMembershipID), kept)
 	assert.Equal(t, siteapi.NewNilString(fixtures.AdminAliceName), changed.EmailVerifiedAnsweredBy)
+	assert.Equal(t, int64(fixtures.AcmeAdminMembershipID), replaced)
 }
 
 func TestAnImportWithAddressesDoesNotStartWithoutAnAnswer(t *testing.T) {
@@ -278,4 +294,72 @@ func TestAVerifiedColumnNamesItsValuesAndComesOnce(t *testing.T) {
 
 	assert.Contains(t, map[string]string(unnamed.Fields), "columns[1].values")
 	assert.Contains(t, map[string]string(second.Fields), "columns[2]")
+}
+
+// An answer belongs to the column of addresses it was given for: saved again for another column,
+// it is the saver's, though it says the same.
+func TestAnAnswerDoesNotOutliveTheColumnItWasGivenFor(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	alice := env.SiteActor(t, fixtures.AdminAliceEmail)
+	imp := uploaded(t, john, "email,work\nhome@moved.example.com,work@moved.example.com\n")
+	first := answered(mappingInput(t, imp), true)
+	first.Columns[1] = skipImportColumn()
+	saved, err := saveMapping(t, john, imp, first)
+	require.NoError(t, err)
+	moved := mappingInput(t, saved)
+	moved.Columns[0], moved.Columns[1] = moved.Columns[1], moved.Columns[0]
+
+	remapped, err := saveMapping(t, alice, imp, moved)
+	require.NoError(t, err)
+
+	assert.Equal(t, siteapi.NewNilString(fixtures.AdminAliceName), remapped.EmailVerifiedAnsweredBy)
+}
+
+// The import's Audit entry keeps the answer for the file and who gave it.
+func TestAContactImportAuditKeepsTheAnswer(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	imp := uploaded(t, owner, "email\naudited@answer.example.com\n")
+
+	runImport(t, env, owner, imp, answered(mappingInput(t, imp), true))
+
+	entry := lo.Must(lo.Find(testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry), func(e *events.AuditEntry) bool {
+		return e.Action == auditaction.ContactImport
+	}))
+	assert.Equal(t, true, entry.Diff["emailVerified"])
+	assert.Equal(t, fixtures.OwnerJohnName, entry.Diff["emailVerifiedAnsweredBy"])
+}
+
+// A yes to an import that only adds new Contacts verifies the new ones and leaves a known one as it was.
+func TestAnAddNewOnlyImportVerifiesNewContactsAlone(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	first := uploaded(t, owner, "email\nknown@addnew.example.com\n")
+	runImport(t, env, owner, first, answered(mappingInput(t, first), false))
+	again := uploaded(t, owner, "email\nknown@addnew.example.com\nfresh@addnew.example.com\n")
+	in := answered(mappingInput(t, again), true)
+	in.OnlyAddNew = true
+
+	runImport(t, env, owner, again, in)
+
+	known := verifiedVia(t, env, "known@addnew.example.com")
+	fresh := verifiedVia(t, env, "fresh@addnew.example.com")
+	assert.Empty(t, known)
+	assert.Equal(t, emailverifiedvia.Import, fresh)
+}
+
+// A row that finds its Contact by the subject ID verifies the address it names.
+func TestARowMatchedByAnotherKeyVerifiesItsAddress(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	first := uploaded(t, owner, "subjectId\nmatched-by-subject\n")
+	runImport(t, env, owner, first, mappingInput(t, first))
+	again := uploaded(t, owner, "subjectId,email\nmatched-by-subject,given@subject.example.com\n")
+
+	done := runImport(t, env, owner, again, answered(mappingInput(t, again), true))
+
+	via := verifiedVia(t, env, "given@subject.example.com")
+	assert.Equal(t, siteapi.ContactImportCounts{Processed: 1, Updated: 1}, done.Counts)
+	assert.Equal(t, emailverifiedvia.Import, via)
 }
