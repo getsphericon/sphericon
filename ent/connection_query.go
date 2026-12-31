@@ -14,6 +14,8 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/adaudience"
+	"github.com/getsphericon/sphericon/ent/adspend"
+	"github.com/getsphericon/sphericon/ent/adspendreading"
 	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionimportstream"
@@ -44,6 +46,8 @@ type ConnectionQuery struct {
 	withTopicSubscriptions      *ConnectionTopicSubscriptionQuery
 	withAdAudiences             *AdAudienceQuery
 	withWarehouseFeed           *WarehouseFeedQuery
+	withAdSpend                 *AdSpendQuery
+	withAdSpendReading          *AdSpendReadingQuery
 	withProviderState           *ConnectionProviderStateQuery
 	withSystemState             *ConnectionSystemStateQuery
 	modifiers                   []func(*sql.Selector)
@@ -274,6 +278,50 @@ func (_q *ConnectionQuery) QueryWarehouseFeed() *WarehouseFeedQuery {
 			sqlgraph.From(connection.Table, connection.FieldID, selector),
 			sqlgraph.To(warehousefeed.Table, warehousefeed.FieldID),
 			sqlgraph.Edge(sqlgraph.O2O, false, connection.WarehouseFeedTable, connection.WarehouseFeedColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryAdSpend chains the current query on the "ad_spend" edge.
+func (_q *ConnectionQuery) QueryAdSpend() *AdSpendQuery {
+	query := (&AdSpendClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(connection.Table, connection.FieldID, selector),
+			sqlgraph.To(adspend.Table, adspend.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, connection.AdSpendTable, connection.AdSpendColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryAdSpendReading chains the current query on the "ad_spend_reading" edge.
+func (_q *ConnectionQuery) QueryAdSpendReading() *AdSpendReadingQuery {
+	query := (&AdSpendReadingClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(connection.Table, connection.FieldID, selector),
+			sqlgraph.To(adspendreading.Table, adspendreading.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, connection.AdSpendReadingTable, connection.AdSpendReadingColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -526,6 +574,8 @@ func (_q *ConnectionQuery) Clone() *ConnectionQuery {
 		withTopicSubscriptions:      _q.withTopicSubscriptions.Clone(),
 		withAdAudiences:             _q.withAdAudiences.Clone(),
 		withWarehouseFeed:           _q.withWarehouseFeed.Clone(),
+		withAdSpend:                 _q.withAdSpend.Clone(),
+		withAdSpendReading:          _q.withAdSpendReading.Clone(),
 		withProviderState:           _q.withProviderState.Clone(),
 		withSystemState:             _q.withSystemState.Clone(),
 		// clone intermediate query.
@@ -634,6 +684,28 @@ func (_q *ConnectionQuery) WithWarehouseFeed(opts ...func(*WarehouseFeedQuery)) 
 	return _q
 }
 
+// WithAdSpend tells the query-builder to eager-load the nodes that are connected to
+// the "ad_spend" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *ConnectionQuery) WithAdSpend(opts ...func(*AdSpendQuery)) *ConnectionQuery {
+	query := (&AdSpendClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withAdSpend = query
+	return _q
+}
+
+// WithAdSpendReading tells the query-builder to eager-load the nodes that are connected to
+// the "ad_spend_reading" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *ConnectionQuery) WithAdSpendReading(opts ...func(*AdSpendReadingQuery)) *ConnectionQuery {
+	query := (&AdSpendReadingClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withAdSpendReading = query
+	return _q
+}
+
 // WithProviderState tells the query-builder to eager-load the nodes that are connected to
 // the "provider_state" edge. The optional arguments are used to configure the query builder of the edge.
 func (_q *ConnectionQuery) WithProviderState(opts ...func(*ConnectionProviderStateQuery)) *ConnectionQuery {
@@ -734,7 +806,7 @@ func (_q *ConnectionQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*C
 	var (
 		nodes       = []*Connection{}
 		_spec       = _q.querySpec()
-		loadedTypes = [11]bool{
+		loadedTypes = [13]bool{
 			_q.withWorkspace != nil,
 			_q.withBusinessEventDeliveries != nil,
 			_q.withIntegrations != nil,
@@ -744,6 +816,8 @@ func (_q *ConnectionQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*C
 			_q.withTopicSubscriptions != nil,
 			_q.withAdAudiences != nil,
 			_q.withWarehouseFeed != nil,
+			_q.withAdSpend != nil,
+			_q.withAdSpendReading != nil,
 			_q.withProviderState != nil,
 			_q.withSystemState != nil,
 		}
@@ -832,6 +906,19 @@ func (_q *ConnectionQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*C
 	if query := _q.withWarehouseFeed; query != nil {
 		if err := _q.loadWarehouseFeed(ctx, query, nodes, nil,
 			func(n *Connection, e *WarehouseFeed) { n.Edges.WarehouseFeed = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withAdSpend; query != nil {
+		if err := _q.loadAdSpend(ctx, query, nodes,
+			func(n *Connection) { n.Edges.AdSpend = []*AdSpend{} },
+			func(n *Connection, e *AdSpend) { n.Edges.AdSpend = append(n.Edges.AdSpend, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withAdSpendReading; query != nil {
+		if err := _q.loadAdSpendReading(ctx, query, nodes, nil,
+			func(n *Connection, e *AdSpendReading) { n.Edges.AdSpendReading = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -1101,6 +1188,66 @@ func (_q *ConnectionQuery) loadWarehouseFeed(ctx context.Context, query *Warehou
 	}
 	query.Where(predicate.WarehouseFeed(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(connection.WarehouseFeedColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.ConnectionID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "connection_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *ConnectionQuery) loadAdSpend(ctx context.Context, query *AdSpendQuery, nodes []*Connection, init func(*Connection), assign func(*Connection, *AdSpend)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Connection)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(adspend.FieldConnectionID)
+	}
+	query.Where(predicate.AdSpend(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(connection.AdSpendColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.ConnectionID
+		if fk == nil {
+			return fmt.Errorf(`foreign-key "connection_id" is nil for node %v`, n.ID)
+		}
+		node, ok := nodeids[*fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "connection_id" returned %v for node %v`, *fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *ConnectionQuery) loadAdSpendReading(ctx context.Context, query *AdSpendReadingQuery, nodes []*Connection, init func(*Connection), assign func(*Connection, *AdSpendReading)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Connection)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(adspendreading.FieldConnectionID)
+	}
+	query.Where(predicate.AdSpendReading(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(connection.AdSpendReadingColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

@@ -74,6 +74,10 @@ const (
 	EdgeAdAudiences = "ad_audiences"
 	// EdgeWarehouseFeed holds the string denoting the warehouse_feed edge name in mutations.
 	EdgeWarehouseFeed = "warehouse_feed"
+	// EdgeAdSpend holds the string denoting the ad_spend edge name in mutations.
+	EdgeAdSpend = "ad_spend"
+	// EdgeAdSpendReading holds the string denoting the ad_spend_reading edge name in mutations.
+	EdgeAdSpendReading = "ad_spend_reading"
 	// EdgeProviderState holds the string denoting the provider_state edge name in mutations.
 	EdgeProviderState = "provider_state"
 	// EdgeSystemState holds the string denoting the system_state edge name in mutations.
@@ -143,6 +147,20 @@ const (
 	WarehouseFeedInverseTable = "warehouse_feeds"
 	// WarehouseFeedColumn is the table column denoting the warehouse_feed relation/edge.
 	WarehouseFeedColumn = "connection_id"
+	// AdSpendTable is the table that holds the ad_spend relation/edge.
+	AdSpendTable = "ad_spend"
+	// AdSpendInverseTable is the table name for the AdSpend entity.
+	// It exists in this package in order to avoid circular dependency with the "adspend" package.
+	AdSpendInverseTable = "ad_spend"
+	// AdSpendColumn is the table column denoting the ad_spend relation/edge.
+	AdSpendColumn = "connection_id"
+	// AdSpendReadingTable is the table that holds the ad_spend_reading relation/edge.
+	AdSpendReadingTable = "ad_spend_readings"
+	// AdSpendReadingInverseTable is the table name for the AdSpendReading entity.
+	// It exists in this package in order to avoid circular dependency with the "adspendreading" package.
+	AdSpendReadingInverseTable = "ad_spend_readings"
+	// AdSpendReadingColumn is the table column denoting the ad_spend_reading relation/edge.
+	AdSpendReadingColumn = "connection_id"
 	// ProviderStateTable is the table that holds the provider_state relation/edge.
 	ProviderStateTable = "connection_provider_state"
 	// ProviderStateInverseTable is the table name for the ConnectionProviderState entity.
@@ -438,6 +456,27 @@ func ByWarehouseFeedField(field string, opts ...sql.OrderTermOption) OrderOption
 	}
 }
 
+// ByAdSpendCount orders the results by ad_spend count.
+func ByAdSpendCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newAdSpendStep(), opts...)
+	}
+}
+
+// ByAdSpend orders the results by ad_spend terms.
+func ByAdSpend(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newAdSpendStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByAdSpendReadingField orders the results by ad_spend_reading field.
+func ByAdSpendReadingField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newAdSpendReadingStep(), sql.OrderByField(field, opts...))
+	}
+}
+
 // ByProviderStateField orders the results by provider_state field.
 func ByProviderStateField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -514,6 +553,20 @@ func newWarehouseFeedStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2O, false, WarehouseFeedTable, WarehouseFeedColumn),
 	)
 }
+func newAdSpendStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(AdSpendInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, AdSpendTable, AdSpendColumn),
+	)
+}
+func newAdSpendReadingStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(AdSpendReadingInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2O, false, AdSpendReadingTable, AdSpendReadingColumn),
+	)
+}
 func newProviderStateStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -565,6 +618,13 @@ const (
 	ReadsOf_HasWarehouseFeed               = "WarehouseFeed"
 	ReadsOf_HasWarehouseFeedWith           = "WarehouseFeed"
 	ReadsOf_ByWarehouseFeedField           = "WarehouseFeed"
+	ReadsOf_HasAdSpend                     = "AdSpend"
+	ReadsOf_HasAdSpendWith                 = "AdSpend"
+	ReadsOf_ByAdSpendCount                 = "AdSpend"
+	ReadsOf_ByAdSpend                      = "AdSpend"
+	ReadsOf_HasAdSpendReading              = "AdSpendReading"
+	ReadsOf_HasAdSpendReadingWith          = "AdSpendReading"
+	ReadsOf_ByAdSpendReadingField          = "AdSpendReading"
 	ReadsOf_HasProviderState               = "ConnectionProviderState"
 	ReadsOf_HasProviderStateWith           = "ConnectionProviderState"
 	ReadsOf_ByProviderStateField           = "ConnectionProviderState"

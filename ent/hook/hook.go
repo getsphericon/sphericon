@@ -57,6 +57,18 @@ func (f AdSpendEntryFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AdSpendEntryMutation", m)
 }
 
+// The AdSpendReadingFunc type is an adapter to allow the use of ordinary
+// function as AdSpendReading mutator.
+type AdSpendReadingFunc func(context.Context, *ent.AdSpendReadingMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f AdSpendReadingFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.AdSpendReadingMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AdSpendReadingMutation", m)
+}
+
 // The AnalyticsRemovalFunc type is an adapter to allow the use of ordinary
 // function as AnalyticsRemoval mutator.
 type AnalyticsRemovalFunc func(context.Context, *ent.AnalyticsRemovalMutation) (ent.Value, error)

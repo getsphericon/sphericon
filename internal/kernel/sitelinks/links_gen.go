@@ -22,6 +22,16 @@ func AdSpendEntriesGet(workspaceId, entryId string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/ad-spend-entries/{entryId}").Link(workspaceId, entryId)
 }
 
+// AdSpendReadingsGet is the link of GET /ui/workspaces/{workspaceId}/connections/{connectionId}/ad-spend-reading (SiteAdSpendReadings_get).
+func AdSpendReadingsGet(workspaceId, connectionId string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/connections/{connectionId}/ad-spend-reading").Link(workspaceId, connectionId)
+}
+
+// AdSpendReadingsListSyncRuns is the link of GET /ui/workspaces/{workspaceId}/connections/{connectionId}/ad-spend-reading/sync-runs (SiteAdSpendReadings_listSyncRuns).
+func AdSpendReadingsListSyncRuns(workspaceId, connectionId string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/connections/{connectionId}/ad-spend-reading/sync-runs").Link(workspaceId, connectionId)
+}
+
 // AdSpendList is the link of GET /ui/workspaces/{workspaceId}/ad-spend (SiteAdSpend_list).
 func AdSpendList(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/ad-spend").Link(workspaceId)

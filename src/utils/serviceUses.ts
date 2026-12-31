@@ -10,6 +10,7 @@ export function serviceUses(entry: SiteProviderCatalogEntry | undefined): Servic
     ['events', Boolean(source?.receiveEvents ?? source?.subscriptionTopics.length)],
     ['adAudiences', Boolean(entry?.adAudiences)],
     ['warehouseFeed', Boolean(entry && takesWarehouseFeed(entry))],
+    ['adSpend', Boolean(entry?.adSpend)],
   ]
   return uses.filter(([, does]) => does).map(([use]) => use)
 }

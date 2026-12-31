@@ -16,6 +16,7 @@ import { useFormat } from '../../../../hooks/useFormat.ts'
 import { numberFormat } from '../../../../utils/intlFormats.ts'
 import {
   ACCOUNT_BALANCE_READ_PERMISSION,
+  AD_SPEND_READ_PERMISSION,
   WON_DEALS_READ_PERMISSION,
 } from '../../../../utils/providerIds.ts'
 import { useCheckIssueLabels } from './useCheckIssueLabels.ts'
@@ -59,8 +60,9 @@ export function ConnectionCheckReport({
     numberFormat(locale, { style: 'currency', currency: report.accountBalance.currency }).format(
       report.accountBalance.amount,
     )
-  const permissions: Record<string, string> = {
+  const permissions: Partial<Record<string, string>> = {
     [ACCOUNT_BALANCE_READ_PERMISSION]: t(($) => $.settings.connectionCheck.balancePermission),
+    [AD_SPEND_READ_PERMISSION]: t(($) => $.settings.connectionCheck.adSpendPermission),
     [WON_DEALS_READ_PERMISSION]: t(($) => $.settings.connectionCheck.wonDealsPermission),
   }
   // The limits the check read for one sender, as one line.
@@ -146,6 +148,13 @@ export function ConnectionCheckReport({
           notes={[
             entry.permission === WON_DEALS_READ_PERMISSION && entry.availability === 'unavailable'
               ? t(($) => $.settings.connectionCheck.wonDealsForbidden)
+              : undefined,
+            entry.permission === AD_SPEND_READ_PERMISSION &&
+            entry.availability === 'unavailable' &&
+            provider?.adSpend
+              ? t(($) => $.settings.adSpendReading.needsRight, {
+                  permission: provider.adSpend.permission,
+                })
               : undefined,
           ]}
         />

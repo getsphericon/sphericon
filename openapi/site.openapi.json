@@ -49,6 +49,9 @@
       "name": "Site Warehouse feeds"
     },
     {
+      "name": "Site Ad Spend"
+    },
+    {
       "name": "Site Tags"
     },
     {
@@ -197,9 +200,6 @@
     },
     {
       "name": "Site Organization Owners"
-    },
-    {
-      "name": "Site Ad Spend"
     },
     {
       "name": "Site Workspace Results"
@@ -12865,6 +12865,407 @@
         },
         "tags": ["Site Ad audiences"],
         "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/connections/{connectionId}/ad-spend-reading": {
+      "get": {
+        "operationId": "SiteAdSpendReadings_get",
+        "description": "The state of the reading of the Connection's ad spend, for any Member",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.connectionId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteAdSpendReading"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Ad Spend"],
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/connections/{connectionId}/ad-spend-reading/read": {
+      "post": {
+        "operationId": "SiteAdSpendReadings_read",
+        "description": "Read now, beside the daily read. Refused with 409 while the Connection takes no calls or the reading waits for a choice.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.connectionId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteAdSpendReading"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Ad Spend"],
+        "x-required-permissions": ["integrations:manage", "ad_spend:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/connections/{connectionId}/ad-spend-reading/settle-overlap": {
+      "post": {
+        "operationId": "SiteAdSpendReadings_settleOverlap",
+        "description": "Go on with a read that waits, and say what becomes of the spend given in the places of `overlap`, now and in later reads. Refused with 409 while nothing waits, or when other places wait than `places` names.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.connectionId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteAdSpendReading"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Ad Spend"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteSettleAdSpendOverlapInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": ["integrations:manage", "ad_spend:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/connections/{connectionId}/ad-spend-reading/sync-runs": {
+      "get": {
+        "operationId": "SiteAdSpendReadings_listSyncRuns",
+        "description": "List the Sync runs of the Connection's ad spend, newest first: its reads of the last 30 days, for any Member",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.connectionId"
+          },
+          {
+            "$ref": "#/components/parameters/PageQuery.page"
+          },
+          {
+            "$ref": "#/components/parameters/PageQuery.pageSize"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["items", "page", "pageSize", "totalItems", "totalPages"],
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SyncRun"
+                      },
+                      "description": "List of items"
+                    },
+                    "page": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Page number (1-based)"
+                    },
+                    "pageSize": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Page size"
+                    },
+                    "totalItems": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Total number of elements"
+                    },
+                    "totalPages": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "Total number of pages"
+                    }
+                  },
+                  "description": "Paginated response"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Ad Spend"],
+        "x-required-permissions": []
+      }
+    },
+    "/workspaces/{workspaceId}/connections/{connectionId}/ad-spend-reading/turn-off": {
+      "post": {
+        "operationId": "SiteAdSpendReadings_turnOff",
+        "description": "Read no more. The spend that was read stays.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.connectionId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteAdSpendReading"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Ad Spend"],
+        "x-required-permissions": ["integrations:manage", "ad_spend:manage"]
+      }
+    },
+    "/workspaces/{workspaceId}/connections/{connectionId}/ad-spend-reading/turn-on": {
+      "post": {
+        "operationId": "SiteAdSpendReadings_turnOn",
+        "description": "Read the Connection's ad spend: the history the platform tells first, then the last 30 days anew each day.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.workspaceId"
+          },
+          {
+            "$ref": "#/components/parameters/ConnectionResourceKey.connectionId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteAdSpendReading"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Ad Spend"],
+        "x-required-permissions": ["integrations:manage", "ad_spend:manage"]
       }
     },
     "/workspaces/{workspaceId}/connections/{connectionId}/authorization": {
@@ -32589,8 +32990,8 @@
       },
       "AdSpendOrigin": {
         "type": "string",
-        "enum": ["file", "api", "manual"],
-        "description": "Where a row of ad spend came from (ADR 0427): a file, the external API or an entry by hand"
+        "enum": ["file", "api", "manual", "connection"],
+        "description": "Where a row of ad spend came from (ADR 0427): a file, the external API, an entry by hand or a Connection"
       },
       "ApiTokenScope": {
         "type": "string",
@@ -32804,6 +33205,8 @@
           "webhookDisabled",
           "webhookDeliveriesLate",
           "warehouseFeedFailing",
+          "adSpendReadingFailing",
+          "adSpendOverlap",
           "sendingDomainNotBulkReady",
           "integrationNoInboundAdapter",
           "integrationSilentIngestHook",
@@ -32939,6 +33342,9 @@
           "warehouse_feed.update",
           "warehouse_feed.turn_off",
           "warehouse_feed.start_over",
+          "ad_spend_reading.enable",
+          "ad_spend_reading.settle_overlap",
+          "ad_spend_reading.turn_off",
           "api_token.bootstrap",
           "connection.configure",
           "connection.setup_failed",
@@ -38497,7 +38903,8 @@
           "unsettledDelivery",
           "unconfirmedTopic",
           "notOffered",
-          "warehouseFeed"
+          "warehouseFeed",
+          "adSpend"
         ],
         "description": "Something wrong with one use of a Connection alone, a Data source or a Warehouse feed, that a Member should settle."
       },
@@ -52613,7 +53020,7 @@
       },
       "ServiceUse": {
         "type": "string",
-        "enum": ["imports", "events", "adAudiences", "warehouseFeed"],
+        "enum": ["imports", "events", "adAudiences", "warehouseFeed", "adSpend"],
         "description": "Something the Workspace does with an outside service that sends no messages."
       },
       "SetFieldAction": {
@@ -53334,6 +53741,22 @@
         "enum": ["on", "removed"],
         "description": "What a Member wants of an Ad audience: kept in step, or its list deleted at the platform and then the Ad audience removed."
       },
+      "SiteAdSpendDefinition": {
+        "type": "object",
+        "required": ["historyDays", "permission"],
+        "properties": {
+          "historyDays": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many days back it tells its figures; 0 when it names no limit."
+          },
+          "permission": {
+            "type": "string",
+            "description": "The right the account needs, named as the Provider's own console names it."
+          }
+        },
+        "description": "What a Provider says of the ad spend it tells (ADR 0427)."
+      },
       "SiteAdSpendElsewhere": {
         "type": "object",
         "required": ["origin", "accountId", "campaigns", "moreCampaigns"],
@@ -53366,7 +53789,7 @@
             "description": "How many campaigns there are beyond those"
           }
         },
-        "description": "A place, an origin and an ad account of it, that holds spend of the same campaigns on the same days\nalready. Spend of two places is added up, so one spend given to both counts twice (ADR 0427)"
+        "description": "A place, an origin and an ad account of it, that holds spend of the same campaigns on the same days\nalready. Spend of two places is added up, so one spend given to both counts twice, unless a Connection\nreplaces it, as a Member chose on its page (ADR 0427)"
       },
       "SiteAdSpendEntryInput": {
         "type": "object",
@@ -53534,6 +53957,107 @@
           }
         },
         "description": "What a file of ad spend holds: the rows that are right, and the ones that are not (ADR 0427)"
+      },
+      "SiteAdSpendOverlapChoice": {
+        "type": "string",
+        "enum": ["replace", "add"],
+        "description": "What becomes of ad spend given by hand, by file or through the API for the campaigns and days a Connection reads. It holds for the places of `overlap` and for every read from then on, and any other place is asked about."
+      },
+      "SiteAdSpendPlace": {
+        "type": "object",
+        "required": ["origin", "accountId"],
+        "properties": {
+          "origin": {
+            "$ref": "#/components/schemas/AdSpendOrigin"
+          },
+          "accountId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AdPlatformId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The ad account; null for the rows of none."
+          }
+        },
+        "description": "A place that spend was given in, as `overlap` names it.",
+        "additionalProperties": false
+      },
+      "SiteAdSpendReading": {
+        "type": "object",
+        "required": ["reading"],
+        "properties": {
+          "reading": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SiteAdSpendReadingSettings"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null while it is not turned on."
+          }
+        },
+        "description": "The reading of a Connection's ad spend."
+      },
+      "SiteAdSpendReadingSettings": {
+        "type": "object",
+        "required": ["state", "lastReadAt", "nextReadAt", "error", "overlap"],
+        "properties": {
+          "state": {
+            "$ref": "#/components/schemas/SiteAdSpendReadingState"
+          },
+          "lastReadAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When a period was last read whole; null before the first."
+          },
+          "nextReadAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the next read or the next try is due; null while the reading waits or is paused."
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SyncRunErrorCode"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why the last read failed; null once one succeeds."
+          },
+          "overlap": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteAdSpendElsewhere"
+            },
+            "maxItems": 50,
+            "description": "The first places that hold spend of the same campaigns and days, while the reading waits for a choice; a place met later is asked about then."
+          }
+        },
+        "description": "The reading of a Connection's ad spend that is turned on (ADR 0427)."
+      },
+      "SiteAdSpendReadingState": {
+        "type": "string",
+        "enum": ["history", "following", "overlap", "paused"],
+        "description": "Where the reading of a Connection's ad spend stands."
       },
       "SiteAdSpendResource": {
         "type": "object",
@@ -65222,6 +65746,10 @@
             "$ref": "#/components/schemas/SiteAdAudienceDefinition",
             "description": "Present for an Ad platform: a Provider whose Connections take Ad audiences (ADR 0402)."
           },
+          "adSpend": {
+            "$ref": "#/components/schemas/SiteAdSpendDefinition",
+            "description": "Present for a Provider that tells what its ad accounts spent (ADR 0427)."
+          },
           "canAddEventSourceInput": {
             "type": "boolean",
             "description": "Whether this Member can add an Event source input now."
@@ -67336,6 +67864,25 @@
           }
         },
         "description": "Set whether the browser tracker requires consent (ADR 0296).",
+        "additionalProperties": false
+      },
+      "SiteSettleAdSpendOverlapInput": {
+        "type": "object",
+        "required": ["places", "choice"],
+        "properties": {
+          "places": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteAdSpendPlace"
+            },
+            "minItems": 1,
+            "maxItems": 50,
+            "description": "Every place of `overlap` that the person was shown, in any order."
+          },
+          "choice": {
+            "$ref": "#/components/schemas/SiteAdSpendOverlapChoice"
+          }
+        },
         "additionalProperties": false
       },
       "SiteSetupProgress": {
@@ -73909,7 +74456,7 @@
       },
       "SyncRunKind": {
         "type": "string",
-        "enum": ["import", "reconciliation", "warehouse_feed"],
+        "enum": ["import", "reconciliation", "warehouse_feed", "ad_spend"],
         "description": "What runs: a Member's import, the schedule's reconciliation, or a load of a Warehouse feed."
       },
       "SyncRunSkipReason": {

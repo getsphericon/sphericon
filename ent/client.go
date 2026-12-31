@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/adaudience"
 	"github.com/getsphericon/sphericon/ent/adspend"
 	"github.com/getsphericon/sphericon/ent/adspendentry"
+	"github.com/getsphericon/sphericon/ent/adspendreading"
 	"github.com/getsphericon/sphericon/ent/analyticsremoval"
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/attentionbaseline"
@@ -194,6 +195,8 @@ type Client struct {
 	AdSpend *AdSpendClient
 	// AdSpendEntry is the client for interacting with the AdSpendEntry builders.
 	AdSpendEntry *AdSpendEntryClient
+	// AdSpendReading is the client for interacting with the AdSpendReading builders.
+	AdSpendReading *AdSpendReadingClient
 	// AnalyticsRemoval is the client for interacting with the AnalyticsRemoval builders.
 	AnalyticsRemoval *AnalyticsRemovalClient
 	// AttentionBaseline is the client for interacting with the AttentionBaseline builders.
@@ -525,6 +528,7 @@ func (c *Client) init() {
 	c.AdAudience = NewAdAudienceClient(c.config)
 	c.AdSpend = NewAdSpendClient(c.config)
 	c.AdSpendEntry = NewAdSpendEntryClient(c.config)
+	c.AdSpendReading = NewAdSpendReadingClient(c.config)
 	c.AnalyticsRemoval = NewAnalyticsRemovalClient(c.config)
 	c.AttentionBaseline = NewAttentionBaselineClient(c.config)
 	c.AttentionItem = NewAttentionItemClient(c.config)
@@ -779,6 +783,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		AdAudience:                    NewAdAudienceClient(cfg),
 		AdSpend:                       NewAdSpendClient(cfg),
 		AdSpendEntry:                  NewAdSpendEntryClient(cfg),
+		AdSpendReading:                NewAdSpendReadingClient(cfg),
 		AnalyticsRemoval:              NewAnalyticsRemovalClient(cfg),
 		AttentionBaseline:             NewAttentionBaselineClient(cfg),
 		AttentionItem:                 NewAttentionItemClient(cfg),
@@ -960,6 +965,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		AdAudience:                    NewAdAudienceClient(cfg),
 		AdSpend:                       NewAdSpendClient(cfg),
 		AdSpendEntry:                  NewAdSpendEntryClient(cfg),
+		AdSpendReading:                NewAdSpendReadingClient(cfg),
 		AnalyticsRemoval:              NewAnalyticsRemovalClient(cfg),
 		AttentionBaseline:             NewAttentionBaselineClient(cfg),
 		AttentionItem:                 NewAttentionItemClient(cfg),
@@ -1147,9 +1153,9 @@ func (c *Client) Close() error {
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
-		c.APIToken, c.AdAudience, c.AdSpend, c.AdSpendEntry, c.AnalyticsRemoval,
-		c.AttentionBaseline, c.AttentionItem, c.AuditEntry, c.AuthAttempt,
-		c.Automation, c.AutomationAuthor, c.AutomationOccurrenceCursor,
+		c.APIToken, c.AdAudience, c.AdSpend, c.AdSpendEntry, c.AdSpendReading,
+		c.AnalyticsRemoval, c.AttentionBaseline, c.AttentionItem, c.AuditEntry,
+		c.AuthAttempt, c.Automation, c.AutomationAuthor, c.AutomationOccurrenceCursor,
 		c.AutomationRun, c.AutomationSkippedEntry, c.AutomationStepRecord,
 		c.AutomationVersion, c.Binding, c.BootstrapSpend, c.BrandKit, c.Broadcast,
 		c.BroadcastAuthor, c.BroadcastRecipient, c.BroadcastVariant,
@@ -1198,9 +1204,9 @@ func (c *Client) Use(hooks ...Hook) {
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
-		c.APIToken, c.AdAudience, c.AdSpend, c.AdSpendEntry, c.AnalyticsRemoval,
-		c.AttentionBaseline, c.AttentionItem, c.AuditEntry, c.AuthAttempt,
-		c.Automation, c.AutomationAuthor, c.AutomationOccurrenceCursor,
+		c.APIToken, c.AdAudience, c.AdSpend, c.AdSpendEntry, c.AdSpendReading,
+		c.AnalyticsRemoval, c.AttentionBaseline, c.AttentionItem, c.AuditEntry,
+		c.AuthAttempt, c.Automation, c.AutomationAuthor, c.AutomationOccurrenceCursor,
 		c.AutomationRun, c.AutomationSkippedEntry, c.AutomationStepRecord,
 		c.AutomationVersion, c.Binding, c.BootstrapSpend, c.BrandKit, c.Broadcast,
 		c.BroadcastAuthor, c.BroadcastRecipient, c.BroadcastVariant,
@@ -1256,6 +1262,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.AdSpend.mutate(ctx, m)
 	case *AdSpendEntryMutation:
 		return c.AdSpendEntry.mutate(ctx, m)
+	case *AdSpendReadingMutation:
+		return c.AdSpendReading.mutate(ctx, m)
 	case *AnalyticsRemovalMutation:
 		return c.AnalyticsRemoval.mutate(ctx, m)
 	case *AttentionBaselineMutation:
@@ -2159,6 +2167,22 @@ func (c *AdSpendClient) QueryEntry(_m *AdSpend) *AdSpendEntryQuery {
 	return query
 }
 
+// QueryConnection queries the connection edge of a AdSpend.
+func (c *AdSpendClient) QueryConnection(_m *AdSpend) *ConnectionQuery {
+	query := (&ConnectionClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(adspend.Table, adspend.FieldID, id),
+			sqlgraph.To(connection.Table, connection.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, adspend.ConnectionTable, adspend.ConnectionColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // Hooks returns the client hooks.
 func (c *AdSpendClient) Hooks() []Hook {
 	return c.hooks.AdSpend
@@ -2346,6 +2370,171 @@ func (c *AdSpendEntryClient) mutate(ctx context.Context, m *AdSpendEntryMutation
 		return (&AdSpendEntryDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown AdSpendEntry mutation op: %q", m.Op())
+	}
+}
+
+// AdSpendReadingClient is a client for the AdSpendReading schema.
+type AdSpendReadingClient struct {
+	config
+}
+
+// NewAdSpendReadingClient returns a client for the AdSpendReading from the given config.
+func NewAdSpendReadingClient(c config) *AdSpendReadingClient {
+	return &AdSpendReadingClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `adspendreading.Hooks(f(g(h())))`.
+func (c *AdSpendReadingClient) Use(hooks ...Hook) {
+	c.hooks.AdSpendReading = append(c.hooks.AdSpendReading, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `adspendreading.Intercept(f(g(h())))`.
+func (c *AdSpendReadingClient) Intercept(interceptors ...Interceptor) {
+	c.inters.AdSpendReading = append(c.inters.AdSpendReading, interceptors...)
+}
+
+// Create returns a builder for creating a AdSpendReading entity.
+func (c *AdSpendReadingClient) Create() *AdSpendReadingCreate {
+	mutation := newAdSpendReadingMutation(c.config, OpCreate)
+	return &AdSpendReadingCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of AdSpendReading entities.
+func (c *AdSpendReadingClient) CreateBulk(builders ...*AdSpendReadingCreate) *AdSpendReadingCreateBulk {
+	return &AdSpendReadingCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *AdSpendReadingClient) MapCreateBulk(slice any, setFunc func(*AdSpendReadingCreate, int)) *AdSpendReadingCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &AdSpendReadingCreateBulk{err: fmt.Errorf("calling to AdSpendReadingClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*AdSpendReadingCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &AdSpendReadingCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for AdSpendReading.
+func (c *AdSpendReadingClient) Update() *AdSpendReadingUpdate {
+	mutation := newAdSpendReadingMutation(c.config, OpUpdate)
+	return &AdSpendReadingUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *AdSpendReadingClient) UpdateOne(_m *AdSpendReading) *AdSpendReadingUpdateOne {
+	mutation := newAdSpendReadingMutation(c.config, OpUpdateOne, withAdSpendReading(_m))
+	return &AdSpendReadingUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *AdSpendReadingClient) UpdateOneID(id int64) *AdSpendReadingUpdateOne {
+	mutation := newAdSpendReadingMutation(c.config, OpUpdateOne, withAdSpendReadingID(id))
+	return &AdSpendReadingUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for AdSpendReading.
+func (c *AdSpendReadingClient) Delete() *AdSpendReadingDelete {
+	mutation := newAdSpendReadingMutation(c.config, OpDelete)
+	return &AdSpendReadingDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *AdSpendReadingClient) DeleteOne(_m *AdSpendReading) *AdSpendReadingDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *AdSpendReadingClient) DeleteOneID(id int64) *AdSpendReadingDeleteOne {
+	builder := c.Delete().Where(adspendreading.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &AdSpendReadingDeleteOne{builder}
+}
+
+// Query returns a query builder for AdSpendReading.
+func (c *AdSpendReadingClient) Query() *AdSpendReadingQuery {
+	return &AdSpendReadingQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeAdSpendReading},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a AdSpendReading entity by its id.
+func (c *AdSpendReadingClient) Get(ctx context.Context, id int64) (*AdSpendReading, error) {
+	return c.Query().Where(adspendreading.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *AdSpendReadingClient) GetX(ctx context.Context, id int64) *AdSpendReading {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a AdSpendReading.
+func (c *AdSpendReadingClient) QueryWorkspace(_m *AdSpendReading) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(adspendreading.Table, adspendreading.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, adspendreading.WorkspaceTable, adspendreading.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryConnection queries the connection edge of a AdSpendReading.
+func (c *AdSpendReadingClient) QueryConnection(_m *AdSpendReading) *ConnectionQuery {
+	query := (&ConnectionClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(adspendreading.Table, adspendreading.FieldID, id),
+			sqlgraph.To(connection.Table, connection.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, true, adspendreading.ConnectionTable, adspendreading.ConnectionColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *AdSpendReadingClient) Hooks() []Hook {
+	return c.hooks.AdSpendReading
+}
+
+// Interceptors returns the client interceptors.
+func (c *AdSpendReadingClient) Interceptors() []Interceptor {
+	return c.inters.AdSpendReading
+}
+
+func (c *AdSpendReadingClient) mutate(ctx context.Context, m *AdSpendReadingMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&AdSpendReadingCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&AdSpendReadingUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&AdSpendReadingUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&AdSpendReadingDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown AdSpendReading mutation op: %q", m.Op())
 	}
 }
 
@@ -6608,6 +6797,38 @@ func (c *ConnectionClient) QueryWarehouseFeed(_m *Connection) *WarehouseFeedQuer
 			sqlgraph.From(connection.Table, connection.FieldID, id),
 			sqlgraph.To(warehousefeed.Table, warehousefeed.FieldID),
 			sqlgraph.Edge(sqlgraph.O2O, false, connection.WarehouseFeedTable, connection.WarehouseFeedColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryAdSpend queries the ad_spend edge of a Connection.
+func (c *ConnectionClient) QueryAdSpend(_m *Connection) *AdSpendQuery {
+	query := (&AdSpendClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(connection.Table, connection.FieldID, id),
+			sqlgraph.To(adspend.Table, adspend.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, connection.AdSpendTable, connection.AdSpendColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryAdSpendReading queries the ad_spend_reading edge of a Connection.
+func (c *ConnectionClient) QueryAdSpendReading(_m *Connection) *AdSpendReadingQuery {
+	query := (&AdSpendReadingClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(connection.Table, connection.FieldID, id),
+			sqlgraph.To(adspendreading.Table, adspendreading.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, connection.AdSpendReadingTable, connection.AdSpendReadingColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -31340,6 +31561,22 @@ func (c *WorkspaceClient) QueryAdSpendEntries(_m *Workspace) *AdSpendEntryQuery 
 	return query
 }
 
+// QueryAdSpendReadings queries the ad_spend_readings edge of a Workspace.
+func (c *WorkspaceClient) QueryAdSpendReadings(_m *Workspace) *AdSpendReadingQuery {
+	query := (&AdSpendReadingClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(adspendreading.Table, adspendreading.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.AdSpendReadingsTable, workspace.AdSpendReadingsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryWarehouseFeeds queries the warehouse_feeds edge of a Workspace.
 func (c *WorkspaceClient) QueryWarehouseFeeds(_m *Workspace) *WarehouseFeedQuery {
 	query := (&WarehouseFeedClient{config: c.config}).Query()
@@ -31842,7 +32079,7 @@ func (c *WorkspaceStandingClient) mutate(ctx context.Context, m *WorkspaceStandi
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		APIToken, AdAudience, AdSpend, AdSpendEntry, AnalyticsRemoval,
+		APIToken, AdAudience, AdSpend, AdSpendEntry, AdSpendReading, AnalyticsRemoval,
 		AttentionBaseline, AttentionItem, AuditEntry, AuthAttempt, Automation,
 		AutomationAuthor, AutomationOccurrenceCursor, AutomationRun,
 		AutomationSkippedEntry, AutomationStepRecord, AutomationVersion, Binding,
@@ -31881,7 +32118,7 @@ type (
 		WhatsAppUserKey, Workspace, WorkspaceResult, WorkspaceStanding []ent.Hook
 	}
 	inters struct {
-		APIToken, AdAudience, AdSpend, AdSpendEntry, AnalyticsRemoval,
+		APIToken, AdAudience, AdSpend, AdSpendEntry, AdSpendReading, AnalyticsRemoval,
 		AttentionBaseline, AttentionItem, AuditEntry, AuthAttempt, Automation,
 		AutomationAuthor, AutomationOccurrenceCursor, AutomationRun,
 		AutomationSkippedEntry, AutomationStepRecord, AutomationVersion, Binding,

@@ -43,6 +43,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
 	"github.com/getsphericon/sphericon/internal/domain/sending/adaudiences"
+	"github.com/getsphericon/sphericon/internal/domain/sending/adspendreadings"
 	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
 	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventintake"
 	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
@@ -60,6 +61,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/logging"
 	"github.com/getsphericon/sphericon/internal/jobs/jobextension"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
+	"github.com/getsphericon/sphericon/internal/usecase/connectionresuming"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/deliverabilitywarning"
 	"github.com/getsphericon/sphericon/internal/usecase/instanceactivity"
@@ -137,6 +139,10 @@ type Deps struct {
 	AdAudiences *adaudiences.Module
 	// WarehouseFeeds loads the tables of the Warehouse feeds (ADR 0417).
 	WarehouseFeeds *warehousefeeds.Module
+	// AdSpendReadings reads the ad spend of Connections (ADR 0427).
+	AdSpendReadings *adspendreadings.Module
+	// ConnectionResuming has the uses of a Connection that was authorized again go on.
+	ConnectionResuming *connectionresuming.UseCase
 	// MessageObservations records what a provider reported of a message and holds a Broadcast that bounces too much (ADR 0269).
 	MessageObservations *messageobservation.UseCase
 	// Bus is what jobs are queued through, and its registry reads the events they carry.
@@ -262,8 +268,9 @@ func Registrations(deps Deps, more ...jobextension.Registration) []jobextension.
 		jobextension.OfWorkspace(&QueueStreamReconciliationWorker{}),
 		jobextension.OfWorkspace(NewReapplyTopicSubscriptionWorker(deps.Unscoped, deps.Connections)),
 		jobextension.OfWorkspace(NewSyncAdAudienceWorker(deps.Unscoped, deps.AdAudiences)),
+		jobextension.OfWorkspace(NewReadAdSpendWorker(deps.Unscoped, deps.AdSpendReadings)),
 		jobextension.OfWorkspace(NewLoadWarehouseTableWorker(deps.Unscoped, deps.WarehouseFeeds)),
-		jobextension.OfWorkspace(NewConnectionAuthorizedWorker(deps.Unscoped, deps.WarehouseFeeds)),
+		jobextension.OfWorkspace(NewConnectionAuthorizedWorker(deps.Unscoped, deps.ConnectionResuming)),
 		jobextension.OfWorkspace(NewStreamReadWorker(deps.Unscoped, deps.Connections, deps.Clock)),
 		jobextension.OfWorkspace(NewInstanceActivityEventWorker(deps.InstanceActivity)),
 		jobextension.OfWorkspace(NewTrackingWithdrawalWorker(entClient, deps.TrackingWithdrawal)),
@@ -461,6 +468,8 @@ func corePeriodic(deps Deps) []jobextension.Registration {
 		jobextension.Scheduled(jobextension.Every(automations.TopUpInterval), NewPeriodicWorker[TopUpAutomationsArgs](deps)),
 		// Queue the call due for each Ad audience: a new list, a reading of its state or its deletion (ADR 0402).
 		jobextension.Scheduled[SweepAdAudiencesArgs](jobextension.Every(adAudienceSweep), NewSweepAdAudiencesWorker(unscoped, deps.AdAudiences, deps.Clock)),
+		// Queue the page due of each Connection's ad spend (ADR 0427).
+		jobextension.Scheduled[SweepAdSpendReadingsArgs](jobextension.Every(adSpendSweep), NewSweepAdSpendReadingsWorker(unscoped, deps.AdSpendReadings, deps.Clock)),
 		// Queue the load due for each table of a Warehouse feed (ADR 0417).
 		jobextension.Scheduled[SweepWarehouseFeedsArgs](jobextension.Every(warehouseFeedSweep), NewSweepWarehouseFeedsWorker(deps.WarehouseFeeds)),
 		// Apply the confirmed topic subscriptions again, so that one a service removed comes back.

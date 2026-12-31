@@ -8,6 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/adaudience"
 	"github.com/getsphericon/sphericon/ent/adspend"
 	"github.com/getsphericon/sphericon/ent/adspendentry"
+	"github.com/getsphericon/sphericon/ent/adspendreading"
 	"github.com/getsphericon/sphericon/ent/analyticsremoval"
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/attentionbaseline"
@@ -307,6 +308,27 @@ func init() {
 	adspendentryDescCurrency := adspendentryFields[4].Descriptor()
 	// adspendentry.CurrencyValidator is a validator for the "currency" field. It is called by the builders before save.
 	adspendentry.CurrencyValidator = adspendentryDescCurrency.Validators[0].(func(string) error)
+	adspendreadingMixin := schema.AdSpendReading{}.Mixin()
+	adspendreadingMixinFields0 := adspendreadingMixin[0].Fields()
+	_ = adspendreadingMixinFields0
+	adspendreadingFields := schema.AdSpendReading{}.Fields()
+	_ = adspendreadingFields
+	// adspendreadingDescCreatedAt is the schema descriptor for created_at field.
+	adspendreadingDescCreatedAt := adspendreadingMixinFields0[0].Descriptor()
+	// adspendreading.DefaultCreatedAt holds the default value on creation for the created_at field.
+	adspendreading.DefaultCreatedAt = adspendreadingDescCreatedAt.Default.(func() time.Time)
+	// adspendreadingDescUpdatedAt is the schema descriptor for updated_at field.
+	adspendreadingDescUpdatedAt := adspendreadingMixinFields0[1].Descriptor()
+	// adspendreading.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	adspendreading.DefaultUpdatedAt = adspendreadingDescUpdatedAt.Default.(func() time.Time)
+	// adspendreading.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	adspendreading.UpdateDefaultUpdatedAt = adspendreadingDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// adspendreadingDescFailures is the schema descriptor for failures field.
+	adspendreadingDescFailures := adspendreadingFields[13].Descriptor()
+	// adspendreading.DefaultFailures holds the default value on creation for the failures field.
+	adspendreading.DefaultFailures = adspendreadingDescFailures.Default.(int)
+	// adspendreading.FailuresValidator is a validator for the "failures" field. It is called by the builders before save.
+	adspendreading.FailuresValidator = adspendreadingDescFailures.Validators[0].(func(int) error)
 	analyticsremovalMixin := schema.AnalyticsRemoval{}.Mixin()
 	analyticsremovalMixinFields0 := analyticsremovalMixin[0].Fields()
 	_ = analyticsremovalMixinFields0

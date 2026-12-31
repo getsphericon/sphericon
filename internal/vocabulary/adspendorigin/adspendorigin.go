@@ -18,9 +18,11 @@ const (
 	API Origin = "api"
 	// Manual is an entry a Member made for a campaign and a period.
 	Manual Origin = "manual"
+	// Connection is a Connection of an ad platform, which reads its campaigns' spend.
+	Connection Origin = "connection"
 )
 
-var order = closedset.Order[Origin]{File: 0, API: 1, Manual: 2}
+var order = closedset.Order[Origin]{File: 0, API: 1, Manual: 2, Connection: 3}
 
 // Values is every Origin, as an ent enum column takes them.
 func (Origin) Values() []string { return order.Values() }

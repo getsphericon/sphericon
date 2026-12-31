@@ -607,6 +607,14 @@ var transportReads = []TransportBound{
 		Doc: "rejects an amount that is no decimal; the domain reads the submitted amount in its currency.",
 	},
 	{
+		Spec: site, Schema: "SiteSettleAdSpendOverlapInput", Property: "places",
+		Doc: "limits the places of a choice as the list they are taken from; the domain refuses any that are not the ones that wait.",
+	},
+	{
+		Spec: external, Schema: "SettleAdSpendOverlapInput", Property: "places",
+		Doc: "limits the places of a choice as the list they are taken from; the domain refuses any that are not the ones that wait.",
+	},
+	{
 		Spec: site, Schema: "SiteAdSpendEntryInput", Property: "campaignName",
 		Doc: "rejects an empty name in the console form; the domain trims and checks the submitted name.",
 	},
@@ -679,6 +687,7 @@ const signInBlankDoc = "is what a sign-in or a Second factor step is sent, never
 // paginationbounds holds their range. A list that moves to page numbers adds one pageNumberRead.
 var pageNumberReads = slices.Concat(
 	pageNumberRead("AdSpend_list", "ad spend"),
+	pageNumberRead("AdSpendReadings_listSyncRuns", "Sync runs of a Connection's ad spend"),
 	pageNumberRead("Tags_list", "Tags"),
 	pageNumberRead("Connections_list", "Connections"),
 	pageNumberRead("BusinessEventDeliveries_list", "order deliveries of a Connection"),

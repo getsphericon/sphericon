@@ -29,6 +29,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
+	"github.com/getsphericon/sphericon/internal/domain/sending/adspendreadings"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -175,7 +176,7 @@ func severitiesOf(kind Kind) []Severity {
 		KindIntegrationNumberlessMessages:
 		return []Severity{SeverityDegraded}
 	case KindEnrollmentsFailed, KindBroadcastFailed, KindWebhookDisabled, KindWebhookDeliveriesLate, KindConnectionImportStreamNotOffered,
-		KindConnectionTopicNotOffered, KindWarehouseFeedFailing:
+		KindConnectionTopicNotOffered, KindWarehouseFeedFailing, KindAdSpendReadingFailing, KindAdSpendOverlap:
 		return []Severity{SeverityNotice}
 	}
 	panic("needsattentionreport: no severity for kind " + string(kind))
@@ -207,6 +208,7 @@ type UseCase struct {
 	reputation   *reputation.Module
 	eventSources *eventsources.Module
 	feeds        *warehousefeeds.Module
+	adSpend      *adspendreadings.Module
 }
 
 // AttentionReaders are the modules that report their own Needs attention signals and
@@ -224,6 +226,7 @@ type AttentionReaders struct {
 	Notifies         *notifies.Module
 	EventSources     *eventsources.Module
 	WarehouseFeeds   *warehousefeeds.Module
+	AdSpendReadings  *adspendreadings.Module
 }
 
 // New builds the report over its readers and the Instance clock. It records observations
@@ -242,6 +245,7 @@ func New(readers AttentionReaders, observation *attentionobservation.Module, bus
 		notifies:     readers.Notifies,
 		eventSources: readers.EventSources,
 		feeds:        readers.WarehouseFeeds,
+		adSpend:      readers.AdSpendReadings,
 		observation:  observation,
 		bus:          bus,
 		now:          now,
@@ -301,6 +305,7 @@ func (m *UseCase) readers() []reader {
 		{m.disabledWebhooks, []Kind{KindWebhookDisabled}},
 		{m.lateWebhookDeliveries, []Kind{KindWebhookDeliveriesLate}},
 		{m.failingWarehouseFeeds, []Kind{KindWarehouseFeedFailing}},
+		{m.troubledAdSpend, []Kind{KindAdSpendReadingFailing, KindAdSpendOverlap}},
 		{m.domainsNotBulkReady, []Kind{KindSendingDomainNotBulkReady}},
 		{m.postalAddressMissing, []Kind{KindPostalAddressMissing}},
 		{m.consentStatementMissing, []Kind{KindConsentStatementMissing}},
@@ -736,6 +741,21 @@ func (m *UseCase) failingWarehouseFeeds(ctx context.Context, s *ent.Scoped, _ at
 			Kind: KindWarehouseFeedFailing, Count: 1,
 			Subject: &Subject{Type: ObjectConnection, ID: f.ConnectionID, Name: f.Name}, Since: &f.Since,
 		}
+	}), nil
+}
+
+// troubledAdSpend reads the readings of ad spend that fail, and those that wait for a choice.
+func (m *UseCase) troubledAdSpend(ctx context.Context, s *ent.Scoped, _ at) ([]Item, error) {
+	troubled, err := m.adSpend.ListTroubled(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	return lo.Map(troubled, func(r adspendreadings.Troubled, _ int) Item {
+		kind := KindAdSpendReadingFailing
+		if r.Waits {
+			kind = KindAdSpendOverlap
+		}
+		return Item{Kind: kind, Count: 1, Subject: &Subject{Type: ObjectConnection, ID: r.ConnectionID, Name: r.Name}, Since: &r.Since}
 	}), nil
 }
 

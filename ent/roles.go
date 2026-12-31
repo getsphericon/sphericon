@@ -257,6 +257,9 @@ const (
 	RoleOf_AdSpendClient_QueryEntry            = RoleRead
 	RoleOf_AdSpend_QueryEntry                  = RoleRead
 	RoleOf_AdSpendQuery_QueryEntry             = RoleRead
+	RoleOf_AdSpendClient_QueryConnection       = RoleRead
+	RoleOf_AdSpend_QueryConnection             = RoleRead
+	RoleOf_AdSpendQuery_QueryConnection        = RoleRead
 	RoleOf_AdSpend_Update                      = RoleStart
 	RoleOf_AdSpendCreate_OnConflict            = RoleStart
 	RoleOf_AdSpendCreate_OnConflictColumns     = RoleStart
@@ -317,6 +320,61 @@ const (
 	RoleOf_AdSpendEntry_QueryRows            = RoleRead
 	RoleOf_AdSpendEntryQuery_QueryRows       = RoleRead
 	RoleOf_AdSpendEntry_Update               = RoleStart
+)
+
+// The types ent generates for AdSpendReading.
+const (
+	TypeOf_AdSpendReading             = TypeEntity
+	TypeOf_AdSpendReadings            = TypeOther
+	TypeOf_AdSpendReadingEdges        = TypeOther
+	EntityOf_AdSpendReadingEdges      = "AdSpendReading"
+	TypeOf_AdSpendReadingMutation     = TypeOther
+	TypeOf_AdSpendReadingClient       = TypeClient
+	TypeOf_AdSpendReadingQuery        = TypeQuery
+	TypeOf_AdSpendReadingSelect       = TypeQuery
+	TypeOf_AdSpendReadingGroupBy      = TypeQuery
+	TypeOf_AdSpendReadingCreate       = TypeCreate
+	TypeOf_AdSpendReadingCreateBulk   = TypeCreate
+	TypeOf_AdSpendReadingUpdate       = TypeUpdate
+	TypeOf_AdSpendReadingUpdateOne    = TypeUpdate
+	TypeOf_AdSpendReadingDelete       = TypeDelete
+	TypeOf_AdSpendReadingDeleteOne    = TypeDelete
+	EntityOf_AdSpendReadings          = "AdSpendReading"
+	EntityOf_AdSpendReading           = "AdSpendReading"
+	EntityOf_AdSpendReadingMutation   = "AdSpendReading"
+	EntityOf_AdSpendReadingClient     = "AdSpendReading"
+	EntityOf_AdSpendReadingQuery      = "AdSpendReading"
+	EntityOf_AdSpendReadingSelect     = "AdSpendReading"
+	EntityOf_AdSpendReadingGroupBy    = "AdSpendReading"
+	EntityOf_AdSpendReadingCreate     = "AdSpendReading"
+	EntityOf_AdSpendReadingCreateBulk = "AdSpendReading"
+	EntityOf_AdSpendReadingUpdate     = "AdSpendReading"
+	EntityOf_AdSpendReadingUpdateOne  = "AdSpendReading"
+	EntityOf_AdSpendReadingDelete     = "AdSpendReading"
+	EntityOf_AdSpendReadingDeleteOne  = "AdSpendReading"
+)
+
+// The reads and the writes ent's methods for AdSpendReading start.
+const (
+	RoleOf_AdSpendReadingClient_Create          = RoleStart
+	RoleOf_AdSpendReadingClient_CreateBulk      = RoleStart
+	RoleOf_AdSpendReadingClient_MapCreateBulk   = RoleStart
+	RoleOf_AdSpendReadingClient_Update          = RoleStart
+	RoleOf_AdSpendReadingClient_UpdateOne       = RoleStart
+	RoleOf_AdSpendReadingClient_Delete          = RoleStart
+	RoleOf_AdSpendReadingClient_Query           = RoleRead
+	RoleOf_AdSpendReadingClient_UpdateOneID     = RoleStart
+	RoleOf_AdSpendReadingClient_DeleteOne       = RoleStart
+	RoleOf_AdSpendReadingClient_DeleteOneID     = RoleStart
+	RoleOf_AdSpendReadingClient_Get             = RoleRead
+	RoleOf_AdSpendReadingClient_GetX            = RoleRead
+	RoleOf_AdSpendReadingClient_QueryWorkspace  = RoleRead
+	RoleOf_AdSpendReading_QueryWorkspace        = RoleRead
+	RoleOf_AdSpendReadingQuery_QueryWorkspace   = RoleRead
+	RoleOf_AdSpendReadingClient_QueryConnection = RoleRead
+	RoleOf_AdSpendReading_QueryConnection       = RoleRead
+	RoleOf_AdSpendReadingQuery_QueryConnection  = RoleRead
+	RoleOf_AdSpendReading_Update                = RoleStart
 )
 
 // The types ent generates for AnalyticsRemoval.
@@ -1798,6 +1856,12 @@ const (
 	RoleOf_ConnectionClient_QueryWarehouseFeed           = RoleRead
 	RoleOf_Connection_QueryWarehouseFeed                 = RoleRead
 	RoleOf_ConnectionQuery_QueryWarehouseFeed            = RoleRead
+	RoleOf_ConnectionClient_QueryAdSpend                 = RoleRead
+	RoleOf_Connection_QueryAdSpend                       = RoleRead
+	RoleOf_ConnectionQuery_QueryAdSpend                  = RoleRead
+	RoleOf_ConnectionClient_QueryAdSpendReading          = RoleRead
+	RoleOf_Connection_QueryAdSpendReading                = RoleRead
+	RoleOf_ConnectionQuery_QueryAdSpendReading           = RoleRead
 	RoleOf_ConnectionClient_QueryProviderState           = RoleRead
 	RoleOf_Connection_QueryProviderState                 = RoleRead
 	RoleOf_ConnectionQuery_QueryProviderState            = RoleRead
@@ -10146,6 +10210,9 @@ const (
 	RoleOf_WorkspaceClient_QueryAdSpendEntries                 = RoleRead
 	RoleOf_Workspace_QueryAdSpendEntries                       = RoleRead
 	RoleOf_WorkspaceQuery_QueryAdSpendEntries                  = RoleRead
+	RoleOf_WorkspaceClient_QueryAdSpendReadings                = RoleRead
+	RoleOf_Workspace_QueryAdSpendReadings                      = RoleRead
+	RoleOf_WorkspaceQuery_QueryAdSpendReadings                 = RoleRead
 	RoleOf_WorkspaceClient_QueryWarehouseFeeds                 = RoleRead
 	RoleOf_Workspace_QueryWarehouseFeeds                       = RoleRead
 	RoleOf_WorkspaceQuery_QueryWarehouseFeeds                  = RoleRead

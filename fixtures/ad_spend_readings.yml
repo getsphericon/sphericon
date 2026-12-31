@@ -1,0 +1,21 @@
+# Readings of ad spend (ADR 0427). Only the rows that stand for scoping and erasure: a test of the behaviour turns
+# its own on, over an ad platform that holds what it reads.
+- id: 1 # fixture: AdSpendReadingAcme
+  workspace_id: 1
+  connection_id: 985102
+  next_read_at: '2099-01-01 00:00:00'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# Globex's foreign row — DO NOT change.
+- id: 900 # fixture: AdSpendReadingGlobex
+  workspace_id: 2
+  connection_id: 900
+  next_read_at: '2099-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 985000 # fixture: AdSpendReadingInRazedAll
+  workspace_id: 985000
+  connection_id: 985000
+  next_read_at: '2099-01-01 00:00:00'
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'

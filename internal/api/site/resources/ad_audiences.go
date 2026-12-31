@@ -6,6 +6,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/adaudiences"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
+	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 )
 
 // adAudienceDefinition is what an Ad platform's catalog entry says of its lists, absent for every
@@ -15,6 +16,17 @@ func adAudienceDefinition(definition *providercatalog.AdAudiences) siteapi.OptSi
 		return siteapi.OptSiteAdAudienceDefinition{}
 	}
 	return siteapi.NewOptSiteAdAudienceDefinition(siteapi.SiteAdAudienceDefinition{MinimumMembers: int32(definition.MinimumMembers)}) //nolint:gosec // a manifest's uint32 bound
+}
+
+// adSpendDefinition is what the catalog entry says of the ad spend the Provider tells, absent for one that
+// tells none.
+func adSpendDefinition(definition *providercatalog.AdSpend) siteapi.OptSiteAdSpendDefinition {
+	if definition == nil {
+		return siteapi.OptSiteAdSpendDefinition{}
+	}
+	return siteapi.NewOptSiteAdSpendDefinition(siteapi.SiteAdSpendDefinition{
+		HistoryDays: narrow.Int32(int64(definition.HistoryDays)), Permission: definition.Permission,
+	})
 }
 
 // AdAudience is one Ad audience of a Segment as the contract shows it.

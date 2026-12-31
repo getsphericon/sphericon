@@ -89,6 +89,16 @@ enum AttentionKind {
    * was (ADR 0417). */
   warehouseFeedFailing,
 
+  /** The ad spend of a Connection is not read (ADR 0427): someone has to act, or it failed for the last 3
+   * hours. What was read before stays. The item is about the Connection, and `since` is when it first
+   * failed. */
+  adSpendReadingFailing,
+
+  /** A Connection met ad spend that a person gave before for the same campaigns and days, and reads no
+   * further until a Member chooses to replace it or to add the two up (ADR 0427). The item is about the
+   * Connection. */
+  adSpendOverlap,
+
   /** A verified Sending domain whose last DMARC lookup found no published record: it is not
    * bulk-ready (ADR 0012), and Gmail and Yahoo reject or spam-folder bulk mail from it */
   sendingDomainNotBulkReady,

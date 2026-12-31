@@ -87,6 +87,9 @@ func (Connection) Edges() []ent.Edge {
 		// They block the Connection's deletion (ADR 0402): only the platform's answer removes a list.
 		edge.To("ad_audiences", AdAudience.Type).Annotations(entsql.OnDelete(entsql.Restrict)),
 		edge.To("warehouse_feed", WarehouseFeed.Type).Unique().Annotations(entsql.OnDelete(entsql.Cascade)),
+		// What it read stays when it is deleted, which keeps its row (ADR 0427).
+		edge.To("ad_spend", AdSpend.Type).Annotations(entsql.OnDelete(entsql.Restrict)),
+		edge.To("ad_spend_reading", AdSpendReading.Type).Unique().Annotations(entsql.OnDelete(entsql.Cascade)),
 		// What the provider last said about the account (ADR 0327, ADR 0168) dies with it.
 		edge.To("provider_state", ConnectionProviderState.Type).Unique().Annotations(entsql.OnDelete(entsql.Cascade)),
 		edge.To("system_state", ConnectionSystemState.Type).Unique().Annotations(entsql.OnDelete(entsql.Cascade)),

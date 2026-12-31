@@ -19,6 +19,11 @@ import type {
 } from '../../../generated/site-orval/models.ts'
 import { getSiteAdAudiencesListOfConnectionMockHandler } from '../../../generated/site-orval/site-ad-audiences/site-ad-audiences.msw.ts'
 import {
+  getSiteAdSpendReadingsGetMockHandler,
+  getSiteAdSpendReadingsListSyncRunsMockHandler,
+} from '../../../generated/site-orval/site-ad-spend/site-ad-spend.msw.ts'
+import { getSiteAdSpendReadingsGetUrl } from '../../../generated/site-orval/site-ad-spend/site-ad-spend.ts'
+import {
   getSiteConnectionsCatalogMockHandler,
   getSiteConnectionsListMockHandler,
   getSiteConnectionsGetMockHandler,
@@ -549,6 +554,7 @@ function serveRetired(services: SiteDataSourceSummary[] = []) {
       deleteBlockedBy: null,
     }),
     getSiteConnectionsDeleteMockHandler(),
+    getSiteAdSpendReadingsGetMockHandler({ reading: null }),
   )
 }
 
@@ -614,6 +620,43 @@ test('an account whose Provider is no longer listed shows the Ad audiences that 
   await expect
     .element(screen.getByRole('link', { name: 'VIP customers', exact: true }))
     .toHaveAttribute('href', `/workspaces/101/segments/${testId(1)}?tab=ads`)
+})
+
+test('an account whose Provider is no longer listed keeps its reading of ad spend in reach', async () => {
+  serveRetired([retiredService])
+  worker.use(
+    getSiteAdSpendReadingsGetMockHandler({
+      reading: { state: 'paused', lastReadAt: null, nextReadAt: null, error: null, overlap: [] },
+    }),
+    getSiteAdSpendReadingsListSyncRunsMockHandler(page([])),
+    getSiteWorkspacesListMockHandler([
+      workspace({ permissions: ['integrations:manage', 'ad_spend:manage'] }),
+    ]),
+  )
+
+  const { screen } = await openStore('retired-service')
+
+  await expect.element(screen.getByRole('heading', { name: 'Ad spend', exact: true })).toBeVisible()
+  await expect.element(screen.getByRole('button', { name: 'Turn off' })).toBeVisible()
+  await openStoreActions(screen)
+  await screen.getByRole('menuitem', { name: 'Review uses' }).click()
+  const uses = screen.getByRole('dialog', { name: 'Review uses' })
+  await expect.element(uses.getByRole('listitem')).toHaveTextContent('Ad spend')
+})
+
+test('an account is not called unused, nor deleted, while its reading of ad spend is unknown', async () => {
+  serveRetired([retiredService])
+  worker.use(
+    http.get(getSiteAdSpendReadingsGetUrl(':workspaceId', ':connectionId'), () => siteRefusal(500)),
+  )
+
+  const { screen } = await openStore('retired-service')
+  await openStoreActions(screen)
+  await screen.getByRole('menuitem', { name: 'Review uses' }).click()
+
+  const uses = screen.getByRole('dialog', { name: 'Review uses' })
+  await expect.element(uses.getByRole('alert')).toBeVisible()
+  await expect.element(uses.getByRole('button', { name: /^Delete/ })).not.toBeInTheDocument()
 })
 
 test('an account whose Provider sends is not found among the integrations', async () => {

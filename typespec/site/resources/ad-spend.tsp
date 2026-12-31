@@ -12,11 +12,12 @@ scalar AdPlatformId extends string;
 @maxLength(400)
 scalar AdCampaignName extends string;
 
-/** Where a row of ad spend came from (ADR 0427): a file, the external API or an entry by hand */
+/** Where a row of ad spend came from (ADR 0427): a file, the external API, an entry by hand or a Connection */
 enum AdSpendOrigin {
   file,
   api,
   manual,
+  connection,
 }
 
 /** What one campaign spent on one day, as one origin gave it (ADR 0427) */
@@ -126,7 +127,8 @@ model SiteAdSpendTotal {
 }
 
 /** A place, an origin and an ad account of it, that holds spend of the same campaigns on the same days
- * already. Spend of two places is added up, so one spend given to both counts twice (ADR 0427) */
+ * already. Spend of two places is added up, so one spend given to both counts twice, unless a Connection
+ * replaces it, as a Member chose on its page (ADR 0427) */
 model SiteAdSpendElsewhere {
   origin: AdSpendOrigin;
 

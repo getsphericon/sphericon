@@ -324,6 +324,16 @@ export const KINDS = {
     action: 'connection',
     say: byObjects('warehouseFeedFailing'),
   },
+  adSpendReadingFailing: {
+    grouped: true,
+    action: 'connection',
+    say: byObjects('adSpendReadingFailing'),
+  },
+  adSpendOverlap: {
+    grouped: true,
+    action: 'connection',
+    say: byObjects('adSpendOverlap'),
+  },
   sendingDomainNotBulkReady: {
     grouped: true,
     action: 'domains',

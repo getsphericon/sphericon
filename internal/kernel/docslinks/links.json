@@ -1,6 +1,7 @@
 {
   "configuration": "/docs/configuration",
   "docs": "/docs",
+  "guide-ad-spend": "/docs/guide/ad-spend",
   "guide-api": "/docs/guide/api",
   "guide-app": "/docs/guide/app",
   "guide-deliverability": "/docs/guide/deliverability",

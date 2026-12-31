@@ -12,6 +12,8 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/adaudience"
+	"github.com/getsphericon/sphericon/ent/adspend"
+	"github.com/getsphericon/sphericon/ent/adspendreading"
 	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionimportstream"
@@ -391,6 +393,40 @@ func (_u *ConnectionUpdate) SetWarehouseFeed(v *WarehouseFeed) *ConnectionUpdate
 	return _u.SetWarehouseFeedID(v.ID)
 }
 
+// AddAdSpendIDs adds the "ad_spend" edge to the AdSpend entity by IDs.
+func (_u *ConnectionUpdate) AddAdSpendIDs(ids ...int64) *ConnectionUpdate {
+	_u.mutation.AddAdSpendIDs(ids...)
+	return _u
+}
+
+// AddAdSpend adds the "ad_spend" edges to the AdSpend entity.
+func (_u *ConnectionUpdate) AddAdSpend(v ...*AdSpend) *ConnectionUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAdSpendIDs(ids...)
+}
+
+// SetAdSpendReadingID sets the "ad_spend_reading" edge to the AdSpendReading entity by ID.
+func (_u *ConnectionUpdate) SetAdSpendReadingID(id int64) *ConnectionUpdate {
+	_u.mutation.SetAdSpendReadingID(id)
+	return _u
+}
+
+// SetNillableAdSpendReadingID sets the "ad_spend_reading" edge to the AdSpendReading entity by ID if the given value is not nil.
+func (_u *ConnectionUpdate) SetNillableAdSpendReadingID(id *int64) *ConnectionUpdate {
+	if id != nil {
+		_u = _u.SetAdSpendReadingID(*id)
+	}
+	return _u
+}
+
+// SetAdSpendReading sets the "ad_spend_reading" edge to the AdSpendReading entity.
+func (_u *ConnectionUpdate) SetAdSpendReading(v *AdSpendReading) *ConnectionUpdate {
+	return _u.SetAdSpendReadingID(v.ID)
+}
+
 // SetProviderStateID sets the "provider_state" edge to the ConnectionProviderState entity by ID.
 func (_u *ConnectionUpdate) SetProviderStateID(id int64) *ConnectionUpdate {
 	_u.mutation.SetProviderStateID(id)
@@ -569,6 +605,33 @@ func (_u *ConnectionUpdate) RemoveAdAudiences(v ...*AdAudience) *ConnectionUpdat
 // ClearWarehouseFeed clears the "warehouse_feed" edge to the WarehouseFeed entity.
 func (_u *ConnectionUpdate) ClearWarehouseFeed() *ConnectionUpdate {
 	_u.mutation.ClearWarehouseFeed()
+	return _u
+}
+
+// ClearAdSpend clears all "ad_spend" edges to the AdSpend entity.
+func (_u *ConnectionUpdate) ClearAdSpend() *ConnectionUpdate {
+	_u.mutation.ClearAdSpend()
+	return _u
+}
+
+// RemoveAdSpendIDs removes the "ad_spend" edge to AdSpend entities by IDs.
+func (_u *ConnectionUpdate) RemoveAdSpendIDs(ids ...int64) *ConnectionUpdate {
+	_u.mutation.RemoveAdSpendIDs(ids...)
+	return _u
+}
+
+// RemoveAdSpend removes "ad_spend" edges to AdSpend entities.
+func (_u *ConnectionUpdate) RemoveAdSpend(v ...*AdSpend) *ConnectionUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAdSpendIDs(ids...)
+}
+
+// ClearAdSpendReading clears the "ad_spend_reading" edge to the AdSpendReading entity.
+func (_u *ConnectionUpdate) ClearAdSpendReading() *ConnectionUpdate {
+	_u.mutation.ClearAdSpendReading()
 	return _u
 }
 
@@ -1071,6 +1134,80 @@ func (_u *ConnectionUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.AdSpendCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   connection.AdSpendTable,
+			Columns: []string{connection.AdSpendColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adspend.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAdSpendIDs(); len(nodes) > 0 && !_u.mutation.AdSpendCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   connection.AdSpendTable,
+			Columns: []string{connection.AdSpendColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adspend.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AdSpendIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   connection.AdSpendTable,
+			Columns: []string{connection.AdSpendColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adspend.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AdSpendReadingCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   connection.AdSpendReadingTable,
+			Columns: []string{connection.AdSpendReadingColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adspendreading.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AdSpendReadingIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   connection.AdSpendReadingTable,
+			Columns: []string{connection.AdSpendReadingColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adspendreading.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _u.mutation.ProviderStateCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2O,
@@ -1503,6 +1640,40 @@ func (_u *ConnectionUpdateOne) SetWarehouseFeed(v *WarehouseFeed) *ConnectionUpd
 	return _u.SetWarehouseFeedID(v.ID)
 }
 
+// AddAdSpendIDs adds the "ad_spend" edge to the AdSpend entity by IDs.
+func (_u *ConnectionUpdateOne) AddAdSpendIDs(ids ...int64) *ConnectionUpdateOne {
+	_u.mutation.AddAdSpendIDs(ids...)
+	return _u
+}
+
+// AddAdSpend adds the "ad_spend" edges to the AdSpend entity.
+func (_u *ConnectionUpdateOne) AddAdSpend(v ...*AdSpend) *ConnectionUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAdSpendIDs(ids...)
+}
+
+// SetAdSpendReadingID sets the "ad_spend_reading" edge to the AdSpendReading entity by ID.
+func (_u *ConnectionUpdateOne) SetAdSpendReadingID(id int64) *ConnectionUpdateOne {
+	_u.mutation.SetAdSpendReadingID(id)
+	return _u
+}
+
+// SetNillableAdSpendReadingID sets the "ad_spend_reading" edge to the AdSpendReading entity by ID if the given value is not nil.
+func (_u *ConnectionUpdateOne) SetNillableAdSpendReadingID(id *int64) *ConnectionUpdateOne {
+	if id != nil {
+		_u = _u.SetAdSpendReadingID(*id)
+	}
+	return _u
+}
+
+// SetAdSpendReading sets the "ad_spend_reading" edge to the AdSpendReading entity.
+func (_u *ConnectionUpdateOne) SetAdSpendReading(v *AdSpendReading) *ConnectionUpdateOne {
+	return _u.SetAdSpendReadingID(v.ID)
+}
+
 // SetProviderStateID sets the "provider_state" edge to the ConnectionProviderState entity by ID.
 func (_u *ConnectionUpdateOne) SetProviderStateID(id int64) *ConnectionUpdateOne {
 	_u.mutation.SetProviderStateID(id)
@@ -1681,6 +1852,33 @@ func (_u *ConnectionUpdateOne) RemoveAdAudiences(v ...*AdAudience) *ConnectionUp
 // ClearWarehouseFeed clears the "warehouse_feed" edge to the WarehouseFeed entity.
 func (_u *ConnectionUpdateOne) ClearWarehouseFeed() *ConnectionUpdateOne {
 	_u.mutation.ClearWarehouseFeed()
+	return _u
+}
+
+// ClearAdSpend clears all "ad_spend" edges to the AdSpend entity.
+func (_u *ConnectionUpdateOne) ClearAdSpend() *ConnectionUpdateOne {
+	_u.mutation.ClearAdSpend()
+	return _u
+}
+
+// RemoveAdSpendIDs removes the "ad_spend" edge to AdSpend entities by IDs.
+func (_u *ConnectionUpdateOne) RemoveAdSpendIDs(ids ...int64) *ConnectionUpdateOne {
+	_u.mutation.RemoveAdSpendIDs(ids...)
+	return _u
+}
+
+// RemoveAdSpend removes "ad_spend" edges to AdSpend entities.
+func (_u *ConnectionUpdateOne) RemoveAdSpend(v ...*AdSpend) *ConnectionUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAdSpendIDs(ids...)
+}
+
+// ClearAdSpendReading clears the "ad_spend_reading" edge to the AdSpendReading entity.
+func (_u *ConnectionUpdateOne) ClearAdSpendReading() *ConnectionUpdateOne {
+	_u.mutation.ClearAdSpendReading()
 	return _u
 }
 
@@ -2206,6 +2404,80 @@ func (_u *ConnectionUpdateOne) sqlSave(ctx context.Context) (_node *Connection, 
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(warehousefeed.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AdSpendCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   connection.AdSpendTable,
+			Columns: []string{connection.AdSpendColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adspend.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAdSpendIDs(); len(nodes) > 0 && !_u.mutation.AdSpendCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   connection.AdSpendTable,
+			Columns: []string{connection.AdSpendColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adspend.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AdSpendIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   connection.AdSpendTable,
+			Columns: []string{connection.AdSpendColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adspend.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AdSpendReadingCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   connection.AdSpendReadingTable,
+			Columns: []string{connection.AdSpendReadingColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adspendreading.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AdSpendReadingIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   connection.AdSpendReadingTable,
+			Columns: []string{connection.AdSpendReadingColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adspendreading.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

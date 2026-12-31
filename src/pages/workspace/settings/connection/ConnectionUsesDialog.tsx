@@ -6,9 +6,10 @@ import { QueryBoundary } from '../../../../components/QueryBoundary.tsx'
 import type {
   SiteConnectionDependencies,
   ConnectionResource,
-  SiteProviderCatalogEntry,
 } from '../../../../generated/site-orval/models.ts'
+import { getSiteAdSpendReadingsGetQueryOptions } from '../../../../generated/site-orval/site-ad-spend/site-ad-spend.ts'
 import {
+  getSiteConnectionsCatalogSuspenseQueryOptions,
   getSiteConnectionsDependenciesSuspenseQueryOptions,
   useSiteConnectionsDelete,
   useSiteConnectionsPause,
@@ -19,7 +20,7 @@ import { getSiteWarehouseFeedsGetQueryOptions } from '../../../../generated/site
 import { useConfirmation } from '../../../../hooks/useConfirmation.tsx'
 import { useMutationFeedback } from '../../../../hooks/useMutationFeedback.ts'
 import { useProviderEntry } from '../../../../hooks/useProviderEntry.ts'
-import { takesWarehouseFeed } from '../../../../utils/catalogEntry.ts'
+import { catalogEntry, takesWarehouseFeed } from '../../../../utils/catalogEntry.ts'
 
 export type ConnectionUseAction = 'review' | 'pause' | 'resume' | 'revoke'
 
@@ -70,6 +71,7 @@ function ConnectionUses({
     ...getSiteConnectionsDependenciesSuspenseQueryOptions(path.workspaceId, path.connectionId),
     staleTime: 0,
   })
+  const standing = useStandingUses(workspaceId, connection)
   const label = useActionLabel(action)
   const confirm = useConfirmation()
   const remove = useSiteConnectionsDelete({
@@ -125,10 +127,19 @@ function ConnectionUses({
     !data.adAudiences
   const canSetPause = (action === 'pause' || action === 'resume') && connection.canSetPause
   const write = { review: revoke, pause, resume, revoke }[action]
+  if (!standing) {
+    return <Loader />
+  }
 
   return (
     <Stack>
-      <AffectedUses workspaceId={workspaceId} connection={connection} data={data} action={action} />
+      <AffectedUses
+        workspaceId={workspaceId}
+        connection={connection}
+        data={data}
+        standing={standing}
+        action={action}
+      />
       {isRefetchError && <Alert color="red">{t(($) => $.settings.connections.usesError)}</Alert>}
       {action === 'review' && data.deleteBlockedBy === null && canManage && (
         <Button
@@ -174,17 +185,32 @@ function ConnectionUses({
   )
 }
 
-// Whether the Connection has a Warehouse feed, a paused one too.
-function useWarehouseFeedOn(
-  workspaceId: string,
-  connectionId: string,
-  entry: SiteProviderCatalogEntry | undefined,
-) {
-  const { data } = useQuery({
-    ...getSiteWarehouseFeedsGetQueryOptions(workspaceId, connectionId),
+// The names of what the app does with the account by itself: a Warehouse feed, a paused one too, and the reading of
+// its ad spend. Undefined until they are known, and a failed
+// load goes to the QueryBoundary. A Provider the catalog no longer lists may have a reading left.
+function useStandingUses(workspaceId: string, connection: ConnectionResource) {
+  const { t } = useTranslation()
+  const { data: catalog } = useSuspenseQuery(
+    getSiteConnectionsCatalogSuspenseQueryOptions(workspaceId),
+  )
+  const entry = catalogEntry(catalog, connection.providerId)
+  const { data: feed, isLoading: feedLoads } = useQuery({
+    ...getSiteWarehouseFeedsGetQueryOptions(workspaceId, connection.id),
     enabled: entry !== undefined && takesWarehouseFeed(entry),
+    throwOnError: (_error, query) => query.state.data === undefined,
   })
-  return Boolean(data?.feed)
+  const { data: adSpend, isLoading: adSpendLoads } = useQuery({
+    ...getSiteAdSpendReadingsGetQueryOptions(workspaceId, connection.id),
+    enabled: !entry || Boolean(entry.adSpend),
+    throwOnError: (_error, query) => query.state.data === undefined,
+  })
+  if (feedLoads || adSpendLoads) {
+    return undefined
+  }
+  return [
+    feed?.feed && t(($) => $.settings.warehouseFeed.title),
+    adSpend?.reading && t(($) => $.settings.adSpendReading.title),
+  ].filter((name) => typeof name === 'string')
 }
 
 // Every use of the Connection, and what keeps it from being deleted.
@@ -192,11 +218,13 @@ function AffectedUses({
   workspaceId,
   connection,
   data,
+  standing,
   action,
 }: {
   workspaceId: string
   connection: ConnectionResource
   data: SiteConnectionDependencies
+  standing: string[]
   action: ConnectionUseAction
 }) {
   const { t } = useTranslation()
@@ -208,9 +236,8 @@ function AffectedUses({
   }
   const entry = useProviderEntry(workspaceId, connection.providerId)
   const storeSync = (entry?.dataSource?.importStreams.length ?? 0) > 0
-  const feed = useWarehouseFeedOn(workspaceId, connection.id, entry)
   const hasDependencies =
-    data.senders.length > 0 || data.topicSubscriptions || data.adAudiences || feed
+    data.senders.length > 0 || data.topicSubscriptions || data.adAudiences || standing.length > 0
   const noUses = t(($) => $.settings.connections.unused)
   return (
     <>
@@ -232,7 +259,9 @@ function AffectedUses({
           {data.adAudiences && (
             <List.Item>{t(($) => $.settings.connections.useAdAudiences)}</List.Item>
           )}
-          {feed && <List.Item>{t(($) => $.settings.warehouseFeed.title)}</List.Item>}
+          {standing.map((name) => (
+            <List.Item key={name}>{name}</List.Item>
+          ))}
           {data.senders.map((sender) => (
             <List.Item key={sender.id}>{sender.name}</List.Item>
           ))}

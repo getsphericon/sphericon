@@ -7,6 +7,16 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 )
 
+// AdSpendReadingsGet is the link of GET /api/connections/{connectionId}/ad-spend-reading (AdSpendReadings_get).
+func AdSpendReadingsGet(connectionId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/connections/{connectionId}/ad-spend-reading").Link(connectionId)
+}
+
+// AdSpendReadingsListSyncRuns is the link of GET /api/connections/{connectionId}/ad-spend-reading/sync-runs (AdSpendReadings_listSyncRuns).
+func AdSpendReadingsListSyncRuns(connectionId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/connections/{connectionId}/ad-spend-reading/sync-runs").Link(connectionId)
+}
+
 // AdSpendList is the link of GET /api/ad-spend (AdSpend_list).
 func AdSpendList() applink.Link {
 	return applink.NewEndpoint(paths.API + "/ad-spend").Link()

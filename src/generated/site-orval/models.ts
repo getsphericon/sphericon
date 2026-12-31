@@ -101,7 +101,7 @@ export type AdCampaignName = string;
 export type AdPlatformId = string;
 
 /**
- * Where a row of ad spend came from (ADR 0427): a file, the external API or an entry by hand
+ * Where a row of ad spend came from (ADR 0427): a file, the external API, an entry by hand or a Connection
  */
 export type AdSpendOrigin = typeof AdSpendOrigin[keyof typeof AdSpendOrigin];
 
@@ -110,6 +110,7 @@ export const AdSpendOrigin = {
   file: 'file',
   api: 'api',
   manual: 'manual',
+  connection: 'connection',
 } as const;
 
 /**
@@ -316,6 +317,8 @@ export const AttentionKind = {
   webhookDisabled: 'webhookDisabled',
   webhookDeliveriesLate: 'webhookDeliveriesLate',
   warehouseFeedFailing: 'warehouseFeedFailing',
+  adSpendReadingFailing: 'adSpendReadingFailing',
+  adSpendOverlap: 'adSpendOverlap',
   sendingDomainNotBulkReady: 'sendingDomainNotBulkReady',
   integrationNoInboundAdapter: 'integrationNoInboundAdapter',
   integrationSilentIngestHook: 'integrationSilentIngestHook',
@@ -553,6 +556,9 @@ export const AuditAction = {
   warehouse_feedupdate: 'warehouse_feed.update',
   warehouse_feedturn_off: 'warehouse_feed.turn_off',
   warehouse_feedstart_over: 'warehouse_feed.start_over',
+  ad_spend_readingenable: 'ad_spend_reading.enable',
+  ad_spend_readingsettle_overlap: 'ad_spend_reading.settle_overlap',
+  ad_spend_readingturn_off: 'ad_spend_reading.turn_off',
   api_tokenbootstrap: 'api_token.bootstrap',
   connectionconfigure: 'connection.configure',
   connectionsetup_failed: 'connection.setup_failed',
@@ -7409,6 +7415,7 @@ export const ConnectionTrouble = {
   unconfirmedTopic: 'unconfirmedTopic',
   notOffered: 'notOffered',
   warehouseFeed: 'warehouseFeed',
+  adSpend: 'adSpend',
 } as const;
 
 /**
@@ -13368,6 +13375,7 @@ export const ServiceUse = {
   events: 'events',
   adAudiences: 'adAudiences',
   warehouseFeed: 'warehouseFeed',
+  adSpend: 'adSpend',
 } as const;
 
 /**
@@ -13712,8 +13720,19 @@ export interface SiteAdAudienceStatement {
 }
 
 /**
+ * What a Provider says of the ad spend it tells (ADR 0427).
+ */
+export interface SiteAdSpendDefinition {
+  /** How many days back it tells its figures; 0 when it names no limit. */
+  historyDays: number;
+  /** The right the account needs, named as the Provider's own console names it. */
+  permission: string;
+}
+
+/**
  * A place, an origin and an ad account of it, that holds spend of the same campaigns on the same days
- * already. Spend of two places is added up, so one spend given to both counts twice (ADR 0427)
+ * already. Spend of two places is added up, so one spend given to both counts twice, unless a Connection
+ * replaces it, as a Member chose on its page (ADR 0427)
  */
 export interface SiteAdSpendElsewhere {
   origin: AdSpendOrigin;
@@ -13815,6 +13834,83 @@ export interface SiteAdSpendFile {
      * @maxItems 50
      */
   elsewhere: SiteAdSpendElsewhere[];
+}
+
+/**
+ * What becomes of ad spend given by hand, by file or through the API for the campaigns and days a Connection reads. It holds for the places of `overlap` and for every read from then on, and any other place is asked about.
+ */
+export type SiteAdSpendOverlapChoice = typeof SiteAdSpendOverlapChoice[keyof typeof SiteAdSpendOverlapChoice];
+
+
+export const SiteAdSpendOverlapChoice = {
+  replace: 'replace',
+  add: 'add',
+} as const;
+
+/**
+ * A place that spend was given in, as `overlap` names it.
+ */
+export interface SiteAdSpendPlace {
+  origin: AdSpendOrigin;
+  /** The ad account; null for the rows of none. */
+  accountId: AdPlatformId | null;
+}
+
+/**
+ * Where the reading of a Connection's ad spend stands.
+ */
+export type SiteAdSpendReadingState = typeof SiteAdSpendReadingState[keyof typeof SiteAdSpendReadingState];
+
+
+export const SiteAdSpendReadingState = {
+  history: 'history',
+  following: 'following',
+  overlap: 'overlap',
+  paused: 'paused',
+} as const;
+
+/**
+ * Why a read of a Sync run failed, from the app's own closed set.
+ */
+export type SyncRunErrorCode = typeof SyncRunErrorCode[keyof typeof SyncRunErrorCode];
+
+
+export const SyncRunErrorCode = {
+  authorization_rejected: 'authorization_rejected',
+  permission_denied: 'permission_denied',
+  setup_required: 'setup_required',
+  settings_rejected: 'settings_rejected',
+  foreign_tables: 'foreign_tables',
+  records_rejected: 'records_rejected',
+  stream_unsupported: 'stream_unsupported',
+  service_unavailable: 'service_unavailable',
+  request_refused: 'request_refused',
+} as const;
+
+/**
+ * The reading of a Connection's ad spend that is turned on (ADR 0427).
+ */
+export interface SiteAdSpendReadingSettings {
+  state: SiteAdSpendReadingState;
+  /** When a period was last read whole; null before the first. */
+  lastReadAt: Timestamp | null;
+  /** When the next read or the next try is due; null while the reading waits or is paused. */
+  nextReadAt: Timestamp | null;
+  /** Why the last read failed; null once one succeeds. */
+  error: SyncRunErrorCode | null;
+  /**
+     * The first places that hold spend of the same campaigns and days, while the reading waits for a choice; a place met later is asked about then.
+     * @maxItems 50
+     */
+  overlap: SiteAdSpendElsewhere[];
+}
+
+/**
+ * The reading of a Connection's ad spend.
+ */
+export interface SiteAdSpendReading {
+  /** Null while it is not turned on. */
+  reading: SiteAdSpendReadingSettings | null;
 }
 
 /**
@@ -20680,6 +20776,8 @@ export interface SiteProviderCatalogEntry {
   dataSource?: SiteDataSourceDefinition;
   /** Present for an Ad platform: a Provider whose Connections take Ad audiences (ADR 0402). */
   adAudiences?: SiteAdAudienceDefinition;
+  /** Present for a Provider that tells what its ad accounts spent (ADR 0427). */
+  adSpend?: SiteAdSpendDefinition;
   /** Whether this Member can add an Event source input now. */
   canAddEventSourceInput?: boolean;
   /** Whether this Member can start account authorization now. */
@@ -21631,6 +21729,16 @@ export interface SiteSetTrackerConsentInput {
   requireTrackerConsent: boolean;
   /** The resource's `revision` as read: taken and ignored */
   revision?: unknown;
+}
+
+export interface SiteSettleAdSpendOverlapInput {
+  /**
+     * Every place of `overlap` that the person was shown, in any order.
+     * @minItems 1
+     * @maxItems 50
+     */
+  places: SiteAdSpendPlace[];
+  choice: SiteAdSpendOverlapChoice;
 }
 
 /**
@@ -23610,24 +23718,6 @@ export const SiteWarehouseFeedStartOverReason = {
 } as const;
 
 /**
- * Why a read of a Sync run failed, from the app's own closed set.
- */
-export type SyncRunErrorCode = typeof SyncRunErrorCode[keyof typeof SyncRunErrorCode];
-
-
-export const SyncRunErrorCode = {
-  authorization_rejected: 'authorization_rejected',
-  permission_denied: 'permission_denied',
-  setup_required: 'setup_required',
-  settings_rejected: 'settings_rejected',
-  foreign_tables: 'foreign_tables',
-  records_rejected: 'records_rejected',
-  stream_unsupported: 'stream_unsupported',
-  service_unavailable: 'service_unavailable',
-  request_refused: 'request_refused',
-} as const;
-
-/**
  * One table of a Warehouse feed. Each is loaded on its own, so one that fails does not stop the others.
  */
 export interface SiteWarehouseFeedTable {
@@ -24511,6 +24601,7 @@ export const SyncRunKind = {
   import: 'import',
   reconciliation: 'reconciliation',
   warehouse_feed: 'warehouse_feed',
+  ad_spend: 'ad_spend',
 } as const;
 
 /**
@@ -25964,6 +26055,36 @@ export type SiteCapturedMessagesListParams = {
 export type SiteCapturedMessagesList200 = {
   /** List of items */
   items: SiteCapturedMessageSummary[];
+  /** Page number (1-based) */
+  page: number;
+  /** Page size */
+  pageSize: number;
+  /** Total number of elements */
+  totalItems: number;
+  /** Total number of pages */
+  totalPages: number;
+};
+
+export type SiteAdSpendReadingsListSyncRunsParams = {
+  /**
+   * Page number (1-based)
+   * @minimum 1
+   */
+  page?: PageQueryPageParameter;
+  /**
+   * Page size
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: PageQueryPageSizeParameter;
+};
+
+/**
+ * Paginated response
+ */
+export type SiteAdSpendReadingsListSyncRuns200 = {
+  /** List of items */
+  items: SyncRun[];
   /** Page number (1-based) */
   page: number;
   /** Page size */

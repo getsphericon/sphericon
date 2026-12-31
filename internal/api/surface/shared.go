@@ -6,6 +6,7 @@ package surface
 import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/adaudiences"
 	"github.com/getsphericon/sphericon/internal/domain/sending/adspend"
+	"github.com/getsphericon/sphericon/internal/domain/sending/adspendreadings"
 	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
@@ -94,6 +95,8 @@ type Shared struct {
 	WarehouseFeeds *warehousefeeds.Module
 	// AdSpend is what the advertising campaigns spent (ADR 0427).
 	AdSpend *adspend.Module
+	// AdSpendReadings reads the ad spend of Connections (ADR 0427).
+	AdSpendReadings *adspendreadings.Module
 	// Topics are the subjects a person can leave as a whole (ADR 0276).
 	Topics *topics.Module
 	// WorkspaceResults is the Workspace's Results list (ADR 0404).

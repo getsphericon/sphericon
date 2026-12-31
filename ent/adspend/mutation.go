@@ -16,29 +16,32 @@ import (
 
 // Mutation represents an operation that mutates the AdSpend nodes in the graph.
 type Mutation struct {
-	op               ent.Op
-	typ              string
-	created_at       *time.Time
-	updated_at       *time.Time
-	written_xid      *uint64
-	addwritten_xid   *int64
-	origin           *adspendorigin.Origin
-	account_id       *string
-	campaign_id      *string
-	campaign_name    *string
-	day              *time.Time
-	currency         *string
-	spend            *decimal.Decimal
-	impressions      *int64
-	addimpressions   *int64
-	clicks           *int64
-	addclicks        *int64
-	clearedFields    map[string]struct{}
-	workspace        *int64
-	clearedworkspace bool
-	entry            *int64
-	clearedentry     bool
-	predicates       []predicate.AdSpend
+	op                ent.Op
+	typ               string
+	created_at        *time.Time
+	updated_at        *time.Time
+	written_xid       *uint64
+	addwritten_xid    *int64
+	origin            *adspendorigin.Origin
+	account_id        *string
+	campaign_id       *string
+	campaign_name     *string
+	day               *time.Time
+	currency          *string
+	spend             *decimal.Decimal
+	impressions       *int64
+	addimpressions    *int64
+	clicks            *int64
+	addclicks         *int64
+	read_at           *time.Time
+	clearedFields     map[string]struct{}
+	workspace         *int64
+	clearedworkspace  bool
+	entry             *int64
+	clearedentry      bool
+	connection        *int64
+	clearedconnection bool
+	predicates        []predicate.AdSpend
 }
 
 // NewMutation creates a new Mutation for the AdSpend entity.
@@ -422,6 +425,70 @@ func (m *Mutation) ResetAdSpendEntryID() {
 	delete(m.clearedFields, FieldAdSpendEntryID)
 }
 
+// SetConnectionID sets the "connection_id" field.
+func (m *Mutation) SetConnectionID(i int64) {
+	m.connection = &i
+}
+
+// ConnectionID returns the value of the "connection_id" field in the mutation.
+func (m *Mutation) ConnectionID() (r int64, exists bool) {
+	v := m.connection
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearConnectionID clears the value of the "connection_id" field.
+func (m *Mutation) ClearConnectionID() {
+	m.connection = nil
+	m.clearedFields[FieldConnectionID] = struct{}{}
+}
+
+// ConnectionIDCleared returns if the "connection_id" field was cleared in this mutation.
+func (m *Mutation) ConnectionIDCleared() bool {
+	_, ok := m.clearedFields[FieldConnectionID]
+	return ok
+}
+
+// ResetConnectionID resets all changes to the "connection_id" field.
+func (m *Mutation) ResetConnectionID() {
+	m.connection = nil
+	delete(m.clearedFields, FieldConnectionID)
+}
+
+// SetReadAt sets the "read_at" field.
+func (m *Mutation) SetReadAt(t time.Time) {
+	m.read_at = &t
+}
+
+// ReadAt returns the value of the "read_at" field in the mutation.
+func (m *Mutation) ReadAt() (r time.Time, exists bool) {
+	v := m.read_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearReadAt clears the value of the "read_at" field.
+func (m *Mutation) ClearReadAt() {
+	m.read_at = nil
+	m.clearedFields[FieldReadAt] = struct{}{}
+}
+
+// ReadAtCleared returns if the "read_at" field was cleared in this mutation.
+func (m *Mutation) ReadAtCleared() bool {
+	_, ok := m.clearedFields[FieldReadAt]
+	return ok
+}
+
+// ResetReadAt resets all changes to the "read_at" field.
+func (m *Mutation) ResetReadAt() {
+	m.read_at = nil
+	delete(m.clearedFields, FieldReadAt)
+}
+
 // ClearWorkspace clears the "workspace" edge to the Workspace entity.
 func (m *Mutation) ClearWorkspace() {
 	m.clearedworkspace = true
@@ -489,6 +556,33 @@ func (m *Mutation) ResetEntry() {
 	m.clearedentry = false
 }
 
+// ClearConnection clears the "connection" edge to the Connection entity.
+func (m *Mutation) ClearConnection() {
+	m.clearedconnection = true
+	m.clearedFields[FieldConnectionID] = struct{}{}
+}
+
+// ConnectionCleared reports if the "connection" edge to the Connection entity was cleared.
+func (m *Mutation) ConnectionCleared() bool {
+	return m.ConnectionIDCleared() || m.clearedconnection
+}
+
+// ConnectionIDs returns the "connection" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// ConnectionID instead. It exists only for internal usage by the builders.
+func (m *Mutation) ConnectionIDs() (ids []int64) {
+	if id := m.connection; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetConnection resets all changes to the "connection" edge.
+func (m *Mutation) ResetConnection() {
+	m.connection = nil
+	m.clearedconnection = false
+}
+
 // Where appends a list predicates to the Mutation builder.
 func (m *Mutation) Where(ps ...predicate.AdSpend) {
 	m.predicates = append(m.predicates, ps...)
@@ -523,7 +617,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 14)
+	fields := make([]string, 0, 16)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -566,6 +660,12 @@ func (m *Mutation) Fields() []string {
 	if m.entry != nil {
 		fields = append(fields, FieldAdSpendEntryID)
 	}
+	if m.connection != nil {
+		fields = append(fields, FieldConnectionID)
+	}
+	if m.read_at != nil {
+		fields = append(fields, FieldReadAt)
+	}
 	return fields
 }
 
@@ -602,6 +702,10 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.Clicks()
 	case FieldAdSpendEntryID:
 		return m.AdSpendEntryID()
+	case FieldConnectionID:
+		return m.ConnectionID()
+	case FieldReadAt:
+		return m.ReadAt()
 	}
 	return nil, false
 }
@@ -716,6 +820,20 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetAdSpendEntryID(v)
 		return nil
+	case FieldConnectionID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetConnectionID(v)
+		return nil
+	case FieldReadAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReadAt(v)
+		return nil
 	}
 	return fmt.Errorf("unknown AdSpend field %s", name)
 }
@@ -794,6 +912,12 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldAdSpendEntryID) {
 		fields = append(fields, FieldAdSpendEntryID)
 	}
+	if m.FieldCleared(FieldConnectionID) {
+		fields = append(fields, FieldConnectionID)
+	}
+	if m.FieldCleared(FieldReadAt) {
+		fields = append(fields, FieldReadAt)
+	}
 	return fields
 }
 
@@ -816,6 +940,12 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldAdSpendEntryID:
 		m.ClearAdSpendEntryID()
+		return nil
+	case FieldConnectionID:
+		m.ClearConnectionID()
+		return nil
+	case FieldReadAt:
+		m.ClearReadAt()
 		return nil
 	}
 	return fmt.Errorf("unknown AdSpend nullable field %s", name)
@@ -867,18 +997,27 @@ func (m *Mutation) ResetField(name string) error {
 	case FieldAdSpendEntryID:
 		m.ResetAdSpendEntryID()
 		return nil
+	case FieldConnectionID:
+		m.ResetConnectionID()
+		return nil
+	case FieldReadAt:
+		m.ResetReadAt()
+		return nil
 	}
 	return fmt.Errorf("unknown AdSpend field %s", name)
 }
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 3)
 	if m.workspace != nil {
 		edges = append(edges, EdgeWorkspace)
 	}
 	if m.entry != nil {
 		edges = append(edges, EdgeEntry)
+	}
+	if m.connection != nil {
+		edges = append(edges, EdgeConnection)
 	}
 	return edges
 }
@@ -895,13 +1034,17 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 		if id := m.entry; id != nil {
 			return []ent.Value{*id}
 		}
+	case EdgeConnection:
+		if id := m.connection; id != nil {
+			return []ent.Value{*id}
+		}
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 3)
 	return edges
 }
 
@@ -913,12 +1056,15 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 3)
 	if m.clearedworkspace {
 		edges = append(edges, EdgeWorkspace)
 	}
 	if m.clearedentry {
 		edges = append(edges, EdgeEntry)
+	}
+	if m.clearedconnection {
+		edges = append(edges, EdgeConnection)
 	}
 	return edges
 }
@@ -931,6 +1077,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedworkspace
 	case EdgeEntry:
 		return m.clearedentry
+	case EdgeConnection:
+		return m.clearedconnection
 	}
 	return false
 }
@@ -945,6 +1093,9 @@ func (m *Mutation) ClearEdge(name string) error {
 	case EdgeEntry:
 		m.ClearEntry()
 		return nil
+	case EdgeConnection:
+		m.ClearConnection()
+		return nil
 	}
 	return fmt.Errorf("unknown AdSpend unique edge %s", name)
 }
@@ -958,6 +1109,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeEntry:
 		m.ResetEntry()
+		return nil
+	case EdgeConnection:
+		m.ResetConnection()
 		return nil
 	}
 	return fmt.Errorf("unknown AdSpend edge %s", name)

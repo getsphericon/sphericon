@@ -170,6 +170,7 @@ export default interface Resources {
       "day": "Day",
       "deleteError": "Failed to delete ad spend",
       "elsewhere": {
+        "besideConnection": "Spend from different places is added up, so the same spend counts twice. A connection may also replace yours: if that was chosen on its page, its next read of these days deletes what you add. If nothing was chosen, it asks first.",
         "description": "Spend from different places is added up. If it is the same spend, it will count twice.",
         "noAccount": "no account",
         "place": "{{origin}}, {{account}}: {{campaigns}}",
@@ -220,6 +221,7 @@ export default interface Resources {
       "origin": "Origin",
       "origins": {
         "api": "API",
+        "connection": "Connection",
         "file": "File",
         "manual": "Entered by hand"
       },
@@ -465,6 +467,14 @@ export default interface Resources {
       "affectedAutomations": "Affected automations",
       "empty": "Nothing needs attention",
       "kinds": {
+        "adSpendOverlap": {
+          "detail": "You already have spend for the same campaigns and days. Nothing more is read until you choose on the connection’s page." | "You already have spend for the same campaigns and days. Nothing more is read until you choose on the page of each connection.",
+          "title": "Choose what to do with the ad spend of {{name}}" | "Choose what to do with the ad spend of {{count, number}} connections"
+        },
+        "adSpendReadingFailing": {
+          "detail": "What was read before stays, and newer days are missing. The connection’s page says why and what to do." | "What was read before stays, and newer days are missing. The page of each connection says why and what to do.",
+          "title": "The ad spend of {{name}} is not being read" | "The ad spend of {{count, number}} connections is not being read"
+        },
         "automationCannotSend": {
           "detail": "Each email waits until it can be sent",
           "detailWithReason": "{{reason}} Each email waits until this is fixed.",
@@ -621,6 +631,9 @@ export default interface Resources {
       "adSpendEntryDelete": "Deleted ad spend entered by hand",
       "adSpendEntryUpdate": "Changed ad spend entered by hand",
       "adSpendImport": "Imported ad spend",
+      "adSpendReadingEnable": "Turned on reading ad spend",
+      "adSpendReadingSettleOverlap": "Chose what to do with older ad spend",
+      "adSpendReadingTurnOff": "Turned off reading ad spend",
       "apiTokenBootstrap": "Created the first API token with the bootstrap token",
       "apiTokenCreate": "Created an API token",
       "apiTokenDelete": "Deleted an API token",
@@ -2999,6 +3012,7 @@ export default interface Resources {
       "phoneConsentNotCarried": "This number has consent to texts, and a new number does not inherit it: texts to this contact stop until the new number is confirmed"
     },
     "guides": {
+      "guide-ad-spend": "Ad spend guide",
       "guide-app": "App guide",
       "guide-deliverability": "Deliverability guide",
       "guide-segments": "Segments guide",
@@ -4285,6 +4299,68 @@ export default interface Resources {
       }
     },
     "settings": {
+      "adSpendReading": {
+        "description": "What the campaigns of this ad account spent, read each day",
+        "errorActions": {
+          "authorizationRejected": "Authorize this connection again",
+          "testConnection": "Choose “Test connection” in the account actions to see what is wrong, then correct it",
+          "tryAgain": "Choose “Read now” to try again. If it goes on, ask your instance operator."
+        },
+        "errors": {
+          "authorizationRejected": "The platform rejected the authorization",
+          "permissionDenied": "The connected account may not read reports",
+          "recordsRejected": "The platform gave figures the app cannot read",
+          "requestRefused": "The platform refused the read and gave no closer reason",
+          "settingsRejected": "A setting of this connection does not work",
+          "setupRequired": "The platform needs more setup",
+          "unavailable": "The platform did not answer, or keeps asking to wait",
+          "unsupported": "The platform no longer gives its ad spend"
+        },
+        "firstRead": "The history of the last day is read first. After that the last 30 days are read again each day, since the platform corrects its figures." | "The history of the last {{count, number}} days is read first. After that the last 30 days are read again each day, since the platform corrects its figures.",
+        "firstReadWhole": "The whole history is read first. After that the last 30 days are read again each day, since the platform corrects its figures.",
+        "lastRead": "Last read in full",
+        "loadError": "Could not load the state of ad spend",
+        "needsRight": "The connected account needs this right on the platform: {{permission}}",
+        "never": "Never",
+        "nextRead": "Next read",
+        "off": "Ad spend is not read. A member who may manage integrations and ad spend can turn it on.",
+        "overlap": {
+          "add": "Keep both and add them up",
+          "description": "Nothing more is read until you choose, so nothing is counted twice. Your choice holds for these places from now on, also for spend given there later. Spend in any other place is asked about.",
+          "error": "Could not save your choice",
+          "replace": "Replace older spend",
+          "replaceDescription": "In the places listed, spend for the campaigns and days that this account also has is deleted: what is there now, and what is given there later. An entry by hand is deleted whole, with every day of its period.",
+          "replaceTitle": "Replace older spend",
+          "settled": "Your choice is saved, and the read goes on",
+          "title": "You already have spend for the same campaigns and days"
+        },
+        "readError": "Could not start the read",
+        "readNow": "Read now",
+        "readStarted": "The read has started",
+        "runs": {
+          "empty": "No reads yet",
+          "loadError": "Could not load the recent reads",
+          "rows": "Rows read",
+          "title": "Recent reads"
+        },
+        "state": "State",
+        "states": {
+          "failed": "The last read failed",
+          "following": "On",
+          "history": "The history is being read",
+          "overlap": "Waits for your choice",
+          "paused": "Paused"
+        },
+        "title": "Ad spend",
+        "turnOff": "Turn off",
+        "turnOffDescription": "Nothing more is read. The spend that was read stays and is no longer corrected.",
+        "turnOffError": "Could not turn off reading ad spend",
+        "turnOffTitle": "Turn off reading ad spend",
+        "turnOn": "Turn on",
+        "turnOnError": "Could not turn on reading ad spend",
+        "turnedOff": "Ad spend is no longer read",
+        "turnedOn": "Ad spend is being read"
+      },
       "agentConnections": {
         "agent": "Agent",
         "created": "Connected",
@@ -4387,6 +4463,7 @@ export default interface Resources {
         "access": "Account access",
         "accountSetupRequired": "Check the settings of this connection and the provider account. A value here may be wrong, a setting may be off there, or the account may hold as many access tokens as the provider allows: remove the ones you do not use, or wait until they expire.",
         "accountUnsupported": "The app does not work with this version of the service or this kind of account. The provider's instructions say what it needs.",
+        "adSpendPermission": "Permission to read ad spend",
         "available": "Available",
         "balance": "Account balance",
         "balancePermission": "Permission to read the balance",
@@ -4491,6 +4568,7 @@ export default interface Resources {
           "working": "OK"
         },
         "statusDetails": {
+          "adSpend": "Ad spend is not read, or waits for your choice.",
           "alsoHeld": "It is also held: {{reason}}.",
           "needsSetup": "The webhook’s verification settings are not saved, so no events are received.",
           "notOffered": "The service no longer offers a subscription or import.",
@@ -5070,6 +5148,7 @@ export default interface Resources {
         "usedFor": "Used for",
         "uses": {
           "adAudiences": "Ad audiences",
+          "adSpend": "Ad spend",
           "events": "Events",
           "imports": "Imports",
           "warehouseFeed": "Warehouse feed"
@@ -5568,6 +5647,7 @@ export default interface Resources {
           "finished": "Finished",
           "kind": "Run",
           "kinds": {
+            "ad_spend": "Ad spend",
             "import": "Import",
             "reconciliation": "Later changes",
             "warehouse_feed": "Warehouse feed"

@@ -268,8 +268,8 @@ senders, one Connection at a time within its Workspace's scope, over the rows
 `connections.Module.ImportsDue` lists the running imports of Import streams across Workspaces and
 `connections.Module.ReconciliationsDue` the streams whose reconciliation is due, which their sweeps
 queue a job for, as `connections.Module.TopicSubscriptionsDue` lists the topic subscriptions due to be
-applied again, `adaudiences.Module.Due` the Ad audiences with a call to their Ad platform due, and
-`warehousefeeds.Module.Due` the tables of the Warehouse feeds whose load is due (ADR 0417). `analyticsstore.Removals` reads
+applied again, `adaudiences.Module.Due` the Ad audiences with a call to their Ad platform due,
+`adspendreadings.Module.Due` the readings of ad spend with a page due (ADR 0427), and `warehousefeeds.Module.Due` the tables of the Warehouse feeds whose load is due (ADR 0417). `analyticsstore.Removals` reads
 the log of removals, which belongs to no Workspace, for the feed of the Workspace it is given.
 `connections.Module.SilencesToSettle` lists the silences of providers that are due to be told or have
 lapsed, which their sweep queues a job for (ADR 0327).

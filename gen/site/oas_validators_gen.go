@@ -324,6 +324,8 @@ func (s AdSpendOrigin) Validate() error {
 		return nil
 	case "manual":
 		return nil
+	case "connection":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}
@@ -486,6 +488,10 @@ func (s AttentionKind) Validate() error {
 	case "webhookDeliveriesLate":
 		return nil
 	case "warehouseFeedFailing":
+		return nil
+	case "adSpendReadingFailing":
+		return nil
+	case "adSpendOverlap":
 		return nil
 	case "sendingDomainNotBulkReady":
 		return nil
@@ -775,6 +781,12 @@ func (s AuditAction) Validate() error {
 	case "warehouse_feed.turn_off":
 		return nil
 	case "warehouse_feed.start_over":
+		return nil
+	case "ad_spend_reading.enable":
+		return nil
+	case "ad_spend_reading.settle_overlap":
+		return nil
+	case "ad_spend_reading.turn_off":
 		return nil
 	case "api_token.bootstrap":
 		return nil
@@ -8726,6 +8738,8 @@ func (s ConnectionTrouble) Validate() error {
 	case "notOffered":
 		return nil
 	case "warehouseFeed":
+		return nil
+	case "adSpend":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -29206,6 +29220,8 @@ func (s ServiceUse) Validate() error {
 		return nil
 	case "warehouseFeed":
 		return nil
+	case "adSpend":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}
@@ -30497,6 +30513,220 @@ func (s *SiteAdSpendFile) Validate() error {
 }
 
 func (s *SiteAdSpendListOK) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if s.Items == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range s.Items {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "items",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s SiteAdSpendOverlapChoice) Validate() error {
+	switch s {
+	case "replace":
+		return nil
+	case "add":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s *SiteAdSpendPlace) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Origin.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "origin",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.AccountID.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "accountId",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *SiteAdSpendReading) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if value, ok := s.Reading.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "reading",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *SiteAdSpendReadingSettings) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.State.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "state",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.Error.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "error",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if s.Overlap == nil {
+			return errors.New("nil is invalid value")
+		}
+		if err := (validate.Array{
+			MinLength:    0,
+			MinLengthSet: false,
+			MaxLength:    50,
+			MaxLengthSet: true,
+		}).ValidateLength(len(s.Overlap)); err != nil {
+			return errors.Wrap(err, "array")
+		}
+		var failures []validate.FieldError
+		for i, elem := range s.Overlap {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "overlap",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s SiteAdSpendReadingState) Validate() error {
+	switch s {
+	case "history":
+		return nil
+	case "following":
+		return nil
+	case "overlap":
+		return nil
+	case "paused":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s *SiteAdSpendReadingsListSyncRunsOK) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -49870,6 +50100,65 @@ func (s *SiteSetLinkIdentityInput) Validate() error {
 	return nil
 }
 
+func (s *SiteSettleAdSpendOverlapInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if s.Places == nil {
+			return errors.New("nil is invalid value")
+		}
+		if err := (validate.Array{
+			MinLength:    1,
+			MinLengthSet: true,
+			MaxLength:    50,
+			MaxLengthSet: true,
+		}).ValidateLength(len(s.Places)); err != nil {
+			return errors.Wrap(err, "array")
+		}
+		var failures []validate.FieldError
+		for i, elem := range s.Places {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "places",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Choice.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "choice",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
 func (s *SiteSetupProgress) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -57416,6 +57705,8 @@ func (s SyncRunKind) Validate() error {
 	case "reconciliation":
 		return nil
 	case "warehouse_feed":
+		return nil
+	case "ad_spend":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)

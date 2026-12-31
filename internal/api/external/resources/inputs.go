@@ -10,8 +10,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/organizationpeople"
 	"github.com/getsphericon/sphericon/internal/domain/sending/adspend"
+	"github.com/getsphericon/sphericon/internal/domain/sending/adspendreadings"
 	"github.com/getsphericon/sphericon/internal/usecase/teammembers"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
+	"github.com/getsphericon/sphericon/internal/vocabulary/adspendorigin"
+	"github.com/getsphericon/sphericon/internal/vocabulary/adspendoverlap"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 
@@ -187,6 +190,13 @@ type Inputs interface {
 	WarehouseFeedInterval(source externalapi.WarehouseFeedInterval) warehousefeedstate.Interval
 	// goverter:enum:transform value
 	WarehouseFeedTable(source externalapi.WarehouseFeedTableName) warehousefeedstate.Table
+	// goverter:enum:transform value
+	AdSpendOverlapChoice(source externalapi.AdSpendOverlapChoice) adspendoverlap.Choice
+	// goverter:enum:transform value
+	AdSpendOrigin(source externalapi.AdSpendOrigin) adspendorigin.Origin
+	SettleAdSpendOverlap(source *externalapi.SettleAdSpendOverlapInput) adspendreadings.SettleOverlapInput
+	// goverter:map AccountID.Value AccountID
+	AdSpendPlace(source externalapi.AdSpendPlace) adspendoverlap.Place
 
 	// The first sender's Inbound adapter is set after the account exists, with `PUT /integrations/{id}`.
 	// goverter:ignore Inbound

@@ -25,6 +25,7 @@ import (
 	webhookendpoints "github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	workspaceresults "github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
 	adspend "github.com/getsphericon/sphericon/internal/domain/sending/adspend"
+	adspendreadings "github.com/getsphericon/sphericon/internal/domain/sending/adspendreadings"
 	connections "github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	integrations "github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	outboundmessages "github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -40,6 +41,8 @@ import (
 	teammembers "github.com/getsphericon/sphericon/internal/usecase/teammembers"
 	unsubscriberecording "github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 	workspaceview "github.com/getsphericon/sphericon/internal/usecase/workspaceview"
+	adspendorigin "github.com/getsphericon/sphericon/internal/vocabulary/adspendorigin"
+	adspendoverlap "github.com/getsphericon/sphericon/internal/vocabulary/adspendoverlap"
 	auditaction "github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	automationstep "github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	channels "github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -72,6 +75,40 @@ func (c *InputsImpl) AdSpendListFilter(source external.AdSpendListParams) adspen
 	adspendListFilter.From = adSpendDayPtrIn(source.From)
 	adspendListFilter.To = adSpendDayPtrIn(source.To)
 	return adspendListFilter
+}
+func (c *InputsImpl) AdSpendOrigin(source external.AdSpendOrigin) adspendorigin.Origin {
+	var adspendoriginOrigin adspendorigin.Origin
+	switch source {
+	case external.AdSpendOriginAPI:
+		adspendoriginOrigin = adspendorigin.API
+	case external.AdSpendOriginConnection:
+		adspendoriginOrigin = adspendorigin.Connection
+	case external.AdSpendOriginFile:
+		adspendoriginOrigin = adspendorigin.File
+	case external.AdSpendOriginManual:
+		adspendoriginOrigin = adspendorigin.Manual
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return adspendoriginOrigin
+}
+func (c *InputsImpl) AdSpendOverlapChoice(source external.AdSpendOverlapChoice) adspendoverlap.Choice {
+	var adspendoverlapChoice adspendoverlap.Choice
+	switch source {
+	case external.AdSpendOverlapChoiceAdd:
+		adspendoverlapChoice = adspendoverlap.Add
+	case external.AdSpendOverlapChoiceReplace:
+		adspendoverlapChoice = adspendoverlap.Replace
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return adspendoverlapChoice
+}
+func (c *InputsImpl) AdSpendPlace(source external.AdSpendPlace) adspendoverlap.Place {
+	var adspendoverlapPlace adspendoverlap.Place
+	adspendoverlapPlace.Origin = c.AdSpendOrigin(source.Origin)
+	adspendoverlapPlace.AccountID = string(source.AccountID.Value)
+	return adspendoverlapPlace
 }
 func (c *InputsImpl) AdSpendRow(source external.AdSpendInput) adspend.Row {
 	var adspendRow adspend.Row
@@ -164,6 +201,12 @@ func (c *InputsImpl) AuditActionIn(source external.AuditAction) auditaction.Acti
 		auditactionAction = auditaction.AdSpendEntryUpdate
 	case external.AuditActionAdSpendImport:
 		auditactionAction = auditaction.AdSpendImport
+	case external.AuditActionAdSpendReadingEnable:
+		auditactionAction = auditaction.AdSpendReadingEnable
+	case external.AuditActionAdSpendReadingSettleOverlap:
+		auditactionAction = auditaction.AdSpendReadingSettleOverlap
+	case external.AuditActionAdSpendReadingTurnOff:
+		auditactionAction = auditaction.AdSpendReadingTurnOff
 	case external.AuditActionAuditLogExport:
 		auditactionAction = auditaction.AuditLogExport
 	case external.AuditActionAutomationArchive:
@@ -1635,6 +1678,19 @@ func (c *InputsImpl) SendingSourceKindIn(source external.SendingSourceKind) send
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return sendingsourceKind
+}
+func (c *InputsImpl) SettleAdSpendOverlap(source *external.SettleAdSpendOverlapInput) adspendreadings.SettleOverlapInput {
+	var adspendreadingsSettleOverlapInput adspendreadings.SettleOverlapInput
+	if source != nil {
+		if (*source).Places != nil {
+			adspendreadingsSettleOverlapInput.Places = make([]adspendoverlap.Place, len((*source).Places))
+			for i := 0; i < len((*source).Places); i++ {
+				adspendreadingsSettleOverlapInput.Places[i] = c.AdSpendPlace((*source).Places[i])
+			}
+		}
+		adspendreadingsSettleOverlapInput.Choice = c.AdSpendOverlapChoice((*source).Choice)
+	}
+	return adspendreadingsSettleOverlapInput
 }
 func (c *InputsImpl) SkippedEntriesFilter(source external.SkippedEntriesListParams) automations.SkippedEntriesFilter {
 	var automationsSkippedEntriesFilter automations.SkippedEntriesFilter

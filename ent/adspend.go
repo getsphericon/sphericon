@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/getsphericon/sphericon/ent/adspend"
 	"github.com/getsphericon/sphericon/ent/adspendentry"
+	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/adspendorigin"
 	"github.com/shopspring/decimal"
@@ -49,6 +50,10 @@ type AdSpend struct {
 	Clicks *int64 `json:"clicks,omitempty"`
 	// AdSpendEntryID holds the value of the "ad_spend_entry_id" field.
 	AdSpendEntryID *int64 `json:"ad_spend_entry_id,omitempty"`
+	// ConnectionID holds the value of the "connection_id" field.
+	ConnectionID *int64 `json:"connection_id,omitempty"`
+	// ReadAt holds the value of the "read_at" field.
+	ReadAt *time.Time `json:"read_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the AdSpendQuery when eager-loading is set.
 	Edges        AdSpendEdges `json:"edges"`
@@ -61,9 +66,11 @@ type AdSpendEdges struct {
 	Workspace *Workspace `json:"workspace,omitempty"`
 	// Entry holds the value of the entry edge.
 	Entry *AdSpendEntry `json:"entry,omitempty"`
+	// Connection holds the value of the connection edge.
+	Connection *Connection `json:"connection,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [2]bool
+	loadedTypes [3]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -88,6 +95,17 @@ func (e AdSpendEdges) EntryOrErr() (*AdSpendEntry, error) {
 	return nil, &NotLoadedError{edge: "entry"}
 }
 
+// ConnectionOrErr returns the Connection value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e AdSpendEdges) ConnectionOrErr() (*Connection, error) {
+	if e.Connection != nil {
+		return e.Connection, nil
+	} else if e.loadedTypes[2] {
+		return nil, &NotFoundError{label: connection.Label}
+	}
+	return nil, &NotLoadedError{edge: "connection"}
+}
+
 // scanValues returns the types for scanning values from sql.Rows.
 func (*AdSpend) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
@@ -95,11 +113,11 @@ func (*AdSpend) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case adspend.FieldSpend:
 			values[i] = new(decimal.Decimal)
-		case adspend.FieldID, adspend.FieldWrittenXid, adspend.FieldWorkspaceID, adspend.FieldImpressions, adspend.FieldClicks, adspend.FieldAdSpendEntryID:
+		case adspend.FieldID, adspend.FieldWrittenXid, adspend.FieldWorkspaceID, adspend.FieldImpressions, adspend.FieldClicks, adspend.FieldAdSpendEntryID, adspend.FieldConnectionID:
 			values[i] = new(sql.NullInt64)
 		case adspend.FieldOrigin, adspend.FieldAccountID, adspend.FieldCampaignID, adspend.FieldCampaignName, adspend.FieldCurrency:
 			values[i] = new(sql.NullString)
-		case adspend.FieldCreatedAt, adspend.FieldUpdatedAt, adspend.FieldDay:
+		case adspend.FieldCreatedAt, adspend.FieldUpdatedAt, adspend.FieldDay, adspend.FieldReadAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -209,6 +227,20 @@ func (_m *AdSpend) assignValues(columns []string, values []any) error {
 				_m.AdSpendEntryID = new(int64)
 				*_m.AdSpendEntryID = value.Int64
 			}
+		case adspend.FieldConnectionID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field connection_id", values[i])
+			} else if value.Valid {
+				_m.ConnectionID = new(int64)
+				*_m.ConnectionID = value.Int64
+			}
+		case adspend.FieldReadAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field read_at", values[i])
+			} else if value.Valid {
+				_m.ReadAt = new(time.Time)
+				*_m.ReadAt = value.Time
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -230,6 +262,11 @@ func (_m *AdSpend) QueryWorkspace() *WorkspaceQuery {
 // QueryEntry queries the "entry" edge of the AdSpend entity.
 func (_m *AdSpend) QueryEntry() *AdSpendEntryQuery {
 	return NewAdSpendClient(_m.config).QueryEntry(_m)
+}
+
+// QueryConnection queries the "connection" edge of the AdSpend entity.
+func (_m *AdSpend) QueryConnection() *ConnectionQuery {
+	return NewAdSpendClient(_m.config).QueryConnection(_m)
 }
 
 // Update returns a builder for updating this AdSpend.
@@ -301,6 +338,16 @@ func (_m *AdSpend) String() string {
 	if v := _m.AdSpendEntryID; v != nil {
 		builder.WriteString("ad_spend_entry_id=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.ConnectionID; v != nil {
+		builder.WriteString("connection_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.ReadAt; v != nil {
+		builder.WriteString("read_at=")
+		builder.WriteString(v.Format(time.ANSIC))
 	}
 	builder.WriteByte(')')
 	return builder.String()

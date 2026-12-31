@@ -80,7 +80,7 @@ export const AdPlatformId = zod.string().max(AdPlatformIdMax).describe('What an 
 export type AdPlatformId = zod.input<typeof AdPlatformId>;
 export type AdPlatformIdOutput = zod.output<typeof AdPlatformId>;
 
-export const AdSpendOrigin = zod.enum(['file', 'api', 'manual']).describe('Where a row of ad spend came from (ADR 0427): a file, the external API or an entry by hand');
+export const AdSpendOrigin = zod.enum(['file', 'api', 'manual', 'connection']).describe('Where a row of ad spend came from (ADR 0427): a file, the external API, an entry by hand or a Connection');
 
 export type AdSpendOrigin = zod.input<typeof AdSpendOrigin>;
 export type AdSpendOriginOutput = zod.output<typeof AdSpendOrigin>;
@@ -167,7 +167,7 @@ export const AttentionContentRefusals = zod.object({
 export type AttentionContentRefusals = zod.input<typeof AttentionContentRefusals>;
 export type AttentionContentRefusalsOutput = zod.output<typeof AttentionContentRefusals>;
 
-export const AttentionKind = zod.enum(['sendingDomainVerificationLost', 'sendingDomainEnvelopeBroken', 'connectionProviderStopped', 'connectionProviderRefused', 'integrationProviderRefused', 'connectionSettingsUnusable', 'connectionImportStreamNotOffered', 'connectionTopicNotOffered', 'broadcastHeld', 'automationCannotSend', 'deliverabilityWarning', 'sendCapSpent', 'providerLimitSpent', 'scheduledBroadcastOverSendCap', 'scheduledBroadcastOverProviderLimit', 'connectionProviderProbation', 'connectionProviderSandbox', 'connectionProviderSilent', 'enrollmentsFailed', 'broadcastFailed', 'webhookDisabled', 'webhookDeliveriesLate', 'warehouseFeedFailing', 'sendingDomainNotBulkReady', 'integrationNoInboundAdapter', 'integrationSilentIngestHook', 'integrationNumberlessMessages', 'postalAddressMissing', 'consentStatementMissing', 'notifyCapReached', 'mailboxProviderRejectsSendingDomain', 'eventSourceQuiet', 'automationTriggerQuiet']).describe('What a Needs attention item is about');
+export const AttentionKind = zod.enum(['sendingDomainVerificationLost', 'sendingDomainEnvelopeBroken', 'connectionProviderStopped', 'connectionProviderRefused', 'integrationProviderRefused', 'connectionSettingsUnusable', 'connectionImportStreamNotOffered', 'connectionTopicNotOffered', 'broadcastHeld', 'automationCannotSend', 'deliverabilityWarning', 'sendCapSpent', 'providerLimitSpent', 'scheduledBroadcastOverSendCap', 'scheduledBroadcastOverProviderLimit', 'connectionProviderProbation', 'connectionProviderSandbox', 'connectionProviderSilent', 'enrollmentsFailed', 'broadcastFailed', 'webhookDisabled', 'webhookDeliveriesLate', 'warehouseFeedFailing', 'adSpendReadingFailing', 'adSpendOverlap', 'sendingDomainNotBulkReady', 'integrationNoInboundAdapter', 'integrationSilentIngestHook', 'integrationNumberlessMessages', 'postalAddressMissing', 'consentStatementMissing', 'notifyCapReached', 'mailboxProviderRejectsSendingDomain', 'eventSourceQuiet', 'automationTriggerQuiet']).describe('What a Needs attention item is about');
 
 export type AttentionKind = zod.input<typeof AttentionKind>;
 export type AttentionKindOutput = zod.output<typeof AttentionKind>;
@@ -281,7 +281,7 @@ export const AttributionWindowDays = zod.int().min(AttributionWindowDaysMin).max
 export type AttributionWindowDays = zod.input<typeof AttributionWindowDays>;
 export type AttributionWindowDaysOutput = zod.output<typeof AttributionWindowDays>;
 
-export const AuditAction = zod.enum(['ad_audience.enable', 'ad_audience.take_version', 'ad_audience.turn_off', 'ad_audience.leave', 'warehouse_feed.enable', 'warehouse_feed.pause', 'warehouse_feed.resume', 'warehouse_feed.update', 'warehouse_feed.turn_off', 'warehouse_feed.start_over', 'api_token.bootstrap', 'connection.configure', 'connection.setup_failed', 'connection.business_event_delivery_retry', 'connection.business_event_delivery_discard', 'connection.business_event_delivery_acknowledge', 'connection.create', 'connection.update', 'connection.delete', 'connection.discard', 'membership.update', 'membership.deactivate', 'membership.reactivate', 'membership.take_ownership', 'membership.delete', 'membership.domain_join', 'membership.link_join', 'join_link.create', 'join_link.revoke', 'invitation.create', 'invitation.accept', 'invitation.revoke', 'user.login', 'user.identity_link', 'user.identity_unlink', 'user.email_verify', 'user.password_change', 'user.sign_out_everywhere', 'user.second_factor_enroll', 'user.second_factor_disable', 'user.second_factor_reset', 'user.recovery_codes_regenerate', 'user.recovery_code_use', 'workspace.create', 'workspace.update', 'workspace.marketing_email_armed', 'workspace.delete', 'workspace.restore', 'workspace.suspend', 'workspace.unsuspend', 'workspace.abuse_exempt', 'workspace.abuse_unexempt', 'workspace.send_cap_change', 'workspace.sending_rules_change', 'workspace.control_group_change', 'contact.import', 'segment.erasure', 'contact.erasure', 'contact.export', 'unsubscribe.lift', 'audit_log.export', 'webhook_endpoint.test', 'api_token.create', 'api_token.update', 'api_token.delete', 'event_source.create', 'event_source.update', 'event_source.delete', 'event_source_input.create', 'event_source_input.update', 'event_source_input.archive', 'event_source_input.unarchive', 'event_source_input.delete', 'event_source_key.create', 'event_source_key.update', 'event_source_key.delete', 'integration_key_rotation.create', 'integration_key_rotation.update', 'integration_key_rotation.delete', 'automation.create', 'automation.update', 'automation.delete', 'automation.archive', 'automation.unarchive', 'automation.publish', 'automation.revert', 'automation.deactivate', 'brand_kit.create', 'brand_kit.update', 'brand_kit.delete', 'broadcast.create', 'broadcast.update', 'broadcast.delete', 'broadcast.archive', 'broadcast.unarchive', 'contact.create', 'contact.update', 'contact.delete', 'custom_field.create', 'custom_field.update', 'custom_field.delete', 'template.create', 'template.update', 'template.delete', 'hold.create', 'hold.update', 'hold.delete', 'identity_secret.create', 'identity_secret.update', 'identity_secret.delete', 'integration.create', 'integration.update', 'integration.delete', 'integration.discard', 'join_domain.create', 'join_domain.update', 'join_domain.delete', 'onsite_form.create', 'onsite_form.update', 'onsite_form.delete', 'onsite_form.archive', 'onsite_form.unarchive', 'onsite_form.publish', 'onsite_form.revert', 'onsite_form.deactivate', 'rule.create', 'rule.update', 'rule.delete', 'rule.discard', 'rule.publish', 'rule.revert', 'rule.deactivate', 'segment.create', 'segment.update', 'segment.delete', 'segment.archive', 'segment.unarchive', 'sending_domain.create', 'sending_domain.update', 'sending_domain.delete', 'sending_domain.discard', 'tag.create', 'tag.update', 'tag.delete', 'topic.create', 'topic.update', 'topic.delete', 'topic.archive', 'topic.unarchive', 'tracking_domain.create', 'tracking_domain.update', 'tracking_domain.delete', 'webhook_endpoint.create', 'webhook_endpoint.update', 'webhook_endpoint.delete', 'ad_spend.import', 'ad_spend.delete', 'ad_spend_entry.create', 'ad_spend_entry.update', 'ad_spend_entry.delete', 'workspace_result.create', 'workspace_result.update', 'workspace_result.delete']).describe('What an Audit entry says was done, as `<entity>.<verb>`: an action the server records on its\nown, or the create, update or delete of an audited object');
+export const AuditAction = zod.enum(['ad_audience.enable', 'ad_audience.take_version', 'ad_audience.turn_off', 'ad_audience.leave', 'warehouse_feed.enable', 'warehouse_feed.pause', 'warehouse_feed.resume', 'warehouse_feed.update', 'warehouse_feed.turn_off', 'warehouse_feed.start_over', 'ad_spend_reading.enable', 'ad_spend_reading.settle_overlap', 'ad_spend_reading.turn_off', 'api_token.bootstrap', 'connection.configure', 'connection.setup_failed', 'connection.business_event_delivery_retry', 'connection.business_event_delivery_discard', 'connection.business_event_delivery_acknowledge', 'connection.create', 'connection.update', 'connection.delete', 'connection.discard', 'membership.update', 'membership.deactivate', 'membership.reactivate', 'membership.take_ownership', 'membership.delete', 'membership.domain_join', 'membership.link_join', 'join_link.create', 'join_link.revoke', 'invitation.create', 'invitation.accept', 'invitation.revoke', 'user.login', 'user.identity_link', 'user.identity_unlink', 'user.email_verify', 'user.password_change', 'user.sign_out_everywhere', 'user.second_factor_enroll', 'user.second_factor_disable', 'user.second_factor_reset', 'user.recovery_codes_regenerate', 'user.recovery_code_use', 'workspace.create', 'workspace.update', 'workspace.marketing_email_armed', 'workspace.delete', 'workspace.restore', 'workspace.suspend', 'workspace.unsuspend', 'workspace.abuse_exempt', 'workspace.abuse_unexempt', 'workspace.send_cap_change', 'workspace.sending_rules_change', 'workspace.control_group_change', 'contact.import', 'segment.erasure', 'contact.erasure', 'contact.export', 'unsubscribe.lift', 'audit_log.export', 'webhook_endpoint.test', 'api_token.create', 'api_token.update', 'api_token.delete', 'event_source.create', 'event_source.update', 'event_source.delete', 'event_source_input.create', 'event_source_input.update', 'event_source_input.archive', 'event_source_input.unarchive', 'event_source_input.delete', 'event_source_key.create', 'event_source_key.update', 'event_source_key.delete', 'integration_key_rotation.create', 'integration_key_rotation.update', 'integration_key_rotation.delete', 'automation.create', 'automation.update', 'automation.delete', 'automation.archive', 'automation.unarchive', 'automation.publish', 'automation.revert', 'automation.deactivate', 'brand_kit.create', 'brand_kit.update', 'brand_kit.delete', 'broadcast.create', 'broadcast.update', 'broadcast.delete', 'broadcast.archive', 'broadcast.unarchive', 'contact.create', 'contact.update', 'contact.delete', 'custom_field.create', 'custom_field.update', 'custom_field.delete', 'template.create', 'template.update', 'template.delete', 'hold.create', 'hold.update', 'hold.delete', 'identity_secret.create', 'identity_secret.update', 'identity_secret.delete', 'integration.create', 'integration.update', 'integration.delete', 'integration.discard', 'join_domain.create', 'join_domain.update', 'join_domain.delete', 'onsite_form.create', 'onsite_form.update', 'onsite_form.delete', 'onsite_form.archive', 'onsite_form.unarchive', 'onsite_form.publish', 'onsite_form.revert', 'onsite_form.deactivate', 'rule.create', 'rule.update', 'rule.delete', 'rule.discard', 'rule.publish', 'rule.revert', 'rule.deactivate', 'segment.create', 'segment.update', 'segment.delete', 'segment.archive', 'segment.unarchive', 'sending_domain.create', 'sending_domain.update', 'sending_domain.delete', 'sending_domain.discard', 'tag.create', 'tag.update', 'tag.delete', 'topic.create', 'topic.update', 'topic.delete', 'topic.archive', 'topic.unarchive', 'tracking_domain.create', 'tracking_domain.update', 'tracking_domain.delete', 'webhook_endpoint.create', 'webhook_endpoint.update', 'webhook_endpoint.delete', 'ad_spend.import', 'ad_spend.delete', 'ad_spend_entry.create', 'ad_spend_entry.update', 'ad_spend_entry.delete', 'workspace_result.create', 'workspace_result.update', 'workspace_result.delete']).describe('What an Audit entry says was done, as `<entity>.<verb>`: an action the server records on its\nown, or the create, update or delete of an audited object');
 
 export type AuditAction = zod.input<typeof AuditAction>;
 export type AuditActionOutput = zod.output<typeof AuditAction>;
@@ -4299,7 +4299,7 @@ export const ConnectionStatus = zod.enum(['paused', 'settings_unusable', 'provid
 export type ConnectionStatus = zod.input<typeof ConnectionStatus>;
 export type ConnectionStatusOutput = zod.output<typeof ConnectionStatus>;
 
-export const ConnectionTrouble = zod.enum(['unauthorized', 'unsettledDelivery', 'unconfirmedTopic', 'notOffered', 'warehouseFeed']).describe('Something wrong with one use of a Connection alone, a Data source or a Warehouse feed, that a Member should settle.');
+export const ConnectionTrouble = zod.enum(['unauthorized', 'unsettledDelivery', 'unconfirmedTopic', 'notOffered', 'warehouseFeed', 'adSpend']).describe('Something wrong with one use of a Connection alone, a Data source or a Warehouse feed, that a Member should settle.');
 
 export type ConnectionTrouble = zod.input<typeof ConnectionTrouble>;
 export type ConnectionTroubleOutput = zod.output<typeof ConnectionTrouble>;
@@ -7962,7 +7962,7 @@ export const SendingWindowWeek = zod.object({
 export type SendingWindowWeek = zod.input<typeof SendingWindowWeek>;
 export type SendingWindowWeekOutput = zod.output<typeof SendingWindowWeek>;
 
-export const ServiceUse = zod.enum(['imports', 'events', 'adAudiences', 'warehouseFeed']).describe('Something the Workspace does with an outside service that sends no messages.');
+export const ServiceUse = zod.enum(['imports', 'events', 'adAudiences', 'warehouseFeed', 'adSpend']).describe('Something the Workspace does with an outside service that sends no messages.');
 
 export type ServiceUse = zod.input<typeof ServiceUse>;
 export type ServiceUseOutput = zod.output<typeof ServiceUse>;
@@ -8168,6 +8168,14 @@ export const SiteAdAudienceStatement = zod.object({
 export type SiteAdAudienceStatement = zod.input<typeof SiteAdAudienceStatement>;
 export type SiteAdAudienceStatementOutput = zod.output<typeof SiteAdAudienceStatement>;
 
+export const SiteAdSpendDefinition = zod.object({
+  "historyDays": zod.int().describe('How many days back it tells its figures; 0 when it names no limit.'),
+  "permission": zod.string().describe('The right the account needs, named as the Provider\'s own console names it.')
+}).describe('What a Provider says of the ad spend it tells (ADR 0427).');
+
+export type SiteAdSpendDefinition = zod.input<typeof SiteAdSpendDefinition>;
+export type SiteAdSpendDefinitionOutput = zod.output<typeof SiteAdSpendDefinition>;
+
 export const siteAdSpendElsewhereCampaignsMax = 10;
 
 
@@ -8177,7 +8185,7 @@ export const SiteAdSpendElsewhere = zod.object({
   "accountId": zod.union([zod.string(),zod.null()]).describe('The ad account; null for the rows of none'),
   "campaigns": zod.array(zod.string()).max(siteAdSpendElsewhereCampaignsMax).describe('The first campaigns, in alphabetical order: the name of each, or its id where it has no name'),
   "moreCampaigns": zod.int().describe('How many campaigns there are beyond those')
-}).describe('A place, an origin and an ad account of it, that holds spend of the same campaigns on the same days\nalready. Spend of two places is added up, so one spend given to both counts twice (ADR 0427)');
+}).describe('A place, an origin and an ad account of it, that holds spend of the same campaigns on the same days\nalready. Spend of two places is added up, so one spend given to both counts twice, unless a Connection\nreplaces it, as a Member chose on its page (ADR 0427)');
 
 export type SiteAdSpendElsewhere = zod.input<typeof SiteAdSpendElsewhere>;
 export type SiteAdSpendElsewhereOutput = zod.output<typeof SiteAdSpendElsewhere>;
@@ -8258,6 +8266,51 @@ export const SiteAdSpendFile = zod.object({
 
 export type SiteAdSpendFile = zod.input<typeof SiteAdSpendFile>;
 export type SiteAdSpendFileOutput = zod.output<typeof SiteAdSpendFile>;
+
+export const SiteAdSpendOverlapChoice = zod.enum(['replace', 'add']).describe('What becomes of ad spend given by hand, by file or through the API for the campaigns and days a Connection reads. It holds for the places of `overlap` and for every read from then on, and any other place is asked about.');
+
+export type SiteAdSpendOverlapChoice = zod.input<typeof SiteAdSpendOverlapChoice>;
+export type SiteAdSpendOverlapChoiceOutput = zod.output<typeof SiteAdSpendOverlapChoice>;
+
+export const SiteAdSpendPlace = zod.object({
+  "origin": AdSpendOrigin,
+  "accountId": zod.union([AdPlatformId,zod.null()]).describe('The ad account; null for the rows of none.')
+}).describe('A place that spend was given in, as `overlap` names it.');
+
+export type SiteAdSpendPlace = zod.input<typeof SiteAdSpendPlace>;
+export type SiteAdSpendPlaceOutput = zod.output<typeof SiteAdSpendPlace>;
+
+export const SiteAdSpendReadingState = zod.enum(['history', 'following', 'overlap', 'paused']).describe('Where the reading of a Connection\'s ad spend stands.');
+
+export type SiteAdSpendReadingState = zod.input<typeof SiteAdSpendReadingState>;
+export type SiteAdSpendReadingStateOutput = zod.output<typeof SiteAdSpendReadingState>;
+
+export const SyncRunErrorCode = zod.enum(['authorization_rejected', 'permission_denied', 'setup_required', 'settings_rejected', 'foreign_tables', 'records_rejected', 'stream_unsupported', 'service_unavailable', 'request_refused']).describe('Why a read of a Sync run failed, from the app\'s own closed set.');
+
+export type SyncRunErrorCode = zod.input<typeof SyncRunErrorCode>;
+export type SyncRunErrorCodeOutput = zod.output<typeof SyncRunErrorCode>;
+
+export const siteAdSpendReadingSettingsOverlapMax = 50;
+
+
+
+export const SiteAdSpendReadingSettings = zod.object({
+  "state": SiteAdSpendReadingState,
+  "lastReadAt": zod.union([Timestamp,zod.null()]).describe('When a period was last read whole; null before the first.'),
+  "nextReadAt": zod.union([Timestamp,zod.null()]).describe('When the next read or the next try is due; null while the reading waits or is paused.'),
+  "error": zod.union([SyncRunErrorCode,zod.null()]).describe('Why the last read failed; null once one succeeds.'),
+  "overlap": zod.array(SiteAdSpendElsewhere).max(siteAdSpendReadingSettingsOverlapMax).describe('The first places that hold spend of the same campaigns and days, while the reading waits for a choice; a place met later is asked about then.')
+}).describe('The reading of a Connection\'s ad spend that is turned on (ADR 0427).');
+
+export type SiteAdSpendReadingSettings = zod.input<typeof SiteAdSpendReadingSettings>;
+export type SiteAdSpendReadingSettingsOutput = zod.output<typeof SiteAdSpendReadingSettings>;
+
+export const SiteAdSpendReading = zod.object({
+  "reading": zod.union([SiteAdSpendReadingSettings,zod.null()]).describe('Null while it is not turned on.')
+}).describe('The reading of a Connection\'s ad spend.');
+
+export type SiteAdSpendReading = zod.input<typeof SiteAdSpendReading>;
+export type SiteAdSpendReadingOutput = zod.output<typeof SiteAdSpendReading>;
 
 export const SiteAdSpendResource = zod.object({
   "id": EntityId.describe('Unique identifier'),
@@ -12702,6 +12755,7 @@ export const SiteProviderCatalogEntry = zod.object({
   "eventSourceSetup": ProviderSetup.exactOptional().describe('The Event source setup status, independently of other Capabilities.'),
   "dataSource": SiteDataSourceDefinition.exactOptional().describe('Data source actions declared by the installed Provider.'),
   "adAudiences": SiteAdAudienceDefinition.exactOptional().describe('Present for an Ad platform: a Provider whose Connections take Ad audiences (ADR 0402).'),
+  "adSpend": SiteAdSpendDefinition.exactOptional().describe('Present for a Provider that tells what its ad accounts spent (ADR 0427).'),
   "canAddEventSourceInput": zod.boolean().exactOptional().describe('Whether this Member can add an Event source input now.'),
   "canAuthorizeAccount": zod.boolean().exactOptional().describe('Whether this Member can start account authorization now.'),
   "canCreateConnection": zod.boolean().exactOptional().describe('Whether the Member may configure a Connection that requires no account authorization.'),
@@ -13338,6 +13392,19 @@ export const SiteSetTrackerConsentInput = zod.object({
 
 export type SiteSetTrackerConsentInput = zod.input<typeof SiteSetTrackerConsentInput>;
 export type SiteSetTrackerConsentInputOutput = zod.output<typeof SiteSetTrackerConsentInput>;
+
+export const siteSettleAdSpendOverlapInputPlacesMin = 1;
+export const siteSettleAdSpendOverlapInputPlacesMax = 50;
+
+
+
+export const SiteSettleAdSpendOverlapInput = zod.object({
+  "places": zod.array(SiteAdSpendPlace).min(siteSettleAdSpendOverlapInputPlacesMin).max(siteSettleAdSpendOverlapInputPlacesMax).describe('Every place of `overlap` that the person was shown, in any order.'),
+  "choice": SiteAdSpendOverlapChoice
+});
+
+export type SiteSettleAdSpendOverlapInput = zod.input<typeof SiteSettleAdSpendOverlapInput>;
+export type SiteSettleAdSpendOverlapInputOutput = zod.output<typeof SiteSettleAdSpendOverlapInput>;
 
 export const SiteSetupSenderStatus = zod.enum(['ready', 'pendingDns', 'missingBusinessDetails', 'unavailable']).describe('Readiness of the sender\'s marketing route with its configured From');
 
@@ -14506,11 +14573,6 @@ export const SiteWarehouseFeedStartOverReason = zod.enum(['stood_still', 'databa
 export type SiteWarehouseFeedStartOverReason = zod.input<typeof SiteWarehouseFeedStartOverReason>;
 export type SiteWarehouseFeedStartOverReasonOutput = zod.output<typeof SiteWarehouseFeedStartOverReason>;
 
-export const SyncRunErrorCode = zod.enum(['authorization_rejected', 'permission_denied', 'setup_required', 'settings_rejected', 'foreign_tables', 'records_rejected', 'stream_unsupported', 'service_unavailable', 'request_refused']).describe('Why a read of a Sync run failed, from the app\'s own closed set.');
-
-export type SyncRunErrorCode = zod.input<typeof SyncRunErrorCode>;
-export type SyncRunErrorCodeOutput = zod.output<typeof SyncRunErrorCode>;
-
 export const SiteWarehouseFeedTable = zod.object({
   "name": SiteWarehouseFeedTableName,
   "state": SiteWarehouseFeedLoadState,
@@ -14967,7 +15029,7 @@ export const SuppressionOrigin = zod.enum(['manual', 'provider', 'imported']).de
 export type SuppressionOrigin = zod.input<typeof SuppressionOrigin>;
 export type SuppressionOriginOutput = zod.output<typeof SuppressionOrigin>;
 
-export const SyncRunKind = zod.enum(['import', 'reconciliation', 'warehouse_feed']).describe('What runs: a Member\'s import, the schedule\'s reconciliation, or a load of a Warehouse feed.');
+export const SyncRunKind = zod.enum(['import', 'reconciliation', 'warehouse_feed', 'ad_spend']).describe('What runs: a Member\'s import, the schedule\'s reconciliation, or a load of a Warehouse feed.');
 
 export type SyncRunKind = zod.input<typeof SyncRunKind>;
 export type SyncRunKindOutput = zod.output<typeof SyncRunKind>;
@@ -17944,6 +18006,94 @@ export const SiteAdAudiencesListOfConnectionParams = zod.object({
 
 export const SiteAdAudiencesListOfConnectionResponseItem = SiteConnectionAdAudience
 export const SiteAdAudiencesListOfConnectionResponse = zod.array(SiteAdAudiencesListOfConnectionResponseItem)
+
+
+/**
+ * The state of the reading of the Connection's ad spend, for any Member
+ */
+export const SiteAdSpendReadingsGetParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "connectionId": EntityId
+})
+
+export const SiteAdSpendReadingsGetResponse = SiteAdSpendReading
+
+
+/**
+ * Read now, beside the daily read. Refused with 409 while the Connection takes no calls or the reading waits for a choice.
+ */
+export const SiteAdSpendReadingsReadParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "connectionId": EntityId
+})
+
+export const SiteAdSpendReadingsReadResponse = SiteAdSpendReading
+
+
+/**
+ * Go on with a read that waits, and say what becomes of the spend given in the places of `overlap`, now and in later reads. Refused with 409 while nothing waits, or when other places wait than `places` names.
+ */
+export const SiteAdSpendReadingsSettleOverlapParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "connectionId": EntityId
+})
+
+export const SiteAdSpendReadingsSettleOverlapBody = SiteSettleAdSpendOverlapInput
+
+export const SiteAdSpendReadingsSettleOverlapResponse = SiteAdSpendReading
+
+
+/**
+ * List the Sync runs of the Connection's ad spend, newest first: its reads of the last 30 days, for any Member
+ */
+export const SiteAdSpendReadingsListSyncRunsParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "connectionId": EntityId
+})
+
+export const siteAdSpendReadingsListSyncRunsQueryPageDefault = 1;
+export const siteAdSpendReadingsListSyncRunsQueryPageMin = 1;
+
+export const siteAdSpendReadingsListSyncRunsQueryPageSizeDefault = 25;
+export const siteAdSpendReadingsListSyncRunsQueryPageSizeMin = 1;
+export const siteAdSpendReadingsListSyncRunsQueryPageSizeMax = 100;
+
+
+
+export const SiteAdSpendReadingsListSyncRunsQueryParams = zod.object({
+  "page": zod.int().min(siteAdSpendReadingsListSyncRunsQueryPageMin).default(siteAdSpendReadingsListSyncRunsQueryPageDefault).describe('Page number (1-based)'),
+  "pageSize": zod.int().min(siteAdSpendReadingsListSyncRunsQueryPageSizeMin).max(siteAdSpendReadingsListSyncRunsQueryPageSizeMax).default(siteAdSpendReadingsListSyncRunsQueryPageSizeDefault).describe('Page size')
+})
+
+export const SiteAdSpendReadingsListSyncRunsResponse = zod.object({
+  "items": zod.array(SyncRun).describe('List of items'),
+  "page": zod.int().describe('Page number (1-based)'),
+  "pageSize": zod.int().describe('Page size'),
+  "totalItems": zod.int().describe('Total number of elements'),
+  "totalPages": zod.int().describe('Total number of pages')
+}).describe('Paginated response')
+
+
+/**
+ * Read no more. The spend that was read stays.
+ */
+export const SiteAdSpendReadingsTurnOffParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "connectionId": EntityId
+})
+
+export const SiteAdSpendReadingsTurnOffResponse = SiteAdSpendReading
+
+
+/**
+ * Read the Connection's ad spend: the history the platform tells first, then the last 30 days anew each day.
+ */
+export const SiteAdSpendReadingsTurnOnParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "connectionId": EntityId
+})
+
+export const SiteAdSpendReadingsTurnOnResponse = SiteAdSpendReading
 
 
 /**

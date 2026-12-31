@@ -1,5 +1,5 @@
 // Package connectionview is the use case that shows the Connections of a Workspace (ADR 0102, ADR 0327). The one status
-// of a Connection covers its Warehouse feed too, which is kept above the modules that decide the rest of it.
+// of a Connection covers its Warehouse feed and the reading of its ad spend too, which are kept above the modules that decide the rest of it.
 package connectionview
 
 import (
@@ -9,6 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/insights/warehousefeeds"
+	"github.com/getsphericon/sphericon/internal/domain/sending/adspendreadings"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/connectionstatus"
@@ -20,11 +21,12 @@ type UseCase struct {
 	connections  *connections.Module
 	integrations *integrations.Module
 	feeds        *warehousefeeds.Module
+	adSpend      *adspendreadings.Module
 }
 
 // New builds the use case over the modules of the Connections and of what they are used for.
-func New(accounts *connections.Module, senders *integrations.Module, feeds *warehousefeeds.Module) *UseCase {
-	return &UseCase{connections: accounts, integrations: senders, feeds: feeds}
+func New(accounts *connections.Module, senders *integrations.Module, feeds *warehousefeeds.Module, adSpend *adspendreadings.Module) *UseCase {
+	return &UseCase{connections: accounts, integrations: senders, feeds: feeds, adSpend: adSpend}
 }
 
 // Accounts is connections.Module.Accounts.
@@ -88,17 +90,25 @@ func (u *UseCase) told(ctx context.Context, s *ent.Scoped, account connections.A
 	return accounts[0], err
 }
 
-// tell adds to the accounts what a Member has to settle of their Warehouse feeds: the same feeds that Needs attention
-// tells of.
+// tell adds to the accounts what a Member has to settle of their Warehouse feeds and of the readings of their ad
+// spend: the same ones that Needs attention tells of.
 func (u *UseCase) tell(ctx context.Context, s *ent.Scoped, accounts []connections.Account) error {
 	failing, err := u.feeds.ListFailing(ctx, s)
 	if err != nil {
 		return err
 	}
 	ids := lo.SliceToMap(failing, func(f warehousefeeds.Failing) (int64, struct{}) { return f.ConnectionID, struct{}{} })
+	troubled, err := u.adSpend.ListTroubled(ctx, s)
+	if err != nil {
+		return err
+	}
+	unread := lo.SliceToMap(troubled, func(r adspendreadings.Troubled) (int64, struct{}) { return r.ConnectionID, struct{}{} })
 	for i := range accounts {
 		if lo.HasKey(ids, accounts[i].Connection.ID) {
 			accounts[i] = accounts[i].WithTrouble(connectionstatus.TroubleWarehouseFeed)
+		}
+		if lo.HasKey(unread, accounts[i].Connection.ID) {
+			accounts[i] = accounts[i].WithTrouble(connectionstatus.TroubleAdSpend)
 		}
 	}
 	return nil

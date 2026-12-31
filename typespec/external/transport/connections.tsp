@@ -124,7 +124,7 @@ enum ConnectionStatus {
   /** The provider refuses the credentials: every Integration through the Connection is held until they are replaced. */
   provider_refused,
 
-  /** Nothing holds it, and a Member should look: the provider has put the account on probation or in its sandbox or does not answer it, or a Data source lacks an authorization, has a delivery to settle, a topic subscription not confirmed, or a topic or Import stream no longer offered, or its Warehouse feed stopped or keeps failing. What one Integration through it needs is not counted, nor is a quota that could not be read or a spent Provider limit. */
+  /** Nothing holds it, and a Member should look: the provider has put the account on probation or in its sandbox or does not answer it, or a Data source lacks an authorization, has a delivery to settle, a topic subscription not confirmed, or a topic or Import stream no longer offered, its Warehouse feed stopped or keeps failing, or its ad spend is not read. What one Integration through it needs is not counted, nor is a quota that could not be read or a spent Provider limit. */
   needs_attention,
 
   /** Nothing holds it or needs attention, and its event reception is not set up: what verifies the callbacks is not saved. */
@@ -667,17 +667,20 @@ model StreamImportProgress {
   /** Records left out. */
   skipped: int64;
 
-  /** Order operations processed, or the rows a Warehouse feed sent. */
+  /** Order operations processed, or the rows a Warehouse feed sent or a read of ad spend brought. */
   processed: int64;
 }
 
-/** What runs: a Member's import, the schedule's reconciliation, or a load of a Warehouse feed. */
+/** What runs: a Member's import, the schedule's reconciliation, a load of a Warehouse feed, or a read of ad spend. */
 enum SyncRunKind {
   `import`,
   reconciliation,
 
   /** A load of one table of a Warehouse feed (ADR 0417). Its counts have only `processed`, the rows sent. */
   warehouseFeed: "warehouse_feed",
+
+  /** A read of a period of ad spend. Its counts have only `processed`, the rows read. */
+  adSpend: "ad_spend",
 }
 
 /** Where a Sync run stands, or how it ended. */
@@ -763,7 +766,7 @@ model SyncRunSkippedRecord {
   reason: SyncRunSkipReason;
 }
 
-/** One execution of an Import stream (ADR 0350), or one load of a table of a Warehouse feed (ADR 0417), kept for 30 days after it finished. */
+/** One execution of an Import stream (ADR 0350), one load of a table of a Warehouse feed (ADR 0417), or one read of ad spend, kept for 30 days after it finished. */
 const exampleSyncRun = #{
   id: "0192f5a1-7c3e-7000-8000-000000000001",
   kind: SyncRunKind.reconciliation,

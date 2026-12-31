@@ -357,6 +357,7 @@ const (
 	Phone                                         = "phone"
 	Placeholder                                   = "placeholder"
 	Placement                                     = "placement"
+	Places                                        = "places"
 	Platform                                      = "platform"
 	PostalAddress                                 = "postalAddress"
 	PostalCode                                    = "postalCode"

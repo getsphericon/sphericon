@@ -48,7 +48,7 @@ const QueueWebhooks = "webhooks"
 // queue. It is here because both the Automations and the Rules modules queue into it.
 const QueueHTTPCalls = "http_steps"
 
-// QueueStreamReads isolates the reads of Import streams, both imports and reconciliations. A page of a
+// QueueStreamReads isolates the reads of Import streams, both imports and reconciliations, and of ad spend. A page of a
 // slow service can take its whole timeout, and several such services take every worker of the queue
 // (ADR 0351): they may hold up each other, and nothing else.
 const QueueStreamReads = "stream_reads"

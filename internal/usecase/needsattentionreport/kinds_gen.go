@@ -30,6 +30,8 @@ const (
 	KindWebhookDisabled                     Kind = "webhookDisabled"
 	KindWebhookDeliveriesLate               Kind = "webhookDeliveriesLate"
 	KindWarehouseFeedFailing                Kind = "warehouseFeedFailing"
+	KindAdSpendReadingFailing               Kind = "adSpendReadingFailing"
+	KindAdSpendOverlap                      Kind = "adSpendOverlap"
 	KindSendingDomainNotBulkReady           Kind = "sendingDomainNotBulkReady"
 	KindIntegrationNoInboundAdapter         Kind = "integrationNoInboundAdapter"
 	KindIntegrationSilentIngestHook         Kind = "integrationSilentIngestHook"

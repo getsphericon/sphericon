@@ -53,6 +53,13 @@ func (AdSpend) Fields() []ent.Field {
 		field.Int64("clicks").Optional().Nillable().NonNegative(),
 		// The entry a manual row is a day of, null on a row of any other origin.
 		field.Int64("ad_spend_entry_id").Optional().Nillable().Immutable(),
+		// The Connection that last read the row, null on a row of any other origin. It outlives the Connection's
+		// deletion, which keeps the Connection's row.
+		field.Int64("connection_id").Optional().Nillable(),
+		// Of a Connection's row: a read of a period brings each of its rows, so one of the period with another mark
+		// is no longer reported.
+		field.Time("read_at").Optional().Nillable().
+			Annotations(Attribute("when the read that last brought the row began")),
 	}
 }
 
@@ -62,6 +69,10 @@ func (AdSpend) Edges() []ent.Edge {
 			Ref("rows").
 			Field("ad_spend_entry_id").
 			Immutable().
+			Unique(),
+		edge.From("connection", Connection.Type).
+			Ref("ad_spend").
+			Field("connection_id").
 			Unique(),
 	}
 }
@@ -81,6 +92,8 @@ func (AdSpend) Indexes() []ent.Index {
 		index.Fields("workspace_id", "day", "id"),
 		// The entry foreign key's index: an entry's rows, and the cascade.
 		index.Fields("workspace_id", "ad_spend_entry_id"),
+		// The Connection foreign key's index.
+		index.Fields("workspace_id", "connection_id"),
 	}
 }
 
@@ -123,7 +136,7 @@ func (AdSpendEntry) Edges() []ent.Edge {
 	}
 }
 
-// adSpendDay is a calendar day, held as midnight UTC of it.
-func adSpendDay(name string) ent.Field {
-	return field.Time(name).SchemaType(map[string]string{dialect.Postgres: "date"})
-}
+// calendarDay is the type of a day, held as midnight UTC of it.
+var calendarDay = map[string]string{dialect.Postgres: "date"}
+
+func adSpendDay(name string) ent.Field { return field.Time(name).SchemaType(calendarDay) }

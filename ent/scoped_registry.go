@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/adaudience"
 	"github.com/getsphericon/sphericon/ent/adspend"
 	"github.com/getsphericon/sphericon/ent/adspendentry"
+	"github.com/getsphericon/sphericon/ent/adspendreading"
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/attentionbaseline"
 	"github.com/getsphericon/sphericon/ent/attentionitem"
@@ -441,6 +442,18 @@ func ScopedEntities() []*ScopedEntity {
 						b.SetAdSpendEntryID(to)
 					}
 				}
+				{
+					var stored int64
+					if src.ConnectionID != nil {
+						stored = *src.ConnectionID
+					}
+					if to := remap("connection", "Connection", stored); to != 0 {
+						b.SetConnectionID(to)
+					}
+				}
+				if src.ReadAt != nil {
+					b.SetReadAt(*src.ReadAt)
+				}
 				switch via {
 				case ReplantBulk:
 					created, err := s.AdSpend().CreateBulk(b).Save(ctx)
@@ -461,7 +474,14 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				return created.WorkspaceID, nil
 			},
-			Refs: []ScopedRef{},
+			Refs: []ScopedRef{
+				{
+					Name: "connection", Target: "Connection", OwnsKey: true,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.AdSpend().UpdateOneID(id).SetConnectionID(target).Exec(ctx)
+					},
+				},
+			},
 		},
 		{
 			Kind:           Kinds["AdSpendEntry"],
@@ -524,6 +544,94 @@ func ScopedEntities() []*ScopedEntity {
 					},
 				},
 			},
+		},
+		{
+			Kind:           Kinds["AdSpendReading"],
+			Name:           "AdSpendReading",
+			Wrapper:        reflect.TypeFor[*AdSpendReadingScoped](),
+			Upsert:         false,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*AdSpendReadingUpdate](), reflect.TypeFor[*AdSpendReadingUpdateOne](), reflect.TypeFor[*AdSpendReadingScopedUpdateOne]()},
+			AuditActions:   []auditaction.Action{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.AdSpendReading.Query().Where(adspendreading.WorkspaceID(ws)).Order(Asc(adspendreading.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.AdSpendReading().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.AdSpendReading().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.AdSpendReading().Update().Where(adspendreading.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.AdSpendReading().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.AdSpendReading().Delete().Where(adspendreading.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				src, err := s.c.AdSpendReading.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.AdSpendReading().Create()
+				b.SetConnectionID(remap("connection", "Connection", src.ConnectionID))
+				if src.AccountID != nil {
+					b.SetAccountID(*src.AccountID)
+				}
+				if src.ReadStartedAt != nil {
+					b.SetReadStartedAt(*src.ReadStartedAt)
+				}
+				if src.FirstDay != nil {
+					b.SetFirstDay(*src.FirstDay)
+				}
+				if src.LastDay != nil {
+					b.SetLastDay(*src.LastDay)
+				}
+				if !reflect.ValueOf(src.Checkpoint).IsZero() {
+					b.SetCheckpoint(src.Checkpoint)
+				}
+				if src.ReadUntil != nil {
+					b.SetReadUntil(*src.ReadUntil)
+				}
+				if src.LastReadAt != nil {
+					b.SetLastReadAt(*src.LastReadAt)
+				}
+				b.SetNextReadAt(src.NextReadAt)
+				if !reflect.ValueOf(src.OverlapChoices).IsZero() {
+					b.SetOverlapChoices(src.OverlapChoices)
+				}
+				if !reflect.ValueOf(src.Overlap).IsZero() {
+					b.SetOverlap(src.Overlap)
+				}
+				if src.OverlapFoundAt != nil {
+					b.SetOverlapFoundAt(*src.OverlapFoundAt)
+				}
+				if src.ErrorCode != nil {
+					b.SetErrorCode(*src.ErrorCode)
+				}
+				b.SetFailures(src.Failures)
+				if src.FailingSince != nil {
+					b.SetFailingSince(*src.FailingSince)
+				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.AdSpendReading().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					return 0, errReplantNoUpsert
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{},
 		},
 		{
 			Kind:           Kinds["AttentionBaseline"],
@@ -2454,6 +2562,18 @@ func ScopedEntities() []*ScopedEntity {
 					Name: "warehouse_feed", Target: "WarehouseFeed", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Connection().UpdateOneID(id).SetWarehouseFeedID(target).Exec(ctx)
+					},
+				},
+				{
+					Name: "ad_spend", Target: "AdSpend", OwnsKey: false,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.Connection().UpdateOneID(id).AddAdSpendIDs(target).Exec(ctx)
+					},
+				},
+				{
+					Name: "ad_spend_reading", Target: "AdSpendReading", OwnsKey: false,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.Connection().UpdateOneID(id).SetAdSpendReadingID(target).Exec(ctx)
 					},
 				},
 				{

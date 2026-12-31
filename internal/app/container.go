@@ -108,6 +108,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
 	"github.com/getsphericon/sphericon/internal/domain/sending/adaudiences"
 	"github.com/getsphericon/sphericon/internal/domain/sending/adspend"
+	"github.com/getsphericon/sphericon/internal/domain/sending/adspendreadings"
 	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
 	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventintake"
 	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
@@ -166,6 +167,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/brandkitsaving"
 	"github.com/getsphericon/sphericon/internal/usecase/connectioncallback"
 	"github.com/getsphericon/sphericon/internal/usecase/connectionchecking"
+	"github.com/getsphericon/sphericon/internal/usecase/connectionresuming"
 	"github.com/getsphericon/sphericon/internal/usecase/connectionview"
 	"github.com/getsphericon/sphericon/internal/usecase/consentview"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
@@ -589,6 +591,8 @@ var infraPackage = do.Package(
 			Connections:           do.MustInvoke[*connections.Module](i),
 			AdAudiences:           do.MustInvoke[*adaudiences.Module](i),
 			WarehouseFeeds:        do.MustInvoke[*warehousefeeds.Module](i),
+			AdSpendReadings:       do.MustInvoke[*adspendreadings.Module](i),
+			ConnectionResuming:    do.MustInvoke[*connectionresuming.UseCase](i),
 			Rules:                 do.MustInvoke[*rules.Module](i),
 			RuleHTTPExecution:     do.MustInvoke[*rules.HTTPExecution](i),
 			Unsubscribes:          do.MustInvoke[*unsubscriberecording.Hand](i),
@@ -1022,6 +1026,13 @@ var contactsPackage = do.Package(
 	}),
 	do.Lazy(func(i do.Injector) (*adspend.Module, error) {
 		return adspend.New(do.MustInvoke[*events.Bus](i)), nil
+	}),
+	do.Lazy(func(i do.Injector) (*adspendreadings.Module, error) {
+		return adspendreadings.New(adspendreadings.Deps{
+			Bus: do.MustInvoke[*events.Bus](i), Now: do.MustInvoke[Clock](i), Connections: do.MustInvoke[*connections.Module](i),
+			Catalog: do.MustInvoke[*providercatalog.Module](i), Spend: do.MustInvoke[*adspend.Module](i),
+			Executor: do.MustInvoke[providerexecutor.Providers](i),
+		}), nil
 	}),
 	do.Lazy(func(i do.Injector) (*topics.Module, error) {
 		return topics.New(do.MustInvoke[Clock](i)), nil
@@ -1652,6 +1663,9 @@ var usecasePackage = do.Package(
 			Results:            do.MustInvoke[*workspaceresults.Module](i),
 		}, do.MustInvoke[Clock](i)), nil
 	}),
+	do.Lazy(func(i do.Injector) (*connectionresuming.UseCase, error) {
+		return connectionresuming.New(do.MustInvoke[*warehousefeeds.Module](i), do.MustInvoke[*adspendreadings.Module](i)), nil
+	}),
 	do.Lazy(func(i do.Injector) (*senderattention.UseCase, error) {
 		return senderattention.New(do.MustInvoke[*integrations.Module](i), do.MustInvoke[*outboundmessages.Module](i)), nil
 	}),
@@ -1752,13 +1766,16 @@ var usecasePackage = do.Package(
 		return deliverabilitywarning.New(do.MustInvoke[*ent.Unscoped](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[*reputation.Module](i), do.MustInvoke[*workspaces.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*connectionview.UseCase, error) {
-		return connectionview.New(do.MustInvoke[*connections.Module](i), do.MustInvoke[*integrations.Module](i), do.MustInvoke[*warehousefeeds.Module](i)), nil
+		return connectionview.New(do.MustInvoke[*connections.Module](i), do.MustInvoke[*integrations.Module](i), do.MustInvoke[*warehousefeeds.Module](i), do.MustInvoke[*adspendreadings.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*connectionchecking.UseCase, error) {
 		return connectionchecking.New(do.MustInvoke[*integrations.Module](i), do.MustInvoke[*warehousefeeds.Module](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*datasources.UseCase, error) {
-		return datasources.New(do.MustInvoke[*providercatalog.Module](i), do.MustInvoke[*eventsources.Module](i), do.MustInvoke[*connections.Module](i), do.MustInvoke[*warehousefeeds.Module](i)), nil
+		return datasources.New(datasources.Deps{
+			Catalog: do.MustInvoke[*providercatalog.Module](i), Inputs: do.MustInvoke[*eventsources.Module](i), Connections: do.MustInvoke[*connections.Module](i),
+			Feeds: do.MustInvoke[*warehousefeeds.Module](i), AdSpend: do.MustInvoke[*adspendreadings.Module](i),
+		}), nil
 	}),
 	do.Lazy(func(i do.Injector) (*needsattentionreport.UseCase, error) {
 		return needsattentionreport.New(needsattentionreport.AttentionReaders{
@@ -1774,6 +1791,7 @@ var usecasePackage = do.Package(
 			Notifies:         do.MustInvoke[*notifies.Module](i),
 			EventSources:     do.MustInvoke[*eventsources.Module](i),
 			WarehouseFeeds:   do.MustInvoke[*warehousefeeds.Module](i),
+			AdSpendReadings:  do.MustInvoke[*adspendreadings.Module](i),
 		}, do.MustInvoke[*attentionobservation.Module](i), do.MustInvoke[*events.Bus](i), do.MustInvoke[Clock](i)), nil
 	}),
 	// The Workspace view: the Workspace summary and the operations of a member that answer with it
@@ -1997,6 +2015,7 @@ func sharedDeps(i do.Injector) (apisurface.Shared, error) {
 		ConnectionView:       do.MustInvoke[*connectionview.UseCase](i),
 		ConnectionChecking:   do.MustInvoke[*connectionchecking.UseCase](i),
 		AdSpend:              do.MustInvoke[*adspend.Module](i),
+		AdSpendReadings:      do.MustInvoke[*adspendreadings.Module](i),
 		Topics:               do.MustInvoke[*topics.Module](i),
 		WorkspaceResults:     do.MustInvoke[*workspaceresults.Module](i),
 		TopicArchiving:       do.MustInvoke[*topicarchiving.UseCase](i),

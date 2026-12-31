@@ -37,9 +37,13 @@ import type {
   SiteAdSpendListParams,
   SiteAdSpendLoadFileParams,
   SiteAdSpendPreviewFileParams,
+  SiteAdSpendReading,
+  SiteAdSpendReadingsListSyncRuns200,
+  SiteAdSpendReadingsListSyncRunsParams,
   SiteCreatedAdSpendEntry,
   SiteDeleteAdSpendInput,
-  SiteError
+  SiteError,
+  SiteSettleAdSpendOverlapInput
 } from '../models.ts';
 
 
@@ -1263,4 +1267,853 @@ export const useSiteAdSpendPreviewFile = <TError = globalThis.Error & { info?: S
         TContext
       > => {
       return useMutation(getSiteAdSpendPreviewFileMutationOptions(options), queryClient);
+    }
+    export const getSiteAdSpendReadingsGetUrl = (workspaceId: string,
+    connectionId: string,) => {
+
+
+
+
+  return `/ui/workspaces/${workspaceId}/connections/${connectionId}/ad-spend-reading`
+}
+
+/**
+ * The state of the reading of the Connection's ad spend, for any Member
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export const siteAdSpendReadingsGet = async (workspaceId: string,
+    connectionId: string, options?: RequestInit): Promise<SiteAdSpendReading> => {
+
+  const res = await fetch(getSiteAdSpendReadingsGetUrl(workspaceId,connectionId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteAdSpendReading, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteAdSpendReading = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteAdSpendReadingsGetQueryKey = (workspaceId: string,
+    connectionId: string,) => {
+    const queryKey = [
+    `/ui/workspaces/${workspaceId}/connections/${connectionId}/ad-spend-reading`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteAdSpendReadingsGet>>, globalThis.Error & { info?: SiteError; status?: number }>;
+    }
+
+
+export const getSiteAdSpendReadingsGetQueryOptions = <TData = Awaited<ReturnType<typeof siteAdSpendReadingsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    connectionId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAdSpendReadingsGet>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteAdSpendReadingsGetQueryKey(workspaceId,connectionId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteAdSpendReadingsGet>>> = ({ signal }) => siteAdSpendReadingsGet(workspaceId,connectionId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined && connectionId !== null && connectionId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof siteAdSpendReadingsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAdSpendReadingsGet>>, TError> }
+}
+
+export type SiteAdSpendReadingsGetQueryResult = NonNullable<Awaited<ReturnType<typeof siteAdSpendReadingsGet>>>
+export type SiteAdSpendReadingsGetQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * The state of the reading of the Connection's ad spend, for any Member
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteAdSpendReadingsGet<TData = Awaited<ReturnType<typeof siteAdSpendReadingsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAdSpendReadingsGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteAdSpendReadingsGet>>,
+          TError,
+          Awaited<ReturnType<typeof siteAdSpendReadingsGet>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAdSpendReadingsGet>>, TError> }
+/**
+ * The state of the reading of the Connection's ad spend, for any Member
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteAdSpendReadingsGet<TData = Awaited<ReturnType<typeof siteAdSpendReadingsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAdSpendReadingsGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteAdSpendReadingsGet>>,
+          TError,
+          Awaited<ReturnType<typeof siteAdSpendReadingsGet>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAdSpendReadingsGet>>, TError> }
+/**
+ * The state of the reading of the Connection's ad spend, for any Member
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteAdSpendReadingsGet<TData = Awaited<ReturnType<typeof siteAdSpendReadingsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAdSpendReadingsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAdSpendReadingsGet>>, TError> }
+/**
+ * The state of the reading of the Connection's ad spend, for any Member
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteAdSpendReadingsGet<TData = Awaited<ReturnType<typeof siteAdSpendReadingsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAdSpendReadingsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAdSpendReadingsGet>>, TError> } {
+
+  const queryOptions = getSiteAdSpendReadingsGetQueryOptions(workspaceId,connectionId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAdSpendReadingsGet>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteAdSpendReadingsGetSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteAdSpendReadingsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAdSpendReadingsGet>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteAdSpendReadingsGetQueryKey(workspaceId,connectionId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteAdSpendReadingsGet>>> = ({ signal }) => siteAdSpendReadingsGet(workspaceId,connectionId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAdSpendReadingsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAdSpendReadingsGet>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteAdSpendReadingsGetSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteAdSpendReadingsGet>>>
+export type SiteAdSpendReadingsGetSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * The state of the reading of the Connection's ad spend, for any Member
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteAdSpendReadingsGetSuspense<TData = Awaited<ReturnType<typeof siteAdSpendReadingsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAdSpendReadingsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAdSpendReadingsGet>>, TError> }
+/**
+ * The state of the reading of the Connection's ad spend, for any Member
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteAdSpendReadingsGetSuspense<TData = Awaited<ReturnType<typeof siteAdSpendReadingsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAdSpendReadingsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAdSpendReadingsGet>>, TError> }
+/**
+ * The state of the reading of the Connection's ad spend, for any Member
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteAdSpendReadingsGetSuspense<TData = Awaited<ReturnType<typeof siteAdSpendReadingsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAdSpendReadingsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAdSpendReadingsGet>>, TError> }
+/**
+ * The state of the reading of the Connection's ad spend, for any Member
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteAdSpendReadingsGetSuspense<TData = Awaited<ReturnType<typeof siteAdSpendReadingsGet>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAdSpendReadingsGet>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAdSpendReadingsGet>>, TError> } {
+
+  const queryOptions = getSiteAdSpendReadingsGetSuspenseQueryOptions(workspaceId,connectionId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAdSpendReadingsGet>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteAdSpendReadingsReadUrl = (workspaceId: string,
+    connectionId: string,) => {
+
+
+
+
+  return `/ui/workspaces/${workspaceId}/connections/${connectionId}/ad-spend-reading/read`
+}
+
+/**
+ * Read now, beside the daily read. Refused with 409 while the Connection takes no calls or the reading waits for a choice.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export const siteAdSpendReadingsRead = async (workspaceId: string,
+    connectionId: string, options?: RequestInit): Promise<SiteAdSpendReading> => {
+
+  const res = await fetch(getSiteAdSpendReadingsReadUrl(workspaceId,connectionId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteAdSpendReading, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteAdSpendReading = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteAdSpendReadingsReadMutationKey = () => ['siteAdSpendReadingsRead'] as const;
+
+export const getSiteAdSpendReadingsReadMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteAdSpendReadingsRead>>, TError,SiteAdSpendReadingsReadMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteAdSpendReadingsRead>>, TError,SiteAdSpendReadingsReadMutationVariables, TContext> => {
+
+const mutationKey = getSiteAdSpendReadingsReadMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteAdSpendReadingsRead>>, SiteAdSpendReadingsReadMutationVariables> = (props) => {
+          const {workspaceId,connectionId} = props ?? {};
+
+          return  siteAdSpendReadingsRead(workspaceId,connectionId,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SiteAdSpendReadingsReadMutationResult = NonNullable<Awaited<ReturnType<typeof siteAdSpendReadingsRead>>>
+
+    export type SiteAdSpendReadingsReadMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteAdSpendReadingsReadMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;connectionId: string}
+
+    /** Read now, beside the daily read. Refused with 409 while the Connection takes no calls or the reading waits for a choice. */
+export const useSiteAdSpendReadingsRead = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteAdSpendReadingsRead>>, TError,SiteAdSpendReadingsReadMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof siteAdSpendReadingsRead>>,
+        TError,
+        SiteAdSpendReadingsReadMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSiteAdSpendReadingsReadMutationOptions(options), queryClient);
+    }
+    export const getSiteAdSpendReadingsSettleOverlapUrl = (workspaceId: string,
+    connectionId: string,) => {
+
+
+
+
+  return `/ui/workspaces/${workspaceId}/connections/${connectionId}/ad-spend-reading/settle-overlap`
+}
+
+/**
+ * Go on with a read that waits, and say what becomes of the spend given in the places of `overlap`, now and in later reads. Refused with 409 while nothing waits, or when other places wait than `places` names.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export const siteAdSpendReadingsSettleOverlap = async (workspaceId: string,
+    connectionId: string,
+    siteSettleAdSpendOverlapInput: SiteSettleAdSpendOverlapInput, options?: RequestInit): Promise<SiteAdSpendReading> => {
+
+  const res = await fetch(getSiteAdSpendReadingsSettleOverlapUrl(workspaceId,connectionId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(siteSettleAdSpendOverlapInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteAdSpendReading, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteAdSpendReading = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteAdSpendReadingsSettleOverlapMutationKey = () => ['siteAdSpendReadingsSettleOverlap'] as const;
+
+export const getSiteAdSpendReadingsSettleOverlapMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteAdSpendReadingsSettleOverlap>>, TError,SiteAdSpendReadingsSettleOverlapMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteAdSpendReadingsSettleOverlap>>, TError,SiteAdSpendReadingsSettleOverlapMutationVariables, TContext> => {
+
+const mutationKey = getSiteAdSpendReadingsSettleOverlapMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteAdSpendReadingsSettleOverlap>>, SiteAdSpendReadingsSettleOverlapMutationVariables> = (props) => {
+          const {workspaceId,connectionId,data} = props ?? {};
+
+          return  siteAdSpendReadingsSettleOverlap(workspaceId,connectionId,data,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SiteAdSpendReadingsSettleOverlapMutationResult = NonNullable<Awaited<ReturnType<typeof siteAdSpendReadingsSettleOverlap>>>
+    export type SiteAdSpendReadingsSettleOverlapMutationBody = SiteSettleAdSpendOverlapInput
+    export type SiteAdSpendReadingsSettleOverlapMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteAdSpendReadingsSettleOverlapMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;connectionId: string;data: SiteSettleAdSpendOverlapInput}
+
+    /** Go on with a read that waits, and say what becomes of the spend given in the places of `overlap`, now and in later reads. Refused with 409 while nothing waits, or when other places wait than `places` names. */
+export const useSiteAdSpendReadingsSettleOverlap = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteAdSpendReadingsSettleOverlap>>, TError,SiteAdSpendReadingsSettleOverlapMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof siteAdSpendReadingsSettleOverlap>>,
+        TError,
+        SiteAdSpendReadingsSettleOverlapMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSiteAdSpendReadingsSettleOverlapMutationOptions(options), queryClient);
+    }
+    export const getSiteAdSpendReadingsListSyncRunsUrl = (workspaceId: string,
+    connectionId: string,
+    params?: SiteAdSpendReadingsListSyncRunsParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/connections/${connectionId}/ad-spend-reading/sync-runs?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/connections/${connectionId}/ad-spend-reading/sync-runs`
+}
+
+/**
+ * List the Sync runs of the Connection's ad spend, newest first: its reads of the last 30 days, for any Member
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export const siteAdSpendReadingsListSyncRuns = async (workspaceId: string,
+    connectionId: string,
+    params?: SiteAdSpendReadingsListSyncRunsParams, options?: RequestInit): Promise<SiteAdSpendReadingsListSyncRuns200> => {
+
+  const res = await fetch(getSiteAdSpendReadingsListSyncRunsUrl(workspaceId,connectionId,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteAdSpendReadingsListSyncRuns200, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteAdSpendReadingsListSyncRuns200 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteAdSpendReadingsListSyncRunsQueryKey = (workspaceId: string,
+    connectionId: string,
+    params?: SiteAdSpendReadingsListSyncRunsParams,) => {
+    const queryKey = [
+    `/ui/workspaces/${workspaceId}/connections/${connectionId}/ad-spend-reading/sync-runs`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteAdSpendReadingsListSyncRuns>>, globalThis.Error & { info?: SiteError; status?: number }>;
+    }
+
+
+export const getSiteAdSpendReadingsListSyncRunsQueryOptions = <TData = Awaited<ReturnType<typeof siteAdSpendReadingsListSyncRuns>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    connectionId: string,
+    params?: SiteAdSpendReadingsListSyncRunsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAdSpendReadingsListSyncRuns>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteAdSpendReadingsListSyncRunsQueryKey(workspaceId,connectionId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteAdSpendReadingsListSyncRuns>>> = ({ signal }) => siteAdSpendReadingsListSyncRuns(workspaceId,connectionId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined && connectionId !== null && connectionId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof siteAdSpendReadingsListSyncRuns>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAdSpendReadingsListSyncRuns>>, TError> }
+}
+
+export type SiteAdSpendReadingsListSyncRunsQueryResult = NonNullable<Awaited<ReturnType<typeof siteAdSpendReadingsListSyncRuns>>>
+export type SiteAdSpendReadingsListSyncRunsQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * List the Sync runs of the Connection's ad spend, newest first: its reads of the last 30 days, for any Member
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteAdSpendReadingsListSyncRuns<TData = Awaited<ReturnType<typeof siteAdSpendReadingsListSyncRuns>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string,
+    params: undefined |  SiteAdSpendReadingsListSyncRunsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAdSpendReadingsListSyncRuns>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteAdSpendReadingsListSyncRuns>>,
+          TError,
+          Awaited<ReturnType<typeof siteAdSpendReadingsListSyncRuns>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAdSpendReadingsListSyncRuns>>, TError> }
+/**
+ * List the Sync runs of the Connection's ad spend, newest first: its reads of the last 30 days, for any Member
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteAdSpendReadingsListSyncRuns<TData = Awaited<ReturnType<typeof siteAdSpendReadingsListSyncRuns>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string,
+    params?: SiteAdSpendReadingsListSyncRunsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAdSpendReadingsListSyncRuns>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteAdSpendReadingsListSyncRuns>>,
+          TError,
+          Awaited<ReturnType<typeof siteAdSpendReadingsListSyncRuns>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAdSpendReadingsListSyncRuns>>, TError> }
+/**
+ * List the Sync runs of the Connection's ad spend, newest first: its reads of the last 30 days, for any Member
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteAdSpendReadingsListSyncRuns<TData = Awaited<ReturnType<typeof siteAdSpendReadingsListSyncRuns>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string,
+    params?: SiteAdSpendReadingsListSyncRunsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAdSpendReadingsListSyncRuns>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAdSpendReadingsListSyncRuns>>, TError> }
+/**
+ * List the Sync runs of the Connection's ad spend, newest first: its reads of the last 30 days, for any Member
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteAdSpendReadingsListSyncRuns<TData = Awaited<ReturnType<typeof siteAdSpendReadingsListSyncRuns>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string,
+    params?: SiteAdSpendReadingsListSyncRunsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAdSpendReadingsListSyncRuns>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAdSpendReadingsListSyncRuns>>, TError> } {
+
+  const queryOptions = getSiteAdSpendReadingsListSyncRunsQueryOptions(workspaceId,connectionId,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAdSpendReadingsListSyncRuns>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteAdSpendReadingsListSyncRunsSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteAdSpendReadingsListSyncRuns>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    connectionId: string,
+    params?: SiteAdSpendReadingsListSyncRunsParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAdSpendReadingsListSyncRuns>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteAdSpendReadingsListSyncRunsQueryKey(workspaceId,connectionId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteAdSpendReadingsListSyncRuns>>> = ({ signal }) => siteAdSpendReadingsListSyncRuns(workspaceId,connectionId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAdSpendReadingsListSyncRuns>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAdSpendReadingsListSyncRuns>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteAdSpendReadingsListSyncRunsSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteAdSpendReadingsListSyncRuns>>>
+export type SiteAdSpendReadingsListSyncRunsSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * List the Sync runs of the Connection's ad spend, newest first: its reads of the last 30 days, for any Member
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteAdSpendReadingsListSyncRunsSuspense<TData = Awaited<ReturnType<typeof siteAdSpendReadingsListSyncRuns>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string,
+    params: undefined |  SiteAdSpendReadingsListSyncRunsParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAdSpendReadingsListSyncRuns>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAdSpendReadingsListSyncRuns>>, TError> }
+/**
+ * List the Sync runs of the Connection's ad spend, newest first: its reads of the last 30 days, for any Member
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteAdSpendReadingsListSyncRunsSuspense<TData = Awaited<ReturnType<typeof siteAdSpendReadingsListSyncRuns>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string,
+    params?: SiteAdSpendReadingsListSyncRunsParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAdSpendReadingsListSyncRuns>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAdSpendReadingsListSyncRuns>>, TError> }
+/**
+ * List the Sync runs of the Connection's ad spend, newest first: its reads of the last 30 days, for any Member
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteAdSpendReadingsListSyncRunsSuspense<TData = Awaited<ReturnType<typeof siteAdSpendReadingsListSyncRuns>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string,
+    params?: SiteAdSpendReadingsListSyncRunsParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAdSpendReadingsListSyncRuns>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAdSpendReadingsListSyncRuns>>, TError> }
+/**
+ * List the Sync runs of the Connection's ad spend, newest first: its reads of the last 30 days, for any Member
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteAdSpendReadingsListSyncRunsSuspense<TData = Awaited<ReturnType<typeof siteAdSpendReadingsListSyncRuns>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    connectionId: string,
+    params?: SiteAdSpendReadingsListSyncRunsParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAdSpendReadingsListSyncRuns>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAdSpendReadingsListSyncRuns>>, TError> } {
+
+  const queryOptions = getSiteAdSpendReadingsListSyncRunsSuspenseQueryOptions(workspaceId,connectionId,params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAdSpendReadingsListSyncRuns>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteAdSpendReadingsTurnOffUrl = (workspaceId: string,
+    connectionId: string,) => {
+
+
+
+
+  return `/ui/workspaces/${workspaceId}/connections/${connectionId}/ad-spend-reading/turn-off`
+}
+
+/**
+ * Read no more. The spend that was read stays.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export const siteAdSpendReadingsTurnOff = async (workspaceId: string,
+    connectionId: string, options?: RequestInit): Promise<SiteAdSpendReading> => {
+
+  const res = await fetch(getSiteAdSpendReadingsTurnOffUrl(workspaceId,connectionId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteAdSpendReading, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteAdSpendReading = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteAdSpendReadingsTurnOffMutationKey = () => ['siteAdSpendReadingsTurnOff'] as const;
+
+export const getSiteAdSpendReadingsTurnOffMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteAdSpendReadingsTurnOff>>, TError,SiteAdSpendReadingsTurnOffMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteAdSpendReadingsTurnOff>>, TError,SiteAdSpendReadingsTurnOffMutationVariables, TContext> => {
+
+const mutationKey = getSiteAdSpendReadingsTurnOffMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteAdSpendReadingsTurnOff>>, SiteAdSpendReadingsTurnOffMutationVariables> = (props) => {
+          const {workspaceId,connectionId} = props ?? {};
+
+          return  siteAdSpendReadingsTurnOff(workspaceId,connectionId,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SiteAdSpendReadingsTurnOffMutationResult = NonNullable<Awaited<ReturnType<typeof siteAdSpendReadingsTurnOff>>>
+
+    export type SiteAdSpendReadingsTurnOffMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteAdSpendReadingsTurnOffMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;connectionId: string}
+
+    /** Read no more. The spend that was read stays. */
+export const useSiteAdSpendReadingsTurnOff = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteAdSpendReadingsTurnOff>>, TError,SiteAdSpendReadingsTurnOffMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof siteAdSpendReadingsTurnOff>>,
+        TError,
+        SiteAdSpendReadingsTurnOffMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSiteAdSpendReadingsTurnOffMutationOptions(options), queryClient);
+    }
+    export const getSiteAdSpendReadingsTurnOnUrl = (workspaceId: string,
+    connectionId: string,) => {
+
+
+
+
+  return `/ui/workspaces/${workspaceId}/connections/${connectionId}/ad-spend-reading/turn-on`
+}
+
+/**
+ * Read the Connection's ad spend: the history the platform tells first, then the last 30 days anew each day.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export const siteAdSpendReadingsTurnOn = async (workspaceId: string,
+    connectionId: string, options?: RequestInit): Promise<SiteAdSpendReading> => {
+
+  const res = await fetch(getSiteAdSpendReadingsTurnOnUrl(workspaceId,connectionId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteAdSpendReading, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteAdSpendReading = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteAdSpendReadingsTurnOnMutationKey = () => ['siteAdSpendReadingsTurnOn'] as const;
+
+export const getSiteAdSpendReadingsTurnOnMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteAdSpendReadingsTurnOn>>, TError,SiteAdSpendReadingsTurnOnMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteAdSpendReadingsTurnOn>>, TError,SiteAdSpendReadingsTurnOnMutationVariables, TContext> => {
+
+const mutationKey = getSiteAdSpendReadingsTurnOnMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteAdSpendReadingsTurnOn>>, SiteAdSpendReadingsTurnOnMutationVariables> = (props) => {
+          const {workspaceId,connectionId} = props ?? {};
+
+          return  siteAdSpendReadingsTurnOn(workspaceId,connectionId,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SiteAdSpendReadingsTurnOnMutationResult = NonNullable<Awaited<ReturnType<typeof siteAdSpendReadingsTurnOn>>>
+
+    export type SiteAdSpendReadingsTurnOnMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteAdSpendReadingsTurnOnMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;connectionId: string}
+
+    /** Read the Connection's ad spend: the history the platform tells first, then the last 30 days anew each day. */
+export const useSiteAdSpendReadingsTurnOn = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteAdSpendReadingsTurnOn>>, TError,SiteAdSpendReadingsTurnOnMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof siteAdSpendReadingsTurnOn>>,
+        TError,
+        SiteAdSpendReadingsTurnOnMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSiteAdSpendReadingsTurnOnMutationOptions(options), queryClient);
     }

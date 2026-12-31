@@ -165,7 +165,7 @@ var (
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "written_xid", Type: field.TypeUint64, Default: schema.Expr("pg_current_xact_id()"), SchemaType: map[string]string{"postgres": "xid8"}},
-		{Name: "origin", Type: field.TypeEnum, Enums: []string{"file", "api", "manual"}},
+		{Name: "origin", Type: field.TypeEnum, Enums: []string{"file", "api", "manual", "connection"}},
 		{Name: "account_id", Type: field.TypeString, Default: ""},
 		{Name: "campaign_id", Type: field.TypeString, Default: ""},
 		{Name: "campaign_name", Type: field.TypeString, Default: ""},
@@ -174,7 +174,9 @@ var (
 		{Name: "spend", Type: field.TypeOther, SchemaType: map[string]string{"postgres": "numeric"}},
 		{Name: "impressions", Type: field.TypeInt64, Nullable: true},
 		{Name: "clicks", Type: field.TypeInt64, Nullable: true},
+		{Name: "read_at", Type: field.TypeTime, Nullable: true},
 		{Name: "ad_spend_entry_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "connection_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "workspace_id", Type: field.TypeInt64},
 	}
 	// AdSpendTable holds the schema information for the "ad_spend" table.
@@ -185,13 +187,19 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "ad_spend_ad_spend_entries_rows",
-				Columns:    []*schema.Column{AdSpendColumns[13]},
+				Columns:    []*schema.Column{AdSpendColumns[14]},
 				RefColumns: []*schema.Column{AdSpendEntriesColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
+				Symbol:     "ad_spend_connections_ad_spend",
+				Columns:    []*schema.Column{AdSpendColumns[15]},
+				RefColumns: []*schema.Column{ConnectionsColumns[0]},
+				OnDelete:   schema.Restrict,
+			},
+			{
 				Symbol:     "ad_spend_workspaces_ad_spend",
-				Columns:    []*schema.Column{AdSpendColumns[14]},
+				Columns:    []*schema.Column{AdSpendColumns[16]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -200,12 +208,12 @@ var (
 			{
 				Name:    "adspend_workspace_id_written_xid_id",
 				Unique:  false,
-				Columns: []*schema.Column{AdSpendColumns[14], AdSpendColumns[3], AdSpendColumns[0]},
+				Columns: []*schema.Column{AdSpendColumns[16], AdSpendColumns[3], AdSpendColumns[0]},
 			},
 			{
 				Name:    "ad_spend_campaign_id_day",
 				Unique:  true,
-				Columns: []*schema.Column{AdSpendColumns[14], AdSpendColumns[4], AdSpendColumns[5], AdSpendColumns[6], AdSpendColumns[8]},
+				Columns: []*schema.Column{AdSpendColumns[16], AdSpendColumns[4], AdSpendColumns[5], AdSpendColumns[6], AdSpendColumns[8]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "campaign_id <> ''",
 				},
@@ -213,7 +221,7 @@ var (
 			{
 				Name:    "ad_spend_campaign_name_day",
 				Unique:  true,
-				Columns: []*schema.Column{AdSpendColumns[14], AdSpendColumns[4], AdSpendColumns[5], AdSpendColumns[7], AdSpendColumns[8]},
+				Columns: []*schema.Column{AdSpendColumns[16], AdSpendColumns[4], AdSpendColumns[5], AdSpendColumns[7], AdSpendColumns[8]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "campaign_id = ''",
 				},
@@ -221,12 +229,17 @@ var (
 			{
 				Name:    "adspend_workspace_id_day_id",
 				Unique:  false,
-				Columns: []*schema.Column{AdSpendColumns[14], AdSpendColumns[8], AdSpendColumns[0]},
+				Columns: []*schema.Column{AdSpendColumns[16], AdSpendColumns[8], AdSpendColumns[0]},
 			},
 			{
 				Name:    "adspend_workspace_id_ad_spend_entry_id",
 				Unique:  false,
-				Columns: []*schema.Column{AdSpendColumns[14], AdSpendColumns[13]},
+				Columns: []*schema.Column{AdSpendColumns[16], AdSpendColumns[14]},
+			},
+			{
+				Name:    "adspend_workspace_id_connection_id",
+				Unique:  false,
+				Columns: []*schema.Column{AdSpendColumns[16], AdSpendColumns[15]},
 			},
 		},
 	}
@@ -254,6 +267,60 @@ var (
 				Columns:    []*schema.Column{AdSpendEntriesColumns[9]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
+			},
+		},
+	}
+	// AdSpendReadingsColumns holds the columns for the "ad_spend_readings" table.
+	AdSpendReadingsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "account_id", Type: field.TypeString, Nullable: true},
+		{Name: "read_started_at", Type: field.TypeTime, Nullable: true},
+		{Name: "first_day", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "date"}},
+		{Name: "last_day", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "date"}},
+		{Name: "checkpoint", Type: field.TypeBytes, Nullable: true},
+		{Name: "read_until", Type: field.TypeTime, Nullable: true, SchemaType: map[string]string{"postgres": "date"}},
+		{Name: "last_read_at", Type: field.TypeTime, Nullable: true},
+		{Name: "next_read_at", Type: field.TypeTime},
+		{Name: "overlap_choices", Type: field.TypeJSON, Nullable: true},
+		{Name: "overlap", Type: field.TypeJSON, Nullable: true},
+		{Name: "overlap_found_at", Type: field.TypeTime, Nullable: true},
+		{Name: "error_code", Type: field.TypeEnum, Nullable: true, Enums: []string{"authorization_rejected", "permission_denied", "setup_required", "settings_rejected", "foreign_tables", "records_rejected", "stream_unsupported", "service_unavailable", "request_refused"}},
+		{Name: "failures", Type: field.TypeInt, Default: 0},
+		{Name: "failing_since", Type: field.TypeTime, Nullable: true},
+		{Name: "connection_id", Type: field.TypeInt64, Unique: true},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// AdSpendReadingsTable holds the schema information for the "ad_spend_readings" table.
+	AdSpendReadingsTable = &schema.Table{
+		Name:       "ad_spend_readings",
+		Columns:    AdSpendReadingsColumns,
+		PrimaryKey: []*schema.Column{AdSpendReadingsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "ad_spend_readings_connections_ad_spend_reading",
+				Columns:    []*schema.Column{AdSpendReadingsColumns[17]},
+				RefColumns: []*schema.Column{ConnectionsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "ad_spend_readings_workspaces_ad_spend_readings",
+				Columns:    []*schema.Column{AdSpendReadingsColumns[18]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "adspendreading_workspace_id_connection_id",
+				Unique:  false,
+				Columns: []*schema.Column{AdSpendReadingsColumns[18], AdSpendReadingsColumns[17]},
+			},
+			{
+				Name:    "adspendreading_next_read_at",
+				Unique:  false,
+				Columns: []*schema.Column{AdSpendReadingsColumns[10]},
 			},
 		},
 	}
@@ -1833,7 +1900,7 @@ var (
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "stream_id", Type: field.TypeString},
-		{Name: "kind", Type: field.TypeEnum, Enums: []string{"import", "reconciliation", "warehouse_feed"}},
+		{Name: "kind", Type: field.TypeEnum, Enums: []string{"import", "reconciliation", "warehouse_feed", "ad_spend"}},
 		{Name: "run_state", Type: field.TypeEnum, Enums: []string{"running", "paused", "succeeded", "failed", "stopped"}},
 		{Name: "error_code", Type: field.TypeEnum, Nullable: true, Enums: []string{"authorization_rejected", "permission_denied", "setup_required", "settings_rejected", "foreign_tables", "records_rejected", "stream_unsupported", "service_unavailable", "request_refused"}},
 		{Name: "created", Type: field.TypeInt64, Default: 0},
@@ -7898,6 +7965,7 @@ var (
 		AdAudiencesTable,
 		AdSpendTable,
 		AdSpendEntriesTable,
+		AdSpendReadingsTable,
 		AnalyticsRemovalsTable,
 		AttentionBaselinesTable,
 		AttentionItemsTable,
@@ -8075,13 +8143,19 @@ func init() {
 		Table: "ad_audiences",
 	}
 	AdSpendTable.ForeignKeys[0].RefTable = AdSpendEntriesTable
-	AdSpendTable.ForeignKeys[1].RefTable = WorkspacesTable
+	AdSpendTable.ForeignKeys[1].RefTable = ConnectionsTable
+	AdSpendTable.ForeignKeys[2].RefTable = WorkspacesTable
 	AdSpendTable.Annotation = &entsql.Annotation{
 		Table: "ad_spend",
 	}
 	AdSpendEntriesTable.ForeignKeys[0].RefTable = WorkspacesTable
 	AdSpendEntriesTable.Annotation = &entsql.Annotation{
 		Table: "ad_spend_entries",
+	}
+	AdSpendReadingsTable.ForeignKeys[0].RefTable = ConnectionsTable
+	AdSpendReadingsTable.ForeignKeys[1].RefTable = WorkspacesTable
+	AdSpendReadingsTable.Annotation = &entsql.Annotation{
+		Table: "ad_spend_readings",
 	}
 	AnalyticsRemovalsTable.Annotation = &entsql.Annotation{
 		Table: "analytics_removals",

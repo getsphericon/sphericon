@@ -278,6 +278,22 @@ test.each<Row>([
       'Its tables in your database lack what was written since. The connection’s page says why and what to do.',
   },
   {
+    kind: 'adSpendReadingFailing',
+    severity: 'notice',
+    names: ['Search ads'],
+    title: 'The ad spend of Search ads is not being read',
+    detail:
+      'What was read before stays, and newer days are missing. The connection’s page says why and what to do.',
+  },
+  {
+    kind: 'adSpendOverlap',
+    severity: 'notice',
+    names: ['Search ads'],
+    title: 'Choose what to do with the ad spend of Search ads',
+    detail:
+      'You already have spend for the same campaigns and days. Nothing more is read until you choose on the connection’s page.',
+  },
+  {
     kind: 'consentStatementMissing',
     severity: 'blocked',
     names: [''],

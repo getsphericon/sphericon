@@ -286,8 +286,16 @@ var (
 	ErrorsAdSpendNotFound                                 = ID{key: "errors.ad_spend_not_found"}
 	ErrorsAdSpendNotNumber                                = ID{key: "errors.ad_spend_not_number"}
 	ErrorsAdSpendNotWhole                                 = ID{key: "errors.ad_spend_not_whole"}
+	ErrorsAdSpendPage                                     = ID{key: "errors.ad_spend_page"}
 	ErrorsAdSpendPeriodReversed                           = ID{key: "errors.ad_spend_period_reversed"}
 	ErrorsAdSpendPeriodTooLong                            = ID{key: "errors.ad_spend_period_too_long"}
+	ErrorsAdSpendReadingConnectionHeld                    = ID{key: "errors.ad_spend_reading_connection_held"}
+	ErrorsAdSpendReadingNoOverlap                         = ID{key: "errors.ad_spend_reading_no_overlap"}
+	ErrorsAdSpendReadingNotOffered                        = ID{key: "errors.ad_spend_reading_not_offered"}
+	ErrorsAdSpendReadingOverlapMoved                      = ID{key: "errors.ad_spend_reading_overlap_moved"}
+	ErrorsAdSpendReadingOverlapWaits                      = ID{key: "errors.ad_spend_reading_overlap_waits"}
+	ErrorsAdSpendReadingTurnedOff                         = ID{key: "errors.ad_spend_reading_turned_off"}
+	ErrorsAdSpendReadingTurnedOn                          = ID{key: "errors.ad_spend_reading_turned_on"}
 	ErrorsAdSpendRepeated                                 = ID{key: "errors.ad_spend_repeated"}
 	ErrorsAdSpendRowOfEntry                               = ID{key: "errors.ad_spend_row_of_entry"}
 	ErrorsAdSpendTooManyRows                              = ID{key: "errors.ad_spend_too_many_rows"}
