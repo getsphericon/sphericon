@@ -39,6 +39,8 @@ func TestQueueMetricsReportDepthAndOldestAge(t *testing.T) {
 		&river.InsertOpts{ScheduledAt: later})
 	require.NoError(t, err)
 	insertJob(t, e.pool, jobkind.QueueWebhooks, rivertype.JobStateRunning, waiting)
+	insertJob(t, e.pool, jobkind.QueueWebhooks, rivertype.JobStateDiscarded, waiting)
+	insertJob(t, e.pool, jobkind.QueueWebhooks, rivertype.JobStateDiscarded, time.Now().Add(-time.Hour))
 
 	scrape := metricstest.ScrapeMetrics(t)
 	queue := map[string]string{"queue": river.QueueDefault}
@@ -46,6 +48,15 @@ func TestQueueMetricsReportDepthAndOldestAge(t *testing.T) {
 	assert.InDelta(t, 2, depth, 0)
 	age := scrape.Value(t, "river_queue_oldest_available_age_seconds", queue)
 	assert.InDelta(t, time.Minute.Seconds(), age, 30, "the age is the oldest available job's wait")
+	webhooks := map[string]string{"queue": jobkind.QueueWebhooks}
+	running := scrape.Value(t, "river_queue_oldest_running_age_seconds", webhooks)
+	assert.InDelta(t, time.Minute.Seconds(), running, 30)
+	idleRunning := scrape.Value(t, "river_queue_oldest_running_age_seconds", queue)
+	assert.Zero(t, idleRunning)
+	discarded := scrape.Value(t, "river_queue_discarded", webhooks)
+	assert.InDelta(t, 1, discarded, 0)
+	idleDiscarded := scrape.Value(t, "river_queue_discarded", queue)
+	assert.Zero(t, idleDiscarded)
 	for _, idle := range []string{broadcasts.Queue, jobkind.QueueWebhooks} {
 		q := map[string]string{"queue": idle}
 		idleDepth := scrape.Value(t, "river_queue_depth", q)
@@ -60,7 +71,19 @@ func TestQueueMetricsReportDepthAndOldestAge(t *testing.T) {
 // insert, which takes a state.
 func insertJob(t *testing.T, pool *sql.DB, queue string, state rivertype.JobState, scheduled time.Time) {
 	t.Helper()
+	var attempted, finalized *time.Time
+	if state == rivertype.JobStateRunning || state == rivertype.JobStateDiscarded {
+		attempted = new(scheduled)
+		if state == rivertype.JobStateRunning {
+			scheduled = scheduled.Add(-time.Hour)
+		}
+	}
+	if state == rivertype.JobStateDiscarded {
+		finalized = &scheduled
+	}
 	_, err := riverdatabasesql.New(pool).GetExecutor().JobInsertFull(t.Context(), &riverdriver.JobInsertFullParams{
+		AttemptedAt: attempted,
+		FinalizedAt: finalized,
 		EncodedArgs: []byte(`{}`),
 		Kind:        "waiting_for_the_gauge",
 		MaxAttempts: river.MaxAttemptsDefault,

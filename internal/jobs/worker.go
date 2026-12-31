@@ -286,15 +286,22 @@ func NewClient(driver *riverdatabasesql.Driver, deps Deps, more ...jobextension.
 	}
 	workers := river.NewWorkers()
 	var periodicJobs []*river.PeriodicJob
+	periodicKinds := make(map[string]bool)
 	for _, r := range Registrations(deps, more...) {
 		r.Add(workers)
 		if r.Periodic != nil {
 			periodicJobs = append(periodicJobs, r.Periodic)
+			periodicKinds[r.Kind] = true
 		}
 	}
 
 	logger := slog.Default()
 	cfg := newRiverConfig(deps.Workspaces, workers, logger, periodicJobs)
+	lastSuccess, err := periodicSuccessGauge(periodicKinds, deps.Clock)
+	if err != nil {
+		return nil, err
+	}
+	cfg.Middleware = append(cfg.Middleware, lastSuccess)
 	if driver.SupportsListener() {
 		// A notification brings every new job at once. The poll finds the job no notification tells
 		// of: one snoozed or retried for less than the scheduler's interval, which therefore waits

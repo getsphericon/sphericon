@@ -11,9 +11,14 @@ Prometheus listener a name reads with underscores and, for a counter, `_total`:
 | ---------------------------------- | ---- | ------- | ---------------------------------------------- |
 | `river.queue.oldest_available_age` | `s`  | `queue` | Age of the oldest job that is available to run |
 | `river.queue.depth`                |      | `queue` | Jobs that are available to run now             |
+| `river.queue.oldest_running_age`   | `s`  | `queue` | Age of the oldest running attempt              |
+| `river.queue.discarded`            |      | `queue` | Jobs discarded in the last five minutes        |
+| `river.periodic.last_success`      | `s`  | `kind`  | Unix time of the last successful periodic job  |
 
-They are the lag an operator alerts on (`SphericonJobQueueBacklog`). River's own metrics, the fetch
-timings included, come from the otelriver plugin.
+Queue depth and available age measure lag (`SphericonJobQueueBacklog`). Idle queues report zero.
+A periodic job first reports a timestamp when it succeeds in this process. A retry or snooze
+leaves that timestamp alone. River's own metrics, including fetch timings and attempt outcomes,
+come from the otelriver plugin.
 
 ## Intake (ADR 0260)
 
