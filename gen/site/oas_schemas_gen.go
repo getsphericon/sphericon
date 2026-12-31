@@ -49923,6 +49923,43 @@ func (s *OnsiteFormClosedHistoryEventAction) UnmarshalText(data []byte) error {
 	}
 }
 
+// Ref: #/components/schemas/OnsiteFormDeviceFigures
+type OnsiteFormDeviceFigures struct {
+	Device          OnsiteFormReportDevice `json:"device"`
+	Figures         OnsiteFormFigures      `json:"figures"`
+	CapturedRevenue MoneyAmount            `json:"capturedRevenue"`
+}
+
+// GetDevice returns the value of Device.
+func (s *OnsiteFormDeviceFigures) GetDevice() OnsiteFormReportDevice {
+	return s.Device
+}
+
+// GetFigures returns the value of Figures.
+func (s *OnsiteFormDeviceFigures) GetFigures() OnsiteFormFigures {
+	return s.Figures
+}
+
+// GetCapturedRevenue returns the value of CapturedRevenue.
+func (s *OnsiteFormDeviceFigures) GetCapturedRevenue() MoneyAmount {
+	return s.CapturedRevenue
+}
+
+// SetDevice sets the value of Device.
+func (s *OnsiteFormDeviceFigures) SetDevice(val OnsiteFormReportDevice) {
+	s.Device = val
+}
+
+// SetFigures sets the value of Figures.
+func (s *OnsiteFormDeviceFigures) SetFigures(val OnsiteFormFigures) {
+	s.Figures = val
+}
+
+// SetCapturedRevenue sets the value of CapturedRevenue.
+func (s *OnsiteFormDeviceFigures) SetCapturedRevenue(val MoneyAmount) {
+	s.CapturedRevenue = val
+}
+
 // Ref: #/components/schemas/OnsiteFormEventProperties
 type OnsiteFormEventProperties struct {
 	FormName  OptString `json:"formName"`
@@ -50003,7 +50040,7 @@ type OnsiteFormFigures struct {
 	SubmitRate  NilFloat64 `json:"submitRate"`
 	Submits     int64      `json:"submits"`
 	NewContacts int64      `json:"newContacts"`
-	// New double opt-in Confirmations from this form, counted on the day the email was confirmed.
+	// New double opt-in Confirmations from this form, counted on the day the form was filled.
 	EmailConfirmations int64 `json:"emailConfirmations"`
 	// Form submits a bot check caught, each answered as accepted and recorded nowhere else. They are not
 	// submits and take no part in the submit rate.
@@ -50093,13 +50130,39 @@ func (s *OnsiteFormFigures) SetSpam(val int64) {
 // Ref: #/components/schemas/OnsiteFormReport
 type OnsiteFormReport struct {
 	Totals OnsiteFormFigures `json:"totals"`
-	// The last 30 Report days across all form versions and devices, oldest first.
+	// Published version numbers, newest first, even when filtering by version.
+	Versions          []int32                   `json:"versions"`
+	ByDevice          []OnsiteFormDeviceFigures `json:"byDevice"`
+	ReportingCurrency NilCurrencyCode           `json:"reportingCurrency"`
+	// Net revenue of Orders within the Attribution window of the last submit before each Order.
+	CapturedRevenue MoneyAmount `json:"capturedRevenue"`
+	// The last 30 Report days for the selected versions across all devices, oldest first.
 	Daily []OnsiteFormReportDay `json:"daily"`
 }
 
 // GetTotals returns the value of Totals.
 func (s *OnsiteFormReport) GetTotals() OnsiteFormFigures {
 	return s.Totals
+}
+
+// GetVersions returns the value of Versions.
+func (s *OnsiteFormReport) GetVersions() []int32 {
+	return s.Versions
+}
+
+// GetByDevice returns the value of ByDevice.
+func (s *OnsiteFormReport) GetByDevice() []OnsiteFormDeviceFigures {
+	return s.ByDevice
+}
+
+// GetReportingCurrency returns the value of ReportingCurrency.
+func (s *OnsiteFormReport) GetReportingCurrency() NilCurrencyCode {
+	return s.ReportingCurrency
+}
+
+// GetCapturedRevenue returns the value of CapturedRevenue.
+func (s *OnsiteFormReport) GetCapturedRevenue() MoneyAmount {
+	return s.CapturedRevenue
 }
 
 // GetDaily returns the value of Daily.
@@ -50110,6 +50173,26 @@ func (s *OnsiteFormReport) GetDaily() []OnsiteFormReportDay {
 // SetTotals sets the value of Totals.
 func (s *OnsiteFormReport) SetTotals(val OnsiteFormFigures) {
 	s.Totals = val
+}
+
+// SetVersions sets the value of Versions.
+func (s *OnsiteFormReport) SetVersions(val []int32) {
+	s.Versions = val
+}
+
+// SetByDevice sets the value of ByDevice.
+func (s *OnsiteFormReport) SetByDevice(val []OnsiteFormDeviceFigures) {
+	s.ByDevice = val
+}
+
+// SetReportingCurrency sets the value of ReportingCurrency.
+func (s *OnsiteFormReport) SetReportingCurrency(val NilCurrencyCode) {
+	s.ReportingCurrency = val
+}
+
+// SetCapturedRevenue sets the value of CapturedRevenue.
+func (s *OnsiteFormReport) SetCapturedRevenue(val MoneyAmount) {
+	s.CapturedRevenue = val
 }
 
 // SetDaily sets the value of Daily.
@@ -50127,13 +50210,14 @@ type OnsiteFormReportDay struct {
 	SubmitRate  NilFloat64 `json:"submitRate"`
 	Submits     int64      `json:"submits"`
 	NewContacts int64      `json:"newContacts"`
-	// New double opt-in Confirmations from this form, counted on the day the email was confirmed.
+	// New double opt-in Confirmations from this form, counted on the day the form was filled.
 	EmailConfirmations int64 `json:"emailConfirmations"`
 	// Form submits a bot check caught, each answered as accepted and recorded nowhere else. They are not
 	// submits and take no part in the submit rate.
 	Spam int64 `json:"spam"`
 	// The Report day, YYYY-MM-DD in the Workspace time zone.
-	Day string `json:"day"`
+	Day             string      `json:"day"`
+	CapturedRevenue MoneyAmount `json:"capturedRevenue"`
 }
 
 // GetViews returns the value of Views.
@@ -50181,6 +50265,11 @@ func (s *OnsiteFormReportDay) GetDay() string {
 	return s.Day
 }
 
+// GetCapturedRevenue returns the value of CapturedRevenue.
+func (s *OnsiteFormReportDay) GetCapturedRevenue() MoneyAmount {
+	return s.CapturedRevenue
+}
+
 // SetViews sets the value of Views.
 func (s *OnsiteFormReportDay) SetViews(val int64) {
 	s.Views = val
@@ -50224,6 +50313,60 @@ func (s *OnsiteFormReportDay) SetSpam(val int64) {
 // SetDay sets the value of Day.
 func (s *OnsiteFormReportDay) SetDay(val string) {
 	s.Day = val
+}
+
+// SetCapturedRevenue sets the value of CapturedRevenue.
+func (s *OnsiteFormReportDay) SetCapturedRevenue(val MoneyAmount) {
+	s.CapturedRevenue = val
+}
+
+// Ref: #/components/schemas/OnsiteFormReportDevice
+type OnsiteFormReportDevice string
+
+const (
+	OnsiteFormReportDeviceDesktop OnsiteFormReportDevice = "desktop"
+	OnsiteFormReportDeviceMobile  OnsiteFormReportDevice = "mobile"
+	OnsiteFormReportDeviceUnknown OnsiteFormReportDevice = "unknown"
+)
+
+// AllValues returns all OnsiteFormReportDevice values.
+func (OnsiteFormReportDevice) AllValues() []OnsiteFormReportDevice {
+	return []OnsiteFormReportDevice{
+		OnsiteFormReportDeviceDesktop,
+		OnsiteFormReportDeviceMobile,
+		OnsiteFormReportDeviceUnknown,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s OnsiteFormReportDevice) MarshalText() ([]byte, error) {
+	switch s {
+	case OnsiteFormReportDeviceDesktop:
+		return []byte(s), nil
+	case OnsiteFormReportDeviceMobile:
+		return []byte(s), nil
+	case OnsiteFormReportDeviceUnknown:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *OnsiteFormReportDevice) UnmarshalText(data []byte) error {
+	switch OnsiteFormReportDevice(data) {
+	case OnsiteFormReportDeviceDesktop:
+		*s = OnsiteFormReportDeviceDesktop
+		return nil
+	case OnsiteFormReportDeviceMobile:
+		*s = OnsiteFormReportDeviceMobile
+		return nil
+	case OnsiteFormReportDeviceUnknown:
+		*s = OnsiteFormReportDeviceUnknown
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // The public details of a System event. The containing history row supplies identity and time.

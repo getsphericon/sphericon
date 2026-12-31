@@ -186,6 +186,25 @@ test('a refused archive leaves the displayed state active', async () => {
 
 test('opens a form report from the list with its totals and empty days', async () => {
   const reportResponse = getSiteOnsiteFormReportsGetMockHandler({
+    versions: [2, 1],
+    capturedRevenue: '20.05',
+    reportingCurrency: 'USD',
+    byDevice: [
+      {
+        device: 'mobile',
+        capturedRevenue: '20.05',
+        figures: {
+          views: 2,
+          closes: 1,
+          clicks: 1,
+          submits: 1,
+          newContacts: 1,
+          submitRate: 0.5,
+          emailConfirmations: 1,
+          spam: 3,
+        },
+      },
+    ],
     totals: {
       views: 2,
       closes: 1,
@@ -199,6 +218,7 @@ test('opens a form report from the list with its totals and empty days', async (
     daily: [
       {
         day: '2026-12-16',
+        capturedRevenue: '0.00',
         views: 0,
         closes: 0,
         clicks: 0,
@@ -210,6 +230,7 @@ test('opens a form report from the list with its totals and empty days', async (
       },
       {
         day: '2026-12-17',
+        capturedRevenue: '20.05',
         views: 2,
         closes: 1,
         clicks: 1,
@@ -221,6 +242,7 @@ test('opens a form report from the list with its totals and empty days', async (
       },
       {
         day: '2026-12-18',
+        capturedRevenue: '0.00',
         views: 0,
         closes: 0,
         clicks: 0,
@@ -270,12 +292,24 @@ test('opens a form report from the list with its totals and empty days', async (
     .toBeVisible()
   await expect.element(report.getByRole('figure', { name: 'What visitors did' })).toBeVisible()
   await expect.element(report.getByRole('figure', { name: 'What came of it' })).toBeVisible()
+  await expect
+    .element(report.getByRole('article', { name: 'Captured revenue' }).getByText('$20.05'))
+    .toBeVisible()
+  await expect
+    .element(report.getByRole('row', { name: /Mobile/ }).getByText('$20.05'))
+    .toBeVisible()
+  const versions = report.getByRole('combobox', { name: 'Version' })
+  await expect.element(versions).toHaveValue('All versions')
+  await versions.click()
+  await browserPage.getByRole('option', { name: '1', exact: true }).click()
+  await expect.element(versions).toHaveValue('1')
   await report.getByText('Daily counts').click()
-  const spamColumn = report.getByRole('columnheader', { name: 'Spam' }).element()
+  const daily = report.getByRole('table', { name: 'Daily counts' })
+  const spamColumn = daily.getByRole('columnheader', { name: 'Spam' }).element()
   assert(spamColumn instanceof HTMLTableCellElement)
-  const clickColumn = report.getByRole('columnheader', { name: 'URL clicks' }).element()
+  const clickColumn = daily.getByRole('columnheader', { name: 'URL clicks' }).element()
   assert(clickColumn instanceof HTMLTableCellElement)
-  const confirmationColumn = report
+  const confirmationColumn = daily
     .getByRole('columnheader', { name: 'Email Confirmations' })
     .element()
   assert(confirmationColumn instanceof HTMLTableCellElement)
@@ -285,9 +319,7 @@ test('opens a form report from the list with its totals and empty days', async (
     .element(submitDay.getByRole('cell').nth(clickColumn.cellIndex - 1))
     .toHaveTextContent('1')
   await expect.element(submitDay.getByRole('cell').nth(confirmationIndex)).toHaveTextContent('0')
-  await expect
-    .element(report.getByRole('table').getByText('Email Confirmations', { exact: true }))
-    .toBeVisible()
+  await expect.element(daily.getByText('Email Confirmations', { exact: true })).toBeVisible()
   const confirmedDay = report.getByRole('row').filter({ hasText: '12/18/2026' })
   await expect
     .element(confirmedDay.getByRole('cell').nth(spamColumn.cellIndex - 1))

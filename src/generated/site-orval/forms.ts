@@ -6963,6 +6963,11 @@ export const OnsiteFormClosedHistoryEvent = zod.object({
 export type OnsiteFormClosedHistoryEvent = zod.input<typeof OnsiteFormClosedHistoryEvent>;
 export type OnsiteFormClosedHistoryEventOutput = zod.output<typeof OnsiteFormClosedHistoryEvent>;
 
+export const OnsiteFormReportDevice = zod.enum(['desktop', 'mobile', 'unknown']);
+
+export type OnsiteFormReportDevice = zod.input<typeof OnsiteFormReportDevice>;
+export type OnsiteFormReportDeviceOutput = zod.output<typeof OnsiteFormReportDevice>;
+
 export const OnsiteFormFigures = zod.object({
   "views": zod.int(),
   "closes": zod.int(),
@@ -6970,12 +6975,21 @@ export const OnsiteFormFigures = zod.object({
   "submitRate": zod.union([zod.number(),zod.null()]).describe('Submits divided by recorded views, or null when there are no recorded views.'),
   "submits": zod.int(),
   "newContacts": zod.int(),
-  "emailConfirmations": zod.int().describe('New double opt-in Confirmations from this form, counted on the day the email was confirmed.'),
+  "emailConfirmations": zod.int().describe('New double opt-in Confirmations from this form, counted on the day the form was filled.'),
   "spam": zod.int().describe('Form submits a bot check caught, each answered as accepted and recorded nowhere else. They are\nnot submits and take no part in the submit rate.')
 });
 
 export type OnsiteFormFigures = zod.input<typeof OnsiteFormFigures>;
 export type OnsiteFormFiguresOutput = zod.output<typeof OnsiteFormFigures>;
+
+export const OnsiteFormDeviceFigures = zod.object({
+  "device": OnsiteFormReportDevice,
+  "figures": OnsiteFormFigures,
+  "capturedRevenue": MoneyAmount
+});
+
+export type OnsiteFormDeviceFigures = zod.input<typeof OnsiteFormDeviceFigures>;
+export type OnsiteFormDeviceFiguresOutput = zod.output<typeof OnsiteFormDeviceFigures>;
 
 export const OnsiteFormReportDay = zod.object({
   "views": zod.int(),
@@ -6984,9 +6998,10 @@ export const OnsiteFormReportDay = zod.object({
   "submitRate": zod.union([zod.number(),zod.null()]).describe('Submits divided by recorded views, or null when there are no recorded views.'),
   "submits": zod.int(),
   "newContacts": zod.int(),
-  "emailConfirmations": zod.int().describe('New double opt-in Confirmations from this form, counted on the day the email was confirmed.'),
+  "emailConfirmations": zod.int().describe('New double opt-in Confirmations from this form, counted on the day the form was filled.'),
   "spam": zod.int().describe('Form submits a bot check caught, each answered as accepted and recorded nowhere else. They are\nnot submits and take no part in the submit rate.'),
-  "day": zod.string().describe('The Report day, YYYY-MM-DD in the Workspace time zone.')
+  "day": zod.string().describe('The Report day, YYYY-MM-DD in the Workspace time zone.'),
+  "capturedRevenue": MoneyAmount
 });
 
 export type OnsiteFormReportDay = zod.input<typeof OnsiteFormReportDay>;
@@ -6994,7 +7009,11 @@ export type OnsiteFormReportDayOutput = zod.output<typeof OnsiteFormReportDay>;
 
 export const OnsiteFormReport = zod.object({
   "totals": OnsiteFormFigures,
-  "daily": zod.array(OnsiteFormReportDay).describe('The last 30 Report days across all form versions and devices, oldest first.')
+  "versions": zod.array(zod.int()).describe('Published version numbers, newest first, even when filtering by version.'),
+  "byDevice": zod.array(OnsiteFormDeviceFigures),
+  "reportingCurrency": zod.union([CurrencyCode,zod.null()]),
+  "capturedRevenue": MoneyAmount.describe('Net revenue of Orders within the Attribution window of the last submit before each Order.'),
+  "daily": zod.array(OnsiteFormReportDay).describe('The last 30 Report days for the selected versions across all devices, oldest first.')
 });
 
 export type OnsiteFormReport = zod.input<typeof OnsiteFormReport>;
@@ -19986,6 +20005,10 @@ export const SiteOnsiteFormsPublishResponse = SiteOnsiteFormResource
 export const SiteOnsiteFormReportsGetParams = zod.object({
   "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
   "onsiteFormId": EntityId
+})
+
+export const SiteOnsiteFormReportsGetQueryParams = zod.object({
+  "version": zod.int().exactOptional()
 })
 
 export const SiteOnsiteFormReportsGetResponse = OnsiteFormReport

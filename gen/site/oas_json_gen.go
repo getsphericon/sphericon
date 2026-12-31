@@ -79604,6 +79604,130 @@ func (s *OnsiteFormClosedHistoryEventAction) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
+func (s *OnsiteFormDeviceFigures) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *OnsiteFormDeviceFigures) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("device")
+		s.Device.Encode(e)
+	}
+	{
+		e.FieldStart("figures")
+		s.Figures.Encode(e)
+	}
+	{
+		e.FieldStart("capturedRevenue")
+		s.CapturedRevenue.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfOnsiteFormDeviceFigures = [3]string{
+	0: "device",
+	1: "figures",
+	2: "capturedRevenue",
+}
+
+// Decode decodes OnsiteFormDeviceFigures from json.
+func (s *OnsiteFormDeviceFigures) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode OnsiteFormDeviceFigures to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "device":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Device.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"device\"")
+			}
+		case "figures":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Figures.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"figures\"")
+			}
+		case "capturedRevenue":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.CapturedRevenue.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"capturedRevenue\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode OnsiteFormDeviceFigures")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfOnsiteFormDeviceFigures) {
+					name = jsonFieldsNameOfOnsiteFormDeviceFigures[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *OnsiteFormDeviceFigures) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OnsiteFormDeviceFigures) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
 func (s *OnsiteFormEventProperties) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -80007,6 +80131,30 @@ func (s *OnsiteFormReport) encodeFields(e *jx.Encoder) {
 		s.Totals.Encode(e)
 	}
 	{
+		e.FieldStart("versions")
+		e.ArrStart()
+		for _, elem := range s.Versions {
+			e.Int32(elem)
+		}
+		e.ArrEnd()
+	}
+	{
+		e.FieldStart("byDevice")
+		e.ArrStart()
+		for _, elem := range s.ByDevice {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+	{
+		e.FieldStart("reportingCurrency")
+		s.ReportingCurrency.Encode(e)
+	}
+	{
+		e.FieldStart("capturedRevenue")
+		s.CapturedRevenue.Encode(e)
+	}
+	{
 		e.FieldStart("daily")
 		e.ArrStart()
 		for _, elem := range s.Daily {
@@ -80016,9 +80164,13 @@ func (s *OnsiteFormReport) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfOnsiteFormReport = [2]string{
+var jsonFieldsNameOfOnsiteFormReport = [6]string{
 	0: "totals",
-	1: "daily",
+	1: "versions",
+	2: "byDevice",
+	3: "reportingCurrency",
+	4: "capturedRevenue",
+	5: "daily",
 }
 
 // Decode decodes OnsiteFormReport from json.
@@ -80040,8 +80192,66 @@ func (s *OnsiteFormReport) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"totals\"")
 			}
-		case "daily":
+		case "versions":
 			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				s.Versions = make([]int32, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem int32
+					v, err := d.Int32()
+					elem = int32(v)
+					if err != nil {
+						return err
+					}
+					s.Versions = append(s.Versions, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"versions\"")
+			}
+		case "byDevice":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				s.ByDevice = make([]OnsiteFormDeviceFigures, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem OnsiteFormDeviceFigures
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.ByDevice = append(s.ByDevice, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"byDevice\"")
+			}
+		case "reportingCurrency":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				if err := s.ReportingCurrency.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"reportingCurrency\"")
+			}
+		case "capturedRevenue":
+			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				if err := s.CapturedRevenue.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"capturedRevenue\"")
+			}
+		case "daily":
+			requiredBitSet[0] |= 1 << 5
 			if err := func() error {
 				s.Daily = make([]OnsiteFormReportDay, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -80068,7 +80278,7 @@ func (s *OnsiteFormReport) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000011,
+		0b00111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -80159,9 +80369,13 @@ func (s *OnsiteFormReportDay) encodeFields(e *jx.Encoder) {
 		e.FieldStart("day")
 		e.Str(s.Day)
 	}
+	{
+		e.FieldStart("capturedRevenue")
+		s.CapturedRevenue.Encode(e)
+	}
 }
 
-var jsonFieldsNameOfOnsiteFormReportDay = [9]string{
+var jsonFieldsNameOfOnsiteFormReportDay = [10]string{
 	0: "views",
 	1: "closes",
 	2: "clicks",
@@ -80171,6 +80385,7 @@ var jsonFieldsNameOfOnsiteFormReportDay = [9]string{
 	6: "emailConfirmations",
 	7: "spam",
 	8: "day",
+	9: "capturedRevenue",
 }
 
 // Decode decodes OnsiteFormReportDay from json.
@@ -80288,6 +80503,16 @@ func (s *OnsiteFormReportDay) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"day\"")
 			}
+		case "capturedRevenue":
+			requiredBitSet[1] |= 1 << 1
+			if err := func() error {
+				if err := s.CapturedRevenue.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"capturedRevenue\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -80299,7 +80524,7 @@ func (s *OnsiteFormReportDay) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b11111111,
-		0b00000001,
+		0b00000011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -80341,6 +80566,48 @@ func (s *OnsiteFormReportDay) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *OnsiteFormReportDay) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes OnsiteFormReportDevice as json.
+func (s OnsiteFormReportDevice) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes OnsiteFormReportDevice from json.
+func (s *OnsiteFormReportDevice) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode OnsiteFormReportDevice to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch OnsiteFormReportDevice(v) {
+	case OnsiteFormReportDeviceDesktop:
+		*s = OnsiteFormReportDeviceDesktop
+	case OnsiteFormReportDeviceMobile:
+		*s = OnsiteFormReportDeviceMobile
+	case OnsiteFormReportDeviceUnknown:
+		*s = OnsiteFormReportDeviceUnknown
+	default:
+		*s = OnsiteFormReportDevice(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OnsiteFormReportDevice) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OnsiteFormReportDevice) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

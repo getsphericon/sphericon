@@ -76,6 +76,10 @@ export const worker = setupWorker(
   }),
   // An on-site form without report activity has no recorded views or submissions.
   getSiteOnsiteFormReportsGetMockHandler({
+    versions: [],
+    byDevice: [],
+    capturedRevenue: '0',
+    reportingCurrency: null,
     totals: {
       views: 0,
       closes: 0,

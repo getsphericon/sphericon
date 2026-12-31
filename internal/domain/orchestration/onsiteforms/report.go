@@ -2,19 +2,23 @@ package onsiteforms
 
 import (
 	"context"
+	"maps"
+	"slices"
 	"time"
-
-	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/ent/onsiteformdailyfigures"
 	"github.com/getsphericon/sphericon/ent/onsiteformdailystepfigures"
+	"github.com/getsphericon/sphericon/ent/onsiteformversion"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
+	"github.com/getsphericon/sphericon/internal/kernel/money"
+	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
+	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
 )
 
@@ -51,12 +55,23 @@ func (f *Figures) add(other Figures) {
 type ReportDay struct {
 	Figures
 
-	Day string
+	Day             string
+	CapturedRevenue money.Amount
+}
+
+type DeviceFigures struct {
+	Device          onsiteformdef.FigureDevice
+	Figures         Figures
+	CapturedRevenue money.Amount
 }
 
 type Report struct {
-	Totals Figures
-	Daily  []ReportDay
+	Versions          []int32
+	ByDevice          []DeviceFigures
+	ReportingCurrency *string
+	CapturedRevenue   money.Amount
+	Totals            Figures
+	Daily             []ReportDay
 }
 
 type figureBucket struct {
@@ -70,6 +85,10 @@ func (b figureBucket) recordIn(ctx context.Context, s *ent.Scoped, at time.Time,
 	if err != nil {
 		return err
 	}
+	return b.recordDayIn(ctx, s, day, figures)
+}
+
+func (b figureBucket) recordDayIn(ctx context.Context, s *ent.Scoped, day string, figures Figures) error {
 	return s.OnsiteFormDailyFigures().Create().
 		SetOnsiteFormID(b.form).SetVersionID(b.version).SetDevice(b.device).SetDay(day).
 		SetViews(figures.Views).SetCloses(figures.Closes).SetClicks(figures.Clicks).
@@ -112,19 +131,46 @@ func dayOf(ctx context.Context, s *ent.Scoped, at time.Time) (string, error) {
 	return at.In(loc).Format(reportday.Format), nil
 }
 
-func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64) (Report, error) {
+func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64, version *int32) (Report, error) {
+	var report Report
+	err := m.bus.WithinSnapshotTx(ctx, s, func(ts *ent.Scoped) error {
+		var err error
+		report, err = m.reportIn(ctx, ts, id, version)
+		return err
+	})
+	return report, err
+}
+
+func (m *Module) reportIn(ctx context.Context, s *ent.Scoped, id int64, version *int32) (Report, error) {
 	if _, err := s.OnsiteForm().QueryWithArchived().Where(onsiteform.ID(id)).OnlyID(ctx); err != nil {
 		return Report{}, db.NotFoundAs(err, ErrNotFound)
 	}
-	window, err := m.reportWindow(ctx, s)
+	ws, err := s.Workspace(ctx)
 	if err != nil {
 		return Report{}, err
 	}
-	var sums []ReportDay
-	err = s.OnsiteFormDailyFigures().Query().
+	window, err := reportday.TrailingIn(m.now(), ws.Timezone, reportDays)
+	if err != nil {
+		return Report{}, err
+	}
+	report := Report{ReportingCurrency: ws.ReportingCurrency}
+	selected, err := report.selectVersion(ctx, s, id, version)
+	if err != nil {
+		return Report{}, err
+	}
+	q := s.OnsiteFormDailyFigures().Query().
 		Where(onsiteformdailyfigures.OnsiteFormID(id),
-			onsiteformdailyfigures.DayGTE(window.First()), onsiteformdailyfigures.DayLTE(window.Last())).
-		GroupBy(onsiteformdailyfigures.FieldDay).
+			onsiteformdailyfigures.DayGTE(window.First()), onsiteformdailyfigures.DayLTE(window.Last()))
+	if selected != 0 {
+		q.Where(onsiteformdailyfigures.VersionID(selected))
+	}
+	var sums []struct {
+		Figures
+
+		Day    string
+		Device onsiteformdef.FigureDevice
+	}
+	err = q.GroupBy(onsiteformdailyfigures.FieldDay, onsiteformdailyfigures.FieldDevice).
 		Aggregate(
 			sumFigure(onsiteformdailyfigures.FieldViews), sumFigure(onsiteformdailyfigures.FieldCloses),
 			sumFigure(onsiteformdailyfigures.FieldClicks), sumFigure(onsiteformdailyfigures.FieldSubmits),
@@ -134,18 +180,68 @@ func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64) (Report,
 	if err != nil {
 		return Report{}, err
 	}
-	var report Report
-	byDay := make(map[string]Figures, len(sums))
+	byDay := make(map[string]ReportDay)
+	byDevice := make(map[onsiteformdef.FigureDevice]DeviceFigures)
 	for _, sum := range sums {
 		report.Totals.add(sum.Figures)
-		sum.SubmitRate = submitRate(sum.Submits, sum.Views)
-		byDay[sum.Day] = sum.Figures
+		day, device := byDay[sum.Day], byDevice[sum.Device]
+		day.add(sum.Figures)
+		device.Figures.add(sum.Figures)
+		byDay[sum.Day], byDevice[sum.Device] = day, device
+	}
+	if report.Totals.Submits != 0 && ws.ReportingCurrency != nil {
+		captures, err := m.captures(ctx, s, id, window)
+		if err != nil {
+			return Report{}, err
+		}
+		for _, c := range captures {
+			if selected != 0 && selected != c.version {
+				continue
+			}
+			day, device := byDay[c.day], byDevice[c.device]
+			day.CapturedRevenue = day.CapturedRevenue.Plus(c.amount)
+			device.CapturedRevenue = device.CapturedRevenue.Plus(c.amount)
+			byDay[c.day], byDevice[c.device] = day, device
+			report.CapturedRevenue = report.CapturedRevenue.Plus(c.amount)
+		}
 	}
 	report.Totals.SubmitRate = submitRate(report.Totals.Submits, report.Totals.Views)
-	report.Daily = reportday.Fill(window, byDay, func(day string, figures Figures) ReportDay {
-		return ReportDay{Day: day, Figures: figures}
+	report.Daily = reportday.Fill(window, byDay, func(day string, row ReportDay) ReportDay {
+		row.Day = day
+		row.SubmitRate = submitRate(row.Submits, row.Views)
+		return row
 	})
+	for _, device := range slices.Sorted(maps.Keys(byDevice)) {
+		row := byDevice[device]
+		row.Device = device
+		row.Figures.SubmitRate = submitRate(row.Figures.Submits, row.Figures.Views)
+		report.ByDevice = append(report.ByDevice, row)
+	}
 	return report, nil
+}
+
+// selectVersion keeps every published version in the selector and resolves the
+// requested number to its row ID. Zero includes all published versions.
+func (report *Report) selectVersion(ctx context.Context, s *ent.Scoped, id int64, version *int32) (int64, error) {
+	versions, err := s.OnsiteFormVersion().Query().
+		Where(onsiteformversion.OnsiteFormID(id), onsiteformversion.PublishedAtNotNil()).
+		Order(ent.Desc(onsiteformversion.FieldVersion)).
+		Select(onsiteformversion.FieldID, onsiteformversion.FieldVersion).All(ctx)
+	if err != nil {
+		return 0, err
+	}
+	var selected int64
+	for _, v := range versions {
+		number := narrow.Int32(v.Version)
+		report.Versions = append(report.Versions, number)
+		if version != nil && *version == number {
+			selected = v.ID
+		}
+	}
+	if version != nil && selected == 0 {
+		return 0, ErrNotFound
+	}
+	return selected, nil
 }
 
 func (m *Module) reportWindow(ctx context.Context, s *ent.Scoped) (reportday.Window, error) {

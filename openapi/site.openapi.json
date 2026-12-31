@@ -22817,6 +22817,16 @@
           },
           {
             "$ref": "#/components/parameters/SiteOnsiteFormResourceKey.onsiteFormId"
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "explode": false
           }
         ],
         "responses": {
@@ -48385,6 +48395,21 @@
           }
         }
       },
+      "OnsiteFormDeviceFigures": {
+        "type": "object",
+        "required": ["device", "figures", "capturedRevenue"],
+        "properties": {
+          "device": {
+            "$ref": "#/components/schemas/OnsiteFormReportDevice"
+          },
+          "figures": {
+            "$ref": "#/components/schemas/OnsiteFormFigures"
+          },
+          "capturedRevenue": {
+            "$ref": "#/components/schemas/MoneyAmount"
+          }
+        }
+      },
       "OnsiteFormEventProperties": {
         "type": "object",
         "required": ["formId", "versionId"],
@@ -48459,7 +48484,7 @@
           "emailConfirmations": {
             "type": "integer",
             "format": "int64",
-            "description": "New double opt-in Confirmations from this form, counted on the day the email was confirmed."
+            "description": "New double opt-in Confirmations from this form, counted on the day the form was filled."
           },
           "spam": {
             "type": "integer",
@@ -48470,17 +48495,52 @@
       },
       "OnsiteFormReport": {
         "type": "object",
-        "required": ["totals", "daily"],
+        "required": [
+          "totals",
+          "versions",
+          "byDevice",
+          "reportingCurrency",
+          "capturedRevenue",
+          "daily"
+        ],
         "properties": {
           "totals": {
             "$ref": "#/components/schemas/OnsiteFormFigures"
+          },
+          "versions": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "description": "Published version numbers, newest first, even when filtering by version."
+          },
+          "byDevice": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OnsiteFormDeviceFigures"
+            }
+          },
+          "reportingCurrency": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CurrencyCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "capturedRevenue": {
+            "$ref": "#/components/schemas/MoneyAmount",
+            "description": "Net revenue of Orders within the Attribution window of the last submit before each Order."
           },
           "daily": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/OnsiteFormReportDay"
             },
-            "description": "The last 30 Report days across all form versions and devices, oldest first."
+            "description": "The last 30 Report days for the selected versions across all devices, oldest first."
           }
         }
       },
@@ -48495,7 +48555,8 @@
           "newContacts",
           "emailConfirmations",
           "spam",
-          "day"
+          "day",
+          "capturedRevenue"
         ],
         "properties": {
           "views": {
@@ -48534,7 +48595,7 @@
           "emailConfirmations": {
             "type": "integer",
             "format": "int64",
-            "description": "New double opt-in Confirmations from this form, counted on the day the email was confirmed."
+            "description": "New double opt-in Confirmations from this form, counted on the day the form was filled."
           },
           "spam": {
             "type": "integer",
@@ -48544,8 +48605,15 @@
           "day": {
             "type": "string",
             "description": "The Report day, YYYY-MM-DD in the Workspace time zone."
+          },
+          "capturedRevenue": {
+            "$ref": "#/components/schemas/MoneyAmount"
           }
         }
+      },
+      "OnsiteFormReportDevice": {
+        "type": "string",
+        "enum": ["desktop", "mobile", "unknown"]
       },
       "OnsiteFormShownHistoryEvent": {
         "type": "object",

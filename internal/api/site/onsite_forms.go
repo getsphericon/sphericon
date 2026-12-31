@@ -19,7 +19,7 @@ func (h *Handlers) SiteOnsiteFormsList(ctx context.Context, params siteapi.SiteO
 }
 
 func (h *Handlers) SiteOnsiteFormReportsGet(ctx context.Context, params siteapi.SiteOnsiteFormReportsGetParams) (*siteapi.OnsiteFormReport, error) {
-	report, err := h.OnsiteForms.ReportOf(ctx, workspaceScope(ctx), resources.EntityKey(params.OnsiteFormID))
+	report, err := h.OnsiteForms.ReportOf(ctx, workspaceScope(ctx), resources.EntityKey(params.OnsiteFormID), params.Version.Ptr())
 	if err != nil {
 		return nil, err
 	}
