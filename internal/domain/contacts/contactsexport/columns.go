@@ -110,12 +110,13 @@ var attributes = map[Column]attribute{
 	},
 }
 
-// emailVerified is the cell beside the address.
+// emailVerified is the cell beside the address. An address verified only by a click in a Captured
+// message is not verified outside captured sends, so an import of the file must not verify it.
 func emailVerified(c *ent.Contact, _ eligibility.ContactStates) string {
 	if c.Email == nil {
 		return ""
 	}
-	return strconv.FormatBool(contacts.VerificationOf(c) != nil)
+	return strconv.FormatBool(contacts.VerificationOf(c).CountsFor(false))
 }
 
 // channelOf is the Channel of a Channel's choice.

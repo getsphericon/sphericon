@@ -168,14 +168,14 @@ export function writesDate(column: MappingColumn, fields: readonly FieldOption[]
   return column.kind === 'time'
 }
 
-// Whether the file asks for one answer about its addresses (ADR 0428): it has a column of them and
-// none that says which are verified.
 // The position of the column of email addresses, -1 without one: what the answer for the file is
 // about.
 export function addressColumn(columns: readonly MappingColumn[]) {
   return columns.findIndex((column) => column.kind === 'key' && column.key === 'email')
 }
 
+// Whether the file asks for one answer about its addresses (ADR 0428): it has a column of them and
+// none that says which are verified.
 export function asksWhetherVerified(columns: readonly MappingColumn[]) {
   return addressColumn(columns) >= 0 && !columns.some((column) => column.kind === 'emailVerified')
 }

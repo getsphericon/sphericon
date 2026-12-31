@@ -363,3 +363,43 @@ func TestARowMatchedByAnotherKeyVerifiesItsAddress(t *testing.T) {
 	assert.Equal(t, siteapi.ContactImportCounts{Processed: 1, Updated: 1}, done.Counts)
 	assert.Equal(t, emailverifiedvia.Import, via)
 }
+
+// clickedInCaptured is an Acme Contact of address whose press of Confirm was in a Captured message.
+func clickedInCaptured(t *testing.T, env *testhelper.TestEnv, owner *siteapi.Client, address string) {
+	t.Helper()
+	first := uploaded(t, owner, "email\n"+address+"\n")
+	runImport(t, env, owner, first, answered(mappingInput(t, first), false))
+	clicked := linkedContact{fixtures.OwnerJohnEmail, fixtures.AcmeID, contactByEmail(t, env, address).ID, address}
+	clicked.confirms(t, env, true)
+}
+
+// An address only a Captured message's click verified is not a Verified address outside captured
+// sends, so the export says false.
+func TestAnExportSaysAnAddressClickedInACapturedMessageIsNotVerified(t *testing.T) {
+	const address = "clicked@captured.example.com"
+	env := testhelper.Setup(t)
+	clickedInCaptured(t, env, env.SiteActor(t, fixtures.OwnerJohnEmail), address)
+	owner := env.SiteWithToken(t, env.SiteToken(t, fixtures.OwnerJohnEmail, nil))
+	token := csvExportLink(t, owner, siteapi.SiteContactCsvExportInput{Columns: []siteapi.ContactCsvColumn{siteapi.ContactCsvColumnEmail}})
+
+	res, err := followCSVExport(t, owner, token)
+	require.NoError(t, err)
+
+	row := byEmail(t, csvExportRows(t, res), address)
+	assert.Equal(t, "false", row["emailVerified"])
+}
+
+func TestAnImportsYesReplacesTheMarkOfACapturedClick(t *testing.T) {
+	const address = "replaced@captured.example.com"
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	clickedInCaptured(t, env, owner, address)
+	again := uploaded(t, owner, "email\n"+address+"\n")
+
+	runImport(t, env, owner, again, answered(mappingInput(t, again), true))
+
+	verification := contacts.VerificationOf(contactByEmail(t, env, address))
+	require.NotNil(t, verification)
+	assert.Equal(t, emailverifiedvia.Import, verification.Via)
+	assert.False(t, verification.Captured)
+}
