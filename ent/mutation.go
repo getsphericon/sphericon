@@ -13839,6 +13839,23 @@ func (m *ConsentStampMutation) OldOptOutOccurredAt(ctx context.Context) (v *time
 	return oldValue.OptOutOccurredAt, nil
 }
 
+// OldWhatsappStartOccurredAt returns the old "whatsapp_start_occurred_at" field's value of the ConsentStamp entity.
+// If the ConsentStamp object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ConsentStampMutation) OldWhatsappStartOccurredAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWhatsappStartOccurredAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWhatsappStartOccurredAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWhatsappStartOccurredAt: %w", err)
+	}
+	return oldValue.WhatsappStartOccurredAt, nil
+}
+
 // OldOptOutIntegrationID returns the old "opt_out_integration_id" field's value of the ConsentStamp entity.
 // If the ConsentStamp object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -13947,6 +13964,8 @@ func (m *ConsentStampMutation) OldField(ctx context.Context, name string) (ent.V
 		return m.OldTopicID(ctx)
 	case consentstamp.FieldOptOutOccurredAt:
 		return m.OldOptOutOccurredAt(ctx)
+	case consentstamp.FieldWhatsappStartOccurredAt:
+		return m.OldWhatsappStartOccurredAt(ctx)
 	case consentstamp.FieldOptOutIntegrationID:
 		return m.OldOptOutIntegrationID(ctx)
 	case consentstamp.FieldOptOutSequence:

@@ -334,6 +334,11 @@ model WhatsappReadWebhookData {
 
 /** The data of `whatsapp.resubscribed` */
 model WhatsappResubscribedWebhookData {
+  /** The Sending source the person returned to */
+  source: SendingSourceKind;
+
+  automationId: EntityId | null;
+  topicId: EntityId | null;
   contactId: EntityId;
   email: string | null;
 

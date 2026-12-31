@@ -41,6 +41,8 @@ type ConsentStamp struct {
 	TopicID *int64 `json:"topic_id,omitempty"`
 	// OptOutOccurredAt holds the value of the "opt_out_occurred_at" field.
 	OptOutOccurredAt *time.Time `json:"opt_out_occurred_at,omitempty"`
+	// WhatsappStartOccurredAt holds the value of the "whatsapp_start_occurred_at" field.
+	WhatsappStartOccurredAt *time.Time `json:"whatsapp_start_occurred_at,omitempty"`
 	// OptOutIntegrationID holds the value of the "opt_out_integration_id" field.
 	OptOutIntegrationID *int64 `json:"opt_out_integration_id,omitempty"`
 	// OptOutSequence holds the value of the "opt_out_sequence" field.
@@ -114,7 +116,7 @@ func (*ConsentStamp) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullInt64)
 		case consentstamp.FieldChannel, consentstamp.FieldDestination, consentstamp.FieldSendingSource:
 			values[i] = new(sql.NullString)
-		case consentstamp.FieldCreatedAt, consentstamp.FieldUpdatedAt, consentstamp.FieldOptOutOccurredAt, consentstamp.FieldConfirmationOccurredAt, consentstamp.FieldEngagementTrackingOccurredAt:
+		case consentstamp.FieldCreatedAt, consentstamp.FieldUpdatedAt, consentstamp.FieldOptOutOccurredAt, consentstamp.FieldWhatsappStartOccurredAt, consentstamp.FieldConfirmationOccurredAt, consentstamp.FieldEngagementTrackingOccurredAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -193,6 +195,13 @@ func (_m *ConsentStamp) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.OptOutOccurredAt = new(time.Time)
 				*_m.OptOutOccurredAt = value.Time
+			}
+		case consentstamp.FieldWhatsappStartOccurredAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field whatsapp_start_occurred_at", values[i])
+			} else if value.Valid {
+				_m.WhatsappStartOccurredAt = new(time.Time)
+				*_m.WhatsappStartOccurredAt = value.Time
 			}
 		case consentstamp.FieldOptOutIntegrationID:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -311,6 +320,11 @@ func (_m *ConsentStamp) String() string {
 	builder.WriteString(", ")
 	if v := _m.OptOutOccurredAt; v != nil {
 		builder.WriteString("opt_out_occurred_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.WhatsappStartOccurredAt; v != nil {
+		builder.WriteString("whatsapp_start_occurred_at=")
 		builder.WriteString(v.Format(time.ANSIC))
 	}
 	builder.WriteString(", ")

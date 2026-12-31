@@ -100,7 +100,9 @@ model WhatsappOptOutEventProperties {
 }
 
 model WhatsappReturnEventProperties {
-  source: string;
+  automationId?: int64;
+  topicId?: int64;
+  source: SendingSourceKind;
   via: string;
 }
 

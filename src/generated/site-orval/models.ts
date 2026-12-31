@@ -18191,7 +18191,9 @@ export const WhatsappResubscribedHistoryEventChannel = {
 } as const;
 
 export interface WhatsappReturnEventProperties {
-  source: string;
+  automationId?: number;
+  topicId?: number;
+  source: SendingSourceKind;
   via: string;
 }
 

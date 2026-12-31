@@ -70,6 +70,26 @@ func (_u *ConsentStampUpdate) ClearOptOutOccurredAt() *ConsentStampUpdate {
 	return _u
 }
 
+// SetWhatsappStartOccurredAt sets the "whatsapp_start_occurred_at" field.
+func (_u *ConsentStampUpdate) SetWhatsappStartOccurredAt(v time.Time) *ConsentStampUpdate {
+	_u.mutation.SetWhatsappStartOccurredAt(v)
+	return _u
+}
+
+// SetNillableWhatsappStartOccurredAt sets the "whatsapp_start_occurred_at" field if the given value is not nil.
+func (_u *ConsentStampUpdate) SetNillableWhatsappStartOccurredAt(v *time.Time) *ConsentStampUpdate {
+	if v != nil {
+		_u.SetWhatsappStartOccurredAt(*v)
+	}
+	return _u
+}
+
+// ClearWhatsappStartOccurredAt clears the value of the "whatsapp_start_occurred_at" field.
+func (_u *ConsentStampUpdate) ClearWhatsappStartOccurredAt() *ConsentStampUpdate {
+	_u.mutation.ClearWhatsappStartOccurredAt()
+	return _u
+}
+
 // SetOptOutIntegrationID sets the "opt_out_integration_id" field.
 func (_u *ConsentStampUpdate) SetOptOutIntegrationID(v int64) *ConsentStampUpdate {
 	_u.mutation.ResetOptOutIntegrationID()
@@ -266,6 +286,12 @@ func (_u *ConsentStampUpdate) sqlSave(ctx context.Context) (_node int, err error
 	if _u.mutation.OptOutOccurredAtCleared() {
 		_spec.ClearField(consentstamp.FieldOptOutOccurredAt, field.TypeTime)
 	}
+	if value, ok := _u.mutation.WhatsappStartOccurredAt(); ok {
+		_spec.SetField(consentstamp.FieldWhatsappStartOccurredAt, field.TypeTime, value)
+	}
+	if _u.mutation.WhatsappStartOccurredAtCleared() {
+		_spec.ClearField(consentstamp.FieldWhatsappStartOccurredAt, field.TypeTime)
+	}
 	if value, ok := _u.mutation.OptOutIntegrationID(); ok {
 		_spec.SetField(consentstamp.FieldOptOutIntegrationID, field.TypeInt64, value)
 	}
@@ -366,6 +392,26 @@ func (_u *ConsentStampUpdateOne) SetNillableOptOutOccurredAt(v *time.Time) *Cons
 // ClearOptOutOccurredAt clears the value of the "opt_out_occurred_at" field.
 func (_u *ConsentStampUpdateOne) ClearOptOutOccurredAt() *ConsentStampUpdateOne {
 	_u.mutation.ClearOptOutOccurredAt()
+	return _u
+}
+
+// SetWhatsappStartOccurredAt sets the "whatsapp_start_occurred_at" field.
+func (_u *ConsentStampUpdateOne) SetWhatsappStartOccurredAt(v time.Time) *ConsentStampUpdateOne {
+	_u.mutation.SetWhatsappStartOccurredAt(v)
+	return _u
+}
+
+// SetNillableWhatsappStartOccurredAt sets the "whatsapp_start_occurred_at" field if the given value is not nil.
+func (_u *ConsentStampUpdateOne) SetNillableWhatsappStartOccurredAt(v *time.Time) *ConsentStampUpdateOne {
+	if v != nil {
+		_u.SetWhatsappStartOccurredAt(*v)
+	}
+	return _u
+}
+
+// ClearWhatsappStartOccurredAt clears the value of the "whatsapp_start_occurred_at" field.
+func (_u *ConsentStampUpdateOne) ClearWhatsappStartOccurredAt() *ConsentStampUpdateOne {
+	_u.mutation.ClearWhatsappStartOccurredAt()
 	return _u
 }
 
@@ -594,6 +640,12 @@ func (_u *ConsentStampUpdateOne) sqlSave(ctx context.Context) (_node *ConsentSta
 	}
 	if _u.mutation.OptOutOccurredAtCleared() {
 		_spec.ClearField(consentstamp.FieldOptOutOccurredAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.WhatsappStartOccurredAt(); ok {
+		_spec.SetField(consentstamp.FieldWhatsappStartOccurredAt, field.TypeTime, value)
+	}
+	if _u.mutation.WhatsappStartOccurredAtCleared() {
+		_spec.ClearField(consentstamp.FieldWhatsappStartOccurredAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.OptOutIntegrationID(); ok {
 		_spec.SetField(consentstamp.FieldOptOutIntegrationID, field.TypeInt64, value)

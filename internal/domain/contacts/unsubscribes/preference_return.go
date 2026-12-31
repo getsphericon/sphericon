@@ -26,10 +26,10 @@ var errPreferenceHolderMissing = fmt.Errorf("%w: destination has no contact", li
 // ErrPreferenceSourceUnavailable refuses a source the Preference page did not offer for return.
 var ErrPreferenceSourceUnavailable = validation.InvalidReference("preference page: source not offered", i18n.ErrorsSendingSourceInvalid)
 
-// SupportsSourceReturn reports whether a person can return to one source of the Channel: email and
-// Telegram can, and an SMS opt-out is lifted only as a whole.
+// SupportsSourceReturn reports whether a person can return to one source of the Channel: email, WhatsApp
+// and Telegram can, and an SMS opt-out is lifted only as a whole.
 func SupportsSourceReturn(channel channels.Channel) bool {
-	return channel == channels.Email || channel == channels.Telegram
+	return channel == channels.Email || channel == channels.Telegram || channel == channels.WhatsApp
 }
 
 // preferenceReturn is a checked Destination's return to one source, in the page's transaction: its
@@ -65,7 +65,16 @@ func (m *Module) liftFromPreference(ctx context.Context, s *ent.Scoped, in prefe
 		})
 	case channels.Telegram:
 		return m.publishTelegramPreferenceReturn(ctx, s, in)
-	case channels.SMS, channels.WhatsApp:
+	case channels.WhatsApp:
+		c, err := m.locks.Holder(ctx, s, in.Key.Channel, in.Key.Destination)
+		if err != nil {
+			return err
+		}
+		if c == nil || c.ID != in.ContactID {
+			return errPreferenceHolderMissing
+		}
+		return m.PublishWhatsAppReturn(ctx, s, c, WhatsAppReturn{Number: in.Key.Destination, Source: in.Key.Source, Via: events.ResubscribedViaPage, ObservedAt: in.At})
+	case channels.SMS:
 	}
 	return ErrPreferenceSourceUnavailable
 }
@@ -76,13 +85,17 @@ func (m *Module) liftSource(ctx context.Context, s *ent.Scoped, in preferenceRet
 	if proof.Captured() {
 		return m.returnByCapture(ctx, s, consentstamps.Key(in.Key), in.Key.match())
 	}
+	return m.liftOne(ctx, s, in.Key, consentorder.At(in.At))
+}
+
+func (m *Module) liftOne(ctx context.Context, s *ent.Scoped, key Key, at consentorder.Occurrence) (bool, error) {
 	admitted, err := m.stamps.Admit(ctx, s, consentstamps.Observation{
-		Key: consentstamps.Key(in.Key), Fact: consentstamps.OptOut, Occurred: consentorder.At(in.At),
+		Key: consentstamps.Key(key), Fact: consentstamps.OptOut, Occurred: at,
 	})
 	if err != nil || !admitted {
 		return false, err
 	}
-	deleted, err := s.Unsubscribe().Delete().Where(in.Key.match()...).Exec(ctx)
+	deleted, err := s.Unsubscribe().Delete().Where(key.storedMatch()...).Exec(ctx)
 	if err != nil {
 		return false, fmt.Errorf("lift source opt-out: %w", err)
 	}

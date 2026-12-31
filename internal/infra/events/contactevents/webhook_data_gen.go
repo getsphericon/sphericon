@@ -209,11 +209,14 @@ type whatsappNumberChangedWebhookData struct {
 }
 
 type whatsappResubscribedWebhookData struct {
-	ContactID  string    `json:"contactId"`
-	Email      *string   `json:"email"`
-	ObservedAt time.Time `json:"observedAt"`
-	Phone      string    `json:"phone"`
-	Via        string    `json:"via"`
+	AutomationID *string            `json:"automationId"`
+	ContactID    string             `json:"contactId"`
+	Email        *string            `json:"email"`
+	ObservedAt   time.Time          `json:"observedAt"`
+	Phone        string             `json:"phone"`
+	Source       sendingsource.Kind `json:"source"`
+	TopicID      *string            `json:"topicId"`
+	Via          string             `json:"via"`
 }
 
 type whatsappUnsubscribedWebhookData struct {

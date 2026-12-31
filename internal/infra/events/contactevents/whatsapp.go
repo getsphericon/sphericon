@@ -76,13 +76,16 @@ func (e *WhatsAppUnsubscribed) Project() events.Projection {
 // WhatsAppResubscribed is a Contact's number returning to the Workspace's WhatsApp marketing after
 // an opt-out (whatsapp.resubscribed). Via says how.
 type WhatsAppResubscribed struct {
-	ObservedAt  time.Time `json:"observedAt,omitzero"`
-	WorkspaceID int64     `json:"workspaceId"`
-	ContactID   int64     `json:"contactId"`
-	Email       string    `json:"email,omitempty"`
-	Phone       string    `json:"phone"`
-	Via         string    `json:"via"`
-	DedupID     string    `json:"dedupId,omitempty"`
+	Source       sendingsource.Kind `json:"source"`
+	AutomationID int64              `json:"automationId,omitempty"`
+	TopicID      int64              `json:"topicId,omitempty"`
+	ObservedAt   time.Time          `json:"observedAt,omitzero"`
+	WorkspaceID  int64              `json:"workspaceId"`
+	ContactID    int64              `json:"contactId"`
+	Email        string             `json:"email,omitempty"`
+	Phone        string             `json:"phone"`
+	Via          string             `json:"via"`
+	DedupID      string             `json:"dedupId,omitempty"`
 }
 
 func (*WhatsAppResubscribed) EventName() string  { return systemevent.WhatsappResubscribed }
@@ -90,11 +93,12 @@ func (*WhatsAppResubscribed) EventVersion() int  { return 1 }
 func (e *WhatsAppResubscribed) Workspace() int64 { return e.WorkspaceID }
 func (e *WhatsAppResubscribed) EventID() string  { return e.DedupID }
 func (e *WhatsAppResubscribed) Project() events.Projection {
+	props := map[string]any{"source": e.Source, events.ViaProperty: e.Via}
+	events.SetNonZero(props, "automationId", e.AutomationID)
+	events.SetNonZero(props, events.TopicIDProperty, e.TopicID)
 	return events.Projection{
 		Subject: e.Email, OccurredAt: e.ObservedAt, Action: systemevent.WhatsappResubscribed, Email: e.Email, Phone: e.Phone,
-		ContactID: e.ContactID,
-		// A WhatsApp opt-out is for everything, so the return is to everything.
-		Properties: map[string]any{"source": sendingsource.KindEverything, events.ViaProperty: e.Via},
+		ContactID: e.ContactID, AutomationID: e.AutomationID, Properties: props,
 	}
 }
 
@@ -159,6 +163,7 @@ func (e *WhatsAppUnsubscribed) WebhookShape() any {
 
 func (e *WhatsAppResubscribed) WebhookShape() any {
 	return whatsappResubscribedWebhookData{
+		Source: e.Source, AutomationID: events.PublicIDOrNull(e.AutomationID), TopicID: events.PublicIDOrNull(e.TopicID),
 		ContactID: events.PublicID(e.ContactID), Email: events.TextOrNull(e.Email), Phone: e.Phone, Via: e.Via, ObservedAt: e.ObservedAt,
 	}
 }
@@ -181,6 +186,7 @@ func (e *WhatsAppUnsubscribed) WebhookSample(s events.Sample) events.DomainEvent
 
 func (e *WhatsAppResubscribed) WebhookSample(s events.Sample) events.DomainEvent {
 	*e = WhatsAppResubscribed{
+		Source:      sendingsource.KindEverything,
 		WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Email: events.SampleEmail, Phone: events.SamplePhone,
 		Via: events.UnsubscribedByKeyword, ObservedAt: s.At,
 	}

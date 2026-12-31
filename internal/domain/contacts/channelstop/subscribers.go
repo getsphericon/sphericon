@@ -84,12 +84,12 @@ func (m *Module) react(ctx context.Context, s *ent.Scoped, env events.Envelope, 
 	return nil
 }
 
-// start reads a START a number texted on a phone Channel. One older than the opt-out standing lifts
-// nothing and is recorded as superseded.
+// start reads a START a number texted on a phone Channel. One older than the Channel stop is
+// superseded for the Channel, even if it lifted an earlier WhatsApp source refusal.
 func (m *Module) start(ctx context.Context, s *ent.Scoped, channel channels.Channel, destination, dedupID string, at time.Time) error {
 	// An erased person's return lifts the opt-out kept by the hash and records no consent.
 	if phone.IsHash(destination) {
-		_, err := m.unsubs.LiftPhone(ctx, s, unsubscribes.LiftPhoneInput{Channel: channel, Number: destination, At: consentorder.At(at)})
+		_, err := m.unsubs.LiftStart(ctx, s, unsubscribes.LiftPhoneInput{Channel: channel, Number: destination, At: consentorder.At(at)})
 		return err
 	}
 	applied, err := m.confirmations.StartPhoneIn(ctx, s, confirmations.StartPhoneInInput{

@@ -11060,7 +11060,9 @@ export type WhatsappUnsubscribedHistoryEvent = zod.input<typeof WhatsappUnsubscr
 export type WhatsappUnsubscribedHistoryEventOutput = zod.output<typeof WhatsappUnsubscribedHistoryEvent>;
 
 export const WhatsappReturnEventProperties = zod.object({
-  "source": zod.string(),
+  "automationId": zod.int().exactOptional(),
+  "topicId": zod.int().exactOptional(),
+  "source": SendingSourceKind,
   "via": zod.string()
 });
 

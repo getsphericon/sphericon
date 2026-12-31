@@ -1652,7 +1652,9 @@ export const systemEventCatalogue = {
     "anonymousProperties": [],
     "filterKeys": [
       "source",
-      "via"
+      "via",
+      "topicId",
+      "automationId"
     ],
     "channelUses": [
       {
@@ -1672,7 +1674,9 @@ export const systemEventCatalogue = {
     ],
     "filterKinds": {
       "source": "string",
-      "via": "string"
+      "via": "string",
+      "topicId": "integer",
+      "automationId": "integer"
     }
   },
   "whatsapp.number_changed": {

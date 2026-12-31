@@ -130725,12 +130725,24 @@ func (s *WhatsappResubscribedHistoryEventChannel) UnmarshalText(data []byte) err
 
 // Ref: #/components/schemas/WhatsappReturnEventProperties
 type WhatsappReturnEventProperties struct {
-	Source string `json:"source"`
-	Via    string `json:"via"`
+	AutomationID OptInt64          `json:"automationId"`
+	TopicID      OptInt64          `json:"topicId"`
+	Source       SendingSourceKind `json:"source"`
+	Via          string            `json:"via"`
+}
+
+// GetAutomationID returns the value of AutomationID.
+func (s *WhatsappReturnEventProperties) GetAutomationID() OptInt64 {
+	return s.AutomationID
+}
+
+// GetTopicID returns the value of TopicID.
+func (s *WhatsappReturnEventProperties) GetTopicID() OptInt64 {
+	return s.TopicID
 }
 
 // GetSource returns the value of Source.
-func (s *WhatsappReturnEventProperties) GetSource() string {
+func (s *WhatsappReturnEventProperties) GetSource() SendingSourceKind {
 	return s.Source
 }
 
@@ -130739,8 +130751,18 @@ func (s *WhatsappReturnEventProperties) GetVia() string {
 	return s.Via
 }
 
+// SetAutomationID sets the value of AutomationID.
+func (s *WhatsappReturnEventProperties) SetAutomationID(val OptInt64) {
+	s.AutomationID = val
+}
+
+// SetTopicID sets the value of TopicID.
+func (s *WhatsappReturnEventProperties) SetTopicID(val OptInt64) {
+	s.TopicID = val
+}
+
 // SetSource sets the value of Source.
-func (s *WhatsappReturnEventProperties) SetSource(val string) {
+func (s *WhatsappReturnEventProperties) SetSource(val SendingSourceKind) {
 	s.Source = val
 }
 

@@ -713,7 +713,7 @@ destination, not by Contact, so it survives contact deletion and re-import (the 
 case: the opt-out is the minimum data retained to honor the refusal; on SMS it keeps the number's
 hash instead of the number once its Contact is erased; on site, where the Contact is the
 destination, it goes with it). Only the person lifts it: from the
-**Preference page** on email and for a Telegram source (and on email an _everything_ opt-out by the
+**Preference page** on email and for a Telegram or WhatsApp source (and on email an _everything_ opt-out by the
 confirmation email's Confirm too), by START or `/start` in the Channel, or a web push
 subscribe from the site's own button, for a Channel stop. A member and an agent only ever add one; an
 API token adds one and may lift only an email opt-out that an API token recorded.
@@ -742,7 +742,7 @@ user's id, for every Contact the user is Bound to, a `/start` that binds records
 user is no opt-out: the Binding goes (`telegram.unbound`). A stop from a Destination nobody is Bound to
 is still kept, and records nothing else.
 On WhatsApp, turning marketing messages off inside WhatsApp is such an opt-out, and turning them on
-lifts it; a stop carrying only the **WhatsApp user id** applies to the number once that key is known.
+lifts only the Channel stop. START and UNSTOP also lift each earlier source opt-out. A stop carrying only the **WhatsApp user id** applies to the number once that key is known.
 On SMS the Destination is the phone number in E.164, never the sender's, so changing the sender
 reactivates nobody. Every SMS opt-out is Channel-wide: a text that is exactly a STOP keyword (from any
 number, a Contact's or not; "please don't stop" is a reply), a send Twilio refuses with 21610 (the
@@ -790,9 +790,11 @@ Narrowing (an opt-out, a refusal) takes effect from any link however old. Only t
 refusal, and widening on the page takes a fresh proof of the address: a link from a message of the
 last 7 days, or else a fresh link sent to it on email or Telegram (from an older link, a return from
 `everything` on email is a **Confirmation request** the person makes). A return to a
-source records `email.resubscribed` (or `telegram.resubscribed`). On SMS,
+source records `email.resubscribed`, `telegram.resubscribed` or `whatsapp.resubscribed`. WhatsApp
+offers it only from a message sent in the last 7 days while no Channel stop stands. An older link
+explains how to text START to return to every source. On SMS, WhatsApp,
 Telegram and web push it shows a **Channel stop** and how to undo it in the Channel (on web push,
-the site's own button); on SMS and web push it sends no fresh link. On `site` every Display and
+the site's own button); on SMS, WhatsApp and web push it sends no fresh link. On `site` every Display and
 Inbox item links to it, and a verifying **Identity token** is the fresh proof. Sources appear by their **Public
 name**, and the address is shown masked. It shows no other address of the Contact, sends no fresh
 link to a suppressed address, and offers only narrowing once no Contact holds the Destination.
@@ -810,6 +812,8 @@ Destination's **Confirmation** there (on WhatsApp the link in a message opens th
 where the person may also leave one Sending source, which is no Channel stop); its reversal (START, a resume, an unblocked bot) lifts it. On
 web push, where the browser reports no block, the opt-out from a message's link or one recorded by
 hand is a Channel stop, and a subscribe from the site's own button is its reversal.
+On WhatsApp, START also lifts source opt-outs and records a Confirmation. The app's resume control
+lifts the Channel stop alone and records no Confirmation.
 _Avoid_: Opt-out flag, STOP handling
 
 **Confirmation** (of consent):

@@ -34,9 +34,12 @@ address.
 - **A reversal made in the Channel lifts the Channel-wide opt-out.**
   - On SMS and WhatsApp a START or UNSTOP lifts it and records a Confirmation with the provenance `keyword`,
     since the person asked to receive again. Without that Confirmation nothing could be sent: a stop withdraws
-    the one that stood.
+    the one that stood. On WhatsApp this includes START with a Start token and lifts every earlier
+    source opt-out of the number as well, each by its own time (ADR 0154). Each lifted opt-out of a
+    Contact records its own `whatsapp.resubscribed`. A recent Preference page link can lift one source
+    but never the Channel stop and never records a Confirmation (ADR 0121).
   - Turning marketing messages on again inside WhatsApp lifts it too, but records no Confirmation: that control
-    says nothing of consent.
+    says nothing of consent. The source opt-outs stand.
   - On Telegram any `/start`, bare or with a Start token, and an unblocked bot lift it. A bare `/start` still
     creates no Contact and no Binding (ADR 0254), and from a Destination with no opt-out it records nothing. A
     return with no new Binding records `telegram.resubscribed` ([[0211-workspace-analytics-are-per-channel]]).

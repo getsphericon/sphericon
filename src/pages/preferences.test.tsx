@@ -673,3 +673,40 @@ test.each([
     await expect.element(screen.getByText(/to receive messages again/)).toBeVisible()
   },
 )
+
+test('an old WhatsApp link explains how to restore all sources without sending a fresh link', async () => {
+  worker.use(
+    getSitePublicPreferencesReadMockHandler({
+      ...page,
+      channel: 'whatsapp',
+      widening: 'unavailable',
+      sources: [
+        { source: automation, publicName: 'Weekly tips', state: 'opted_out', covered: false },
+      ],
+    }),
+  )
+  const { screen } = await renderWithRouter(<PreferencesPage />, mount)
+  await expect
+    .element(
+      screen.getByText(
+        'Text START to the number to receive messages again from every WhatsApp source you left',
+      ),
+    )
+    .toBeVisible()
+  await expect
+    .element(screen.getByRole('button', { name: 'Send me a new link' }))
+    .not.toBeInTheDocument()
+  await expect
+    .element(screen.getByRole('button', { name: /Return to Weekly tips/ }))
+    .not.toBeInTheDocument()
+  await expectAccessible()
+})
+
+test('an old WhatsApp link with no opt-outs gives no START instructions', async () => {
+  worker.use(getSitePublicPreferencesReadMockHandler({ ...page, channel: 'whatsapp' }))
+  const { screen } = await renderWithRouter(<PreferencesPage />, mount)
+  await expect
+    .element(screen.getByRole('button', { name: 'Unsubscribe from Weekly tips' }))
+    .toBeVisible()
+  await expect.element(screen.getByText(/Text START/)).not.toBeInTheDocument()
+})

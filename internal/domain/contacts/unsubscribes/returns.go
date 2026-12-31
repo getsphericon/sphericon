@@ -7,11 +7,13 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/consentorder"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/destinationproof"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
@@ -76,6 +78,23 @@ func (m *Returns) LiftPreference(ctx context.Context, s *ent.Scoped, in Preferen
 	return m.optOuts.bus.WithinScopedTx(ctx, events.Ingest(s), func(sc *ent.Scoped) error {
 		if err := workspaces.NewErasures().RequirePreferenceWorkspace(ctx, sc); err != nil {
 			return err
+		}
+		// Keep a concurrent WhatsApp STOP or START on one side of the offered-source
+		// check and the lift, in the same Channel-before-source order as LiftStart.
+		switch in.Target.Channel {
+		case channels.Email, channels.SMS, channels.Telegram:
+		case channels.WhatsApp:
+			key := consentstamps.Everything(in.Target.Channel, in.Target.Destination)
+			if _, err := m.optOuts.stamps.Hold(ctx, sc, key); err != nil {
+				return err
+			}
+			stopped, err := m.optOuts.OptedOutOfEverything(ctx, sc, in.Target.Channel, in.Target.Destination)
+			if err != nil {
+				return err
+			}
+			if stopped {
+				return ErrPreferenceSourceUnavailable
+			}
 		}
 		holder, err := NewPreferenceHolders().PreferenceContact(ctx, sc, in.Target)
 		if err != nil {

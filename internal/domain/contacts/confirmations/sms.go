@@ -173,47 +173,46 @@ type StartPhoneInInput struct {
 // since the person asked to receive again, inside the bus transaction s is bound to. A stronger
 // Confirmation already on the number stays (recordIn), so a repeated START records nothing twice.
 // The Confirmation names the Contact whose phone the number is, when there is one; a START creates
-// no Contact. On WhatsApp a lifted opt-out of a Contact's number is its whatsapp.resubscribed. A
-// START that occurred before the number's opt-out state (the person stopped later) lifts nothing,
-// records nothing and reports false (ADR 0154).
+// no Contact. On WhatsApp each source lifted has its own whatsapp.resubscribed. The result
+// reports whether the Channel state admitted the START. Each WhatsApp source compares the START
+// with its own state independently (ADR 0154).
 func (m *Module) StartPhoneIn(ctx context.Context, s *ent.Scoped, in StartPhoneInInput) (bool, error) {
 	number, err := unsubscribes.PhoneNumber(in.Number)
 	if err != nil {
 		return false, err
 	}
-	lift, err := m.unsubs.LiftPhone(ctx, s, unsubscribes.LiftPhoneInput{Channel: in.Channel, Number: number, At: in.At})
-	if err != nil || !lift.Admitted {
+	lift, err := m.unsubs.LiftStart(ctx, s, unsubscribes.LiftPhoneInput{Channel: in.Channel, Number: number, At: in.At})
+	if err != nil || !lift.Admitted && len(lift.Sources) == 0 {
 		return false, err
 	}
 	holder, err := m.holderOf(ctx, s, in.Channel, number)
 	if err != nil {
 		return false, err
 	}
-	_, err = m.recordIn(ctx, s, grant{
-		channel: in.Channel, destination: number, provenance: provenance.Keyword,
-		contactID: holder, held: true, at: in.At, liftedRefusal: &lift.Lifted,
-	})
-	// ErrSuperseded: the opt-out lifted, but a withdrawal later than the START keeps the number
-	// unconfirmed.
-	if err != nil && !errors.Is(err, ErrSuperseded) {
-		return true, err
+	if lift.Admitted {
+		_, err = m.recordIn(ctx, s, grant{
+			channel: in.Channel, destination: number, provenance: provenance.Keyword,
+			contactID: holder, held: true, at: in.At, liftedRefusal: &lift.Lifted,
+		})
+		// ErrSuperseded: the opt-out lifted, but a withdrawal later than the START keeps the number
+		// unconfirmed.
+		if err != nil && !errors.Is(err, ErrSuperseded) {
+			return true, err
+		}
 	}
-	if !lift.Lifted || holder == 0 {
-		return true, nil
+	if len(lift.Sources) == 0 || holder == 0 {
+		return lift.Admitted, nil
 	}
-	switch in.Channel {
-	case channels.WhatsApp:
-	case channels.Email, channels.SMS, channels.Telegram:
-		return true, nil
-	}
-	c, err := s.Contact().Get(ctx, holder)
+	contact, err := s.Contact().Get(ctx, holder)
 	if err != nil {
-		return true, fmt.Errorf("read the resubscribed contact: %w", err)
+		return false, fmt.Errorf("read the resubscribed contact: %w", err)
 	}
-	return true, m.bus.PublishIn(ctx, s, &contactevents.WhatsAppResubscribed{
-		WorkspaceID: s.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email).String(), Phone: number,
-		Via: events.UnsubscribedByKeyword, ObservedAt: in.At.At, DedupID: in.DedupID,
-	})
+	for _, source := range lift.Sources {
+		if err := m.unsubs.PublishWhatsAppReturn(ctx, s, contact, unsubscribes.WhatsAppReturn{Number: number, Source: source, ObservedAt: in.At.At, Via: events.UnsubscribedByKeyword, DedupID: in.DedupID}); err != nil {
+			return false, err
+		}
+	}
+	return lift.Admitted, nil
 }
 
 // holderOf is the id of the Contact whose address (on email) or phone (on sms) destination is, 0
