@@ -4,7 +4,7 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/identity/users/userhold"
+	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 )
 
 // ActivityIdentity orders recording an Internal Contact (ADR 0231) against User deletion.
@@ -18,7 +18,7 @@ func NewActivityIdentity() *ActivityIdentity { return &ActivityIdentity{} }
 // keeps the deletion waiting, which then finds the Internal Contact it records and erases it; a
 // recording that comes after finds no User and records nothing.
 func (*ActivityIdentity) HoldIn(ctx context.Context, tx *ent.Client, userID int64) (*ent.User, error) {
-	usr, err := userhold.New().KeyShare(ctx, tx.User, userID)
+	usr, err := memberships.NewUserHold().KeyShare(ctx, tx.User, userID)
 	if ent.IsNotFound(err) {
 		return nil, nil
 	}

@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/joinlinks"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
@@ -66,22 +67,49 @@ func TestDeletingTheActingOwnerWaitsForTheirAction(t *testing.T) {
 			errs := env.QueueBehind(t, release, testhelper.Writer{Name: name, Run: func() error { return act(t, env, s) }}, deleteActor(t, env, owner))
 			require.NoError(t, errs[name])
 			require.NoError(t, errs["delete"])
+			assertDeletedActor(t, env, owner)
 		})
 	}
 }
 
-func TestDeletingTheActingOrganizationOwnerWaitsForTakingOwnership(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	const id = fixtures.OutsiderOscarID
-	// test writes: this Owner takes a Workspace they have never joined, so a Membership is inserted.
-	env.AddOrganizationOwner(t, fixtures.InitechID, id)
-	ws, err := env.DB.Workspace.Get(t.Context(), fixtures.InitechID)
+func assertDeletedActor(t *testing.T, env *testhelper.TestEnv, id int64) {
+	t.Helper()
+	found, err := env.DB.User.Query().Where(user.ID(id)).Exist(t.Context())
 	require.NoError(t, err)
-	caller := organizations.Caller{OrganizationID: *ws.OrganizationID, UserID: id, Role: organizationrole.Owner, Actor: events.SessionActor(id, "Oscar")}
-	errs := env.QueueBehindKey(t, postgres.OrganizationOwnersKey(caller.OrganizationID), testhelper.Writer{Name: "take", Run: func() error {
+	require.False(t, found)
+}
+
+// Pax owns Acme's Organization alongside John without holding an Acme Membership.
+func TestDeletingTheActingOrganizationOwnerWaitsForTheirAction(t *testing.T) {
+	for _, action := range []string{"take ownership", "invite billing", "deactivate everywhere"} {
+		t.Run(action, func(t *testing.T) {
+			env := testhelper.Setup(t, testhelper.Committed())
+			const id = fixtures.ProviderOnlyPaxID
+			ws, err := env.DB.Workspace.Get(t.Context(), fixtures.AcmeID)
+			require.NoError(t, err)
+			caller := organizations.Caller{OrganizationID: *ws.OrganizationID, UserID: id, Role: organizationrole.Owner, Actor: events.SessionActor(id, "Pax")}
+			errs := env.QueueBehindKey(t, postgres.OrganizationOwnersKey(caller.OrganizationID), testhelper.Writer{Name: action, Run: func() error {
+				return organizationAction(t, env, action, caller, ws.ID)
+			}}, deleteActor(t, env, id))
+			require.NoError(t, errs[action])
+			require.NoError(t, errs["delete"])
+			assertDeletedActor(t, env, id)
+		})
+	}
+}
+
+func organizationAction(t *testing.T, env *testhelper.TestEnv, action string, caller organizations.Caller, workspaceID int64) error {
+	t.Helper()
+	switch action {
+	case "take ownership":
 		// test writes: taking ownership races the Owner's own deletion.
-		return testhelper.Module[*organizations.Module](env).TakeOwnership(t.Context(), caller, ws.ID)
-	}}, deleteActor(t, env, id))
-	require.NoError(t, errs["take"])
-	require.NoError(t, errs["delete"])
+		return testhelper.Module[*organizations.Module](env).TakeOwnership(t.Context(), caller, workspaceID)
+	case "invite billing":
+		// test writes: the Invitation references its deleting author.
+		_, err := testhelper.Module[*invitations.Module](env).InviteBillingMember(t.Context(), caller, "next@example.com")
+		return err
+	default:
+		// test writes: each deactivated Membership references the deleting Owner.
+		return testhelper.Module[*teammembers.UseCase](env).DeactivateEverywhere(t.Context(), caller, fixtures.MemberMaryID)
+	}
 }

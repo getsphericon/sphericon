@@ -6,7 +6,6 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/access"
-	"github.com/getsphericon/sphericon/internal/domain/identity/users/userhold"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
 
@@ -33,7 +32,7 @@ func (ms *Module) RequireMemberIn(ctx context.Context, ts *ent.Scoped, userID in
 // HoldManagerIn holds the acting User before the Memberships of a change that
 // references them. RequireMemberIn still checks their right under the Membership lock.
 func (ms *Module) HoldManagerIn(ctx context.Context, ts *ent.Scoped, id int64) error {
-	_, err := userhold.New().In(ctx, ms.bus, ts, id)
+	_, err := NewUserHold().In(ctx, ms.bus, ts, id)
 	if ent.IsNotFound(err) {
 		return Require("", PermMembersManage)
 	}

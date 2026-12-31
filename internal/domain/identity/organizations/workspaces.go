@@ -13,7 +13,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/organizationname"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
-	"github.com/getsphericon/sphericon/internal/domain/identity/users/userhold"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -217,13 +216,8 @@ func (m *Module) TakeOwnership(ctx context.Context, c Caller, workspaceID int64)
 	}
 	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
 		ts := l.Scope()
-		if c.UserID != 0 {
-			if _, err := userhold.New().In(ctx, m.bus, ts, c.UserID); err != nil {
-				if ent.IsNotFound(err) {
-					return memberships.RequireOrganizationRole("", orgrole.Owner)
-				}
-				return err
-			}
+		if err := m.HoldActorIn(ctx, ts, c); err != nil {
+			return err
 		}
 		if err := m.LockOwnersIn(ctx, ts, c.OrganizationID); err != nil {
 			return err
@@ -244,6 +238,19 @@ func (m *Module) TakeOwnership(ctx context.Context, c Caller, workspaceID int64)
 		}
 		return m.memberships.TakeOwnershipIn(ctx, ts, c.UserID, c.Actor)
 	})
+}
+
+// HoldActorIn holds the User a write will reference before taking the Owners'
+// lock. A token acting on its own has no User. RequireOwnerIn checks the role afterwards.
+func (m *Module) HoldActorIn(ctx context.Context, tx events.InTx, c Caller) error {
+	if c.UserID == 0 {
+		return nil
+	}
+	_, err := memberships.NewUserHold().In(ctx, m.bus, tx, c.UserID)
+	if ent.IsNotFound(err) {
+		return memberships.RequireOrganizationRole("", orgrole.Owner)
+	}
+	return err
 }
 
 // RequireOwnerIn refuses a caller who may no longer act as an Organization Owner

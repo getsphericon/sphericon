@@ -30,6 +30,7 @@ import (
 
 	entclient "github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/consentrecord"
+	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/signupitem"
 	"github.com/getsphericon/sphericon/ent/signupitemversion"
 	"github.com/getsphericon/sphericon/ent/user"
@@ -141,7 +142,7 @@ func mutateConsent(ctx context.Context, next ent.Mutator, m *entclient.ConsentRe
 	if err != nil || !mailings {
 		return v, err
 	}
-	return v, touch(ctx, m.Client(), userID)
+	return v, touchAnswerers(ctx, m.Client(), user.ID(userID))
 }
 
 // mutateMark puts back in the feed every User who answered an item whose mailings consent mark is
@@ -149,16 +150,20 @@ func mutateConsent(ctx context.Context, next ent.Mutator, m *entclient.ConsentRe
 func mutateMark(ctx context.Context, next ent.Mutator, m *entclient.SignupItemMutation) (ent.Value, error) {
 	return db.MutateByIDs(ctx, next, m, func(ids []int64) error {
 		answered := user.HasConsentRecordsWith(consentrecord.HasVersionWith(signupitemversion.ItemIDIn(ids...)))
-		// A profile change or deletion holds its User before the feed. Take the
-		// same locks in ID order and update only these rows, even if a new answer arrives.
-		c := m.Client()
-		locked, err := c.User.Query().Where(answered).Order(user.ByID()).
-			ForUpdate(func(o *sql.LockOptions) { o.Strength = sql.LockNoKeyUpdate }).IDs(ctx)
-		if err != nil {
-			return err
-		}
-		return touch(ctx, c, locked...)
+		return touchAnswerers(ctx, m.Client(), answered)
 	})
+}
+
+// A profile change or deletion holds its User before the feed. A new answer and
+// a change of mark must take those locks in that order too. Update only the
+// locked rows, even if another answer commits in between.
+func touchAnswerers(ctx context.Context, c *entclient.Client, answered predicate.User) error {
+	locked, err := c.User.Query().Where(answered).Order(user.ByID()).
+		ForUpdate(func(o *sql.LockOptions) { o.Strength = sql.LockNoKeyUpdate }).IDs(ctx)
+	if err != nil {
+		return err
+	}
+	return touch(ctx, c, locked...)
 }
 
 // touch gives the selected Users the next position, all of them the same one.
