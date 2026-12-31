@@ -305,6 +305,46 @@ jobs:
           SPHERICON_SECRET_SCAN_RANGE="$range" mise run check:lint
 
   # golangci-lint with our analyzers (check:go), on a change to the Go side only.
+  measure-go:
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup mise
+        uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
+        with:
+          # The min_version of .mise.toml: within 24 h of a release the action would install an older mise.
+          min_version: 2026.12.19
+          cache_save: ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Restore Go dependencies
+        uses: getsphericon/go-cache-action@eaaeea2ee90117435ca6cf353cb9ba580124d3f1 # v0.1.0
+        with:
+          name: lint-go
+          save: never
+
+      - name: Compare compiler flags on one runner
+        run: |
+          module=github.com/getsphericon/sphericon
+          for flags in baseline noopt; do
+            if [ "$flags" = baseline ]; then
+              args=("-gcflags=$module/...=-N=0" "-gcflags=$module/ent/...=-N=0 -dwarf=false")
+            else
+              args=("-gcflags=$module/...=-N -l -dwarf=false")
+            fi
+            echo "[DEBUG-a4f2] $flags"
+            time mise exec -- heavy -- go list -deps -test -export -tags e2e "${args[@]}" ./... >/dev/null
+          done
+
   lint-go:
     needs: changes
     if: needs.changes.outputs.backend == 'true'
@@ -313,13 +353,6 @@ jobs:
       actions: write # delete the Go caches a newer one replaces
       contents: read
     timeout-minutes: 30
-
-    # The generated-file policy applies to a whole invocation. Run the two independent
-    # passes on separate runners, each with its own build and analysis caches.
-    strategy:
-      fail-fast: false
-      matrix:
-        pass: [baseline, noopt]
 
     steps:
       - name: Checkout repository
@@ -342,8 +375,6 @@ jobs:
       # with the Go build cache and its own analysis cache restored.
       - name: Cache Go
         uses: getsphericon/go-cache-action@eaaeea2ee90117435ca6cf353cb9ba580124d3f1 # v0.1.0
-        with:
-          name: lint-go-${{ matrix.pass }}
 
       # golangci-lint with our analyzers (build:lint), keyed by the task's own sources. mise rebuilds
       # an output older than its sources, and the checkout is newer than any restored file: the
@@ -364,10 +395,10 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/golangci-lint
-          key: golangci-lint-${{ matrix.pass }}-${{ runner.os }}-${{ hashFiles('go.mod', 'go.sum', 'mise.lock', '.golangci.yml') }}-${{ github.sha }}
+          key: golangci-lint-${{ runner.os }}-${{ hashFiles('go.mod', 'go.sum', 'mise.lock', '.golangci.yml') }}-${{ github.sha }}
           restore-keys: |
-            golangci-lint-${{ matrix.pass }}-${{ runner.os }}-${{ hashFiles('go.mod', 'go.sum', 'mise.lock', '.golangci.yml') }}-
-            golangci-lint-${{ matrix.pass }}-${{ runner.os }}-
+            golangci-lint-${{ runner.os }}-${{ hashFiles('go.mod', 'go.sum', 'mise.lock', '.golangci.yml') }}-
+            golangci-lint-${{ runner.os }}-
 
       # Laid over main's entry, which stays for what main has merged since. GitHub gives a pull
       # request's entry to that pull request alone.
@@ -377,21 +408,11 @@ jobs:
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/golangci-lint
-          key: golangci-lint-pr-${{ matrix.pass }}-${{ runner.os }}-${{ github.event.pull_request.number }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: golangci-lint-pr-${{ matrix.pass }}-${{ runner.os }}-${{ github.event.pull_request.number }}-
+          key: golangci-lint-pr-${{ runner.os }}-${{ github.event.pull_request.number }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: golangci-lint-pr-${{ runner.os }}-${{ github.event.pull_request.number }}-
 
       - name: Run golangci-lint
-        env:
-          SPHERICON_LINT_COMPILER: ${{ matrix.pass }}
-        run: |
-          while true; do
-            echo "[DEBUG-a4f2] $(df -Pm . | tail -1)"
-            free -m
-            ps -eo comm,rss,pcpu --sort=-rss | head -6 || true
-            sleep 10
-          done &
-          trap 'kill "$!" || true' EXIT
-          mise run check:go
+        run: mise run check:go
 
       # On a pull request after a red run too: the push that fixes it is the next one. check:go left
       # only the current linter's results in it: with those of older builds tar took minutes.
