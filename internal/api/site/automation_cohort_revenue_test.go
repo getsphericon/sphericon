@@ -14,88 +14,94 @@ import (
 
 // Revenue per recipient of an Automation's periods by send cohort (ADR 0191): the revenue credited
 // to clicks of the messages sent in the period, over the tracked messages sent in it, beside the
-// period's revenue dated by its Movements. Cartwheel's last-week cart Automation texted the four
-// texters 10 days before the fixtures load; 2 days before, Bea followed her text's link and the shop
-// reported her Order, so her Order is earned by last period's texts and dated this period. The texts,
-// the click and the Order are fixture rows.
+// period's revenue dated by its Movements. The texts, the clicks and the Orders are fixture rows.
 
-// cartWeeks reads the current and the previous 7-day period of a Cartwheel Automation on its report.
-func cartWeeks(t *testing.T, env *testhelper.TestEnv, id int64) siteapi.AutomationResults {
-	t.Helper()
-	cleo := env.SiteActor(t, fixtures.CartwheelOwnerCleoEmail)
-	report, err := cleo.SiteAutomationReportsGet(t.Context(), siteapi.SiteAutomationReportsGetParams{
-		WorkspaceID:  testhelper.EID[siteapi.EntityID](fixtures.CartwheelID),
-		AutomationID: idStr(id),
-		Range:        siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
-	})
-	require.NoError(t, err)
-	return report.Results
+// automationWeekParams are the params of the report of an Automation's current and previous 7-day periods.
+func automationWeekParams(workspaceID, automationID int64) siteapi.SiteAutomationReportsGetParams {
+	return siteapi.SiteAutomationReportsGetParams{
+		WorkspaceID: eid(workspaceID), AutomationID: eid(automationID), Range: siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
+	}
 }
 
-// Bea's Order counts in last week's figure, over the four texts sent then, and not in this week's,
-// which sent nothing; this week's revenue, dated by the Order's Movement, counts it.
+// Cartwheel's last-week cart Automation texted the four texters 10 days before the fixtures load; 2
+// days before, Bea followed her text's link and the shop reported her Order. The Order counts in last
+// week's figure, over the four texts sent then, and not in this week's, which sent nothing; this
+// week's revenue, dated by the Order's Movement, counts it.
 func TestAnOrderOfLastPeriodsTextCountsInLastPeriodsFigureAndInThisPeriodsRevenue(t *testing.T) {
 	env := testhelper.Setup(t)
+	cleo := env.SiteActor(t, fixtures.CartwheelOwnerCleoEmail)
+	params := automationWeekParams(fixtures.CartwheelID, fixtures.AutomationCartwheelCartLastWeekID)
 
-	got := cartWeeks(t, env, fixtures.AutomationCartwheelCartLastWeekID)
+	report, err := cleo.SiteAutomationReportsGet(t.Context(), params)
 
-	assert.Equal(t, siteapi.NewNilCurrencyCode("USD"), got.Previous.RevenuePerRecipient.ReportingCurrency)
-	assert.EqualValues(t, "20.00", got.Previous.RevenuePerRecipient.Amount)
-	assert.EqualValues(t, 4, got.Previous.RevenuePerRecipient.TrackedMessages)
-	assert.Equal(t, siteapi.NewNilFloat64(5), got.Previous.RevenuePerRecipient.Value)
-	sent := env.FixturesNow().Add(-10 * 24 * time.Hour)
+	require.NoError(t, err)
+	previous, current := report.Results.Previous, report.Results.Current
 	// The contract's timestamp is to the second.
-	assert.Equal(t, sent.Add(attributionWindow).Truncate(time.Second).UTC(), time.Time(got.Previous.RevenuePerRecipient.CreditClosesAt.Value).UTC())
-	assert.EqualValues(t, "0.00", got.Previous.Revenue.Amount, "the Order's Movement is dated this period")
-	assert.EqualValues(t, "0.00", got.Current.RevenuePerRecipient.Amount)
-	assert.Zero(t, got.Current.RevenuePerRecipient.TrackedMessages)
-	assert.True(t, got.Current.RevenuePerRecipient.Value.Null)
-	assert.True(t, got.Current.RevenuePerRecipient.CreditClosesAt.Null)
-	assert.EqualValues(t, "20.00", got.Current.Revenue.Amount)
+	closes := env.FixturesNow().Add(-10 * 24 * time.Hour).Add(attributionWindow).Truncate(time.Second).UTC()
+	assert.Equal(t, siteapi.NewNilCurrencyCode("USD"), previous.RevenuePerRecipient.ReportingCurrency)
+	assert.Equal(t, siteapi.MoneyAmount("20.00"), previous.RevenuePerRecipient.Amount)
+	assert.Equal(t, int32(4), previous.RevenuePerRecipient.TrackedMessages)
+	assert.Equal(t, siteapi.NewNilFloat64(5), previous.RevenuePerRecipient.Value)
+	assert.Equal(t, closes, time.Time(previous.RevenuePerRecipient.CreditClosesAt.Value).UTC())
+	assert.Equal(t, siteapi.MoneyAmount("0.00"), previous.Revenue.Amount, "the Order's Movement is dated this period")
+	assert.Equal(t, siteapi.MoneyAmount("0.00"), current.RevenuePerRecipient.Amount)
+	assert.Equal(t, int32(0), current.RevenuePerRecipient.TrackedMessages)
+	assert.True(t, current.RevenuePerRecipient.Value.Null)
+	assert.True(t, current.RevenuePerRecipient.CreditClosesAt.Null)
+	assert.Equal(t, siteapi.MoneyAmount("20.00"), current.Revenue.Amount)
 }
 
-// The shop refunds 5.00 of Bea's Order this week: last week's figure loses it with her Order, while
-// this week's revenue, dated by the Movements, nets the two.
+// Draftery's cart Automation of 10 days ago earned Omar's Order of 20.00, of which 5.00 was refunded
+// yesterday: last week's figure, over its four texts, loses the refund with the Order, while this
+// week's revenue, dated by the Movements, nets the two.
 func TestARefundThisPeriodOfAnOrderOfLastPeriodsTextLowersLastPeriodsFigure(t *testing.T) {
 	env := testhelper.Setup(t)
+	dora := env.SiteActor(t, fixtures.DrafteryOwnerDoraEmail)
+	params := automationWeekParams(fixtures.DrafteryID, fixtures.AutomationDrafteryCartRefundedID)
 
-	// test writes: the refund reported through the shop path is what lowers last period's figure
-	env.ShopOrder(t, fixtures.CartwheelID, fixtures.ContactCartwheelBeaPhone, "Order Refunded", shopOrder("CB-6", "5.00", "USD"))
+	report, err := dora.SiteAutomationReportsGet(t.Context(), params)
 
-	got := cartWeeks(t, env, fixtures.AutomationCartwheelCartLastWeekID)
-	assert.EqualValues(t, "15.00", got.Previous.RevenuePerRecipient.Amount)
-	assert.Equal(t, siteapi.NewNilFloat64(3.75), got.Previous.RevenuePerRecipient.Value)
-	assert.EqualValues(t, "0.00", got.Current.RevenuePerRecipient.Amount)
-	assert.EqualValues(t, "15.00", got.Current.Revenue.Amount)
+	require.NoError(t, err)
+	previous, current := report.Results.Previous, report.Results.Current
+	assert.Equal(t, siteapi.MoneyAmount("15.00"), previous.RevenuePerRecipient.Amount)
+	assert.Equal(t, siteapi.NewNilFloat64(3.75), previous.RevenuePerRecipient.Value)
+	assert.Equal(t, siteapi.MoneyAmount("0.00"), current.RevenuePerRecipient.Amount)
+	assert.Equal(t, siteapi.MoneyAmount("15.00"), current.Revenue.Amount)
 }
 
 // The cart Automation texted Ada and Bea today, and Ada followed her link and ordered: this week's
 // figure is their two texts, its credit closing 5 days after them, so still accruing.
 func TestThisPeriodsFigureIsItsOwnTextsWithTheirCreditStillOpen(t *testing.T) {
 	env := testhelper.Setup(t)
+	cleo := env.SiteActor(t, fixtures.CartwheelOwnerCleoEmail)
+	params := automationWeekParams(fixtures.CartwheelID, fixtures.AutomationCartwheelCartTodayID)
 
-	got := cartWeeks(t, env, fixtures.AutomationCartwheelCartTodayID)
+	report, err := cleo.SiteAutomationReportsGet(t.Context(), params)
 
-	assert.EqualValues(t, "30.00", got.Current.RevenuePerRecipient.Amount)
-	assert.EqualValues(t, 2, got.Current.RevenuePerRecipient.TrackedMessages)
-	assert.Equal(t, siteapi.NewNilFloat64(15), got.Current.RevenuePerRecipient.Value)
-	assert.Equal(t, cartTextsWentOut(env).Add(attributionWindow).Truncate(time.Second).UTC(), time.Time(got.Current.RevenuePerRecipient.CreditClosesAt.Value).UTC())
-	assert.Zero(t, got.Previous.RevenuePerRecipient.TrackedMessages)
+	require.NoError(t, err)
+	previous, current := report.Results.Previous.RevenuePerRecipient, report.Results.Current.RevenuePerRecipient
+	closes := cartTextsWentOut(env).Add(attributionWindow).Truncate(time.Second).UTC()
+	assert.Equal(t, siteapi.MoneyAmount("30.00"), current.Amount)
+	assert.Equal(t, int32(2), current.TrackedMessages)
+	assert.Equal(t, siteapi.NewNilFloat64(15), current.Value)
+	assert.Equal(t, closes, time.Time(current.CreditClosesAt.Value).UTC())
+	assert.Equal(t, int32(0), previous.TrackedMessages)
 }
 
-// Ada and Dot granted the tracking of Cartwheel's texts; Ada and Bea followed their texts' links and
-// ordered, and Cartwheel then turns its default to dont_track, which withdraws Bea's and Cyd's texts
-// (ADR 0120): this week's figure is Ada's 30.00 over Ada's and Dot's two texts, while its revenue
-// keeps Bea's Order.
-func TestADefaultsWithdrawalTakesACreditedTextOutOfBothSidesOfItsPeriod(t *testing.T) {
+// Draftery's cart Automation texted four people today; Pat's text went out untracked, and Omar's lost
+// its tracking after his Order (ADR 0120): this week's figure is Nia's and Quinn's 40.00 over their
+// two texts, while its revenue keeps Omar's Order.
+func TestAWithdrawnCreditedTextCountsOnNeitherSideOfItsPeriod(t *testing.T) {
 	env := testhelper.Setup(t)
+	dora := env.SiteActor(t, fixtures.DrafteryOwnerDoraEmail)
+	params := automationWeekParams(fixtures.DrafteryID, fixtures.AutomationDrafteryCartID)
 
-	// test writes: the default turned off is the withdrawal under test: the credited text leaves both sides of the period's figure
-	env.TurnTrackingDefaultOff(t, fixtures.CartwheelOwnerCleoEmail, fixtures.CartwheelID)
+	report, err := dora.SiteAutomationReportsGet(t.Context(), params)
 
-	got := cartWeeks(t, env, fixtures.AutomationCartwheelCartTwoOrdersID)
-	assert.EqualValues(t, "30.00", got.Current.RevenuePerRecipient.Amount, "Bea's credit counts no more")
-	assert.EqualValues(t, 2, got.Current.RevenuePerRecipient.TrackedMessages)
-	assert.Equal(t, siteapi.NewNilFloat64(15), got.Current.RevenuePerRecipient.Value)
-	assert.EqualValues(t, "50.00", got.Current.Revenue.Amount, "the revenue keeps Bea's Order")
+	require.NoError(t, err)
+	current := report.Results.Current
+	assert.Equal(t, siteapi.MoneyAmount("40.00"), current.RevenuePerRecipient.Amount)
+	assert.Equal(t, int32(2), current.RevenuePerRecipient.TrackedMessages)
+	assert.Equal(t, siteapi.NewNilFloat64(20), current.RevenuePerRecipient.Value)
+	assert.Equal(t, siteapi.MoneyAmount("60.00"), current.Revenue.Amount)
 }

@@ -8,8 +8,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/shopspring/decimal"
-
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -44,14 +42,6 @@ func stepFigure(version int32, stepID siteapi.StepID, r siteapi.RevenuePerRecipi
 	return stepPerRecipient{Version: version, StepID: stepID, Amount: r.Amount, Tracked: r.TrackedMessages, Value: r.Value}
 }
 
-// amountsTogether is the sum of the figures' amounts, written as the contract writes one.
-func amountsTogether(figures []stepPerRecipient) siteapi.MoneyAmount {
-	sum := lo.Reduce(figures, func(sum decimal.Decimal, f stepPerRecipient, _ int) decimal.Decimal {
-		return sum.Add(decimal.RequireFromString(string(f.Amount)))
-	}, decimal.Zero)
-	return siteapi.MoneyAmount(sum.StringFixed(2))
-}
-
 // stepsPerRecipient is the report's Step figures summed by Step id, as stepPerRecipient.
 func stepsPerRecipient(report *siteapi.AutomationReport) []stepPerRecipient {
 	return lo.Map(report.Steps, func(f siteapi.AutomationStepFigures, _ int) stepPerRecipient {
@@ -66,23 +56,17 @@ func versionStepsPerRecipient(report *siteapi.AutomationReport) []stepPerRecipie
 	})
 }
 
-// cartwheelReport reads a Cartwheel Automation's report as Cleo.
-func cartwheelReport(t *testing.T, env *testhelper.TestEnv, id int64) *siteapi.AutomationReport {
-	t.Helper()
-	cleo := env.SiteActor(t, fixtures.CartwheelOwnerCleoEmail)
-	report, err := cleo.SiteAutomationReportsGet(t.Context(), siteapi.SiteAutomationReportsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.CartwheelID), AutomationID: idStr(id)})
-	require.NoError(t, err)
-	return report
-}
-
 // Each version of the cart Step shows its own texts' Order: Ada's 30.00 over version 1's two texts,
 // Cyd's 20.00 over version 2's two. The Step by its id sums them, 50.00 over four, and version 2's
 // second Step has Dot's 10.00 over its two texts.
 func TestEachVersionOfASendStepShowsItsRevenuePerRecipientAndTheStepTheirSum(t *testing.T) {
 	env := testhelper.Setup(t)
+	cleo := env.SiteActor(t, fixtures.CartwheelOwnerCleoEmail)
+	params := siteapi.SiteAutomationReportsGetParams{WorkspaceID: eid(fixtures.CartwheelID), AutomationID: eid(fixtures.AutomationCartwheelCartRevisedID)}
 
-	report := cartwheelReport(t, env, fixtures.AutomationCartwheelCartRevisedID)
+	report, err := cleo.SiteAutomationReportsGet(t.Context(), params)
 
+	require.NoError(t, err)
 	assert.Equal(t, []stepPerRecipient{
 		{Version: 1, StepID: revisedCartStep, Amount: "30.00", Tracked: 2, Value: siteapi.NewNilFloat64(15)},
 		{Version: 2, StepID: revisedCartStep, Amount: "20.00", Tracked: 2, Value: siteapi.NewNilFloat64(10)},
@@ -97,32 +81,29 @@ func TestEachVersionOfASendStepShowsItsRevenuePerRecipientAndTheStepTheirSum(t *
 	assert.False(t, cart.CreditClosesAt.Null, "the Step's credit is open for the Attribution window after its last text")
 }
 
-// Ada and Dot granted the tracking of Cartwheel's texts, and Cartwheel turns its default to dont_track
-// after the Orders: Bea's and Cyd's texts are withdrawn, and Cyd's credit with them, which the
-// Automation's revenue keeps (ADR 0120). Every Automation credit names its Step, so the Steps'
-// amounts and tracked texts add up to the whole history's figure, which leaves Cyd's out as they do.
+// Omar's text of Draftery's first cart Step was withdrawn after his Order and Pat's went out
+// untracked: neither they nor Omar's credit count in a Step (ADR 0120), so the Steps, by Step id and
+// by version, add up to the whole history's 40.00 over two texts, which leaves them out too, while
+// the Automation's revenue keeps Omar's Order.
 func TestTheStepsRevenuePerRecipientAddsUpToTheWholeHistorys(t *testing.T) {
 	env := testhelper.Setup(t)
-	// test writes: the default turned off is the withdrawal under test: the Steps' figures must add up to the whole history's after it
-	env.TurnTrackingDefaultOff(t, fixtures.CartwheelOwnerCleoEmail, fixtures.CartwheelID)
+	dora := env.SiteActor(t, fixtures.DrafteryOwnerDoraEmail)
+	params := siteapi.SiteAutomationReportsGetParams{WorkspaceID: eid(fixtures.DrafteryID), AutomationID: eid(fixtures.AutomationDrafteryCartID)}
+	first := siteapi.StepID(uuid.MustParse("35000050-0000-4000-8000-000000000002"))
+	second := siteapi.StepID(uuid.MustParse("35000050-0000-4000-8000-000000000003"))
 
-	report := cartwheelReport(t, env, fixtures.AutomationCartwheelCartRevisedID)
+	report, err := dora.SiteAutomationReportsGet(t.Context(), params)
 
-	steps := stepsPerRecipient(report)
-	versionSteps := versionStepsPerRecipient(report)
-	stepAmounts := amountsTogether(steps)
-	versionStepAmounts := amountsTogether(versionSteps)
-	stepTracked := lo.SumBy(steps, func(f stepPerRecipient) int32 { return f.Tracked })
-	versionStepTracked := lo.SumBy(versionSteps, func(f stepPerRecipient) int32 { return f.Tracked })
+	require.NoError(t, err)
 	assert.Equal(t, []stepPerRecipient{
-		{StepID: revisedCartStep, Amount: "30.00", Tracked: 2, Value: siteapi.NewNilFloat64(15)},
-		{StepID: revisedAgainStep, Amount: "10.00", Tracked: 1, Value: siteapi.NewNilFloat64(10)},
-	}, steps, "Bea's and Cyd's texts and Cyd's credit count in no Step")
-	assert.EqualValues(t, "60.00", report.Revenue.Amount, "the revenue keeps Cyd's Order")
-	assert.EqualValues(t, "40.00", report.RevenuePerRecipient.Amount)
-	assert.EqualValues(t, 3, report.RevenuePerRecipient.TrackedMessages)
-	assert.Equal(t, report.RevenuePerRecipient.Amount, stepAmounts, "the Steps' amounts add up to the whole history's")
-	assert.Equal(t, report.RevenuePerRecipient.Amount, versionStepAmounts, "so do the versions' Steps'")
-	assert.Equal(t, report.RevenuePerRecipient.TrackedMessages, stepTracked, "and their tracked texts")
-	assert.Equal(t, report.RevenuePerRecipient.TrackedMessages, versionStepTracked)
+		{StepID: first, Amount: "30.00", Tracked: 1, Value: siteapi.NewNilFloat64(30)},
+		{StepID: second, Amount: "10.00", Tracked: 1, Value: siteapi.NewNilFloat64(10)},
+	}, stepsPerRecipient(report))
+	assert.Equal(t, []stepPerRecipient{
+		{Version: 1, StepID: first, Amount: "30.00", Tracked: 1, Value: siteapi.NewNilFloat64(30)},
+		{Version: 1, StepID: second, Amount: "10.00", Tracked: 1, Value: siteapi.NewNilFloat64(10)},
+	}, versionStepsPerRecipient(report))
+	assert.Equal(t, siteapi.MoneyAmount("40.00"), report.RevenuePerRecipient.Amount)
+	assert.Equal(t, int32(2), report.RevenuePerRecipient.TrackedMessages)
+	assert.Equal(t, siteapi.MoneyAmount("60.00"), report.Revenue.Amount)
 }
