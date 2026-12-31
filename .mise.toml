@@ -178,10 +178,11 @@ SPHERICON_COLLECT_HOST = "collect.{{ env.SPHERICON_APP_HOST }}"
 # mailpit.<dir>.sphericon.localhost in a linked worktree (like the Brightpath site's host).
 SPHERICON_MAIL_HOST = "{% if env.CADDY_PORT == '443' %}mailpit.localhost{% else %}mailpit.{{ env.SPHERICON_APP_HOST }}{% endif %}"
 SPHERICON_APP_URL = "https://{{ env.SPHERICON_APP_HOST }}{% if env.CADDY_PORT != '443' %}:{{ env.CADDY_PORT }}{% endif %}"
-# The ports of no daemon of their own are a base plus the checkout's slot (0 in the primary checkout),
-# as mise computes a daemon's: Caddy's admin API, its HTTP listener (80 in the primary checkout, otherwise
-# 4000 + slot, clear of every other range), the metrics listener and Mailpit's SMTP.
-CADDY_ADMIN = "127.0.0.1:{{ 2019 + (config_root | worktree_slot) }}"
+# A daemon's second port is a named port of its declaration below. Caddy's HTTP listener alone is computed
+# here, since its two values share no base: 80 in the primary checkout, otherwise 4000 + the checkout's slot,
+# clear of every other range. A worktree reads this file as its parent config, and one on a commit from before
+# the named ports has none: the empty default lets its own [env] set the value.
+CADDY_ADMIN = "127.0.0.1:{{ env.CADDY_ADMIN_PORT | default(value='') }}"
 SPHERICON_CADDY_HTTP_PORT = "{% if env.CADDY_PORT == '443' %}80{% else %}{{ 4000 + (config_root | worktree_slot) }}{% endif %}"
 SPHERICON_APP_LOCALE = "en"
 # The dev stack's Sentry local server (the `spotlight` daemon), where the dev app's Sentry SDK sends
@@ -189,7 +190,7 @@ SPHERICON_APP_LOCALE = "en"
 SENTRY_SPOTLIGHT = "http://127.0.0.1:{{ env.SPOTLIGHT_PORT }}/stream"
 PORT = "{{ env.BACKEND_PORT }}"
 # Opt-in Prometheus listener (ADR 0018); never reachable through Caddy.
-SPHERICON_METRICS_ADDR = "127.0.0.1:{{ 9090 + (config_root | worktree_slot) }}"
+SPHERICON_METRICS_ADDR = "127.0.0.1:{{ env.BACKEND_METRICS_PORT | default(value='') }}"
 CGO_ENABLED = "0"
 # Without -trimpath a package's directory is part of its build cache key, so every worktree compiled
 # the whole module again into the one shared cache (~2 GB and minutes a worktree). With it a second
@@ -224,7 +225,7 @@ SPHERICON_DEMO_FORM_URL = "https://{{ env.SPHERICON_APP_HOST }}{% if env.CADDY_P
 SPHERICON_DEMO_API_URL = "https://{{ env.SPHERICON_API_HOST }}{% if env.CADDY_PORT != '443' %}:{{ env.CADDY_PORT }}{% endif %}"
 SPHERICON_DEMO_API_TOKEN = "omtk_demosite0001_demo-token-secret-0000000000000000000000"
 SPHERICON_SYSTEM_EMAIL_PROVIDER = "smtp"
-SPHERICON_MAILPIT_SMTP_PORT = "{{ 1025 + (config_root | worktree_slot) }}"
+SPHERICON_MAILPIT_SMTP_PORT = "{{ env.MAILPIT_SMTP_PORT | default(value='') }}"
 SPHERICON_SYSTEM_EMAIL_CREDENTIALS = '{"host":"127.0.0.1","port":"{{ env.SPHERICON_MAILPIT_SMTP_PORT }}"}'
 # The pictures uploaded in the dev app, in the checkout's ignored tmp/ (each worktree its own).
 SPHERICON_BLOB_URL = "file://{{ config_root }}/tmp/uploads?create_dir=true&no_tmp_dir=true"
@@ -282,6 +283,7 @@ proxy = false
 extends = "server"
 run = "exec mailpit --listen 0.0.0.0:$MAILPIT_PORT --smtp 0.0.0.0:$SPHERICON_MAILPIT_SMTP_PORT"
 port = { auto = true, base = 8025 }
+ports.smtp = { auto = true, base = 1025 }
 
 # The DNS server that verifies Sending domains and Join domains in dev (dev/Corefile). The backend
 # reaches it through SPHERICON_DNS_ADDR, set on that daemon only: the tests and CI keep their stubs. The
@@ -303,6 +305,7 @@ port = { auto = true, base = 16353 }
 extends = "server"
 run = "SPHERICON_MODE=${SPHERICON_MODE:-saas} SPHERICON_DNS_ADDR=127.0.0.1:$DNS_PORT SPHERICON_TRACKING_CNAME_TARGET=edge.sphericon.localhost exec env ${SPHERICON_DEV_TELEMETRY:+OTEL_CONFIG_FILE=dev/telemetry/otel.yaml} air"
 port = { auto = true, base = 3300 }
+ports.metrics = { auto = true, base = 9090 }
 depends = ["mailpit", "dns"]
 
 # Sentry's local dev server (`sentry local`, formerly Spotlight). The dev app's Sentry SDK sends it
@@ -340,12 +343,13 @@ extends = "server"
 run = "exec mailpit --listen 127.0.0.1:0 --smtp 127.0.0.1:$CONTRACTSMTP_PORT"
 port = { auto = true, base = 3025 }
 
-# The server `mise run check:contract` fuzzes: the binary check:contract:prepare builds, on the
-# seeded e2e database. The rate limits are off (the failed-authentication one too: the fuzzer sends
+# The server `mise run check:contract` fuzzes: its `init` rebuilds the seeded e2e database and the binary
+# at every start. The rate limits are off (the failed-authentication one too: the fuzzer sends
 # bad credentials on purpose) so a 429 does not stand in for an answer.
 [daemons.contract]
 extends = "server"
 depends = ["contractsmtp"]
+init = "mise run check:contract:prepare"
 run = '''exec env SPHERICON_ENV=production SPHERICON_LOG_FORMAT=json SPHERICON_DATABASE_URL=$SPHERICON_E2E_DATABASE_URL SPHERICON_METRICS_ADDR= PORT=$CONTRACT_PORT SPHERICON_SYSTEM_EMAIL_CREDENTIALS="$(printf '{"host":"127.0.0.1","port":"%s"}' "$CONTRACTSMTP_PORT")" SPHERICON_RATE_LIMITS=false .bin/contract-server'''
 port = { auto = true, base = 3990 }
 ready_cmd = "curl -fsS http://localhost:$CONTRACT_PORT/healthz"
@@ -354,12 +358,64 @@ ready_cmd = "curl -fsS http://localhost:$CONTRACT_PORT/healthz"
 extends = "server"
 run = "exec caddy run --config Caddyfile --adapter caddyfile"
 port = { auto = true, base = 443 }
+ports.admin = { auto = true, base = 2019 }
 depends = ["frontend", "backend", "demo"]
+
+# The dev stack's telemetry backend: `mise run dev:telemetry` (docs/agents/dev-environment.md). Containers of
+# the primary checkout, one set per machine for every checkout, on loopback only, since nothing here asks for a
+# password. They reach each other by name on a network of their own, and their volumes outlive them.
+[daemon_templates.telemetry]
+main_checkout = true
+proxy = false
+# Created first, then looked up: two containers starting at once both find no network.
+init = "{{ runtime }} network create sphericon-telemetry >/dev/null 2>&1 || {{ runtime }} network inspect sphericon-telemetry >/dev/null"
+
+[daemons.victoria-metrics]
+extends = "telemetry"
+image = "victoriametrics/victoria-metrics:v1.159.0"
+# usePrometheusNaming: the names the Prometheus listener serves (docs/metrics.md), so a query here works there too.
+command = ["-storageDataPath=/storage", "-retentionPeriod=7d", "-opentelemetry.usePrometheusNaming"]
+port = 8428
+volumes = ["sphericon-telemetry_metrics:/storage"]
+runtime_args = ["--network=sphericon-telemetry", "--network-alias=victoria-metrics"]
+ready_cmd = { run = "curl -fsS http://127.0.0.1:8428/health", timeout = "5m" }
+
+[daemons.victoria-traces]
+extends = "telemetry"
+image = "victoriametrics/victoria-traces:v0.13.0"
+command = ["-storageDataPath=/storage", "-retentionPeriod=7d"]
+port = 10428
+volumes = ["sphericon-telemetry_traces:/storage"]
+runtime_args = ["--network=sphericon-telemetry", "--network-alias=victoria-traces"]
+ready_cmd = { run = "curl -fsS http://127.0.0.1:10428/health", timeout = "5m" }
+
+[daemons.grafana]
+extends = "telemetry"
+image = "grafana/grafana:13.4.1"
+port = 3000
+volumes = [
+  "./dev/telemetry/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro",
+  "./dev/telemetry/grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro",
+  "./dev/telemetry/grafana/dashboards:/etc/grafana/dashboards:ro",
+  "sphericon-telemetry_grafana:/var/lib/grafana",
+]
+runtime_args = ["--network=sphericon-telemetry"]
+ready_cmd = { run = "curl -fsS http://127.0.0.1:3000/api/health", timeout = "5m" }
+depends = ["victoria-metrics", "victoria-traces"]
+
+[daemons.grafana.env]
+GF_AUTH_ANONYMOUS_ENABLED = "true"
+GF_AUTH_ANONYMOUS_ORG_ROLE = "Admin"
+GF_AUTH_DISABLE_LOGIN_FORM = "true"
+GF_ANALYTICS_REPORTING_ENABLED = "false"
+GF_ANALYTICS_CHECK_FOR_UPDATES = "false"
+GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH = "/etc/grafana/dashboards/sphericon.json"
 
 # This checkout's dev stack: what dev:down stops. db is the shared Postgres and contract the
 # nightly's server, so neither is in it.
 [daemon_groups]
 stack = ["caddy", "backend", "frontend", "spotlight", "demo", "mailpit", "dns"]
+telemetry = ["grafana", "victoria-metrics", "victoria-traces"]
 
 # mise links the declared skills and those its tools ship (hk, pitchfork) into both directories, the one
 # Claude Code reads and the one other agents do, and keeps them at the locked versions.

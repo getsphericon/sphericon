@@ -54,11 +54,11 @@ run = 'cloudflared tunnel --no-autoupdate --url "https://localhost:$CADDY_PORT" 
 
 ["dev:telemetry"]
 description = "Start VictoriaMetrics, VictoriaTraces and Grafana (http://localhost:3000) in Docker for the dev backend's metrics and traces; SPHERICON_DEV_TELEMETRY = \"1\" in .mise.local.toml turns its export on"
-run = "docker compose -f dev/telemetry/compose.yaml up -d --wait"
+run = "mise daemons start --group telemetry"
 
 ["dev:telemetry:down"]
 description = "Stop the containers of dev:telemetry; what they stored stays in their volumes"
-run = "docker compose -f dev/telemetry/compose.yaml down"
+run = "mise daemons stop --group telemetry"
 
 # --- database --------------------------------------------------------------------
 
@@ -917,15 +917,11 @@ vacuum lint --no-banner --silent --no-style --lookup-timeout 5000 --fail-severit
 # e2e DB (never the dev one: the fuzzer writes and deletes), seeds it, boots the server on it as the
 # `contract` daemon (nightly: a minute or two)
 description = "Schemathesis fuzzes the external API against its OpenAPI document, on the e2e database (nightly, a minute or two)"
-depends = ["check:contract:prepare"]
-depends_post = ["check:contract:stop"]
-# The daemon starts here, not through `daemons`: that starts it before `depends` has built the binary.
+daemons = [{ name = "contract", stop = "after" }, { name = "contractsmtp", stop = "after" }]
+depends_post = ["check:contract:logs"]
 # The anchor API token of the fixtures (fixtures/api_tokens.yml ContractToken): every scope, so no
 # operation answers 403. The omtk_ token format is omtk_<prefix>_<secret>.
-run = [
-  "mise daemons start contract",
-  '''uvx schemathesis@4.36.3 run openapi/external.openapi.json --url "http://localhost:$CONTRACT_PORT/api" -H "Authorization: Bearer omtk_contractfz01_contract-token-secret-000000000000000000" --max-examples 25 --workers 2''',
-]
+run = '''uvx schemathesis@4.36.3 run openapi/external.openapi.json --url "http://localhost:$CONTRACT_PORT/api" -H "Authorization: Bearer omtk_contractfz01_contract-token-secret-000000000000000000" --max-examples 25 --workers 2'''
 
 ["check:contract:prepare"]
 description = "The e2e database rebuilt and seeded, and the server binary the contract daemon runs"
@@ -939,14 +935,11 @@ run = [
   "go build -o .bin/contract-server ./cmd/sphericon",
 ]
 
-["check:contract:stop"]
-description = "Stop the contract daemon; a 500 tells the client nothing, so show what the server logged for failed requests and recovered panics"
+["check:contract:logs"]
+description = "What the contract daemon logged for failed requests and recovered panics: a 500 tells the client nothing"
 # pitchfork stores a JSON line reformatted (msg:request failed), so the message is matched by its
 # words, through pitchfork's own filter, and never by its JSON.
-run = '''
-mise daemons logs contract --grep 'request failed' --grep 'panic recovered' | head -20 || true
-mise daemons stop contract contractsmtp
-'''
+run = "mise daemons logs contract --grep 'request failed' --grep 'panic recovered' | head -20 || true"
 
 ["check:links"]
 description = "Links between the Markdown files of the repository and their #fragments resolve (lychee --offline, lychee.toml)"

@@ -201,8 +201,10 @@ shows them to a person. `dev` returns once Vite transforms `/src/main.tsx` (`rea
 first page opened after `dev` or `dev:restart` renders.
 
 **Metrics and traces.** `mise run dev:telemetry` starts VictoriaMetrics, VictoriaTraces and Grafana in
-Docker (`dev/telemetry/compose.yaml`), one set per machine for every checkout; `dev:telemetry:down` stops
-them and keeps what they stored, a week of it. A checkout's backend exports to them when its
+Docker, as container daemons of the primary checkout (the `telemetry` group in `.mise.toml`), one set per
+machine for every checkout: `mise daemons logs grafana` reads their logs. `dev:telemetry:down` stops
+them and keeps what they stored, a week of it. They do not come back by themselves after a restart of
+Docker or the machine. A checkout's backend exports to them when its
 `.mise.local.toml` sets `SPHERICON_DEV_TELEMETRY = "1"` under `[env]`, from its next start
 (`mise daemons restart backend`): the tests and the other daemons never export. Grafana at
 http://localhost:3000 opens on the Sphericon dashboard, whose Checkout filter tells the worktrees apart;
@@ -255,14 +257,14 @@ of its daemons), so many stacks run at once. The slot comes from a hash of the c
 not a registry: two worktrees can land on the same one (two of 14 here did), and then the second
 stack fails to start with an error naming the daemon and the other project. Pin the later one
 in its `.mise.local.toml` (`[daemons.backend]` ... `port = 3601`, the same for `frontend`,
-`mailpit` and `caddy`; SMTP, metrics and Caddy's admin/HTTP ports follow from them). mise
+`mailpit` and `caddy`, and their second ports, such as `ports.smtp = 1700`). mise
 resolves the ports at config load, so
 `[env]` templates them (`PORT`, `SPHERICON_MAILPIT_SMTP_PORT`, `SPHERICON_METRICS_ADDR`, `SPHERICON_APP_URL`, `SPHERICON_APP_HOST`, `SPHERICON_API_HOST`), and
 the Caddyfile (`{$BACKEND_PORT}`, `{$SPHERICON_APP_HOST}`, ...), `vite.config.ts` and the `ready_cmd`s read the
-exported `<NAME>_PORT` (`ready_port` cannot be templated). Ports with no daemon of their own (SMTP,
-metrics) are the base plus that same offset; Caddy's admin API (`CADDY_ADMIN`, 2019 + offset, what
-`caddy trust --address "$CADDY_ADMIN"` reads) and HTTP redirect listener (`SPHERICON_CADDY_HTTP_PORT`: 80 in
-the primary checkout, 4000 + offset elsewhere) are per instance too. A linked worktree's origin is
+exported `<NAME>_PORT` (`ready_port` cannot be templated). A daemon's second port (SMTP, metrics,
+Caddy's admin API: `CADDY_ADMIN`, what `caddy trust --address "$CADDY_ADMIN"` reads) is a named port of
+its declaration (`ports.<name>`) with that same offset; Caddy's HTTP redirect listener (`SPHERICON_CADDY_HTTP_PORT`: 80 in
+the primary checkout, 4000 + offset elsewhere) is per instance too. A linked worktree's origin is
 `https://<dir-name>.sphericon.localhost:<caddy port>` (API: `https://api.<dir-name>.sphericon.localhost:<caddy port>`):
 browser cookies are shared across the ports of one host, so a per-worktree host keeps the session
 cookies apart; `*.localhost` resolves to loopback and Caddy's internal CA signs each name.
