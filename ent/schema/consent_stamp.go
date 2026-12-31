@@ -66,6 +66,12 @@ func (ConsentStamp) Fields() []ent.Field {
 			Optional().
 			Nillable().
 			Annotations(Attribute("the occurrence an observation is compared with; no move of a lifecycle reads it")),
+		// On WhatsApp's everything stamp, the latest START also orders source opt-outs
+		// that were still in flight when the keyword arrived. A resume leaves it alone.
+		field.Time("whatsapp_start_occurred_at").
+			Optional().
+			Nillable().
+			Annotations(Attribute("the keyword occurrence used to order source refusals")),
 		// The Integration whose own sequence numbered that observation (a Telegram bot's
 		// update_id), with its number: two observations of one bot are ordered by it.
 		field.Int64("opt_out_integration_id").

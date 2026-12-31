@@ -2955,6 +2955,9 @@ func ScopedEntities() []*ScopedEntity {
 				if src.OptOutOccurredAt != nil {
 					b.SetOptOutOccurredAt(*src.OptOutOccurredAt)
 				}
+				if src.WhatsappStartOccurredAt != nil {
+					b.SetWhatsappStartOccurredAt(*src.WhatsappStartOccurredAt)
+				}
 				if src.OptOutIntegrationID != nil {
 					b.SetOptOutIntegrationID(*src.OptOutIntegrationID)
 				}

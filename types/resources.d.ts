@@ -3832,7 +3832,7 @@ export default interface Resources {
       "testDone": "Nothing was changed.",
       "testLink": "This is a test link.",
       "title": "Message preferences",
-      "whatsappStart": "Text START to the number to receive messages again from every WhatsApp source you left."
+      "whatsappStart": "Text START to the number to receive messages again from every WhatsApp source you left"
     },
     "profile": {
       "changeEmailButton": "Send confirmation link",

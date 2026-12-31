@@ -24,6 +24,7 @@ type Mutation struct {
 	destination                     *string
 	sending_source                  *sendingsource.Kind
 	opt_out_occurred_at             *time.Time
+	whatsapp_start_occurred_at      *time.Time
 	opt_out_integration_id          *int64
 	addopt_out_integration_id       *int64
 	opt_out_sequence                *int64
@@ -264,6 +265,38 @@ func (m *Mutation) OptOutOccurredAtCleared() bool {
 func (m *Mutation) ResetOptOutOccurredAt() {
 	m.opt_out_occurred_at = nil
 	delete(m.clearedFields, FieldOptOutOccurredAt)
+}
+
+// SetWhatsappStartOccurredAt sets the "whatsapp_start_occurred_at" field.
+func (m *Mutation) SetWhatsappStartOccurredAt(t time.Time) {
+	m.whatsapp_start_occurred_at = &t
+}
+
+// WhatsappStartOccurredAt returns the value of the "whatsapp_start_occurred_at" field in the mutation.
+func (m *Mutation) WhatsappStartOccurredAt() (r time.Time, exists bool) {
+	v := m.whatsapp_start_occurred_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearWhatsappStartOccurredAt clears the value of the "whatsapp_start_occurred_at" field.
+func (m *Mutation) ClearWhatsappStartOccurredAt() {
+	m.whatsapp_start_occurred_at = nil
+	m.clearedFields[FieldWhatsappStartOccurredAt] = struct{}{}
+}
+
+// WhatsappStartOccurredAtCleared returns if the "whatsapp_start_occurred_at" field was cleared in this mutation.
+func (m *Mutation) WhatsappStartOccurredAtCleared() bool {
+	_, ok := m.clearedFields[FieldWhatsappStartOccurredAt]
+	return ok
+}
+
+// ResetWhatsappStartOccurredAt resets all changes to the "whatsapp_start_occurred_at" field.
+func (m *Mutation) ResetWhatsappStartOccurredAt() {
+	m.whatsapp_start_occurred_at = nil
+	delete(m.clearedFields, FieldWhatsappStartOccurredAt)
 }
 
 // SetOptOutIntegrationID sets the "opt_out_integration_id" field.
@@ -599,7 +632,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 14)
+	fields := make([]string, 0, 15)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -626,6 +659,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.opt_out_occurred_at != nil {
 		fields = append(fields, FieldOptOutOccurredAt)
+	}
+	if m.whatsapp_start_occurred_at != nil {
+		fields = append(fields, FieldWhatsappStartOccurredAt)
 	}
 	if m.opt_out_integration_id != nil {
 		fields = append(fields, FieldOptOutIntegrationID)
@@ -668,6 +704,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.TopicID()
 	case FieldOptOutOccurredAt:
 		return m.OptOutOccurredAt()
+	case FieldWhatsappStartOccurredAt:
+		return m.WhatsappStartOccurredAt()
 	case FieldOptOutIntegrationID:
 		return m.OptOutIntegrationID()
 	case FieldOptOutSequence:
@@ -756,6 +794,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetOptOutOccurredAt(v)
+		return nil
+	case FieldWhatsappStartOccurredAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWhatsappStartOccurredAt(v)
 		return nil
 	case FieldOptOutIntegrationID:
 		v, ok := value.(int64)
@@ -858,6 +903,9 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldOptOutOccurredAt) {
 		fields = append(fields, FieldOptOutOccurredAt)
 	}
+	if m.FieldCleared(FieldWhatsappStartOccurredAt) {
+		fields = append(fields, FieldWhatsappStartOccurredAt)
+	}
 	if m.FieldCleared(FieldOptOutIntegrationID) {
 		fields = append(fields, FieldOptOutIntegrationID)
 	}
@@ -895,6 +943,9 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldOptOutOccurredAt:
 		m.ClearOptOutOccurredAt()
+		return nil
+	case FieldWhatsappStartOccurredAt:
+		m.ClearWhatsappStartOccurredAt()
 		return nil
 	case FieldOptOutIntegrationID:
 		m.ClearOptOutIntegrationID()
@@ -945,6 +996,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldOptOutOccurredAt:
 		m.ResetOptOutOccurredAt()
+		return nil
+	case FieldWhatsappStartOccurredAt:
+		m.ResetWhatsappStartOccurredAt()
 		return nil
 	case FieldOptOutIntegrationID:
 		m.ResetOptOutIntegrationID()

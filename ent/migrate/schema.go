@@ -2021,6 +2021,7 @@ var (
 		{Name: "destination", Type: field.TypeString},
 		{Name: "sending_source", Type: field.TypeEnum, Enums: []string{"everything", "broadcasts", "automation", "topic"}},
 		{Name: "opt_out_occurred_at", Type: field.TypeTime, Nullable: true},
+		{Name: "whatsapp_start_occurred_at", Type: field.TypeTime, Nullable: true},
 		{Name: "opt_out_integration_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "opt_out_sequence", Type: field.TypeInt64, Nullable: true},
 		{Name: "confirmation_occurred_at", Type: field.TypeTime, Nullable: true},
@@ -2038,19 +2039,19 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "consent_stamps_automations_automation",
-				Columns:    []*schema.Column{ConsentStampsColumns[12]},
+				Columns:    []*schema.Column{ConsentStampsColumns[13]},
 				RefColumns: []*schema.Column{AutomationsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "consent_stamps_topics_topic",
-				Columns:    []*schema.Column{ConsentStampsColumns[13]},
+				Columns:    []*schema.Column{ConsentStampsColumns[14]},
 				RefColumns: []*schema.Column{TopicsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "consent_stamps_workspaces_consent_stamps",
-				Columns:    []*schema.Column{ConsentStampsColumns[14]},
+				Columns:    []*schema.Column{ConsentStampsColumns[15]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -2059,7 +2060,7 @@ var (
 			{
 				Name:    "consent_stamps_ws_channel_dest_source",
 				Unique:  true,
-				Columns: []*schema.Column{ConsentStampsColumns[14], ConsentStampsColumns[3], ConsentStampsColumns[4], ConsentStampsColumns[5], ConsentStampsColumns[12], ConsentStampsColumns[13]},
+				Columns: []*schema.Column{ConsentStampsColumns[15], ConsentStampsColumns[3], ConsentStampsColumns[4], ConsentStampsColumns[5], ConsentStampsColumns[13], ConsentStampsColumns[14]},
 				Annotation: &entsql.IndexAnnotation{
 					NullsNotDistinct: true,
 				},

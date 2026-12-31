@@ -51,6 +51,8 @@ const (
 	// `granted` or a `denied` (ADR 0120). It has no Sending source, so it is stamped on the
 	// `everything` source, as a Confirmation is.
 	EngagementTracking
+	// WhatsAppStart orders source refusals against a keyword even when the source had no row yet.
+	WhatsAppStart
 )
 
 // Key is what a consent state belongs to.
@@ -212,6 +214,21 @@ func (m *Module) Admit(ctx context.Context, s *ent.Scoped, in Observation) (bool
 	if in.Occurred.At.IsZero() {
 		return false, ErrNoOccurrence
 	}
+	// Serialize a WhatsApp source refusal with START in Channel-before-source order.
+	// Neither a Channel STOP nor an in-app resume changes the last keyword.
+	switch in.Key.Channel {
+	case channels.WhatsApp:
+		if in.Refusal && in.Fact == OptOut && in.Key.Source != sendingsource.Everything() {
+			channel, err := m.Hold(ctx, s, Everything(in.Key.Channel, in.Key.Destination))
+			if err != nil {
+				return false, err
+			}
+			if !consentorder.Later(consentorder.At(stored(in.Occurred.At)), stampOf(channel.row, WhatsAppStart), true) {
+				return false, nil
+			}
+		}
+	case channels.Email, channels.SMS, channels.Telegram:
+	}
 	h, err := m.Hold(ctx, s, in.Key)
 	if err != nil {
 		return false, err
@@ -241,6 +258,8 @@ func (m *Module) AdmitHeld(ctx context.Context, s *ent.Scoped, h *Held, in Obser
 		}
 	case Confirmation:
 		update.SetConfirmationOccurredAt(o.At)
+	case WhatsAppStart:
+		update.SetWhatsappStartOccurredAt(o.At)
 	case EngagementTracking:
 		update.SetEngagementTrackingOccurredAt(o.At)
 	}
@@ -271,6 +290,11 @@ func stampOf(row *ent.ConsentStamp, fact Fact) *consentorder.Occurrence {
 			return nil
 		}
 		return &consentorder.Occurrence{At: *row.ConfirmationOccurredAt}
+	case WhatsAppStart:
+		if row.WhatsappStartOccurredAt == nil {
+			return nil
+		}
+		return &consentorder.Occurrence{At: *row.WhatsappStartOccurredAt}
 	case EngagementTracking:
 		if row.EngagementTrackingOccurredAt == nil {
 			return nil

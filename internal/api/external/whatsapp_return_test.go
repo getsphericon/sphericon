@@ -71,9 +71,17 @@ func TestWhatsAppStartLiftsEachSourceButResumeOnlyLiftsTheChannel(t *testing.T) 
 	page, err := env.SiteAnonymous(t).SitePublicPreferencesRead(t.Context(), siteapi.SitePublicPreferencesReadParams{Token: token})
 	require.NoError(t, err)
 	require.Equal(t, siteapi.SitePreferenceGrantUnavailable, page.Widening)
+	// test writes: a direct request cannot bypass the Channel stop.
+	_, err = env.SiteAnonymous(t).SitePublicPreferencesCreateReturn(t.Context(), &siteapi.SitePreferenceReturnInput{Source: siteapi.SendingSourceInput{Kind: siteapi.SendingSourceKindBroadcasts}}, siteapi.SitePublicPreferencesCreateReturnParams{Token: token})
+	refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	require.Equal(t, siteapi.SiteErrorCodeInvalidReference, refusal.Code.Value)
+	restored := whatsAppReturns(t, env)
+	require.Empty(t, restored)
 	resume := env.deliverToApp(t, preferenceChange(firstWhatsAppNumber, "resume", inMinutes(2)))
 	require.Equal(t, http.StatusOK, resume)
-	restored := whatsAppReturns(t, env)
+	stillStopped := env.optedOut(t)
+	require.True(t, stillStopped)
+	restored = whatsAppReturns(t, env)
 	require.Equal(t, []string{"everything"}, restored)
 	stop = env.deliver(t, textWebhook("wamid.stop", "STOP", inMinutes(3)))
 	require.Equal(t, http.StatusOK, stop)
@@ -103,4 +111,14 @@ func whatsAppReturns(t *testing.T, env whatsAppEnv) []string {
 		require.True(t, ok)
 		return source
 	})
+}
+
+func TestWhatsAppStartBeforeAnEarlierLinkStopCommits(t *testing.T) {
+	env := confirmedWhatsApp(t)
+	// The provider's occurrence is later than the link click that reaches us second.
+	code := env.deliver(t, textWebhook("wamid.later", "START", inMinutes(1)))
+	require.Equal(t, http.StatusOK, code)
+	leaveWhatsAppBroadcasts(t, env)
+	stopped := env.optedOut(t)
+	require.False(t, stopped)
 }

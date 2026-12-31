@@ -207,12 +207,24 @@ function WideningReason({ reason }: { reason: string | undefined }) {
   return null
 }
 
+function optedOut(choice: SitePreferenceSource) {
+  return choice.state === 'opted_out'
+}
+
+function hasOptOut(page: SitePreferencePage) {
+  return (
+    page.sources.some(optedOut) ||
+    page.topics.some((topic) => optedOut(topic.source) || topic.automations.some(optedOut))
+  )
+}
+
 function ChannelStop({ page }: { page: SitePreferencePage }) {
   const { t } = useTranslation()
   if (
     page.channel &&
     channelDisplay[page.channel].startRestoresSources &&
-    page.widening === 'unavailable'
+    page.widening === 'unavailable' &&
+    hasOptOut(page)
   ) {
     return <Text>{t(($) => $.preferences.whatsappStart)}</Text>
   }

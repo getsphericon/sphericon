@@ -35,6 +35,8 @@ const (
 	FieldTopicID = "topic_id"
 	// FieldOptOutOccurredAt holds the string denoting the opt_out_occurred_at field in the database.
 	FieldOptOutOccurredAt = "opt_out_occurred_at"
+	// FieldWhatsappStartOccurredAt holds the string denoting the whatsapp_start_occurred_at field in the database.
+	FieldWhatsappStartOccurredAt = "whatsapp_start_occurred_at"
 	// FieldOptOutIntegrationID holds the string denoting the opt_out_integration_id field in the database.
 	FieldOptOutIntegrationID = "opt_out_integration_id"
 	// FieldOptOutSequence holds the string denoting the opt_out_sequence field in the database.
@@ -88,6 +90,7 @@ var Columns = []string{
 	FieldAutomationID,
 	FieldTopicID,
 	FieldOptOutOccurredAt,
+	FieldWhatsappStartOccurredAt,
 	FieldOptOutIntegrationID,
 	FieldOptOutSequence,
 	FieldConfirmationOccurredAt,
@@ -187,6 +190,11 @@ func ByTopicID(opts ...sql.OrderTermOption) OrderOption {
 // ByOptOutOccurredAt orders the results by the opt_out_occurred_at field.
 func ByOptOutOccurredAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldOptOutOccurredAt, opts...).ToFunc()
+}
+
+// ByWhatsappStartOccurredAt orders the results by the whatsapp_start_occurred_at field.
+func ByWhatsappStartOccurredAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldWhatsappStartOccurredAt, opts...).ToFunc()
 }
 
 // ByOptOutIntegrationID orders the results by the opt_out_integration_id field.

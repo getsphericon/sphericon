@@ -121,6 +121,20 @@ func (_c *ConsentStampCreate) SetNillableOptOutOccurredAt(v *time.Time) *Consent
 	return _c
 }
 
+// SetWhatsappStartOccurredAt sets the "whatsapp_start_occurred_at" field.
+func (_c *ConsentStampCreate) SetWhatsappStartOccurredAt(v time.Time) *ConsentStampCreate {
+	_c.mutation.SetWhatsappStartOccurredAt(v)
+	return _c
+}
+
+// SetNillableWhatsappStartOccurredAt sets the "whatsapp_start_occurred_at" field if the given value is not nil.
+func (_c *ConsentStampCreate) SetNillableWhatsappStartOccurredAt(v *time.Time) *ConsentStampCreate {
+	if v != nil {
+		_c.SetWhatsappStartOccurredAt(*v)
+	}
+	return _c
+}
+
 // SetOptOutIntegrationID sets the "opt_out_integration_id" field.
 func (_c *ConsentStampCreate) SetOptOutIntegrationID(v int64) *ConsentStampCreate {
 	_c.mutation.SetOptOutIntegrationID(v)
@@ -344,6 +358,10 @@ func (_c *ConsentStampCreate) createSpec() (*ConsentStamp, *sqlgraph.CreateSpec)
 		_spec.SetField(consentstamp.FieldOptOutOccurredAt, field.TypeTime, value)
 		_node.OptOutOccurredAt = &value
 	}
+	if value, ok := _c.mutation.WhatsappStartOccurredAt(); ok {
+		_spec.SetField(consentstamp.FieldWhatsappStartOccurredAt, field.TypeTime, value)
+		_node.WhatsappStartOccurredAt = &value
+	}
 	if value, ok := _c.mutation.OptOutIntegrationID(); ok {
 		_spec.SetField(consentstamp.FieldOptOutIntegrationID, field.TypeInt64, value)
 		_node.OptOutIntegrationID = &value
@@ -506,6 +524,24 @@ func (u *ConsentStampUpsert) UpdateOptOutOccurredAt() *ConsentStampUpsert {
 // ClearOptOutOccurredAt clears the value of the "opt_out_occurred_at" field.
 func (u *ConsentStampUpsert) ClearOptOutOccurredAt() *ConsentStampUpsert {
 	u.SetNull(consentstamp.FieldOptOutOccurredAt)
+	return u
+}
+
+// SetWhatsappStartOccurredAt sets the "whatsapp_start_occurred_at" field.
+func (u *ConsentStampUpsert) SetWhatsappStartOccurredAt(v time.Time) *ConsentStampUpsert {
+	u.Set(consentstamp.FieldWhatsappStartOccurredAt, v)
+	return u
+}
+
+// UpdateWhatsappStartOccurredAt sets the "whatsapp_start_occurred_at" field to the value that was provided on create.
+func (u *ConsentStampUpsert) UpdateWhatsappStartOccurredAt() *ConsentStampUpsert {
+	u.SetExcluded(consentstamp.FieldWhatsappStartOccurredAt)
+	return u
+}
+
+// ClearWhatsappStartOccurredAt clears the value of the "whatsapp_start_occurred_at" field.
+func (u *ConsentStampUpsert) ClearWhatsappStartOccurredAt() *ConsentStampUpsert {
+	u.SetNull(consentstamp.FieldWhatsappStartOccurredAt)
 	return u
 }
 
@@ -723,6 +759,27 @@ func (u *ConsentStampUpsertOne) UpdateOptOutOccurredAt() *ConsentStampUpsertOne 
 func (u *ConsentStampUpsertOne) ClearOptOutOccurredAt() *ConsentStampUpsertOne {
 	return u.Update(func(s *ConsentStampUpsert) {
 		s.ClearOptOutOccurredAt()
+	})
+}
+
+// SetWhatsappStartOccurredAt sets the "whatsapp_start_occurred_at" field.
+func (u *ConsentStampUpsertOne) SetWhatsappStartOccurredAt(v time.Time) *ConsentStampUpsertOne {
+	return u.Update(func(s *ConsentStampUpsert) {
+		s.SetWhatsappStartOccurredAt(v)
+	})
+}
+
+// UpdateWhatsappStartOccurredAt sets the "whatsapp_start_occurred_at" field to the value that was provided on create.
+func (u *ConsentStampUpsertOne) UpdateWhatsappStartOccurredAt() *ConsentStampUpsertOne {
+	return u.Update(func(s *ConsentStampUpsert) {
+		s.UpdateWhatsappStartOccurredAt()
+	})
+}
+
+// ClearWhatsappStartOccurredAt clears the value of the "whatsapp_start_occurred_at" field.
+func (u *ConsentStampUpsertOne) ClearWhatsappStartOccurredAt() *ConsentStampUpsertOne {
+	return u.Update(func(s *ConsentStampUpsert) {
+		s.ClearWhatsappStartOccurredAt()
 	})
 }
 
@@ -1123,6 +1180,27 @@ func (u *ConsentStampUpsertBulk) UpdateOptOutOccurredAt() *ConsentStampUpsertBul
 func (u *ConsentStampUpsertBulk) ClearOptOutOccurredAt() *ConsentStampUpsertBulk {
 	return u.Update(func(s *ConsentStampUpsert) {
 		s.ClearOptOutOccurredAt()
+	})
+}
+
+// SetWhatsappStartOccurredAt sets the "whatsapp_start_occurred_at" field.
+func (u *ConsentStampUpsertBulk) SetWhatsappStartOccurredAt(v time.Time) *ConsentStampUpsertBulk {
+	return u.Update(func(s *ConsentStampUpsert) {
+		s.SetWhatsappStartOccurredAt(v)
+	})
+}
+
+// UpdateWhatsappStartOccurredAt sets the "whatsapp_start_occurred_at" field to the value that was provided on create.
+func (u *ConsentStampUpsertBulk) UpdateWhatsappStartOccurredAt() *ConsentStampUpsertBulk {
+	return u.Update(func(s *ConsentStampUpsert) {
+		s.UpdateWhatsappStartOccurredAt()
+	})
+}
+
+// ClearWhatsappStartOccurredAt clears the value of the "whatsapp_start_occurred_at" field.
+func (u *ConsentStampUpsertBulk) ClearWhatsappStartOccurredAt() *ConsentStampUpsertBulk {
+	return u.Update(func(s *ConsentStampUpsert) {
+		s.ClearWhatsappStartOccurredAt()
 	})
 }
 

@@ -8,6 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/kernel/destkey"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -17,6 +18,7 @@ import (
 // StartLift reports the Channel decision and all WhatsApp sources actually lifted.
 type StartLift struct {
 	Lift
+
 	Sources []sendingsource.Source
 }
 
@@ -32,6 +34,11 @@ func (m *Module) LiftStart(ctx context.Context, s *ent.Scoped, in LiftPhoneInput
 	case channels.Email, channels.SMS, channels.Telegram:
 		return StartLift{Lift: channel}, nil
 	case channels.WhatsApp:
+	}
+	if _, err := m.stamps.Admit(ctx, s, consentstamps.Observation{
+		Key: consentstamps.Everything(in.Channel, in.Number), Fact: consentstamps.WhatsAppStart, Occurred: in.At,
+	}); err != nil {
+		return StartLift{}, err
 	}
 	var lifted []sendingsource.Source
 	if channel.Lifted {

@@ -689,7 +689,7 @@ test('an old WhatsApp link explains how to restore all sources without sending a
   await expect
     .element(
       screen.getByText(
-        'Text START to the number to receive messages again from every WhatsApp source you left.',
+        'Text START to the number to receive messages again from every WhatsApp source you left',
       ),
     )
     .toBeVisible()
@@ -700,4 +700,13 @@ test('an old WhatsApp link explains how to restore all sources without sending a
     .element(screen.getByRole('button', { name: /Return to Weekly tips/ }))
     .not.toBeInTheDocument()
   await expectAccessible()
+})
+
+test('an old WhatsApp link with no opt-outs gives no START instructions', async () => {
+  worker.use(getSitePublicPreferencesReadMockHandler({ ...page, channel: 'whatsapp' }))
+  const { screen } = await renderWithRouter(<PreferencesPage />, mount)
+  await expect
+    .element(screen.getByRole('button', { name: 'Unsubscribe from Weekly tips' }))
+    .toBeVisible()
+  await expect.element(screen.getByText(/Text START/)).not.toBeInTheDocument()
 })

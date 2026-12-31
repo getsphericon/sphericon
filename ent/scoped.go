@@ -42117,6 +42117,24 @@ func (x *ConsentStampScopedCreate) SetNillableOptOutOccurredAt(v *time.Time) *Co
 
 const RoleOf_ConsentStampScopedCreate_SetNillableOptOutOccurredAt = RoleStep
 
+// SetWhatsappStartOccurredAt sets the "whatsapp_start_occurred_at" field.
+func (x *ConsentStampScopedCreate) SetWhatsappStartOccurredAt(v time.Time) *ConsentStampScopedCreate {
+	x.set = append(x.set, func(b *ConsentStampCreate) { b.SetWhatsappStartOccurredAt(v) })
+	return x
+}
+
+const RoleOf_ConsentStampScopedCreate_SetWhatsappStartOccurredAt = RoleStep
+
+// SetNillableWhatsappStartOccurredAt sets the "whatsapp_start_occurred_at" field if the given value is not nil.
+func (x *ConsentStampScopedCreate) SetNillableWhatsappStartOccurredAt(v *time.Time) *ConsentStampScopedCreate {
+	if v != nil {
+		x.SetWhatsappStartOccurredAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ConsentStampScopedCreate_SetNillableWhatsappStartOccurredAt = RoleStep
+
 // SetOptOutIntegrationID sets the "opt_out_integration_id" field.
 func (x *ConsentStampScopedCreate) SetOptOutIntegrationID(v int64) *ConsentStampScopedCreate {
 	x.set = append(x.set, func(b *ConsentStampCreate) { b.SetOptOutIntegrationID(v) })
@@ -42374,6 +42392,30 @@ func (u *ConsentStampScopedUpsert) ClearOptOutOccurredAt() *ConsentStampScopedUp
 }
 
 const RoleOf_ConsentStampScopedUpsert_ClearOptOutOccurredAt = RoleStep
+
+// SetWhatsappStartOccurredAt sets the "whatsapp_start_occurred_at" field.
+func (u *ConsentStampScopedUpsert) SetWhatsappStartOccurredAt(v time.Time) *ConsentStampScopedUpsert {
+	u.u.Set(consentstamp.FieldWhatsappStartOccurredAt, v)
+	return u
+}
+
+const RoleOf_ConsentStampScopedUpsert_SetWhatsappStartOccurredAt = RoleStep
+
+// UpdateWhatsappStartOccurredAt sets the "whatsapp_start_occurred_at" field to the value that was provided on create.
+func (u *ConsentStampScopedUpsert) UpdateWhatsappStartOccurredAt() *ConsentStampScopedUpsert {
+	u.u.SetExcluded(consentstamp.FieldWhatsappStartOccurredAt)
+	return u
+}
+
+const RoleOf_ConsentStampScopedUpsert_UpdateWhatsappStartOccurredAt = RoleStep
+
+// ClearWhatsappStartOccurredAt clears the value of the "whatsapp_start_occurred_at" field.
+func (u *ConsentStampScopedUpsert) ClearWhatsappStartOccurredAt() *ConsentStampScopedUpsert {
+	u.u.SetNull(consentstamp.FieldWhatsappStartOccurredAt)
+	return u
+}
+
+const RoleOf_ConsentStampScopedUpsert_ClearWhatsappStartOccurredAt = RoleStep
 
 // SetOptOutIntegrationID sets the "opt_out_integration_id" field.
 func (u *ConsentStampScopedUpsert) SetOptOutIntegrationID(v int64) *ConsentStampScopedUpsert {
@@ -42744,6 +42786,32 @@ func (x *ConsentStampScopedUpdateOne) ClearOptOutOccurredAt() *ConsentStampScope
 
 const RoleOf_ConsentStampScopedUpdateOne_ClearOptOutOccurredAt = RoleStep
 
+// SetWhatsappStartOccurredAt sets the "whatsapp_start_occurred_at" field.
+func (x *ConsentStampScopedUpdateOne) SetWhatsappStartOccurredAt(v time.Time) *ConsentStampScopedUpdateOne {
+	x.set = append(x.set, func(b *ConsentStampUpdateOne) { b.SetWhatsappStartOccurredAt(v) })
+	return x
+}
+
+const RoleOf_ConsentStampScopedUpdateOne_SetWhatsappStartOccurredAt = RoleStep
+
+// SetNillableWhatsappStartOccurredAt sets the "whatsapp_start_occurred_at" field if the given value is not nil.
+func (x *ConsentStampScopedUpdateOne) SetNillableWhatsappStartOccurredAt(v *time.Time) *ConsentStampScopedUpdateOne {
+	if v != nil {
+		x.SetWhatsappStartOccurredAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ConsentStampScopedUpdateOne_SetNillableWhatsappStartOccurredAt = RoleStep
+
+// ClearWhatsappStartOccurredAt clears the value of the "whatsapp_start_occurred_at" field.
+func (x *ConsentStampScopedUpdateOne) ClearWhatsappStartOccurredAt() *ConsentStampScopedUpdateOne {
+	x.set = append(x.set, func(b *ConsentStampUpdateOne) { b.ClearWhatsappStartOccurredAt() })
+	return x
+}
+
+const RoleOf_ConsentStampScopedUpdateOne_ClearWhatsappStartOccurredAt = RoleStep
+
 // SetOptOutIntegrationID sets the "opt_out_integration_id" field.
 func (x *ConsentStampScopedUpdateOne) SetOptOutIntegrationID(v int64) *ConsentStampScopedUpdateOne {
 	x.set = append(x.set, func(b *ConsentStampUpdateOne) { b.SetOptOutIntegrationID(v) })
@@ -43021,6 +43089,32 @@ func (x *ConsentStampScopedUpdate) ClearOptOutOccurredAt() *ConsentStampScopedUp
 }
 
 const RoleOf_ConsentStampScopedUpdate_ClearOptOutOccurredAt = RoleStep
+
+// SetWhatsappStartOccurredAt sets the "whatsapp_start_occurred_at" field.
+func (x *ConsentStampScopedUpdate) SetWhatsappStartOccurredAt(v time.Time) *ConsentStampScopedUpdate {
+	x.set = append(x.set, func(b *ConsentStampUpdate) { b.SetWhatsappStartOccurredAt(v) })
+	return x
+}
+
+const RoleOf_ConsentStampScopedUpdate_SetWhatsappStartOccurredAt = RoleStep
+
+// SetNillableWhatsappStartOccurredAt sets the "whatsapp_start_occurred_at" field if the given value is not nil.
+func (x *ConsentStampScopedUpdate) SetNillableWhatsappStartOccurredAt(v *time.Time) *ConsentStampScopedUpdate {
+	if v != nil {
+		x.SetWhatsappStartOccurredAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ConsentStampScopedUpdate_SetNillableWhatsappStartOccurredAt = RoleStep
+
+// ClearWhatsappStartOccurredAt clears the value of the "whatsapp_start_occurred_at" field.
+func (x *ConsentStampScopedUpdate) ClearWhatsappStartOccurredAt() *ConsentStampScopedUpdate {
+	x.set = append(x.set, func(b *ConsentStampUpdate) { b.ClearWhatsappStartOccurredAt() })
+	return x
+}
+
+const RoleOf_ConsentStampScopedUpdate_ClearWhatsappStartOccurredAt = RoleStep
 
 // SetOptOutIntegrationID sets the "opt_out_integration_id" field.
 func (x *ConsentStampScopedUpdate) SetOptOutIntegrationID(v int64) *ConsentStampScopedUpdate {

@@ -92,6 +92,11 @@ func OptOutOccurredAt(v time.Time) predicate.ConsentStamp {
 	return predicate.ConsentStamp(sql.FieldEQ(FieldOptOutOccurredAt, v))
 }
 
+// WhatsappStartOccurredAt applies equality check predicate on the "whatsapp_start_occurred_at" field. It's identical to WhatsappStartOccurredAtEQ.
+func WhatsappStartOccurredAt(v time.Time) predicate.ConsentStamp {
+	return predicate.ConsentStamp(sql.FieldEQ(FieldWhatsappStartOccurredAt, v))
+}
+
 // OptOutIntegrationID applies equality check predicate on the "opt_out_integration_id" field. It's identical to OptOutIntegrationIDEQ.
 func OptOutIntegrationID(v int64) predicate.ConsentStamp {
 	return predicate.ConsentStamp(sql.FieldEQ(FieldOptOutIntegrationID, v))
@@ -445,6 +450,56 @@ func OptOutOccurredAtIsNil() predicate.ConsentStamp {
 // OptOutOccurredAtNotNil applies the NotNil predicate on the "opt_out_occurred_at" field.
 func OptOutOccurredAtNotNil() predicate.ConsentStamp {
 	return predicate.ConsentStamp(sql.FieldNotNull(FieldOptOutOccurredAt))
+}
+
+// WhatsappStartOccurredAtEQ applies the EQ predicate on the "whatsapp_start_occurred_at" field.
+func WhatsappStartOccurredAtEQ(v time.Time) predicate.ConsentStamp {
+	return predicate.ConsentStamp(sql.FieldEQ(FieldWhatsappStartOccurredAt, v))
+}
+
+// WhatsappStartOccurredAtNEQ applies the NEQ predicate on the "whatsapp_start_occurred_at" field.
+func WhatsappStartOccurredAtNEQ(v time.Time) predicate.ConsentStamp {
+	return predicate.ConsentStamp(sql.FieldNEQ(FieldWhatsappStartOccurredAt, v))
+}
+
+// WhatsappStartOccurredAtIn applies the In predicate on the "whatsapp_start_occurred_at" field.
+func WhatsappStartOccurredAtIn(vs ...time.Time) predicate.ConsentStamp {
+	return predicate.ConsentStamp(sql.FieldIn(FieldWhatsappStartOccurredAt, vs...))
+}
+
+// WhatsappStartOccurredAtNotIn applies the NotIn predicate on the "whatsapp_start_occurred_at" field.
+func WhatsappStartOccurredAtNotIn(vs ...time.Time) predicate.ConsentStamp {
+	return predicate.ConsentStamp(sql.FieldNotIn(FieldWhatsappStartOccurredAt, vs...))
+}
+
+// WhatsappStartOccurredAtGT applies the GT predicate on the "whatsapp_start_occurred_at" field.
+func WhatsappStartOccurredAtGT(v time.Time) predicate.ConsentStamp {
+	return predicate.ConsentStamp(sql.FieldGT(FieldWhatsappStartOccurredAt, v))
+}
+
+// WhatsappStartOccurredAtGTE applies the GTE predicate on the "whatsapp_start_occurred_at" field.
+func WhatsappStartOccurredAtGTE(v time.Time) predicate.ConsentStamp {
+	return predicate.ConsentStamp(sql.FieldGTE(FieldWhatsappStartOccurredAt, v))
+}
+
+// WhatsappStartOccurredAtLT applies the LT predicate on the "whatsapp_start_occurred_at" field.
+func WhatsappStartOccurredAtLT(v time.Time) predicate.ConsentStamp {
+	return predicate.ConsentStamp(sql.FieldLT(FieldWhatsappStartOccurredAt, v))
+}
+
+// WhatsappStartOccurredAtLTE applies the LTE predicate on the "whatsapp_start_occurred_at" field.
+func WhatsappStartOccurredAtLTE(v time.Time) predicate.ConsentStamp {
+	return predicate.ConsentStamp(sql.FieldLTE(FieldWhatsappStartOccurredAt, v))
+}
+
+// WhatsappStartOccurredAtIsNil applies the IsNil predicate on the "whatsapp_start_occurred_at" field.
+func WhatsappStartOccurredAtIsNil() predicate.ConsentStamp {
+	return predicate.ConsentStamp(sql.FieldIsNull(FieldWhatsappStartOccurredAt))
+}
+
+// WhatsappStartOccurredAtNotNil applies the NotNil predicate on the "whatsapp_start_occurred_at" field.
+func WhatsappStartOccurredAtNotNil() predicate.ConsentStamp {
+	return predicate.ConsentStamp(sql.FieldNotNull(FieldWhatsappStartOccurredAt))
 }
 
 // OptOutIntegrationIDEQ applies the EQ predicate on the "opt_out_integration_id" field.
