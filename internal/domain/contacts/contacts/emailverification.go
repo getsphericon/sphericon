@@ -8,6 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/emailverification"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -89,11 +90,18 @@ func (m *Module) verification(before *ent.Contact, email, named *emailaddress.Ad
 }
 
 // publishVerified records email.verified when the write that turned before into after made its
-// address a Verified address (ADR 0428): one that was not verified, or one new to the Contact and
-// verified in the same write. before is nil for a new Contact.
+// address a Verified address (emailverification.Became). before is nil for a new Contact, whose
+// Event says it is one (events.OfNewContact): a bulk load then asks for no Result credit of it.
 func (m *Module) publishVerified(ctx context.Context, s *ent.Scoped, before, after *ent.Contact) error {
+	var standing *emailverification.Verification
+	newAddress := true
+	if before == nil {
+		ctx = events.OfNewContact(ctx)
+	} else {
+		standing, newAddress = VerificationOf(before), !optional.Equal(before.Email, after.Email)
+	}
 	v := VerificationOf(after)
-	if v == nil || (before != nil && VerificationOf(before) != nil && optional.Equal(before.Email, after.Email)) {
+	if !emailverification.Became(standing, v, newAddress) {
 		return nil
 	}
 	return m.bus.PublishIn(ctx, s, &contactevents.EmailVerified{

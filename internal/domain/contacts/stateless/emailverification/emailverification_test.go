@@ -58,3 +58,33 @@ func TestAfter(t *testing.T) {
 		})
 	}
 }
+
+// ADR 0428: an address becomes verified when it was not before, or when it is new and verified by
+// the same write. A stronger proof of a verified address makes none.
+func TestBecameVerified(t *testing.T) {
+	first := time.Date(2026, 11, 1, 10, 0, 0, 0, time.UTC)
+	byConnection := &emailverification.Verification{Via: emailverifiedvia.Connection, VerifiedAt: first}
+	byServer := &emailverification.Verification{Via: emailverifiedvia.Server, VerifiedAt: first.Add(time.Hour)}
+	cases := []struct {
+		name       string
+		standing   *emailverification.Verification
+		after      *emailverification.Verification
+		newAddress bool
+		want       bool
+	}{
+		{"an unverified address stays so", nil, nil, false, false},
+		{"an unverified address is verified", nil, byServer, false, true},
+		{"a verified address is taken back", byServer, nil, false, false},
+		{"a verified address stays so", byServer, byServer, false, false},
+		{"a connection's word gives way to a stronger proof", byConnection, byServer, false, false},
+		{"a new address nobody verified", byServer, nil, true, false},
+		{"a new address verified by the same write", byServer, byServer, true, true},
+		{"the first address verified by the same write", nil, byServer, true, true},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			got := emailverification.Became(c.standing, c.after, c.newAddress)
+			assert.Equal(t, c.want, got)
+		})
+	}
+}
