@@ -17,57 +17,91 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// canCheck is true exactly where the check is not refused as unsupported, for every kind of account.
-func TestSiteConnectionCanCheckWhereTheCheckIsNotRefused(t *testing.T) {
+// canCheckEnv is an Instance with Vonage, which rejects every key (an answer of the check all the same), and
+// a Provider that asks nothing of an account, which the fixture's Connection 985010 is of.
+func canCheckEnv(t *testing.T) *testhelper.TestEnv {
+	t.Helper()
 	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(vonage.New(&http.Client{Transport: connectionCheckTransport(func(*http.Request) (*http.Response, error) {
 		response := httptest.NewRecorder()
 		response.WriteHeader(http.StatusUnauthorized)
 		return response.Result(), nil
 	})}, "")))
-	// The fixture's Connection 985010 is of a Provider that asks nothing of an account.
 	accountFree := integrationstest.AccountFeed{AccountFree: true}.Provider()
 	accountFree.Manifest.ProviderId = "fixture-reception-rewrap"
 	require.NoError(t, registry.Register(accountFree))
-	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry))
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	acme := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	globex := testhelper.EID[siteapi.EntityID](fixtures.GlobexID)
-	unsupported := i18n.T(i18n.ErrorsProviderSetupUnsupported, nil)
+	return testhelper.Setup(t, testhelper.WithProviderExecutor(registry))
+}
 
-	for _, tt := range []struct {
-		name      string
-		actor     *siteapi.Client
-		workspace siteapi.EntityID
-		id        siteapi.EntityID
-		canCheck  bool
-		refusal   string
+// canCheck is true exactly where the check is not refused as unsupported, for every kind of account: the
+// two tests below hold the same accounts.
+func TestSiteConnectionsGetSaysWhetherAnAccountCanBeChecked(t *testing.T) {
+	for name, tc := range map[string]struct {
+		actor     string
+		workspace int64
+		account   int64
+		want      bool
 	}{
-		{"authorized by OAuth", john, acme, testhelper.EID[siteapi.EntityID](fixtures.ConnectionAcmeShopifyID), true, ""},
-		{"settings the Workspace may change", john, acme, testhelper.EID[siteapi.EntityID](fixtures.ConnectionAcmeVonageID), true, ""},
-		{"settings the Workspace may not change", jane, globex, testhelper.EID[siteapi.EntityID](fixtures.ConnectionGlobexVonageID), true, ""},
-		{"a Provider that asks nothing of an account", jane, globex, testhelper.EID[siteapi.EntityID](985010), false, unsupported},
-		{"a Provider with no manifest", john, acme, testhelper.EID[siteapi.EntityID](fixtures.ConnectionAcmeCallbackPlainID), false, unsupported},
+		"authorized by OAuth":                      {fixtures.OwnerJohnEmail, fixtures.AcmeID, fixtures.ConnectionAcmeShopifyID, true},
+		"settings the Workspace may change":        {fixtures.OwnerJohnEmail, fixtures.AcmeID, fixtures.ConnectionAcmeVonageID, true},
+		"settings the Workspace may not change":    {fixtures.OwnerJaneEmail, fixtures.GlobexID, fixtures.ConnectionGlobexVonageID, true},
+		"a Provider that asks nothing of accounts": {fixtures.OwnerJaneEmail, fixtures.GlobexID, 985010, false},
+		"a Provider with no manifest":              {fixtures.OwnerJohnEmail, fixtures.AcmeID, fixtures.ConnectionAcmeCallbackPlainID, false},
 	} {
-		t.Run(tt.name, func(t *testing.T) {
-			read, err := tt.actor.SiteConnectionsGet(t.Context(), siteapi.SiteConnectionsGetParams{WorkspaceID: tt.workspace, ConnectionID: tt.id})
-			require.NoError(t, err)
-			assert.Equal(t, tt.canCheck, read.CanCheck)
+		t.Run(name, func(t *testing.T) {
+			env := canCheckEnv(t)
+			owner := env.SiteActor(t, tc.actor)
+			params := siteapi.SiteConnectionsGetParams{WorkspaceID: eid(tc.workspace), ConnectionID: eid(tc.account)}
 
-			// test writes: a check that finds a fault records it.
-			_, err = tt.actor.SiteConnectionsCheck(t.Context(), siteapi.SiteConnectionsCheckParams{WorkspaceID: tt.workspace, ConnectionID: tt.id})
-			refusal := refusalMessage(t, err)
-			assert.Equal(t, tt.refusal, refusal)
+			account, err := owner.SiteConnectionsGet(t.Context(), params)
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, account.CanCheck)
 		})
 	}
 }
 
-// refusalMessage is what a request was refused with, "" for one that was answered.
-func refusalMessage(t *testing.T, err error) string {
-	t.Helper()
-	if err == nil {
-		return ""
+func TestSiteConnectionsCheckAnswersWhereAnAccountCanBeChecked(t *testing.T) {
+	for name, tc := range map[string]struct {
+		actor     string
+		workspace int64
+		account   int64
+	}{
+		"authorized by OAuth":                   {fixtures.OwnerJohnEmail, fixtures.AcmeID, fixtures.ConnectionAcmeShopifyID},
+		"settings the Workspace may change":     {fixtures.OwnerJohnEmail, fixtures.AcmeID, fixtures.ConnectionAcmeVonageID},
+		"settings the Workspace may not change": {fixtures.OwnerJaneEmail, fixtures.GlobexID, fixtures.ConnectionGlobexVonageID},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := canCheckEnv(t)
+			owner := env.SiteActor(t, tc.actor)
+			params := siteapi.SiteConnectionsCheckParams{WorkspaceID: eid(tc.workspace), ConnectionID: eid(tc.account)}
+
+			report, err := owner.SiteConnectionsCheck(t.Context(), params)
+
+			require.NoError(t, err)
+			assert.Equal(t, siteapi.ConnectionCheckStateUnavailable, report.Access)
+		})
 	}
-	return testhelper.SiteMessage(testhelper.SiteRefusal(t, err, http.StatusBadRequest))
+}
+
+func TestSiteConnectionsCheckRefusesWhereAnAccountCannotBeChecked(t *testing.T) {
+	for name, tc := range map[string]struct {
+		actor     string
+		workspace int64
+		account   int64
+	}{
+		"a Provider that asks nothing of accounts": {fixtures.OwnerJaneEmail, fixtures.GlobexID, 985010},
+		"a Provider with no manifest":              {fixtures.OwnerJohnEmail, fixtures.AcmeID, fixtures.ConnectionAcmeCallbackPlainID},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := canCheckEnv(t)
+			owner := env.SiteActor(t, tc.actor)
+			params := siteapi.SiteConnectionsCheckParams{WorkspaceID: eid(tc.workspace), ConnectionID: eid(tc.account)}
+
+			_, err := owner.SiteConnectionsCheck(t.Context(), params)
+
+			message := testhelper.SiteMessage(testhelper.SiteRefusal(t, err, http.StatusBadRequest))
+			assert.Equal(t, i18n.T(i18n.ErrorsProviderSetupUnsupported, nil), message)
+		})
+	}
 }

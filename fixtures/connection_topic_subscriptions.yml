@@ -85,3 +85,103 @@
   callback_url: https://app.example.com/hooks/connections/fixture-status-retired-key
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# Harbor desk: a release that knows the parameter tier saved it. Not due again, so that no other test's sweep applies it.
+- id: 3200001 # fixture: TopicSubscriptionHarborDesk
+  workspace_id: 3200000
+  reapply_at: '2100-01-01 00:00:00'
+  connection_id: 3200022
+  topic_id: ticket-closed
+  display_name: Ticket closed
+  parameters: '{"queue":"general","tier":"gold"}'
+  desired_active: true
+  active: true
+  subscription_state: active
+  registered_at: '2026-01-01 00:00:00'
+  callback_key: omik_test_harbordesk_closed
+  callback_url: 'https://app.example.com/hooks/connections/omik_test_harbordesk_closed'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3202002 # fixture: TopicSubscriptionStorefrontHalf
+  workspace_id: 3202000
+  connection_id: 3202002
+  topic_id: orders
+  display_name: Orders
+  desired_active: true
+  active: false
+  subscription_state: failed
+  registered_at: '2026-01-01 00:00:00'
+  issue: temporarily_unavailable
+  callback_key: omik_test_connection3202002
+  callback_url: 'https://app.example.com/hooks/connections/omik_test_connection3202002'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3202003 # fixture: TopicSubscriptionStorefront
+  workspace_id: 3202000
+  connection_id: 3202003
+  topic_id: orders
+  display_name: Orders
+  desired_active: true
+  active: true
+  subscription_state: active
+  registered_at: '2026-01-01 00:00:00'
+  reapply_at: '2100-01-01 00:00:00'
+  callback_key: omik_test_connection3202003
+  callback_url: 'https://app.example.com/hooks/connections/omik_test_connection3202003'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3202004 # fixture: TopicSubscriptionStorefrontPaused
+  workspace_id: 3202000
+  connection_id: 3202004
+  topic_id: orders
+  display_name: Orders
+  desired_active: true
+  active: true
+  subscription_state: active
+  registered_at: '2026-01-01 00:00:00'
+  reapply_at: '2100-01-01 00:00:00'
+  callback_key: omik_test_connection3202004
+  callback_url: 'https://app.example.com/hooks/connections/omik_test_connection3202004'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3202101 # fixture: TopicSubscriptionForwarder
+  workspace_id: 3202100
+  connection_id: 3202101
+  topic_id: orders
+  display_name: Orders
+  desired_active: true
+  active: true
+  subscription_state: active
+  registered_at: '2026-01-01 00:00:00'
+  reapply_at: '2100-01-01 00:00:00'
+  callback_key: omik_test_connection3202101
+  callback_url: 'https://app.example.com/hooks/connections/omik_test_connection3202101'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3202201 # fixture: TopicSubscriptionSettled
+  workspace_id: 3202200
+  connection_id: 3202201
+  topic_id: orders
+  display_name: Orders
+  desired_active: true
+  active: true
+  subscription_state: active
+  registered_at: '2026-01-01 00:00:00'
+  reapply_at: '2100-01-01 00:00:00'
+  callback_key: omik_test_connection3202201
+  callback_url: 'https://app.example.com/hooks/connections/omik_test_connection3202201'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3202304 # fixture: TopicSubscriptionDealerSubscribed
+  workspace_id: 3202300
+  connection_id: 3202304
+  topic_id: deals
+  display_name: Deals
+  desired_active: true
+  active: true
+  subscription_state: active
+  registered_at: '2026-01-01 00:00:00'
+  reapply_at: '2100-01-01 00:00:00'
+  callback_key: omik_test_connection3202304
+  callback_url: 'https://app.example.com/hooks/connections/omik_test_connection3202304'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
@@ -22,7 +23,7 @@ import (
 type inspectedWarehouse struct {
 	*integrationstest.Warehouse
 
-	// found, while set, changes what the check answers.
+	// found changes what the check answers.
 	found func(report *v1.CheckConnectionResponse)
 }
 
@@ -36,7 +37,7 @@ func (w *inspectedWarehouse) Provider() integrations.Provider {
 
 func (w *inspectedWarehouse) CheckConnection(ctx context.Context, req *v1.CheckConnectionRequest) (*v1.CheckConnectionResponse, error) {
 	report, err := w.Warehouse.CheckConnection(ctx, req)
-	if err == nil && w.found != nil {
+	if err == nil {
 		w.found(report)
 	}
 	return report, err
@@ -58,16 +59,38 @@ func lacking(issue *v1.Issue, rights ...string) func(*v1.CheckConnectionResponse
 	}
 }
 
-func TestSiteConnectionCheckNamesWhatStandsInTheWayOfAFeed(t *testing.T) {
+// inspectedEnv is an Instance with the database, whose check answers with found.
+func inspectedEnv(t *testing.T, found func(*v1.CheckConnectionResponse)) *testhelper.TestEnv {
+	t.Helper()
+	database := &inspectedWarehouse{Warehouse: &integrationstest.Warehouse{}, found: found}
+	return testhelper.Setup(t, testhelper.WithEmbeddedProvider(database.Provider()))
+}
+
+// wrongSetting is the issue of a setting the database cannot work with.
+func wrongSetting(setting string) *v1.Issue {
+	return &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_SETUP_REQUIRED, Setting: setting}
+}
+
+// feedObstacles are what stands in the way of a feed, as the check of the database finds it.
+func feedObstacles() map[string]func(*v1.CheckConnectionResponse) {
+	refused := &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_PERMISSION_DENIED}
+	return map[string]func(*v1.CheckConnectionResponse){
+		"rights":                            lacking(refused, "CREATE VIEW", "DROP TABLE", "user@example.com said no"),
+		"only what is no name of a right":   lacking(refused, "Code: 497."),
+		"a setting that only the feed uses": lacking(wrongSetting("database")),
+		"a setting that nobody filled in":   lacking(wrongSetting("schema")),
+		"no setting of the Provider's":      lacking(wrongSetting("engine Ordinary")),
+		"a setting of a closed account":     closed(wrongSetting("database")),
+		"an old server":                     closed(&v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_UNSUPPORTED}),
+	}
+}
+
+func TestSiteConnectionsCheckNamesWhatStandsInTheWayOfAFeed(t *testing.T) {
 	const (
 		setup       = siteapi.ConnectionCheckIssueSetupRequired
 		denied      = siteapi.ConnectionCheckIssuePermissionDenied
 		unsupported = siteapi.ConnectionCheckIssueUnsupported
 	)
-	wrong := func(setting string) *v1.Issue {
-		return &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_SETUP_REQUIRED, Setting: setting}
-	}
-	refused := &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_PERMISSION_DENIED}
 	feature := func(issue siteapi.ConnectionCheckIssue, setting siteapi.OptString, rights ...string) siteapi.ConnectionFeatureCheck {
 		return siteapi.ConnectionFeatureCheck{
 			Capability: siteapi.ProviderCapabilityWarehouseFeed, Availability: siteapi.ConnectionCheckStateUnavailable,
@@ -76,116 +99,156 @@ func TestSiteConnectionCheckNamesWhatStandsInTheWayOfAFeed(t *testing.T) {
 	}
 	blank := feature(setup, siteapi.NewOptString("schema"))
 	blank.SettingBlank = siteapi.NewOptBool(true)
-	tests := []struct {
-		name    string
-		found   func(*v1.CheckConnectionResponse)
+	found := feedObstacles()
+	for name, tc := range map[string]struct {
 		setting siteapi.OptString
 		want    siteapi.ConnectionFeatureCheck
-		// refusal is what a Member who turns the feed on is told.
-		refusal string
 	}{
-		{"rights", lacking(refused, "CREATE VIEW", "DROP TABLE", "user@example.com said no"), siteapi.OptString{},
-			feature(denied, siteapi.OptString{}, "CREATE VIEW", "DROP TABLE"), "lacks the rights CREATE VIEW and DROP TABLE. Grant them, then try again"},
-		{"only what is no name of a right", lacking(refused, "Code: 497."), siteapi.OptString{},
-			feature(denied, siteapi.OptString{}), "lacks the required permission"},
-		{"a setting that only the feed cannot use", lacking(wrong("database")), siteapi.OptString{},
-			feature(setup, siteapi.NewOptString("database")), "this feature cannot use what “Database” names"},
-		{"a setting that only the feed needs and nobody filled in", lacking(wrong("schema")), siteapi.OptString{},
-			blank, "needs a value in “Schema”, which is blank"},
-		{"no setting of the Provider's", lacking(wrong("engine Ordinary")), siteapi.OptString{},
-			feature(setup, siteapi.OptString{}), "Something is not set up as this feature needs"},
-		{"a setting of a closed account", closed(wrong("database")), siteapi.NewOptString("database"),
-			feature(setup, siteapi.NewOptString("database")), "This value of Database does not work"},
-		{"an old server", closed(&v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_UNSUPPORTED}), siteapi.OptString{},
-			feature(unsupported, siteapi.OptString{}), "does not work with this version"},
-	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			database := &inspectedWarehouse{Warehouse: &integrationstest.Warehouse{}}
-			env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(database.Provider()))
-			owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-			connection := connectDatabase(t, owner, acme(), feedDatabase)
-			database.found = tt.found
+		"rights":                            {siteapi.OptString{}, feature(denied, siteapi.OptString{}, "CREATE VIEW", "DROP TABLE")},
+		"only what is no name of a right":   {siteapi.OptString{}, feature(denied, siteapi.OptString{})},
+		"a setting that only the feed uses": {siteapi.OptString{}, feature(setup, siteapi.NewOptString("database"))},
+		"a setting that nobody filled in":   {siteapi.OptString{}, blank},
+		"no setting of the Provider's":      {siteapi.OptString{}, feature(setup, siteapi.OptString{})},
+		"a setting of a closed account":     {siteapi.NewOptString("database"), feature(setup, siteapi.NewOptString("database"))},
+		"an old server":                     {siteapi.OptString{}, feature(unsupported, siteapi.OptString{})},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := inspectedEnv(t, found[name])
+			owner := env.SiteActor(t, fixtures.HarborOwnerEmail)
+			params := siteapi.SiteConnectionsCheckParams{WorkspaceID: eid(fixtures.HarborID), ConnectionID: eid(fixtures.ConnectionHarborWarehouseID)}
 
-			report, err := owner.SiteConnectionsCheck(t.Context(), siteapi.SiteConnectionsCheckParams{WorkspaceID: acme(), ConnectionID: connection})
+			report, err := owner.SiteConnectionsCheck(t.Context(), params)
+
 			require.NoError(t, err)
-			assert.Equal(t, tt.setting, report.Setting)
-			assert.Equal(t, []siteapi.ConnectionFeatureCheck{tt.want}, report.Features)
-
-			_, err = turnOnFeed(t, owner, acme(), connection)
-			refusal := testhelper.SiteMessage(testhelper.SiteRefusal(t, err, http.StatusBadRequest))
-			assert.Contains(t, refusal, tt.refusal)
+			assert.Equal(t, tc.setting, report.Setting)
+			assert.Equal(t, []siteapi.ConnectionFeatureCheck{tc.want}, report.Features)
 		})
 	}
 }
 
-// Nothing stands in the way of a server that is down, and nothing was replaced.
-func TestSiteConnectionSaysThatItsServerDidNotAnswer(t *testing.T) {
-	database := &inspectedWarehouse{Warehouse: &integrationstest.Warehouse{}}
-	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(database.Provider()))
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	connection := connectDatabase(t, owner, acme(), feedDatabase)
-	database.found = func(report *v1.CheckConnectionResponse) {
-		report.Access, report.Features = v1.CheckState_CHECK_STATE_UNKNOWN, nil
-		report.Issue = &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_TEMPORARILY_UNAVAILABLE}
-	}
+// A Member who turns the feed on is told what stands in its way.
+func TestSiteWarehouseFeedsTurnOnTellsWhatStandsInTheWay(t *testing.T) {
+	found := feedObstacles()
+	for name, message := range map[string]string{
+		"rights":                            "lacks the rights CREATE VIEW and DROP TABLE. Grant them, then try again",
+		"only what is no name of a right":   "lacks the required permission",
+		"a setting that only the feed uses": "this feature cannot use what “Database” names",
+		"a setting that nobody filled in":   "needs a value in “Schema”, which is blank",
+		"no setting of the Provider's":      "Something is not set up as this feature needs",
+		"a setting of a closed account":     "This value of Database does not work",
+		"an old server":                     "does not work with this version",
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := inspectedEnv(t, found[name])
+			owner := env.SiteActor(t, fixtures.HarborOwnerEmail)
+			params := siteapi.SiteWarehouseFeedsTurnOnParams{WorkspaceID: eid(fixtures.HarborID), ConnectionID: eid(fixtures.ConnectionHarborWarehouseID)}
+			form := &siteapi.SiteTurnOnWarehouseFeedInput{Interval: siteapi.SiteWarehouseFeedInterval3h}
 
-	// test writes: saving an account whose server is down is the operation under test.
-	_, created := owner.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
-		ProviderID: integrationstest.WarehouseID, Name: "Second",
-		Authorization: siteapi.ConnectionSettings{"database": feedDatabase, "password": "fixture-warehouse-password"},
-	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: acme()})
-	_, turnedOn := turnOnFeed(t, owner, acme(), connection)
+			_, err := owner.SiteWarehouseFeedsTurnOn(t.Context(), form, params)
 
-	for _, err := range []error{created, turnedOn} {
-		refusal := testhelper.SiteMessage(testhelper.SiteRefusal(t, err, http.StatusServiceUnavailable))
-		assert.Contains(t, refusal, "The provider did not answer the check")
+			refusal := testhelper.SiteMessage(testhelper.SiteRefusal(t, err, http.StatusBadRequest))
+			assert.Contains(t, refusal, message)
+		})
 	}
 }
 
-func TestSiteConnectionToSaveIsRefusedAtTheSettingThatIsWrong(t *testing.T) {
-	tests := []struct {
-		name, field, message string
-		issue                *v1.Issue
-		// recorded is the issue the Audit log has of the authorization that was not replaced.
-		recorded siteapi.ConnectionCheckIssue
-	}{
-		{"a setting", "authorization.database", "This value of Database does not work",
-			&v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_SETUP_REQUIRED, Setting: "database"}, siteapi.ConnectionCheckIssueSetupRequired},
-		{"a setting that is not known", "authorization", "cannot be used with these settings",
-			&v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_SETUP_REQUIRED, Setting: "engine Ordinary"}, siteapi.ConnectionCheckIssueSetupRequired},
-		{"an old server", "authorization", "does not work with this version",
-			&v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_UNSUPPORTED}, siteapi.ConnectionCheckIssueUnsupported},
-		{"a password", "authorization", "refused access with these credentials",
-			&v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS}, siteapi.ConnectionCheckIssueInvalidCredentials},
+// silentServer is a check that a server which is down does not answer.
+func silentServer(report *v1.CheckConnectionResponse) {
+	report.Access, report.Features = v1.CheckState_CHECK_STATE_UNKNOWN, nil
+	report.Issue = &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_TEMPORARILY_UNAVAILABLE}
+}
+
+// warehouseForm is the form of a second account of the database.
+func warehouseForm() *siteapi.SiteCreateConnectionInput {
+	return fakeNewSourceForm(gofakeit.New(1), integrationstest.WarehouseID,
+		siteapi.ConnectionSettings{"database": feedDatabase, "password": "fixture-warehouse-password"})
+}
+
+func TestSiteConnectionsCreateSaysThatTheServerDidNotAnswer(t *testing.T) {
+	env := inspectedEnv(t, silentServer)
+	owner := env.SiteActor(t, fixtures.HarborOwnerEmail)
+	params := siteapi.SiteConnectionsCreateParams{WorkspaceID: eid(fixtures.HarborID)}
+	form := warehouseForm()
+
+	_, err := owner.SiteConnectionsCreate(t.Context(), form, params)
+
+	refusal := testhelper.SiteMessage(testhelper.SiteRefusal(t, err, http.StatusServiceUnavailable))
+	assert.Contains(t, refusal, "The provider did not answer the check")
+}
+
+func TestSiteWarehouseFeedsTurnOnSaysThatTheServerDidNotAnswer(t *testing.T) {
+	env := inspectedEnv(t, silentServer)
+	owner := env.SiteActor(t, fixtures.HarborOwnerEmail)
+	params := siteapi.SiteWarehouseFeedsTurnOnParams{WorkspaceID: eid(fixtures.HarborID), ConnectionID: eid(fixtures.ConnectionHarborWarehouseID)}
+	form := &siteapi.SiteTurnOnWarehouseFeedInput{Interval: siteapi.SiteWarehouseFeedInterval3h}
+
+	_, err := owner.SiteWarehouseFeedsTurnOn(t.Context(), form, params)
+
+	refusal := testhelper.SiteMessage(testhelper.SiteRefusal(t, err, http.StatusServiceUnavailable))
+	assert.Contains(t, refusal, "The provider did not answer the check")
+}
+
+// refusedSettings are what a Provider may not take of the settings of an account.
+var refusedSettings = map[string]struct {
+	issue          *v1.Issue
+	field, message string
+	// recorded is the issue the Audit log has of the authorization that was not replaced.
+	recorded siteapi.ConnectionCheckIssue
+}{
+	"a setting": {wrongSetting("database"), "authorization.database", "This value of Database does not work", siteapi.ConnectionCheckIssueSetupRequired},
+	"a setting that is not known": {
+		wrongSetting("engine Ordinary"), "authorization", "cannot be used with these settings", siteapi.ConnectionCheckIssueSetupRequired,
+	},
+	"an old server": {
+		&v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_UNSUPPORTED}, "authorization", "does not work with this version", siteapi.ConnectionCheckIssueUnsupported,
+	},
+	"a password": {
+		&v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS}, "authorization", "refused access with these credentials",
+		siteapi.ConnectionCheckIssueInvalidCredentials,
+	},
+}
+
+func TestSiteConnectionsCreateIsRefusedAtTheSettingThatIsWrong(t *testing.T) {
+	for name, tc := range refusedSettings {
+		t.Run(name, func(t *testing.T) {
+			env := inspectedEnv(t, closed(tc.issue))
+			owner := env.SiteActor(t, fixtures.HarborOwnerEmail)
+			params := siteapi.SiteConnectionsCreateParams{WorkspaceID: eid(fixtures.HarborID)}
+			form := warehouseForm()
+
+			_, err := owner.SiteConnectionsCreate(t.Context(), form, params)
+
+			refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			assert.Contains(t, refusal.Fields[tc.field], tc.message)
+			failures := env.AuditEntries(t, fixtures.HarborID, "connection.setup_failed")
+			assert.Empty(t, failures)
+		})
 	}
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			database := &inspectedWarehouse{Warehouse: &integrationstest.Warehouse{}}
-			env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(database.Provider()))
-			owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-			connection := connectDatabase(t, owner, acme(), feedDatabase)
-			database.found = closed(tt.issue)
-			settings := siteapi.ConnectionSettings{"database": feedDatabase, "password": "fixture-warehouse-password"}
+}
 
-			// test writes: saving settings the Provider does not take is the operation under test.
-			_, created := owner.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
-				ProviderID: integrationstest.WarehouseID, Name: "Second", Authorization: settings,
-			}, siteapi.SiteConnectionsCreateParams{WorkspaceID: acme()})
-			// test writes: so is replacing them.
-			_, replaced := owner.SiteConnectionsUpdate(t.Context(), &siteapi.SiteUpdateConnectionInput{
-				Name: "Reports", Authorization: siteapi.NewOptConnectionSettings(settings),
-			}, siteapi.SiteConnectionsUpdateParams{WorkspaceID: acme(), ConnectionID: connection})
+// Settings that are not replaced are a failure the Audit log has.
+func TestSiteConnectionsUpdateIsRefusedAtTheSettingThatIsWrong(t *testing.T) {
+	for name, tc := range refusedSettings {
+		t.Run(name, func(t *testing.T) {
+			env := inspectedEnv(t, closed(tc.issue))
+			before := env.Unscoped.Connection.GetX(t.Context(), fixtures.ConnectionHarborWarehouseID)
+			owner := env.SiteActor(t, fixtures.HarborOwnerEmail)
+			params := siteapi.SiteConnectionsUpdateParams{WorkspaceID: eid(fixtures.HarborID), ConnectionID: eid(fixtures.ConnectionHarborWarehouseID)}
+			form := fakeConnectionForm(gofakeit.New(1))
+			form.Authorization = siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"database": feedDatabase, "password": "fixture-warehouse-password"})
 
-			for _, err := range []error{created, replaced} {
-				problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-				assert.Contains(t, problem.Fields[tt.field], tt.message)
-			}
-			failures := env.AuditEntries(t, fixtures.AcmeID, "connection.setup_failed")
-			require.Equal(t, []string{string(connection)}, auditTargetIDs(failures))
+			_, err := owner.SiteConnectionsUpdate(t.Context(), form, params)
+
+			refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			assert.Contains(t, refusal.Fields[tc.field], tc.message)
+			kept := env.Unscoped.Connection.GetX(t.Context(), fixtures.ConnectionHarborWarehouseID)
+			assert.Equal(t, fixtures.ConnectionHarborWarehouseName, kept.Name)
+			assert.Equal(t, before.AuthorizationEncrypted, kept.AuthorizationEncrypted)
+			failures := env.AuditEntries(t, fixtures.HarborID, "connection.setup_failed")
+			require.Equal(t, []string{string(params.ConnectionID)}, auditTargetIDs(failures))
 			diff, err := json.Marshal(failures[0].Diff)
 			require.NoError(t, err)
-			assert.JSONEq(t, `{"operation":{"to":"rotateAuthorization"},"issue":{"to":"`+string(tt.recorded)+`"}}`, string(diff))
+			assert.JSONEq(t, `{"operation":{"to":"rotateAuthorization"},"issue":{"to":"`+string(tc.recorded)+`"}}`, string(diff))
 		})
 	}
 }

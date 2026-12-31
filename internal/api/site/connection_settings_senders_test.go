@@ -5,108 +5,144 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/brianvoe/gofakeit/v7"
 	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
-	"github.com/go-faster/jx"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
-// assertSendWaits asserts a send through the account's sender is refused for its settings and that
-// the adapter was given nothing.
-func (a *versionedApps) assertSendWaits(adapter *integrationstest.VersionedMail) {
+// readsNewest runs the release that no longer reads version 1.
+func (a *versionedApps) readsNewest() *integrationstest.VersionedMail {
 	a.t.Helper()
-	before := adapter.Deliveries()
-	// test writes: observe that nothing goes out.
-	_, err := a.env.ExternalScoped(a.t, apitokens.ScopeEmailsSend).EmailsSend(a.t.Context(), &externalapi.SendTransactionalEmailInput{
-		TemplateID: testhelper.EID[externalapi.EntityID](fixtures.TemplateWithVariablesID), Destination: "reader@example.com",
-		Variables: externalapi.NewOptJSONObject(externalapi.JSONObject{"name": jx.Raw(`"Ada"`)}),
-	}, externalapi.EmailsSendParams{})
-	testhelper.ExternalRefusal(a.t, err, http.StatusBadRequest)
-	assert.Equal(a.t, before, adapter.Deliveries())
+	newer := integrationstest.NewVersionedMail(2)
+	a.run(readsOnlyNewest{newer}.Provider())
+	return newer
 }
 
-func TestSiteNewAuthorizationHoldsASenderOfAVersionNoLongerRead(t *testing.T) {
+func TestSiteConnectionsUpdateRestoresAnAccountOfAVersionNoLongerRead(t *testing.T) {
 	for _, route := range []string{"embedded", "remote"} {
 		t.Run(route, func(t *testing.T) {
 			apps := newVersionedApps(t, route == "remote")
-			account := apps.connect("Gazette account")
+			apps.readsNewest()
+			owner := apps.env.SiteActor(t, fixtures.GazetteOwnerEmail)
+			params := siteapi.SiteConnectionsUpdateParams{WorkspaceID: eid(fixtures.GazetteID), ConnectionID: eid(fixtures.ConnectionGazetteStoppedID)}
+			form := fakeConnectionForm(gofakeit.New(1))
+			form.Authorization = siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"server": "eu", "apiKey": "second-key"})
 
-			newer := integrationstest.NewVersionedMail(2)
-			apps.run(readsOnlyNewest{newer}.Provider())
-			apps.sweep()
-			apps.assertStored(account, 1, siteapi.ConnectionSettingsFaultUnsupportedVersion)
+			updated, err := owner.SiteConnectionsUpdate(t.Context(), form, params)
 
-			// test writes: the new authorization the stopped Connection takes.
-			_, err := apps.owner.SiteConnectionsUpdate(t.Context(), &siteapi.SiteUpdateConnectionInput{
-				Name: "Gazette account", Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"server": "eu", "apiKey": "second-key"}),
-			}, siteapi.SiteConnectionsUpdateParams{WorkspaceID: acme(), ConnectionID: account})
 			require.NoError(t, err)
+			assert.Equal(t, int32(2), updated.SettingsVersion)
+			assertSettingsFault(t, "", updated.Standing)
+		})
+	}
+}
 
-			apps.assertSendWaits(newer)
-			apps.sweep()
-			apps.assertStored(account, 2, "")
-			apps.assertSendWaits(newer)
-			sender, _ := apps.sender(account)
-			assert.Equal(t, []siteapi.SenderWarningCode{siteapi.SenderWarningCodeSettingsOutdated}, warningCodes(&sender))
+// The new authorization says nothing of the sender's own settings, which are still of the old version.
+func TestSiteNewAuthorizationHoldsASenderOfAVersionNoLongerRead(t *testing.T) {
+	for _, route := range []string{"embedded", "remote"} {
+		for name, passes := range map[string]int{"at once": 0, "after the job has passed": 1} {
+			t.Run(route+" "+name, func(t *testing.T) {
+				apps := newVersionedApps(t, route == "remote")
+				newer := apps.readsNewest()
+				for range passes {
+					apps.sweep()
+				}
+				api, form := receiptOf(t, apps.env, fixtures.OutgrownID)
 
-			apps.saveSender(account, siteapi.SiteSenderValues{"mailbox": versionedSenderAddress})
-			apps.assertSends(newer, versionedDelivery(2, "second-key"))
-			sender, _ = apps.sender(account)
+				// test writes: the send is the operation under test.
+				_, err := api.EmailsSend(t.Context(), form, externalapi.EmailsSendParams{})
+
+				testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+				deliveries := newer.Deliveries()
+				assert.Empty(t, deliveries)
+			})
+		}
+	}
+}
+
+func TestSiteIntegrationsGetWarnsOfASenderOfAVersionNoLongerRead(t *testing.T) {
+	for _, route := range []string{"embedded", "remote"} {
+		t.Run(route, func(t *testing.T) {
+			apps := newVersionedApps(t, route == "remote")
+			apps.readsNewest()
+			owner := apps.env.SiteActor(t, fixtures.OutgrownOwnerEmail)
+			params := siteapi.SiteIntegrationsGetParams{WorkspaceID: eid(fixtures.OutgrownID), IntegrationID: eid(fixtures.IntegrationOutgrownID)}
+
+			sender, err := owner.SiteIntegrationsGet(t.Context(), params)
+
+			require.NoError(t, err)
+			codes := lo.Map(sender.Warnings, func(w siteapi.SenderWarning, _ int) siteapi.SenderWarningCode { return w.Code })
+			assert.Equal(t, []siteapi.SenderWarningCode{siteapi.SenderWarningCodeSettingsOutdated}, codes)
+		})
+	}
+}
+
+func TestSiteIntegrationsSaveCredentialsOfASenderOfAVersionNoLongerRead(t *testing.T) {
+	for _, route := range []string{"embedded", "remote"} {
+		t.Run(route, func(t *testing.T) {
+			apps := newVersionedApps(t, route == "remote")
+			apps.readsNewest()
+			owner := apps.env.SiteActor(t, fixtures.OutgrownOwnerEmail)
+			params := siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceID: eid(fixtures.OutgrownID), IntegrationID: eid(fixtures.IntegrationOutgrownID)}
+			form := senderForm(fixtures.ConnectionOutgrownID, siteapi.SiteSenderValues{"mailbox": versionedSenderAddress, "byline": "Acme Gazette", "pool": "shared"})
+
+			sender, err := owner.SiteIntegrationsSaveCredentials(t.Context(), form, params)
+
+			require.NoError(t, err)
 			assert.Empty(t, sender.Warnings)
 		})
 	}
 }
+
+// olderLetters is a second sender as the release that writes version 1 saves it.
+var olderLetters = map[string]string{"from": "letters@mail.acme.com", "byline": "Acme Letters", "pool": "shared"}
 
 // A release that writes the older version adds a sender while the newer one rewrites the account.
 func TestSiteSenderAddedDuringARewriteIsRewrittenToo(t *testing.T) {
 	for _, route := range []string{"embedded", "remote"} {
 		t.Run(route, func(t *testing.T) {
 			apps := newVersionedApps(t, route == "remote")
-			account := apps.connect("Gazette account")
 			older := apps.active.Router
 			adapter := apps.translating()
 			newer := apps.active.Router
-			var added siteapi.EntityID
+			var added integrations.View
+			var saved error
 			adapter.before = func(*v1.MigrateSettingsRequest) (*v1.MigrateSettingsResponse, error) {
 				adapter.before = nil
 				apps.active.Router = older
-				config := emailSenderInput(integrationstest.VersionedMailProviderID, account, "")
-				config.OneOf.SiteGenericConfigInput.Values = siteapi.SiteSenderValues{"from": "offers@mail.acme.com", "byline": "Acme Offers", "pool": "shared"}
-				// test writes: the sender the older release saves meanwhile.
-				created, err := apps.owner.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{Config: config},
-					siteapi.SiteIntegrationsCreateParams{WorkspaceID: acme()})
-				require.NoError(t, err)
-				added = created.ID
+				sender, account := senderOf(integrationstest.VersionedMailProviderID, channels.Email, olderLetters), int64(fixtures.ConnectionGazetteID)
+				sender.Config.Generic.ConnectionID = &account
+				// test writes: a sequence under test, a sender saved in the middle of the job's rewrite.
+				added, saved = testhelper.Module[*integrations.Module](apps.env).Create(t.Context(), apps.env.DB.Scoped(fixtures.GazetteID), *sender)
 				apps.active.Router = newer
 				return nil, nil
 			}
-
 			apps.sweep()
+			require.NoError(t, saved)
 			apps.sweep()
+			owner := apps.env.SiteActor(t, fixtures.GazetteOwnerEmail)
+			params := siteapi.SiteIntegrationsGetParams{WorkspaceID: eid(fixtures.GazetteID), IntegrationID: eid(added.Row.ID)}
 
-			apps.assertStored(account, 2, "")
-			read, err := apps.owner.SiteIntegrationsGet(t.Context(), siteapi.SiteIntegrationsGetParams{WorkspaceID: acme(), IntegrationID: added})
+			sender, err := owner.SiteIntegrationsGet(t.Context(), params)
+
 			require.NoError(t, err)
-			config, ok := read.Config.OneOf.GetSiteGenericConfig()
-			require.True(t, ok)
-			assert.Equal(t, "offers@mail.acme.com", config.Values["mailbox"])
-			assert.Empty(t, read.Warnings)
-			apps.assertSends(adapter.VersionedMail, versionedDelivery(2, "first-key"))
+			assert.Equal(t, siteapi.SiteSenderValues{"mailbox": "letters@mail.acme.com", "byline": "Acme Letters", "pool": "shared"}, sender.Config.OneOf.SiteGenericConfig.Values)
+			assert.Empty(t, sender.Warnings)
+			version := apps.storedVersion(fixtures.ConnectionGazetteID)
+			assert.Equal(t, uint32(2), version)
 		})
 	}
-}
-
-func warningCodes(sender *siteapi.SiteIntegrationResource) []siteapi.SenderWarningCode {
-	return lo.Map(sender.Warnings, func(w siteapi.SenderWarning, _ int) siteapi.SenderWarningCode { return w.Code })
 }
 
 // hookedChecks is the adapter with every account check in the test's hand.
@@ -133,27 +169,27 @@ func (p *hookedChecks) CheckConnection(ctx context.Context, req *v1.CheckConnect
 // The rewrite commits after the older release encoded a sender and before it stored it.
 func TestSiteSenderEncodedBeforeARewriteIsRefused(t *testing.T) {
 	apps := newVersionedApps(t, false)
-	account := apps.connect("Gazette account")
+	owner := apps.env.SiteActor(t, fixtures.GazetteOwnerEmail)
 	older := &hookedChecks{VersionedMail: integrationstest.NewVersionedMail(1)}
+	apps.app(2)
+	newerRouter := apps.active.Router
 	apps.run(older.Provider())
 	olderRouter := apps.active.Router
-	newer := apps.app(2)
-	newerRouter := apps.active.Router
-	apps.active.Router = olderRouter
 	older.during = func() {
 		apps.active.Router = newerRouter
 		apps.sweep()
 		apps.active.Router = olderRouter
 	}
-	config := emailSenderInput(integrationstest.VersionedMailProviderID, account, "")
-	config.OneOf.SiteGenericConfigInput.Values = siteapi.SiteSenderValues{"from": "offers@mail.acme.com", "byline": "Acme Offers", "pool": "shared"}
+	params := siteapi.SiteIntegrationsCreateParams{WorkspaceID: eid(fixtures.GazetteID)}
+	config := genericEmailSender(integrationstest.VersionedMailProviderID, eid(fixtures.ConnectionGazetteID), "")
+	config.Values = olderLetters
+	form := fakeNewSenderForm(gofakeit.New(1), config)
 
-	// test writes: the sender saved while the account is rewritten.
-	_, err := apps.owner.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{Config: config},
-		siteapi.SiteIntegrationsCreateParams{WorkspaceID: acme()})
+	_, err := owner.SiteIntegrationsCreate(t.Context(), form, params)
 
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 	apps.active.Router = newerRouter
-	apps.assertStored(account, 2, "")
-	apps.assertSends(newer, versionedDelivery(2, "first-key"))
+	version, addresses := apps.storedVersion(fixtures.ConnectionGazetteID), senderAddresses(accountSenders(t, apps.env, fixtures.GazetteID, fixtures.ConnectionGazetteID))
+	assert.Equal(t, uint32(2), version)
+	assert.Equal(t, []string{versionedSenderAddress}, addresses)
 }

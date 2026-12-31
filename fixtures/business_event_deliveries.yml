@@ -197,3 +197,67 @@
   processing_state: failed
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+- id: 3202201 # fixture: BusinessEventDeliverySettledApplied
+  workspace_id: 3202200
+  connection_id: 3202201
+  delivery_key: fixture-delivery-settled-1
+  operations: '[{"Kind":"order","Outcome":"accepted"}]'
+  processing_state: applied
+  settled_at: '{{daysAgo 29}}'
+  created_at: '{{daysAgo 40}}'
+  updated_at: '{{daysAgo 40}}'
+# Written again since it settled, which gives it no more time.
+- id: 3202202 # fixture: BusinessEventDeliverySettledOldApplied
+  workspace_id: 3202200
+  connection_id: 3202201
+  delivery_key: fixture-delivery-settled-2
+  operations: '[{"Kind":"order","Outcome":"accepted"}]'
+  processing_state: applied
+  settled_at: '{{daysAgo 31}}'
+  created_at: '{{daysAgo 40}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3202203 # fixture: BusinessEventDeliverySettledOldAcknowledged
+  workspace_id: 3202200
+  connection_id: 3202201
+  delivery_key: fixture-delivery-settled-3
+  operations: '[{"Kind":"order","Outcome":"conflict"}]'
+  processing_state: conflict
+  settled_at: '{{daysAgo 31}}'
+  conflict_acknowledged_at: '{{daysAgo 31}}'
+  conflict_acknowledged_by: 3202200
+  created_at: '{{daysAgo 40}}'
+  updated_at: '{{daysAgo 40}}'
+- id: 3202204 # fixture: BusinessEventDeliverySettledOldDiscarded
+  workspace_id: 3202200
+  connection_id: 3202201
+  delivery_key: fixture-delivery-settled-4
+  operations: '[{"Kind":"order","Outcome":"discarded"}]'
+  processing_state: discarded
+  settled_at: '{{daysAgo 31}}'
+  created_at: '{{daysAgo 40}}'
+  updated_at: '{{daysAgo 40}}'
+- id: 3202205 # fixture: BusinessEventDeliverySettledConflict
+  workspace_id: 3202200
+  connection_id: 3202201
+  delivery_key: fixture-delivery-settled-5
+  operations: '[{"Kind":"order","Outcome":"conflict"}]'
+  processing_state: conflict
+  created_at: '{{daysAgo 40}}'
+  updated_at: '{{daysAgo 40}}'
+- id: 3202206 # fixture: BusinessEventDeliverySettledFailed
+  workspace_id: 3202200
+  connection_id: 3202201
+  delivery_key: fixture-delivery-settled-6
+  operations: '[{"Kind":"order","Outcome":"failed"}]'
+  processing_state: failed
+  created_at: '{{daysAgo 39}}'
+  updated_at: '{{daysAgo 39}}'
+# A failed one a Member asked to retry.
+- id: 3202207 # fixture: BusinessEventDeliverySettledWaiting
+  workspace_id: 3202200
+  connection_id: 3202201
+  delivery_key: fixture-delivery-settled-7
+  operations: '[{"Kind":"order","Outcome":"pending"}]'
+  processing_state: pending
+  created_at: '{{daysAgo 38}}'
+  updated_at: '{{daysAgo 38}}'

@@ -1694,3 +1694,144 @@
   workspace_id: 3400000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 3200000
+  domain: codebasics.dev
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 3200000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3201000
+  domain: mail.acme.com
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 3201000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  default_reply_to: 'help@mail.acme.com'
+- id: 3201100
+  domain: mail.acme.com
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 3201100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  default_reply_to: 'help@mail.acme.com'
+- id: 3201200
+  domain: mail.acme.com
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 3201200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  default_reply_to: 'help@mail.acme.com'
+- id: 3201300
+  domain: mail.acme.com
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 3201300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  default_reply_to: 'help@mail.acme.com'
+- id: 3201400
+  domain: mail.acme.com
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 3201400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  default_reply_to: 'help@mail.acme.com'
+- id: 3201500
+  domain: mail.acme.com
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 3201500
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  default_reply_to: 'help@mail.acme.com'
+- id: 3201600
+  domain: mail.acme.com
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 3201600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  default_reply_to: 'help@mail.acme.com'
+- id: 3201700
+  domain: mail.acme.com
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 3201700
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  default_reply_to: 'help@mail.acme.com'
+- id: 3201800
+  domain: mail.acme.com
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 3201800
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  default_reply_to: 'help@mail.acme.com'
+- id: 3202000
+  domain: codebasics.dev
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 3202000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -22,3 +22,13 @@
   refreshed_authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-initech-renewed-access\",\"RefreshToken\":\"fixture-initech-renewed-refresh\",\"RefreshOf\":\"2060538ae81e570664c140d52422ff51175f078ea8e94f5f3f85291337287a27\"}" }}'
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 5}}'
+- id: 3200019
+  connection_id: 3200019
+  workspace_id: 3200000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3200020
+  connection_id: 3200020
+  workspace_id: 3200000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

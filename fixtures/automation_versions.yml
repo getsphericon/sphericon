@@ -5109,3 +5109,14 @@
   cooldown_seconds: 3600
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 3202000
+  automation_id: 3202000
+  trigger_action: Order Completed
+  version: 1
+  publication_state: live
+  steps: '{"id":"7c2b1f4e-3202-4d1a-9a1e-320200a00001","steps":[]}'
+  workspace_id: 3202000
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+  entry_policy: again
+  cooldown_seconds: 3600

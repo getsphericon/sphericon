@@ -6693,3 +6693,244 @@
   attribution_window_days: 5
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Harbor: one Provider account of each kind and state, with its senders, that the tests of the accounts read or change.
+- id: 3200000 # fixture: Harbor
+  revision: 1
+  name: Harbor
+  organization_id: 3200000
+  collect_key: omck_test_harbor_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Gazette: accounts whose settings the release that writes version 1 saved, that newer releases read, rewrite or stop.
+- id: 3201000 # fixture: Gazette
+  revision: 1
+  name: Gazette
+  organization_id: 3201000
+  collect_key: omck_test_gazette_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Weekly: an account the release that writes settings version 2 saved, with a second sender.
+- id: 3201100 # fixture: Weekly
+  revision: 1
+  name: Weekly
+  organization_id: 3201100
+  collect_key: omck_test_weekly_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Outgrown: an account authorized again in settings version 2, whose sender is still of version 1.
+- id: 3201200 # fixture: Outgrown
+  revision: 1
+  name: Outgrown
+  organization_id: 3201200
+  collect_key: omck_test_outgrown_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Footed: an account saved by a release that knows two optional fields more, region and footer.
+- id: 3201300 # fixture: Footed
+  revision: 1
+  name: Footed
+  organization_id: 3201300
+  collect_key: omck_test_footed_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Switched: an email account whose Provider the operator moves between two executors.
+- id: 3201400 # fixture: Switched
+  revision: 1
+  name: Switched
+  organization_id: 3201400
+  collect_key: omck_test_switched_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Halted: an account whose key a new release refuses, stopped, with two senders and a Broadcast to send.
+- id: 3201500 # fixture: Halted
+  revision: 1
+  name: Halted
+  organization_id: 3201500
+  collect_key: omck_test_halted_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Trading: an account that a new release goes on with, beside one whose key it refuses and has not judged yet.
+- id: 3201600 # fixture: Trading
+  revision: 1
+  name: Trading
+  organization_id: 3201600
+  collect_key: omck_test_trading_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Garbled: an account whose sealed settings are no settings, not judged yet, with a Broadcast to send.
+- id: 3201700 # fixture: Garbled
+  revision: 1
+  name: Garbled
+  organization_id: 3201700
+  collect_key: omck_test_garbled_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Unnumbered: an account of settings version 1, not judged yet by a release that reads version 2 alone, with a Broadcast to send.
+- id: 3201800 # fixture: Unnumbered
+  revision: 1
+  name: Unnumbered
+  organization_id: 3201800
+  collect_key: omck_test_unnumbered_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Tradepost: a store authorized, one whose tokens ended and one that was given back, with the authorizations under way.
+- id: 3203000 # fixture: Tradepost
+  revision: 1
+  name: Tradepost
+  organization_id: 3203000
+  collect_key: omck_test_tradepost_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Storefront: stores that report their paid orders, one in each state of its subscription, and the Automation a purchase starts.
+- id: 3202000 # fixture: Storefront
+  revision: 1
+  name: Storefront
+  organization_id: 3202000
+  collect_key: omck_test_storefront_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Forwarder: a store whose purchases another feed reports, so its own reports are no revenue.
+- id: 3202100 # fixture: Forwarder
+  revision: 1
+  name: Forwarder
+  organization_id: 3202100
+  collect_key: omck_test_forwarder_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  authoritative_order_feeds: '[{"system":"shopify","store":"forwarder.myshopify.com","feed":"forwarded"}]'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Settled: a store with a delivery of every end, some of them older than the thirty days a settled one is kept.
+- id: 3202200 # fixture: Settled
+  revision: 1
+  name: Settled
+  organization_id: 3202200
+  collect_key: omck_test_settled_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Dealer: Connections to one account of a CRM that reports won deals, whose deals are Orders or are not.
+- id: 3202300 # fixture: Dealer
+  revision: 1
+  name: Dealer
+  organization_id: 3202300
+  collect_key: omck_test_dealer_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

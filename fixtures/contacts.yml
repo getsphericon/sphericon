@@ -8077,3 +8077,56 @@
   workspace_id: 4500000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 3201500 # fixture: ContactHaltedReader
+  source: manual
+  revision: 1
+  email: 'reader@halted.example.com'
+  workspace_id: 3201500
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3201700 # fixture: ContactGarbledReader
+  source: manual
+  revision: 1
+  email: 'reader@garbled.example.com'
+  workspace_id: 3201700
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3201800 # fixture: ContactUnnumberedReader
+  source: manual
+  revision: 1
+  email: 'reader@unnumbered.example.com'
+  workspace_id: 3201800
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3202001 # fixture: ContactStorefrontDan
+  source: manual
+  revision: 1
+  email: 'dan@storefront.example.com'
+  first_name: Dan
+  workspace_id: 3202000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3202002 # fixture: ContactStorefrontEli
+  source: manual
+  revision: 1
+  email: 'eli@storefront.example.com'
+  first_name: Eli
+  workspace_id: 3202000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3202101 # fixture: ContactForwarderDan
+  source: manual
+  revision: 1
+  email: 'dan@forwarder.example.com'
+  first_name: Dan
+  workspace_id: 3202100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3202301 # fixture: ContactDealerDan
+  source: manual
+  revision: 1
+  email: 'dan@dealer.example.com'
+  first_name: Dan
+  workspace_id: 3202300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

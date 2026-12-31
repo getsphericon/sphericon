@@ -13,54 +13,52 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// Each Connection reads as one status, and the Data sources page counts the stores that ask for a
-// Member by it: the held ones and those that need attention, never a paused one.
-func TestSiteDataSourcesCountTheStoresByTheirStatus(t *testing.T) {
-	// A store is authorized through the app the operator registers for its Provider.
-	env := testhelper.Setup(t, testhelper.WithConfig(func(cfg *config.Config) {
-		cfg.ProviderOAuthApps = config.ProviderOAuthApps{"shopify": {ClientID: "fixture-app", ClientSecret: "fixture-secret"}}
-	}))
-	owner := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
-	workspace := testhelper.EID[siteapi.EntityID](fixtures.InitechID)
+func connectionStatuses(accounts []siteapi.ConnectionResource) map[siteapi.EntityID]siteapi.ConnectionStatus {
+	return lo.SliceToMap(accounts, func(c siteapi.ConnectionResource) (siteapi.EntityID, siteapi.ConnectionStatus) { return c.ID, c.Status })
+}
 
-	connections, err := owner.SiteConnectionsList(t.Context(), siteapi.SiteConnectionsListParams{WorkspaceID: workspace})
+// withShopifyApp registers the app a store is authorized through.
+func withShopifyApp(cfg *config.Config) {
+	cfg.ProviderOAuthApps = config.ProviderOAuthApps{"shopify": {ClientID: "fixture-app", ClientSecret: "fixture-secret"}}
+}
+
+// Each Connection reads as one status, and lists its troubles, a held store and a paused one under the status
+// of the hold or the pause.
+func TestSiteConnectionsListShowsTheStatusAndTheTroubles(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithConfig(withShopifyApp))
+	olga := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
+	params := siteapi.SiteConnectionsListParams{WorkspaceID: eid(fixtures.InitechID)}
+
+	accounts, err := olga.SiteConnectionsList(t.Context(), params)
+
 	require.NoError(t, err)
-	statuses := lo.SliceToMap(connections, func(c siteapi.ConnectionResource) (siteapi.EntityID, siteapi.ConnectionStatus) {
-		return c.ID, c.Status
-	})
-	for id, want := range map[int64]siteapi.ConnectionStatus{
-		fixtures.ConnectionInitechWorkingStoreID:       siteapi.ConnectionStatusWorking,
-		fixtures.ConnectionInitechRefusedStoreID:       siteapi.ConnectionStatusProviderRefused,
-		fixtures.ConnectionInitechUnreadableStoreID:    siteapi.ConnectionStatusSettingsUnusable,
-		fixtures.ConnectionInitechUnauthorizedStoreID:  siteapi.ConnectionStatusNeedsAttention,
-		fixtures.ConnectionInitechPausedRefusedStoreID: siteapi.ConnectionStatusPaused,
-		fixtures.ConnectionInitechStoreID:              siteapi.ConnectionStatusPaused,
-	} {
-		assert.Equal(t, want, statuses[testhelper.EID[siteapi.EntityID](id)], "Connection %d", id)
-	}
-
-	troubles := lo.SliceToMap(connections, func(c siteapi.ConnectionResource) (siteapi.EntityID, []siteapi.ConnectionTrouble) {
+	statuses := connectionStatuses(accounts)
+	assert.Equal(t, siteapi.ConnectionStatusWorking, statuses[eid(fixtures.ConnectionInitechWorkingStoreID)])
+	assert.Equal(t, siteapi.ConnectionStatusProviderRefused, statuses[eid(fixtures.ConnectionInitechRefusedStoreID)])
+	assert.Equal(t, siteapi.ConnectionStatusSettingsUnusable, statuses[eid(fixtures.ConnectionInitechUnreadableStoreID)])
+	assert.Equal(t, siteapi.ConnectionStatusNeedsAttention, statuses[eid(fixtures.ConnectionInitechUnauthorizedStoreID)])
+	assert.Equal(t, siteapi.ConnectionStatusPaused, statuses[eid(fixtures.ConnectionInitechPausedRefusedStoreID)])
+	assert.Equal(t, siteapi.ConnectionStatusPaused, statuses[eid(fixtures.ConnectionInitechStoreID)])
+	troubles := lo.SliceToMap(accounts, func(c siteapi.ConnectionResource) (siteapi.EntityID, []siteapi.ConnectionTrouble) {
 		return c.ID, c.Troubles
 	})
-	// A held store and a paused one list their troubles under the status of the hold or the pause.
-	for id, want := range map[int64][]siteapi.ConnectionTrouble{
-		fixtures.ConnectionInitechWorkingStoreID:      {},
-		fixtures.ConnectionInitechUnauthorizedStoreID: {siteapi.ConnectionTroubleUnauthorized},
-		fixtures.ConnectionInitechRefusedStoreID:      {siteapi.ConnectionTroubleUnsettledDelivery},
-		fixtures.ConnectionInitechPausedRefusedStoreID: {
-			siteapi.ConnectionTroubleUnconfirmedTopic, siteapi.ConnectionTroubleNotOffered,
-		},
-	} {
-		assert.Equal(t, want, troubles[testhelper.EID[siteapi.EntityID](id)], "Connection %d", id)
-	}
+	assert.Equal(t, []siteapi.ConnectionTrouble{}, troubles[eid(fixtures.ConnectionInitechWorkingStoreID)])
+	assert.Equal(t, []siteapi.ConnectionTrouble{siteapi.ConnectionTroubleUnauthorized}, troubles[eid(fixtures.ConnectionInitechUnauthorizedStoreID)])
+	assert.Equal(t, []siteapi.ConnectionTrouble{siteapi.ConnectionTroubleUnsettledDelivery}, troubles[eid(fixtures.ConnectionInitechRefusedStoreID)])
+	assert.Equal(t, []siteapi.ConnectionTrouble{siteapi.ConnectionTroubleUnconfirmedTopic, siteapi.ConnectionTroubleNotOffered},
+		troubles[eid(fixtures.ConnectionInitechPausedRefusedStoreID)])
+}
 
-	asking := lo.CountBy(connections, func(c siteapi.ConnectionResource) bool {
-		return c.ProviderID == "shopify" && c.Status != siteapi.ConnectionStatusWorking && c.Status != siteapi.ConnectionStatusPaused
-	})
-	require.Equal(t, 3, asking)
-	sources, err := owner.SiteDataSourcesList(t.Context(), siteapi.SiteDataSourcesListParams{WorkspaceID: workspace})
+// The Data sources page counts the stores that ask for a Member: the two held ones and the one that needs
+// attention (the statuses above), never a paused one.
+func TestSiteDataSourcesListCountsTheStoresThatAskForAMember(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithConfig(withShopifyApp))
+	olga := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
+	params := siteapi.SiteDataSourcesListParams{WorkspaceID: eid(fixtures.InitechID)}
+
+	sources, err := olga.SiteDataSourcesList(t.Context(), params)
+
 	require.NoError(t, err)
-	shopify, found := lo.Find(sources, func(s siteapi.SiteDataSourceSummary) bool { return s.ProviderID == "shopify" })
-	require.True(t, found)
-	assert.EqualValues(t, asking, shopify.AttentionCount)
+	attention := lo.SliceToMap(sources, func(s siteapi.SiteDataSourceSummary) (string, int32) { return s.ProviderID, s.AttentionCount })
+	assert.Equal(t, int32(3), attention["shopify"])
 }

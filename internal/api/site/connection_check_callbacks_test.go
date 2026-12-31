@@ -39,42 +39,23 @@ func (adapterCallbacksProvider) CheckConnection(context.Context, *v1.CheckConnec
 	}, nil
 }
 
-func TestSiteConnectionCheckLeavesAdapterCallbacksToTheSender(t *testing.T) {
-	registry := integrationexecutor.NewRegistry()
-	require.NoError(t, registry.Register(adapterCallbacksProvider{}.Provider()))
-	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry))
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	// test writes: the check is of an account saved with its sender.
-	account, err := owner.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
-		Name: "Adapter account", ProviderID: testhelper.FixtureSendingProviderID,
-		Authorization: siteapi.ConnectionSettings{"apiKey": "adapter-key"},
-		Sender:        firstSender(siteapi.SiteSenderValues{"from": "adapter@example.com"}),
-	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
-	require.NoError(t, err)
-	want := siteapi.ConnectionCheck{
-		Access: siteapi.ConnectionCheckStateAvailable,
-		Features: []siteapi.ConnectionFeatureCheck{
-			{Capability: siteapi.ProviderCapabilityEmailSend, Availability: siteapi.ConnectionCheckStateAvailable},
-		},
+// The check of an account answers alike whether its sender reads callbacks through an adapter or not.
+func TestSiteConnectionsCheckLeavesAdapterCallbacksToTheSender(t *testing.T) {
+	for name, account := range map[string]int64{"no adapter": fixtures.ConnectionHarborMailID, "an adapter": fixtures.ConnectionHarborAdapterID} {
+		t.Run(name, func(t *testing.T) {
+			registry := integrationexecutor.NewRegistry()
+			require.NoError(t, registry.Register(adapterCallbacksProvider{}.Provider()))
+			env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry))
+			owner := env.SiteActor(t, fixtures.HarborOwnerEmail)
+			params := siteapi.SiteConnectionsCheckParams{WorkspaceID: eid(fixtures.HarborID), ConnectionID: eid(account)}
+
+			report, err := owner.SiteConnectionsCheck(t.Context(), params)
+
+			require.NoError(t, err)
+			assert.Equal(t, siteapi.ConnectionCheckStateAvailable, report.Access)
+			assert.Equal(t, []siteapi.ConnectionFeatureCheck{
+				{Capability: siteapi.ProviderCapabilityEmailSend, Availability: siteapi.ConnectionCheckStateAvailable},
+			}, report.Features)
+		})
 	}
-	params := siteapi.SiteConnectionsCheckParams{WorkspaceID: workspace, ConnectionID: account.ID}
-
-	before, err := owner.SiteConnectionsCheck(ctx, params)
-	require.NoError(t, err)
-	assert.Equal(t, want.Access, before.Access)
-	assert.Equal(t, want.Features, before.Features)
-
-	sender := senderOfAccount(ctx, t, owner, workspace, account.ID)
-	// test writes: the check must answer alike once the sender reads callbacks through an adapter.
-	_, err = owner.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{
-		Inbound: siteapi.NewOptNilSiteInboundInput(inboundOf("fixture-hook", map[string]string{"secret": "adapter-secret"})),
-	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceID: workspace, IntegrationID: sender.ID})
-	require.NoError(t, err)
-
-	after, err := owner.SiteConnectionsCheck(ctx, params)
-	require.NoError(t, err)
-	assert.Equal(t, want.Access, after.Access)
-	assert.Equal(t, want.Features, after.Features)
 }

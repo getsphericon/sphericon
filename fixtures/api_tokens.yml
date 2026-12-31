@@ -3808,3 +3808,133 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   api_version: "RAW='2026-12-10'"
+# key: [3201000, "", 0, "", ["emails:send"]]
+- id: 3201000 # fixture: GazetteSendToken
+  name: 'scoped emails:send'
+  prefix: 'sc0003201000'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000003201000"}}'
+  scopes: '["emails:send"]'
+  workspace_id: 3201000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+# key: [3201000, "", 0, "", ["integrations:write"]]
+- id: 3201001 # fixture: GazetteIntegrationsToken
+  name: 'scoped integrations:write'
+  prefix: 'sc0003201001'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000003201001"}}'
+  scopes: '["integrations:write"]'
+  workspace_id: 3201000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+# key: [3201100, "", 0, "", ["emails:send"]]
+- id: 3201100 # fixture: WeeklySendToken
+  name: 'scoped emails:send'
+  prefix: 'sc0003201100'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000003201100"}}'
+  scopes: '["emails:send"]'
+  workspace_id: 3201100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+# key: [3201200, "", 0, "", ["emails:send"]]
+- id: 3201200 # fixture: OutgrownSendToken
+  name: 'scoped emails:send'
+  prefix: 'sc0003201200'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000003201200"}}'
+  scopes: '["emails:send"]'
+  workspace_id: 3201200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+# key: [3201300, "", 0, "", ["emails:send"]]
+- id: 3201300 # fixture: FootedSendToken
+  name: 'scoped emails:send'
+  prefix: 'sc0003201300'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000003201300"}}'
+  scopes: '["emails:send"]'
+  workspace_id: 3201300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+# key: [3201400, "", 0, "", ["emails:send"]]
+- id: 3201400 # fixture: SwitchedSendToken
+  name: 'scoped emails:send'
+  prefix: 'sc0003201400'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000003201400"}}'
+  scopes: '["emails:send"]'
+  workspace_id: 3201400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+# key: [3201500, "", 0, "", ["emails:send"]]
+- id: 3201500 # fixture: HaltedSendToken
+  name: 'scoped emails:send'
+  prefix: 'sc0003201500'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000003201500"}}'
+  scopes: '["emails:send"]'
+  workspace_id: 3201500
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+# key: [3201500, "", 0, "", ["integrations:read"]]
+- id: 3201501 # fixture: HaltedIntegrationsToken
+  name: 'scoped integrations:read'
+  prefix: 'sc0003201501'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000003201501"}}'
+  scopes: '["integrations:read"]'
+  workspace_id: 3201500
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+# key: [3201600, "", 0, "", ["emails:send"]]
+- id: 3201600 # fixture: TradingSendToken
+  name: 'scoped emails:send'
+  prefix: 'sc0003201600'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000003201600"}}'
+  scopes: '["emails:send"]'
+  workspace_id: 3201600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+# key: [3201700, "", 0, "", ["emails:send"]]
+- id: 3201700 # fixture: GarbledSendToken
+  name: 'scoped emails:send'
+  prefix: 'sc0003201700'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000003201700"}}'
+  scopes: '["emails:send"]'
+  workspace_id: 3201700
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+# key: [3201800, "", 0, "", ["emails:send"]]
+- id: 3201800 # fixture: UnnumberedSendToken
+  name: 'scoped emails:send'
+  prefix: 'sc0003201800'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000003201800"}}'
+  scopes: '["emails:send"]'
+  workspace_id: 3201800
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+# key: [3202000, "", 0, "", ["emails:send"]]
+- id: 3202000 # fixture: StorefrontSendToken
+  name: 'scoped emails:send'
+  prefix: 'sc0003202000'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000003202000"}}'
+  scopes: '["emails:send"]'
+  workspace_id: 3202000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+# key: [3202300, "", 0, "", ["integrations:write"]]
+- id: 3202300 # fixture: DealerIntegrationsToken
+  name: 'scoped integrations:write'
+  prefix: 'sc0003202300'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000003202300"}}'
+  scopes: '["integrations:write"]'
+  workspace_id: 3202300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"

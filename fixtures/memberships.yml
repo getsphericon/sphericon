@@ -2120,3 +2120,108 @@
   role: owner
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 3200000 # fixture: HarborOwnerMembership
+  source: creator
+  user_id: 3200000
+  workspace_id: 3200000
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3201000 # fixture: GazetteOwnerMembership
+  source: creator
+  user_id: 3201000
+  workspace_id: 3201000
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3201100 # fixture: WeeklyOwnerMembership
+  source: creator
+  user_id: 3201100
+  workspace_id: 3201100
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3201200 # fixture: OutgrownOwnerMembership
+  source: creator
+  user_id: 3201200
+  workspace_id: 3201200
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3201300 # fixture: FootedOwnerMembership
+  source: creator
+  user_id: 3201300
+  workspace_id: 3201300
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3201400 # fixture: SwitchedOwnerMembership
+  source: creator
+  user_id: 3201400
+  workspace_id: 3201400
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3201500 # fixture: HaltedOwnerMembership
+  source: creator
+  user_id: 3201500
+  workspace_id: 3201500
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3201600 # fixture: TradingOwnerMembership
+  source: creator
+  user_id: 3201600
+  workspace_id: 3201600
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3201700 # fixture: GarbledOwnerMembership
+  source: creator
+  user_id: 3201700
+  workspace_id: 3201700
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3201800 # fixture: UnnumberedOwnerMembership
+  source: creator
+  user_id: 3201800
+  workspace_id: 3201800
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3203000 # fixture: TradepostOwnerMembership
+  source: creator
+  user_id: 3203000
+  workspace_id: 3203000
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3202000 # fixture: StorefrontOwnerMembership
+  source: creator
+  user_id: 3202000
+  workspace_id: 3202000
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3202100 # fixture: ForwarderOwnerMembership
+  source: creator
+  user_id: 3202100
+  workspace_id: 3202100
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3202200 # fixture: SettledOwnerMembership
+  source: creator
+  user_id: 3202200
+  workspace_id: 3202200
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3202300 # fixture: DealerOwnerMembership
+  source: creator
+  user_id: 3202300
+  workspace_id: 3202300
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

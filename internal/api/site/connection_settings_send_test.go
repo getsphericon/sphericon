@@ -1,10 +1,11 @@
 package site_test
 
 import (
+	"path/filepath"
 	"sync"
 	"testing"
-	"time"
 
+	"github.com/brianvoe/gofakeit/v7"
 	providerexec "github.com/getsphericon/integrations"
 	integrationexecutor "github.com/getsphericon/integrations/executor"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
@@ -15,8 +16,8 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
 // renumberedEmail is keyedEmail in the release that numbers its settings version and reads no
@@ -39,79 +40,80 @@ func (p renumberedEmail) Manifest() *v1.ProviderManifest {
 	return manifest
 }
 
+const unjudgedProviderID = "fixture-unjudged-email"
+
+// unjudged is an account whose settings cannot be used, which no background pass has judged yet, in a
+// Workspace with a Broadcast to send through it.
+type unjudged struct {
+	// version is the settings version of the release that runs, the only one it reads.
+	version                       uint32
+	email                         string
+	workspace, account, broadcast int64
+	reader                        string
+}
+
+var unjudgedAccounts = map[string]unjudged{
+	"unreadable": {
+		1, fixtures.GarbledOwnerEmail, fixtures.GarbledID, fixtures.ConnectionGarbledID, fixtures.BroadcastGarbledDraftID, fixtures.ContactGarbledReaderEmail,
+	},
+	"of a version not read": {
+		2, fixtures.UnnumberedOwnerEmail, fixtures.UnnumberedID, fixtures.ConnectionUnnumberedID, fixtures.BroadcastUnnumberedDraftID, fixtures.ContactUnnumberedReaderEmail,
+	},
+}
+
+// holdBroadcast runs the release and sends the Broadcast through the account: it waits.
+func (u unjudged) holdBroadcast(t *testing.T, execution string) (*testhelper.TestEnv, keyedEmail) {
+	t.Helper()
+	adapter := keyedEmail{Email: integrationstest.NewEmail(unjudgedProviderID, mailboxSchema, false), mu: &sync.Mutex{}, to: &[]string{}}
+	registry := integrationexecutor.NewRegistry()
+	require.NoError(t, registry.Register(renumberedEmail{keyedEmail: adapter, version: u.version}.Provider()))
+	router := releasedRouter(t, registry, execution, unjudgedProviderID, filepath.Join(t.TempDir(), "catalog.json"))
+	env := testhelper.Setup(t, testhelper.Committed(), testhelper.WithProviderExecutor(router), testhelper.WorkspaceMailThroughExecutor())
+	// test writes: a sequence under test, a Broadcast sent through the account waits.
+	waits := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), u.broadcast)
+	require.ErrorIs(t, waits, testhelper.ErrBroadcastWaits)
+	return env, adapter
+}
+
 // A send through an account whose settings cannot be used waits for a new authorization, before any
 // background pass has judged the account (ADR 0349).
 func TestSendThroughUnusableSettingsIsHeldBeforeTheyAreJudged(t *testing.T) {
-	const providerID = "fixture-unjudged-email"
-	const senderSchema = `{"type":"object","required":["mailbox"],"x-identity":["mailbox"],"x-sender-name":"byline","properties":{"mailbox":{"type":"string"},"byline":{"type":"string"}}}`
-	cases := map[string]func(*testing.T, *testhelper.TestEnv, siteapi.EntityID, func(uint32)){
-		"unreadable": func(t *testing.T, env *testhelper.TestEnv, account siteapi.EntityID, _ func(uint32)) {
-			t.Helper()
-			// test writes: stored settings no key opens are the state under test.
-			require.NoError(t, env.Unscoped.Connection.UpdateOneID(testhelper.Key(account)).
-				SetAuthorizationEncrypted("not a ciphertext").Exec(t.Context()))
-		},
-		"of a version not read": func(_ *testing.T, _ *testhelper.TestEnv, _ siteapi.EntityID, release func(uint32)) {
-			release(2)
-		},
-	}
-	for _, execution := range []string{providerexecutor.Embedded, "remote"} {
-		for name, spoil := range cases {
+	for _, execution := range executions {
+		for name, u := range unjudgedAccounts {
 			t.Run(execution+" "+name, func(t *testing.T) {
-				ctx := t.Context()
-				adapter := keyedEmail{Email: integrationstest.NewEmail(providerID, senderSchema, false), mu: &sync.Mutex{}, to: &[]string{}}
-				active := &switchingRouter{}
-				release := func(version uint32) {
-					registry := integrationexecutor.NewRegistry()
-					require.NoError(t, registry.Register(renumberedEmail{keyedEmail: adapter, version: version}.Provider()))
-					local, remotes, policy := registry, map[string]providerexec.Executor{}, providerexecutor.Policy{Now: time.Now}
-					if execution != providerexecutor.Embedded {
-						local, remotes = integrationexecutor.NewRegistry(), map[string]providerexec.Executor{execution: integrationstest.Remote(t, registry)}
-						policy.Routes = map[string]string{providerID: execution}
-					}
-					router, err := providerexecutor.New(local, remotes, policy)
-					require.NoError(t, err)
-					_, err = router.ListProviders(ctx)
-					require.NoError(t, err)
-					active.Router = router
-				}
-				release(1)
-				env := testhelper.Setup(t, testhelper.Committed(), testhelper.WithProviderExecutor(active), testhelper.WorkspaceMailThroughExecutor())
-				owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-				input := firstSenderOf(providerID, siteapi.IntegrationChannelEmail, siteapi.SiteSenderValues{"mailbox": "news@mail.acme.com", "byline": "News"})
-				input.Value.IsDefault = siteapi.NewOptBool(true)
-				// test writes: the account and default sender the Broadcast goes through.
-				account, err := owner.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
-					ProviderID: providerID, Name: "News", Authorization: siteapi.ConnectionSettings{"key": "first"}, Sender: input,
-				}, siteapi.SiteConnectionsCreateParams{WorkspaceID: acme()})
-				require.NoError(t, err)
+				env, adapter := u.holdBroadcast(t, execution)
+				owner := env.SiteActor(t, u.email)
+				params := siteapi.SiteEmailBroadcastsGetParams{WorkspaceID: eid(u.workspace), BroadcastID: eid(u.broadcast)}
 
-				spoil(t, env, account.ID, release)
+				held, err := owner.SiteEmailBroadcastsGet(t.Context(), params)
 
-				mod := testhelper.Module[*outboundmessages.Module](env)
-				broadcast := siteapi.SiteEmailBroadcastsGetParams{WorkspaceID: acme(), BroadcastID: testhelper.EID[siteapi.EntityID](fixtures.BroadcastScheduledID)}
-				// test writes: the send of a Broadcast through the account is what waits.
-				err = env.SendBroadcastThrough(t, mod, fixtures.BroadcastScheduledID)
-				require.ErrorIs(t, err, testhelper.ErrBroadcastWaits)
-				held, err := owner.SiteEmailBroadcastsGet(ctx, broadcast)
 				require.NoError(t, err)
 				assert.Equal(t, siteapi.NewNilHoldReason(siteapi.HoldReasonSettingsUnusable), held.HoldReason)
 				waiting := adapter.sent()
 				assert.Empty(t, waiting, "held, not sent")
+			})
+		}
+	}
+}
 
-				// test writes: the new authorization is what releases the held sends.
-				_, err = owner.SiteConnectionsUpdate(ctx, &siteapi.SiteUpdateConnectionInput{
-					Name: "News", Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"key": "second"}),
-				}, siteapi.SiteConnectionsUpdateParams{WorkspaceID: acme(), ConnectionID: account.ID})
+func TestSiteConnectionsUpdateReleasesWhatUnusableSettingsHeld(t *testing.T) {
+	for _, execution := range executions {
+		for name, u := range unjudgedAccounts {
+			t.Run(execution+" "+name, func(t *testing.T) {
+				env, adapter := u.holdBroadcast(t, execution)
+				owner := env.SiteActor(t, u.email)
+				params := siteapi.SiteConnectionsUpdateParams{WorkspaceID: eid(u.workspace), ConnectionID: eid(u.account)}
+				form := fakeConnectionForm(gofakeit.New(1))
+				form.Authorization = siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"key": "second"})
+
+				_, err := owner.SiteConnectionsUpdate(t.Context(), form, params)
+
 				require.NoError(t, err)
-
-				released := env.DeliverQueuedBroadcastsThrough(t, mod)
+				released := env.DeliverQueuedBroadcastsThrough(t, testhelper.Module[*outboundmessages.Module](env))
 				require.NoError(t, released)
-				sent, err := owner.SiteEmailBroadcastsGet(ctx, broadcast)
-				require.NoError(t, err)
-				assert.Equal(t, siteapi.BroadcastSendStateSent, sent.SendState)
-				delivered := adapter.sent()
-				assert.NotEmpty(t, delivered)
+				broadcast, delivered := env.Unscoped.Broadcast.GetX(t.Context(), u.broadcast), adapter.sent()
+				assert.Equal(t, sendstate.Sent, broadcast.SendState)
+				assert.Equal(t, []string{u.reader}, delivered)
 			})
 		}
 	}
