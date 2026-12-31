@@ -7,7 +7,10 @@ import { getSitePublicPreferencesReadMockHandler } from '../generated/site-orval
 import { getSitePublicConfirmationsReadUrl } from '../generated/site-orval/site-consent/site-consent.ts'
 import { getSiteInstanceGetReleaseMockHandler } from '../generated/site-orval/site-instance/site-instance.msw.ts'
 import { getSiteSecondFactorGetStatusMockHandler } from '../generated/site-orval/site-second-factor/site-second-factor.msw.ts'
-import { getSiteWorkspacesListMockHandler } from '../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
+import {
+  getSiteWorkspaceDeletionsListMockHandler,
+  getSiteWorkspacesListMockHandler,
+} from '../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { hex, workspace } from '../test/payloads.ts'
 import { renderApp } from '../test/renderWithRouter.tsx'
 import { worker } from '../test/worker.ts'
@@ -92,6 +95,7 @@ test('a signed-in page keeps the Instance’s language', async () => {
       identityProofFresh: false,
     }),
     getSiteWorkspacesListMockHandler([workspace({ id: '1', name: 'Acme' })]),
+    getSiteWorkspaceDeletionsListMockHandler([]),
   )
   const { router } = await renderApp('/preferences?token=link')
   await expect.poll(() => document.documentElement.lang).toBe('es')
