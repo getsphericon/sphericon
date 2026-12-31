@@ -18,6 +18,8 @@ import (
 	providerexec "github.com/getsphericon/integrations"
 	integrationexecutor "github.com/getsphericon/integrations/executor"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
+	"github.com/samber/lo"
+	"github.com/samber/lo/parallel"
 	"google.golang.org/protobuf/proto"
 
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
@@ -340,37 +342,31 @@ type discovery struct {
 }
 
 func (r *Router) discover(ctx context.Context) map[string]discovery {
-	type result struct {
-		discovery
-
-		source string
-	}
-	results := make(chan result, len(r.sources))
-	for name, executor := range r.sources {
-		go func() {
-			items, err := executor.ListProviders(ctx)
-			observation := result{source: name}
-			switch {
-			case errors.Is(err, integrationexecutor.ErrIncompatibleProtocol):
-				observation.status = UpgradeRequired
-				slog.WarnContext(ctx, "incompatible Provider executor RPC protocol", "executor", name)
-			case err == nil:
-				observation.providers = indexed(items)
-				if observation.providers == nil {
-					observation.status = Unavailable
-				}
-			default:
-				observation.status = Unavailable
-			}
-			results <- observation
-		}()
-	}
-	discovered := make(map[string]discovery, len(r.sources))
-	for range r.sources {
-		result := <-results
-		discovered[result.source] = result.discovery
+	sources := lo.Entries(r.sources)
+	found := parallel.Map(sources, func(source lo.Entry[string, providerexec.Executor], _ int) discovery {
+		return discoverFrom(ctx, source.Key, source.Value)
+	})
+	discovered := make(map[string]discovery, len(sources))
+	for i, source := range sources {
+		discovered[source.Key] = found[i]
 	}
 	return discovered
+}
+
+func discoverFrom(ctx context.Context, name string, executor providerexec.Executor) discovery {
+	items, err := executor.ListProviders(ctx)
+	if errors.Is(err, integrationexecutor.ErrIncompatibleProtocol) {
+		slog.WarnContext(ctx, "incompatible Provider executor RPC protocol", "executor", name)
+		return discovery{status: UpgradeRequired}
+	}
+	if err != nil {
+		return discovery{status: Unavailable}
+	}
+	known := indexed(items)
+	if known == nil {
+		return discovery{status: Unavailable}
+	}
+	return discovery{providers: known}
 }
 
 func indexed(manifests []*integrationv1.ProviderManifest) map[string]*integrationv1.ProviderManifest {
