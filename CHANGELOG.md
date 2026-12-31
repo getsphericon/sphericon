@@ -1,5 +1,38 @@
 # Changelog
 
+## [0.33.0](https://github.com/getsphericon/sphericon/compare/v0.32.0...v0.33.0) (2026-12-31)
+
+
+### ⚠ BREAKING CHANGES
+
+* **contacts:** a workspace that required confirmed opt-in has the verified address rule on after the upgrade, and people who pressed Confirm before it are not verified, so they get no marketing email until they are. In the API `requireConfirmedOptIn` is now `requireVerifiedAddress`, the provenance `grandfathered` is gone, and `ChannelState` and `SkippedReason` have new members. Upgrade: in each workspace that required confirmed opt-in, verify those people by a new confirmation request, by a CSV import that says their addresses are verified, or by `emailVerified: true` sent with `email` from your server; or turn the rule off in the workspace settings, which also mails the people confirmed opt-in held back.
+
+### Features
+
+* **analytics:** give the link suffix of each ad platform and show tagged visits ([#4488](https://github.com/getsphericon/sphericon/issues/4488)) ([b2ffe83](https://github.com/getsphericon/sphericon/commit/b2ffe8304a146ee8f44b5edb4d7a9e40665ecb77)), refs [#4393](https://github.com/getsphericon/sphericon/issues/4393)
+* **analytics:** read the ad spend of a Connection of an ad platform ([#4481](https://github.com/getsphericon/sphericon/issues/4481)) ([5ae59da](https://github.com/getsphericon/sphericon/commit/5ae59dad91b313967d820e27906f53d64e9320d4)), refs [#4396](https://github.com/getsphericon/sphericon/issues/4396)
+* **analytics:** report what each campaign cost and brought ([#4491](https://github.com/getsphericon/sphericon/issues/4491)) ([2a31c0b](https://github.com/getsphericon/sphericon/commit/2a31c0bf6b7c6fa72cc963568dfafde003759d9a)), refs [#4397](https://github.com/getsphericon/sphericon/issues/4397)
+* **connections:** an Owner vouches for the subscribers of a Connection ([#4492](https://github.com/getsphericon/sphericon/issues/4492)) ([6973113](https://github.com/getsphericon/sphericon/commit/6973113348b76cab295814865f6d42e9eb90a46d))
+* **contacts:** a Contact keeps its first and its last source ([#4430](https://github.com/getsphericon/sphericon/issues/4430)) ([acbaf33](https://github.com/getsphericon/sphericon/commit/acbaf3300a26d7f182568b5e9995fb07d657cc83))
+* **contacts:** a CSV import says which addresses are verified ([#4486](https://github.com/getsphericon/sphericon/issues/4486)) ([5fa3a38](https://github.com/getsphericon/sphericon/commit/5fa3a384b533220aadb700f893fc737740075405))
+* **contacts:** count a CRM's won deals as Orders ([#4435](https://github.com/getsphericon/sphericon/issues/4435)) ([525fc3d](https://github.com/getsphericon/sphericon/commit/525fc3d8da514b0c81c630731afb157cfb74424d)), refs [#4394](https://github.com/getsphericon/sphericon/issues/4394)
+* **contacts:** merge two contacts from a confirmed preview ([#4475](https://github.com/getsphericon/sphericon/issues/4475)) ([bd6ef98](https://github.com/getsphericon/sphericon/commit/bd6ef985abca2ff41da2162d8253886326f5b13c))
+* **contacts:** restore WhatsApp sources by preference link or START ([#4472](https://github.com/getsphericon/sphericon/issues/4472)) ([a355fd3](https://github.com/getsphericon/sphericon/commit/a355fd3fa568832b1a67c678f39222c465f08d6f))
+* **contacts:** send marketing email only to a Verified address, by one switch of the Workspace ([#4490](https://github.com/getsphericon/sphericon/issues/4490)) ([54cfe73](https://github.com/getsphericon/sphericon/commit/54cfe735e3033e2efc989c114c7d5294472e32f5))
+* **contacts:** the person's click verifies the address ([#4483](https://github.com/getsphericon/sphericon/issues/4483)) ([5416ed2](https://github.com/getsphericon/sphericon/commit/5416ed2f7e9a163aab0ea5a13f1a069011f399f4))
+* **forms:** send the confirmation email from a form that asks for an email, and require it set up ([#4495](https://github.com/getsphericon/sphericon/issues/4495)) ([02be548](https://github.com/getsphericon/sphericon/commit/02be548c8bfd4bf4839ba23e26049d5fa68882b8))
+* **forms:** show captured revenue and report by version and device ([#4476](https://github.com/getsphericon/sphericon/issues/4476)) ([cffc783](https://github.com/getsphericon/sphericon/commit/cffc78362cbffa941e1ce4661242f710c2a7e391))
+* **messaging:** sign Feedback-ID or pass opaque inputs to the provider ([#4473](https://github.com/getsphericon/sphericon/issues/4473)) ([33c19b4](https://github.com/getsphericon/sphericon/commit/33c19b40d0ba459b46f4be6d2cb3ec0898243408))
+* **segments:** a Condition tests the first and the last source of a Contact ([#4489](https://github.com/getsphericon/sphericon/issues/4489)) ([ce02a7d](https://github.com/getsphericon/sphericon/commit/ce02a7d671bf353e271fd0e8bebf373342853ccc))
+
+
+### Bug Fixes
+
+* **analytics:** answer the review of the ad spend change ([#4480](https://github.com/getsphericon/sphericon/issues/4480)) ([49d7df2](https://github.com/getsphericon/sphericon/commit/49d7df26dc2c52a7c833c0f8ffbc3a654f96f1ac))
+* **contacts:** keep an import's saved verification answer and who gave it as last read ([#4496](https://github.com/getsphericon/sphericon/issues/4496)) ([86a2dd7](https://github.com/getsphericon/sphericon/commit/86a2dd720c900087debacd9adee1b0e523a774fd))
+* **identity:** hold users before membership and feed locks ([#4470](https://github.com/getsphericon/sphericon/issues/4470)) ([f706b27](https://github.com/getsphericon/sphericon/commit/f706b27acceede634d305026119a4882fd712349))
+* **privacy:** leave another Contact's Events out of a Data export ([#4487](https://github.com/getsphericon/sphericon/issues/4487)) ([2a9d612](https://github.com/getsphericon/sphericon/commit/2a9d61232b3404b9464330c5dc9aa7eec66927d8))
+
 ## [0.32.0](https://github.com/getsphericon/sphericon/compare/v0.31.0...v0.32.0) (2026-12-31)
 
 
