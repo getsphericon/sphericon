@@ -4924,13 +4924,27 @@
   workspace_id: 974002
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-# SqExportSource: the Contact the export reads.
+# SqExportSource: Sven has two Visitors. Alice and Bob shared a browser.
 - id: 974020 # fixture: ContactSqExportSourceSubject
   source: manual
   revision: 1
   email: subject@sqexport.test
   first_name: Sven
   subject_id: user:sq-export-subject
+  workspace_id: 974020
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 974022 # fixture: ContactSqExportSourceAlice
+  source: manual
+  revision: 1
+  email: alice@sqexport.test
+  workspace_id: 974020
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 974023 # fixture: ContactSqExportSourceBob
+  source: manual
+  revision: 1
+  email: bob@sqexport.test
   workspace_id: 974020
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'

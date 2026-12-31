@@ -139,7 +139,7 @@
   last_seen_at: '{{daysAgo 1}}'
   contact_id: 985000
   workspace_id: 985000
-# SqExportSource: the Contact's tracker Visitor and its RudderStack Visitor, of one anonymousId.
+# SqExportSource: Sven's two Visitors share an anonymousId. Bob uses Alice's former browser.
 - id: 974020 # fixture: VisitorSqExportSourceTracker
   visitor_id: same-anonymous-id
   contact_id: 974020
@@ -154,6 +154,13 @@
   workspace_id: 974020
   last_seen_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 974022 # fixture: VisitorSqExportSourceShared
+  visitor_id: vis-shared-export
+  contact_id: 974023
+  workspace_id: 974020
+  last_seen_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 1}}'
 # JlTgVisitor: the Visitor whose Identify named Vera (claimed: its chat is not hers), and one never identified.
 - id: 922140

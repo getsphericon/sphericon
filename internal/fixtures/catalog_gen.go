@@ -7947,6 +7947,14 @@ const (
 	ContactSqConsentGrantedReaderEmail = "reader@sqconsentgranted.test"
 	// ContactSqConsentGrantedReaderID is from fixtures/contacts.
 	ContactSqConsentGrantedReaderID = 1060032
+	// ContactSqExportSourceAliceEmail is from fixtures/contacts.
+	ContactSqExportSourceAliceEmail = "alice@sqexport.test"
+	// ContactSqExportSourceAliceID is from fixtures/contacts.
+	ContactSqExportSourceAliceID = 974022
+	// ContactSqExportSourceBobEmail is from fixtures/contacts.
+	ContactSqExportSourceBobEmail = "bob@sqexport.test"
+	// ContactSqExportSourceBobID is from fixtures/contacts.
+	ContactSqExportSourceBobID = 974023
 	// ContactSqExportSourceSubjectEmail is from fixtures/contacts.
 	ContactSqExportSourceSubjectEmail = "subject@sqexport.test"
 	// ContactSqExportSourceSubjectID is from fixtures/contacts.
@@ -9875,6 +9883,18 @@ const (
 	EventSourceVisitorNamespacesRudderStackDefaultName = "Default"
 	// EventSourceVisitorNamespacesRudderStackID is from fixtures/event_sources.
 	EventSourceVisitorNamespacesRudderStackID = 993000
+	// EventSqExportSourceAliceVisitAction is from fixtures/events.
+	EventSqExportSourceAliceVisitAction = "visit.started"
+	// EventSqExportSourceAliceVisitID is from fixtures/events.
+	EventSqExportSourceAliceVisitID = 974022
+	// EventSqExportSourceAliceVisitVisitorID is from fixtures/events.
+	EventSqExportSourceAliceVisitVisitorID = "vis-shared-export"
+	// EventSqExportSourceAnonymousVisitAction is from fixtures/events.
+	EventSqExportSourceAnonymousVisitAction = "visit.started"
+	// EventSqExportSourceAnonymousVisitID is from fixtures/events.
+	EventSqExportSourceAnonymousVisitID = 974023
+	// EventSqExportSourceAnonymousVisitVisitorID is from fixtures/events.
+	EventSqExportSourceAnonymousVisitVisitorID = "vis-shared-export"
 	// EventSqExportSourcePlatformViewedAction is from fixtures/events.
 	EventSqExportSourcePlatformViewedAction = "Platform Viewed"
 	// EventSqExportSourcePlatformViewedID is from fixtures/events.
@@ -20227,6 +20247,10 @@ const (
 	VisitorSqExportSourceRudderStackID = 974021
 	// VisitorSqExportSourceRudderStackVisitorID is from fixtures/visitors.
 	VisitorSqExportSourceRudderStackVisitorID = "same-anonymous-id"
+	// VisitorSqExportSourceSharedID is from fixtures/visitors.
+	VisitorSqExportSourceSharedID = 974022
+	// VisitorSqExportSourceSharedVisitorID is from fixtures/visitors.
+	VisitorSqExportSourceSharedVisitorID = "vis-shared-export"
 	// VisitorSqExportSourceTrackerID is from fixtures/visitors.
 	VisitorSqExportSourceTrackerID = 974020
 	// VisitorSqExportSourceTrackerVisitorID is from fixtures/visitors.

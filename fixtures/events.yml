@@ -8334,6 +8334,22 @@
   workspace_id: 974020
   occurred_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
+# Bob's Visitor has both Alice's earlier visit and an anonymous visit.
+- id: 974022 # fixture: EventSqExportSourceAliceVisit
+  contact_id: 974022
+  visitor_id: vis-shared-export
+  action: visit.started
+  properties: '{"url":"https://shop.example/before"}'
+  workspace_id: 974020
+  occurred_at: '{{daysAgo 3}}'
+  created_at: '{{daysAgo 3}}'
+- id: 974023 # fixture: EventSqExportSourceAnonymousVisit
+  visitor_id: vis-shared-export
+  action: visit.started
+  properties: '{"url":"https://shop.example/anonymous"}'
+  workspace_id: 974020
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
 # JtTelegram: Telegram Events of two Contacts, for the Erasure of one (telegram_erasure_test.go): the sent, clicked, bound and received Events of Erasable
 # and the received Event of Bystander.
 - id: 911000 # fixture: EventJtTelegramErasableSent

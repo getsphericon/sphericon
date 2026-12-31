@@ -72,6 +72,32 @@ func TestAProvenIdentifyFillsKeysMovesTheVisitorAndHandsOverItsChats(t *testing.
 	assert.Equal(t, bound.Envelope.ID, again.Envelope.ID, "handed over once")
 }
 
+func TestAProvenIdentifyMovesTheVisitorButLeavesEarlierEventsWithTheFirstContact(t *testing.T) {
+	env := testhelper.Setup(t)
+	const device = fixtures.EventAnonymousFirstVisitorID
+
+	// test writes: the first Identify stitches the anonymous Event to Alice
+	env.IdentifyVisitor(t, device, fixtures.ContactAliceEmail)
+	first := visitorContact(t, env, device)
+	stitched, err := env.Unscoped.Event.Get(t.Context(), fixtures.EventAnonymousFirstID)
+	require.NoError(t, err)
+	require.EqualValues(t, fixtures.ContactAliceID, first)
+	require.EqualValues(t, fixtures.ContactAliceID, lo.FromPtr(stitched.ContactID))
+
+	token := signed(t, fixtures.IdentitySecretAcmeSecret, jwt.MapClaims{"email": fixtures.ContactBobEmail, "exp": time.Now().Add(time.Hour).Unix()})
+	err = identifyProven(t, env, collectapi.CollectIdentifyInput{
+		VisitorID:     device,
+		IdentityToken: collectapi.NewOptNilIdentityToken(collectapi.IdentityToken(token)),
+	})
+	require.NoError(t, err)
+
+	bound := visitorContact(t, env, device)
+	earlier, err := env.Unscoped.Event.Get(t.Context(), fixtures.EventAnonymousFirstID)
+	require.NoError(t, err)
+	assert.EqualValues(t, fixtures.ContactBobID, bound)
+	assert.EqualValues(t, fixtures.ContactAliceID, lo.FromPtr(earlier.ContactID))
+}
+
 // A proven Identify comes through the browser's tracker: a trait of a Custom field the Workspace has
 // not defined is dropped and declares nothing, whatever the token proves (ADR 0258).
 func TestAProvenIdentifyDropsATraitOfAnUndefinedCustomFieldAndDeclaresNone(t *testing.T) {
