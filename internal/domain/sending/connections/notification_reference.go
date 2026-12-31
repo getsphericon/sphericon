@@ -32,8 +32,7 @@ func (m *Module) ResolveNotification(ctx context.Context, s *ent.Scoped, id int6
 		return nil, ErrVerificationUnavailable
 	}
 	reply, err := m.executor.ResolveNotification(ctx, &v1.ResolveNotificationRequest{
-		ProviderId: string(binding.ProviderID), SettingsVersion: binding.Version, AccountId: binding.AccountID,
-		Credentials: binding.Credentials, Oauth: binding.OAuth, Reference: ref,
+		Account: binding.Account, Reference: ref,
 	})
 	if issue := reply.GetIssue(); err == nil && issue.GetKind() != v1.IssueKind_ISSUE_KIND_UNSPECIFIED {
 		// A throttled read is put off instead of being counted as a failed one.

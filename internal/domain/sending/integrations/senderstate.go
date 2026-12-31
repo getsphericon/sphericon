@@ -14,7 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
-	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/senderreading"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
@@ -125,11 +124,7 @@ func checkOf(row *ent.Integration, r senderreading.Reading) connections.SenderCh
 }
 
 func (m *Module) readSender(ctx context.Context, account connections.OpenedAccount, values map[string]string) senderreading.Reading {
-	ctx, cancel := context.WithTimeout(ctx, quotaTimeout)
-	defer cancel()
-	report := m.providerCatalog.CheckAccount(ctx, account.Setup, providercatalog.CheckAccountInput{
-		Version: account.Version, Credentials: account.SendCredentials(), AccountID: account.AccountID, UseSettings: values,
-	})
+	report := m.providerCatalog.CheckAccount(ctx, &integrationv1.CheckConnectionRequest{Account: account.ForExecutor(), UseSettings: values})
 	return senderreading.Read(answerOf(report))
 }
 

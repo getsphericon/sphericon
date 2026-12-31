@@ -8,7 +8,6 @@ import (
 	"maps"
 
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
-	"google.golang.org/protobuf/types/known/durationpb"
 
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
@@ -63,31 +62,32 @@ func (s ExecutorEmailSender) Send(ctx context.Context, msg EmailMessage) (Receip
 		settings["testSend"] = "true"
 	}
 	out, err := s.Executor.SendEmail(ctx, &integrationv1.SendEmailRequest{
-		ProviderId: string(s.Authorization.Provider), SettingsVersion: s.Authorization.SettingsVersion,
-		Credentials: s.Authorization.Credentials, Settings: settings,
+		Account: s.Authorization.Account, Settings: settings,
 		EnvelopeFrom: wire.Sender, EnvelopeTo: wire.Recipients, Mime: wire.Bytes,
 	})
 	if err != nil {
 		return Receipt{}, fmt.Errorf("email: %w", CallError(err))
 	}
-	switch out.GetOutcome() {
+	result := out.GetResult()
+	switch result.GetOutcome() {
 	case integrationv1.SendOutcome_SEND_OUTCOME_ACCEPTED:
 		return Receipt{MessageID: cmp.Or(out.GetMessageId(), wire.MessageID)}, nil
 	case integrationv1.SendOutcome_SEND_OUTCOME_REFUSED:
-		return Receipt{}, emailRefusal(out.GetDiagnostic(), out.GetFailureKind(), out.GetRetryAfter())
+		return Receipt{}, emailRefusal(result)
 	case integrationv1.SendOutcome_SEND_OUTCOME_UNSPECIFIED, integrationv1.SendOutcome_SEND_OUTCOME_UNCONFIRMED:
 		// Neither verdict says the Provider took the message.
 	}
-	return Receipt{}, diagnosticError(ErrAmbiguous, out.GetDiagnostic())
+	return Receipt{}, diagnosticError(ErrAmbiguous, result.GetDiagnostic())
 }
 
 // emailRefusal preserves distinctions the email recovery paths use.
-func emailRefusal(diagnostic integrationv1.Diagnostic, kind integrationv1.FailureKind, asked *durationpb.Duration) error {
+func emailRefusal(result *integrationv1.SendResult) error {
+	diagnostic := result.GetDiagnostic()
 	switch diagnostic {
 	case integrationv1.Diagnostic_DIAGNOSTIC_NON_PUBLIC_ADDRESS, integrationv1.Diagnostic_DIAGNOSTIC_TLS_REQUIRED,
 		integrationv1.Diagnostic_DIAGNOSTIC_INVALID_CERTIFICATE, integrationv1.Diagnostic_DIAGNOSTIC_AUTHENTICATION_UNAVAILABLE,
 		integrationv1.Diagnostic_DIAGNOSTIC_INVALID_SETTINGS, integrationv1.Diagnostic_DIAGNOSTIC_SENDER_CONFIGURATION:
-		if kind == integrationv1.FailureKind_FAILURE_KIND_AUTHENTICATION {
+		if result.GetFailureKind() == integrationv1.FailureKind_FAILURE_KIND_AUTHENTICATION {
 			return diagnosticError(ErrRefused, diagnostic)
 		}
 		return diagnosticError(ErrSenderConfiguration, diagnostic)
@@ -96,7 +96,7 @@ func emailRefusal(diagnostic integrationv1.Diagnostic, kind integrationv1.Failur
 	default:
 		// Other diagnostics follow the common executor policy.
 	}
-	if err := executorRefusal(diagnostic, kind, asked); err != nil {
+	if err := executorRefusal(result); err != nil {
 		return err
 	}
 	return diagnosticError(ErrMessageRefused, diagnostic)
@@ -153,8 +153,7 @@ func probeIssue(issue *integrationv1.Issue) error {
 }
 
 func (s ExecutorEmailSender) requestCheck(ctx context.Context, req *integrationv1.CheckConnectionRequest) (*integrationv1.CheckConnectionResponse, error) {
-	req.ProviderId, req.SettingsVersion, req.Credentials = string(s.Authorization.Provider), s.Authorization.SettingsVersion, s.Authorization.Credentials
-	req.AccountId = s.Authorization.AccountID
+	req.Account = s.Authorization.Account
 	return s.Executor.CheckConnection(ctx, req)
 }
 

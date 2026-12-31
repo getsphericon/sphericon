@@ -6,7 +6,7 @@ build: [2926]
 
 An installation should work from one image. Operators also need to update a provider independently
 when its API changes. Share the Go adapter and generated Protobuf types across both modes. The
-extra cost is maintaining a compatible wire contract and trusting remote executors with call data.
+extra cost is a wire contract on which both sides must agree, and trusting remote executors with call data.
 
 ## Boundary
 
@@ -50,11 +50,11 @@ step. Preserve the semantics of SMS replies, delivery correlation and unknown ou
 
 ## Compatibility
 
-Release the Go module, generated contracts and image together. Version the RPC package independently starting at v1.
-Check Protobuf with Buf lint and breaking checks against the published contract. Test behavior across compatible
-releases. From 1.0 the app speaks the current and the previous protocol version, and the operator upgrades the app
-before the executors. Hide unknown optional Capabilities, warn the operator and block use if an unknown feature is
-required for safe operation.
+Release the Go module, generated contracts and image together. **The wire contract keeps no compatibility**, before 1.0
+and after it: a change of it replaces what was there, and no two versions are served side by side. The operator upgrades
+the app and its remote executors together, and two sides of different contracts refuse each other, so that neither reads
+a call wrongly. An adapter alone is updated within one contract. Hide unknown optional Capabilities, warn the operator
+and block use if an unknown feature is required for safe operation.
 
 Version stored configuration separately per Provider. The adapter reads older settings and translates them, and it
 reads a version a Major before the app writes it. Settings it cannot read stop that one Connection, not the switch and
@@ -67,6 +67,9 @@ not the Provider ([[0349-an-adapter-reads-older-settings-and-a-fault-stops-one-c
   shipped ones.
 - **Imitating Twilio's API** as the way to add an SMS provider. Its form encoding, its signature over the URL and its
   error codes would be a contract we do not own, imitated in part by everyone.
+- **The app speaks the current and the previous version of the contract**, and the executors are upgraded after it. The
+  operator runs both sides and can upgrade them together, while every change of the contract would be written, kept
+  and tested twice.
 - **Checking every Connection before a switch and blocking an incompatible one.** We did this and dropped it: one
   Connection whose settings do not open made the Provider unavailable to every Workspace.
 - **SMPP in the core.** It is a session to keep open, not a request per message.

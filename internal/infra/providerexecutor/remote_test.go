@@ -84,7 +84,7 @@ func (c *oneCopy) SendSMS(ctx context.Context, r *integrationv1.SendSMSRequest) 
 			return nil, err
 		}
 	}
-	return &integrationv1.SendSMSResponse{Outcome: accepted}, nil
+	return &integrationv1.SendSMSResponse{Result: &integrationv1.SendResult{Outcome: accepted}, MessageId: "1"}, nil
 }
 
 // start runs the copy called name, anew if it was stopped.
@@ -191,7 +191,7 @@ func (all *copiedExecutor) sendOne(t *testing.T, client providerexec.Executor) (
 	recipients.Unlock()
 	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
 	defer cancel()
-	_, err := client.SendSMS(ctx, &integrationv1.SendSMSRequest{ProviderId: "vonage", SettingsVersion: 1, To: to, Body: "hi"})
+	_, err := client.SendSMS(ctx, &integrationv1.SendSMSRequest{Account: &integrationv1.Account{ProviderId: "vonage", SettingsVersion: 1, Access: providerexec.ByCredentials(nil)}, To: to, Body: "hi"})
 	if err != nil {
 		return "", err
 	}
@@ -286,11 +286,11 @@ func TestCopiesRestartedOneByOneLoseNoSendAndRepeatNone(t *testing.T) {
 				case <-pace.C:
 				}
 				to := fmt.Sprintf("broadcast-%d-%d", worker, i)
-				response, err := client.SendSMS(t.Context(), &integrationv1.SendSMSRequest{ProviderId: "vonage", SettingsVersion: 1, To: to, Body: "hi"})
+				response, err := client.SendSMS(t.Context(), &integrationv1.SendSMSRequest{Account: &integrationv1.Account{ProviderId: "vonage", SettingsVersion: 1, Access: providerexec.ByCredentials(nil)}, To: to, Body: "hi"})
 				sends.Lock()
 				sends.to = append(sends.to, to)
-				if err != nil || response.GetOutcome() != accepted {
-					sends.failed = append(sends.failed, fmt.Errorf("%s: %v: %w", to, response.GetOutcome(), err))
+				if err != nil || response.GetResult().GetOutcome() != accepted {
+					sends.failed = append(sends.failed, fmt.Errorf("%s: %v: %w", to, response.GetResult().GetOutcome(), err))
 				}
 				sends.Unlock()
 			}
@@ -330,7 +330,7 @@ func TestACallWithAnUnknownOutcomeIsNotRetried(t *testing.T) {
 		}
 		all.mu.Unlock()
 	}
-	_, err := client.SendSMS(t.Context(), &integrationv1.SendSMSRequest{ProviderId: "vonage", SettingsVersion: 1, To: "once", Body: "hi"})
+	_, err := client.SendSMS(t.Context(), &integrationv1.SendSMSRequest{Account: &integrationv1.Account{ProviderId: "vonage", SettingsVersion: 1, Access: providerexec.ByCredentials(nil)}, To: "once", Body: "hi"})
 	require.ErrorContains(t, err, "executor RPC failed")
 	asked := all.askedFor("once")
 	assert.Equal(t, []string{"once"}, asked)
@@ -357,10 +357,12 @@ func TestOneCopyDownDoesNotPauseTheProvider(t *testing.T) {
 
 	for i := range 40 {
 		response, err := router.SendSMS(t.Context(), &integrationv1.SendSMSRequest{
-			ProviderId: "vonage", SettingsVersion: 1, Credentials: map[string]string{"key": strconv.Itoa(i % 4)}, To: fmt.Sprintf("down-%d", i), Body: "hi",
+			Account: &integrationv1.Account{ProviderId: "vonage", SettingsVersion: 1, Access: providerexec.ByCredentials(map[string]string{"key": strconv.Itoa(i % 4)})},
+			To:      fmt.Sprintf("down-%d", i),
+			Body:    "hi",
 		})
 		require.NoError(t, err)
-		require.Equal(t, accepted, response.GetOutcome(), response.GetDiagnostic())
+		require.Equal(t, accepted, response.GetResult().GetOutcome(), response.GetResult().GetDiagnostic())
 	}
 }
 
@@ -455,7 +457,7 @@ func TestASendIsHeldBackOnlyWhenNoCopyTookIt(t *testing.T) {
 	_, err = router.ListProviders(t.Context())
 	require.NoError(t, err)
 	send := func() (*integrationv1.SendSMSResponse, error) {
-		return router.SendSMS(t.Context(), &integrationv1.SendSMSRequest{ProviderId: "vonage", SettingsVersion: 1, To: "+15550000001", Body: "hi"})
+		return router.SendSMS(t.Context(), &integrationv1.SendSMSRequest{Account: &integrationv1.Account{ProviderId: "vonage", SettingsVersion: 1, Access: providerexec.ByCredentials(nil)}, To: "+15550000001", Body: "hi"})
 	}
 
 	first.send = func(context.Context) error {
@@ -483,7 +485,7 @@ func TestAListNoCopyTookIsNotHandedOver(t *testing.T) {
 	require.NoError(t, err)
 	gone.stop()
 
-	_, err = router.ReplaceAdAudience(t.Context(), &integrationv1.AdAudienceTarget{ProviderId: "vonage", SettingsVersion: 1, AccountId: "a", Name: "x"},
+	_, err = router.ReplaceAdAudience(t.Context(), &integrationv1.AdAudienceTarget{Account: &integrationv1.Account{ProviderId: "vonage", SettingsVersion: 1, Id: "a", Access: providerexec.ByCredentials(nil)}, Name: "x"},
 		func(func(*integrationv1.AdAudienceMember, error) bool) {})
 	assert.True(t, providerexecutor.NotHandedOver(err), "%v", err)
 }

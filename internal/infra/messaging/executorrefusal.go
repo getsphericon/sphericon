@@ -6,14 +6,14 @@ import (
 	"strings"
 
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
-	"google.golang.org/protobuf/types/known/durationpb"
 
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 )
 
 // executorRefusal reads the common causes of a definite refusal, with the wait the provider asked
-// for, nil when it named none. Recipient facts are interpreted by the corresponding Channel.
-func executorRefusal(diagnostic v1.Diagnostic, kind v1.FailureKind, asked *durationpb.Duration) error {
+// for. It is nil for any other. Recipient facts are interpreted by the corresponding Channel.
+func executorRefusal(refused *v1.SendResult) error {
+	diagnostic, asked := refused.GetDiagnostic(), refused.GetRetryAfter()
 	var cause error
 	switch diagnostic {
 	case v1.Diagnostic_DIAGNOSTIC_UNSUPPORTED_PROVIDER, v1.Diagnostic_DIAGNOSTIC_PROVIDER_UNAVAILABLE:
@@ -33,7 +33,7 @@ func executorRefusal(diagnostic v1.Diagnostic, kind v1.FailureKind, asked *durat
 		v1.Diagnostic_DIAGNOSTIC_SENDER_REFUSED:
 		cause = ErrRefused
 	default:
-		switch kind {
+		switch refused.GetFailureKind() {
 		case v1.FailureKind_FAILURE_KIND_AUTHENTICATION, v1.FailureKind_FAILURE_KIND_PERMISSION:
 			cause = ErrRefused
 		case v1.FailureKind_FAILURE_KIND_QUOTA:

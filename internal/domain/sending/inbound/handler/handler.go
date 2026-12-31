@@ -93,10 +93,11 @@ func read(reply *v1.VerifyCallbackResponse, channel channels.Channel) (inboundfa
 // credentials, with the other fields beside them (a retiring value under its name with "previous" before it, capitalized), the full
 // URL the callback was posted to and the headers the adapter declares.
 func request(in inbound.Request, from Source) *v1.VerifyCallbackRequest {
+	credentials := make(map[string]string, 2*len(from.Settings.Secrets))
 	req := &v1.VerifyCallbackRequest{
-		ProviderId: from.ProviderID, SettingsVersion: from.Version, Method: in.Method, Url: in.URL, Body: in.Body,
-		Settings:    map[string]string{settingAdapter: string(from.Settings.Adapter)},
-		Credentials: make(map[string]string, 2*len(from.Settings.Secrets)),
+		Account: &v1.Account{ProviderId: from.ProviderID, SettingsVersion: from.Version, Access: providerexec.ByCredentials(credentials)},
+		Method:  in.Method, Url: in.URL, Body: in.Body,
+		Settings: map[string]string{settingAdapter: string(from.Settings.Adapter)},
 	}
 	if req.GetMethod() == "" {
 		req.Method = http.MethodPost
@@ -104,11 +105,11 @@ func request(in inbound.Request, from Source) *v1.VerifyCallbackRequest {
 	maps.Copy(req.GetSettings(), from.Settings.Values)
 	// A Provider's adapter reads its non-secret fields beside the secrets too (the user of a
 	// basic-auth adapter is a credential to it), so the credentials carry every field.
-	maps.Copy(req.GetCredentials(), from.Settings.Values)
+	maps.Copy(credentials, from.Settings.Values)
 	for name, secret := range from.Settings.Secrets {
-		req.Credentials[name] = secret.Current
+		credentials[name] = secret.Current
 		if secret.Rotating() {
-			req.Credentials["previous"+strings.ToUpper(name[:1])+name[1:]] = secret.Retiring
+			credentials["previous"+strings.ToUpper(name[:1])+name[1:]] = secret.Retiring
 		}
 	}
 	req.Headers = inbound.Headers(in.Header, from.Headers)

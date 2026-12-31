@@ -61,7 +61,5 @@ func (m *EmailProvider) ReadMailFrom(ctx context.Context, s *ent.Scoped, integ *
 	if !ok {
 		return messaging.MailFrom{}, fmt.Errorf("integration %d: its sender reads no MAIL FROM", integ.ID)
 	}
-	ctx, cancel := context.WithTimeout(ctx, quotaTimeout)
-	defer cancel()
 	return reader.MailFrom(ctx, domain)
 }

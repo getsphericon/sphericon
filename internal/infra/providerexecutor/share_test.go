@@ -41,7 +41,7 @@ func hangingRouter(t *testing.T, share int) *hanging {
 	}
 	executor.set(func(context.Context, string) (*integrationv1.SendSMSResponse, error) {
 		wait()
-		return &integrationv1.SendSMSResponse{Outcome: accepted}, nil
+		return &integrationv1.SendSMSResponse{Result: &integrationv1.SendResult{Outcome: accepted}, MessageId: "1"}, nil
 	})
 	executor.check = func(context.Context) (*integrationv1.CheckConnectionResponse, error) {
 		wait()
@@ -55,7 +55,7 @@ func hangingRouter(t *testing.T, share int) *hanging {
 }
 
 func (h *hanging) request(account string) *integrationv1.SendSMSRequest {
-	return &integrationv1.SendSMSRequest{ProviderId: "vonage", SettingsVersion: 1, Credentials: map[string]string{"key": account}, To: "+15550100", Body: "hi"}
+	return &integrationv1.SendSMSRequest{Account: &integrationv1.Account{ProviderId: "vonage", SettingsVersion: 1, Access: providerexec.ByCredentials(map[string]string{"key": account})}, To: "+15550100", Body: "hi"}
 }
 
 // held is whether a send of the account under ctx reaches the service and hangs there, rather than
@@ -144,7 +144,7 @@ func (h *hanging) checked(t *testing.T) bool {
 	t.Helper()
 	answered := make(chan error, 1)
 	h.calls.Go(func() {
-		_, err := h.CheckConnection(t.Context(), &integrationv1.CheckConnectionRequest{ProviderId: "vonage", SettingsVersion: 1, Credentials: map[string]string{"key": "member"}})
+		_, err := h.CheckConnection(t.Context(), &integrationv1.CheckConnectionRequest{Account: &integrationv1.Account{ProviderId: "vonage", SettingsVersion: 1, Access: providerexec.ByCredentials(map[string]string{"key": "member"})}})
 		answered <- err
 	})
 	select {
@@ -180,7 +180,7 @@ func TestWorkTurnedAwayByTheShareIsPostponed(t *testing.T) {
 	first := h.held(ctx, t, "first")
 	require.True(t, first)
 
-	_, err := h.CheckConnection(ctx, &integrationv1.CheckConnectionRequest{ProviderId: "vonage", SettingsVersion: 1})
+	_, err := h.CheckConnection(ctx, &integrationv1.CheckConnectionRequest{Account: &integrationv1.Account{ProviderId: "vonage", SettingsVersion: 1, Access: providerexec.ByCredentials(nil)}})
 
 	wait, ok := providerexecutor.Postponed(err)
 	assert.True(t, ok)

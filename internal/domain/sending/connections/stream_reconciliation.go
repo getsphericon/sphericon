@@ -152,7 +152,7 @@ func (m *Module) readWindow(ctx context.Context, read *reconciliationRead) (*v1.
 	settings := read.settings
 	settings.SyncMode, settings.Parameters = next.SyncMode, next.Parameters
 	apply, err := m.records.Prepare(ctx, syncedrecords.Source{
-		Provider: read.binding.ProviderID, Account: read.binding.AccountID, StreamID: read.target.StreamID,
+		Provider: read.binding.ProviderID(), Account: read.binding.AccountID, StreamID: read.target.StreamID,
 		Reader: read.stream.GetReader(), Settings: settings, LiveSince: &read.liveSince,
 	}, page)
 	return page, apply, err

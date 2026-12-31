@@ -19,28 +19,31 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
-// AccountBinding identifies the stable origin and opens the credentials of a Connection, for what is not sending.
-// Credentials belong to the selected executor and must never be returned by an API or logged.
+// AccountBinding identifies the stable origin of a Connection and opens its account, for what is not sending.
 type AccountBinding struct {
-	ProviderID  providers.ID
-	Version     uint32
-	AccountID   string
-	Credentials map[string]string
-	OAuth       *v1.OAuthConnection
-	definition  *v1.DataSourceDefinition
+	// Account is what every operation on the account is called with. Its access belongs to the selected executor and
+	// must never be returned by an API or logged.
+	Account *v1.Account
+	// AccountID is the stable origin: what is read from the account is kept under it, and a check of the account
+	// must answer it.
+	AccountID  string
+	definition *v1.DataSourceDefinition
 	// schema is that of the account's settings, nil for an account without any.
 	schema      *providercatalog.Schema
 	accountFree bool
 	sealed      string
-	// keyed is the account OAuth is the token of, nil for one that has no keys of its own.
+	// keyed is the account opened with the token Account has, nil for one that has no keys of its own.
 	keyed *OpenedAccount
 	// warehouseFeed names the Warehouse feed a check of the account asks about, empty to leave it out.
 	warehouseFeed string
 }
 
+// ProviderID is the Provider of the account.
+func (b AccountBinding) ProviderID() providers.ID { return providers.ID(b.Account.GetProviderId()) }
+
 // heldBy says whether the Connection's row still holds the account the binding was opened from.
 func (b AccountBinding) heldBy(row *ent.Connection) bool {
-	return row.AuthorizationEncrypted == b.sealed && row.ProviderID == b.ProviderID && int64(row.SettingsVersion) == int64(b.Version)
+	return row.AuthorizationEncrypted == b.sealed && row.ProviderID == b.ProviderID() && int64(row.SettingsVersion) == int64(b.Account.GetSettingsVersion())
 }
 
 // StableAccountID is the provider account common to imports and direct Order deliveries.
@@ -82,8 +85,10 @@ func (m *Module) GetAccountBinding(ctx context.Context, s *ent.Scoped, id int64,
 		if !providerexec.ReadsSettings(setup.Manifest, version) {
 			return AccountBinding{}, errSettingsChanged
 		}
-		return AccountBinding{ProviderID: grant.ProviderID, Version: version, AccountID: StableAccountID(grant),
-			OAuth: &v1.OAuthConnection{Account: *grant.ExternalAccount, AccessToken: auth.AccessToken, Settings: auth.Settings}, definition: setup.Manifest.GetDataSource(), schema: setup.AccountSchema(), sealed: grant.AuthorizationEncrypted}, nil
+		return AccountBinding{
+			Account: grantedAccount(grant, auth), AccountID: StableAccountID(grant),
+			definition: setup.Manifest.GetDataSource(), schema: setup.AccountSchema(), sealed: grant.AuthorizationEncrypted,
+		}, nil
 	}
 	account, err := m.openAccount(ctx, row)
 	if err != nil {
@@ -99,13 +104,27 @@ func (m *Module) GetAccountBinding(ctx context.Context, s *ent.Scoped, id int64,
 	if origin == "" {
 		return AccountBinding{}, ErrVerificationUnavailable
 	}
+	// An account-free Connection is named by its origin.
+	account.AccountID = origin
+	binding := AccountBinding{
+		AccountID: origin, definition: account.Setup.DataSource, schema: account.Setup.Account, accountFree: account.Setup.AccountFree, sealed: account.sealed,
+	}
 	if account.Setup.Keyed {
 		if account, err = m.authorizeKeyed(ctx, s, account, ""); err != nil {
 			return AccountBinding{}, err
 		}
-		return AccountBinding{ProviderID: account.Provider, Version: account.Version, AccountID: origin, OAuth: account.oauth, definition: account.Setup.DataSource, schema: account.Setup.Account, sealed: account.sealed, keyed: &account}, nil
+		binding.keyed = &account
 	}
-	return AccountBinding{ProviderID: account.Provider, Version: account.Version, AccountID: origin, Credentials: account.SendCredentials(), definition: account.Setup.DataSource, schema: account.Setup.Account, accountFree: account.Setup.AccountFree, sealed: account.sealed}, nil
+	binding.Account = account.ForExecutor()
+	return binding, nil
+}
+
+// grantedAccount is the account of row, which a Member authorized, reached by its grant.
+func grantedAccount(row *ent.Connection, grant oauthAuthorization) *v1.Account {
+	return &v1.Account{
+		ProviderId: string(row.ProviderID), SettingsVersion: narrow.Uint32(int64(row.SettingsVersion)), Id: *row.ExternalAccount,
+		Access: &v1.Account_Oauth{Oauth: &v1.OAuthAccess{AccessToken: grant.AccessToken, Settings: grant.Settings}},
+	}
 }
 
 type authorizationCheck struct {
@@ -125,7 +144,7 @@ func (m *Module) checkNewAuthorization(ctx context.Context, account OpenedAccoun
 		return authorizationCheck{}, nil
 	}
 	var token string
-	if setup.Keyed && account.oauth == nil {
+	if setup.Keyed && account.token == "" {
 		var err error
 		if account, token, err = m.issueToken(ctx, account); err != nil {
 			return authorizationCheck{}, err
@@ -221,17 +240,10 @@ func (m *Module) inspectBinding(ctx context.Context, binding AccountBinding) pro
 	if binding.accountFree {
 		return providercatalog.Inspection{Report: &v1.CheckConnectionResponse{Access: v1.CheckState_CHECK_STATE_AVAILABLE}}
 	}
-	request := &v1.CheckConnectionRequest{
-		ProviderId: string(binding.ProviderID), SettingsVersion: binding.Version,
-		Credentials: binding.Credentials, Oauth: binding.OAuth, WarehouseFeed: binding.warehouseFeed,
-	}
-	// A grant a Member gave names its account itself; no check of it ever returned one.
-	checked := binding.OAuth == nil || binding.keyed != nil
-	if checked {
-		request.AccountId = binding.AccountID
-	}
-	inspection := m.catalog.InspectConnection(ctx, request)
+	inspection := m.catalog.InspectConnection(ctx, &v1.CheckConnectionRequest{Account: binding.Account, WarehouseFeed: binding.warehouseFeed})
 	report := inspection.Report
+	// A grant a Member gave is of its account by itself; no check of it ever returned one.
+	checked := binding.Account.GetOauth() == nil || binding.keyed != nil
 	if checked && report.GetAccess() == v1.CheckState_CHECK_STATE_AVAILABLE && report.GetAccountId() != binding.AccountID {
 		return providercatalog.Inspection{Report: &v1.CheckConnectionResponse{Access: v1.CheckState_CHECK_STATE_UNAVAILABLE, Issue: &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS}}}
 	}

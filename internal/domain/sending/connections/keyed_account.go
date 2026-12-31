@@ -49,12 +49,12 @@ func (k accountKeys) digest() string {
 	return hex.EncodeToString(sum[:])
 }
 
-// keyedConnection is what an adapter gets of a keyed account: the token and the settings beside the keys.
-func keyedConnection(account OpenedAccount, token oauthAuthorization) *v1.OAuthConnection {
-	settings := maps.Clone(account.Authorization)
+// settingsBesideKeys are what an adapter gets of the authorization of a keyed account.
+func settingsBesideKeys(authorization map[string]string) map[string]string {
+	settings := maps.Clone(authorization)
 	delete(settings, providercatalog.ClientIDSetting)
 	delete(settings, providercatalog.ClientSecretSetting)
-	return &v1.OAuthConnection{Account: keysOf(account.Authorization).clientID, AccessToken: token.AccessToken, Settings: settings}
+	return settings
 }
 
 // openToken opens the token the keys brought the locked or read row, the zero one when there is none or
@@ -124,7 +124,7 @@ func (m *Module) authorizeKeyed(ctx context.Context, s *ent.Scoped, account Open
 			return OpenedAccount{}, err
 		}
 	}
-	account.oauth = keyedConnection(account, token)
+	account.token = token.AccessToken
 	return account, nil
 }
 
@@ -139,7 +139,7 @@ func (m *Module) issueToken(ctx context.Context, account OpenedAccount) (OpenedA
 	if err != nil {
 		return OpenedAccount{}, "", err
 	}
-	account.oauth = keyedConnection(account, token)
+	account.token = token.AccessToken
 	return account, sealed, nil
 }
 
@@ -147,10 +147,12 @@ func (m *Module) issueToken(ctx context.Context, account OpenedAccount) (OpenedA
 // refuses it. A Provider that cannot be asked has refused nothing.
 func (m *Module) askToken(ctx context.Context, account OpenedAccount, token oauthAuthorization) (*v1.OAuthResponse, error) {
 	keys := keysOf(account.Authorization)
+	authorizing := grantAccount{
+		provider: account.Provider, version: account.Version, id: keys.clientID, settings: settingsBesideKeys(account.Authorization),
+	}.by(providercatalog.OAuthApp{ClientID: keys.clientID, ClientSecret: keys.clientSecret})
 	ask := func(request *v1.OAuthRequest) (*v1.OAuthResponse, error) {
-		request.Settings = keyedConnection(account, token).GetSettings()
-		app := providercatalog.OAuthApp{ClientID: keys.clientID, ClientSecret: keys.clientSecret}
-		return m.askGrant(ctx, oauthRequest(account.Provider, account.Version, keys.clientID, app, request))
+		request.Account = authorizing
+		return m.askGrant(ctx, request)
 	}
 	if token.RefreshToken != "" && (token.RefreshExpiresAt.IsZero() || token.RefreshExpiresAt.After(m.now())) {
 		response, err := ask(&v1.OAuthRequest{Operation: &v1.OAuthRequest_Refresh{Refresh: &v1.OAuthRefresh{RefreshToken: token.RefreshToken}}})
@@ -186,15 +188,15 @@ func (m *Module) CallAs[T any](ctx context.Context, s *ent.Scoped, binding Accou
 	if binding.keyed == nil || !refused {
 		return first, err
 	}
-	token := binding.OAuth.GetAccessToken()
+	token := binding.keyed.token
 	account, failure := m.authorizeKeyed(ctx, s, *binding.keyed, token)
 	if failure != nil {
 		return first, failure
 	}
-	if account.oauth.GetAccessToken() == token {
+	if account.token == token {
 		return first, err
 	}
-	binding.OAuth = account.oauth
+	binding.Account, binding.keyed = account.ForExecutor(), &account
 	second, _, failure := call(binding)
 	if failure != nil {
 		return first, failure
@@ -222,11 +224,9 @@ func (m *Module) inspectKeyed(ctx context.Context, s *ent.Scoped, account Opened
 		return OpenedAccount{}, providercatalog.Inspection{}, err
 	}
 	binding, inspection, err := m.inspectAccount(ctx, s, AccountBinding{
-		ProviderID: account.Provider, Version: account.Version, AccountID: account.AccountID, OAuth: account.oauth, keyed: &account,
-		warehouseFeed: feed,
+		Account: account.ForExecutor(), AccountID: account.AccountID, keyed: &account, warehouseFeed: feed,
 	})
-	account.oauth = binding.OAuth
-	return account, inspection, err
+	return *binding.keyed, inspection, err
 }
 
 // checkEdited checks the edited authorization of a saved account, previous being the one it replaces.

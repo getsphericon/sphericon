@@ -31,10 +31,10 @@ func (p *checkedSystemMail) Provider() providerexec.Provider {
 }
 
 func (*checkedSystemMail) CheckConnection(_ context.Context, req *integrationv1.CheckConnectionRequest) (*integrationv1.CheckConnectionResponse, error) {
-	if req.GetCredentials()["permit"] != "operator-fixture" {
+	if req.GetAccount().GetCredentials().GetValues()["permit"] != "operator-fixture" {
 		return &integrationv1.CheckConnectionResponse{Issue: &integrationv1.Issue{Kind: integrationv1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS}}, nil
 	}
-	if req.GetSettingsVersion() != 7 || req.GetUseSettings()["station"] != "north" {
+	if req.GetAccount().GetSettingsVersion() != 7 || req.GetUseSettings()["station"] != "north" {
 		return &integrationv1.CheckConnectionResponse{Issue: &integrationv1.Issue{Kind: integrationv1.IssueKind_ISSUE_KIND_SETUP_REQUIRED}}, nil
 	}
 	return &integrationv1.CheckConnectionResponse{

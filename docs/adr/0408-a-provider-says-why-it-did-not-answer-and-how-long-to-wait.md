@@ -38,7 +38,7 @@ repeated in vain and counted towards the pause of a healthy account.
 
 ## Considered
 
-- **Leave the wait to the adapter**: it would sleep inside a call that has 15 seconds and hold a worker
+- **Leave the wait to the adapter**: it would sleep inside a call that has a few seconds and hold a worker
   meanwhile.
 - **One list of reasons for sends and everything else**: a refused recipient has no meaning for a
   check, and a missing permission scope none for a message.

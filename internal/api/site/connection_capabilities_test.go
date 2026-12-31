@@ -38,7 +38,7 @@ func (*capabilityProvider) Manifest() *v1.ProviderManifest {
 
 func (p *capabilityProvider) CheckConnection(_ context.Context, req *v1.CheckConnectionRequest) (*v1.CheckConnectionResponse, error) {
 	sms := v1.CheckState_CHECK_STATE_AVAILABLE
-	if req.GetCredentials()["apiKey"] == "limited-account" {
+	if req.GetAccount().GetCredentials().GetValues()["apiKey"] == "limited-account" {
 		sms = v1.CheckState(p.sms.Load())
 	}
 	return &v1.CheckConnectionResponse{

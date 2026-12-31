@@ -15,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
-	"github.com/getsphericon/sphericon/internal/domain/sending/inbound/smscallback"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -45,21 +44,19 @@ func (m *Receiver) ReceiveAccount(ctx context.Context, in inboundfacts.Callback)
 	}
 	s := events.Ingest(m.client.Scoped(row.WorkspaceID))
 	setup, err := m.integ.AccountCallbackVerification(ctx, s, row)
+	if errors.Is(err, inboundfacts.ErrUnauthentic) {
+		return Answer{}, inboundfacts.ErrUnauthentic
+	}
 	if err != nil {
 		return Answer{}, fmt.Errorf("open the account of connection %d: %w", row.ID, err)
 	}
-	if setup.Provider == "" {
+	if setup.Account == nil {
 		return Answer{}, ErrNotAccountHook
-	}
-	if len(setup.Credentials) == 0 {
-		return Answer{}, inboundfacts.ErrUnauthentic
 	}
 	if in.Method == "" {
 		in.Method = http.MethodPost
 	}
-	callback, err := m.whatsapp.HandleAccount(ctx, smscallback.Provider{
-		ID: string(setup.Provider), Version: setup.Version, Credentials: setup.Credentials, Headers: setup.Headers,
-	}, inbound.Request{URL: in.URL, Method: in.Method, Header: in.Header, Body: in.Body})
+	callback, err := m.whatsapp.HandleAccount(ctx, setup, inbound.Request{URL: in.URL, Method: in.Method, Header: in.Header, Body: in.Body})
 	if err != nil {
 		if errors.Is(err, inboundfacts.ErrUnauthentic) {
 			slog.WarnContext(ctx, "connection hook: refused a request that is not authentic", "connection_id", row.ID)

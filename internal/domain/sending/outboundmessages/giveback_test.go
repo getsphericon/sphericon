@@ -248,19 +248,21 @@ func TestAFailedGiveBackLeavesTheOutcome(t *testing.T) {
 // refused call comes back alone, and the message only when no chat took it or may have.
 func TestAMessageToSeveralChatsCountsItsCallsAndItselfApart(t *testing.T) {
 	const first, second, third = "95310", "95311", "95312"
-	refused := &messaging.TelegramError{Code: http.StatusForbidden, Diagnostic: integrationv1.Diagnostic_DIAGNOSTIC_PROVIDER_REFUSED}
-	blocked := &messaging.TelegramError{Code: http.StatusForbidden, Diagnostic: integrationv1.Diagnostic_DIAGNOSTIC_BOT_BLOCKED}
+	refused := &messaging.TelegramError{Code: http.StatusForbidden, Diagnostic: integrationv1.Diagnostic_DIAGNOSTIC_PROVIDER_REFUSED, Kind: integrationv1.FailureKind_FAILURE_KIND_DESTINATION}
+	blocked := &messaging.TelegramError{Code: http.StatusForbidden, Diagnostic: integrationv1.Diagnostic_DIAGNOSTIC_BOT_BLOCKED, Kind: integrationv1.FailureKind_FAILURE_KIND_DESTINATION}
+	noChat := &messaging.TelegramError{Diagnostic: integrationv1.Diagnostic_DIAGNOSTIC_INVALID_CHAT, Kind: integrationv1.FailureKind_FAILURE_KIND_DESTINATION}
 	for name, c := range map[string]struct {
 		answers map[string]error
 		want    countedUnder
 	}{
+		"one is no chat":                   {map[string]error{first: noChat}, countedUnder{ProviderLimit: 2, SendCap: 1}},
 		"one refuses":                      {map[string]error{second: refused}, countedUnder{ProviderLimit: 2, SendCap: 1}},
 		"the first refuses":                {map[string]error{first: refused}, countedUnder{ProviderLimit: 2, SendCap: 1}},
 		"two refuse, one does not answer":  {map[string]error{first: refused, second: ambiguous(), third: refused}, countedUnder{ProviderLimit: 1, SendCap: 1}},
 		"one has blocked the bot":          {map[string]error{second: blocked}, countedUnder{ProviderLimit: 2, SendCap: 1}},
 		"all have blocked the bot":         {map[string]error{first: blocked, second: blocked, third: blocked}, countedUnder{}},
 		"all refuse":                       {map[string]error{first: refused, second: refused, third: refused}, countedUnder{}},
-		"one refuses, the next slows down": {map[string]error{first: refused, second: &messaging.TelegramError{Code: http.StatusTooManyRequests}}, countedUnder{}},
+		"one refuses, the next slows down": {map[string]error{first: refused, second: messaging.ErrBusy}, countedUnder{}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)

@@ -380,7 +380,7 @@ func (p keyedEmail) SendEmail(_ context.Context, req *v1.SendEmailRequest) (*v1.
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	*p.to = append(*p.to, req.GetEnvelopeTo()[0])
-	return &v1.SendEmailResponse{Outcome: v1.SendOutcome_SEND_OUTCOME_ACCEPTED, MessageId: req.GetEnvelopeTo()[0]}, nil
+	return &v1.SendEmailResponse{Result: &v1.SendResult{Outcome: v1.SendOutcome_SEND_OUTCOME_ACCEPTED}, MessageId: req.GetEnvelopeTo()[0]}, nil
 }
 
 func (p keyedEmail) sent() []string {

@@ -32,9 +32,7 @@ func (s ExecutorSMSSender) Send(ctx context.Context, msg SMSMessage) (SMSSent, e
 		callback = ""
 	}
 	reply, err := s.Executor.SendSMS(ctx, &integrationv1.SendSMSRequest{
-		ProviderId:          string(s.Authorization.Provider),
-		SettingsVersion:     s.Authorization.SettingsVersion,
-		Credentials:         s.Authorization.Credentials,
+		Account:             s.Authorization.Account,
 		Settings:            s.Settings,
 		To:                  msg.To,
 		Body:                msg.Body,
@@ -43,17 +41,16 @@ func (s ExecutorSMSSender) Send(ctx context.Context, msg SMSMessage) (SMSSent, e
 	if err != nil {
 		return SMSSent{}, CallError(err)
 	}
-	switch reply.GetOutcome() {
+	result := reply.GetResult()
+	switch result.GetOutcome() {
 	case integrationv1.SendOutcome_SEND_OUTCOME_ACCEPTED:
-		if id := reply.GetMessageId(); id != "" {
-			return SMSSent{ID: id}, nil
-		}
+		return SMSSent{ID: reply.GetMessageId()}, nil
 	case integrationv1.SendOutcome_SEND_OUTCOME_REFUSED:
-		if err := executorRefusal(reply.GetDiagnostic(), reply.GetFailureKind(), reply.GetRetryAfter()); err != nil {
+		if err := executorRefusal(result); err != nil {
 			return SMSSent{}, err
 		}
 		reason, detail := smsrefusal.Ambiguous, "provider refused the message"
-		switch reply.GetFailureKind() {
+		switch result.GetFailureKind() {
 		default:
 			// A definite refusal with no reliable recipient or sender diagnosis.
 		case integrationv1.FailureKind_FAILURE_KIND_DESTINATION:
@@ -65,9 +62,9 @@ func (s ExecutorSMSSender) Send(ctx context.Context, msg SMSMessage) (SMSSent, e
 		case integrationv1.FailureKind_FAILURE_KIND_CONTENT:
 			reason = smsrefusal.Content
 		}
-		return SMSSent{}, &SMSError{Code: int(reply.GetErrorCode()), Refusal: reason, Message: detail}
+		return SMSSent{}, &SMSError{Code: int(result.GetErrorCode()), Refusal: reason, Message: detail}
 	case integrationv1.SendOutcome_SEND_OUTCOME_UNSPECIFIED, integrationv1.SendOutcome_SEND_OUTCOME_UNCONFIRMED:
-		// Neither verdict provides a confirmed provider message ID.
+		// Neither says whether the Provider took the message.
 	}
-	return SMSSent{}, diagnosticError(ErrAmbiguous, reply.GetDiagnostic())
+	return SMSSent{}, diagnosticError(ErrAmbiguous, result.GetDiagnostic())
 }

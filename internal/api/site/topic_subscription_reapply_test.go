@@ -106,7 +106,8 @@ func (d *madeSecretDesk) reapply(after time.Duration) {
 func (d *madeSecretDesk) remove() {
 	d.t.Helper()
 	_, err := d.desk.SetTopicSubscription(context.Background(), &v1.TopicSubscriptionRequest{
-		AccountId: "desk-42", Credentials: map[string]string{"apiKey": "desk-key"}, TopicId: "ticket-closed",
+		Account: &v1.Account{Id: "desk-42", Access: providerexec.ByCredentials(map[string]string{"apiKey": "desk-key"})},
+		TopicId: "ticket-closed",
 	})
 	require.NoError(d.t, err)
 }
@@ -272,7 +273,7 @@ func (d *movedDesk) Provider() providerexec.Provider {
 }
 
 func (d *movedDesk) CheckConnection(ctx context.Context, req *v1.CheckConnectionRequest) (*v1.CheckConnectionResponse, error) {
-	if d.moved && req.GetAccountId() == "" {
+	if d.moved && req.GetAccount().GetId() == "" {
 		return &v1.CheckConnectionResponse{Access: v1.CheckState_CHECK_STATE_AVAILABLE, AccountId: "desk-43"}, nil
 	}
 	return d.ManagedSupportDesk.CheckConnection(ctx, req)
@@ -289,7 +290,7 @@ func TestSiteACheckOfAConnectionNamesTheAccountItIsBoundTo(t *testing.T) {
 	require.Equal(t, siteapi.TopicSubscriptionStateActive, d.set("general").State)
 	d.remove()
 	d.reapply(7 * time.Hour)
-	assert.Equal(t, "desk-42", d.desk.Subscription("ticket-closed").GetAccountId())
+	assert.Equal(t, "desk-42", d.desk.Subscription("ticket-closed").GetAccount().GetId())
 
 	// A new authorization of the Connection is checked for the same account.
 	_, err = d.owner.SiteConnectionsUpdate(t.Context(), &siteapi.SiteUpdateConnectionInput{

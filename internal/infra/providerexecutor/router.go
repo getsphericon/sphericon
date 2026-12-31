@@ -480,95 +480,83 @@ func (r *Router) onOwnServers(ctx context.Context, provider string) bool {
 }
 
 func (r *Router) SendSMS(ctx context.Context, request *integrationv1.SendSMSRequest) (*integrationv1.SendSMSResponse, error) {
-	return ask(ctx, r, sending(request.GetProviderId(), request.GetCredentials()), providerexec.Executor.SendSMS, request)
+	return ask(ctx, r, sending(request.GetAccount()), providerexec.Executor.SendSMS, request)
 }
 
 // SendWhatsApp uses the configured provider executor without falling back during an outage.
 func (r *Router) SendWhatsApp(ctx context.Context, request *integrationv1.SendWhatsAppRequest) (*integrationv1.SendWhatsAppResponse, error) {
-	return ask(ctx, r, sending(request.GetProviderId(), request.GetCredentials()), providerexec.Executor.SendWhatsApp, request)
+	return ask(ctx, r, sending(request.GetAccount()), providerexec.Executor.SendWhatsApp, request)
 }
 
 // SendMobilePush uses the configured provider executor without falling back during an outage.
 func (r *Router) SendMobilePush(ctx context.Context, request *integrationv1.SendMobilePushRequest) (*integrationv1.SendMobilePushResponse, error) {
-	return ask(ctx, r, sending(request.GetProviderId(), request.GetCredentials()), providerexec.Executor.SendMobilePush, request)
+	return ask(ctx, r, sending(request.GetAccount()), providerexec.Executor.SendMobilePush, request)
 }
 
 // ListWhatsAppTemplates reads a Messaging account's templates through the selected executor.
 func (r *Router) ListWhatsAppTemplates(ctx context.Context, req *integrationv1.ListWhatsAppTemplatesRequest) (*integrationv1.ListWhatsAppTemplatesResponse, error) {
-	return ask(ctx, r, asking(req.GetProviderId(), req.GetCredentials()), providerexec.Executor.ListWhatsAppTemplates, req)
+	operation := asking(req.GetAccount())
+	operation.timeout = waitedReadTimeout
+	return ask(ctx, r, operation, providerexec.Executor.ListWhatsAppTemplates, req)
 }
 
 // SendEmail uses the configured provider executor without falling back during an outage.
 func (r *Router) SendEmail(ctx context.Context, request *integrationv1.SendEmailRequest) (*integrationv1.SendEmailResponse, error) {
-	return ask(ctx, r, sending(request.GetProviderId(), request.GetCredentials()), providerexec.Executor.SendEmail, request)
+	return ask(ctx, r, sending(request.GetAccount()), providerexec.Executor.SendEmail, request)
 }
 
 func (r *Router) SendTelegram(ctx context.Context, request *integrationv1.SendTelegramRequest) (*integrationv1.SendTelegramResponse, error) {
-	return ask(ctx, r, sending(request.GetProviderId(), request.GetCredentials()), providerexec.Executor.SendTelegram, request)
+	return ask(ctx, r, sending(request.GetAccount()), providerexec.Executor.SendTelegram, request)
 }
 
 func (r *Router) AcknowledgeTelegram(ctx context.Context, request *integrationv1.AcknowledgeTelegramRequest) (*integrationv1.AcknowledgeTelegramResponse, error) {
-	return ask(ctx, r, acknowledging(request.GetProviderId(), request.GetCredentials()), providerexec.Executor.AcknowledgeTelegram, request)
+	return ask(ctx, r, acknowledging(request.GetAccount()), providerexec.Executor.AcknowledgeTelegram, request)
 }
 
 func (r *Router) VerifyCallback(ctx context.Context, request *integrationv1.VerifyCallbackRequest) (*integrationv1.VerifyCallbackResponse, error) {
-	account := credentialsUnlessOAuth(request.GetCredentials(), request.GetOauth())
+	operation := asking(request.GetAccount())
 	// A report is checked where it arrived: the service is not called, and it just spoke. An unavailable
 	// verifier is retryable by the callback sender.
-	return ask(ctx, r, call{provider: request.GetProviderId(), account: account}, providerexec.Executor.VerifyCallback, request)
+	operation.judge = nil
+	return ask(ctx, r, operation, providerexec.Executor.VerifyCallback, request)
 }
 
-// sending and asking are calls that count the account by one value: the first a send, whose lost
-// answer counts against the service.
-func sending(provider string, account any) call {
-	return call{provider: provider, account: account, identity: account, judge: sent, waits: true}
+// sending and asking are calls on an account: the first a send, whose lost answer counts against the
+// service.
+func sending(account *integrationv1.Account) call {
+	operation := asking(account)
+	operation.judge, operation.waits = sent, true
+	return operation
 }
 
 // acknowledging is the answer to a press of a Telegram button: it is judged as a send and, being no
 // message of a queue, waits for no place (ADR 0351).
-func acknowledging(provider string, account any) call {
-	return call{provider: provider, account: account, identity: account, judge: sent}
+func acknowledging(account *integrationv1.Account) call {
+	operation := asking(account)
+	operation.judge = sent
+	return operation
 }
 
-func asking(provider string, account any) call {
-	return call{provider: provider, account: account, identity: account, judge: replied}
+func asking(account *integrationv1.Account) call {
+	identity := identityOf(account)
+	return call{provider: account.GetProviderId(), account: identity, identity: identity, judge: replied}
 }
 
-// accountRequest is a request that names its account beside its credentials.
-type accountRequest interface {
-	GetProviderId() string
-	GetAccountId() string
-	GetCredentials() map[string]string
-	GetOauth() *integrationv1.OAuthConnection
+// working is the call of an operation that works on what the account holds. The limit of calls at once counts
+// those by the id of the account, so that they and its sends leave each other room.
+func working(account *integrationv1.Account) call {
+	operation := asking(account)
+	operation.account = account.GetId()
+	return operation
 }
 
-// namedCall is the call of a request that names its account.
-func namedCall(req accountRequest) call {
-	return call{provider: req.GetProviderId(), account: req.GetAccountId(), identity: identityOf(req), judge: replied}
-}
-
-// identityOf is the account of such a request by what reaches it: the credentials, the
-// OAuth account where there are none, and else the account's id.
-func identityOf(req accountRequest) any {
-	if len(req.GetCredentials()) != 0 {
-		return req.GetCredentials()
+// identityOf is what tells an account from another in every operation: its credentials, which are there before
+// its first check names it, and else its id. A token never is: it is refreshed, and the account stays.
+func identityOf(account *integrationv1.Account) any {
+	if credentials := account.GetCredentials().GetValues(); len(credentials) != 0 {
+		return credentials
 	}
-	if oauth := req.GetOauth(); oauth != nil {
-		return oauth.GetAccount()
-	}
-	return req.GetAccountId()
-}
-
-// credentialsUnlessOAuth is the account of a request: its OAuth account, else its credentials.
-func credentialsUnlessOAuth[O interface {
-	comparable
-	GetAccount() string
-}](credentials map[string]string, oauth O) any {
-	var none O
-	if oauth != none {
-		return oauth.GetAccount()
-	}
-	return credentials
+	return account.GetId()
 }
 
 // ValidName checks an operator-assigned executor name.
@@ -583,21 +571,18 @@ func (r *Router) MigrateSettings(ctx context.Context, req *integrationv1.Migrate
 
 // ListOptions reads resources through the same executor selected for the provider's uses.
 func (r *Router) ListOptions(ctx context.Context, request *integrationv1.ListOptionsRequest) (*integrationv1.ListOptionsResponse, error) {
-	return ask(ctx, r, asking(request.GetProviderId(), request.GetCredentials()), providerexec.Executor.ListOptions, request)
+	return ask(ctx, r, asking(request.GetAccount()), providerexec.Executor.ListOptions, request)
 }
 
 // ListConsentForms reads the forms of a Provider account through the selected executor.
 func (r *Router) ListConsentForms(ctx context.Context, req *integrationv1.ListConsentFormsRequest) (*integrationv1.ListConsentFormsResponse, error) {
-	return ask(ctx, r, namedCall(req), providerexec.Executor.ListConsentForms, req)
+	return ask(ctx, r, working(req.GetAccount()), providerexec.Executor.ListConsentForms, req)
 }
 
 // checking is the check of an account, which is also the test call of a paused one.
 func checking(request *integrationv1.CheckConnectionRequest) call {
-	operation := asking(request.GetProviderId(), credentialsUnlessOAuth(request.GetCredentials(), request.GetOauth()))
+	operation := asking(request.GetAccount())
 	operation.check = true
-	if request.GetWarehouseFeed() != "" {
-		operation.timeout = feedCheckTimeout
-	}
 	return operation
 }
 
@@ -607,7 +592,7 @@ func (r *Router) CheckConnection(ctx context.Context, request *integrationv1.Che
 }
 
 func (r *Router) OAuth(ctx context.Context, req *integrationv1.OAuthRequest) (*integrationv1.OAuthResponse, error) {
-	operation := asking(req.GetProviderId(), req.GetAccount())
+	operation := asking(req.GetAccount())
 	if req.GetBegin() != nil || req.GetVerifyCallback() != nil {
 		// The address to authorize at is built, and a callback verified, without calling the service.
 		operation.judge = nil
@@ -616,51 +601,46 @@ func (r *Router) OAuth(ctx context.Context, req *integrationv1.OAuthRequest) (*i
 }
 
 func (r *Router) InspectHook(ctx context.Context, req *integrationv1.InspectHookRequest) (*integrationv1.InspectHookResponse, error) {
-	return ask(ctx, r, asking(req.GetProviderId(), req.GetCredentials()), providerexec.Executor.InspectHook, req)
+	return ask(ctx, r, asking(req.GetAccount()), providerexec.Executor.InspectHook, req)
 }
 
 func (r *Router) ConfigureHook(ctx context.Context, req *integrationv1.ConfigureHookRequest) (*integrationv1.ConfigureHookResponse, error) {
-	return ask(ctx, r, asking(req.GetProviderId(), req.GetCredentials()), providerexec.Executor.ConfigureHook, req)
+	return ask(ctx, r, asking(req.GetAccount()), providerexec.Executor.ConfigureHook, req)
 }
 
 func (r *Router) SetTopicSubscription(ctx context.Context, req *integrationv1.TopicSubscriptionRequest) (*integrationv1.TopicSubscriptionResponse, error) {
-	return ask(ctx, r, namedCall(req), providerexec.Executor.SetTopicSubscription, req)
+	return ask(ctx, r, working(req.GetAccount()), providerexec.Executor.SetTopicSubscription, req)
 }
 
 // ResolveNotification reads a verified reference through the Provider's selected executor.
 func (r *Router) ResolveNotification(ctx context.Context, req *integrationv1.ResolveNotificationRequest) (*integrationv1.ResolveNotificationResponse, error) {
-	return ask(ctx, r, namedCall(req), providerexec.Executor.ResolveNotification, req)
+	return ask(ctx, r, working(req.GetAccount()), providerexec.Executor.ResolveNotification, req)
 }
 
 // ReadImportPage reads through the executor selected for the Provider account.
 func (r *Router) ReadImportPage(ctx context.Context, request *integrationv1.ReadImportPageRequest) (*integrationv1.ReadImportPageResponse, error) {
-	return ask(ctx, r, namedCall(request), providerexec.Executor.ReadImportPage, request)
+	operation := working(request.GetAccount())
+	operation.timeout = waitedReadTimeout
+	return ask(ctx, r, operation, providerexec.Executor.ReadImportPage, request)
 }
 
 // ReplaceAdAudience sends a list through the executor selected for the Provider. The call reads the
-// list while it runs, so it has the time the contract gives the longest call, not the usual one. That
-// long, it is never the test call of a paused Provider: a list held back by a pause has the account
-// checked, which is the test once one is due, so that a Provider whose only calls are lists leaves it.
+// list while it runs, so it may take as long as the longest call and is never the test call of a paused
+// Provider: a list held back by a pause has the account checked, which is the test once one is due, so
+// that a Provider whose only calls are lists leaves it.
 func (r *Router) ReplaceAdAudience(ctx context.Context, target *integrationv1.AdAudienceTarget, members providerexec.AdAudienceList) (*integrationv1.ReplaceAdAudienceResponse, error) {
-	executor := r.executor(ctx, target.GetProviderId())
+	executor := r.executor(ctx, target.GetAccount().GetProviderId())
 	if executor == nil {
 		return nil, errUnavailable
 	}
-	operation := namedCall(target)
-	operation.timeout, operation.long = providerexec.MaxCallDuration, true
+	account := working(target.GetAccount())
+	operation := account
+	operation.long = true
 	response, err := execute(ctx, &r.guard, operation, func(ctx context.Context, target *integrationv1.AdAudienceTarget) (*integrationv1.ReplaceAdAudienceResponse, error) {
 		return executor.ReplaceAdAudience(ctx, target, members)
 	}, target)
 	if _, paused := errors.AsType[*PausedError](err); paused {
-		request := &integrationv1.CheckConnectionRequest{
-			ProviderId: target.GetProviderId(), SettingsVersion: target.GetSettingsVersion(),
-			Credentials: target.GetCredentials(), Oauth: target.GetOauth(),
-		}
-		// A grant names its account itself.
-		if request.GetOauth() == nil {
-			request.AccountId = target.GetAccountId()
-		}
-		r.checkAccount(ctx, executor, namedCall(target), request)
+		r.checkAccount(ctx, executor, account, target.GetAccount())
 	}
 	return response, err
 }
@@ -688,48 +668,45 @@ func (r *Router) SwapWarehouseTable(ctx context.Context, target *integrationv1.W
 func warehouse[Response any](
 	ctx context.Context, r *Router, target *integrationv1.WarehouseTableTarget, send func(providerexec.Executor, context.Context) (*Response, error),
 ) (*Response, error) {
-	executor := r.executor(ctx, target.GetProviderId())
+	executor := r.executor(ctx, target.GetAccount().GetProviderId())
 	if executor == nil {
 		return nil, errUnavailable
 	}
-	account := asking(target.GetProviderId(), credentialsUnlessOAuth(target.GetCredentials(), target.GetOauth()))
+	account := asking(target.GetAccount())
 	account.ownServer, account.ownQueue = true, true
 	operation := account
-	operation.timeout, operation.long = providerexec.MaxCallDuration, true
+	operation.long = true
 	response, err := execute(ctx, &r.guard, operation, func(ctx context.Context, _ *integrationv1.WarehouseTableTarget) (*Response, error) {
 		return send(executor, ctx)
 	}, target)
 	if _, paused := errors.AsType[*PausedError](err); paused {
-		r.checkAccount(ctx, executor, account, &integrationv1.CheckConnectionRequest{
-			ProviderId: target.GetProviderId(), SettingsVersion: target.GetSettingsVersion(),
-			Credentials: target.GetCredentials(), Oauth: target.GetOauth(),
-		})
+		r.checkAccount(ctx, executor, account, target.GetAccount())
 	}
 	return response, err
 }
 
 // checkAccount checks the account of a call held back by a pause, as the breakers' test call. What it
 // answers is heard by the breakers alone.
-func (r *Router) checkAccount(ctx context.Context, executor providerexec.ConnectionChecker, operation call, request *integrationv1.CheckConnectionRequest) {
+func (r *Router) checkAccount(ctx context.Context, executor providerexec.ConnectionChecker, operation call, account *integrationv1.Account) {
 	operation.check = true
-	if _, err := execute(ctx, &r.guard, operation, executor.CheckConnection, request); err != nil {
-		slog.DebugContext(ctx, "the check of a paused account said nothing", "provider", request.GetProviderId(), "error", err)
+	if _, err := execute(ctx, &r.guard, operation, executor.CheckConnection, &integrationv1.CheckConnectionRequest{Account: account}); err != nil {
+		slog.DebugContext(ctx, "the check of a paused account said nothing", "provider", account.GetProviderId(), "error", err)
 	}
 }
 
 // ReadAdAudience reads a list's state through the executor selected for the Provider.
 func (r *Router) ReadAdAudience(ctx context.Context, req *integrationv1.ReadAdAudienceRequest) (*integrationv1.ReadAdAudienceResponse, error) {
-	return ask(ctx, r, namedCall(req), providerexec.Executor.ReadAdAudience, req)
+	return ask(ctx, r, working(req.GetAccount()), providerexec.Executor.ReadAdAudience, req)
 }
 
 // DeleteAdAudience deletes a list through the executor selected for the Provider.
 func (r *Router) DeleteAdAudience(ctx context.Context, req *integrationv1.DeleteAdAudienceRequest) (*integrationv1.DeleteAdAudienceResponse, error) {
-	return ask(ctx, r, namedCall(req), providerexec.Executor.DeleteAdAudience, req)
+	return ask(ctx, r, working(req.GetAccount()), providerexec.Executor.DeleteAdAudience, req)
 }
 
 // ReadAdSpend reads a page of what an ad account spent through the executor selected for the Provider.
 func (r *Router) ReadAdSpend(ctx context.Context, req *integrationv1.ReadAdSpendRequest) (*integrationv1.ReadAdSpendResponse, error) {
-	return ask(ctx, r, namedCall(req), providerexec.Executor.ReadAdSpend, req)
+	return ask(ctx, r, working(req.GetAccount()), providerexec.Executor.ReadAdSpend, req)
 }
 
 // Manifest is what the selected executor lists for the Provider id, nil when it does not list it, and

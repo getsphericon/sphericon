@@ -57,7 +57,8 @@ func TestRemoteProviderExecutorForwardsSenderOptions(t *testing.T) {
 
 	ctx, caller := testhelper.TracedParent(t, "read sender options")
 	response, err := executor.ListOptions(ctx, &integrationv1.ListOptionsRequest{
-		ProviderId: "vonage", SettingsVersion: 1, Source: "senders",
+		Account: &integrationv1.Account{ProviderId: "vonage", SettingsVersion: 1, Access: providerexec.ByCredentials(nil)},
+		Source:  "senders",
 	})
 	require.NoError(t, err)
 	values := lo.Map(response.GetOptions(), func(option *integrationv1.ResourceOption, _ int) string {

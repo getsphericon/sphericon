@@ -84,12 +84,18 @@ func (t telegram) pressed(ctx context.Context, tx Tx, m inboundfacts.InboundMess
 	}
 	tx.After(func(ctx context.Context) {
 		err := bot.AnswerCallbackQuery(ctx, m.CallbackID)
-		// Telegram's own refusal is of a press too old to answer, or of the bot: no fault of the application.
-		if _, refused := errors.AsType[*messaging.TelegramError](err); err != nil && !refused {
+		if err != nil && !refusedPress(err) {
 			slog.WarnContext(ctx, "ingest: answering a button press failed", "integration_id", tx.Integration.ID, "err", err)
 		}
 	})
 	return nil
+}
+
+// refusedPress says that Telegram refused the answer to a press: of a press too old to answer, of the bot or for
+// the rate of its calls. None is a fault of the application.
+func refusedPress(err error) bool {
+	_, refused := errors.AsType[*messaging.TelegramError](err)
+	return refused || messaging.AccountRefused(err) || errors.Is(err, messaging.ErrBusy)
 }
 
 func (telegram) stop(ctx context.Context, tx Tx, m inboundfacts.InboundMessage, via string, msg *ent.OutboundMessage) error {

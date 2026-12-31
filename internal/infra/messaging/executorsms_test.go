@@ -6,7 +6,9 @@ import (
 	"testing"
 	"time"
 
+	providerexec "github.com/getsphericon/integrations"
 	integrationexecutor "github.com/getsphericon/integrations/executor"
+	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/providers/vonage"
 	"github.com/stretchr/testify/require"
 
@@ -34,10 +36,7 @@ func TestProviderAccountRefusalsAreDefinite(t *testing.T) {
 			require.NoError(t, err)
 			sender := messaging.ExecutorSMSSender{
 				Executor: router, Settings: map[string]string{"from": "Example"},
-				Authorization: messaging.AccountAuthorization{
-					Provider: vonage.ID, SettingsVersion: 1,
-					Credentials: map[string]string{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
-				},
+				Authorization: messaging.AccountAuthorization{Account: &v1.Account{ProviderId: vonage.ID, SettingsVersion: 1, Access: providerexec.ByCredentials(map[string]string{"apiKey": "fixture-key", "apiSecret": "fixture-secret"})}},
 			}
 			_, err = sender.Send(t.Context(), messaging.SMSMessage{To: "+12025550123", Body: "Hello"})
 			require.ErrorIs(t, err, tc.want)

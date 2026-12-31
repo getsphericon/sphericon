@@ -3672,6 +3672,22 @@
   authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-status-access\",\"RefreshToken\":\"fixture-status-refresh\"}" }}'
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+# An account with keys of its own whose stored settings cannot be used (keyed_account_test.go).
+- id: 4203010 # fixture: ConnectionInitechUnreadableKeys
+  workspace_id: 3
+  name: Initech unreadable keys
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  paused: false
+  provider_id: fixture-keyed-feed
+  provider_account_id: example-client
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"clientId\":\"example-client\",\"clientSecret\":\"fixture-unusable-secret\"}" }}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
 - id: 4203002 # fixture: ConnectionInitechUnreadableStore
   workspace_id: 3
   name: Initech unreadable store

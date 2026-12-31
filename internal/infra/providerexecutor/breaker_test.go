@@ -47,13 +47,13 @@ func (e *flakyExecutor) SendSMS(ctx context.Context, r *integrationv1.SendSMSReq
 	if e.calls == nil {
 		e.calls = map[string]int{}
 	}
-	e.calls[r.GetCredentials()["key"]]++
+	e.calls[r.GetAccount().GetCredentials().GetValues()["key"]]++
 	answer := e.answer
 	e.mu.Unlock()
 	if answer == nil {
-		return &integrationv1.SendSMSResponse{Outcome: accepted}, nil
+		return &integrationv1.SendSMSResponse{Result: &integrationv1.SendResult{Outcome: accepted}, MessageId: "1"}, nil
 	}
-	return answer(ctx, r.GetCredentials()["key"])
+	return answer(ctx, r.GetAccount().GetCredentials().GetValues()["key"])
 }
 
 func (e *flakyExecutor) CheckConnection(ctx context.Context, _ *integrationv1.CheckConnectionRequest) (*integrationv1.CheckConnectionResponse, error) {
@@ -88,7 +88,7 @@ func timesOut(context.Context, string) (*integrationv1.SendSMSResponse, error) {
 
 func replies(outcome integrationv1.SendOutcome, diagnostic integrationv1.Diagnostic, kind integrationv1.FailureKind) func(context.Context, string) (*integrationv1.SendSMSResponse, error) {
 	return func(context.Context, string) (*integrationv1.SendSMSResponse, error) {
-		return &integrationv1.SendSMSResponse{Outcome: outcome, Diagnostic: diagnostic, FailureKind: kind}, nil
+		return &integrationv1.SendSMSResponse{Result: &integrationv1.SendResult{Outcome: outcome, Diagnostic: diagnostic, FailureKind: kind}}, nil
 	}
 }
 
@@ -156,14 +156,14 @@ func breakerRouter(t *testing.T, mode string) paused {
 
 func (p paused) sendSMS(t *testing.T, account string) (*integrationv1.SendSMSResponse, error) {
 	t.Helper()
-	return p.SendSMS(t.Context(), &integrationv1.SendSMSRequest{ProviderId: "vonage", SettingsVersion: 1, Credentials: map[string]string{"key": account}, To: "+15550100", Body: "hi"})
+	return p.SendSMS(t.Context(), &integrationv1.SendSMSRequest{Account: &integrationv1.Account{ProviderId: "vonage", SettingsVersion: 1, Access: providerexec.ByCredentials(map[string]string{"key": account})}, To: "+15550100", Body: "hi"})
 }
 
 func (p paused) send(t *testing.T, account string) *integrationv1.SendSMSResponse {
 	t.Helper()
 	response, err := p.sendSMS(t, account)
 	if err != nil {
-		return &integrationv1.SendSMSResponse{Outcome: unconfirmed}
+		return &integrationv1.SendSMSResponse{Result: &integrationv1.SendResult{Outcome: unconfirmed}}
 	}
 	return response
 }
@@ -196,7 +196,7 @@ func (p paused) requireCalled(t *testing.T, account string, msg ...any) {
 
 func (p paused) requireAccepted(t *testing.T, account string, msg ...any) {
 	t.Helper()
-	outcome := p.send(t, account).GetOutcome()
+	outcome := p.send(t, account).GetResult().GetOutcome()
 	require.Equal(t, accepted, outcome, msg...)
 }
 
@@ -257,7 +257,7 @@ func TestOneTestCallAtATimeWhileManyWait(t *testing.T) {
 	p.executor.set(func(context.Context, string) (*integrationv1.SendSMSResponse, error) {
 		started <- struct{}{}
 		<-release
-		return &integrationv1.SendSMSResponse{Outcome: accepted}, nil
+		return &integrationv1.SendSMSResponse{Result: &integrationv1.SendResult{Outcome: accepted}, MessageId: "1"}, nil
 	})
 	done := make(chan *integrationv1.SendSMSResponse)
 	go func() { done <- p.send(t, "a") }()
@@ -266,7 +266,7 @@ func TestOneTestCallAtATimeWhileManyWait(t *testing.T) {
 		p.requireHeld(t, "a")
 	}
 	close(release)
-	require.Equal(t, accepted, (<-done).GetOutcome())
+	require.Equal(t, accepted, (<-done).GetResult().GetOutcome())
 }
 
 func TestAnswersOfTheServiceLeaveItCalled(t *testing.T) {
@@ -313,7 +313,7 @@ func TestACallersOwnCancellationSaysNothingAboutTheService(t *testing.T) {
 			cancel()
 			return nil, callCtx.Err()
 		})
-		_, err := p.SendSMS(ctx, &integrationv1.SendSMSRequest{ProviderId: "vonage", Credentials: map[string]string{"key": "a"}})
+		_, err := p.SendSMS(ctx, &integrationv1.SendSMSRequest{Account: &integrationv1.Account{ProviderId: "vonage", Access: providerexec.ByCredentials(map[string]string{"key": "a"})}})
 		require.ErrorIs(t, err, context.Canceled)
 	}
 	for range 12 {
@@ -335,7 +335,7 @@ func TestOneAccountsTimeoutsLeaveTheOtherAccountsSending(t *testing.T) {
 		if account == "slow" {
 			return nil, context.DeadlineExceeded
 		}
-		return &integrationv1.SendSMSResponse{Outcome: accepted}, nil
+		return &integrationv1.SendSMSResponse{Result: &integrationv1.SendResult{Outcome: accepted}, MessageId: "1"}, nil
 	})
 	p.opens(t, "slow")
 	for range 8 {
@@ -375,7 +375,7 @@ func TestAPausedCallAMemberWaitsForIsRefusedAtOnce(t *testing.T) {
 	for _, mode := range []string{providerexecutor.Embedded, "grpc"} {
 		t.Run(mode, func(t *testing.T) {
 			p := breakerRouter(t, mode)
-			check := &integrationv1.CheckConnectionRequest{ProviderId: "vonage", SettingsVersion: 1, Credentials: map[string]string{"key": "a"}}
+			check := &integrationv1.CheckConnectionRequest{Account: &integrationv1.Account{ProviderId: "vonage", SettingsVersion: 1, Access: providerexec.ByCredentials(map[string]string{"key": "a"})}}
 			p.executor.check = func(context.Context) (*integrationv1.CheckConnectionResponse, error) {
 				return &integrationv1.CheckConnectionResponse{Issue: &integrationv1.Issue{Kind: integrationv1.IssueKind_ISSUE_KIND_TEMPORARILY_UNAVAILABLE}}, nil
 			}
@@ -391,7 +391,7 @@ func TestAPausedCallAMemberWaitsForIsRefusedAtOnce(t *testing.T) {
 			assert.Equal(t, 5, p.executor.reached("check"))
 
 			// What reaches no service goes on: a delivery report is still verified.
-			_, err = p.VerifyCallback(t.Context(), &integrationv1.VerifyCallbackRequest{ProviderId: "vonage", Credentials: map[string]string{"key": "a"}})
+			_, err = p.VerifyCallback(t.Context(), &integrationv1.VerifyCallbackRequest{Account: &integrationv1.Account{ProviderId: "vonage", Access: providerexec.ByCredentials(map[string]string{"key": "a"})}})
 			assert.NotErrorAs(t, err, &refusal)
 		})
 	}
@@ -451,7 +451,7 @@ func TestRefusedRequestsLeaveTheServiceCalled(t *testing.T) {
 		return &integrationv1.CheckConnectionResponse{Issue: &integrationv1.Issue{Kind: integrationv1.IssueKind_ISSUE_KIND_REQUEST_REFUSED}}, nil
 	}
 	for range 12 {
-		_, err := p.CheckConnection(t.Context(), &integrationv1.CheckConnectionRequest{ProviderId: "vonage", SettingsVersion: 1, Credentials: map[string]string{"key": "a"}})
+		_, err := p.CheckConnection(t.Context(), &integrationv1.CheckConnectionRequest{Account: &integrationv1.Account{ProviderId: "vonage", SettingsVersion: 1, Access: providerexec.ByCredentials(map[string]string{"key": "a"})}})
 		require.NoError(t, err)
 	}
 	assert.Equal(t, 12, p.executor.reached("check"))
@@ -464,7 +464,7 @@ func TestAnAnsweredCheckLeavesTheFailuresOfOtherOperations(t *testing.T) {
 		t.Run(mode, func(t *testing.T) {
 			p := breakerRouter(t, mode)
 			p.executor.set(timesOut)
-			check := &integrationv1.CheckConnectionRequest{ProviderId: "vonage", SettingsVersion: 1, Credentials: map[string]string{"key": "a"}}
+			check := &integrationv1.CheckConnectionRequest{Account: &integrationv1.Account{ProviderId: "vonage", SettingsVersion: 1, Access: providerexec.ByCredentials(map[string]string{"key": "a"})}}
 			operation := func() *integrationv1.SendSMSResponse {
 				_, err := p.CheckConnection(t.Context(), check)
 				require.NoError(t, err)
@@ -478,6 +478,63 @@ func TestAnAnsweredCheckLeavesTheFailuresOfOtherOperations(t *testing.T) {
 
 			var held *providerexecutor.PausedError
 			require.ErrorAs(t, err, &held, "the failures between the checks paused the account")
+		})
+	}
+}
+
+// An account pauses as one: what a send heard of it holds back every other operation on it, whatever token it is
+// reached by at the time.
+func TestAPausedAccountIsPausedForEveryOperation(t *testing.T) {
+	granted := func(id, token string) *integrationv1.Account {
+		return &integrationv1.Account{
+			ProviderId: "vonage", SettingsVersion: 1, Id: id,
+			Access: &integrationv1.Account_Oauth{Oauth: &integrationv1.OAuthAccess{AccessToken: token}},
+		}
+	}
+	entered := func(id, key string) *integrationv1.Account {
+		return &integrationv1.Account{ProviderId: "vonage", SettingsVersion: 1, Id: id, Access: providerexec.ByCredentials(map[string]string{"key": key})}
+	}
+	for name, tc := range map[string]struct{ silent, same, other *integrationv1.Account }{
+		"by its grant, refreshed since": {granted("a", "first token"), granted("a", "second token"), granted("b", "second token")},
+		// Its first check brings the id the account is saved with.
+		"by its credentials, named since": {entered("", "one"), entered("a", "one"), entered("a", "two")},
+	} {
+		t.Run(name, func(t *testing.T) {
+			p := breakerRouter(t, providerexecutor.Embedded)
+			p.executor.set(timesOut)
+			for range 5 {
+				_, err := p.SendSMS(t.Context(), &integrationv1.SendSMSRequest{Account: tc.silent})
+				require.ErrorIs(t, err, context.DeadlineExceeded)
+			}
+
+			for operation, call := range map[string]func() error{
+				"a send": func() error {
+					_, err := p.SendSMS(t.Context(), &integrationv1.SendSMSRequest{Account: tc.same})
+					return err
+				},
+				"a check": func() error {
+					_, err := p.CheckConnection(t.Context(), &integrationv1.CheckConnectionRequest{Account: tc.same})
+					return err
+				},
+				"a page of an import": func() error {
+					_, err := p.ReadImportPage(t.Context(), &integrationv1.ReadImportPageRequest{Account: tc.same})
+					return err
+				},
+				"a topic subscription": func() error {
+					_, err := p.SetTopicSubscription(t.Context(), &integrationv1.TopicSubscriptionRequest{Account: tc.same})
+					return err
+				},
+				"a table of a Warehouse": func() error {
+					_, err := p.SwapWarehouseTable(t.Context(), &integrationv1.WarehouseTableTarget{Account: tc.same})
+					return err
+				},
+			} {
+				var held *providerexecutor.PausedError
+				err := call()
+				require.ErrorAs(t, err, &held, operation)
+			}
+			_, err := p.CheckConnection(t.Context(), &integrationv1.CheckConnectionRequest{Account: tc.other})
+			require.NoError(t, err, "another account goes on")
 		})
 	}
 }

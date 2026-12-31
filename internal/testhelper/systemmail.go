@@ -40,21 +40,20 @@ func (*SystemMailFixture) Manifest() *integrationv1.ProviderManifest {
 }
 
 func (f *SystemMailFixture) SendEmail(_ context.Context, req *integrationv1.SendEmailRequest) (*integrationv1.SendEmailResponse, error) {
-	if req.GetCredentials()["permit"] != "operator-fixture" {
+	if req.GetAccount().GetCredentials().GetValues()["permit"] != "operator-fixture" {
 		return &integrationv1.SendEmailResponse{
-			Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, Diagnostic: integrationv1.Diagnostic_DIAGNOSTIC_SENDER_CONFIGURATION,
-			FailureKind: integrationv1.FailureKind_FAILURE_KIND_AUTHENTICATION,
+			Result: &integrationv1.SendResult{Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, Diagnostic: integrationv1.Diagnostic_DIAGNOSTIC_SENDER_CONFIGURATION, FailureKind: integrationv1.FailureKind_FAILURE_KIND_AUTHENTICATION},
 		}, nil
 	}
-	if req.GetSettingsVersion() != 7 || req.GetSettings()["station"] != "north" || req.GetSettings()["mailbox"] != SystemFixtureFrom {
+	if req.GetAccount().GetSettingsVersion() != 7 || req.GetSettings()["station"] != "north" || req.GetSettings()["mailbox"] != SystemFixtureFrom {
 		return &integrationv1.SendEmailResponse{
-			Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, Diagnostic: integrationv1.Diagnostic_DIAGNOSTIC_INVALID_SETTINGS,
+			Result: &integrationv1.SendResult{Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, Diagnostic: integrationv1.Diagnostic_DIAGNOSTIC_INVALID_SETTINGS},
 		}, nil
 	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.received = append(f.received, proto.CloneOf(req))
-	return &integrationv1.SendEmailResponse{Outcome: integrationv1.SendOutcome_SEND_OUTCOME_ACCEPTED, MessageId: "courier-accepted"}, nil
+	return &integrationv1.SendEmailResponse{Result: &integrationv1.SendResult{Outcome: integrationv1.SendOutcome_SEND_OUTCOME_ACCEPTED}, MessageId: "courier-accepted"}, nil
 }
 
 // Messages returns all accepted requests at the offline delivery boundary.

@@ -47,7 +47,7 @@ func newSlowService(t *testing.T, share int) *slowService {
 		if response := <-s.ends; response != nil {
 			return response, nil
 		}
-		return &integrationv1.SendSMSResponse{Outcome: accepted}, nil
+		return &integrationv1.SendSMSResponse{Result: &integrationv1.SendResult{Outcome: accepted}, MessageId: "1"}, nil
 	})
 	// The sends the service still keeps are answered, and those that waited for them.
 	t.Cleanup(func() {
@@ -62,7 +62,7 @@ func (s *slowService) start(ctx context.Context, t *testing.T, account string) <
 	t.Helper()
 	answer := make(chan error, 1)
 	go func() {
-		_, err := s.SendSMS(ctx, &integrationv1.SendSMSRequest{ProviderId: "vonage", SettingsVersion: 1, Credentials: map[string]string{"key": account}, To: "+15550100", Body: "hi"})
+		_, err := s.SendSMS(ctx, &integrationv1.SendSMSRequest{Account: &integrationv1.Account{ProviderId: "vonage", SettingsVersion: 1, Access: providerexec.ByCredentials(map[string]string{"key": account})}, To: "+15550100", Body: "hi"})
 		answer <- err
 	}()
 	synctest.Wait()
@@ -212,7 +212,7 @@ func TestASendThatWaitedDoesNotGoToAnAccountPausedMeanwhile(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		s := newSlowService(t, 100)
 		ctx := workers(t, "broadcasts", 10)
-		failure := &integrationv1.SendSMSResponse{Outcome: integrationv1.SendOutcome_SEND_OUTCOME_UNCONFIRMED}
+		failure := &integrationv1.SendSMSResponse{Result: &integrationv1.SendResult{Outcome: integrationv1.SendOutcome_SEND_OUTCOME_UNCONFIRMED}}
 		// One answer, then four failures in a row: the fifth pauses the account.
 		s.start(ctx, t, "one")
 		s.end(nil)
@@ -242,7 +242,7 @@ func TestAnAnsweredCheckDoesNotMakeAnAccountsSendsWait(t *testing.T) {
 			return &integrationv1.CheckConnectionResponse{Access: integrationv1.CheckState_CHECK_STATE_AVAILABLE}, nil
 		}
 		ctx := workers(t, "broadcasts", 10)
-		_, err := s.CheckConnection(t.Context(), &integrationv1.CheckConnectionRequest{ProviderId: "vonage", SettingsVersion: 1, Credentials: map[string]string{"key": "one"}})
+		_, err := s.CheckConnection(t.Context(), &integrationv1.CheckConnectionRequest{Account: &integrationv1.Account{ProviderId: "vonage", SettingsVersion: 1, Access: providerexec.ByCredentials(map[string]string{"key": "one"})}})
 		require.NoError(t, err)
 		s.start(ctx, t, "one")
 		s.start(ctx, t, "one")

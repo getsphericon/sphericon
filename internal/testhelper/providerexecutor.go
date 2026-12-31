@@ -47,7 +47,7 @@ type offlineCallbacks struct {
 // VerifyCallback reads SES's notifications against the test certificates, so a test posts one
 // signed offline; every other callback goes to the registry.
 func (o offlineCallbacks) VerifyCallback(ctx context.Context, req *integrationv1.VerifyCallbackRequest) (*integrationv1.VerifyCallbackResponse, error) {
-	switch req.GetProviderId() {
+	switch req.GetAccount().GetProviderId() {
 	case sharedses.ID:
 		return sharedses.NewWithCertificates(o.certs).Callbacks.VerifyCallback(ctx, req)
 	case SMSProviderID:
@@ -57,46 +57,46 @@ func (o offlineCallbacks) VerifyCallback(ctx context.Context, req *integrationv1
 }
 
 func (o offlineCallbacks) SendSMS(ctx context.Context, req *integrationv1.SendSMSRequest) (*integrationv1.SendSMSResponse, error) {
-	if req.GetProviderId() == SMSProviderID {
+	if req.GetAccount().GetProviderId() == SMSProviderID {
 		return o.sms.sendSMS(req), nil
 	}
 	return o.Registry.SendSMS(ctx, req)
 }
 
 func (o offlineCallbacks) CheckConnection(ctx context.Context, req *integrationv1.CheckConnectionRequest) (*integrationv1.CheckConnectionResponse, error) {
-	if req.GetProviderId() == SMSProviderID {
+	if req.GetAccount().GetProviderId() == SMSProviderID {
 		return o.sms.checkConnection(ctx, req)
 	}
 	return o.Registry.CheckConnection(ctx, req)
 }
 
 func (o offlineCallbacks) ListOptions(ctx context.Context, req *integrationv1.ListOptionsRequest) (*integrationv1.ListOptionsResponse, error) {
-	if req.GetProviderId() == SMSProviderID {
+	if req.GetAccount().GetProviderId() == SMSProviderID {
 		return o.sms.hooks.ListOptions(ctx, req)
 	}
 	return o.Registry.ListOptions(ctx, req)
 }
 
 func (o offlineCallbacks) ConfigureHook(ctx context.Context, req *integrationv1.ConfigureHookRequest) (*integrationv1.ConfigureHookResponse, error) {
-	if req.GetProviderId() == SMSProviderID {
+	if req.GetAccount().GetProviderId() == SMSProviderID {
 		return o.sms.configureHook(ctx, req)
 	}
 	return o.Registry.ConfigureHook(ctx, req)
 }
 
 func (o offlineCallbacks) InspectHook(ctx context.Context, req *integrationv1.InspectHookRequest) (*integrationv1.InspectHookResponse, error) {
-	if req.GetProviderId() == SMSProviderID {
+	if req.GetAccount().GetProviderId() == SMSProviderID {
 		return o.sms.hooks.InspectHook(ctx, req)
 	}
 	return o.Registry.InspectHook(ctx, req)
 }
 
 func (o offlineChecks) CheckConnection(ctx context.Context, req *integrationv1.CheckConnectionRequest) (*integrationv1.CheckConnectionResponse, error) {
-	if _, held := req.GetCredentials()[occupant]; held {
+	if _, held := req.GetAccount().GetCredentials().GetValues()[occupant]; held {
 		o.holds.wait()
 		return &integrationv1.CheckConnectionResponse{Access: integrationv1.CheckState_CHECK_STATE_AVAILABLE}, nil
 	}
-	switch req.GetProviderId() {
+	switch req.GetAccount().GetProviderId() {
 	case sharedses.ID:
 		return o.ses.Check(req)
 	case vonage.ID, smtp.ID, smtp.MailgunID, smtp.PostmarkID:

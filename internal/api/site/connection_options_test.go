@@ -38,8 +38,8 @@ func (senderOptionProvider) Manifest() *integrationv1.ProviderManifest {
 }
 
 func (senderOptionProvider) ListOptions(_ context.Context, req *integrationv1.ListOptionsRequest) (*integrationv1.ListOptionsResponse, error) {
-	if req.GetSource() != "senders" || req.GetCredentials()["apiKey"] != "fixture-key" ||
-		req.GetCredentials()["apiSecret"] != "fixture-secret" || len(req.GetCredentials()) != 2 ||
+	if req.GetSource() != "senders" || req.GetAccount().GetCredentials().GetValues()["apiKey"] != "fixture-key" ||
+		req.GetAccount().GetCredentials().GetValues()["apiSecret"] != "fixture-secret" || len(req.GetAccount().GetCredentials().GetValues()) != 2 ||
 		req.GetDependencies()["region"] != "east" || (req.GetSelectedValue() != "" && req.GetSelectedValue() != "EastShop") {
 		return &integrationv1.ListOptionsResponse{}, nil
 	}
@@ -183,7 +183,7 @@ func (directoryProvider) Manifest() *integrationv1.ProviderManifest {
 }
 
 func (directoryProvider) ListOptions(_ context.Context, req *integrationv1.ListOptionsRequest) (*integrationv1.ListOptionsResponse, error) {
-	if req.GetSource() != "directory" || req.GetCredentials()["passphrase"] != "directory-key" || len(req.GetDependencies()) != 1 {
+	if req.GetSource() != "directory" || req.GetAccount().GetCredentials().GetValues()["passphrase"] != "directory-key" || len(req.GetDependencies()) != 1 {
 		return &integrationv1.ListOptionsResponse{}, nil
 	}
 	if req.GetSelectedValue() != "" && (req.GetSearch() != "" || req.GetPageToken() != "") {

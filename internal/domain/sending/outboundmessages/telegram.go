@@ -5,12 +5,11 @@ import (
 	"errors"
 	"fmt"
 	"maps"
-	"net/http"
 	"slices"
-	"strconv"
 
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 
+	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -21,7 +20,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
-	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/messagefailure"
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
@@ -241,16 +239,15 @@ func (a telegramAdapter) send(ctx context.Context, _ sendAs, msg any, to target,
 	if err != nil {
 		return messaging.Receipt{}, err
 	}
-	return messaging.Receipt{MessageID: strconv.FormatInt(sent.MessageID, 10)}, nil
+	return messaging.Receipt{MessageID: sent.MessageID}, nil
 }
 
-// classify sorts a refusal of the Bot API by whom it concerns (ADR 0079), reading the code
-// and the description together. A 401 is the bot's (a Hold), a 429 the rate (a Deferral of at least
-// retry_after), a deactivated user or a missing chat the chat's (the Binding goes), any other 403 the chat's too
-// (it is refused for that chat only), any other 400 the message's own (it fails with Telegram's
-// description). A 403 for a block is the person's opt-out (optedOutError), for the send to record.
-// An account the executor refused is held like a 401. Anything else is left as it came: a Provider
-// that does not answer is a Deferral on every Channel, a 5xx a retryable error.
+// classify sorts a refusal by whom it concerns (ADR 0079), as the executor read it. A refused bot is a Hold. A
+// deactivated user or a missing chat is the chat's (the Binding goes), and so is any other refusal of the
+// destination (it is refused for that chat only). One of the content is the message's own (it fails with
+// Telegram's description). A block is the person's opt-out (optedOutError), for the send to record.
+// Anything else is left as it came: a 429 and a Provider that does not answer are a Deferral on every
+// Channel, any other refusal a retryable error.
 func (telegramAdapter) classify(err error) error {
 	if messaging.AccountRefused(err) {
 		return fmt.Errorf("%w: %w", holdError{reason: holdreason.ProviderRefused}, err)
@@ -260,19 +257,18 @@ func (telegramAdapter) classify(err error) error {
 		return err
 	}
 	switch {
-	case te.Code == http.StatusUnauthorized:
-		return holdError{reason: holdreason.ProviderRefused}
-	case te.Code == http.StatusTooManyRequests:
-		return deferError{wait: providerexecutor.Wait(te.RetryAfter), err: err}
 	case te.Unreachable():
 		return unreachableError{err}
 	case te.Blocked():
 		return optedOutError{err}
-	case te.Code == http.StatusForbidden:
+	}
+	switch te.Kind {
+	case integrationv1.FailureKind_FAILURE_KIND_DESTINATION:
 		return chatRefusedError{te.Reason()}
-	case te.Code == http.StatusBadRequest:
+	case integrationv1.FailureKind_FAILURE_KIND_CONTENT, integrationv1.FailureKind_FAILURE_KIND_VALIDATION:
 		return contentError{errors.New(te.Reason())}
 	default:
+		// The executor names no other kind for a message, and one it adds is retried.
 		return err
 	}
 }

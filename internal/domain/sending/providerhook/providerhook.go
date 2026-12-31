@@ -14,14 +14,11 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/hookownership"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
-	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
-// A change and the read that settles it fit together in one request of the server.
-const (
-	changeTimeout = 15 * time.Second
-	readTimeout   = 10 * time.Second
-)
+// readTimeout is shorter than what the executor gives a read, so that a change (providerexec.HookSetupTimeout) and
+// the read that settles it fit together in one request of the server.
+const readTimeout = 10 * time.Second
 
 // ErrUnanswered is a Provider that did not say whether it made the change, or was not asked at all.
 // providerexecutor.Postponed reads from the error how long to wait before asking again.
@@ -43,10 +40,7 @@ func (e *RefusedError) Error() string {
 
 // Hook is a callback address of the app and the place it is set at a Provider.
 type Hook struct {
-	Provider providers.ID
-	// Version is the settings version of Credentials and Values.
-	Version     uint32
-	Credentials map[string]string
+	Account *integrationv1.Account
 	// Values name the sender. The address of the whole account has none.
 	Values     map[string]string
 	Capability integrationv1.Capability
@@ -117,8 +111,7 @@ func (c *Client) Read(ctx context.Context, h Hook) hookownership.HookOwnership {
 	ctx, cancel := context.WithTimeout(ctx, readTimeout)
 	defer cancel()
 	reply, err := c.executor.InspectHook(ctx, &integrationv1.InspectHookRequest{
-		ProviderId: string(h.Provider), SettingsVersion: h.Version, Credentials: h.Credentials,
-		Settings: h.Values, Capability: h.Capability,
+		Account: h.Account, Settings: h.Values, Capability: h.Capability,
 	})
 	switch {
 	case err != nil || reply == nil:
@@ -141,13 +134,11 @@ func (c *Client) settle(ctx context.Context, h Hook, unanswered error) hookowner
 }
 
 func (c *Client) change(ctx context.Context, h Hook, action integrationv1.HookAction) (*integrationv1.ConfigureHookResponse, error) {
-	ctx, cancel := context.WithTimeout(ctx, changeTimeout)
-	defer cancel()
 	if action == integrationv1.HookAction_HOOK_ACTION_RELEASE {
 		h.Secret, h.PreviousURL, h.DiscardPending = "", "", false
 	}
 	reply, err := c.executor.ConfigureHook(ctx, &integrationv1.ConfigureHookRequest{
-		ProviderId: string(h.Provider), SettingsVersion: h.Version, Credentials: h.Credentials, Settings: h.Values,
+		Account: h.Account, Settings: h.Values,
 		Capability: h.Capability, Action: action, Url: h.URL, Secret: h.Secret,
 		PreviousUrl: h.PreviousURL, DiscardPending: h.DiscardPending,
 	})

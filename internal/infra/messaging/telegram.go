@@ -4,15 +4,14 @@ import (
 	"cmp"
 	"context"
 	"fmt"
-	"time"
 
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 )
 
 // TelegramBot sends chat messages and acknowledges button presses through the chosen adapter.
 type TelegramBot interface {
-	// SendMessage sends one message to a chat. A refusal of the Bot API is an error wrapping a
-	// *TelegramError, and one made before it the cause any Channel gives. ErrAmbiguous indicates that the request may already have been accepted.
+	// SendMessage sends one message to a chat. A refusal of the message or its chat is a *TelegramError, and any
+	// other the cause every Channel gives. ErrAmbiguous indicates that the request may already have been accepted.
 	SendMessage(ctx context.Context, msg TelegramMessage) (TelegramSent, error)
 	// AnswerCallbackQuery tells Telegram a button press was received, so the person's client stops
 	// waiting. It shows the person nothing.
@@ -45,15 +44,16 @@ type TelegramButton struct {
 
 // TelegramSent is what Telegram answers to an accepted message: its id in the chat.
 type TelegramSent struct {
-	MessageID int64
+	MessageID string
 }
 
-// TelegramError is a refusal of the Bot API, as the executor read it: its error code, the executor's
-// diagnostic and, on a 429, how long to wait before the next call.
+// TelegramError is a refusal of one message or button press, as the executor read it: whose fault it is, the
+// diagnostic and the error code of the Bot API, 0 when the executor refused without asking it. A refusal of the
+// bot itself and a 429 are the causes any Channel gives (executorRefusal).
 type TelegramError struct {
 	Code       int
 	Diagnostic integrationv1.Diagnostic
-	RetryAfter time.Duration
+	Kind       integrationv1.FailureKind
 }
 
 func (e *TelegramError) Error() string {
@@ -70,12 +70,12 @@ func (e *TelegramError) Reason() string {
 // Blocked reports whether the Bot API refused a send because the person blocked the bot: a 403
 // "Forbidden: bot was blocked by the user".
 func (e *TelegramError) Blocked() bool {
-	return e.Code == 403 && e.Diagnostic == integrationv1.Diagnostic_DIAGNOSTIC_BOT_BLOCKED
+	return e.Diagnostic == integrationv1.Diagnostic_DIAGNOSTIC_BOT_BLOCKED
 }
 
 // Unreachable reports whether the chat is gone for good: a 403 for a deactivated user or a 400 for a
 // chat Telegram does not know.
 func (e *TelegramError) Unreachable() bool {
-	return e.Code == 403 && e.Diagnostic == integrationv1.Diagnostic_DIAGNOSTIC_USER_DEACTIVATED ||
-		e.Code == 400 && e.Diagnostic == integrationv1.Diagnostic_DIAGNOSTIC_CHAT_NOT_FOUND
+	return e.Diagnostic == integrationv1.Diagnostic_DIAGNOSTIC_USER_DEACTIVATED ||
+		e.Diagnostic == integrationv1.Diagnostic_DIAGNOSTIC_CHAT_NOT_FOUND
 }

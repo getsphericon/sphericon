@@ -21,10 +21,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
-// quotaTimeout bounds one provider quota lookup, so a hung endpoint cannot stall a
-// save or a job.
-const quotaTimeout = 15 * time.Second
-
 // RefreshQuota asks the Connection's provider for the account's send quota and standing and stores
 // the answer in the Connection's provider state (ADR 0327, ADR 0168): providerlimit.EffectiveOf
 // folds the quota into every sender's ceiling by the minimum rule, and a stopped account holds every
@@ -70,9 +66,7 @@ func (m *EmailProvider) RefreshQuota(ctx context.Context, s *ent.Scoped, id int6
 		return nil
 	}
 
-	lookupCtx, cancel := context.WithTimeout(ctx, quotaTimeout)
-	defer cancel()
-	quota, lookupErr := reader.SendQuota(lookupCtx)
+	quota, lookupErr := reader.SendQuota(ctx)
 
 	now := m.now()
 	if _, held := providerexecutor.Postponed(lookupErr); held {

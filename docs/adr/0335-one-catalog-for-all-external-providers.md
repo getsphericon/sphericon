@@ -50,8 +50,7 @@ Run shared contract tests for every declared Capability embedded and over gRPC. 
 execution requires explicit configuration and compatible settings. Preserve Provider ids and
 Connections. Never fail over automatically after a send that might have been accepted.
 
-Until 1.0 the versioned Protobuf contract, adapters and consumers change together: superseded operations are removed
-in place without a period of serving both versions, and the app and the executors are deployed together. From 1.0
-the app speaks the current and the previous protocol version, so executors are upgraded after it
-([[0349-an-adapter-reads-older-settings-and-a-fault-stops-one-connection]]). Reject incompatible executors before
-use. Keep settings version checks separate from RPC version checks.
+The Protobuf contract, adapters and consumers change together: superseded operations are removed in place without a
+period of serving both versions, and the app and the executors are deployed together
+([[0293-one-provider-implementation-runs-embedded-or-over-grpc]]). Reject incompatible executors before use. Keep
+settings version checks separate from the check of the contract.

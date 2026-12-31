@@ -100,7 +100,7 @@ func (h *Handler) HandleAccount(ctx context.Context, p smscallback.Provider, in 
 
 func (h *Handler) verify(ctx context.Context, p smscallback.Provider, in inbound.Request) (*v1.VerifyCallbackResponse, error) {
 	req := &v1.VerifyCallbackRequest{
-		ProviderId: p.ID, SettingsVersion: p.Version, Credentials: p.Credentials, Settings: p.Settings, Method: in.Method, Url: in.URL, Body: in.Body,
+		Account: p.Account, Settings: p.Settings, Method: in.Method, Url: in.URL, Body: in.Body,
 		Use: v1.Capability_CAPABILITY_WHATSAPP_SEND,
 	}
 	req.Headers = inbound.Headers(in.Header, p.Headers)
@@ -173,7 +173,7 @@ func refusalOf(notice *v1.DeliveryNotice) inboundfacts.WhatsAppRefusal {
 		return ""
 	}
 	// The code is not kept in the refusal: the notice carries it beside.
-	return inboundfacts.WhatsAppRefusal(messaging.WhatsAppStatusRefusal(notice.GetWhatsapp().GetDiagnostic(), notice.GetFailureKind(), 0))
+	return inboundfacts.WhatsAppRefusal(messaging.WhatsAppStatusRefusal(notice.GetWhatsapp().GetDiagnostic(), notice.GetFailureKind()))
 }
 
 // messages reads the updates that are what a person sent or chose, a change of the marketing

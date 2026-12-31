@@ -40,11 +40,11 @@ func TestRouterKeepsTheSelectedExecutorAcrossCatalogChangesAndRestarts(t *testin
 	require.NoError(t, err)
 	assert.Equal(t, []string{"vonage:Remote"}, catalogNames(catalog))
 
-	request := &integrationv1.SendSMSRequest{ProviderId: "vonage"}
+	request := &integrationv1.SendSMSRequest{Account: &integrationv1.Account{ProviderId: "vonage", Access: providerexec.ByCredentials(nil)}}
 	response, err := router.SendSMS(t.Context(), request)
 	require.NoError(t, err)
-	assert.Equal(t, integrationv1.SendOutcome_SEND_OUTCOME_ACCEPTED, response.GetOutcome())
-	callback, err := router.VerifyCallback(t.Context(), &integrationv1.VerifyCallbackRequest{ProviderId: "vonage"})
+	assert.Equal(t, integrationv1.SendOutcome_SEND_OUTCOME_ACCEPTED, response.GetResult().GetOutcome())
+	callback, err := router.VerifyCallback(t.Context(), &integrationv1.VerifyCallbackRequest{Account: &integrationv1.Account{ProviderId: "vonage", Access: providerexec.ByCredentials(nil)}})
 	require.NoError(t, err)
 	assert.Equal(t, "Remote", response.GetMessageId())
 	assert.Equal(t, "Remote", callback.GetConfirmationUrl())
@@ -120,7 +120,7 @@ func (e *fixtureExecutor) ListProviders(context.Context) ([]*integrationv1.Provi
 }
 
 func (e *fixtureExecutor) SendSMS(context.Context, *integrationv1.SendSMSRequest) (*integrationv1.SendSMSResponse, error) {
-	return &integrationv1.SendSMSResponse{Outcome: integrationv1.SendOutcome_SEND_OUTCOME_ACCEPTED, MessageId: e.manifest.GetDisplayName()}, nil
+	return &integrationv1.SendSMSResponse{Result: &integrationv1.SendResult{Outcome: integrationv1.SendOutcome_SEND_OUTCOME_ACCEPTED}, MessageId: e.manifest.GetDisplayName()}, nil
 }
 
 func (e *fixtureExecutor) VerifyCallback(context.Context, *integrationv1.VerifyCallbackRequest) (*integrationv1.VerifyCallbackResponse, error) {
@@ -143,7 +143,7 @@ func TestRouterRequiresBothProviderAndExperimentalApproval(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			router, err := providerexecutor.New(embedded, nil, providerexecutor.Policy{Now: time.Now, Allowed: tc.allowed, Experimental: tc.experimental})
 			require.NoError(t, err)
-			_, err = router.SendSMS(t.Context(), &integrationv1.SendSMSRequest{ProviderId: "vonage"})
+			_, err = router.SendSMS(t.Context(), &integrationv1.SendSMSRequest{Account: &integrationv1.Account{ProviderId: "vonage", Access: providerexec.ByCredentials(nil)}})
 			require.ErrorIs(t, err, tc.want)
 		})
 	}
@@ -166,25 +166,25 @@ func TestRouterRemovingRemoteRouteDoesNotSelectEmbedded(t *testing.T) {
 	catalog, err := router.ListProviders(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, []string{"vonage:Remote"}, catalogNames(catalog))
-	_, err = router.SendSMS(t.Context(), &integrationv1.SendSMSRequest{ProviderId: "vonage"})
+	_, err = router.SendSMS(t.Context(), &integrationv1.SendSMSRequest{Account: &integrationv1.Account{ProviderId: "vonage", Access: providerexec.ByCredentials(nil)}})
 	require.ErrorIs(t, err, providerexecutor.ErrNotOffered)
 }
 
 type pushExecutor struct{ fixtureExecutor }
 
 func (*pushExecutor) SendMobilePush(context.Context, *integrationv1.SendMobilePushRequest) (*integrationv1.SendMobilePushResponse, error) {
-	return &integrationv1.SendMobilePushResponse{Outcome: accepted}, nil
+	return &integrationv1.SendMobilePushResponse{Result: &integrationv1.SendResult{Outcome: accepted}, MessageId: "1"}, nil
 }
 
 func TestRouterSendsAMobilePushOnlyThroughAnAvailableExecutor(t *testing.T) {
 	executor := &pushExecutor{fixtureExecutor{manifest: manifest("Push", 1, integrationv1.Maturity_MATURITY_STABLE)}}
-	request := &integrationv1.SendMobilePushRequest{ProviderId: "vonage", SettingsVersion: 1}
+	request := &integrationv1.SendMobilePushRequest{Account: &integrationv1.Account{ProviderId: "vonage", SettingsVersion: 1, Access: providerexec.ByCredentials(nil)}}
 
 	router, err := providerexecutor.New(executor, nil, providerexecutor.Policy{Now: time.Now})
 	require.NoError(t, err)
 	response, err := router.SendMobilePush(t.Context(), request)
 	require.NoError(t, err)
-	assert.Equal(t, accepted, response.GetOutcome())
+	assert.Equal(t, accepted, response.GetResult().GetOutcome())
 
 	executor.offline = true
 	router, err = providerexecutor.New(integrationexecutor.NewRegistry(), map[string]providerexec.Executor{"push": executor}, providerexecutor.Policy{
@@ -200,10 +200,10 @@ func TestRouterSendsAMobilePushOnlyThroughAnAvailableExecutor(t *testing.T) {
 func TestRouterFailsAReadWithoutAnExecutor(t *testing.T) {
 	router, err := providerexecutor.New(integrationexecutor.NewRegistry(), nil, providerexecutor.Policy{Now: time.Now})
 	require.NoError(t, err)
-	options, err := router.ListOptions(t.Context(), &integrationv1.ListOptionsRequest{ProviderId: "vonage"})
+	options, err := router.ListOptions(t.Context(), &integrationv1.ListOptionsRequest{Account: &integrationv1.Account{ProviderId: "vonage", Access: providerexec.ByCredentials(nil)}})
 	require.ErrorContains(t, err, "provider executor unavailable")
 	assert.Nil(t, options)
-	page, err := router.ReadImportPage(t.Context(), &integrationv1.ReadImportPageRequest{ProviderId: "vonage"})
+	page, err := router.ReadImportPage(t.Context(), &integrationv1.ReadImportPageRequest{Account: &integrationv1.Account{ProviderId: "vonage", Access: providerexec.ByCredentials(nil)}})
 	require.ErrorContains(t, err, "provider executor unavailable")
 	assert.Nil(t, page)
 }
@@ -219,7 +219,7 @@ func TestRouterRefusesAnIncompatibleExecutorBeforeSending(t *testing.T) {
 		},
 	})
 	require.NoError(t, err)
-	_, err = router.SendSMS(t.Context(), &integrationv1.SendSMSRequest{ProviderId: "vonage"})
+	_, err = router.SendSMS(t.Context(), &integrationv1.SendSMSRequest{Account: &integrationv1.Account{ProviderId: "vonage", Access: providerexec.ByCredentials(nil)}})
 	require.ErrorIs(t, err, providerexecutor.ErrNotOffered)
 	assert.Equal(t, providerexecutor.UpgradeRequired, router.Availability("vonage"))
 }
@@ -240,7 +240,7 @@ func TestBusyAccountLeavesCapacityForAnotherAccount(t *testing.T) {
 	done := make(chan error, 2)
 	for range 2 {
 		go func() {
-			_, err := router.SendSMS(ctx, &integrationv1.SendSMSRequest{ProviderId: "vonage", Credentials: map[string]string{"key": "slow"}})
+			_, err := router.SendSMS(ctx, &integrationv1.SendSMSRequest{Account: &integrationv1.Account{ProviderId: "vonage", Access: providerexec.ByCredentials(map[string]string{"key": "slow"})}})
 			done <- err
 		}()
 		require.NoError(t, awaitProviderCall(ctx, executor.started))
@@ -249,13 +249,13 @@ func TestBusyAccountLeavesCapacityForAnotherAccount(t *testing.T) {
 	// A busy account is refused before hand-over. The call cannot have delivered a message.
 	for range 3 {
 		callCtx, stop := context.WithTimeout(ctx, time.Second)
-		_, err := router.SendSMS(callCtx, &integrationv1.SendSMSRequest{ProviderId: "vonage", Credentials: map[string]string{"key": "slow"}})
+		_, err := router.SendSMS(callCtx, &integrationv1.SendSMSRequest{Account: &integrationv1.Account{ProviderId: "vonage", Access: providerexec.ByCredentials(map[string]string{"key": "slow"})}})
 		stop()
 		require.ErrorIs(t, err, providerexecutor.ErrSaturated)
 	}
-	res, err := router.SendSMS(ctx, &integrationv1.SendSMSRequest{ProviderId: "vonage", Credentials: map[string]string{"key": "healthy"}})
+	res, err := router.SendSMS(ctx, &integrationv1.SendSMSRequest{Account: &integrationv1.Account{ProviderId: "vonage", Access: providerexec.ByCredentials(map[string]string{"key": "healthy"})}})
 	require.NoError(t, err)
-	require.Equal(t, integrationv1.SendOutcome_SEND_OUTCOME_ACCEPTED, res.GetOutcome())
+	require.Equal(t, integrationv1.SendOutcome_SEND_OUTCOME_ACCEPTED, res.GetResult().GetOutcome())
 	close(executor.release)
 	for range 2 {
 		require.NoError(t, <-done)
@@ -349,10 +349,7 @@ type isolatedExecutor struct {
 }
 
 func (e *isolatedExecutor) SendSMS(ctx context.Context, r *integrationv1.SendSMSRequest) (*integrationv1.SendSMSResponse, error) {
-	if _, ok := ctx.Deadline(); !ok {
-		return nil, errors.New("operation has no deadline")
-	}
-	if r.GetCredentials()["key"] == "slow" {
+	if r.GetAccount().GetCredentials().GetValues()["key"] == "slow" {
 		e.started <- struct{}{}
 		select {
 		case <-ctx.Done():
@@ -360,5 +357,5 @@ func (e *isolatedExecutor) SendSMS(ctx context.Context, r *integrationv1.SendSMS
 		case <-e.release:
 		}
 	}
-	return &integrationv1.SendSMSResponse{Outcome: integrationv1.SendOutcome_SEND_OUTCOME_ACCEPTED}, nil
+	return &integrationv1.SendSMSResponse{Result: &integrationv1.SendResult{Outcome: integrationv1.SendOutcome_SEND_OUTCOME_ACCEPTED}, MessageId: "1"}, nil
 }

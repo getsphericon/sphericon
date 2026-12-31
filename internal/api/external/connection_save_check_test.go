@@ -20,7 +20,7 @@ import (
 type rejectingExecutor struct{ *integrationexecutor.Registry }
 
 func (e rejectingExecutor) CheckConnection(_ context.Context, req *integrationv1.CheckConnectionRequest) (*integrationv1.CheckConnectionResponse, error) {
-	if req.GetCredentials()["apiSecret"] == "wrong-secret" {
+	if req.GetAccount().GetCredentials().GetValues()["apiSecret"] == "wrong-secret" {
 		return &integrationv1.CheckConnectionResponse{
 			Access: integrationv1.CheckState_CHECK_STATE_UNAVAILABLE, Issue: &integrationv1.Issue{Kind: integrationv1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS},
 		}, nil

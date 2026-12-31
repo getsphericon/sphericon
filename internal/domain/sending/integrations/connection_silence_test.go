@@ -70,9 +70,9 @@ func (e *replicaExecutor) ListProviders(context.Context) ([]*integrationv1.Provi
 
 func (e *replicaExecutor) SendSMS(context.Context, *integrationv1.SendSMSRequest) (*integrationv1.SendSMSResponse, error) {
 	if diagnostic := integrationv1.Diagnostic(e.diagnostic.Load()); diagnostic != 0 {
-		return &integrationv1.SendSMSResponse{Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, Diagnostic: diagnostic}, nil
+		return &integrationv1.SendSMSResponse{Result: &integrationv1.SendResult{Outcome: integrationv1.SendOutcome_SEND_OUTCOME_REFUSED, Diagnostic: diagnostic}}, nil
 	}
-	return &integrationv1.SendSMSResponse{Outcome: integrationv1.SendOutcome_SEND_OUTCOME_ACCEPTED}, nil
+	return &integrationv1.SendSMSResponse{Result: &integrationv1.SendResult{Outcome: integrationv1.SendOutcome_SEND_OUTCOME_ACCEPTED}}, nil
 }
 
 // replica is the provider executor of one replica of the app, or of this one after a restart:
@@ -101,7 +101,7 @@ func (r replica) hears(t *testing.T) *providerexecutor.Heard {
 	t.Helper()
 	ctx, heard := providerexecutor.Listen(t.Context())
 	// A send a pause holds back errors; what it heard is what the test reads.
-	_, err := r.router.SendSMS(ctx, &integrationv1.SendSMSRequest{ProviderId: replicaProvider})
+	_, err := r.router.SendSMS(ctx, &integrationv1.SendSMSRequest{Account: &integrationv1.Account{ProviderId: replicaProvider, Access: providerexec.ByCredentials(nil)}})
 	var paused *providerexecutor.PausedError
 	if err != nil {
 		require.ErrorAs(t, err, &paused)

@@ -50,7 +50,7 @@ func (fixtureSendingProvider) CheckConnection(_ context.Context, req *integratio
 			},
 		},
 	}
-	if req.GetCredentials()["apiKey"] == FixtureWarningAPIKey {
+	if req.GetAccount().GetCredentials().GetValues()["apiKey"] == FixtureWarningAPIKey {
 		report.Warnings = []*integrationv1.CheckWarning{{Code: integrationv1.CheckWarningCode_CHECK_WARNING_CODE_SETTING_NOT_FOUND, Property: "apiKey"}}
 	}
 	if req.GetUseSettings()["from"] == FixtureUncheckedFrom {
@@ -73,7 +73,7 @@ func (fixtureSendingProvider) VerifyCallback(_ context.Context, req *integration
 	if req.GetSettings()["adapter"] != "fixture-hook" {
 		return &integrationv1.VerifyCallbackResponse{Outcome: integrationv1.CallbackOutcome_CALLBACK_OUTCOME_UNSUPPORTED}, nil
 	}
-	secret := req.GetCredentials()["secret"]
+	secret := req.GetAccount().GetCredentials().GetValues()["secret"]
 	for _, header := range req.GetHeaders() {
 		if !strings.EqualFold(header.GetName(), FixtureHookSignatureHeader) {
 			continue
@@ -316,7 +316,7 @@ func (r *FixtureHookRecorder) record(key, username string, req *integrationv1.Co
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	r.calls = append(r.calls, FixtureHookCall{
-		Action: req.GetAction(), Capability: req.GetCapability(), URL: req.GetUrl(), Secret: req.GetSecret(), APIKey: req.GetCredentials()["apiKey"],
+		Action: req.GetAction(), Capability: req.GetCapability(), URL: req.GetUrl(), Secret: req.GetSecret(), APIKey: req.GetAccount().GetCredentials().GetValues()["apiKey"],
 		Discard: req.GetDiscardPending(), Username: username,
 	})
 	return r.configure(key, req)
@@ -330,11 +330,11 @@ func (p fixtureHookedProvider) Provider() providerexec.Provider {
 }
 
 func (p fixtureHookedProvider) ConfigureHook(_ context.Context, req *integrationv1.ConfigureHookRequest) (*integrationv1.ConfigureHookResponse, error) {
-	return p.recorder.record(req.GetCredentials()["apiKey"], req.GetSettings()["username"], req)
+	return p.recorder.record(req.GetAccount().GetCredentials().GetValues()["apiKey"], req.GetSettings()["username"], req)
 }
 
 func (p fixtureHookedProvider) InspectHook(_ context.Context, req *integrationv1.InspectHookRequest) (*integrationv1.InspectHookResponse, error) {
-	return p.recorder.inspect(req.GetCredentials()["apiKey"]), nil
+	return p.recorder.inspect(req.GetAccount().GetCredentials().GetValues()["apiKey"]), nil
 }
 
 func (fixtureHookedProvider) Manifest() *integrationv1.ProviderManifest {
@@ -399,11 +399,11 @@ func (fixtureSMSHookProvider) ListOptions(_ context.Context, req *integrationv1.
 }
 
 func (p fixtureSMSHookProvider) ConfigureHook(_ context.Context, req *integrationv1.ConfigureHookRequest) (*integrationv1.ConfigureHookResponse, error) {
-	return p.recorder.record(req.GetCredentials()["apiKey"]+"/"+req.GetSettings()["from"], req.GetSettings()["from"], req)
+	return p.recorder.record(req.GetAccount().GetCredentials().GetValues()["apiKey"]+"/"+req.GetSettings()["from"], req.GetSettings()["from"], req)
 }
 
 func (p fixtureSMSHookProvider) InspectHook(_ context.Context, req *integrationv1.InspectHookRequest) (*integrationv1.InspectHookResponse, error) {
-	return p.recorder.inspect(req.GetCredentials()["apiKey"] + "/" + req.GetSettings()["from"]), nil
+	return p.recorder.inspect(req.GetAccount().GetCredentials().GetValues()["apiKey"] + "/" + req.GetSettings()["from"]), nil
 }
 
 func (fixtureSMSHookProvider) Manifest() *integrationv1.ProviderManifest {

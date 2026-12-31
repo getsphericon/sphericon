@@ -35,9 +35,7 @@ func (m *Module) identifySender(ctx context.Context, s *ent.Scoped, in GenericCo
 			delete(values, name)
 		}
 	}
-	report := m.providerCatalog.CheckAccount(ctx, account.Setup, providercatalog.CheckAccountInput{
-		Version: account.Version, Credentials: account.SendCredentials(), AccountID: account.AccountID, UseSettings: input,
-	})
+	report := m.providerCatalog.CheckAccount(ctx, &v1.CheckConnectionRequest{Account: account.ForExecutor(), UseSettings: input})
 	if report.GetAccess() != v1.CheckState_CHECK_STATE_AVAILABLE {
 		return identifyRefusal(report.GetIssue(), use)
 	}

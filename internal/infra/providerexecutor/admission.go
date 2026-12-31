@@ -1,7 +1,6 @@
 package providerexecutor
 
 import (
-	"cmp"
 	"context"
 	"crypto/sha256"
 	"encoding/json"
@@ -14,10 +13,10 @@ import (
 )
 
 const (
-	operationTimeout = 15 * time.Second
-	// feedCheckTimeout bounds a check that asks about a Warehouse feed: a warehouse may take 25 seconds to make and
-	// drop what the check tries, and the request that waits for it runs for 30 (server.Timeouts).
-	feedCheckTimeout = 27 * time.Second
+	// waitedReadTimeout bounds the two reads a request waits for whose limit in the executor is no shorter than the
+	// request's own (30 seconds, server.requestTimeout): one that the request ended would tell the breakers nothing
+	// of a service that hangs. A send that reads its template has a minute for all of it.
+	waitedReadTimeout = 25 * time.Second
 	// maxRequestsPerProvider is how many calls to a Provider the requests of a replica make at once.
 	// Its workers are held to their share instead, so that background work never takes a request's room.
 	maxRequestsPerProvider = 16
@@ -69,10 +68,10 @@ func Throttle(issue *integrationv1.Issue, failure error) error {
 }
 
 // NotHandedOver is whether a call reached no executor: the selected one cannot run the Provider now,
-// is busy, its calls are paused, or no copy of it was there to take them. It says nothing about what was asked.
+// is busy or is of another contract, its calls are paused, or no copy of it was there to take them. It says nothing about what was asked.
 func NotHandedOver(err error) bool {
 	_, paused := errors.AsType[*PausedError](err)
-	return paused || errors.Is(err, errUnavailable) || errors.Is(err, ErrSaturated) || errors.Is(err, errNeverSent)
+	return paused || errors.Is(err, errUnavailable) || errors.Is(err, ErrSaturated) || errors.Is(err, errNeverRan)
 }
 
 // Postponed is how long work waits whose call was held back for now, by a pause, for want of room or
@@ -275,8 +274,8 @@ func (p *place) wait(done <-chan struct{}, expired <-chan time.Time) bool {
 }
 
 // call is one operation of a Provider handed to an executor. account is what the limit of calls at
-// once counts by, and identity what the account's breaker does: its credentials where the request
-// carries them, so that every operation of one account meets the same breaker.
+// once counts by, and identity what the account's breaker does (identityOf), so that every operation of one
+// account meets the same breaker.
 type call struct {
 	provider          string
 	account, identity any
@@ -287,7 +286,7 @@ type call struct {
 	check bool
 	// waits says a worker whose call finds no place at the account waits for one: a send.
 	waits bool
-	// timeout bounds the operation, operationTimeout when 0.
+	// timeout ends the call before the limit of its operation, 0 when that limit serves.
 	timeout time.Duration
 	// long says the operation may run far longer than any other, so it is no breaker's test call: every
 	// other call of the Provider would wait for it.
@@ -349,8 +348,13 @@ func execute[Request, Response any](ctx context.Context, g *guard, c call, opera
 		release(c.waits && said == answered)
 	}()
 	sent := &handover{}
-	callCtx, cancel := context.WithTimeout(context.WithValue(ctx, handoverKey{}, sent), cmp.Or(c.timeout, operationTimeout))
-	defer cancel()
+	// The executor ends the call after the limit of its operation (integrations.SendTimeout and the others).
+	callCtx := context.WithValue(ctx, handoverKey{}, sent)
+	if c.timeout != 0 {
+		var cancel context.CancelFunc
+		callCtx, cancel = context.WithTimeout(callCtx, c.timeout)
+		defer cancel()
+	}
 	response, err := operation(callCtx, req)
 	// A caller's own cancellation or deadline says nothing about the service.
 	if c.judge != nil && ctx.Err() == nil {
@@ -359,8 +363,8 @@ func execute[Request, Response any](ctx context.Context, g *guard, c call, opera
 			said = unreached
 		}
 	}
-	if err != nil && sent.neverSent() {
-		err = fmt.Errorf("%w: %w", errNeverSent, err)
+	if neverRan(err, sent) {
+		err = fmt.Errorf("%w: %w", errNeverRan, err)
 	}
 	return response, err
 }

@@ -6,7 +6,9 @@ import (
 	"strings"
 	"testing"
 
+	providerexec "github.com/getsphericon/integrations"
 	integrationexecutor "github.com/getsphericon/integrations/executor"
+	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"golang.org/x/net/idna"
@@ -16,7 +18,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
-	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
 // wireSender retains the MIME the sender hands to the Provider.
@@ -58,7 +59,7 @@ func TestAnEmailIntegrationWithAUnicodeDefaultFromSendsTheASCIIFromSigned(t *tes
 	require.NoError(t, address.UnmarshalText([]byte("Info@"+unicode)))
 	sender := messaging.ExecutorEmailSender{
 		Address: address, Name: "Acme", Executor: integrationexecutor.NewRegistry(),
-		Authorization: messaging.AccountAuthorization{Provider: providers.ID("example-relay")},
+		Authorization: messaging.AccountAuthorization{Account: &v1.Account{ProviderId: "example-relay", Access: providerexec.ByCredentials(nil)}},
 	}
 	var wires []messaging.Wire
 	m := withSenders(env, senders{sender: wireSender{EmailSender: sender, wires: &wires}})

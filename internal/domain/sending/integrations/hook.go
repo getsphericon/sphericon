@@ -184,7 +184,7 @@ func secretFieldOf(takes []providercatalog.InboundAdapter) (string, error) {
 // hookOf is the callback address of a sender with these values on the account, at the hook of key.
 func (m *Module) hookOf(account connections.OpenedAccount, channel channels.Channel, values map[string]string, key string) providerhook.Hook {
 	return providerhook.Hook{
-		Provider: account.Provider, Version: account.Version, Credentials: account.SendCredentials(), Values: values,
+		Account: account.ForExecutor(), Values: values,
 		Capability: providercatalog.ContractSenderCapability(channel), URL: m.hookURL(key),
 	}
 }
@@ -276,7 +276,7 @@ func (m *Module) undoHook(ctx context.Context, s *ent.Scoped, id int64, r *hookR
 		_, err = m.hooks.Set(ctx, hook)
 	}
 	if err != nil && !providerhook.Refused(err) {
-		slog.WarnContext(ctx, "take back the sender's hook failed", "provider", hook.Provider, "err", err)
+		slog.WarnContext(ctx, "take back the sender's hook failed", "provider", hook.Account.GetProviderId(), "err", err)
 	}
 }
 
