@@ -266,11 +266,14 @@ func TestADataExportLeavesOutTheVisitsOfWhoUsedTheBrowserBefore(t *testing.T) {
 		ContactID: entityIDString(fixtures.ContactSqExportSourceBobID),
 	})
 	require.NoError(t, err)
-	doc, _, _ := readExport(t, res)
+	doc, raw, _ := readExport(t, res)
 
-	exported := lo.Map(doc.Events, func(e externalapi.ContactExportEvent, _ int) int64 { return testhelper.Key(e.ID) })
-	assert.Contains(t, exported, int64(fixtures.EventSqExportSourceAnonymousVisitID))
-	assert.NotContains(t, exported, int64(fixtures.EventSqExportSourceAliceVisitID))
+	visits := lo.KeyBy(doc.Events, func(e externalapi.ContactExportEvent) int64 { return testhelper.Key(e.ID) })
+	anonymous, ok := visits[fixtures.EventSqExportSourceAnonymousVisitID]
+	require.True(t, ok, "the anonymous visit belongs in Bob's export")
+	assert.JSONEq(t, `"https://shop.example/anonymous"`, string(anonymous.Properties.Value["url"]))
+	assert.NotContains(t, visits, int64(fixtures.EventSqExportSourceAliceVisitID))
+	assert.NotContains(t, string(raw), "https://shop.example/before")
 }
 
 func TestExternalContactsExportStreamsLargeContacts(t *testing.T) {
