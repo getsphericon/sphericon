@@ -3,10 +3,23 @@ import { useBlocker } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 // LeaveDialog asks before the person leaves a page that holds changes not saved yet: a link, Back
-// or a closed tab. `message` names what would be lost.
-export function LeaveDialog({ dirty, message }: { dirty: boolean; message: string }) {
+// or a closed tab. `message` names what would be lost, and `onAsk` is called when it asks.
+export function LeaveDialog({
+  dirty,
+  message,
+  onAsk,
+}: {
+  dirty: boolean
+  message: string
+  onAsk?: (() => void) | undefined
+}) {
   const blocker = useBlocker({
-    shouldBlockFn: () => dirty,
+    shouldBlockFn: () => {
+      if (dirty) {
+        onAsk?.()
+      }
+      return dirty
+    },
     enableBeforeUnload: dirty,
     withResolver: true,
   })

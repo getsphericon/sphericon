@@ -107,6 +107,7 @@ func check(in Row) (checked, error) {
 	in.CampaignName = strings.TrimSpace(in.CampaignName)
 	spend, amountErr := amount(in.Spend, in.Currency)
 	err := validation.Fields(
+		checkDay(in.Day),
 		validation.MaxLength(fieldname.AccountID, in.AccountID, adspendbounds.AdPlatformIDMaxLength),
 		checkCampaign(in.CampaignID, in.CampaignName),
 		amountErr,
@@ -114,6 +115,14 @@ func check(in Row) (checked, error) {
 		count(fieldname.Clicks, in.Clicks),
 	)
 	return checked{Row: in, spend: spend}, err
+}
+
+// checkDay refuses the zero day, 1 January of the year 1: it stands for no day (Row.named).
+func checkDay(day time.Time) error {
+	if day.IsZero() {
+		return ErrNotDate
+	}
+	return nil
 }
 
 // checkCampaign refuses a campaign with no name at all, and an id or a name that is too long.
@@ -190,7 +199,7 @@ func (m *Module) keep(ctx context.Context, s *ent.Scoped, origin adspendorigin.O
 		if err := m.takeTurn(ctx, ts); err != nil {
 			return err
 		}
-		found, err := near(ctx, ts, right(items), entadspend.OriginEQ(origin))
+		found, err := near(ctx, ts, saying(items), entadspend.OriginEQ(origin))
 		if err != nil {
 			return err
 		}

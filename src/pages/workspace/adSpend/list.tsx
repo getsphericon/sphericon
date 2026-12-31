@@ -1,5 +1,5 @@
 import { ActionBar, Button, Menu, Stack, Text } from '@mantine/core'
-import { DataGrid } from '@mantine/data-grid'
+import { DataGrid, selectFilterFn } from '@mantine/data-grid'
 import { IconPencil, IconTrash, IconUpload } from '@tabler/icons-react'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { linkOptions, Outlet } from '@tanstack/react-router'
@@ -187,6 +187,7 @@ export function AdSpendPage() {
           {
             accessorKey: 'origin',
             header: t(($) => $.adSpend.origin),
+            filterFn: selectFilterFn,
             cell: ({ row: { original: record } }) => t(($) => $.adSpend.origins[record.origin]),
           },
           {

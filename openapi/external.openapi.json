@@ -344,7 +344,7 @@
       "post": {
         "operationId": "AdSpendBatch_upsert",
         "summary": "Create or replace many rows of ad spend",
-        "description": "Keep what advertising campaigns spent, up to 1000 rows of a campaign and a day. A row you send\nagain replaces the one before, so send the last days again whenever the platform corrects them. A\nday the platform no longer reports is sent as a row that spent `0`.\n\nA row that is refused does not stop the others. Two rows of one request for the same account,\ncampaign and day are both refused: add up what they spent first.",
+        "description": "Keep what advertising campaigns spent, up to 1000 rows of a campaign and a day. A row you send\nagain replaces the one before, so send the last days again whenever the platform corrects them. A\nday the platform no longer reports is sent as a row that spent `0`.\n\nA row that breaks this schema, such as negative `clicks` or a too long `campaignId`, refuses the\nwhole request. A row refused for another reason does not stop the others. Two rows of one request for the same account,\ncampaign and day are both refused: add up what they spent first.",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"

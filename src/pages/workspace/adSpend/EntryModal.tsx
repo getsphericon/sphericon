@@ -2,7 +2,7 @@ import { SimpleGrid, Stack, Text } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { isEqual } from 'es-toolkit'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
@@ -151,6 +151,19 @@ function EntryForm({ workspaceId, entry, pending: saving, onCancel, save }: Entr
   const preview = useSiteAdSpendEntriesPreview({ mutation: { meta: { invalidates: false } } })
   const pending = saving || preview.isPending
   const [warned, setWarned] = useState<{ of: EntryValues; elsewhere: SiteAdSpendElsewhere[] }>()
+  // A person who closes the window, or is asked about leaving it, while the preview runs does not
+  // get the entry saved: a save begun under that question would be kept whatever the answer.
+  // Counted, so that a submit sees what happened since it began.
+  const abandoned = useRef(0)
+  const abandon = () => {
+    abandoned.current += 1
+  }
+  useEffect(
+    () => () => {
+      abandoned.current += 1
+    },
+    [],
+  )
   const form = useAppForm({
     defaultValues: entry,
     validators: {
@@ -158,12 +171,16 @@ function EntryForm({ workspaceId, entry, pending: saving, onCancel, save }: Entr
       onSubmitAsync: async ({ value, formApi }): Promise<Refused> => {
         try {
           const data = zSiteAdSpendEntryInput.parse(value)
+          const before = abandoned.current
           if (!warned || !isEqual(warned.of, value)) {
             const { elsewhere } = await preview.mutateAsync({ workspaceId, data })
             if (elsewhere.length > 0) {
               setWarned({ of: value, elsewhere })
               return undefined
             }
+          }
+          if (abandoned.current !== before) {
+            return undefined
           }
           await save(data)
           return undefined
@@ -181,7 +198,7 @@ function EntryForm({ workspaceId, entry, pending: saving, onCancel, save }: Entr
   const values = useSelector(form.store, (state) => state.values)
   const told = warned && isEqual(warned.of, values) ? warned.elsewhere : undefined
   return (
-    <SaveForm form={form} pending={pending}>
+    <SaveForm form={form} pending={pending} saving={saving} onAsk={abandon}>
       <Stack>
         <Text variant="description" size="sm" c="dimmed">
           {t(($) => $.adSpend.entry.description)}
@@ -241,7 +258,7 @@ function EntryForm({ workspaceId, entry, pending: saving, onCancel, save }: Entr
         />
       </Stack>
       <form.AppForm>
-        <form.LeaveGuard message={t(($) => $.leave.message)} pending={pending} />
+        <form.LeaveGuard message={t(($) => $.leave.message)} pending={saving} onAsk={abandon} />
       </form.AppForm>
     </SaveForm>
   )
