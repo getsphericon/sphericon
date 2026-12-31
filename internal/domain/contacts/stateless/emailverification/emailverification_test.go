@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/assert"
+	"pgregory.net/rapid"
 
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/emailverification"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
@@ -141,4 +142,66 @@ func TestCountsFor(t *testing.T) {
 	assert.True(t, captured.CountsFor(true))
 	assert.False(t, none.CountsFor(false))
 	assert.False(t, none.CountsFor(true))
+}
+
+// Any standing fact of an address, none included, verified before drawnAt.
+func standingFact() *rapid.Generator[*emailverification.Verification] {
+	return rapid.Custom(func(t *rapid.T) *emailverification.Verification {
+		return rapid.Ptr(rapid.Custom(func(t *rapid.T) emailverification.Verification {
+			return emailverification.Verification{
+				Via:        anyVia().Draw(t, "via"),
+				VerifiedAt: drawnAt.Add(-time.Duration(rapid.Int64Range(1, 1<<40).Draw(t, "age"))),
+				Captured:   rapid.Bool().Draw(t, "captured"),
+			}
+		}), true).Draw(t, "fact")
+	})
+}
+
+var drawnAt = time.Date(2026, 11, 1, 10, 0, 0, 0, time.UTC)
+
+func anyVia() *rapid.Generator[emailverifiedvia.Via] {
+	return rapid.SampledFrom([]emailverifiedvia.Via{
+		emailverifiedvia.Person, emailverifiedvia.Server, emailverifiedvia.Import, emailverifiedvia.Connection,
+	})
+}
+
+// Any write of a Contact, made at drawnAt.
+func anyWrite() *rapid.Generator[emailverification.Write] {
+	return rapid.Custom(func(t *rapid.T) emailverification.Write {
+		said := rapid.OneOf(
+			rapid.Just(patch.Keep[emailverifiedvia.Via]()),
+			rapid.Just(patch.Clear[emailverifiedvia.Via]()),
+			rapid.Map(anyVia(), patch.Set[emailverifiedvia.Via]),
+		).Draw(t, "said")
+		return emailverification.Write{
+			NewAddress: rapid.Bool().Draw(t, "newAddress"), Said: said, Captured: rapid.Bool().Draw(t, "captured"), At: drawnAt,
+		}
+	})
+}
+
+func TestAfterIsIdempotent(t *testing.T) {
+	rapid.Check(t, func(t *rapid.T) {
+		standing, write := standingFact().Draw(t, "standing"), anyWrite().Draw(t, "write")
+
+		once := emailverification.After(standing, write)
+		twice := emailverification.After(once, write)
+
+		assert.Equal(t, once, twice)
+	})
+}
+
+// ADR 0058: a captured click replaces no proof of the address, and makes no Verified address.
+func TestACapturedClickReplacesNothingAndVerifiesNobody(t *testing.T) {
+	rapid.Check(t, func(t *rapid.T) {
+		standing := standingFact().Filter(func(v *emailverification.Verification) bool { return v != nil }).Draw(t, "standing")
+		click := emailverification.Write{Said: patch.Set(anyVia().Draw(t, "via")), Captured: true, At: drawnAt}
+
+		newAddress := rapid.Bool().Draw(t, "newAddress")
+
+		onStanding, onNone := emailverification.After(standing, click), emailverification.After(nil, click)
+		made := emailverification.Became(nil, onNone, newAddress)
+
+		assert.Equal(t, standing, onStanding)
+		assert.False(t, made)
+	})
 }

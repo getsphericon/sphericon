@@ -4736,7 +4736,7 @@
       "confirm": "State",
       "confirmDescription": "You affirm that the people on this workspace's list agreed to receive its marketing. It is stated once and cannot be withdrawn. It records no consent for any one contact.",
       "confirmTitle": "State that your list agreed to your marketing?",
-      "description": "Marketing email is sent only after an owner or admin states that the people on the workspace's list agreed to receive its marketing.",
+      "description": "Marketing email is sent only after an owner or admin states that the people on the workspace's list agreed to receive its marketing",
       "errorTitle": "Could not record the statement",
       "notStated": "Not stated yet: marketing email can't be scheduled, sent or published.",
       "saved": "Statement recorded",

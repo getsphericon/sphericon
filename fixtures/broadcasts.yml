@@ -4738,3 +4738,14 @@
   segment_id: 977701
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+# StatedConfirming.
+- id: 900620 # fixture: BroadcastStatedConfirmingDraft
+  channel: email
+  revision: 1
+  name: StatedConfirming draft
+  from_email: hello@mail.statedconfirming.test
+  send_state: draft
+  workspace_id: 900620
+  segment_id: 900620
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 2}}'

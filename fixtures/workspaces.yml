@@ -6187,3 +6187,21 @@
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
   attribution_window_days: 1
+# StatedConfirming: UnstatedConfirming with its Consent statement made and no marketing email armed yet.
+- id: 900620 # fixture: StatedConfirming
+  revision: 1
+  name: StatedConfirming
+  organization_id: 900620
+  collect_key: omck_test_statedconfirming_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  consent_stated_by: 900620
+  require_verified_address: true
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5

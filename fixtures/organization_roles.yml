@@ -855,3 +855,10 @@
   role: owner
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# StatedConfirming.
+- id: 900620
+  organization_id: 900620
+  user_id: 900620
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -3507,3 +3507,20 @@
   workspace_id: 1040002
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# StatedConfirming.
+- id: 900620 # fixture: AutomationStatedConfirmingWinBack
+  revision: 1
+  name: Win-back
+  public_name: Messages about your account
+  activity_state: inactive
+  workspace_id: 900620
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 900621 # fixture: AutomationStatedConfirmingInactive
+  revision: 1
+  name: Inactive email
+  public_name: Messages about your account
+  activity_state: inactive
+  workspace_id: 900620
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

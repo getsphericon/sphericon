@@ -1,3 +1,4 @@
+import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
@@ -9,11 +10,16 @@ import {
   getSiteContactImportsGetMockHandler,
   getSiteContactImportsPreviewMockHandler,
 } from '../../generated/site-orval/site-contact-imports/site-contact-imports.msw.ts'
+import {
+  getSiteContactImportsGetUrl,
+  getSiteContactImportsSaveMappingUrl,
+} from '../../generated/site-orval/site-contact-imports/site-contact-imports.ts'
 import { getSiteCustomFieldsListMockHandler } from '../../generated/site-orval/site-custom-fields/site-custom-fields.msw.ts'
 import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { importPreview, renderImportPage, serveMappingSave } from '../../test/contactImportPage.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { contactImport, page, workspace } from '../../test/payloads.ts'
+import { readAgain } from '../../test/queryClients.ts'
 import { worker } from '../../test/worker.ts'
 
 const UPLOADED = contactImport({
@@ -41,6 +47,9 @@ test('asks one question of a file with addresses, with no answer chosen', async 
   const { screen } = await renderImport(UPLOADED, sent)
 
   await expect.element(screen.getByRole('radiogroup', question)).toBeVisible()
+  await expect
+    .element(screen.getByRole('radiogroup', question))
+    .toHaveAttribute('aria-required', 'true')
   await expect.element(screen.getByRole('radio', { name: 'Yes, verified' })).not.toBeChecked()
   await expect.element(screen.getByRole('radio', { name: 'No' })).not.toBeChecked()
   await expectAccessible()
@@ -111,4 +120,60 @@ test('names who answered only while their answer is the selected one', async () 
 
   await screen.getByRole('radio', { name: 'Yes, verified' }).click()
   await expect.element(screen.getByText(answeredBy)).toBeVisible()
+})
+
+// Renders the page over an import another Member can change: a save and `change` move what the next
+// read answers.
+async function renderChangingImport() {
+  let current = ANSWERED
+  worker.use(
+    getSiteWorkspacesListMockHandler([workspace({ permissions: ['contacts:import'] })]),
+    http.get(getSiteContactImportsGetUrl(':workspaceId', ':importId'), () =>
+      HttpResponse.json(current),
+    ),
+    getSiteCustomFieldsListMockHandler(page([])),
+    http.put<{ workspaceId: string; importId: string }, ContactImportMappingInput>(
+      getSiteContactImportsSaveMappingUrl(':workspaceId', ':importId'),
+      async ({ request }) => {
+        current = { ...current, mapping: await request.json() }
+        return HttpResponse.json(current)
+      },
+    ),
+    getSiteContactImportsPreviewMockHandler(importPreview({ totalRows: 1 })),
+  )
+  const { screen } = await renderImportPage()
+  const change = async (fields: Partial<SiteContactImport>) => {
+    current = { ...current, ...fields }
+    await readAgain()
+  }
+  return { screen, change }
+}
+
+test('names who answered as last read, not as a save of this page answered', async () => {
+  const { screen, change } = await renderChangingImport()
+  await screen.getByRole('radio', { name: 'No' }).click()
+  await screen.getByRole('button', { name: 'Save and preview' }).click()
+  await expect.element(screen.getByRole('button', { name: 'Run import' })).toBeEnabled()
+
+  await change({ emailVerifiedAnsweredBy: 'Omar', mapping: ANSWERED.mapping })
+
+  await expect.element(screen.getByRole('radio', { name: 'Yes, verified' })).toBeChecked()
+  await expect.element(screen.getByText('Answered by Omar')).toBeVisible()
+})
+
+test('keeps the saved answer when another Member gave it for another column', async () => {
+  const { screen, change } = await renderChangingImport()
+  await expect.element(screen.getByText(answeredBy)).toBeVisible()
+
+  await change({
+    emailVerifiedAnsweredBy: 'Omar',
+    mapping: {
+      ...ANSWERED.mapping,
+      columns: [{ kind: 'ignore' }, { kind: 'key', key: 'email' }],
+      emailVerified: false,
+    },
+  })
+
+  await expect.element(screen.getByText('Answered by Omar')).toBeVisible()
+  await expect.element(screen.getByRole('radio', { name: 'No' })).toBeChecked()
 })

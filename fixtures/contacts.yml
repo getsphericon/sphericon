@@ -329,6 +329,10 @@
   source: manual
   revision: 1
   email: owen.sql@codebasics.dev
+  # A press of Confirm in a Captured message (ADR 0058): no Verified address outside captured sends.
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: person
+  email_verified_captured: true
   first_name: Owen
   last_name: Baker
   country: FR
@@ -405,6 +409,9 @@
   source: manual
   revision: 1
   email: payment.failed@codebasics.dev
+  # Verified address (ADR 0428): the one Acme's rule mails (verified_address_mailing_test.go of the external API).
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: server
   first_name: Dana
   workspace_id: 1
   created_at: '{{daysAgo 30}}'

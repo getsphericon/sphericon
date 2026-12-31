@@ -174,7 +174,7 @@ func TestAColumnWinsOverTheAnswerForTheFile(t *testing.T) {
 
 // A row that says no, by the column or the answer, takes no verified address back.
 func TestAnImportNeverTakesAVerifiedAddressBack(t *testing.T) {
-	const email = "stays@known.example.com"
+	const email = fixtures.ContactExportSubjectEmail
 	for name, say := range map[string]func(t *testing.T, imp *siteapi.SiteContactImport) *siteapi.ContactImportMappingInput{
 		"a column": func(t *testing.T, imp *siteapi.SiteContactImport) *siteapi.ContactImportMappingInput {
 			t.Helper()
@@ -192,15 +192,13 @@ func TestAnImportNeverTakesAVerifiedAddressBack(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 			owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-			first := uploaded(t, owner, "email\n"+email+"\n")
-			runImport(t, env, owner, first, answered(mappingInput(t, first), true))
 			again := uploaded(t, owner, "email,checked\n"+email+",no\n")
 
 			runImport(t, env, owner, again, say(t, again))
 
 			via := verifiedVia(t, env, email)
 
-			assert.Equal(t, emailverifiedvia.Import, via)
+			assert.Equal(t, emailverifiedvia.Server, via)
 		})
 	}
 }
@@ -335,15 +333,13 @@ func TestAContactImportAuditKeepsTheAnswer(t *testing.T) {
 func TestAnAddNewOnlyImportVerifiesNewContactsAlone(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	first := uploaded(t, owner, "email\nknown@addnew.example.com\n")
-	runImport(t, env, owner, first, answered(mappingInput(t, first), false))
-	again := uploaded(t, owner, "email\nknown@addnew.example.com\nfresh@addnew.example.com\n")
-	in := answered(mappingInput(t, again), true)
+	imp := uploaded(t, owner, "email\n"+fixtures.ContactEmmaEmail+"\nfresh@addnew.example.com\n")
+	in := answered(mappingInput(t, imp), true)
 	in.OnlyAddNew = true
 
-	runImport(t, env, owner, again, in)
+	runImport(t, env, owner, imp, in)
 
-	known := verifiedVia(t, env, "known@addnew.example.com")
+	known := verifiedVia(t, env, fixtures.ContactEmmaEmail)
 	fresh := verifiedVia(t, env, "fresh@addnew.example.com")
 	assert.Empty(t, known)
 	assert.Equal(t, emailverifiedvia.Import, fresh)
@@ -353,50 +349,36 @@ func TestAnAddNewOnlyImportVerifiesNewContactsAlone(t *testing.T) {
 func TestARowMatchedByAnotherKeyVerifiesItsAddress(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	first := uploaded(t, owner, "subjectId\nmatched-by-subject\n")
-	runImport(t, env, owner, first, mappingInput(t, first))
-	again := uploaded(t, owner, "subjectId,email\nmatched-by-subject,given@subject.example.com\n")
+	imp := uploaded(t, owner, "subjectId,email\njob-anon,given@subject.example.com\n")
 
-	done := runImport(t, env, owner, again, answered(mappingInput(t, again), true))
+	done := runImport(t, env, owner, imp, answered(mappingInput(t, imp), true))
 
 	via := verifiedVia(t, env, "given@subject.example.com")
 	assert.Equal(t, siteapi.ContactImportCounts{Processed: 1, Updated: 1}, done.Counts)
 	assert.Equal(t, emailverifiedvia.Import, via)
 }
 
-// clickedInCaptured is an Acme Contact of address whose press of Confirm was in a Captured message.
-func clickedInCaptured(t *testing.T, env *testhelper.TestEnv, owner *siteapi.Client, address string) {
-	t.Helper()
-	first := uploaded(t, owner, "email\n"+address+"\n")
-	runImport(t, env, owner, first, answered(mappingInput(t, first), false))
-	clicked := linkedContact{fixtures.OwnerJohnEmail, fixtures.AcmeID, contactByEmail(t, env, address).ID, address}
-	clicked.confirms(t, env, true)
-}
-
 // An address only a Captured message's click verified is not a Verified address outside captured
 // sends, so the export says false.
 func TestAnExportSaysAnAddressClickedInACapturedMessageIsNotVerified(t *testing.T) {
-	const address = "clicked@captured.example.com"
 	env := testhelper.Setup(t)
-	clickedInCaptured(t, env, env.SiteActor(t, fixtures.OwnerJohnEmail), address)
 	owner := env.SiteWithToken(t, env.SiteToken(t, fixtures.OwnerJohnEmail, nil))
 	token := csvExportLink(t, owner, siteapi.SiteContactCsvExportInput{Columns: []siteapi.ContactCsvColumn{siteapi.ContactCsvColumnEmail}})
 
 	res, err := followCSVExport(t, owner, token)
 	require.NoError(t, err)
 
-	row := byEmail(t, csvExportRows(t, res), address)
+	row := byEmail(t, csvExportRows(t, res), fixtures.ContactOptedOutOfBroadcastsEmail)
 	assert.Equal(t, "false", row["emailVerified"])
 }
 
 func TestAnImportsYesReplacesTheMarkOfACapturedClick(t *testing.T) {
-	const address = "replaced@captured.example.com"
+	const address = fixtures.ContactOptedOutOfBroadcastsEmail
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	clickedInCaptured(t, env, owner, address)
-	again := uploaded(t, owner, "email\n"+address+"\n")
+	imp := uploaded(t, owner, "email\n"+address+"\n")
 
-	runImport(t, env, owner, again, answered(mappingInput(t, again), true))
+	runImport(t, env, owner, imp, answered(mappingInput(t, imp), true))
 
 	verification := contacts.VerificationOf(contactByEmail(t, env, address))
 	require.NotNil(t, verification)
