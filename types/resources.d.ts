@@ -2506,7 +2506,6 @@ export default interface Resources {
     },
     "contactMerge": {
       "attributes": "Tags will be combined. Missing fields will be filled from the other contact.",
-      "back": "Change choices",
       "drop": "{{value}} will be dropped",
       "email": "Email to keep",
       "ending": "Enrollment {{id}} will end",

@@ -38,7 +38,8 @@ func TestAMergeMovesTheChosenAddressAndFillsTheSurvivorsEmptyFields(t *testing.T
 	actions := auditActions(entries)
 	require.Equal(t, []auditaction.Action{auditaction.ContactDelete}, actions)
 	assert.Equal(t, string(choice.OtherID), entries[0].TargetID)
-	assert.False(t, env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactAliceID)).ExistX(t.Context()))
+	aliceExists := env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactAliceID)).ExistX(t.Context())
+	assert.False(t, aliceExists)
 }
 
 func TestARegularMemberCannotPreviewOrMergeContacts(t *testing.T) {
@@ -68,7 +69,8 @@ func TestAMergeRefusesAnEditSinceThePreview(t *testing.T) {
 	assert.Equal(t, "Robert", updated.FirstName)
 	err = actor.SiteContactMergesCreate(ctx, &siteapi.SiteContactMergeInput{Choice: choice, Token: preview.Token}, siteapi.SiteContactMergesCreateParams(params))
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.True(t, env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactAliceID)).ExistX(ctx))
+	aliceExists := env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactAliceID)).ExistX(ctx)
+	assert.True(t, aliceExists)
 }
 
 func TestMergeWebhookExportAndErasureFollowTheSurvivor(t *testing.T) {
@@ -91,6 +93,8 @@ func TestMergeWebhookExportAndErasureFollowTheSurvivor(t *testing.T) {
 	doc := readSiteExport(t, export)
 	assert.True(t, slices.ContainsFunc(doc.Events, func(e siteapi.ContactExportEvent) bool { return testhelper.Key(e.ID) == fixtures.EventErasableCustomID }))
 	require.NoError(t, actor.SiteContactsDelete(ctx, siteapi.SiteContactsDeleteParams(params)))
-	assert.False(t, env.Unscoped.Event.Query().Where(event.ID(fixtures.EventErasableCustomID)).ExistX(ctx))
-	assert.False(t, env.Unscoped.Confirmation.Query().Where(confirmation.ID(fixtures.ConfirmationErasableID)).ExistX(ctx))
+	eventExists := env.Unscoped.Event.Query().Where(event.ID(fixtures.EventErasableCustomID)).ExistX(ctx)
+	assert.False(t, eventExists)
+	confirmationExists := env.Unscoped.Confirmation.Query().Where(confirmation.ID(fixtures.ConfirmationErasableID)).ExistX(ctx)
+	assert.False(t, confirmationExists)
 }

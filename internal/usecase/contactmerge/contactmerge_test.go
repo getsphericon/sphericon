@@ -83,7 +83,8 @@ func TestAMergeEndsOnlyTheCompetingEnrollmentAndRecordsOneEvent(t *testing.T) {
 	moved := env.Unscoped.AutomationRun.GetX(ctx, fixtures.AutomationRunHTTPPendingID)
 	assert.Equal(t, int64(fixtures.ContactBobID), moved.ContactID)
 	assert.Equal(t, runstate.ProgressStateActive, moved.ProgressState)
-	assert.Equal(t, new(int64(fixtures.ContactBobID)), env.Unscoped.Order.GetX(ctx, fixtures.OrderAcmeID).ContactID)
+	orderContact := env.Unscoped.Order.GetX(ctx, fixtures.OrderAcmeID).ContactID
+	assert.Equal(t, new(int64(fixtures.ContactBobID)), orderContact)
 	queued := testhelper.Queued[*contactevents.ContactMerged](t, env, systemevent.ContactMerged)
 	merged := lo.Map(queued, func(e *contactevents.ContactMerged, _ int) int64 { return e.MergedContactID })
 	require.Equal(t, []int64{fixtures.ContactAliceID}, merged)
@@ -104,14 +105,17 @@ func TestAMergeCopiesRefusalsButKeepsProofOnTheOriginalAddress(t *testing.T) {
 	merge(t, env, fixtures.AcmeID, fixtures.ContactBobID, fixtures.ContactUnsubscribedEverythingID)
 	copied := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.Destination(fixtures.ContactBobEmail), unsubscribe.ContactID(fixtures.ContactBobID)).OnlyX(ctx)
 	assert.Equal(t, new(unsubscribevia.Merge), copied.Via)
-	assert.True(t, env.Unscoped.Unsubscribe.Query().Where(unsubscribe.Destination(fixtures.ContactUnsubscribedEverythingEmail), unsubscribe.ContactID(fixtures.ContactBobID)).ExistX(ctx))
+	originalExists := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.Destination(fixtures.ContactUnsubscribedEverythingEmail), unsubscribe.ContactID(fixtures.ContactBobID)).ExistX(ctx)
+	assert.True(t, originalExists)
 	// test writes: a second merge brings a Confirmation and the messages that it allowed.
 	merge(t, env, fixtures.AcmeID, fixtures.ContactBobID, fixtures.ContactLiamID)
 	proof := env.Unscoped.Confirmation.GetX(ctx, fixtures.ConfirmationLiamID)
 	assert.Equal(t, new(int64(fixtures.ContactBobID)), proof.ContactID)
 	assert.Equal(t, fixtures.ContactLiamEmail, proof.Destination)
-	assert.False(t, env.Unscoped.Confirmation.Query().Where(confirmation.Destination(fixtures.ContactBobEmail)).ExistX(ctx))
-	assert.Equal(t, new(int64(fixtures.ContactBobID)), env.Unscoped.OutboundMessage.GetX(ctx, fixtures.OutboundMessageWelcomeID).ContactID)
+	proofCopied := env.Unscoped.Confirmation.Query().Where(confirmation.Destination(fixtures.ContactBobEmail)).ExistX(ctx)
+	assert.False(t, proofCopied)
+	messageContact := env.Unscoped.OutboundMessage.GetX(ctx, fixtures.OutboundMessageWelcomeID).ContactID
+	assert.Equal(t, new(int64(fixtures.ContactBobID)), messageContact)
 }
 
 func TestSharedBroadcastRecipientsKeepBothDeliveries(t *testing.T) {
@@ -121,8 +125,10 @@ func TestSharedBroadcastRecipientsKeepBothDeliveries(t *testing.T) {
 	before := audience.Clone().IDsX(ctx)
 	// test writes: the unchanged audience and the detached second Recipient are the result under test.
 	merge(t, env, fixtures.AcmeID, fixtures.ContactEmmaID, fixtures.ContactLiamID)
-	assert.ElementsMatch(t, before, audience.Clone().IDsX(ctx))
-	assert.Zero(t, env.Unscoped.BroadcastRecipient.GetX(ctx, fixtures.BroadcastRecipientSentID).ContactID)
+	after := audience.Clone().IDsX(ctx)
+	assert.ElementsMatch(t, before, after)
+	detached := env.Unscoped.BroadcastRecipient.GetX(ctx, fixtures.BroadcastRecipientSentID).ContactID
+	assert.Zero(t, detached)
 	remaining := audience.Clone().Where(broadcastrecipient.ContactID(fixtures.ContactEmmaID)).OnlyX(ctx)
 	assert.Equal(t, int64(fixtures.ContactEmmaID), remaining.ContactID)
 }
@@ -142,7 +148,8 @@ func TestAMergeRefusesAnInvalidPairAndAnOutdatedChoice(t *testing.T) {
 	choice.TakeEmail = true
 	err = uc.Merge(ctx, s, fixtures.ContactAliceID, contactmerge.Confirmation{Choice: choice, Token: preview.Token, UserID: fixtures.OwnerJohnID})
 	require.ErrorIs(t, err, contactmerge.ErrChanged)
-	assert.True(t, env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactBobID)).ExistX(ctx))
+	bobExists := env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactBobID)).ExistX(ctx)
+	assert.True(t, bobExists)
 }
 
 func TestConcurrentMergesOfTheSamePairWaitInContactOrder(t *testing.T) {

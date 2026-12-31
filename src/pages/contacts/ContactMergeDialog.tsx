@@ -1,20 +1,23 @@
-import { Alert, Button, Group, Modal, Radio, Select, Stack, Text } from '@mantine/core'
+import { Alert, Button, Modal, Radio, Select, Stack, Text } from '@mantine/core'
 import { useDebouncedValue } from '@mantine/hooks'
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { TypedConfirmation } from '../../components/TypedConfirmation.tsx'
 import type { SiteContactListItem, SiteContactResource } from '../../generated/site-orval/models.ts'
 import {
   getSiteContactsListQueryOptions,
   siteContactsGet,
+  siteContactMergesPreview,
   useSiteContactMergesPreview,
   useSiteContactMergesCreate,
 } from '../../generated/site-orval/site-contacts/site-contacts.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as contactRoute } from '../../routes/workspaces/$workspaceId/contacts_/$contactId/index.tsx'
 import { contactIdentifier, contactName } from '../../utils/contactName.ts'
+import { mergeChoice } from './mergeChoice.ts'
 
 interface Props {
   workspaceId: string
@@ -96,15 +99,39 @@ function Review({
     phone: contact.id,
     subjectId: contact.id,
   })
-  const choice = {
-    otherId: b.id,
-    takeEmail: selected.email === b.id,
-    takePhone: selected.phone === b.id,
-    takeSubjectId: selected.subjectId === b.id,
+  const choice = mergeChoice(first.id, second.id, survivor, selected)
+  const refreshPair = async () =>
+    Promise.all([siteContactsGet(workspaceId, first.id), siteContactsGet(workspaceId, second.id)])
+  const channels: Record<string, string> = {
+    email: t(($) => $.contacts.trackingChannelEmail),
+    sms: t(($) => $.contacts.trackingChannelSms),
+    whatsapp: t(($) => $.contacts.trackingChannelWhatsapp),
+  }
+  const scopes: Record<string, string> = {
+    everything: t(($) => $.contacts.sendingSourceEverything),
+    broadcasts: t(($) => $.contacts.sendingSourceBroadcasts),
+    automation: t(($) => $.rules.recordOptOut.automationLabel),
+    topic: t(($) => $.rules.recordOptOut.topicLabel),
+    tracking: t(($) => $.contacts.trackingTitle),
   }
   const preview = useSiteContactMergesPreview({
     mutation: {
       meta: { invalidates: false },
+      // Every profile write advances revision. Bracket the preview with identical
+      // revisions so the values shown belong to the pair locked for its token.
+      mutationFn: async ({ contactId, data }) => {
+        let pair = [first, second]
+        for (let attempt = 0; attempt < 2; attempt++) {
+          const plan = await siteContactMergesPreview(workspaceId, contactId, data)
+          const fresh = await refreshPair()
+          setPair(fresh)
+          if (fresh.every((c, i) => c.revision === pair[i]?.revision)) {
+            return plan
+          }
+          pair = fresh
+        }
+        throw new Error(t(($) => $.contactMerge.previewError))
+      },
       onError: (error) =>
         feedback.error(
           error,
@@ -113,12 +140,10 @@ function Review({
     },
   })
   const request = () => preview.mutate({ workspaceId, contactId: a.id, data: choice })
-  const refreshPair = async () =>
-    Promise.all([siteContactsGet(workspaceId, first.id), siteContactsGet(workspaceId, second.id)])
   const merge = useSiteContactMergesCreate({
     mutation: {
       onSuccess: () => feedback.success(t(($) => $.contactMerge.success)),
-      onError: async (error) => {
+      onError: (error) => {
         feedback.error(
           error,
           t(($) => $.contactMerge.error),
@@ -126,12 +151,7 @@ function Review({
         if (error.status !== 409) {
           return
         }
-        try {
-          setPair(await refreshPair())
-          request()
-        } catch {
-          onClose()
-        }
+        request()
       },
     },
   })
@@ -182,9 +202,6 @@ function Review({
     </>
   ) : (
     <>
-      <Alert color="red">
-        {t(($) => $.contactMerge.warning, { other: label(b), survivor: label(a) })}
-      </Alert>
       <Text>
         {t(($) => $.contactMerge.history, {
           events: result.events,
@@ -207,8 +224,8 @@ function Review({
       {result.refusals.map((r) => (
         <Text key={[r.channel, r.scope, r.sourceId].join('-')}>
           {t(($) => $.contactMerge.refusal, {
-            channel: r.channel,
-            scope: r.scope,
+            channel: channels[r.channel] ?? r.channel,
+            scope: scopes[r.scope] ?? r.scope,
             id: r.sourceId,
           })}
         </Text>
@@ -216,33 +233,33 @@ function Review({
       {result.endingEnrollments.map((id) => (
         <Text key={id}>{t(($) => $.contactMerge.ending, { id })}</Text>
       ))}
-      <Group justify="end">
-        <Button variant="default" disabled={merge.isPending} onClick={() => preview.reset()}>
-          {t(($) => $.contactMerge.back)}
-        </Button>
-        <Button
-          loading={merge.isPending}
-          onClick={() => {
-            setPending(true)
-            merge.mutate(
-              { workspaceId, contactId: a.id, data: { choice, token: result.token } },
-              {
-                onSuccess: () => {
-                  onClose()
-                  void navigate({
-                    to: contactRoute.to,
-                    params: { workspaceId, contactId: a.id },
-                    replace: true,
-                  })
-                },
-                onSettled: () => setPending(false),
+      <TypedConfirmation
+        name={label(b)}
+        inputLabel={t(($) => $.confirmations.typeToConfirm, { name: label(b) })}
+        warning={t(($) => $.contactMerge.warning, { other: label(b), survivor: label(a) })}
+        confirmLabel={t(($) => $.contactMerge.title)}
+        loading={merge.isPending}
+        onCancel={() => {
+          if (!merge.isPending) preview.reset()
+        }}
+        onConfirm={() => {
+          setPending(true)
+          merge.mutate(
+            { workspaceId, contactId: a.id, data: { choice, token: result.token } },
+            {
+              onSuccess: () => {
+                onClose()
+                void navigate({
+                  to: contactRoute.to,
+                  params: { workspaceId, contactId: a.id },
+                  replace: true,
+                })
               },
-            )
-          }}
-        >
-          {t(($) => $.contactMerge.title)}
-        </Button>
-      </Group>
+              onSettled: () => setPending(false),
+            },
+          )
+        }}
+      />
     </>
   )
 }

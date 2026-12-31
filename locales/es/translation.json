@@ -2666,7 +2666,6 @@
   },
   "contactMerge": {
     "attributes": "Se combinarán las etiquetas. Los campos vacíos se completarán con los datos del otro contacto.",
-    "back": "Cambiar selección",
     "drop": "Se descartará {{value}}",
     "email": "Correo que se conservará",
     "ending": "La inscripción {{id}} terminará",
