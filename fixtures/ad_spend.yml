@@ -273,3 +273,125 @@
   workspace_id: 439700
   created_at: '2026-03-15 12:00:00'
   updated_at: '2026-03-15 12:00:00'
+# Opt-in volume for the query plan of a Warehouse feed's read (ADR 0417): of Acme (1) and Initech (3),
+# {{if dataset . "warehouse-feed-volume"}}
+# {{range $i := seq 3000001 3000500}}
+- id: '{{$i}}'
+  origin: file
+  account_id: ''
+  campaign_id: 'feed-volume-{{$i}}'
+  campaign_name: ''
+  day: '2026-01-01'
+  currency: USD
+  spend: '1'
+  workspace_id: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  written_xid: '5'
+# {{end}}
+# {{range $i := seq 3000501 3004500}}
+- id: '{{$i}}'
+  origin: file
+  account_id: ''
+  campaign_id: 'feed-volume-{{$i}}'
+  campaign_name: ''
+  day: '2026-01-01'
+  currency: USD
+  spend: '1'
+  workspace_id: 3
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  written_xid: '5'
+# {{end}}
+# {{range $i := seq 3004501 3005000}}
+- id: '{{$i}}'
+  origin: file
+  account_id: ''
+  campaign_id: 'feed-volume-{{$i}}'
+  campaign_name: ''
+  day: '2026-01-01'
+  currency: USD
+  spend: '1'
+  workspace_id: 3
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  written_xid: '10'
+# {{end}}
+# {{range $i := seq 3005001 3005005}}
+- id: '{{$i}}'
+  origin: file
+  account_id: ''
+  campaign_id: 'feed-volume-{{$i}}'
+  campaign_name: ''
+  day: '2026-01-01'
+  currency: USD
+  spend: '1'
+  workspace_id: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  written_xid: '10'
+# {{end}}
+# {{end}}
+# What a Warehouse feed carries of the campaigns (ADR 0417): a file's row and an entry by hand of Initech (3), and
+# spend of Adstock's "Brand" by its name alone, which two campaigns have.
+# {{if dataset . "warehouse-feed-campaigns"}}
+- id: 4398001 # fixture: AdSpendFeedFile
+  origin: file
+  account_id: ''
+  campaign_id: '17'
+  campaign_name: 'Brand'
+  day: '2026-03-01'
+  currency: USD
+  spend: '10.55'
+  clicks: 5
+  workspace_id: 3
+  created_at: '2026-03-04 00:00:00'
+  updated_at: '2026-03-04 00:00:00'
+- id: 4398002
+  origin: manual
+  account_id: ''
+  campaign_id: ''
+  campaign_name: 'Spring sale'
+  day: '2026-03-01'
+  currency: USD
+  spend: '11.11'
+  ad_spend_entry_id: 4398001
+  workspace_id: 3
+  created_at: '2026-03-04 00:00:00'
+  updated_at: '2026-03-04 00:00:00'
+- id: 4398003
+  origin: manual
+  account_id: ''
+  campaign_id: ''
+  campaign_name: 'Spring sale'
+  day: '2026-03-02'
+  currency: USD
+  spend: '11.11'
+  ad_spend_entry_id: 4398001
+  workspace_id: 3
+  created_at: '2026-03-04 00:00:00'
+  updated_at: '2026-03-04 00:00:00'
+- id: 4398004
+  origin: manual
+  account_id: ''
+  campaign_id: ''
+  campaign_name: 'Spring sale'
+  day: '2026-03-03'
+  currency: USD
+  spend: '11.11'
+  ad_spend_entry_id: 4398001
+  workspace_id: 3
+  created_at: '2026-03-04 00:00:00'
+  updated_at: '2026-03-04 00:00:00'
+- id: 4398005
+  origin: file
+  account_id: ''
+  campaign_id: ''
+  campaign_name: 'Brand'
+  day: '2026-06-04'
+  currency: USD
+  spend: '7'
+  workspace_id: 439700
+  created_at: '2026-03-04 00:00:00'
+  updated_at: '2026-03-04 00:00:00'
+# {{end}}

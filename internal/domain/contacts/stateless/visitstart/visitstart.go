@@ -65,7 +65,7 @@ func Read(address, referrer string) (Entry, bool) {
 	entry := Entry{URL: bare(page), Campaign: map[string]string{}}
 	// A malformed pair is left out, and the others are still read.
 	for name, values := range page.Query() {
-		if isCampaign(name) && storable(name) && values[0] != "" && storable(values[0]) {
+		if IsCampaign(name) && storable(name) && values[0] != "" && storable(values[0]) {
 			entry.Campaign[name] = values[0]
 		}
 	}
@@ -88,7 +88,7 @@ func Kept(properties map[string]any) Entry {
 	entry.URL, _ = properties[propertyURL].(string)
 	entry.Referrer, _ = properties[propertyReferrer].(string)
 	for name, value := range properties {
-		if text, ok := value.(string); ok && isCampaign(name) {
+		if text, ok := value.(string); ok && IsCampaign(name) {
 			entry.Campaign[name] = text
 		}
 	}
@@ -119,7 +119,8 @@ func Starts(current *Entry, entry Entry) bool {
 	return entered || len(entry.Campaign) > 0 && !maps.Equal(entry.Campaign, current.Campaign)
 }
 
-func isCampaign(name string) bool {
+// IsCampaign says whether the property of a visit is a part of its campaign: a `utm_*` parameter or a click ID.
+func IsCampaign(name string) bool {
 	return clickIDs[name] || strings.HasPrefix(name, campaignPrefix) && name != campaignPrefix
 }
 

@@ -26,7 +26,7 @@ const (
 	RevisionColumn = tablecolumn.Revision
 	// CreatedColumn and UpdatedColumn are TimeMixin's moments.
 	CreatedColumn = "created_at"
-	UpdatedColumn = "updated_at"
+	UpdatedColumn = tablecolumn.Updated
 	// VersionsEdge is VersionedMixin's edge into the definition's versions.
 	VersionsEdge = "versions"
 	// ActivityStateColumn is VersionedMixin's machine: whether the definition acts.

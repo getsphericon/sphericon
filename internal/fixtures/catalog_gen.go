@@ -105,10 +105,14 @@ const (
 	AdLinksQuietName = "Ad links quiet"
 	// AdLinksQuietOwnerMembershipID is from fixtures/memberships.
 	AdLinksQuietOwnerMembershipID = 4393001
+	// AdSpendEntryFeedID is from fixtures/ad_spend_entries.
+	AdSpendEntryFeedID = 4398001
 	// AdSpendEntryGlobexID is from fixtures/ad_spend_entries.
 	AdSpendEntryGlobexID = 900
 	// AdSpendEntryLaunchID is from fixtures/ad_spend_entries.
 	AdSpendEntryLaunchID = 1
+	// AdSpendFeedFileID is from fixtures/ad_spend.
+	AdSpendFeedFileID = 4398001
 	// AdSpendGlobexID is from fixtures/ad_spend.
 	AdSpendGlobexID = 900
 	// AdSpendLaunchFirstDayID is from fixtures/ad_spend.
@@ -9345,6 +9349,34 @@ const (
 	EventExportCustomID = 800
 	// EventExportCustomVisitorID is from fixtures/events.
 	EventExportCustomVisitorID = "vis-export-laptop"
+	// EventFeedBenVisitedAction is from fixtures/events.
+	EventFeedBenVisitedAction = "visit.started"
+	// EventFeedBenVisitedID is from fixtures/events.
+	EventFeedBenVisitedID = 4398003
+	// EventFeedBenVisitedVisitorID is from fixtures/events.
+	EventFeedBenVisitedVisitorID = "vis-erasable-laptop"
+	// EventFeedBrowserVisitedAction is from fixtures/events.
+	EventFeedBrowserVisitedAction = "visit.started"
+	// EventFeedBrowserVisitedID is from fixtures/events.
+	EventFeedBrowserVisitedID = 4398002
+	// EventFeedBrowserVisitedVisitorID is from fixtures/events.
+	EventFeedBrowserVisitedVisitorID = "vis-erasable-laptop"
+	// EventFeedErinVisitedAction is from fixtures/events.
+	EventFeedErinVisitedAction = "visit.started"
+	// EventFeedErinVisitedID is from fixtures/events.
+	EventFeedErinVisitedID = 4398001
+	// EventFeedErinVisitedVisitorID is from fixtures/events.
+	EventFeedErinVisitedVisitorID = "vis-erasable-laptop"
+	// EventFeedRitaVisitedAction is from fixtures/events.
+	EventFeedRitaVisitedAction = "visit.started"
+	// EventFeedRitaVisitedEmail is from fixtures/events.
+	EventFeedRitaVisitedEmail = "rita.before@initech.test"
+	// EventFeedRitaVisitedID is from fixtures/events.
+	EventFeedRitaVisitedID = 4398004
+	// EventFeedUnfilledVisitedAction is from fixtures/events.
+	EventFeedUnfilledVisitedAction = "visit.started"
+	// EventFeedUnfilledVisitedID is from fixtures/events.
+	EventFeedUnfilledVisitedID = 4398005
 	// EventFieldChangedGoneFieldAction is from fixtures/events.
 	EventFieldChangedGoneFieldAction = "contact.field_changed"
 	// EventFieldChangedGoneFieldEmail is from fixtures/events.

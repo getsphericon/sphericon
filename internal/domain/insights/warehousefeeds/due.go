@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"log/slog"
 	"time"
 
 	"github.com/riverqueue/river"
@@ -23,8 +24,11 @@ import (
 )
 
 // Due lists, across Workspaces, the jobs of the tables whose load is due and no job holds. A suspended
-// Workspace keeps its feed: it sends no message.
+// Workspace keeps its feed: it sends no message. What the app gained since a feed was turned on is due at once.
 func (m *Module) Due(ctx context.Context) ([]LoadArgs, error) {
+	if err := m.takeUp(ctx); err != nil {
+		return nil, err
+	}
 	var out []LoadArgs
 	err := m.bus.WithinUnscopedTx(ctx, func(u *ent.Unscoped) error {
 		rows, err := u.WarehouseFeedTable.Query().
@@ -41,6 +45,88 @@ func (m *Module) Due(ctx context.Context) ([]LoadArgs, error) {
 		return err
 	})
 	return out, err
+}
+
+// takeUp gives the feeds that were turned on before this release what it added: a table they lack, and a load anew of
+// one that lacks columns. A paused feed gets them too, and loads them once it is resumed. One that is turned off gets
+// them when it is turned on again. A feed that fails here stops none of the others.
+func (m *Module) takeUp(ctx context.Context) error {
+	behind := warehousefeed.And(
+		warehousefeed.FeedStateNEQ(warehousefeedstate.FeedOff),
+		warehousefeed.HasConnectionWith(connection.DiscardedAtIsNil(), connection.HasWorkspaceWith(workspaces.Live())),
+		warehousefeed.Or(append(
+			lo.Map(tablesOfAFeed(), func(name warehousefeedstate.Table, _ int) predicate.WarehouseFeed {
+				return warehousefeed.Not(warehousefeed.HasTablesWith(warehousefeedtable.TableNameEQ(name)))
+			}),
+			warehousefeed.HasTablesWith(lacksColumns()),
+		)...),
+	)
+	var feeds []*ent.WarehouseFeed
+	scopes := map[int64]*ent.Scoped{}
+	err := m.bus.WithinUnscopedTx(ctx, func(u *ent.Unscoped) error {
+		var err error
+		feeds, err = u.WarehouseFeed.Query().Where(behind).Order(ent.Asc(warehousefeed.FieldID)).All(ctx)
+		for _, feed := range feeds {
+			scopes[feed.WorkspaceID] = u.Scoped(feed.WorkspaceID)
+		}
+		return err
+	})
+	if err != nil || len(feeds) == 0 {
+		return err
+	}
+	from, err := m.beginning(ctx)
+	if err != nil {
+		return err
+	}
+	for _, feed := range feeds {
+		// A Member may turn the feed off and on meanwhile, which gives it all of this too.
+		err := m.takeUpFeed(ctx, scopes[feed.WorkspaceID], warehousefeed.And(warehousefeed.ID(feed.ID), behind), from)
+		if ctx.Err() != nil {
+			return err
+		}
+		if err != nil {
+			slog.ErrorContext(ctx, "warehouse feed: take up what the release added", "workspace_id", feed.WorkspaceID, "feed_id", feed.ID, "error", err)
+		}
+	}
+	return nil
+}
+
+func (m *Module) takeUpFeed(ctx context.Context, s *ent.Scoped, which predicate.WarehouseFeed, from beginning) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *ent.WorkspaceLocked) error {
+		ts := lock.Scope()
+		feed, err := ts.WarehouseFeed().Query().Where(which).WithTables().Only(ctx)
+		if err != nil {
+			return ent.MaskNotFound(err)
+		}
+		has := lo.Map(feed.Edges.Tables, func(table *ent.WarehouseFeedTable, _ int) warehousefeedstate.Table { return table.TableName })
+		for _, name := range lo.Without(tablesOfAFeed(), has...) {
+			if _, err := m.addTable(ctx, ts, feed.ID, name, from); err != nil {
+				return err
+			}
+		}
+		lacking, err := ts.WarehouseFeedTable().Query().Where(warehousefeedtable.FeedID(feed.ID), lacksColumns()).
+			Order(ent.Asc(warehousefeedtable.FieldID)).ForUpdate().All(ctx)
+		if err != nil {
+			return err
+		}
+		for _, table := range lacking {
+			if err := m.startTableOver(ctx, ts, feed.ConnectionID, table, warehousefeedstate.ColumnsGained); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+}
+
+// lacksColumns is a table with rows that were sent without columns it has now (definition.columnsGained), until a load
+// anew is asked for. One that a failure stopped waits for a new authorization.
+func lacksColumns() predicate.WarehouseFeedTable {
+	return warehousefeedtable.And(
+		warehousefeedtable.StoppedAtIsNil(),
+		warehousefeedtable.Or(lo.Map(tablesOfAFeed(), func(name warehousefeedstate.Table, _ int) predicate.WarehouseFeedTable {
+			return warehousefeedtable.And(warehousefeedtable.TableNameEQ(name), warehousefeedtable.ColumnsGainedLT(definitionOf(name).columnsGained))
+		})...),
+	)
 }
 
 // enqueue has the loads of the tables made now, those among them that are due.

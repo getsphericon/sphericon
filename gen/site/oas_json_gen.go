@@ -201704,6 +201704,8 @@ func (s *SiteWarehouseFeedStartOverReason) Decode(d *jx.Decoder) error {
 		*s = SiteWarehouseFeedStartOverReasonTableMissing
 	case SiteWarehouseFeedStartOverReasonByHand:
 		*s = SiteWarehouseFeedStartOverReasonByHand
+	case SiteWarehouseFeedStartOverReasonColumnsGained:
+		*s = SiteWarehouseFeedStartOverReasonColumnsGained
 	default:
 		*s = SiteWarehouseFeedStartOverReason(v)
 	}
@@ -202009,6 +202011,8 @@ func (s *SiteWarehouseFeedTableName) Decode(d *jx.Decoder) error {
 		*s = SiteWarehouseFeedTableNameBroadcasts
 	case SiteWarehouseFeedTableNameAutomations:
 		*s = SiteWarehouseFeedTableNameAutomations
+	case SiteWarehouseFeedTableNameAdSpend:
+		*s = SiteWarehouseFeedTableNameAdSpend
 	default:
 		*s = SiteWarehouseFeedTableName(v)
 	}

@@ -1706,7 +1706,7 @@ _Avoid_: ROI report, ad attribution, campaign analytics
 
 **Warehouse feed**:
 A continuous copy of a Workspace's data in a database of the customer's own, such as ClickHouse or BigQuery,
-written by the app through a **Connection** for the customer's reports. It carries Events, Contacts, Orders
+written by the app through a **Connection** for the customer's reports. It carries Events, Contacts, Orders, **Ad spend**
 and the names of what they refer to, and not the content of the messages sent. An **Erasure** reaches it. Each
 table is loaded on its own: a failed load is tried again after a pause that grows, and one that only a person can
 mend, such as a refused password, stops the table until the **Connection** is authorized again. A feed that stood

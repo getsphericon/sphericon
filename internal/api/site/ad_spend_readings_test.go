@@ -16,7 +16,9 @@ import (
 	"github.com/stretchr/testify/require"
 	"google.golang.org/protobuf/types/known/durationpb"
 
+	entadspend "github.com/getsphericon/sphericon/ent/adspend"
 	"github.com/getsphericon/sphericon/ent/adspendreading"
+	"github.com/getsphericon/sphericon/ent/analyticsremoval"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
@@ -28,6 +30,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/analyticsremovalkind"
 )
 
 // spendDriver reads the spend of the AdPlatform into Acme.
@@ -432,11 +435,14 @@ func TestAdSpendGivenByAFileWaitsForAChoice(t *testing.T) {
 	require.Equal(t, []string{"file -"}, d.waitsFor())
 	require.Empty(t, d.brought())
 	require.Equal(t, []siteapi.AttentionKind{siteapi.AttentionKindAdSpendOverlap}, d.attention())
+	replaced := d.env.Unscoped.AdSpend.Query().Where(entadspend.CampaignName("Campaign 1")).OnlyIDX(t.Context())
 
 	d.settle(siteapi.SiteAdSpendOverlapChoiceReplace)
 	d.read()
 
 	assert.Equal(t, []string{day + " Campaign 1 8.00"}, d.brought())
+	removed := d.env.Unscoped.AnalyticsRemoval.Query().Where(analyticsremoval.KindEQ(analyticsremovalkind.AdSpend)).OnlyX(t.Context())
+	assert.Equal(t, replaced, *removed.SubjectID, "a Warehouse feed takes the row away")
 	assert.Equal(t, []string{day + " Campaign 9 6.00"}, d.since(day, siteapi.AdSpendOriginFile), "only the campaign that the account has is replaced")
 }
 

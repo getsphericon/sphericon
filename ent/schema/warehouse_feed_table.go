@@ -60,7 +60,7 @@ func (WarehouseFeedTable) Fields() []ent.Field {
 		field.Uint64("history_xid").SchemaType(xid8),
 		// Which columns the rows of the table have, or get in the load anew that was asked for: how often it had gained
 		// some (definition.columnsGained) by the release that asked. An earlier release, whose number is lower, leaves
-		// the table alone. The release before this column gives a table the lowest number, by the database's default.
+		// the table alone, and a later one has it loaded anew. The release before this column gives a table the lowest number, by the database's default.
 		field.Int("columns_gained").NonNegative().Annotations(entsql.Default("0")),
 		// The PostgreSQL cluster whose transactions the positions count (postgres.Cluster). A database restored
 		// from a dump into another one keeps the positions and counts from a number of its own. 0 while the server

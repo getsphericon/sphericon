@@ -174,9 +174,8 @@ func (m *Module) TurnOn(ctx context.Context, s *ent.Scoped, in TurnOnInput) (Fee
 	if err := m.requireOwnPlace(ctx, s, in.ConnectionID); err != nil {
 		return Feed{}, err
 	}
-	from := beginning{cluster: m.cluster(ctx), readAt: m.now()}
-	var err error
-	if from.xid, err = m.removals.Horizon(ctx); err != nil {
+	from, err := m.beginning(ctx)
+	if err != nil {
 		return Feed{}, err
 	}
 	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
@@ -198,9 +197,7 @@ func (m *Module) TurnOn(ctx context.Context, s *ent.Scoped, in TurnOnInput) (Fee
 			if table != nil {
 				err = m.turnOnAgain(ctx, ts, table, from.xid)
 			} else {
-				table, err = atStart(ts.WarehouseFeedTable().Create(), from).SetFeedID(feed.ID).SetTableName(name).
-					SetColumnsGained(definitionOf(name).columnsGained).
-					SetLoadState(warehousefeedstate.LoadFirst).SetNextLoadAt(m.now()).Save(ctx)
+				table, err = m.addTable(ctx, ts, feed.ID, name, from)
 			}
 			if err != nil {
 				return err
@@ -217,6 +214,12 @@ func (m *Module) TurnOn(ctx context.Context, s *ent.Scoped, in TurnOnInput) (Fee
 		return Feed{}, err
 	}
 	return m.Get(ctx, s, in.ConnectionID)
+}
+
+// addTable gives the feed the table, whose whole history is due at once.
+func (m *Module) addTable(ctx context.Context, s *ent.Scoped, feedID int64, name warehousefeedstate.Table, from beginning) (*ent.WarehouseFeedTable, error) {
+	return atStart(s.WarehouseFeedTable().Create(), name, from).SetFeedID(feedID).SetTableName(name).
+		SetLoadState(warehousefeedstate.LoadFirst).SetNextLoadAt(m.now()).Save(ctx)
 }
 
 // start makes the feed run, with the tables it had when it was turned off.

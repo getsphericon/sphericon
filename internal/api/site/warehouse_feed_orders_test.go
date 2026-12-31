@@ -45,7 +45,7 @@ func (d *feedDriver) nextLoadOfOrders(workspaceID int64) {
 	d.sweep(feedInterval)
 }
 
-// settleOrders is settle for the Orders of the Workspace, their movements and its removals. The Events
+// settleOrders is settle for the Orders of the Workspace, their movements, its ad spend and its removals. The Events
 // they were read from are written before them.
 func (d *feedDriver) settleOrders(workspaceID int64) {
 	d.t.Helper()
@@ -56,8 +56,11 @@ func (d *feedDriver) settleOrders(workspaceID int64) {
 	require.NoError(d.t, err)
 	removals, err := d.env.Unscoped.AnalyticsRemoval.Query().Where(analyticsremoval.WorkspaceID(workspaceID)).All(d.t.Context())
 	require.NoError(d.t, err)
+	spent, err := s.AdSpend().Query().All(d.t.Context())
+	require.NoError(d.t, err)
 	stamps := lo.Map(orders, func(o *ent.Order, _ int) uint64 { return o.WrittenXid })
 	stamps = append(stamps, lo.Map(movements, func(m *ent.OrderMovement, _ int) uint64 { return m.WrittenXid })...)
+	stamps = append(stamps, lo.Map(spent, func(row *ent.AdSpend, _ int) uint64 { return row.WrittenXid })...)
 	stamps = append(stamps, lo.Map(removals, func(r *ent.AnalyticsRemoval, _ int) uint64 { return r.WrittenXid })...)
 	require.EventuallyWithT(d.t, func(c *assert.CollectT) {
 		horizon, err := postgres.SafeHorizon(d.t.Context(), d.env.Unscoped)

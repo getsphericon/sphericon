@@ -23,6 +23,7 @@ enum SiteWarehouseFeedTableName {
   order_movements,
   broadcasts,
   automations,
+  ad_spend,
 }
 
 /** How far a table has come: `first` until the whole history is in it, then `following`. `again` while the whole history is loaded into a new table beside it, which takes its place once it is full. One that was dropped is absent until then. */
@@ -32,12 +33,13 @@ enum SiteWarehouseFeedLoadState {
   again,
 }
 
-/** Why a table is loaded anew: it stood still for longer than deletions are remembered, the Instance's own database was moved to another server or restored from a backup, the table was dropped from the customer's database, or a Member asked for it. */
+/** Why a table is loaded anew: it stood still for longer than deletions are remembered, the Instance's own database was moved to another server or restored from a backup, the table was dropped from the customer's database, a Member asked for it, or a new version of the app writes columns that the rows sent before lack. */
 enum SiteWarehouseFeedStartOverReason {
   stood_still,
   database_moved,
   table_missing,
   by_hand,
+  columns_gained,
 }
 
 /** Whether a Warehouse feed loads: `paused` when a Member paused it, and while its Connection is paused. */

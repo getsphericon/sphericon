@@ -29,9 +29,11 @@ const (
 	// Tag is a Tag deleted from the catalogue. A Warehouse feed alone applies it: it keeps the names of
 	// the Tags.
 	Tag Kind = "tag"
+	// AdSpend is a row of ad spend deleted in Postgres (ADR 0427). A Warehouse feed alone applies it.
+	AdSpend Kind = "ad_spend"
 )
 
-var order = closedset.Order[Kind]{Contact: 0, Workspace: 1, Event: 2, Order: 3, OrderMovement: 4, Tag: 5, ContactMerged: 6}
+var order = closedset.Order[Kind]{Contact: 0, Workspace: 1, Event: 2, Order: 3, OrderMovement: 4, Tag: 5, ContactMerged: 6, AdSpend: 7}
 
 // Values is every kind, as an ent enum column takes them.
 func (Kind) Values() []string { return order.Values() }

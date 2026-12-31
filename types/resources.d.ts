@@ -6047,6 +6047,7 @@ export default interface Resources {
           "meanwhileMissing": "Until that is done, reports find no such table",
           "reasons": {
             "byHand": "A member started the feed over",
+            "columnsGained": "A new version of the app adds columns to this table",
             "databaseMoved": "This instance’s own database was moved to another server or restored from a backup",
             "stoodStill": "The feed did not load for so long that it can no longer tell what was deleted meanwhile",
             "tableMissing": "The table was no longer in your database"

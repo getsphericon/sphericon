@@ -7331,6 +7331,7 @@ export const SiteWarehouseFeedTableName = {
   order_movements: 'order_movements',
   broadcasts: 'broadcasts',
   automations: 'automations',
+  ad_spend: 'ad_spend',
 } as const;
 
 export interface ConnectionFeatureCheck {
@@ -24231,7 +24232,7 @@ export const SiteWarehouseFeedLoadState = {
 } as const;
 
 /**
- * Why a table is loaded anew: it stood still for longer than deletions are remembered, the Instance's own database was moved to another server or restored from a backup, the table was dropped from the customer's database, or a Member asked for it.
+ * Why a table is loaded anew: it stood still for longer than deletions are remembered, the Instance's own database was moved to another server or restored from a backup, the table was dropped from the customer's database, a Member asked for it, or a new version of the app writes columns that the rows sent before lack.
  */
 export type SiteWarehouseFeedStartOverReason = typeof SiteWarehouseFeedStartOverReason[keyof typeof SiteWarehouseFeedStartOverReason];
 
@@ -24241,6 +24242,7 @@ export const SiteWarehouseFeedStartOverReason = {
   database_moved: 'database_moved',
   table_missing: 'table_missing',
   by_hand: 'by_hand',
+  columns_gained: 'columns_gained',
 } as const;
 
 /**

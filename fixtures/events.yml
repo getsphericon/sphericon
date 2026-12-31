@@ -9924,3 +9924,45 @@
   workspace_id: 439700
   occurred_at: '2026-03-14 15:00:00'
   created_at: '2026-03-14 15:00:00'
+# Visits of Initech that a Warehouse feed carries (ADR 0417): Erin's by a link with her address, one of her browser
+# before she said who she is, Ben's by an ad in that browser, Rita's by a link with the address she had, and nobody's
+# by an ad whose placeholders the platform did not fill.
+# {{if dataset . "warehouse-feed-campaigns"}}
+- id: 4398001 # fixture: EventFeedErinVisited
+  contact_id: 300
+  visitor_id: vis-erasable-laptop
+  action: visit.started
+  properties: '{"url":"https://initech.test/?e=erin@initech.test","utm_source":"crm","utm_medium":"email","utm_content":"erin@initech.test"}'
+  workspace_id: 3
+  occurred_at: '2026-02-01 00:00:00'
+  created_at: '2026-02-01 00:00:00'
+- id: 4398002 # fixture: EventFeedBrowserVisited
+  visitor_id: vis-erasable-laptop
+  action: visit.started
+  properties: '{"url":"https://initech.test/?e=erin@initech.test","utm_source":"crm","utm_medium":"email","utm_content":"erin@initech.test"}'
+  workspace_id: 3
+  occurred_at: '2026-02-01 00:00:00'
+  created_at: '2026-02-01 00:00:00'
+- id: 4398003 # fixture: EventFeedBenVisited
+  contact_id: 301
+  visitor_id: vis-erasable-laptop
+  action: visit.started
+  properties: '{"url":"https://initech.test/","utm_source":"google","utm_medium":"cpc","utm_id":"120","utm_campaign":"Spring"}'
+  workspace_id: 3
+  occurred_at: '2026-02-02 00:00:00'
+  created_at: '2026-02-02 00:00:00'
+- id: 4398004 # fixture: EventFeedRitaVisited
+  contact_id: 302
+  email: rita.before@initech.test
+  action: visit.started
+  properties: '{"url":"https://initech.test/?e=rita.before@initech.test","utm_source":"crm","utm_medium":"email","utm_content":"rita.before@initech.test"}'
+  workspace_id: 3
+  occurred_at: '2026-02-03 00:00:00'
+  created_at: '2026-02-03 00:00:00'
+- id: 4398005 # fixture: EventFeedUnfilledVisited
+  action: visit.started
+  properties: '{"url":"https://initech.test/","utm_source":"tiktok","utm_campaign":"__CAMPAIGN_NAME__","utm_term":"{keyword}","utm_content":"{{"{{ad.name}}"}}"}'
+  workspace_id: 3
+  occurred_at: '2026-02-04 00:00:00'
+  created_at: '2026-02-04 00:00:00'
+# {{end}}

@@ -151,7 +151,7 @@ var (
 // TableNameValidator is a validator for the "table_name" field enum values. It is called by the builders before save.
 func TableNameValidator(tn warehousefeedstate.Table) error {
 	switch tn {
-	case "events", "contacts", "tags", "orders", "order_movements", "broadcasts", "automations":
+	case "events", "contacts", "tags", "orders", "order_movements", "broadcasts", "automations", "ad_spend":
 		return nil
 	default:
 		return fmt.Errorf("warehousefeedtable: invalid enum value for table_name field: %q", tn)
@@ -171,7 +171,7 @@ func LoadStateValidator(ls warehousefeedstate.LoadState) error {
 // StartOverReasonValidator is a validator for the "start_over_reason" field enum values. It is called by the builders before save.
 func StartOverReasonValidator(sor warehousefeedstate.StartOverReason) error {
 	switch sor {
-	case "stood_still", "database_moved", "table_missing", "by_hand":
+	case "stood_still", "database_moved", "table_missing", "by_hand", "columns_gained":
 		return nil
 	default:
 		return fmt.Errorf("warehousefeedtable: invalid enum value for start_over_reason field: %q", sor)

@@ -30,7 +30,7 @@ func NewContactSourcesWorker(client *ent.Client, sources *contactsources.Module)
 }
 
 func (w *ContactSourcesWorker) Work(ctx context.Context, job *river.Job[contactsources.FindArgs]) error {
-	return w.sources.FindEach(ctx, w.ent.Scoped(job.Args.WorkspaceID), job.Args.ContactIDs)
+	return w.sources.FindEach(ctx, w.ent.Scoped(job.Args.WorkspaceID), job.Args)
 }
 
 // allContactSourcesTry is how long a try over all of a Workspace's Contacts goes on before it queues the
