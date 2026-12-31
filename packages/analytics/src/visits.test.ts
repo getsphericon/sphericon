@@ -18,7 +18,13 @@ beforeEach(() => {
   onTestFinished(() => visibility.mockRestore())
 })
 
+// The trackers stop before the clock and the address come back: to one still running, that is a page
+// opened weeks later, a new visit, which could reach the next test.
+const tabs: Tracker[] = []
 afterEach(() => {
+  for (const tracker of tabs.splice(0)) {
+    tracker.setTrackerConsent('denied')
+  }
   vi.useRealTimers()
   history.replaceState(history.state, '', PAGE_URL)
 })
@@ -33,7 +39,7 @@ async function openTab(key: string, search = '', from = ''): Promise<Tracker> {
   const tracker: Tracker = await import(/* @vite-ignore */ `./index.ts?visit=${loads}`)
   tracker.initTracking({ collectKey: key, baseUrl: location.origin })
   referrer.mockRestore()
-  onTestFinished(() => tracker.setTrackerConsent('denied'))
+  tabs.push(tracker)
   return tracker
 }
 

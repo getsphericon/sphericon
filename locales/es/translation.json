@@ -4258,6 +4258,7 @@
     "deleteUserLinkDescription": "Inicias sesión sin contraseña. Escribe tu correo y te enviaremos un enlace de un solo uso que completa la eliminación de tu usuario. Se te quita de todos los espacios de trabajo; los contactos y datos de esos espacios no se tocan. No se puede deshacer.",
     "deleteUserLinkErrorTitle": "No se pudo enviar el enlace",
     "deleteUserLinkSent": "Busca en tu correo el enlace que confirma la eliminación",
+    "deleteUserLoadError": "No se pudo cargar lo necesario para la eliminación",
     "deleteUserPasswordLabel": "Contraseña para confirmar",
     "deleteUserSectionTitle": "Eliminar mi usuario",
     "deleteUserTitle": "¿Eliminar tu usuario?",
@@ -6561,6 +6562,7 @@
     "errorTitle": "El registro ha fallado",
     "goneBody": "Se canceló, se completó o estuvo abierto demasiado tiempo. Empieza de nuevo desde la página de registro.",
     "goneTitle": "Este registro ha caducado",
+    "loadError": "No se pudo cargar tu registro",
     "startAgain": "Registrarse de nuevo",
     "submitButton": "Crear cuenta",
     "title": "Termina de registrarte"

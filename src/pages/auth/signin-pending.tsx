@@ -1,5 +1,5 @@
 import { Button, Card, Group, Loader, Stack, Text } from '@mantine/core'
-import { usePrefetchQuery, useQuery, useSuspenseQuery } from '@tanstack/react-query'
+import { useSuspenseQueries } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
@@ -12,9 +12,8 @@ import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
-import type { SitePendingSignup } from '../../generated/site-orval/models.ts'
 import {
-  getSiteAuthPendingSignUpGetQueryOptions,
+  getSiteAuthPendingSignUpGetSuspenseQueryOptions,
   useSiteAuthPendingSignUpAccept,
   useSiteAuthPendingSignUpDecline,
 } from '../../generated/site-orval/site-auth/site-auth.ts'
@@ -31,19 +30,17 @@ import { blankAnswers } from '../../utils/signupItems.ts'
 function Gone() {
   const { t } = useTranslation()
   return (
-    <AuthLayout maw={460}>
-      <Card withBorder padding="xl">
-        <Stack align="center" gap="sm">
-          <PageHeader title={t(($) => $.signinPending.goneTitle)} />
-          <Text c="dimmed" ta="center">
-            {t(($) => $.signinPending.goneBody)}
-          </Text>
-          <AnchorLink to={signUpRoute.to} size="sm" mt="md">
-            {t(($) => $.signinPending.startAgain)}
-          </AnchorLink>
-        </Stack>
-      </Card>
-    </AuthLayout>
+    <Card withBorder padding="xl">
+      <Stack align="center" gap="sm">
+        <PageHeader title={t(($) => $.signinPending.goneTitle)} />
+        <Text c="dimmed" ta="center">
+          {t(($) => $.signinPending.goneBody)}
+        </Text>
+        <AnchorLink to={signUpRoute.to} size="sm" mt="md">
+          {t(($) => $.signinPending.startAgain)}
+        </AnchorLink>
+      </Stack>
+    </Card>
   )
 }
 
@@ -51,44 +48,41 @@ function Gone() {
 // 0062): no account exists until the person answers them; declining creates nothing.
 export function SigninPendingPage() {
   const { t } = useTranslation()
-  const { token = '' } = signinPendingRoute.useSearch()
-  const pendingQuery = useQuery({
-    ...getSiteAuthPendingSignUpGetQueryOptions({ reference: token }),
-    retry: false,
-  })
-  // The Sign-up items do not depend on the pending sign-up: they start with it.
-  usePrefetchQuery(getSiteSignUpItemsListSuspenseQueryOptions())
-
-  if (isInvalidReferenceError(pendingQuery.error)) {
-    return <Gone />
-  }
-
-  const loading = (
-    <AuthLayout maw={460}>
-      <Loader />
-    </AuthLayout>
-  )
-  const pending = pendingQuery.data
-  if (!pending) {
-    return loading
-  }
-
   return (
-    <QueryBoundary fallback={loading} errorTitle={t(($) => $.signinPending.errorTitle)}>
-      <PendingSignup pending={pending} />
-    </QueryBoundary>
+    <AuthLayout>
+      <QueryBoundary
+        fallback={<Loader />}
+        errorTitle={t(($) => $.signinPending.loadError)}
+        renderError={(error) => (isInvalidReferenceError(error) ? <Gone /> : undefined)}
+      >
+        <PendingSignup />
+      </QueryBoundary>
+    </AuthLayout>
   )
 }
 
 // Who signs up, the answers to the Sign-up items in effect, unticked at first, and the two ways
 // out. A submit that finds the sign-up gone shows that in place of the whole page.
-function PendingSignup({ pending }: { pending: SitePendingSignup }) {
+function PendingSignup() {
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { token = '', redirect } = signinPendingRoute.useSearch()
-  const { items } = useSuspenseQuery(getSiteSignUpItemsListSuspenseQueryOptions()).data
+  const [
+    { data: pending },
+    {
+      data: { items },
+    },
+  ] = useSuspenseQueries({
+    queries: [
+      {
+        ...getSiteAuthPendingSignUpGetSuspenseQueryOptions({ reference: token }),
+        retry: false,
+      },
+      getSiteSignUpItemsListSuspenseQueryOptions(),
+    ],
+  })
   const form = useAppForm({
     defaultValues: { signupItems: blankAnswers(items) },
     validators: {
@@ -125,7 +119,7 @@ function PendingSignup({ pending }: { pending: SitePendingSignup }) {
   }
 
   return (
-    <AuthLayout>
+    <>
       <PageHeader title={t(($) => $.signinPending.title)} />
       <Text c="dimmed">
         {t(($) => $.signinPending.body, { email: pending.email, provider: pending.provider })}
@@ -147,6 +141,6 @@ function PendingSignup({ pending }: { pending: SitePendingSignup }) {
           </Group>
         </Stack>
       </SaveForm>
-    </AuthLayout>
+    </>
   )
 }

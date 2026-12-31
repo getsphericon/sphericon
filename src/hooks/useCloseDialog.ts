@@ -1,4 +1,4 @@
-import { useLocation, useNavigate, useRouter } from '@tanstack/react-router'
+import { useMatch, useNavigate, useRouter } from '@tanstack/react-router'
 import { omit } from 'es-toolkit'
 
 import type { FileRouteTypes } from '#edition/routeTree.gen.ts'
@@ -19,7 +19,9 @@ export function useCloseDialog(
 ) {
   const navigate = useNavigate()
   const router = useRouter()
-  const opened = useLocation({ select: (location) => location.pathname })
+  // The dialog's own route, not the location: once the person leaves, the dialog is drawn again with the
+  // new location before it is gone.
+  const opened = useMatch({ strict: false, select: (match) => match.pathname })
   return ({ replace = false }: { replace?: boolean } = {}) => {
     if (router.state.location.pathname !== opened) {
       return

@@ -31,7 +31,6 @@ import {
 } from '../../generated/site-orval/site-second-factor/site-second-factor.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as securityRoute } from '../../routes/account/security.tsx'
-import { getSiteFieldErrors } from '../../utils/apiErrors.ts'
 import { LinkedIdentities } from './LinkedIdentities.tsx'
 import { Passkeys } from './Passkeys.tsx'
 import { SecurityBlock, SecurityRow, SecurityRows, SecuritySection } from './SecuritySection.tsx'
@@ -82,14 +81,6 @@ function useRecoveryCodes() {
   const regenerate = useSiteSecondFactorRegenerateRecoveryCodes({
     mutation: {
       onSuccess: (data) => setCodes(data.codes),
-      onError: (error) => {
-        if (getSiteFieldErrors(error)?.currentPassword === undefined) {
-          actionFeedback.error(
-            error,
-            t(($) => $.security.regenerateErrorTitle),
-          )
-        }
-      },
     },
   })
   return { codes, dismiss: () => setCodes(null), confirm, regenerate }
@@ -251,6 +242,8 @@ function Regenerate({
   regenerate: CodeMutations['regenerate']
   onCancel: () => void
 }) {
+  const actionFeedback = useMutationFeedback()
+
   const { t } = useTranslation()
   const form = useAppForm({
     defaultValues: { currentPassword: '', code: '' },
@@ -258,9 +251,23 @@ function Regenerate({
       // As in Disable: a User with no password holds it blank.
       onDynamic: zSiteRecoveryCodesInput.pick({ currentPassword: true, code: true }).required(),
       onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
-        refusedBy(formApi, regenerate.mutateAsync({ data: value })),
+        refusedBy(formApi, save(value)),
     },
   })
+  // As in Enrollment: the form knows whether a refusal still has its field to show at. Once the dialog
+  // is closed it has none, and the refusal shows as a toast.
+  async function save(body: typeof form.state.values) {
+    try {
+      await regenerate.mutateAsync({ data: body })
+    } catch (error) {
+      actionFeedback.error(
+        error,
+        t(($) => $.security.regenerateErrorTitle),
+        form,
+      )
+      throw error
+    }
+  }
 
   return (
     <SaveForm form={form} pending={regenerate.isPending}>

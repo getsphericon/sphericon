@@ -128,3 +128,16 @@ test('a sign-up that expired before the answers came says so in place of the pag
     .not.toBeInTheDocument()
   await expect.element(screen.getByText(/nina@gmail\.com with Google/)).not.toBeInTheDocument()
 })
+
+test('a sign-up that could not be read says so, and a retry shows it', async () => {
+  pendingSignup()
+  worker.use(
+    http.get('/ui/pending-sign-up', () => siteRefusal(500, { fields: {} }), { once: true }),
+  )
+  const { screen } = await renderWithRouter(<SigninPendingPage />, MOUNT)
+
+  await expect.element(screen.getByText('Could not load your sign-up')).toBeVisible()
+  await screen.getByRole('button', { name: 'Try again' }).click()
+
+  await expect.element(screen.getByText(/nina@gmail\.com with Google/)).toBeVisible()
+})

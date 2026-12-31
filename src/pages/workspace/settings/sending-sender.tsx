@@ -9,6 +9,7 @@ import { senderAddress } from '../../../components/sending-setup/providerGroups.
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import type { SiteIntegrationResource } from '../../../generated/site-orval/models.ts'
 import { getSiteIntegrationsGetSuspenseQueryOptions } from '../../../generated/site-orval/site-integrations/site-integrations.ts'
+import { useCloseDialog } from '../../../hooks/useCloseDialog.ts'
 import { Route as accountRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/$senderId.tsx'
 import { hasErrorStatus } from '../../../utils/apiErrors.ts'
@@ -23,15 +24,8 @@ import { SenderModalSettings } from './SenderModalSettings.tsx'
 // sender of another account, or one that is gone, is not found.
 export function SenderModal() {
   const { t } = useTranslation()
-  const { workspaceId, providerId, accountId, senderId } = Route.useParams()
-  const navigate = Route.useNavigate()
-  // Past the form's leave guard: the modal has asked.
-  const close = () =>
-    void navigate({
-      to: accountRoute.to,
-      params: { workspaceId, providerId, accountId },
-      ignoreBlocker: true,
-    })
+  const { workspaceId, accountId, senderId } = Route.useParams()
+  const close = useCloseDialog(accountRoute.to)
   return (
     <QueryBoundary
       fallback={null}
@@ -43,7 +37,7 @@ export function SenderModal() {
         workspaceId={workspaceId}
         accountId={accountId}
         senderId={senderId}
-        onClose={close}
+        onClose={() => close()}
       />
     </QueryBoundary>
   )

@@ -34,12 +34,12 @@ function NameForm({
   onSaved?: (() => void) | undefined
   leaveGuard?: boolean
 }) {
-  const write = useMutation({ mutationFn: save })
+  // On the hook, as a late answer runs it: with what the form's last draw before it was gone passed.
+  const write = useMutation({ mutationFn: save, onSuccess: () => onSaved?.() })
   const form = useAppForm({
     defaultValues: { name: 'Ada' },
     onSubmit: async ({ value }) => {
       await write.mutateAsync(value.name)
-      onSaved?.()
     },
   })
   return (

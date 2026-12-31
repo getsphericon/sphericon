@@ -127,7 +127,6 @@ export function NewAccountForm({
   })
   const mutation = useSiteConnectionsCreate({
     mutation: {
-      onSuccess: (connection) => onSaved(connection.id),
       onError: (error) =>
         actionFeedback.error(
           error,
@@ -138,15 +137,19 @@ export function NewAccountForm({
   })
   // The form's submit and the mutation each name the other: a function declaration is hoisted.
   async function create(value: NewAccountValues) {
-    return mutation.mutateAsync({
-      workspaceId,
-      data: {
-        name: value.name,
-        providerId: provider.providerId,
-        authorization: value.authorization,
-        sender: value.sender,
+    return mutation.mutateAsync(
+      {
+        workspaceId,
+        data: {
+          name: value.name,
+          providerId: provider.providerId,
+          authorization: value.authorization,
+          sender: value.sender,
+        },
       },
-    })
+      // Not run once the person left the page: a late success does not pull them to the account.
+      { onSuccess: (connection) => onSaved(connection.id) },
+    )
   }
   const pending = mutation.isPending
   const submitting = useSelector(form.store, (state) => state.isSubmitting)
