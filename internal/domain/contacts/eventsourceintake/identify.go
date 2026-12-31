@@ -21,10 +21,11 @@ import (
 // identify creates or fills the Contact its alias keys name (ADR 0236): the `userId` as the Subject
 // ID, `traits.email` and `traits.phone`. It is a claim (ADR 0171) unless the Event source is declared
 // server-only (ADR 0236): a Contact that exists then gains no alias key and only the attributes and
-// Custom fields it has no value of, while one it creates has everything and is created via
+// Custom fields it has no value of, while one it creates has everything but a Verified address and is created via
 // `event_source`. Through a server-only Event source it is proven, as the external API's upsert is:
 // it overwrites core attributes, replaces the email and phone of the Contact its userId finds (ADR
-// 0265) and hands over no Binding. A trait of a Custom field the Workspace has not defined declares
+// 0265) and hands over no Binding, and its `emailVerified` trait says whether the address is verified:
+// `true` only of the `email` trait beside it (ADR 0428). A trait of a Custom field the Workspace has not defined declares
 // it only through a server-only Event source, as the API does (ADR 0258); otherwise it is dropped,
 // as on the tracker. The address passes the mail-domain check of the Contact intake (ADR 0117) as
 // the batch upsert does, except that an address at a domain without mail is dropped and the Contact
@@ -51,11 +52,14 @@ func (u *Messages) identify(ctx context.Context, s *ent.Scoped, in Input) (Resul
 	if m.UserID == "" && email == nil && phone == nil {
 		return Result{}, eventintake.Reject(i18n.Msg(i18n.ErrorsIdentifyNeedsIdentity, nil))
 	}
+	verified, notBoolean := contacts.EmailVerifiedTrait(m.Traits)
 	asserted, err := u.contacts.WithReachableEmail(ctx, s, contacts.UpsertInput{
 		SubjectID: lo.EmptyableToPtr(m.UserID),
 		Email:     email,
 		Phone:     phone,
 		Traits:    m.Traits,
+		// A claim's is dropped by the upsert (ADR 0428).
+		EmailVerified: verified,
 		// The only phone an Identify reads is the trait, so it has no other of its own.
 		PhoneNotText: businessfacts.PhoneNotText(nil, m.Traits["phone"]),
 	})
@@ -85,6 +89,10 @@ func (u *Messages) identify(ctx context.Context, s *ent.Scoped, in Input) (Resul
 		res, err := u.contacts.UpsertIn(ctx, ts, createdvia.EventSource, asserted)
 		if err != nil {
 			return err
+		}
+		// A claim's trait is ignored whatever it holds.
+		if proven && notBoolean != nil {
+			res.DroppedTraits = append(res.DroppedTraits, *notBoolean)
 		}
 		reason = res.LiveNote()
 		trackingintake.Attribute(trackingintake.At(ctx, 0), res.Contact.ID)

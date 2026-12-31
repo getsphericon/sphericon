@@ -57,6 +57,8 @@ email address before subscribing them", and Spamhaus and M3AAWG hold confirmed o
 | A Data source, for a person with a recorded consent                                | A click the service recorded, or the Connection's switch (below) |
 | An Identify that is a claim, `POST /events`, a Form submit, a Contact made by hand | Nothing                                                          |
 
+- **A write verifies only the address it names itself**: `emailVerified: true` needs `email` beside it, while `false`
+  also takes back the address the Contact holds.
 - **A claim's `emailVerified` is ignored**: the collect key is public, so a browser could vouch for anybody's
   address (ADR 0171).
 - **A server may take it back** with `emailVerified: false`. A write that leaves it out changes nothing.

@@ -19,13 +19,14 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
 )
 
-// reservedKeys are the keys that name an alias key or a core attribute of a Contact, the
-// contract's camelCase names (ADR 0072): a trait of one is no Custom field, and no Custom field
-// takes one.
+// reservedKeys are the keys that name an alias key, a core attribute of a Contact or whether its
+// email address is verified (ADR 0428), the contract's camelCase names (ADR 0072): a trait of one is
+// no Custom field, and no Custom field takes one.
 var reservedKeys = map[string]bool{
 	fieldname.SubjectID: true, fieldname.Email: true, fieldname.Phone: true,
 	fieldname.FirstName: true, fieldname.LastName: true, fieldname.TimeZone: true, fieldname.Country: true,
 	fieldname.Locale: true, fieldname.Birthday: true, fieldname.City: true, fieldname.Avatar: true,
+	fieldname.EmailVerified: true,
 }
 
 // textAttribute reads one text core attribute from a trait or a CSV import's cell: where it goes in
@@ -46,8 +47,8 @@ func boundedText(field func(*Core) *patch.Field[string], limit int) textAttribut
 	return textAttribute{field, value, csvimport.ReasonTooLong, i18n.WarningsLiveExpectedText, limit}
 }
 
-// DroppedTrait is a trait of a core attribute that was left out as no valid value of it: the
-// attribute's name and the value that was sent.
+// DroppedTrait is a trait of a core attribute, or emailVerified, that was left out as no valid
+// value of it: the trait's name and the value that was sent.
 type DroppedTrait struct {
 	Name  string
 	Value any
@@ -78,7 +79,8 @@ var textAttributes = map[string]textAttribute{
 
 // FromTraits splits the traits of an Identify into the core attributes they assert and the Custom
 // fields (ADR 0072). A null trait clears its attribute, a value that is no valid value of it is
-// dropped, and a trait of an alias key is dropped too: Identify carries those itself. The traits
+// dropped, and a trait of an alias key is dropped too: Identify carries those itself. So is the
+// emailVerified trait, which only a server's Identify reads (EmailVerifiedTrait). The traits
 // of a core attribute it dropped come out in dropped, ordered by name.
 func FromTraits(traits map[string]any) (core Core, fields map[string]any, dropped []DroppedTrait) {
 	fields = make(map[string]any, len(traits))

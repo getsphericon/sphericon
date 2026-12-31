@@ -119,7 +119,8 @@ var ErrKeyMismatch = validation.Refuse("identify: a key sent with the identity t
 //
 // With one it is proven: the keys are the token's, it replaces the email and phone of the Contact
 // its subject finds (ADR 0265) and writes its attributes, moves the Visitor to it, stitches its
-// Events and hands the Contact the Visitor's Bindings on every Channel (ADR 0179).
+// Events and hands the Contact the Visitor's Bindings on every Channel (ADR 0179), and its
+// `emailVerified` claim says whether the address is verified (ADR 0428).
 // A token that does not verify refuses the call. A newly created Contact emits contact.created.
 func (u *UseCase) Identify(ctx context.Context, s *ent.Scoped, input Input) error {
 	// The tracker's entry (ADR 0260): the call is counted as read, then stored or refused.
@@ -135,7 +136,9 @@ func (u *UseCase) identify(ctx context.Context, s *ent.Scoped, input Input) erro
 		return err
 	}
 	proven := input.IdentityToken != ""
-	if input.IdentityToken != "" {
+	// The token's word alone: a trait is the browser's, beside a token too (ADR 0428).
+	var emailVerified *bool
+	if proven {
 		p, err := u.tokens.Verify(ctx, s, input.IdentityToken)
 		trackingintake.Verified(ctx, err == nil)
 		if err != nil {
@@ -146,6 +149,7 @@ func (u *UseCase) identify(ctx context.Context, s *ent.Scoped, input Input) erro
 			return ErrKeyMismatch
 		}
 		input.SubjectID, input.Email, input.Phone = p.SubjectID, p.Email, p.Phone
+		emailVerified = p.EmailVerified
 	}
 	// The keys are checked as they are written: a proven Identify's are the token's.
 	if err := checkBounds(input); err != nil {
@@ -159,6 +163,7 @@ func (u *UseCase) identify(ctx context.Context, s *ent.Scoped, input Input) erro
 			Email:           input.Email,
 			Phone:           input.Phone,
 			Traits:          input.Traits,
+			EmailVerified:   contacts.EmailVerifiedByServer(emailVerified),
 			GuessedTimeZone: input.TimeZone,
 			GuessedLocale:   input.Locale,
 			// A form's bad phone does not cost the person the email beside it (ADR 0356).

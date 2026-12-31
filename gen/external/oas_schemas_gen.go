@@ -79365,8 +79365,9 @@ type UpdateContactInput struct {
 	SubjectID OptNilString `json:"subjectId"`
 	// Email address — an alias key.
 	Email OptNilEmailAddress `json:"email"`
-	// `true`: your site verified that the email is the person's, which is no consent; `false` takes it
-	// back. A new `email` starts unverified. Refused when the contact has no email.
+	// `true`: your site verified that the `email` beside it is the person's, not a consent; refused
+	// without one. `false` takes it back, refused when the contact has none. A new `email` starts
+	// unverified.
 	EmailVerified OptBool `json:"emailVerified"`
 	// Phone number — an alias key, stored in E.164 (`+14155550100`). Without a country code it is read
 	// with the contact's `country`; refused on `phone` if it does not parse.
@@ -80876,9 +80877,9 @@ type UpsertContactInput struct {
 	SubjectID OptNilString `json:"subjectId"`
 	// Email address — an alias key.
 	Email OptNilEmailAddress `json:"email"`
-	// Whether your site verified that the address is the person's: `true` verifies it, `false` takes that
-	// back. A new address starts out not verified. It is ignored when the contact keeps another address
-	// than the item's `email`, and refused when the contact has none. No consent is recorded.
+	// Whether your site verified the address as the person's: `true` verifies the item's `email`, refused
+	// without one, `false` takes it back. A new address starts unverified. Ignored when the contact keeps
+	// another address; `false` is refused when the contact has none. No consent is recorded.
 	EmailVerified OptBool `json:"emailVerified"`
 	// Phone number — an alias key, stored in E.164 (`+14155550100`). A number without a country code is
 	// read with the contact's `country`; one that does not parse is refused on `phone`.

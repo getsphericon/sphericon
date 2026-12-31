@@ -10,18 +10,43 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/optional"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailverifiedvia"
 )
 
-// ErrEmailVerifiedWithoutEmail refuses a write that says whether the email address is verified and
-// leaves the Contact with none (ADR 0428).
+// ErrEmailVerifiedNamesNoEmail refuses a write that verifies an address it does not name: a write
+// verifies only the address it names itself, whatever the Contact holds (ADR 0428).
+var ErrEmailVerifiedNamesNoEmail = validation.RefuseField(fieldname.EmailVerified, "contacts: the write names no email to verify", i18n.ErrorsContactEmailVerifiedUnnamed)
+
+// ErrEmailVerifiedWithoutEmail refuses a write that takes a verification back and leaves the Contact
+// with no email address (ADR 0428).
 var ErrEmailVerifiedWithoutEmail = validation.RefuseField(fieldname.EmailVerified, "contacts: the contact has no email to verify", i18n.ErrorsContactEmailMissing)
 
 // EmailVerified is what a write says of the Contact's email address (ADR 0428): a set is how it was
-// verified, a clear takes that back and a keep says nothing. It is about the address the write
-// asserts, else the one the Contact holds.
+// verified, a clear takes that back and a keep says nothing. A set is about the address the write
+// names; a clear about that one, else the one the Contact holds.
 type EmailVerified = patch.Field[emailverifiedvia.Via]
+
+// EmailVerifiedByServer is what the customer's server says of an address: true verifies it, false
+// takes that back and nil says nothing.
+func EmailVerifiedByServer(said *bool) EmailVerified {
+	return patch.Of(emailverifiedvia.Server, said != nil, said != nil && !*said)
+}
+
+// EmailVerifiedTrait is what the emailVerified trait of a server's Identify says of the address
+// (ADR 0428): a boolean as EmailVerifiedByServer reads it, and a null nothing. A value of another
+// type says nothing either, and is the trait left out, nil when none was.
+func EmailVerifiedTrait(traits map[string]any) (EmailVerified, *DroppedTrait) {
+	switch value := traits[fieldname.EmailVerified].(type) {
+	case nil:
+		return patch.Keep[emailverifiedvia.Via](), nil
+	case bool:
+		return EmailVerifiedByServer(&value), nil
+	default:
+		return patch.Keep[emailverifiedvia.Via](), &DroppedTrait{Name: fieldname.EmailVerified, Value: value}
+	}
+}
 
 // VerificationOf is how and when the Contact's email address was verified, nil when it is not a
 // Verified address.
@@ -32,10 +57,21 @@ func VerificationOf(c *ent.Contact) *emailverification.Verification {
 	return &emailverification.Verification{Via: *c.EmailVerifiedVia, VerifiedAt: *c.EmailVerifiedAt}
 }
 
+// verifiesUnnamed reports whether said verifies an address the write does not name, named being
+// the one it does, nil when none.
+func verifiesUnnamed(said EmailVerified, named *emailaddress.Address) bool {
+	_, verifies := said.Get()
+	return verifies && named == nil
+}
+
 // verification is the fact of a Contact that a write leaves with the address email, or the refusal
-// of what it says of an address the Contact has not. before is nil for a new Contact.
-func (m *Module) verification(before *ent.Contact, email *emailaddress.Address, said EmailVerified) (*emailverification.Verification, error) {
-	if said.Changes() && email == nil {
+// of what it says: of an address the write does not name (named), or of one the Contact has not.
+// before is nil for a new Contact.
+func (m *Module) verification(before *ent.Contact, email, named *emailaddress.Address, said EmailVerified) (*emailverification.Verification, error) {
+	if verifiesUnnamed(said, named) {
+		return nil, ErrEmailVerifiedNamesNoEmail
+	}
+	if said.IsClear() && email == nil {
 		return nil, ErrEmailVerifiedWithoutEmail
 	}
 	var held *emailaddress.Address
@@ -76,6 +112,16 @@ func writeVerification[B any](q verificationWriter[B], existing *ent.Contact, v 
 		q.SetEmailVerifiedAt(v.VerifiedAt)
 		q.SetEmailVerifiedVia(v.Via)
 	}
+}
+
+// heard is what a write from via says of the address email, the one its Contact would hold. An
+// Event source's Identify takes back nothing from a Contact with no address instead of being
+// refused: its platform drops a refused message for good.
+func heard(via createdvia.Via, email *emailaddress.Address, said EmailVerified) EmailVerified {
+	if via == createdvia.EventSource && email == nil {
+		return patch.Keep[emailverifiedvia.Via]()
+	}
+	return said
 }
 
 // withoutEmail is the write without its email address and what it says of that address: the word is

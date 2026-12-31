@@ -75,8 +75,9 @@ model UpdateContactInput {
   /** Email address — an alias key */
   email?: EmailAddress | null;
 
-  /** `true`: your site verified that the email is the person's, which is no consent; `false` takes it
-   * back. A new `email` starts unverified. Refused when the contact has no email */
+  /** `true`: your site verified that the `email` beside it is the person's, not a consent;
+   * refused without one. `false` takes it back, refused when the contact has none. A new `email`
+   * starts unverified */
   emailVerified?: boolean;
 
   /** Phone number — an alias key, stored in E.164 (`+14155550100`). Without a country code it is

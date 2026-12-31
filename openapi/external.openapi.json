@@ -80630,7 +80630,7 @@
           },
           "emailVerified": {
             "type": "boolean",
-            "description": "`true`: your site verified that the email is the person's, which is no consent; `false` takes it\nback. A new `email` starts unverified. Refused when the contact has no email"
+            "description": "`true`: your site verified that the `email` beside it is the person's, not a consent;\nrefused without one. `false` takes it back, refused when the contact has none. A new `email`\nstarts unverified"
           },
           "phone": {
             "anyOf": [
@@ -81647,7 +81647,7 @@
           },
           "emailVerified": {
             "type": "boolean",
-            "description": "Whether your site verified that the address is the person's: `true` verifies it, `false` takes\nthat back. A new address starts out not verified. It is ignored when the contact keeps another\naddress than the item's `email`, and refused when the contact has none. No consent is recorded"
+            "description": "Whether your site verified the address as the person's: `true` verifies the item's `email`,\nrefused without one, `false` takes it back. A new address starts unverified. Ignored when\nthe contact keeps another address; `false` is refused when the contact has none. No consent is\nrecorded"
           },
           "phone": {
             "anyOf": [

@@ -411,6 +411,7 @@ var (
 	ErrorsConsentWordingEmpty                             = ID{key: "errors.consent_wording_empty"}
 	ErrorsContactDestinationMissing                       = ID{key: "errors.contact_destination_missing"}
 	ErrorsContactEmailMissing                             = ID{key: "errors.contact_email_missing"}
+	ErrorsContactEmailVerifiedUnnamed                     = ID{key: "errors.contact_email_verified_unnamed"}
 	ErrorsContactExportIdentifier                         = ID{key: "errors.contact_export_identifier"}
 	ErrorsContactExportNoColumns                          = ID{key: "errors.contact_export_no_columns"}
 	ErrorsContactIdentityRequired                         = ID{key: "errors.contact_identity_required"}
@@ -1170,8 +1171,10 @@ var (
 	ReasonsWaitMessageSendsNothing                        = ID{key: "reasons.wait_message_sends_nothing"}
 	ReasonsWaitMinSeconds                                 = ID{key: "reasons.wait_min_seconds"}
 	ReasonsWaitUntilNeedsMoment                           = ID{key: "reasons.wait_until_needs_moment"}
+	WarningsLiveExpectedBoolean                           = ID{key: "warnings.live_expected_boolean"}
 	WarningsLiveExpectedCountry                           = ID{key: "warnings.live_expected_country"}
 	WarningsLiveExpectedDate                              = ID{key: "warnings.live_expected_date"}
+	WarningsLiveExpectedEmailTrait                        = ID{key: "warnings.live_expected_email_trait"}
 	WarningsLiveExpectedImageUrl                          = ID{key: "warnings.live_expected_image_url"}
 	WarningsLiveExpectedLocale                            = ID{key: "warnings.live_expected_locale"}
 	WarningsLiveExpectedText                              = ID{key: "warnings.live_expected_text"}

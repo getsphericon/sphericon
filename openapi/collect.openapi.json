@@ -549,7 +549,7 @@
                 "type": "null"
               }
             ],
-            "description": "An identity token: a JWT the site's server signs with HS256 under the workspace's identity\nsecret, naming the signed-in person's keys (`sub` for the subjectId, `email`, `phone`) and an\n`exp` at most a day ahead. A token that does not verify refuses the call with 400. A key sent beside it must be the token's"
+            "description": "An identity token: a JWT the site's server signs with HS256 under the workspace's identity\nsecret, naming the signed-in person's keys (`sub` for the subjectId, `email`, `phone`) and an\n`exp` at most a day ahead. An `emailVerified` claim beside `email`: `true` says your site\nverified that address, `false` takes it back. A token that does not verify, or whose claim is no\nboolean, refuses the call with 400. A key sent beside it must be the token's"
           },
           "traits": {
             "anyOf": [
@@ -560,7 +560,7 @@
                 "type": "null"
               }
             ],
-            "description": "Attributes of the contact; a trait named after a core attribute (`firstName`, `timeZone`,\n`country`, `locale`, `birthday`, `city`, `avatar`) writes it, and an invalid value of one is\ndropped. Any other trait writes the custom field of its key when the workspace has defined one,\nand is dropped otherwise: the collect key defines none. A date is an ISO string\n(`2026-01-15T10:00:00Z`, `2026-01-15T10:00:00` or `2026-01-15`, the last two read in the\nWorkspace time zone): send a date without time as a `YYYY-MM-DD` string, not a JavaScript\n`Date`, which serializes as UTC and lands on the previous day east of UTC. The call proves\nnothing, so on a contact that exists it only fills what the contact has no value of"
+            "description": "Attributes of the contact; a trait named after a core attribute (`firstName`, `timeZone`,\n`country`, `locale`, `birthday`, `city`, `avatar`) writes it, and an invalid value of one is\ndropped. Any other trait writes the custom field of its key when the workspace has defined one,\nand is dropped otherwise: the collect key defines none. A date is an ISO string\n(`2026-01-15T10:00:00Z`, `2026-01-15T10:00:00` or `2026-01-15`, the last two read in the\nWorkspace time zone): send a date without time as a `YYYY-MM-DD` string, not a JavaScript\n`Date`, which serializes as UTC and lands on the previous day east of UTC. An `emailVerified`\ntrait is ignored: only an identity token says it. The call proves\nnothing, so on a contact that exists it only fills what the contact has no value of"
           },
           "context": {
             "anyOf": [
