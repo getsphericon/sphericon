@@ -32,7 +32,7 @@ run = [
 ]
 
 ["dev:down"]
-description = "Stop this checkout's dev stack (never the shared Postgres: `mise -C <primary checkout> daemons stop db` stops it for everyone)"
+description = "Stop this checkout's dev stack (never the shared Postgres: `mise daemons stop db` stops it for everyone)"
 run = ["mise daemons stop --group stack", "sh mise/scripts/dev-panes.sh close"]
 
 ["dev:restart"]

@@ -20,22 +20,22 @@ than on the change (two ADRs that took one number), commit with that one step sk
 `HK_SKIP_STEPS=<step> git commit`, and let the fix to `main` land on its own.
 
 **One Postgres for every checkout.** The `db` daemon (mise `postgres` preset, fixed port 15432)
-is declared in `.mise.toml` but only ever runs in the **primary checkout** (the first
-`git worktree list` entry: a stable project root that `mise daemons prune` never sees as
+is declared in `.mise.toml` with `main_checkout = true`: in every worktree it is the **primary
+checkout's** daemon (a stable project root that `mise daemons prune` never sees as
 deleted); `mise run db:up` starts it from any checkout and nothing else starts a `db` daemon.
 A postmaster per worktree takes one of macOS's 32 SysV shared-memory segments
 (`kern.sysv.shmmni`), so ~30 worktrees exhaust them and Postgres fails with `shmget ... No space
 left on device`. `db:up` is idempotent: a server already answering at `PGHOST:PGPORT` is a no-op
 (so two checkouts calling it at once are safe: at most one start, the other waits for the port),
-otherwise it runs `mise -C <primary> daemons start db`, then creates this checkout's databases
+otherwise it runs `mise daemons start db`, then creates this checkout's databases
 if missing under an advisory lock. Every task that needs Postgres (`test`, `test:e2e`, `db:*`)
 depends on `db:up`, and so does `dev`; `dev:down` leaves the server running
-(`mise -C <primary> daemons stop db` stops it for everyone). The primary checkout must be on a
+(`mise daemons stop db`, or a bare `mise daemons stop`, stops it for everyone from any checkout). The primary checkout must be on a
 commit that has this setup.
 
 `PGHOST`, `PGPORT`, `PGUSER`, `PGDATABASE` and `SPHERICON_DATABASE_URL` are set in `[env]`, so they are
-identical in every checkout without a daemon (a `db` daemon exports its own offset port and
-database for a linked worktree, which `[env]` overrides). The database is `sphericon_main` in the
+there in every checkout without a daemon, and they override what the shared `db` daemon exports, which is
+one database name for all of them. The database is `sphericon_main` in the
 primary checkout, whatever its directory is called, and `sphericon_<dir>` in a linked worktree: the
 worktree's directory name lowercased to `[a-z0-9_]`, cut to 31 characters plus a hash of the path
 when it exceeds 40, so with the `_test`, `_e2e` and `_diff` twins (`SPHERICON_TEST_DATABASE_URL`, `SPHERICON_E2E_DATABASE_URL`,

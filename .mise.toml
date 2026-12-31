@@ -229,8 +229,8 @@ SPHERICON_SYSTEM_EMAIL_CREDENTIALS = '{"host":"127.0.0.1","port":"{{ env.SPHERIC
 # The pictures uploaded in the dev app, in the checkout's ignored tmp/ (each worktree its own).
 SPHERICON_BLOB_URL = "file://{{ config_root }}/tmp/uploads?create_dir=true&no_tmp_dir=true"
 # One Postgres serves every checkout: the primary checkout's `db` daemon (below), started
-# by `mise run db:up`. A daemon declared in a linked worktree would export its own offset port
-# and database, so the connection is spelled out here, from the checkout's directory name:
+# by `mise run db:up`. That daemon exports one database name to every checkout, so the connection is
+# spelled out here, from the checkout's directory name:
 # sphericon_main in the primary checkout (its .git is a directory, a linked worktree's is a file), whatever
 # its directory is called, and in a worktree sphericon_<dir> (lowercased, [a-z0-9_]; over 40 characters it is cut to 31 plus a hash of the path),
 # with the _test, _e2e and _diff twins, so each name fits Postgres's 63-byte identifier limit.
@@ -260,15 +260,17 @@ SPHERICON_DIFF_DATABASE_URL = "postgres://{{ env.PGUSER }}@{{ env.PGHOST }}:{{ e
 # backend and everything else to Vite (see Caddyfile). Run `caddy trust` once so the
 # browser accepts Caddy's local CA.
 
-# The one Postgres. Only the primary checkout (the first `git worktree list` entry, a stable
-# project root that `mise daemons prune` never sees as deleted) runs it, at a fixed port, and
-# `mise run db:up` starts it from any checkout. Nothing else depends on it or starts it: a
+# The one Postgres. `main_checkout` makes it the primary checkout's daemon in every worktree (a stable
+# project root that `mise daemons prune` never sees as deleted), at a fixed port, and
+# `mise run db:up` starts it from any checkout. A bare `mise daemons stop` in a worktree stops it for
+# everyone: stop `--group stack` there. Nothing else depends on it or starts it: a
 # postmaster per worktree takes one of macOS's 32 SysV shared-memory segments (kern.sysv.shmmni)
 # and ~30 worktrees exhaust them ("shmget ... No space left on device").
 [daemons.db]
 preset = "postgres"
 version = "18"
 port = 15432
+main_checkout = true
 
 # What the daemons share: ready is "the port accepts connections" (`ready_port` cannot follow an automatic
 # port), and Caddy is the only entry point, so none takes a hostname of mise's own proxy.
