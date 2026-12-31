@@ -41,6 +41,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectionimportstream"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
+	"github.com/getsphericon/sphericon/ent/connectionsubscriber"
 	"github.com/getsphericon/sphericon/ent/connectionsyncrun"
 	"github.com/getsphericon/sphericon/ent/connectionsystemstate"
 	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
@@ -172,6 +173,7 @@ type WorkspaceQuery struct {
 	withOrderFactIdentities            *OrderFactIdentityQuery
 	withOrderReports                   *OrderReportQuery
 	withDealTurns                      *DealTurnQuery
+	withConnectionSubscribers          *ConnectionSubscriberQuery
 	withHeldOrderEvents                *HeldOrderEventQuery
 	withVisitors                       *VisitorQuery
 	withBindings                       *BindingQuery
@@ -851,6 +853,28 @@ func (_q *WorkspaceQuery) QueryDealTurns() *DealTurnQuery {
 			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
 			sqlgraph.To(dealturn.Table, dealturn.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, workspace.DealTurnsTable, workspace.DealTurnsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryConnectionSubscribers chains the current query on the "connection_subscribers" edge.
+func (_q *WorkspaceQuery) QueryConnectionSubscribers() *ConnectionSubscriberQuery {
+	query := (&ConnectionSubscriberClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(connectionsubscriber.Table, connectionsubscriber.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.ConnectionSubscribersTable, workspace.ConnectionSubscribersColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -3253,6 +3277,7 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 		withOrderFactIdentities:            _q.withOrderFactIdentities.Clone(),
 		withOrderReports:                   _q.withOrderReports.Clone(),
 		withDealTurns:                      _q.withDealTurns.Clone(),
+		withConnectionSubscribers:          _q.withConnectionSubscribers.Clone(),
 		withHeldOrderEvents:                _q.withHeldOrderEvents.Clone(),
 		withVisitors:                       _q.withVisitors.Clone(),
 		withBindings:                       _q.withBindings.Clone(),
@@ -3631,6 +3656,17 @@ func (_q *WorkspaceQuery) WithDealTurns(opts ...func(*DealTurnQuery)) *Workspace
 		opt(query)
 	}
 	_q.withDealTurns = query
+	return _q
+}
+
+// WithConnectionSubscribers tells the query-builder to eager-load the nodes that are connected to
+// the "connection_subscribers" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithConnectionSubscribers(opts ...func(*ConnectionSubscriberQuery)) *WorkspaceQuery {
+	query := (&ConnectionSubscriberClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withConnectionSubscribers = query
 	return _q
 }
 
@@ -4801,7 +4837,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 	var (
 		nodes       = []*Workspace{}
 		_spec       = _q.querySpec()
-		loadedTypes = [124]bool{
+		loadedTypes = [125]bool{
 			_q.withOrganization != nil,
 			_q.withContacts != nil,
 			_q.withCustomFields != nil,
@@ -4827,6 +4863,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			_q.withOrderFactIdentities != nil,
 			_q.withOrderReports != nil,
 			_q.withDealTurns != nil,
+			_q.withConnectionSubscribers != nil,
 			_q.withHeldOrderEvents != nil,
 			_q.withVisitors != nil,
 			_q.withBindings != nil,
@@ -5126,6 +5163,15 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 		if err := _q.loadDealTurns(ctx, query, nodes,
 			func(n *Workspace) { n.Edges.DealTurns = []*DealTurn{} },
 			func(n *Workspace, e *DealTurn) { n.Edges.DealTurns = append(n.Edges.DealTurns, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withConnectionSubscribers; query != nil {
+		if err := _q.loadConnectionSubscribers(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.ConnectionSubscribers = []*ConnectionSubscriber{} },
+			func(n *Workspace, e *ConnectionSubscriber) {
+				n.Edges.ConnectionSubscribers = append(n.Edges.ConnectionSubscribers, e)
+			}); err != nil {
 			return nil, err
 		}
 	}
@@ -6638,6 +6684,36 @@ func (_q *WorkspaceQuery) loadDealTurns(ctx context.Context, query *DealTurnQuer
 	}
 	query.Where(predicate.DealTurn(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(workspace.DealTurnsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *WorkspaceQuery) loadConnectionSubscribers(ctx context.Context, query *ConnectionSubscriberQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *ConnectionSubscriber)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(connectionsubscriber.FieldWorkspaceID)
+	}
+	query.Where(predicate.ConnectionSubscriber(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.ConnectionSubscribersColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

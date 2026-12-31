@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints/webhookendpointsunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults/workspaceresultsunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries/businesseventdeliveriesunchecked"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connectionsubscribers/connectionsubscribersunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/outboundmessagesunchecked"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/eventsunchecked"
@@ -37,6 +38,7 @@ func history(bus *events.Bus, owners Owners, now func() time.Time) []move {
 		unsubscribesunchecked.New().MergeIn,
 		suppressionsunchecked.New().MergeIn,
 		whatsappkeysunchecked.New().MergeIn,
+		connectionsubscribersunchecked.New().MergeIn,
 		outboundmessagesunchecked.New(owners.Messages, now).MergeIn,
 		businesseventdeliveriesunchecked.New(owners.Deliveries).MergeIn,
 		workspaceresultsunchecked.New().MergeIn,

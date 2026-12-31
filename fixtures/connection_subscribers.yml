@@ -1,0 +1,23 @@
+# Subscribers a service named through its Connection (ADR 0428): a row for the isolation tests of Acme and Globex,
+# and one of InRazedAll (workspacedeletion erase_test, one row of every entity).
+- id: 1
+  workspace_id: 1
+  connection_id: 985002
+  contact_id: 1
+  email: 'alice@example.com'
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 2
+  workspace_id: 2
+  connection_id: 900
+  contact_id: 900
+  email: 'pat@globex.test'
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 985000
+  workspace_id: 985000
+  connection_id: 985000
+  contact_id: 985000
+  email: 'liam.python+inrazedall@codebasics.dev'
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'

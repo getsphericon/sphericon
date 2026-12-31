@@ -137,6 +137,11 @@ func WonDealsCountedSince(v time.Time) predicate.Connection {
 	return predicate.Connection(sql.FieldEQ(FieldWonDealsCountedSince, v))
 }
 
+// SubscribersVouchedSince applies equality check predicate on the "subscribers_vouched_since" field. It's identical to SubscribersVouchedSinceEQ.
+func SubscribersVouchedSince(v time.Time) predicate.Connection {
+	return predicate.Connection(sql.FieldEQ(FieldSubscribersVouchedSince, v))
+}
+
 // ExternalAccount applies equality check predicate on the "external_account" field. It's identical to ExternalAccountEQ.
 func ExternalAccount(v string) predicate.Connection {
 	return predicate.Connection(sql.FieldEQ(FieldExternalAccount, v))
@@ -739,6 +744,56 @@ func WonDealsCountedSinceIsNil() predicate.Connection {
 // WonDealsCountedSinceNotNil applies the NotNil predicate on the "won_deals_counted_since" field.
 func WonDealsCountedSinceNotNil() predicate.Connection {
 	return predicate.Connection(sql.FieldNotNull(FieldWonDealsCountedSince))
+}
+
+// SubscribersVouchedSinceEQ applies the EQ predicate on the "subscribers_vouched_since" field.
+func SubscribersVouchedSinceEQ(v time.Time) predicate.Connection {
+	return predicate.Connection(sql.FieldEQ(FieldSubscribersVouchedSince, v))
+}
+
+// SubscribersVouchedSinceNEQ applies the NEQ predicate on the "subscribers_vouched_since" field.
+func SubscribersVouchedSinceNEQ(v time.Time) predicate.Connection {
+	return predicate.Connection(sql.FieldNEQ(FieldSubscribersVouchedSince, v))
+}
+
+// SubscribersVouchedSinceIn applies the In predicate on the "subscribers_vouched_since" field.
+func SubscribersVouchedSinceIn(vs ...time.Time) predicate.Connection {
+	return predicate.Connection(sql.FieldIn(FieldSubscribersVouchedSince, vs...))
+}
+
+// SubscribersVouchedSinceNotIn applies the NotIn predicate on the "subscribers_vouched_since" field.
+func SubscribersVouchedSinceNotIn(vs ...time.Time) predicate.Connection {
+	return predicate.Connection(sql.FieldNotIn(FieldSubscribersVouchedSince, vs...))
+}
+
+// SubscribersVouchedSinceGT applies the GT predicate on the "subscribers_vouched_since" field.
+func SubscribersVouchedSinceGT(v time.Time) predicate.Connection {
+	return predicate.Connection(sql.FieldGT(FieldSubscribersVouchedSince, v))
+}
+
+// SubscribersVouchedSinceGTE applies the GTE predicate on the "subscribers_vouched_since" field.
+func SubscribersVouchedSinceGTE(v time.Time) predicate.Connection {
+	return predicate.Connection(sql.FieldGTE(FieldSubscribersVouchedSince, v))
+}
+
+// SubscribersVouchedSinceLT applies the LT predicate on the "subscribers_vouched_since" field.
+func SubscribersVouchedSinceLT(v time.Time) predicate.Connection {
+	return predicate.Connection(sql.FieldLT(FieldSubscribersVouchedSince, v))
+}
+
+// SubscribersVouchedSinceLTE applies the LTE predicate on the "subscribers_vouched_since" field.
+func SubscribersVouchedSinceLTE(v time.Time) predicate.Connection {
+	return predicate.Connection(sql.FieldLTE(FieldSubscribersVouchedSince, v))
+}
+
+// SubscribersVouchedSinceIsNil applies the IsNil predicate on the "subscribers_vouched_since" field.
+func SubscribersVouchedSinceIsNil() predicate.Connection {
+	return predicate.Connection(sql.FieldIsNull(FieldSubscribersVouchedSince))
+}
+
+// SubscribersVouchedSinceNotNil applies the NotNil predicate on the "subscribers_vouched_since" field.
+func SubscribersVouchedSinceNotNil() predicate.Connection {
+	return predicate.Connection(sql.FieldNotNull(FieldSubscribersVouchedSince))
 }
 
 // ExternalAccountEQ applies the EQ predicate on the "external_account" field.

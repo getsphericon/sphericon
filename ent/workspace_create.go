@@ -38,6 +38,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectionimportstream"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
+	"github.com/getsphericon/sphericon/ent/connectionsubscriber"
 	"github.com/getsphericon/sphericon/ent/connectionsyncrun"
 	"github.com/getsphericon/sphericon/ent/connectionsystemstate"
 	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
@@ -1115,6 +1116,21 @@ func (_c *WorkspaceCreate) AddDealTurns(v ...*DealTurn) *WorkspaceCreate {
 		ids[i] = v[i].ID
 	}
 	return _c.AddDealTurnIDs(ids...)
+}
+
+// AddConnectionSubscriberIDs adds the "connection_subscribers" edge to the ConnectionSubscriber entity by IDs.
+func (_c *WorkspaceCreate) AddConnectionSubscriberIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddConnectionSubscriberIDs(ids...)
+	return _c
+}
+
+// AddConnectionSubscribers adds the "connection_subscribers" edges to the ConnectionSubscriber entity.
+func (_c *WorkspaceCreate) AddConnectionSubscribers(v ...*ConnectionSubscriber) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddConnectionSubscriberIDs(ids...)
 }
 
 // AddHeldOrderEventIDs adds the "held_order_events" edge to the HeldOrderEvent entity by IDs.
@@ -3418,6 +3434,22 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(dealturn.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.ConnectionSubscribersIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ConnectionSubscribersTable,
+			Columns: []string{workspace.ConnectionSubscribersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionsubscriber.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

@@ -60,6 +60,12 @@ func (Connection) Fields() []ent.Field {
 		field.Time("won_deals_counted_since").
 			Optional().
 			Nillable(),
+		// Since when an Owner or Admin vouches for the subscribers of the account's service (ADR 0428): the
+		// addresses it says are subscribed, of people whose consent is recorded, count as verified. Nil
+		// while nobody does.
+		field.Time("subscribers_vouched_since").
+			Optional().
+			Nillable(),
 		field.String("external_account").Optional().Nillable().Immutable(),
 		field.String("provider_account_id").Optional().Immutable().
 			Annotations(Attribute("stable Provider identity verified for a credential-based Data source account")),

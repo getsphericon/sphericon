@@ -2046,6 +2046,64 @@ const (
 	RoleOf_ConnectionProviderState_Update                = RoleStart
 )
 
+// The types ent generates for ConnectionSubscriber.
+const (
+	TypeOf_ConnectionSubscriber             = TypeEntity
+	TypeOf_ConnectionSubscribers            = TypeOther
+	TypeOf_ConnectionSubscriberEdges        = TypeOther
+	EntityOf_ConnectionSubscriberEdges      = "ConnectionSubscriber"
+	TypeOf_ConnectionSubscriberMutation     = TypeOther
+	TypeOf_ConnectionSubscriberClient       = TypeClient
+	TypeOf_ConnectionSubscriberQuery        = TypeQuery
+	TypeOf_ConnectionSubscriberSelect       = TypeQuery
+	TypeOf_ConnectionSubscriberGroupBy      = TypeQuery
+	TypeOf_ConnectionSubscriberCreate       = TypeCreate
+	TypeOf_ConnectionSubscriberCreateBulk   = TypeCreate
+	TypeOf_ConnectionSubscriberUpdate       = TypeUpdate
+	TypeOf_ConnectionSubscriberUpdateOne    = TypeUpdate
+	TypeOf_ConnectionSubscriberDelete       = TypeDelete
+	TypeOf_ConnectionSubscriberDeleteOne    = TypeDelete
+	EntityOf_ConnectionSubscribers          = "ConnectionSubscriber"
+	EntityOf_ConnectionSubscriber           = "ConnectionSubscriber"
+	EntityOf_ConnectionSubscriberMutation   = "ConnectionSubscriber"
+	EntityOf_ConnectionSubscriberClient     = "ConnectionSubscriber"
+	EntityOf_ConnectionSubscriberQuery      = "ConnectionSubscriber"
+	EntityOf_ConnectionSubscriberSelect     = "ConnectionSubscriber"
+	EntityOf_ConnectionSubscriberGroupBy    = "ConnectionSubscriber"
+	EntityOf_ConnectionSubscriberCreate     = "ConnectionSubscriber"
+	EntityOf_ConnectionSubscriberCreateBulk = "ConnectionSubscriber"
+	EntityOf_ConnectionSubscriberUpdate     = "ConnectionSubscriber"
+	EntityOf_ConnectionSubscriberUpdateOne  = "ConnectionSubscriber"
+	EntityOf_ConnectionSubscriberDelete     = "ConnectionSubscriber"
+	EntityOf_ConnectionSubscriberDeleteOne  = "ConnectionSubscriber"
+)
+
+// The reads and the writes ent's methods for ConnectionSubscriber start.
+const (
+	RoleOf_ConnectionSubscriberClient_Create          = RoleStart
+	RoleOf_ConnectionSubscriberClient_CreateBulk      = RoleStart
+	RoleOf_ConnectionSubscriberClient_MapCreateBulk   = RoleStart
+	RoleOf_ConnectionSubscriberClient_Update          = RoleStart
+	RoleOf_ConnectionSubscriberClient_UpdateOne       = RoleStart
+	RoleOf_ConnectionSubscriberClient_Delete          = RoleStart
+	RoleOf_ConnectionSubscriberClient_Query           = RoleRead
+	RoleOf_ConnectionSubscriberClient_UpdateOneID     = RoleStart
+	RoleOf_ConnectionSubscriberClient_DeleteOne       = RoleStart
+	RoleOf_ConnectionSubscriberClient_DeleteOneID     = RoleStart
+	RoleOf_ConnectionSubscriberClient_Get             = RoleRead
+	RoleOf_ConnectionSubscriberClient_GetX            = RoleRead
+	RoleOf_ConnectionSubscriberClient_QueryWorkspace  = RoleRead
+	RoleOf_ConnectionSubscriber_QueryWorkspace        = RoleRead
+	RoleOf_ConnectionSubscriberQuery_QueryWorkspace   = RoleRead
+	RoleOf_ConnectionSubscriberClient_QueryConnection = RoleRead
+	RoleOf_ConnectionSubscriber_QueryConnection       = RoleRead
+	RoleOf_ConnectionSubscriberQuery_QueryConnection  = RoleRead
+	RoleOf_ConnectionSubscriberClient_QueryContact    = RoleRead
+	RoleOf_ConnectionSubscriber_QueryContact          = RoleRead
+	RoleOf_ConnectionSubscriberQuery_QueryContact     = RoleRead
+	RoleOf_ConnectionSubscriber_Update                = RoleStart
+)
+
 // The types ent generates for ConnectionSyncRun.
 const (
 	TypeOf_ConnectionSyncRun             = TypeEntity
@@ -2378,52 +2436,55 @@ const (
 
 // The reads and the writes ent's methods for Contact start.
 const (
-	RoleOf_ContactClient_Create           = RoleStart
-	RoleOf_ContactClient_CreateBulk       = RoleStart
-	RoleOf_ContactClient_MapCreateBulk    = RoleStart
-	RoleOf_ContactClient_Update           = RoleStart
-	RoleOf_ContactClient_UpdateOne        = RoleStart
-	RoleOf_ContactClient_Delete           = RoleStart
-	RoleOf_ContactClient_Query            = RoleRead
-	RoleOf_ContactClient_UpdateOneID      = RoleStart
-	RoleOf_ContactClient_DeleteOne        = RoleStart
-	RoleOf_ContactClient_DeleteOneID      = RoleStart
-	RoleOf_ContactClient_Get              = RoleRead
-	RoleOf_ContactClient_GetX             = RoleRead
-	RoleOf_ContactClient_QueryWorkspace   = RoleRead
-	RoleOf_Contact_QueryWorkspace         = RoleRead
-	RoleOf_ContactQuery_QueryWorkspace    = RoleRead
-	RoleOf_ContactClient_QueryVisitors    = RoleRead
-	RoleOf_Contact_QueryVisitors          = RoleRead
-	RoleOf_ContactQuery_QueryVisitors     = RoleRead
-	RoleOf_ContactClient_QueryUser        = RoleRead
-	RoleOf_Contact_QueryUser              = RoleRead
-	RoleOf_ContactQuery_QueryUser         = RoleRead
-	RoleOf_ContactClient_QueryBindings    = RoleRead
-	RoleOf_Contact_QueryBindings          = RoleRead
-	RoleOf_ContactQuery_QueryBindings     = RoleRead
-	RoleOf_ContactClient_QueryStartTokens = RoleRead
-	RoleOf_Contact_QueryStartTokens       = RoleRead
-	RoleOf_ContactQuery_QueryStartTokens  = RoleRead
-	RoleOf_ContactClient_QueryDates       = RoleRead
-	RoleOf_Contact_QueryDates             = RoleRead
-	RoleOf_ContactQuery_QueryDates        = RoleRead
-	RoleOf_ContactClient_QuerySources     = RoleRead
-	RoleOf_Contact_QuerySources           = RoleRead
-	RoleOf_ContactQuery_QuerySources      = RoleRead
-	RoleOf_ContactClient_QueryTags        = RoleRead
-	RoleOf_Contact_QueryTags              = RoleRead
-	RoleOf_ContactQuery_QueryTags         = RoleRead
-	RoleOf_ContactClient_QueryEvents      = RoleRead
-	RoleOf_Contact_QueryEvents            = RoleRead
-	RoleOf_ContactQuery_QueryEvents       = RoleRead
-	RoleOf_ContactClient_QueryOrders      = RoleRead
-	RoleOf_Contact_QueryOrders            = RoleRead
-	RoleOf_ContactQuery_QueryOrders       = RoleRead
-	RoleOf_ContactClient_QueryContactTags = RoleRead
-	RoleOf_Contact_QueryContactTags       = RoleRead
-	RoleOf_ContactQuery_QueryContactTags  = RoleRead
-	RoleOf_Contact_Update                 = RoleStart
+	RoleOf_ContactClient_Create                       = RoleStart
+	RoleOf_ContactClient_CreateBulk                   = RoleStart
+	RoleOf_ContactClient_MapCreateBulk                = RoleStart
+	RoleOf_ContactClient_Update                       = RoleStart
+	RoleOf_ContactClient_UpdateOne                    = RoleStart
+	RoleOf_ContactClient_Delete                       = RoleStart
+	RoleOf_ContactClient_Query                        = RoleRead
+	RoleOf_ContactClient_UpdateOneID                  = RoleStart
+	RoleOf_ContactClient_DeleteOne                    = RoleStart
+	RoleOf_ContactClient_DeleteOneID                  = RoleStart
+	RoleOf_ContactClient_Get                          = RoleRead
+	RoleOf_ContactClient_GetX                         = RoleRead
+	RoleOf_ContactClient_QueryWorkspace               = RoleRead
+	RoleOf_Contact_QueryWorkspace                     = RoleRead
+	RoleOf_ContactQuery_QueryWorkspace                = RoleRead
+	RoleOf_ContactClient_QueryVisitors                = RoleRead
+	RoleOf_Contact_QueryVisitors                      = RoleRead
+	RoleOf_ContactQuery_QueryVisitors                 = RoleRead
+	RoleOf_ContactClient_QueryUser                    = RoleRead
+	RoleOf_Contact_QueryUser                          = RoleRead
+	RoleOf_ContactQuery_QueryUser                     = RoleRead
+	RoleOf_ContactClient_QueryEmailVerifiedConnection = RoleRead
+	RoleOf_Contact_QueryEmailVerifiedConnection       = RoleRead
+	RoleOf_ContactQuery_QueryEmailVerifiedConnection  = RoleRead
+	RoleOf_ContactClient_QueryBindings                = RoleRead
+	RoleOf_Contact_QueryBindings                      = RoleRead
+	RoleOf_ContactQuery_QueryBindings                 = RoleRead
+	RoleOf_ContactClient_QueryStartTokens             = RoleRead
+	RoleOf_Contact_QueryStartTokens                   = RoleRead
+	RoleOf_ContactQuery_QueryStartTokens              = RoleRead
+	RoleOf_ContactClient_QueryDates                   = RoleRead
+	RoleOf_Contact_QueryDates                         = RoleRead
+	RoleOf_ContactQuery_QueryDates                    = RoleRead
+	RoleOf_ContactClient_QuerySources                 = RoleRead
+	RoleOf_Contact_QuerySources                       = RoleRead
+	RoleOf_ContactQuery_QuerySources                  = RoleRead
+	RoleOf_ContactClient_QueryTags                    = RoleRead
+	RoleOf_Contact_QueryTags                          = RoleRead
+	RoleOf_ContactQuery_QueryTags                     = RoleRead
+	RoleOf_ContactClient_QueryEvents                  = RoleRead
+	RoleOf_Contact_QueryEvents                        = RoleRead
+	RoleOf_ContactQuery_QueryEvents                   = RoleRead
+	RoleOf_ContactClient_QueryOrders                  = RoleRead
+	RoleOf_Contact_QueryOrders                        = RoleRead
+	RoleOf_ContactQuery_QueryOrders                   = RoleRead
+	RoleOf_ContactClient_QueryContactTags             = RoleRead
+	RoleOf_Contact_QueryContactTags                   = RoleRead
+	RoleOf_ContactQuery_QueryContactTags              = RoleRead
+	RoleOf_Contact_Update                             = RoleStart
 )
 
 // The types ent generates for ContactDate.
@@ -10010,6 +10071,9 @@ const (
 	RoleOf_WorkspaceClient_QueryDealTurns                      = RoleRead
 	RoleOf_Workspace_QueryDealTurns                            = RoleRead
 	RoleOf_WorkspaceQuery_QueryDealTurns                       = RoleRead
+	RoleOf_WorkspaceClient_QueryConnectionSubscribers          = RoleRead
+	RoleOf_Workspace_QueryConnectionSubscribers                = RoleRead
+	RoleOf_WorkspaceQuery_QueryConnectionSubscribers           = RoleRead
 	RoleOf_WorkspaceClient_QueryHeldOrderEvents                = RoleRead
 	RoleOf_Workspace_QueryHeldOrderEvents                      = RoleRead
 	RoleOf_WorkspaceQuery_QueryHeldOrderEvents                 = RoleRead

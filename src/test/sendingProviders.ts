@@ -94,6 +94,7 @@ export function connection(
 
     ...noProviderLimit(),
     wonDealsCountedSince: null,
+    subscribersVouchedSince: null,
     standing: standing(),
     status: 'working',
     waitingDeliveries: 0,

@@ -1715,6 +1715,7 @@ var (
 		{Name: "max_per_second", Type: field.TypeInt, Nullable: true},
 		{Name: "max_per_day", Type: field.TypeInt, Nullable: true},
 		{Name: "won_deals_counted_since", Type: field.TypeTime, Nullable: true},
+		{Name: "subscribers_vouched_since", Type: field.TypeTime, Nullable: true},
 		{Name: "external_account", Type: field.TypeString, Nullable: true},
 		{Name: "provider_account_id", Type: field.TypeString, Nullable: true},
 		{Name: "reception_key", Type: field.TypeString, Unique: true, Nullable: true},
@@ -1730,7 +1731,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "connections_workspaces_connections",
-				Columns:    []*schema.Column{ConnectionsColumns[21]},
+				Columns:    []*schema.Column{ConnectionsColumns[22]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -1739,12 +1740,12 @@ var (
 			{
 				Name:    "connection_workspace_id_name_id",
 				Unique:  false,
-				Columns: []*schema.Column{ConnectionsColumns[21], ConnectionsColumns[5], ConnectionsColumns[0]},
+				Columns: []*schema.Column{ConnectionsColumns[22], ConnectionsColumns[5], ConnectionsColumns[0]},
 			},
 			{
 				Name:    "connections_active_external_account",
 				Unique:  true,
-				Columns: []*schema.Column{ConnectionsColumns[6], ConnectionsColumns[16]},
+				Columns: []*schema.Column{ConnectionsColumns[6], ConnectionsColumns[17]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "discarded_at IS NULL AND external_account IS NOT NULL",
 				},
@@ -1891,6 +1892,59 @@ var (
 				Annotation: &entsql.IndexAnnotation{
 					Where: "silence_started_at IS NOT NULL",
 				},
+			},
+		},
+	}
+	// ConnectionSubscribersColumns holds the columns for the "connection_subscribers" table.
+	ConnectionSubscribersColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "email", Type: field.TypeString},
+		{Name: "connection_id", Type: field.TypeInt64},
+		{Name: "contact_id", Type: field.TypeInt64},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// ConnectionSubscribersTable holds the schema information for the "connection_subscribers" table.
+	ConnectionSubscribersTable = &schema.Table{
+		Name:       "connection_subscribers",
+		Columns:    ConnectionSubscribersColumns,
+		PrimaryKey: []*schema.Column{ConnectionSubscribersColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "connection_subscribers_connections_connection",
+				Columns:    []*schema.Column{ConnectionSubscribersColumns[4]},
+				RefColumns: []*schema.Column{ConnectionsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "connection_subscribers_contacts_contact",
+				Columns:    []*schema.Column{ConnectionSubscribersColumns[5]},
+				RefColumns: []*schema.Column{ContactsColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "connection_subscribers_workspaces_connection_subscribers",
+				Columns:    []*schema.Column{ConnectionSubscribersColumns[6]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "connectionsubscriber_workspace_id_connection_id_email",
+				Unique:  true,
+				Columns: []*schema.Column{ConnectionSubscribersColumns[6], ConnectionSubscribersColumns[4], ConnectionSubscribersColumns[3]},
+			},
+			{
+				Name:    "connectionsubscriber_workspace_id_connection_id_id",
+				Unique:  false,
+				Columns: []*schema.Column{ConnectionSubscribersColumns[6], ConnectionSubscribersColumns[4], ConnectionSubscribersColumns[0]},
+			},
+			{
+				Name:    "connectionsubscriber_workspace_id_contact_id",
+				Unique:  false,
+				Columns: []*schema.Column{ConnectionSubscribersColumns[6], ConnectionSubscribersColumns[5]},
 			},
 		},
 	}
@@ -2157,6 +2211,7 @@ var (
 		{Name: "avatar", Type: field.TypeString, Nullable: true},
 		{Name: "source", Type: field.TypeEnum, Enums: []string{"manual", "api", "tracker", "import", "instance", "event_source", "onsite_form", "data_source"}},
 		{Name: "custom_fields", Type: field.TypeJSON, Nullable: true},
+		{Name: "email_verified_connection_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "user_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "workspace_id", Type: field.TypeInt64},
 	}
@@ -2167,14 +2222,20 @@ var (
 		PrimaryKey: []*schema.Column{ContactsColumns[0]},
 		ForeignKeys: []*schema.ForeignKey{
 			{
-				Symbol:     "contacts_users_internal_contacts",
+				Symbol:     "contacts_connections_email_verified_connection",
 				Columns:    []*schema.Column{ContactsColumns[21]},
+				RefColumns: []*schema.Column{ConnectionsColumns[0]},
+				OnDelete:   schema.Restrict,
+			},
+			{
+				Symbol:     "contacts_users_internal_contacts",
+				Columns:    []*schema.Column{ContactsColumns[22]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "contacts_workspaces_contacts",
-				Columns:    []*schema.Column{ContactsColumns[22]},
+				Columns:    []*schema.Column{ContactsColumns[23]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -2183,42 +2244,42 @@ var (
 			{
 				Name:    "contact_workspace_id_written_xid_id",
 				Unique:  false,
-				Columns: []*schema.Column{ContactsColumns[22], ContactsColumns[3], ContactsColumns[0]},
+				Columns: []*schema.Column{ContactsColumns[23], ContactsColumns[3], ContactsColumns[0]},
 			},
 			{
 				Name:    "contacts_email_workspace_id",
 				Unique:  true,
-				Columns: []*schema.Column{ContactsColumns[6], ContactsColumns[22]},
+				Columns: []*schema.Column{ContactsColumns[6], ContactsColumns[23]},
 			},
 			{
 				Name:    "contacts_subject_id_workspace_id",
 				Unique:  true,
-				Columns: []*schema.Column{ContactsColumns[5], ContactsColumns[22]},
+				Columns: []*schema.Column{ContactsColumns[5], ContactsColumns[23]},
 			},
 			{
 				Name:    "contacts_phone_workspace_id",
 				Unique:  true,
-				Columns: []*schema.Column{ContactsColumns[10], ContactsColumns[22]},
+				Columns: []*schema.Column{ContactsColumns[10], ContactsColumns[23]},
 			},
 			{
 				Name:    "contacts_user_id_workspace_id",
 				Unique:  true,
-				Columns: []*schema.Column{ContactsColumns[21], ContactsColumns[22]},
+				Columns: []*schema.Column{ContactsColumns[22], ContactsColumns[23]},
 			},
 			{
 				Name:    "contact_workspace_id_created_at_id",
 				Unique:  false,
-				Columns: []*schema.Column{ContactsColumns[22], ContactsColumns[1], ContactsColumns[0]},
+				Columns: []*schema.Column{ContactsColumns[23], ContactsColumns[1], ContactsColumns[0]},
 			},
 			{
 				Name:    "contact_workspace_id_email_id",
 				Unique:  false,
-				Columns: []*schema.Column{ContactsColumns[22], ContactsColumns[6], ContactsColumns[0]},
+				Columns: []*schema.Column{ContactsColumns[23], ContactsColumns[6], ContactsColumns[0]},
 			},
 			{
 				Name:    "contacts_workspace_id_email_descending",
 				Unique:  false,
-				Columns: []*schema.Column{ContactsColumns[22], ContactsColumns[6], ContactsColumns[0]},
+				Columns: []*schema.Column{ContactsColumns[23], ContactsColumns[6], ContactsColumns[0]},
 				Annotation: &entsql.IndexAnnotation{
 					DescColumns: map[string]bool{
 						ContactsColumns[6].Name: true,
@@ -2228,9 +2289,17 @@ var (
 				},
 			},
 			{
+				Name:    "contacts_workspace_id_email_verified_connection",
+				Unique:  false,
+				Columns: []*schema.Column{ContactsColumns[23], ContactsColumns[21], ContactsColumns[0]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "email_verified_connection_id IS NOT NULL",
+				},
+			},
+			{
 				Name:    "contacts_workspace_id_identified",
 				Unique:  false,
-				Columns: []*schema.Column{ContactsColumns[22]},
+				Columns: []*schema.Column{ContactsColumns[23]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "email IS NOT NULL AND email <> ''",
 				},
@@ -8063,6 +8132,7 @@ var (
 		ConnectionImportStreamsTable,
 		ConnectionLimitersTable,
 		ConnectionProviderStateTable,
+		ConnectionSubscribersTable,
 		ConnectionSyncRunsTable,
 		ConnectionSystemStateTable,
 		ConnectionTopicSubscriptionsTable,
@@ -8364,6 +8434,12 @@ func init() {
 	ConnectionProviderStateTable.Annotation = &entsql.Annotation{
 		Table: "connection_provider_state",
 	}
+	ConnectionSubscribersTable.ForeignKeys[0].RefTable = ConnectionsTable
+	ConnectionSubscribersTable.ForeignKeys[1].RefTable = ContactsTable
+	ConnectionSubscribersTable.ForeignKeys[2].RefTable = WorkspacesTable
+	ConnectionSubscribersTable.Annotation = &entsql.Annotation{
+		Table: "connection_subscribers",
+	}
 	ConnectionSyncRunsTable.ForeignKeys[0].RefTable = ConnectionsTable
 	ConnectionSyncRunsTable.ForeignKeys[1].RefTable = WorkspacesTable
 	ConnectionSyncRunsTable.Annotation = &entsql.Annotation{
@@ -8390,8 +8466,9 @@ func init() {
 	ConsentStampsTable.Annotation = &entsql.Annotation{
 		Table: "consent_stamps",
 	}
-	ContactsTable.ForeignKeys[0].RefTable = UsersTable
-	ContactsTable.ForeignKeys[1].RefTable = WorkspacesTable
+	ContactsTable.ForeignKeys[0].RefTable = ConnectionsTable
+	ContactsTable.ForeignKeys[1].RefTable = UsersTable
+	ContactsTable.ForeignKeys[2].RefTable = WorkspacesTable
 	ContactsTable.Annotation = &entsql.Annotation{
 		Table: "contacts",
 	}

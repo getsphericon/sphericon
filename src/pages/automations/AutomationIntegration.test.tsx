@@ -135,6 +135,7 @@ test('sets a sender up in another tab, keeps the unsaved step, and lists the new
 
     ...noProviderLimit(),
     wonDealsCountedSince: null,
+    subscribersVouchedSince: null,
     standing: standing(),
     status: 'working',
   }

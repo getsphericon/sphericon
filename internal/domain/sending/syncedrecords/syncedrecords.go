@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connectionsubscribers"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
@@ -34,16 +35,20 @@ type Module struct {
 	people    *contacts.Intake
 	recording *eventrecording.Module
 	stops     *channelstop.Module
-	now       func() time.Time
+	// subscribers keeps whom the services say are subscribed (ADR 0428).
+	subscribers *connectionsubscribers.Module
+	now         func() time.Time
 }
 
-func New(people *contacts.Intake, recording *eventrecording.Module, stops *channelstop.Module, now func() time.Time) *Module {
-	return &Module{people: people, recording: recording, stops: stops, now: now}
+func New(people *contacts.Intake, recording *eventrecording.Module, stops *channelstop.Module, subscribers *connectionsubscribers.Module, now func() time.Time) *Module {
+	return &Module{people: people, recording: recording, stops: stops, subscribers: subscribers, now: now}
 }
 
 // Source is the stream the records of a page come from, and what of them is taken.
 type Source struct {
-	Provider providers.ID
+	// ConnectionID is the Connection the stream is read through.
+	ConnectionID int64
+	Provider     providers.ID
 	// Account is the stable account at the Provider, which qualifies the ids of its records.
 	Account  string
 	StreamID string

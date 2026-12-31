@@ -78,6 +78,8 @@ type Unscoped struct {
 	ConnectionLimiter *ConnectionLimiterClient
 	// ConnectionProviderState is the client for interacting with the ConnectionProviderState builders.
 	ConnectionProviderState *ConnectionProviderStateClient
+	// ConnectionSubscriber is the client for interacting with the ConnectionSubscriber builders.
+	ConnectionSubscriber *ConnectionSubscriberClient
 	// ConnectionSyncRun is the client for interacting with the ConnectionSyncRun builders.
 	ConnectionSyncRun *ConnectionSyncRunClient
 	// ConnectionSystemState is the client for interacting with the ConnectionSystemState builders.
@@ -382,6 +384,7 @@ func NewUnscoped(c *Client) *Unscoped {
 		ConnectionImportStream:        c.ConnectionImportStream,
 		ConnectionLimiter:             c.ConnectionLimiter,
 		ConnectionProviderState:       c.ConnectionProviderState,
+		ConnectionSubscriber:          c.ConnectionSubscriber,
 		ConnectionSyncRun:             c.ConnectionSyncRun,
 		ConnectionSystemState:         c.ConnectionSystemState,
 		ConnectionTopicSubscription:   c.ConnectionTopicSubscription,

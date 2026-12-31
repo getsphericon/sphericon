@@ -44,6 +44,8 @@ type BusinessRecord struct {
 	Taken bool
 	// LeftOut names what its claim of a person was written without.
 	LeftOut []businesseventprocessing.LeftOut
+	// Consented is the Contact whose answer to a consent question it carried for its email address, 0 when none.
+	Consented int64
 	// corrected says that a report changed the purchase of an Order known before it.
 	corrected bool
 }
@@ -133,8 +135,7 @@ func (m *Module) recordOperation(ctx context.Context, ts *ent.Scoped, item Busin
 	}
 	collected := m.collected(ts, in, in.Door.Namespace)
 	collected.ContactID = person
-	leftOut, err := m.acceptBusinessClaim(ctx, ts, in, collected, keys, item.ConsentEvidence)
-	return BusinessRecord{Taken: true, LeftOut: leftOut}, err
+	return m.acceptBusinessClaim(ctx, ts, in, collected, keys, item.ConsentEvidence)
 }
 
 // businessContactReference uses an earlier Identify only when the action does not supply a
@@ -154,13 +155,13 @@ func namesBusinessPerson(keys contacts.AliasKeys) bool {
 // acceptBusinessClaim creates a Contact only after the action passes its replay and financial
 // checks. A refusal rolls back the receipt and the Contact together. It names what a Contact it
 // created was written without.
-func (m *Module) acceptBusinessClaim(ctx context.Context, ts *ent.Scoped, in Input, collected *events.CollectedEvent, keys contacts.AliasKeys, consent *confirmations.Evidence) ([]businesseventprocessing.LeftOut, error) {
-	var leftOut []businesseventprocessing.LeftOut
+func (m *Module) acceptBusinessClaim(ctx context.Context, ts *ent.Scoped, in Input, collected *events.CollectedEvent, keys contacts.AliasKeys, consent *confirmations.Evidence) (BusinessRecord, error) {
+	record := BusinessRecord{Taken: true}
 	err := ts.Savepoint(ctx, func() error {
 		_, err := m.accept(ctx, ts, in, collected, func() error {
 			if collected.ContactID == 0 {
 				person, err := m.claimBusinessContact(ctx, ts, keys, nil)
-				collected.ContactID, leftOut = person.ContactID, person.LeftOut
+				collected.ContactID, record.LeftOut = person.ContactID, person.LeftOut
 				if err != nil {
 					return err
 				}
@@ -170,11 +171,12 @@ func (m *Module) acceptBusinessClaim(ctx context.Context, ts *ent.Scoped, in Inp
 			}
 			evidence := *consent
 			evidence.OccurredAt = in.OccurredAt
+			record.Consented = collected.ContactID
 			return m.contacts.ImportSourceEmailConsentIn(ctx, ts, collected.ContactID, contacts.SourceEmailConsent{Address: *in.Email, Evidence: evidence})
 		})
 		return err
 	})
-	return leftOut, err
+	return record, err
 }
 
 // IdentifyBusinessEventIn applies a claim and returns the actual Contact it resolved.

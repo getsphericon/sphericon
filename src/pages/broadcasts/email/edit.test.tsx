@@ -594,6 +594,7 @@ test('identical senders can be distinguished by account, including a paused acco
 
     ...noProviderLimit(),
     wonDealsCountedSince: null,
+    subscribersVouchedSince: null,
     standing: standing(),
     status: ConnectionStatus.working,
   }

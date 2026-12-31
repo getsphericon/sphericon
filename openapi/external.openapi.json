@@ -54288,6 +54288,7 @@
                 "maxPerSecond": 10,
                 "maxPerDay": null,
                 "wonDealsCountedSince": null,
+                "subscribersVouchedSince": null,
                 "providerLimit": {
                   "perSecond": {
                     "limit": 10,
@@ -54350,6 +54351,7 @@
           "maxPerDay",
           "providerLimit",
           "wonDealsCountedSince",
+          "subscribersVouchedSince",
           "standing",
           "status",
           "revision"
@@ -54431,6 +54433,17 @@
             ],
             "description": "Since when the deals won in this CRM are counted as Orders (ADR 0426): one won earlier makes none, whenever it is reported. Null while they are not counted"
           },
+          "subscribersVouchedSince": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Since when an Owner or Admin vouches for the subscribers of this service (ADR 0428): their email addresses count as verified, of those whose consent is recorded. Null while nobody does. Set in the console"
+          },
           "standing": {
             "$ref": "#/components/schemas/ConnectionStanding",
             "description": "What the provider says about this Connection's account (ADR 0327): read once for every Integration through it, never per Integration."
@@ -54460,6 +54473,7 @@
             "maxPerSecond": 10,
             "maxPerDay": null,
             "wonDealsCountedSince": null,
+            "subscribersVouchedSince": null,
             "providerLimit": {
               "perSecond": {
                 "limit": 10,

@@ -36,6 +36,15 @@ model ConnectionDetails {
 
   /** What became of the account's won deals; absent for a Provider that reports none. */
   wonDeals?: ConnectionWonDeals;
+
+  /** The people the service said are subscribed and whose consent is recorded; absent while there are none and nobody vouches for them. */
+  subscribers?: ConnectionSubscribers;
+}
+
+/** What a Member is told of the subscribers a Connection brought (ADR 0428). */
+model ConnectionSubscribers {
+  /** How many of them have an email address that is not verified, so no marketing email goes to it while the Workspace asks for a Verified address. */
+  unverified: int64;
 }
 
 /** What a Member is told of counting won deals as Orders (ADR 0426). */

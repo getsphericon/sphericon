@@ -3208,6 +3208,29 @@ func HasDealTurnsWith(preds ...predicate.DealTurn) predicate.Workspace {
 	})
 }
 
+// HasConnectionSubscribers applies the HasEdge predicate on the "connection_subscribers" edge.
+func HasConnectionSubscribers() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, ConnectionSubscribersTable, ConnectionSubscribersColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasConnectionSubscribersWith applies the HasEdge predicate on the "connection_subscribers" edge with a given conditions (other predicates).
+func HasConnectionSubscribersWith(preds ...predicate.ConnectionSubscriber) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newConnectionSubscribersStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasHeldOrderEvents applies the HasEdge predicate on the "held_order_events" edge.
 func HasHeldOrderEvents() predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {

@@ -211,6 +211,26 @@ func (_u *ConnectionUpdate) ClearWonDealsCountedSince() *ConnectionUpdate {
 	return _u
 }
 
+// SetSubscribersVouchedSince sets the "subscribers_vouched_since" field.
+func (_u *ConnectionUpdate) SetSubscribersVouchedSince(v time.Time) *ConnectionUpdate {
+	_u.mutation.SetSubscribersVouchedSince(v)
+	return _u
+}
+
+// SetNillableSubscribersVouchedSince sets the "subscribers_vouched_since" field if the given value is not nil.
+func (_u *ConnectionUpdate) SetNillableSubscribersVouchedSince(v *time.Time) *ConnectionUpdate {
+	if v != nil {
+		_u.SetSubscribersVouchedSince(*v)
+	}
+	return _u
+}
+
+// ClearSubscribersVouchedSince clears the value of the "subscribers_vouched_since" field.
+func (_u *ConnectionUpdate) ClearSubscribersVouchedSince() *ConnectionUpdate {
+	_u.mutation.ClearSubscribersVouchedSince()
+	return _u
+}
+
 // SetReceptionKey sets the "reception_key" field.
 func (_u *ConnectionUpdate) SetReceptionKey(v string) *ConnectionUpdate {
 	_u.mutation.SetReceptionKey(v)
@@ -784,6 +804,12 @@ func (_u *ConnectionUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	}
 	if _u.mutation.WonDealsCountedSinceCleared() {
 		_spec.ClearField(connection.FieldWonDealsCountedSince, field.TypeTime)
+	}
+	if value, ok := _u.mutation.SubscribersVouchedSince(); ok {
+		_spec.SetField(connection.FieldSubscribersVouchedSince, field.TypeTime, value)
+	}
+	if _u.mutation.SubscribersVouchedSinceCleared() {
+		_spec.ClearField(connection.FieldSubscribersVouchedSince, field.TypeTime)
 	}
 	if _u.mutation.ExternalAccountCleared() {
 		_spec.ClearField(connection.FieldExternalAccount, field.TypeString)
@@ -1458,6 +1484,26 @@ func (_u *ConnectionUpdateOne) ClearWonDealsCountedSince() *ConnectionUpdateOne 
 	return _u
 }
 
+// SetSubscribersVouchedSince sets the "subscribers_vouched_since" field.
+func (_u *ConnectionUpdateOne) SetSubscribersVouchedSince(v time.Time) *ConnectionUpdateOne {
+	_u.mutation.SetSubscribersVouchedSince(v)
+	return _u
+}
+
+// SetNillableSubscribersVouchedSince sets the "subscribers_vouched_since" field if the given value is not nil.
+func (_u *ConnectionUpdateOne) SetNillableSubscribersVouchedSince(v *time.Time) *ConnectionUpdateOne {
+	if v != nil {
+		_u.SetSubscribersVouchedSince(*v)
+	}
+	return _u
+}
+
+// ClearSubscribersVouchedSince clears the value of the "subscribers_vouched_since" field.
+func (_u *ConnectionUpdateOne) ClearSubscribersVouchedSince() *ConnectionUpdateOne {
+	_u.mutation.ClearSubscribersVouchedSince()
+	return _u
+}
+
 // SetReceptionKey sets the "reception_key" field.
 func (_u *ConnectionUpdateOne) SetReceptionKey(v string) *ConnectionUpdateOne {
 	_u.mutation.SetReceptionKey(v)
@@ -2061,6 +2107,12 @@ func (_u *ConnectionUpdateOne) sqlSave(ctx context.Context) (_node *Connection, 
 	}
 	if _u.mutation.WonDealsCountedSinceCleared() {
 		_spec.ClearField(connection.FieldWonDealsCountedSince, field.TypeTime)
+	}
+	if value, ok := _u.mutation.SubscribersVouchedSince(); ok {
+		_spec.SetField(connection.FieldSubscribersVouchedSince, field.TypeTime, value)
+	}
+	if _u.mutation.SubscribersVouchedSinceCleared() {
+		_spec.ClearField(connection.FieldSubscribersVouchedSince, field.TypeTime)
 	}
 	if _u.mutation.ExternalAccountCleared() {
 		_spec.ClearField(connection.FieldExternalAccount, field.TypeString)

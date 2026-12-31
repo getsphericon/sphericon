@@ -2796,6 +2796,7 @@
       "fix": "Cambiar el correo"
     },
     "emailVerified": "{{how}}, {{at}}",
+    "emailVerifiedThrough": "Verificada porque tu equipo respondió por los suscriptores de {{connection}}",
     "emailWording": "Texto del consentimiento",
     "emptyFields_one": "{{count, number}} campo vacío",
     "emptyFields_many": "{{count, number}} de campos vacíos",
@@ -6140,6 +6141,20 @@
       "title": "Direcciones verificadas"
     },
     "viewActivity": "Abrir Eventos en vivo",
+    "vouchedSubscribers": {
+      "description": "Las difusiones solo se envían a direcciones verificadas, salvo que tu espacio de trabajo lo desactive. Si este servicio comprobó por su cuenta las direcciones de sus suscriptores, por ejemplo con un correo de confirmación, puedes responder por ellas. Se aplica a las personas que el servicio indica como suscritas, las que ya están aquí y las que lleguen después. No afecta a nadie más.",
+      "saved": "Ajuste de verificación de suscriptores guardado",
+      "saveError": "No se pudo guardar el ajuste de verificación de suscriptores",
+      "since": "Direcciones avaladas desde: {{since}}",
+      "switchLabel": "Tratar las direcciones de los suscriptores de este servicio como verificadas",
+      "title": "Direcciones de los suscriptores",
+      "turnOff": "Desactivar",
+      "turnOffDescription": "Las direcciones verificadas solo por este ajuste dejarán de estar verificadas. Una dirección verificada de otra forma seguirá verificada.",
+      "turnOffTitle": "¿Dejar de tratar como verificadas las direcciones de estos suscriptores?",
+      "unverified_one": "{{count, number}} suscriptor tiene una dirección sin verificar",
+      "unverified_many": "{{count, number}} de suscriptores tienen una dirección sin verificar",
+      "unverified_other": "{{count, number}} suscriptores tienen una dirección sin verificar"
+    },
     "warehouseFeed": {
       "actions": "Acciones de la copia",
       "authorizeAgain": "Corrige la causa y vuelve a guardar las credenciales de esta conexión. La carga continuará desde donde se detuvo.",

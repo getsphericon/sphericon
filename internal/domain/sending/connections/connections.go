@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connectionsubscribers"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/syncedrecords"
@@ -75,6 +76,8 @@ type Module struct {
 	deliveries *businesseventdeliveries.Module
 	// orders are what won deals make.
 	orders *orders.Module
+	// subscribers are whom the services say are subscribed.
+	subscribers *connectionsubscribers.Module
 }
 
 // Deps is what the module is built over. Limits counts the sends through an account; Records
@@ -92,13 +95,15 @@ type Deps struct {
 	Deliveries *businesseventdeliveries.Module
 	// Orders tells what the won deals of a CRM came to.
 	Orders *orders.Module
+	// Subscribers keeps whom the services say are subscribed and verifies them (ADR 0428).
+	Subscribers *connectionsubscribers.Module
 }
 
 func New(deps Deps) *Module {
 	return &Module{
 		ingestURL: deps.IngestURL, cipher: deps.Cipher, catalog: deps.Catalog, bus: deps.Bus, now: deps.Now,
 		executor: deps.Executor, limits: deps.Limits, records: deps.Records,
-		deliveries: deps.Deliveries, orders: deps.Orders,
+		deliveries: deps.Deliveries, orders: deps.Orders, subscribers: deps.Subscribers,
 	}
 }
 
@@ -230,6 +235,9 @@ type Details struct {
 	WaitingDeliveries int64
 	// WonDeals is what the Connection says of won deals, nil when it does not hear of any.
 	WonDeals *WonDeals
+	// Subscribers is what the Connection says of the subscribers it brought, nil when it brought none and
+	// nobody vouches for them.
+	Subscribers *connectionsubscribers.Told
 }
 
 // Details reads the account and the last recorded grant.
@@ -258,7 +266,11 @@ func (m *Module) Details(ctx context.Context, s *ent.Scoped, id int64) (Details,
 	if err != nil {
 		return Details{}, err
 	}
-	return Details{Account: account, OAuthMetadata: metadata, WaitingDeliveries: int64(waiting), WonDeals: deals}, nil
+	subscribers, err := m.toldOfSubscribers(ctx, s, row)
+	if err != nil {
+		return Details{}, err
+	}
+	return Details{Account: account, OAuthMetadata: metadata, WaitingDeliveries: int64(waiting), WonDeals: deals, Subscribers: subscribers}, nil
 }
 
 func readConnection(ctx context.Context, s *ent.Scoped, id int64, fields []string) (*ent.Connection, error) {
@@ -304,6 +316,9 @@ type UpdateInput struct {
 	MaxPerDay     patch.Field[int]
 	// CountWonDeals turns "Count won deals as Orders" on or off (ADR 0426); nil keeps it.
 	CountWonDeals *bool
+	// VouchForSubscribers turns "treat the addresses of this service's subscribers as verified" on or off
+	// (ADR 0428); nil keeps it. Only a person who manages the Workspace's integrations says it, in the console.
+	VouchForSubscribers *bool
 }
 
 // PreparedUpdate is an edit of a Connection the Provider has answered for, ready to save.
@@ -315,6 +330,8 @@ type PreparedUpdate struct {
 	maxPerDay    patch.Field[int]
 	// countWonDeals is nil for an edit that keeps the setting.
 	countWonDeals *bool
+	// vouchForSubscribers is nil for an edit that keeps the setting.
+	vouchForSubscribers *bool
 	// previous is the sealed authorization the edit was checked against and sealed its replacement,
 	// both blank when the edit keeps the authorization.
 	previous, sealed string
@@ -359,7 +376,7 @@ func (m *Module) PrepareUpdate(ctx context.Context, s *ent.Scoped, id int64, inp
 	changes := maps.Clone(input.Authorization)
 	maps.DeleteFunc(changes, func(_ string, value string) bool { return value == "" })
 	if len(changes) == 0 {
-		return &PreparedUpdate{id: id, revision: input.Revision, name: name, maxPerSecond: input.MaxPerSecond, maxPerDay: input.MaxPerDay, countWonDeals: input.CountWonDeals}, nil
+		return &PreparedUpdate{id: id, revision: input.Revision, name: name, maxPerSecond: input.MaxPerSecond, maxPerDay: input.MaxPerDay, countWonDeals: input.CountWonDeals, vouchForSubscribers: input.VouchForSubscribers}, nil
 	}
 	current, err := readAccount(ctx, s, id, false)
 	if err != nil {
@@ -421,7 +438,7 @@ func (m *Module) PrepareUpdate(ctx context.Context, s *ent.Scoped, id int64, inp
 		return nil, errDifferentAccount
 	}
 
-	prepared := &PreparedUpdate{id: id, revision: input.Revision, name: name, maxPerSecond: input.MaxPerSecond, maxPerDay: input.MaxPerDay, countWonDeals: input.CountWonDeals, previous: current.AuthorizationEncrypted, sealed: sealed, token: report.token, version: narrow.Int32(int64(setup.Version))}
+	prepared := &PreparedUpdate{id: id, revision: input.Revision, name: name, maxPerSecond: input.MaxPerSecond, maxPerDay: input.MaxPerDay, countWonDeals: input.CountWonDeals, vouchForSubscribers: input.VouchForSubscribers, previous: current.AuthorizationEncrypted, sealed: sealed, token: report.token, version: narrow.Int32(int64(setup.Version))}
 	if outdated {
 		target, err := m.setupTarget(ctx, setup)
 		if err != nil {
@@ -495,6 +512,11 @@ func (m *Module) ApplyUpdate(ctx context.Context, s *ent.Scoped, p *PreparedUpda
 			return nil, err
 		}
 	}
+	if p.vouchForSubscribers != nil {
+		if err := m.vouchForSubscribers(ctx, s, p.id, *p.vouchForSubscribers, update); err != nil {
+			return nil, err
+		}
+	}
 	if p.ReplacesAuthorization() {
 		update.Where(connection.AuthorizationEncryptedEQ(p.previous)).SetAuthorizationEncrypted(p.sealed).SetSettingsVersion(p.version)
 	}
@@ -562,7 +584,7 @@ var metadataFields = []string{
 	connection.FieldPaused, connection.FieldManaged, connection.FieldCanChangeAuthorization,
 	connection.FieldCanSetPause, connection.FieldCanDelete, connection.FieldExternalAccount,
 	connection.FieldMaxPerSecond, connection.FieldMaxPerDay,
-	connection.FieldProviderAccountID, connection.FieldWonDealsCountedSince,
+	connection.FieldProviderAccountID, connection.FieldWonDealsCountedSince, connection.FieldSubscribersVouchedSince,
 	connection.FieldCreatedAt, connection.FieldRevision,
 }
 
@@ -698,6 +720,10 @@ func (m *Module) Delete(ctx context.Context, s *ent.Scoped, id int64) error {
 			return err
 		}
 		if _, err := scope.ConnectionSyncRun().Delete().Where(connectionsyncrun.ConnectionID(id)).Exec(ctx); err != nil {
+			return err
+		}
+		// Nobody vouches for the subscribers of a deleted Connection: it is as if the setting was turned off.
+		if err := m.subscribers.QueueSettleIn(ctx, scope, id, false); err != nil {
 			return err
 		}
 		return scope.Connection().Discard(ctx, id, m.now())

@@ -205,3 +205,51 @@ func TestACapturedClickReplacesNothingAndVerifiesNobody(t *testing.T) {
 		assert.False(t, made)
 	})
 }
+
+// ADR 0428: an address rests on the Connection somebody vouched for, until another proof replaces its word.
+func TestAfterNamesTheConnectionItRestsOn(t *testing.T) {
+	first := time.Date(2026, 11, 1, 10, 0, 0, 0, time.UTC)
+	now := first.Add(time.Hour)
+	const one, other = int64(1), int64(2)
+	byOne := &emailverification.Verification{Via: emailverifiedvia.Connection, ConnectionID: one, VerifiedAt: first}
+	vouches := patch.Set(emailverifiedvia.Connection)
+	cases := []struct {
+		name     string
+		standing *emailverification.Verification
+		write    emailverification.Write
+		want     *emailverification.Verification
+	}{
+		{"an unverified address", nil, emailverification.Write{Said: vouches, ConnectionID: one, At: now},
+			&emailverification.Verification{Via: emailverifiedvia.Connection, ConnectionID: one, VerifiedAt: now}},
+		{"an address another Connection is vouched for", byOne, emailverification.Write{Said: vouches, ConnectionID: other, At: now}, byOne},
+		{"the server says the same", byOne, emailverification.Write{Said: patch.Set(emailverifiedvia.Server), At: now},
+			&emailverification.Verification{Via: emailverifiedvia.Server, VerifiedAt: now}},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) { assert.Equal(t, c.want, emailverification.After(c.standing, c.write)) })
+	}
+}
+
+// ADR 0428: a word taken back leaves what rests on another proof, and what another Connection vouches for.
+func TestWithdrawn(t *testing.T) {
+	first := time.Date(2026, 11, 1, 10, 0, 0, 0, time.UTC)
+	const one, other = int64(1), int64(2)
+	byOne := &emailverification.Verification{Via: emailverifiedvia.Connection, ConnectionID: one, VerifiedAt: first}
+	byOther := &emailverification.Verification{Via: emailverifiedvia.Connection, ConnectionID: other, VerifiedAt: first}
+	byServer := &emailverification.Verification{Via: emailverifiedvia.Server, VerifiedAt: first}
+	cases := []struct {
+		name     string
+		standing *emailverification.Verification
+		other    int64
+		want     *emailverification.Verification
+	}{
+		{"an unverified address", nil, 0, nil},
+		{"an address on this word alone", byOne, 0, nil},
+		{"an address another Connection is vouched for too", byOne, other, byOther},
+		{"an address on another Connection's word", byOther, 0, byOther},
+		{"an address the server verified", byServer, 0, byServer},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) { assert.Equal(t, c.want, emailverification.Withdrawn(c.standing, one, c.other)) })
+	}
+}

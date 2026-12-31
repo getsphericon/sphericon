@@ -304,7 +304,8 @@ func (m *Module) recordCompletion(ctx context.Context, ts *ent.Scoped, fact Prov
 			return done, nil
 		}
 	}
-	done.leftOut, err = m.acceptBusinessClaim(ctx, ts, in, collected, keys, nil)
+	record, err := m.acceptBusinessClaim(ctx, ts, in, collected, keys, nil)
+	done.leftOut = record.LeftOut
 	return done, err
 }
 

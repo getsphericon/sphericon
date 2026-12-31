@@ -2628,6 +2628,7 @@ export default interface Resources {
         "fix": "Change email address"
       },
       "emailVerified": "{{how}}, {{at}}",
+      "emailVerifiedThrough": "Verified because your team vouched for the subscribers of {{connection}}",
       "emailWording": "Consent wording",
       "emptyFields": "{{count, number}} empty field" | "{{count, number}} empty fields",
       "enrollmentEndedAt": "Ended at",
@@ -5858,6 +5859,18 @@ export default interface Resources {
         "title": "Verified addresses"
       },
       "viewActivity": "Open Live Events",
+      "vouchedSubscribers": {
+        "description": "Broadcasts go only to verified addresses, unless your workspace turns that off. If this service checked its subscribers' addresses itself, for example with a confirmation email, you can vouch for them. This covers the people the service says are subscribed, those already here and those who come later. Nobody else is affected.",
+        "saveError": "Failed to save the subscriber verification setting",
+        "saved": "Subscriber verification setting saved",
+        "since": "Vouched for since {{since}}",
+        "switchLabel": "Treat the addresses of this service's subscribers as verified",
+        "title": "Subscribers' addresses",
+        "turnOff": "Turn off",
+        "turnOffDescription": "Addresses verified only by this setting will no longer be verified. An address verified in another way stays verified.",
+        "turnOffTitle": "Stop treating these subscribers' addresses as verified?",
+        "unverified": "{{count, number}} subscriber has an address that is not verified" | "{{count, number}} subscribers have an address that is not verified"
+      },
       "warehouseFeed": {
         "actions": "Warehouse feed actions",
         "authorizeAgain": "Fix the cause, then save this connection’s credentials again. The load goes on from where it stopped.",

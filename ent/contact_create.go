@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/binding"
+	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/contactdate"
 	"github.com/getsphericon/sphericon/ent/contactsource"
@@ -168,6 +169,20 @@ func (_c *ContactCreate) SetEmailVerifiedCaptured(v bool) *ContactCreate {
 func (_c *ContactCreate) SetNillableEmailVerifiedCaptured(v *bool) *ContactCreate {
 	if v != nil {
 		_c.SetEmailVerifiedCaptured(*v)
+	}
+	return _c
+}
+
+// SetEmailVerifiedConnectionID sets the "email_verified_connection_id" field.
+func (_c *ContactCreate) SetEmailVerifiedConnectionID(v int64) *ContactCreate {
+	_c.mutation.SetEmailVerifiedConnectionID(v)
+	return _c
+}
+
+// SetNillableEmailVerifiedConnectionID sets the "email_verified_connection_id" field if the given value is not nil.
+func (_c *ContactCreate) SetNillableEmailVerifiedConnectionID(v *int64) *ContactCreate {
+	if v != nil {
+		_c.SetEmailVerifiedConnectionID(*v)
 	}
 	return _c
 }
@@ -339,6 +354,11 @@ func (_c *ContactCreate) AddVisitors(v ...*Visitor) *ContactCreate {
 // SetUser sets the "user" edge to the User entity.
 func (_c *ContactCreate) SetUser(v *User) *ContactCreate {
 	return _c.SetUserID(v.ID)
+}
+
+// SetEmailVerifiedConnection sets the "email_verified_connection" edge to the Connection entity.
+func (_c *ContactCreate) SetEmailVerifiedConnection(v *Connection) *ContactCreate {
+	return _c.SetEmailVerifiedConnectionID(v.ID)
 }
 
 // AddBindingIDs adds the "bindings" edge to the Binding entity by IDs.
@@ -697,6 +717,23 @@ func (_c *ContactCreate) createSpec() (*Contact, *sqlgraph.CreateSpec) {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.UserID = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.EmailVerifiedConnectionIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   contact.EmailVerifiedConnectionTable,
+			Columns: []string{contact.EmailVerifiedConnectionColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connection.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.EmailVerifiedConnectionID = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.BindingsIDs(); len(nodes) > 0 {

@@ -40,6 +40,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectionimportstream"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
+	"github.com/getsphericon/sphericon/ent/connectionsubscriber"
 	"github.com/getsphericon/sphericon/ent/connectionsyncrun"
 	"github.com/getsphericon/sphericon/ent/connectionsystemstate"
 	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
@@ -1373,6 +1374,21 @@ func (_u *WorkspaceUpdate) AddDealTurns(v ...*DealTurn) *WorkspaceUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.AddDealTurnIDs(ids...)
+}
+
+// AddConnectionSubscriberIDs adds the "connection_subscribers" edge to the ConnectionSubscriber entity by IDs.
+func (_u *WorkspaceUpdate) AddConnectionSubscriberIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddConnectionSubscriberIDs(ids...)
+	return _u
+}
+
+// AddConnectionSubscribers adds the "connection_subscribers" edges to the ConnectionSubscriber entity.
+func (_u *WorkspaceUpdate) AddConnectionSubscribers(v ...*ConnectionSubscriber) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddConnectionSubscriberIDs(ids...)
 }
 
 // AddHeldOrderEventIDs adds the "held_order_events" edge to the HeldOrderEvent entity by IDs.
@@ -3335,6 +3351,27 @@ func (_u *WorkspaceUpdate) RemoveDealTurns(v ...*DealTurn) *WorkspaceUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveDealTurnIDs(ids...)
+}
+
+// ClearConnectionSubscribers clears all "connection_subscribers" edges to the ConnectionSubscriber entity.
+func (_u *WorkspaceUpdate) ClearConnectionSubscribers() *WorkspaceUpdate {
+	_u.mutation.ClearConnectionSubscribers()
+	return _u
+}
+
+// RemoveConnectionSubscriberIDs removes the "connection_subscribers" edge to ConnectionSubscriber entities by IDs.
+func (_u *WorkspaceUpdate) RemoveConnectionSubscriberIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveConnectionSubscriberIDs(ids...)
+	return _u
+}
+
+// RemoveConnectionSubscribers removes "connection_subscribers" edges to ConnectionSubscriber entities.
+func (_u *WorkspaceUpdate) RemoveConnectionSubscribers(v ...*ConnectionSubscriber) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveConnectionSubscriberIDs(ids...)
 }
 
 // ClearHeldOrderEvents clears all "held_order_events" edges to the HeldOrderEvent entity.
@@ -6830,6 +6867,51 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(dealturn.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.ConnectionSubscribersCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ConnectionSubscribersTable,
+			Columns: []string{workspace.ConnectionSubscribersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionsubscriber.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedConnectionSubscribersIDs(); len(nodes) > 0 && !_u.mutation.ConnectionSubscribersCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ConnectionSubscribersTable,
+			Columns: []string{workspace.ConnectionSubscribersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionsubscriber.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ConnectionSubscribersIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ConnectionSubscribersTable,
+			Columns: []string{workspace.ConnectionSubscribersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionsubscriber.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -12441,6 +12523,21 @@ func (_u *WorkspaceUpdateOne) AddDealTurns(v ...*DealTurn) *WorkspaceUpdateOne {
 	return _u.AddDealTurnIDs(ids...)
 }
 
+// AddConnectionSubscriberIDs adds the "connection_subscribers" edge to the ConnectionSubscriber entity by IDs.
+func (_u *WorkspaceUpdateOne) AddConnectionSubscriberIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddConnectionSubscriberIDs(ids...)
+	return _u
+}
+
+// AddConnectionSubscribers adds the "connection_subscribers" edges to the ConnectionSubscriber entity.
+func (_u *WorkspaceUpdateOne) AddConnectionSubscribers(v ...*ConnectionSubscriber) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddConnectionSubscriberIDs(ids...)
+}
+
 // AddHeldOrderEventIDs adds the "held_order_events" edge to the HeldOrderEvent entity by IDs.
 func (_u *WorkspaceUpdateOne) AddHeldOrderEventIDs(ids ...int64) *WorkspaceUpdateOne {
 	_u.mutation.AddHeldOrderEventIDs(ids...)
@@ -14401,6 +14498,27 @@ func (_u *WorkspaceUpdateOne) RemoveDealTurns(v ...*DealTurn) *WorkspaceUpdateOn
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveDealTurnIDs(ids...)
+}
+
+// ClearConnectionSubscribers clears all "connection_subscribers" edges to the ConnectionSubscriber entity.
+func (_u *WorkspaceUpdateOne) ClearConnectionSubscribers() *WorkspaceUpdateOne {
+	_u.mutation.ClearConnectionSubscribers()
+	return _u
+}
+
+// RemoveConnectionSubscriberIDs removes the "connection_subscribers" edge to ConnectionSubscriber entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveConnectionSubscriberIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveConnectionSubscriberIDs(ids...)
+	return _u
+}
+
+// RemoveConnectionSubscribers removes "connection_subscribers" edges to ConnectionSubscriber entities.
+func (_u *WorkspaceUpdateOne) RemoveConnectionSubscribers(v ...*ConnectionSubscriber) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveConnectionSubscriberIDs(ids...)
 }
 
 // ClearHeldOrderEvents clears all "held_order_events" edges to the HeldOrderEvent entity.
@@ -17926,6 +18044,51 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(dealturn.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.ConnectionSubscribersCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ConnectionSubscribersTable,
+			Columns: []string{workspace.ConnectionSubscribersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionsubscriber.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedConnectionSubscribersIDs(); len(nodes) > 0 && !_u.mutation.ConnectionSubscribersCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ConnectionSubscribersTable,
+			Columns: []string{workspace.ConnectionSubscribersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionsubscriber.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ConnectionSubscribersIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ConnectionSubscribersTable,
+			Columns: []string{workspace.ConnectionSubscribersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connectionsubscriber.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

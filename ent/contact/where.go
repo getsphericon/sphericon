@@ -109,6 +109,11 @@ func EmailVerifiedCaptured(v bool) predicate.Contact {
 	return predicate.Contact(sql.FieldEQ(FieldEmailVerifiedCaptured, v))
 }
 
+// EmailVerifiedConnectionID applies equality check predicate on the "email_verified_connection_id" field. It's identical to EmailVerifiedConnectionIDEQ.
+func EmailVerifiedConnectionID(v int64) predicate.Contact {
+	return predicate.Contact(sql.FieldEQ(FieldEmailVerifiedConnectionID, v))
+}
+
 // Phone applies equality check predicate on the "phone" field. It's identical to PhoneEQ.
 func Phone(v string) predicate.Contact {
 	return predicate.Contact(sql.FieldEQ(FieldPhone, v))
@@ -631,6 +636,36 @@ func EmailVerifiedCapturedEQ(v bool) predicate.Contact {
 // EmailVerifiedCapturedNEQ applies the NEQ predicate on the "email_verified_captured" field.
 func EmailVerifiedCapturedNEQ(v bool) predicate.Contact {
 	return predicate.Contact(sql.FieldNEQ(FieldEmailVerifiedCaptured, v))
+}
+
+// EmailVerifiedConnectionIDEQ applies the EQ predicate on the "email_verified_connection_id" field.
+func EmailVerifiedConnectionIDEQ(v int64) predicate.Contact {
+	return predicate.Contact(sql.FieldEQ(FieldEmailVerifiedConnectionID, v))
+}
+
+// EmailVerifiedConnectionIDNEQ applies the NEQ predicate on the "email_verified_connection_id" field.
+func EmailVerifiedConnectionIDNEQ(v int64) predicate.Contact {
+	return predicate.Contact(sql.FieldNEQ(FieldEmailVerifiedConnectionID, v))
+}
+
+// EmailVerifiedConnectionIDIn applies the In predicate on the "email_verified_connection_id" field.
+func EmailVerifiedConnectionIDIn(vs ...int64) predicate.Contact {
+	return predicate.Contact(sql.FieldIn(FieldEmailVerifiedConnectionID, vs...))
+}
+
+// EmailVerifiedConnectionIDNotIn applies the NotIn predicate on the "email_verified_connection_id" field.
+func EmailVerifiedConnectionIDNotIn(vs ...int64) predicate.Contact {
+	return predicate.Contact(sql.FieldNotIn(FieldEmailVerifiedConnectionID, vs...))
+}
+
+// EmailVerifiedConnectionIDIsNil applies the IsNil predicate on the "email_verified_connection_id" field.
+func EmailVerifiedConnectionIDIsNil() predicate.Contact {
+	return predicate.Contact(sql.FieldIsNull(FieldEmailVerifiedConnectionID))
+}
+
+// EmailVerifiedConnectionIDNotNil applies the NotNil predicate on the "email_verified_connection_id" field.
+func EmailVerifiedConnectionIDNotNil() predicate.Contact {
+	return predicate.Contact(sql.FieldNotNull(FieldEmailVerifiedConnectionID))
 }
 
 // PhoneEQ applies the EQ predicate on the "phone" field.
@@ -1384,6 +1419,29 @@ func HasUser() predicate.Contact {
 func HasUserWith(preds ...predicate.User) predicate.Contact {
 	return predicate.Contact(func(s *sql.Selector) {
 		step := newUserStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasEmailVerifiedConnection applies the HasEdge predicate on the "email_verified_connection" edge.
+func HasEmailVerifiedConnection() predicate.Contact {
+	return predicate.Contact(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, EmailVerifiedConnectionTable, EmailVerifiedConnectionColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasEmailVerifiedConnectionWith applies the HasEdge predicate on the "email_verified_connection" edge with a given conditions (other predicates).
+func HasEmailVerifiedConnectionWith(preds ...predicate.Connection) predicate.Contact {
+	return predicate.Contact(func(s *sql.Selector) {
+		step := newEmailVerifiedConnectionStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

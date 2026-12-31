@@ -163,6 +163,8 @@ const (
 	EdgeOrderReports = "order_reports"
 	// EdgeDealTurns holds the string denoting the deal_turns edge name in mutations.
 	EdgeDealTurns = "deal_turns"
+	// EdgeConnectionSubscribers holds the string denoting the connection_subscribers edge name in mutations.
+	EdgeConnectionSubscribers = "connection_subscribers"
 	// EdgeHeldOrderEvents holds the string denoting the held_order_events edge name in mutations.
 	EdgeHeldOrderEvents = "held_order_events"
 	// EdgeVisitors holds the string denoting the visitors edge name in mutations.
@@ -538,6 +540,13 @@ const (
 	DealTurnsInverseTable = "deal_turns"
 	// DealTurnsColumn is the table column denoting the deal_turns relation/edge.
 	DealTurnsColumn = "workspace_id"
+	// ConnectionSubscribersTable is the table that holds the connection_subscribers relation/edge.
+	ConnectionSubscribersTable = "connection_subscribers"
+	// ConnectionSubscribersInverseTable is the table name for the ConnectionSubscriber entity.
+	// It exists in this package in order to avoid circular dependency with the "connectionsubscriber" package.
+	ConnectionSubscribersInverseTable = "connection_subscribers"
+	// ConnectionSubscribersColumn is the table column denoting the connection_subscribers relation/edge.
+	ConnectionSubscribersColumn = "workspace_id"
 	// HeldOrderEventsTable is the table that holds the held_order_events relation/edge.
 	HeldOrderEventsTable = "held_order_events"
 	// HeldOrderEventsInverseTable is the table name for the HeldOrderEvent entity.
@@ -1962,6 +1971,20 @@ func ByDealTurnsCount(opts ...sql.OrderTermOption) OrderOption {
 func ByDealTurns(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newDealTurnsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByConnectionSubscribersCount orders the results by connection_subscribers count.
+func ByConnectionSubscribersCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newConnectionSubscribersStep(), opts...)
+	}
+}
+
+// ByConnectionSubscribers orders the results by connection_subscribers terms.
+func ByConnectionSubscribers(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newConnectionSubscribersStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
 
@@ -3504,6 +3527,13 @@ func newDealTurnsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, DealTurnsTable, DealTurnsColumn),
 	)
 }
+func newConnectionSubscribersStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ConnectionSubscribersInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, ConnectionSubscribersTable, ConnectionSubscribersColumn),
+	)
+}
 func newHeldOrderEventsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -4300,6 +4330,10 @@ const (
 	ReadsOf_HasDealTurnsWith                      = "DealTurn"
 	ReadsOf_ByDealTurnsCount                      = "DealTurn"
 	ReadsOf_ByDealTurns                           = "DealTurn"
+	ReadsOf_HasConnectionSubscribers              = "ConnectionSubscriber"
+	ReadsOf_HasConnectionSubscribersWith          = "ConnectionSubscriber"
+	ReadsOf_ByConnectionSubscribersCount          = "ConnectionSubscriber"
+	ReadsOf_ByConnectionSubscribers               = "ConnectionSubscriber"
 	ReadsOf_HasHeldOrderEvents                    = "HeldOrderEvent"
 	ReadsOf_HasHeldOrderEventsWith                = "HeldOrderEvent"
 	ReadsOf_ByHeldOrderEventsCount                = "HeldOrderEvent"

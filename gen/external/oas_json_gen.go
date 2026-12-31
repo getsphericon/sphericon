@@ -37731,6 +37731,10 @@ func (s *ConnectionResource) encodeFields(e *jx.Encoder) {
 		s.WonDealsCountedSince.Encode(e)
 	}
 	{
+		e.FieldStart("subscribersVouchedSince")
+		s.SubscribersVouchedSince.Encode(e)
+	}
+	{
 		e.FieldStart("standing")
 		s.Standing.Encode(e)
 	}
@@ -37744,7 +37748,7 @@ func (s *ConnectionResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfConnectionResource = [16]string{
+var jsonFieldsNameOfConnectionResource = [17]string{
 	0:  "id",
 	1:  "name",
 	2:  "providerId",
@@ -37758,9 +37762,10 @@ var jsonFieldsNameOfConnectionResource = [16]string{
 	10: "maxPerDay",
 	11: "providerLimit",
 	12: "wonDealsCountedSince",
-	13: "standing",
-	14: "status",
-	15: "revision",
+	13: "subscribersVouchedSince",
+	14: "standing",
+	15: "status",
+	16: "revision",
 }
 
 // Decode decodes ConnectionResource from json.
@@ -37768,7 +37773,7 @@ func (s *ConnectionResource) Decode(d *jx.Decoder) error {
 	if s == nil {
 		return errors.New("invalid: unable to decode ConnectionResource to nil")
 	}
-	var requiredBitSet [2]uint8
+	var requiredBitSet [3]uint8
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
@@ -37916,8 +37921,18 @@ func (s *ConnectionResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"wonDealsCountedSince\"")
 			}
-		case "standing":
+		case "subscribersVouchedSince":
 			requiredBitSet[1] |= 1 << 5
+			if err := func() error {
+				if err := s.SubscribersVouchedSince.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"subscribersVouchedSince\"")
+			}
+		case "standing":
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				if err := s.Standing.Decode(d); err != nil {
 					return err
@@ -37927,7 +37942,7 @@ func (s *ConnectionResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"standing\"")
 			}
 		case "status":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				if err := s.Status.Decode(d); err != nil {
 					return err
@@ -37937,7 +37952,7 @@ func (s *ConnectionResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"status\"")
 			}
 		case "revision":
-			requiredBitSet[1] |= 1 << 7
+			requiredBitSet[2] |= 1 << 0
 			if err := func() error {
 				if err := s.Revision.Decode(d); err != nil {
 					return err
@@ -37955,9 +37970,10 @@ func (s *ConnectionResource) Decode(d *jx.Decoder) error {
 	}
 	// Validate required fields.
 	var failures []validate.FieldError
-	for i, mask := range [2]uint8{
+	for i, mask := range [3]uint8{
 		0b11111111,
 		0b11111111,
+		0b00000001,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

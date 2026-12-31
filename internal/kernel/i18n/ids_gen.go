@@ -399,6 +399,7 @@ var (
 	ErrorsConnectionInUse                                 = ID{key: "errors.connection_in_use"}
 	ErrorsConnectionManagedAction                         = ID{key: "errors.connection_managed_action"}
 	ErrorsConnectionMissingRights                         = ID{key: "errors.connection_missing_rights"}
+	ErrorsConnectionNoSubscribers                         = ID{key: "errors.connection_no_subscribers"}
 	ErrorsConnectionNoWonDeals                            = ID{key: "errors.connection_no_won_deals"}
 	ErrorsConnectionNotFound                              = ID{key: "errors.connection_not_found"}
 	ErrorsConnectionOauthAccountTaken                     = ID{key: "errors.connection_oauth_account_taken"}

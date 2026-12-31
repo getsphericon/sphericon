@@ -81,6 +81,9 @@ func (m *Module) recordBusinessOperation(ctx context.Context, ts *ent.Scoped, ro
 		record = eventrecording.BusinessRecord{Taken: identified != 0, LeftOut: person.LeftOut}
 	} else {
 		record, err = m.recording.RecordBusinessEventIn(ctx, ts, in)
+		if err == nil && record.Consented != 0 {
+			err = m.connections.RecordSubscriberIn(ctx, ts, row.ID, connections.RecordSubscriberInInput{ContactID: record.Consented, Email: operation.GetEmail()})
+		}
 	}
 	switch {
 	case errors.Is(err, orders.ErrConflictingFact):

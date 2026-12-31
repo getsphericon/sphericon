@@ -21,11 +21,13 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connectionsubscribers"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -129,6 +131,7 @@ func (m *Module) prepareCustomers(ctx context.Context, source Source, page *v1.R
 		// row is the next customer of rows and items: the page's records in their order, so that the
 		// last one skipped is the page's last.
 		row := 0
+		var subscribed []connectionsubscribers.Subscriber
 		for _, operation := range page.GetOperations() {
 			if record := operation.GetSkipped(); record != nil {
 				applied.skip(record)
@@ -139,7 +142,7 @@ func (m *Module) prepareCustomers(ctx context.Context, source Source, page *v1.R
 				applied.countSkipped("", syncrun.RecordUnreadable)
 				continue
 			}
-			item, email := items[row], rows[row].Email
+			item, email, consent := items[row], rows[row].Email, rows[row].EmailConsent
 			row++
 			switch {
 			case item.Err == nil && item.Value.Created:
@@ -154,8 +157,16 @@ func (m *Module) prepareCustomers(ctx context.Context, source Source, page *v1.R
 			if err := m.recordStoreSubscription(ctx, ts, store, email, customer.GetEmailSubscription()); err != nil {
 				return err
 			}
+			if item.Err != nil || consent == nil {
+				continue
+			}
+			// The intake took the row, so its address is one.
+			if address, err := emailaddress.Parse(*email); err == nil {
+				subscribed = append(subscribed, connectionsubscribers.Subscriber{ContactID: item.Value.Contact.ID, Email: address})
+			}
 		}
-		return nil
+		// What an import brings is history, and so is that its addresses became verified (ADR 0428).
+		return m.subscribers.RecordIn(events.WithCause(ctx, events.Backfill()), ts, source.ConnectionID, subscribed)
 	}, nil
 }
 

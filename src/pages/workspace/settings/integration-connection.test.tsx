@@ -101,6 +101,7 @@ const store: ConnectionDetails = {
   standing: standing(),
   waitingDeliveries: 0,
   wonDealsCountedSince: null,
+  subscribersVouchedSince: null,
   status: 'working',
   oauthMetadata: {
     account: 'example-store.myshopify.com',
@@ -367,6 +368,77 @@ test('an account whose Provider reports no won deals has no setting of them', as
   const { screen } = await openStore(leadAds.providerId)
   await expect.element(screen.getByRole('heading', { name: 'Data sync' })).toBeVisible()
   await expect.element(screen.getByRole('switch')).not.toBeInTheDocument()
+})
+
+// An account that brings subscribers and keeps the word of who vouches for them. It returns the bodies the
+// account was updated with.
+function serveNewsletter(permissions: Permission[], account: Partial<ConnectionDetails> = {}) {
+  let stored: ConnectionDetails = { ...leadAccount, subscribers: { unverified: 3 }, ...account }
+  const updates: unknown[] = []
+  serveLeadAds(permissions)
+  worker.use(
+    getSiteConnectionsGetMockHandler(() => stored),
+    getSiteConnectionsUpdateMockHandler(async ({ request }) => {
+      const input = await request.json()
+      updates.push(input)
+      stored = {
+        ...stored,
+        subscribersVouchedSince: input.vouchForSubscribers ? '2026-03-01T10:00:00Z' : null,
+      }
+      return stored
+    }),
+  )
+  return updates
+}
+
+const VOUCH = "Treat the addresses of this service's subscribers as verified"
+
+test('an Owner vouches for the subscribers of an account, whose unverified addresses it counts', async () => {
+  const updates = serveNewsletter(['integrations:manage'])
+  const { screen } = await openStore(leadAds.providerId)
+
+  await expect
+    .element(screen.getByText('3 subscribers have an address that is not verified'))
+    .toBeVisible()
+  const setting = screen.getByRole('switch', { name: VOUCH })
+  await expect.element(setting).not.toBeChecked()
+  await expectAccessible()
+  await setting.click()
+  await expect.poll(() => updates).toEqual([{ name: leadAccount.name, vouchForSubscribers: true }])
+  await expect.element(setting).toBeChecked()
+  await expect.element(screen.getByText(/^Vouched for since /)).toBeVisible()
+})
+
+test('says what stops being verified before it takes the word back', async () => {
+  const updates = serveNewsletter(['integrations:manage'], {
+    subscribersVouchedSince: '2026-03-01T10:00:00Z',
+  })
+  const { screen } = await openStore(leadAds.providerId)
+
+  const setting = screen.getByRole('switch', { name: VOUCH })
+  await setting.click()
+  const dialog = screen.getByRole('dialog', {
+    name: "Stop treating these subscribers' addresses as verified?",
+  })
+  await expect.element(dialog.getByText(/verified in another way stays verified/)).toBeVisible()
+  await dialog.getByRole('button', { name: 'Turn off' }).click()
+  await expect.poll(() => updates).toEqual([{ name: leadAccount.name, vouchForSubscribers: false }])
+  await expect.element(setting).not.toBeChecked()
+})
+
+test('a Member who cannot manage integrations reads who is vouched for', async () => {
+  serveNewsletter([], { subscribersVouchedSince: '2026-03-01T10:00:00Z' })
+  const { screen } = await openStore(leadAds.providerId)
+  const setting = screen.getByRole('switch', { name: VOUCH })
+  await expect.element(setting).toBeChecked()
+  await expect.element(setting).toBeDisabled()
+})
+
+test('an account that brought no subscriber has nobody to vouch for', async () => {
+  serveLeadAds(['integrations:manage'])
+  const { screen } = await openStore(leadAds.providerId)
+  await expect.element(screen.getByRole('heading', { name: 'Data sync' })).toBeVisible()
+  await expect.element(screen.getByRole('switch', { name: VOUCH })).not.toBeInTheDocument()
 })
 
 test('Test connection says that the account may not read deals', async () => {

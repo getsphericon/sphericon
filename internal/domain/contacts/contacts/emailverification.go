@@ -60,7 +60,10 @@ func VerificationOf(c *ent.Contact) *emailverification.Verification {
 	if c.EmailVerifiedAt == nil || c.EmailVerifiedVia == nil {
 		return nil
 	}
-	return &emailverification.Verification{Via: *c.EmailVerifiedVia, VerifiedAt: *c.EmailVerifiedAt, Captured: c.EmailVerifiedCaptured}
+	return &emailverification.Verification{
+		Via: *c.EmailVerifiedVia, VerifiedAt: *c.EmailVerifiedAt, Captured: c.EmailVerifiedCaptured,
+		ConnectionID: lo.FromPtr(c.EmailVerifiedConnectionID),
+	}
 }
 
 // verifiesUnnamed reports whether said verifies an address the write does not name, named being
@@ -126,6 +129,8 @@ type verificationWriter[B any] interface {
 	SetEmailVerifiedVia(via emailverifiedvia.Via) B
 	ClearEmailVerifiedVia() B
 	SetEmailVerifiedCaptured(captured bool) B
+	SetEmailVerifiedConnectionID(id int64) B
+	ClearEmailVerifiedConnectionID() B
 }
 
 // WriteVerification lays v over the fact existing holds: it sets nothing when they are one.
@@ -135,11 +140,17 @@ func WriteVerification[B any](q verificationWriter[B], existing *ent.Contact, v 
 	case v == nil:
 		q.ClearEmailVerifiedAt()
 		q.ClearEmailVerifiedVia()
+		q.ClearEmailVerifiedConnectionID()
 		q.SetEmailVerifiedCaptured(false)
 	default:
 		q.SetEmailVerifiedAt(v.VerifiedAt)
 		q.SetEmailVerifiedVia(v.Via)
 		q.SetEmailVerifiedCaptured(v.Captured)
+		if v.ConnectionID == 0 {
+			q.ClearEmailVerifiedConnectionID()
+		} else {
+			q.SetEmailVerifiedConnectionID(v.ConnectionID)
+		}
 	}
 }
 
