@@ -5,6 +5,7 @@ reviews:
   # It would write into the pull request's description, which is the author's own text and is checked
   # (check:pr-body, check:upgrade).
   high_level_summary: false
+  review_details: true
   auto_review:
     # The first push alone: reviews are limited per hour, and pr:merge pushes a rebase each time main moves.
     # `@coderabbitai review` asks for another one.
@@ -23,6 +24,12 @@ reviews:
     - '!**/*_gen.go'
     - '!**/*_gen_test.go'
 knowledge_base:
+  automatic_linking_mode: disabled
+  linked_repositories:
+    - repository: getsphericon/integrations
+      instructions: Check changes to Provider contracts and capabilities against the adapters that implement them.
+    - repository: getsphericon/getsphericon.github.io
+      instructions: Flag changes that would make the public guides or configuration examples incorrect.
   code_guidelines:
     # Without applyTo a guideline applies to its own directory alone.
     filePatterns:

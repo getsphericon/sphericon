@@ -17,6 +17,11 @@ or `AGENTS.md`.
 - A rule that needs Go types is checked by an analyzer of our own; one that needs only syntax, by an
   ast-grep rule. Which rules have a check, and how to add one, is in "Project checks" of
   `CODING_STANDARDS.md`: this file does not list them.
+- When a confirmed review finding reveals a new class of violations, consider extending an
+  existing check or adding a deterministic one. Cover either change with tests. If the distinction
+  requires judgment, clarify the relevant rule or ADR when it leaves room for the mistake.
+  Keep lasting guidance in the repository even if CodeRabbit saves a Learning. An isolated
+  mistake alone does not warrant a new rule.
 - A rule that code cannot check is left to the reviewer, who reads this catalog through the Standards
   axis of the `code-review` skill (`CODING_STANDARDS.md` and `AGENTS.md` both point here). A rule with a check is still reviewed: a check finds the form, a
   reviewer finds the intent.
@@ -146,10 +151,10 @@ or `AGENTS.md`.
 
 10. **Test data comes only from fixtures.** A test creates, changes or deletes rows itself only when
     that write is the operation under test (a write through the client, the scoped wrapper, a module,
-    an API or the bus). The state a test starts from is a fixture row already in it, never a write of
-    any kind made to prepare it: a module's or an API's call is kept only when its change is what the
-    test asserts. A shape the shared set cannot hold (an old schema for a migration, a generated
-    volume) is solved by tooling for fixtures, not by an exception.
+    an API or the bus). Apply this to each write in a sequence. If a fixture in the resulting
+    state would test the same behavior, the write is setup, however realistic the sequence.
+    Use the fixture. A shape the shared set cannot hold (an old schema for a migration, a
+    generated volume) is solved by tooling for fixtures, not by an exception.
 11. **A test asserts the result on a real database.** A stateless package (rule 23) is the exception:
     it is tested on values, without the database (ADR 0312). The operation around it keeps a test on
     the database for each outcome it applies, and a rule's combinations are tested in the stateless
