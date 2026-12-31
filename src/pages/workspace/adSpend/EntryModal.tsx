@@ -148,7 +148,7 @@ function EntryUpdate({
 function EntryForm({ workspaceId, entry, pending: saving, onCancel, save }: EntryFormProps) {
   const { t } = useTranslation()
   const feedback = useMutationFeedback()
-  const preview = useSiteAdSpendEntriesPreview({ mutation: { meta: { invalidates: false } } })
+  const preview = useSiteAdSpendEntriesPreview()
   const pending = saving || preview.isPending
   const [warned, setWarned] = useState<{ of: EntryValues; elsewhere: SiteAdSpendElsewhere[] }>()
   // A person who closes the window, or is asked about leaving it, while the preview runs does not

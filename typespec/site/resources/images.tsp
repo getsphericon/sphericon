@@ -52,6 +52,7 @@ namespace SiteImages {
 
   /** List the Workspace's image library, newest first: the pictures its Members uploaded, for a
    * message to reuse one by its address. Every Member who may edit a message may list it. */
+  @list
   @get
   @requiresPermissions(#[])
   @action("images")

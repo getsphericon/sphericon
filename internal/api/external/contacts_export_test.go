@@ -54,6 +54,11 @@ func readExport(t *testing.T, res any) (doc externalapi.ContactExportDocument, r
 	require.NoError(t, err)
 	require.NoError(t, doc.Decode(jx.DecodeBytes(raw)), string(raw))
 	require.NoError(t, doc.Validate())
+	// The stream writes its own JSON envelope. A typed decoder can silently skip an
+	// extra field, including one the export must never disclose (ADR 0021).
+	encoded, err := doc.MarshalJSON()
+	require.NoError(t, err)
+	require.JSONEq(t, string(encoded), string(raw))
 	return doc, raw, disposition
 }
 

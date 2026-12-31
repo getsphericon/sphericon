@@ -1,0 +1,30 @@
+import "@typespec/http";
+import "@typespec/openapi";
+import "../console.tsp";
+
+using Sphericon;
+using TypeSpec.Http;
+using TypeSpec.OpenAPI;
+
+@service
+@everyOperationDeclares("consoleReads")
+namespace Fixture;
+
+@post
+@route("/preview")
+@effect("read")
+op preview(): string;
+
+@post @route("/send") op send(): void;
+
+// expect-next-line: sphericon/console-read
+@delete
+@route("/delete")
+@effect("read")
+op remove(): void;
+
+// expect-next-line: sphericon/raw-extension
+@post
+@route("/raw")
+@extension("x-effect", "read")
+op raw(): void;

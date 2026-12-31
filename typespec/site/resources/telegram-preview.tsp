@@ -25,6 +25,7 @@ namespace SiteTelegramPreview {
    * nothing. A text that does not render is a 400 with its reason under `/text`, as a save's. Every
    * Member who may edit a message may preview it.
    */
+  @effect("read")
   @post
   @requiresPermissions(#[])
   @action("telegram-previews")

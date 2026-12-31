@@ -265,6 +265,7 @@ export const appConfig = (edition?: EditionBuild) =>
           },
         },
     test: {
+      globalSetup: ['./src/test/mockRoutes.ts'],
       // Vitest's own default in Browser Mode: a test bounds its clicks (actionTimeout below) and
       // its waits (expect.poll), and still has room for a few of each on a busy machine.
       testTimeout: 15_000,

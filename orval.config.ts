@@ -3,15 +3,11 @@ import { defineConfig } from 'orval'
 import { browserClient } from './orval-browser.ts'
 import packages from './orval-packages.ts'
 
-const readPost = { query: { useQuery: true, useMutation: false, useSuspenseQuery: true } }
-const infinite = (parameter: string) => ({
-  query: { useQuery: true, useInfinite: true, useInfiniteQueryParam: parameter },
-})
+const infinite = { query: { useInfinite: true } }
 // The job list is read by cursor, and CursorTable pages it: suspense infinite options, read from the empty cursor.
 const cursorTable = {
-  query: { useSuspenseInfiniteQuery: true, useInfiniteQueryParam: 'cursor' },
+  query: { useSuspenseInfiniteQuery: true },
 }
-const download = { fetch: { includeHttpResponseReturnType: true } }
 const surface = (name: 'site' | 'staff', baseUrl: string) => ({
   name,
   spec: `./openapi/${name}.openapi.json`,
@@ -22,21 +18,13 @@ const surface = (name: 'site' | 'staff', baseUrl: string) => ({
 export default defineConfig({
   ...packages,
   ...browserClient(surface('site', '/ui'), {
-    SiteSegments_preview: readPost,
-    SiteSendingWindowForecasts_create: readPost,
-    SitePrivacyLookups_create: readPost,
-    SiteAutomations_createUnknownPathCheck: readPost,
-    SiteConnections_check: readPost,
-    SiteAutomationEnrollmentTargets_list: infinite('page'),
-    SiteSegments_list: infinite('page'),
-    SiteSendingDomains_list: infinite('page'),
-    SiteContactDataExports_create: download,
-    SitePrivacyDataExports_create: download,
+    // A check stores the Provider's latest answers. Screens share it and control when it runs.
+    SiteConnections_check: { query: { useQuery: true, useSuspenseQuery: true } },
+    SiteAutomationEnrollmentTargets_list: infinite,
+    SiteSegments_list: infinite,
+    SiteSendingDomains_list: infinite,
   }),
   ...browserClient(surface('staff', '/ui-staff'), {
-    StaffActivation_lookupCreate: {
-      query: { useQuery: true, useMutation: false, useSuspenseQuery: true },
-    },
     StaffJobs_list: cursorTable,
   }),
 })

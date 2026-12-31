@@ -22,12 +22,14 @@ import {
   getMinValue,
   getMinValueExclusive,
   getOpExamples,
+  getPagingOperation,
   getPattern,
   getReturnsDocData,
   getSourceLocation,
   getSummary,
   isArrayModelType,
   isDeprecated,
+  isList,
   isNullType,
   isNumericType,
   navigateProgram,
@@ -155,6 +157,17 @@ export const $lib = createTypeSpecLibrary({
       severity: 'error',
       messages: {
         default: '@status is only for a member of a @problemStatuses enum',
+      },
+    },
+    'console-read': {
+      severity: 'error',
+      messages: { default: 'Only a POST may declare a console read' },
+    },
+    pagination: {
+      severity: 'error',
+      messages: {
+        default:
+          'Mark a paged operation @list and use either @pageIndex page with @pageSize pageSize or @pageSize limit with @continuationToken on both cursor and nextCursor',
       },
     },
     'effect-send-scope': {
@@ -677,6 +690,8 @@ function checkStatus(program: Program) {
 
 /** A rule of `@everyOperationDeclares`: what every operation of a surface declares. */
 type Rule =
+  | 'consoleReads'
+  | 'pagination'
   | 'effect'
   | 'scopes'
   | 'workspacePermissions'
@@ -1035,6 +1050,8 @@ function checkDescriptions(program: Program) {
 type Finding =
   | {
       code:
+        | 'console-read'
+        | 'pagination'
         | 'effect-send-scope'
         | 'effect-get'
         | 'effect-missing'
@@ -1077,6 +1094,42 @@ function checksOf(program: Program): Record<Rule, Check> {
     sendScope?.kind === 'Enum' ? [...sendScope.members.values()].map((m) => m.value ?? m.name) : [],
   )
   return {
+    consoleReads: ({ verb, operation }) =>
+      verb !== 'post' && getExtensions(program, operation).has(extensions.effect)
+        ? [{ code: 'console-read' }]
+        : [],
+    // TypeSpec checks @list's page items and marker types. ADR 0342 also requires a
+    // complete pair of controls, and a paged query must not silently lose @list.
+    pagination: ({ operation, parameters }) => {
+      const query = new Map(
+        parameters.parameters.filter((p) => p.type === 'query').map((p) => [p.name, p.param]),
+      )
+      const numbered = query.has('page') || query.has('pageSize')
+      const cursor = query.has('cursor')
+      if (!isList(program, operation)) {
+        return numbered || cursor ? [{ code: 'pagination' }] : []
+      }
+      const [paging] = getPagingOperation(program, operation)
+      if (!paging) {
+        return [] // TypeSpec reports missing-paging-items.
+      }
+      const { input, output } = paging
+      const matches = (name: string, marker?: { property: ModelProperty }) =>
+        marker !== undefined && marker.property === query.get(name)
+      const byNumber =
+        !cursor &&
+        matches('page', input.pageIndex) &&
+        matches('pageSize', input.pageSize) &&
+        !input.continuationToken &&
+        !output.continuationToken
+      const byCursor =
+        !numbered &&
+        !input.pageIndex &&
+        matches('limit', input.pageSize) &&
+        matches('cursor', input.continuationToken) &&
+        output.continuationToken?.property.name === 'nextCursor'
+      return !input.offset && (byNumber || byCursor) ? [] : [{ code: 'pagination' }]
+    },
     effect: ({ verb, operation }) => {
       const declared = getExtensions(program, operation)
       const effect = declared.get(extensions.effect)

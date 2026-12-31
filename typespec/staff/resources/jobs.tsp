@@ -43,6 +43,7 @@ model StaffJobQueueList {
 @route("/job-queue")
 namespace StaffJobs {
   /** List jobs in the Instance queue, newest first. */
+  @list
   @get
   @route("/jobs")
   @requiresStaffPermissions(#[StaffPermission.jobsRead])

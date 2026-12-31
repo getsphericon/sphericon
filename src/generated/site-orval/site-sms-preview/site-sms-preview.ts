@@ -21,6 +21,7 @@ import type {
   SitePreviewSmsResult
 } from '../models.ts';
 
+import { readMutationOptions } from '../../../readMutationOptions.ts';
 
 
 
@@ -118,10 +119,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
+        const customOptions = readMutationOptions({...mutationOptions, mutationFn});
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  customOptions}
 
     export type SiteSmsPreviewCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteSmsPreviewCreate>>>
     export type SiteSmsPreviewCreateMutationBody = SitePreviewSmsInput

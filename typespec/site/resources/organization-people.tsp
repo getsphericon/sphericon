@@ -84,6 +84,7 @@ namespace SiteOrganizationPeople {
   /** List the people of the Organization: everyone with a Membership or a pending Invitation in one of
    * its Workspaces, or a role in it, by name. The search is a part of a name or of an address. */
   @route("/people")
+  @list
   @get
   @requiresOrganizationRole(OrganizationRole.owner)
   op list(@path organizationId: EntityId, ...PageQuery, ...SiteListSearch):

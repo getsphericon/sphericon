@@ -68,6 +68,7 @@ namespace SiteContactErasures {
   ): SiteContactErasureStart | SiteErrorResponse;
 
   /** List the workspace's erasures of many contacts, a segment's among them, newest first */
+  @list
   @get
   @requiresPermissions(#[Permission.contactsErase])
   @action("contact-erasures")

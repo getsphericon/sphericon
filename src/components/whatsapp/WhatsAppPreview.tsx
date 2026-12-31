@@ -32,7 +32,6 @@ export function WhatsAppPreview({
   // A value the server cannot render shows its reasons in the modal; any other failure is the toast.
   const render = useSiteWhatsAppPreviewCreate({
     mutation: {
-      meta: { invalidates: false },
       onError: (error) => {
         if (getSiteFieldErrors(error) === undefined) {
           actionFeedback.error(

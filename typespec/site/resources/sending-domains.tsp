@@ -26,6 +26,7 @@ model SiteSendingDomainDetail {
 interface SiteSendingDomains {
   /** List sending domains for the site UI */
   @listsResource(SendingDomainResource)
+  @list
   @get
   @autoRoute
   @requiresPermissions(#[])

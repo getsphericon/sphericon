@@ -583,7 +583,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof siteSegmentsPreview>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentsPreview>>, TError> }
+   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined,  retry: false,  ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof siteSegmentsPreview>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentsPreview>>, TError> }
 }
 
 export type SiteSegmentsPreviewQueryResult = NonNullable<Awaited<ReturnType<typeof siteSegmentsPreview>>>
@@ -671,7 +671,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentsPreview>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentsPreview>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+   return  queryOptionsBuilder({ queryKey,   retry: false,  ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSegmentsPreview>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSegmentsPreview>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
 }
 
 export type SiteSegmentsPreviewSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteSegmentsPreview>>>

@@ -26,7 +26,6 @@ export function SmsPreview({ content }: { content: () => SitePreviewSmsInput }) 
   // A text the server cannot render shows its reasons in the modal; any other failure is the toast.
   const render = useSiteSmsPreviewCreate({
     mutation: {
-      meta: { invalidates: false },
       onError: (error) => {
         if (getSiteFieldErrors(error) === undefined) {
           actionFeedback.error(

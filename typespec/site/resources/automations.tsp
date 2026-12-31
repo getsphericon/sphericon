@@ -267,6 +267,7 @@ interface SiteAutomations
    * Whether a Branch with these Conditions needs an unknown path, as Publish decides it: the editor
    * asks it of the version being edited
    */
+  @effect("read")
   @action("unknown-path-checks")
   @autoRoute
   @post
@@ -277,6 +278,7 @@ interface SiteAutomations
   ): BranchUnknownPathResult | SiteErrorResponse;
 
   /** Render an HTTP step's body for a Contact and validate it, calling nothing */
+  @effect("read")
   @action("http-step-previews")
   @autoRoute
   @post
@@ -339,6 +341,7 @@ namespace SiteAutomationPathPreviews {
   /** Preview one Contact's path through a draft or live Automation without running it. */
   @post
   @requiresPermissions(#[])
+  @effect("read")
   @action("path-preview")
   @autoRoute
   op preview(
@@ -371,6 +374,7 @@ model SavedEnrollmentTarget {
 @tag("Site Automations")
 namespace SiteAutomationEnrollmentTargets {
   /** Search Automations that can be selected as an enrollment target, ordered by name and ID. */
+  @list
   @get
   @requiresPermissions(#[])
   op list(

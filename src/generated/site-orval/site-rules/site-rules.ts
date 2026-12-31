@@ -43,6 +43,7 @@ import type {
   SiteUpdateRuleInput
 } from '../models.ts';
 
+import { readMutationOptions } from '../../../readMutationOptions.ts';
 
 
 
@@ -1016,10 +1017,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
+        const customOptions = readMutationOptions({...mutationOptions, mutationFn});
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  customOptions}
 
     export type SiteRulesCreateFiringPreviewMutationResult = NonNullable<Awaited<ReturnType<typeof siteRulesCreateFiringPreview>>>
     export type SiteRulesCreateFiringPreviewMutationBody = DryRunRuleInput

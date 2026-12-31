@@ -28,7 +28,6 @@ export function EmailPreview({ content }: { content: () => SitePreviewEmailInput
   // paths it lists them under are for a client, not for the person. Any other failure is the toast.
   const render = useSiteEmailPreviewCreate({
     mutation: {
-      meta: { invalidates: false },
       onError: (error) => {
         if (getSiteFieldErrors(error) === undefined) {
           actionFeedback.error(

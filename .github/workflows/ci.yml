@@ -513,6 +513,12 @@ jobs:
           printf '%s' "$SPHERICON_PR_BODY" > "$RUNNER_TEMP/pr-body.md"
           SPHERICON_PR_BODY_FILE="$RUNNER_TEMP/pr-body.md" mise run check:upgrade
 
+      - name: Report breaking changes to the external API
+        if: github.event_name == 'pull_request' && needs.changes.outputs.sdks == 'true'
+        env:
+          SPHERICON_BASE: ${{ github.event.pull_request.base.sha }}
+        run: mise run check:api-changes
+
       # The contract decorators refuse what check:generated cannot see: a malformed declaration.
       - name: Test the contract decorators
         run: mise run test:typespec

@@ -31,6 +31,7 @@ interface WorkspaceCrudKept<
 > {
   /** List resources for the site UI */
   @listsResource(Resource)
+  @list
   @get
   @autoRoute
   @requiresPermissions(ReadPermissions)

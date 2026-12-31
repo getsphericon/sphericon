@@ -119,6 +119,7 @@ model SiteCampaignReport {
 
 namespace SiteAnalytics {
   /** What each campaign cost and brought in the range (ADR 0427). Open to every member. */
+  @list
   @get
   @route("/campaigns")
   @requiresPermissions(#[])

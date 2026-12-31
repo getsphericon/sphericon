@@ -131,6 +131,7 @@ namespace SiteAdSpendReadings {
 
   /** List the Sync runs of the Connection's ad spend, newest first: its reads of the last 30 days, for any Member */
   @segment("ad-spend-reading/sync-runs")
+  @list
   @get
   @autoRoute
   @requiresPermissions(#[])

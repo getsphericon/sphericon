@@ -150,7 +150,7 @@ function ActivatePassword({
 function recipientOptions(token: string) {
   return getStaffActivationLookupCreateSuspenseQueryOptions(
     { token },
-    { query: { gcTime: 0, staleTime: 'static', retry: false } },
+    { query: { gcTime: 0, staleTime: 'static' } },
   )
 }
 

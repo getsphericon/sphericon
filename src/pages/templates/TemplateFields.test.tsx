@@ -65,8 +65,9 @@ async function openEditor(template = WITH_DOC) {
 
 // The caret on a new empty line after the message's text.
 async function newLine(screen: Screen) {
-  await screen.getByText('Hello there').click()
-  await userEvent.keyboard('{End}{Enter}')
+  // End can scroll instead of moving the caret. Collapse the selected line at its end.
+  await screen.getByText('Hello there').tripleClick()
+  await userEvent.keyboard('{ArrowRight}{Enter}')
 }
 
 // The blocks of the documents the saves sent; a save sends the Template as read.
@@ -456,8 +457,8 @@ test('edits survive expanding and collapsing the editor', async () => {
 
   const dialog = screen.getByRole('dialog', { name: 'Message' })
   await expect.element(dialog.getByText('Started inline')).toBeVisible()
-  await dialog.getByText('Started inline').click()
-  await userEvent.keyboard('{End}{Enter}Continued in expanded view')
+  await dialog.getByText('Started inline').tripleClick()
+  await userEvent.keyboard('{ArrowRight}{Enter}Continued in expanded view')
   await dialog.getByRole('button', { name: 'Collapse editor' }).click()
 
   await expect.element(screen.getByText('Continued in expanded view')).toBeVisible()

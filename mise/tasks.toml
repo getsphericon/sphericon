@@ -857,6 +857,20 @@ test "$(helm show chart "$pkg" | sed -n 's/^appVersion: *//p' | tr -d '"')" = "$
 if [ -n "${usage_registry:-}" ]; then helm push "$pkg" "$usage_registry"; fi
 '''
 
+["check:api-changes"]
+description = "Report breaking changes to the external API since the pull request base (ADR 0385)"
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+spec=openapi/external.openapi.json
+original=$(mktemp "${TMPDIR:-/tmp}/external.XXXXXX")
+trap 'rm -f "$original"' EXIT
+git show "${SPHERICON_BASE:-origin/main}:$spec" > "$original"
+if cmp -s "$original" "$spec"; then exit 0; fi
+# A breaking change can be intentional. Report it for review even when every SDK still builds.
+vacuum lint --original "$original" --error-on-breaking --fail-severity none --details --errors --no-banner --no-style --changes-summary "$spec"
+'''
+
 ["check:openapi"]
 # vacuum lints the generated OpenAPI documents with its recommended ruleset, the external one with
 # the descriptions of its operations, parameters and tags as errors too (vacuum.external.yaml); a

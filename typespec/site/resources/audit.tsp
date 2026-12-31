@@ -42,6 +42,7 @@ model SiteAuditRetentionInput {
 @tag("Site Audit")
 namespace SiteAudit {
   /** List the workspace's Audit log, newest first (Enterprise; owner and admin only) */
+  @list
   @get
   @requiresPermissions(#[Permission.auditRead])
   @action("audit-entries")

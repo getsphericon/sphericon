@@ -140,6 +140,7 @@ using TypeSpec.Versioning;
 @extension("x-version-header", VersionHeader)
 @versioned(Versions)
 @everyOperationDeclares(
+  "pagination",
   "scopes",
   "organizationScopes",
   "problem",

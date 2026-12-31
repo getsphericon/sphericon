@@ -21,6 +21,7 @@ import type {
   SitePreviewTelegramResult
 } from '../models.ts';
 
+import { readMutationOptions } from '../../../readMutationOptions.ts';
 
 
 
@@ -118,10 +119,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
+        const customOptions = readMutationOptions({...mutationOptions, mutationFn});
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  customOptions}
 
     export type SiteTelegramPreviewCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteTelegramPreviewCreate>>>
     export type SiteTelegramPreviewCreateMutationBody = SitePreviewTelegramInput

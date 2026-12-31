@@ -1,6 +1,7 @@
 import "@typespec/http";
 import "@typespec/rest";
 import "@typespec/openapi";
+import "../lib/console.tsp";
 
 import "./transport/scalars.tsp";
 import "./transport/attention.tsp";
@@ -158,6 +159,12 @@ using TypeSpec.Http;
 @info(#{ version: "1.0.0" })
 @server("http://localhost:3000", "Local development site API")
 @useAuth(ApiKeyAuth<ApiKeyLocation.cookie, "JWT">)
-@everyOperationDeclares("workspacePermissions", "organizationRole", "siteError")
+@everyOperationDeclares(
+  "pagination",
+  "consoleReads",
+  "workspacePermissions",
+  "organizationRole",
+  "siteError"
+)
 @closedRequestBodies
 namespace Sphericon;

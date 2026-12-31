@@ -25,9 +25,13 @@ Retain presentation components such as PagedTable where they provide this behavi
 
 Use generated mutation hooks directly. The QueryClient owns invalidation. After a successful
 write invalidate all queries, and after a refusal refresh queries that already hold data.
-Await the refresh before completing the action. A preview or other operation that stores
-nothing can opt out. This costs some extra reads and avoids maintaining a dependency graph
-on every page. Handle session expiry and access challenges centrally.
+Await the refresh before completing the action. This costs some extra reads and avoids
+maintaining a dependency graph on every page. Handle session expiry and access challenges
+centrally.
+
+For an imperative POST marked `@effect("read")`, Orval's mutation options set
+`meta.invalidates` to false for both outcomes. A screen can still opt out explicitly when
+it owns the refresh, for example when ending a session.
 
 ## Submit and report the outcome
 

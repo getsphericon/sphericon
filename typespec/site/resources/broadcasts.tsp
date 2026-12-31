@@ -552,6 +552,7 @@ model SiteBroadcastsListFilter {
 interface SiteBroadcasts {
   /** List the broadcasts of every Channel, each as its summary */
   @listsResource(SiteBroadcastSummary)
+  @list
   @get
   @autoRoute
   @requiresPermissions(#[])
@@ -727,6 +728,7 @@ interface SiteSendingWindowForecasts {
    */
   @post
   @requiresPermissions(#[])
+  @effect("read")
   @action("sending-window-forecasts")
   @autoRoute
   create(

@@ -19,15 +19,16 @@ scalar SiteExcludedTopicId extends string;
 @tag("Site Topics")
 namespace SiteTopicChoices {
   /** Search kept Topics, including archived Topics when recording or filtering historical opt-outs. */
+  @list
   @get
   @requiresPermissions(#[])
   @action("topic-options")
   @autoRoute
   op list(
     ...ResourceParameters<SiteWorkspaceResource>,
-    ...SiteTopicPageQuery,
+    ...PageQuery,
     @query search?: string,
     @query includeArchived?: boolean,
     @query(#{ explode: true }) excludeTopic?: SiteExcludedTopicId[],
-  ): SiteTopicPage<SiteTopicChoice> | SiteErrorResponse;
+  ): Page<SiteTopicChoice> | SiteErrorResponse;
 }

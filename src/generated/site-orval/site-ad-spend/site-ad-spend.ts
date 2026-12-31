@@ -46,6 +46,7 @@ import type {
   SiteSettleAdSpendOverlapInput
 } from '../models.ts';
 
+import { readMutationOptions } from '../../../readMutationOptions.ts';
 
 
 
@@ -491,10 +492,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
+        const customOptions = readMutationOptions({...mutationOptions, mutationFn});
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  customOptions}
 
     export type SiteAdSpendEntriesPreviewMutationResult = NonNullable<Awaited<ReturnType<typeof siteAdSpendEntriesPreview>>>
     export type SiteAdSpendEntriesPreviewMutationBody = SiteAdSpendEntryInput
@@ -1239,10 +1240,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
+        const customOptions = readMutationOptions({...mutationOptions, mutationFn});
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  customOptions}
 
     export type SiteAdSpendPreviewFileMutationResult = NonNullable<Awaited<ReturnType<typeof siteAdSpendPreviewFile>>>
     export type SiteAdSpendPreviewFileMutationBody = Blob

@@ -80,6 +80,7 @@ model SiteCapturedMessageResource {
 namespace SiteCapturedMessages {
   /** List the Captured messages of the workspace, newest first, without their content (read one for it). Every member may read. */
   @listsResource(SiteCapturedMessageResource)
+  @list
   @get
   @autoRoute
   @requiresPermissions(#[])

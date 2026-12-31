@@ -310,6 +310,7 @@ interface SiteRules
     | SiteErrorResponse;
 
   /** Dry-run a Rule on a stored Event: whether it would fire and which Actions would run. Writes and runs nothing. */
+  @effect("read")
   @action("firing-previews")
   @autoRoute
   @post
@@ -331,6 +332,7 @@ interface SiteRules
 @tag("Site Rules")
 namespace SiteRuleFirings {
   /** List a Rule's Firings, newest first */
+  @list
   @get
   @requiresPermissions(#[])
   @action("firings")

@@ -7,6 +7,7 @@ namespace Sphericon;
 @tag("Site Automations")
 namespace SiteEnrollments {
   /** List an Automation's Enrollments, newest first */
+  @list
   @get
   @action("enrollments")
   @autoRoute
@@ -39,6 +40,7 @@ namespace SiteEnrollments {
 namespace SiteSkippedEntries {
   /** List an automation's skipped entries, newest first: the entries its entry checks refused, each
    * with its reason */
+  @list
   @get
   @requiresPermissions(#[])
   @action("skipped-entries")
@@ -76,6 +78,7 @@ model SiteContactEnrollment {
 @tag("Site Contacts")
 namespace SiteContactEnrollments {
   /** List a Contact's Enrollments in every Automation, newest first */
+  @list
   @get
   @requiresPermissions(#[])
   @action("enrollments")

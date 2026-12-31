@@ -368,6 +368,7 @@ namespace StaffInstance {
 
   /** The Instance audit log (ADR 0070), newest first: the changes Staff members made to the
    * Instance's own settings */
+  @list
   @get
   @route("/audit-entries")
   @requiresStaffPermissions(#[StaffPermission.instanceAuditLogRead])

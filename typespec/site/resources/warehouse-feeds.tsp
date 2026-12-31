@@ -199,6 +199,7 @@ namespace SiteWarehouseFeeds {
 
   /** List the Sync runs of one table of the feed, newest first: its loads of the last 30 days, for any Member */
   @segment("warehouse-feed/sync-runs")
+  @list
   @get
   @autoRoute
   @requiresPermissions(#[])

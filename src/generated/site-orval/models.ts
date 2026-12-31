@@ -25903,16 +25903,6 @@ export type SiteTemplatesListFilterPurposeParameter = TemplatePurpose[];
  */
 export type SiteTemplatesListFilterSearchParameter = string;
 
-/**
- * Page number (1-based).
- */
-export type SiteTopicPageQueryPageParameter = number;
-
-/**
- * Page size.
- */
-export type SiteTopicPageQueryPageSizeParameter = number;
-
 export type SiteOAuthDescribeParams = {
   clientId: string;
   redirectUri: string;
@@ -27528,49 +27518,49 @@ export type SiteTemplatesList200 = {
 
 export type SiteTopicChoicesListParams = {
   /**
-   * Page number (1-based).
+   * Page number (1-based)
    * @minimum 1
    */
-  page?: SiteTopicPageQueryPageParameter;
+  page?: PageQueryPageParameter;
   /**
-   * Page size.
+   * Page size
    * @minimum 1
    * @maximum 100
    */
-  pageSize?: SiteTopicPageQueryPageSizeParameter;
+  pageSize?: PageQueryPageSizeParameter;
   search?: string;
   includeArchived?: boolean;
   excludeTopic?: SiteExcludedTopicId[];
 };
 
 /**
- * One page of a console Topic list.
+ * Paginated response
  */
 export type SiteTopicChoicesList200 = {
-  /** Topic rows for this page. */
+  /** List of items */
   items: SiteTopicChoice[];
-  /** Page number (1-based). */
+  /** Page number (1-based) */
   page: number;
-  /** Page size. */
+  /** Page size */
   pageSize: number;
-  /** Total number of matching Topics. */
+  /** Total number of elements */
   totalItems: number;
-  /** Total number of pages. */
+  /** Total number of pages */
   totalPages: number;
 };
 
 export type SiteTopicsListParams = {
   /**
-   * Page number (1-based).
+   * Page number (1-based)
    * @minimum 1
    */
-  page?: SiteTopicPageQueryPageParameter;
+  page?: PageQueryPageParameter;
   /**
-   * Page size.
+   * Page size
    * @minimum 1
    * @maximum 100
    */
-  pageSize?: SiteTopicPageQueryPageSizeParameter;
+  pageSize?: PageQueryPageSizeParameter;
   /** Lists archived Topics instead of kept Topics when true. */
   archived?: boolean;
   /** Text contained in the name or identifying text of a record */
@@ -27578,18 +27568,18 @@ export type SiteTopicsListParams = {
 };
 
 /**
- * One page of a console Topic list.
+ * Paginated response
  */
 export type SiteTopicsList200 = {
-  /** Topic rows for this page. */
+  /** List of items */
   items: SiteTopicResource[];
-  /** Page number (1-based). */
+  /** Page number (1-based) */
   page: number;
-  /** Page size. */
+  /** Page size */
   pageSize: number;
-  /** Total number of matching Topics. */
+  /** Total number of elements */
   totalItems: number;
-  /** Total number of pages. */
+  /** Total number of pages */
   totalPages: number;
 };
 

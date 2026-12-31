@@ -62,6 +62,7 @@ import type {
   SiteUpdateAutomationInput
 } from '../models.ts';
 
+import { readMutationOptions } from '../../../readMutationOptions.ts';
 
 
 
@@ -1769,10 +1770,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
+        const customOptions = readMutationOptions({...mutationOptions, mutationFn});
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  customOptions}
 
     export type SiteAutomationPathPreviewsPreviewMutationResult = NonNullable<Awaited<ReturnType<typeof siteAutomationPathPreviewsPreview>>>
     export type SiteAutomationPathPreviewsPreviewMutationBody = PathPreviewInput
@@ -3177,10 +3178,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
+        const customOptions = readMutationOptions({...mutationOptions, mutationFn});
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  customOptions}
 
     export type SiteAutomationsCreateHttpStepPreviewMutationResult = NonNullable<Awaited<ReturnType<typeof siteAutomationsCreateHttpStepPreview>>>
     export type SiteAutomationsCreateHttpStepPreviewMutationBody = DryRunHttpStepInput
@@ -3275,7 +3276,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>, TError> }
+   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined,  retry: false,  ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>, TError> }
 }
 
 export type SiteAutomationsCreateUnknownPathCheckQueryResult = NonNullable<Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>>
@@ -3367,7 +3368,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+   return  queryOptionsBuilder({ queryKey,   retry: false,  ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
 }
 
 export type SiteAutomationsCreateUnknownPathCheckSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteAutomationsCreateUnknownPathCheck>>>

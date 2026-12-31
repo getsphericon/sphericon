@@ -297,3 +297,13 @@ await test('a surface can publish a subset of System events without borrowing an
     { channel: 'sms', uses: { start: true } },
   ])
 })
+
+await test('a paged query declares a numbered list or a matching continuation token pair', async () => {
+  await assertDiagnostics('pagination.tsp')
+})
+
+await test('the console can declare a POST read without adopting the MCP scope rules', async () => {
+  const program = await assertDiagnostics('console-reads.tsp')
+  assert.equal(extension(program, 'Fixture.preview', 'x-effect'), 'read')
+  assert.equal(extension(program, 'Fixture.send', 'x-effect'), undefined)
+})

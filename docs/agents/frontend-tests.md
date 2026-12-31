@@ -30,6 +30,12 @@ A `*.test.ts` file runs in Node. One that needs the DOM, the MSW worker or `src/
 - The API: `worker.use(...)` with the generated `get*MockHandler`, and records from
   `src/test/payloads.ts`. A request with no handler fails the test.
 
+For Topics and the console's JSON POST reads, the worker checks path and scalar query
+parameters, request body, response status, media type and body against OpenAPI and Orval's generated Zod schemas.
+This includes hand-written responses. The test fails even if the page handles the error.
+When testing a broken server response, wrap just that response in `malformedResponse` from
+`src/test/mockContract.ts`. The request is still checked. Use a normal refusal for an API error.
+
 The fakes that a test would otherwise write by hand:
 
 | The test needs                                       | Helper in `src/test/`                   |

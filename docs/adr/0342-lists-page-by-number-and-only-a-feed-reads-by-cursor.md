@@ -43,6 +43,14 @@ along without trouble, and it shows the total to the person anyway.
   - the job list of `/staff`, which River returns only by cursor, with no offset and no total.
     Paging it by number would mean our own SQL on River's tables, behind the library's back.
 
+## Checking the contract
+
+On Site, Staff and the external API, mark paged operations with TypeSpec's `@list` and the
+array with `@pageItems`. The compiler checks the paging properties. The surface's
+`@everyOperationDeclares("pagination")` rule also checks the HTTP parameters. Pair
+`@pageIndex` on `page` with `@pageSize` on `pageSize`. Staff jobs pair `@continuationToken` on
+`cursor` and `nextCursor` with `@pageSize` on `limit`. Leave bounded sets unmarked.
+
 ## Considered options
 
 - **Cursor everywhere**, the console included. `/api` read its lists so and we dropped it. It is one model too,

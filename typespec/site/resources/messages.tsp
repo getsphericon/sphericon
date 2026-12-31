@@ -120,6 +120,7 @@ model SiteMessagesListFilter {
 namespace SiteMessages {
   /** List the Workspace's messages of every kind and Channel, newest first */
   @listsResource(SiteMessageResource)
+  @list
   @get
   @autoRoute
   @requiresPermissions(#[])

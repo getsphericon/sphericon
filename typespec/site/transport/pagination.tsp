@@ -5,9 +5,13 @@ namespace Sphericon;
 /** Reusable pagination query parameters */
 model PageQuery {
   /** Page number (1-based) */
-  @query @minValue(1) page?: int32 = 1;
+  @pageIndex
+  @query
+  @minValue(1)
+  page?: int32 = 1;
 
   /** Page size */
+  @pageSize
   @query
   @minValue(1)
   @maxValue(100)
@@ -17,6 +21,7 @@ model PageQuery {
 /** Paginated response */
 model Page<T> {
   /** List of items */
+  @pageItems
   items: T[];
 
   /** Page number (1-based) */

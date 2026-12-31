@@ -184,6 +184,7 @@ model SiteAdSpendFile {
 interface SiteAdSpend {
   /** List the Workspace's ad spend, the latest day first. */
   @listsResource(SiteAdSpendResource)
+  @list
   @get
   @autoRoute
   @requiresPermissions(#[])
@@ -211,6 +212,7 @@ interface SiteAdSpend {
    * separated by commas, semicolons or tabs, with a header row that names its columns. */
   @post
   @autoRoute
+  @effect("read")
   @collectionAction(SiteAdSpendResource, "preview-file")
   @requiresPermissions(#[Permission.adSpendManage])
   previewFile(
@@ -256,6 +258,7 @@ interface SiteAdSpendEntries {
    * Nothing is kept. */
   @post
   @autoRoute
+  @effect("read")
   @collectionAction(SiteAdSpendEntryResource, "preview")
   @requiresPermissions(#[Permission.adSpendManage])
   preview(

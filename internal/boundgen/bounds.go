@@ -300,12 +300,10 @@ var Bounds = []Bound{
 		Name: "Page", Doc: "is the 1-based number of a page of a list.",
 		Spec: site, Parameter: "PageQuery.page", Owners: []string{"internal/kernel/pagination"},
 	},
-	{Name: "Page", Spec: site, Parameter: "SiteTopicPageQuery.page"},
 	{
 		Name: "PageSize", Doc: "is how many items a page of a list holds.",
 		Spec: site, Parameter: "PageQuery.pageSize", Owners: []string{"internal/kernel/pagination"},
 	},
-	{Name: "PageSize", Spec: site, Parameter: "SiteTopicPageQuery.pageSize"},
 	{
 		Name: "TelegramButtons", Doc: "are the buttons of a Telegram message.",
 		Spec: site, Schema: "TelegramBroadcastVariantInput", Property: "buttons",

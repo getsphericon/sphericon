@@ -35,6 +35,7 @@ namespace SiteWhatsAppPreview {
    * Render the values of a WhatsApp message that is not saved, for its editor's Preview, for a
    * sample Contact. It writes nothing and sends nothing. A value that does not render is a 400.
    */
+  @effect("read")
   @post
   @requiresPermissions(#[])
   @action("whatsapp-previews")

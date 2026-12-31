@@ -276,6 +276,7 @@ interface SiteOnsiteForms {
   /** List a Workspace's kept or archived On-site forms. */
   @listsResource(SiteOnsiteFormResource)
   @autoRoute
+  @list
   @get
   @requiresPermissions(#[])
   list(

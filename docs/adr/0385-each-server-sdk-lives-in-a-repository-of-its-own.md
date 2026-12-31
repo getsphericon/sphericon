@@ -33,7 +33,10 @@ installed from a sparse checkout, and an SDK has no version or changelog of its 
 - **A person releases an SDK**, by merging release-please's pull request. Its version is its own; its README and each
   release name the Sphericon release it was generated from.
 - **A pull request that changes the contract runs the generators** and keeps nothing of their output, so a contract a
-  generator cannot read fails here, before a release.
+  generator cannot read fails here, before a release. A generator can still accept a contract
+  that breaks a caller. Compare the external OpenAPI document with the pull request base using
+  Vacuum (`mise run check:api-changes`). Report breaks for review so an intentional change and
+  its caller updates can land together. Site and Staff ship with their callers.
 - **One set of checks runs in every SDK**: the address a client calls, `Sphericon-Version`, a field cleared with null.
 - **An SDK is installed from its repository**, by the package manager of its language where that takes a Git
   repository. The Node one therefore commits its build, `dist/`: pnpm refuses to build a package it takes from Git.

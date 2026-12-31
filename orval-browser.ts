@@ -1,29 +1,19 @@
 import { defineTransformer } from 'orval'
-import type { OverrideOutput } from 'orval'
+import type { GeneratorVerbOptions, OverrideOutput, QueryHookPredicate } from 'orval'
 import { z } from 'zod'
 
 // Orval otherwise treats the OpenAPI 3.2 CSV upload as text and Zod's default
 // email rule excludes internationalized domains accepted by the server (ADR 0244).
 const browserInput = defineTransformer((document) => {
-  for (const path of [
-    '/workspaces/{workspaceId}/contact-imports',
-    '/workspaces/{workspaceId}/ad-spend/preview-file',
-    '/workspaces/{workspaceId}/ad-spend/load-file',
-  ]) {
-    const upload = document.paths?.[path]?.post?.requestBody
-    if (upload && 'content' in upload) {
-      const csv = upload.content['text/csv']
-      if (csv) {
-        csv.schema = { type: 'string', format: 'binary' }
-      }
+  for (const path of Object.values(document.paths ?? {})) {
+    const upload = path.post?.requestBody
+    if (upload && 'content' in upload && upload.content['text/csv']) {
+      upload.content['text/csv'].schema = { type: 'string', format: 'binary' }
     }
-  }
-  const logo =
-    document.paths?.['/workspaces/{workspaceId}/provider-catalog/logos/{hash}']?.get?.responses?.[
-      '200'
-    ]
-  if (logo && 'content' in logo && logo.content['image/png']) {
-    logo.content['image/png'].schema = { type: 'string', format: 'binary' }
+    const image = path.get?.responses?.['200']
+    if (image && 'content' in image && image.content['image/png']) {
+      image.content['image/png'].schema = { type: 'string', format: 'binary' }
+    }
   }
   const email = document.components?.schemas?.EmailAddress
   if (email && typeof email === 'object' && 'format' in email) {
@@ -47,6 +37,49 @@ const formsInput = defineTransformer(async (document) => {
   }
   return browserInput(document)
 })
+
+// Only reads that screens observe as data belong in the query cache. A click can
+// still run a read as a mutation (a render, a file preview or a dry run).
+const observedReads = new Set([
+  'SiteSegments_preview',
+  'SiteSendingWindowForecasts_create',
+  'SitePrivacyLookups_create',
+  'SiteAutomations_createUnknownPathCheck',
+  'StaffActivation_lookupCreate',
+])
+const isQuery: QueryHookPredicate = (operation, verb) =>
+  verb === 'get' ||
+  (operation['x-effect'] === 'read' && observedReads.has(operation.operationId ?? ''))
+
+function browserOperation(operation: GeneratorVerbOptions) {
+  const { originalOperation, override, verb } = operation
+  if (verb !== 'post') {
+    return operation
+  }
+  // POST queries share an in-flight request. Neither that nor a read effect authorizes retry.
+  const query = { ...override.query, options: { ...override.query.options, retry: false } }
+  if (originalOperation['x-effect'] === 'read' && !isQuery(originalOperation, verb)) {
+    query.mutationOptions = {
+      path: `${import.meta.dirname}/src/readMutationOptions.ts`,
+      name: 'readMutationOptions',
+      useHooks: false,
+      default: false,
+    }
+  }
+  // A JSON attachment needs its filename. The browser handles the streamed CSV links itself.
+  const success = originalOperation.responses?.['200']
+  const attachment =
+    success &&
+    'content' in success &&
+    success.content['application/json'] &&
+    Object.keys(success.headers ?? {}).some(
+      (header) => header.toLowerCase() === 'content-disposition',
+    )
+  const fetch = attachment
+    ? { ...override.fetch, includeHttpResponseReturnType: true }
+    : override.fetch
+  return { ...operation, override: { ...override, query, fetch } }
+}
 
 // The versions the clients are generated for are this directory's, wherever orval runs.
 const project = {
@@ -82,7 +115,9 @@ export function browserClient(
         schemas: { path: `${directory}/models.ts`, mode: 'single' as const },
         override: {
           operations,
-          query: { useSuspenseQuery: true },
+          transformer: browserOperation,
+          // Orval picks the parameter the operation declares (ADR 0342).
+          query: { isQuery, useSuspenseQuery: true, useInfiniteQueryParam: ['page', 'cursor'] },
           mock: { exactOptional: true, format: { binary: () => new Blob() } },
           fetch: { forceSuccessResponse: true, includeHttpResponseReturnType: false },
         },

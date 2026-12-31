@@ -153,6 +153,7 @@ interface SiteWebhooks
 @tag("Site Webhooks")
 namespace SiteWebhookAttempts {
   /** A Webhook endpoint's attempts of the last 30 days, newest first, a page at a time. Owners and admins only. */
+  @list
   @get
   @requiresPermissions(#[Permission.webhooksManage])
   @action("attempts")

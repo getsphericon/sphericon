@@ -33,8 +33,9 @@ async function rereadShown(client: QueryClient) {
 
 // Orval uses the URL for reads and the operation ID for writes.
 function isStaffKey(key: readonly unknown[] | undefined) {
-  const head = key?.[0]
-  const operation = head === 'infinite' ? key?.[1] : head
+  // Orval prefixes infinite reads with 'infinite' and POST reads with their verb.
+  const start = key?.[0] === 'infinite' ? 1 : 0
+  const operation = key?.[start] === 'POST' ? key[start + 1] : key?.[start]
   return (
     typeof operation === 'string' &&
     (operation.startsWith('/ui-staff/') || /^staff[A-Z]/.test(operation))

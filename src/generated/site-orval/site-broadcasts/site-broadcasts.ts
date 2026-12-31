@@ -2562,7 +2562,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError> }
+   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined,  retry: false,  ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError> }
 }
 
 export type SiteSendingWindowForecastsCreateQueryResult = NonNullable<Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>>
@@ -2666,7 +2666,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+   return  queryOptionsBuilder({ queryKey,   retry: false,  ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
 }
 
 export type SiteSendingWindowForecastsCreateSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteSendingWindowForecastsCreate>>>

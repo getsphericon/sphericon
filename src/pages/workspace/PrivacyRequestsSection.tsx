@@ -23,13 +23,9 @@ import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { StandingRefusals } from './StandingRefusals.tsx'
 
 // The lookup of a Privacy request is a read that travels as a POST, so that the address is in the
-// body and no URL: Orval generates its query options (`readPost` in orval.config.ts).
+// body and no URL.
 function privacyLookupOptions(workspaceId: string, address: string) {
-  return getSitePrivacyLookupsCreateQueryOptions(
-    workspaceId,
-    { address },
-    { query: { retry: false } },
-  )
+  return getSitePrivacyLookupsCreateQueryOptions(workspaceId, { address })
 }
 
 // Nothing is held when every count is zero, no Contact exists and no tracking refusal stands (one is

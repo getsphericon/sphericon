@@ -207,22 +207,23 @@ Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mo
 - **Contract decorators** (ADR 0069): every `x-*` extension a Go reader depends on is written by
   a typed decorator, never by a raw `@extension`, which `tsp compile` refuses for these keys.
 
-  | Decorator                                                                                              | Extension                      | Declared in                        |
-  | ------------------------------------------------------------------------------------------------------ | ------------------------------ | ---------------------------------- |
-  | `@requiresPermissions(#[Permission.…])`                                                                | `x-required-permissions`       | `common/permissions.tsp`           |
-  | `@requiresScopes(#[ApiTokenScope.…])`                                                                  | `x-required-scopes`            | `common/scopes.tsp`                |
-  | `@grantable` on an enum, `@grantedWith(Permission.…)` on a member                                      | `x-grant-permissions`          | `common/scopes.tsp`                |
-  | `@problemStatuses` on ProblemCode, `@status(<HTTP status>)` and `@generic` on a member                 | `x-statuses`                   | `lib/main.tsp`                     |
-  | `@allowedWhileWithheld`                                                                                | `x-allowed-while-withheld`     | `lib/main.tsp`                     |
-  | `@requiresOrganizationRole(OrganizationRole.…)`                                                        | `x-required-organization-role` | `transport/organization-roles.tsp` |
-  | `@ofDeletedWorkspace`                                                                                  | `x-of-deleted-workspace`       | `lib/main.tsp`                     |
-  | `@rateLimited("login" \| "forgot_password" \| "signup" \| "human")` on an operation                    | `x-rate-limit`                 | `lib/main.tsp`                     |
-  | `@sunset(#{ deprecated, sunset })` on a `#deprecated` operation                                        | `x-sunset`                     | `lib/main.tsp`                     |
-  | `@untrusted`                                                                                           | `x-untrusted`                  | `lib/main.tsp`                     |
-  | `@contactAddress` on a property of a System event                                                      | `x-contact-address`            | `lib/main.tsp`                     |
-  | `@effect(Effect.…)`                                                                                    | `x-effect`                     | `lib/effect.tsp`                   |
-  | `@mcp(#{ hidden?, name? })`                                                                            | `x-mcp`                        | `lib/main.tsp`                     |
-  | `@everyOperationDeclares("scopes" \| "workspacePermissions" \| "problem" \| "effect", …)` on a surface | (a check)                      | `lib/main.tsp`                     |
+  | Decorator                                                                                                                                | Extension                      | Declared in                        |
+  | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ | ---------------------------------- |
+  | `@requiresPermissions(#[Permission.…])`                                                                                                  | `x-required-permissions`       | `common/permissions.tsp`           |
+  | `@requiresScopes(#[ApiTokenScope.…])`                                                                                                    | `x-required-scopes`            | `common/scopes.tsp`                |
+  | `@grantable` on an enum, `@grantedWith(Permission.…)` on a member                                                                        | `x-grant-permissions`          | `common/scopes.tsp`                |
+  | `@problemStatuses` on ProblemCode, `@status(<HTTP status>)` and `@generic` on a member                                                   | `x-statuses`                   | `lib/main.tsp`                     |
+  | `@allowedWhileWithheld`                                                                                                                  | `x-allowed-while-withheld`     | `lib/main.tsp`                     |
+  | `@requiresOrganizationRole(OrganizationRole.…)`                                                                                          | `x-required-organization-role` | `transport/organization-roles.tsp` |
+  | `@ofDeletedWorkspace`                                                                                                                    | `x-of-deleted-workspace`       | `lib/main.tsp`                     |
+  | `@rateLimited("login" \| "forgot_password" \| "signup" \| "human")` on an operation                                                      | `x-rate-limit`                 | `lib/main.tsp`                     |
+  | `@sunset(#{ deprecated, sunset })` on a `#deprecated` operation                                                                          | `x-sunset`                     | `lib/main.tsp`                     |
+  | `@untrusted`                                                                                                                             | `x-untrusted`                  | `lib/main.tsp`                     |
+  | `@contactAddress` on a property of a System event                                                                                        | `x-contact-address`            | `lib/main.tsp`                     |
+  | `@effect(Effect.…)`                                                                                                                      | `x-effect`                     | `external/effect.tsp`              |
+  | `@effect("read")` on a Site or Staff POST                                                                                                | `x-effect`                     | `lib/console.tsp`                  |
+  | `@mcp(#{ hidden?, name? })`                                                                                                              | `x-mcp`                        | `lib/main.tsp`                     |
+  | `@everyOperationDeclares("scopes" \| "workspacePermissions" \| "problem" \| "effect" \| "consoleReads" \| "pagination", …)` on a surface | (a check)                      | `lib/main.tsp`                     |
 
   A decorator typed by a contract enum is declared beside it; `lib/decorators.ts` implements them
   all and checks, in `$onValidate`, what each surface's operations must declare. `tools/scopegen`

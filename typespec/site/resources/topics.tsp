@@ -76,52 +76,23 @@ model SiteTopicResource {
   updatedAt: Timestamp;
 }
 
-/** Paging parameters for the console's Topic lists. */
-model SiteTopicPageQuery {
-  /** Page number (1-based). */
-  @query @minValue(1) page?: int32 = 1;
-
-  /** Page size. */
-  @query
-  @minValue(1)
-  @maxValue(100)
-  pageSize?: int32 = 25;
-}
-
-/** One page of a console Topic list. */
-model SiteTopicPage<Row> {
-  /** Topic rows for this page. */
-  items: Row[];
-
-  /** Page number (1-based). */
-  page: int32;
-
-  /** Page size. */
-  pageSize: int32;
-
-  /** Total number of matching Topics. */
-  totalItems: int32;
-
-  /** Total number of pages. */
-  totalPages: int32;
-}
-
 @tag("Site Topics")
 interface SiteTopics {
   /** List Topics in the Workspace. */
   @listsResource(SiteTopicResource)
+  @list
   @get
   @autoRoute
   @requiresPermissions(#[])
   list(
     ...ResourceCollectionParameters<SiteTopicResource>,
-    ...SiteTopicPageQuery,
+    ...PageQuery,
 
     /** Lists archived Topics instead of kept Topics when true. */
     @query archived?: boolean,
 
     ...SiteListSearch,
-  ): SiteTopicPage<SiteTopicResource> | SiteErrorResponse;
+  ): Page<SiteTopicResource> | SiteErrorResponse;
 
   /** Create a Topic from its name. */
   @createsResource(SiteTopicResource)

@@ -108,6 +108,7 @@ namespace StaffActivation {
   /** Identify the fixed recipient of a valid invitation link. */
   @post
   // The Staff surface has no resource model with a `@key`: its nouns are hand-written (ADR 0330).
+  @effect("read")
   @route("/activation-lookups")
   @useAuth(NoAuth)
   @rateLimited("login")

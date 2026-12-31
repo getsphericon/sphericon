@@ -18,6 +18,7 @@ import { page, userEvent } from 'vitest/browser'
 
 import { createAppRouter } from '../router.ts'
 import { takeUnplanned } from './answers.ts'
+import { checkMockExchange } from './mockContract.ts'
 import { settled } from './queryClients.ts'
 import { worker } from './worker.ts'
 
@@ -53,6 +54,17 @@ function isApiFrame({ data }: { data: unknown }) {
   const { pathname } = new URL(request.url)
   return pathname.startsWith('/ui/') || pathname.startsWith('/ui-staff/')
 }
+
+// MSW supplies fresh copies of both messages, even when the handler read the body.
+// Record failures here so a component that handles a failed request cannot swallow one.
+const violations: string[] = []
+worker.events.on('response:mocked', ({ request, response }) => {
+  recording.push(
+    checkMockExchange(request, response).catch((error: unknown) => {
+      violations.push(String(error))
+    }),
+  )
+})
 
 beforeAll(async () =>
   worker.start({
@@ -98,6 +110,7 @@ afterEach(async () => {
   await Promise.all(recording.splice(0))
   worker.resetHandlers()
   const messages = unhandled.splice(0).map((message) => `unmocked request:\n${message}`)
+  messages.push(...violations.splice(0))
   // A request a fake planned no answer for (src/test/answers.ts) fails the test the same way.
   messages.push(...takeUnplanned().map((message) => `unplanned request: ${message}`))
   if (messages.length > 0) {

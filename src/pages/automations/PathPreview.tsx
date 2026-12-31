@@ -157,7 +157,6 @@ function PathPreviewForm({ workspaceId, automation }: Props) {
   }
   const preview = useSiteAutomationPathPreviewsPreview({
     mutation: {
-      meta: { invalidates: false },
       onError: (error) =>
         actionFeedback.error(
           error,

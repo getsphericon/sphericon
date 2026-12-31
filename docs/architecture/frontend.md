@@ -138,9 +138,14 @@ Nothing tracks what a write changed: the `QueryClient` (`src/queryClient.ts`) in
 query after each mutation, and every query that holds data after a refused one (`rereadShown`),
 before the mutation's own `onSuccess` or `onError`, so a refusal needs no reread of its own (the
 next attempt is made on what is stored), and a read stays fresh for 30 seconds otherwise, guards
-included. A mutation never lists keys to invalidate and sets no cache by hand; one that stores
-nothing (a dry run, a preview, an export, a read a click makes before a move, such as a review
-before its confirmation) sets `meta: { invalidates: false }`.
+included. A mutation never lists keys to invalidate and sets no cache by hand. Mark a POST that
+changes no state with `@effect("read")` in TypeSpec. When a click runs that read, Orval supplies
+`meta: { invalidates: false }`. For data observed by a screen, add the read to `observedReads`
+in `orval-browser.ts`. The generated query includes its body in the key and disables retry.
+Keep explicit opt-outs for actions that manage their own refresh. For a composite read like
+the Contact merge preview, spread the generated mutation options into `useMutation` and give
+it the composite `mutationFn` last. With an options transformer, Orval supplies its generated
+function after the hook's arguments.
 
 ## Lists
 

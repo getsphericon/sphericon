@@ -100,6 +100,7 @@ model OrganizationAuditFilter {
 @tag("Site Organization Audit")
 namespace SiteOrganizationAudit {
   /** List the Organization audit log, newest first (Enterprise; Organization Owners only) */
+  @list
   @get
   @requiresOrganizationRole(OrganizationRole.owner)
   op list(

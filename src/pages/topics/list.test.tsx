@@ -18,6 +18,7 @@ import { Route as topicsRoute } from '../../routes/workspaces/$workspaceId/setti
 import { Route as newTopicRoute } from '../../routes/workspaces/$workspaceId/settings/topics/new.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { leaveBeforeAnswer } from '../../test/leaveBeforeAnswer.ts'
+import { malformedResponse } from '../../test/mockContract.ts'
 import { page, testId, TIMESTAMPS } from '../../test/payloads.ts'
 import { idle } from '../../test/queryClients.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -85,7 +86,9 @@ test('creates a topic from its name and refreshes the list', async () => {
 test('an empty create response keeps the dialog open and reports the failure', async () => {
   worker.use(
     getSiteTopicsListMockHandler(page([])),
-    http.post(getSiteTopicsCreateUrl(WORKSPACE_ID), () => new HttpResponse(null, { status: 201 })),
+    http.post(getSiteTopicsCreateUrl(WORKSPACE_ID), () =>
+      malformedResponse(new HttpResponse(null, { status: 201 })),
+    ),
   )
   const { screen } = await renderTopics()
 

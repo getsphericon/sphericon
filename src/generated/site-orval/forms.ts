@@ -21848,20 +21848,20 @@ export const siteTopicChoicesListQueryPageSizeMax = 100;
 
 
 export const SiteTopicChoicesListQueryParams = zod.object({
-  "page": zod.int().min(siteTopicChoicesListQueryPageMin).default(siteTopicChoicesListQueryPageDefault).describe('Page number (1-based).'),
-  "pageSize": zod.int().min(siteTopicChoicesListQueryPageSizeMin).max(siteTopicChoicesListQueryPageSizeMax).default(siteTopicChoicesListQueryPageSizeDefault).describe('Page size.'),
+  "page": zod.int().min(siteTopicChoicesListQueryPageMin).default(siteTopicChoicesListQueryPageDefault).describe('Page number (1-based)'),
+  "pageSize": zod.int().min(siteTopicChoicesListQueryPageSizeMin).max(siteTopicChoicesListQueryPageSizeMax).default(siteTopicChoicesListQueryPageSizeDefault).describe('Page size'),
   "search": zod.string().exactOptional(),
   "includeArchived": zod.boolean().exactOptional(),
   "excludeTopic": zod.array(SiteExcludedTopicId).exactOptional()
 })
 
 export const SiteTopicChoicesListResponse = zod.object({
-  "items": zod.array(SiteTopicChoice).describe('Topic rows for this page.'),
-  "page": zod.int().describe('Page number (1-based).'),
-  "pageSize": zod.int().describe('Page size.'),
-  "totalItems": zod.int().describe('Total number of matching Topics.'),
-  "totalPages": zod.int().describe('Total number of pages.')
-}).describe('One page of a console Topic list.')
+  "items": zod.array(SiteTopicChoice).describe('List of items'),
+  "page": zod.int().describe('Page number (1-based)'),
+  "pageSize": zod.int().describe('Page size'),
+  "totalItems": zod.int().describe('Total number of elements'),
+  "totalPages": zod.int().describe('Total number of pages')
+}).describe('Paginated response')
 
 
 /**
@@ -21881,19 +21881,19 @@ export const siteTopicsListQueryPageSizeMax = 100;
 
 
 export const SiteTopicsListQueryParams = zod.object({
-  "page": zod.int().min(siteTopicsListQueryPageMin).default(siteTopicsListQueryPageDefault).describe('Page number (1-based).'),
-  "pageSize": zod.int().min(siteTopicsListQueryPageSizeMin).max(siteTopicsListQueryPageSizeMax).default(siteTopicsListQueryPageSizeDefault).describe('Page size.'),
+  "page": zod.int().min(siteTopicsListQueryPageMin).default(siteTopicsListQueryPageDefault).describe('Page number (1-based)'),
+  "pageSize": zod.int().min(siteTopicsListQueryPageSizeMin).max(siteTopicsListQueryPageSizeMax).default(siteTopicsListQueryPageSizeDefault).describe('Page size'),
   "archived": zod.boolean().exactOptional().describe('Lists archived Topics instead of kept Topics when true.'),
   "search": zod.string().exactOptional().describe('Text contained in the name or identifying text of a record')
 })
 
 export const SiteTopicsListResponse = zod.object({
-  "items": zod.array(SiteTopicResource).describe('Topic rows for this page.'),
-  "page": zod.int().describe('Page number (1-based).'),
-  "pageSize": zod.int().describe('Page size.'),
-  "totalItems": zod.int().describe('Total number of matching Topics.'),
-  "totalPages": zod.int().describe('Total number of pages.')
-}).describe('One page of a console Topic list.')
+  "items": zod.array(SiteTopicResource).describe('List of items'),
+  "page": zod.int().describe('Page number (1-based)'),
+  "pageSize": zod.int().describe('Page size'),
+  "totalItems": zod.int().describe('Total number of elements'),
+  "totalPages": zod.int().describe('Total number of pages')
+}).describe('Paginated response')
 
 
 /**

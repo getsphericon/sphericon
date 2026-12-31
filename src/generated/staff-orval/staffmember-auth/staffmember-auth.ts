@@ -235,7 +235,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof staffActivationLookupCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffActivationLookupCreate>>, TError> }
+   return  { queryKey, queryFn,   retry: false,  ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof staffActivationLookupCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffActivationLookupCreate>>, TError> }
 }
 
 export type StaffActivationLookupCreateQueryResult = NonNullable<Awaited<ReturnType<typeof staffActivationLookupCreate>>>
@@ -302,7 +302,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffActivationLookupCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffActivationLookupCreate>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+   return  queryOptionsBuilder({ queryKey,   retry: false,  ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof staffActivationLookupCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof staffActivationLookupCreate>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
 }
 
 export type StaffActivationLookupCreateSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof staffActivationLookupCreate>>>

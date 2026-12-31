@@ -26,7 +26,6 @@ export function TelegramContentPreview({ content }: { content: () => TelegramCon
   // A text the server cannot render shows its reasons in the modal; any other failure is the toast.
   const render = useSiteTelegramPreviewCreate({
     mutation: {
-      meta: { invalidates: false },
       onError: (error) => {
         if (getSiteFieldErrors(error) === undefined) {
           actionFeedback.error(

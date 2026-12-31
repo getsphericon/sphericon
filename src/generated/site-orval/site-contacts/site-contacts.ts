@@ -59,6 +59,7 @@ import type {
   SiteUpdateContactInput
 } from '../models.ts';
 
+import { readMutationOptions } from '../../../readMutationOptions.ts';
 
 export type HTTPStatusCode1xx = 100 | 101 | 102 | 103;
 export type HTTPStatusCode2xx = 200 | 201 | 202 | 203 | 204 | 205 | 206 | 207;
@@ -1929,10 +1930,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
+        const customOptions = readMutationOptions({...mutationOptions, mutationFn});
 
 
-
-  return  { mutationFn, ...mutationOptions }}
+  return  customOptions}
 
     export type SiteContactMergesPreviewMutationResult = NonNullable<Awaited<ReturnType<typeof siteContactMergesPreview>>>
     export type SiteContactMergesPreviewMutationBody = SiteContactMergeChoice
@@ -2952,7 +2953,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, TError> }
+   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined,  retry: false,  ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, TError> }
 }
 
 export type SitePrivacyLookupsCreateQueryResult = NonNullable<Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>>
@@ -3052,7 +3053,7 @@ const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
 
 
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+   return  queryOptionsBuilder({ queryKey,   retry: false,  ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
 }
 
 export type SitePrivacyLookupsCreateSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof sitePrivacyLookupsCreate>>>

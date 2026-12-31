@@ -21,6 +21,7 @@ namespace SiteTags {
   /** List the workspace's tags (feeds the segment builder) */
   @action("tags")
   @autoRoute
+  @list
   @get
   @requiresPermissions(#[])
   op list(
@@ -32,6 +33,7 @@ namespace SiteTags {
   /** List the tags a contact has */
   @action("tags")
   @autoRoute
+  @list
   @get
   @requiresPermissions(#[])
   op listForContact(...ResourceParameters<SiteContactResource>, ...PageQuery):
@@ -104,6 +106,7 @@ namespace SiteTagRemovals {
 @tag("Site Tags")
 namespace SiteContactTagCounts {
   /** List the tags of the contacts the query matches, each with how many of them have it, the most carried first */
+  @list
   @get
   @requiresPermissions(#[])
   @action("contact-tag-counts")

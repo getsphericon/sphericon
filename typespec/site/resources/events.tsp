@@ -131,6 +131,7 @@ model SiteEventPropertyKeysResult {
 namespace SiteEvents {
   /** List events for the site UI, the newest first by `occurredAt`, and by id among those of one moment (ADR 0342) */
   @listsResource(SiteEventResource)
+  @list
   @get
   @autoRoute
   @requiresPermissions(#[])
@@ -237,6 +238,7 @@ enum SiteTrackingOutcome {
 @tag("Live Events")
 namespace SiteLiveEvents {
   /** Tracking attempts received in the last 24 hours, newest first. */
+  @list
   @get
   @requiresPermissions(#[])
   @action("live-events")

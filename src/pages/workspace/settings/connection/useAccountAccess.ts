@@ -82,7 +82,6 @@ export function useConnectionCheck({
         // A static answer is left alone by the refetch that follows every write.
         staleTime: runs === 'always' ? Number.POSITIVE_INFINITY : 'static',
         refetchOnMount: runs === 'always' ? 'always' : true,
-        retry: false,
         refetchOnWindowFocus: false,
       },
     }),

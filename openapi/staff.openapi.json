@@ -166,7 +166,8 @@
           }
         },
         "security": [{}],
-        "x-rate-limit": "login"
+        "x-rate-limit": "login",
+        "x-effect": "read"
       }
     },
     "/activations": {

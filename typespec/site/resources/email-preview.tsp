@@ -31,6 +31,7 @@ namespace SiteEmailPreview {
    * renders it (ADR 0256), the same mail a Test send makes. It writes nothing. An invalid document or style is a 400 with every reason under its path, as a save's.
    * Every Member who may edit a message may preview it.
    */
+  @effect("read")
   @post
   @requiresPermissions(#[])
   @action("email-previews")

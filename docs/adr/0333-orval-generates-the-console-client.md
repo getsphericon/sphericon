@@ -32,6 +32,19 @@ The generated Zod schema validates the form. TypeScript checks calls and the ser
 all requests. Generating a second validation pass in the transport would repeat the form's work
 and still leave the server responsible for every other caller.
 
+### Which interface an operation needs
+
+Site and Staff mark a POST that changes no state with `@effect("read")`. The same decorator
+implementation emits `x-effect` for the external API, whose own enum and MCP checks stay there.
+Orval's `isQuery` generates queries for GETs and for the POST reads that screens observe as
+data. The rest stay imperative. Keep that choice, infinite scrolling and Suspense in the
+console. A page number alone says nothing about how a person moves between pages.
+
+The output transformer sets `retry: false` on POST queries. Sharing an in-flight request by
+key gives no guarantee that the server can execute it twice. A Connection check stores the
+Provider's answers. Keep its explicit query override and the screen's refresh policy.
+For a JSON download, a declared `Content-Disposition` tells the generator to keep the headers.
+
 ## Tests
 
 Use generated MSW handlers and response factories. Supply deterministic values for every

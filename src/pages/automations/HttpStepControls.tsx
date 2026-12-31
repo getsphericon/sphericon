@@ -53,7 +53,6 @@ export function HttpDryRun({ body }: { body: string }) {
   )
   const dryRun = useSiteAutomationsCreateHttpStepPreview({
     mutation: {
-      meta: { invalidates: false },
       onError: (error) =>
         actionFeedback.error(
           error,

@@ -381,6 +381,7 @@ namespace SitePrivacyLookups {
    */
   @post
   @requiresPermissions(#[Permission.contactsErase])
+  @effect("read")
   @action("privacy-lookups")
   @autoRoute
   op create(
@@ -475,6 +476,7 @@ namespace SiteContactMerges {
   /** Preview a merge into this contact without changing either contact. */
   @post
   @requiresPermissions(#[Permission.contactsMerge])
+  @effect("read")
   @action("merge-previews")
   @autoRoute
   op preview(

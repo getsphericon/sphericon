@@ -64,7 +64,6 @@ export function RuleDryRun({
   )
   const dryRun = useSiteRulesCreateFiringPreview({
     mutation: {
-      meta: { invalidates: false },
       onError: (error) =>
         actionFeedback.error(
           error,

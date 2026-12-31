@@ -74,6 +74,7 @@ namespace SiteSuppressions {
 
   /** List suppressed addresses (every member) */
   @listsResource(SiteSuppressionResource)
+  @list
   @get
   @autoRoute
   @requiresPermissions(#[])

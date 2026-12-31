@@ -84,7 +84,7 @@ function FileForm({
 }) {
   const { t } = useTranslation()
   const feedback = useMutationFeedback()
-  const preview = useSiteAdSpendPreviewFile({ mutation: { meta: { invalidates: false } } })
+  const preview = useSiteAdSpendPreviewFile()
   // What was read, and of which file in which formats.
   const [read, setRead] = useState<{ of: FileValues; holds: SiteAdSpendFile }>()
   const form = useAppForm({

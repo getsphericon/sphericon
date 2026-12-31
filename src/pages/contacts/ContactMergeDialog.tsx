@@ -1,6 +1,6 @@
 import { Alert, Button, Modal, Radio, Select, Stack, Text } from '@mantine/core'
 import { useDebouncedValue } from '@mantine/hooks'
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
@@ -12,7 +12,7 @@ import {
   getSiteContactsListQueryOptions,
   siteContactsGet,
   siteContactMergesPreview,
-  useSiteContactMergesPreview,
+  getSiteContactMergesPreviewMutationOptions,
   useSiteContactMergesCreate,
 } from '../../generated/site-orval/site-contacts/site-contacts.ts'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
@@ -115,35 +115,35 @@ function Review({
     topic: t(($) => $.rules.recordOptOut.topicLabel),
     tracking: t(($) => $.contacts.trackingTitle),
   }
-  const preview = useSiteContactMergesPreview({
-    mutation: {
-      meta: { invalidates: false },
-      // Every profile write advances revision. Bracket the preview with identical
-      // revisions so the values shown belong to the pair locked for its token.
-      mutationFn: async ({ contactId, data }) => {
-        const read = async (pair: SiteContactResource[]) => {
-          const plan = await siteContactMergesPreview(workspaceId, contactId, data)
-          const fresh = await refreshPair()
-          setPair(fresh)
-          const current = fresh.every((c, i) => c.revision === pair[i]?.revision)
-          return { plan, fresh, current }
-        }
-        const initial = await read([first, second])
-        if (initial.current) {
-          return initial.plan
-        }
-        const retry = await read(initial.fresh)
-        if (retry.current) {
-          return retry.plan
-        }
-        throw new Error(t(($) => $.contactMerge.previewError))
-      },
-      onError: (error) =>
-        feedback.error(
-          error,
-          t(($) => $.contactMerge.previewError),
-        ),
+  // Apply the composite action last. Orval's mutation options transformer supplies
+  // its own mutationFn even when a caller passes one to the generated hook.
+  const preview = useMutation({
+    ...getSiteContactMergesPreviewMutationOptions(),
+    // Every profile write advances revision. Bracket the preview with identical
+    // revisions so the values shown belong to the pair locked for its token.
+    mutationFn: async ({ contactId, data }) => {
+      const read = async (pair: SiteContactResource[]) => {
+        const plan = await siteContactMergesPreview(workspaceId, contactId, data)
+        const fresh = await refreshPair()
+        setPair(fresh)
+        const current = fresh.every((c, i) => c.revision === pair[i]?.revision)
+        return { plan, fresh, current }
+      }
+      const initial = await read([first, second])
+      if (initial.current) {
+        return initial.plan
+      }
+      const retry = await read(initial.fresh)
+      if (retry.current) {
+        return retry.plan
+      }
+      throw new Error(t(($) => $.contactMerge.previewError))
     },
+    onError: (error) =>
+      feedback.error(
+        error,
+        t(($) => $.contactMerge.previewError),
+      ),
   })
   const request = () => preview.mutate({ workspaceId, contactId: a.id, data: choice })
   const merge = useSiteContactMergesCreate({

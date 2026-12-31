@@ -131,6 +131,7 @@ interface SiteSegments
       SiteSegmentListItem
     > {
   /** Preview how many active contacts match an unsaved Condition, and the first of them */
+  @effect("read")
   @collectionAction(SiteSegmentResource, "preview")
   @autoRoute
   @requiresPermissions(#[])
@@ -148,6 +149,7 @@ namespace SiteSegmentContacts {
    * that joins or leaves while the pages are read can shift a page; the CSV export is the stable
    * full read. A stored condition that no longer fits the contact schema is a 400.
    */
+  @list
   @get
   @requiresPermissions(#[])
   @action("contacts")
@@ -233,6 +235,7 @@ namespace SiteSegmentErasures {
 @tag("Site Segments")
 namespace SiteSegmentVersions {
   /** List a segment's versions, newest first (ADR 0316) */
+  @list
   @get
   @requiresPermissions(#[])
   @action("versions")

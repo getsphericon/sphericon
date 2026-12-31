@@ -562,6 +562,7 @@ namespace SiteStreamImports {
 
   /** List the Sync runs of a stream, newest first: its imports and its reconciliations (ADR 0350). */
   @segment("sync-runs")
+  @list
   @get
   @autoRoute
   @requiresPermissions(#[])
@@ -587,6 +588,7 @@ namespace SiteStreamImports {
 namespace SiteConnections {
   /** Read a page of Business event deliveries of this Connection, newest first, with the total counted for this Connection (ADR 0342). */
   @segment("business-event-deliveries")
+  @list
   @get
   @autoRoute
   @requiresPermissions(#[Permission.integrationsManage])
