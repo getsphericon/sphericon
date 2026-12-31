@@ -6,6 +6,12 @@ snapshots:
         style: primary
         start: 0
         end: 15
+  'func TestПривет(t *testing.T) {}':
+    labels:
+      - source: TestПривет
+        style: primary
+        start: 5
+        end: 21
   "r := 'я'":
     labels:
       - source: "'я'"
@@ -18,6 +24,12 @@ snapshots:
         style: primary
         start: 8
         end: 22
+  'want := "ԁ"':
+    labels:
+      - source: '"ԁ"'
+        style: primary
+        start: 8
+        end: 12
   'want := `Привет`':
     labels:
       - source: '`Привет`'

@@ -2,6 +2,7 @@ package noticedelivery_test
 
 import (
 	"context"
+	"strings"
 	"testing"
 	"time"
 
@@ -305,6 +306,10 @@ func TestARegressedTrackingHostsMailNamesItsStatesInWords(t *testing.T) {
 	require.Equal(t, []string{fixtures.OwnerJohnEmail}, to, "the workspace owner")
 	serving := i18n.TIn(i18n.Spanish, i18n.ReasonsTrackingStateServing, nil)
 	verified := i18n.TIn(i18n.Spanish, i18n.ReasonsTrackingStateDnsVerified, nil)
-	assert.Contains(t, msgs[0].Text, "«"+serving+"»")
-	assert.Contains(t, msgs[0].Text, "«"+verified+"»")
+	body := i18n.TIn(i18n.Spanish, i18n.EmailTrackingDomainRegressedBody, map[string]any{
+		"Host": fixtures.TrackingDomainAcmeHost, "From": serving, "To": verified, "Target": "",
+	})
+	change, _, found := strings.Cut(body, ":")
+	require.True(t, found, body)
+	assert.Contains(t, msgs[0].Text, change)
 }

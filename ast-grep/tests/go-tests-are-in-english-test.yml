@@ -7,3 +7,5 @@ invalid:
   - 'want := `Привет`'
   - "r := 'я'"
   - '// Привет'
+  - 'want := "ԁ"'
+  - 'func TestПривет(t *testing.T) {}'

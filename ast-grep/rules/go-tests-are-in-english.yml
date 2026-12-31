@@ -14,4 +14,7 @@ rule:
     - kind: raw_string_literal
     - kind: rune_literal
     - kind: comment
-  regex: '[\x{0400}-\x{04FF}]'
+    - kind: identifier
+    - kind: field_identifier
+    - kind: type_identifier
+  regex: '\p{Cyrillic}'
