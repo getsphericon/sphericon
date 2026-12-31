@@ -10,6 +10,8 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 )
 
+// The path of a new customer: the verified address rule is on, and the server-only source says that the
+// address is verified before the event that starts the welcome email (ADR 0428).
 func TestFirstSendCompletesSetupForAnEventSuppliedRecipient(t *testing.T) {
 	t.Parallel()
 	w := env.NewWorkspace(t)
@@ -32,7 +34,8 @@ func TestFirstSendCompletesSetupForAnEventSuppliedRecipient(t *testing.T) {
 	const subject = "Welcome from first send"
 	w.PublishAutomation(Automation{TriggerEvent: event, Subject: subject, Text: "Welcome aboard"})
 	recipient := w.NewRecipient()
-	source := w.connectEventSource("segment", "Website")
+	source := w.declareServerOnly(w.connectEventSource("segment", "Website"))
+	source.identifyVerified(recipient)
 	source.deliverSignupEvent(recipient, event)
 
 	msg := w.Inbox.Wait(Match{To: recipient, Subject: subject})

@@ -1,8 +1,9 @@
-import { Text } from '@mantine/core'
+import { Anchor, Text } from '@mantine/core'
 import { Trans, useTranslation } from 'react-i18next'
 
 import type { SiteWorkspaceResource } from '../../generated/site-orval/models.ts'
 import { Route as privacyRoute } from '../../routes/workspaces/$workspaceId/settings/privacy.tsx'
+import { docsLink } from '../../utils/docs.ts'
 import { can } from '../../utils/permissions.ts'
 import { confirmationEmailAnchor, verifiedAddressAnchor } from '../../utils/settingAnchors.ts'
 import { AnchorLink } from '../RouterLink.tsx'
@@ -20,11 +21,14 @@ export function VerifiedAddressHint({ workspace }: { workspace: SiteWorkspaceRes
   )
   return (
     <>
-      <Text size="sm" c="dimmed">
-        {t(($) => $.verifiedAddressHint.text)}
+      <Text variant="description" size="sm" c="dimmed">
+        {t(($) => $.verifiedAddressHint.text)}{' '}
+        <Anchor href={docsLink('guide-verified-address')} target="_blank" rel="noreferrer">
+          {t(($) => $.guides['guide-verified-address'])}
+        </Anchor>
       </Text>
       {can(workspace, 'workspace:update') && (
-        <Text size="sm" c="dimmed">
+        <Text variant="description" size="sm" c="dimmed">
           <Trans
             t={t}
             i18nKey={($) => $.verifiedAddressHint.settings}

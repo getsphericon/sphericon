@@ -6831,7 +6831,7 @@
   },
   "verifiedAddressHint": {
     "settings": "Una solicitud de confirmación necesita que <emailLink>tu correo de confirmación</emailLink> esté configurado. También puedes <ruleLink>desactivar la regla</ruleLink>.",
-    "text": "Las campañas y las automatizaciones solo envían correo a direcciones verificadas. Un contacto que añades a mano no está verificado: abre el contacto y envía una solicitud de confirmación. Al importar un archivo CSV, puedes indicar que sus direcciones están verificadas."
+    "text": "Las campañas y las automatizaciones solo envían correo a direcciones verificadas. Un contacto que añades a mano no está verificado: abre el contacto y envía una solicitud de confirmación. Al importar un archivo CSV, puedes indicar que sus direcciones están verificadas. Las personas que envía tu sitio o una plataforma de datos reciben correo cuando envías emailVerified: true junto con su email desde un servidor."
   },
   "verifyEmail": {
     "confirmPasswordLabel": "Confirmar contraseña",

@@ -87,7 +87,9 @@ function VerifiedAddressRule({ workspace }: { workspace: SiteWorkspaceResource }
       {!on && data.heldBackAt !== null && (
         <Alert color="yellow" variant="light" title={t(($) => $.settings.verifiedAddress.heldBack)}>
           <Stack gap="xs" align="flex-start">
-            <Text size="sm">{t(($) => $.settings.verifiedAddress.heldBackDetail)}</Text>
+            <Text variant="description" size="sm">
+              {t(($) => $.settings.verifiedAddress.heldBackDetail)}
+            </Text>
             <Group gap="md">
               <AnchorLink
                 to={privacyRoute.to}

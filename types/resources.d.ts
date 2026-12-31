@@ -6527,7 +6527,7 @@ export default interface Resources {
     },
     "verifiedAddressHint": {
       "settings": "A confirmation request needs <emailLink>your confirmation email</emailLink> set up. You can also <ruleLink>turn the rule off</ruleLink>.",
-      "text": "Broadcasts and automations send email only to verified addresses. A contact you add by hand is not verified: open the contact and send a confirmation request. When you import a CSV file, you can say that its addresses are verified."
+      "text": "Broadcasts and automations send email only to verified addresses. A contact you add by hand is not verified: open the contact and send a confirmation request. When you import a CSV file, you can say that its addresses are verified. People your site or a data platform sends are mailed once you send emailVerified: true with their email from a server."
     },
     "verifyEmail": {
       "confirmPasswordLabel": "Confirm password",
