@@ -46,6 +46,7 @@ type Definition struct {
 
 // Module stores drafts and publishes immutable versions of On-site forms.
 type Module struct {
+	bus      *events.Bus
 	revenues *orders.Revenues
 	life     *versioneddefinition.Lifecycle[ent.OnsiteForm, ent.OnsiteFormVersion, Definition, Definition]
 	segments *segments.Module
@@ -65,7 +66,7 @@ func New(bus *events.Bus, hosts *knownhosts.Module, segmentStore *segments.Modul
 		NothingToRevert:  errNothingToRevert,
 		RevisionChanged:  errRevisionChanged,
 	}, now)
-	return &Module{revenues: revenues, life: life, segments: segmentStore, cipher: cipher, now: now}
+	return &Module{bus: bus, revenues: revenues, life: life, segments: segmentStore, cipher: cipher, now: now}
 }
 
 func formHosts(_, version *ent.OnsiteFormVersion) ([]contenthosts.Host, error) {

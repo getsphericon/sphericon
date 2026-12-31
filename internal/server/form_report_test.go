@@ -329,9 +329,8 @@ func TestFormObservationsAreDatedByAgeAndReachedStepsAreCountedByStep(t *testing
 }
 
 func TestFormCapturesNetRevenueOnceOnTheDayAndDeviceOfTheLastSubmit(t *testing.T) {
-	clock := testhelper.NewClock(time.Now())
+	clock := testhelper.NewClock(time.Date(2026, time.December, 18, 1, 30, 0, 0, time.UTC))
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	clock.Set(env.FixturesNow().Add(time.Hour))
 	owner := env.SiteActor(t, fixtures.SqOwnerEmail)
 	workspace := testhelper.EID[siteapi.EntityID](fixtures.SqConfirmerID)
 	form := testhelper.EID[siteapi.EntityID](fixtures.OnsiteFormSqConfirmerSignupID)
@@ -339,6 +338,7 @@ func TestFormCapturesNetRevenueOnceOnTheDayAndDeviceOfTheLastSubmit(t *testing.T
 	email := fixtures.ContactSqConfirmerAliceEmail
 	order := func(action, id, total, currency string) {
 		t.Helper()
+		// test writes: the report must follow each completion, cancellation and refund.
 		env.ShopEmailOrder(t, fixtures.SqConfirmerID, email, action, map[string]string{"order_id": fmt.Sprintf("%q", id), "currency": fmt.Sprintf("%q", currency), "total": total})
 	}
 	read := func() *siteapi.OnsiteFormReport {
@@ -351,10 +351,10 @@ func TestFormCapturesNetRevenueOnceOnTheDayAndDeviceOfTheLastSubmit(t *testing.T
 	clock.Advance(time.Hour)
 	answers := displayedFormAnswers("", email)
 	answers["device"] = "mobile"
-	mobile := submitFormAnswers(t, env, form, version, fixtures.SqConfirmerCollectKey, "mobile-submit", answers, false)
+	mobile := submitFormAnswers(t, env, form, version, fixtures.SqConfirmerCollectKey, "mobile-submit-001", answers, false)
 	require.Equal(t, http.StatusOK, mobile.Code)
 	clock.Advance(24 * time.Hour)
-	desktop := submitDisplayedForm(t, env, form, version, fixtures.SqConfirmerCollectKey, "desktop-submit", "", email, false)
+	desktop := submitDisplayedForm(t, env, form, version, fixtures.SqConfirmerCollectKey, "desktop-submit-001", "", email, false)
 	require.Equal(t, http.StatusOK, desktop.Code)
 	clock.Advance(24 * time.Hour)
 	order("Order Completed", "captured", "25.15", "USD")
@@ -371,6 +371,15 @@ func TestFormCapturesNetRevenueOnceOnTheDayAndDeviceOfTheLastSubmit(t *testing.T
 	assert.Equal(t, siteapi.OnsiteFormReportDeviceMobile, report.ByDevice[1].Device)
 	assert.Equal(t, siteapi.OnsiteFormReportDeviceDesktop, report.ByDevice[0].Device)
 	assert.Equal(t, siteapi.MoneyAmount("20.05"), report.ByDevice[0].CapturedRevenue)
+	// test writes: a zone change must not separate the submit and its captured revenue.
+	_, err := owner.SiteWorkspacesUpdate(t.Context(), &siteapi.SiteUpdateWorkspaceInput{
+		Name: "SqConfirmer", Timezone: siteapi.NewOptTimeZoneName("UTC"),
+	}, siteapi.SiteWorkspacesUpdateParams{WorkspaceID: workspace})
+	require.NoError(t, err)
+	afterZone := read()
+	assert.Equal(t, "2026-12-18", afterZone.Daily[27].Day)
+	assert.Equal(t, int64(1), afterZone.Daily[27].Submits)
+	assert.Equal(t, siteapi.MoneyAmount("20.05"), afterZone.Daily[27].CapturedRevenue)
 	clock.Advance(14 * 24 * time.Hour)
 	order("Order Completed", "late", "150", "USD")
 	afterWindow := read()

@@ -15,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/capturedrevenue"
 	"github.com/getsphericon/sphericon/internal/kernel/money"
-	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderfactkind"
 )
 
@@ -27,12 +26,12 @@ type Captured struct {
 
 // CapturedAfter assigns each Order to the last matching Event before its completion, within
 // the current Attribution window. Only the Events, not the refunds, are bounded by the report.
-func (r *Revenues) CapturedAfter(ctx context.Context, s *ent.Scoped, w reportday.Window, matching predicate.Event) ([]Captured, error) {
+func (r *Revenues) CapturedAfter(ctx context.Context, s *ent.Scoped, matching predicate.Event) ([]Captured, error) {
 	ws, err := s.Workspace(ctx)
 	if err != nil || ws.ReportingCurrency == nil {
 		return nil, err
 	}
-	inPeriod := event.And(matching, event.ContactIDNotNil(), event.OccurredAtGTE(w.Since), event.OccurredAtLT(w.Until))
+	inPeriod := event.And(matching, event.ContactIDNotNil())
 	rows, err := s.Event().Query().Where(inPeriod).Order(event.ByOccurredAt(), event.ByID()).
 		Select(event.FieldContactID, event.FieldOccurredAt, event.FieldProperties).All(ctx)
 	if err != nil || len(rows) == 0 {
@@ -53,7 +52,7 @@ func (r *Revenues) CapturedAfter(ctx context.Context, s *ent.Scoped, w reportday
 			completed := sql.Table(ordermovement.Table).As("completion")
 			placed := completed.C(ordermovement.FieldOccurredAt)
 			sel.Join(completed).On(completed.C(ordermovement.FieldOrderID), o.C(order.FieldID)).
-				Where(sql.And(sql.EQ(completed.C(ordermovement.FieldKind), string(orderfactkind.Completed)), sql.GTE(placed, w.Since))).
+				Where(sql.And(sql.EQ(completed.C(ordermovement.FieldKind), string(orderfactkind.Completed)), sql.GTE(placed, rows[0].OccurredAt))).
 				Select(o.C(order.FieldContactID)).
 				AppendSelectAs(placed, "placed").
 				AppendSelectAs(sql.Sum(sel.C(ordermovement.FieldChange)), "amount").

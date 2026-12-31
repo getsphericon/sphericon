@@ -117,7 +117,13 @@ func (m *Submissions) Accept(ctx context.Context, s *ent.Scoped, in Submission) 
 					return false, err
 				}
 			}
-			err := (figureBucket{form: form.ID, version: version.ID, device: in.Device}).recordIn(ctx, l.Scope(), now, figures)
+			// Keep the submit and its Orders on the same day if the Workspace later changes zones.
+			day, err := dayOf(ctx, l.Scope(), now)
+			if err != nil {
+				return false, err
+			}
+			ev.Properties["reportDay"] = day
+			err = (figureBucket{form: form.ID, version: version.ID, device: in.Device}).recordDayIn(ctx, l.Scope(), day, figures)
 			return err == nil, err
 		})
 	})

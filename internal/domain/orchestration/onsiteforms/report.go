@@ -85,6 +85,10 @@ func (b figureBucket) recordIn(ctx context.Context, s *ent.Scoped, at time.Time,
 	if err != nil {
 		return err
 	}
+	return b.recordDayIn(ctx, s, day, figures)
+}
+
+func (b figureBucket) recordDayIn(ctx context.Context, s *ent.Scoped, day string, figures Figures) error {
 	return s.OnsiteFormDailyFigures().Create().
 		SetOnsiteFormID(b.form).SetVersionID(b.version).SetDevice(b.device).SetDay(day).
 		SetViews(figures.Views).SetCloses(figures.Closes).SetClicks(figures.Clicks).
@@ -128,6 +132,16 @@ func dayOf(ctx context.Context, s *ent.Scoped, at time.Time) (string, error) {
 }
 
 func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64, version *int32) (Report, error) {
+	var report Report
+	err := m.bus.WithinSnapshotTx(ctx, s, func(ts *ent.Scoped) error {
+		var err error
+		report, err = m.reportIn(ctx, ts, id, version)
+		return err
+	})
+	return report, err
+}
+
+func (m *Module) reportIn(ctx context.Context, s *ent.Scoped, id int64, version *int32) (Report, error) {
 	if _, err := s.OnsiteForm().QueryWithArchived().Where(onsiteform.ID(id)).OnlyID(ctx); err != nil {
 		return Report{}, db.NotFoundAs(err, ErrNotFound)
 	}
@@ -152,6 +166,7 @@ func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64, version 
 	}
 	var sums []struct {
 		Figures
+
 		Day    string
 		Device onsiteformdef.FigureDevice
 	}

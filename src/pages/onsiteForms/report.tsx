@@ -1,7 +1,7 @@
 import { LineChart } from '@mantine/charts'
-import { Modal, NativeSelect, SimpleGrid, Skeleton, Stack, Table, Text } from '@mantine/core'
+import { Modal, Select, SimpleGrid, Skeleton, Stack, Table, Text } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { useState } from 'react'
+import { startTransition, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ChartFigure } from '../../components/ChartFigure.tsx'
@@ -57,12 +57,12 @@ function Report({ workspaceId, id, purpose }: ReportProps) {
   const captures = purpose === 'capture'
   const { t } = useTranslation()
   const { formatDay, formatNumber, formatPercent, formatMoney } = useFormat()
-  const [version, setVersion] = useState('')
+  const [version, setVersion] = useState('all')
   const { data } = useSuspenseQuery(
     getSiteOnsiteFormReportsGetSuspenseQueryOptions(
       workspaceId,
       id,
-      version ? { version: Number(version) } : undefined,
+      version !== 'all' ? { version: Number(version) } : undefined,
     ),
   )
   const views = t(($) => $.onsiteForms.views)
@@ -95,34 +95,48 @@ function Report({ workspaceId, id, purpose }: ReportProps) {
           <Table.Thead>
             <Table.Tr>
               <Table.Th>{column}</Table.Th>
-              <Table.Th>{views}</Table.Th>
-              <Table.Th>{closes}</Table.Th>
-              <Table.Th scope="col">{clicks}</Table.Th>
-              {captures && <Table.Th>{submitRate}</Table.Th>}
-              {captures && <Table.Th>{submits}</Table.Th>}
-              {captures && <Table.Th scope="col">{spam}</Table.Th>}
-              {captures && <Table.Th>{newContacts}</Table.Th>}
-              {captures && <Table.Th scope="col">{emailConfirmations}</Table.Th>}
-              {captures && <Table.Th scope="col">{revenue}</Table.Th>}
+              <Table.Th ta="right">{views}</Table.Th>
+              <Table.Th ta="right">{closes}</Table.Th>
+              <Table.Th ta="right" scope="col">
+                {clicks}
+              </Table.Th>
+              {captures && <Table.Th ta="right">{submitRate}</Table.Th>}
+              {captures && <Table.Th ta="right">{submits}</Table.Th>}
+              {captures && (
+                <Table.Th ta="right" scope="col">
+                  {spam}
+                </Table.Th>
+              )}
+              {captures && <Table.Th ta="right">{newContacts}</Table.Th>}
+              {captures && (
+                <Table.Th ta="right" scope="col">
+                  {emailConfirmations}
+                </Table.Th>
+              )}
+              {captures && (
+                <Table.Th ta="right" scope="col">
+                  {revenue}
+                </Table.Th>
+              )}
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
             {rows.map((row) => (
               <Table.Tr key={row.label}>
                 <Table.Th scope="row">{row.label}</Table.Th>
-                <Table.Td>{formatNumber(row.views)}</Table.Td>
-                <Table.Td>{formatNumber(row.closes)}</Table.Td>
-                <Table.Td>{formatNumber(row.clicks)}</Table.Td>
+                <Table.Td ta="right">{formatNumber(row.views)}</Table.Td>
+                <Table.Td ta="right">{formatNumber(row.closes)}</Table.Td>
+                <Table.Td ta="right">{formatNumber(row.clicks)}</Table.Td>
                 {captures && (
                   <>
-                    <Table.Td>
+                    <Table.Td ta="right">
                       {row.submitRate === null ? unavailable : formatPercent(row.submitRate)}
                     </Table.Td>
-                    <Table.Td>{formatNumber(row.submits)}</Table.Td>
-                    <Table.Td>{formatNumber(row.spam)}</Table.Td>
-                    <Table.Td>{formatNumber(row.newContacts)}</Table.Td>
-                    <Table.Td>{formatNumber(row.emailConfirmations)}</Table.Td>
-                    <Table.Td>{amount(row.capturedRevenue)}</Table.Td>
+                    <Table.Td ta="right">{formatNumber(row.submits)}</Table.Td>
+                    <Table.Td ta="right">{formatNumber(row.spam)}</Table.Td>
+                    <Table.Td ta="right">{formatNumber(row.newContacts)}</Table.Td>
+                    <Table.Td ta="right">{formatNumber(row.emailConfirmations)}</Table.Td>
+                    <Table.Td ta="right">{amount(row.capturedRevenue)}</Table.Td>
                   </>
                 )}
               </Table.Tr>
@@ -135,16 +149,17 @@ function Report({ workspaceId, id, purpose }: ReportProps) {
 
   return (
     <Stack>
-      <Text c="dimmed" size="sm">
+      <Text variant="description" c="dimmed" size="sm">
         {t(($) => $.onsiteForms.reportPeriod)}
       </Text>
       {data.versions.length > 0 && (
-        <NativeSelect
+        <Select
           label={t(($) => $.onsiteForms.reportVersion)}
           value={version}
-          onChange={(event) => setVersion(event.currentTarget.value)}
+          allowDeselect={false}
+          onChange={(value) => startTransition(() => setVersion(value ?? 'all'))}
           data={[
-            { value: '', label: t(($) => $.onsiteForms.allVersions) },
+            { value: 'all', label: t(($) => $.onsiteForms.allVersions) },
             ...data.versions.map(String),
           ]}
         />
@@ -169,12 +184,12 @@ function Report({ workspaceId, id, purpose }: ReportProps) {
         )}
       </SimpleGrid>
       {captures && (
-        <Text c="dimmed" size="sm">
+        <Text variant="description" c="dimmed" size="sm">
           {t(($) => $.onsiteForms.submitRateExplanation)}
         </Text>
       )}
       {captures && (
-        <Text c="dimmed" size="sm">
+        <Text variant="description" c="dimmed" size="sm">
           {t(($) => $.onsiteForms.capturedExplanation)}
         </Text>
       )}
