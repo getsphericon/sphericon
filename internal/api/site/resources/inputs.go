@@ -1787,7 +1787,7 @@ func nilCountrySet(o siteapi.NilCountryCode) patch.Field[string] {
 func nilDateSet(o siteapi.NilDate) patch.Field[time.Time] { return patch.Of(o.Value, true, o.Null) }
 
 // nilObjectIn is an opaque object of a write as plain values; nil when absent or null.
-func nilObjectIn(o siteapi.OptNilJSONObject) map[string]any { return convert.RawMap(o.Or(nil)) }
+func nilObjectIn(o siteapi.OptNilJSONObject) map[string]any { return convert.NumberMap(o.Or(nil)) }
 
 // listSet is a list of a write that takes it whole: empty sets none.
 func listSet(list []string) patch.Field[[]string] {

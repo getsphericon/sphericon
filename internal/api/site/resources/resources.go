@@ -141,6 +141,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/entrypolicy"
 	"github.com/getsphericon/sphericon/internal/vocabulary/erasureprogress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
+	"github.com/getsphericon/sphericon/internal/vocabulary/exactjson"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
 	"github.com/getsphericon/sphericon/internal/vocabulary/imagetype"
@@ -243,6 +244,7 @@ import (
 // goverter:extend nilSchedule
 // goverter:extend nilScheduleOf
 // goverter:extend jsonObject
+// goverter:extend customFieldValues
 // goverter:extend emailBlocks
 // goverter:extend broadcastStyle
 // goverter:extend automationPath
@@ -4684,3 +4686,5 @@ func splitTestDefaults(c Converter, _ broadcasts.View) siteapi.SiteSplitTestDefa
 		},
 	}
 }
+
+func customFieldValues(fields exactjson.Object) siteapi.NilJSONObject { return jsonObject(fields) }

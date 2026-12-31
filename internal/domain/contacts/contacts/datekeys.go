@@ -8,6 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contactdate"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/fieldvalue"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
@@ -87,13 +88,13 @@ func keyMap(keys []datetrigger.Keyed) map[datetrigger.Field]localcalendar.Date {
 }
 
 // sameValue reports whether the two holdings store the same value in the field: the same birthday,
-// or the same Custom field value as stored (sameStored).
+// or the same Custom field value as stored (fieldvalue.Same).
 func sameValue(was, is datetrigger.Holder, f datetrigger.Field) bool {
 	switch f.Kind {
 	case datetrigger.Birthday:
 		return was.Birthday != nil && is.Birthday != nil && was.Birthday.Equal(*is.Birthday)
 	case datetrigger.CustomField:
-		return sameStored(was.CustomFields[f.Key], is.CustomFields[f.Key])
+		return fieldvalue.Same(was.CustomFields[f.Key], is.CustomFields[f.Key])
 	}
 	return false
 }

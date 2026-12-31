@@ -1,6 +1,7 @@
 package jobs_test
 
 import (
+	"encoding/json"
 	"fmt"
 	"testing"
 	"time"
@@ -113,7 +114,7 @@ func TestARulesSetFieldCopiesAPropertyOfTheEventItFiredOn(t *testing.T) {
 	assert.Equal(t, ruleaction.Succeeded, f.Results[1].Status)
 	plan, courses := fieldOf(t, env, fixtures.CustomFieldAcmePlanKey), fieldOf(t, env, "courses_completed")
 	assert.Equal(t, "pro", plan)
-	assert.InDelta(t, 3.0, courses, 0)
+	assert.Equal(t, json.Number("3"), courses)
 }
 
 func TestASetFieldWithoutDataIsSkippedAndTheFiringIsDone(t *testing.T) {

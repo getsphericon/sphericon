@@ -2,12 +2,14 @@ package contacts
 
 import (
 	"encoding/csv"
+	"encoding/json"
 	"math"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/samber/lo"
+	"github.com/shopspring/decimal"
 
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
@@ -55,25 +57,31 @@ func (a textAttribute) read(cell string) (string, csvimport.Reason) {
 // ReadNumber is a number written with sep as its decimal separator: an optional sign,
 // digits and at most one separator, no grouping and no exponent. A number too large to hold is
 // refused, as is anything else.
-func ReadNumber(cell string, sep csvimport.DecimalSeparator) (float64, csvimport.Reason) {
+func ReadNumber(cell string, sep csvimport.DecimalSeparator) (json.Number, csvimport.Reason) {
 	s := strings.TrimSpace(cell)
 	if s == "" || strings.ContainsAny(s, "eE_ ") {
-		return 0, csvimport.ReasonNotNumber
+		return "", csvimport.ReasonNotNumber
 	}
 	other := lo.Ternary(sep == csvimport.DecimalComma, csvimport.DecimalPoint, csvimport.DecimalComma)
 	if strings.Contains(s, other.Char()) || strings.Count(s, sep.Char()) > 1 {
-		return 0, csvimport.ReasonNotNumber
+		return "", csvimport.ReasonNotNumber
 	}
 	s = strings.Replace(s, sep.Char(), ".", 1)
 	digits := strings.TrimLeft(s, "+-")
 	if len(s)-len(digits) > 1 || digits == "" || digits == "." || strings.ContainsFunc(digits, func(r rune) bool { return r != '.' && (r < '0' || r > '9') }) {
-		return 0, csvimport.ReasonNotNumber
+		return "", csvimport.ReasonNotNumber
 	}
 	v, err := strconv.ParseFloat(s, 64)
 	if err != nil || math.IsInf(v, 0) {
-		return 0, csvimport.ReasonNotNumber
+		return "", csvimport.ReasonNotNumber
 	}
-	return v, ""
+	// Keep the accepted range, but normalize the CSV spelling without passing its digits
+	// through the rounded float. A leading plus or decimal point is not valid JSON.
+	number, err := decimal.NewFromString(s)
+	if err != nil {
+		return "", csvimport.ReasonNotNumber
+	}
+	return json.Number(number.String()), ""
 }
 
 // booleans are the spellings ReadBool takes, in lower case.

@@ -1,6 +1,7 @@
 package contacts_test
 
 import (
+	"encoding/json"
 	"testing"
 
 	"github.com/samber/lo"
@@ -34,7 +35,7 @@ func TestUpdateReplacesCustomFieldsAndDeclaresThemTyped(t *testing.T) {
 		CustomFields: patch.Set(map[string]any{"vip": true, "visits": float64(3), "plan": "pro", "": "ignored"}),
 	})
 	require.NoError(t, err)
-	assert.Equal(t, map[string]any{"vip": true, "visits": float64(3), "plan": "pro"}, c.CustomFields, "the blank key is dropped")
+	assert.Equal(t, map[string]any{"vip": true, "visits": json.Number("3"), "plan": "pro"}, map[string]any(c.CustomFields), "the blank key is dropped")
 	vip := fieldType(t, env, "vip")
 	assert.Equal(t, customfieldtype.Bool, vip)
 	visits := fieldType(t, env, "visits")
@@ -46,7 +47,7 @@ func TestUpdateReplacesCustomFieldsAndDeclaresThemTyped(t *testing.T) {
 		CustomFields: patch.Set(map[string]any{"plan": "free"}),
 	})
 	require.NoError(t, err)
-	assert.Equal(t, map[string]any{"plan": "free"}, replaced.CustomFields, "the given set replaces the stored one")
+	assert.Equal(t, map[string]any{"plan": "free"}, map[string]any(replaced.CustomFields), "the given set replaces the stored one")
 }
 
 func TestUpdateClearsExplicitlyClearedAttributes(t *testing.T) {
@@ -130,7 +131,7 @@ func TestUpsertEnrichesAnExistingContactFoundByAnotherKey(t *testing.T) {
 
 	again, err := m.Upsert(ctx, env.DB.Scoped(fixtures.StarkID), createdvia.Manual, contacts.UpsertInput{Phone: new(fixtures.ContactStarkPhoneOnlyPhone), CustomFields: map[string]any{"visits": float64(1)}})
 	require.NoError(t, err)
-	assert.Equal(t, map[string]any{"tier": "gold", "visits": float64(1)}, again.Contact.CustomFields, "custom fields merge")
+	assert.Equal(t, map[string]any{"tier": "gold", "visits": json.Number("1")}, map[string]any(again.Contact.CustomFields), "custom fields merge")
 }
 
 func TestUpsertIsScopedToTheWorkspace(t *testing.T) {

@@ -65,7 +65,7 @@ func timestampPtrIn(o collectapi.OptNilTimestamp) *time.Time {
 // sent, so an integer over 2^53 is stored whole.
 func propertiesIn(o collectapi.OptNilJSONObject) map[string]any { return convert.NumberMap(o.Or(nil)) }
 
-func traitsIn(o collectapi.OptNilJSONObject) map[string]any { return convert.RawMap(o.Or(nil)) }
+func traitsIn(o collectapi.OptNilJSONObject) map[string]any { return convert.NumberMap(o.Or(nil)) }
 
 // browserTimeZoneIn and browserLocaleIn are what the browser tells of the visitor, nil when the
 // call carries no context.

@@ -43756,7 +43756,7 @@ func (x *ContactScopedCreate) SetCreatedVia(v createdvia.Via) *ContactScopedCrea
 const RoleOf_ContactScopedCreate_SetCreatedVia = RoleStep
 
 // SetCustomFields sets the "custom_fields" field.
-func (x *ContactScopedCreate) SetCustomFields(v map[string]interface{}) *ContactScopedCreate {
+func (x *ContactScopedCreate) SetCustomFields(v exactjson.Object) *ContactScopedCreate {
 	x.set = append(x.set, func(b *ContactCreate) { b.SetCustomFields(v) })
 	return x
 }
@@ -44461,7 +44461,7 @@ func (x *ContactScopedUpdateOne) ClearAvatar() *ContactScopedUpdateOne {
 const RoleOf_ContactScopedUpdateOne_ClearAvatar = RoleStep
 
 // SetCustomFields sets the "custom_fields" field.
-func (x *ContactScopedUpdateOne) SetCustomFields(v map[string]interface{}) *ContactScopedUpdateOne {
+func (x *ContactScopedUpdateOne) SetCustomFields(v exactjson.Object) *ContactScopedUpdateOne {
 	x.set = append(x.set, func(b *ContactUpdateOne) { b.SetCustomFields(v) })
 	return x
 }
@@ -45180,7 +45180,7 @@ func (x *ContactScopedUpdate) ClearAvatar() *ContactScopedUpdate {
 const RoleOf_ContactScopedUpdate_ClearAvatar = RoleStep
 
 // SetCustomFields sets the "custom_fields" field.
-func (x *ContactScopedUpdate) SetCustomFields(v map[string]interface{}) *ContactScopedUpdate {
+func (x *ContactScopedUpdate) SetCustomFields(v exactjson.Object) *ContactScopedUpdate {
 	x.set = append(x.set, func(b *ContactUpdate) { b.SetCustomFields(v) })
 	return x
 }

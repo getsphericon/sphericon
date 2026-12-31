@@ -22,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailverifiedvia"
+	"github.com/getsphericon/sphericon/internal/vocabulary/exactjson"
 )
 
 // ContactUpdate is the builder for updating Contact entities.
@@ -347,7 +348,7 @@ func (_u *ContactUpdate) ClearAvatar() *ContactUpdate {
 }
 
 // SetCustomFields sets the "custom_fields" field.
-func (_u *ContactUpdate) SetCustomFields(v map[string]interface{}) *ContactUpdate {
+func (_u *ContactUpdate) SetCustomFields(v exactjson.Object) *ContactUpdate {
 	_u.mutation.SetCustomFields(v)
 	return _u
 }
@@ -1432,7 +1433,7 @@ func (_u *ContactUpdateOne) ClearAvatar() *ContactUpdateOne {
 }
 
 // SetCustomFields sets the "custom_fields" field.
-func (_u *ContactUpdateOne) SetCustomFields(v map[string]interface{}) *ContactUpdateOne {
+func (_u *ContactUpdateOne) SetCustomFields(v exactjson.Object) *ContactUpdateOne {
 	_u.mutation.SetCustomFields(v)
 	return _u
 }

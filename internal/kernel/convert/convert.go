@@ -19,7 +19,7 @@ import (
 
 // RawMap decodes an ogen Record<unknown> body (map of raw JSON values) into a plain
 // map[string]any so value types match what the service layer expects (float64 for
-// numbers, bool, nested maps, …). Used for typed custom field values on the wire.
+// numbers, bool, nested maps, …). Custom fields use NumberMap to keep their digits.
 func RawMap[M ~map[string]jx.Raw](m M) map[string]any {
 	if m == nil {
 		return nil
@@ -146,7 +146,7 @@ func ListPatch[S ~[]E, E any](list S) patch.Field[[]E] {
 // MapPatch is an opaque object field (a Record of raw JSON values) as a patch field of plain values:
 // an absent key keeps, an explicit null clears.
 func MapPatch[M ~map[string]jx.Raw, O option[M]](o O) patch.Field[map[string]any] {
-	return Patch(o).Map(RawMap[M])
+	return Patch(o).Map(NumberMap[M])
 }
 
 // JSONObject is a stored JSON object as the opaque object of a contract; nil for none, or for JSON

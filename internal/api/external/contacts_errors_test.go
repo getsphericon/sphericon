@@ -2,6 +2,7 @@ package external_test
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"net/http"
 	"testing"
@@ -30,7 +31,7 @@ func TestExternalContactsUpdatePersistsAttributesAndCustomFields(t *testing.T) {
 	got, err := c.ContactsUpdate(ctx, &externalapi.UpdateContactInput{
 		FirstName: externalapi.NewOptNilContactName("Alicia"),
 		CustomFields: externalapi.NewOptNilJSONObject(externalapi.JSONObject{
-			"plan": jx.Raw(`"pro"`), "seats": jx.Raw(`4`),
+			"plan": jx.Raw(`"pro"`), "seats": jx.Raw(`9007199254740993`), "balance": jx.Raw(`1234567890.123456789`),
 		}),
 	}, externalapi.ContactsUpdateParams{ContactID: entityIDString(fixtures.ContactAliceID), IfMatch: testhelper.ETag(env.ContactRevision(ctx, t, testhelper.Key(entityIDString(fixtures.ContactAliceID))))})
 	require.NoError(t, err)
@@ -40,7 +41,9 @@ func TestExternalContactsUpdatePersistsAttributesAndCustomFields(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "Alicia", *stored.FirstName)
 	assert.Equal(t, "pro", stored.CustomFields["plan"])
-	assert.EqualValues(t, 4, stored.CustomFields["seats"])
+	assert.Equal(t, json.Number("9007199254740993"), stored.CustomFields["seats"])
+	assert.Equal(t, "9007199254740993", string(got.Response.CustomFields.Value["seats"]))
+	assert.Equal(t, "1234567890.123456789", string(got.Response.CustomFields.Value["balance"]))
 	assert.Equal(t, fixtures.ContactAliceEmail, stored.Email.String(), "an absent email is left alone")
 	field, err := env.Unscoped.CustomField.Query().Where(customfield.WorkspaceID(fixtures.AcmeID), customfield.Key("seats")).Only(ctx)
 	require.NoError(t, err, "the field is declared by use")

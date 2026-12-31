@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailverifiedvia"
+	"github.com/getsphericon/sphericon/internal/vocabulary/exactjson"
 )
 
 // Contact is the model entity for the Contact schema.
@@ -64,7 +65,7 @@ type Contact struct {
 	// CreatedVia holds the value of the "created_via" field.
 	CreatedVia createdvia.Via `json:"created_via,omitempty"`
 	// CustomFields holds the value of the "custom_fields" field.
-	CustomFields map[string]interface{} `json:"custom_fields,omitempty"`
+	CustomFields exactjson.Object `json:"custom_fields,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the ContactQuery when eager-loading is set.
 	Edges        ContactEdges `json:"edges"`

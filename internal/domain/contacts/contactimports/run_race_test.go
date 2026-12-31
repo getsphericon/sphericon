@@ -1,6 +1,7 @@
 package contactimports_test
 
 import (
+	"encoding/json"
 	"strings"
 	"testing"
 
@@ -85,7 +86,7 @@ func TestAMappingSavedWhileTheImportStartsIsUsedWholeOrRefused(t *testing.T) {
 			assert.Equal(t, []string{tc.used}, lo.Map(fields, func(f *ent.CustomField, _ int) string { return f.Key }), "the run creates the fields of one mapping")
 			written, err := acme.Contact().Query().Where(contact.Email("race@example.com")).Only(ctx)
 			require.NoError(t, err)
-			assert.Equal(t, map[string]any{tc.used: 3.0}, written.CustomFields, "the job writes the columns of the mapping the run started with")
+			assert.Equal(t, map[string]any{tc.used: json.Number("3")}, map[string]any(written.CustomFields), "the job writes the columns of the mapping the run started with")
 		})
 	}
 }

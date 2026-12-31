@@ -1414,7 +1414,7 @@ func messageStyleIn(c Inputs, o externalapi.OptMessageStyleInput) *emailblocks.S
 }
 
 // nilObjectIn is an opaque object of a write as plain values; nil when absent or null.
-func nilObjectIn(o externalapi.OptNilJSONObject) map[string]any { return convert.RawMap(o.Or(nil)) }
+func nilObjectIn(o externalapi.OptNilJSONObject) map[string]any { return convert.NumberMap(o.Or(nil)) }
 
 // nilObjectPatch is an opaque object of an update: an absent key keeps, an
 // explicit null clears.
