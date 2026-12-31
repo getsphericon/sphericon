@@ -34,7 +34,9 @@ git ls-remote origin refs/heads/main # verify the push
    - not valid: a one-line reason in its thread, which is then resolved, or in a comment on the pull request
      when the finding is only in a body.
 
-   A review that did not come (a limit, an outage) does not hold the merge: the report says it is missing.
+   After a push of fixes run `pr:wait` again, and answer a review of the new commits the same way: this step
+   covers what was posted before `pr:merge` starts, which reads no review itself. A review that never came (a
+   limit, an outage) does not hold the merge: tell the user that the pull request was merged without one.
 
 4. `mise run pr:merge` in the background, waiting for it to exit. It waits for CI, prints only the red
    checks with their failed logs, and squashes once every check passed. The ruleset merges only a pull
