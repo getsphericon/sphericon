@@ -135,9 +135,9 @@ run = "node mise/scripts/pr-open.ts"
 # Wait for a pull request's CI (this branch's by default), every check main's ruleset requires
 # included, and print only the red checks (all of them once nothing is pending; --fail-fast stops at
 # the first) with the failing tests of their failed jobs, those jobs' log tails and whether they are
-# red on main too. Retries gh on connection errors and 5xx. Exits 1 on a red check: run it in the
-# background and wait for it to exit
-description = "Wait for a pull request's CI (this branch's by default) and print only the red checks with their failures; exits 1 on red; --fail-fast"
+# red on main too. Then print the open review threads and the texts of the reviews. Retries gh on
+# connection errors and 5xx. Exits 1 on a red check: run it in the background and wait for it to exit
+description = "Wait for a pull request's CI (this branch's by default), print only the red checks with their failures, and what the reviews say; exits 1 on red; --fail-fast"
 usage = '''
 flag "--fail-fast" help="report at the first red check instead of waiting for the pending ones"
 arg "[pr]" help="the pull request number (the current branch's by default)"
