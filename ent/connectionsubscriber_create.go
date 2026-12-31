@@ -90,6 +90,20 @@ func (_c *ConnectionSubscriberCreate) SetContactID(v int64) *ConnectionSubscribe
 	return _c
 }
 
+// SetEmailProvenAt sets the "email_proven_at" field.
+func (_c *ConnectionSubscriberCreate) SetEmailProvenAt(v time.Time) *ConnectionSubscriberCreate {
+	_c.mutation.SetEmailProvenAt(v)
+	return _c
+}
+
+// SetNillableEmailProvenAt sets the "email_proven_at" field if the given value is not nil.
+func (_c *ConnectionSubscriberCreate) SetNillableEmailProvenAt(v *time.Time) *ConnectionSubscriberCreate {
+	if v != nil {
+		_c.SetEmailProvenAt(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *ConnectionSubscriberCreate) SetID(v int64) *ConnectionSubscriberCreate {
 	_c.mutation.SetID(v)
@@ -244,6 +258,10 @@ func (_c *ConnectionSubscriberCreate) createSpec() (*ConnectionSubscriber, *sqlg
 	if value, ok := _c.mutation.Record(); ok {
 		_spec.SetField(connectionsubscriber.FieldRecord, field.TypeString, value)
 		_node.Record = value
+	}
+	if value, ok := _c.mutation.EmailProvenAt(); ok {
+		_spec.SetField(connectionsubscriber.FieldEmailProvenAt, field.TypeTime, value)
+		_node.EmailProvenAt = &value
 	}
 	if nodes := _c.mutation.WorkspaceIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{

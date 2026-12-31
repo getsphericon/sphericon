@@ -6208,7 +6208,7 @@
     "trackingDomainNote": "El dominio de seguimiento se configura en <domains>Dominios</domains>.",
     "trackingTitle": "Fragmento para insertar",
     "verifiedAddress": {
-      "description": "Cuando está activado, las campañas y las automatizaciones solo envían correo a direcciones verificadas. Una dirección queda verificada cuando la persona la confirma con el enlace de tu correo de confirmación, cuando tu servidor nos lo indica, cuando lo indica una importación CSV o cuando respondes por los suscriptores de un servicio conectado. El correo transaccional y el correo de confirmación se envían en cualquier caso.",
+      "description": "Cuando está activado, las campañas y las automatizaciones solo envían correo a direcciones verificadas. Una dirección queda verificada cuando la persona la confirma con el enlace de tu correo de confirmación, cuando tu servidor nos lo indica, cuando lo indica una importación CSV, cuando un servicio conectado registró que la persona la confirmó desde un correo o cuando respondes por los suscriptores de un servicio conectado. El correo transaccional y el correo de confirmación se envían en cualquier caso.",
       "errorTitle": "No se pudo cambiar el ajuste de direcciones verificadas",
       "loadError": "Error al cargar el ajuste de direcciones verificadas",
       "off": "Desactivado: el correo de marketing también llega a direcciones sin verificar",

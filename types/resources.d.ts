@@ -5922,7 +5922,7 @@ export default interface Resources {
       "trackingDomainNote": "The tracking domain is set up on <domains>Domains</domains>.",
       "trackingTitle": "Embed snippet",
       "verifiedAddress": {
-        "description": "When this is on, broadcasts and automations send email only to verified addresses. An address is verified when the person confirms it with the link in your confirmation email, when your server tells us it is, when a CSV import says so, or when you vouch for the subscribers of a connected service. Transactional email and the confirmation email are sent either way.",
+        "description": "When this is on, broadcasts and automations send email only to verified addresses. An address is verified when the person confirms it with the link in your confirmation email, when your server tells us it is, when a CSV import says so, when a connected service recorded that the person confirmed it from an email, or when you vouch for the subscribers of a connected service. Transactional email and the confirmation email are sent either way.",
         "errorTitle": "Could not change the verified address setting",
         "loadError": "Failed to load the verified address setting",
         "off": "Off: marketing email also goes to unverified addresses",

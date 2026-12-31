@@ -68,6 +68,17 @@ func subscriber(email string) *v1.Customer {
 	return &v1.Customer{ExternalId: email, Email: email, EmailSubscription: &v1.EmailSubscription{State: v1.EmailSubscriptionState_EMAIL_SUBSCRIPTION_STATE_SUBSCRIBED}}
 }
 
+// clicked is a subscriber of whom the service recorded, at the time given, that they pressed a link in an email
+// to the address. A zero time is one the service does not say.
+func clicked(email string, at time.Time) *v1.Customer {
+	c := subscriber(email)
+	c.EmailProven = true
+	if !at.IsZero() {
+		c.EmailSubscription.RecordedAt = timestamppb.New(at)
+	}
+	return c
+}
+
 // unsubscriber is a customer the service says left its list.
 func unsubscriber(email string) *v1.Customer {
 	return &v1.Customer{ExternalId: email, Email: email, EmailSubscription: &v1.EmailSubscription{State: v1.EmailSubscriptionState_EMAIL_SUBSCRIPTION_STATE_UNSUBSCRIBED}}
@@ -797,4 +808,276 @@ func TestAMergeAndTheJobOfTheSettingTakeTurns(t *testing.T) {
 	require.NoError(t, errs["merge"])
 	require.NoError(t, errs["on"])
 	assert.Equal(t, through(connection), merged)
+}
+
+// clickProof is what proof says of an address the person's own click verified: it rests on no Connection.
+const clickProof = "person:"
+
+// A click the service recorded is the person's own proof (ADR 0428), and a consent alone, which is what a
+// single opt-in is, verifies nothing.
+func TestAClickTheServiceRecordedVerifiesTheAddress(t *testing.T) {
+	n := setupNewsletter(t)
+	n.feed.customers["members"] = []*v1.Customer{clicked(subscribedReader, time.Now().Add(-time.Hour)), subscriber(otherReader), reader(silentReader)}
+	connection := readersMembers()
+	n.read(t, connection)
+
+	click, singleOptIn, silent := n.proof(t, subscribedReader), n.proof(t, otherReader), n.proof(t, silentReader)
+	verified, live := n.env.StoredEvents(t, "email.verified"), n.env.QueuedMessages(t, "email.verified")
+	told := n.details(t, connection)
+	assert.Equal(t, clickProof, click)
+	assert.Empty(t, singleOptIn)
+	assert.Empty(t, silent)
+	assert.Equal(t, []bool{true}, lo.Map(verified, func(e *ent.Event, _ int) bool { return events.WasHistory(e) }))
+	assert.Empty(t, live, "an import starts nothing")
+	assert.Equal(t, siteapi.NewOptConnectionSubscribers(siteapi.ConnectionSubscribers{Unverified: 1}), told.Subscribers)
+}
+
+func TestAClickVerifiesNobodyWithoutARecordedConsent(t *testing.T) {
+	left, silent := unsubscriber(subscribedReader), reader(silentReader)
+	left.EmailProven, silent.EmailProven = true, true
+	n := setupNewsletter(t)
+	n.feed.customers["members"] = []*v1.Customer{left, silent, subscriber(otherReader)}
+	connection := readersMembers()
+	n.read(t, connection)
+	n.optOut(t, otherReader)
+	// The consent of this click was withdrawn after it.
+	n.feed.customers["members"] = []*v1.Customer{clicked(otherReader, time.Now().Add(-time.Hour))}
+	n.read(t, connection)
+	withdrawn := n.proof(t, otherReader)
+	n.feed.customers["members"] = []*v1.Customer{clicked(otherReader, time.Now().Add(time.Minute))}
+	n.read(t, connection)
+
+	unsubscribed, noAnswer, consentedAgain := n.proof(t, subscribedReader), n.proof(t, silentReader), n.proof(t, otherReader)
+	assert.Empty(t, unsubscribed)
+	assert.Empty(t, noAnswer)
+	assert.Empty(t, withdrawn)
+	assert.Equal(t, clickProof, consentedAgain)
+}
+
+func TestAClickVerifiesOnlyTheAddressItWasIn(t *testing.T) {
+	n := setupNewsletter(t)
+	at := time.Now().Add(-time.Hour)
+	n.feed.customers["members"] = []*v1.Customer{subscriber(subscribedReader), clicked(otherReader, at)}
+	connection := readersMembers()
+	n.read(t, connection)
+	n.move(t, otherReader, "moved@reader.example.com")
+	// The click was in an address the service has now, and the Contact holds the one from before.
+	elsewhere := clicked(lateReader, at)
+	elsewhere.ExternalId = subscribedReader
+	// This one clicks in the address their Contact has left, later than the click read before.
+	n.feed.customers["members"] = []*v1.Customer{elsewhere, clicked(otherReader, at.Add(time.Minute))}
+	n.read(t, connection)
+
+	held, moved := n.proof(t, subscribedReader), n.proof(t, "moved@reader.example.com")
+	assert.Empty(t, held)
+	assert.Empty(t, moved)
+}
+
+func TestALaterRecordWithoutTheClickLeavesTheAddressVerified(t *testing.T) {
+	for name, now := range map[string]func(string) *v1.Customer{"single opt-in": subscriber, "unsubscribed": unsubscriber, "no answer": reader} {
+		t.Run(name, func(t *testing.T) {
+			n := setupNewsletter(t)
+			n.feed.customers["members"] = []*v1.Customer{clicked(subscribedReader, time.Now().Add(-time.Hour))}
+			connection := readersMembers()
+			n.read(t, connection)
+			n.feed.customers["members"] = []*v1.Customer{now(subscribedReader)}
+			n.read(t, connection)
+
+			kept := n.proof(t, subscribedReader)
+			assert.Equal(t, clickProof, kept)
+		})
+	}
+}
+
+// The person's click is a stronger proof than the word for their Connection, whichever comes first, so the
+// word taken back leaves it.
+func TestAClickOutlivesTheWordForItsConnection(t *testing.T) {
+	n := setupNewsletter(t)
+	at := time.Now().Add(-time.Hour)
+	n.feed.customers["members"] = []*v1.Customer{subscriber(subscribedReader), subscriber(silentReader)}
+	connection := readersMembers()
+	n.read(t, connection)
+	n.vouch(t, connection, true)
+	word := n.proof(t, subscribedReader)
+	n.feed.customers["members"] = []*v1.Customer{clicked(subscribedReader, at), clicked(lateReader, at)}
+	n.read(t, connection)
+	whileOn := n.proof(t, lateReader)
+
+	n.vouch(t, connection, false)
+
+	replaced, both, alone := n.proof(t, subscribedReader), n.proof(t, lateReader), n.proof(t, silentReader)
+	assert.Equal(t, through(connection), word)
+	assert.Equal(t, clickProof, whileOn)
+	assert.Equal(t, clickProof, replaced)
+	assert.Equal(t, clickProof, both)
+	assert.Empty(t, alone)
+}
+
+// The customer's server may take the verification back, and the same click read again does not undo that. A
+// click the service recorded after it does.
+func TestAClickReadAgainDoesNotUndoTheServersWord(t *testing.T) {
+	for name, at := range map[string]time.Time{"with its time": time.Now().Add(-time.Hour).Truncate(time.Second).Add(123456789), "without a time": {}} {
+		t.Run(name, func(t *testing.T) {
+			n := setupNewsletter(t)
+			n.feed.customers["members"] = []*v1.Customer{clicked(subscribedReader, at)}
+			connection := readersMembers()
+			n.read(t, connection)
+			first := n.proof(t, subscribedReader)
+			n.serverSays(t, subscribedReader, false)
+
+			n.read(t, connection)
+			again := n.proof(t, subscribedReader)
+			// A record between the two that says nothing of the click does not make it a new one.
+			n.feed.customers["members"] = []*v1.Customer{subscriber(subscribedReader)}
+			n.read(t, connection)
+			n.feed.customers["members"] = []*v1.Customer{clicked(subscribedReader, at)}
+			n.read(t, connection)
+			later := n.proof(t, subscribedReader)
+			n.feed.customers["members"] = []*v1.Customer{clicked(subscribedReader, time.Now().Add(time.Minute))}
+			n.read(t, connection)
+
+			clickedAgain := n.proof(t, subscribedReader)
+			assert.Equal(t, clickProof, first)
+			assert.Empty(t, again)
+			assert.Empty(t, later)
+			assert.Equal(t, clickProof, clickedAgain)
+		})
+	}
+}
+
+// The service kept the person's consent before it recorded a click, so the click is news of a known
+// subscriber. It is read too where the server's own proof stands, and is no news once the server takes that back.
+func TestAClickOfAKnownSubscriberIsReadOnce(t *testing.T) {
+	n := setupNewsletter(t)
+	at := time.Now().Add(-time.Hour)
+	n.feed.customers["members"] = []*v1.Customer{subscriber(subscribedReader), subscriber(otherReader)}
+	connection := readersMembers()
+	n.read(t, connection)
+	n.serverVerifies(t, otherReader)
+	n.feed.customers["members"] = []*v1.Customer{clicked(subscribedReader, at), clicked(otherReader, at)}
+	n.read(t, connection)
+	known, server := n.proof(t, subscribedReader), n.proof(t, otherReader)
+	n.serverSays(t, otherReader, false)
+	n.read(t, connection)
+
+	takenBack := n.proof(t, otherReader)
+	assert.Equal(t, clickProof, known)
+	assert.Equal(t, "server:", server)
+	assert.Empty(t, takenBack)
+}
+
+// A store that keeps the record of the click when the customer's address changes says that they clicked in the new
+// one, where nobody did. The address may change here first or at the store, and the click may have no time.
+func TestAClickInTheAddressBeforeDoesNotVerifyTheNextOne(t *testing.T) {
+	at := time.Now().Add(-time.Hour)
+	record := func(email string, at time.Time) []*v1.Customer {
+		c := clicked(email, at)
+		c.ExternalId = "42"
+		return []*v1.Customer{c}
+	}
+	type change func(t *testing.T, n *newsletter, at time.Time)
+	here := func(t *testing.T, n *newsletter, _ time.Time) {
+		t.Helper()
+		n.move(t, subscribedReader, lateReader)
+	}
+	atTheStore := func(t *testing.T, n *newsletter, at time.Time) {
+		t.Helper()
+		n.feed.customers["members"] = record(lateReader, at)
+		n.read(t, readersMembers())
+	}
+	for name, tt := range map[string]struct {
+		at      time.Time
+		changes []change
+	}{
+		"changed here first":                         {at: at, changes: []change{here, atTheStore}},
+		"changed at the store first":                 {at: at, changes: []change{atTheStore, here}},
+		"changed here first, without a time":         {changes: []change{here, atTheStore}},
+		"changed at the store first, without a time": {changes: []change{atTheStore, here}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			n := setupNewsletter(t)
+			connection := readersMembers()
+			n.feed.customers["members"] = record(subscribedReader, tt.at)
+			n.read(t, connection)
+			before := n.proof(t, subscribedReader)
+			for _, change := range tt.changes {
+				change(t, n, tt.at)
+			}
+			n.read(t, connection)
+			n.read(t, connection)
+			old := n.proof(t, lateReader)
+			n.feed.customers["members"] = record(lateReader, time.Now().Add(time.Minute))
+			n.read(t, connection)
+
+			clickedThere := n.proof(t, lateReader)
+			assert.Equal(t, clickProof, before)
+			assert.Empty(t, old)
+			assert.Equal(t, clickProof, clickedThere)
+		})
+	}
+}
+
+// The click read of an address was its holder's: the service's record of the next holder is news.
+func TestAClickCountsForThePersonTheAddressPassedTo(t *testing.T) {
+	n := setupNewsletter(t)
+	at := time.Now().Add(-time.Hour)
+	next := clicked(subscribedReader, at)
+	next.ExternalId = "next-holder"
+	n.feed.customers["members"] = []*v1.Customer{clicked(subscribedReader, at), reader(silentReader)}
+	connection := readersMembers()
+	n.read(t, connection)
+	n.move(t, subscribedReader, "moved@reader.example.com")
+	n.move(t, silentReader, subscribedReader)
+	unread := n.proof(t, subscribedReader)
+	n.feed.customers["members"] = []*v1.Customer{next}
+	n.read(t, connection)
+
+	read := n.proof(t, subscribedReader)
+	assert.Empty(t, unread)
+	assert.Equal(t, clickProof, read)
+}
+
+// A click that verified nobody, since the person had taken their consent back, was not read: it counts once a
+// consent is recorded again, here by another service of the Workspace.
+func TestAClickCountsOnceTheConsentStandsAgain(t *testing.T) {
+	n := setupNewsletter(t)
+	n.feed.customers["members"] = []*v1.Customer{subscriber(subscribedReader)}
+	connection := readersMembers()
+	n.read(t, connection)
+	n.optOut(t, subscribedReader)
+	n.feed.customers["members"] = []*v1.Customer{clicked(subscribedReader, time.Now().Add(-time.Hour))}
+	n.read(t, connection)
+	withdrawn := n.proof(t, subscribedReader)
+	returned := subscriber(subscribedReader)
+	returned.EmailSubscription.RecordedAt = timestamppb.New(time.Now().Add(time.Minute))
+	n.feed.customers["guests"] = []*v1.Customer{returned}
+	n.read(t, readersGuests())
+	consented := n.proof(t, subscribedReader)
+	n.read(t, connection)
+
+	verified := n.proof(t, subscribedReader)
+	assert.Empty(t, withdrawn)
+	assert.Empty(t, consented)
+	assert.Equal(t, clickProof, verified)
+}
+
+func TestTheNewestClickOfAPageIsTheOneRead(t *testing.T) {
+	older, newer := clicked(subscribedReader, time.Now().Add(-2*time.Hour)), clicked(subscribedReader, time.Now().Add(-time.Hour))
+	older.ExternalId = "customer-1"
+	for name, page := range map[string][]*v1.Customer{"newest first": {newer, older}, "newest last": {older, newer}} {
+		t.Run(name, func(t *testing.T) {
+			n := setupNewsletter(t)
+			n.feed.customers["members"] = page
+			connection := readersMembers()
+			n.read(t, connection)
+			first := n.proof(t, subscribedReader)
+			n.serverSays(t, subscribedReader, false)
+			n.feed.customers["members"] = []*v1.Customer{newer}
+			n.read(t, connection)
+
+			again := n.proof(t, subscribedReader)
+			assert.Equal(t, clickProof, first)
+			assert.Empty(t, again)
+		})
+	}
 }

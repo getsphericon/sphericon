@@ -1,13 +1,13 @@
 // Package connectionsubscribers keeps which email addresses the service of a Connection said are
-// subscribed, and verifies them while an Owner or Admin vouches for that Connection's subscribers (ADR
-// 0428). The setting is the Connection's (connections), the fact and its Event the Contact's (contacts),
-// and the consent the Confirmation's: only an address with one is ever verified here.
+// subscribed, and verifies them on a click of the person that the service recorded, or while an Owner or
+// Admin vouches for that Connection's subscribers (ADR 0428). The setting is the Connection's (connections),
+// the fact and its Event the Contact's (contacts), and the consent the Confirmation's: only an address with
+// one is ever verified here.
 package connectionsubscribers
 
 import (
-	"cmp"
 	"context"
-	"maps"
+	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/subscriberstanding"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
@@ -36,25 +37,13 @@ var _ = db.Declare(
 type Module struct {
 	bus      *events.Bus
 	contacts *contacts.Module
+	now      func() time.Time
 }
 
-// New builds the module over the bus its batches open their transactions on and the Contacts it verifies.
-func New(bus *events.Bus, people *contacts.Module) *Module {
-	return &Module{bus: bus, contacts: people}
-}
-
-// Saying is what one record of a service says of an address.
-type Saying struct {
-	// Record is the service's own id of the record, empty for the answer to a form.
-	Record string
-	// Email is empty of a record that names no address any more.
-	Email emailaddress.Address
-	// Subscribed says that the record calls the address subscribed.
-	Subscribed bool
-	// ContactID is the Contact that consent was recorded for, 0 when it was for none.
-	ContactID int64
-	// Refused says that the person left the list, which a record without an answer does not.
-	Refused bool
+// New builds the module over the bus its batches open their transactions on and the Contacts it verifies,
+// with the Instance clock.
+func New(bus *events.Bus, people *contacts.Module, now func() time.Time) *Module {
+	return &Module{bus: bus, contacts: people, now: now}
 }
 
 // Covered is the Contact of each address a word for the Connection was about before a write of it.
@@ -78,13 +67,14 @@ func (m *Module) CoveredIn(ctx context.Context, s *ent.Scoped, id int64, emails 
 // Report is what a service said at once, in its order.
 type Report struct {
 	Before  Covered
-	Sayings []Saying
+	Sayings []subscriberstanding.Saying
 }
 
 // RecordIn keeps what the service of the Connection id said of its subscribers, once their Contacts and
-// their consent are written, and verifies the addresses it made subscribers of while somebody vouches for
-// them. An address that was covered before is not verified again: the customer's server may have taken its
-// verification back since (ADR 0428). One whose person left the list is no subscriber any more, and stays
+// their consent are written. It verifies the addresses whose person made a click the service had not told of
+// before, and then those it made subscribers of while somebody vouches for them. An address that was covered
+// before is not verified on that word again: the customer's server may have taken its verification back
+// since (ADR 0428). One whose person left the list is no subscriber any more, and stays
 // verified if it was, as when they take their consent back: whose address it is did not change.
 //
 // It runs in the transaction s is bound to, which holds the Workspace lock, so a change of the setting
@@ -95,6 +85,10 @@ func (m *Module) RecordIn(ctx context.Context, s *ent.Scoped, id int64, report R
 	}
 	subscribed, err := m.keep(ctx, s, id, report.Sayings)
 	if err != nil || len(subscribed) == 0 {
+		return err
+	}
+	// Before the word, which the person's own proof is stronger than.
+	if err := m.verifyClicked(ctx, s, id, report.Sayings); err != nil {
 		return err
 	}
 	vouched, err := vouchedFor(ctx, s, id)
@@ -111,42 +105,55 @@ func (m *Module) RecordIn(ctx context.Context, s *ent.Scoped, id int64, report R
 	})))
 }
 
-// keep brings the rows of the addresses in line with the sayings, one after the other, and returns the
-// addresses that are subscribed. A record speaks for one address, so what it said of another ends. One that
-// says nothing of the list ends only what it said itself: a service may keep its customers and its list
-// apart. The Workspace lock leaves no other writer.
-func (m *Module) keep(ctx context.Context, s *ent.Scoped, id int64, sayings []Saying) ([]emailaddress.Address, error) {
-	type said struct {
-		record    string
-		contactID int64
+// verifyClicked verifies the subscribers whose click is another than the last one read of them, and keeps
+// that it was read: the customer's server may take the verification back, and the same record read again does
+// not undo that. A click of a person whose consent does not stand is not read, so it counts once it does.
+//
+// A click is known as read per Connection and as long as its row stands: after a server's false, another
+// Connection to the same store verifies again, and so does a record that stops and starts naming the person
+// subscribed. A false given before the first read does not outweigh the click. A record that moves to an address
+// another record's row holds loses the click it had read (subscriberstanding.After).
+func (m *Module) verifyClicked(ctx context.Context, s *ent.Scoped, id int64, sayings []subscriberstanding.Saying) error {
+	clicks := subscriberstanding.Clicks(sayings)
+	if len(clicks) == 0 {
+		return nil
 	}
+	rows, err := s.ConnectionSubscriber().Query().
+		Where(connectionsubscriber.ConnectionID(id), connectionsubscriber.EmailIn(lo.Keys(clicks)...), covered()).All(ctx)
+	if err != nil {
+		return err
+	}
+	rows = lo.Filter(rows, func(row *ent.ConnectionSubscriber, _ int) bool {
+		return clicks[row.Email].After(lo.FromPtr(row.EmailProvenAt))
+	})
+	for _, row := range rows {
+		at := clicks[row.Email].At
+		if at.IsZero() {
+			at = m.now()
+		}
+		if err := s.ConnectionSubscriber().UpdateOneID(row.ID).SetEmailProvenAt(at.Truncate(time.Microsecond)).Exec(ctx); err != nil {
+			return err
+		}
+	}
+	return m.contacts.VerifyClickedIn(ctx, s, addressesOf(rows))
+}
+
+// keep brings the rows of the addresses in line with the sayings (subscriberstanding.After) and returns the
+// addresses that are subscribed. The Workspace lock leaves no other writer.
+func (m *Module) keep(ctx context.Context, s *ent.Scoped, id int64, sayings []subscriberstanding.Saying) ([]emailaddress.Address, error) {
 	// The answers to forms have no record.
-	records := lo.FilterMap(sayings, func(say Saying, _ int) (string, bool) { return say.Record, say.Record != "" })
+	records := lo.FilterMap(sayings, func(say subscriberstanding.Saying, _ int) (string, bool) { return say.Record, say.Record != "" })
 	rows, err := s.ConnectionSubscriber().Query().Where(connectionsubscriber.ConnectionID(id), connectionsubscriber.Or(
-		connectionsubscriber.EmailIn(lo.Map(sayings, func(say Saying, _ int) emailaddress.Address { return say.Email })...),
+		connectionsubscriber.EmailIn(lo.Map(sayings, func(say subscriberstanding.Saying, _ int) emailaddress.Address { return say.Email })...),
 		connectionsubscriber.RecordIn(records...),
 	)).All(ctx)
 	if err != nil {
 		return nil, err
 	}
-	now := lo.SliceToMap(rows, func(row *ent.ConnectionSubscriber) (emailaddress.Address, said) {
-		return row.Email, said{record: row.Record, contactID: row.ContactID}
+	stood := lo.SliceToMap(rows, func(row *ent.ConnectionSubscriber) (emailaddress.Address, subscriberstanding.Standing) {
+		return row.Email, subscriberstanding.Standing{Record: row.Record, ContactID: row.ContactID, ClickRead: lo.FromPtr(row.EmailProvenAt)}
 	})
-	for _, say := range sayings {
-		if say.Record != "" {
-			maps.DeleteFunc(now, func(email emailaddress.Address, standing said) bool {
-				return standing.record == say.Record && email != say.Email
-			})
-		}
-		standing, stands := now[say.Email]
-		switch {
-		case say.ContactID != 0:
-			// An answer to a form leaves the record that speaks for the address.
-			now[say.Email] = said{record: cmp.Or(say.Record, standing.record), contactID: say.ContactID}
-		case stands && !say.Subscribed && (say.Refused || standing.record == say.Record):
-			delete(now, say.Email)
-		}
-	}
+	now := subscriberstanding.After(stood, sayings)
 	subscribed := lo.Keys(now)
 	var gone []int64
 	for _, row := range rows {
@@ -155,8 +162,14 @@ func (m *Module) keep(ctx context.Context, s *ent.Scoped, id int64, sayings []Sa
 		switch {
 		case !stands:
 			gone = append(gone, row.ID)
-		case next != said{record: row.Record, contactID: row.ContactID}:
-			if err := s.ConnectionSubscriber().UpdateOneID(row.ID).SetRecord(next.record).SetContactID(next.contactID).Exec(ctx); err != nil {
+		case next != stood[row.Email]:
+			update := s.ConnectionSubscriber().UpdateOneID(row.ID).SetRecord(next.Record).SetContactID(next.ContactID)
+			if next.ClickRead.IsZero() {
+				update.ClearEmailProvenAt()
+			} else {
+				update.SetEmailProvenAt(next.ClickRead)
+			}
+			if err := update.Exec(ctx); err != nil {
 				return nil, err
 			}
 		}
@@ -166,8 +179,9 @@ func (m *Module) keep(ctx context.Context, s *ent.Scoped, id int64, sayings []Sa
 			return nil, err
 		}
 	}
-	return subscribed, s.ConnectionSubscriber().CreateBulk(lo.MapToSlice(now, func(email emailaddress.Address, added said) *ent.ConnectionSubscriberScopedCreate {
-		return s.ConnectionSubscriber().Create().SetConnectionID(id).SetEmail(email).SetRecord(added.record).SetContactID(added.contactID)
+	return subscribed, s.ConnectionSubscriber().CreateBulk(lo.MapToSlice(now, func(email emailaddress.Address, added subscriberstanding.Standing) *ent.ConnectionSubscriberScopedCreate {
+		return s.ConnectionSubscriber().Create().SetConnectionID(id).SetEmail(email).SetRecord(added.Record).SetContactID(added.ContactID).
+			SetNillableEmailProvenAt(lo.EmptyableToPtr(added.ClickRead))
 	})...).Exec(ctx)
 }
 

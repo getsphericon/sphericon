@@ -35,6 +35,12 @@ func (ConnectionSubscriber) Fields() []ent.Field {
 		field.String("record").Default(""),
 		// The Contact the service last named with it.
 		field.Int64("contact_id"),
+		// The time of the newest click the app has read of the Contact in an email to the address, or of the
+		// record in an email to the address it named before, null while there is none: only a later one is news.
+		field.Time("email_proven_at").
+			Optional().
+			Nillable().
+			Annotations(Attribute("which click was read; the Contact holds whether its address is verified")),
 	}
 }
 
