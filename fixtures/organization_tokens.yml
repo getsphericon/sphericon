@@ -1,0 +1,21 @@
+# Organization tokens (ADR 0412), stored as the hash of the secret.
+- id: 3600000 # fixture: OrganizationTokenTidewater
+  organization_id: 3600000
+  name: provisioning
+  prefix: 'ot0003600000'
+  secret_hash: '{{ secretHash "organization-token-secret-3600000" }}'
+  scopes: '["workspaces:read","workspaces:write"]'
+  api_version: "RAW='2026-12-10'"
+  created_by_id: 3600000
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+- id: 3600100 # fixture: OrganizationTokenMarsh
+  organization_id: 3600100
+  name: provisioning
+  prefix: 'ot0003600100'
+  secret_hash: '{{ secretHash "organization-token-secret-3600100" }}'
+  scopes: '["workspaces:read","workspaces:write"]'
+  api_version: "RAW='2026-12-10'"
+  created_by_id: 3600010
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'

@@ -243,3 +243,9 @@
   name_key: records-unused
   workspace_id: 3300001
   created_at: '2026-01-01 00:00:00'
+# Named by a Result of Tidewater Kiln (workspace_results.yml).
+- id: 3600000 # fixture: TagKilnWholesale
+  name: wholesale
+  name_key: wholesale
+  workspace_id: 3600002
+  created_at: '2026-01-01 00:00:00'

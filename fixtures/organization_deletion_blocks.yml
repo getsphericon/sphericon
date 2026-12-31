@@ -1,0 +1,8 @@
+# What holds the deletion of an Organization back (ADR 0411): Cinder has nothing else in its way.
+- id: 3600300 # fixture: OrganizationDeletionBlockCinder
+  organization_id: 3600300
+  key: account
+  message: Settle the account first.
+  action_url: 'https://account.example.test/settle'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

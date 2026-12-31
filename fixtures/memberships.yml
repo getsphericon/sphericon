@@ -2232,3 +2232,178 @@
   role: owner
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Tidewater: Abe owns every Workspace. Ruth, an Organization Owner, owns Kiln with him, is a member of Mill
+# and Deactivated in Forge. Liv is Deactivated in the one Workspace she was in.
+# Gus is an admin of Mill and of the deleted Wharf.
+- id: 3600000 # fixture: TidewaterAbeMillMembership
+  source: creator
+  user_id: 3600002
+  workspace_id: 3600000
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600001 # fixture: TidewaterAbeForgeMembership
+  source: creator
+  user_id: 3600002
+  workspace_id: 3600001
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600002 # fixture: TidewaterAbeKilnMembership
+  source: creator
+  user_id: 3600002
+  workspace_id: 3600002
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600003
+  source: creator
+  user_id: 3600002
+  workspace_id: 3600003
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600004
+  source: creator
+  user_id: 3600002
+  workspace_id: 3600004
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600010 # fixture: TidewaterRuthKilnMembership
+  source: invitation
+  user_id: 3600001
+  workspace_id: 3600002
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600011 # fixture: TidewaterRuthMillMembership
+  source: invitation
+  user_id: 3600001
+  workspace_id: 3600000
+  role: member
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600012 # fixture: TidewaterRuthForgeMembership
+  source: invitation
+  user_id: 3600001
+  workspace_id: 3600001
+  role: admin
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  deactivated_at: '{{daysAgo 4}}'
+  deactivated_by: 3600002
+- id: 3600020 # fixture: TidewaterCalMillMembership
+  source: invitation
+  user_id: 3600003
+  workspace_id: 3600000
+  role: member
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600021 # fixture: TidewaterLivMillMembership
+  source: invitation
+  user_id: 3600004
+  workspace_id: 3600000
+  role: member
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  deactivated_at: '{{daysAgo 4}}'
+  deactivated_by: 3600002
+- id: 3600022 # fixture: TidewaterGusMillMembership
+  source: invitation
+  user_id: 3600005
+  workspace_id: 3600000
+  role: admin
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600024
+  source: invitation
+  user_id: 3600005
+  workspace_id: 3600004
+  role: admin
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600023 # fixture: TidewaterJoyMillMembership
+  source: invitation
+  user_id: 3600007
+  workspace_id: 3600000
+  role: member
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600100
+  source: creator
+  user_id: 3600010
+  workspace_id: 3600100
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600500
+  source: creator
+  user_id: 3600020
+  workspace_id: 3600500
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600501
+  source: creator
+  user_id: 3600020
+  workspace_id: 3600501
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600510
+  source: creator
+  user_id: 3600021
+  workspace_id: 3600510
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600511
+  source: creator
+  user_id: 3600021
+  workspace_id: 3600511
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600512
+  source: creator
+  user_id: 3600022
+  workspace_id: 3600512
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600520
+  source: creator
+  user_id: 3600023
+  workspace_id: 3600520
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600521
+  source: creator
+  user_id: 3600023
+  workspace_id: 3600521
+  role: owner
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'
+- id: 3600530
+  source: creator
+  user_id: 3600024
+  workspace_id: 3600530
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600531
+  source: invitation
+  user_id: 3600025
+  workspace_id: 3600530
+  role: owner
+  created_at: '2026-01-15 00:00:00'
+  updated_at: '2026-01-15 00:00:00'
+- id: 3600532
+  source: creator
+  user_id: 3600025
+  workspace_id: 3600531
+  role: owner
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'

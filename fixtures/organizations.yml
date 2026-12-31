@@ -816,3 +816,32 @@
   name: Dealer Group
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Tidewater: two Organization Owners, one of them in no Workspace, for the tests of an Organization's people,
+# Invitations and holds. Marsh has only a deleted Workspace, Cinder only a deletion block, Reed is deleted.
+# Fjord's Owner also owns a Workspace that no Organization has yet (workspaces.yml).
+- id: 3600000 # fixture: TidewaterOrganization
+  revision: 4
+  name: 'Tidewater Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600100 # fixture: MarshOrganization
+  revision: 1
+  name: 'Marsh Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600200 # fixture: ReedOrganization
+  revision: 2
+  name: ''
+  deleted_at: '{{daysAgo 2}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '{{daysAgo 2}}'
+- id: 3600300 # fixture: CinderOrganization
+  revision: 1
+  name: 'Cinder Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600500 # fixture: FjordOrganization
+  revision: 1
+  name: 'Fjord Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

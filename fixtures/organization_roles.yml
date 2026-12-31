@@ -1002,3 +1002,46 @@
   role: owner
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Tidewater: Ivy and Ruth own it, Cal pays for it. Eda owns Marsh and Oto pays for it.
+- id: 3600000
+  organization_id: 3600000
+  user_id: 3600000
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600001
+  organization_id: 3600000
+  user_id: 3600001
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600002
+  organization_id: 3600000
+  user_id: 3600003
+  role: billing_member
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600010
+  organization_id: 3600100
+  user_id: 3600010
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600011
+  organization_id: 3600100
+  user_id: 3600011
+  role: billing_member
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600012
+  organization_id: 3600300
+  user_id: 3600013
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600013
+  organization_id: 3600500
+  user_id: 3600020
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

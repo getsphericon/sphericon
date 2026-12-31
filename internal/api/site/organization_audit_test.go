@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditactor"
@@ -66,87 +67,115 @@ func withStoredOrganizationAudit(t *testing.T) (*testhelper.TestEnv, *storedOrga
 	})), log
 }
 
-func TestAnOrganizationOwnerReadsTheOrganizationAuditLog(t *testing.T) {
+// What the list is asked reaches the log as it was asked, and an entry keeps who made it: here a script
+// with an Organization token.
+func TestSiteOrganizationAuditListAnswersTheOwnerTheFilteredLog(t *testing.T) {
 	env, log := withStoredOrganizationAudit(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	acme := organizationID(fixtures.AcmeOrganizationID)
-
-	page, err := owner.SiteOrganizationAuditList(t.Context(), siteapi.SiteOrganizationAuditListParams{
-		OrganizationID: acme,
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteOrganizationAuditListParams{
+		OrganizationID: eid(fixtures.AcmeOrganizationID),
 		Action:         siteapi.NewOptOrganizationAuditAction(siteapi.OrganizationAuditActionOrganizationRename),
 		ActorKind:      siteapi.NewOptAuditActorKind(siteapi.AuditActorKindOrganizationToken),
 		ActorID:        siteapi.NewOptString("9"),
-	})
-	require.NoError(t, err)
-	facets, err := owner.SiteOrganizationAuditFacets(t.Context(), siteapi.SiteOrganizationAuditFacetsParams{OrganizationID: acme})
-	require.NoError(t, err)
+	}
 
+	page, err := john.SiteOrganizationAuditList(t.Context(), params)
+
+	require.NoError(t, err)
 	assert.Equal(t, int64(fixtures.AcmeOrganizationID), log.listedOf)
 	assert.Equal(t, auditlog.OrganizationFilter{ActorKind: events.ActorOrganizationToken, ActorID: "9", Action: organizationaudit.ActionRename}, log.listedFilter)
-	actions := lo.Map(page.Items, func(e siteapi.SiteOrganizationAuditEntry, _ int) siteapi.OrganizationAuditAction { return e.Action })
-	kinds := lo.Map(page.Items, func(e siteapi.SiteOrganizationAuditEntry, _ int) siteapi.AuditActorKind { return e.Actor.Kind })
-	actors := lo.Map(facets.Actors, func(actor siteapi.AuditActor, _ int) string { return actor.Name.Value })
-	assert.Equal(t, []siteapi.OrganizationAuditAction{siteapi.OrganizationAuditActionOrganizationRename}, actions)
-	assert.Equal(t, []siteapi.AuditActorKind{siteapi.AuditActorKindOrganizationToken}, kinds)
-	assert.Equal(t, []siteapi.OrganizationAuditAction{siteapi.OrganizationAuditActionOrganizationRename}, facets.Actions)
-	assert.Equal(t, []string{"John"}, actors)
+	entries := lo.Map(page.Items, func(e siteapi.SiteOrganizationAuditEntry, _ int) string {
+		return string(e.Action) + " by " + string(e.Actor.Kind) + " " + e.Actor.Name.Value
+	})
+	assert.Equal(t, []string{"organization.rename by organization_token provisioning"}, entries)
 }
 
-func TestTheOrganizationAuditLogIsExportedAsItsOwner(t *testing.T) {
-	env, log := withStoredOrganizationAudit(t)
+func TestSiteOrganizationAuditFacetsAnswersTheOwnerWhatTheLogCanBeFilteredBy(t *testing.T) {
+	env, _ := withStoredOrganizationAudit(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteOrganizationAuditFacetsParams{OrganizationID: eid(fixtures.AcmeOrganizationID)}
 
-	file, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteOrganizationAuditExport(t.Context(), siteapi.SiteOrganizationAuditExportParams{
-		OrganizationID: organizationID(fixtures.AcmeOrganizationID),
+	facets, err := john.SiteOrganizationAuditFacets(t.Context(), params)
+
+	require.NoError(t, err)
+	actors := lo.Map(facets.Actors, func(actor siteapi.AuditActor, _ int) string { return actor.Name.Value })
+	assert.Equal(t, []string{"John"}, actors)
+	assert.Equal(t, []siteapi.OrganizationAuditAction{siteapi.OrganizationAuditActionOrganizationRename}, facets.Actions)
+}
+
+// The Owner is the one the export is recorded by.
+func TestSiteOrganizationAuditExportIsMadeAsTheOwner(t *testing.T) {
+	env, log := withStoredOrganizationAudit(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteOrganizationAuditExportParams{
+		OrganizationID: eid(fixtures.AcmeOrganizationID),
 		Action:         siteapi.NewOptOrganizationAuditAction(siteapi.OrganizationAuditActionOrganizationRename),
-	})
+	}
+
+	file, err := john.SiteOrganizationAuditExport(t.Context(), params)
+
 	require.NoError(t, err)
 	content, err := io.ReadAll(file.Response)
 	require.NoError(t, err)
-
 	assert.Contains(t, file.ContentDisposition, "organization-audit-log-")
 	assert.Equal(t, "action\n", string(content))
 	assert.Equal(t, int64(fixtures.AcmeOrganizationID), log.exported.OrganizationID)
-	assert.Equal(t, events.ActorUser, log.exported.Actor.Kind, "the Owner is the one the export is recorded by")
+	assert.Equal(t, events.SessionActor(fixtures.OwnerJohnID, fixtures.OwnerJohnName), log.exported.Actor)
 	assert.Equal(t, auditlog.OrganizationFilter{Action: organizationaudit.ActionRename}, log.exported.Filter)
 }
 
-// organizationAuditReads asks every read of the Organization audit log and answers their errors.
-func organizationAuditReads(t *testing.T, c *siteapi.Client, id siteapi.EntityID) []error {
-	t.Helper()
-	_, listed := c.SiteOrganizationAuditList(t.Context(), siteapi.SiteOrganizationAuditListParams{OrganizationID: id})
-	_, faceted := c.SiteOrganizationAuditFacets(t.Context(), siteapi.SiteOrganizationAuditFacetsParams{OrganizationID: id})
-	_, exported := c.SiteOrganizationAuditExport(t.Context(), siteapi.SiteOrganizationAuditExportParams{OrganizationID: id})
-	return []error{listed, faceted, exported}
+// organizationAuditReads are the reads of the Organization audit log of the Organization id.
+func organizationAuditReads(id siteapi.EntityID) map[string]func(ctx context.Context, c *siteapi.Client) error {
+	return map[string]func(ctx context.Context, c *siteapi.Client) error{
+		"the list": func(ctx context.Context, c *siteapi.Client) error {
+			_, err := c.SiteOrganizationAuditList(ctx, siteapi.SiteOrganizationAuditListParams{OrganizationID: id})
+			return err
+		},
+		"the facets": func(ctx context.Context, c *siteapi.Client) error {
+			_, err := c.SiteOrganizationAuditFacets(ctx, siteapi.SiteOrganizationAuditFacetsParams{OrganizationID: id})
+			return err
+		},
+		"the export": func(ctx context.Context, c *siteapi.Client) error {
+			_, err := c.SiteOrganizationAuditExport(ctx, siteapi.SiteOrganizationAuditExportParams{OrganizationID: id})
+			return err
+		},
+	}
 }
 
 func TestOnlyAnOrganizationOwnerReadsTheOrganizationAuditLog(t *testing.T) {
 	env, log := withStoredOrganizationAudit(t)
-	token, err := mintOrganizationToken(t, env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail), "provisioning")
-	require.NoError(t, err)
+	token := credentials.OrganizationToken.Value(fixtures.OrganizationTokenTidewaterPrefix, fixtures.OrganizationTokenTidewaterSecret)
 
-	for name, want := range map[string]struct {
-		client *siteapi.Client
-		of     int64
-		status int
+	for who, tc := range map[string]struct {
+		actor        *siteapi.Client
+		organization int64
+		status       int
 	}{
 		"a Billing member of it":  {env.SiteActor(t, fixtures.ProviderOnlyPiaEmail), fixtures.AcmeOrganizationID, http.StatusForbidden},
 		"a member of a Workspace": {env.SiteActor(t, fixtures.MemberMaryEmail), fixtures.AcmeOrganizationID, http.StatusNotFound},
-		"an Organization token":   {env.SiteWithToken(t, token.Token), fixtures.HarborOrganizationID, http.StatusUnauthorized},
+		"an Organization token":   {env.SiteWithToken(t, token), fixtures.TidewaterOrganizationID, http.StatusUnauthorized},
 	} {
-		t.Run(name, func(t *testing.T) {
-			for _, err := range organizationAuditReads(t, want.client, organizationID(want.of)) {
-				testhelper.SiteRefusal(t, err, want.status)
-			}
-			assert.Zero(t, log.listedOf)
-			assert.Zero(t, log.exported.OrganizationID)
-		})
+		for what, read := range organizationAuditReads(eid(tc.organization)) {
+			t.Run(what+" to "+who, func(t *testing.T) {
+				err := read(t.Context(), tc.actor)
+
+				testhelper.SiteRefusal(t, err, tc.status)
+				assert.Zero(t, log.listedOf)
+				assert.Zero(t, log.exported.OrganizationID)
+			})
+		}
 	}
 }
 
 func TestTheOrganizationAuditLogIsRefusedWithoutAnEdition(t *testing.T) {
 	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	for _, err := range organizationAuditReads(t, env.SiteActor(t, fixtures.OwnerJohnEmail), organizationID(fixtures.AcmeOrganizationID)) {
-		testhelper.SiteRefusal(t, err, http.StatusPaymentRequired)
+	for what, read := range organizationAuditReads(eid(fixtures.AcmeOrganizationID)) {
+		t.Run(what, func(t *testing.T) {
+			err := read(t.Context(), john)
+
+			testhelper.SiteRefusal(t, err, http.StatusPaymentRequired)
+		})
 	}
 }

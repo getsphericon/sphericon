@@ -1,174 +1,221 @@
 package site_test
 
 import (
+	"encoding/json"
 	"net/http"
 	"testing"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	entorganizationrole "github.com/getsphericon/sphericon/ent/organizationrole"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/auditactor"
+	orgrole "github.com/getsphericon/sphericon/internal/vocabulary/organizationrole"
 )
 
-var acmeOrganization = testhelper.EID[siteapi.EntityID](fixtures.AcmeOrganizationID)
-
-func readOrganization(t *testing.T, c *siteapi.Client) (*siteapi.SiteOrganizationResource, error) {
+// organizationRecord is the Organization audit log of the Organization id, each entry as its action,
+// who made it and what changed.
+func organizationRecord(t *testing.T, env *testhelper.TestEnv, id int64) []string {
 	t.Helper()
-	return c.SiteOrganizationsGet(t.Context(), siteapi.SiteOrganizationsGetParams{OrganizationID: acmeOrganization})
-}
-
-func renameOrganization(t *testing.T, c *siteapi.Client, name string, revision siteapi.Revision) (*siteapi.SiteOrganizationResource, error) {
-	t.Helper()
-	// test writes: the rename is the operation under test: every caller asserts its outcome
-	return c.SiteOrganizationsUpdate(t.Context(), &siteapi.SiteUpdateOrganizationInput{Name: siteapi.Name(name), Revision: revision},
-		siteapi.SiteOrganizationsUpdateParams{OrganizationID: acmeOrganization})
-}
-
-// organizationsOfMe are the Organizations the User's own answer lists, as name and role.
-func organizationsOfMe(t *testing.T, c *siteapi.Client) []string {
-	t.Helper()
-	me, err := c.SiteUserGetMe(t.Context())
-	require.NoError(t, err)
-	return lo.Map(me.Organizations, func(o siteapi.SiteUserOrganization, _ int) string {
-		return o.Name + " " + string(o.Role)
+	return lo.Map(env.OrganizationAuditEntries(t, id), func(e *ent.OrganizationAuditEntry, _ int) string {
+		diff, err := json.Marshal(e.Diff)
+		require.NoError(t, err)
+		return e.Action + " by " + lo.FromPtr(e.ActorName) + " " + string(diff)
 	})
 }
 
-func TestTheUsersOwnAnswerListsTheOrganizationsTheyHaveARoleIn(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	for email, want := range map[string][]string{
-		fixtures.OwnerJohnEmail:       {"Acme Group owner"},
-		fixtures.ProviderOnlyPaxEmail: {"Acme Group owner"},
-		fixtures.ProviderOnlyPiaEmail: {"Acme Group billing_member"},
-		fixtures.MemberMaryEmail:      {},
-	} {
-		listed := organizationsOfMe(t, env.SiteActor(t, email))
-		assert.Equal(t, want, listed, email)
-	}
+// organizationRoleHolders are the ids of the Users with a role in the Organization id, by role.
+func organizationRoleHolders(t *testing.T, env *testhelper.TestEnv, id int64) map[orgrole.Role][]int64 {
+	t.Helper()
+	roles, err := env.DB.OrganizationRole.Query().
+		Where(entorganizationrole.OrganizationID(id)).
+		Order(ent.Asc(entorganizationrole.FieldUserID)).
+		All(t.Context())
+	require.NoError(t, err)
+	byRole := lo.GroupBy(roles, func(r *ent.OrganizationRole) orgrole.Role { return r.Role })
+	return lo.MapValues(byRole, func(held []*ent.OrganizationRole, _ orgrole.Role) []int64 {
+		return lo.Map(held, func(r *ent.OrganizationRole, _ int) int64 { return r.UserID })
+	})
 }
 
-func TestAnOrganizationOwnerRenamesTheOrganizationAndNoWorkspace(t *testing.T) {
-	env := testhelper.Setup(t)
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	read, err := readOrganization(t, john)
-	require.NoError(t, err)
-	assert.Equal(t, "Acme Group", read.Name)
-
-	renamed, err := renameOrganization(t, john, "  Acme Holding  ", read.Revision)
-
-	require.NoError(t, err)
-	assert.Equal(t, "Acme Holding", renamed.Name)
-	assert.Equal(t, read.Revision+1, renamed.Revision)
-	listed := organizationsOfList(t, john)
-	assert.Equal(t, map[string]string{"Acme": "Acme Holding"}, listed)
-}
-
-// A person with no role is told what they would be told of an Organization that does not exist; a
-// Billing member knows it exists and is refused.
-func TestOnlyAnOrganizationOwnerOpensGeneral(t *testing.T) {
+func TestSiteUserGetMeListsTheOrganizationsTheUserHasARoleIn(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	for name, want := range map[string]struct {
-		email  string
-		status int
+	for name, tc := range map[string]struct {
+		email string
+		want  []string
 	}{
-		"a member of a Workspace": {fixtures.MemberMaryEmail, http.StatusNotFound},
-		"an Owner of a Workspace": {fixtures.InitechCoOwnerOwenEmail, http.StatusNotFound},
-		"an Owner of another":     {fixtures.OwnerJaneEmail, http.StatusNotFound},
-		"a Billing member of it":  {fixtures.ProviderOnlyPiaEmail, http.StatusForbidden},
+		"an Owner with a Membership":      {fixtures.OwnerJohnEmail, []string{"Acme Group owner"}},
+		"an Owner with none":              {fixtures.ProviderOnlyPaxEmail, []string{"Acme Group owner"}},
+		"a Billing member":                {fixtures.ProviderOnlyPiaEmail, []string{"Acme Group billing_member"}},
+		"a member of its Workspace":       {fixtures.MemberMaryEmail, []string{}},
+		"the last Owner of a deleted one": {fixtures.ReedFormerOwnerUmaEmail, []string{}},
 	} {
 		t.Run(name, func(t *testing.T) {
-			c := env.SiteActor(t, want.email)
+			actor := env.SiteActor(t, tc.email)
 
-			_, readErr := readOrganization(t, c)
-			_, renameErr := renameOrganization(t, c, "Mine", 1)
+			me, err := actor.SiteUserGetMe(t.Context())
 
-			testhelper.SiteRefusal(t, readErr, want.status)
-			testhelper.SiteRefusal(t, renameErr, want.status)
+			require.NoError(t, err)
+			listed := lo.Map(me.Organizations, func(o siteapi.SiteUserOrganization, _ int) string { return o.Name + " " + string(o.Role) })
+			assert.Equal(t, tc.want, listed)
 		})
 	}
-	read, err := readOrganization(t, env.SiteActor(t, fixtures.OwnerJohnEmail))
-	require.NoError(t, err)
-	assert.Equal(t, "Acme Group", read.Name)
 }
 
-func TestAnOrganizationThatDoesNotExistIsNotFound(t *testing.T) {
+// Pax owns Acme's Organization and has no Membership in it.
+func TestSiteOrganizationsGetAnswersItsOwner(t *testing.T) {
 	env := testhelper.Setup(t)
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteOrganizationsGetParams{OrganizationID: eid(fixtures.AcmeOrganizationID)}
 
-	_, err := john.SiteOrganizationsGet(t.Context(), siteapi.SiteOrganizationsGetParams{OrganizationID: testhelper.EID[siteapi.EntityID](999999)})
+	for name, email := range map[string]string{
+		"with a Membership": fixtures.OwnerJohnEmail,
+		"without one":       fixtures.ProviderOnlyPaxEmail,
+	} {
+		t.Run(name, func(t *testing.T) {
+			owner := env.SiteActor(t, email)
 
-	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+			organization, err := owner.SiteOrganizationsGet(t.Context(), params)
+
+			require.NoError(t, err)
+			assert.Equal(t, &siteapi.SiteOrganizationResource{ID: eid(fixtures.AcmeOrganizationID), Name: "Acme Group", Revision: 1}, organization)
+		})
+	}
 }
 
-func TestAnOrganizationOwnerWithNoMembershipReachesGeneralAndNoWorkspace(t *testing.T) {
+func TestAnOrganizationOwnerWithNoMembershipListsNoWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	pax := env.SiteActor(t, fixtures.ProviderOnlyPaxEmail)
 
-	read, err := readOrganization(t, pax)
+	workspaces, err := pax.SiteWorkspacesList(t.Context())
 
 	require.NoError(t, err)
-	assert.Equal(t, "Acme Group", read.Name)
-	list, err := pax.SiteWorkspacesList(t.Context())
-	require.NoError(t, err)
-	assert.Empty(t, list)
-	_, err = pax.SiteWorkspacesGet(t.Context(), siteapi.SiteWorkspacesGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+	assert.Empty(t, workspaces)
 }
 
-func TestARenameOnAnOldRevisionIsRefused(t *testing.T) {
+// One Organization opens no Workspace of it: Pax owns the one Acme is in, and Joy is a member of Mill,
+// which is in the Organization of Forge.
+func TestSiteWorkspacesGetNeedsAMembershipInTheWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	read, err := readOrganization(t, john)
-	require.NoError(t, err)
-	_, err = renameOrganization(t, john, "First", read.Revision)
-	require.NoError(t, err)
 
-	_, err = renameOrganization(t, john, "Second", read.Revision)
+	for name, tc := range map[string]struct {
+		email       string
+		workspaceID int64
+	}{
+		"an Organization Owner":                         {fixtures.ProviderOnlyPaxEmail, fixtures.AcmeID},
+		"a member of another Workspace of the same one": {fixtures.TidewaterMemberJoyEmail, fixtures.TidewaterForgeID},
+	} {
+		t.Run(name, func(t *testing.T) {
+			actor := env.SiteActor(t, tc.email)
+			params := siteapi.SiteWorkspacesGetParams{WorkspaceID: eid(tc.workspaceID)}
 
-	testhelper.SiteRefusal(t, err, http.StatusConflict)
-	now, err := readOrganization(t, john)
-	require.NoError(t, err)
-	assert.Equal(t, "First", now.Name)
+			_, err := actor.SiteWorkspacesGet(t.Context(), params)
+
+			testhelper.SiteRefusal(t, err, http.StatusNotFound)
+		})
+	}
 }
 
-// recordedEntry is what an entry of the Organization audit log says.
-type recordedEntry struct {
-	Action    string
-	Diff      map[string]any
-	ActorKind auditactor.Kind
-	ActorID   string
-	ActorName string
+// withNoOrganizationOwnerRole are the people General refuses. A person with no role is told what they
+// would be told of an Organization that does not exist; a Billing member knows it exists and is refused.
+var withNoOrganizationOwnerRole = map[string]struct {
+	email  string
+	status int
+}{
+	"a member of a Workspace": {fixtures.MemberMaryEmail, http.StatusNotFound},
+	"an Owner of a Workspace": {fixtures.InitechCoOwnerOwenEmail, http.StatusNotFound},
+	"an Owner of another":     {fixtures.OwnerJaneEmail, http.StatusNotFound},
+	"a Billing member of it":  {fixtures.ProviderOnlyPiaEmail, http.StatusForbidden},
 }
 
-func TestARenameIsOneEntryOfTheOrganizationAuditLogAndNoneOfAWorkspaces(t *testing.T) {
+func TestSiteOrganizationsGetRefusesWhoIsNoOwner(t *testing.T) {
 	env := testhelper.Setup(t)
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	read, err := readOrganization(t, john)
-	require.NoError(t, err)
+	params := siteapi.SiteOrganizationsGetParams{OrganizationID: eid(fixtures.AcmeOrganizationID)}
 
-	renamed, err := renameOrganization(t, john, "Acme Holding", read.Revision)
-	require.NoError(t, err)
-	// The name it has already changes nothing and records nothing.
-	_, err = renameOrganization(t, john, "Acme Holding", renamed.Revision)
-	require.NoError(t, err)
+	for name, tc := range withNoOrganizationOwnerRole {
+		t.Run(name, func(t *testing.T) {
+			actor := env.SiteActor(t, tc.email)
 
-	entries := env.OrganizationAuditEntries(t, fixtures.AcmeOrganizationID)
-	recorded := lo.Map(entries, func(e *ent.OrganizationAuditEntry, _ int) recordedEntry {
-		return recordedEntry{e.Action, e.Diff, e.ActorKind, lo.FromPtr(e.ActorID), lo.FromPtr(e.ActorName)}
-	})
-	assert.Equal(t, []recordedEntry{{
-		"organization.rename",
-		map[string]any{"name": map[string]any{"from": "Acme Group", "to": "Acme Holding"}},
-		auditactor.User, "1", fixtures.OwnerJohnName,
-	}}, recorded)
+			_, err := actor.SiteOrganizationsGet(t.Context(), params)
+
+			testhelper.SiteRefusal(t, err, tc.status)
+		})
+	}
+}
+
+// The name is kept without the spaces around it, no Workspace is renamed with the Organization, and
+// the change is one entry of the Organization audit log and none of a Workspace's.
+func TestSiteOrganizationsUpdateRenamesTheOrganizationAlone(t *testing.T) {
+	env := testhelper.Setup(t)
+	ivy := env.SiteActor(t, fixtures.TidewaterOwnerIvyEmail)
+	params := siteapi.SiteOrganizationsUpdateParams{OrganizationID: eid(fixtures.TidewaterOrganizationID)}
+	form := fakeOrganizationForm(gofakeit.New(1))
+	form.Name = "  Tidewater Holding  "
+	form.Revision = 4
+
+	organization, err := ivy.SiteOrganizationsUpdate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, "Tidewater Holding", organization.Name)
+	assert.Equal(t, siteapi.Revision(5), organization.Revision)
+	names := workspaceNamesIn(t, env, fixtures.TidewaterOrganizationID)
+	assert.Equal(t, []string{"Tidewater Mill", "Tidewater Forge", "Tidewater Kiln", "Tidewater Quarry", "Tidewater Wharf"}, names)
+	record := organizationRecord(t, env, fixtures.TidewaterOrganizationID)
+	assert.Equal(t, []string{`organization.rename by Ivy Calloway {"name":{"from":"Tidewater Group","to":"Tidewater Holding"}}`}, record)
 	workspaceEntries := env.QueuedEnvelopes(t, events.NameAuditEntry)
 	assert.Empty(t, workspaceEntries)
+}
+
+func TestSiteOrganizationsUpdateWithTheSameNameRecordsNothing(t *testing.T) {
+	env := testhelper.Setup(t)
+	ivy := env.SiteActor(t, fixtures.TidewaterOwnerIvyEmail)
+	params := siteapi.SiteOrganizationsUpdateParams{OrganizationID: eid(fixtures.TidewaterOrganizationID)}
+	form := fakeOrganizationForm(gofakeit.New(1))
+	form.Name = fixtures.TidewaterOrganizationName
+	form.Revision = 4
+
+	organization, err := ivy.SiteOrganizationsUpdate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.Revision(4), organization.Revision)
+	record := organizationRecord(t, env, fixtures.TidewaterOrganizationID)
+	assert.Empty(t, record)
+}
+
+func TestSiteOrganizationsUpdateOnAnOldRevisionIsRefused(t *testing.T) {
+	env := testhelper.Setup(t)
+	ivy := env.SiteActor(t, fixtures.TidewaterOwnerIvyEmail)
+	params := siteapi.SiteOrganizationsUpdateParams{OrganizationID: eid(fixtures.TidewaterOrganizationID)}
+	form := fakeOrganizationForm(gofakeit.New(1))
+	form.Revision = 3
+
+	_, err := ivy.SiteOrganizationsUpdate(t.Context(), form, params)
+
+	testhelper.SiteRefusal(t, err, http.StatusConflict)
+	stored := env.DB.Organization.GetX(t.Context(), fixtures.TidewaterOrganizationID)
+	assert.Equal(t, fixtures.TidewaterOrganizationName, stored.Name)
+}
+
+func TestSiteOrganizationsUpdateRefusesWhoIsNoOwner(t *testing.T) {
+	env := testhelper.Setup(t)
+	params := siteapi.SiteOrganizationsUpdateParams{OrganizationID: eid(fixtures.AcmeOrganizationID)}
+
+	for name, tc := range withNoOrganizationOwnerRole {
+		t.Run(name, func(t *testing.T) {
+			actor := env.SiteActor(t, tc.email)
+			form := fakeOrganizationForm(gofakeit.New(1))
+
+			_, err := actor.SiteOrganizationsUpdate(t.Context(), form, params)
+
+			testhelper.SiteRefusal(t, err, tc.status)
+			stored := env.DB.Organization.GetX(t.Context(), fixtures.AcmeOrganizationID)
+			assert.Equal(t, "Acme Group", stored.Name)
+		})
+	}
 }

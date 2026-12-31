@@ -1,0 +1,31 @@
+# Staff holds of a whole Organization (ADR 0411), active now: Tidewater's, Marsh's and Fjord's.
+- id: 3600000 # fixture: OrganizationHoldTidewater
+  key: review
+  reason_code: review
+  message: The whole organization is paused.
+  action_url: 'https://account.example.test/resolve'
+  expires_at: '{{daysAhead 30}}'
+  set_by: service-a
+  organization_id: 3600000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3600100 # fixture: OrganizationHoldMarsh
+  key: review
+  reason_code: review
+  message: The whole organization is paused.
+  action_url: 'https://account.example.test/resolve'
+  expires_at: '{{daysAhead 30}}'
+  set_by: service-a
+  organization_id: 3600100
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3600500 # fixture: OrganizationHoldFjord
+  key: review
+  reason_code: review
+  message: The whole organization is paused.
+  action_url: 'https://account.example.test/resolve'
+  expires_at: '{{daysAhead 30}}'
+  set_by: service-a
+  organization_id: 3600500
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

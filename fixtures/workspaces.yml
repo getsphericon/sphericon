@@ -6950,3 +6950,237 @@
   attribution_window_days: 5
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Tidewater (organizations.yml): Mill has moved past the revision a form may still hold, Quarry is suspended
+# and Wharf deleted. Marsh Press is suspended and deleted.
+- id: 3600000 # fixture: TidewaterMill
+  revision: 5
+  name: Tidewater Mill
+  organization_id: 3600000
+  collect_key: omck_test_tidewatermill_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+- id: 3600001 # fixture: TidewaterForge
+  revision: 1
+  name: Tidewater Forge
+  organization_id: 3600000
+  collect_key: omck_test_tidewaterforge_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+- id: 3600002 # fixture: TidewaterKiln
+  revision: 1
+  name: Tidewater Kiln
+  organization_id: 3600000
+  collect_key: omck_test_tidewaterkiln_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  timezone: Asia/Tokyo
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+- id: 3600003 # fixture: TidewaterQuarry
+  revision: 1
+  name: Tidewater Quarry
+  organization_id: 3600000
+  collect_key: omck_test_tidewaterquarry_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  suspended_at: '{{daysAgo 3}}'
+  suspended_by_kind: system
+  suspension_reason: complaint rate
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+- id: 3600004 # fixture: TidewaterWharf
+  revision: 1
+  name: Tidewater Wharf
+  organization_id: 3600000
+  collect_key: omck_test_tidewaterwharf_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  discarded_at: '{{daysAgo 3}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+- id: 3600100 # fixture: MarshPress
+  revision: 1
+  name: Marsh Press
+  organization_id: 3600100
+  collect_key: omck_test_marshpress_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  suspended_at: '{{daysAgo 3}}'
+  suspended_by_kind: system
+  suspension_reason: complaint rate
+  discarded_at: '{{daysAgo 1}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+# The release before Organizations made these Workspaces (ADR 0368): but for Fjord Nets, none is in an
+# Organization, and PlaceWorkspaces gives each one. Hana, Finn and Gil own two, Egret is deleted and
+# requires a Second factor its Owner lacks, and Juno is the second Owner of Curlew Office and the only one of her
+# newer shop. Gil and Juno have a free mailbox.
+- id: 3600500 # fixture: FjordNets
+  revision: 1
+  name: Fjord Nets
+  organization_id: 3600500
+  collect_key: omck_test_fjordnets_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+- id: 3600501 # fixture: FjordRopes
+  revision: 1
+  name: Fjord Ropes
+  collect_key: omck_test_fjordropes_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+- id: 3600510 # fixture: HeronLake
+  revision: 1
+  name: Heron Lake
+  collect_key: omck_test_heronlake_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+- id: 3600511 # fixture: HeronBay
+  revision: 1
+  name: Heron Bay
+  collect_key: omck_test_heronbay_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+- id: 3600512 # fixture: Egret
+  revision: 1
+  name: Egret
+  collect_key: omck_test_egret_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  second_factor_required_at: '2026-01-15 00:00:00'
+  discarded_at: '{{daysAgo 3}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+- id: 3600520 # fixture: PloverNorth
+  revision: 1
+  name: Plover North
+  collect_key: omck_test_plovernorth_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+- id: 3600521 # fixture: PloverSouth
+  revision: 1
+  name: Plover South
+  collect_key: omck_test_ploversouth_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+- id: 3600530 # fixture: CurlewOffice
+  revision: 1
+  name: Curlew Office
+  collect_key: omck_test_curlewoffice_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+- id: 3600531 # fixture: CurlewShop
+  revision: 1
+  name: Juno Shop
+  collect_key: omck_test_curlewshop_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5

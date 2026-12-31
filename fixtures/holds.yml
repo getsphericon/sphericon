@@ -182,3 +182,13 @@
   workspace_id: 1050100
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 1}}'
+# Mill's own hold, under the key its Organization's hold has too (organization_holds.yml), active now.
+- id: 3600000 # fixture: HoldTidewaterMill
+  key: review
+  reason_code: review
+  message: Mill is paused for now.
+  expires_at: '{{daysAhead 30}}'
+  set_by: service-a
+  workspace_id: 3600000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

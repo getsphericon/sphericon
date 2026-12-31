@@ -9,13 +9,13 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/membership"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
-
-var harborOrganization = testhelper.EID[siteapi.EntityID](fixtures.HarborOrganizationID)
 
 // person is what a row of the people list says: who, their role in the Organization, and each
 // Workspace they are in or invited to.
@@ -42,25 +42,21 @@ func personOf(p siteapi.SiteOrganizationPerson, _ int) person {
 	return person{Email: string(p.Email), Name: p.Name.Or(""), Role: string(p.OrganizationRole.Or("")), Places: places}
 }
 
-func listPeople(t *testing.T, c *siteapi.Client, params siteapi.SiteOrganizationPeopleListParams) *siteapi.SiteOrganizationPeopleListOK {
-	t.Helper()
-	params.OrganizationID = harborOrganization
-	page, err := c.SiteOrganizationPeopleList(t.Context(), params)
-	require.NoError(t, err)
-	return page
-}
-
 func emailsOf(page *siteapi.SiteOrganizationPeopleListOK) []string {
 	return lo.Map(page.Items, func(p siteapi.SiteOrganizationPerson, _ int) string { return string(p.Email) })
 }
 
 // Tess is in three Workspaces of Harbor and in one of another Organization; the list is by name, or
 // by the address of who has none. An expired Invitation is not pending.
-func TestAnOrganizationOwnerSeesEveryPersonOfItsWorkspacesInOneList(t *testing.T) {
+func TestSiteOrganizationPeopleListAnswersEveryPersonOfItsWorkspaces(t *testing.T) {
 	env := testhelper.Setup(t)
+	nadia := env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail)
+	params := siteapi.SiteOrganizationPeopleListParams{OrganizationID: eid(fixtures.HarborOrganizationID)}
 
-	page := listPeople(t, env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail), siteapi.SiteOrganizationPeopleListParams{})
+	page, err := nadia.SiteOrganizationPeopleList(t.Context(), params)
 
+	require.NoError(t, err)
+	people := lo.Map(page.Items, personOf)
 	assert.Equal(t, []person{
 		{"bo@ledger.test", "Bo Ledger", "billing_member", []string{"Harbor Dental: admin, invited"}},
 		{"devon@harbor.test", "Devon Park", "", []string{
@@ -73,71 +69,74 @@ func TestAnOrganizationOwnerSeesEveryPersonOfItsWorkspacesInOneList(t *testing.T
 		{"wes@harbor.test", "Wes Lindqvist", "", []string{
 			"Harbor Bakery: owner", "Harbor Cycles: owner", "Harbor Dental: owner", "Harbor Florist: owner, deleted",
 		}},
-	}, lo.Map(page.Items, personOf))
+	}, people)
 	assert.Equal(t, int32(6), page.TotalItems)
 }
 
-func TestThePeopleListIsSearchedByAPartOfANameOrOfAnAddress(t *testing.T) {
+func TestSiteOrganizationPeopleListIsSearchedByAPartOfANameOrOfAnAddress(t *testing.T) {
 	env := testhelper.Setup(t)
 	nadia := env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail)
 
-	for search, want := range map[string][]string{
-		"EVON pa":   {"devon@harbor.test"},
-		"ledger":    {"bo@ledger.test"},
-		"newhire@":  {"newhire@harbor.test"},
-		"romero":    {"tess@romero.test"},
-		"nobody":    {},
-		"elsewhere": {},
+	for name, tc := range map[string]struct {
+		search string
+		want   []string
+	}{
+		"a part of a name in any case":          {"EVON pa", []string{"devon@harbor.test"}},
+		"a surname":                             {"ledger", []string{"bo@ledger.test"}},
+		"the address of a pending Invitation":   {"newhire@", []string{"newhire@harbor.test"}},
+		"the domain of an address":              {"romero", []string{"tess@romero.test"}},
+		"a person invited by another":           {"elsewhere", []string{}},
+		"a name nobody of the Organization has": {"nobody", []string{}},
 	} {
-		page := listPeople(t, nadia, siteapi.SiteOrganizationPeopleListParams{Search: siteapi.NewOptString(search)})
+		t.Run(name, func(t *testing.T) {
+			params := siteapi.SiteOrganizationPeopleListParams{OrganizationID: eid(fixtures.HarborOrganizationID), Search: siteapi.NewOptString(tc.search)}
 
-		assert.Equal(t, want, emailsOf(page), search)
+			page, err := nadia.SiteOrganizationPeopleList(t.Context(), params)
+
+			require.NoError(t, err)
+			emails := emailsOf(page)
+			assert.Equal(t, tc.want, emails)
+		})
 	}
 }
 
-func TestThePeopleListIsPaged(t *testing.T) {
+func TestSiteOrganizationPeopleListIsPaged(t *testing.T) {
 	env := testhelper.Setup(t)
+	nadia := env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail)
+	params := siteapi.SiteOrganizationPeopleListParams{
+		OrganizationID: eid(fixtures.HarborOrganizationID), Page: siteapi.NewOptInt32(2), PageSize: siteapi.NewOptInt32(4),
+	}
 
-	page := listPeople(t, env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail), siteapi.SiteOrganizationPeopleListParams{
-		Page: siteapi.NewOptInt32(2), PageSize: siteapi.NewOptInt32(4),
-	})
+	page, err := nadia.SiteOrganizationPeopleList(t.Context(), params)
 
-	assert.Equal(t, []string{"tess@romero.test", "wes@harbor.test"}, emailsOf(page))
+	require.NoError(t, err)
+	emails := emailsOf(page)
+	assert.Equal(t, []string{"tess@romero.test", "wes@harbor.test"}, emails)
 	assert.Equal(t, int32(6), page.TotalItems)
 	assert.Equal(t, int32(2), page.TotalPages)
 }
 
-// devonIn is Devon's Membership in the Workspace named, as the people list shows it.
-func devonIn(t *testing.T, c *siteapi.Client, workspace string) siteapi.SiteOrganizationPersonMembership {
-	t.Helper()
-	page := listPeople(t, c, siteapi.SiteOrganizationPeopleListParams{Search: siteapi.NewOptString(fixtures.HarborDevonEmail)})
-	devon, ok := lo.Find(page.Items, func(p siteapi.SiteOrganizationPerson) bool { return string(p.Email) == fixtures.HarborDevonEmail })
-	require.True(t, ok, "Devon is in the list")
-	m, ok := lo.Find(devon.Memberships, func(m siteapi.SiteOrganizationPersonMembership) bool { return m.Workspace.Name == workspace })
-	require.True(t, ok, "Devon is in "+workspace)
-	return m
-}
-
-func reactivateInHarbor(t *testing.T, c *siteapi.Client, workspaceID, membershipID int64) error {
-	t.Helper()
-	// test writes: the Reactivation is the operation under test: every caller asserts its outcome
-	return c.SiteOrganizationPeopleReactivate(t.Context(), siteapi.SiteOrganizationPeopleReactivateParams{
-		OrganizationID: harborOrganization,
-		WorkspaceID:    testhelper.EID[siteapi.EntityID](workspaceID),
-		MembershipID:   testhelper.EID[siteapi.EntityID](membershipID),
-	})
-}
-
-func TestAnOrganizationOwnerReactivatesAPersonInOneWorkspace(t *testing.T) {
+// The person is Deactivated in Dental too, which the Reactivation in Cycles leaves as it is.
+func TestSiteOrganizationPeopleReactivateReturnsThePersonToOneWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	nadia := env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail)
+	params := siteapi.SiteOrganizationPeopleReactivateParams{
+		OrganizationID: eid(fixtures.HarborOrganizationID),
+		WorkspaceID:    eid(fixtures.HarborCyclesID),
+		MembershipID:   eid(fixtures.HarborDevonCyclesMembershipID),
+	}
 
-	err := reactivateInHarbor(t, nadia, fixtures.HarborCyclesID, fixtures.HarborDevonCyclesMembershipID)
+	err := nadia.SiteOrganizationPeopleReactivate(t.Context(), params)
 
 	require.NoError(t, err)
-	cycles, dental := devonIn(t, nadia, "Harbor Cycles"), devonIn(t, nadia, "Harbor Dental")
-	assert.True(t, cycles.DeactivatedAt.Null)
-	assert.False(t, dental.DeactivatedAt.Null)
+	inCycles := env.Unscoped.Membership.GetX(t.Context(), fixtures.HarborDevonCyclesMembershipID)
+	assert.Nil(t, inCycles.DeactivatedAt)
+	devons, err := env.Unscoped.Membership.Query().
+		Where(membership.UserID(fixtures.HarborDevonID), membership.DeactivatedAtNotNil()).
+		Order(ent.Asc(membership.FieldWorkspaceID)).All(t.Context())
+	require.NoError(t, err)
+	deactivatedIn := lo.Map(devons, func(m *ent.Membership, _ int) int64 { return m.WorkspaceID })
+	assert.Equal(t, []int64{fixtures.HarborDentalID, fixtures.HarborFloristID}, deactivatedIn)
 	entries := env.AuditEntries(t, fixtures.HarborCyclesID)
 	recorded := lo.Map(entries, func(e *events.AuditEntry, _ int) string {
 		return string(e.Action) + " " + e.TargetName + " by " + e.Actor.Name
@@ -147,11 +146,11 @@ func TestAnOrganizationOwnerReactivatesAPersonInOneWorkspace(t *testing.T) {
 	assert.Empty(t, inDental)
 }
 
-func TestAReactivationOfTheOrganizationIsRefused(t *testing.T) {
+func TestSiteOrganizationPeopleReactivateIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 	nadia := env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail)
 
-	for name, want := range map[string]struct {
+	for name, tc := range map[string]struct {
 		workspaceID, membershipID int64
 		status                    int
 	}{
@@ -160,36 +159,67 @@ func TestAReactivationOfTheOrganizationIsRefused(t *testing.T) {
 		"a deleted Workspace":                 {fixtures.HarborFloristID, fixtures.HarborDevonFloristMembershipID, http.StatusNotFound},
 		"a Workspace of another Organization": {fixtures.AcmeID, fixtures.AcmeDomainJoinerDeactivatedMembershipID, http.StatusNotFound},
 	} {
-		err := reactivateInHarbor(t, nadia, want.workspaceID, want.membershipID)
+		t.Run(name, func(t *testing.T) {
+			params := siteapi.SiteOrganizationPeopleReactivateParams{
+				OrganizationID: eid(fixtures.HarborOrganizationID), WorkspaceID: eid(tc.workspaceID), MembershipID: eid(tc.membershipID),
+			}
+			before := env.Unscoped.Membership.GetX(t.Context(), tc.membershipID)
 
-		testhelper.SiteRefusal(t, err, want.status, name)
+			err := nadia.SiteOrganizationPeopleReactivate(t.Context(), params)
+
+			testhelper.SiteRefusal(t, err, tc.status)
+			after := env.Unscoped.Membership.GetX(t.Context(), tc.membershipID)
+			assert.Equal(t, before.DeactivatedAt, after.DeactivatedAt)
+		})
 	}
 }
 
-// A Workspace's Owner and a member are told what they would be told of an Organization that does
-// not exist; a Billing member knows it exists and is refused. So is another Organization's Owner.
-func TestOnlyAnOrganizationOwnerReadsThePeople(t *testing.T) {
+// withNoRightToHarborsPeople are the people Harbor's list refuses. A Workspace's Owner and a member are
+// told what they would be told of an Organization that does not exist, and so is another Organization's
+// Owner; a Billing member knows it exists and is refused.
+var withNoRightToHarborsPeople = map[string]struct {
+	email  string
+	status int
+}{
+	"an Owner of its Workspaces": {fixtures.HarborWorkspaceOwnerWesEmail, http.StatusNotFound},
+	"a member":                   {fixtures.HarborDevonEmail, http.StatusNotFound},
+	"an Owner of their own":      {fixtures.HarborTessEmail, http.StatusNotFound},
+	"an Owner of another":        {fixtures.OwnerJohnEmail, http.StatusNotFound},
+	"a Billing member of it":     {fixtures.HarborBillingBoEmail, http.StatusForbidden},
+}
+
+func TestSiteOrganizationPeopleListRefusesWhoIsNoOwner(t *testing.T) {
 	env := testhelper.Setup(t)
+	params := siteapi.SiteOrganizationPeopleListParams{OrganizationID: eid(fixtures.HarborOrganizationID)}
 
-	for name, want := range map[string]struct {
-		email  string
-		status int
-	}{
-		"an Owner of its Workspaces": {fixtures.HarborWorkspaceOwnerWesEmail, http.StatusNotFound},
-		"a member":                   {fixtures.HarborDevonEmail, http.StatusNotFound},
-		"an Owner of their own":      {fixtures.HarborTessEmail, http.StatusNotFound},
-		"an Owner of another":        {fixtures.OwnerJohnEmail, http.StatusNotFound},
-		"a Billing member of it":     {fixtures.HarborBillingBoEmail, http.StatusForbidden},
-	} {
-		c := env.SiteActor(t, want.email)
+	for name, tc := range withNoRightToHarborsPeople {
+		t.Run(name, func(t *testing.T) {
+			actor := env.SiteActor(t, tc.email)
 
-		_, listErr := c.SiteOrganizationPeopleList(t.Context(), siteapi.SiteOrganizationPeopleListParams{OrganizationID: harborOrganization})
-		reactivateErr := reactivateInHarbor(t, c, fixtures.HarborCyclesID, fixtures.HarborDevonCyclesMembershipID)
+			_, err := actor.SiteOrganizationPeopleList(t.Context(), params)
 
-		testhelper.SiteRefusal(t, listErr, want.status, name)
-		testhelper.SiteRefusal(t, reactivateErr, want.status, name)
+			testhelper.SiteRefusal(t, err, tc.status)
+		})
 	}
-	nadia := env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail)
-	cycles := devonIn(t, nadia, "Harbor Cycles")
-	assert.False(t, cycles.DeactivatedAt.Null)
+}
+
+func TestSiteOrganizationPeopleReactivateRefusesWhoIsNoOwner(t *testing.T) {
+	env := testhelper.Setup(t)
+	params := siteapi.SiteOrganizationPeopleReactivateParams{
+		OrganizationID: eid(fixtures.HarborOrganizationID),
+		WorkspaceID:    eid(fixtures.HarborCyclesID),
+		MembershipID:   eid(fixtures.HarborDevonCyclesMembershipID),
+	}
+
+	for name, tc := range withNoRightToHarborsPeople {
+		t.Run(name, func(t *testing.T) {
+			actor := env.SiteActor(t, tc.email)
+
+			err := actor.SiteOrganizationPeopleReactivate(t.Context(), params)
+
+			testhelper.SiteRefusal(t, err, tc.status)
+			devon := env.Unscoped.Membership.GetX(t.Context(), fixtures.HarborDevonCyclesMembershipID)
+			assert.NotNil(t, devon.DeactivatedAt)
+		})
+	}
 }
