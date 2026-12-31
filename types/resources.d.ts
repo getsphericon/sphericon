@@ -2501,6 +2501,17 @@ export default interface Resources {
       "uploadDescription": "Upload a CSV file of your contacts. You map its columns and preview the result before anything is written; the import starts no automation.",
       "uploadError": "Could not upload the file",
       "uploadTitle": "Import contacts",
+      "verified": {
+        "answeredBy": "Answered by {{name}}",
+        "answeredNo": "{{name}} answered that the addresses in the file are not verified.",
+        "answeredYes": "{{name}} answered that the addresses in the file are verified.",
+        "hint": "A verified address is one the person showed to be theirs. A contact verified already stays so whatever you answer.",
+        "kind": "Email address is verified",
+        "no": "No",
+        "question": "Are these email addresses verified?",
+        "values": "Values that mean yes",
+        "yes": "Yes, verified"
+      },
       "writes": "Imports as",
       "writesColumn": "What {{column}} imports as"
     },

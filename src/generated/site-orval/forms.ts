@@ -4541,7 +4541,7 @@ export const ContactCreatedHistoryEvent = zod.object({
 export type ContactCreatedHistoryEvent = zod.input<typeof ContactCreatedHistoryEvent>;
 export type ContactCreatedHistoryEventOutput = zod.output<typeof ContactCreatedHistoryEvent>;
 
-export const ContactCsvColumn = zod.enum(['firstName', 'lastName', 'timeZone', 'country', 'locale', 'birthday', 'city', 'avatar', 'subjectId', 'email', 'phone', 'createdVia', 'createdAt', 'updatedAt', 'customFields', 'tags', 'emailChannel', 'smsChannel', 'telegramChannel', 'whatsappChannel']).describe('A choice of columns of the CSV export of contacts. A key or a core attribute is one column, under\nits own name. `customFields` is a column per custom field of the workspace, `customFields.<key>`,\nin the order of the keys. `tags` is one column holding the contact\'s tag names as one CSV record.\nA channel (`email`, `sms`, `telegram`) is six columns of its state as a broadcast meets it:\n`<channel>.state` (its `ChannelState`, with an empty cell for `none`), `<channel>.optedOutScopes` (one CSV record of the scopes opted out of:\n`everything`, `broadcasts`, `automation:<id>`), `<channel>.optedOutAt` (the latest of them),\n`<channel>.suppressionReason`, `<channel>.confirmation` (its provenance) and\n`<channel>.confirmedAt`. Times are RFC 3339 in UTC. The headers are the import\'s own, so an\nexport maps onto an import by itself.');
+export const ContactCsvColumn = zod.enum(['firstName', 'lastName', 'timeZone', 'country', 'locale', 'birthday', 'city', 'avatar', 'subjectId', 'email', 'phone', 'createdVia', 'createdAt', 'updatedAt', 'customFields', 'tags', 'emailChannel', 'smsChannel', 'telegramChannel', 'whatsappChannel']).describe('A choice of columns of the CSV export of contacts. A key or a core attribute is one column, under\nits own name. `customFields` is a column per custom field of the workspace, `customFields.<key>`,\nin the order of the keys. `tags` is one column holding the contact\'s tag names as one CSV record.\n`email` is two columns: the address and `emailVerified`, `true` or `false` for whether it is a\nVerified address, empty for a contact with no address (ADR 0428).\n\nA channel (`email`, `sms`, `telegram`) is six columns of its state as a broadcast meets it:\n`<channel>.state` (its `ChannelState`, with an empty cell for `none`), `<channel>.optedOutScopes` (one CSV record of the scopes opted out of:\n`everything`, `broadcasts`, `automation:<id>`), `<channel>.optedOutAt` (the latest of them),\n`<channel>.suppressionReason`, `<channel>.confirmation` (its provenance) and\n`<channel>.confirmedAt`. Times are RFC 3339 in UTC. The headers are the import\'s own, so an\nexport maps onto an import by itself.');
 
 export type ContactCsvColumn = zod.input<typeof ContactCsvColumn>;
 export type ContactCsvColumnOutput = zod.output<typeof ContactCsvColumn>;
@@ -4978,7 +4978,20 @@ export const ContactImportTimeColumn = zod.object({
 export type ContactImportTimeColumn = zod.input<typeof ContactImportTimeColumn>;
 export type ContactImportTimeColumnOutput = zod.output<typeof ContactImportTimeColumn>;
 
-export const ContactImportColumn = zod.discriminatedUnion('kind', [ContactImportKeyColumn,ContactImportAttributeColumn,ContactImportCustomFieldColumn,ContactImportNewCustomFieldColumn,ContactImportTagsColumn,ContactImportIgnoreColumn,ContactImportUndecidedColumn,ContactImportRefusalColumn,ContactImportConsentColumn,ContactImportEngagementTrackingColumn,ContactImportTimeColumn]).describe('What a column of the file is, by `kind`');
+export const contactImportEmailVerifiedColumnValuesMin = 1;
+export const contactImportEmailVerifiedColumnValuesMax = 50;
+
+
+
+export const ContactImportEmailVerifiedColumn = zod.object({
+  "kind": zod.enum(['emailVerified']),
+  "values": zod.array(zod.string()).min(contactImportEmailVerifiedColumnValuesMin).max(contactImportEmailVerifiedColumnValuesMax).describe('The values that mean yes, matched ignoring case and the spaces around them')
+}).describe('A column saying whether each row\'s email address is a Verified address (ADR 0428): a row whose\ncell is one of the listed values verifies the address it names, with the origin `import`. Any other\nvalue changes nothing: a new Contact stays unverified and a known one keeps what it had, since an\nimport takes no verified address back. A value on a row with no email address is dropped and\nreported (`noDestination`). A mapping has at most one such column.');
+
+export type ContactImportEmailVerifiedColumn = zod.input<typeof ContactImportEmailVerifiedColumn>;
+export type ContactImportEmailVerifiedColumnOutput = zod.output<typeof ContactImportEmailVerifiedColumn>;
+
+export const ContactImportColumn = zod.discriminatedUnion('kind', [ContactImportKeyColumn,ContactImportAttributeColumn,ContactImportCustomFieldColumn,ContactImportNewCustomFieldColumn,ContactImportTagsColumn,ContactImportIgnoreColumn,ContactImportUndecidedColumn,ContactImportRefusalColumn,ContactImportConsentColumn,ContactImportEngagementTrackingColumn,ContactImportTimeColumn,ContactImportEmailVerifiedColumn]).describe('What a column of the file is, by `kind`');
 
 export type ContactImportColumn = zod.input<typeof ContactImportColumn>;
 export type ContactImportColumnOutput = zod.output<typeof ContactImportColumn>;
@@ -5120,7 +5133,20 @@ export const ContactImportTimeColumnInput = zod.object({
 export type ContactImportTimeColumnInput = zod.input<typeof ContactImportTimeColumnInput>;
 export type ContactImportTimeColumnInputOutput = zod.output<typeof ContactImportTimeColumnInput>;
 
-export const ContactImportColumnInput = zod.discriminatedUnion('kind', [ContactImportKeyColumnInput,ContactImportAttributeColumnInput,ContactImportCustomFieldColumnInput,ContactImportNewCustomFieldColumnInput,ContactImportTagsColumnInput,ContactImportIgnoreColumnInput,ContactImportUndecidedColumnInput,ContactImportRefusalColumnInput,ContactImportConsentColumnInput,ContactImportEngagementTrackingColumnInput,ContactImportTimeColumnInput]).describe('What a column of the file is, by `kind`, as a request writes it');
+export const contactImportEmailVerifiedColumnInputValuesMin = 1;
+export const contactImportEmailVerifiedColumnInputValuesMax = 50;
+
+
+
+export const ContactImportEmailVerifiedColumnInput = zod.object({
+  "kind": zod.enum(['emailVerified']),
+  "values": zod.array(zod.string()).min(contactImportEmailVerifiedColumnInputValuesMin).max(contactImportEmailVerifiedColumnInputValuesMax).describe('The values that mean yes, matched ignoring case and the spaces around them')
+}).describe('A column saying whether each row\'s email address is a Verified address (ADR 0428): a row whose\ncell is one of the listed values verifies the address it names, with the origin `import`. Any other\nvalue changes nothing: a new Contact stays unverified and a known one keeps what it had, since an\nimport takes no verified address back. A value on a row with no email address is dropped and\nreported (`noDestination`). A mapping has at most one such column.');
+
+export type ContactImportEmailVerifiedColumnInput = zod.input<typeof ContactImportEmailVerifiedColumnInput>;
+export type ContactImportEmailVerifiedColumnInputOutput = zod.output<typeof ContactImportEmailVerifiedColumnInput>;
+
+export const ContactImportColumnInput = zod.discriminatedUnion('kind', [ContactImportKeyColumnInput,ContactImportAttributeColumnInput,ContactImportCustomFieldColumnInput,ContactImportNewCustomFieldColumnInput,ContactImportTagsColumnInput,ContactImportIgnoreColumnInput,ContactImportUndecidedColumnInput,ContactImportRefusalColumnInput,ContactImportConsentColumnInput,ContactImportEngagementTrackingColumnInput,ContactImportTimeColumnInput,ContactImportEmailVerifiedColumnInput]).describe('What a column of the file is, by `kind`, as a request writes it');
 
 export type ContactImportColumnInput = zod.input<typeof ContactImportColumnInput>;
 export type ContactImportColumnInputOutput = zod.output<typeof ContactImportColumnInput>;
@@ -5176,7 +5202,8 @@ export const ContactImportMapping = zod.object({
   "defaultCountry": zod.union([CountryCode,zod.null()]).describe('The country a phone written without its country code is read in, when its row names no country; null for none'),
   "tag": zod.string().describe('A Tag given to every row, created on first use, trimmed; `\'\'` for none'),
   "onlyAddNew": zod.boolean().describe('Leave a Contact the Workspace has as it is, writing only new ones'),
-  "asNewSignUps": zod.boolean().describe('Treat the rows as new sign-ups: their Events start what a sign-up starts (they enroll in Automations, fire Rules and reach Webhook endpoints), where an import otherwise starts nothing')
+  "asNewSignUps": zod.boolean().describe('Treat the rows as new sign-ups: their Events start what a sign-up starts (they enroll in Automations, fire Rules and reach Webhook endpoints), where an import otherwise starts nothing'),
+  "emailVerified": zod.union([zod.boolean(),zod.null()]).describe('The Member\'s answer for the whole file to "are these email addresses verified?" (ADR 0428),\nnull while none is given. A mapping with an `email` key column and no `emailVerified` column is\nnot saved or run without it (400 naming this field); any other mapping ignores it and keeps\nnull. `true` verifies the address of every row that names one, with the origin `import`; `false`\nchanges nothing.')
 }).describe('How an import reads its file: what each column is, and the choices that hold for every row');
 
 export type ContactImportMapping = zod.input<typeof ContactImportMapping>;
@@ -5192,7 +5219,8 @@ export const ContactImportMappingInput = zod.object({
   "defaultCountry": zod.union([CountryCode,zod.null()]).describe('The country a phone written without its country code is read in, when its row names no country; null for none'),
   "tag": zod.string().describe('A Tag given to every row, created on first use, trimmed; `\'\'` for none'),
   "onlyAddNew": zod.boolean().describe('Leave a Contact the Workspace has as it is, writing only new ones'),
-  "asNewSignUps": zod.boolean().describe('Treat the rows as new sign-ups: their Events start what a sign-up starts (they enroll in Automations, fire Rules and reach Webhook endpoints), where an import otherwise starts nothing')
+  "asNewSignUps": zod.boolean().describe('Treat the rows as new sign-ups: their Events start what a sign-up starts (they enroll in Automations, fire Rules and reach Webhook endpoints), where an import otherwise starts nothing'),
+  "emailVerified": zod.union([zod.boolean(),zod.null()]).describe('The Member\'s answer for the whole file to "are these email addresses verified?" (ADR 0428),\nnull while none is given. A mapping with an `email` key column and no `emailVerified` column is\nnot saved or run without it (400 naming this field); any other mapping ignores it and keeps\nnull. `true` verifies the address of every row that names one, with the origin `import`; `false`\nchanges nothing.')
 }).describe('How an import reads its file, as a request writes it: the mapping as read (ADR 0206). A column\'s\ndate format is read only where the column writes a date, and a refused field of a column is named\nby its place (`columns[1].dateFormat`, `columns[2].values[0].value`)');
 
 export type ContactImportMappingInput = zod.input<typeof ContactImportMappingInput>;
@@ -9685,6 +9713,7 @@ export const SiteContactImport = zod.object({
   "malformedRows": zod.int().describe('Rows whose number of cells differs from the header\'s, which the import refuses'),
   "mapping": ContactImportMapping.describe('The saved mapping, or before one is saved the proposal read from the header and the first rows: a header that names a key, a core attribute or a Custom field is mapped to it, a date column gets the format its sample reads in when only one fits'),
   "counts": ContactImportCounts,
+  "emailVerifiedAnsweredBy": zod.union([zod.string(),zod.null()]).describe('The name of the Member who gave the mapping\'s `emailVerified` answer, kept after they leave; null without an answer'),
   "reportRows": zod.int().describe('Rows of the refused rows\' report, refused rows, rows with dropped values and written rows whose keys name two Contacts or whose email address looks like a typo: 0 when there is nothing to download'),
   "createdAt": Timestamp.describe('Upload timestamp'),
   "startedAt": zod.union([Timestamp,zod.null()]).describe('When the run began; null before it'),

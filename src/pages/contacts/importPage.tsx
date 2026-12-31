@@ -4,6 +4,7 @@ import {
   Button,
   Group,
   Progress,
+  Radio,
   SimpleGrid,
   Stack,
   Table,
@@ -18,7 +19,7 @@ import {
   useSuspenseQueries,
   useSuspenseQuery,
 } from '@tanstack/react-query'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ApiErrorAlert } from '../../components/ApiErrorAlert.tsx'
@@ -66,8 +67,17 @@ import { countryOptions } from '../../utils/countries.ts'
 import { can } from '../../utils/permissions.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 import { FactColumnFields } from './importFactEditor.tsx'
-import { consent, engagementTracking, refusal, time, timesFacts } from './importFacts.ts'
 import {
+  consent,
+  emailVerified,
+  engagementTracking,
+  refusal,
+  time,
+  timesFacts,
+} from './importFacts.ts'
+import {
+  addressColumn,
+  asksWhetherVerified,
   blankMapping,
   columnHeading,
   columnFor,
@@ -238,6 +248,7 @@ const ColumnFields = withForm({
       consent: mapped,
       engagementTracking: mapped,
       time: mapped,
+      emailVerified: mapped,
     }
     // The label of a date format is the format itself, a date and time named in words.
     const dateFormats = zContactImportDateFormat.options.map((format) => ({
@@ -331,7 +342,7 @@ const ColumnFields = withForm({
                   )}
                 </Table.Td>
               </Table.Tr>
-              {timesFacts(column.kind) || column.kind === time ? (
+              {timesFacts(column.kind) || column.kind === time || column.kind === emailVerified ? (
                 <Table.Tr>
                   <Table.Td />
                   <Table.Td colSpan={3}>
@@ -407,6 +418,18 @@ function MappingForm({ workspaceId, imp }: { workspaceId: string; imp: SiteConta
   const undecided = useSelector(form.store, (state) =>
     state.values.columns.some((column) => column.kind === 'undecided'),
   )
+  const asksVerified = useSelector(form.store, (state) => asksWhetherVerified(state.values.columns))
+  const saved = save.data ?? imp
+  const addressAt = useSelector(form.store, (state) => addressColumn(state.values.columns))
+  // The answer for the file is about one column of addresses, and is given again for another.
+  const answeredFor = useRef(addressAt)
+  useEffect(() => {
+    if (answeredFor.current === addressAt) {
+      return
+    }
+    answeredFor.current = addressAt
+    form.setFieldValue('emailVerified', null)
+  }, [addressAt, form])
   const ready =
     (save.data?.progressState ?? imp.progressState) === 'ready' &&
     !changed &&
@@ -458,6 +481,7 @@ function MappingForm({ workspaceId, imp }: { workspaceId: string; imp: SiteConta
         { value: time, label: t(($) => $.contactImports.facts.kinds.time) },
       ],
     },
+    { value: emailVerified, label: t(($) => $.contactImports.verified.kind) },
   ]
 
   // The preview is read, not edited, so it sits outside the form: a pending Save disables the
@@ -565,6 +589,32 @@ function MappingForm({ workspaceId, imp }: { workspaceId: string; imp: SiteConta
             </form.AppField>
           </SimpleGrid>
 
+          {asksVerified ? (
+            <form.AppField name="emailVerified">
+              {(field) => (
+                <field.RadioGroupOfField<boolean | null>
+                  label={t(($) => $.contactImports.verified.question)}
+                  description={
+                    saved.emailVerifiedAnsweredBy !== null &&
+                    field.state.value === saved.mapping.emailVerified &&
+                    addressAt === addressColumn(saved.mapping.columns)
+                      ? t(($) => $.contactImports.verified.answeredBy, {
+                          name: saved.emailVerifiedAnsweredBy,
+                        })
+                      : t(($) => $.contactImports.verified.hint)
+                  }
+                  withAsterisk
+                  toOption={(value) => (value === null ? null : String(value))}
+                  fromOption={(option) => option === 'true'}
+                >
+                  <Stack gap="xs" mt="xs">
+                    <Radio value="true" label={t(($) => $.contactImports.verified.yes)} />
+                    <Radio value="false" label={t(($) => $.contactImports.verified.no)} />
+                  </Stack>
+                </field.RadioGroupOfField>
+              )}
+            </form.AppField>
+          ) : null}
           {canCreateFields ? null : (
             <Text c="dimmed">{t(($) => $.contactImports.newCustomFieldNeedsPermission)}</Text>
           )}
@@ -732,6 +782,17 @@ function RunView({ workspaceId, imp }: { workspaceId: string; imp: SiteContactIm
             optedOut: counts.optedOut,
             suppressed: counts.suppressed,
           })}
+        </Text>
+      ) : null}
+      {imp.emailVerifiedAnsweredBy !== null ? (
+        <Text>
+          {imp.mapping.emailVerified === true
+            ? t(($) => $.contactImports.verified.answeredYes, {
+                name: imp.emailVerifiedAnsweredBy,
+              })
+            : t(($) => $.contactImports.verified.answeredNo, {
+                name: imp.emailVerifiedAnsweredBy,
+              })}
         </Text>
       ) : null}
       {imp.reportRows > 0 && imp.progressState !== 'running' ? (

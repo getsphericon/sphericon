@@ -424,6 +424,7 @@ var (
 	ErrorsContactImportDateFormatRequired                 = ID{key: "errors.contact_import_date_format_required"}
 	ErrorsContactImportDecimalSeparator                   = ID{key: "errors.contact_import_decimal_separator"}
 	ErrorsContactImportDefaultCountry                     = ID{key: "errors.contact_import_default_country"}
+	ErrorsContactImportEmailVerifiedUnanswered            = ID{key: "errors.contact_import_email_verified_unanswered"}
 	ErrorsContactImportEvidencePart                       = ID{key: "errors.contact_import_evidence_part"}
 	ErrorsContactImportNoHeader                           = ID{key: "errors.contact_import_no_header"}
 	ErrorsContactImportNoMapping                          = ID{key: "errors.contact_import_no_mapping"}

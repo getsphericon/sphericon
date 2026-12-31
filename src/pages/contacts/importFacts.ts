@@ -8,6 +8,10 @@ export const consent = 'consent'
 export const engagementTracking = 'engagementTracking'
 export const time = 'time'
 
+// The column that says whether each row's email address is verified (ADR 0428): no fact a time
+// column may time.
+export const emailVerified = 'emailVerified'
+
 // Whether a column of kind states a fact a time column may time.
 export function timesFacts(kind: string): boolean {
   return kind === refusal || kind === consent || kind === engagementTracking

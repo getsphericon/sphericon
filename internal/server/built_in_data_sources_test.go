@@ -87,6 +87,7 @@ func TestBuiltInDataSourcesWorkWithAnEmptyExternalCatalog(t *testing.T) {
 	}, siteapi.SiteContactImportsCreateParams{WorkspaceID: workspace})
 	require.NoError(t, err)
 	mapping := testhelper.Resend[siteapi.ContactImportMappingInput](t, &uploaded.Mapping)
+	mapping.EmailVerified = siteapi.NewNilBool(false)
 	// test writes: apply the suggested mapping to this upload.
 	_, err = owner.SiteContactImportsSaveMapping(ctx, &mapping, siteapi.SiteContactImportsSaveMappingParams{
 		WorkspaceID: workspace, ImportID: uploaded.ID,

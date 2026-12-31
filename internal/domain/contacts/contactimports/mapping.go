@@ -43,6 +43,9 @@ var (
 	ErrDecimalSeparator = validation.RefuseField(fieldname.DecimalSeparator, "contactimports: the decimal separator is a point or a comma", i18n.ErrorsContactImportDecimalSeparator)
 	// ErrDefaultCountry means a default country that is no two-letter country code.
 	ErrDefaultCountry = validation.RefuseField(fieldname.DefaultCountry, "contactimports: the default country is no country code", i18n.ErrorsContactImportDefaultCountry)
+	// ErrEmailVerifiedUnanswered means a file with email addresses and no column saying which are
+	// verified has no answer for the whole file (ADR 0428).
+	ErrEmailVerifiedUnanswered = validation.RefuseField(fieldname.EmailVerified, "contactimports: say whether the file's addresses are verified", i18n.ErrorsContactImportEmailVerifiedUnanswered)
 )
 
 // keys and attributes are what a key and an attribute column may name, by the contract's names.
@@ -64,6 +67,10 @@ type MappingInput struct {
 	// Role is the saving Member's: a new Custom field needs custom_fields:manage, a Suppression
 	// suppressions:manage (ADR 0138).
 	Role memberrole.Role
+	// MembershipID and MemberName are the saving Member's, kept with the answer for the file when they give or
+	// change it (ADR 0428). The answer's own By in Mapping is not read.
+	MembershipID int64
+	MemberName   string
 }
 
 // SaveMapping saves how the import id reads its file and makes it `ready`. A column per column of
@@ -92,9 +99,11 @@ func (m *Module) SaveMapping(ctx context.Context, s *ent.Scoped, id int64, in Ma
 	}
 	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
 		// Under the row's lock a run that started meanwhile is seen, and refuses the save.
-		if _, err := locked(ctx, ts, imp.ID); err != nil {
+		standing, err := locked(ctx, ts, imp.ID)
+		if err != nil {
 			return err
 		}
+		answeredBy(mapping, standing.Mapping, in)
 		return m.machine(ts, imp.ID, func(q *ent.ContactImportScopedUpdate) {
 			q.SetMapping(mapping).SetOnlyAddNew(in.OnlyAddNew).SetAsNewSignUps(in.AsNewSignUps)
 		}).FireCtx(ctx, triggerSaveMapping)
@@ -155,10 +164,56 @@ func (m *Module) checkedMapping(ctx context.Context, s *ent.Scoped, imp *ent.Con
 	if err := pairs(out.Columns); err != nil {
 		return csvimport.Mapping{}, err
 	}
+	if out.EmailVerified, err = checkedAnswer(out); err != nil {
+		return csvimport.Mapping{}, err
+	}
 	if err := m.checkedTopics(ctx, s, out.Columns); err != nil {
 		return csvimport.Mapping{}, err
 	}
 	return out, nil
+}
+
+// checkedEmailVerified is an email-verified column's fact: the values that mean yes.
+func checkedEmailVerified(in csvimport.Fact) (csvimport.Fact, error) {
+	values, err := checkedValues(in.Values, contactimportbounds.VerifiedValuesMinItems, contactimportbounds.VerifiedValuesMaxItems)
+	if err != nil {
+		return in, err
+	}
+	return csvimport.Fact{Values: values}, nil
+}
+
+// checkedAnswer is the answer for the file as mapping keeps it (ADR 0428): a file with a column of
+// email addresses and none saying which are verified needs one; any other keeps none, so that a
+// column wins over it.
+func checkedAnswer(mapping csvimport.Mapping) (*csvimport.VerifiedAnswer, error) {
+	named := addressColumn(mapping) >= 0
+	said := lo.SomeBy(mapping.Columns, func(c csvimport.Column) bool { return c.Kind == csvimport.KindEmailVerified })
+	switch {
+	case !named || said:
+		return nil, nil
+	case mapping.EmailVerified == nil:
+		return nil, ErrEmailVerifiedUnanswered
+	}
+	return &csvimport.VerifiedAnswer{Verified: mapping.EmailVerified.Verified}, nil
+}
+
+// answeredBy names who gave the answer of mapping: who gave the standing one when it says the same
+// of the same column of addresses, else the Member saving.
+func answeredBy(mapping, standing csvimport.Mapping, in MappingInput) {
+	answer, before := mapping.EmailVerified, standing.EmailVerified
+	switch {
+	case answer == nil:
+	case before != nil && before.Verified == answer.Verified && addressColumn(standing) == addressColumn(mapping):
+		answer.By, answer.MembershipID = before.By, before.MembershipID
+	default:
+		answer.By, answer.MembershipID = in.MemberName, in.MembershipID
+	}
+}
+
+// addressColumn is the position of the column of email addresses in mapping, -1 without one.
+func addressColumn(mapping csvimport.Mapping) int {
+	_, at, _ := lo.FindIndexOf(mapping.Columns, func(c csvimport.Column) bool { return targetOf(c) == "key:"+fieldname.Email })
+	return at
 }
 
 // refusedAs is err reported against the request field named field.
@@ -223,6 +278,8 @@ func checkedColumn(col csvimport.Column, fields map[string]customfieldtype.Type)
 		return checkedFact(col, checkedConsent)
 	case csvimport.KindEngagementTracking:
 		return checkedFact(col, checkedTracking)
+	case csvimport.KindEmailVerified:
+		return checkedFact(col, checkedEmailVerified)
 	case csvimport.KindTime:
 		of := lo.FromPtr(col.Fact).Of
 		if of == nil {
@@ -342,7 +399,8 @@ func (m *Module) propose(ctx context.Context, s *ent.Scoped, imp *ent.ContactImp
 }
 
 // targetOf is the value a column writes, which no other column of its mapping may write: its key,
-// attribute, Custom field, or its Channel's consent or Engagement tracking; "" for a column whose
+// attribute, Custom field, whether its address is verified, or its Channel's consent or
+// Engagement tracking; "" for a column whose
 // kind several columns may be (Tags, a refusal, a time, an ignored column).
 func targetOf(col csvimport.Column) string {
 	switch col.Kind {
@@ -354,6 +412,8 @@ func targetOf(col csvimport.Column) string {
 		return "customField:" + col.Key
 	case csvimport.KindConsent, csvimport.KindEngagementTracking:
 		return string(col.Kind) + ":" + string(col.Fact.Channel)
+	case csvimport.KindEmailVerified:
+		return string(col.Kind)
 	case csvimport.KindTags, csvimport.KindRefusal, csvimport.KindTime, csvimport.KindIgnore, csvimport.KindUndecided:
 	}
 	return ""

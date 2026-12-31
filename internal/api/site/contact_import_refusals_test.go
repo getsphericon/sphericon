@@ -228,7 +228,7 @@ func TestARefusalColumnRecordingASuppressionNeedsSuppressionsManage(t *testing.T
 	imports := testhelper.Module[*contactimports.Module](env)
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	mapping := func(refusal csvimport.Refusal, channel channels.Channel) csvimport.Mapping {
-		return csvimport.Mapping{DecimalSeparator: csvimport.DecimalPoint, Columns: []csvimport.Column{
+		return csvimport.Mapping{EmailVerified: &csvimport.VerifiedAnswer{}, DecimalSeparator: csvimport.DecimalPoint, Columns: []csvimport.Column{
 			{Kind: csvimport.KindKey, Key: "email"},
 			{Kind: csvimport.KindRefusal, Fact: &csvimport.Fact{Channel: channel, Refusals: []csvimport.RefusalValue{{Value: "bounced", Refusal: refusal}}}},
 		}}

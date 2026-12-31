@@ -257,6 +257,23 @@ model ContactImportTimeColumn {
   dateFormat: ContactImportDateFormat | null;
 }
 
+/**
+ * A column saying whether each row's email address is a Verified address (ADR 0428): a row whose
+ * cell is one of the listed values verifies the address it names, with the origin `import`. Any other
+ * value changes nothing: a new Contact stays unverified and a known one keeps what it had, since an
+ * import takes no verified address back. A value on a row with no email address is dropped and
+ * reported (`noDestination`). A mapping has at most one such column.
+ */
+model ContactImportEmailVerifiedColumn {
+  kind: "emailVerified";
+
+  /** The values that mean yes, matched ignoring case and the spaces around them */
+  @minItems(1)
+  @maxItems(50)
+  values: string[];
+}
+
+model ContactImportEmailVerifiedColumnInput is ContactImportEmailVerifiedColumn;
 model ContactImportConsentEvidenceInput is ContactImportConsentEvidence;
 model ContactImportRefusalValueInput is ContactImportRefusalValue;
 
@@ -311,6 +328,7 @@ union ContactImportColumn {
   consent: ContactImportConsentColumn,
   engagementTracking: ContactImportEngagementTrackingColumn,
   time: ContactImportTimeColumn,
+  emailVerified: ContactImportEmailVerifiedColumn,
 }
 
 /** What a column of the file is, by `kind`, as a request writes it */
@@ -327,6 +345,7 @@ union ContactImportColumnInput {
   consent: ContactImportConsentColumnInput,
   engagementTracking: ContactImportEngagementTrackingColumnInput,
   time: ContactImportTimeColumnInput,
+  emailVerified: ContactImportEmailVerifiedColumnInput,
 }
 
 /** How an import reads its file: what each column is, and the choices that hold for every row */
@@ -348,6 +367,15 @@ model ContactImportMapping {
 
   /** Treat the rows as new sign-ups: their Events start what a sign-up starts (they enroll in Automations, fire Rules and reach Webhook endpoints), where an import otherwise starts nothing */
   asNewSignUps: boolean;
+
+  /**
+   * The Member's answer for the whole file to "are these email addresses verified?" (ADR 0428),
+   * null while none is given. A mapping with an `email` key column and no `emailVerified` column is
+   * not saved or run without it (400 naming this field); any other mapping ignores it and keeps
+   * null. `true` verifies the address of every row that names one, with the origin `import`; `false`
+   * changes nothing.
+   */
+  emailVerified: boolean | null;
 }
 
 /**
@@ -374,6 +402,15 @@ model ContactImportMappingInput {
 
   /** Treat the rows as new sign-ups: their Events start what a sign-up starts (they enroll in Automations, fire Rules and reach Webhook endpoints), where an import otherwise starts nothing */
   asNewSignUps: boolean;
+
+  /**
+   * The Member's answer for the whole file to "are these email addresses verified?" (ADR 0428),
+   * null while none is given. A mapping with an `email` key column and no `emailVerified` column is
+   * not saved or run without it (400 naming this field); any other mapping ignores it and keeps
+   * null. `true` verifies the address of every row that names one, with the origin `import`; `false`
+   * changes nothing.
+   */
+  emailVerified: boolean | null;
 }
 
 /** What an import's run has written so far */
@@ -423,6 +460,9 @@ model SiteContactImport {
   mapping: ContactImportMapping;
 
   counts: ContactImportCounts;
+
+  /** The name of the Member who gave the mapping's `emailVerified` answer, kept after they leave; null without an answer */
+  emailVerifiedAnsweredBy: string | null;
 
   /** Rows of the refused rows' report, refused rows, rows with dropped values and written rows whose keys name two Contacts or whose email address looks like a typo: 0 when there is nothing to download */
   reportRows: int32;
@@ -490,7 +530,7 @@ enum ContactImportIssueReason {
   /** A time later than the run: the fact is recorded as occurring now */
   timeInFuture,
 
-  /** A refusal, consent or tracking value on a row with no Destination on its Channel: nothing is recorded for it */
+  /** A refusal, consent or tracking value, or a value saying an address is verified, on a row with no Destination on its Channel: nothing is recorded for it */
   noDestination,
 
   /** A consent value on a row whose evidence cell is blank or too long: no consent is recorded for it */

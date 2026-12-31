@@ -6537,6 +6537,8 @@ const (
 	ContactImportAcmeDoneID = 1
 	// ContactImportFieldsReadyID is from fixtures/contact_imports.
 	ContactImportFieldsReadyID = 1130001
+	// ContactImportFieldsUnansweredID is from fixtures/contact_imports.
+	ContactImportFieldsUnansweredID = 1130002
 	// ContactImportFieldsUploadedID is from fixtures/contact_imports.
 	ContactImportFieldsUploadedID = 1130000
 	// ContactImportGlobexUploadedID is from fixtures/contact_imports.

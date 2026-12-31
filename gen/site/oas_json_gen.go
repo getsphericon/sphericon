@@ -35149,6 +35149,20 @@ func (s ContactImportColumnInputSum) encodeFields(e *jx.Encoder) {
 				s.DateFormat.Encode(e)
 			}
 		}
+	case ContactImportEmailVerifiedColumnInputContactImportColumnInputSum:
+		e.FieldStart("kind")
+		e.Str("emailVerified")
+		{
+			s := s.ContactImportEmailVerifiedColumnInput
+			{
+				e.FieldStart("values")
+				e.ArrStart()
+				for _, elem := range s.Values {
+					e.Str(elem)
+				}
+				e.ArrEnd()
+			}
+		}
 	}
 }
 
@@ -35208,6 +35222,9 @@ func (s *ContactImportColumnInputSum) Decode(d *jx.Decoder) error {
 				case "time":
 					s.Type = ContactImportTimeColumnInputContactImportColumnInputSum
 					found = true
+				case "emailVerified":
+					s.Type = ContactImportEmailVerifiedColumnInputContactImportColumnInputSum
+					found = true
 				default:
 					return errors.Errorf("unknown type %s", typ)
 				}
@@ -35264,6 +35281,10 @@ func (s *ContactImportColumnInputSum) Decode(d *jx.Decoder) error {
 		}
 	case ContactImportTimeColumnInputContactImportColumnInputSum:
 		if err := s.ContactImportTimeColumnInput.Decode(d); err != nil {
+			return err
+		}
+	case ContactImportEmailVerifiedColumnInputContactImportColumnInputSum:
+		if err := s.ContactImportEmailVerifiedColumnInput.Decode(d); err != nil {
 			return err
 		}
 	default:
@@ -35443,6 +35464,20 @@ func (s ContactImportColumnSum) encodeFields(e *jx.Encoder) {
 				s.DateFormat.Encode(e)
 			}
 		}
+	case ContactImportEmailVerifiedColumnContactImportColumnSum:
+		e.FieldStart("kind")
+		e.Str("emailVerified")
+		{
+			s := s.ContactImportEmailVerifiedColumn
+			{
+				e.FieldStart("values")
+				e.ArrStart()
+				for _, elem := range s.Values {
+					e.Str(elem)
+				}
+				e.ArrEnd()
+			}
+		}
 	}
 }
 
@@ -35502,6 +35537,9 @@ func (s *ContactImportColumnSum) Decode(d *jx.Decoder) error {
 				case "time":
 					s.Type = ContactImportTimeColumnContactImportColumnSum
 					found = true
+				case "emailVerified":
+					s.Type = ContactImportEmailVerifiedColumnContactImportColumnSum
+					found = true
 				default:
 					return errors.Errorf("unknown type %s", typ)
 				}
@@ -35558,6 +35596,10 @@ func (s *ContactImportColumnSum) Decode(d *jx.Decoder) error {
 		}
 	case ContactImportTimeColumnContactImportColumnSum:
 		if err := s.ContactImportTimeColumn.Decode(d); err != nil {
+			return err
+		}
+	case ContactImportEmailVerifiedColumnContactImportColumnSum:
+		if err := s.ContactImportEmailVerifiedColumn.Decode(d); err != nil {
 			return err
 		}
 	default:
@@ -37014,6 +37056,328 @@ func (s *ContactImportDelimiter) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
+func (s *ContactImportEmailVerifiedColumn) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *ContactImportEmailVerifiedColumn) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("kind")
+		s.Kind.Encode(e)
+	}
+	{
+		e.FieldStart("values")
+		e.ArrStart()
+		for _, elem := range s.Values {
+			e.Str(elem)
+		}
+		e.ArrEnd()
+	}
+}
+
+var jsonFieldsNameOfContactImportEmailVerifiedColumn = [2]string{
+	0: "kind",
+	1: "values",
+}
+
+// Decode decodes ContactImportEmailVerifiedColumn from json.
+func (s *ContactImportEmailVerifiedColumn) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ContactImportEmailVerifiedColumn to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "kind":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Kind.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"kind\"")
+			}
+		case "values":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				s.Values = make([]string, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem string
+					v, err := d.Str()
+					elem = string(v)
+					if err != nil {
+						return err
+					}
+					s.Values = append(s.Values, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"values\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode ContactImportEmailVerifiedColumn")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfContactImportEmailVerifiedColumn) {
+					name = jsonFieldsNameOfContactImportEmailVerifiedColumn[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *ContactImportEmailVerifiedColumn) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ContactImportEmailVerifiedColumn) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *ContactImportEmailVerifiedColumnInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *ContactImportEmailVerifiedColumnInput) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("kind")
+		s.Kind.Encode(e)
+	}
+	{
+		e.FieldStart("values")
+		e.ArrStart()
+		for _, elem := range s.Values {
+			e.Str(elem)
+		}
+		e.ArrEnd()
+	}
+}
+
+var jsonFieldsNameOfContactImportEmailVerifiedColumnInput = [2]string{
+	0: "kind",
+	1: "values",
+}
+
+// Decode decodes ContactImportEmailVerifiedColumnInput from json.
+func (s *ContactImportEmailVerifiedColumnInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ContactImportEmailVerifiedColumnInput to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "kind":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Kind.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"kind\"")
+			}
+		case "values":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				s.Values = make([]string, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem string
+					v, err := d.Str()
+					elem = string(v)
+					if err != nil {
+						return err
+					}
+					s.Values = append(s.Values, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"values\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode ContactImportEmailVerifiedColumnInput")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfContactImportEmailVerifiedColumnInput) {
+					name = jsonFieldsNameOfContactImportEmailVerifiedColumnInput[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *ContactImportEmailVerifiedColumnInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ContactImportEmailVerifiedColumnInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes ContactImportEmailVerifiedColumnInputKind as json.
+func (s ContactImportEmailVerifiedColumnInputKind) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes ContactImportEmailVerifiedColumnInputKind from json.
+func (s *ContactImportEmailVerifiedColumnInputKind) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ContactImportEmailVerifiedColumnInputKind to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch ContactImportEmailVerifiedColumnInputKind(v) {
+	case ContactImportEmailVerifiedColumnInputKindEmailVerified:
+		*s = ContactImportEmailVerifiedColumnInputKindEmailVerified
+	default:
+		*s = ContactImportEmailVerifiedColumnInputKind(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s ContactImportEmailVerifiedColumnInputKind) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ContactImportEmailVerifiedColumnInputKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes ContactImportEmailVerifiedColumnKind as json.
+func (s ContactImportEmailVerifiedColumnKind) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes ContactImportEmailVerifiedColumnKind from json.
+func (s *ContactImportEmailVerifiedColumnKind) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ContactImportEmailVerifiedColumnKind to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch ContactImportEmailVerifiedColumnKind(v) {
+	case ContactImportEmailVerifiedColumnKindEmailVerified:
+		*s = ContactImportEmailVerifiedColumnKindEmailVerified
+	default:
+		*s = ContactImportEmailVerifiedColumnKind(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s ContactImportEmailVerifiedColumnKind) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ContactImportEmailVerifiedColumnKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
 func (s *ContactImportEngagementTrackingColumn) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -38264,15 +38628,20 @@ func (s *ContactImportMapping) encodeFields(e *jx.Encoder) {
 		e.FieldStart("asNewSignUps")
 		e.Bool(s.AsNewSignUps)
 	}
+	{
+		e.FieldStart("emailVerified")
+		s.EmailVerified.Encode(e)
+	}
 }
 
-var jsonFieldsNameOfContactImportMapping = [6]string{
+var jsonFieldsNameOfContactImportMapping = [7]string{
 	0: "columns",
 	1: "decimalSeparator",
 	2: "defaultCountry",
 	3: "tag",
 	4: "onlyAddNew",
 	5: "asNewSignUps",
+	6: "emailVerified",
 }
 
 // Decode decodes ContactImportMapping from json.
@@ -38358,6 +38727,16 @@ func (s *ContactImportMapping) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"asNewSignUps\"")
 			}
+		case "emailVerified":
+			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.EmailVerified.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"emailVerified\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -38368,7 +38747,7 @@ func (s *ContactImportMapping) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00111111,
+		0b01111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -38451,15 +38830,20 @@ func (s *ContactImportMappingInput) encodeFields(e *jx.Encoder) {
 		e.FieldStart("asNewSignUps")
 		e.Bool(s.AsNewSignUps)
 	}
+	{
+		e.FieldStart("emailVerified")
+		s.EmailVerified.Encode(e)
+	}
 }
 
-var jsonFieldsNameOfContactImportMappingInput = [6]string{
+var jsonFieldsNameOfContactImportMappingInput = [7]string{
 	0: "columns",
 	1: "decimalSeparator",
 	2: "defaultCountry",
 	3: "tag",
 	4: "onlyAddNew",
 	5: "asNewSignUps",
+	6: "emailVerified",
 }
 
 // Decode decodes ContactImportMappingInput from json.
@@ -38545,6 +38929,16 @@ func (s *ContactImportMappingInput) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"asNewSignUps\"")
 			}
+		case "emailVerified":
+			requiredBitSet[0] |= 1 << 6
+			if err := func() error {
+				if err := s.EmailVerified.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"emailVerified\"")
+			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
 		}
@@ -38555,7 +38949,7 @@ func (s *ContactImportMappingInput) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00111111,
+		0b01111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -132184,6 +132578,10 @@ func (s *SiteContactImport) encodeFields(e *jx.Encoder) {
 		s.Counts.Encode(e)
 	}
 	{
+		e.FieldStart("emailVerifiedAnsweredBy")
+		s.EmailVerifiedAnsweredBy.Encode(e)
+	}
+	{
 		e.FieldStart("reportRows")
 		e.Int32(s.ReportRows)
 	}
@@ -132205,7 +132603,7 @@ func (s *SiteContactImport) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteContactImport = [13]string{
+var jsonFieldsNameOfSiteContactImport = [14]string{
 	0:  "id",
 	1:  "progressState",
 	2:  "delimiter",
@@ -132214,11 +132612,12 @@ var jsonFieldsNameOfSiteContactImport = [13]string{
 	5:  "malformedRows",
 	6:  "mapping",
 	7:  "counts",
-	8:  "reportRows",
-	9:  "createdAt",
-	10: "startedAt",
-	11: "endedAt",
-	12: "cancelRequestedAt",
+	8:  "emailVerifiedAnsweredBy",
+	9:  "reportRows",
+	10: "createdAt",
+	11: "startedAt",
+	12: "endedAt",
+	13: "cancelRequestedAt",
 }
 
 // Decode decodes SiteContactImport from json.
@@ -132324,8 +132723,18 @@ func (s *SiteContactImport) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"counts\"")
 			}
-		case "reportRows":
+		case "emailVerifiedAnsweredBy":
 			requiredBitSet[1] |= 1 << 0
+			if err := func() error {
+				if err := s.EmailVerifiedAnsweredBy.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"emailVerifiedAnsweredBy\"")
+			}
+		case "reportRows":
+			requiredBitSet[1] |= 1 << 1
 			if err := func() error {
 				v, err := d.Int32()
 				s.ReportRows = int32(v)
@@ -132337,7 +132746,7 @@ func (s *SiteContactImport) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"reportRows\"")
 			}
 		case "createdAt":
-			requiredBitSet[1] |= 1 << 1
+			requiredBitSet[1] |= 1 << 2
 			if err := func() error {
 				if err := s.CreatedAt.Decode(d); err != nil {
 					return err
@@ -132347,7 +132756,7 @@ func (s *SiteContactImport) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"createdAt\"")
 			}
 		case "startedAt":
-			requiredBitSet[1] |= 1 << 2
+			requiredBitSet[1] |= 1 << 3
 			if err := func() error {
 				if err := s.StartedAt.Decode(d); err != nil {
 					return err
@@ -132357,7 +132766,7 @@ func (s *SiteContactImport) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"startedAt\"")
 			}
 		case "endedAt":
-			requiredBitSet[1] |= 1 << 3
+			requiredBitSet[1] |= 1 << 4
 			if err := func() error {
 				if err := s.EndedAt.Decode(d); err != nil {
 					return err
@@ -132367,7 +132776,7 @@ func (s *SiteContactImport) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"endedAt\"")
 			}
 		case "cancelRequestedAt":
-			requiredBitSet[1] |= 1 << 4
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				if err := s.CancelRequestedAt.Decode(d); err != nil {
 					return err
@@ -132387,7 +132796,7 @@ func (s *SiteContactImport) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b11111111,
-		0b00011111,
+		0b00111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

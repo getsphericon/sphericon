@@ -330,6 +330,8 @@ _Avoid_: Sync, bulk create
 A Contact intake from a file a Member holding `contacts:import` uploads in the app: its columns
 mapped to keys, attributes, Custom fields, Tags, consent and refusal columns (the old platform's
 opt-outs and bounces, by the cell values the Member lists, each with the time it may state), each
+file of addresses saying which are **Verified addresses**, by a column or by the Member's one answer
+for the file, and never taking one back; each
 text read in the format the Member chooses; it does not run until every column is mapped or set to be
 skipped. It is previewed with the opt-outs it would record, then run as
 a job whose refused rows can be downloaded for a week; the file is deleted when it ends. A blank

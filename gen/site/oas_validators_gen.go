@@ -10617,6 +10617,11 @@ func (s ContactImportColumnInputSum) Validate() error {
 			return err
 		}
 		return nil
+	case ContactImportEmailVerifiedColumnInputContactImportColumnInputSum:
+		if err := s.ContactImportEmailVerifiedColumnInput.Validate(); err != nil {
+			return err
+		}
+		return nil
 	default:
 		return errors.Errorf("invalid type %q", s.Type)
 	}
@@ -10676,6 +10681,11 @@ func (s ContactImportColumnSum) Validate() error {
 		return nil
 	case ContactImportTimeColumnContactImportColumnSum:
 		if err := s.ContactImportTimeColumn.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case ContactImportEmailVerifiedColumnContactImportColumnSum:
+		if err := s.ContactImportEmailVerifiedColumn.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -11146,6 +11156,108 @@ func (s ContactImportDelimiter) Validate() error {
 	case "semicolon":
 		return nil
 	case "tab":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s *ContactImportEmailVerifiedColumn) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if s.Values == nil {
+			return errors.New("nil is invalid value")
+		}
+		if err := (validate.Array{
+			MinLength:    1,
+			MinLengthSet: true,
+			MaxLength:    50,
+			MaxLengthSet: true,
+		}).ValidateLength(len(s.Values)); err != nil {
+			return errors.Wrap(err, "array")
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "values",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *ContactImportEmailVerifiedColumnInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if s.Values == nil {
+			return errors.New("nil is invalid value")
+		}
+		if err := (validate.Array{
+			MinLength:    1,
+			MinLengthSet: true,
+			MaxLength:    50,
+			MaxLengthSet: true,
+		}).ValidateLength(len(s.Values)); err != nil {
+			return errors.Wrap(err, "array")
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "values",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s ContactImportEmailVerifiedColumnInputKind) Validate() error {
+	switch s {
+	case "emailVerified":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s ContactImportEmailVerifiedColumnKind) Validate() error {
+	switch s {
+	case "emailVerified":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)

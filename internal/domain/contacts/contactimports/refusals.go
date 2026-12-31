@@ -164,6 +164,8 @@ func checkedTracking(in csvimport.Fact) (csvimport.Fact, error) {
 }
 
 // checkedValues are values trimmed, no fewer than least and no more than most, none blank.
+//
+//nolint:unparam // each caller passes the bound of its own contract field, and today they are equal
 func checkedValues(values []string, least, most int) ([]string, error) {
 	if len(values) < least {
 		return nil, ErrValuesRequired
@@ -207,7 +209,8 @@ func pairs(columns []csvimport.Column) error {
 				}
 			}
 		case csvimport.KindKey, csvimport.KindAttribute, csvimport.KindCustomField, csvimport.KindNewCustomField,
-			csvimport.KindTags, csvimport.KindIgnore, csvimport.KindUndecided, csvimport.KindRefusal, csvimport.KindEngagementTracking:
+			csvimport.KindTags, csvimport.KindIgnore, csvimport.KindUndecided, csvimport.KindRefusal, csvimport.KindEngagementTracking,
+			csvimport.KindEmailVerified:
 			// Names no other column.
 		}
 	}
@@ -351,7 +354,7 @@ func (rd reading) settle(r *rowState, cells []string) {
 				// No tracking column is of Telegram (checkedTracking).
 			}
 		case csvimport.KindKey, csvimport.KindAttribute, csvimport.KindCustomField, csvimport.KindNewCustomField,
-			csvimport.KindTags, csvimport.KindIgnore, csvimport.KindUndecided, csvimport.KindTime:
+			csvimport.KindTags, csvimport.KindIgnore, csvimport.KindUndecided, csvimport.KindTime, csvimport.KindEmailVerified:
 			// Notes no fact.
 		}
 	}

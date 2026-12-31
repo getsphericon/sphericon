@@ -201,7 +201,7 @@ func TestEveryHeaderOfAnExportIsProposed(t *testing.T) {
 	kinds := proposedKinds(t, imp)
 
 	assert.Equal(t, map[string]csvimport.Kind{
-		string(siteapi.ContactCsvColumnSubjectID): csvimport.KindKey, string(siteapi.ContactCsvColumnEmail): csvimport.KindKey, string(siteapi.ContactCsvColumnPhone): csvimport.KindKey,
+		string(siteapi.ContactCsvColumnSubjectID): csvimport.KindKey, string(siteapi.ContactCsvColumnEmail): csvimport.KindKey, "emailVerified": csvimport.KindEmailVerified, string(siteapi.ContactCsvColumnPhone): csvimport.KindKey,
 		string(siteapi.ContactCsvColumnFirstName): csvimport.KindAttribute, string(siteapi.ContactCsvColumnLastName): csvimport.KindAttribute, string(siteapi.ContactCsvColumnTimeZone): csvimport.KindAttribute, string(siteapi.ContactCsvColumnCountry): csvimport.KindAttribute,
 		string(siteapi.ContactCsvColumnLocale): csvimport.KindAttribute, string(siteapi.ContactCsvColumnBirthday): csvimport.KindAttribute, string(siteapi.ContactCsvColumnCity): csvimport.KindAttribute, string(siteapi.ContactCsvColumnAvatar): csvimport.KindAttribute,
 		string(siteapi.ContactCsvColumnCreatedVia): csvimport.KindIgnore, string(siteapi.ContactCsvColumnCreatedAt): csvimport.KindIgnore, string(siteapi.ContactCsvColumnUpdatedAt): csvimport.KindIgnore,

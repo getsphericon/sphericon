@@ -2661,6 +2661,17 @@
     "uploadDescription": "Sube un archivo CSV con tus contactos. Asignas sus columnas y previsualizas el resultado antes de que se escriba nada; la importación no inicia ninguna automatización.",
     "uploadError": "No se pudo subir el archivo",
     "uploadTitle": "Importar contactos",
+    "verified": {
+      "answeredBy": "Respondió {{name}}",
+      "answeredNo": "{{name}} respondió que las direcciones del archivo no están verificadas.",
+      "answeredYes": "{{name}} respondió que las direcciones del archivo están verificadas.",
+      "hint": "Una dirección verificada es la que la persona demostró que es suya. Un contacto que ya está verificado lo sigue estando, respondas lo que respondas.",
+      "kind": "La dirección de correo está verificada",
+      "no": "No",
+      "question": "¿Están verificadas estas direcciones de correo?",
+      "values": "Valores que significan sí",
+      "yes": "Sí, están verificadas"
+    },
     "writes": "Se importa como",
     "writesColumn": "Como qué se importa {{column}}"
   },

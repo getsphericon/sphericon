@@ -359,24 +359,29 @@ func (m *Module) end(ctx context.Context, s *ent.Scoped, imp *ent.ContactImport,
 		if member != nil {
 			actor = member.Actor()
 		}
+		diff := map[string]any{
+			auditMember:                      done.MemberName,
+			contactimport.FieldProgressState: done.ProgressState,
+			contactimport.FieldCreated:       done.Created,
+			contactimport.FieldUpdated:       done.Updated,
+			contactimport.FieldRefused:       done.Refused,
+			contactimport.FieldDropped:       done.Dropped,
+			contactimport.FieldOptedOut:      done.OptedOut,
+			contactimport.FieldSuppressed:    done.Suppressed,
+			contactimport.FieldMapping:       mappingSummary(done.Header, done.Mapping),
+			contactimport.FieldOnlyAddNew:    done.OnlyAddNew,
+			contactimport.FieldAsNewSignUps:  done.AsNewSignUps,
+		}
+		if answer := done.Mapping.EmailVerified; answer != nil {
+			diff[auditEmailVerified] = answer.Verified
+			diff[auditEmailVerifiedAnsweredBy] = answer.By
+		}
 		return m.bus.RecordAuditIn(ctx, ts, &events.AuditEntry{
 			WorkspaceID: ts.WorkspaceID(),
 			Actor:       actor,
 			Action:      auditaction.ContactImport,
 			TargetType:  contact.Label,
-			Diff: map[string]any{
-				auditMember:                      done.MemberName,
-				contactimport.FieldProgressState: done.ProgressState,
-				contactimport.FieldCreated:       done.Created,
-				contactimport.FieldUpdated:       done.Updated,
-				contactimport.FieldRefused:       done.Refused,
-				contactimport.FieldDropped:       done.Dropped,
-				contactimport.FieldOptedOut:      done.OptedOut,
-				contactimport.FieldSuppressed:    done.Suppressed,
-				contactimport.FieldMapping:       mappingSummary(done.Header, done.Mapping),
-				contactimport.FieldOnlyAddNew:    done.OnlyAddNew,
-				contactimport.FieldAsNewSignUps:  done.AsNewSignUps,
-			},
+			Diff:        diff,
 		})
 	})
 }
@@ -384,6 +389,12 @@ func (m *Module) end(ctx context.Context, s *ent.Scoped, imp *ent.ContactImport,
 // auditMember is the key of the contact.import Audit entry's diff that names the Member who ran
 // the import, as they were named at upload.
 const auditMember = "member"
+
+// The keys of the diff that keep the answer for the file and who gave it (ADR 0428).
+const (
+	auditEmailVerified           = "emailVerified"
+	auditEmailVerifiedAnsweredBy = "emailVerifiedAnsweredBy"
+)
 
 // mappingSummary is what each column of a file wrote, for the Audit entry: "<header>: <target>",
 // an ignored column left out.
@@ -403,6 +414,8 @@ func mappingSummary(header []string, mapping csvimport.Mapping) []string {
 			target = string(c.Kind) + " " + string(lo.FromPtr(c.Fact).Channel)
 		case csvimport.KindTime:
 			target = string(c.Kind) + " of " + lo.NthOrEmpty(header, lo.FromPtr(lo.FromPtr(c.Fact).Of))
+		case csvimport.KindEmailVerified:
+			target = string(c.Kind)
 		case csvimport.KindIgnore, csvimport.KindUndecided:
 			return "", false
 		}

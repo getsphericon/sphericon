@@ -49,10 +49,14 @@ func uploaded(t *testing.T, client *siteapi.Client, file string) *siteapi.SiteCo
 	return imp
 }
 
-// mappingInput is the mapping the import's answer shows, as a request saves it.
+// mappingInput is the mapping the import's answer shows, as a request saves it, with "no" to the
+// question whether the file's addresses are verified (ADR 0428) while none is given.
 func mappingInput(t *testing.T, imp *siteapi.SiteContactImport) *siteapi.ContactImportMappingInput {
 	t.Helper()
 	in := testhelper.Resend[siteapi.ContactImportMappingInput](t, &imp.Mapping)
+	if in.EmailVerified.Null {
+		in.EmailVerified = siteapi.NewNilBool(false)
+	}
 	return &in
 }
 

@@ -39066,7 +39066,7 @@
           "telegramChannel",
           "whatsappChannel"
         ],
-        "description": "A choice of columns of the CSV export of contacts. A key or a core attribute is one column, under\nits own name. `customFields` is a column per custom field of the workspace, `customFields.<key>`,\nin the order of the keys. `tags` is one column holding the contact's tag names as one CSV record.\nA channel (`email`, `sms`, `telegram`) is six columns of its state as a broadcast meets it:\n`<channel>.state` (its `ChannelState`, with an empty cell for `none`), `<channel>.optedOutScopes` (one CSV record of the scopes opted out of:\n`everything`, `broadcasts`, `automation:<id>`), `<channel>.optedOutAt` (the latest of them),\n`<channel>.suppressionReason`, `<channel>.confirmation` (its provenance) and\n`<channel>.confirmedAt`. Times are RFC 3339 in UTC. The headers are the import's own, so an\nexport maps onto an import by itself."
+        "description": "A choice of columns of the CSV export of contacts. A key or a core attribute is one column, under\nits own name. `customFields` is a column per custom field of the workspace, `customFields.<key>`,\nin the order of the keys. `tags` is one column holding the contact's tag names as one CSV record.\n`email` is two columns: the address and `emailVerified`, `true` or `false` for whether it is a\nVerified address, empty for a contact with no address (ADR 0428).\n\nA channel (`email`, `sms`, `telegram`) is six columns of its state as a broadcast meets it:\n`<channel>.state` (its `ChannelState`, with an empty cell for `none`), `<channel>.optedOutScopes` (one CSV record of the scopes opted out of:\n`everything`, `broadcasts`, `automation:<id>`), `<channel>.optedOutAt` (the latest of them),\n`<channel>.suppressionReason`, `<channel>.confirmation` (its provenance) and\n`<channel>.confirmedAt`. Times are RFC 3339 in UTC. The headers are the import's own, so an\nexport maps onto an import by itself."
       },
       "ContactErasedEventProperties": {
         "type": "object",
@@ -40367,6 +40367,9 @@
           },
           {
             "$ref": "#/components/schemas/ContactImportTimeColumn"
+          },
+          {
+            "$ref": "#/components/schemas/ContactImportEmailVerifiedColumn"
           }
         ],
         "discriminator": {
@@ -40382,7 +40385,8 @@
             "refusal": "#/components/schemas/ContactImportRefusalColumn",
             "consent": "#/components/schemas/ContactImportConsentColumn",
             "engagementTracking": "#/components/schemas/ContactImportEngagementTrackingColumn",
-            "time": "#/components/schemas/ContactImportTimeColumn"
+            "time": "#/components/schemas/ContactImportTimeColumn",
+            "emailVerified": "#/components/schemas/ContactImportEmailVerifiedColumn"
           }
         },
         "description": "What a column of the file is, by `kind`"
@@ -40422,6 +40426,9 @@
           },
           {
             "$ref": "#/components/schemas/ContactImportTimeColumnInput"
+          },
+          {
+            "$ref": "#/components/schemas/ContactImportEmailVerifiedColumnInput"
           }
         ],
         "discriminator": {
@@ -40437,7 +40444,8 @@
             "refusal": "#/components/schemas/ContactImportRefusalColumnInput",
             "consent": "#/components/schemas/ContactImportConsentColumnInput",
             "engagementTracking": "#/components/schemas/ContactImportEngagementTrackingColumnInput",
-            "time": "#/components/schemas/ContactImportTimeColumnInput"
+            "time": "#/components/schemas/ContactImportTimeColumnInput",
+            "emailVerified": "#/components/schemas/ContactImportEmailVerifiedColumnInput"
           }
         },
         "description": "What a column of the file is, by `kind`, as a request writes it"
@@ -40744,6 +40752,47 @@
         "enum": ["comma", "semicolon", "tab"],
         "description": "The character a file's cells are separated by, detected at upload"
       },
+      "ContactImportEmailVerifiedColumn": {
+        "type": "object",
+        "required": ["kind", "values"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["emailVerified"]
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 50,
+            "description": "The values that mean yes, matched ignoring case and the spaces around them"
+          }
+        },
+        "description": "A column saying whether each row's email address is a Verified address (ADR 0428): a row whose\ncell is one of the listed values verifies the address it names, with the origin `import`. Any other\nvalue changes nothing: a new Contact stays unverified and a known one keeps what it had, since an\nimport takes no verified address back. A value on a row with no email address is dropped and\nreported (`noDestination`). A mapping has at most one such column."
+      },
+      "ContactImportEmailVerifiedColumnInput": {
+        "type": "object",
+        "required": ["kind", "values"],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["emailVerified"]
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 50,
+            "description": "The values that mean yes, matched ignoring case and the spaces around them"
+          }
+        },
+        "description": "A column saying whether each row's email address is a Verified address (ADR 0428): a row whose\ncell is one of the listed values verifies the address it names, with the origin `import`. Any other\nvalue changes nothing: a new Contact stays unverified and a known one keeps what it had, since an\nimport takes no verified address back. A value on a row with no email address is dropped and\nreported (`noDestination`). A mapping has at most one such column.",
+        "additionalProperties": false
+      },
       "ContactImportEngagementTrackingColumn": {
         "type": "object",
         "required": ["kind", "channel", "granted", "denied"],
@@ -40925,7 +40974,8 @@
           "defaultCountry",
           "tag",
           "onlyAddNew",
-          "asNewSignUps"
+          "asNewSignUps",
+          "emailVerified"
         ],
         "properties": {
           "columns": {
@@ -40961,6 +41011,17 @@
           "asNewSignUps": {
             "type": "boolean",
             "description": "Treat the rows as new sign-ups: their Events start what a sign-up starts (they enroll in Automations, fire Rules and reach Webhook endpoints), where an import otherwise starts nothing"
+          },
+          "emailVerified": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Member's answer for the whole file to \"are these email addresses verified?\" (ADR 0428),\nnull while none is given. A mapping with an `email` key column and no `emailVerified` column is\nnot saved or run without it (400 naming this field); any other mapping ignores it and keeps\nnull. `true` verifies the address of every row that names one, with the origin `import`; `false`\nchanges nothing."
           }
         },
         "description": "How an import reads its file: what each column is, and the choices that hold for every row"
@@ -40973,7 +41034,8 @@
           "defaultCountry",
           "tag",
           "onlyAddNew",
-          "asNewSignUps"
+          "asNewSignUps",
+          "emailVerified"
         ],
         "properties": {
           "columns": {
@@ -41010,6 +41072,17 @@
           "asNewSignUps": {
             "type": "boolean",
             "description": "Treat the rows as new sign-ups: their Events start what a sign-up starts (they enroll in Automations, fire Rules and reach Webhook endpoints), where an import otherwise starts nothing"
+          },
+          "emailVerified": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Member's answer for the whole file to \"are these email addresses verified?\" (ADR 0428),\nnull while none is given. A mapping with an `email` key column and no `emailVerified` column is\nnot saved or run without it (400 naming this field); any other mapping ignores it and keeps\nnull. `true` verifies the address of every row that names one, with the origin `import`; `false`\nchanges nothing."
           }
         },
         "description": "How an import reads its file, as a request writes it: the mapping as read (ADR 0206). A column's\ndate format is read only where the column writes a date, and a refused field of a column is named\nby its place (`columns[1].dateFormat`, `columns[2].values[0].value`)",
@@ -57809,6 +57882,7 @@
           "malformedRows",
           "mapping",
           "counts",
+          "emailVerifiedAnsweredBy",
           "reportRows",
           "createdAt",
           "startedAt",
@@ -57850,6 +57924,17 @@
           },
           "counts": {
             "$ref": "#/components/schemas/ContactImportCounts"
+          },
+          "emailVerifiedAnsweredBy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The name of the Member who gave the mapping's `emailVerified` answer, kept after they leave; null without an answer"
           },
           "reportRows": {
             "type": "integer",
