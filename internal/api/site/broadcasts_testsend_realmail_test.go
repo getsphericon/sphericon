@@ -7,6 +7,10 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/unsubscribe"
+
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -73,17 +77,17 @@ func TestSiteTestSendCarriesInertTokensOnly(t *testing.T) {
 	click, err := env.Tracker.ReadClick(tokenAfter(t, testSendClick.FindString(mail.HTML), "/e/c/"))
 	require.NoError(t, err)
 	assert.True(t, click.Inert)
-	unsubscribe, err := env.Tracker.ReadUnsub(tokenAfter(t, testSendUnsubPath(t, headers["List-Unsubscribe"]), "/e/u/"))
+	left, err := env.Tracker.ReadUnsub(tokenAfter(t, testSendUnsubPath(t, headers["List-Unsubscribe"]), "/e/u/"))
 	require.NoError(t, err)
-	assert.True(t, unsubscribe.Inert)
+	assert.True(t, left.Inert)
 }
 
 // A Test send records no Outbound message and no Event, and leaves the Broadcast and its recipients as
 // they were.
 func TestSiteTestSendRecordsNothing(t *testing.T) {
 	env := testhelper.Setup(t)
-	messages := env.Unscoped.OutboundMessage.Query().IDsX(t.Context())
-	recorded := env.Unscoped.Event.Query().IDsX(t.Context())
+	messages := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.WorkspaceID(fixtures.GlobexID)).IDsX(t.Context())
+	recorded := env.Unscoped.Event.Query().Where(event.WorkspaceID(fixtures.GlobexID)).IDsX(t.Context())
 	draft := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastGlobexReaderLinkID)
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	form := &siteapi.SiteTestSendEmailBroadcastInput{Email: "stranger@example.com"}
@@ -91,9 +95,12 @@ func TestSiteTestSendRecordsNothing(t *testing.T) {
 	_, err := jane.SiteEmailBroadcastsTestSend(t.Context(), form, readerLinkTestSend)
 
 	require.NoError(t, err)
-	assert.ElementsMatch(t, messages, env.Unscoped.OutboundMessage.Query().IDsX(t.Context()))
-	assert.ElementsMatch(t, recorded, env.Unscoped.Event.Query().IDsX(t.Context()))
-	assert.Empty(t, env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(fixtures.BroadcastGlobexReaderLinkID)).IDsX(t.Context()))
+	messagesAfter := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.WorkspaceID(fixtures.GlobexID)).IDsX(t.Context())
+	assert.ElementsMatch(t, messages, messagesAfter)
+	recordedAfter := env.Unscoped.Event.Query().Where(event.WorkspaceID(fixtures.GlobexID)).IDsX(t.Context())
+	assert.ElementsMatch(t, recorded, recordedAfter)
+	recipients := env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(fixtures.BroadcastGlobexReaderLinkID)).IDsX(t.Context())
+	assert.Empty(t, recipients)
 	after := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastGlobexReaderLinkID)
 	assert.Equal(t, draft.Revision, after.Revision)
 	assert.Equal(t, draft.UpdatedAt, after.UpdatedAt)
@@ -146,18 +153,21 @@ func TestSitePublicPreferencesOfATestSendRecordNothing(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
-			messages := env.Unscoped.OutboundMessage.Query().IDsX(t.Context())
-			recorded := env.Unscoped.Event.Query().IDsX(t.Context())
-			unsubscribes := env.Unscoped.Unsubscribe.Query().IDsX(t.Context())
+			messages := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.WorkspaceID(fixtures.GlobexID)).IDsX(t.Context())
+			recorded := env.Unscoped.Event.Query().Where(event.WorkspaceID(fixtures.GlobexID)).IDsX(t.Context())
+			unsubscribes := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.WorkspaceID(fixtures.GlobexID)).IDsX(t.Context())
 			visitor := env.SiteAnonymous(t)
 
 			result, err := press(t.Context(), visitor, inertPreferenceToken(t, env))
 
 			require.NoError(t, err)
 			assert.True(t, result.Test)
-			assert.ElementsMatch(t, messages, env.Unscoped.OutboundMessage.Query().IDsX(t.Context()))
-			assert.ElementsMatch(t, recorded, env.Unscoped.Event.Query().IDsX(t.Context()))
-			assert.ElementsMatch(t, unsubscribes, env.Unscoped.Unsubscribe.Query().IDsX(t.Context()))
+			messagesAfter := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.WorkspaceID(fixtures.GlobexID)).IDsX(t.Context())
+			assert.ElementsMatch(t, messages, messagesAfter)
+			recordedAfter := env.Unscoped.Event.Query().Where(event.WorkspaceID(fixtures.GlobexID)).IDsX(t.Context())
+			assert.ElementsMatch(t, recorded, recordedAfter)
+			unsubscribesAfter := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.WorkspaceID(fixtures.GlobexID)).IDsX(t.Context())
+			assert.ElementsMatch(t, unsubscribes, unsubscribesAfter)
 		})
 	}
 }
@@ -173,13 +183,13 @@ const comparedDoc = `[{"type":"paragraph","content":[{"type":"text","text":"Hell
 func capturedTestSend(t *testing.T, env *testhelper.TestEnv, doc string) string {
 	t.Helper()
 	module := testhelper.Module[*broadcasts.Module](env)
-	// test writes: the captured Test send is what the Preview under test is compared with
+	// test writes: the save that renders the body is part of the rule: a Preview is what a Test send of the saved content captured
 	draft, err := module.Create(t.Context(), asJane(env), broadcasts.CreateInput{
 		Name: new("Compared"), IntegrationID: new(int64(fixtures.IntegrationGlobexInboxID)),
 		Content: broadcasts.EmailContentInput{Subject: new("Hi"), Doc: json.RawMessage(doc)},
 	})
 	require.NoError(t, err)
-	// test writes: the captured Test send is what the Preview under test is compared with
+	// test writes: the Test send of the saved draft is the other side of the rule
 	_, err = module.SendEmailTest(t.Context(), asJane(env), draft.ID, outboundmessages.EmailTestAddress{Email: "alex@example.com"})
 	require.NoError(t, err)
 	return env.Unscoped.CapturedMessage.Query().Where(capturedmessage.WorkspaceID(fixtures.GlobexID), capturedmessage.Recipient("alex@example.com")).OnlyX(t.Context()).HTML

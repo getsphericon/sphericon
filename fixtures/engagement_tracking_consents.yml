@@ -478,3 +478,21 @@
   workspace_id: 3374000
   created_at: '2026-01-02 00:00:00'
   updated_at: '2026-01-02 00:00:00'
+# Staged: an erased person's tracking refusals.
+- id: 3400000
+  channel: email
+  destination: gone@staged.test
+  state: denied
+  provenance: page
+  workspace_id: 3400000
+  created_at: '2026-01-07 00:00:00'
+  updated_at: '2026-01-07 00:00:00'
+- id: 3400001
+  channel: sms
+  # sha256 of +14155550177
+  destination: a2867e2c5b900fcee7c3e63d339e64d2b59d16100869d8ee3107911b35d8272e
+  state: denied
+  provenance: manual
+  workspace_id: 3400000
+  created_at: '2026-01-07 00:00:00'
+  updated_at: '2026-01-07 00:00:00'

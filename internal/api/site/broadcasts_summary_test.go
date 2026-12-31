@@ -8,12 +8,8 @@ import (
 	"github.com/stretchr/testify/require"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
-	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
-	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/libs/whatsapp"
 )
 
@@ -21,44 +17,52 @@ import (
 // answer a summary that names the Channel, and Schedule, Send now, Cancel, the review and archiving
 // work on a Broadcast of every Channel alike.
 
-// channelDrafts is one draft of Acme on each Channel, ready to go out. The tests go over the contract's
-// Channels, so one with no draft here fails them.
+// The Broadcasts of Staged on each Channel: a draft ready to go out, a sending one and an archived
+// draft. The tests go over the contract's Channels, so one with none here fails them.
 var channelDrafts = map[siteapi.BroadcastChannel]int64{
-	siteapi.BroadcastChannelEmail:    fixtures.BroadcastDraftID,
-	siteapi.BroadcastChannelTelegram: fixtures.BroadcastTelegramDraftID,
-	siteapi.BroadcastChannelSMS:      fixtures.BroadcastSmsDraftID,
-	siteapi.BroadcastChannelWhatsapp: fixtures.BroadcastWhatsAppDraftID,
+	siteapi.BroadcastChannelEmail:    fixtures.BroadcastStagedDraftID,
+	siteapi.BroadcastChannelTelegram: fixtures.BroadcastStagedTelegramDraftID,
+	siteapi.BroadcastChannelSMS:      fixtures.BroadcastStagedSmsDraftID,
+	siteapi.BroadcastChannelWhatsapp: fixtures.BroadcastStagedWhatsAppDraftID,
 }
 
-// setupChannels is an env whose Acme can send on every Channel: the fixtures hold an Integration of
-// each but WhatsApp, whose account is connected to the fake Meta with the template the WhatsApp draft
-// names.
+var channelSending = map[siteapi.BroadcastChannel]int64{
+	siteapi.BroadcastChannelEmail:    fixtures.BroadcastStagedEmailSendingID,
+	siteapi.BroadcastChannelTelegram: fixtures.BroadcastStagedTelegramSendingID,
+	siteapi.BroadcastChannelSMS:      fixtures.BroadcastStagedSmsSendingID,
+	siteapi.BroadcastChannelWhatsapp: fixtures.BroadcastStagedWhatsAppSendingID,
+}
+
+var channelArchived = map[siteapi.BroadcastChannel]int64{
+	siteapi.BroadcastChannelEmail:    fixtures.BroadcastStagedDraftArchivedID,
+	siteapi.BroadcastChannelTelegram: fixtures.BroadcastStagedTelegramDraftArchivedID,
+	siteapi.BroadcastChannelSMS:      fixtures.BroadcastStagedSmsDraftArchivedID,
+	siteapi.BroadcastChannelWhatsapp: fixtures.BroadcastStagedWhatsAppDraftArchivedID,
+}
+
+// setupChannels is an env whose fake Meta serves the account of Staged's WhatsApp sender and holds the
+// template its WhatsApp draft names.
 func setupChannels(t *testing.T) *testhelper.TestEnv {
 	t.Helper()
 	env := testhelper.Setup(t)
-	env.Meta.SetTemplates("2000000001", whatsapp.Template{
+	// The fake serves from its first Account.
+	env.Meta.Account(testhelper.MetaToken)
+	env.Meta.SetTemplates("3400000001", whatsapp.Template{
 		Name: "spring_sale", Language: "en_US", Category: whatsapp.CategoryMarketing, Status: whatsapp.StatusApproved,
 		ParameterFormat: whatsapp.ParameterFormatPositional,
 		Components:      []whatsapp.Component{{Type: whatsapp.ComponentBody, Text: "Hi {{1}}, the sale is on."}},
 	})
-	// test writes: the WhatsApp Integration the draft goes out through, which no fixture holds
-	_, err := testhelper.Module[*integrations.Module](env).CreateAccount(t.Context(), env.DB.Scoped(fixtures.AcmeID),
-		connections.CreateInput{Name: "Meta app", ProviderID: testhelper.MetaProviderID, Authorization: env.Meta.Account(testhelper.MetaToken)},
-		&integrations.CreateInput{Name: "First sender", Config: integrations.ConfigInput{Generic: &integrations.GenericConfig{
-			ProviderID: testhelper.MetaProviderID, Channel: channels.WhatsApp, Values: testhelper.MetaSender("1111111111"),
-		}}})
-	require.NoError(t, err)
 	return env
 }
 
 func TestSiteBroadcastsGetNamesTheChannel(t *testing.T) {
 	env := testhelper.Setup(t)
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	owner := env.SiteActor(t, fixtures.StagedOwnerEmail)
 	for _, channel := range siteapi.BroadcastChannel("").AllValues() {
 		t.Run(string(channel), func(t *testing.T) {
-			params := siteapi.SiteBroadcastsGetParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(channelDrafts[channel])}
+			params := siteapi.SiteBroadcastsGetParams{WorkspaceID: eid(fixtures.StagedID), BroadcastID: eid(channelDrafts[channel])}
 
-			broadcast, err := john.SiteBroadcastsGet(t.Context(), params)
+			broadcast, err := owner.SiteBroadcastsGet(t.Context(), params)
 
 			require.NoError(t, err)
 			assert.Equal(t, channel, broadcast.Channel)
@@ -69,12 +73,12 @@ func TestSiteBroadcastsGetNamesTheChannel(t *testing.T) {
 
 func TestSiteBroadcastsReviewWorksOnEveryChannel(t *testing.T) {
 	env := setupChannels(t)
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	owner := env.SiteActor(t, fixtures.StagedOwnerEmail)
 	for _, channel := range siteapi.BroadcastChannel("").AllValues() {
 		t.Run(string(channel), func(t *testing.T) {
-			params := siteapi.SiteBroadcastsReviewParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(channelDrafts[channel])}
+			params := siteapi.SiteBroadcastsReviewParams{WorkspaceID: eid(fixtures.StagedID), BroadcastID: eid(channelDrafts[channel])}
 
-			review, err := john.SiteBroadcastsReview(t.Context(), params)
+			review, err := owner.SiteBroadcastsReview(t.Context(), params)
 
 			require.NoError(t, err)
 			assert.Equal(t, siteapi.Revision(1), review.Revision)
@@ -88,11 +92,11 @@ func TestSiteBroadcastsScheduleWorksOnEveryChannel(t *testing.T) {
 	for _, channel := range siteapi.BroadcastChannel("").AllValues() {
 		t.Run(string(channel), func(t *testing.T) {
 			env := setupChannels(t)
-			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-			params := siteapi.SiteBroadcastsScheduleParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(channelDrafts[channel])}
+			owner := env.SiteActor(t, fixtures.StagedOwnerEmail)
+			params := siteapi.SiteBroadcastsScheduleParams{WorkspaceID: eid(fixtures.StagedID), BroadcastID: eid(channelDrafts[channel])}
 			form := &siteapi.SiteScheduleBroadcastInput{Revision: 1, Schedule: testhelper.SiteMoment(time.Now().Add(24 * time.Hour))}
 
-			scheduled, err := john.SiteBroadcastsSchedule(t.Context(), form, params)
+			scheduled, err := owner.SiteBroadcastsSchedule(t.Context(), form, params)
 
 			require.NoError(t, err)
 			assert.Equal(t, siteapi.BroadcastSendStateScheduled, scheduled.SendState)
@@ -105,11 +109,11 @@ func TestSiteBroadcastsSendWorksOnEveryChannel(t *testing.T) {
 	for _, channel := range siteapi.BroadcastChannel("").AllValues() {
 		t.Run(string(channel), func(t *testing.T) {
 			env := setupChannels(t)
-			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-			params := siteapi.SiteBroadcastsSendParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(channelDrafts[channel])}
+			owner := env.SiteActor(t, fixtures.StagedOwnerEmail)
+			params := siteapi.SiteBroadcastsSendParams{WorkspaceID: eid(fixtures.StagedID), BroadcastID: eid(channelDrafts[channel])}
 			form := &siteapi.RevisionInput{Revision: 1}
 
-			sent, err := john.SiteBroadcastsSend(t.Context(), form, params)
+			sent, err := owner.SiteBroadcastsSend(t.Context(), form, params)
 
 			require.NoError(t, err)
 			assert.Equal(t, siteapi.BroadcastSendStateSending, sent.SendState)
@@ -121,14 +125,11 @@ func TestSiteBroadcastsSendWorksOnEveryChannel(t *testing.T) {
 func TestSiteBroadcastsCancelWorksOnEveryChannel(t *testing.T) {
 	for _, channel := range siteapi.BroadcastChannel("").AllValues() {
 		t.Run(string(channel), func(t *testing.T) {
-			env := setupChannels(t)
-			// test writes: Acme has a sending Broadcast of email alone, so the Channel's draft is sent first
-			_, err := testhelper.Module[*broadcasts.Module](env).Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), channelDrafts[channel], 1)
-			require.NoError(t, err)
-			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-			params := siteapi.SiteBroadcastsCancelParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(channelDrafts[channel])}
+			env := testhelper.Setup(t)
+			owner := env.SiteActor(t, fixtures.StagedOwnerEmail)
+			params := siteapi.SiteBroadcastsCancelParams{WorkspaceID: eid(fixtures.StagedID), BroadcastID: eid(channelSending[channel])}
 
-			cancelled, err := john.SiteBroadcastsCancel(t.Context(), params)
+			cancelled, err := owner.SiteBroadcastsCancel(t.Context(), params)
 
 			require.NoError(t, err)
 			assert.Equal(t, siteapi.BroadcastSendStateCancelled, cancelled.SendState)
@@ -141,10 +142,10 @@ func TestSiteBroadcastsArchiveWorksOnEveryChannel(t *testing.T) {
 	for _, channel := range siteapi.BroadcastChannel("").AllValues() {
 		t.Run(string(channel), func(t *testing.T) {
 			env := testhelper.Setup(t)
-			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-			params := siteapi.SiteBroadcastsArchiveParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(channelDrafts[channel])}
+			owner := env.SiteActor(t, fixtures.StagedOwnerEmail)
+			params := siteapi.SiteBroadcastsArchiveParams{WorkspaceID: eid(fixtures.StagedID), BroadcastID: eid(channelDrafts[channel])}
 
-			archived, err := john.SiteBroadcastsArchive(t.Context(), params)
+			archived, err := owner.SiteBroadcastsArchive(t.Context(), params)
 
 			require.NoError(t, err)
 			assert.False(t, archived.ArchivedAt.Null)
@@ -157,13 +158,10 @@ func TestSiteBroadcastsUnarchiveWorksOnEveryChannel(t *testing.T) {
 	for _, channel := range siteapi.BroadcastChannel("").AllValues() {
 		t.Run(string(channel), func(t *testing.T) {
 			env := testhelper.Setup(t)
-			// test writes: the fixtures hold no archived draft of each Channel
-			_, err := testhelper.Module[*broadcasts.Module](env).Archive(t.Context(), env.DB.Scoped(fixtures.AcmeID), channelDrafts[channel])
-			require.NoError(t, err)
-			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-			params := siteapi.SiteBroadcastsUnarchiveParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(channelDrafts[channel])}
+			owner := env.SiteActor(t, fixtures.StagedOwnerEmail)
+			params := siteapi.SiteBroadcastsUnarchiveParams{WorkspaceID: eid(fixtures.StagedID), BroadcastID: eid(channelArchived[channel])}
 
-			restored, err := john.SiteBroadcastsUnarchive(t.Context(), params)
+			restored, err := owner.SiteBroadcastsUnarchive(t.Context(), params)
 
 			require.NoError(t, err)
 			assert.True(t, restored.ArchivedAt.Null)

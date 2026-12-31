@@ -3524,3 +3524,12 @@
   workspace_id: 900620
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Staged: the archived Automation an erased person had opted out of.
+- id: 3400000 # fixture: AutomationStagedArchived
+  revision: 1
+  name: Staged retired drip
+  activity_state: inactive
+  archived_at: '2026-01-03 00:00:00'
+  workspace_id: 3400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

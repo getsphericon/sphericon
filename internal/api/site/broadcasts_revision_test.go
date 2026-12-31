@@ -20,7 +20,7 @@ import (
 // it is refused, and nothing is sent (ADR 0119).
 func TestSiteBroadcastsSendRefusesAStaleRevision(t *testing.T) {
 	env := testhelper.Setup(t)
-	// test writes: the segment change is the concurrent edit that makes the loaded editor stale
+	// test writes: a stale revision after a concurrent edit is the rule: the segment change is that edit
 	_, err := testhelper.Module[*broadcasts.Module](env).SetSegment(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID,
 		broadcasts.SetSegmentInput{Revision: 1, SegmentID: fixtures.SegmentProPlanID})
 	require.NoError(t, err)
@@ -32,7 +32,8 @@ func TestSiteBroadcastsSendRefusesAStaleRevision(t *testing.T) {
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, "the broadcast changed since it was opened", refused.Form.Value)
-	assert.Equal(t, sendstate.Draft, env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftID).SendState)
+	stored := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftID)
+	assert.Equal(t, sendstate.Draft, stored.SendState)
 }
 
 // Schedule names the revision it was made on and is compared too (ADR 0119).
@@ -47,7 +48,8 @@ func TestSiteBroadcastsScheduleRefusesAStaleRevision(t *testing.T) {
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, "the broadcast changed since it was opened", refused.Form.Value)
-	assert.Equal(t, sendstate.Draft, env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftID).SendState)
+	stored := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftID)
+	assert.Equal(t, sendstate.Draft, stored.SendState)
 }
 
 // The revision a Save carries is not compared: a Save made on an old read is written over a newer

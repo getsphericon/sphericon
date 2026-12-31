@@ -2713,6 +2713,10 @@ const (
 	AutomationSilencedStoppedName = "Silenced stopped relay"
 	// AutomationSilencedStoppedVersionID is from fixtures/automation_versions.
 	AutomationSilencedStoppedVersionID = 930301
+	// AutomationStagedArchivedID is from fixtures/automations.
+	AutomationStagedArchivedID = 3400000
+	// AutomationStagedArchivedName is from fixtures/automations.
+	AutomationStagedArchivedName = "Staged retired drip"
 	// AutomationStarkRenewalsID is from fixtures/automations.
 	AutomationStarkRenewalsID = 946980
 	// AutomationStarkRenewalsName is from fixtures/automations.
@@ -4625,6 +4629,8 @@ const (
 	BroadcastRecipientSmsContentHoldExactShareLastID = 1313202
 	// BroadcastRecipientSmsContentHoldExactShareWaitingID is from fixtures/broadcast_recipients.
 	BroadcastRecipientSmsContentHoldExactShareWaitingID = 1313201
+	// BroadcastRecipientStagedSmsSentID is from fixtures/broadcast_recipients.
+	BroadcastRecipientStagedSmsSentID = 3400000
 	// BroadcastRecipientUnengagedFirstID is from fixtures/broadcast_recipients.
 	BroadcastRecipientUnengagedFirstID = 1005
 	// BroadcastRecipientUnengagedSecondID is from fixtures/broadcast_recipients.
@@ -4791,6 +4797,118 @@ const (
 	BroadcastSqWithdrawUsageID = 1090001
 	// BroadcastSqWithdrawUsageName is from fixtures/broadcasts.
 	BroadcastSqWithdrawUsageName = "Withdraw news"
+	// BroadcastStagedDraftArchivedID is from fixtures/broadcasts.
+	BroadcastStagedDraftArchivedID = 3400004
+	// BroadcastStagedDraftArchivedName is from fixtures/broadcasts.
+	BroadcastStagedDraftArchivedName = "Staged archived draft"
+	// BroadcastStagedDraftArchivedSegmentID is from fixtures/broadcasts.
+	BroadcastStagedDraftArchivedSegmentID = 3400005
+	// BroadcastStagedDraftArchivedSegmentName is from fixtures/broadcasts.
+	BroadcastStagedDraftArchivedSegmentName = "Staged draft to a retired audience"
+	// BroadcastStagedDraftID is from fixtures/broadcasts.
+	BroadcastStagedDraftID = 3400000
+	// BroadcastStagedDraftKnownHostsID is from fixtures/broadcasts.
+	BroadcastStagedDraftKnownHostsID = 3400021
+	// BroadcastStagedDraftKnownHostsName is from fixtures/broadcasts.
+	BroadcastStagedDraftKnownHostsName = "Staged draft to known hosts"
+	// BroadcastStagedDraftLostDomainID is from fixtures/broadcasts.
+	BroadcastStagedDraftLostDomainID = 3400003
+	// BroadcastStagedDraftLostDomainName is from fixtures/broadcasts.
+	BroadcastStagedDraftLostDomainName = "Staged draft of a lost domain"
+	// BroadcastStagedDraftName is from fixtures/broadcasts.
+	BroadcastStagedDraftName = "Staged draft"
+	// BroadcastStagedDraftNoAudienceID is from fixtures/broadcasts.
+	BroadcastStagedDraftNoAudienceID = 3400002
+	// BroadcastStagedDraftNoAudienceName is from fixtures/broadcasts.
+	BroadcastStagedDraftNoAudienceName = "Staged draft with no audience"
+	// BroadcastStagedDraftSavedID is from fixtures/broadcasts.
+	BroadcastStagedDraftSavedID = 3400001
+	// BroadcastStagedDraftSavedName is from fixtures/broadcasts.
+	BroadcastStagedDraftSavedName = "Staged draft saved since"
+	// BroadcastStagedEmailSendingID is from fixtures/broadcasts.
+	BroadcastStagedEmailSendingID = 3400012
+	// BroadcastStagedEmailSendingName is from fixtures/broadcasts.
+	BroadcastStagedEmailSendingName = "Staged email sending"
+	// BroadcastStagedSmsDraftArchivedID is from fixtures/broadcasts.
+	BroadcastStagedSmsDraftArchivedID = 3400016
+	// BroadcastStagedSmsDraftArchivedName is from fixtures/broadcasts.
+	BroadcastStagedSmsDraftArchivedName = "Staged archived SMS draft"
+	// BroadcastStagedSmsDraftID is from fixtures/broadcasts.
+	BroadcastStagedSmsDraftID = 3400009
+	// BroadcastStagedSmsDraftName is from fixtures/broadcasts.
+	BroadcastStagedSmsDraftName = "Staged SMS draft"
+	// BroadcastStagedSmsLinksID is from fixtures/broadcasts.
+	BroadcastStagedSmsLinksID = 3400019
+	// BroadcastStagedSmsLinksName is from fixtures/broadcasts.
+	BroadcastStagedSmsLinksName = "Staged SMS with links"
+	// BroadcastStagedSmsSendingID is from fixtures/broadcasts.
+	BroadcastStagedSmsSendingID = 3400013
+	// BroadcastStagedSmsSendingName is from fixtures/broadcasts.
+	BroadcastStagedSmsSendingName = "Staged SMS sending"
+	// BroadcastStagedSmsSentArchivedID is from fixtures/broadcasts.
+	BroadcastStagedSmsSentArchivedID = 3400007
+	// BroadcastStagedSmsSentArchivedName is from fixtures/broadcasts.
+	BroadcastStagedSmsSentArchivedName = "Staged texts, archived"
+	// BroadcastStagedSmsSentID is from fixtures/broadcasts.
+	BroadcastStagedSmsSentID = 3400008
+	// BroadcastStagedSmsSentName is from fixtures/broadcasts.
+	BroadcastStagedSmsSentName = "Staged texts"
+	// BroadcastStagedSplitPickedID is from fixtures/broadcasts.
+	BroadcastStagedSplitPickedID = 3400006
+	// BroadcastStagedSplitPickedName is from fixtures/broadcasts.
+	BroadcastStagedSplitPickedName = "Staged split with a winner"
+	// BroadcastStagedTelegramBlankID is from fixtures/broadcasts.
+	BroadcastStagedTelegramBlankID = 3400027
+	// BroadcastStagedTelegramBlankName is from fixtures/broadcasts.
+	BroadcastStagedTelegramBlankName = "Staged blank"
+	// BroadcastStagedTelegramCaptionTooLongID is from fixtures/broadcasts.
+	BroadcastStagedTelegramCaptionTooLongID = 3400026
+	// BroadcastStagedTelegramCaptionTooLongName is from fixtures/broadcasts.
+	BroadcastStagedTelegramCaptionTooLongName = "Staged caption too long"
+	// BroadcastStagedTelegramDraftArchivedID is from fixtures/broadcasts.
+	BroadcastStagedTelegramDraftArchivedID = 3400017
+	// BroadcastStagedTelegramDraftArchivedName is from fixtures/broadcasts.
+	BroadcastStagedTelegramDraftArchivedName = "Staged archived Telegram draft"
+	// BroadcastStagedTelegramDraftID is from fixtures/broadcasts.
+	BroadcastStagedTelegramDraftID = 3400010
+	// BroadcastStagedTelegramDraftName is from fixtures/broadcasts.
+	BroadcastStagedTelegramDraftName = "Staged Telegram draft"
+	// BroadcastStagedTelegramImageAloneID is from fixtures/broadcasts.
+	BroadcastStagedTelegramImageAloneID = 3400024
+	// BroadcastStagedTelegramImageAloneName is from fixtures/broadcasts.
+	BroadcastStagedTelegramImageAloneName = "Staged image alone"
+	// BroadcastStagedTelegramLinksID is from fixtures/broadcasts.
+	BroadcastStagedTelegramLinksID = 3400020
+	// BroadcastStagedTelegramLinksName is from fixtures/broadcasts.
+	BroadcastStagedTelegramLinksName = "Staged Telegram with links"
+	// BroadcastStagedTelegramLongestCaptionID is from fixtures/broadcasts.
+	BroadcastStagedTelegramLongestCaptionID = 3400023
+	// BroadcastStagedTelegramLongestCaptionName is from fixtures/broadcasts.
+	BroadcastStagedTelegramLongestCaptionName = "Staged longest caption"
+	// BroadcastStagedTelegramLongestTextID is from fixtures/broadcasts.
+	BroadcastStagedTelegramLongestTextID = 3400022
+	// BroadcastStagedTelegramLongestTextName is from fixtures/broadcasts.
+	BroadcastStagedTelegramLongestTextName = "Staged longest text"
+	// BroadcastStagedTelegramSendingID is from fixtures/broadcasts.
+	BroadcastStagedTelegramSendingID = 3400014
+	// BroadcastStagedTelegramSendingName is from fixtures/broadcasts.
+	BroadcastStagedTelegramSendingName = "Staged Telegram sending"
+	// BroadcastStagedTelegramTextTooLongID is from fixtures/broadcasts.
+	BroadcastStagedTelegramTextTooLongID = 3400025
+	// BroadcastStagedTelegramTextTooLongName is from fixtures/broadcasts.
+	BroadcastStagedTelegramTextTooLongName = "Staged text too long"
+	// BroadcastStagedWhatsAppDraftArchivedID is from fixtures/broadcasts.
+	BroadcastStagedWhatsAppDraftArchivedID = 3400018
+	// BroadcastStagedWhatsAppDraftArchivedName is from fixtures/broadcasts.
+	BroadcastStagedWhatsAppDraftArchivedName = "Staged archived WhatsApp draft"
+	// BroadcastStagedWhatsAppDraftID is from fixtures/broadcasts.
+	BroadcastStagedWhatsAppDraftID = 3400011
+	// BroadcastStagedWhatsAppDraftName is from fixtures/broadcasts.
+	BroadcastStagedWhatsAppDraftName = "Staged WhatsApp draft"
+	// BroadcastStagedWhatsAppSendingID is from fixtures/broadcasts.
+	BroadcastStagedWhatsAppSendingID = 3400015
+	// BroadcastStagedWhatsAppSendingName is from fixtures/broadcasts.
+	BroadcastStagedWhatsAppSendingName = "Staged WhatsApp sending"
 	// BroadcastStatedConfirmingDraftID is from fixtures/broadcasts.
 	BroadcastStatedConfirmingDraftID = 900620
 	// BroadcastStatedConfirmingDraftName is from fixtures/broadcasts.
@@ -5033,6 +5151,10 @@ const (
 	BroadcastVariantDuetWithdrawnBID = 9777051
 	// BroadcastVariantDuetWithdrawnBSubject is from fixtures/broadcast_variants.
 	BroadcastVariantDuetWithdrawnBSubject = "B"
+	// BroadcastVariantStagedSplitWinnerID is from fixtures/broadcast_variants.
+	BroadcastVariantStagedSplitWinnerID = 3401006
+	// BroadcastVariantStagedSplitWinnerSubject is from fixtures/broadcast_variants.
+	BroadcastVariantStagedSplitWinnerSubject = "Hello again"
 	// BroadcastWhatsAppDraftID is from fixtures/broadcasts.
 	BroadcastWhatsAppDraftID = 7351
 	// BroadcastWhatsAppDraftName is from fixtures/broadcasts.
@@ -8071,6 +8193,12 @@ const (
 	ContactSqWithdrawReaderEmail = "reader@sqwithdraw.test"
 	// ContactSqWithdrawReaderID is from fixtures/contacts.
 	ContactSqWithdrawReaderID = 1090000
+	// ContactStagedTaggedEmail is from fixtures/contacts.
+	ContactStagedTaggedEmail = "tagged@staged.test"
+	// ContactStagedTaggedID is from fixtures/contacts.
+	ContactStagedTaggedID = 3400000
+	// ContactStagedTaggedPhone is from fixtures/contacts.
+	ContactStagedTaggedPhone = "+16175553400"
 	// ContactStarkAliasedEmail is from fixtures/contacts.
 	ContactStarkAliasedEmail = "keeps.alias@stark.test"
 	// ContactStarkAliasedID is from fixtures/contacts.
@@ -12993,6 +13121,30 @@ const (
 	IntegrationSqTwilioIngestKey = "omik_test_integrationsqtwilio"
 	// IntegrationSqTwilioName is from fixtures/integrations.
 	IntegrationSqTwilioName = "Sq Twilio"
+	// IntegrationStagedEmailID is from fixtures/integrations.
+	IntegrationStagedEmailID = 3400000
+	// IntegrationStagedEmailIngestKey is from fixtures/integrations.
+	IntegrationStagedEmailIngestKey = "omik_test_integrationstagedemail"
+	// IntegrationStagedEmailName is from fixtures/integrations.
+	IntegrationStagedEmailName = "Staged Email"
+	// IntegrationStagedSmsID is from fixtures/integrations.
+	IntegrationStagedSmsID = 3400001
+	// IntegrationStagedSmsIngestKey is from fixtures/integrations.
+	IntegrationStagedSmsIngestKey = "omik_test_integrationstagedsms"
+	// IntegrationStagedSmsName is from fixtures/integrations.
+	IntegrationStagedSmsName = "Staged Sms"
+	// IntegrationStagedTelegramID is from fixtures/integrations.
+	IntegrationStagedTelegramID = 3400002
+	// IntegrationStagedTelegramIngestKey is from fixtures/integrations.
+	IntegrationStagedTelegramIngestKey = "omik_test_integrationstagedtelegram"
+	// IntegrationStagedTelegramName is from fixtures/integrations.
+	IntegrationStagedTelegramName = "Staged Telegram"
+	// IntegrationStagedWhatsAppID is from fixtures/integrations.
+	IntegrationStagedWhatsAppID = 3400003
+	// IntegrationStagedWhatsAppIngestKey is from fixtures/integrations.
+	IntegrationStagedWhatsAppIngestKey = "omik_test_integrationstagedwhatsapp"
+	// IntegrationStagedWhatsAppName is from fixtures/integrations.
+	IntegrationStagedWhatsAppName = "Staged WhatsApp"
 	// IntegrationStatedConfirmingDefaultID is from fixtures/integrations.
 	IntegrationStatedConfirmingDefaultID = 900620
 	// IntegrationStatedConfirmingDefaultIngestKey is from fixtures/integrations.
@@ -13885,6 +14037,14 @@ const (
 	KnownHostGlobexHost = "globex.test"
 	// KnownHostGlobexID is from fixtures/known_hosts.
 	KnownHostGlobexID = 2
+	// KnownHostStagedAcmeHost is from fixtures/known_hosts.
+	KnownHostStagedAcmeHost = "acme.com"
+	// KnownHostStagedAcmeID is from fixtures/known_hosts.
+	KnownHostStagedAcmeID = 3400000
+	// KnownHostStagedShopfrontHost is from fixtures/known_hosts.
+	KnownHostStagedShopfrontHost = "known.shopfront.io"
+	// KnownHostStagedShopfrontID is from fixtures/known_hosts.
+	KnownHostStagedShopfrontID = 3400001
 	// KramericaCollectKey is from fixtures/workspaces.
 	KramericaCollectKey = "omck_test_kramerica_collect_key"
 	// KramericaID is from fixtures/workspaces.
@@ -15263,6 +15423,10 @@ const (
 	OutboundSoukClickDestination = "buyer@souk.test"
 	// OutboundSoukClickID is from fixtures/outbound_messages.
 	OutboundSoukClickID = 7273
+	// OutboundStagedSmsDestination is from fixtures/outbound_messages.
+	OutboundStagedSmsDestination = "+16175553400"
+	// OutboundStagedSmsID is from fixtures/outbound_messages.
+	OutboundStagedSmsID = 3400000
 	// OutboundTexterSmsDestination is from fixtures/outbound_messages.
 	OutboundTexterSmsDestination = "+14155550810"
 	// OutboundTexterSmsID is from fixtures/outbound_messages.
@@ -17161,6 +17325,14 @@ const (
 	SegmentSpellingVipsID = 950016
 	// SegmentSpellingVipsName is from fixtures/segments.
 	SegmentSpellingVipsName = "VIPs"
+	// SegmentStagedAllID is from fixtures/segments.
+	SegmentStagedAllID = 3400000
+	// SegmentStagedAllName is from fixtures/segments.
+	SegmentStagedAllName = "All contacts"
+	// SegmentStagedArchivedID is from fixtures/segments.
+	SegmentStagedArchivedID = 3400001
+	// SegmentStagedArchivedName is from fixtures/segments.
+	SegmentStagedArchivedName = "Retired audience"
 	// SegmentStatedConfirmingAllID is from fixtures/segments.
 	SegmentStatedConfirmingAllID = 900620
 	// SegmentStatedConfirmingAllName is from fixtures/segments.
@@ -18359,6 +18531,32 @@ const (
 	StaffWorkspacesReaderPassword = "password"
 	// StaffWorkspacesReaderTotpSecret is from fixtures/staff_members.
 	StaffWorkspacesReaderTotpSecret = "GEZDGNBVGY3TQOJR"
+	// StagedAdminEmail is from fixtures/users.
+	StagedAdminEmail = "admin@staged.test"
+	// StagedAdminID is from fixtures/users.
+	StagedAdminID = 3400001
+	// StagedAdminMembershipID is from fixtures/memberships.
+	StagedAdminMembershipID = 3400001
+	// StagedAdminName is from fixtures/users.
+	StagedAdminName = "Staged admin"
+	// StagedAdminPassword is from fixtures/users.
+	StagedAdminPassword = "password"
+	// StagedCollectKey is from fixtures/workspaces.
+	StagedCollectKey = "omck_test_staged_collect_key"
+	// StagedID is from fixtures/workspaces.
+	StagedID = 3400000
+	// StagedName is from fixtures/workspaces.
+	StagedName = "Staged"
+	// StagedOwnerEmail is from fixtures/users.
+	StagedOwnerEmail = "owner@staged.test"
+	// StagedOwnerID is from fixtures/users.
+	StagedOwnerID = 3400000
+	// StagedOwnerMembershipID is from fixtures/memberships.
+	StagedOwnerMembershipID = 3400000
+	// StagedOwnerName is from fixtures/users.
+	StagedOwnerName = "Staged owner"
+	// StagedOwnerPassword is from fixtures/users.
+	StagedOwnerPassword = "password"
 	// StaleLoginAttemptEmail is from fixtures/auth_attempts.
 	StaleLoginAttemptEmail = "stale@attempts.test"
 	// StaleLoginAttemptID is from fixtures/auth_attempts.
@@ -19145,6 +19343,18 @@ const (
 	TagRenewalDueID = 4
 	// TagRenewalDueName is from fixtures/tags.
 	TagRenewalDueName = "renewal-due"
+	// TagStagedFromAutomationID is from fixtures/tags.
+	TagStagedFromAutomationID = 3400002
+	// TagStagedFromAutomationName is from fixtures/tags.
+	TagStagedFromAutomationName = "from-automation"
+	// TagStagedNewsletterID is from fixtures/tags.
+	TagStagedNewsletterID = 3400000
+	// TagStagedNewsletterName is from fixtures/tags.
+	TagStagedNewsletterName = "newsletter"
+	// TagStagedVipID is from fixtures/tags.
+	TagStagedVipID = 3400001
+	// TagStagedVipName is from fixtures/tags.
+	TagStagedVipName = "vip"
 	// TagUnusedID is from fixtures/tags.
 	TagUnusedID = 3
 	// TagUnusedName is from fixtures/tags.

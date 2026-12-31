@@ -44,7 +44,8 @@ func TestSiteBroadcastsUpdateRefusesABlankName(t *testing.T) {
 
 			refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 			assert.Equal(t, "name must not be empty", testhelper.SiteMessage(refusal))
-			assert.Equal(t, fixtures.BroadcastDraftName, env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftID).Name)
+			stored := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftID)
+			assert.Equal(t, fixtures.BroadcastDraftName, stored.Name)
 		})
 	}
 }

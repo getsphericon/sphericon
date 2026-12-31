@@ -2,7 +2,6 @@ package site_test
 
 import (
 	"net/http"
-	"strings"
 	"testing"
 	"time"
 
@@ -12,7 +11,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -180,7 +178,8 @@ func TestSiteTelegramBroadcastsUpdateDoesNotFindAnotherChannelsBroadcast(t *test
 			_, err := john.SiteTelegramBroadcastsUpdate(t.Context(), form, params)
 
 			testhelper.SiteRefusal(t, err, http.StatusNotFound)
-			assert.Empty(t, env.Unscoped.Broadcast.Query().Where(broadcast.Name("forged")).IDsX(t.Context()))
+			stored := env.Unscoped.Broadcast.Query().Where(broadcast.Name("forged")).IDsX(t.Context())
+			assert.Empty(t, stored)
 		})
 	}
 }
@@ -223,34 +222,21 @@ func TestSiteBroadcastsScheduleRefusesATelegramBroadcastWithoutADefaultBot(t *te
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 }
 
-// draftTelegramBroadcast is a Telegram draft of Acme with the content, which no fixture holds.
-func draftTelegramBroadcast(t *testing.T, env *testhelper.TestEnv, content broadcasts.TelegramContentInput) siteapi.EntityID {
-	t.Helper()
-	// test writes: the draft with the content is the input of the schedule under test
-	draft, err := testhelper.Module[*broadcasts.Module](env).Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), broadcasts.CreateInput{
-		Name: new("News"), Content: content, SegmentID: new(int64(fixtures.SegmentAllContactsAcmeID)),
-	})
-	require.NoError(t, err)
-	return eid(draft.ID)
-}
-
-const telegramImage = "https://cdn.example.com/a.png"
-
 // Schedule applies the rule an Automation's Publish applies to a step: the text as written is 4096
 // characters long at most, 1024 with an image, and an image alone is a message.
 func TestSiteBroadcastsScheduleTakesATelegramMessageWithinTheLimits(t *testing.T) {
-	for name, content := range map[string]broadcasts.TelegramContentInput{
-		"text":        {Text: new(strings.Repeat("é", 4096))},
-		"caption":     {Text: new(strings.Repeat("é", 1024)), ImageURL: new(telegramImage)},
-		"image alone": {ImageURL: new(telegramImage)},
+	for name, id := range map[string]int64{
+		"text":        fixtures.BroadcastStagedTelegramLongestTextID,
+		"caption":     fixtures.BroadcastStagedTelegramLongestCaptionID,
+		"image alone": fixtures.BroadcastStagedTelegramImageAloneID,
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
-			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-			params := siteapi.SiteBroadcastsScheduleParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: draftTelegramBroadcast(t, env, content)}
+			owner := env.SiteActor(t, fixtures.StagedOwnerEmail)
+			params := siteapi.SiteBroadcastsScheduleParams{WorkspaceID: eid(fixtures.StagedID), BroadcastID: eid(id)}
 			form := &siteapi.SiteScheduleBroadcastInput{Revision: 1, Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour))}
 
-			scheduled, err := john.SiteBroadcastsSchedule(t.Context(), form, params)
+			scheduled, err := owner.SiteBroadcastsSchedule(t.Context(), form, params)
 
 			require.NoError(t, err)
 			assert.Equal(t, siteapi.BroadcastSendStateScheduled, scheduled.SendState)
@@ -260,18 +246,18 @@ func TestSiteBroadcastsScheduleTakesATelegramMessageWithinTheLimits(t *testing.T
 
 // A blank text without an image has nothing to send: it would fail every recipient.
 func TestSiteBroadcastsScheduleRefusesATelegramMessageOutsideTheLimits(t *testing.T) {
-	for name, content := range map[string]broadcasts.TelegramContentInput{
-		"text too long":    {Text: new(strings.Repeat("é", 4097))},
-		"caption too long": {Text: new(strings.Repeat("é", 1025)), ImageURL: new(telegramImage)},
-		"blank":            {Text: new("  ")},
+	for name, id := range map[string]int64{
+		"text too long":    fixtures.BroadcastStagedTelegramTextTooLongID,
+		"caption too long": fixtures.BroadcastStagedTelegramCaptionTooLongID,
+		"blank":            fixtures.BroadcastStagedTelegramBlankID,
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
-			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-			params := siteapi.SiteBroadcastsScheduleParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: draftTelegramBroadcast(t, env, content)}
+			owner := env.SiteActor(t, fixtures.StagedOwnerEmail)
+			params := siteapi.SiteBroadcastsScheduleParams{WorkspaceID: eid(fixtures.StagedID), BroadcastID: eid(id)}
 			form := &siteapi.SiteScheduleBroadcastInput{Revision: 1, Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour))}
 
-			_, err := john.SiteBroadcastsSchedule(t.Context(), form, params)
+			_, err := owner.SiteBroadcastsSchedule(t.Context(), form, params)
 
 			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 		})

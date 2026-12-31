@@ -526,8 +526,8 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`REVI
   by a `fake<Name>Form(faker)` function of the package (`forms_test.go`) from `gofakeit.New(1)`, the same
   data on every run; the test sets by hand only the fields it is about and compares the others with the
   form it sent. A variable is named for what it holds: `params` goes into the URL, `form` is the body. Read the
-  database only for an outcome the response does not show. State that no fixture can hold is prepared
-  through the domain module, so the one request stays the operation under test; every API test has this shape.
+  database only for an outcome the response does not show. A missing starting state gets fixture rows
+  (review rule 10), and every API test has this shape.
 - **A test checks the product's logic**: the positive scenarios first, then the corner cases (nothing found,
   a padded address, a page boundary among equal times). A refusal is tested where it is itself a rule of the
   product: a Permission, another Workspace, a taken address. What the generated code decides (a malformed

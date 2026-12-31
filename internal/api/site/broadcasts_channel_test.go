@@ -28,7 +28,8 @@ func TestSiteBroadcastsCreateTakesTheChannelOfItsEndpoint(t *testing.T) {
 	created, err := john.SiteEmailBroadcastsCreate(t.Context(), form, params)
 
 	require.NoError(t, err)
-	assert.Equal(t, channels.Email, env.Unscoped.Broadcast.GetX(t.Context(), testhelper.Key(created.ID)).Channel)
+	stored := env.Unscoped.Broadcast.GetX(t.Context(), testhelper.Key(created.ID))
+	assert.Equal(t, channels.Email, stored.Channel)
 }
 
 // A Broadcast sends only through an Integration of its Channel (ADR 0074): one of another Channel
@@ -45,7 +46,8 @@ func TestSiteBroadcastsCreateRefusesAnIntegrationOfAnotherChannel(t *testing.T) 
 
 	refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.SiteMessage(refusal), "another channel")
-	assert.Empty(t, env.Unscoped.Broadcast.Query().Where(broadcast.Name("Through SMS")).IDsX(t.Context()))
+	stored := env.Unscoped.Broadcast.Query().Where(broadcast.Name("Through SMS")).IDsX(t.Context())
+	assert.Empty(t, stored)
 }
 
 func TestSiteBroadcastsUpdateRefusesAnIntegrationOfAnotherChannel(t *testing.T) {

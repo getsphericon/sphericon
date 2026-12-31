@@ -8,11 +8,8 @@ import (
 	"github.com/stretchr/testify/require"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/usecase/segmentsaving"
 )
 
 func broadcastNames(items []siteapi.SiteBroadcastSummary) []string {
@@ -96,21 +93,6 @@ func TestSiteBroadcastsListNamesTheAudience(t *testing.T) {
 	assert.Equal(t, eid(fixtures.SegmentProPlanID), audience.Value.ID)
 	assert.Equal(t, siteapi.Name(fixtures.SegmentProPlanName), audience.Value.Name)
 	assert.True(t, audience.Value.ArchivedAt.Null)
-}
-
-func TestSiteBroadcastsListNamesARenamedAudience(t *testing.T) {
-	env := testhelper.Setup(t)
-	// test writes: the list reads the name live, so the Segment is renamed after its Broadcast was made
-	_, err := testhelper.Module[*segmentsaving.UseCase](env).Update(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.SegmentProPlanID,
-		segments.UpdateInput{Name: patch.Set("Renamed audience")})
-	require.NoError(t, err)
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	params := siteapi.SiteBroadcastsListParams{WorkspaceID: eid(fixtures.AcmeID), PageSize: siteapi.NewOptInt32(100)}
-
-	list, err := john.SiteBroadcastsList(t.Context(), params)
-
-	require.NoError(t, err)
-	assert.Equal(t, siteapi.Name("Renamed audience"), audienceOf(list.Items, fixtures.BroadcastProSegmentID).Value.Name)
 }
 
 // BroadcastArchived went to a Segment that is archived too.

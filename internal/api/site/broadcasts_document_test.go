@@ -121,7 +121,8 @@ func TestSiteBroadcastsCreateRefusesAnInvalidDocumentWithEveryReason(t *testing.
 	refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, refusal.Fields, "variants[0].doc[0].props.level")
 	assert.Contains(t, refusal.Fields, "variants[0].doc[1].props.url")
-	assert.Empty(t, env.Unscoped.Broadcast.Query().Where(broadcast.Name("Bad")).IDsX(t.Context()))
+	stored := env.Unscoped.Broadcast.Query().Where(broadcast.Name("Bad")).IDsX(t.Context())
+	assert.Empty(t, stored)
 }
 
 // A style is held to the contract's rules, as the Brand kit's.
@@ -140,13 +141,17 @@ func TestSiteBroadcastsUpdateRefusesAnInvalidDocumentOrStyle(t *testing.T) {
 			params := siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(fixtures.BroadcastDraftID)}
 			form := fakeBroadcastForm(gofakeit.New(1))
 			change(&form.Variants[0])
+			written := env.VariantOf(t.Context(), fixtures.BroadcastDraftID)
 
 			_, err := john.SiteEmailBroadcastsUpdate(t.Context(), form, params)
 
 			refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 			assert.Contains(t, refusal.Fields, field)
-			assert.Equal(t, fixtures.BroadcastDraftName, env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftID).Name)
-			assert.Equal(t, draftSubject, *env.VariantOf(t.Context(), fixtures.BroadcastDraftID).Subject)
+			stored := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftID)
+			assert.Equal(t, fixtures.BroadcastDraftName, stored.Name)
+			variant := env.VariantOf(t.Context(), fixtures.BroadcastDraftID)
+			assert.Equal(t, draftSubject, *variant.Subject)
+			assert.Equal(t, written.Body, variant.Body)
 		})
 	}
 }

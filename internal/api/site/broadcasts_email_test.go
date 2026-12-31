@@ -114,7 +114,8 @@ func TestSiteEmailBroadcastsUpdateDoesNotFindAnotherChannel(t *testing.T) {
 			_, err := john.SiteEmailBroadcastsUpdate(t.Context(), form, params)
 
 			testhelper.SiteRefusal(t, err, http.StatusNotFound)
-			assert.Equal(t, tc.text, *env.VariantOf(t.Context(), tc.id).Text)
+			variant := env.VariantOf(t.Context(), tc.id)
+			assert.Equal(t, tc.text, *variant.Text)
 		})
 	}
 }

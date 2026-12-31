@@ -3628,3 +3628,10 @@
   workspace_id: 977700
   created_at: '{{hoursAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+# Staged: the one recipient of StagedSmsSent.
+- id: 3400000 # fixture: BroadcastRecipientStagedSmsSent
+  broadcast_id: 3400008
+  contact_id: 3400000
+  workspace_id: 3400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

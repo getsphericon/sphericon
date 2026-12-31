@@ -3993,3 +3993,54 @@
   workspace_id: 947300
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Staged: one default sender per Channel.
+- id: 3400000 # fixture: IntegrationStagedEmail
+  revision: 1
+  ingest_key: omik_test_integrationstagedemail
+  name: Staged Email
+  channel: email
+  connection_id: 3400000
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Staged\"},\"address\":\"hello@codebasics.dev\",\"fromName\":\"Staged\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 3400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3400001 # fixture: IntegrationStagedSms
+  revision: 1
+  ingest_key: omik_test_integrationstagedsms
+  name: Staged Sms
+  channel: sms
+  connection_id: 3400001
+  config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+13125553400\",\"senderKind\":\"number\"},\"address\":\"+13125553400\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 3400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3400002 # fixture: IntegrationStagedTelegram
+  revision: 1
+  ingest_key: omik_test_integrationstagedtelegram
+  name: Staged Telegram
+  channel: telegram
+  connection_id: 3400002
+  config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"staged_fixture_bot\"},\"address\":\"staged_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
+  inbound_adapter: telegram
+  inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-staged-webhook-secret\"}}}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 3400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3400003 # fixture: IntegrationStagedWhatsApp
+  revision: 1
+  ingest_key: omik_test_integrationstagedwhatsapp
+  name: Staged WhatsApp
+  channel: whatsapp
+  connection_id: 3400003
+  config_encrypted: '{{ encrypt "{\"providerId\":\"meta\",\"channel\":\"whatsapp\",\"values\":{\"displayPhoneNumber\":\"+1 (415) 555-3400\",\"messagingAccountId\":\"3400000001\",\"phoneNumberId\":\"3400000000\"},\"address\":\"3400000000\",\"displayName\":\"WhatsApp (Meta Cloud API)\",\"callbackSetup\":\"registered\",\"verifyToken\":\"fixturestagedverifytoken\",\"settingsVersion\":2}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 3400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

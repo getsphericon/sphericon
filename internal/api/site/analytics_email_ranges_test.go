@@ -23,10 +23,10 @@ func TestSiteAnalyticsEmailReportCoversTheRange(t *testing.T) {
 		period siteapi.OptSiteAnalyticsRange
 		days   int
 	}{
-		"default": {siteapi.OptSiteAnalyticsRange{}, 7},
-		"7d":      {siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d), 7},
-		"30d":     {siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange30d), 30},
-		"90d":     {siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange90d), 90},
+		"default":   {siteapi.OptSiteAnalyticsRange{}, 7},
+		"a week":    {siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d), 7},
+		"a month":   {siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange30d), 30},
+		"a quarter": {siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange90d), 90},
 	} {
 		t.Run(name, func(t *testing.T) {
 			clock := testhelper.NewClock(time.Now())
@@ -78,11 +78,12 @@ func TestSiteAnalyticsEmailReportRefusesAFutureDate(t *testing.T) {
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	params := siteapi.SiteAnalyticsEmailReportParams{
 		WorkspaceID: eid(fixtures.GlobexID),
-		From:        siteapi.NewOptDate(time.Date(2025, 11, 1, 0, 0, 0, 0, time.UTC)),
+		From:        siteapi.NewOptDate(time.Now().AddDate(0, 0, -3)),
 		To:          siteapi.NewOptDate(time.Now().AddDate(0, 0, 3)),
 	}
 
 	_, err := jane.SiteAnalyticsEmailReport(t.Context(), params)
 
-	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, refused.Fields["to"], "to must not be after today")
 }

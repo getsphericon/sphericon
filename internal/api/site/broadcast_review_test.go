@@ -42,7 +42,7 @@ func actingAs(env *testhelper.TestEnv, actor events.Actor) *ent.Scoped {
 // renameAs renames the Acme draft Broadcast through its module, as the actor.
 func renameAs(t *testing.T, env *testhelper.TestEnv, actor events.Actor, name string) {
 	t.Helper()
-	// test writes: the rename is the edit since which the operation under test runs
+	// test writes: who the review lists as authors after edits, or what a later request does with them, is the rule
 	_, err := testhelper.Module[*broadcasts.Module](env).UpdateOn(t.Context(), actingAs(env, actor),
 		broadcasts.OnChannel{Channel: channels.Email, ID: fixtures.BroadcastDraftID}, broadcasts.UpdateInput{Name: patch.Set(name)})
 	require.NoError(t, err)
@@ -51,7 +51,7 @@ func renameAs(t *testing.T, env *testhelper.TestEnv, actor events.Actor, name st
 // scheduleAs schedules the Acme Broadcast id through its module, as the actor.
 func scheduleAs(t *testing.T, env *testhelper.TestEnv, actor events.Actor, id int64) {
 	t.Helper()
-	// test writes: the schedule is the state the operation under test starts from
+	// test writes: what a Schedule leaves to the request after it is the rule: the authors, hosts and version
 	_, err := testhelper.Module[*broadcasts.Module](env).Schedule(t.Context(), actingAs(env, actor), id, broadcasts.ScheduleInput{
 		Revision: env.BroadcastRevision(t.Context(), t, id), Schedule: broadcasts.Moment{At: time.Now().Add(time.Hour)},
 	})
@@ -61,7 +61,7 @@ func scheduleAs(t *testing.T, env *testhelper.TestEnv, actor events.Actor, id in
 // unscheduleAs returns the Acme Broadcast id to draft through its module, as the actor.
 func unscheduleAs(t *testing.T, env *testhelper.TestEnv, actor events.Actor, id int64) {
 	t.Helper()
-	// test writes: the unschedule is the state the operation under test starts from
+	// test writes: that an Unschedule is no author's write is the rule
 	_, err := testhelper.Module[*broadcasts.Module](env).Unschedule(t.Context(), actingAs(env, actor), id)
 	require.NoError(t, err)
 }
@@ -280,11 +280,10 @@ func TestTheReviewListsOnlyTheAuthorsSinceTheSchedule(t *testing.T) {
 // The review holds the revision it was computed on.
 func TestTheReviewHoldsItsRevision(t *testing.T) {
 	env := testhelper.Setup(t)
-	renameAs(t, env, maryInApp, "Renamed")
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	params := siteapi.SiteBroadcastsReviewParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(fixtures.BroadcastDraftID)}
+	owner := env.SiteActor(t, fixtures.StagedOwnerEmail)
+	params := siteapi.SiteBroadcastsReviewParams{WorkspaceID: eid(fixtures.StagedID), BroadcastID: eid(fixtures.BroadcastStagedDraftSavedID)}
 
-	review, err := john.SiteBroadcastsReview(t.Context(), params)
+	review, err := owner.SiteBroadcastsReview(t.Context(), params)
 
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.Revision(2), review.Revision)
@@ -364,11 +363,10 @@ func TestARevokedPersonalTokenStillShowsWithItsUser(t *testing.T) {
 // (ADR 0272). The Site names their form fields.
 func TestTheReviewListsEveryRefusalByItsFormField(t *testing.T) {
 	env := testhelper.Setup(t)
-	unchooseAudience(t, env, fixtures.BroadcastDraftFromLostDomainID)
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	params := siteapi.SiteBroadcastsReviewParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(fixtures.BroadcastDraftFromLostDomainID)}
+	owner := env.SiteActor(t, fixtures.StagedOwnerEmail)
+	params := siteapi.SiteBroadcastsReviewParams{WorkspaceID: eid(fixtures.StagedID), BroadcastID: eid(fixtures.BroadcastStagedDraftLostDomainID)}
 
-	review, err := john.SiteBroadcastsReview(t.Context(), params)
+	review, err := owner.SiteBroadcastsReview(t.Context(), params)
 
 	require.NoError(t, err)
 	assert.Equal(t, []string{"segmentId", "fromEmail"}, lo.Map(review.Refusals, func(r siteapi.SiteReviewRefusal, _ int) string { return r.Field.Value }))
@@ -378,9 +376,8 @@ func TestTheReviewListsEveryRefusalByItsFormField(t *testing.T) {
 // The external API names the same refusals by JSON Pointer, with their codes.
 func TestTheExternalReviewListsEveryRefusalByItsJSONPointer(t *testing.T) {
 	env := testhelper.Setup(t)
-	unchooseAudience(t, env, fixtures.BroadcastDraftFromLostDomainID)
-	client := env.ExternalScoped(t, apitokens.ScopeBroadcastsRead)
-	params := externalapi.EmailBroadcastsReviewParams{BroadcastID: testhelper.EID[externalapi.EntityID](fixtures.BroadcastDraftFromLostDomainID)}
+	client := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.StagedID, apitokens.ScopeBroadcastsRead))
+	params := externalapi.EmailBroadcastsReviewParams{BroadcastID: testhelper.EID[externalapi.EntityID](fixtures.BroadcastStagedDraftLostDomainID)}
 
 	review, err := client.EmailBroadcastsReview(t.Context(), params)
 

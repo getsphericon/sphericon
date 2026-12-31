@@ -54,6 +54,7 @@ func TestReportFromFixturesIsValidAndBucketed(t *testing.T) {
 	assert.True(t, report.WebhooksConfigured)
 	assert.ElementsMatch(t, []telemetryapi.TelemetrySendingChannel{
 		telemetryapi.TelemetrySendingChannelEmail, telemetryapi.TelemetrySendingChannelSMS, telemetryapi.TelemetrySendingChannelTelegram,
+		telemetryapi.TelemetrySendingChannelWhatsapp,
 	}, report.SendingChannels)
 	assert.GreaterOrEqual(t, int(report.PostgresMajor), 12)
 }
@@ -120,7 +121,7 @@ func TestReportChannelsComeFromKeptIntegrationsOnly(t *testing.T) {
 	report := buildReport(t, env, time.Now())
 
 	assert.ElementsMatch(t, []telemetryapi.TelemetrySendingChannel{
-		telemetryapi.TelemetrySendingChannelSMS, telemetryapi.TelemetrySendingChannelTelegram,
+		telemetryapi.TelemetrySendingChannelSMS, telemetryapi.TelemetrySendingChannelTelegram, telemetryapi.TelemetrySendingChannelWhatsapp,
 	}, report.SendingChannels)
 }
 

@@ -32,7 +32,8 @@ func TestSiteBroadcastsCreateRefusesANinthVariant(t *testing.T) {
 
 	refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, refusal.Fields, "variants")
-	assert.Empty(t, env.Unscoped.Broadcast.Query().Where(broadcast.Name("Nine variants")).IDsX(t.Context()))
+	stored := env.Unscoped.Broadcast.Query().Where(broadcast.Name("Nine variants")).IDsX(t.Context())
+	assert.Empty(t, stored)
 }
 
 // The client sends the Variant's id back with its content (ADR 0152): the edit keeps the Variant, and

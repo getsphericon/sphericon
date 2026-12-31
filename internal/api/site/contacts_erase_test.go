@@ -25,7 +25,8 @@ func TestSiteContactsEraseIsRefusedForMembers(t *testing.T) {
 	err := mary.SiteContactsDelete(t.Context(), params)
 
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	assert.True(t, env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactBobID)).ExistX(t.Context()))
+	held := env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactBobID)).ExistX(t.Context())
+	assert.True(t, held)
 }
 
 // An owner's delete is full Erasure: the Contact is gone and its delivery rows are
@@ -38,7 +39,8 @@ func TestSiteContactsDeleteByOwnerErases(t *testing.T) {
 	err := john.SiteContactsDelete(t.Context(), params)
 
 	require.NoError(t, err)
-	assert.False(t, env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactLiamID)).ExistX(t.Context()))
+	held := env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactLiamID)).ExistX(t.Context())
+	assert.False(t, held)
 	message := env.Unscoped.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageWelcomeID)
 	assert.Empty(t, message.Destination, "the delivery record no longer carries the address")
 	assert.Nil(t, message.ContactID)

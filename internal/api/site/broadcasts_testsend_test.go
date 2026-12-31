@@ -8,6 +8,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/ent/outboundmessage"
+
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -56,8 +58,8 @@ func spendJanesHour(t *testing.T, env *testhelper.TestEnv) {
 // leaves no Outbound message and no message.sent Event, and does not complete the setup.
 func TestSiteTestSendWithoutAVerifiedDomainGoesFromTheSystemSender(t *testing.T) {
 	env := testhelper.Setup(t)
-	messages := env.Unscoped.OutboundMessage.Query().IDsX(t.Context())
-	sentEvents := env.Unscoped.Event.Query().Where(event.Action(systemevent.MessageSent)).IDsX(t.Context())
+	messages := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.WorkspaceID(fixtures.GlobexID)).IDsX(t.Context())
+	sentEvents := env.Unscoped.Event.Query().Where(event.WorkspaceID(fixtures.GlobexID), event.Action(systemevent.MessageSent)).IDsX(t.Context())
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
 	form := &siteapi.SiteTestSendEmailBroadcastInput{Email: fixtures.OwnerJaneEmail}
 
@@ -70,8 +72,10 @@ func TestSiteTestSendWithoutAVerifiedDomainGoesFromTheSystemSender(t *testing.T)
 	require.Equal(t, []string{fixtures.OwnerJaneEmail}, testhelper.MailRecipients(mails))
 	assert.Equal(t, testhelper.SystemFrom, mails[0].From.String())
 	assert.Empty(t, env.CustomerMail.Messages())
-	assert.ElementsMatch(t, messages, env.Unscoped.OutboundMessage.Query().IDsX(t.Context()))
-	assert.ElementsMatch(t, sentEvents, env.Unscoped.Event.Query().Where(event.Action(systemevent.MessageSent)).IDsX(t.Context()))
+	messagesAfter := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.WorkspaceID(fixtures.GlobexID)).IDsX(t.Context())
+	assert.ElementsMatch(t, messages, messagesAfter)
+	recordedAfter := env.Unscoped.Event.Query().Where(event.WorkspaceID(fixtures.GlobexID), event.Action(systemevent.MessageSent)).IDsX(t.Context())
+	assert.ElementsMatch(t, sentEvents, recordedAfter)
 	completedAt, err := testhelper.Module[*workspaces.Module](env).SetupCompletedAt(t.Context(), env.DB.Scoped(fixtures.GlobexID))
 	require.NoError(t, err)
 	assert.Empty(t, completedAt)

@@ -104,7 +104,8 @@ func TestSiteBroadcastsUpdateTrimsTheFrom(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "news@"+fixtures.SendingDomainVerifiedDomain, updated.FromEmail)
 	assert.Empty(t, updated.Variants[0].FromName)
-	assert.Nil(t, env.VariantOf(t.Context(), fixtures.BroadcastDraftID).FromName, "the answer does not tell no name from an empty one")
+	variant := env.VariantOf(t.Context(), fixtures.BroadcastDraftID)
+	assert.Nil(t, variant.FromName, "the answer does not tell no name from an empty one")
 }
 
 // A Broadcast is not scheduled from a From on no verified Sending domain (ADR 0233): the refusal is on
@@ -119,7 +120,8 @@ func TestSiteBroadcastsScheduleRefusesAnUnverifiedFrom(t *testing.T) {
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, refused.Fields["fromEmail"], "hello@lost.acme.com")
-	assert.Equal(t, sendstate.Draft, env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftFromLostDomainID).SendState)
+	stored := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftFromLostDomainID)
+	assert.Equal(t, sendstate.Draft, stored.SendState)
 }
 
 // Send arms a Broadcast as Schedule does (ADR 0233), so it refuses the same From.
@@ -133,7 +135,8 @@ func TestSiteBroadcastsSendRefusesAnUnverifiedFrom(t *testing.T) {
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, refused.Fields["fromEmail"], "hello@lost.acme.com")
-	assert.Equal(t, sendstate.Draft, env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftFromLostDomainID).SendState)
+	stored := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftFromLostDomainID)
+	assert.Equal(t, sendstate.Draft, stored.SendState)
 }
 
 // Send also refuses a Send route that cannot send, where the Broadcast was once held after the send,
@@ -155,7 +158,8 @@ func TestSiteBroadcastsSendRefusesWhatCannotBeSent(t *testing.T) {
 			_, err := john.SiteBroadcastsSend(t.Context(), form, params)
 
 			testhelper.SiteRefusal(t, err, tc.status)
-			assert.Equal(t, sendstate.Draft, env.Unscoped.Broadcast.GetX(t.Context(), tc.id).SendState)
+			stored := env.Unscoped.Broadcast.GetX(t.Context(), tc.id)
+			assert.Equal(t, sendstate.Draft, stored.SendState)
 		})
 	}
 }

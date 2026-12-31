@@ -11,7 +11,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -28,9 +27,9 @@ func TestSiteBroadcastsArchive(t *testing.T) {
 		id    int64
 		state siteapi.BroadcastSendState
 	}{
-		"draft":  {fixtures.BroadcastDraftID, siteapi.BroadcastSendStateDraft},
-		"failed": {fixtures.BroadcastFailedID, siteapi.BroadcastSendStateFailed},
-		"sent":   {fixtures.BroadcastSentID, siteapi.BroadcastSendStateSent},
+		"a draft":      {fixtures.BroadcastDraftID, siteapi.BroadcastSendStateDraft},
+		"a failed one": {fixtures.BroadcastFailedID, siteapi.BroadcastSendStateFailed},
+		"a sent one":   {fixtures.BroadcastSentID, siteapi.BroadcastSendStateSent},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
@@ -98,50 +97,41 @@ func TestSiteBroadcastsListSeparatesTheArchived(t *testing.T) {
 	}
 }
 
-// archiveDraft archives Acme's draft, which no fixture holds archived.
-func archiveDraft(t *testing.T, env *testhelper.TestEnv) {
-	t.Helper()
-	// test writes: the archived draft is the input of the operations under test
-	_, err := testhelper.Module[*broadcasts.Module](env).Archive(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID)
-	require.NoError(t, err)
-}
-
 // An archived draft is read-only until it is unarchived.
 func TestSiteBroadcastsUpdateRefusesAnArchivedDraft(t *testing.T) {
 	env := testhelper.Setup(t)
-	archiveDraft(t, env)
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	params := siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(fixtures.BroadcastDraftID)}
+	owner := env.SiteActor(t, fixtures.StagedOwnerEmail)
+	params := siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: eid(fixtures.StagedID), BroadcastID: eid(fixtures.BroadcastStagedDraftArchivedID)}
 	form := fakeBroadcastForm(gofakeit.New(1))
+	form.SegmentID = siteapi.NewNilEntityID(eid(fixtures.SegmentStagedAllID))
+	form.IntegrationID = siteapi.NewNilEntityID(eid(fixtures.IntegrationStagedEmailID))
 
-	_, err := john.SiteEmailBroadcastsUpdate(t.Context(), form, params)
+	_, err := owner.SiteEmailBroadcastsUpdate(t.Context(), form, params)
 
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 }
 
 func TestSiteBroadcastsScheduleRefusesAnArchivedDraft(t *testing.T) {
 	env := testhelper.Setup(t)
-	archiveDraft(t, env)
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	params := siteapi.SiteBroadcastsScheduleParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(fixtures.BroadcastDraftID)}
+	owner := env.SiteActor(t, fixtures.StagedOwnerEmail)
+	params := siteapi.SiteBroadcastsScheduleParams{WorkspaceID: eid(fixtures.StagedID), BroadcastID: eid(fixtures.BroadcastStagedDraftArchivedID)}
 	form := &siteapi.SiteScheduleBroadcastInput{
-		Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastDraftID)),
+		Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastStagedDraftArchivedID)),
 		Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour)),
 	}
 
-	_, err := john.SiteBroadcastsSchedule(t.Context(), form, params)
+	_, err := owner.SiteBroadcastsSchedule(t.Context(), form, params)
 
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 }
 
 func TestSiteBroadcastsSendRefusesAnArchivedDraft(t *testing.T) {
 	env := testhelper.Setup(t)
-	archiveDraft(t, env)
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	params := siteapi.SiteBroadcastsSendParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(fixtures.BroadcastDraftID)}
-	form := &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastDraftID))}
+	owner := env.SiteActor(t, fixtures.StagedOwnerEmail)
+	params := siteapi.SiteBroadcastsSendParams{WorkspaceID: eid(fixtures.StagedID), BroadcastID: eid(fixtures.BroadcastStagedDraftArchivedID)}
+	form := &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastStagedDraftArchivedID))}
 
-	_, err := john.SiteBroadcastsSend(t.Context(), form, params)
+	_, err := owner.SiteBroadcastsSend(t.Context(), form, params)
 
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 }

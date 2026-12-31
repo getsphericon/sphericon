@@ -4835,3 +4835,288 @@
   segment_id: 947350
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Staged: see workspaces.yml.
+- id: 3400000 # fixture: BroadcastStagedDraft
+  channel: email
+  revision: 1
+  name: Staged draft
+  from_email: hello@codebasics.dev
+  send_state: draft
+  segment_id: 3400000
+  workspace_id: 3400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3400001 # fixture: BroadcastStagedDraftSaved
+  channel: email
+  revision: 2
+  name: Staged draft saved since
+  from_email: hello@codebasics.dev
+  send_state: draft
+  segment_id: 3400000
+  workspace_id: 3400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3400002 # fixture: BroadcastStagedDraftNoAudience
+  channel: email
+  revision: 1
+  name: Staged draft with no audience
+  from_email: hello@codebasics.dev
+  send_state: draft
+  workspace_id: 3400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3400003 # fixture: BroadcastStagedDraftLostDomain
+  channel: email
+  revision: 1
+  name: Staged draft of a lost domain
+  from_email: hello@lost.staged.test
+  send_state: draft
+  workspace_id: 3400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3400004 # fixture: BroadcastStagedDraftArchived
+  channel: email
+  revision: 1
+  name: Staged archived draft
+  from_email: hello@codebasics.dev
+  send_state: draft
+  segment_id: 3400000
+  archived_at: '2026-01-02 00:00:00'
+  workspace_id: 3400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3400005 # fixture: BroadcastStagedDraftArchivedSegment
+  channel: email
+  revision: 1
+  name: Staged draft to a retired audience
+  from_email: hello@codebasics.dev
+  send_state: draft
+  segment_id: 3400001
+  workspace_id: 3400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3400006 # fixture: BroadcastStagedSplitPicked
+  channel: email
+  revision: 1
+  name: Staged split with a winner
+  from_email: hello@codebasics.dev
+  send_state: sent
+  segment_id: 3400000
+  segment_version: 1
+  sending_started_at: '2026-01-01 00:00:00'
+  sent_at: '2026-01-01 00:00:00'
+  test_share: 20
+  winner_metric: click_rate
+  test_duration: 4
+  workspace_id: 3400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3400007 # fixture: BroadcastStagedSmsSentArchived
+  channel: sms
+  revision: 1
+  name: Staged texts, archived
+  send_state: sent
+  segment_id: 3400000
+  segment_version: 1
+  sending_started_at: '2026-01-01 00:00:00'
+  sent_at: '2026-01-01 00:00:00'
+  archived_at: '2026-01-02 00:00:00'
+  workspace_id: 3400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3400008 # fixture: BroadcastStagedSmsSent
+  channel: sms
+  revision: 1
+  name: Staged texts
+  send_state: sent
+  segment_id: 3400000
+  segment_version: 1
+  sending_started_at: '2026-01-01 00:00:00'
+  sent_at: '2026-01-01 00:00:00'
+  workspace_id: 3400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3400009 # fixture: BroadcastStagedSmsDraft
+  channel: sms
+  revision: 1
+  name: Staged SMS draft
+  send_state: draft
+  segment_id: 3400000
+  workspace_id: 3400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3400010 # fixture: BroadcastStagedTelegramDraft
+  channel: telegram
+  revision: 1
+  name: Staged Telegram draft
+  send_state: draft
+  segment_id: 3400000
+  workspace_id: 3400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3400011 # fixture: BroadcastStagedWhatsAppDraft
+  channel: whatsapp
+  revision: 1
+  name: Staged WhatsApp draft
+  send_state: draft
+  segment_id: 3400000
+  workspace_id: 3400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3400012 # fixture: BroadcastStagedEmailSending
+  channel: email
+  revision: 1
+  name: Staged email sending
+  from_email: hello@codebasics.dev
+  send_state: sending
+  segment_id: 3400000
+  segment_version: 1
+  sending_started_at: '2026-01-01 00:00:00'
+  workspace_id: 3400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3400013 # fixture: BroadcastStagedSmsSending
+  channel: sms
+  revision: 1
+  name: Staged SMS sending
+  send_state: sending
+  segment_id: 3400000
+  segment_version: 1
+  sending_started_at: '2026-01-01 00:00:00'
+  workspace_id: 3400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3400014 # fixture: BroadcastStagedTelegramSending
+  channel: telegram
+  revision: 1
+  name: Staged Telegram sending
+  send_state: sending
+  segment_id: 3400000
+  segment_version: 1
+  sending_started_at: '2026-01-01 00:00:00'
+  workspace_id: 3400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3400015 # fixture: BroadcastStagedWhatsAppSending
+  channel: whatsapp
+  revision: 1
+  name: Staged WhatsApp sending
+  send_state: sending
+  segment_id: 3400000
+  segment_version: 1
+  sending_started_at: '2026-01-01 00:00:00'
+  workspace_id: 3400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3400016 # fixture: BroadcastStagedSmsDraftArchived
+  channel: sms
+  revision: 1
+  name: Staged archived SMS draft
+  send_state: draft
+  segment_id: 3400000
+  archived_at: '2026-01-02 00:00:00'
+  workspace_id: 3400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3400017 # fixture: BroadcastStagedTelegramDraftArchived
+  channel: telegram
+  revision: 1
+  name: Staged archived Telegram draft
+  send_state: draft
+  segment_id: 3400000
+  archived_at: '2026-01-02 00:00:00'
+  workspace_id: 3400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3400018 # fixture: BroadcastStagedWhatsAppDraftArchived
+  channel: whatsapp
+  revision: 1
+  name: Staged archived WhatsApp draft
+  send_state: draft
+  segment_id: 3400000
+  archived_at: '2026-01-02 00:00:00'
+  workspace_id: 3400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3400019 # fixture: BroadcastStagedSmsLinks
+  channel: sms
+  revision: 1
+  name: Staged SMS with links
+  send_state: draft
+  segment_id: 3400000
+  workspace_id: 3400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3400020 # fixture: BroadcastStagedTelegramLinks
+  channel: telegram
+  revision: 1
+  name: Staged Telegram with links
+  send_state: draft
+  segment_id: 3400000
+  workspace_id: 3400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3400021 # fixture: BroadcastStagedDraftKnownHosts
+  channel: email
+  revision: 1
+  name: Staged draft to known hosts
+  from_email: hello@codebasics.dev
+  send_state: draft
+  segment_id: 3400000
+  workspace_id: 3400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3400022 # fixture: BroadcastStagedTelegramLongestText
+  channel: telegram
+  revision: 1
+  name: Staged longest text
+  send_state: draft
+  segment_id: 3400000
+  workspace_id: 3400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3400023 # fixture: BroadcastStagedTelegramLongestCaption
+  channel: telegram
+  revision: 1
+  name: Staged longest caption
+  send_state: draft
+  segment_id: 3400000
+  workspace_id: 3400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3400024 # fixture: BroadcastStagedTelegramImageAlone
+  channel: telegram
+  revision: 1
+  name: Staged image alone
+  send_state: draft
+  segment_id: 3400000
+  workspace_id: 3400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3400025 # fixture: BroadcastStagedTelegramTextTooLong
+  channel: telegram
+  revision: 1
+  name: Staged text too long
+  send_state: draft
+  segment_id: 3400000
+  workspace_id: 3400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3400026 # fixture: BroadcastStagedTelegramCaptionTooLong
+  channel: telegram
+  revision: 1
+  name: Staged caption too long
+  send_state: draft
+  segment_id: 3400000
+  workspace_id: 3400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3400027 # fixture: BroadcastStagedTelegramBlank
+  channel: telegram
+  revision: 1
+  name: Staged blank
+  send_state: draft
+  segment_id: 3400000
+  workspace_id: 3400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

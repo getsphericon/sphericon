@@ -40,7 +40,7 @@ func TestSiteOAuthDescribeOffersEveryScope(t *testing.T) {
 	request, err := john.SiteOAuthDescribe(t.Context(), params)
 
 	require.NoError(t, err)
-	assert.NotEmpty(t, request.Scopes)
+	assert.ElementsMatch(t, siteapi.GrantableScope("").AllValues(), request.Scopes)
 	assert.NotNil(t, request.SendScopes)
 	assert.Empty(t, request.SendScopes)
 	assert.NotNil(t, request.SetupScopes)

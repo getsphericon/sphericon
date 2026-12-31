@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/brianvoe/gofakeit/v7"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -118,31 +119,39 @@ func TestSiteBroadcastsCreateRefusesAForeignSegmentOrIntegration(t *testing.T) {
 			_, err := john.SiteEmailBroadcastsCreate(t.Context(), form, params)
 
 			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-			assert.Empty(t, env.Unscoped.Broadcast.Query().Where(broadcast.Name("forged")).IDsX(t.Context()))
+			stored := env.Unscoped.Broadcast.Query().Where(broadcast.Name("forged")).IDsX(t.Context())
+			assert.Empty(t, stored)
 		})
 	}
 }
 
 func TestSiteBroadcastsUpdateRefusesAForeignSegmentOrIntegration(t *testing.T) {
-	for name, change := range map[string]func(form *siteapi.SiteUpdateEmailBroadcastInput){
-		"segment": func(form *siteapi.SiteUpdateEmailBroadcastInput) {
+	for name, tc := range map[string]struct {
+		change func(form *siteapi.SiteUpdateEmailBroadcastInput)
+		fields []string
+	}{
+		"segment": {func(form *siteapi.SiteUpdateEmailBroadcastInput) {
 			form.SegmentID = siteapi.NewNilEntityID(eid(fixtures.SegmentGlobexID))
-		},
-		"integration": func(form *siteapi.SiteUpdateEmailBroadcastInput) {
+		}, nil}, // refused on the form as a whole
+		"integration": {func(form *siteapi.SiteUpdateEmailBroadcastInput) {
 			form.IntegrationID = siteapi.NewNilEntityID(eid(fixtures.IntegrationGlobexID))
-		},
+		}, []string{"integrationId"}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 			params := siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(fixtures.BroadcastDraftID)}
 			form := fakeBroadcastForm(gofakeit.New(1))
-			change(form)
+			tc.change(form)
 
 			_, err := john.SiteEmailBroadcastsUpdate(t.Context(), form, params)
 
-			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-			assert.Equal(t, fixtures.BroadcastDraftName, env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftID).Name)
+			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			assert.ElementsMatch(t, tc.fields, lo.Keys(refused.Fields))
+			stored := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftID)
+			assert.Equal(t, fixtures.BroadcastDraftName, stored.Name)
+			assert.Equal(t, new(int64(fixtures.SegmentAllContactsAcmeID)), stored.SegmentID)
+			assert.Nil(t, stored.IntegrationID)
 		})
 	}
 }

@@ -961,3 +961,30 @@
   workspace_id: 947300
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Staged: what an erased person's opt-outs keep.
+- id: 3400000
+  channel: email
+  destination: gone@staged.test
+  sending_source: automation
+  automation_id: 3400000
+  via: link
+  workspace_id: 3400000
+  created_at: '2026-01-04 00:00:00'
+  updated_at: '2026-01-04 00:00:00'
+- id: 3400001
+  channel: email
+  destination: gone@staged.test
+  sending_source: everything
+  via: one_click
+  workspace_id: 3400000
+  created_at: '2026-01-05 00:00:00'
+  updated_at: '2026-01-05 00:00:00'
+- id: 3400002
+  channel: sms
+  # sha256 of +14155550177
+  destination: a2867e2c5b900fcee7c3e63d339e64d2b59d16100869d8ee3107911b35d8272e
+  sending_source: everything
+  via: keyword
+  workspace_id: 3400000
+  created_at: '2026-01-05 00:00:00'
+  updated_at: '2026-01-05 00:00:00'

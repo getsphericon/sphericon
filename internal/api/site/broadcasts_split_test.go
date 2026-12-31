@@ -11,7 +11,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -122,9 +121,9 @@ func TestSiteBroadcastsGetSaysWhetherTheWinnerCanBePicked(t *testing.T) {
 		id       int64
 		pickable bool
 	}{
-		"draft":   {fixtures.BroadcastDuetDraftID, false},
-		"sending": {fixtures.BroadcastDuetTestingID, true},
-		"sent":    {fixtures.BroadcastDuetNoRestID, true},
+		"a draft":       {fixtures.BroadcastDuetDraftID, false},
+		"a sending one": {fixtures.BroadcastDuetTestingID, true},
+		"a sent one":    {fixtures.BroadcastDuetNoRestID, true},
 	} {
 		t.Run(name, func(t *testing.T) {
 			params := siteapi.SiteEmailBroadcastsGetParams{WorkspaceID: eid(fixtures.DuetID), BroadcastID: eid(tc.id)}
@@ -139,17 +138,13 @@ func TestSiteBroadcastsGetSaysWhetherTheWinnerCanBePicked(t *testing.T) {
 
 func TestSiteBroadcastsGetOffersNoSecondPickOfTheWinner(t *testing.T) {
 	env := testhelper.Setup(t)
-	// test writes: no fixture holds a Split test whose Winner is picked
-	_, err := testhelper.Module[*broadcasts.Module](env).PickWinner(t.Context(), env.DB.Scoped(fixtures.DuetID),
-		fixtures.BroadcastDuetNoRestID, fixtures.BroadcastVariantDuetNoRestBID)
-	require.NoError(t, err)
-	owner := env.SiteActor(t, fixtures.DuetOwnerEmail)
-	params := siteapi.SiteEmailBroadcastsGetParams{WorkspaceID: eid(fixtures.DuetID), BroadcastID: eid(fixtures.BroadcastDuetNoRestID)}
+	owner := env.SiteActor(t, fixtures.StagedOwnerEmail)
+	params := siteapi.SiteEmailBroadcastsGetParams{WorkspaceID: eid(fixtures.StagedID), BroadcastID: eid(fixtures.BroadcastStagedSplitPickedID)}
 
 	broadcast, err := owner.SiteEmailBroadcastsGet(t.Context(), params)
 
 	require.NoError(t, err)
-	assert.Equal(t, siteapi.NewNilEntityID(eid(fixtures.BroadcastVariantDuetNoRestBID)), broadcast.WinnerVariantID)
+	assert.Equal(t, siteapi.NewNilEntityID(eid(fixtures.BroadcastVariantStagedSplitWinnerID)), broadcast.WinnerVariantID)
 	assert.False(t, broadcast.WinnerPickable)
 }
 

@@ -9,7 +9,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
@@ -19,14 +18,11 @@ import (
 // clock (ADR 0206): the person scheduling picks 9:30 in New York, whatever their browser's zone.
 func TestSiteBroadcastsScheduleReadsTheTimeOnTheWorkspaceClock(t *testing.T) {
 	env := testhelper.Setup(t)
-	// test writes: the Workspace's time zone is the clock the schedule under test is read on
-	_, err := testhelper.Module[*workspaces.Module](env).SetTimezone(t.Context(), env.DB.Scoped(fixtures.AcmeID), nil, "America/New_York")
-	require.NoError(t, err)
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	params := siteapi.SiteBroadcastsScheduleParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(fixtures.BroadcastDraftID)}
+	owner := env.SiteActor(t, fixtures.StagedOwnerEmail)
+	params := siteapi.SiteBroadcastsScheduleParams{WorkspaceID: eid(fixtures.StagedID), BroadcastID: eid(fixtures.BroadcastStagedDraftID)}
 	form := scheduleForm("2027-01-15T09:30")
 
-	scheduled, err := john.SiteBroadcastsSchedule(t.Context(), form, params)
+	scheduled, err := owner.SiteBroadcastsSchedule(t.Context(), form, params)
 
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.BroadcastSendStateScheduled, scheduled.SendState)
@@ -60,7 +56,8 @@ func TestSiteBroadcastsScheduleRefusesADayPastItsMonthsEndAtItsField(t *testing.
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, map[string]string(refused.Fields), "schedule.at")
-	assert.Equal(t, sendstate.Draft, env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftID).SendState)
+	stored := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftID)
+	assert.Equal(t, sendstate.Draft, stored.SendState)
 }
 
 // The frontend schedules a draft for a local time in each Recipient's zone (ADR 0157): the draft reads

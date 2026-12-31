@@ -100,14 +100,10 @@ func TestSiteBroadcastsSendTextsTheConfirmedNumbersOfTheSegment(t *testing.T) {
 // The figures of a Broadcast just sent: SMS reports deliveries, none yet.
 func TestSiteSMSBroadcastsGetReportsItsFigures(t *testing.T) {
 	env := testhelper.Setup(t)
-	// test writes: the sent Broadcast is the input of the read under test
-	_, err := testhelper.Module[*broadcasts.Module](env).Send(t.Context(), env.DB.Scoped(fixtures.LacunaID), fixtures.BroadcastLacunaSmsGreetingID, 1)
-	require.NoError(t, err)
-	env.DeliverQueuedBroadcasts(t)
-	lena := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
-	params := siteapi.SiteSMSBroadcastsGetParams{WorkspaceID: eid(fixtures.LacunaID), BroadcastID: eid(fixtures.BroadcastLacunaSmsGreetingID)}
+	owner := env.SiteActor(t, fixtures.StagedOwnerEmail)
+	params := siteapi.SiteSMSBroadcastsGetParams{WorkspaceID: eid(fixtures.StagedID), BroadcastID: eid(fixtures.BroadcastStagedSmsSentID)}
 
-	read, err := lena.SiteSMSBroadcastsGet(t.Context(), params)
+	read, err := owner.SiteSMSBroadcastsGet(t.Context(), params)
 
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.BroadcastSendStateSent, read.SendState)
@@ -123,13 +119,10 @@ func TestSiteSMSBroadcastsGetReportsItsFigures(t *testing.T) {
 // An archived SMS Broadcast keeps its report, so SMS's read finds it.
 func TestSiteSMSBroadcastsGetFindsAnArchivedBroadcast(t *testing.T) {
 	env := testhelper.Setup(t)
-	// test writes: the archived SMS Broadcast is the input of the read under test
-	_, err := testhelper.Module[*broadcasts.Module](env).Archive(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastSmsSentID)
-	require.NoError(t, err)
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	params := siteapi.SiteSMSBroadcastsGetParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(fixtures.BroadcastSmsSentID)}
+	owner := env.SiteActor(t, fixtures.StagedOwnerEmail)
+	params := siteapi.SiteSMSBroadcastsGetParams{WorkspaceID: eid(fixtures.StagedID), BroadcastID: eid(fixtures.BroadcastStagedSmsSentArchivedID)}
 
-	read, err := john.SiteSMSBroadcastsGet(t.Context(), params)
+	read, err := owner.SiteSMSBroadcastsGet(t.Context(), params)
 
 	require.NoError(t, err)
 	assert.False(t, read.ArchivedAt.Null)
@@ -165,7 +158,8 @@ func TestSiteSMSBroadcastsUpdateDoesNotFindAnotherChannelsBroadcast(t *testing.T
 			_, err := john.SiteSMSBroadcastsUpdate(t.Context(), form, params)
 
 			testhelper.SiteRefusal(t, err, http.StatusNotFound)
-			assert.Empty(t, env.Unscoped.Broadcast.Query().Where(broadcast.Name("forged")).IDsX(t.Context()))
+			stored := env.Unscoped.Broadcast.Query().Where(broadcast.Name("forged")).IDsX(t.Context())
+			assert.Empty(t, stored)
 		})
 	}
 }
@@ -251,7 +245,8 @@ func TestSiteSMSBroadcastsTestSendToADeadNumberSuppressesNothing(t *testing.T) {
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.SiteMessage(refused), "not a valid mobile number (error 21614)")
-	assert.Empty(t, env.Unscoped.Suppression.Query().Where(entsuppression.Destination("+14155550199")).IDsX(t.Context()))
+	suppressed := env.Unscoped.Suppression.Query().Where(entsuppression.Destination("+14155550199")).IDsX(t.Context())
+	assert.Empty(t, suppressed)
 }
 
 func TestSiteSMSBroadcastsTestSendIsRefusedWhenTheProviderRefusesTheAccount(t *testing.T) {
@@ -270,7 +265,7 @@ func TestSiteSMSBroadcastsTestSendIsRefusedWhenTheProviderRefusesTheAccount(t *t
 func TestSiteBroadcastsScheduleAfterATestSendTheProviderRefusedTheAccountOf(t *testing.T) {
 	env := testhelper.Setup(t)
 	env.SMS.RefuseNext(integrationv1.FailureKind_FAILURE_KIND_AUTHENTICATION, 20005)
-	// test writes: the refused Test send is the input of the schedule under test
+	// test writes: that the refused Test send before the Schedule holds nothing is the rule
 	refused := testhelper.Module[*broadcasts.Module](env).SendSMSTest(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastSmsDraftID, outboundmessages.SMSTestAddress{Phone: "+14155550199"})
 	require.ErrorIs(t, refused, outboundmessages.ErrTestRefused)
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)

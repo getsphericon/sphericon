@@ -1,9 +1,11 @@
 package site_test
 
 import (
+	"encoding/csv"
 	"fmt"
 	"io"
 	"path"
+	"strings"
 	"testing"
 
 	"github.com/samber/lo"
@@ -166,9 +168,9 @@ func TestTheFilteredListExportsTheContactsItShows(t *testing.T) {
 	require.NoError(t, err)
 	body, err := io.ReadAll(seqreader.New(file.Chunks))
 	require.NoError(t, err)
-	assert.Contains(t, string(body), fixtures.ContactDuffVipGbEmail)
-	assert.NotContains(t, string(body), fixtures.ContactDuffVipDeEmail)
-	assert.NotContains(t, string(body), fixtures.ContactDuffPlainGbEmail)
+	rows, err := csv.NewReader(strings.NewReader(strings.TrimPrefix(string(body), "\xEF\xBB\xBF"))).ReadAll()
+	require.NoError(t, err)
+	assert.Equal(t, [][]string{{"email", "emailVerified"}, {fixtures.ContactDuffVipGbEmail, "false"}}, rows)
 }
 
 // The export writes each Channel's state as the list filters by it (ADR 0213), and an empty cell for none.

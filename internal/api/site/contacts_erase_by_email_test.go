@@ -32,7 +32,8 @@ func TestSiteContactsEraseByEmailErasesTheContact(t *testing.T) {
 	err := john.SitePrivacyErasuresCreate(t.Context(), form, params)
 
 	require.NoError(t, err)
-	assert.False(t, env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactExportSubjectID)).ExistX(t.Context()))
+	held := env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactExportSubjectID)).ExistX(t.Context())
+	assert.False(t, held)
 }
 
 func TestSiteContactsEraseByEmailOfAnAddressNothingHoldsSucceeds(t *testing.T) {
@@ -56,7 +57,8 @@ func TestSiteContactsEraseByEmailKeepsAnotherWorkspacesContact(t *testing.T) {
 	err := john.SitePrivacyErasuresCreate(t.Context(), form, params)
 
 	require.NoError(t, err)
-	assert.True(t, env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactGlobexID)).ExistX(t.Context()))
+	held := env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactGlobexID)).ExistX(t.Context())
+	assert.True(t, held)
 }
 
 // A plain member is refused and nothing is touched.
@@ -69,7 +71,8 @@ func TestSiteContactsEraseByEmailIsRefusedForMembers(t *testing.T) {
 	err := mary.SitePrivacyErasuresCreate(t.Context(), form, params)
 
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	assert.True(t, env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactExportSubjectID)).ExistX(t.Context()))
+	held := env.Unscoped.Contact.Query().Where(contact.ID(fixtures.ContactExportSubjectID)).ExistX(t.Context())
+	assert.True(t, held)
 }
 
 // The contact.erased signal names the User who erased.

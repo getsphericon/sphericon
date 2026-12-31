@@ -13,11 +13,8 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 )
 
 // reviewedHost is a host as a review shows it.
@@ -51,15 +48,6 @@ func knownHosts(t *testing.T, env *testhelper.TestEnv) []string {
 	hosts, err := env.DB.Scoped(fixtures.AcmeID).KnownHost().Query().Select(knownhost.FieldHost).Strings(t.Context())
 	require.NoError(t, err)
 	return hosts
-}
-
-// writeContent gives the Acme draft id the content, in the shape of its Channel.
-func writeContent(t *testing.T, env *testhelper.TestEnv, id int64, content broadcasts.ContentPatch) {
-	t.Helper()
-	// test writes: the content is what the review under test lists the hosts of
-	_, err := testhelper.Module[*broadcasts.Module](env).UpdateOn(t.Context(), env.DB.Scoped(fixtures.AcmeID),
-		broadcasts.OnChannel{Channel: content.Channel(), ID: id}, broadcasts.UpdateInput{Content: content})
-	require.NoError(t, err)
 }
 
 // The review lists each host once, by its exact lower-case ASCII name without a port: a subdomain
@@ -130,16 +118,15 @@ func TestAScheduleInTheAppMakesItsHostsKnown(t *testing.T) {
 	assert.Contains(t, known, "news.shopfront.io")
 }
 
-// Every host of a second Schedule, by another User, is known already: it is confirmed again without a
-// refusal.
-func TestASecondScheduleOfKnownHostsIsNotRefused(t *testing.T) {
+// Every host of a Schedule by another User than the one who confirmed them is known already: it is
+// confirmed again without a refusal. Staged's Owner confirmed them, its admin schedules.
+func TestAScheduleOfKnownHostsIsNotRefused(t *testing.T) {
 	env := testhelper.Setup(t)
-	scheduleAs(t, env, johnInApp, fixtures.BroadcastReviewScheduleID)
-	alice := env.SiteActor(t, fixtures.AdminAliceEmail)
-	params := siteapi.SiteBroadcastsScheduleParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(fixtures.BroadcastReviewScheduleAgainID)}
+	admin := env.SiteActor(t, fixtures.StagedAdminEmail)
+	params := siteapi.SiteBroadcastsScheduleParams{WorkspaceID: eid(fixtures.StagedID), BroadcastID: eid(fixtures.BroadcastStagedDraftKnownHostsID)}
 	form := scheduleForm(testhelper.SiteLocal(time.Now().Add(time.Hour)))
 
-	scheduled, err := alice.SiteBroadcastsSchedule(t.Context(), form, params)
+	scheduled, err := admin.SiteBroadcastsSchedule(t.Context(), form, params)
 
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.BroadcastSendStateScheduled, scheduled.SendState)
@@ -236,18 +223,14 @@ func TestATransactionalSendMakesNoHostKnown(t *testing.T) {
 }
 
 // An SMS Broadcast's review lists the hosts of the links in its text, the new ones marked, and a
-// link whose host is a merge tag as decided per recipient with its URL as written. Fixture: Acme
+// link whose host is a merge tag as decided per recipient with its URL as written. Fixture: Staged
 // knows acme.com.
 func TestAnSMSReviewListsTheHostsOfItsLinks(t *testing.T) {
 	env := testhelper.Setup(t)
-	writeContent(t, env, fixtures.BroadcastSmsDraftID, broadcasts.SMSContentPatch{
-		Text: patch.Set(`Sale today: https://shop.shopfront.io/sale?c={{ contact.id }}. Account: https://ACME.com/me ` +
-			`Yours: https://{{ contact.shop }}/offer`),
-	})
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	params := siteapi.SiteBroadcastsReviewParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(fixtures.BroadcastSmsDraftID)}
+	owner := env.SiteActor(t, fixtures.StagedOwnerEmail)
+	params := siteapi.SiteBroadcastsReviewParams{WorkspaceID: eid(fixtures.StagedID), BroadcastID: eid(fixtures.BroadcastStagedSmsLinksID)}
 
-	review, err := john.SiteBroadcastsReview(t.Context(), params)
+	review, err := owner.SiteBroadcastsReview(t.Context(), params)
 
 	require.NoError(t, err)
 	assert.Equal(t, []reviewedHost{
@@ -258,18 +241,13 @@ func TestAnSMSReviewListsTheHostsOfItsLinks(t *testing.T) {
 }
 
 // A Telegram Broadcast's review lists the hosts of its text's links and of its buttons as links,
-// and the host of its image as an image. Fixture: Acme knows acme.com.
+// and the host of its image as an image. Fixture: Staged knows acme.com.
 func TestATelegramReviewListsItsLinksButtonsAndImage(t *testing.T) {
 	env := testhelper.Setup(t)
-	writeContent(t, env, fixtures.BroadcastTelegramDraftID, broadcasts.TelegramContentPatch{
-		Text:     patch.Set(`The <a href="https://learn.shopfront.io/sql">SQL course</a> is live, see https://acme.com/news`),
-		ImageURL: patch.Set("https://cdn.shopfront.io/cover.png"),
-		Buttons:  patch.Set([]telegram.Button{{Label: "Enroll", URL: "https://enroll.shopfront.io/sql"}}),
-	})
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	params := siteapi.SiteBroadcastsReviewParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(fixtures.BroadcastTelegramDraftID)}
+	owner := env.SiteActor(t, fixtures.StagedOwnerEmail)
+	params := siteapi.SiteBroadcastsReviewParams{WorkspaceID: eid(fixtures.StagedID), BroadcastID: eid(fixtures.BroadcastStagedTelegramLinksID)}
 
-	review, err := john.SiteBroadcastsReview(t.Context(), params)
+	review, err := owner.SiteBroadcastsReview(t.Context(), params)
 
 	require.NoError(t, err)
 	assert.Equal(t, []reviewedHost{
