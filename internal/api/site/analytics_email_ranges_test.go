@@ -16,7 +16,8 @@ import (
 )
 
 // The report covers the days of its range, 7 without one, zero-filled. Globex's one marketing email (a
-// usage fixture, sent an hour ago) is in every cohort, unengaged, so every rate is 0.
+// usage fixture, sent an hour ago by a Broadcast archived since: archiving moves no figure) is in every
+// cohort, unengaged, so every rate is 0.
 func TestSiteAnalyticsEmailReportCoversTheRange(t *testing.T) {
 	for name, tc := range map[string]struct {
 		period siteapi.OptSiteAnalyticsRange

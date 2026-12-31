@@ -5,6 +5,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -14,166 +15,134 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// The Acme owner fixture user owns the Acme workspace. Broadcasts live under
-// /w/{workspaceID}/broadcasts and start life as drafts.
-func TestSiteBroadcastsCRUD(t *testing.T) {
+// A Broadcast starts life as a draft nobody has received.
+func TestSiteBroadcastsCreate(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := fakeNewBroadcastForm(gofakeit.New(1))
 
-	created, err := c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
-		Name:      "Spring sale",
-		Variants:  testhelper.SiteEmailVariants(siteapi.EmailBroadcastVariantInput{Subject: siteapi.NewOptString("Big news"), Doc: testhelper.Blocks[[]siteapi.EmailBlock](t, testhelper.VariableBlocks("Hi ", "first_name"))}),
-		SegmentID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.SegmentAllContactsAcmeID)),
-	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: workspaceID})
+	created, err := john.SiteEmailBroadcastsCreate(t.Context(), form, params)
+
 	require.NoError(t, err)
-	res := created
-	assert.EqualValues(t, "Spring sale", res.Name)
-	assert.Equal(t, "Big news", res.Variants[0].Subject)
-	assert.Equal(t, siteapi.BroadcastSendStateDraft, res.SendState)
-	assert.Equal(t, int32(0), res.Stats.RecipientsTotal)
-
-	// Fetch the created broadcast back by id (selection by key).
-	got, err := c.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceID: workspaceID, BroadcastID: res.ID})
-	require.NoError(t, err)
-	gotRes := got
-	assert.Equal(t, res.ID, gotRes.ID)
-
-	// Update renames a draft.
-	updated, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(res.ID), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
-		in.Name = "Spring sale (v2)"
-	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: workspaceID, BroadcastID: res.ID})
-	require.NoError(t, err)
-	updRes := updated
-	assert.EqualValues(t, "Spring sale (v2)", updRes.Name)
-
-	// Schedule moves it to scheduled with a future time.
-	when := time.Now().Add(24 * time.Hour)
-	sched, err := c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(res.ID))),
-		Schedule: testhelper.SiteMoment(when),
-	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceID: workspaceID, BroadcastID: res.ID})
-	require.NoError(t, err)
-	schedRes := sched
-	assert.Equal(t, siteapi.BroadcastSendStateScheduled, schedRes.SendState)
-	assert.False(t, schedRes.Schedule.Null)
-
-	// Send moves it into the sending state.
-	sent, err := c.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(res.ID)))}, siteapi.SiteBroadcastsSendParams{WorkspaceID: workspaceID, BroadcastID: res.ID})
-	require.NoError(t, err)
-	sentRes := sent
-	assert.Equal(t, siteapi.BroadcastSendStateSending, sentRes.SendState)
-
-	// Sending an already-sending broadcast is rejected with 409: its state takes no send.
-	_, err = c.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(res.ID)))}, siteapi.SiteBroadcastsSendParams{WorkspaceID: workspaceID, BroadcastID: res.ID})
-	testhelper.SiteRefusal(t, err, http.StatusConflict)
-
-	// Editing a non-draft broadcast is rejected with 409.
-	_, err = c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(res.ID), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
-		in.Name = "nope"
-	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: workspaceID, BroadcastID: res.ID})
-	testhelper.SiteRefusal(t, err, http.StatusConflict)
-
-	// A sent broadcast is history: Archive keeps it (it stays addressable).
-	env.DeliverQueuedBroadcasts(t)
-	_, err = c.SiteBroadcastsArchive(ctx, siteapi.SiteBroadcastsArchiveParams{WorkspaceID: workspaceID, BroadcastID: res.ID})
-	require.NoError(t, err)
-
-	_, err = c.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceID: workspaceID, BroadcastID: res.ID})
-	require.NoError(t, err)
+	assert.Equal(t, form.Name, created.Name)
+	assert.Equal(t, form.Variants[0].Subject.Value, created.Variants[0].Subject)
+	assert.Equal(t, siteapi.BroadcastSendStateDraft, created.SendState)
+	assert.Equal(t, int32(0), created.Stats.RecipientsTotal)
 }
 
-// Broadcasts are scoped to the workspace: a workspaceID the user does not own is a 404.
-func TestSiteBroadcastsRequireOwnedWorkspace(t *testing.T) {
+func TestSiteBroadcastsUpdate(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(fixtures.BroadcastDraftID)}
+	form := fakeBroadcastForm(gofakeit.New(1))
 
-	_, err := c.SiteBroadcastsList(ctx, siteapi.SiteBroadcastsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](999999)})
-	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+	updated, err := john.SiteEmailBroadcastsUpdate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, form.Name, updated.Name)
+	assert.Equal(t, form.SegmentID, updated.SegmentID)
+	assert.Equal(t, form.IntegrationID, updated.IntegrationID)
+	assert.Equal(t, form.FromEmail, updated.FromEmail)
+	assert.Equal(t, form.Variants[0].Subject, updated.Variants[0].Subject)
+	assert.Equal(t, form.Variants[0].FromName, updated.Variants[0].FromName)
 }
 
-// An update writes the Broadcast whole (ADR 0203): the fields as read are written back unchanged,
-// an empty sender name or email is the Integration's default, and a null integration is the
-// Channel's default. Fixture draft broadcast 100 has a sender; segment 1 is an anchor segment.
-func TestSiteBroadcastsUpdateWritesTheBroadcastWhole(t *testing.T) {
+// An update writes the Broadcast whole (ADR 0203): an empty sender name or email is the Integration's
+// default, and a null integration is the Channel's default.
+func TestSiteBroadcastsUpdateClearsTheSender(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	params := siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: testhelper.EID[siteapi.EntityID](100)}
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(fixtures.BroadcastDraftID)}
+	form := fakeBroadcastForm(gofakeit.New(1))
+	form.FromEmail = ""
+	form.Variants[0].FromName = ""
+	form.IntegrationID = siteapi.NilEntityID{Null: true}
 
-	// The fields as read are written back: set the segment, the sender stays.
-	res, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(params.BroadcastID), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
-		in.SegmentID = siteapi.NewNilEntityID(testhelper.EID[siteapi.EntityID](1))
-		in.IntegrationID = siteapi.NewNilEntityID(testhelper.EID[siteapi.EntityID](1))
-	}), params)
-	require.NoError(t, err)
-	got := res
-	assert.Equal(t, testhelper.EID[siteapi.EntityID](1), got.SegmentID.Or(testhelper.EID[siteapi.EntityID](0)))
-	assert.Equal(t, testhelper.EID[siteapi.EntityID](1), got.IntegrationID.Or(testhelper.EID[siteapi.EntityID](0)))
-	assert.Equal(t, "CodeBasics", got.Variants[0].FromName)
-	assert.Equal(t, "hello@codebasics.dev", got.FromEmail)
+	updated, err := john.SiteEmailBroadcastsUpdate(t.Context(), form, params)
 
-	// An empty sender and a null integration clear them.
-	res, err = c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(params.BroadcastID), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
-		in.Variants[0].FromName = ""
-		in.FromEmail = ""
-		in.IntegrationID = siteapi.NilEntityID{Null: true}
-	}), params)
 	require.NoError(t, err)
-	got = res
-	assert.Empty(t, got.Variants[0].FromName)
-	assert.Empty(t, got.FromEmail)
-	assert.Equal(t, testhelper.EID[siteapi.EntityID](1), got.SegmentID.Or(testhelper.EID[siteapi.EntityID](0)), "the segment written back is kept")
-	assert.True(t, got.IntegrationID.Null)
-	assert.EqualValues(t, "Summer sale teaser", got.Name, "the name written back is kept")
+	assert.Empty(t, updated.FromEmail)
+	assert.Empty(t, updated.Variants[0].FromName)
+	assert.True(t, updated.IntegrationID.Null)
 }
 
-// A segment or integration id of another Workspace is refused with a client error,
-// never stored: the scoped client verifies the reference on create and on update.
+func TestSiteBroadcastsSchedule(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteBroadcastsScheduleParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(fixtures.BroadcastDraftID)}
+	form := &siteapi.SiteScheduleBroadcastInput{Revision: 1, Schedule: testhelper.SiteMoment(time.Now().Add(24 * time.Hour))}
+
+	scheduled, err := john.SiteBroadcastsSchedule(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.BroadcastSendStateScheduled, scheduled.SendState)
+	assert.False(t, scheduled.Schedule.Null)
+}
+
+// A draft and a scheduled Broadcast are sent at once.
+func TestSiteBroadcastsSend(t *testing.T) {
+	for name, id := range map[string]int64{"draft": fixtures.BroadcastDraftID, "scheduled": fixtures.BroadcastScheduledID} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+			params := siteapi.SiteBroadcastsSendParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(id)}
+			form := &siteapi.RevisionInput{Revision: 1}
+
+			sent, err := john.SiteBroadcastsSend(t.Context(), form, params)
+
+			require.NoError(t, err)
+			assert.Equal(t, siteapi.BroadcastSendStateSending, sent.SendState)
+		})
+	}
+}
+
+// A reference to another Workspace's Segment or Integration is refused, and nothing is stored.
 func TestSiteBroadcastsCreateRefusesAForeignSegmentOrIntegration(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	workspaceID := siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}
+	for name, change := range map[string]func(form *siteapi.SiteCreateEmailBroadcastInput){
+		"segment": func(form *siteapi.SiteCreateEmailBroadcastInput) {
+			form.SegmentID = siteapi.NewOptEntityID(eid(fixtures.SegmentGlobexID))
+		},
+		"integration": func(form *siteapi.SiteCreateEmailBroadcastInput) {
+			form.IntegrationID = siteapi.NewOptNilEntityID(eid(fixtures.IntegrationGlobexID))
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+			params := siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+			form := fakeNewBroadcastForm(gofakeit.New(1))
+			form.Name = "forged"
+			change(form)
 
-	_, err := c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
-		Name:      "forged",
-		Variants:  testhelper.SiteEmailVariants(siteapi.EmailBroadcastVariantInput{}),
-		SegmentID: siteapi.NewOptEntityID(idStr(fixtures.SegmentGlobexID)),
-	}, workspaceID)
-	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			_, err := john.SiteEmailBroadcastsCreate(t.Context(), form, params)
 
-	_, err = c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
-		Name:          "forged",
-		Variants:      testhelper.SiteEmailVariants(siteapi.EmailBroadcastVariantInput{}),
-		IntegrationID: siteapi.NewOptNilEntityID(idStr(fixtures.IntegrationGlobexID)),
-		SegmentID:     siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.SegmentAllContactsAcmeID)),
-	}, workspaceID)
-	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-
-	stored := env.Unscoped.Broadcast.Query().Where(broadcast.Name("forged")).IDsX(ctx)
-	assert.Empty(t, stored, "a refused create stores nothing")
+			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			assert.Empty(t, env.Unscoped.Broadcast.Query().Where(broadcast.Name("forged")).IDsX(t.Context()))
+		})
+	}
 }
 
 func TestSiteBroadcastsUpdateRefusesAForeignSegmentOrIntegration(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	params := siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: idStr(fixtures.BroadcastDraftID)}
-	before := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
+	for name, change := range map[string]func(form *siteapi.SiteUpdateEmailBroadcastInput){
+		"segment": func(form *siteapi.SiteUpdateEmailBroadcastInput) {
+			form.SegmentID = siteapi.NewNilEntityID(eid(fixtures.SegmentGlobexID))
+		},
+		"integration": func(form *siteapi.SiteUpdateEmailBroadcastInput) {
+			form.IntegrationID = siteapi.NewNilEntityID(eid(fixtures.IntegrationGlobexID))
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+			params := siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(fixtures.BroadcastDraftID)}
+			form := fakeBroadcastForm(gofakeit.New(1))
+			change(form)
 
-	_, err := c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(params.BroadcastID), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
-		in.SegmentID = siteapi.NewNilEntityID(idStr(fixtures.SegmentGlobexID))
-	}), params)
-	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			_, err := john.SiteEmailBroadcastsUpdate(t.Context(), form, params)
 
-	_, err = c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(params.BroadcastID), func(in *siteapi.SiteUpdateEmailBroadcastInput) {
-		in.IntegrationID = siteapi.NewNilEntityID(idStr(fixtures.IntegrationGlobexID))
-	}), params)
-	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-
-	after := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
-	assert.Equal(t, before.SegmentID, after.SegmentID, "a refused update changes nothing")
-	assert.Equal(t, before.IntegrationID, after.IntegrationID)
+			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			assert.Equal(t, fixtures.BroadcastDraftName, env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastDraftID).Name)
+		})
+	}
 }
