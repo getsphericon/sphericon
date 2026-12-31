@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -71,7 +72,9 @@ func TestExternalUpdateVerifiesTakesBackAndOtherwiseLeavesTheAddress(t *testing.
 	c := relocationClient(t, env)
 	id := int64(fixtures.ContactStarkMoverID)
 
-	verified, err := updateContact(t, c, id, &externalapi.UpdateContactInput{EmailVerified: externalapi.NewOptBool(true)})
+	verified, err := updateContact(t, c, id, &externalapi.UpdateContactInput{
+		Email: externalapi.NewOptNilEmailAddress(fixtures.ContactStarkMoverEmail), EmailVerified: externalapi.NewOptBool(true),
+	})
 	require.NoError(t, err)
 	renamed, err := updateContact(t, c, id, &externalapi.UpdateContactInput{FirstName: externalapi.NewOptNilContactName("Moved")})
 	require.NoError(t, err)
@@ -88,7 +91,8 @@ func TestExternalBatchVerifiesTakesBackAndOtherwiseLeavesTheAddress(t *testing.T
 	c := relocationClient(t, env)
 
 	verified := upsertOne(t, c, &externalapi.UpsertContactInput{
-		SubjectID: externalapi.NewOptNilString("replace-1"), EmailVerified: externalapi.NewOptBool(true),
+		SubjectID: externalapi.NewOptNilString("replace-1"), Email: externalapi.NewOptNilEmailAddress(fixtures.ContactReplace1Email),
+		EmailVerified: externalapi.NewOptBool(true),
 	})
 	renamed := upsertOne(t, c, &externalapi.UpsertContactInput{
 		SubjectID: externalapi.NewOptNilString("verified-1"), FirstName: externalapi.NewOptNilContactName("One"),
@@ -119,10 +123,13 @@ func TestExternalVerifyingAVerifiedAddressAgainKeepsWhenItWasVerified(t *testing
 	before := readContact(t, c, fixtures.ContactVerified1ID)
 
 	upsertOne(t, c, &externalapi.UpsertContactInput{
-		SubjectID: externalapi.NewOptNilString("verified-1"), EmailVerified: externalapi.NewOptBool(true),
+		SubjectID: externalapi.NewOptNilString("verified-1"), Email: externalapi.NewOptNilEmailAddress(fixtures.ContactVerified1Email),
+		EmailVerified: externalapi.NewOptBool(true),
 	})
 	repeated := readContact(t, c, fixtures.ContactVerified1ID)
-	_, err := updateContact(t, c, fixtures.ContactVerified1ID, &externalapi.UpdateContactInput{EmailVerified: externalapi.NewOptBool(true)})
+	_, err := updateContact(t, c, fixtures.ContactVerified1ID, &externalapi.UpdateContactInput{
+		Email: externalapi.NewOptNilEmailAddress(fixtures.ContactVerified1Email), EmailVerified: externalapi.NewOptBool(true),
+	})
 	require.NoError(t, err)
 	exported := starkExport(t, env, fixtures.ContactVerified1Email)
 
@@ -151,14 +158,123 @@ func TestExternalEmailVerifiedWithoutAnAddressIsRefusedOnTheField(t *testing.T) 
 		SubjectID: externalapi.NewOptNilString("no-address"), EmailVerified: externalapi.NewOptBool(true),
 	})
 
-	want := []string{"the contact has no email"}
-	assert.Equal(t, map[string][]string{"/emailVerified": want}, testhelper.FieldDetails(created.Errors))
-	assert.Equal(t, map[string][]string{"/emailVerified": want}, testhelper.FieldDetails(updated.Errors))
-	assert.Equal(t, map[string][]string{"/emailVerified": want}, testhelper.FieldDetails(cleared.Errors))
+	noAddress := []string{"the contact has no email"}
+	unnamed := []string{"send the email address it verifies beside it"}
+	assert.Equal(t, map[string][]string{"/emailVerified": unnamed}, testhelper.FieldDetails(created.Errors))
+	assert.Equal(t, map[string][]string{"/emailVerified": noAddress}, testhelper.FieldDetails(updated.Errors))
+	assert.Equal(t, map[string][]string{"/emailVerified": unnamed}, testhelper.FieldDetails(cleared.Errors))
 	assert.Equal(t, externalapi.ContactBatchStatusFailed, upserted.Status)
-	assert.Equal(t, map[string][]string{"/contacts/0/emailVerified": want}, testhelper.FieldDetails(upserted.Error.Value.Errors))
+	assert.Equal(t, map[string][]string{"/contacts/0/emailVerified": unnamed}, testhelper.FieldDetails(upserted.Error.Value.Errors))
 	assert.Equal(t, externalapi.ContactBatchStatusFailed, upsertedNew.Status)
-	assert.Equal(t, map[string][]string{"/contacts/0/emailVerified": want}, testhelper.FieldDetails(upsertedNew.Error.Value.Errors))
+	assert.Equal(t, map[string][]string{"/contacts/0/emailVerified": unnamed}, testhelper.FieldDetails(upsertedNew.Error.Value.Errors))
+}
+
+// A write verifies only the address it names: `true` alone is refused for a Contact that holds one.
+func TestExternalTrueWithoutAnAddressIsRefusedForAContactThatHoldsOne(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := relocationClient(t, env)
+
+	_, err := updateContact(t, c, fixtures.ContactStarkMoverID, &externalapi.UpdateContactInput{EmailVerified: externalapi.NewOptBool(true)})
+	updated := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+	upserted := upsertOne(t, c, &externalapi.UpsertContactInput{
+		SubjectID: externalapi.NewOptNilString("mover-1"), EmailVerified: externalapi.NewOptBool(true),
+	})
+	read := readContact(t, c, fixtures.ContactStarkMoverID)
+
+	unnamed := []string{"send the email address it verifies beside it"}
+	assert.Equal(t, map[string][]string{"/emailVerified": unnamed}, testhelper.FieldDetails(updated.Errors))
+	assert.Equal(t, externalapi.ContactBatchStatusFailed, upserted.Status)
+	assert.Equal(t, map[string][]string{"/contacts/0/emailVerified": unnamed}, testhelper.FieldDetails(upserted.Error.Value.Errors))
+	assert.False(t, read.EmailVerified)
+}
+
+// Taking the word back only makes things stricter, so it needs no address.
+func TestExternalFalseWithoutAnAddressTakesTheWordBack(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := relocationClient(t, env)
+
+	updated, err := updateContact(t, c, fixtures.ContactVerified1ID, &externalapi.UpdateContactInput{EmailVerified: externalapi.NewOptBool(false)})
+	require.NoError(t, err)
+	upsertOne(t, c, &externalapi.UpsertContactInput{
+		SubjectID: externalapi.NewOptNilString("verified-2"), EmailVerified: externalapi.NewOptBool(false),
+	})
+	upserted := readContact(t, c, fixtures.ContactVerified2ID)
+
+	assert.False(t, updated.Response.EmailVerified)
+	assert.False(t, upserted.EmailVerified)
+}
+
+// claimOf is a browser's Identify with Stark's public key that claims the address is subject's.
+func claimOf(t *testing.T, env *testhelper.TestEnv, subject, address string) {
+	t.Helper()
+	// test writes: the claim is one of the two writes whose order is under test
+	err := env.CollectWithKey(t, fixtures.StarkCollectKey).CollectIdentifyCreate(t.Context(), &collectapi.CollectIdentifyInput{
+		VisitorID: "dev-claim", SubjectID: collectapi.NewOptNilIdentifySubjectID(collectapi.IdentifySubjectID(subject)),
+		Email: collectapi.NewOptNilEmailAddress(collectapi.EmailAddress(address)),
+	})
+	require.NoError(t, err)
+}
+
+// Whichever of a claim and the batch upsert that names no address comes first, the claimed address is
+// not verified.
+func TestExternalBatchNamingNoAddressVerifiesNoClaimedOne(t *testing.T) {
+	const address = "claimed@verified.example.com"
+	for name, claimAt := range map[string]int{"the claim first": 0, "the server first": 1} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			c := relocationClient(t, env)
+			var server externalapi.ContactBatchItemResult
+			writes := []func(){nil, nil}
+			writes[claimAt] = func() { claimOf(t, env, "claimed-1", address) }
+			writes[1-claimAt] = func() {
+				server = upsertOne(t, c, &externalapi.UpsertContactInput{
+					SubjectID: externalapi.NewOptNilString("claimed-1"), EmailVerified: externalapi.NewOptBool(true),
+				})
+			}
+
+			for _, write := range writes {
+				write()
+			}
+
+			claimed := starkExport(t, env, address)
+			assert.Equal(t, externalapi.ContactBatchStatusFailed, server.Status)
+			assert.True(t, claimed.EmailVerifiedAt.Null)
+		})
+	}
+}
+
+// The same of an update, made on a Contact the claim creates or one the server made without an address.
+func TestExternalUpdateNamingNoAddressVerifiesNoClaimedOne(t *testing.T) {
+	const address = "claimed@verified.example.com"
+
+	t.Run("the claim first", func(t *testing.T) {
+		env := testhelper.Setup(t)
+		c := relocationClient(t, env)
+		claimOf(t, env, "claimed-1", address)
+		id := testhelper.Key(starkExport(t, env, address).ID)
+
+		_, err := updateContact(t, c, id, &externalapi.UpdateContactInput{EmailVerified: externalapi.NewOptBool(true)})
+
+		testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+		read := readContact(t, c, id)
+		assert.False(t, read.EmailVerified)
+	})
+	t.Run("the server first", func(t *testing.T) {
+		env := testhelper.Setup(t)
+		c := relocationClient(t, env)
+		created, err := c.ContactsCreate(t.Context(), &externalapi.CreateContactInput{
+			SubjectID: externalapi.NewOptNilString("claimed-1"),
+		}, externalapi.ContactsCreateParams{})
+		require.NoError(t, err)
+		id := testhelper.Key(created.Response.ID)
+
+		_, err = updateContact(t, c, id, &externalapi.UpdateContactInput{EmailVerified: externalapi.NewOptBool(true)})
+
+		testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+		claimOf(t, env, "claimed-1", address)
+		read := readContact(t, c, id)
+		assert.False(t, read.EmailVerified)
+	})
 }
 
 func TestExternalUpdateToANewAddressLeavesItUnverifiedUnlessItSaysSo(t *testing.T) {

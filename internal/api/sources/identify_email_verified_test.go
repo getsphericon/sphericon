@@ -62,10 +62,6 @@ func TestAServerOnlyIdentifyVerifiesTheAddressFromItsTraits(t *testing.T) {
 			userID: "mover-1", address: fixtures.ContactStarkMoverEmail,
 			traits: map[string]any{"email": fixtures.ContactStarkMoverEmail, "emailVerified": true},
 		},
-		"the address it holds": {
-			userID: "mover-1", address: fixtures.ContactStarkMoverEmail,
-			traits: map[string]any{"emailVerified": true},
-		},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := setup(t, mailAt(t, "stark.test"))
@@ -111,6 +107,42 @@ func TestAPublicKeyIdentifySaysNothingOfTheAddress(t *testing.T) {
 	}
 }
 
+// A write verifies only the address it names: a word with no email trait beside it verifies nothing,
+// and Live Events says so.
+func TestAServerOnlyIdentifyVerifiesNoAddressItDoesNotName(t *testing.T) {
+	env := setup(t)
+
+	deliverOK(t, env, delivery{path: rudderPath, key: rudderKey, body: identifyOf(t, "mover-1", map[string]any{"traits": map[string]any{"emailVerified": true}})})
+
+	assertNotVerified(t, env, fixtures.ContactStarkMoverEmail)
+	attempt, err := env.DB.Scoped(fixtures.StarkID).TrackingAttempt().Query().Where(trackingattempt.SubjectID("mover-1")).Only(t.Context())
+	require.NoError(t, err)
+	assert.Equal(t, "Stored, with a warning: emailVerified left out: got true, expected an email trait beside it", attempt.Reason)
+}
+
+// Whichever of a claim and the server's word comes first, the address the claim brought is not the
+// one the server spoke of.
+func TestAServerOnlyIdentifyNamingNoAddressVerifiesNoClaimedOne(t *testing.T) {
+	const address = "claimed@stark.test"
+	claim := delivery{path: segmentPath, key: segmentKey, body: identifyOf(t, "claimed-1", map[string]any{"traits": map[string]any{"email": address}})}
+	server := delivery{path: rudderPath, key: rudderKey, body: identifyOf(t, "claimed-1", map[string]any{"traits": map[string]any{"emailVerified": true}})}
+	for name, order := range map[string][]delivery{
+		"the claim first":  {claim, server},
+		"the server first": {server, claim},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := setup(t, mailAt(t, "stark.test"))
+
+			for _, d := range order {
+				deliverOK(t, env, d)
+			}
+
+			c := starkContact(t, env, "claimed-1")
+			assert.Nil(t, c.EmailVerifiedAt)
+		})
+	}
+}
+
 // A platform drops a 4xx for good: a word about no address is left out, not a refusal.
 func TestAServerOnlyIdentifyOfAPersonWithoutAnAddressIsStored(t *testing.T) {
 	env := setup(t)
@@ -151,4 +183,5 @@ func TestAnEmailVerifiedTraitThatIsNoBooleanVerifiesNothingAndLiveEventsSaysSo(t
 	attempt, err := env.DB.Scoped(fixtures.StarkID).TrackingAttempt().Query().Where(trackingattempt.SubjectID("mover-1")).Only(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, `Stored, with a warning: emailVerified left out: got "true", expected true or false`, attempt.Reason)
+	assert.Equal(t, map[string]any{"emailVerified": "true"}, attempt.Payload["traits"])
 }

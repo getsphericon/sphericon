@@ -28,7 +28,7 @@ func (r Result) LiveNote() string {
 		warnings = append(warnings, i18n.T(i18n.WarningsLivePhoneLeftOut, nil))
 	}
 	for _, trait := range r.DroppedTraits {
-		expected := expectedValue(trait.Name)
+		expected := expectedValue(trait)
 		warnings = append(warnings, i18n.T(i18n.WarningsLiveTraitLeftOut, map[string]any{
 			"Trait": trait.Name, "Value": shownValue(trait.Value), "Expected": expected,
 		}))
@@ -39,16 +39,20 @@ func (r Result) LiveNote() string {
 	return i18n.T(i18n.WarningsLiveStored, map[string]any{"Warnings": strings.Join(warnings, "; ")})
 }
 
-// expectedValue words what the trait name had to be.
-func expectedValue(name string) string {
+// expectedValue words what trait had to be, or what it needed.
+func expectedValue(trait DroppedTrait) string {
 	// The two traits that are no text.
-	switch name {
+	switch trait.Name {
 	case fieldname.Birthday:
 		return i18n.T(i18n.WarningsLiveExpectedDate, nil)
 	case fieldname.EmailVerified:
+		// A boolean is left out only for want of the address it speaks of.
+		if _, boolean := trait.Value.(bool); boolean {
+			return i18n.T(i18n.WarningsLiveExpectedEmailTrait, nil)
+		}
 		return i18n.T(i18n.WarningsLiveExpectedBoolean, nil)
 	}
-	a := textAttributes[name]
+	a := textAttributes[trait.Name]
 	return i18n.T(a.expected, map[string]any{"Max": a.limit})
 }
 

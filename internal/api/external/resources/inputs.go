@@ -428,7 +428,7 @@ type Inputs interface {
 	// it sends, so they replace those of a Contact found by its subjectId (ADR 0265).
 	// goverter:map . Core
 	// goverter:map . VouchedKeys | theAPIVouches
-	// goverter:ignore GuessedTimeZone GuessedLocale Claimed Traits ServerOnly LeavesOutBadPhone PhoneNotText SkipsUnaddressedVerification
+	// goverter:ignore GuessedTimeZone GuessedLocale Claimed Traits ServerOnly LeavesOutBadPhone PhoneNotText
 	ContactUpsert(source externalapi.UpsertContactInput) contacts.UpsertInput
 	// An import row: the Contact it asserts, the Tags it adds and the email, SMS and Engagement
 	// tracking consent it carries.

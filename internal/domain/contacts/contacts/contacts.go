@@ -48,6 +48,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
 	"github.com/getsphericon/sphericon/internal/kernel/addresscheck"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
@@ -180,11 +181,7 @@ type UpsertInput struct {
 	// EmailVerified is what the write says of the address it names, else of the one the Contact
 	// holds (ADR 0428). It goes with an Email the write leaves out, and a Contact whose address
 	// stays another one is not touched by it.
-	EmailVerified EmailVerified
-	// SkipsUnaddressedVerification leaves out what EmailVerified says when the Contact would hold no
-	// address, instead of refusing the write (ErrEmailVerifiedWithoutEmail): an Event source's
-	// Identify sets it, as its platform drops a refused message for good.
-	SkipsUnaddressedVerification   bool
+	EmailVerified                  EmailVerified
 	GuessedTimeZone, GuessedLocale *string
 	CustomFields                   map[string]any
 	// Traits are a write's raw traits, split by the module into the core attributes they assert and
@@ -320,7 +317,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, via createdvia.Via, 
 		return Creation{}, err
 	}
 	email := emailOf(attrs.Email)
-	verified, err := m.verification(nil, email, attrs.EmailVerified)
+	verified, err := m.verification(nil, email, email, attrs.EmailVerified)
 	if err != nil {
 		return Creation{}, err
 	}
@@ -397,7 +394,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 			return err
 		}
 		email := emailPatch(in.Email)
-		verified, err := m.verification(before, email.Over(before.Email), in.EmailVerified)
+		verified, err := m.verification(before, email.Over(before.Email), email.Ptr(), in.EmailVerified)
 		if err != nil {
 			return err
 		}
@@ -508,6 +505,12 @@ func (m *Module) recordImport(ctx context.Context, s *ent.Scoped, sum importSumm
 func (m *Module) UpsertIn(ctx context.Context, s *ent.Scoped, via createdvia.Via, in UpsertInput) (Result, error) {
 	// Split here, so that the Result tells what the split dropped.
 	in, dropped := withTraits(in)
+	// A server-only Event source's Identify that verifies an address it does not name is stored
+	// without the word, and told of it, where any other write is refused (a claim's is ignored).
+	if via == createdvia.EventSource && !in.Claimed && verifiesUnnamed(in.EmailVerified, emailOf(in.normalized().Email)) {
+		in.EmailVerified = patch.Keep[emailverifiedvia.Via]()
+		dropped = append(dropped, DroppedTrait{Name: fieldname.EmailVerified, Value: true})
+	}
 	res, err := m.upsertIn(ctx, s, via, in, recordChanges)
 	if err != nil {
 		return Result{}, err
@@ -655,7 +658,7 @@ func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, via createdvia.Via
 	}
 
 	email := emailOf(in.Email)
-	verified, err := m.verification(nil, email, in.saidOf(email, in.EmailVerified))
+	verified, err := m.verification(nil, email, email, heard(via, email, in.EmailVerified))
 	if err != nil {
 		return Result{}, err
 	}
@@ -839,7 +842,7 @@ func (w contactWrite) enrich(ctx context.Context, s *ent.Scoped, id int64, in Up
 	for {
 		core := in.withGuesses(existing.TimeZone, existing.Locale)
 		email, said := in.emailOver(existing)
-		verified, err := w.module.verification(existing, email, in.saidOf(email, said))
+		verified, err := w.module.verification(existing, email, emailOf(in.Email), heard(w.origin, email, said))
 		if err != nil {
 			return nil, left, err
 		}

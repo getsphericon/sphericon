@@ -34,6 +34,12 @@ func TestMCPSaysWhetherAContactsAddressIsVerifiedAsTheAPIDoes(t *testing.T) {
 	})
 	refused := call(t, s, "contacts_create", map[string]any{"phone": "+14155552671", "emailVerified": true})
 
+	unnamed := call(t, s, "contacts_update", map[string]any{
+		"contactId": testhelper.ID(fixtures.ContactExportSubjectID), "ifMatch": testhelper.ETag(int64(takenBack["revision"].(float64))), "emailVerified": true,
+	})
+
+	assert.True(t, unnamed.IsError, "a write verifies only the address it names")
+	assert.Contains(t, unnamed.Text, "/emailVerified")
 	assert.Equal(t, false, silent["emailVerified"])
 	assert.Equal(t, true, verified["emailVerified"])
 	assert.Equal(t, true, read["emailVerified"])

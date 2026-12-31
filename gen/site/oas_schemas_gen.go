@@ -90867,8 +90867,9 @@ type SiteEventSourceResource struct {
 	// calls proven: they overwrite core attributes and replace the email and phone of the Contact their
 	// `userId` finds: to change an address, send the new `email` (or `phone`) beside the `userId`, in
 	// `traits` or `context.traits` (a `newEmail` trait is only a Custom field). An `emailVerified` trait
-	// (`true` or `false`) says whether the address is verified. An address another Contact holds is left
-	// out and the rest is written. Off by default, when an Identify is a claim.
+	// says whether the address is verified: `true` only with an `email` trait beside it, `false` also for
+	// the address the Contact holds. An address another Contact holds is left out and the rest is written.
+	// Off by default, when an Identify is a claim.
 	ServerOnly bool `json:"serverOnly"`
 	// Where the input is in its life.
 	State SiteEventSourceInputState `json:"state"`
