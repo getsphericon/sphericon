@@ -6703,6 +6703,46 @@ const (
 	ContactErasedTopicalID = 1200001
 	// ContactErasedTopicalPhone is from fixtures/contacts.
 	ContactErasedTopicalPhone = "+14155559270"
+	// ContactErasingAnnEmail is from fixtures/contacts.
+	ContactErasingAnnEmail = "ann@erasing.test"
+	// ContactErasingAnnID is from fixtures/contacts.
+	ContactErasingAnnID = 3100100
+	// ContactErasingArchivedAnnEmail is from fixtures/contacts.
+	ContactErasingArchivedAnnEmail = "ann@erasingarchived.test"
+	// ContactErasingArchivedAnnID is from fixtures/contacts.
+	ContactErasingArchivedAnnID = 3100110
+	// ContactErasingBenEmail is from fixtures/contacts.
+	ContactErasingBenEmail = "ben@erasing.test"
+	// ContactErasingBenID is from fixtures/contacts.
+	ContactErasingBenID = 3100101
+	// ContactErasingCalEmail is from fixtures/contacts.
+	ContactErasingCalEmail = "cal@erasing.test"
+	// ContactErasingCalID is from fixtures/contacts.
+	ContactErasingCalID = 3100102
+	// ContactErasingDeeEmail is from fixtures/contacts.
+	ContactErasingDeeEmail = "dee@erasing.test"
+	// ContactErasingDeeID is from fixtures/contacts.
+	ContactErasingDeeID = 3100103
+	// ContactErasingDemotedAnnEmail is from fixtures/contacts.
+	ContactErasingDemotedAnnEmail = "ann@erasingdemoted.test"
+	// ContactErasingDemotedAnnID is from fixtures/contacts.
+	ContactErasingDemotedAnnID = 3100130
+	// ContactErasingInterruptedBenEmail is from fixtures/contacts.
+	ContactErasingInterruptedBenEmail = "ben@erasinginterrupted.test"
+	// ContactErasingInterruptedBenID is from fixtures/contacts.
+	ContactErasingInterruptedBenID = 3100140
+	// ContactErasingInterruptedCalEmail is from fixtures/contacts.
+	ContactErasingInterruptedCalEmail = "cal@erasinginterrupted.test"
+	// ContactErasingInterruptedCalID is from fixtures/contacts.
+	ContactErasingInterruptedCalID = 3100141
+	// ContactErasingLapsedAnnEmail is from fixtures/contacts.
+	ContactErasingLapsedAnnEmail = "ann@erasinglapsed.test"
+	// ContactErasingLapsedAnnID is from fixtures/contacts.
+	ContactErasingLapsedAnnID = 3100120
+	// ContactErasingStoppingAnnEmail is from fixtures/contacts.
+	ContactErasingStoppingAnnEmail = "ann@erasingstopping.test"
+	// ContactErasingStoppingAnnID is from fixtures/contacts.
+	ContactErasingStoppingAnnID = 3100150
 	// ContactExportHeavyEmail is from fixtures/contacts.
 	ContactExportHeavyEmail = "export.heavy@example.com"
 	// ContactExportHeavyID is from fixtures/contacts.
@@ -9329,6 +9369,158 @@ const (
 	ErasedReturnID = 1080020
 	// ErasedReturnName is from fixtures/workspaces.
 	ErasedReturnName = "Erased return"
+	// ErasingAdminEmail is from fixtures/users.
+	ErasingAdminEmail = "adam@erasing.test"
+	// ErasingAdminID is from fixtures/users.
+	ErasingAdminID = 3100101
+	// ErasingAdminMembershipID is from fixtures/memberships.
+	ErasingAdminMembershipID = 3100101
+	// ErasingAdminName is from fixtures/users.
+	ErasingAdminName = "Adam"
+	// ErasingAdminPassword is from fixtures/users.
+	ErasingAdminPassword = "password"
+	// ErasingArchivedCollectKey is from fixtures/workspaces.
+	ErasingArchivedCollectKey = "omck_test_erasingarchived_collect_key"
+	// ErasingArchivedID is from fixtures/workspaces.
+	ErasingArchivedID = 3100110
+	// ErasingArchivedName is from fixtures/workspaces.
+	ErasingArchivedName = "ErasingArchived"
+	// ErasingArchivedOwnerEmail is from fixtures/users.
+	ErasingArchivedOwnerEmail = "olive@erasingarchived.test"
+	// ErasingArchivedOwnerID is from fixtures/users.
+	ErasingArchivedOwnerID = 3100110
+	// ErasingArchivedOwnerMembershipID is from fixtures/memberships.
+	ErasingArchivedOwnerMembershipID = 3100110
+	// ErasingArchivedOwnerName is from fixtures/users.
+	ErasingArchivedOwnerName = "Olive"
+	// ErasingArchivedOwnerPassword is from fixtures/users.
+	ErasingArchivedOwnerPassword = "password"
+	// ErasingCollectKey is from fixtures/workspaces.
+	ErasingCollectKey = "omck_test_erasing_collect_key"
+	// ErasingDemotedCollectKey is from fixtures/workspaces.
+	ErasingDemotedCollectKey = "omck_test_erasingdemoted_collect_key"
+	// ErasingDemotedID is from fixtures/workspaces.
+	ErasingDemotedID = 3100130
+	// ErasingDemotedMemberEmail is from fixtures/users.
+	ErasingDemotedMemberEmail = "mel@erasingdemoted.test"
+	// ErasingDemotedMemberID is from fixtures/users.
+	ErasingDemotedMemberID = 3100131
+	// ErasingDemotedMemberMembershipID is from fixtures/memberships.
+	ErasingDemotedMemberMembershipID = 3100131
+	// ErasingDemotedMemberName is from fixtures/users.
+	ErasingDemotedMemberName = "Mel"
+	// ErasingDemotedMemberPassword is from fixtures/users.
+	ErasingDemotedMemberPassword = "password"
+	// ErasingDemotedName is from fixtures/workspaces.
+	ErasingDemotedName = "ErasingDemoted"
+	// ErasingDemotedOwnerEmail is from fixtures/users.
+	ErasingDemotedOwnerEmail = "olive@erasingdemoted.test"
+	// ErasingDemotedOwnerID is from fixtures/users.
+	ErasingDemotedOwnerID = 3100130
+	// ErasingDemotedOwnerMembershipID is from fixtures/memberships.
+	ErasingDemotedOwnerMembershipID = 3100130
+	// ErasingDemotedOwnerName is from fixtures/users.
+	ErasingDemotedOwnerName = "Olive"
+	// ErasingDemotedOwnerPassword is from fixtures/users.
+	ErasingDemotedOwnerPassword = "password"
+	// ErasingID is from fixtures/workspaces.
+	ErasingID = 3100100
+	// ErasingInterruptedCollectKey is from fixtures/workspaces.
+	ErasingInterruptedCollectKey = "omck_test_erasinginterrupted_collect_key"
+	// ErasingInterruptedID is from fixtures/workspaces.
+	ErasingInterruptedID = 3100140
+	// ErasingInterruptedName is from fixtures/workspaces.
+	ErasingInterruptedName = "ErasingInterrupted"
+	// ErasingInterruptedOwnerEmail is from fixtures/users.
+	ErasingInterruptedOwnerEmail = "olive@erasinginterrupted.test"
+	// ErasingInterruptedOwnerID is from fixtures/users.
+	ErasingInterruptedOwnerID = 3100140
+	// ErasingInterruptedOwnerMembershipID is from fixtures/memberships.
+	ErasingInterruptedOwnerMembershipID = 3100140
+	// ErasingInterruptedOwnerName is from fixtures/users.
+	ErasingInterruptedOwnerName = "Olive"
+	// ErasingInterruptedOwnerPassword is from fixtures/users.
+	ErasingInterruptedOwnerPassword = "password"
+	// ErasingLapsedAdminEmail is from fixtures/users.
+	ErasingLapsedAdminEmail = "adam@erasinglapsed.test"
+	// ErasingLapsedAdminID is from fixtures/users.
+	ErasingLapsedAdminID = 3100121
+	// ErasingLapsedAdminMembershipID is from fixtures/memberships.
+	ErasingLapsedAdminMembershipID = 3100121
+	// ErasingLapsedAdminName is from fixtures/users.
+	ErasingLapsedAdminName = "Adam"
+	// ErasingLapsedAdminPassword is from fixtures/users.
+	ErasingLapsedAdminPassword = "password"
+	// ErasingLapsedCollectKey is from fixtures/workspaces.
+	ErasingLapsedCollectKey = "omck_test_erasinglapsed_collect_key"
+	// ErasingLapsedID is from fixtures/workspaces.
+	ErasingLapsedID = 3100120
+	// ErasingLapsedName is from fixtures/workspaces.
+	ErasingLapsedName = "ErasingLapsed"
+	// ErasingLapsedOwnerEmail is from fixtures/users.
+	ErasingLapsedOwnerEmail = "olive@erasinglapsed.test"
+	// ErasingLapsedOwnerID is from fixtures/users.
+	ErasingLapsedOwnerID = 3100120
+	// ErasingLapsedOwnerMembershipID is from fixtures/memberships.
+	ErasingLapsedOwnerMembershipID = 3100120
+	// ErasingLapsedOwnerName is from fixtures/users.
+	ErasingLapsedOwnerName = "Olive"
+	// ErasingLapsedOwnerPassword is from fixtures/users.
+	ErasingLapsedOwnerPassword = "password"
+	// ErasingMemberEmail is from fixtures/users.
+	ErasingMemberEmail = "mel@erasing.test"
+	// ErasingMemberID is from fixtures/users.
+	ErasingMemberID = 3100102
+	// ErasingMemberMembershipID is from fixtures/memberships.
+	ErasingMemberMembershipID = 3100102
+	// ErasingMemberName is from fixtures/users.
+	ErasingMemberName = "Mel"
+	// ErasingMemberPassword is from fixtures/users.
+	ErasingMemberPassword = "password"
+	// ErasingName is from fixtures/workspaces.
+	ErasingName = "Erasing"
+	// ErasingOwnerEmail is from fixtures/users.
+	ErasingOwnerEmail = "olive@erasing.test"
+	// ErasingOwnerID is from fixtures/users.
+	ErasingOwnerID = 3100100
+	// ErasingOwnerMembershipID is from fixtures/memberships.
+	ErasingOwnerMembershipID = 3100100
+	// ErasingOwnerName is from fixtures/users.
+	ErasingOwnerName = "Olive"
+	// ErasingOwnerPassword is from fixtures/users.
+	ErasingOwnerPassword = "password"
+	// ErasingStoppingCollectKey is from fixtures/workspaces.
+	ErasingStoppingCollectKey = "omck_test_erasingstopping_collect_key"
+	// ErasingStoppingID is from fixtures/workspaces.
+	ErasingStoppingID = 3100150
+	// ErasingStoppingName is from fixtures/workspaces.
+	ErasingStoppingName = "ErasingStopping"
+	// ErasingStoppingOwnerEmail is from fixtures/users.
+	ErasingStoppingOwnerEmail = "olive@erasingstopping.test"
+	// ErasingStoppingOwnerID is from fixtures/users.
+	ErasingStoppingOwnerID = 3100150
+	// ErasingStoppingOwnerMembershipID is from fixtures/memberships.
+	ErasingStoppingOwnerMembershipID = 3100150
+	// ErasingStoppingOwnerName is from fixtures/users.
+	ErasingStoppingOwnerName = "Olive"
+	// ErasingStoppingOwnerPassword is from fixtures/users.
+	ErasingStoppingOwnerPassword = "password"
+	// ErasureErasingArchivedID is from fixtures/segment_erasures.
+	ErasureErasingArchivedID = 3100110
+	// ErasureErasingCompletedID is from fixtures/segment_erasures.
+	ErasureErasingCompletedID = 3100100
+	// ErasureErasingDemotedID is from fixtures/segment_erasures.
+	ErasureErasingDemotedID = 3100130
+	// ErasureErasingInterruptedID is from fixtures/segment_erasures.
+	ErasureErasingInterruptedID = 3100140
+	// ErasureErasingLapsedID is from fixtures/segment_erasures.
+	ErasureErasingLapsedID = 3100120
+	// ErasureErasingRunningID is from fixtures/segment_erasures.
+	ErasureErasingRunningID = 3100102
+	// ErasureErasingStoppedID is from fixtures/segment_erasures.
+	ErasureErasingStoppedID = 3100101
+	// ErasureErasingStoppingID is from fixtures/segment_erasures.
+	ErasureErasingStoppingID = 3100150
 	// EventAcmeReportViewNewestAction is from fixtures/events.
 	EventAcmeReportViewNewestAction = "report_view"
 	// EventAcmeReportViewNewestID is from fixtures/events.
@@ -17187,6 +17379,30 @@ const (
 	SegmentDuffEndsSoonID = 7700
 	// SegmentDuffEndsSoonName is from fixtures/segments.
 	SegmentDuffEndsSoonName = "Ends soon"
+	// SegmentErasingArchivedID is from fixtures/segments.
+	SegmentErasingArchivedID = 3100110
+	// SegmentErasingArchivedName is from fixtures/segments.
+	SegmentErasingArchivedName = "Leaving"
+	// SegmentErasingDemotedID is from fixtures/segments.
+	SegmentErasingDemotedID = 3100130
+	// SegmentErasingDemotedName is from fixtures/segments.
+	SegmentErasingDemotedName = "Leaving"
+	// SegmentErasingInterruptedID is from fixtures/segments.
+	SegmentErasingInterruptedID = 3100140
+	// SegmentErasingInterruptedName is from fixtures/segments.
+	SegmentErasingInterruptedName = "Leaving"
+	// SegmentErasingLapsedID is from fixtures/segments.
+	SegmentErasingLapsedID = 3100120
+	// SegmentErasingLapsedName is from fixtures/segments.
+	SegmentErasingLapsedName = "Leaving"
+	// SegmentErasingLeavingID is from fixtures/segments.
+	SegmentErasingLeavingID = 3100100
+	// SegmentErasingLeavingName is from fixtures/segments.
+	SegmentErasingLeavingName = "Leaving"
+	// SegmentErasingStoppingID is from fixtures/segments.
+	SegmentErasingStoppingID = 3100150
+	// SegmentErasingStoppingName is from fixtures/segments.
+	SegmentErasingStoppingName = "Leaving"
 	// SegmentErasureAcmeHistoryID is from fixtures/segment_erasures.
 	SegmentErasureAcmeHistoryID = 60021
 	// SegmentErasureCandidateAcmeID is from fixtures/segment_erasure_candidates.
@@ -19389,6 +19605,10 @@ const (
 	TagDunderTrialID = 5590
 	// TagDunderTrialName is from fixtures/tags.
 	TagDunderTrialName = "trial"
+	// TagErasingLeavingID is from fixtures/tags.
+	TagErasingLeavingID = 3100100
+	// TagErasingLeavingName is from fixtures/tags.
+	TagErasingLeavingName = "leaving"
 	// TagGlobexID is from fixtures/tags.
 	TagGlobexID = 900
 	// TagGlobexName is from fixtures/tags.

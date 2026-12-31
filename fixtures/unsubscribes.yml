@@ -572,6 +572,16 @@
   workspace_id: 3100030
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Erasing: Ann's opt-out, which outlives her Erasure.
+- id: 3100100
+  channel: email
+  destination: ann@erasing.test
+  sending_source: everything
+  via: manual
+  contact_id: 3100100
+  workspace_id: 3100100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 # Tally: TallyRefuser's opt-outs of everything, by email and by a STOP text (analyticsreport overview_test).
 - id: 987000
   channel: email

@@ -119,6 +119,37 @@
   name_key: wait-tag
   workspace_id: 930100
   created_at: '2026-01-01 00:00:00'
+# Erasing and its neighbours (see workspaces.yml): the Tag of their Segments.
+- id: 3100100 # fixture: TagErasingLeaving
+  name: leaving
+  name_key: leaving
+  workspace_id: 3100100
+  created_at: '2026-01-01 00:00:00'
+- id: 3100110
+  name: leaving
+  name_key: leaving
+  workspace_id: 3100110
+  created_at: '2026-01-01 00:00:00'
+- id: 3100120
+  name: leaving
+  name_key: leaving
+  workspace_id: 3100120
+  created_at: '2026-01-01 00:00:00'
+- id: 3100130
+  name: leaving
+  name_key: leaving
+  workspace_id: 3100130
+  created_at: '2026-01-01 00:00:00'
+- id: 3100140
+  name: leaving
+  name_key: leaving
+  workspace_id: 3100140
+  created_at: '2026-01-01 00:00:00'
+- id: 3100150
+  name: leaving
+  name_key: leaving
+  workspace_id: 3100150
+  created_at: '2026-01-01 00:00:00'
 # SegStates: the Tag an Event filter names.
 - id: 3100000 # fixture: TagStatesTrial
   name: trial

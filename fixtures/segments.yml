@@ -874,6 +874,55 @@
   workspace_id: 3100000
   created_at: '{{daysAgo 5}}'
   updated_at: '{{daysAgo 5}}'
+# The Segments of the Bulk erasures of Erasing and its neighbours (see workspaces.yml).
+- id: 3100100 # fixture: SegmentErasingLeaving
+  revision: 2
+  version: 2
+  name: Leaving
+  workspace_id: 3100100
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3100110 # fixture: SegmentErasingArchived
+  revision: 1
+  version: 1
+  name: Leaving
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"leaving","operator":"has"}]}'
+  workspace_id: 3100110
+  archived_at: '{{daysAgo 0}}'
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
+- id: 3100120 # fixture: SegmentErasingLapsed
+  revision: 1
+  version: 1
+  name: Leaving
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"leaving","operator":"has"}]}'
+  workspace_id: 3100120
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
+- id: 3100130 # fixture: SegmentErasingDemoted
+  revision: 1
+  version: 1
+  name: Leaving
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"leaving","operator":"has"}]}'
+  workspace_id: 3100130
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
+- id: 3100140 # fixture: SegmentErasingInterrupted
+  revision: 1
+  version: 1
+  name: Leaving
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"leaving","operator":"has"}]}'
+  workspace_id: 3100140
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
+- id: 3100150 # fixture: SegmentErasingStopping
+  revision: 1
+  version: 1
+  name: Leaving
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"leaving","operator":"has"}]}'
+  workspace_id: 3100150
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
 # SegOrdersStored: the Segment whose list is read.
 - id: 3100040 # fixture: SegmentStoredRepeatBuyers
   revision: 1

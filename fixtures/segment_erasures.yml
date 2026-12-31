@@ -63,3 +63,118 @@
   kept: 0
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Erasing and its neighbours (see workspaces.yml).
+- id: 3100100 # fixture: ErasureErasingCompleted
+  segment_id: 3100100
+  workspace_id: 3100100
+  member_id: 3100100
+  user_id: 3100100
+  actor_name: Olive
+  segment_version: 1
+  progress_state: completed
+  batch: 0
+  total: 2
+  erased: 2
+  kept: 0
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+- id: 3100101 # fixture: ErasureErasingStopped
+  segment_id: 3100100
+  workspace_id: 3100100
+  member_id: 3100100
+  user_id: 3100100
+  actor_name: Olive
+  segment_version: 1
+  progress_state: stopped
+  batch: 0
+  total: 2
+  erased: 0
+  kept: 2
+  created_at: '{{daysAgo 4}}'
+  updated_at: '{{daysAgo 4}}'
+- id: 3100102 # fixture: ErasureErasingRunning
+  segment_id: 3100100
+  workspace_id: 3100100
+  member_id: 3100100
+  user_id: 3100100
+  actor_name: Olive
+  segment_version: 1
+  progress_state: running
+  batch: 0
+  total: 3
+  erased: 0
+  kept: 0
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3100110 # fixture: ErasureErasingArchived
+  segment_id: 3100110
+  workspace_id: 3100110
+  member_id: 3100110
+  user_id: 3100110
+  actor_name: Olive
+  segment_version: 1
+  progress_state: running
+  batch: 0
+  total: 1
+  erased: 0
+  kept: 0
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3100120 # fixture: ErasureErasingLapsed
+  segment_id: 3100120
+  workspace_id: 3100120
+  member_id: 3100121
+  user_id: 3100121
+  actor_name: Adam
+  segment_version: 1
+  progress_state: running
+  batch: 0
+  total: 1
+  erased: 0
+  kept: 0
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3100130 # fixture: ErasureErasingDemoted
+  segment_id: 3100130
+  workspace_id: 3100130
+  member_id: 3100131
+  user_id: 3100131
+  actor_name: Mel
+  segment_version: 1
+  progress_state: running
+  batch: 0
+  total: 1
+  erased: 0
+  kept: 0
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3100140 # fixture: ErasureErasingInterrupted
+  segment_id: 3100140
+  workspace_id: 3100140
+  member_id: 3100140
+  user_id: 3100140
+  actor_name: Olive
+  segment_version: 1
+  progress_state: running
+  batch: 0
+  batch_upper_candidate_id: 3100140
+  total: 3
+  erased: 1
+  kept: 0
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3100150 # fixture: ErasureErasingStopping
+  segment_id: 3100150
+  workspace_id: 3100150
+  member_id: 3100150
+  user_id: 3100150
+  actor_name: Olive
+  segment_version: 1
+  progress_state: stopping
+  batch: 0
+  batch_upper_candidate_id: 3100150
+  total: 2
+  erased: 1
+  kept: 0
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

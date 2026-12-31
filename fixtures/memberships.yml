@@ -1156,6 +1156,78 @@
   role: owner
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 3100100 # fixture: ErasingOwnerMembership
+  source: creator
+  user_id: 3100100
+  workspace_id: 3100100
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3100101 # fixture: ErasingAdminMembership
+  source: invitation
+  user_id: 3100101
+  workspace_id: 3100100
+  role: admin
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3100102 # fixture: ErasingMemberMembership
+  source: invitation
+  user_id: 3100102
+  workspace_id: 3100100
+  role: member
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3100110 # fixture: ErasingArchivedOwnerMembership
+  source: creator
+  user_id: 3100110
+  workspace_id: 3100110
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3100120 # fixture: ErasingLapsedOwnerMembership
+  source: creator
+  user_id: 3100120
+  workspace_id: 3100120
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3100121 # fixture: ErasingLapsedAdminMembership
+  source: invitation
+  user_id: 3100121
+  workspace_id: 3100120
+  role: admin
+  deactivated_at: '{{daysAgo 0}}'
+  deactivated_by: 3100120
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3100130 # fixture: ErasingDemotedOwnerMembership
+  source: creator
+  user_id: 3100130
+  workspace_id: 3100130
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3100131 # fixture: ErasingDemotedMemberMembership
+  source: invitation
+  user_id: 3100131
+  workspace_id: 3100130
+  role: member
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3100140 # fixture: ErasingInterruptedOwnerMembership
+  source: creator
+  user_id: 3100140
+  workspace_id: 3100140
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3100150 # fixture: ErasingStoppingOwnerMembership
+  source: creator
+  user_id: 3100150
+  workspace_id: 3100150
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 # SqShopfrontYen, SqShopfrontNew and SqShopfrontTokyo: Sheila owns and Sam reads, as in Shopfront. SqTwilio, SqExportSource, SqConfirmer and SqLists: the Sq owner (and, in SqConfirmer, the Sq member).
 - id: 974000 # fixture: SqShopfrontYenSheilaMembership
   source: creator

@@ -858,6 +858,48 @@
   condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"eq","value":"alice@bcbccap2spent.example.com"}}]}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# The Segments of the Bulk erasures of Erasing and its neighbours (see workspaces.yml).
+- segment_id: 3100100
+  workspace_id: 3100100
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"leaving","operator":"has"}]}'
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
+- segment_id: 3100100
+  workspace_id: 3100100
+  number: 2
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
+- segment_id: 3100110
+  workspace_id: 3100110
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"leaving","operator":"has"}]}'
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
+- segment_id: 3100120
+  workspace_id: 3100120
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"leaving","operator":"has"}]}'
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
+- segment_id: 3100130
+  workspace_id: 3100130
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"leaving","operator":"has"}]}'
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
+- segment_id: 3100140
+  workspace_id: 3100140
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"leaving","operator":"has"}]}'
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
+- segment_id: 3100150
+  workspace_id: 3100150
+  number: 1
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"leaving","operator":"has"}]}'
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
 # SegStates (see workspaces.yml).
 - segment_id: 3100000
   workspace_id: 3100000

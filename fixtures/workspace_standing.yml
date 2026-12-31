@@ -1036,6 +1036,36 @@
   workspace_id: 3100020
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Erasing.
+- id: 3100100
+  workspace_id: 3100100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# ErasingArchived.
+- id: 3100110
+  workspace_id: 3100110
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# ErasingLapsed.
+- id: 3100120
+  workspace_id: 3100120
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# ErasingDemoted.
+- id: 3100130
+  workspace_id: 3100130
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# ErasingInterrupted.
+- id: 3100140
+  workspace_id: 3100140
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# ErasingStopping.
+- id: 3100150
+  workspace_id: 3100150
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 # SegTopicChat.
 - id: 3100030
   workspace_id: 3100030

@@ -3858,6 +3858,111 @@
   attribution_window_days: 5
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Erasing: a Bulk erasure Olive confirmed runs, of the three Contacts tagged leaving: Cal lost the Tag since, Dee took it
+# since, and the Segment was edited to every Contact, so the pinned version alone names the Tag. One erasure of the
+# Segment completed before it and one was stopped (internal/api/site/segment_erasure_test.go).
+- id: 3100100 # fixture: Erasing
+  revision: 1
+  name: Erasing
+  organization_id: 6
+  collect_key: omck_test_erasing_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# ErasingArchived: the Segment of a running Bulk erasure was archived since. (internal/api/site/segment_erasure_test.go).
+- id: 3100110 # fixture: ErasingArchived
+  revision: 1
+  name: ErasingArchived
+  organization_id: 6
+  collect_key: omck_test_erasingarchived_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# ErasingLapsed: the admin who confirmed the running Bulk erasure was deactivated since. (internal/api/site/segment_erasure_test.go).
+- id: 3100120 # fixture: ErasingLapsed
+  revision: 1
+  name: ErasingLapsed
+  organization_id: 6
+  collect_key: omck_test_erasinglapsed_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# ErasingDemoted: the Member who confirmed the running Bulk erasure was an admin and is a member since. (internal/api/site/segment_erasure_test.go).
+- id: 3100130 # fixture: ErasingDemoted
+  revision: 1
+  name: ErasingDemoted
+  organization_id: 6
+  collect_key: omck_test_erasingdemoted_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# ErasingInterrupted: the running Bulk erasure lost the job of its first batch once it had erased one Contact: Ben is
+# still of that batch and Cal of none. (internal/api/site/segment_erasure_test.go).
+- id: 3100140 # fixture: ErasingInterrupted
+  revision: 1
+  name: ErasingInterrupted
+  organization_id: 6
+  collect_key: omck_test_erasinginterrupted_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# ErasingStopping: a Bulk erasure asked to stop still has a Contact of its batch to settle. (internal/api/site/segment_erasure_test.go).
+- id: 3100150 # fixture: ErasingStopping
+  revision: 1
+  name: ErasingStopping
+  organization_id: 6
+  collect_key: omck_test_erasingstopping_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 # SegDontTrack: its Engagement tracking default is dont_track and nobody granted it: two Contacts have an address, one
 # has none (internal/api/site/segments_preview_test.go).
 - id: 3100020 # fixture: SegDontTrack

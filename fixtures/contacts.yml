@@ -4742,6 +4742,92 @@
   workspace_id: 3100030
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Erasing: Ann, Ben and Cal are the candidates; Cal lost the Tag since and Dee took it.
+- id: 3100100 # fixture: ContactErasingAnn
+  source: manual
+  revision: 1
+  email: ann@erasing.test
+  first_name: Ann
+  workspace_id: 3100100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3100101 # fixture: ContactErasingBen
+  source: manual
+  revision: 1
+  email: ben@erasing.test
+  first_name: Ben
+  workspace_id: 3100100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3100102 # fixture: ContactErasingCal
+  source: manual
+  revision: 1
+  email: cal@erasing.test
+  first_name: Cal
+  workspace_id: 3100100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3100103 # fixture: ContactErasingDee
+  source: manual
+  revision: 1
+  email: dee@erasing.test
+  first_name: Dee
+  workspace_id: 3100100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# ErasingArchived (see workspaces.yml).
+- id: 3100110 # fixture: ContactErasingArchivedAnn
+  source: manual
+  revision: 1
+  email: ann@erasingarchived.test
+  first_name: Ann
+  workspace_id: 3100110
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# ErasingLapsed (see workspaces.yml).
+- id: 3100120 # fixture: ContactErasingLapsedAnn
+  source: manual
+  revision: 1
+  email: ann@erasinglapsed.test
+  first_name: Ann
+  workspace_id: 3100120
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# ErasingDemoted (see workspaces.yml).
+- id: 3100130 # fixture: ContactErasingDemotedAnn
+  source: manual
+  revision: 1
+  email: ann@erasingdemoted.test
+  first_name: Ann
+  workspace_id: 3100130
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# ErasingInterrupted (see workspaces.yml).
+- id: 3100140 # fixture: ContactErasingInterruptedBen
+  source: manual
+  revision: 1
+  email: ben@erasinginterrupted.test
+  first_name: Ben
+  workspace_id: 3100140
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3100141 # fixture: ContactErasingInterruptedCal
+  source: manual
+  revision: 1
+  email: cal@erasinginterrupted.test
+  first_name: Cal
+  workspace_id: 3100140
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# ErasingStopping (see workspaces.yml).
+- id: 3100150 # fixture: ContactErasingStoppingAnn
+  source: manual
+  revision: 1
+  email: ann@erasingstopping.test
+  first_name: Ann
+  workspace_id: 3100150
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 # OrScenarios: one Contact for each Enrollment standing in automation_runs.yml, so that an Event wakes only its own Enrollment, and the four whose trigger and later Events the entry test
 # of endings_matcher_test.go hands over (the Since... ones) with the one a Rule fired on (RuledDone).
 - id: 933500 # fixture: ContactOrScenariosAwaitedThanks
