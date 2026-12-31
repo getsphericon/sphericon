@@ -144,7 +144,8 @@ says what to do with it).
 **Tool versions.** `.mise.toml` declares most tools as `latest`; `mise.lock` pins them, and nothing
 moves the lock but a commit. `.github/workflows/tools.yml` runs weekly and keeps one pull request open
 (`mise/upgrade-tools`, `[upgrade_prs]` in `.mise.toml`) with every tool whose newer release is at least a week
-old; a closed one stays closed until a newer release comes. CI tests it, and the maintainer merges it. By hand:
+old; a closed one stays closed until a newer release comes. CI tests it, and the maintainer merges it. When it moves
+`pnpm` or `hk`, `check:tool-copies` fails until `Dockerfile` or `hk.pkl` names the same version. By hand:
 `mise upgrade <tool>`, committed as `build(deps):`. A tool marked `lazy` is installed
 when one of its commands first runs. The agent skills (`[skills]`) are locked and moved the same way:
 `mise install` links them into `.agents/skills` and `.claude/skills`, and `mise skills upgrade <name>` moves one.

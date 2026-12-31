@@ -595,6 +595,7 @@ depends = [
   "check:links",
   "check:docs-links",
   "check:playwright-image",
+  "check:tool-copies",
 ]
 
 ["check:frontend"]
@@ -779,6 +780,10 @@ run = "node mise/scripts/ci-go-test-times.ts"
 ["check:playwright-image"]
 description = "CI's frontend tests run in the Playwright image of the version package.json pins"
 run = "node mise/scripts/check-playwright-image.ts"
+
+["check:tool-copies"]
+description = "Dockerfile and hk.pkl name the versions of node, go, pnpm and hk that mise.lock pins"
+run = "node mise/scripts/check-tool-copies.ts"
 
 ["check:schema"]
 description = "schemalens: the ent schema and the migrated database agree, and the database passes its rules"

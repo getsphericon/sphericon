@@ -10,8 +10,6 @@ const config: KnipConfig = {
     // `X.module.css` (allowArbitraryExtensions), which knip does not follow (CODING_STANDARDS.md).
     'src/components/*.module.d.css.ts',
     'libs/email-editor/editor/*.module.d.css.ts',
-    // Violating and clean examples for tools/contractcopy's own tests.
-    'internal/contractcopy/testdata/**',
     // vacuum's custom functions (check:openapi): plain scripts that vacuum's own engine runs.
     'vacuum-functions/**',
   ],

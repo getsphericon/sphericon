@@ -130,7 +130,7 @@ react-querybuilder = { source = "node_modules:react-querybuilder" }
 
 # Install the git hooks (hk.pkl) once the toolchain is in place. `--mise` runs hk through
 # `mise x`, so a hook needs no shim on PATH. hk's version must match the package:// import
-# at the top of hk.pkl: bump both together.
+# at the top of hk.pkl: bump both together (check:tool-copies).
 [hooks]
 postinstall = "hk install --mise"
 
