@@ -14,17 +14,19 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 )
 
-func TestEveryWriteOfAnotherFieldKeepsTheStoredNumbers(t *testing.T) {
+func TestAnAPIUpsertReturnsExactNumbersAndLaterWritesPreserveThem(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.AcmeID)
 	m := testhelper.Module[*contacts.Module](env)
 	email := fixtures.ContactBobEmail
-	// test writes: the same two numbers must survive each following change of plan.
-	_, err := m.Upsert(ctx, s, createdvia.API, contacts.UpsertInput{Email: &email, CustomFields: map[string]any{
+	// test writes: the API upsert must accept both precise values and return them unchanged.
+	first, err := m.Upsert(ctx, s, createdvia.API, contacts.UpsertInput{Email: &email, CustomFields: map[string]any{
 		"crm_id": json.Number("9007199254740993"), "balance": json.Number("1234567890.123456789"),
 	}})
 	require.NoError(t, err)
+	assert.Equal(t, json.Number("9007199254740993"), first.Contact.CustomFields["crm_id"])
+	assert.Equal(t, json.Number("1234567890.123456789"), first.Contact.CustomFields["balance"])
 	check := func(plan string) {
 		t.Helper()
 		got, err := m.Get(ctx, s, fixtures.ContactBobID)
@@ -50,7 +52,9 @@ func TestEveryWriteOfAnotherFieldKeepsTheStoredNumbers(t *testing.T) {
 }
 
 func TestAChangePastFloatPrecisionIsRecordedOnceAndATrailingZeroIsNoChange(t *testing.T) {
-	env := testhelper.Setup(t)
+	// River inserts job arguments as a JSONB array. Only the production pool installs
+	// the pgx codec that keeps numbers exact when encoding that array.
+	env := testhelper.Setup(t, testhelper.Committed())
 	s := env.DB.Scoped(fixtures.AcmeID)
 	m := testhelper.Module[*contacts.Module](env)
 	write := func(value any) int64 {

@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/customfield"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/fieldvalue"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -103,6 +104,11 @@ func ensureFields(ctx context.Context, s *ent.Scoped, kv map[string]any, defined
 	keys := lo.Without(lo.Keys(kv), "")
 	if slices.ContainsFunc(keys, func(k string) bool { return reservedKeys[k] }) {
 		return nil, ErrReservedKey
+	}
+	for _, key := range keys {
+		if !fieldvalue.FitsJSONB(kv[key]) {
+			return nil, refuseType(key, customfieldtype.Number)
+		}
 	}
 	out := make(map[string]any, len(keys))
 	for _, key := range keys {
@@ -267,7 +273,7 @@ func TypeReads(t customfieldtype.Type, value any) bool {
 	case customfieldtype.Number:
 		switch value.(type) {
 		case float64, float32, int, int64, json.Number:
-			return true
+			return fieldvalue.FitsJSONB(value)
 		}
 	case customfieldtype.Bool:
 		_, ok := value.(bool)

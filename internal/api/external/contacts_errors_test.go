@@ -50,6 +50,18 @@ func TestExternalContactsUpdatePersistsAttributesAndCustomFields(t *testing.T) {
 	assert.Equal(t, customfieldtype.Number, field.Type, "the field is declared by use, typed")
 }
 
+func TestAnUnstorableNumberIsRefusedAtItsCustomField(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
+	_, err := c.ContactsUpdate(t.Context(), &externalapi.UpdateContactInput{
+		CustomFields: externalapi.NewOptNilJSONObject(externalapi.JSONObject{
+			"balance": jx.Raw(`{"values":[1e-20000]}`),
+		}),
+	}, externalapi.ContactsUpdateParams{ContactID: entityIDString(fixtures.ContactAliceID), IfMatch: testhelper.ETag(env.ContactRevision(t.Context(), t, fixtures.ContactAliceID))})
+	problem := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/customFields/balance")
+}
+
 // Isolated: the unique violation aborts this test's transaction.
 func TestExternalContactsUpdateConflictNamesTheField(t *testing.T) {
 	env := testhelper.Setup(t)

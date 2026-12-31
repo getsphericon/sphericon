@@ -25,3 +25,16 @@ func TestExactNumbersKeepTheirValueAcrossSpellings(t *testing.T) {
 		assert.Equal(t, x, fieldvalue.Stored(x))
 	})
 }
+
+func TestSameComparesNumbersInsideObjectsAndLists(t *testing.T) {
+	wrapped := func(n json.Number) any { return []any{map[string]any{"amount": n}} }
+	assert.True(t, fieldvalue.Same(wrapped("4"), wrapped("4.0")))
+	assert.False(t, fieldvalue.Same(wrapped("9007199254740992"), wrapped("9007199254740993")))
+}
+
+func TestJSONBNumericBounds(t *testing.T) {
+	assert.True(t, fieldvalue.FitsJSONB(json.Number("1e-16383")))
+	assert.False(t, fieldvalue.FitsJSONB(json.Number("1e-16384")))
+	assert.True(t, fieldvalue.FitsJSONB(json.Number("1e131071")))
+	assert.False(t, fieldvalue.FitsJSONB(json.Number("1e131072")))
+}
