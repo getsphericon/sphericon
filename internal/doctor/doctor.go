@@ -150,7 +150,7 @@ func (r *Report) gather(n, limit int, check func(part *Report, i int)) {
 			return nil
 		})
 	}
-	_ = group.Wait() // no check returns an error: each writes its own into its part
+	_ = group.Wait() //nolint:errcheck // no check returns an error: each writes its own into its part
 	for _, p := range parts {
 		r.Checks = append(r.Checks, p.Checks...)
 	}
