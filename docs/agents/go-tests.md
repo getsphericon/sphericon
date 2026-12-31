@@ -12,7 +12,7 @@ a transaction that rolls back on cleanup (`dbcleaner`'s `Transaction` strategy, 
 full isolation, DB stays at fixture state). Tests drive the real server in-memory through **actors** (typed ogen clients, see
 below) — no sockets. Before writing an API test, read its model,
 `TestSiteContactsUpdate` in `internal/api/site/contacts_test.go` ("An API test is one request and its response",
-`CODING_STANDARDS.md`). See `internal/api/site/contacts_test.go`.
+`CODING_STANDARDS.md`).
 
 `Setup` builds the Instance from the production container (`app.Container`), replacing only the seams it names (clock, database, Edition, senders, DNS, …) with `do.Override`. A module
 or a surface gets no wiring of its own in the harness: add its provider to `internal/app/container.go`,
