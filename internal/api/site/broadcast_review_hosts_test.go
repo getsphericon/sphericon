@@ -197,7 +197,8 @@ func TestATestSendMakesNoHostKnown(t *testing.T) {
 	_, err := john.SiteEmailBroadcastsTestSend(t.Context(), form, params)
 
 	require.NoError(t, err)
-	assert.Equal(t, []string{fixtures.OwnerJohnEmail}, testhelper.MailRecipients(env.CustomerMail.Messages()))
+	recipients := testhelper.MailRecipients(env.CustomerMail.Messages())
+	assert.Equal(t, []string{fixtures.OwnerJohnEmail}, recipients)
 	known := knownHosts(t, env)
 	assert.NotContains(t, known, "news.shopfront.io")
 }
@@ -217,7 +218,8 @@ func TestATransactionalSendMakesNoHostKnown(t *testing.T) {
 	_, err := client.EmailsSend(t.Context(), form, externalapi.EmailsSendParams{})
 
 	require.NoError(t, err)
-	assert.Equal(t, []string{"customer@shop.test"}, testhelper.MailRecipients(env.CustomerMail.Messages()))
+	recipients := testhelper.MailRecipients(env.CustomerMail.Messages())
+	assert.Equal(t, []string{"customer@shop.test"}, recipients)
 	known := knownHosts(t, env)
 	assert.NotContains(t, known, "news.shopfront.io")
 }

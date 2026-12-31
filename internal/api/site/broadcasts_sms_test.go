@@ -175,8 +175,10 @@ func TestSiteSMSBroadcastsTestSendDoesNotFindAnotherChannelsBroadcast(t *testing
 			err := john.SiteSMSBroadcastsTestSend(t.Context(), form, params)
 
 			testhelper.SiteRefusal(t, err, http.StatusNotFound)
-			assert.Empty(t, env.SMS.Texts())
-			assert.Empty(t, env.CustomerMail.Messages())
+			texts := env.SMS.Texts()
+			assert.Empty(t, texts)
+			customerMail := env.CustomerMail.Messages()
+			assert.Empty(t, customerMail)
 		})
 	}
 }
@@ -229,7 +231,8 @@ func TestSiteSMSBroadcastsTestSendRefusesANumberWithoutItsCountryCode(t *testing
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, []string{"phone"}, lo.Keys(refused.Fields))
-	assert.Empty(t, env.SMS.Texts())
+	texts := env.SMS.Texts()
+	assert.Empty(t, texts)
 }
 
 // The Provider's refusal of a Test send is the author's to read: a typed number that reaches no
@@ -289,7 +292,8 @@ func TestSiteSMSBroadcastsTestSendRefusesAHeldWorkspace(t *testing.T) {
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.SiteMessage(refused), "the message was not sent")
-	assert.Empty(t, env.SMS.Texts())
+	texts := env.SMS.Texts()
+	assert.Empty(t, texts)
 }
 
 // A save takes a text as long as a Provider sends as written, as an SMS step's does: 1,600 characters

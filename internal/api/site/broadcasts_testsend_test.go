@@ -71,7 +71,8 @@ func TestSiteTestSendWithoutAVerifiedDomainGoesFromTheSystemSender(t *testing.T)
 	mails := env.SystemMail.Messages()
 	require.Equal(t, []string{fixtures.OwnerJaneEmail}, testhelper.MailRecipients(mails))
 	assert.Equal(t, testhelper.SystemFrom, mails[0].From.String())
-	assert.Empty(t, env.CustomerMail.Messages())
+	customerMail := env.CustomerMail.Messages()
+	assert.Empty(t, customerMail)
 	messagesAfter := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.WorkspaceID(fixtures.GlobexID)).IDsX(t.Context())
 	assert.ElementsMatch(t, messages, messagesAfter)
 	recordedAfter := env.Unscoped.Event.Query().Where(event.WorkspaceID(fixtures.GlobexID), event.Action(systemevent.MessageSent)).IDsX(t.Context())
@@ -89,7 +90,8 @@ func TestSiteTestSendWithoutAVerifiedDomainMatchesTheAskersAddressCaseInsensitiv
 	_, err := jane.SiteEmailBroadcastsTestSend(t.Context(), form, globexTestSend)
 
 	require.NoError(t, err)
-	assert.Equal(t, []string{fixtures.OwnerJaneEmail}, testhelper.MailRecipients(env.SystemMail.Messages()))
+	recipients := testhelper.MailRecipients(env.SystemMail.Messages())
+	assert.Equal(t, []string{fixtures.OwnerJaneEmail}, recipients)
 }
 
 func TestSiteTestSendWithoutAVerifiedDomainRefusesAnyOtherRecipient(t *testing.T) {
@@ -101,8 +103,10 @@ func TestSiteTestSendWithoutAVerifiedDomainRefusesAnyOtherRecipient(t *testing.T
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.SiteMessage(refused), "your own address")
-	assert.Empty(t, env.SystemMail.Messages())
-	assert.Empty(t, env.CustomerMail.Messages())
+	systemMail := env.SystemMail.Messages()
+	assert.Empty(t, systemMail)
+	customerMail := env.CustomerMail.Messages()
+	assert.Empty(t, customerMail)
 }
 
 // A User asks the System sender for five Test sends an hour; the refusal says when a slot frees.
@@ -120,7 +124,8 @@ func TestSiteTestSendFromTheSystemSenderIsCappedPerUserPerHour(t *testing.T) {
 	assert.NotEmpty(t, testhelper.SiteMessage(limited.Response))
 	assert.Equal(t, `"test-send";q=5`, limited.RateLimitPolicy.Value)
 	assert.Positive(t, limited.RetryAfter.Value)
-	assert.Equal(t, slices.Repeat([]string{fixtures.OwnerJaneEmail}, 5), testhelper.MailRecipients(env.SystemMail.Messages()), "the refused one sent nothing")
+	recipients := testhelper.MailRecipients(env.SystemMail.Messages())
+	assert.Equal(t, slices.Repeat([]string{fixtures.OwnerJaneEmail}, 5), recipients, "the refused one sent nothing")
 }
 
 // A Workspace asks for twenty a day, whoever asks: Jane spends her hourly budget four times over, an
@@ -142,7 +147,8 @@ func TestSiteTestSendFromTheSystemSenderIsCappedPerWorkspacePerDay(t *testing.T)
 	assert.Equal(t, http.StatusTooManyRequests, limited.StatusCode)
 	assert.NotEmpty(t, testhelper.SiteMessage(limited.Response))
 	assert.Equal(t, `"test-send";q=20`, limited.RateLimitPolicy.Value)
-	assert.Equal(t, slices.Repeat([]string{fixtures.OwnerJaneEmail}, 20), testhelper.MailRecipients(env.SystemMail.Messages()), "the refused one sent nothing")
+	recipients := testhelper.MailRecipients(env.SystemMail.Messages())
+	assert.Equal(t, slices.Repeat([]string{fixtures.OwnerJaneEmail}, 20), recipients, "the refused one sent nothing")
 }
 
 func TestSiteTestSendFromASuspendedWorkspaceIsRefusedWithItsReason(t *testing.T) {
@@ -175,7 +181,8 @@ func TestSiteTestSendOnAnInstanceThatCannotSendIsRefusedWithItsReason(t *testing
 
 			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 			assert.Contains(t, testhelper.SiteMessage(refused), "outbound mail is not configured")
-			assert.Empty(t, env.SystemMail.Messages())
+			systemMail := env.SystemMail.Messages()
+			assert.Empty(t, systemMail)
 		})
 	}
 }
@@ -193,8 +200,10 @@ func TestSiteTestSendWithAVerifiedDomainGoesThroughTheWorkspacesIntegration(t *t
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.EmailAddress("hello@codebasics.dev"), result.From)
 	assert.Equal(t, siteapi.TestSendSenderIntegration, result.Sender)
-	assert.Equal(t, []string{"anyone@example.com"}, testhelper.MailRecipients(env.CustomerMail.Messages()))
-	assert.Empty(t, env.SystemMail.Messages())
+	recipients := testhelper.MailRecipients(env.CustomerMail.Messages())
+	assert.Equal(t, []string{"anyone@example.com"}, recipients)
+	systemMail := env.SystemMail.Messages()
+	assert.Empty(t, systemMail)
 	completedAt, err := testhelper.Module[*workspaces.Module](env).SetupCompletedAt(t.Context(), env.DB.Scoped(fixtures.AcmeID))
 	require.NoError(t, err)
 	assert.Empty(t, completedAt)
@@ -214,5 +223,6 @@ func TestSiteTestSendOfABroadcastOnATestInboxIsCapturedEvenToAnotherAddress(t *t
 	assert.True(t, result.Captured)
 	assert.Equal(t, siteapi.TestSendSenderIntegration, result.Sender)
 	assert.NotEmpty(t, result.From)
-	assert.Empty(t, env.SystemMail.Messages())
+	systemMail := env.SystemMail.Messages()
+	assert.Empty(t, systemMail)
 }

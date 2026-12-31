@@ -131,8 +131,10 @@ func TestSiteEmailBroadcastsTestSendDoesNotFindAnotherChannel(t *testing.T) {
 			_, err := john.SiteEmailBroadcastsTestSend(t.Context(), form, params)
 
 			testhelper.SiteRefusal(t, err, http.StatusNotFound)
-			assert.Empty(t, env.CustomerMail.Messages())
-			assert.Empty(t, env.SMS.Texts())
+			customerMail := env.CustomerMail.Messages()
+			assert.Empty(t, customerMail)
+			texts := env.SMS.Texts()
+			assert.Empty(t, texts)
 		})
 	}
 }

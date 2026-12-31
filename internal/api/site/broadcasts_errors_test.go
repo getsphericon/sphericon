@@ -87,5 +87,6 @@ func TestSiteBroadcastsTestSendDeliversPreview(t *testing.T) {
 	_, err := john.SiteEmailBroadcastsTestSend(t.Context(), form, params)
 
 	require.NoError(t, err)
-	assert.Equal(t, []string{"preview@example.com"}, testhelper.MailRecipients(env.CustomerMail.Messages()))
+	recipients := testhelper.MailRecipients(env.CustomerMail.Messages())
+	assert.Equal(t, []string{"preview@example.com"}, recipients)
 }
