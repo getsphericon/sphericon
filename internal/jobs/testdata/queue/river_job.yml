@@ -1,19 +1,23 @@
 # Relative to the database clock when this queue is loaded.
 - kind: waiting
+  args: '{}'
   max_attempts: 1
   scheduled_at: '{{hoursAgo 1}}'
 
 - kind: ready
+  args: '{}'
   max_attempts: 1
 
 - kind: later
   queue: broadcasts
+  args: '{}'
   max_attempts: 1
   state: scheduled
   scheduled_at: '{{hoursAhead 1}}'
 
 - kind: working
   queue: webhooks
+  args: '{}'
   max_attempts: 2
   state: running
   attempt: 2
@@ -22,12 +26,14 @@
 
 - kind: recent
   queue: webhooks
+  args: '{}'
   max_attempts: 1
   state: discarded
   finalized_at: '{{now}}'
 
 - kind: old
   queue: webhooks
+  args: '{}'
   max_attempts: 1
   state: discarded
   finalized_at: '{{hoursAgo 1}}'
