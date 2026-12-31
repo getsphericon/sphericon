@@ -16,4 +16,5 @@ files:
   - src/**/*.test.{ts,tsx}
   - src/test/**
   - packages/**/*.test.ts
+  - mise/scripts/**/*.test.ts
   - orval-browser.ts

@@ -18,7 +18,7 @@ import (
 // Live Events names each trait of a core attribute the tracker's Identify sent that was left out
 // (ADR 0072).
 func TestCollectIdentifySaysInLiveEventsWhichTraitsItLeftOut(t *testing.T) {
-	long := strings.Repeat("я", 300)
+	long := strings.Repeat("é", 300)
 	for name, tc := range map[string]struct {
 		phone  collectapi.OptNilIdentifyPhone
 		traits collectapi.JSONObject
@@ -40,7 +40,7 @@ func TestCollectIdentifySaysInLiveEventsWhichTraitsItLeftOut(t *testing.T) {
 		},
 		"a long value": {
 			traits: collectapi.JSONObject{"firstName": jx.Raw(`"` + long + `"`)},
-			reason: `Stored, with a warning: firstName left out: got "` + strings.Repeat("я", 99) + `…, expected a text of at most 255 characters`,
+			reason: `Stored, with a warning: firstName left out: got "` + strings.Repeat("é", 99) + `…, expected a text of at most 255 characters`,
 		},
 		"a phone that is none beside a locale": {
 			phone:  collectapi.NewOptNilIdentifyPhone("call me"),

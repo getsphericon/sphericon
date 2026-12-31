@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -35,12 +36,15 @@ func TestAnIdentifyWithAnInvalidLocaleIsAcceptedAndLiveEventsNamesWhatWasLeftOut
 }
 
 func TestATraitLeftOutReadsInTheInstancesLanguageInLiveEvents(t *testing.T) {
-	env := setup(t, testhelper.WithLocale(t, "ru"))
+	env := setup(t, testhelper.WithLocale(t, "es"))
 
 	deliverOK(t, env, delivery{path: segmentPath, key: segmentKey, body: identifyOf(t, "user-kz", map[string]any{"traits": map[string]any{"locale": "kz"}})})
 
 	reasons := liveReasons(t, env)
-	assert.Equal(t, []string{`сохранено с предупреждением: атрибут locale пропущен: получено "kz", ожидается языковой тег BCP 47`}, reasons)
+	expected := i18n.TIn(i18n.Spanish, i18n.WarningsLiveExpectedLocale, nil)
+	leftOut := i18n.TIn(i18n.Spanish, i18n.WarningsLiveTraitLeftOut, map[string]any{"Trait": "locale", "Value": `"kz"`, "Expected": expected})
+	stored := i18n.TIn(i18n.Spanish, i18n.WarningsLiveStored, map[string]any{"Warnings": leftOut})
+	assert.Equal(t, []string{stored}, reasons)
 }
 
 // vouch-1's phone has a Confirmation (ConfirmationVouched1Phone).

@@ -256,8 +256,8 @@ func TestSiteSMSBroadcastSaveRefusesATextOverTheLengthLimit(t *testing.T) {
 	text := func(text string) *siteapi.SiteUpdateSMSBroadcastInput {
 		return testhelper.SiteSMSEdit(ctx, t, c, fixtures.AcmeID, testhelper.Key(draft.BroadcastID), func(in *siteapi.SiteUpdateSMSBroadcastInput) { in.Variants[0].Text = text })
 	}
-	_, fits := c.SiteSMSBroadcastsUpdate(ctx, text(strings.Repeat("я", 700)), draft)
-	_, edited := c.SiteSMSBroadcastsUpdate(ctx, text(strings.Repeat("я", 701)), draft)
+	_, fits := c.SiteSMSBroadcastsUpdate(ctx, text(strings.Repeat("☃", 700)), draft)
+	_, edited := c.SiteSMSBroadcastsUpdate(ctx, text(strings.Repeat("☃", 701)), draft)
 
 	refused := testhelper.SiteRefusal(t, created, http.StatusBadRequest)
 	assert.Contains(t, testhelper.SiteMessage(refused), "1601 characters in GSM-7")

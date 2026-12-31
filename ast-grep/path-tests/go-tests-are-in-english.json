@@ -1,0 +1,6 @@
+{
+  "id": "go-tests-are-in-english",
+  "code": "package a\n\n// \u043f\u0440\u0438\u0432\u0435\u0442\n",
+  "flagged": ["internal/kernel/a_test.go", "libs/sms/a_test.go"],
+  "passes": ["internal/kernel/a.go", "internal/kernel/i18n/preferred.go"]
+}

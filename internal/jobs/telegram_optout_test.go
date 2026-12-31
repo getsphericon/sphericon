@@ -105,7 +105,7 @@ func TestEachWayToStopIsTheChannelWideOptOutAndTelegramUnsubscribed(t *testing.T
 		}},
 		{"a keyword", events.UnsubscribedByKeyword, func(t *testing.T, env *testhelper.TestEnv, b testhelper.TelegramBot) {
 			t.Helper()
-			env.PostTelegramUpdate(t, b, testhelper.TelegramMessage(1001, optOutUser, "  Стоп "))
+			env.PostTelegramUpdate(t, b, testhelper.TelegramMessage(1001, optOutUser, "  Stop "))
 		}},
 		{"the button", events.UnsubscribedByButton, func(t *testing.T, env *testhelper.TestEnv, b testhelper.TelegramBot) {
 			t.Helper()

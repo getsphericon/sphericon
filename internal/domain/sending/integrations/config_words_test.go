@@ -20,5 +20,6 @@ func TestAProviderConfigOfNoKnownKindNamesItsReasonInTheReadersLanguage(t *testi
 	_, err := testhelper.Module[*integrations.Module](env).Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), integrations.CreateInput{})
 
 	assert.Equal(t, "this provider is not supported", validation.MessageIn(i18n.English, err))
-	assert.Equal(t, "этот провайдер не поддерживается", validation.MessageIn(i18n.Russian, err))
+	unsupported := i18n.TIn(i18n.Spanish, i18n.ErrorsIntegrationProviderUnsupported, nil)
+	assert.Equal(t, unsupported, validation.MessageIn(i18n.Spanish, err))
 }

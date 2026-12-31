@@ -177,7 +177,7 @@ func TestASTOPFromANumberNoContactHasStillOptsItOut(t *testing.T) {
 	sms := env.SMSSender(fixtures.IntegrationAcmeSmsID, fixtures.IntegrationAcmeSmsIngestKey)
 	contacts := env.Unscoped.Contact.Query().IDsX(t.Context())
 
-	posted := env.PostText(t, sms.HookURL, "SM0102", "+14155550199", "стоп")
+	posted := env.PostText(t, sms.HookURL, "SM0102", "+14155550199", "stop")
 
 	require.Equal(t, http.StatusOK, posted.Code, posted.Body.String())
 	stop := optOutOf(t, env, "+14155550199")

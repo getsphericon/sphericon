@@ -22,7 +22,7 @@ func TestALineOfTextAndHTTPSLinksIsTaken(t *testing.T) {
 		"an address in brackets": "[Terms](<https://example.com/terms>)",
 		"an escaped character":   `Terms \*2026\*`,
 		"a scheme in capitals":   "[Terms](HTTPS://example.com/terms)",
-		"other alphabets":        "Я принимаю [условия](https://example.com/условия)",
+		"beyond ASCII":           "I accept the [café terms ☃](https://bücher.example/é)",
 	}
 	for name, line := range lines {
 		t.Run(name, func(t *testing.T) {
@@ -91,8 +91,8 @@ func TestAnythingButTextAndHTTPSLinksOnOneLineIsRefusedWithItsReason(t *testing.
 
 // The addresses count: a line is at most as long as the contract says, in characters.
 func TestALineLongerThanTheContractAllowsIsRefused(t *testing.T) {
-	// "Условия" is 7 characters and 14 bytes.
-	prefix, suffix := "[Условия](https://example.com/", ")"
+	// "Términé" is 7 characters and 9 bytes.
+	prefix, suffix := "[Términé](https://example.com/", ")"
 	address := func(characters int) string {
 		return prefix + strings.Repeat("a", characters-utf8.RuneCountInString(prefix+suffix)) + suffix
 	}

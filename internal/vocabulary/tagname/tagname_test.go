@@ -18,7 +18,7 @@ func TestNamesDifferingInCaseOrSurroundingSpaceAreOneTag(t *testing.T) {
 func TestNamesInDifferentUnicodeFormsOrCaseFoldsAreOneTag(t *testing.T) {
 	for name, pair := range map[string][2]string{
 		"composed and decomposed accent": {"Café", "Café"},
-		"composed and decomposed yo":     {"Ёлка", "Ёлка"},
+		"composed and decomposed umlaut": {"\u00dcber", "U\u0308ber"},
 		"sharp s and SS":                 {"Straße", "STRASSE"},
 		"final and medial sigma":         {"ΣΑΣ", "σας"},
 		"decomposed upper and composed":  {"ÉCOLE", "école"},

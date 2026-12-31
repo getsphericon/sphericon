@@ -76,7 +76,7 @@ func TestClearingTheButtonLabelAndClosingLineBringsTheirDefaultsBack(t *testing.
 	admin := env.SiteActor(t, fixtures.AdminAliceEmail)
 
 	set, err := setUpConfirmationEmail(t, admin, siteapi.SiteUpdateConfirmationEmailInput{
-		FromEmail: verifiedFrom, ButtonLabel: siteapi.NewOptString("  Да, подписаться "), Closing: siteapi.NewOptString("Не вы? "),
+		FromEmail: verifiedFrom, ButtonLabel: siteapi.NewOptString("  Yes, sign me up ☃ "), Closing: siteapi.NewOptString("Not you, Zoé? "),
 	})
 	require.NoError(t, err)
 	cleared, err := setUpConfirmationEmail(t, admin, siteapi.SiteUpdateConfirmationEmailInput{
@@ -84,8 +84,8 @@ func TestClearingTheButtonLabelAndClosingLineBringsTheirDefaultsBack(t *testing.
 	})
 	require.NoError(t, err)
 
-	assert.Equal(t, "Да, подписаться", set.ButtonLabel)
-	assert.Equal(t, "Не вы?", set.Closing)
+	assert.Equal(t, "Yes, sign me up ☃", set.ButtonLabel)
+	assert.Equal(t, "Not you, Zoé?", set.Closing)
 	assert.Empty(t, cleared.ButtonLabel)
 	assert.Empty(t, cleared.Closing)
 }

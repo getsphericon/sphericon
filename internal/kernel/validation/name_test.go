@@ -32,10 +32,10 @@ func TestNameRefusesABlankNameOnTheNameField(t *testing.T) {
 }
 
 func TestNameCountsCharactersNotBytes(t *testing.T) {
-	_, err := validation.Name(strings.Repeat("я", 100))
+	_, err := validation.Name(strings.Repeat("é", 100))
 	require.NoError(t, err)
 
-	_, err = validation.Name(strings.Repeat("я", 101))
+	_, err = validation.Name(strings.Repeat("é", 101))
 	require.ErrorIs(t, err, validation.ErrNameTooLong)
 	assert.Equal(t, "the name must be at most 100 characters", validation.Message(err))
 }

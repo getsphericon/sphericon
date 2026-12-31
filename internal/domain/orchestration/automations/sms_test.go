@@ -188,14 +188,14 @@ func TestSavingAnSMSStepOverTheLengthLimitIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.AcmeID)
 	m := testhelper.Module[*automations.Module](env)
-	atLimit := strings.Repeat("я", 700)
+	atLimit := strings.Repeat("☃", 700)
 
 	// test writes: the Update under test: a text of 700 characters saves
 	_, err := m.Update(t.Context(), s, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHoldDemoID)),
 		Steps: steps(smsVia(nil, atLimit)),
 	})
 	require.NoError(t, err)
-	over := automationstep.Root(automationstep.Step{ID: automationstep.MustParseID("5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1b01"), Payload: smsVia(nil, atLimit+"я")})
+	over := automationstep.Root(automationstep.Step{ID: automationstep.MustParseID("5b0c6a52-4f0e-4f65-9a70-0d4a1c0e1b01"), Payload: smsVia(nil, atLimit+"☃")})
 	// test writes: the Update under test: a text of 701 characters is refused
 	_, err = m.Update(t.Context(), s, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHoldDemoID)),
 		Steps: &over,

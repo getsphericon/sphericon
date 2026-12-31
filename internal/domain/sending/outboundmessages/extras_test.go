@@ -129,7 +129,7 @@ func TestSendTransactionalRefusesExtrasThatCannotBeSent(t *testing.T) {
 
 // longestName is a file name of 255 bytes, the most a file may have, in letters a header writes as six
 // characters each.
-var longestName = strings.Repeat("ж", 125) + "a.pdf"
+var longestName = strings.Repeat("é", 125) + "a.pdf"
 
 // RFC 5322 takes at most 998 characters in a line.
 func TestTheLongestAttachmentNameFitsAHeaderLine(t *testing.T) {

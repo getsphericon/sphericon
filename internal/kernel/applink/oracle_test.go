@@ -22,7 +22,7 @@ var origins = []origin.Origin{
 // and a dot segment among them.
 var pieces = []string{
 	"a", "Z", "0", "-", "_", "~", ".", "..", "/", " ", "?", "#", "%", "%2F", "+", "&", "=", ";", ":",
-	"@", "!", "'", "(", "[", "é", "жё", "😀",
+	"@", "!", "'", "(", "[", "é", "ñü", "😀",
 }
 
 func segment() *rapid.Generator[string] {

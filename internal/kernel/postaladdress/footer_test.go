@@ -74,7 +74,6 @@ func TestFooterHTMLNamesTheCountryInItsOwnLanguage(t *testing.T) {
 		"FR": "France",
 		"ES": "España",
 		"IT": "Italia",
-		"RU": "Россия",
 		"US": "United States",
 	} {
 		a := postaladdress.Address{Country: code, Line1: "x"}

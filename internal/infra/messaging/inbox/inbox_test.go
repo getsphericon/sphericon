@@ -58,7 +58,7 @@ func TestSendKeepsANonASCIISubjectReadable(t *testing.T) {
 	capturer := &recordingCapturer{}
 	sender := build(t, capturer)
 	// Long enough to go out as several encoded-words on folded lines.
-	subject := "Привет, Ада! Ваш заказ №42 собран и уже едет к вам — следите за посылкой"
+	subject := "Hello, Zoé! Your order №42 is packed and already on its way ☃ — watch for the parcel"
 
 	receipt, err := sender.Send(t.Context(), messaging.EmailMessage{
 		From: "news@example.com", To: "ada@example.com", Subject: subject, Text: "x",

@@ -159,10 +159,10 @@
       "parts": 1
     },
     {
-      "name": "one Cyrillic letter makes 160 characters UCS-2",
+      "name": "one character outside GSM-7 makes 160 characters UCS-2",
       "text": [
         ["a", 159],
-        ["я", 1]
+        ["☃", 1]
       ],
       "encoding": "UCS-2",
       "characters": 160,
@@ -170,42 +170,42 @@
     },
     {
       "name": "70 UCS-2 characters fit one part",
-      "text": [["я", 70]],
+      "text": [["☃", 70]],
       "encoding": "UCS-2",
       "characters": 70,
       "parts": 1
     },
     {
       "name": "71 UCS-2 characters take two parts",
-      "text": [["я", 71]],
+      "text": [["☃", 71]],
       "encoding": "UCS-2",
       "characters": 71,
       "parts": 2
     },
     {
       "name": "134 UCS-2 characters fit two parts of 67",
-      "text": [["я", 134]],
+      "text": [["☃", 134]],
       "encoding": "UCS-2",
       "characters": 134,
       "parts": 2
     },
     {
       "name": "135 UCS-2 characters take three parts",
-      "text": [["я", 135]],
+      "text": [["☃", 135]],
       "encoding": "UCS-2",
       "characters": 135,
       "parts": 3
     },
     {
       "name": "670 UCS-2 characters fit ten parts",
-      "text": [["я", 670]],
+      "text": [["☃", 670]],
       "encoding": "UCS-2",
       "characters": 670,
       "parts": 10
     },
     {
       "name": "671 UCS-2 characters take eleven parts",
-      "text": [["я", 671]],
+      "text": [["☃", 671]],
       "encoding": "UCS-2",
       "characters": 671,
       "parts": 11
@@ -214,7 +214,7 @@
       "name": "the euro sign counts one in UCS-2",
       "text": [
         ["€", 1],
-        ["я", 1]
+        ["☃", 1]
       ],
       "encoding": "UCS-2",
       "characters": 2,
@@ -284,17 +284,17 @@
     },
     {
       "name": "671 UCS-2 characters, past ten segments, go",
-      "text": [["ж", 671]],
+      "text": [["☃", 671]],
       "fits": true
     },
     {
       "name": "700 UCS-2 characters go",
-      "text": [["ж", 700]],
+      "text": [["☃", 700]],
       "fits": true
     },
     {
       "name": "701 UCS-2 characters are too long",
-      "text": [["ж", 701]],
+      "text": [["☃", 701]],
       "fits": false
     },
     {

@@ -229,11 +229,11 @@ func TestCheckButtonsRefusesTooManyBlankLabelsAndBadURLs(t *testing.T) {
 }
 
 func TestCheckUnsubscribeButtonRefusesALabelOverTheBound(t *testing.T) {
-	longest := strings.Repeat("я", telegramrenderbounds.TelegramUnsubscribeButtonMaxLength)
+	longest := strings.Repeat("é", telegramrenderbounds.TelegramUnsubscribeButtonMaxLength)
 	require.NoError(t, telegramrender.CheckUnsubscribeButton(""))
 	require.NoError(t, telegramrender.CheckUnsubscribeButton(" "+longest+" "), "the label is measured trimmed")
 
-	err := telegramrender.CheckUnsubscribeButton(longest + "я")
+	err := telegramrender.CheckUnsubscribeButton(longest + "é")
 	require.ErrorIs(t, err, validation.ErrTooLong)
 	refused, ok := errors.AsType[*validation.RefusalError](err)
 	require.True(t, ok)
