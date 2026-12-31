@@ -63,7 +63,7 @@ func TestAChannelIsSixColumnsOfItsState(t *testing.T) {
 	rows := export(t, env, env.DB.Scoped(fixtures.TyrellID), nil, contactsexport.ColumnEmail, contactsexport.ColumnSMSChannel)
 
 	assert.Equal(t, []string{
-		"email", "sms.state", "sms.optedOutScopes", "sms.optedOutAt", "sms.suppressionReason", "sms.confirmation", "sms.confirmedAt",
+		"email", "emailVerified", "sms.state", "sms.optedOutScopes", "sms.optedOutAt", "sms.suppressionReason", "sms.confirmation", "sms.confirmedAt",
 	}, rows[0])
 	emails := lo.Map(rows[1:], func(r []string, _ int) string { return r[0] })
 	assert.ElementsMatch(t, []string{
@@ -84,6 +84,7 @@ func TestADestinationOptedOutAndSuppressedShowsBoth(t *testing.T) {
 	suppressed := rowOf(t, rows, fixtures.OverlapSuppressedEmail)
 	assert.Equal(t, map[string]string{
 		"email":                   fixtures.OverlapSuppressedEmail,
+		"emailVerified":           "false",
 		"email.state":             "suppressed",
 		"email.optedOutScopes":    "broadcasts",
 		"email.optedOutAt":        "2026-01-01T00:00:00Z",
@@ -107,6 +108,7 @@ func TestAContactWithoutADestinationHasEmptyChannelCells(t *testing.T) {
 	phoneless := rowOf(t, rows, fixtures.TyrellMatrixSuppressedEmail)
 	assert.Equal(t, map[string]string{
 		"email":                 fixtures.TyrellMatrixSuppressedEmail,
+		"emailVerified":         "false",
 		"sms.state":             "",
 		"sms.optedOutScopes":    "",
 		"sms.optedOutAt":        "",
