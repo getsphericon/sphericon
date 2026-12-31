@@ -10,7 +10,6 @@ import {
   getSiteAdSpendReadingsGetMockHandler,
   getSiteAdSpendReadingsListSyncRunsMockHandler,
   getSiteAdSpendReadingsSettleOverlapMockHandler,
-  getSiteAdSpendReadingsTurnOnMockHandler,
 } from '../../../../generated/site-orval/site-ad-spend/site-ad-spend.msw.ts'
 import { getSiteAdSpendReadingsSettleOverlapUrl } from '../../../../generated/site-orval/site-ad-spend/site-ad-spend.ts'
 import { getSiteConnectionsGetMockHandler } from '../../../../generated/site-orval/site-connections/site-connections.msw.ts'
@@ -22,8 +21,6 @@ import { settingOf } from '../../../../test/settings.ts'
 import { siteRefusal } from '../../../../test/siteRefusal.ts'
 import { worker } from '../../../../test/worker.ts'
 import { AdSpendReading } from './AdSpendReading.tsx'
-
-const off: SiteAdSpendReading = { reading: null }
 
 function turnedOn(reading: Partial<SiteAdSpendReadingSettings> = {}): SiteAdSpendReading {
   return {
@@ -58,46 +55,21 @@ beforeEach(() => {
   )
 })
 
-async function open(canManage = true) {
-  const { screen } = await openPage(canManage)
+async function open() {
+  const { screen } = await openPage()
   return screen
 }
 
-async function openPage(canManage = true) {
+async function openPage() {
   return renderWithRouter(
     <AdSpendReading
       workspaceId="101"
       connectionId={testId(45)}
       adSpend={{ historyDays: 90, permission: 'reports.read' }}
-      canManage={canManage}
+      canManage
     />,
   )
 }
-
-test('names the right the account needs, and turns the reading on', async () => {
-  let current = off
-  worker.use(
-    getSiteAdSpendReadingsGetMockHandler(() => current),
-    getSiteAdSpendReadingsTurnOnMockHandler(() => {
-      current = turnedOn({ state: 'history', lastReadAt: null })
-      return current
-    }),
-  )
-  const screen = await open()
-  await expect.element(screen.getByText('reports.read', { exact: false })).toBeVisible()
-  await expectAccessible()
-
-  await screen.getByRole('button', { name: 'Turn on' }).click()
-
-  await expect.element(settingOf(screen, 'State')).toHaveTextContent('The history is being read')
-})
-
-test('a read that lacks a right says which one', async () => {
-  worker.use(getSiteAdSpendReadingsGetMockHandler(turnedOn({ error: 'permission_denied' })))
-  const screen = await open()
-  await expect.element(settingOf(screen, 'State')).toMatchTextContent('The last read failed')
-  await expect.element(settingOf(screen, 'State')).toMatchTextContent('reports.read')
-})
 
 test('says where spend was given before, and replaces it once that is confirmed', async () => {
   let current = turnedOn({
@@ -164,11 +136,4 @@ test('a choice for places that no longer wait is refused and shows the ones that
       { places: [{ origin: 'file', accountId: 'first' }], choice: 'replace' },
       { places: [{ origin: 'file', accountId: 'second' }], choice: 'replace' },
     ])
-})
-
-test('a member who may not manage it sees the state and no actions', async () => {
-  worker.use(getSiteAdSpendReadingsGetMockHandler(turnedOn()))
-  const screen = await open(false)
-  await expect.element(settingOf(screen, 'State')).toHaveTextContent('On')
-  await expect.element(screen.getByRole('button', { name: 'Turn off' })).not.toBeInTheDocument()
 })

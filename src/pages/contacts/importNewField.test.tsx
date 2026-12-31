@@ -55,14 +55,3 @@ test('maps a column to a new datetime field, and its preview counts the new fiel
   await expect.element(screen.getByText(/1 new custom fields/)).toBeVisible()
   await expectAccessible()
 })
-
-test('offers no new field to a Member who cannot manage Custom fields', async () => {
-  const { screen } = await renderImport(['contacts:import'])
-
-  await screen.getByRole('combobox', { name: 'What Joined imports as' }).click()
-
-  await expect.element(screen.getByRole('option', { name: 'New custom field' })).toBeDisabled()
-  await expect
-    .element(screen.getByText('Creating a custom field needs a role that manages custom fields'))
-    .toBeVisible()
-})

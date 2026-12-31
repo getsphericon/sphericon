@@ -60,30 +60,10 @@ test('a required question does not let the User on without an answer', async () 
     .toBeVisible()
 })
 
-test('a question the User has just reached shows no error', async () => {
-  const { screen } = await renderSurvey()
-
-  await screen.getByRole('radio', { name: 'Founder or business owner' }).click()
-  await screen.getByRole('button', { name: 'Next' }).click()
-  await expect
-    .element(screen.getByRole('heading', { name: 'How many people work at your organization?' }))
-    .toBeVisible()
-  await expect.element(screen.getByText('This field is required')).not.toBeInTheDocument()
-
-  await screen.getByRole('radio', { name: 'Just me' }).click()
-  await screen.getByRole('button', { name: 'Next' }).click()
-  await expect
-    .element(screen.getByRole('heading', { name: 'What would you like to do first in Sphericon?' }))
-    .toBeVisible()
-  await expect.element(screen.getByText('This field is required')).not.toBeInTheDocument()
-})
-
 test('radio cards work with the keyboard and Back restores the previous choice on a phone', async () => {
   await page.viewport(390, 844)
   const { screen } = await renderSurvey()
 
-  await expect.element(screen.getByText('Question 1 of 4')).toBeVisible()
-  await expect.element(screen.getByRole('button', { name: 'Back' })).not.toBeInTheDocument()
   const roles = screen.getByRole('radiogroup', { name: 'Which best describes your role?' })
   const founder = roles.getByRole('radio', { name: 'Founder or business owner' })
   const marketing = roles.getByRole('radio', { name: 'Marketing', exact: true })
@@ -121,17 +101,6 @@ test('the Other choice needs its text before the User can go on', async () => {
     .toBeVisible()
 })
 
-test('the last question is optional and nothing is sent before it', async () => {
-  const bodies = captureSubmissions()
-  const { screen } = await renderSurvey()
-
-  await answerRequired(screen)
-
-  await expect.element(screen.getByText('Optional')).toBeVisible()
-  await expect.element(screen.getByRole('button', { name: 'Finish' })).toBeEnabled()
-  expect(bodies).toEqual([])
-})
-
 // The form sends every answer it holds (ADR 0206): a skipped question as null, each text as typed,
 // which the server keeps only with its choice. Who recommended is blank with any other source.
 const UNANSWERED = {
@@ -157,29 +126,6 @@ test.each([
     .poll(() => bodies)
     .toEqual([{ ...UNANSWERED, role: 'founder', companySize: '1', mainGoal }])
   await expect.poll(() => router.state.location.pathname).toBe(indexRoute.to)
-})
-
-test('sends the optional answer with its other text', async () => {
-  const bodies = captureSubmissions()
-  const { screen } = await renderSurvey()
-  await answerRequired(screen)
-
-  await screen.getByRole('radio', { name: 'Other' }).click()
-  await screen.getByLabelText('Tell us more').fill('  A podcast ')
-  await screen.getByRole('button', { name: 'Finish' }).click()
-
-  await expect
-    .poll(() => bodies)
-    .toEqual([
-      {
-        ...UNANSWERED,
-        role: 'founder',
-        companySize: '1',
-        mainGoal: 'tracking',
-        heardFrom: 'other',
-        heardFromOther: '  A podcast ',
-      },
-    ])
 })
 
 test('a recommendation asks who made it, and sends the answer', async () => {

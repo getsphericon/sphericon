@@ -2,6 +2,7 @@ import { http, HttpResponse } from 'msw'
 import { expect, onTestFinished, test, vi } from 'vitest'
 import { page } from 'vitest/browser'
 
+import es from '../../locales/es/translation.json' with { type: 'json' }
 import { getSitePublicPreferencesReadMockHandler } from '../generated/site-orval/site-consent/site-consent.msw.ts'
 import { getSitePublicConfirmationsReadUrl } from '../generated/site-orval/site-consent/site-consent.ts'
 import { getSiteInstanceGetReleaseMockHandler } from '../generated/site-orval/site-instance/site-instance.msw.ts'
@@ -48,39 +49,23 @@ function serveRecipientPages() {
   )
 }
 
-test.each([
-  {
-    preferred: 'ru-RU',
-    language: 'ru',
-    preferences: 'Настройки сообщений',
-    testLink: 'Это тестовая ссылка.',
-    confirm: 'Подтвердить подписку',
-  },
-  {
-    preferred: 'es-MX',
-    language: 'es',
-    preferences: 'Preferencias de mensajes',
-    testLink: 'Este es un enlace de prueba.',
-    confirm: 'Confirmar suscripción',
-  },
-])(
-  'a browser that prefers $preferred reads the recipient pages in $language',
-  async ({ preferred, language, preferences, testLink, confirm }) => {
-    browserPrefers(preferred)
-    serveRecipientPages()
-    const { router } = await renderApp('/preferences?token=link')
+test('a browser that prefers Spanish reads the recipient pages in Spanish', async () => {
+  browserPrefers('es-MX')
+  serveRecipientPages()
+  const { router } = await renderApp('/preferences?token=link')
 
-    await expect.element(page.getByText(testLink)).toBeVisible()
-    await expect.poll(() => document.title).toBe(`${preferences} · sphericon`)
-    expect(document.documentElement.lang).toBe(language)
+  await expect.element(page.getByText(es.preferences.testLink)).toBeVisible()
+  await expect.poll(() => document.title).toBe(`${es.preferences.title} · sphericon`)
+  expect(document.documentElement.lang).toBe('es')
 
-    await router.navigate({ to: '/confirm', search: { token: 'link' } })
-    await expect.element(page.getByRole('button', { name: confirm })).toBeVisible()
-  },
-)
+  await router.navigate({ to: '/confirm', search: { token: 'link' } })
+  await expect
+    .element(page.getByRole('button', { name: es.confirmSubscription.confirm }))
+    .toBeVisible()
+})
 
 test.each([
-  [['de', 'ru'], 'ru', 'Подтвердить подписку'],
+  [['de', 'es'], 'es', es.confirmSubscription.confirm],
   [['de'], 'en', 'Confirm subscription'],
 ])(
   'a browser that prefers %s reads the confirmation page in %s',
@@ -95,7 +80,7 @@ test.each([
 )
 
 test('a signed-in page keeps the Instance’s language', async () => {
-  browserPrefers('ru-RU')
+  browserPrefers('es-MX')
   serveRecipientPages()
   worker.use(
     getSiteInstanceGetReleaseMockHandler({}),
@@ -109,7 +94,7 @@ test('a signed-in page keeps the Instance’s language', async () => {
     getSiteWorkspacesListMockHandler([workspace({ id: '1', name: 'Acme' })]),
   )
   const { router } = await renderApp('/preferences?token=link')
-  await expect.poll(() => document.documentElement.lang).toBe('ru')
+  await expect.poll(() => document.documentElement.lang).toBe('es')
 
   await router.navigate({ to: '/account' })
 

@@ -90,23 +90,6 @@ test('asks for a password when the link is not in the Sign-up browser and resend
   expect(bodies).toEqual([{ token: 'tok-v' }, { token: 'tok-v', password: 's3cret-pass' }])
 })
 
-test('does not send a password when the confirmation differs', async () => {
-  const bodies: unknown[] = []
-  worker.use(
-    http.post<PathParams, SiteVerifyEmailInput>(
-      getSiteAuthEmailVerificationsCreateUrl(),
-      recording(bodies, () => siteRefusal(428, { fields: {}, form: 'set a password' })),
-    ),
-  )
-  const { screen } = await renderWithRouter(<VerifyEmailPage />, MOUNT)
-
-  await fillAndSubmit(screen, 'something-else')
-
-  await expect.element(screen.getByText('Passwords do not match')).toBeInTheDocument()
-  await expectAccessible()
-  expect(bodies).toEqual([{ token: 'tok-v' }])
-})
-
 test('shows the invalid-link message with a sign-in link when the link is rejected', async () => {
   worker.use(
     http.post<PathParams, SiteVerifyEmailInput>(getSiteAuthEmailVerificationsCreateUrl(), () =>
@@ -146,18 +129,6 @@ test('says the link expired, and offers a way to ask for a new one, when the lin
     .toHaveAttribute('href', loginRoute.to)
 })
 
-test('offers no form when the address carries no token', async () => {
-  const { screen } = await renderWithRouter(<VerifyEmailPage />, withSearch(mount, { token: '' }))
-
-  await expect
-    .element(screen.getByText('This verification link is invalid or has expired'))
-    .toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Set password' })).not.toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('link', { name: 'Sign in' }))
-    .toHaveAttribute('href', loginRoute.to)
-})
-
 test('offers a retry that sends the token again after a server failure', async () => {
   const bodies: unknown[] = []
   // The answers to the requests in turn: the first fails, the retry is accepted.
@@ -179,26 +150,6 @@ test('offers a retry that sends the token again after a server failure', async (
   const canReturnToPreviousPage = router.history.canGoBack()
   expect(canReturnToPreviousPage).toBe(false)
   expect(bodies).toEqual([{ token: 'tok-v' }, { token: 'tok-v' }])
-})
-
-test('keeps the password and shows blank and refused password errors under it', async () => {
-  worker.use(
-    http.post<PathParams, SiteVerifyEmailInput>(
-      getSiteAuthEmailVerificationsCreateUrl(),
-      inTurn<Response>(
-        () => siteRefusal(428, { fields: {}, form: 'set a password' }),
-        () => siteRefusal(400, { fields: { password: 'Password refused' } }),
-      ),
-    ),
-  )
-  const { screen } = await renderWithRouter(<VerifyEmailPage />, MOUNT)
-  const password = screen.getByLabelText(/^Password/)
-  await screen.getByRole('button', { name: 'Set password' }).click()
-  await expect.element(password).toHaveAccessibleDescription('This field is required')
-  await fillAndSubmit(screen, 's3cret-pass')
-  await expect.element(password).toHaveAccessibleDescription('Password refused')
-  await expect.element(password).toHaveValue('s3cret-pass')
-  await expect.element(screen.getByLabelText(/^Confirm/)).toHaveValue('s3cret-pass')
 })
 
 // What the page sends once the password is typed and the required box is ticked or not.

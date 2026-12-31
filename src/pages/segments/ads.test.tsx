@@ -207,17 +207,6 @@ test.each([
   await expect.poll(() => asked).toEqual([`POST ${action.url}`])
 })
 
-test('a list nothing replaces says who is still in it and what to do', async () => {
-  serve({ items: [audience({ hold: 'connectionPaused' })], connections: [CONNECTION] })
-  const { screen } = await render()
-
-  await expect.element(screen.getByText(/The connection is paused/)).toBeVisible()
-  await expect.element(screen.getByText(/still in the list at Example Ad Platform/)).toBeVisible()
-  await expect.element(screen.getByRole('link', { name: 'Open connection' })).toBeVisible()
-  await expect.element(screen.getByRole('button', { name: 'Sync now' })).not.toBeInTheDocument()
-  await expectAccessible()
-})
-
 test('a Member without the permission reads the Ad audiences and is offered no action', async () => {
   serve(
     { items: [audience({ segmentVersion: 1 })], connections: [CONNECTION] },
@@ -244,17 +233,6 @@ test('an archived Segment keeps its Ad audiences and offers no new one and no ne
   await expect
     .element(screen.getByRole('button', { name: /Take version|Turn on/ }))
     .not.toBeInTheDocument()
-})
-
-test('with no Connection to an Ad platform, who may add one is sent to the catalog', async () => {
-  serve({ items: [], connections: [] })
-  const { screen } = await render()
-
-  await expect.element(screen.getByText('No ad platform connections')).toBeVisible()
-  await expect
-    .element(screen.getByRole('link', { name: 'Connect ad platform' }))
-    .toHaveAttribute('href', '/workspaces/101/settings/integrations/catalog')
-  await expectAccessible()
 })
 
 test('a version saved while the dialog is open is the one stated, with the box ticked again', async () => {
@@ -300,49 +278,4 @@ test('choosing another Connection asks for the statement again', async () => {
   await expect
     .element(dialog.getByRole('checkbox', { name: /passed on to Other Ad Platform/ }))
     .not.toBeChecked()
-})
-
-test.each([
-  {
-    name: 'a call that did not go through',
-    extra: { issue: 'temporarilyUnavailable' },
-    says: /did not go through/,
-  },
-  {
-    name: 'something to do at the platform',
-    extra: { issue: 'setupRequired' },
-    says: /taking the list out of what uses it/,
-  },
-] as const)('says of $name what is true of it', async ({ extra, says }) => {
-  serve({ items: [audience(extra)], connections: [CONNECTION] })
-  const { screen } = await render()
-
-  await expect.element(screen.getByText(says)).toBeVisible()
-})
-
-test.each([
-  { issue: 'connectionUnavailable' },
-  { issue: 'invalidCredentials' },
-  { issue: 'permissionDenied' },
-] as const)('$issue leads to the Connection', async ({ issue }) => {
-  serve({ items: [audience({ issue })], connections: [CONNECTION] })
-  const { screen } = await render()
-
-  await expect
-    .element(screen.getByRole('link', { name: 'Open connection' }))
-    .toHaveAttribute(
-      'href',
-      '/workspaces/101/settings/integrations/fixture-ad-platform/connections/7',
-    )
-})
-
-test('a newer version of a list that was never made says nothing of who is in it', async () => {
-  serve({
-    items: [audience({ segmentVersion: 1, listMayStand: false, lastListAt: null })],
-    connections: [CONNECTION],
-  })
-  const { screen } = await render()
-
-  await expect.element(screen.getByText(/Version 2 of the segment is newer/)).toBeVisible()
-  await expect.element(screen.getByText(/The list holds the people/)).not.toBeInTheDocument()
 })

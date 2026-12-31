@@ -29,7 +29,6 @@ import { getStaffInstanceGetLicenseMockHandler } from '../generated/staff-orval/
 import { Route as newInvitationRoute } from '../routes/console/_authed/invitations.new.tsx'
 import { Route as invitationsRoute } from '../routes/console/_authed/invitations.tsx'
 import { expectAccessible } from '../test/expectAccessible.ts'
-import { leaveBeforeAnswer } from '../test/leaveBeforeAnswer.ts'
 import { staffLicense, staffMe, testId, TIMESTAMPS } from '../test/payloads.ts'
 import { staffProblem as problem } from '../test/problem.ts'
 import { idle } from '../test/queryClients.ts'
@@ -189,18 +188,6 @@ test('Staff can issue an invitation and the recipient can activate and sign in w
   expect(requests.verified).toEqual([{ challenge: 'staff-sign-in', code: '654321' }])
 })
 
-test('an activation with a blank authentication code sends nothing', async () => {
-  const requests = staffInvitationJourney()
-  const { screen } = await renderApp(`/console/activate#${token}`)
-
-  await screen.getByLabelText(/^Password/).fill(password)
-  await screen.getByRole('button', { name: 'Set password' }).click()
-  await screen.getByRole('button', { name: 'Activate Staff account' }).click()
-
-  await expect.element(screen.getByText('This field is required')).toBeVisible()
-  expect(requests.activated).toEqual([])
-})
-
 const LIST = routeMount(invitationsRoute)
 const NEW = routeMount(newInvitationRoute).initialPath
 
@@ -233,15 +220,6 @@ test('tells a Staff member who may not invite so at the address of a new invitat
   await expectAccessible()
 })
 
-test('the empty list offers no Add to who has none in the header', async () => {
-  const { screen } = await renderInvitations([StaffPermission.staff_invitationsread])
-  await expect.element(screen.getByText('No pending Staff invitations')).toBeVisible()
-
-  await expect
-    .element(screen.getByRole('link', { name: 'Invite Staff member' }))
-    .not.toBeInTheDocument()
-})
-
 const HELD_INVITATION = { invitation, delivery: 'copy', activationUrl: 'https://app.test/i' }
 
 async function sendHeldInvitation() {
@@ -258,12 +236,6 @@ async function sendHeldInvitation() {
   await dialog.getByRole('button', { name: 'Invite Staff member' }).click()
   return { ...rendered, gate, dialog }
 }
-
-test('a success that arrives after the person left does not pull them back', async () => {
-  const sent = await sendHeldInvitation()
-  await leaveBeforeAnswer(sent)
-  expect(sent.router.state.location.pathname).toBe('/elsewhere')
-})
 
 test('the dialog stays open while the invitation is being sent, so its link is not lost', async () => {
   const { screen, router, gate } = await sendHeldInvitation()

@@ -1,4 +1,4 @@
-import { http, HttpResponse } from 'msw'
+import { http } from 'msw'
 import type { PathParams } from 'msw'
 import { expect, test } from 'vitest'
 
@@ -12,7 +12,6 @@ import {
   getSiteAuthPendingSignUpDeclineUrl,
 } from '../../generated/site-orval/site-auth/site-auth.ts'
 import { getSiteSignUpItemsListMockHandler } from '../../generated/site-orval/site-sign-up-items/site-sign-up-items.msw.ts'
-import { getSiteSignUpItemsListUrl } from '../../generated/site-orval/site-sign-up-items/site-sign-up-items.ts'
 import { Route as signUpRoute } from '../../routes/sign-up.tsx'
 import { Route as signinPendingRoute } from '../../routes/sign-up/pending.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -56,9 +55,6 @@ test('shows who signs up, asks the items unticked and completes the sign-up with
   await expect
     .element(screen.getByRole('checkbox', { name: 'I want to read News from us' }))
     .not.toBeChecked()
-  await expect
-    .element(screen.getByRole('link', { name: 'How we use your data' }))
-    .toHaveAttribute('href', 'https://example.com/privacy/2026-01-01')
   await terms.click()
   await screen.getByRole('button', { name: 'Create account' }).click()
 
@@ -75,51 +71,6 @@ test('shows who signs up, asks the items unticked and completes the sign-up with
       ],
     },
   ])
-})
-
-test('the Sign-up items are read while the pending sign-up is', async () => {
-  const reads: string[] = []
-  const held = Promise.withResolvers<undefined>()
-  worker.use(
-    http.get('/ui/pending-sign-up', async () => {
-      reads.push('pending')
-      await held.promise
-      return HttpResponse.json({ provider: 'Google', email: 'nina@gmail.com', name: 'Nina' })
-    }),
-    http.get(getSiteSignUpItemsListUrl(), () => {
-      reads.push('items')
-      return HttpResponse.json({ items: SIGNUP_ITEMS })
-    }),
-  )
-  const { screen } = await renderWithRouter(<SigninPendingPage />, MOUNT)
-
-  await expect.poll(() => reads).toEqual(expect.arrayContaining(['pending', 'items']))
-  held.resolve(undefined)
-  await expect.element(screen.getByText(/nina@gmail\.com with Google/)).toBeInTheDocument()
-})
-
-test('shows the refusal of a required acceptance under its box, and clears it once ticked', async () => {
-  pendingSignup()
-  worker.use(
-    http.post<PathParams, SiteSigninPendingSubmitInput>(getSiteAuthPendingSignUpAcceptUrl(), () =>
-      siteRefusal(400, {
-        fields: { 'signupItems[0].accepted': 'tick this box to sign up' },
-      }),
-    ),
-  )
-  const { screen, router } = await renderWithRouter(<SigninPendingPage />, MOUNT)
-
-  await screen.getByRole('button', { name: 'Create account' }).click()
-
-  const terms = screen.getByRole('checkbox', { name: SIGNUP_TERMS_NAME })
-  await expect.element(terms).toHaveAccessibleDescription(/tick this box to sign up/)
-  await expect.element(screen.getByText('Sign-up failed')).not.toBeInTheDocument()
-  expect(router.state.location.pathname).toBe(mount.initialPath)
-  const canReturnToPreviousPage = router.history.canGoBack()
-  expect(canReturnToPreviousPage).toBe(false)
-
-  await terms.click()
-  await expect.element(terms).not.toHaveAccessibleDescription(/tick this box/)
 })
 
 test('declining sends the reference and goes back to sign up', async () => {

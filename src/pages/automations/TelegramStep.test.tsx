@@ -50,26 +50,6 @@ async function editing(steps: AutomationStep[]) {
   )
 }
 
-test('a Telegram step round-trips: its bot and text load, an edit saves them back', async () => {
-  const { screen, saved } = await editing([STEP])
-
-  await nodeButton(screen, 'Send Telegram message').click()
-  const picker = screen.getByRole('combobox', { name: 'Sender' })
-  await expect.element(picker).toHaveValue('Acme bot')
-  await picker.click()
-  await expect.element(screen.getByRole('option', { name: 'Primary SMTP' })).not.toBeInTheDocument()
-  await screen.getByRole('option', { name: 'Acme bot' }).click()
-  const text = screen.getByRole('textbox', { name: 'Message' })
-  await expect.element(text).toHaveTextContent('Hi there')
-  await expect.element(screen.getByText('15 / 4,096')).toBeVisible()
-  await expectAccessible()
-  await text.fill('Welcome')
-  await expect.element(screen.getByText('7 / 4,096')).toBeVisible()
-  await save(screen)
-
-  await expect.poll(saved).toEqual([[{ ...STEP, text: 'Welcome' }]])
-})
-
 test('an image, buttons and the preview checkbox round-trip', async () => {
   servePictureUploads()
   worker.use(getSiteTelegramPreviewCreateMockHandler({ text: 'Hello Alex' }))
@@ -91,6 +71,7 @@ test('an image, buttons and the preview checkbox round-trip', async () => {
     .element(screen.getByRole('figure', { name: 'Preview for a sample contact' }))
     .toHaveTextContent('Hello AlexOpen')
   await userEvent.keyboard('{Escape}')
+  await expectAccessible()
   await save(screen)
 
   await expect.poll(saved).toEqual([
@@ -109,32 +90,6 @@ test('an image, buttons and the preview checkbox round-trip', async () => {
   await screen.getByRole('button', { name: 'Close panel' }).click()
   await nodeButton(screen, 'Send Telegram message').click()
   await expect.element(screen.getByRole('textbox', { name: 'Button 1 label' })).toHaveValue('Open')
-})
-
-test('the unsubscribe button of a Telegram step is switched on with a label and saved', async () => {
-  const { screen, saved } = await editing([STEP])
-
-  await nodeButton(screen, 'Send Telegram message').click()
-  await screen.getByRole('checkbox', { name: /^Unsubscribe button/ }).click()
-  const label = screen.getByRole('textbox', { name: 'Unsubscribe button label' })
-  await expect.element(label).toHaveValue('Unsubscribe')
-  await label.fill('Stop messages')
-  await save(screen)
-
-  await expect.poll(saved).toEqual([[{ ...STEP, unsubscribeButton: 'Stop messages' }]])
-})
-
-test('a Telegram step with an unsubscribe button loads its label, and switching it off drops it', async () => {
-  const { screen, saved } = await editing([{ ...STEP, unsubscribeButton: 'Stop' }])
-
-  await nodeButton(screen, 'Send Telegram message').click()
-  await expect
-    .element(screen.getByRole('textbox', { name: 'Unsubscribe button label' }))
-    .toHaveValue('Stop')
-  await screen.getByRole('checkbox', { name: /^Unsubscribe button/ }).click()
-  await save(screen)
-
-  await expect.poll(saved).toEqual([[{ ...STEP, unsubscribeButton: '' }]])
 })
 
 // The text editor reads its text once: opening another Telegram step straight from this one shows

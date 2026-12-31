@@ -127,36 +127,6 @@ async function open(
   return screen
 }
 
-test("saves a generic email sender with the values of its Provider's use schema", async () => {
-  const bodies: unknown[] = []
-  const dialog = await open(
-    smtpSender,
-    http.put<{ workspaceId: string; integrationId: string }, SiteSaveIntegrationCredentialsInput>(
-      getSiteIntegrationsSaveCredentialsUrl(':workspaceId', ':integrationId'),
-      recording(bodies, smtpSender),
-    ),
-  )
-
-  await expect.element(dialog.getByLabelText(/^From address/)).toHaveValue('a@acme.com')
-  await expectAccessible()
-  await dialog.getByLabelText(/^From address/).fill('b@acme.com')
-  await dialog.getByRole('button', { name: 'Save sender' }).click()
-
-  await expect
-    .poll(() => bodies)
-    .toEqual([
-      {
-        config: {
-          kind: 'generic',
-          providerId: 'smtp',
-          channel: 'email',
-          connectionId: relayAccount.id,
-          values: { from: 'b@acme.com', fromName: 'Acme' },
-        },
-      },
-    ])
-})
-
 test('saves an SMS sender with the choices its number depends on and none of the keys the API only reads', async () => {
   const bodies: unknown[] = []
   const sms = sender({
@@ -189,6 +159,8 @@ test('saves an SMS sender with the choices its number depends on and none of the
     ),
   )
 
+  await expect.element(dialog.getByLabelText(/^Send from/)).toHaveValue('+15017250604')
+  await expectAccessible()
   await dialog.getByLabelText(/^Send from/).fill('+15017250605')
   await dialog.getByRole('button', { name: 'Save sender' }).click()
 

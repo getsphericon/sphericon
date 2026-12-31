@@ -12,7 +12,7 @@ import { holdExplanation } from '../../utils/hold.ts'
 import { useContinueBroadcast } from './continueBroadcast.tsx'
 
 /** Explains a held broadcast: reversible, nothing lost, and what lifts the hold. */
-export function BroadcastHoldAlert({
+function BroadcastHoldAlert({
   reason,
   templateHold,
   onReplaceTemplate,

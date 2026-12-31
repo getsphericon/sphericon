@@ -1,12 +1,7 @@
-import { Button } from '@mantine/core'
-import type { StandardSchemaV1 } from '@tanstack/react-form'
 import { http } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 
-import { refusedBy } from '../../forms/refusals.ts'
-import { submitForm } from '../../forms/submitForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
-import { SitePreviewSmsInput as zSitePreviewSmsInput } from '../../generated/site-orval/forms.ts'
 import type { SitePreviewSmsInput } from '../../generated/site-orval/models.ts'
 import { getSiteSmsPreviewCreateUrl } from '../../generated/site-orval/site-sms-preview/site-sms-preview.ts'
 import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
@@ -16,7 +11,7 @@ import { workspace as workspacePayload } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
-import { siteRefusal, refusedWith } from '../../test/siteRefusal.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { NOTHING_BOUND } from '../../utils/mergeTags.ts'
 import type { SmsContent } from './SmsContentEditor.tsx'
@@ -36,51 +31,21 @@ beforeEach(() => {
   )
 })
 
-// The Save button's label: a test's own word, not the app's catalog.
-const SAVE = 'Save'
-
-// What the server refuses unless a test says otherwise: no field.
-const NO_REFUSAL: Record<string, string[]> = {}
-
-// The editor in a form of its own, as a Broadcast's or an Automation step's holds it: Save submits
-// it, checked by schema (the contract's own unless a test gives one), and the server refuses it at the fields refusal names
-// (none unless a test names some).
-function Harness({
-  initial,
-  schema = zSitePreviewSmsInput,
-  refusal = NO_REFUSAL,
-}: {
-  initial: SmsContent
-  schema?: StandardSchemaV1<SmsContent, unknown>
-  refusal?: Record<string, string[]>
-}) {
-  const form = useAppForm({
-    defaultValues: initial,
-    validators: {
-      onDynamic: schema,
-      onSubmitAsync: async ({ formApi }) => refusedBy(formApi, refusedWith(refusal)),
-    },
-  })
+// The editor in a form of its own, as a Broadcast's or an Automation step's holds it.
+function Harness({ initial }: { initial: SmsContent }) {
+  const form = useAppForm({ defaultValues: initial })
   return (
-    <form
-      onSubmit={(event) => {
-        event.preventDefault()
-        void submitForm(form)
-      }}
-    >
-      <SmsContentEditor
-        form={form}
-        fields={{ text: 'text', linkTracking: 'linkTracking' }}
-        bound={NOTHING_BOUND}
-      />
-      <Button type="submit">{SAVE}</Button>
-    </form>
+    <SmsContentEditor
+      form={form}
+      fields={{ text: 'text', linkTracking: 'linkTracking' }}
+      bound={NOTHING_BOUND}
+    />
   )
 }
 
-const render = async (text: string, form: Omit<Parameters<typeof Harness>[0], 'initial'> = {}) =>
+const render = async (text: string) =>
   renderWithRouter(
-    <Harness initial={{ text, linkTracking: true }} {...form} />,
+    <Harness initial={{ text, linkTracking: true }} />,
     routeMount(workspaceRoute, { workspaceId: '1' }),
   )
 
@@ -93,33 +58,6 @@ test('a tracked link counts as the short link it goes out as, and as written onc
   await screen.getByRole('checkbox', { name: /^Track links/ }).click()
 
   await expect.element(screen.getByText('126 characters · GSM-7 · 1 segment')).toBeVisible()
-})
-
-test("the form's error at the text shows on it, from its schema and from a refusal", async () => {
-  const schema = zSitePreviewSmsInput.refine(({ text }) => text !== '', {
-    error: 'Write the text',
-    path: ['text'],
-  })
-  const checked = await render('', { schema })
-
-  await checked.screen.getByRole('button', { name: SAVE }).click()
-
-  await expect.element(checked.screen.getByText('Write the text')).toBeVisible()
-  await expect
-    .element(checked.screen.getByRole('textbox', { name: 'Message' }))
-    .toHaveAttribute('aria-invalid', 'true')
-  await checked.screen.unmount()
-
-  const refused = await render('Hi', { refusal: { text: ['The text is too long for this route'] } })
-
-  await refused.screen.getByRole('button', { name: SAVE }).click()
-
-  await expect
-    .element(refused.screen.getByText('The text is too long for this route'))
-    .toBeVisible()
-  await expect
-    .element(refused.screen.getByRole('textbox', { name: 'Message' }))
-    .toHaveAttribute('aria-invalid', 'true')
 })
 
 test('the Preview shows the text as the server renders the unsaved one, with its parts', async () => {

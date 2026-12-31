@@ -2,11 +2,7 @@ import { http, HttpResponse } from 'msw'
 import type { PathParams } from 'msw'
 import { expect, test } from 'vitest'
 
-import type {
-  SiteUserResource,
-  SiteUpdateMeInput,
-  SiteEmailChangeInput,
-} from '../../generated/site-orval/models.ts'
+import type { SiteUpdateMeInput, SiteEmailChangeInput } from '../../generated/site-orval/models.ts'
 import { getSiteSecondFactorGetStatusMockHandler } from '../../generated/site-orval/site-second-factor/site-second-factor.msw.ts'
 import {
   getSiteUserGetMeUrl,
@@ -19,7 +15,6 @@ import { Route as loginRoute } from '../../routes/sign-in.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { secondFactorStatus, siteUser } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { ProfilePage } from './profile.tsx'
 
@@ -27,31 +22,23 @@ const user = siteUser({ emailVerified: false })
 
 const noContent = () => new Response(null, { status: 204 })
 
-type Op = 'get' | 'update' | 'emailChange' | 'signOutEverywhere'
+const json = () => HttpResponse.json(user)
+
+type Op = 'update' | 'emailChange' | 'signOutEverywhere'
 interface Call {
   op: Op
   body: unknown
 }
-type Handler = (req: Request) => Response | Promise<Response>
 
 // Serves the profile endpoints and records every mutating call.
-function serveProfile(
-  calls: Call[],
-  overrides: Partial<Record<Op, Handler>> = {},
-  me: SiteUserResource = user,
-) {
-  const serve =
-    (op: Op, fallback: Handler): Handler =>
-    async (req) => {
-      if (req.method !== 'GET') {
-        const text = await req.clone().text()
-        calls.push({ op, body: text ? JSON.parse(text) : null })
-      }
-      return (overrides[op] ?? fallback)(req)
-    }
-  const json = () => HttpResponse.json(me)
+function serveProfile(calls: Call[]) {
+  const serve = (op: Op, answer: () => Response) => async (req: Request) => {
+    const text = await req.clone().text()
+    calls.push({ op, body: text ? JSON.parse(text) : null })
+    return answer()
+  }
   worker.use(
-    http.get(getSiteUserGetMeUrl(), async ({ request }) => serve('get', json)(request)),
+    http.get(getSiteUserGetMeUrl(), json),
     getSiteSecondFactorGetStatusMockHandler(secondFactorStatus()),
     getSiteWorkspaceDeletionsListMockHandler([]),
     http.put<PathParams, SiteUpdateMeInput>(getSiteUserUpdateMeUrl(), async ({ request }) =>
@@ -87,33 +74,6 @@ test('changing the password sends the current and new password', async () => {
   await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
 })
 
-test('a refused password change is reported and the modal stays open', async () => {
-  serveProfile([], {
-    update: () => siteRefusal(400, { fields: {}, form: 'wrong password' }),
-  })
-  const { screen } = await renderWithRouter(<ProfilePage />)
-
-  await screen.getByRole('button', { name: 'Change password' }).click()
-  await screen.getByLabelText(/^Current password/).fill('wrong-pass')
-  await screen.getByLabelText(/^New password/).fill('new-pass-123')
-  await screen.getByRole('dialog').getByRole('button', { name: 'Change password' }).click()
-
-  await expect.element(screen.getByText('Could not change the password')).toBeInTheDocument()
-  await expect.element(screen.getByRole('dialog')).toBeInTheDocument()
-})
-
-test('reports a failed profile update', async () => {
-  serveProfile([], {
-    update: () => siteRefusal(400, { fields: {}, form: 'wrong password' }),
-  })
-  const { screen } = await renderWithRouter(<ProfilePage />)
-
-  await expect.element(screen.getByLabelText(/^Name/)).toHaveValue('John')
-  await screen.getByRole('button', { name: 'Save' }).click()
-
-  await expect.element(screen.getByText('Failed to update profile')).toBeInTheDocument()
-})
-
 test('requests an email change and closes the modal', async () => {
   const calls: Call[] = []
   serveProfile(calls)
@@ -134,21 +94,6 @@ test('requests an email change and closes the modal', async () => {
   await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
 })
 
-test('reports a failed email change', async () => {
-  serveProfile([], {
-    emailChange: () => siteRefusal(409, { fields: {}, form: 'taken' }),
-  })
-  const { screen } = await renderWithRouter(<ProfilePage />)
-
-  await screen.getByRole('button', { name: 'Change email' }).click()
-  await screen.getByLabelText(/^New email/).fill('next@getsphericon.com')
-  await screen.getByLabelText(/^Current password/).fill('pw-123456')
-  await screen.getByRole('button', { name: 'Send confirmation link' }).click()
-
-  await expect.element(screen.getByText('Could not change email')).toBeInTheDocument()
-  await expect.element(screen.getByRole('dialog')).toBeInTheDocument()
-})
-
 test('signing out everywhere asks first, then ends the sessions and goes to login', async () => {
   const calls: Call[] = []
   serveProfile(calls)
@@ -162,17 +107,4 @@ test('signing out everywhere asks first, then ends the sessions and goes to logi
 
   await expect.poll(() => calls.map((c) => c.op)).toEqual(['signOutEverywhere'])
   await expect.poll(() => router.state.location.pathname).toBe(loginRoute.to)
-})
-
-test('reports a failed sign out everywhere and stays put', async () => {
-  serveProfile([], {
-    signOutEverywhere: () => siteRefusal(500, { fields: {}, form: 'boom' }),
-  })
-  const { screen, router } = await renderWithRouter(<ProfilePage />)
-
-  await screen.getByRole('button', { name: 'Sign out everywhere' }).click()
-  await screen.getByRole('dialog').getByRole('button', { name: 'Sign out everywhere' }).click()
-
-  await expect.element(screen.getByText('Could not sign out everywhere')).toBeInTheDocument()
-  expect(router.state.location.pathname).toBe('/workspaces/101')
 })

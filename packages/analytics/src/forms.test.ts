@@ -5,6 +5,7 @@ import { page, userEvent } from 'vitest/browser'
 import { inTurn } from '../../../src/test/answers.ts'
 import { testMount } from '../../../src/test/trackerForms.ts'
 import { worker } from '../../../src/test/worker.ts'
+import { formPhrases } from './formPhrases.ts'
 import { renderForm } from './formPopup.ts'
 import { formChallenge, formTestDocument, signupFields } from './formTestDocument.ts'
 import type { FormSubmitInput } from './generated/forms/models.ts'
@@ -293,8 +294,7 @@ test('shows a final message when the displayed version is closed', async () => {
 })
 
 test.each([
-  ['ru-RU', 'Не удалось отправить форму. Попробуйте ещё раз.', 'Закрыть'],
-  ['es-MX', 'No se pudo enviar el formulario. Inténtalo de nuevo.', 'Cerrar'],
+  ['es-MX', formPhrases.es.failed, formPhrases.es.close],
   // No valid language tag, yet a browser may send it.
   ['en-US@posix', 'The form could not be submitted. Try again.', 'Close'],
 ])(

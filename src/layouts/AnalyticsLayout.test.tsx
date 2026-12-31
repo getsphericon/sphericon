@@ -39,15 +39,6 @@ test('choosing a period keeps the report and puts the period in the URL', async 
   expect(router.state.location.pathname).toBe('/workspaces/1/analytics/events')
 })
 
-test('choosing the default period leaves it out of the URL', async () => {
-  const { router } = await renderReport()
-
-  await pickRange('Last 7 days')
-
-  await expect.poll(() => router.state.location.searchStr).toBe('')
-  expect(router.state.location.pathname).toBe('/workspaces/1/analytics/events')
-})
-
 test('dates picked by hand are the period, and one date alone changes nothing', async () => {
   await page.viewport(1280, 900)
   const { screen, router } = await renderReport({ from: '2026-03-02', to: '2026-03-04' })

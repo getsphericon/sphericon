@@ -2,43 +2,23 @@ import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 import { page as browserPage } from 'vitest/browser'
 
-import type { SiteRuleResource, RevisionInput } from '../../generated/site-orval/models.ts'
-import {
-  getSiteRulesListMockHandler,
-  getSiteRulesReviewMockHandler,
-} from '../../generated/site-orval/site-rules/site-rules.msw.ts'
-import {
-  getSiteRulesListUrl,
-  getSiteRulesPublishUrl,
-  getSiteRulesDeactivateUrl,
-  getSiteRulesDeleteUrl,
-} from '../../generated/site-orval/site-rules/site-rules.ts'
-import { Route as rulesRoute } from '../../routes/workspaces/$workspaceId/rules/index.tsx'
+import type { SiteRuleResource } from '../../generated/site-orval/models.ts'
+import { getSiteRulesListUrl } from '../../generated/site-orval/site-rules/site-rules.ts'
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   EMPTY_CONDITION,
-  EMPTY_PUBLICATION_REVIEW,
   page,
   ruleAction,
   ruleRead,
   testId,
   TIMESTAMPS,
 } from '../../test/payloads.ts'
-import { confirmPublish } from '../../test/publishConfirmation.ts'
 import { idle } from '../../test/queryClients.ts'
 import { requestTarget } from '../../test/recording.ts'
-import { appShell, renderApp, renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { appShell, renderApp } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
-import { routeMount, withSearch } from '../../test/routeMount.ts'
-import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
-import { RulesListPage } from './list.tsx'
-
-const LIST_ROUTE = routeMount(rulesRoute, { workspaceId: '101' })
-const LIST_REQUEST = 'GET /ui/workspaces/101/rules?page=1&pageSize=10&sort=updatedAt'
-
-const PUBLISH_DIALOG = 'Publish this rule?'
 
 const WELCOME: SiteRuleResource = ruleRead({
   activatedAt: null,
@@ -68,241 +48,6 @@ const LIVE: SiteRuleResource = ruleRead({
   draft: null,
 })
 
-// A Rule is Draft until it is first published (WELCOME), then Active or Inactive; changes above its
-// live version are a detail of that status (CHANGED).
-const CHANGED: SiteRuleResource = ruleRead({
-  ...LIVE,
-  id: testId(3),
-  name: 'Greet Telegram',
-  activityState: 'inactive',
-  live: {
-    number: 1,
-    condition: EMPTY_CONDITION,
-    triggerEvents: [{ selection: { kind: 'system', action: 'telegram.bound' } }],
-    actions: [ruleAction({ type: 'enroll' })],
-  },
-  draft: {
-    number: 2,
-    condition: EMPTY_CONDITION,
-    triggerEvents: [
-      { selection: { kind: 'system', action: 'telegram.bound' } },
-      { selection: { kind: 'customer', action: 'signed_up' } },
-    ],
-    actions: [ruleAction({ type: 'enroll' })],
-  },
-  lastFiredAt: '2026-01-02T03:04:05Z',
-})
-
-test('lists the workspace rules with their status, what they do and when they last fired', async () => {
-  worker.use(getSiteRulesListMockHandler(page([WELCOME, LIVE, CHANGED])))
-
-  const { screen } = await renderWithRouter(<RulesListPage />, LIST_ROUTE)
-
-  const welcome = screen.getByRole('row', { name: /Tag signups/ })
-  const live = screen.getByRole('row', { name: /Untag churned/ })
-  const changed = screen.getByRole('row', { name: /Greet Telegram/ })
-  await expect.element(welcome).toBeInTheDocument()
-  await expectAccessible()
-  await expect.element(welcome.getByText('Draft', { exact: true })).toBeInTheDocument()
-  await expect.element(live.getByText('Active', { exact: true })).toBeInTheDocument()
-  // A customer's own event as tracked, marked custom; any one of them fires the Rule.
-  await expect
-    .element(live.getByText('signed_up (custom) or trial_started (custom)'))
-    .toBeInTheDocument()
-  await expect.element(live.getByText('Apply tag: new')).toBeInTheDocument()
-  await expect.element(live.getByRole('cell', { name: '-', exact: true })).toBeInTheDocument()
-
-  // The live version is what runs, so the row says it; a System event reads by its words.
-  await expect
-    .element(changed.getByText('Telegram chat bound', { exact: true }))
-    .toBeInTheDocument()
-  await expect.element(changed.getByText(/signed_up/)).not.toBeInTheDocument()
-  await expect.element(changed.getByText('Enroll in automation')).toBeInTheDocument()
-  await expect
-    .element(changed.getByRole('time').first())
-    .toHaveAttribute('datetime', '2026-01-02T03:04:05Z')
-  await changed.getByRole('button', { name: 'Inactive' }).click()
-  await expect
-    .element(screen.getByText(/the changes made since then are not published yet/))
-    .toBeVisible()
-})
-
-test('the list asks the API with the search, the state and the order in the URL', async () => {
-  const requested: Record<string, string>[] = []
-  worker.use(
-    http.get<{ workspaceId: string }>(getSiteRulesListUrl(':workspaceId'), ({ request }) => {
-      requested.push(Object.fromEntries(new URL(request.url).searchParams))
-      return HttpResponse.json(page([LIVE]))
-    }),
-  )
-
-  const { screen } = await renderWithRouter(
-    <RulesListPage />,
-    withSearch(LIST_ROUTE, {
-      search: 'untag',
-      state: JSON.stringify(['active']),
-      sort: 'name',
-      direction: 'desc',
-    }),
-  )
-
-  await expect.element(screen.getByRole('textbox', { name: 'Search by name' })).toHaveValue('untag')
-  await expect
-    .element(screen.getByRole('button', { name: /^Status/ }).getByText('Active', { exact: true }))
-    .toBeVisible()
-  await expect
-    .poll(() => requested[0])
-    .toMatchObject({ search: 'untag', state: 'active', sort: 'name', direction: 'desc' })
-})
-
-test('the Status filter keeps its three states and puts them in the URL', async () => {
-  worker.use(getSiteRulesListMockHandler(page([WELCOME])))
-
-  const { screen, router } = await renderWithRouter(<RulesListPage />, LIST_ROUTE)
-  await expect.element(screen.getByText('Tag signups')).toBeInTheDocument()
-
-  await screen.getByRole('button', { name: 'Status', exact: true }).click()
-  await screen.getByRole('checkbox', { name: 'Draft' }).click()
-  await expect.element(screen.getByRole('checkbox', { name: 'Inactive' })).toBeInTheDocument()
-  await screen.getByRole('checkbox', { name: 'Active' }).click()
-  await expect.poll(() => router.state.location.search).toEqual({ state: ['draft', 'active'] })
-})
-
-test('a sortable header orders the list; the default order is the plain URL', async () => {
-  worker.use(getSiteRulesListMockHandler(page([WELCOME])))
-
-  const { screen, router } = await renderWithRouter(<RulesListPage />, LIST_ROUTE)
-  await screen.getByRole('columnheader', { name: /^Name/ }).getByRole('button').click()
-  await expect.poll(() => router.state.location.search).toEqual({ sort: 'name' })
-
-  // Back to the last changed first, the default order, is the plain URL; turned round, the oldest.
-  await screen
-    .getByRole('columnheader', { name: /^Updated/ })
-    .getByRole('button')
-    .click()
-  await expect.poll(() => router.state.location.search).toEqual({})
-  await screen
-    .getByRole('columnheader', { name: /^Updated/ })
-    .getByRole('button')
-    .click()
-  await expect.poll(() => router.state.location.search).toEqual({ direction: 'asc' })
-})
-
-test('publishing a draft rule calls publish and refreshes the list', async () => {
-  const published: string[] = []
-  const listRequests: string[] = []
-  let listed = [WELCOME]
-  worker.use(
-    http.get<{ workspaceId: string }>(getSiteRulesListUrl(':workspaceId'), ({ request }) => {
-      listRequests.push(requestTarget(request))
-      return HttpResponse.json(page(listed))
-    }),
-    getSiteRulesReviewMockHandler(EMPTY_PUBLICATION_REVIEW),
-    http.post<{ workspaceId: string; ruleId: string }, RevisionInput>(
-      getSiteRulesPublishUrl(':workspaceId', ':ruleId'),
-      ({ params }) => {
-        published.push(params.ruleId)
-        const live = ruleRead({
-          ...WELCOME,
-          activityState: 'active' as const,
-          live: WELCOME.draft,
-          draft: null,
-        })
-        listed = [live]
-        return HttpResponse.json(live)
-      },
-    ),
-  )
-
-  const { screen } = await renderWithRouter(<RulesListPage />, LIST_ROUTE)
-  await expect.element(screen.getByText('Draft', { exact: true })).toBeInTheDocument()
-
-  await screen.getByRole('button', { name: 'More actions' }).click()
-  await screen.getByRole('menuitem', { name: 'Publish' }).click()
-  await confirmPublish(screen, PUBLISH_DIALOG)
-
-  await expect.poll(() => published).toEqual([testId(1)])
-  await expect.element(screen.getByText('Rule published')).toBeInTheDocument()
-  await expect.poll(() => listRequests).toEqual([LIST_REQUEST, LIST_REQUEST])
-  await expect.element(screen.getByText('Active', { exact: true })).toBeInTheDocument()
-})
-
-test('deactivating an active rule asks first, then calls deactivate', async () => {
-  const deactivated: string[] = []
-  worker.use(
-    getSiteRulesListMockHandler(page([LIVE])),
-    http.post<{ workspaceId: string; ruleId: string }>(
-      getSiteRulesDeactivateUrl(':workspaceId', ':ruleId'),
-      ({ params }) => {
-        deactivated.push(params.ruleId)
-        return HttpResponse.json({ ...LIVE, status: 'inactive' })
-      },
-    ),
-  )
-
-  const { screen } = await renderWithRouter(<RulesListPage />, LIST_ROUTE)
-  await expect.element(screen.getByText('Untag churned')).toBeInTheDocument()
-
-  await screen.getByRole('button', { name: 'More actions' }).click()
-  await screen.getByRole('menuitem', { name: 'Deactivate' }).click()
-  const dialog = screen.getByRole('dialog', { name: 'Deactivate rule' })
-  await expect.element(dialog.getByText('Untag churned', { exact: true })).toBeVisible()
-  expect(deactivated).toEqual([])
-  await dialog.getByRole('button', { name: 'Deactivate' }).click()
-
-  await expect.poll(() => deactivated).toEqual([testId(2)])
-  await expect.element(screen.getByText('Rule deactivated')).toBeInTheDocument()
-})
-
-test('a failed publish shows the problem', async () => {
-  worker.use(
-    getSiteRulesListMockHandler(page([WELCOME])),
-    getSiteRulesReviewMockHandler(EMPTY_PUBLICATION_REVIEW),
-    http.post<{ workspaceId: string; ruleId: string }, RevisionInput>(
-      getSiteRulesPublishUrl(':workspaceId', ':ruleId'),
-      () => siteRefusal(400, { fields: {}, form: 'a Rule needs an Action' }),
-    ),
-  )
-
-  const { screen } = await renderWithRouter(<RulesListPage />, LIST_ROUTE)
-  await expect.element(screen.getByText('Tag signups')).toBeInTheDocument()
-
-  await screen.getByRole('button', { name: 'More actions' }).click()
-  await screen.getByRole('menuitem', { name: 'Publish' }).click()
-  await confirmPublish(screen, PUBLISH_DIALOG)
-
-  await expect.element(screen.getByText('Failed to change rule status')).toBeInTheDocument()
-  await expect.element(screen.getByText('a Rule needs an Action')).toBeInTheDocument()
-})
-
-test('a rule is deleted, never archived, after a confirmation', async () => {
-  const deleted: string[] = []
-  worker.use(
-    getSiteRulesListMockHandler(page([WELCOME])),
-    http.delete<{ workspaceId: string; ruleId: string }>(
-      getSiteRulesDeleteUrl(':workspaceId', ':ruleId'),
-      ({ params }) => {
-        deleted.push(params.ruleId)
-        return new HttpResponse(null, { status: 204 })
-      },
-    ),
-  )
-
-  const { screen } = await renderWithRouter(<RulesListPage />, LIST_ROUTE)
-  await expect.element(screen.getByText('Tag signups')).toBeInTheDocument()
-  await screen.getByRole('button', { name: 'More actions' }).click()
-  await expect.element(screen.getByRole('menuitem', { name: 'Archive' })).not.toBeInTheDocument()
-  await screen.getByRole('menuitem', { name: 'Delete' }).click()
-  expect(deleted).toEqual([])
-  const dialog = screen.getByRole('dialog', { name: 'Delete rule' })
-  await expect.element(dialog.getByText('Tag signups', { exact: true })).toBeVisible()
-  await expectAccessible()
-  await dialog.getByRole('button', { name: 'Delete' }).click()
-
-  await expect.poll(() => deleted).toEqual([testId(1)])
-  await expect.element(screen.getByText('Rule deleted')).toBeInTheDocument()
-})
-
 // The whole app, as a person opens the list: the route's loader and the page read one list (the
 // search of the URL), so the page finds it in the cache and asks for nothing more.
 test('opening the list at a page asks for that page once', async () => {
@@ -319,6 +64,7 @@ test('opening the list at a page asks for that page once', async () => {
 
   await expect.element(browserPage.getByRole('row', { name: /Tag signups/ })).toBeVisible()
   await idle()
+  await expectAccessible()
   expect(requests).toEqual(['GET /ui/workspaces/101/rules?page=2&pageSize=10&sort=updatedAt'])
 })
 

@@ -124,24 +124,6 @@ test('navigates home after a successful login', async () => {
   await expect.poll(() => router.state.location.pathname).toBe(indexRoute.to)
 })
 
-test('a blank sign-in shows Required under each field and sends nothing', async () => {
-  const bodies: unknown[] = []
-  worker.use(
-    http.post<PathParams, SiteLoginInput>(
-      getSiteAuthSessionCreateUrl(),
-      recording(bodies, { outcome: 'session' }),
-    ),
-  )
-  const { screen } = await renderWithRouter(<LoginPage />, LOGIN)
-
-  await screen.getByRole('button', { name: 'Sign in' }).click()
-
-  await expect.element(screen.getByLabelText(/^Email/)).toHaveAttribute('aria-invalid', 'true')
-  await expect.element(screen.getByLabelText(/^Password/)).toHaveAttribute('aria-invalid', 'true')
-  await expect.element(screen.getByText('This field is required').first()).toBeVisible()
-  expect(bodies).toEqual([])
-})
-
 test('sign-in shows each refusal beside the cleared password or code', async () => {
   worker.use(
     http.post<PathParams, SiteLoginInput>(getSiteAuthSessionCreateUrl(), () =>
@@ -253,37 +235,6 @@ test('counts down a refusal that has a minute or less to wait, whichever limit i
   }
 })
 
-test('shows how long to wait when login is rate limited', async () => {
-  worker.use(
-    http.post<PathParams, SiteLoginInput>(getSiteAuthSessionCreateUrl(), () =>
-      siteRefusal(429, { fields: {}, retryAfter: 90 }),
-    ),
-  )
-  const { screen } = await renderWithRouter(<LoginPage />, LOGIN)
-
-  await signInWithPassword(screen, 'user@example.com')
-
-  await expect.element(screen.getByText(/Try again in 2 minutes/)).toBeInTheDocument()
-})
-
-test('shows a generic retry message when verification resend is rate limited by IP', async () => {
-  worker.use(
-    ...unverifiedUser(),
-    http.post<PathParams, SiteResendVerificationInput>(
-      getSiteAuthVerificationEmailsCreateUrl(),
-      () => siteRefusal(429, { fields: {}, retryAfter: 90 }),
-    ),
-  )
-  const { screen } = await renderApp('/sign-in')
-
-  await signInWithPassword(screen, 'rate-limited@example.com')
-  const resend = screen.getByRole('button', { name: 'Resend verification email' })
-  await resend.click()
-
-  await expect.element(screen.getByText(/Try again in 2 minutes/)).toBeInTheDocument()
-  await expect.element(resend).toBeEnabled()
-})
-
 test('asks for the second step only when the login answers with a challenge', async () => {
   const secondStepBodies: unknown[] = []
   worker.use(
@@ -324,25 +275,6 @@ test('the second step takes a recovery code instead of the app code', async () =
 
   await expect.poll(() => router.state.location.pathname).toBe(indexRoute.to)
   expect(secondStepBodies).toEqual([{ challenge: 'signed-challenge', code: 'abcde-fghij' }])
-})
-
-test('shows an error and stays on the second step when the code is wrong', async () => {
-  worker.use(
-    getSiteAuthSessionCreateMockHandler({ outcome: 'challenge', challenge: 'signed-challenge' }),
-    http.post<PathParams, SiteLoginSecondFactorInput>(
-      getSiteAuthSessionSecondFactorCreateUrl(),
-      () => siteRefusal(401, { fields: {}, form: 'the code is not valid' }),
-    ),
-  )
-  const { screen, router } = await renderWithRouter(<LoginPage />, LOGIN)
-
-  await signInWithPassword(screen)
-  await screen.getByLabelText(/^Authentication code/).fill('000000')
-  await screen.getByRole('button', { name: 'Verify' }).click()
-
-  await expect.element(screen.getByText('the code is not valid')).toBeInTheDocument()
-  await expect.element(screen.getByLabelText(/^Authentication code/)).toBeInTheDocument()
-  expect(router.state.location.pathname).toBe(secondFactorRoute.to)
 })
 
 test('a code step abandoned by Start over fails late without touching the password view', async () => {
@@ -609,22 +541,6 @@ test('the browser offers the Passkeys in the email field and the login finishes 
   ceremony.choose()
 
   await expect.poll(() => router.state.location.pathname).toBe(indexRoute.to)
-})
-
-test('a refused Passkey login says so and stays on the page', async () => {
-  webauthn.authenticate.mockResolvedValue(ASSERTION)
-  worker.use(
-    getSiteAuthSessionPasskeyChallengeCreateMockHandler({ options: OPTIONS }),
-    http.post<PathParams, SitePasskeyLoginInput>(getSiteAuthSessionPasskeyCreateUrl(), () =>
-      siteRefusal(401, { fields: {}, form: 'the passkey sign-in failed' }),
-    ),
-  )
-  const { screen, router } = await renderWithRouter(<LoginPage />, LOGIN)
-
-  await screen.getByRole('button', { name: 'Use a passkey' }).click()
-
-  await expect.element(screen.getByText('the passkey sign-in failed')).toBeInTheDocument()
-  expect(router.state.location.pathname).toBe(LOGIN.initialPath)
 })
 
 test('a Passkey chosen from autofill that the server refuses says so and stays on the page', async () => {

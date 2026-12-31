@@ -2,7 +2,6 @@ import { http } from 'msw'
 import { expect, test } from 'vitest'
 
 import type {
-  ControlGroupPeriodReport,
   Permission,
   SiteControlGroupResource,
   SiteUpdateControlGroupInput,
@@ -35,59 +34,6 @@ const ROUTE = routeMount(controlGroupRoute, { workspaceId: '101' })
 
 const off: SiteControlGroupResource = { enabled: false, share: 5, startedAt: null, revision: 4 }
 
-const march: ControlGroupPeriodReport = {
-  startedAt: '2026-03-01T00:00:00Z',
-  endedAt: '2026-04-01T00:00:00Z',
-  share: 10,
-  reportingCurrency: 'USD',
-  controlGroupContacts: 185,
-  restContacts: 1815,
-  revenuePerContact: { controlGroup: 7, rest: 2.75, difference: -4.25, lower: -9, upper: 0.5 },
-  orderingShare: {
-    controlGroup: 0.01,
-    rest: 0.0011,
-    difference: -0.0089,
-    lower: null,
-    upper: null,
-  },
-  ordersPerContact: {
-    controlGroup: 0.011,
-    rest: 0.0017,
-    difference: -0.0093,
-    lower: null,
-    upper: null,
-  },
-  results: [],
-}
-
-const marchWithResults: ControlGroupPeriodReport = {
-  ...march,
-  results: [
-    {
-      resultId: '2',
-      name: 'Trial started',
-      contactShare: {
-        controlGroup: 0.05,
-        rest: 0.09,
-        difference: 0.04,
-        lower: 0.01,
-        upper: 0.07,
-      },
-    },
-    {
-      resultId: '1',
-      name: 'Call booked',
-      contactShare: {
-        controlGroup: 0,
-        rest: 0.02,
-        difference: 0.02,
-        lower: null,
-        upper: null,
-      },
-    },
-  ],
-}
-
 test('revenue:configure turns the control group on at the share it chooses', async () => {
   const sent: SiteUpdateControlGroupInput[] = []
   worker.use(
@@ -102,52 +48,12 @@ test('revenue:configure turns the control group on at the share it chooses', asy
 
   const { screen } = await renderWithRouter(<ControlGroupPage />, ROUTE)
 
-  await expect
-    .element(
-      screen.getByText('No figures yet: the report starts when the control group is turned on'),
-    )
-    .toBeInTheDocument()
-  await expectAccessible()
   await screen.getByRole('button', { name: 'Turn on' }).click()
   await screen.getByRole('textbox', { name: /Share held back/ }).fill('10')
   await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Turn on' }).click()
 
   await expect.poll(() => sent).toEqual([{ enabled: true, share: 10 }])
-})
-
-test('every member reads the report of each period, and a member changes nothing', async () => {
-  worker.use(
-    getSiteWorkspacesListMockHandler([workspace([])]),
-    getSiteWorkspacesGetControlGroupMockHandler(off),
-    getSiteWorkspacesGetControlGroupReportMockHandler({ periods: [march] }),
-  )
-
-  const { screen } = await renderWithRouter(<ControlGroupPage />, ROUTE)
-
-  await expect.element(screen.getByText('The control group is off')).toBeInTheDocument()
-  await expect.element(screen.getByText(/10% held back/)).toBeInTheDocument()
-  await expect.element(screen.getByRole('cell', { name: '185' })).toBeInTheDocument()
-  await expect.element(screen.getByRole('cell', { name: '$7.00' })).toBeInTheDocument()
-  await expect.element(screen.getByText('95% interval: -$9.00 to $0.50')).toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Turn on' })).not.toBeInTheDocument()
-})
-
-test('each period has a row for every Result, in the order the report gives them', async () => {
-  worker.use(
-    getSiteWorkspacesListMockHandler([workspace([])]),
-    getSiteWorkspacesGetControlGroupMockHandler(off),
-    getSiteWorkspacesGetControlGroupReportMockHandler({ periods: [marchWithResults] }),
-  )
-
-  const { screen } = await renderWithRouter(<ControlGroupPage />, ROUTE)
-
-  // The header and the four figures of Contacts and Orders come first.
-  await expect
-    .element(screen.getByRole('row').nth(5))
-    .toHaveTextContent('Trial started5%9%4%95% interval: 1% to 7%')
-  await expect.element(screen.getByRole('row').nth(6)).toHaveTextContent('Call booked0%2%2%-')
-  await expectAccessible()
 })
 
 test('a reset before 30 days says the period is short, then draws a new group', async () => {

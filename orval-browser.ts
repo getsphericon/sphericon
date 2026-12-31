@@ -180,8 +180,8 @@ export function browserClient(
             // holds conditions, so a random length never ends.
             arrayMin: 0,
             arrayMax: 0,
-            // A record is a kept one unless its test says otherwise.
-            properties: { archivedAt: () => null },
+            // A record is a kept one unless its test says otherwise, and an empty list says so.
+            properties: { archivedAt: () => null, totalItems: () => 0 },
           },
           fetch: { forceSuccessResponse: true, includeHttpResponseReturnType: false },
         },

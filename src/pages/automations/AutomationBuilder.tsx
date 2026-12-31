@@ -430,8 +430,9 @@ export function AutomationBuilder({
             figures={figures}
           />
           <Paper withBorder shadow="sm" p="xs" pos="absolute" top={16} left={16} right={16}>
-            <Group justify="space-between" wrap="nowrap">
-              <Group wrap="nowrap" flex={1} miw={0}>
+            {/* On a phone the fields take a row of their own, or the Topic would cover the name. */}
+            <Group justify="space-between">
+              <Group wrap="nowrap" flex={{ base: '1 1 100%', sm: 1 }} miw={0}>
                 <ButtonLink variant="default" to={automationsRoute.to} params={{ workspaceId }}>
                   {t(($) => $.actions.back)}
                 </ButtonLink>

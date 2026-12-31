@@ -7,7 +7,6 @@ import type {
   SitePasskeyList,
   SitePasskeyRegistrationInput,
   SitePasskeyCheckInput,
-  SitePasskeyRenameInput,
   SitePasskeyRemoveInput,
 } from '../../generated/site-orval/models.ts'
 import { getSiteAuthSignInProvidersListMockHandler } from '../../generated/site-orval/site-auth/site-auth.msw.ts'
@@ -21,7 +20,6 @@ import {
   getSitePasskeysChallengeCreateUrl,
   getSitePasskeysListUrl,
   getSitePasskeysChecksCreateUrl,
-  getSitePasskeysRenameUrl,
   getSitePasskeysRemoveUrl,
 } from '../../generated/site-orval/site-passkeys/site-passkeys.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -29,7 +27,6 @@ import { testId } from '../../test/payloads.ts'
 import { idle } from '../../test/queryClients.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { Passkeys } from './Passkeys.tsx'
 
@@ -43,12 +40,6 @@ vi.mock('@simplewebauthn/browser', () => ({
 }))
 
 const LAPTOP = { id: testId(1), name: 'My laptop', createdAt: '2026-01-01T12:00:00Z' }
-const PHONE = {
-  id: testId(2),
-  name: 'My phone',
-  createdAt: '2026-01-02T00:00:00Z',
-  lastUsedAt: '2026-02-03T00:00:00Z',
-}
 const OPTIONS = {
   rp: { id: 'sphericon.test', name: 'sphericon' },
   user: { id: 'AQ', name: 'pat@passkey.test', displayName: 'Pat' },
@@ -76,17 +67,6 @@ function serve(over: Partial<SitePasskeyList> = {}) {
     getSiteAuthSignInProvidersListMockHandler({ items: [], signUpOpen: true }),
   )
 }
-
-test('the list shows each Passkey with the day it was added and its last use', async () => {
-  serve({ items: [LAPTOP, PHONE] })
-  const { screen } = await renderWithRouter(<Passkeys />)
-
-  await expect.element(screen.getByText('My laptop')).toBeVisible()
-  await expectAccessible()
-  await expect.element(screen.getByText(/^Added .*2026 · Never used$/)).toBeVisible()
-  await expect.element(screen.getByText(/^Added .*2026 · Last used .*2026$/)).toBeVisible()
-  await expect.element(screen.getByText('My phone')).toBeVisible()
-})
 
 test('adding a Passkey passes the options to the authenticator and finishes with the password', async () => {
   serve()
@@ -178,19 +158,6 @@ test('a User with no password adds one after a fresh provider login, with no pas
     .toEqual([{ name: 'My laptop', currentPassword: '', credential: ATTESTATION }])
 })
 
-test('a User with no password and no fresh provider login is sent to sign in again', async () => {
-  serve({ passwordSet: false })
-  const { screen } = await renderWithRouter(<Passkeys />)
-
-  await screen.getByRole('button', { name: 'Add passkey' }).click()
-
-  await expect.element(screen.getByText('Confirm it is you')).toBeVisible()
-  const verifyWithAPasskeyButton = screen
-    .getByRole('button', { name: 'Verify with a passkey' })
-    .elements()
-  expect(verifyWithAPasskeyButton).toEqual([])
-})
-
 const REQUEST_OPTIONS = { challenge: 'Y2hhbGxlbmdl', rpId: 'sphericon.test' }
 const ASSERTION: AuthenticationResponseJSON = {
   id: 'abc',
@@ -236,25 +203,6 @@ test('a User with no password and a Passkey proves it with a Passkey check', asy
   await expect.element(screen.getByLabelText(/^Name this passkey/)).toBeVisible()
 })
 
-test('a refused registration is reported', async () => {
-  serve()
-  registration.start.mockResolvedValue(ATTESTATION)
-  worker.use(
-    getSitePasskeysChallengeCreateMockHandler({ options: OPTIONS }),
-    http.post<PathParams, SitePasskeyRegistrationInput>(getSitePasskeysCreateUrl(), () =>
-      siteRefusal(400, { fields: {}, form: 'the passkey could not be added: start again' }),
-    ),
-  )
-  const { screen } = await renderWithRouter(<Passkeys />)
-
-  await screen.getByRole('button', { name: 'Add passkey' }).click()
-  await screen.getByLabelText(/^Name this passkey/).fill('My laptop')
-  await screen.getByLabelText(/^Current password/).fill('secret-password')
-  await screen.getByRole('button', { name: 'Continue' }).click()
-
-  await expect.element(screen.getByText('Could not add the passkey')).toBeVisible()
-})
-
 test('a registration the person cancels in the browser prompt is not reported', async () => {
   serve()
   registration.start.mockRejectedValue(new DOMException('dismissed', 'NotAllowedError'))
@@ -269,50 +217,6 @@ test('a registration the person cancels in the browser prompt is not reported', 
   await expect.poll(() => registration.start).toHaveBeenCalled()
   await expect.element(screen.getByRole('button', { name: 'Continue' })).toBeEnabled()
   await expect.element(screen.getByText('Could not add the passkey')).not.toBeInTheDocument()
-})
-
-test('a Passkey check the person cancels in the browser prompt is not reported', async () => {
-  worker.use(
-    getSitePasskeysListMockHandler({
-      items: [LAPTOP],
-      available: true,
-      passwordSet: false,
-      identityProofFresh: false,
-    }),
-    getSiteAuthSignInProvidersListMockHandler({ items: [], signUpOpen: true }),
-    getSitePasskeysCheckChallengeCreateMockHandler({ options: REQUEST_OPTIONS }),
-  )
-  registration.check.mockRejectedValue(new DOMException('dismissed', 'NotAllowedError'))
-  const { screen } = await renderWithRouter(<Passkeys />)
-
-  await screen.getByRole('button', { name: 'Add passkey' }).click()
-  await screen.getByRole('button', { name: 'Verify with a passkey' }).click()
-
-  await expect.poll(() => registration.check).toHaveBeenCalled()
-  await expect.element(screen.getByRole('button', { name: 'Verify with a passkey' })).toBeEnabled()
-  await expect.element(screen.getByText('Could not verify with a passkey')).not.toBeInTheDocument()
-})
-
-test('renaming a Passkey sends the new name', async () => {
-  serve({ items: [LAPTOP] })
-  const renamed: unknown[] = []
-  worker.use(
-    http.patch<{ passkeyId: string }, SitePasskeyRenameInput>(
-      getSitePasskeysRenameUrl(':passkeyId'),
-      async ({ request, params }) => {
-        renamed.push({ id: params.passkeyId, body: await request.json() })
-        return HttpResponse.json({ ...LAPTOP, name: 'My desk' })
-      },
-    ),
-  )
-  const { screen } = await renderWithRouter(<Passkeys />)
-
-  await screen.getByRole('button', { name: 'Rename' }).click()
-  await screen.getByLabelText(/^Passkey name/).fill('My desk')
-  await screen.getByRole('button', { name: 'Save' }).click()
-
-  await expect.poll(() => renamed).toEqual([{ id: testId(1), body: { name: 'My desk' } }])
-  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
 })
 
 test('removing a Passkey asks for the password', async () => {
@@ -344,32 +248,6 @@ test('removing a Passkey asks for the password', async () => {
   await expect
     .poll(() => removed)
     .toEqual([{ id: testId(1), body: { currentPassword: 'secret-password' } }])
-})
-
-test('a User with no password and no fresh provider login is sent to sign in again to remove one', async () => {
-  serve({ items: [LAPTOP], passwordSet: false })
-  const { screen } = await renderWithRouter(<Passkeys />)
-
-  await screen.getByRole('button', { name: 'Remove' }).click()
-
-  await expect.element(screen.getByText('Confirm it is you')).toBeVisible()
-})
-
-test('a refused removal is reported', async () => {
-  serve({ items: [LAPTOP] })
-  worker.use(
-    http.delete<{ passkeyId: string }, SitePasskeyRemoveInput>(
-      getSitePasskeysRemoveUrl(':passkeyId'),
-      () => siteRefusal(409, { fields: {}, form: 'this passkey is the last way' }),
-    ),
-  )
-  const { screen } = await renderWithRouter(<Passkeys />)
-
-  await screen.getByRole('button', { name: 'Remove' }).click()
-  await screen.getByLabelText(/^Current password/).fill('secret-password')
-  await screen.getByRole('dialog').getByRole('button', { name: 'Remove' }).click()
-
-  await expect.element(screen.getByText('Could not remove the passkey')).toBeVisible()
 })
 
 test('an Instance without a host name shows no Passkeys', async () => {

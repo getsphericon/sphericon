@@ -27,44 +27,6 @@ export const madeUpProvider: SiteProviderCatalogEntry = siteProvider({
   accountNounPlural: 'workspaces',
 })
 
-// A made-up messenger that takes one sender per account and calls its account a bot.
-export const madeUpBotProvider: SiteProviderCatalogEntry = siteProvider({
-  providerId: 'fixture-bot',
-  displayName: 'Fixture Bot',
-  description: 'A made-up messenger.',
-  categories: [{ id: 'chat', title: 'Chat' }],
-  capabilities: ['telegramBot'],
-  setup: 'accountSchema',
-  accountSchema: object(['token'], { token: { type: 'string', title: 'Token' } }),
-  useSchemas: {
-    telegramBot: object(['handle'], {
-      handle: { type: 'string', title: 'Handle', 'x-identity': true },
-    }),
-  },
-  sendersPerAccount: 'one',
-  accountNoun: 'bot',
-  accountNounPlural: 'bots',
-})
-
-// A made-up Built-in provider: it has no account and keeps what it is given.
-export const madeUpBuiltInProvider: SiteProviderCatalogEntry = siteProvider({
-  providerId: 'fixture-inbox',
-  displayName: 'Fixture Inbox',
-  description: 'Keeps messages instead of sending them.',
-  categories: [{ id: 'email', title: 'Email' }],
-  capabilities: ['emailSend'],
-  setup: 'unavailable',
-  useSchemas: { emailSend: object([], {}) },
-  builtIn: true,
-})
-
-// An account whose stored settings the app cannot read: it holds every sender through it.
-export const unreadableStanding = standing({
-  settingsFault: 'unreadable',
-  settingsStoppedAt: '2026-03-01T12:00:00Z',
-  hold: 'settings_unusable',
-})
-
 // An account whose credentials the provider refused: it holds every sender through it.
 export const refusedStanding = standing({
   refusedAt: '2026-03-01T12:00:00Z',

@@ -1,0 +1,19 @@
+id: tests-are-in-english
+language: Tsx
+severity: error
+message: 'a test holds text that is not in English; fix: write the data in English, and read the text of another language from its translation (locales/es/translation.json)'
+note: >-
+  "Tests are in English" in CODING_STANDARDS.md. A test of characters outside ASCII takes an accented
+  Latin letter or a symbol.
+rule:
+  any:
+    - kind: string_fragment
+    - kind: jsx_text
+    - kind: regex_pattern
+    - kind: comment
+  regex: '[\x{0400}-\x{04FF}]'
+files:
+  - src/**/*.test.{ts,tsx}
+  - src/test/**
+  - packages/**/*.test.ts
+  - orval-browser.ts

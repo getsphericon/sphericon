@@ -34,9 +34,9 @@ import type {
 } from '../models.ts';
 
 
-export const getSiteTopicChoicesListResponseMock = (overrideResponse: Partial<Extract<SiteTopicChoicesList200, object>> = {}): SiteTopicChoicesList200 => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteTopicChoiceMock() })), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
+export const getSiteTopicChoicesListResponseMock = (overrideResponse: Partial<Extract<SiteTopicChoicesList200, object>> = {}): SiteTopicChoicesList200 => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteTopicChoiceMock() })), page: faker.number.int(), pageSize: faker.number.int(), totalItems: (() => 0)(), totalPages: faker.number.int(), ...overrideResponse})
 
-export const getSiteTopicsListResponseMock = (overrideResponse: Partial<Extract<SiteTopicsList200, object>> = {}): SiteTopicsList200 => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteTopicResourceMock() })), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
+export const getSiteTopicsListResponseMock = (overrideResponse: Partial<Extract<SiteTopicsList200, object>> = {}): SiteTopicsList200 => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteTopicResourceMock() })), page: faker.number.int(), pageSize: faker.number.int(), totalItems: (() => 0)(), totalPages: faker.number.int(), ...overrideResponse})
 
 export const getSiteTopicsCreateResponseMock = (overrideResponse: Partial<Extract<SiteCreatedTopic, object>> = {}): SiteCreatedTopic => ({id: getEntityIdMock(), ...overrideResponse})
 

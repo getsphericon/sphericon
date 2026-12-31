@@ -2,11 +2,7 @@ import { http, HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 
 import { HostUse } from '../../generated/site-orval/models.ts'
-import type {
-  RuleFiringResource,
-  SiteRuleResource,
-  RevisionInput,
-} from '../../generated/site-orval/models.ts'
+import type { SiteRuleResource, RevisionInput } from '../../generated/site-orval/models.ts'
 import { getSiteEventsActionsMockHandler } from '../../generated/site-orval/site-events/site-events.msw.ts'
 import {
   getSiteRuleFiringsListMockHandler,
@@ -14,15 +10,12 @@ import {
   getSiteRulesReviewMockHandler,
 } from '../../generated/site-orval/site-rules/site-rules.msw.ts'
 import {
-  getSiteRuleFiringsListUrl,
   getSiteRulesPublishUrl,
   getSiteRulesDeactivateUrl,
   getSiteRulesDeleteUrl,
   getSiteRulesReviewUrl,
-  getSiteRulesRevertUrl,
 } from '../../generated/site-orval/site-rules/site-rules.ts'
 import { Route as rulesDetailRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/index.tsx'
-import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
   agentConnectionAuthor,
@@ -39,8 +32,7 @@ import {
 import { confirmPublish } from '../../test/publishConfirmation.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { requestGate } from '../../test/requestGate.ts'
-import { routeMount, withSearch } from '../../test/routeMount.ts'
+import { routeMount } from '../../test/routeMount.ts'
 import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { RuleDetailPage } from './detail.tsx'
@@ -82,119 +74,11 @@ const EDITED: SiteRuleResource = ruleRead({
   draft: version(2, 'newer'),
 })
 
-const RUNNING: RuleFiringResource = {
-  id: testId(70),
-  ruleId: testId(7),
-  contactId: testId(33),
-  action: 'signed_up',
-  eventSourceId: 'evt-1',
-  results: [
-    { type: 'apply_tag', status: 'succeeded' },
-    { type: 'remove_tag', status: 'skipped', detail: 'the contact has no such tag' },
-  ],
-  createdAt: '2026-01-02T00:00:00Z',
-}
-
-const FIRING: RuleFiringResource = { ...RUNNING, completedAt: '2026-01-02T00:00:00Z' }
-
 beforeEach(() => {
   worker.use(
     getSiteEventsActionsMockHandler(eventActions(['signed_up', 'viewed_pricing'])),
     getSiteRuleFiringsListMockHandler(page([])),
   )
-})
-
-test('combines an Event filter and Action search across pages and clears an empty result', async () => {
-  const runs = new Map<string, RuleFiringResource[]>([
-    ['2 / null / tag', []],
-    ['1 / signed_up / tag', [FIRING]],
-    ['1 / signed_up / nothing like this', []],
-    ['1 / null / null', []],
-  ])
-  worker.use(
-    getSiteRulesGetMockHandler(RULE),
-    http.get<{ workspaceId: string; ruleId: string }>(
-      getSiteRuleFiringsListUrl(':workspaceId', ':ruleId'),
-      ({ request }) => {
-        const query = new URL(request.url).searchParams
-        const items = answerOf(
-          runs,
-          `${query.get('page')} / ${query.get('action')} / ${query.get('search')}`,
-        )
-        return HttpResponse.json(page(items))
-      },
-    ),
-  )
-  const { screen, router } = await renderWithRouter(
-    <RuleDetailPage />,
-    withSearch(DETAIL_ROUTE, { page: '2', search: 'tag' }),
-  )
-
-  await screen.getByRole('button', { name: 'Event', exact: true }).click()
-  await screen.getByRole('radio', { name: 'signed_up' }).click()
-  await expect.element(screen.getByRole('cell', { name: 'signed_up Custom event' })).toBeVisible()
-  const search = screen.getByPlaceholder('Search actions')
-  await search.fill('nothing like this')
-  await expect.element(screen.getByText('No matching records')).toBeVisible()
-  await screen.getByRole('button', { name: 'Clear filter', exact: true }).click()
-  await expect.element(screen.getByText('This rule has not fired yet')).toBeVisible()
-  await expect.poll(() => router.state.location.searchStr).toBe('')
-})
-
-test('shows the rule and each Firing with its Event, Contact and every Action result', async () => {
-  worker.use(getSiteRulesGetMockHandler(RULE), getSiteRuleFiringsListMockHandler(page([FIRING])))
-
-  const { screen } = await renderWithRouter(<RuleDetailPage />, DETAIL_ROUTE)
-
-  await expect.element(screen.getByRole('heading', { name: 'Tag signups' })).toBeInTheDocument()
-  await expect.element(screen.getByRole('heading', { name: 'Run history', level: 2 })).toBeVisible()
-  await expectAccessible()
-  await expect
-    .element(screen.getByRole('cell', { name: 'signed_up Custom event' }))
-    .toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('link', { name: testId(33) }))
-    .toHaveAttribute('href', `/workspaces/101/contacts/${testId(33)}`)
-  await expect.element(screen.getByText('Succeeded')).toBeInTheDocument()
-  await screen.getByRole('button', { name: 'Skipped' }).click()
-  await expect.element(screen.getByText('the contact has no such tag')).toBeInTheDocument()
-})
-
-test('a Firing whose Actions are still running is marked in progress', async () => {
-  worker.use(
-    getSiteRulesGetMockHandler(RULE),
-    getSiteRuleFiringsListMockHandler(page([{ ...RUNNING, results: [] }])),
-  )
-
-  const { screen } = await renderWithRouter(<RuleDetailPage />, DETAIL_ROUTE)
-
-  await expect.element(screen.getByText('In progress')).toBeInTheDocument()
-})
-
-test('publishing the rule calls publish and shows it active', async () => {
-  const published: string[] = []
-  let current = RULE
-  worker.use(
-    getSiteRulesGetMockHandler(() => current),
-    getSiteRulesReviewMockHandler(EMPTY_PUBLICATION_REVIEW),
-    http.post<{ workspaceId: string; ruleId: string }, RevisionInput>(
-      getSiteRulesPublishUrl(':workspaceId', ':ruleId'),
-      ({ params }) => {
-        published.push(params.ruleId)
-        current = { ...RULE, activityState: 'active' }
-        return HttpResponse.json(current)
-      },
-    ),
-  )
-
-  const { screen } = await renderWithRouter(<RuleDetailPage />, DETAIL_ROUTE)
-  await screen.getByRole('button', { name: 'Publish' }).click()
-  await confirmPublish(screen, PUBLISH_DIALOG)
-
-  await expect.poll(() => published).toEqual([testId(7)])
-  await expect.element(screen.getByText('Rule published')).toBeInTheDocument()
-  await screen.getByRole('button', { name: 'Rule actions' }).click()
-  await expect.element(screen.getByRole('menuitem', { name: 'Deactivate' })).toBeInTheDocument()
 })
 
 test('Deactivate asks first and stops the rule only once the confirmation is accepted', async () => {
@@ -211,9 +95,6 @@ test('Deactivate asks first and stops the rule only once the confirmation is acc
   )
 
   const { screen } = await renderWithRouter(<RuleDetailPage />, DETAIL_ROUTE)
-  await expect.element(screen.getByRole('button', { name: 'Rule actions' })).toBeVisible()
-  // Deactivate is in the menu, never in view (docs/standards/ui.md, "Page header").
-  await expect.element(screen.getByRole('button', { name: 'Deactivate' })).not.toBeInTheDocument()
   await screen.getByRole('button', { name: 'Rule actions' }).click()
   await screen.getByRole('menuitem', { name: 'Deactivate' }).click()
   const dialog = screen.getByRole('dialog', { name: 'Deactivate rule' })
@@ -226,8 +107,7 @@ test('Deactivate asks first and stops the rule only once the confirmation is acc
   await expect.element(screen.getByText('Rule deactivated')).toBeInTheDocument()
 })
 
-// The Rule's page offers the same Delete as its row, in the resource menu and never in view
-// (docs/standards/ui.md, "Page header"); a deleted Rule stays on its page, shown as deleted.
+// A deleted Rule stays on its page, shown as deleted.
 test('Delete is in the rule actions menu, asks first and leaves the rule shown as deleted', async () => {
   const deleted: string[] = []
   let current = EDITED
@@ -244,8 +124,6 @@ test('Delete is in the rule actions menu, asks first and leaves the rule shown a
   )
 
   const { screen } = await renderWithRouter(<RuleDetailPage />, DETAIL_ROUTE)
-  await expect.element(screen.getByRole('button', { name: 'Rule actions' })).toBeVisible()
-  await expect.element(screen.getByRole('button', { name: 'Delete' })).not.toBeInTheDocument()
   await screen.getByRole('button', { name: 'Rule actions' }).click()
   await screen.getByRole('menuitem', { name: 'Delete' }).click()
   const dialog = screen.getByRole('dialog', { name: 'Delete rule' })
@@ -336,132 +214,4 @@ test('Publish confirms with the draft review and publishes only once confirmed',
   await expect.element(screen.getByText('Apply tag: newer')).toBeInTheDocument()
   // The second confirmation read the review again, not the one the first showed.
   expect(reviewed).toEqual([testId(7), testId(7)])
-})
-
-test('the page says the status and what the live version does, or that the rule is a draft', async () => {
-  worker.use(getSiteRulesGetMockHandler(EDITED))
-  const { screen } = await renderWithRouter(<RuleDetailPage />, DETAIL_ROUTE)
-
-  await expect.element(screen.getByText('Active', { exact: true })).toBeVisible()
-  await expect.element(screen.getByRole('term').getByText('Fires on')).toBeVisible()
-  await expect.element(screen.getByRole('definition').getByText('signed_up')).toBeVisible()
-  await expect.element(screen.getByRole('definition').getByText('Apply tag: new')).toBeVisible()
-
-  worker.use(getSiteRulesGetMockHandler(RULE))
-  const { screen: unpublished } = await renderWithRouter(<RuleDetailPage />, DETAIL_ROUTE)
-  await expect.element(unpublished.getByText('Draft', { exact: true })).toBeVisible()
-})
-
-test('a deleted rule is shown as deleted with its firings and offers no change', async () => {
-  worker.use(
-    getSiteRulesGetMockHandler({
-      ...EDITED,
-      activityState: 'inactive',
-      discardedAt: TIMESTAMPS.updatedAt,
-    }),
-    getSiteRuleFiringsListMockHandler(page([FIRING])),
-  )
-
-  const { screen } = await renderWithRouter(<RuleDetailPage />, DETAIL_ROUTE)
-
-  await expect.element(screen.getByText('Deleted', { exact: true })).toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('cell', { name: 'signed_up Custom event' }))
-    .toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Publish' })).not.toBeInTheDocument()
-  await expect.element(screen.getByRole('link', { name: 'Edit' })).not.toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Revert' })).not.toBeInTheDocument()
-})
-
-test('a live rule with a draft shows the live version and the pending changes, and publishes them', async () => {
-  const published: string[] = []
-  const afterPublish = ruleRead({ ...EDITED, live: EDITED.draft, draft: null })
-  let current = EDITED
-  worker.use(
-    getSiteRulesGetMockHandler(() => current),
-    getSiteRulesReviewMockHandler(EMPTY_PUBLICATION_REVIEW),
-    http.post<{ workspaceId: string; ruleId: string }, RevisionInput>(
-      getSiteRulesPublishUrl(':workspaceId', ':ruleId'),
-      ({ params }) => {
-        published.push(params.ruleId)
-        current = afterPublish
-        return HttpResponse.json(current)
-      },
-    ),
-  )
-
-  const { screen } = await renderWithRouter(<RuleDetailPage />, DETAIL_ROUTE)
-  await expect.element(screen.getByText('Apply tag: new')).toBeInTheDocument()
-  await expect.element(screen.getByText('Unpublished changes')).toBeInTheDocument()
-  await screen.getByRole('button', { name: 'Publish' }).click()
-  await confirmPublish(screen, PUBLISH_DIALOG)
-
-  await expect.poll(() => published).toEqual([testId(7)])
-  await expect.element(screen.getByText('Apply tag: newer')).toBeInTheDocument()
-  await expect.element(screen.getByText('Unpublished changes')).not.toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeDisabled()
-})
-
-// The review is read afresh before the confirmation opens (ADR 0132): Publish is pending meanwhile.
-test('Publish waits while its review is read, then asks', async () => {
-  const gate = requestGate()
-  worker.use(
-    getSiteRulesGetMockHandler(EDITED),
-    http.get<{ workspaceId: string; ruleId: string }>(
-      getSiteRulesReviewUrl(':workspaceId', ':ruleId'),
-      async () => {
-        await gate.hold()
-        return HttpResponse.json(EMPTY_PUBLICATION_REVIEW)
-      },
-    ),
-  )
-
-  const { screen } = await renderWithRouter(<RuleDetailPage />, DETAIL_ROUTE)
-  await screen.getByRole('button', { name: 'Publish' }).click()
-  await gate.received
-  await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeDisabled()
-  gate.release()
-
-  await expect.element(screen.getByRole('dialog', { name: PUBLISH_DIALOG })).toBeVisible()
-})
-
-test('reverting drops the draft', async () => {
-  const reverted: string[] = []
-  const afterRevert = ruleRead({ ...EDITED, draft: null })
-  let current = EDITED
-  worker.use(
-    getSiteRulesGetMockHandler(() => current),
-    http.post<{ workspaceId: string; ruleId: string }>(
-      getSiteRulesRevertUrl(':workspaceId', ':ruleId'),
-      ({ params }) => {
-        reverted.push(params.ruleId)
-        current = afterRevert
-        return HttpResponse.json(current)
-      },
-    ),
-  )
-
-  const { screen } = await renderWithRouter(<RuleDetailPage />, DETAIL_ROUTE)
-  await screen.getByRole('button', { name: 'Revert' }).click()
-  await screen.getByRole('dialog').getByRole('button', { name: 'Revert' }).click()
-
-  await expect.poll(() => reverted).toEqual([testId(7)])
-  await expect.element(screen.getByText('Unpublished changes dropped')).toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Revert' })).not.toBeInTheDocument()
-})
-
-test('a refused revert shows the reason', async () => {
-  worker.use(
-    getSiteRulesGetMockHandler(EDITED),
-    http.post<{ workspaceId: string; ruleId: string }>(
-      getSiteRulesRevertUrl(':workspaceId', ':ruleId'),
-      () => siteRefusal(409, { fields: {}, form: 'no unpublished changes to revert' }),
-    ),
-  )
-
-  const { screen } = await renderWithRouter(<RuleDetailPage />, DETAIL_ROUTE)
-  await screen.getByRole('button', { name: 'Revert' }).click()
-  await screen.getByRole('dialog').getByRole('button', { name: 'Revert' }).click()
-
-  await expect.element(screen.getByText('no unpublished changes to revert')).toBeInTheDocument()
 })

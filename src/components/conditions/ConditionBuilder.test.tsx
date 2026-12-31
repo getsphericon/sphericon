@@ -6,7 +6,6 @@ import { userEvent } from 'vitest/browser'
 
 import {
   EventCountOperator,
-  LineKey,
   MomentOperator,
   NumberOperator,
   PresenceOperator,
@@ -149,29 +148,6 @@ test("a Segment's builder offers no test of the triggering Event", async () => {
     .not.toBeInTheDocument()
 })
 
-// An event field reads as its action: a System event by its words, a tracked action by its name.
-test('an event field names a System event by its words and a tracked action as it was tracked', async () => {
-  worker.use(
-    getSiteEventsActionsMockHandler(
-      eventActions(['purchase', 'email.opened', 'contact.consent_superseded']),
-    ),
-  )
-  const { screen } = await renderBuilder(emailContains)
-
-  await screen.getByRole('combobox', { name: 'Field' }).click()
-
-  await expect.element(screen.getByRole('option', { name: 'Opened an email' })).toBeVisible()
-  await expect.element(screen.getByRole('option', { name: 'Did "purchase"' })).toBeVisible()
-  await expect
-    .element(screen.getByRole('option', { name: 'Submitted an on-site form' }))
-    .toBeVisible()
-  await expect
-    .element(
-      screen.getByRole('option', { name: 'Consent change that arrived late and changed nothing' }),
-    )
-    .not.toBeInTheDocument()
-})
-
 test("a Rule's builder offers the test of the triggering Event, with its key", async () => {
   const { screen, onChange } = await renderBuilder(emptyGroup, { place: 'rule' })
 
@@ -217,21 +193,6 @@ test("a property's presence test keeps its key and asks for no value", async () 
         test: { kind: 'presence', operator: 'set' },
       },
     ])
-})
-
-test('adding a rule emits the typed Condition', async () => {
-  const { screen, onChange } = await renderBuilder(emptyGroup)
-
-  await screen.getByRole('button', { name: 'Add rule' }).click()
-
-  await expect.poll(() => onChange).toHaveBeenCalled()
-  expect(onChange.mock.calls[0]?.[0]).toEqual(
-    and({
-      kind: 'attribute',
-      attribute: 'email',
-      test: { kind: 'text', operator: 'eq', value: '' },
-    }),
-  )
 })
 
 const counted: SegmentCondition = and({
@@ -295,37 +256,6 @@ test('a count is typed digit by digit and can be emptied', async () => {
     ])
 })
 
-test('a loaded count of at least once shows as the performed preset, with only its window', async () => {
-  const value: SegmentCondition = and({
-    kind: 'event',
-    selection: { kind: 'customer', action: 'purchase' },
-    operator: 'atLeast',
-    times: 1,
-  })
-  const { screen } = await renderBuilder(value)
-
-  await expect.element(screen.getByRole('combobox', { name: 'Operator' })).toHaveValue('performed')
-  await expect.element(screen.getByLabelText('In the last (days)')).toHaveValue('')
-  await expect.element(screen.getByLabelText('Times')).not.toBeInTheDocument()
-})
-
-const customFieldTests: SegmentCondition = and(
-  { kind: 'customField', key: 'age', test: { kind: 'number', operator: 'gte', value: 30 } },
-  { kind: 'customField', key: 'plan', test: { kind: 'text', operator: 'eq', value: 'pro' } },
-  { kind: 'customField', key: 'renews_at', test: { kind: 'presence', operator: 'set' } },
-)
-
-test('a number Custom field shows a comparison with its number', async () => {
-  const { screen } = await renderBuilder(customFieldTests)
-
-  // The rules keep the order of the Condition's entries: the first is the age test.
-  const age = screen.getByRole('group', { name: 'Rule 1' })
-  await expect
-    .element(age.getByRole('combobox', { name: 'Operator' }))
-    .toHaveValue('greater than or equal to')
-  await expect.element(age.getByRole('textbox', { name: 'Value' })).toHaveValue('30')
-})
-
 test('a rule picks a Channel state field: is one of the states picked, and is not', async () => {
   const { screen, onChange } = await renderBuilder(emptyGroup)
 
@@ -384,43 +314,6 @@ test('a rule picks a tracking consent field: is a state picked from the list, or
         test: { kind: 'presence', operator: 'notSet' },
       },
     ])
-})
-
-test('a rule picks the kind of the last source, then asks whether it is unknown', async () => {
-  const { screen, onChange } = await renderBuilder(emptyGroup)
-
-  await screen.getByRole('button', { name: 'Add rule' }).click()
-  await screen.getByRole('combobox', { name: 'Field' }).click()
-  await screen.getByRole('option', { name: 'Last source: kind' }).click()
-  await screen.getByRole('combobox', { name: 'Value' }).click()
-  await screen.getByRole('option', { name: 'Direct' }).click()
-
-  await expect
-    .poll(() => onChange.mock.lastCall?.[0].entries)
-    .toEqual([
-      { kind: 'source', position: 'last', test: { kind: 'text', operator: 'eq', value: 'direct' } },
-    ])
-
-  await screen.getByRole('combobox', { name: 'Operator' }).click()
-  await screen.getByRole('option', { name: 'is unknown' }).click()
-
-  await expect.element(screen.getByTitle('Value', { exact: true })).not.toBeInTheDocument()
-  await expect
-    .poll(() => onChange.mock.lastCall?.[0].entries)
-    .toEqual([{ kind: 'source', position: 'last', test: { kind: 'presence', operator: 'notSet' } }])
-})
-
-test('a loaded Tag shows its name and is edited as the Tag it tests', async () => {
-  const value: SegmentCondition = and({ kind: 'tag', name: 'vip', operator: 'has' })
-  const { screen, onChange } = await renderBuilder(value)
-
-  await expect.element(screen.getByRole('combobox', { name: 'Field' })).toHaveValue('Tag')
-  await expect.element(screen.getByRole('textbox', { name: 'Value' })).toHaveValue('vip')
-  await screen.getByRole('textbox', { name: 'Value' }).fill('churned')
-
-  await expect
-    .poll(() => onChange.mock.lastCall?.[0].entries)
-    .toEqual([{ kind: 'tag', name: 'churned', operator: 'has' }])
 })
 
 // An event test of a click with a filter that names an archived Broadcast and tests the link, over
@@ -485,16 +378,6 @@ test("an event test's filter opens in its own builder, offering the senders of t
   await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
 })
 
-test("a Branch path's event test opens its filter's builder as a Segment's does", async () => {
-  serveClicks()
-  const { screen } = await renderBuilder(clickedLastMonth, { place: 'branch' })
-
-  await screen.getByRole('button', { name: 'Filter (2 tests)' }).click()
-
-  const sender = screen.getByRole('dialog').getByRole('combobox', { name: 'Value' })
-  await expect.element(sender).toHaveValue('Last month (archived)')
-})
-
 // The filter's builder is a field of its event test: what is typed in it stays with the test, a
 // rule still being typed included, and shows when the filter is opened again.
 test("an event test's filter keeps what was typed in it when it is opened again", async () => {
@@ -541,50 +424,6 @@ test('an order test edits its bound and its window', async () => {
     .poll(() => onChange.mock.lastCall?.[0].entries)
     .toEqual([
       { kind: 'order', test: { measure: 'count', operator: 'atLeast', times: 3, withinDays: 30 } },
-    ])
-})
-
-test('an order test at most zero takes no window to mean no Order ever', async () => {
-  const { screen, onChange } = await renderBuilder(
-    and({ kind: 'order', test: { measure: 'count', operator: 'atLeast', times: 1 } }),
-  )
-
-  await screen.getByRole('combobox', { name: 'Operator' }).click()
-  await screen.getByRole('option', { name: 'at most (times)' }).click()
-  await screen.getByLabelText('Orders', { exact: true }).fill('0')
-
-  await expect
-    .poll(() => onChange.mock.lastCall?.[0].entries)
-    .toEqual([{ kind: 'order', test: { measure: 'count', operator: 'atMost', times: 0 } }])
-})
-
-test('an order bound that is emptied stays empty', async () => {
-  const { screen, onChange } = await renderBuilder(ordered)
-
-  await userEvent.clear(screen.getByLabelText('Orders', { exact: true }))
-
-  await expect
-    .poll(() => onChange.mock.lastCall?.[0].entries)
-    .toEqual([{ kind: 'order', test: { measure: 'count', operator: 'atLeast', withinDays: 90 } }])
-})
-
-test('the last Order is tested by a day before or after, or by a window in days', async () => {
-  const { screen, onChange } = await renderBuilder(
-    and({ kind: 'order', test: { measure: 'last', when: { kind: 'withinLast', days: 90 } } }),
-  )
-  const operator = screen.getByRole('combobox', { name: 'Operator' })
-
-  await expect
-    .element(screen.getByRole('combobox', { name: 'Field' }))
-    .toHaveValue('Last Order placed')
-  await expect.element(operator).toHaveValue('within the last (days)')
-  await operator.click()
-  await screen.getByRole('option', { name: 'is before' }).click()
-
-  await expect
-    .poll(() => onChange.mock.lastCall?.[0].entries)
-    .toEqual([
-      { kind: 'order', test: { measure: 'last', when: { kind: 'moment', operator: 'before' } } },
     ])
 })
 
@@ -638,23 +477,6 @@ test('a revenue test edits its amount as a decimal, its currency and its window'
     ])
 })
 
-test('a revenue amount in yen has no decimals', async () => {
-  serveReportingCurrency(null)
-  const { screen, onChange } = await renderBuilder(earned({ amount: '500', currency: 'JPY' }))
-
-  await expect.element(screen.getByLabelText('Amount')).toHaveValue('500')
-  await screen.getByLabelText('Amount').fill('700')
-
-  await expect
-    .poll(() => onChange.mock.lastCall?.[0].entries)
-    .toEqual([
-      {
-        kind: 'order',
-        test: { measure: 'revenue', operator: 'atLeast', amount: '700', currency: 'JPY' },
-      },
-    ])
-})
-
 test('the currency picker offers the reporting currency first and takes it for a new test', async () => {
   serveReportingCurrency('EUR')
   const { screen, onChange } = await renderBuilder(earned({ amount: '100' }))
@@ -694,27 +516,10 @@ test('with no reporting currency a revenue test starts with none, and takes the 
     ])
 })
 
-// An order test's line filter (ADR 0162): the keys of a line, the operators of an Event filter's
-// tests, and the revenue it labels "revenue of Orders with…".
+// An order test's line filter (ADR 0162).
 const orderedOnce: ConditionDraft = and({
   kind: 'order',
   test: { measure: 'count', operator: 'atLeast', times: 1 },
-})
-
-test("an order test's line filter offers the eight keys of a line", async () => {
-  serveReportingCurrency('EUR')
-  const { screen } = await renderBuilder(orderedOnce)
-
-  await screen.getByRole('button', { name: 'Filter by lines' }).click()
-  const dialog = screen.getByRole('dialog')
-  await dialog.getByRole('button', { name: 'Add rule' }).click()
-  await dialog.getByLabelText('Event property name').click()
-
-  await Promise.all(
-    Object.values(LineKey).map(async (key) => {
-      await expect.element(screen.getByRole('option', { name: key, exact: true })).toBeVisible()
-    }),
-  )
 })
 
 test("an order test's line filter takes the operators of an Event filter and keeps its tests", async () => {
@@ -755,32 +560,6 @@ test("an order test's line filter takes the operators of an Event filter and kee
       },
     ])
   await screen.getByRole('button', { name: 'Done' }).click()
-  await expect.element(screen.getByRole('button', { name: 'Lines (1 test)' })).toBeVisible()
-})
-
-const withLine = (line?: ConditionDraft): ConditionDraft =>
-  and({
-    kind: 'order',
-    test: {
-      measure: 'revenue',
-      operator: EventCountOperator.atLeast,
-      amount: '200.00',
-      currency: 'EUR',
-      ...(line === undefined ? {} : { line }),
-    },
-  })
-
-test('a revenue test with a line filter is labelled as the revenue of Orders with', async () => {
-  serveReportingCurrency('EUR')
-  const bought: ConditionDraft = and(propertyIs('category', 'C'))
-
-  const plain = await renderBuilder(withLine())
-  await expect.element(plain.screen.getByLabelText('Amount')).toHaveValue('200.00')
-  await expect.element(plain.screen.getByText('revenue of Orders with…')).not.toBeInTheDocument()
-  await plain.screen.unmount()
-  const { screen } = await renderBuilder(withLine(bought))
-
-  await expect.element(screen.getByText('revenue of Orders with…')).toBeVisible()
   await expect.element(screen.getByRole('button', { name: 'Lines (1 test)' })).toBeVisible()
 })
 

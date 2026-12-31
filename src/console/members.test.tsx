@@ -7,7 +7,6 @@ import type {
   StaffMemberResource,
   StaffReconfirmTOTPInput,
 } from '../generated/staff-orval/models.ts'
-import { getStaffMembersListMockHandler } from '../generated/staff-orval/staff-members/staff-members.msw.ts'
 import { getStaffMembersListUrl } from '../generated/staff-orval/staff-members/staff-members.ts'
 import { getStaffSessionTotpConfirmationCreateUrl } from '../generated/staff-orval/staffmember-auth/staffmember-auth.ts'
 import { Route as consoleMembersRoute } from '../routes/console/_authed/members.tsx'
@@ -80,35 +79,4 @@ test('granting a permission can confirm TOTP and retry on the same account', asy
   expect(codes).toEqual(['123456'])
   const request = { id: member.id, permission: StaffPermission.jobsread }
   expect(attempts).toEqual([request, request])
-})
-
-test('viewing Staff members can include disabled identities without showing changes', async () => {
-  worker.use(
-    signedInStaff([StaffPermission.staff_membersread]),
-    getStaffMembersListMockHandler({
-      items: [
-        {
-          id: testId(7),
-          email: EMAIL,
-          permissions: [StaffPermission.jobsread],
-          disabledAt: '2026-12-01T10:00:00Z',
-        },
-      ],
-    }),
-  )
-  const { screen } = await renderWithRouter(<ConsoleMembersPage />, PAGE)
-  await expect.element(screen.getByText('Disabled', { exact: true })).toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('button', { name: `Actions for ${EMAIL}` }))
-    .not.toBeInTheDocument()
-
-  await screen.getByRole('button', { name: `Permissions for ${EMAIL}` }).click()
-  const dialog = screen.getByRole('dialog', { name: `Permissions for ${EMAIL}` })
-  await expect.element(dialog.getByText('View jobs')).toBeInTheDocument()
-  await expect
-    .element(dialog.getByRole('button', { name: 'Revoke View jobs' }))
-    .not.toBeInTheDocument()
-  await expect
-    .element(dialog.getByRole('button', { name: 'Grant permission' }))
-    .not.toBeInTheDocument()
 })

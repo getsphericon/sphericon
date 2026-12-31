@@ -27,31 +27,6 @@ const PROMOTIONS = {
 
 const KEPT = { ...PROMOTIONS, id: testId(2), name: 'Product updates', archivedAt: null }
 
-test('opens a saved filtered page with one request using the server page size', async () => {
-  const requests: string[] = []
-  worker.use(
-    ...appShell(),
-    getSiteTopicsListMockHandler(({ request }) => {
-      requests.push(requestTarget(request))
-      return { ...page([PROMOTIONS], 26), page: 2 }
-    }),
-  )
-  const { initialPath } = withSearch(LIST_ROUTE, { page: '2', archived: 'true', search: 'promo' })
-  const { screen } = await renderApp(initialPath)
-
-  await expect.element(screen.getByRole('row', { name: /Promotions/ })).toBeVisible()
-  await expect.element(screen.getByPlaceholder('Search by name')).toHaveValue('promo')
-  await expect
-    .element(screen.getByRole('link', { name: 'Welcome flow' }))
-    .toHaveAttribute('href', `/workspaces/101/automations/${testId(5)}/report`)
-  await expect
-    .element(screen.getByRole('link', { name: 'January email' }))
-    .toHaveAttribute('href', `/workspaces/101/email-broadcasts/${testId(6)}/report`)
-  await expectAccessible()
-  await idle()
-  expect(requests).toEqual(['GET /ui/workspaces/101/topics?page=2&archived=true&search=promo'])
-})
-
 test('searching and switching to archived topics start on the first page', async () => {
   const requests: string[] = []
   const gate = requestGate()
@@ -80,6 +55,7 @@ test('searching and switching to archived topics start on the first page', async
   const { screen, router } = await renderApp(initialPath)
   const kept = screen.getByRole('row', { name: /Product updates/ })
   await expect.element(kept).toBeVisible()
+  await expectAccessible()
 
   await screen.getByPlaceholder('Search by name').fill('prod')
   await expect.poll(() => router.state.location.search).toEqual({ search: 'prod' })

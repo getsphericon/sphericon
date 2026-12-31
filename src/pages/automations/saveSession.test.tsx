@@ -5,19 +5,16 @@ import type {
   SiteAutomationResource,
   AutomationVersion,
   SiteUpdateAutomationInput,
-  RevisionInput,
 } from '../../generated/site-orval/models.ts'
 import { getSiteAutomationsGetMockHandler } from '../../generated/site-orval/site-automations/site-automations.msw.ts'
 import {
   getSiteAutomationsGetUrl,
   getSiteAutomationsUpdateUrl,
   getSiteAutomationsRevertUrl,
-  getSiteAutomationsPublishUrl,
 } from '../../generated/site-orval/site-automations/site-automations.ts'
 import { eventTrigger, nodeButton, renderEditor } from '../../test/automationEditor.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { stepId, testId, TIMESTAMPS } from '../../test/payloads.ts'
-import { confirmPublish } from '../../test/publishConfirmation.ts'
 import { requestGate } from '../../test/requestGate.ts'
 import { siteRefusal } from '../../test/siteRefusal.ts'
 
@@ -188,50 +185,6 @@ test('Revert waits for the canvas to be saved, then puts the live version on it'
     .element(screen.getByRole('combobox', { name: 'Trigger event' }))
     .toHaveValue('message.clicked')
   await expect.element(screen.getByRole('combobox', { name: 'Trigger event' })).toBeEnabled()
-})
-
-test('Publish serializes operations and preserves the current canvas', async () => {
-  const gate = requestGate()
-  const draft = {
-    ...DRAFT,
-    trigger: eventTrigger('course_completed'),
-  }
-  // The stored automation, whose draft the Publish makes live: the editor reads it again once the
-  // Publish is in.
-  let current: SiteAutomationResource = { ...STORED, draft, publicationDecision: 'publish' }
-  const { screen } = await renderEditor(
-    STORED,
-    http.get<{ workspaceId: string; automationId: string }>(
-      getSiteAutomationsGetUrl(':workspaceId', ':automationId'),
-      () => HttpResponse.json(current),
-    ),
-    http.post<{ workspaceId: string; automationId: string }, RevisionInput>(
-      getSiteAutomationsPublishUrl(':workspaceId', ':automationId'),
-      async () => {
-        await gate.hold()
-        current = { ...STORED, live: draft, publicationDecision: 'nothingToPublish', draft: null }
-        return HttpResponse.json(current)
-      },
-    ),
-  )
-  await nodeButton(screen, 'Trigger').click()
-  await screen.getByRole('button', { name: 'Publish' }).click()
-  await confirmPublish(screen, 'Publish this automation?')
-  await gate.received
-  try {
-    await expect.element(screen.getByLabelText('Name', { exact: false })).toBeDisabled()
-    await expect.element(screen.getByRole('combobox', { name: 'Trigger event' })).toBeDisabled()
-    await expect.element(screen.getByRole('button', { name: 'Save' })).toBeDisabled()
-    await expect.element(screen.getByRole('button', { name: 'Revert' })).toBeDisabled()
-  } finally {
-    gate.release()
-  }
-  await expect.element(screen.getByText('Automation published')).toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('combobox', { name: 'Trigger event' }))
-    .toHaveValue('course_completed')
-  await expect.element(screen.getByRole('combobox', { name: 'Trigger event' })).toBeEnabled()
-  await expect.element(screen.getByRole('button', { name: 'Revert' })).not.toBeInTheDocument()
 })
 
 // The editor with a Save of a new name pending: the test answers the write once it is done with

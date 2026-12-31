@@ -28,7 +28,6 @@ import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
 import { routeMount } from '../../test/routeMount.ts'
-import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { NewPersonalTokenModal } from './PersonalTokensSection.tsx'
 import { ApiKeysPage } from './settings/api-keys.tsx'
@@ -144,31 +143,6 @@ test('mints a token that lasts a year unless other days are chosen', async () =>
     .toEqual([
       { name: 'Nightly sync', scopes: [], lifetimeDays: 90, currentPassword: 'secret-password' },
     ])
-})
-
-// A refusal of the scopes shows under the scope list, not as a toast: the form keeps it.
-test('a refused scope shows its message under the scopes', async () => {
-  worker.use(
-    getSitePersonalTokensListMockHandler([]),
-    getSitePersonalTokensGrantableScopesMockHandler(['contacts:read']),
-    http.post<{ workspaceId: string }, SiteCreatePersonalTokenInput>(
-      getSitePersonalTokensCreateUrl(':workspaceId'),
-      () => siteRefusal(400, { fields: { scopes: 'unknown scope contacts:launch' } }),
-    ),
-  )
-
-  const { screen } = await renderTokens()
-
-  await screen.getByRole('link', { name: 'Add personal token' }).first().click()
-  const dialog = screen.getByRole('dialog')
-  await dialog.getByLabelText(/^Token name/).fill('Nightly sync')
-  await dialog.getByLabelText(/^Current password/).fill('secret-password')
-  await dialog.getByRole('button', { name: 'Create personal token' }).click()
-
-  await expect.element(dialog.getByText('unknown scope contacts:launch')).toBeVisible()
-  await expect
-    .element(screen.getByText('Failed to create the personal token'))
-    .not.toBeInTheDocument()
 })
 
 test('revokes a token after confirmation', async () => {

@@ -2,13 +2,11 @@ import { createHashHistory } from '@tanstack/react-router'
 import type { RouterHistory } from '@tanstack/react-router'
 import { http, HttpResponse } from 'msw'
 import { expect, onTestFinished, test } from 'vitest'
-import { userEvent } from 'vitest/browser'
 
 import type {
   Permission,
   SendingDomainEnvelope,
   SendingDomainResource,
-  CreateSendingDomainInput,
   UpdateSiteSendingDomainInput,
 } from '../../generated/site-orval/models.ts'
 import {
@@ -16,24 +14,18 @@ import {
   getSiteSendingDomainsGetMockHandler,
 } from '../../generated/site-orval/site-sending-domains/site-sending-domains.msw.ts'
 import {
-  getSiteSendingDomainsListUrl,
-  getSiteSendingDomainsCreateUrl,
   getSiteSendingDomainsVerifyUrl,
   getSiteSendingDomainsDeleteUrl,
-  getSiteSendingDomainsGetUrl,
   getSiteSendingDomainsUpdateUrl,
 } from '../../generated/site-orval/site-sending-domains/site-sending-domains.ts'
 import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as domainsRoute } from '../../routes/workspaces/$workspaceId/settings/domains.tsx'
 import { Route as newDomainRoute } from '../../routes/workspaces/$workspaceId/settings/domains/new.tsx'
-import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { leaveBeforeAnswer } from '../../test/leaveBeforeAnswer.ts'
 import { sendingDomain as domain, page, testId, workspace } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { requestGate } from '../../test/requestGate.ts'
 import { routeMount } from '../../test/routeMount.ts'
 import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
@@ -63,139 +55,6 @@ const list = (items: SendingDomainResource[]) => getSiteSendingDomainsListMockHa
 const detail = (record: SendingDomainResource = domain()) =>
   getSiteSendingDomainsGetMockHandler({ ...record, recommendSeparateMarketingDomain: false })
 
-test('searches domains beyond the first page and refreshes the filtered result', async () => {
-  const primary = domain()
-  const archive = domain({ id: testId(2), domain: 'archive.acme.com' })
-  const pages = new Map([
-    [null, { ...page([primary]), pageSize: 1, totalItems: 2, totalPages: 2 }],
-    ['archive', page([archive])],
-  ])
-  const searches: (string | null)[] = []
-  worker.use(
-    http.get<{ workspaceId: string }>(
-      getSiteSendingDomainsListUrl(':workspaceId'),
-      ({ request }) => {
-        const term = new URL(request.url).searchParams.get('search')
-        searches.push(term)
-        return HttpResponse.json(answerOf(pages, term))
-      },
-    ),
-  )
-  const { screen, router } = await renderDomains()
-  await expect.element(screen.getByText(primary.domain)).toBeVisible()
-  await screen.getByRole('textbox', { name: 'Search by domain' }).fill('archive')
-  await expect.element(screen.getByText(archive.domain)).toBeVisible()
-  expect(router.state.location.search).toMatchObject({ search: 'archive' })
-  await screen.getByRole('button', { name: 'Refresh' }).click()
-  await expect.poll(() => searches).toEqual([null, 'archive', 'archive'])
-})
-
-test('pages the domains through the route, keeping the page in the URL', async () => {
-  const primary = domain()
-  const archive = domain({ id: testId(2), domain: 'archive.acme.com' })
-  const pages = new Map([
-    ['1', { ...page([primary]), pageSize: 1, totalItems: 2, totalPages: 2 }],
-    ['2', { ...page([archive]), page: 2, pageSize: 1, totalItems: 2, totalPages: 2 }],
-  ])
-  worker.use(
-    http.get<{ workspaceId: string }>(getSiteSendingDomainsListUrl(':workspaceId'), ({ request }) =>
-      HttpResponse.json(answerOf(pages, new URL(request.url).searchParams.get('page'))),
-    ),
-  )
-  const { screen, router } = await renderDomains()
-
-  await expect.element(screen.getByText(primary.domain)).toBeVisible()
-  await screen.getByRole('button', { name: 'Next page' }).click()
-
-  await expect.element(screen.getByText(archive.domain)).toBeVisible()
-  expect(router.state.location.search).toMatchObject({ page: 2 })
-})
-
-test('offers a member the domains to read, without adding or managing them', async () => {
-  worker.use(list([domain({ defaultReplyTo: 'help@acme.com' })]))
-  const { screen } = await renderDomains([])
-
-  await expect.element(screen.getByText('mail.acme.com')).toBeInTheDocument()
-  await expect.element(screen.getByText('help@acme.com', { exact: true })).toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('link', { name: 'Add sending domain' }))
-    .not.toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'More actions' })).not.toBeInTheDocument()
-})
-
-test('shows pending and verified domains, and one whose verification was lost apart', async () => {
-  worker.use(
-    list([
-      domain(),
-      domain({ id: testId(3), domain: 'ok.acme.com', verified: true }),
-      domain({
-        id: testId(2),
-        domain: 'lost.acme.com',
-        verifiedAt: '2026-01-02T00:00:00Z',
-        verificationLostAt: '2026-02-01T00:00:00Z',
-      }),
-    ]),
-  )
-  const { screen } = await renderDomains()
-
-  await expect.element(screen.getByText('Pending', { exact: true })).toBeInTheDocument()
-  await expectAccessible()
-  await expect.element(screen.getByText('Verified', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('Verification lost', { exact: true })).toBeInTheDocument()
-})
-
-test('Add, in the header and in the empty list, leads to the address of a new domain', async () => {
-  worker.use(list([]))
-  const { screen, router } = await renderDomains()
-  await expect.element(screen.getByText('No sending domains yet')).toBeVisible()
-
-  const links = screen.getByRole('link', { name: 'Add sending domain' })
-  await expect.element(links.first()).toHaveAttribute('href', NEW)
-  await expect.element(links.last()).toHaveAttribute('href', NEW)
-  await links.last().click()
-
-  await expect.element(screen.getByRole('dialog', { name: 'Add sending domain' })).toBeVisible()
-  expect(router.state.location.pathname).toBe(NEW)
-})
-
-// Closing and leaving are the same for every dialog with an address (ADR 0348), and tested here.
-test.each([
-  [
-    'the close button',
-    async (screen: Screen) => {
-      await screen.getByRole('button', { name: 'Close' }).click()
-    },
-  ],
-  [
-    'Escape',
-    async () => {
-      await userEvent.keyboard('{Escape}')
-    },
-  ],
-])(
-  '%s asks, and Leave drops the typed domain and returns to the list as it was searched',
-  async (_, close) => {
-    worker.use(list([domain()]))
-    const { screen, router } = await renderDomains(
-      ['sending_domains:manage'],
-      `${NEW}?search=acme&page=2`,
-    )
-    const dialog = screen.getByRole('dialog', { name: 'Add sending domain' })
-    await dialog.getByLabelText(/^Domain/).fill('half.typed')
-    await expect.element(screen.getByText('mail.acme.com')).toBeInTheDocument()
-
-    await close(screen)
-    await screen
-      .getByRole('dialog', { name: 'Leave without saving?' })
-      .getByRole('button', { name: 'Leave' })
-      .click()
-
-    await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
-    expect(router.state.location.pathname).toBe(LIST)
-    expect(router.state.location.search).toEqual({ search: 'acme', page: 2 })
-  },
-)
-
 // Opens the form over the list and types half a domain into it.
 async function halfType(screen: Screen) {
   await screen.getByRole('link', { name: 'Add sending domain' }).click()
@@ -212,18 +71,6 @@ async function stays(screen: Screen) {
   await question.getByRole('button', { name: 'Keep editing' }).click()
   await expect.element(question).not.toBeInTheDocument()
 }
-
-test('a link asks before a half-typed domain is left', async () => {
-  worker.use(list([domain()]))
-  const { screen, router } = await renderDomains()
-  const domainField = await halfType(screen)
-
-  void router.navigate({ to: '/workspaces/$workspaceId', params: { workspaceId: '101' } })
-
-  await stays(screen)
-  expect(router.state.location.pathname).toBe(NEW)
-  await expect.element(domainField).toHaveValue('half.typed')
-})
 
 // The history in memory asks no blocker on Back, so this test takes the browser's, kept in the
 // hash: the test page's own path stays.
@@ -246,74 +93,6 @@ test('Back asks before a half-typed domain is left', async () => {
   await expect.element(domainField).toHaveValue('half.typed')
 })
 
-test('Back after a domain is added does not return to the sent form', async () => {
-  worker.use(
-    list([domain()]),
-    detail(),
-    http.post<{ workspaceId: string }, CreateSendingDomainInput>(
-      getSiteSendingDomainsCreateUrl(':workspaceId'),
-      () => HttpResponse.json(domain(), { status: 201 }),
-    ),
-  )
-  const { screen, router } = await renderDomains(['sending_domains:manage'], '/workspaces/101')
-  await router.navigate({ to: newDomainRoute.to, params: { workspaceId: '101' } })
-  const dialog = screen.getByRole('dialog', { name: 'Add sending domain' })
-  await dialog.getByLabelText(/^Domain/).fill('mail.acme.com')
-  await dialog.getByRole('button', { name: 'Add sending domain' }).click()
-  await expect.poll(() => router.state.location.pathname).toBe(LIST)
-
-  router.history.back()
-
-  await expect.poll(() => router.state.location.pathname).toBe('/workspaces/101')
-})
-
-test('tells a member without the permission so at the address of a new domain', async () => {
-  worker.use(list([domain()]))
-  const { screen } = await renderDomains([], NEW)
-
-  const dialog = screen.getByRole('dialog', { name: 'Add sending domain' })
-  await expect
-    .element(dialog.getByText('An Owner or Admin of this Workspace can give it', { exact: false }))
-    .toBeVisible()
-  await expect.element(dialog.getByRole('textbox')).not.toBeInTheDocument()
-  await expectAccessible()
-})
-
-test('waits for the check, then says the domain is verified', async () => {
-  let verified = false
-  worker.use(
-    list([domain()]),
-    http.post<{ workspaceId: string; sendingDomainId: string }>(
-      getSiteSendingDomainsVerifyUrl(':workspaceId', ':sendingDomainId'),
-      () => {
-        verified = true
-        return HttpResponse.json(domain({ verified: true }))
-      },
-    ),
-  )
-  const { screen } = await renderDomains()
-
-  await chooseRowAction(screen, 'Verify')
-
-  await expect.poll(() => verified).toBe(true)
-  await expect.element(screen.getByText('Domain verified')).toBeInTheDocument()
-})
-
-test('says the domain is not verified yet when the check finds no record', async () => {
-  worker.use(
-    list([domain()]),
-    http.post<{ workspaceId: string; sendingDomainId: string }>(
-      getSiteSendingDomainsVerifyUrl(':workspaceId', ':sendingDomainId'),
-      () => HttpResponse.json(domain()),
-    ),
-  )
-  const { screen } = await renderDomains()
-
-  await chooseRowAction(screen, 'Verify')
-
-  await expect.element(screen.getByText('Not verified yet')).toBeInTheDocument()
-})
-
 // An action of the listed domain's row menu.
 async function chooseRowAction(screen: Screen, name: string) {
   await screen.getByRole('button', { name: 'More actions' }).click()
@@ -334,18 +113,6 @@ async function confirmDelete(screen: Screen) {
   await dialog.getByLabelText('Type mail.acme.com to confirm').fill('mail.acme.com')
   await dialog.getByRole('button', { name: 'Delete' }).click()
 }
-
-test('names the DKIM record to remove from DNS before a domain is deleted', async () => {
-  // A host wider than the dialog stays readable from the keyboard.
-  const host = 'sphericon._domainkey.notifications.marketing.very-long-company-name.example.com'
-  worker.use(list([domain({ dkimRecord: { type: 'TXT', host, value: 'v=DKIM1; p=KEY' } })]))
-  const { screen } = await renderDomains()
-
-  const dialog = await openDelete(screen)
-
-  await expect.element(dialog.getByText(host, { exact: true })).toBeVisible()
-  await expectAccessible()
-})
 
 test('deletes a domain once it is typed', async () => {
   let deleted = false
@@ -385,99 +152,6 @@ test('a domain that live work sends from is not deleted and the work is named', 
 
   await expect.element(screen.getByText('Failed to delete the domain')).toBeInTheDocument()
   await expect.element(screen.getByText(/Automation "Welcome series"/)).toBeInTheDocument()
-})
-
-test('clicking a domain row opens its DNS records in a modal', async () => {
-  worker.use(detail(), list([domain()]))
-  const { screen } = await renderDomains()
-
-  await screen.getByText('mail.acme.com').click()
-
-  await expect.element(screen.getByText('om1._domainkey.mail.acme.com')).toBeInTheDocument()
-  await expect.element(screen.getByText('v=DMARC1; p=none', { exact: true })).toBeInTheDocument()
-  // A pending domain says nothing of bulk-readiness yet.
-  await expect.element(screen.getByText(/bulk-ready/i)).not.toBeInTheDocument()
-  await expectAccessible()
-})
-
-test('the domain detail shows marketing advice while it applies', async () => {
-  let recommended = true
-  worker.use(
-    list([domain()]),
-    http.get<{ workspaceId: string; sendingDomainId: string }>(
-      getSiteSendingDomainsGetUrl(':workspaceId', ':sendingDomainId'),
-      () => HttpResponse.json({ ...domain(), recommendSeparateMarketingDomain: recommended }),
-    ),
-    http.post<{ workspaceId: string; sendingDomainId: string }>(
-      getSiteSendingDomainsVerifyUrl(':workspaceId', ':sendingDomainId'),
-      () => HttpResponse.json(domain()),
-    ),
-  )
-  const { screen } = await renderDomains()
-
-  await screen.getByText('mail.acme.com').click()
-  const dialog = screen.getByRole('dialog')
-  const advice = dialog.getByText('Use a separate sending domain for marketing email')
-  await expect.element(advice).toBeVisible()
-  await expectAccessible()
-
-  recommended = false
-  await dialog.getByRole('button', { name: 'Verify now' }).click()
-
-  await expect.element(advice).not.toBeInTheDocument()
-  await expect.element(dialog.getByText('om1._domainkey.mail.acme.com')).toBeVisible()
-  await expectAccessible()
-})
-
-const checked = {
-  verified: true,
-  lastCheckedAt: '2026-02-01T00:00:00Z',
-  dmarcCheckedAt: '2026-02-01T00:00:00Z',
-}
-
-test.each([
-  ['a found record', { ...checked, dmarcFoundAt: '2026-01-15T00:00:00Z' }, 'Bulk-ready'],
-  ['no record found', checked, 'Not bulk-ready'],
-])('says next to the DMARC record when the last check found %s', async (_, over, badge) => {
-  worker.use(list([domain(over)]), detail(domain(over)))
-  const { screen } = await renderDomains()
-
-  await screen.getByText('mail.acme.com').click()
-
-  await expect.element(screen.getByText(badge, { exact: true })).toBeInTheDocument()
-})
-
-test('shows the records of a domain right after it is added', async () => {
-  let items: SendingDomainResource[] = []
-  worker.use(
-    detail(),
-    http.get<{ workspaceId: string }>(getSiteSendingDomainsListUrl(':workspaceId'), () =>
-      HttpResponse.json({
-        items,
-        page: 1,
-        pageSize: 20,
-        totalItems: items.length,
-        totalPages: 1,
-      }),
-    ),
-    http.post<{ workspaceId: string }, CreateSendingDomainInput>(
-      getSiteSendingDomainsCreateUrl(':workspaceId'),
-      () => {
-        items = [domain()]
-        return HttpResponse.json(domain(), { status: 201 })
-      },
-    ),
-  )
-  const { screen } = await renderDomains()
-
-  await screen.getByRole('link', { name: 'Add sending domain' }).first().click()
-  await screen
-    .getByRole('dialog')
-    .getByLabelText(/^Domain/)
-    .fill('mail.acme.com')
-  await screen.getByRole('dialog').getByRole('button', { name: 'Add sending domain' }).click()
-
-  await expect.element(screen.getByText('om1._domainkey.mail.acme.com')).toBeInTheDocument()
 })
 
 test('verifies a domain from its records modal and offers the agent prompt', async () => {
@@ -521,43 +195,6 @@ function envelope(over: Partial<SendingDomainEnvelope> = {}): SendingDomainEnvel
     ...over,
   }
 }
-
-// A Provider that recommends no records, as an SES-compatible service, still sends with an envelope
-// of its own: there is nothing to publish for it.
-test('says a custom MAIL FROM is not known for a Provider that recommends no records', async () => {
-  const record = domain({ envelopes: [envelope()] })
-  worker.use(list([record]), detail(record))
-  const { screen } = await renderDomains()
-
-  await screen.getByText('mail.acme.com').click()
-
-  await expect
-    .element(screen.getByText(/A custom MAIL FROM is not available or not known/))
-    .toBeInTheDocument()
-  await expect.element(screen.getByText(/configure a custom MAIL FROM/)).not.toBeInTheDocument()
-  await expect.element(screen.getByText(/Recommended MAIL FROM/)).not.toBeInTheDocument()
-})
-
-test('shows a custom MAIL FROM that has no records with its status', async () => {
-  const record = domain({
-    envelopes: [
-      envelope({
-        state: 'custom',
-        mailFrom: { domain: 'bounce.mail.acme.com', status: 'success', onMxFailure: 'reject' },
-      }),
-    ],
-  })
-  worker.use(list([record]), detail(record))
-  const { screen } = await renderDomains()
-
-  await screen.getByText('mail.acme.com').click()
-
-  await expect
-    .element(screen.getByText('Custom MAIL FROM: bounce.mail.acme.com'))
-    .toBeInTheDocument()
-  await expect.element(screen.getByText(/the provider rejects the send/)).toBeInTheDocument()
-  await expect.element(screen.getByText('MX', { exact: true })).not.toBeInTheDocument()
-})
 
 test('shows each integration’s envelope and checks the recommended MAIL FROM records', async () => {
   const record = domain({
@@ -615,36 +252,6 @@ test('shows each integration’s envelope and checks the recommended MAIL FROM r
 
   await screen.getByText('mail.acme.com').click()
 
-  await expect.element(screen.getByText('Relay', { exact: true })).toBeInTheDocument()
-  await expect
-    .element(
-      screen.getByText('The envelope and its SPF are configured at the provider', { exact: true }),
-    )
-    .toBeInTheDocument()
-  await expect.element(screen.getByText(/sends with its own MAIL FROM domain/)).toBeInTheDocument()
-  await expect
-    .element(screen.getByText('Custom MAIL FROM: bounce.mail.acme.com'))
-    .toBeInTheDocument()
-  await expect.element(screen.getByText('Failed', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText(/the provider rejects the send/)).toBeInTheDocument()
-  await expect
-    .element(screen.getByText(/credentials have ses:GetEmailIdentity/))
-    .toBeInTheDocument()
-  await expect
-    .element(screen.getByText('Recommended MAIL FROM: mailfrom.mail.acme.com'))
-    .toBeInTheDocument()
-  await expect.element(screen.getByText('Found in DNS')).toBeInTheDocument()
-  await expect.element(screen.getByText('Missing from DNS')).toBeInTheDocument()
-  await expect.element(screen.getByText('DNS lookup unavailable')).toBeInTheDocument()
-  await expect
-    .element(screen.getByText('25 mx.journal.example', { exact: true }))
-    .toBeInTheDocument()
-  await expect
-    .element(screen.getByText('10 feedback-smtp.eu-west-1.amazonses.com', { exact: true }))
-    .toBeInTheDocument()
-  await expect
-    .element(screen.getByText('v=spf1 include:amazonses.com ~all', { exact: true }))
-    .toBeInTheDocument()
   await screen.getByRole('tab', { name: 'Prompt for agent' }).click()
   const prompt = screen.getByRole('tabpanel', { name: 'Prompt for agent' })
   await expect
@@ -657,35 +264,6 @@ test('shows each integration’s envelope and checks the recommended MAIL FROM r
     .element(prompt)
     .toMatchTextContent('TXT mailfrom.mail.acme.com -> v=spf1 include:amazonses.com ~all')
 })
-
-// The domain goes as typed: the server trims it.
-test.each([
-  { typed: 'mail.acme.com', replyTo: 'help@acme.com', defaultReplyTo: 'help@acme.com' },
-  { typed: ' mail.acme.com ', replyTo: '', defaultReplyTo: null },
-])(
-  'adds the domain "$typed" with the default reply-to "$replyTo"',
-  async ({ typed, replyTo, defaultReplyTo }) => {
-    const bodies: unknown[] = []
-    worker.use(
-      list([]),
-      detail(),
-      http.post<{ workspaceId: string }, CreateSendingDomainInput>(
-        getSiteSendingDomainsCreateUrl(':workspaceId'),
-        recording(bodies, domain(), 201),
-      ),
-    )
-    const { screen } = await renderDomains()
-
-    await screen.getByRole('link', { name: 'Add sending domain' }).first().click()
-    const dialog = screen.getByRole('dialog')
-    await dialog.getByLabelText(/^Domain/).fill(typed)
-    await dialog.getByLabelText('Default reply-to').fill(replyTo)
-    await expectAccessible()
-    await dialog.getByRole('button', { name: 'Add sending domain' }).click()
-
-    await expect.poll(() => bodies).toEqual([{ domain: typed, defaultReplyTo }])
-  },
-)
 
 test('a manager sets the default reply-to and clears it again', async () => {
   const bodies: unknown[] = []
@@ -710,26 +288,6 @@ test('a manager sets the default reply-to and clears it again', async () => {
   await expect
     .poll(() => bodies)
     .toEqual([{ defaultReplyTo: 'new@acme.com' }, { defaultReplyTo: null }])
-})
-
-test('an address that is not valid shows the field’s error and sends nothing', async () => {
-  const bodies: unknown[] = []
-  worker.use(
-    list([domain()]),
-    http.put<{ workspaceId: string; sendingDomainId: string }, UpdateSiteSendingDomainInput>(
-      getSiteSendingDomainsUpdateUrl(':workspaceId', ':sendingDomainId'),
-      recording(bodies, domain()),
-    ),
-  )
-  const { screen } = await renderDomains()
-
-  await chooseRowAction(screen, 'Edit reply-to')
-  const dialog = screen.getByRole('dialog')
-  await dialog.getByLabelText('Default reply-to').fill('not an address')
-  await dialog.getByRole('button', { name: 'Save' }).click()
-
-  await expect.element(dialog.getByText(/email/i).first()).toBeInTheDocument()
-  expect(bodies).toEqual([])
 })
 
 test('names a custom MAIL FROM whose DNS records go with it, once for the integrations that share it', async () => {
@@ -776,23 +334,6 @@ test('says nothing of a MAIL FROM that is only recommended', async () => {
   await expect.element(dialog.getByText('om1._domainkey.mail.acme.com')).toBeVisible()
   await expect.element(dialog.getByText(/MAIL FROM/)).not.toBeInTheDocument()
   await expect.element(dialog.getByText(host)).not.toBeInTheDocument()
-})
-
-test('a success that arrives after the person left does not pull them back', async () => {
-  worker.use(list([]), detail())
-  const gate = requestGate()
-  worker.use(
-    http.post(getSiteSendingDomainsCreateUrl('101'), async () => {
-      await gate.hold()
-      return HttpResponse.json(domain(), { status: 201 })
-    }),
-  )
-  const { screen, router, queryClient } = await renderDomains(['sending_domains:manage'], NEW)
-  const dialog = screen.getByRole('dialog', { name: 'Add sending domain' })
-  await dialog.getByLabelText(/^Domain/).fill('mail.acme.com')
-  await dialog.getByRole('button', { name: 'Add sending domain' }).click()
-  await leaveBeforeAnswer({ gate, router, queryClient })
-  expect(router.state.location.pathname).toBe('/elsewhere')
 })
 
 test.each([

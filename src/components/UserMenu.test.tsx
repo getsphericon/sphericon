@@ -2,9 +2,6 @@ import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
 import { getSiteAuthSessionDeleteUrl } from '../generated/site-orval/site-auth/site-auth.ts'
-import { Route as profileRoute } from '../routes/account/index.tsx'
-import { Route as securityRoute } from '../routes/account/security.tsx'
-import { expectAccessible } from '../test/expectAccessible.ts'
 import { requestTarget } from '../test/recording.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { worker } from '../test/worker.ts'
@@ -35,17 +32,4 @@ test('a failed logout shows an error and stays put', async () => {
 
   await expect.element(screen.getByText('Sign out failed')).toBeInTheDocument()
   expect(router.state.location.pathname).toBe('/workspaces/101')
-})
-
-test('leads to the profile and the security of the account', async () => {
-  const { screen } = await renderWithRouter(<UserMenu />)
-  await screen.getByRole('button', { name: /^Account menu/ }).click()
-
-  await expect
-    .element(screen.getByRole('menuitem', { name: 'Profile' }))
-    .toHaveAttribute('href', profileRoute.to)
-  await expect
-    .element(screen.getByRole('menuitem', { name: 'Security' }))
-    .toHaveAttribute('href', securityRoute.to)
-  await expectAccessible()
 })

@@ -26,6 +26,11 @@ built, run and generated is in `AGENTS.md`; the vocabulary is in `GLOSSARY.md`.
   `GreaterOrEqual`, `Less` or `LessOrEqual` whose operand is named like a count (`Count`, `Total`, `Len`:
   `page.TotalItems`, `sentCount`), and an `Equal` of a difference of such values (`after - before`). A bound
   or a delta that is the fact under test carries `// weak assert: <why>` on the line above or trailing.
+- **Tests are in English**, across Go, frontend, SDK and end-to-end tests: names, data, expected text and
+  comments. A test of another language reads the text it expects from that language's translation
+  (`locales/es/translation.json`), it never spells it out, and one language stands for them all. A
+  test of characters outside ASCII takes an accented Latin letter or a symbol (`é`, `bücher.example`, `☃`).
+  `tests-are-in-english` (ast-grep) refuses Cyrillic in the frontend's tests.
 - **A test names the error it expects**: `ErrorIs` for a sentinel, `ErrorAs` for a type, `ErrorContains` for
   the words that tell this refusal from another. A bare `Error` passes on any failure, a broken fixture's
   too. Where any error is the fact (whatever a closed database answers), it carries `// weak assert: <why>`

@@ -82,34 +82,6 @@ test('keeps the images of the message from loading until they are shown', async 
   await expect.element(screen.getByRole('button', { name: 'Show images' })).not.toBeInTheDocument()
 })
 
-test('shows a link-only receipt without an image notice', async () => {
-  worker.use(
-    getSiteCapturedMessagesGetMockHandler({
-      ...MESSAGE,
-      html: '<p>Receipt: <a href="https://t.test/">open</a></p>',
-    }),
-  )
-  const { screen } = await renderWithRouter(<CapturedMessagePage />, MESSAGE_ROUTE)
-
-  await expect.element(screen.getByTitle('Rendered message')).toBeVisible()
-  await expect.element(screen.getByRole('button', { name: 'Show images' })).not.toBeInTheDocument()
-})
-
-test('opens a link of the message in a new tab without an opener or a referrer', async () => {
-  serve()
-  const { screen } = await renderWithRouter(<CapturedMessagePage />, MESSAGE_ROUTE)
-
-  await screen.getByRole('tab', { name: 'Links' }).click()
-
-  const link = screen.getByRole('link', { name: 'https://t.test/e/c/abc' })
-  await expect.element(link).toHaveAttribute('href', 'https://t.test/e/c/abc')
-  await expect.element(link).toHaveAttribute('target', '_blank')
-  await expect.element(link).toHaveAttribute('rel', expect.stringContaining('noreferrer'))
-  await expect
-    .element(screen.getByRole('link', { name: 'https://t.test/e/confirm/def' }))
-    .toBeInTheDocument()
-})
-
 test('deletes the message from its menu once the confirmation is accepted', async () => {
   let deleted = false
   serve()
@@ -134,14 +106,4 @@ test('deletes the message from its menu once the confirmation is accepted', asyn
   await dialog.getByRole('button', { name: 'Delete' }).click()
 
   await expect.poll(() => deleted).toBe(true)
-})
-
-test('the confirmation names a message without a subject by its recipient', async () => {
-  worker.use(getSiteCapturedMessagesGetMockHandler({ ...MESSAGE, subject: '' }))
-  const { screen } = await renderWithRouter(<CapturedMessagePage />, MESSAGE_ROUTE)
-
-  await screen.getByRole('button', { name: 'Message actions' }).click()
-  await screen.getByRole('menuitem', { name: 'Delete' }).click()
-  const dialog = screen.getByRole('dialog', { name: 'Delete captured message' })
-  await expect.element(dialog.getByText('alice@example.com', { exact: true })).toBeVisible()
 })

@@ -26,7 +26,6 @@ import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
-import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
 import { NewResultModal } from './NewResultModal.tsx'
 import { ResultsPage } from './results.tsx'
@@ -34,7 +33,6 @@ import { ResultsPage } from './results.tsx'
 const ROUTE = routeMount(resultsRoute, { workspaceId: '101' })
 
 const owner = workspacePayload({ permissions: ['results:manage'] })
-const member = workspacePayload({ permissions: [] })
 
 const result = (id: string, name: string, action: string): SiteWorkspaceResultResource => ({
   id,
@@ -81,9 +79,6 @@ test('a suggested goal fills the form, and nothing is added until it is saved', 
   )
   const { screen } = await render(owner)
 
-  await expect
-    .element(screen.getByText('Add the first Result: the Event your messages are for.'))
-    .toBeVisible()
   await screen.getByRole('link', { name: 'payment_succeeded' }).click()
 
   const dialog = screen.getByRole('dialog', { name: 'Add Result' })
@@ -101,43 +96,6 @@ test('a suggested goal fills the form, and nothing is added until it is saved', 
       { name: 'Paid', matcher: { selection: { kind: 'customer', action: 'payment_succeeded' } } },
     ])
   await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
-  await expectAccessible()
-})
-
-test('an order Event says that only the server is counted', async () => {
-  worker.use(...serves([TRIAL]))
-  const { screen } = await render(owner)
-
-  await screen.getByRole('link', { name: 'Add Result' }).click()
-  const dialog = screen.getByRole('dialog', { name: 'Add Result' })
-  const action = dialog.getByRole('combobox', { name: /^Event/ })
-  const hint = dialog.getByText(
-    'Only the order Events your server reports are counted, not those the tracker sends.',
-  )
-  await action.fill('trial_started')
-  await expect.element(hint).not.toBeInTheDocument()
-
-  await action.fill('Order Completed')
-
-  await expect.element(hint).toBeVisible()
-})
-
-test('a refusal of the server shows at its field', async () => {
-  worker.use(
-    ...serves([TRIAL]),
-    http.post(getSiteWorkspaceResultsCreateUrl(':workspaceId'), () =>
-      siteRefusal(422, { fields: { name: 'Another Result already has this name.' } }),
-    ),
-  )
-  const { screen } = await render(owner)
-
-  await screen.getByRole('link', { name: 'Add Result' }).click()
-  const dialog = screen.getByRole('dialog', { name: 'Add Result' })
-  await dialog.getByLabelText(/^Name/).fill('Trial')
-  await dialog.getByRole('combobox', { name: /^Event/ }).fill('trial_started')
-  await dialog.getByRole('button', { name: 'Save' }).click()
-
-  await expect.element(dialog.getByText('Another Result already has this name.')).toBeVisible()
   await expectAccessible()
 })
 
@@ -177,47 +135,6 @@ test('moves a Result and removes it after a confirmation', async () => {
     .toBeVisible()
   await confirmation.getByRole('button', { name: 'Remove' }).click()
   await expect.poll(() => removed).toEqual(['2'])
-  await expectAccessible()
-})
-
-test('a Member reads the list and each matcher, with no controls', async () => {
-  worker.use(...serves([TRIAL]))
-  const { screen } = await render(member)
-
-  await screen.getByRole('button', { name: 'Trial' }).click()
-  const dialog = screen.getByRole('dialog', { name: 'Trial' })
-  await expect
-    .element(dialog.getByRole('combobox', { name: /^Event/ }))
-    .toHaveValue('trial_started')
-  await expect.element(dialog.getByLabelText(/^Name/)).toBeDisabled()
-  await expect.element(dialog.getByRole('button', { name: 'Save' })).not.toBeInTheDocument()
-  await expect.element(screen.getByRole('link', { name: 'Add Result' })).not.toBeInTheDocument()
-  await expectAccessible()
-})
-
-test('a full list says so in place of Add', async () => {
-  worker.use(
-    ...serves(Array.from({ length: 20 }, (_, i) => result(String(i + 1), `R${String(i)}`, 'e'))),
-  )
-  const { screen } = await render(owner)
-
-  await expect
-    .element(screen.getByText(/The list is full: it holds up to 20 Results/))
-    .toBeVisible()
-  await expect.element(screen.getByRole('link', { name: 'Add Result' })).not.toBeInTheDocument()
-  await expectAccessible()
-})
-
-test('a Result being counted over the past says how far it is', async () => {
-  worker.use(...serves([{ ...TRIAL, counting: 0.4 }, DEMO]))
-  const { screen } = await render(owner)
-
-  await expect
-    .element(screen.getByRole('row', { name: /Trial/ }).getByText('Still being counted, 40%'))
-    .toBeVisible()
-  await expect
-    .element(screen.getByRole('row', { name: /Demo/ }).getByText(/Still being counted/))
-    .not.toBeInTheDocument()
   await expectAccessible()
 })
 

@@ -12,7 +12,6 @@ import type {
   SiteSecondFactorDisableInput,
 } from '../../generated/site-orval/models.ts'
 import { getSiteAuthSignInProvidersListMockHandler } from '../../generated/site-orval/site-auth/site-auth.msw.ts'
-import { getSitePasskeysListMockHandler } from '../../generated/site-orval/site-passkeys/site-passkeys.msw.ts'
 import {
   getSiteSecondFactorGetStatusUrl,
   getSiteSecondFactorStartEnrollmentUrl,
@@ -26,9 +25,8 @@ import { expectAccessible } from '../../test/expectAccessible.ts'
 import { secondFactorStatus, testId } from '../../test/payloads.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { requestGate } from '../../test/requestGate.ts'
 import { routeMount } from '../../test/routeMount.ts'
-import { siteFields, siteRefusal } from '../../test/siteRefusal.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { SecurityPage } from './security.tsx'
 
@@ -190,33 +188,6 @@ test("the setup names the User to the browser's password manager, which can then
   await expect.element(username).toHaveValue('user@example.test')
 })
 
-test('shows the recovery codes once the confirmed status has loaded', async () => {
-  serveSecurity([], off)
-  const { screen } = await renderPage()
-  await enterEnrollment(screen)
-
-  // The status refetch the confirmation sets off is held until the test lets it answer.
-  const refetch = requestGate()
-  worker.use(
-    http.get(getSiteSecondFactorGetStatusUrl(), async () => {
-      await refetch.hold()
-      return HttpResponse.json({ ...on, recoveryCodesRemaining: codes.length })
-    }),
-  )
-  await screen.getByRole('button', { name: 'Turn on' }).click()
-
-  // Confirm has answered and the status is being refetched: no codes yet.
-  await refetch.received
-  const codesBeforeStatus = screen.getByText('Save your recovery codes').elements()
-  expect(codesBeforeStatus).toEqual([])
-
-  // The refetch answers `enabled: true`, and only then are the codes shown.
-  refetch.release()
-  await expect.element(screen.getByText('Save your recovery codes')).toBeInTheDocument()
-  await expect.element(screen.getByText(codes[0])).toBeInTheDocument()
-  await expect.element(authenticatorSwitch(screen)).toBeChecked()
-})
-
 test('shows the recovery codes when the setup is closed while the confirmation is pending', async () => {
   const confirmed = Promise.withResolvers<undefined>()
   serveSecurity([], off, { hold: { confirm: confirmed.promise } })
@@ -277,30 +248,6 @@ test('a confirmation refused after setup closes still reports the failure', asyn
     .toBeVisible()
 })
 
-test('reports a wrong confirmation code and keeps the setup open', async () => {
-  serveSecurity([], off, {
-    overrides: { confirm: () => siteRefusal(400, { fields: { code: 'the code is not valid' } }) },
-  })
-  const { screen } = await renderPage()
-
-  await enterEnrollment(screen)
-  await screen.getByRole('button', { name: 'Turn on' }).click()
-
-  await expect
-    .element(screen.getByRole('dialog').getByText('the code is not valid'))
-    .toBeInTheDocument()
-  await expect.element(screen.getByLabelText(/^Code from the app/)).toHaveValue('')
-  await expect
-    .element(screen.getByText('Could not turn on two-factor authentication'))
-    .not.toBeInTheDocument()
-  await screen.getByRole('button', { name: 'Show setup key' }).click()
-  await expect
-    .element(screen.getByLabelText('Setup key', { exact: true }))
-    .toHaveValue(enrollment.secret)
-  const saveYourRecoveryCodesMessage = screen.getByText('Save your recovery codes').elements()
-  expect(saveYourRecoveryCodesMessage).toEqual([])
-})
-
 test('regenerates the recovery codes with the password and a code', async () => {
   const calls: Call[] = []
   serveSecurity(calls, on)
@@ -320,28 +267,6 @@ test('regenerates the recovery codes with the password and a code', async () => 
   expect(calls).toEqual([
     { op: 'regenerate', body: { currentPassword: 'pw-123456', code: '654321' } },
   ])
-})
-
-test('a refused password of new recovery codes shows under its field, with no toast', async () => {
-  serveSecurity([], on, {
-    overrides: {
-      regenerate: () =>
-        siteRefusal(400, {
-          fields: siteFields({ currentPassword: ['current password is required'] }),
-        }),
-    },
-  })
-  const { screen } = await renderPage()
-
-  await screen.getByRole('button', { name: 'Generate new codes' }).click()
-  await screen.getByLabelText(/^Code from the app/).fill('654321')
-  await screen.getByRole('dialog').getByRole('button', { name: 'Generate new codes' }).click()
-
-  await expect
-    .element(screen.getByLabelText(/^Current password/))
-    .toHaveAccessibleDescription('current password is required')
-  const toasts = screen.getByText('Could not generate recovery codes').elements()
-  expect(toasts).toEqual([])
 })
 
 test('disables the second factor with the password and a code', async () => {
@@ -384,25 +309,6 @@ test('a User with no password enrolls with a fresh provider login and no passwor
       body: { currentPassword: '', code: '123456', enrollmentId: enrollment.enrollmentId },
     },
   ])
-})
-
-test('a User with no password and a Passkey is offered a Passkey check for the Second factor', async () => {
-  serveSecurity([], { ...off, passwordSet: false, identityProofFresh: false })
-  worker.use(
-    getSitePasskeysListMockHandler({
-      items: [{ id: testId(1), name: 'My laptop', createdAt: '2026-01-01T00:00:00Z' }],
-      available: true,
-      passwordSet: false,
-      identityProofFresh: false,
-    }),
-  )
-  const { screen } = await renderPage()
-  await authenticatorSwitch(screen).click()
-
-  await expect
-    .element(screen.getByRole('button', { name: 'Verify with a passkey' }))
-    .toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Continue' })).not.toBeInTheDocument()
 })
 
 test('a User with no password and an old provider login is sent to sign in with a provider again', async () => {

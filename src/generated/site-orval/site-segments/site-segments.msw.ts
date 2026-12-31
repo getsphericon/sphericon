@@ -48,7 +48,7 @@ import type {
 } from '../models.ts';
 
 
-export const getSiteSegmentsListResponseMock = (overrideResponse: Partial<Extract<SiteSegmentsList200, object>> = {}): SiteSegmentsList200 => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteSegmentListItemMock() })), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
+export const getSiteSegmentsListResponseMock = (overrideResponse: Partial<Extract<SiteSegmentsList200, object>> = {}): SiteSegmentsList200 => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteSegmentListItemMock() })), page: faker.number.int(), pageSize: faker.number.int(), totalItems: (() => 0)(), totalPages: faker.number.int(), ...overrideResponse})
 
 export const getSiteSegmentsCreateResponseMock = (overrideResponse: Partial<Extract<SiteSegmentResource, object>> = {}): SiteSegmentResource => ({id: getEntityIdMock(), name: faker.string.alpha({length: {min: 10, max: 20}}), condition: { ...getSegmentConditionMock() }, archivedAt: faker.helpers.arrayElement([(() => null)(), null]), version: getVersionNumberMock(), authors: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getAuthorMock() })), revision: getRevisionMock(), createdAt: getTimestampMock(), updatedAt: getTimestampMock(), ...overrideResponse})
 
@@ -60,7 +60,7 @@ export const getSiteSegmentsUpdateResponseMock = (overrideResponse: Partial<Extr
 
 export const getSiteSegmentsArchiveResponseMock = (overrideResponse: Partial<Extract<SiteSegmentResource, object>> = {}): SiteSegmentResource => ({id: getEntityIdMock(), name: faker.string.alpha({length: {min: 10, max: 20}}), condition: { ...getSegmentConditionMock() }, archivedAt: faker.helpers.arrayElement([(() => null)(), null]), version: getVersionNumberMock(), authors: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getAuthorMock() })), revision: getRevisionMock(), createdAt: getTimestampMock(), updatedAt: getTimestampMock(), ...overrideResponse})
 
-export const getSiteSegmentContactsListResponseMock = (overrideResponse: Partial<Extract<SiteSegmentContactsList200, object>> = {}): SiteSegmentContactsList200 => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteContactResourceMock() })), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
+export const getSiteSegmentContactsListResponseMock = (overrideResponse: Partial<Extract<SiteSegmentContactsList200, object>> = {}): SiteSegmentContactsList200 => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteContactResourceMock() })), page: faker.number.int(), pageSize: faker.number.int(), totalItems: (() => 0)(), totalPages: faker.number.int(), ...overrideResponse})
 
 export const getSiteSegmentErasurePreviewsGetResponseMock = (overrideResponse: Partial<Extract<SiteSegmentErasure, object>> = {}): SiteSegmentErasure => ({...(faker.datatype.boolean() ? {count: faker.number.int()} : {}), active: faker.datatype.boolean(), ...(faker.datatype.boolean() ? {job: { ...getSiteContactErasureMock() }} : {}), ...overrideResponse})
 
@@ -70,7 +70,7 @@ export const getSiteSegmentsUnarchiveResponseMock = (overrideResponse: Partial<E
 
 export const getSiteSegmentUsesListResponseMock = (overrideResponse: Partial<Extract<SegmentUseList, object>> = {}): SegmentUseList => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSegmentUseMock() })), ...overrideResponse})
 
-export const getSiteSegmentVersionsListResponseMock = (overrideResponse: Partial<Extract<SiteSegmentVersionsList200, object>> = {}): SiteSegmentVersionsList200 => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSegmentVersionResourceMock() })), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
+export const getSiteSegmentVersionsListResponseMock = (overrideResponse: Partial<Extract<SiteSegmentVersionsList200, object>> = {}): SiteSegmentVersionsList200 => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSegmentVersionResourceMock() })), page: faker.number.int(), pageSize: faker.number.int(), totalItems: (() => 0)(), totalPages: faker.number.int(), ...overrideResponse})
 
 export const getSiteSegmentVersionsGetResponseMock = (overrideResponse: Partial<Extract<SegmentVersionResource, object>> = {}): SegmentVersionResource => ({number: getVersionNumberMock(), condition: { ...getSegmentConditionMock() }, author: faker.helpers.arrayElement([{ ...getAuthorMock() },null,]), createdAt: getTimestampMock(), ...overrideResponse})
 

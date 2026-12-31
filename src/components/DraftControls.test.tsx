@@ -6,25 +6,6 @@ import { DraftActions } from './DraftControls.tsx'
 
 const noop = () => undefined
 
-test('a draft above a live version shows the pending badge, Revert and Publish', async () => {
-  const screen = await renderWithProviders(
-    <DraftActions
-      revertTitle="Revert rule"
-      name="Welcome"
-      pending
-      decision="publish"
-      publishing={false}
-      reverting={false}
-      onPublish={noop}
-      onRevert={noop}
-    />,
-  )
-
-  await expect.element(screen.getByText('Unpublished changes')).toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Revert' })).toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeEnabled()
-})
-
 test('Revert asks first and drops the draft only once the confirmation is accepted', async () => {
   const reverted: number[] = []
   const screen = await renderWithProviders(

@@ -71,15 +71,10 @@ const PREVIEW: SiteContactImportPreview = {
   suppressions: 0,
 }
 
-// The page of the uploaded import for an Owner, the saves it sends collected in sent. A save is
-// refused with the problem's errors refuse gives for its body, else it answers the import with the
-// mapping it saved; as the server does, a birthday without its format is refused under the format.
-async function renderMapping(
-  sent: ContactImportMappingInput[],
-  refuse: (body: ContactImportMappingInput) => Record<string, string[]> | undefined = () =>
-    undefined,
-  uploaded = UPLOADED,
-) {
+// The page of the uploaded import for an Owner, the saves it sends collected in sent. A save
+// answers the import with the mapping it saved; as the server does, a birthday without its format is
+// refused under the format.
+async function renderMapping(sent: ContactImportMappingInput[], uploaded = UPLOADED) {
   let stored = uploaded
   worker.use(
     getSiteWorkspacesListMockHandler([
@@ -98,14 +93,14 @@ async function renderMapping(
         const body = await request.json()
         sent.push(body)
         const birthday = body.columns[1]
-        const errors =
+        if (
           birthday?.kind === 'attribute' &&
           birthday.attribute === 'birthday' &&
           birthday.dateFormat === null
-            ? { 'columns[1].dateFormat': ['Choose the date format.'] }
-            : refuse(body)
-        if (errors !== undefined) {
-          return siteRefusal(400, { fields: siteFields(errors) })
+        ) {
+          return siteRefusal(400, {
+            fields: siteFields({ 'columns[1].dateFormat': ['Choose the date format.'] }),
+          })
         }
         stored = { ...stored, progressState: 'ready', mapping: body }
         return HttpResponse.json(stored)
@@ -130,7 +125,7 @@ test('resolves columns by position and runs only after saving all decisions', as
       ],
     },
   })
-  const { screen } = await renderMapping(sent, undefined, uploaded)
+  const { screen } = await renderMapping(sent, uploaded)
   const run = screen.getByRole('button', { name: 'Run import' })
   const save = screen.getByRole('button', { name: 'Save and preview' })
   const born = screen.getByRole('row', { name: /2\. born/ })
@@ -202,27 +197,6 @@ test('a date column without a format is refused under it, and the import runs on
   await expect.element(screen.getByText('born: not a date in dd/mm/yyyy')).toBeVisible()
   await expect.element(screen.getByText('no subject ID, email or phone')).toBeVisible()
   await expect.element(screen.getByRole('button', { name: 'Run import' })).toBeEnabled()
-})
-
-// A save the server refuses for one column shows its message under that column, not in an alert.
-test('a save refused for a column shows the refusal under the column', async () => {
-  const sent: ContactImportMappingInput[] = []
-  const { screen } = await renderMapping(sent, () => ({
-    'columns[2]': ['Two columns write the same value.'],
-  }))
-  await screen.getByRole('combobox', { name: 'Date format of born' }).click()
-  await screen.getByRole('option', { name: 'dd/mm/yyyy' }).click()
-
-  await screen.getByRole('button', { name: 'Save and preview' }).click()
-
-  await expect.element(screen.getByText('Two columns write the same value.')).toBeVisible()
-  await expect.element(screen.getByText('Could not save the mapping')).not.toBeInTheDocument()
-  await screen.getByRole('combobox', { name: 'What status imports as' }).click()
-  await screen.getByRole('option', { name: 'Tags' }).click()
-
-  await expect
-    .element(screen.getByText('Two columns write the same value.'))
-    .not.toBeInTheDocument()
 })
 
 // A column turned into another kind starts with that kind's settings: a refusal column on

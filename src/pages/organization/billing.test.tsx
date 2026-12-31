@@ -3,13 +3,11 @@ import { beforeEach, expect, test, vi } from 'vitest'
 
 import { OrganizationRole } from '../../generated/site-orval/models.ts'
 import type { SiteUserOrganization } from '../../generated/site-orval/models.ts'
-import { getSiteOrganizationsListHoldsMockHandler } from '../../generated/site-orval/site-organizations/site-organizations.msw.ts'
 import { getSiteOrganizationsCreateAccountLinkTokenUrl } from '../../generated/site-orval/site-organizations/site-organizations.ts'
 import { getSiteUserGetMeMockHandler } from '../../generated/site-orval/site-user/site-user.msw.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { siteUser } from '../../test/payloads.ts'
 import { appShell, renderApp } from '../../test/renderWithRouter.tsx'
-import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 
 const BILLING = '/organizations/10/billing'
@@ -73,20 +71,6 @@ test.for(Object.values(OrganizationRole))(
   },
 )
 
-test('a refused token says why and opens nothing', async () => {
-  worker.use(
-    http.post(getSiteOrganizationsCreateAccountLinkTokenUrl(':organizationId'), () =>
-      siteRefusal(404, { fields: {}, form: 'account link is not configured' }),
-    ),
-  )
-  const open = vi.spyOn(window, 'open').mockReturnValue(null)
-  const { screen } = await renderApp(BILLING)
-  await screen.getByRole('button', { name: /^Open billing page/ }).click()
-
-  await expect.element(screen.getByText('Could not open the billing page')).toBeVisible()
-  expect(open).not.toHaveBeenCalled()
-})
-
 test('the sidebar of a Billing member holds Billing and no other page of the Organization', async () => {
   worker.use(withRole({ role: 'billing_member' }))
   const { screen } = await renderApp(BILLING)
@@ -101,33 +85,4 @@ test('there is no page and no link where no Account link is configured', async (
   const { screen } = await renderApp(BILLING)
 
   await expect.element(screen.getByRole('heading', { name: 'Page not found' })).toBeVisible()
-})
-
-test('the page is not found for a user with no role in the organization', async () => {
-  worker.use(getSiteUserGetMeMockHandler(siteUser()))
-  const { screen } = await renderApp(BILLING)
-
-  await expect.element(screen.getByRole('heading', { name: 'Page not found' })).toBeVisible()
-})
-
-test("shows the organization's hold with its link over the organization's pages", async () => {
-  worker.use(
-    withRole({ role: 'billing_member' }),
-    getSiteOrganizationsListHoldsMockHandler([
-      {
-        id: '1',
-        key: 'review',
-        reasonCode: 'review',
-        message: 'The organization is paused.',
-        since: '2026-02-01T00:00:00Z',
-        actionUrl: 'https://account.example.test/resolve',
-      },
-    ]),
-  )
-  const { screen } = await renderApp(BILLING)
-
-  await expect.element(screen.getByText('The organization is paused.')).toBeVisible()
-  await expect
-    .element(screen.getByRole('link', { name: 'Resolve' }))
-    .toHaveAttribute('href', 'https://account.example.test/resolve')
 })

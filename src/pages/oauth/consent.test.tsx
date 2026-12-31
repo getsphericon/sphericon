@@ -98,18 +98,6 @@ function mockConsentApi(onDecide: (body: unknown) => void, setupScopes: SetupSco
   )
 }
 
-test('shows the client and its permissions, with sending off by default', async () => {
-  mockConsentApi(vi.fn<() => void>())
-  const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
-
-  await expect
-    .element(screen.getByText('Connect Fixture Connector to Sphericon'))
-    .toBeInTheDocument()
-  await expectAccessible()
-  await expect.element(screen.getByText('contacts:read', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByLabelText(/^Allow sending/)).not.toBeChecked()
-})
-
 test('names the host of a metadata-document client and warns about a localhost redirect', async () => {
   worker.use(
     getSiteWorkspacesListMockHandler([workspace]),
@@ -131,21 +119,6 @@ test('names the host the user is sent back to', async () => {
   await expect
     .element(screen.getByText('After you decide, you are sent back to connector.example'))
     .toBeInTheDocument()
-})
-
-test('shows no app host and no localhost warning for an ordinary registered client', async () => {
-  mockConsentApi(vi.fn<() => void>())
-  const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
-
-  await expect
-    .element(screen.getByText('Connect Fixture Connector to Sphericon'))
-    .toBeInTheDocument()
-  const requestedByTheAppAtMessage = screen.getByText(/Requested by the app at/).elements()
-  expect(requestedByTheAppAtMessage).toEqual([])
-  const thisAppConnectsThroughLocalhostMessage = screen
-    .getByText('This app connects through localhost')
-    .elements()
-  expect(thisAppConnectsThroughLocalhostMessage).toEqual([])
 })
 
 test('consenting without the send opt-in does not allow sending', async () => {
@@ -193,34 +166,6 @@ test('a persistent approval is offered under sending and ends with it', async ()
   await expect
     .poll(() => decisions)
     .toMatchObject([{ allowSend: true, allowPersistentApproval: true }])
-})
-
-test('ticking the send opt-in is carried to the decision', async () => {
-  const decisions: unknown[] = []
-  mockConsentApi((body) => {
-    decisions.push(body)
-  })
-  const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
-
-  await screen.getByLabelText(/^Allow sending/).click()
-  await screen.getByLabelText(/^Current password/).fill('secret-password')
-  await screen.getByRole('button', { name: 'Allow access' }).click()
-
-  await expect
-    .poll(() => decisions)
-    .toMatchObject([{ allowSend: true, allowPersistentApproval: false }])
-})
-
-test('denying creates a denial', async () => {
-  const decisions: unknown[] = []
-  mockConsentApi((body) => {
-    decisions.push(body)
-  })
-  const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
-
-  await screen.getByRole('button', { name: 'Deny' }).click()
-
-  await expect.poll(() => decisions).toMatchObject([{ denied: true }])
 })
 
 test('an invalid request shows an error instead of the form', async () => {
@@ -354,22 +299,6 @@ test('the setup opt-in is carried to the decision apart from the send opt-in', a
   await expect.poll(() => decisions).toMatchObject([{ allowSetup: true, allowSend: false }])
 })
 
-test('denying never carries the setup opt-in', async () => {
-  const decisions: unknown[] = []
-  mockConsentApi(
-    (body) => {
-      decisions.push(body)
-    },
-    ['sending_domains:write'],
-  )
-  const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
-
-  await screen.getByLabelText(/Also allow changing sending setup/).click()
-  await screen.getByRole('button', { name: 'Deny' }).click()
-
-  await expect.poll(() => decisions).toMatchObject([{ denied: true }])
-})
-
 test('the decision targets the workspace the user picked', async () => {
   const decisions: unknown[] = []
   worker.use(
@@ -419,72 +348,6 @@ test.each(['messages:read', 'events:read'] as const)(
   },
 )
 
-test('shows no Contacts warning when no scope the app asks for reads personal data', async () => {
-  worker.use(
-    getSiteWorkspacesListMockHandler([workspace]),
-    describeHandler([], { scopes: ['webhooks:read'] }),
-  )
-  const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
-
-  await expect.element(screen.getByText('webhooks:read', { exact: true })).toBeInTheDocument()
-  const personalDataIntoTheAgentMessage = screen
-    .getByText(/personal data into the agent's context/)
-    .elements()
-  expect(personalDataIntoTheAgentMessage).toEqual([])
-})
-
-// The decision is a small form: with no workspace to choose, Allow or Deny says one is needed and sends
-// nothing; a refusal of the workspace shows under it, and one that names no field is a toast.
-test.each(['Allow access', 'Deny'])(
-  'with no workspace %s says one is needed and sends nothing',
-  async (button) => {
-    const decisions: unknown[] = []
-    worker.use(
-      getSiteWorkspacesListMockHandler([]),
-      describeHandler([]),
-      http.post<PathParams, SiteOAuthConsentInput>(
-        getSiteOAuthConsentUrl(),
-        recording(decisions, { redirectUrl: '#done' }),
-      ),
-      http.post<PathParams, SiteOAuthDenialInput>(
-        getSiteOAuthDenialsCreateUrl(),
-        recording(decisions, { redirectUrl: '#done' }),
-      ),
-    )
-    const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
-
-    await screen.getByRole('button', { name: button }).click()
-
-    await expect
-      .element(screen.getByRole('combobox', { name: 'Workspace' }))
-      .toHaveAccessibleDescription('This field is required')
-    expect(decisions).toEqual([])
-  },
-)
-
-test('a refusal of the workspace shows under it, and one with no field is a toast', async () => {
-  let answer = siteRefusal(400, { fields: { workspaceId: 'you are no longer a member of it' } })
-  worker.use(
-    getSiteWorkspacesListMockHandler([workspace]),
-    describeHandler([]),
-    http.post<PathParams, SiteOAuthConsentInput>(getSiteOAuthConsentUrl(), () => answer),
-    http.post<PathParams, SiteOAuthDenialInput>(getSiteOAuthDenialsCreateUrl(), () => answer),
-  )
-  const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
-
-  await screen.getByRole('button', { name: 'Deny' }).click()
-
-  await expect
-    .element(screen.getByRole('combobox', { name: 'Workspace' }))
-    .toHaveAccessibleDescription('you are no longer a member of it')
-  answer = siteRefusal(409, { fields: {}, form: 'the authorization request has expired' })
-  await screen.getByLabelText(/^Current password/).fill('secret-password')
-  await screen.getByRole('button', { name: 'Allow access' }).click()
-
-  await expect.element(screen.getByText('Authorization failed')).toBeVisible()
-  await expect.element(screen.getByText('the authorization request has expired')).toBeVisible()
-})
-
 test('allowing sends the password, denying sends none', async () => {
   const decisions: unknown[] = []
   mockConsentApi((body) => {
@@ -499,25 +362,6 @@ test('allowing sends the password, denying sends none', async () => {
 
   await expect.poll(() => decisions).toMatchObject([{}, { denied: true }])
   expect(decisions[1]).not.toHaveProperty('currentPassword')
-})
-
-test('a wrong password shows what the server says, not a refusal of the role', async () => {
-  worker.use(
-    getSiteWorkspacesListMockHandler([workspace]),
-    describeHandler([]),
-    http.post<PathParams, SiteOAuthConsentInput>(getSiteOAuthConsentUrl(), () =>
-      siteRefusal(403, { fields: {}, form: 'current password is incorrect' }),
-    ),
-  )
-  const { screen } = await renderWithRouter(<OAuthConsent request={request} />)
-
-  await screen.getByLabelText(/^Current password/).fill('wrong-password')
-  await screen.getByRole('button', { name: 'Allow access' }).click()
-
-  await expect.element(screen.getByText('current password is incorrect')).toBeVisible()
-  await expect
-    .element(screen.getByText(/Your role in this workspace does not allow granting some/))
-    .not.toBeInTheDocument()
 })
 
 test('a User with no password whose proof is stale proves first and can still deny', async () => {

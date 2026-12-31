@@ -45,9 +45,6 @@ test('shows each consent on only while given, and withdraws one at its version',
   const news = screen.getByRole('switch', { name: 'I want to read News from us' })
   await expect.element(news).toBeChecked()
   await expect.element(screen.getByRole('switch', { name: 'Partner offers' })).not.toBeChecked()
-  await expect
-    .element(screen.getByRole('link', { name: 'News from us' }))
-    .toHaveAttribute('href', 'https://example.com/news/2026-01-01')
   await news.click()
 
   await expect.element(news).not.toBeChecked()

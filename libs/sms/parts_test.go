@@ -61,7 +61,7 @@ func TestOneCharacterOutsideGSM7MakesAnyTextUCS2(t *testing.T) {
 		text := []rune(rapid.StringOf(rapid.RuneFrom([]rune("abcXYZ019 .,!?@£$éÇ€{}"))).Draw(t, "text"))
 		at := rapid.IntRange(0, len(text)).Draw(t, "at")
 
-		got := sms.Measure(string(text[:at]) + "ж" + string(text[at:]))
+		got := sms.Measure(string(text[:at]) + "☃" + string(text[at:]))
 
 		assert.Equal(t, sms.UCS2, got.Encoding)
 	})

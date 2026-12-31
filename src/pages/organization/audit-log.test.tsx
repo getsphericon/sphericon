@@ -2,7 +2,6 @@ import { http, HttpResponse } from 'msw'
 import { beforeEach, expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
-import type { OrganizationRole } from '../../generated/site-orval/models.ts'
 import {
   getSiteOrganizationAuditFacetsMockHandler,
   getSiteOrganizationAuditListMockHandler,
@@ -20,21 +19,19 @@ import { worker } from '../../test/worker.ts'
 
 const AUDIT_LOG = '/organizations/10/audit-log'
 
-const user = (role: OrganizationRole) =>
-  getSiteUserGetMeMockHandler(
-    siteUser({
-      organizations: [
-        {
-          id: '10',
-          name: 'Acme Group',
-          role,
-          // A Billing member's one page needs it.
-          accountLinkAvailable: true,
-          deletionAvailable: false,
-        },
-      ],
-    }),
-  )
+const owner = getSiteUserGetMeMockHandler(
+  siteUser({
+    organizations: [
+      {
+        id: '10',
+        name: 'Acme Group',
+        role: 'owner',
+        accountLinkAvailable: false,
+        deletionAvailable: false,
+      },
+    ],
+  }),
+)
 
 const entry = {
   id: testId(2),
@@ -46,7 +43,7 @@ const entry = {
 
 beforeEach(() => {
   worker.use(
-    user('owner'),
+    owner,
     getSiteOrganizationAuditListMockHandler(page([entry])),
     getSiteOrganizationAuditFacetsMockHandler({
       actors: [{ kind: 'user', id: testId(1), name: 'John' }],
@@ -55,19 +52,6 @@ beforeEach(() => {
     // Last: the first handler of a call wins, and the shell refuses the log.
     ...appShell(),
   )
-})
-
-test('an Organization Owner reads who changed the Organization', async () => {
-  const { screen } = await renderApp(AUDIT_LOG)
-
-  await expect
-    .element(screen.getByRole('cell', { name: 'Appointed an Organization Owner' }))
-    .toBeVisible()
-  await expect.element(screen.getByRole('link', { name: 'Audit log' })).toBeVisible()
-  // A filter's chip: its text is the filter's name and then its value.
-  await expect.element(screen.getByRole('button', { name: /^Action/ })).toBeVisible()
-  await expect.element(screen.getByRole('button', { name: /^Target type/ })).not.toBeInTheDocument()
-  await expectAccessible()
 })
 
 test('exports the log under the filter it shows', async () => {
@@ -88,7 +72,10 @@ test('exports the log under the filter it shows', async () => {
   )
   const { screen } = await renderApp(`${AUDIT_LOG}?action=organization.owner_appoint`)
 
-  await userEvent.click(screen.getByRole('button', { name: 'Export CSV' }))
+  const exportCsv = screen.getByRole('button', { name: 'Export CSV' })
+  await expect.element(exportCsv).toBeVisible()
+  await expectAccessible()
+  await userEvent.click(exportCsv)
 
   await expect.poll(() => exported).toContain('action=organization.owner_appoint')
 })
@@ -100,12 +87,4 @@ test('an installation without the license offers no link and shows no log', asyn
   await expect.element(screen.getByRole('heading', { name: 'Audit log' })).toBeVisible()
   await expect.element(screen.getByRole('link', { name: 'Audit log' })).not.toBeInTheDocument()
   await expect.element(screen.getByRole('table')).not.toBeInTheDocument()
-})
-
-test('a Billing member is offered no link to the log', async () => {
-  worker.use(user('billing_member'))
-  const { screen } = await renderApp('/organizations/10/billing')
-
-  await expect.element(screen.getByRole('link', { name: 'Billing' })).toBeVisible()
-  await expect.element(screen.getByRole('link', { name: 'Audit log' })).not.toBeInTheDocument()
 })

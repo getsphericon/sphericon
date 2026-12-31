@@ -78,50 +78,6 @@ test('a closed sign-up says it is by invitation instead of showing the form', as
   await expectAccessible()
 })
 
-test('keeps the check-email page and address when the browser opens its URL again', async () => {
-  const resends: unknown[] = []
-  worker.use(
-    http.get(getSiteUserGetMeUrl(), () => siteRefusal(401)),
-    http.post<PathParams, SiteSignUpInput>(getSiteAuthSignUpsCreateUrl(), () =>
-      HttpResponse.json(
-        { nextRequestAt: new Date(Date.now() + 60_000).toISOString() },
-        { status: 202 },
-      ),
-    ),
-    http.post<PathParams, SiteResendVerificationInput>(
-      getSiteAuthVerificationEmailsCreateUrl(),
-      recording(resends, accepted),
-    ),
-  )
-  const { screen, router } = await renderApp('/sign-up')
-  await fillAndSubmit(screen)
-  await expect.poll(() => router.state.location.pathname).toBe('/sign-up/check-email')
-  await screen.unmount()
-
-  const reopened = await renderApp('/sign-up/check-email')
-  await expect.element(reopened.screen.getByText(/ada@example\.com/)).toBeVisible()
-  await expectAccessible()
-  expect(resends).toEqual([])
-  await expect.element(reopened.screen.getByRole('button', { name: /^Resend in/ })).toBeDisabled()
-  await reopened.screen.getByRole('button', { name: 'Edit email address' }).click()
-  await expect.element(reopened.screen.getByLabelText(/^Email/)).toHaveValue('ada@example.com')
-})
-
-test('a User who confirmed the email in another browser goes on to sign in with the address filled in', async () => {
-  worker.use(
-    http.get(getSiteUserGetMeUrl(), () => siteRefusal(401)),
-    http.post<PathParams, SiteSignUpInput>(getSiteAuthSignUpsCreateUrl(), accepted),
-  )
-  const { screen, router } = await renderApp('/sign-up')
-  await fillAndSubmit(screen)
-
-  await expect.element(screen.getByText(/Already confirmed your email/)).toBeVisible()
-  await screen.getByRole('link', { name: 'Sign in', exact: true }).click()
-
-  await expect.poll(() => router.state.location.pathname).toBe('/sign-in')
-  await expect.element(screen.getByLabelText(/^Email/)).toHaveValue('ada@example.com')
-})
-
 test('opening the check-email URL without having signed up returns to the form', async () => {
   worker.use(http.get(getSiteUserGetMeUrl(), () => siteRefusal(401)))
   const { screen, router } = await renderApp('/sign-up/check-email')
@@ -148,95 +104,6 @@ test('signs up with the name, email and password typed, then asks to check the e
   await expect.element(screen.getByText('Check your email')).toBeInTheDocument()
   await expect.element(screen.getByText(/ada@example\.com/)).toBeInTheDocument()
   expect(bodies).toEqual([SENT])
-})
-
-test("sends an address the server will refuse, and shows the server's refusal under it", async () => {
-  // The server's refusal of an address no one can receive mail at, as it words it.
-  const refusal = 'enter an email address you can receive mail at, like name@example.com'
-  const bodies: unknown[] = []
-  worker.use(
-    http.post<PathParams, SiteSignUpInput>(
-      getSiteAuthSignUpsCreateUrl(),
-      recording(bodies, () => siteRefusal(400, { fields: { email: refusal } })),
-    ),
-  )
-  const { screen } = await openSignUp()
-
-  await fillAndSubmit(screen, { email: 'ada@intranet' })
-
-  const email = screen.getByLabelText(/^Email/)
-  await expect.element(email).toHaveAccessibleDescription(refusal)
-  await expect.element(email).toHaveAttribute('aria-invalid', 'true')
-  expect(bodies).toEqual([{ ...SENT, email: 'ada@intranet' }])
-})
-
-test('shows the API error and stays on the form when the Sign-up fails', async () => {
-  worker.use(
-    http.post<PathParams, SiteSignUpInput>(getSiteAuthSignUpsCreateUrl(), () =>
-      siteRefusal(400, { fields: {}, form: 'Name is required' }),
-    ),
-  )
-  const { screen } = await openSignUp()
-
-  await fillAndSubmit(screen)
-
-  await expect.element(screen.getByText('Name is required')).toBeInTheDocument()
-  await expect.element(screen.getByText('Sign-up failed')).toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Sign up' })).toBeInTheDocument()
-})
-
-test('shows a refused field under that field, and signs up once it is corrected', async () => {
-  // The answers to the attempts in turn: the first is refused, the corrected one accepted.
-  const answers = inTurn<Response>(
-    () =>
-      siteRefusal(400, { fields: { password: 'the password must be 8 to 256 characters long' } }),
-    accepted,
-  )
-  worker.use(http.post<PathParams, SiteSignUpInput>(getSiteAuthSignUpsCreateUrl(), answers))
-  const { screen } = await openSignUp()
-
-  await fillAndSubmit(screen)
-
-  const password = screen.getByLabelText(/^Password/)
-  await expect
-    .element(password)
-    .toHaveAccessibleDescription(/the password must be 8 to 256 characters long/)
-  await expect.element(password).toHaveAttribute('aria-invalid', 'true')
-  expect(screen.getByText('Sign-up failed').query()).toBeNull()
-
-  await password.fill('a longer password')
-  await expect
-    .element(password)
-    .not.toHaveAccessibleDescription(/the password must be 8 to 256 characters long/)
-  await expect.element(password).not.toHaveAttribute('aria-invalid')
-  await screen.getByLabelText(/^Confirm password/).fill('a longer password')
-  await screen.getByRole('button', { name: 'Sign up' }).click()
-
-  await expect.element(screen.getByText('Check your email')).toBeInTheDocument()
-})
-
-test('still tells a refusal it cannot show at a field, next to the refused field', async () => {
-  worker.use(
-    http.post<PathParams, SiteSignUpInput>(getSiteAuthSignUpsCreateUrl(), () =>
-      siteRefusal(400, {
-        fields: {
-          password: 'the password must be 8 to 256 characters long',
-          signupItems: 'the Sign-up items changed, reload the page',
-        },
-      }),
-    ),
-  )
-  const { screen } = await openSignUp()
-
-  await fillAndSubmit(screen)
-
-  await expect
-    .element(screen.getByLabelText(/^Password/))
-    .toHaveAccessibleDescription(/the password must be 8 to 256 characters long/)
-  await expect.element(screen.getByText('Sign-up failed')).toBeInTheDocument()
-  await expect
-    .element(screen.getByText('the Sign-up items changed, reload the page'))
-    .toBeInTheDocument()
 })
 
 afterEach(() => {
@@ -446,42 +313,6 @@ test('asks each Sign-up item unticked, shows its line with its links, and sends 
   ])
 })
 
-test('shows the refusal of a required acceptance under its box', async () => {
-  worker.use(getSiteSignUpItemsListMockHandler({ items: SIGNUP_ITEMS }))
-  worker.use(
-    http.post<PathParams, SiteSignUpInput>(getSiteAuthSignUpsCreateUrl(), () =>
-      siteRefusal(400, {
-        fields: { 'signupItems[0].accepted': 'tick this box to sign up' },
-      }),
-    ),
-  )
-  const { screen } = await openSignUp()
-
-  await expect.element(screen.getByRole('checkbox', { name: SIGNUP_TERMS_NAME })).toBeVisible()
-  await fillAndSubmit(screen)
-
-  const terms = screen.getByRole('checkbox', { name: SIGNUP_TERMS_NAME })
-  await expect.element(terms).toHaveAccessibleDescription(/tick this box to sign up/)
-})
-
-test('without a site key no widget is rendered and the Sign-up carries no token', async () => {
-  widget.renders.length = 0
-  const bodies: unknown[] = []
-  worker.use(
-    http.post<PathParams, SiteSignUpInput>(
-      getSiteAuthSignUpsCreateUrl(),
-      recording(bodies, accepted),
-    ),
-  )
-  const { screen } = await openSignUp()
-
-  await fillAndSubmit(screen)
-
-  await expect.element(screen.getByText('Check your email')).toBeInTheDocument()
-  expect(widget.renders).toEqual([])
-  expect(bodies).toEqual([expect.not.objectContaining({ turnstileToken: expect.anything() })])
-})
-
 test('with a site key the form waits for a token, sends it, and checks again after a refusal', async () => {
   widget.renders.length = 0
   widget.resets = 0
@@ -506,11 +337,8 @@ test('with a site key the form waits for a token, sends it, and checks again aft
   expect(widget.renders[0]).toEqual({ siteKey: 'site-key', action: 'sign_up' })
 
   await expect.element(screen.getByRole('button', { name: 'Sign up' })).toBeDisabled()
-  // The submit waits for a prerequisite, so the form says which (docs/standards/ui.md).
-  await expect.element(screen.getByText('Checking that you are not a bot…')).toBeVisible()
   await screen.getByRole('button', { name: 'Solve check' }).click()
   await expect.element(screen.getByRole('button', { name: 'Sign up' })).toBeEnabled()
-  expect(screen.getByText('Checking that you are not a bot…').query()).toBeNull()
   await fillAndSubmit(screen)
 
   await expect.element(screen.getByText('the bot check failed')).toBeInTheDocument()

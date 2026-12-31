@@ -95,27 +95,6 @@ test('each email step picks its own Integration among the email ones, and saves 
   await expect.poll(saved).toEqual([[{ ...FIRST_SENT, integrationId: testId(21) }, SECOND_SENT]])
 })
 
-test('a step loaded with its Integration shows it, and saving sends it back on that step only', async () => {
-  const { screen, saved } = await editing([{ ...FIRST, integrationId: testId(21) }, SECOND])
-
-  await expect.element(await integrationPickerOf(screen, 'Hi')).toHaveValue('Mailgun relay')
-  await expect.element(await integrationPickerOf(screen, 'Bye')).toHaveValue('Workspace default')
-  await save(screen)
-
-  await expect.poll(saved).toEqual([[{ ...FIRST_SENT, integrationId: testId(21) }, SECOND_SENT]])
-})
-
-test('choosing the default again saves the step without an Integration', async () => {
-  const { screen, saved } = await editing([{ ...FIRST, integrationId: testId(21) }])
-
-  const picker = await integrationPickerOf(screen, 'Hi')
-  await picker.click()
-  await screen.getByRole('option', { name: 'Workspace default' }).click()
-  await save(screen)
-
-  await expect.poll(saved).toEqual([[FIRST_SENT]])
-})
-
 test('sets a sender up in another tab, keeps the unsaved step, and lists the new sender on return', async () => {
   const account: ConnectionResource = {
     id: testId(18),

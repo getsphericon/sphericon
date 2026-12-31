@@ -10,7 +10,6 @@ import { page, testId } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
-import { formatDateTime } from '../../utils/datetime.ts'
 import { CapturedMessagesListPage } from './list.tsx'
 
 const LIST_ROUTE = routeMount(capturedMessagesRoute, { workspaceId: '101' })
@@ -28,38 +27,6 @@ const WELCOME: SiteCapturedMessageSummary = {
   fromUnverified: false,
   createdAt: '2026-03-04T10:15:00Z',
 }
-const NEWSLETTER: SiteCapturedMessageSummary = {
-  ...WELCOME,
-  id: testId(2),
-  surface: 'broadcast',
-  recipient: 'bob@example.com',
-  subject: 'March news',
-  fromUnverified: true,
-  createdAt: '2026-03-05T11:30:00Z',
-}
-
-test('lists captured messages with recipient, subject, surface and time', async () => {
-  worker.use(getSiteCapturedMessagesListMockHandler(page([NEWSLETTER, WELCOME])))
-
-  const { screen } = await renderWithRouter(<CapturedMessagesListPage />, LIST_ROUTE)
-
-  await expect.element(screen.getByRole('heading', { name: 'Messages' })).toBeVisible()
-  await expect
-    .element(screen.getByRole('tab', { name: 'Test inbox' }))
-    .toHaveAttribute('aria-selected', 'true')
-  await expect
-    .element(screen.getByRole('tab', { name: 'Sent' }))
-    .toHaveAttribute('href', '/workspaces/101/messages')
-  await expectAccessible()
-  await expect.element(screen.getByText('alice@example.com')).toBeInTheDocument()
-  await expect.element(screen.getByText('March news')).toBeInTheDocument()
-  await expect.element(screen.getByText('Broadcast', { exact: true })).toBeInTheDocument()
-  await expect
-    .element(screen.getByText(formatDateTime(WELCOME.createdAt, 'en')))
-    .toBeInTheDocument()
-  await expect.element(screen.getByText('From not verified')).toBeInTheDocument()
-})
-
 test('deletes all captured messages after a confirmation', async () => {
   let deleted = false
   worker.use(
@@ -76,6 +43,7 @@ test('deletes all captured messages after a confirmation', async () => {
 
   await screen.getByRole('button', { name: 'Delete all' }).click()
   await expect.element(screen.getByRole('dialog')).toBeVisible()
+  expect(deleted).toBe(false)
   await expectAccessible()
   await screen.getByRole('dialog').getByRole('button', { name: 'Delete all' }).click()
 

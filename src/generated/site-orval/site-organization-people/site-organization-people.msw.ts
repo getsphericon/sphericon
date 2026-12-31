@@ -29,7 +29,7 @@ import type {
 } from '../models.ts';
 
 
-export const getSiteOrganizationPeopleListResponseMock = (overrideResponse: Partial<Extract<SiteOrganizationPeopleList200, object>> = {}): SiteOrganizationPeopleList200 => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteOrganizationPersonMock() })), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
+export const getSiteOrganizationPeopleListResponseMock = (overrideResponse: Partial<Extract<SiteOrganizationPeopleList200, object>> = {}): SiteOrganizationPeopleList200 => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteOrganizationPersonMock() })), page: faker.number.int(), pageSize: faker.number.int(), totalItems: (() => 0)(), totalPages: faker.number.int(), ...overrideResponse})
 
 export const getSiteOrganizationPeoplePreviewDeactivationResponseMock = (overrideResponse: Partial<Extract<SiteOrganizationDeactivationPreview, object>> = {}): SiteOrganizationDeactivationPreview => ({loses: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteOrganizationPersonPlaceMock() })), becomesOwnerOf: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteOrganizationPersonPlaceMock() })), endsBillingRole: faker.datatype.boolean(), ...overrideResponse})
 

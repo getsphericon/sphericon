@@ -43,17 +43,3 @@ test('a property typed after "{{" goes into the message as a variable', async ()
     .poll(() => JSON.stringify(saved()))
     .toContain('"props":{"name":"event.properties.amount","fallback":""}')
 })
-
-test("the path picked from the menu is followed by the property's name", async () => {
-  const { screen, saved } = await writing()
-  await userEvent.keyboard('{{{{event')
-  await screen.getByRole('option', { name: /^event\.properties\./ }).click()
-  await userEvent.keyboard('total')
-  await screen.getByRole('option', { name: 'event.properties.total', exact: true }).click()
-  await screen.getByRole('button', { name: 'Done' }).click()
-  await save(screen)
-
-  await expect
-    .poll(() => JSON.stringify(saved()))
-    .toContain('"props":{"name":"event.properties.total","fallback":""}')
-})

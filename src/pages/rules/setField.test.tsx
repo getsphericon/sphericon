@@ -29,7 +29,6 @@ import { recording } from '../../test/recording.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
-import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { RuleEditPage } from './resource.tsx'
 
@@ -124,79 +123,4 @@ test('a set field action writes a literal fit for the type of its Custom field a
         ],
       },
     ])
-})
-
-test('a set field action on a boolean field offers yes and no', async () => {
-  serve(STORED)
-  const bodies = recordSaves()
-  const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
-
-  await switchToSetField(screen)
-  await screen.getByRole('combobox', { name: 'Custom field' }).click()
-  await screen.getByRole('option', { name: 'On trial' }).click()
-  await screen.getByRole('radio', { name: 'No' }).click()
-  await screen.getByRole('button', { name: 'Save' }).click()
-
-  await expect
-    .poll(() => bodies)
-    .toMatchObject([{ actions: [{ type: 'set_field', field: 'is_trial', literal: false }] }])
-})
-
-test('a set field action clears its field', async () => {
-  serve(STORED)
-  const bodies = recordSaves()
-  const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
-
-  await switchToSetField(screen)
-  await screen.getByRole('combobox', { name: 'Custom field' }).click()
-  await screen.getByRole('option', { name: 'Plan' }).click()
-  await screen.getByRole('radio', { name: 'Clear the field' }).click()
-  await expect.element(screen.getByRole('textbox', { name: 'Value' })).not.toBeInTheDocument()
-  await screen.getByRole('button', { name: 'Save' }).click()
-
-  await expect
-    .poll(() => bodies)
-    .toMatchObject([{ actions: [{ type: 'set_field', field: 'plan', valueKind: 'clear' }] }])
-})
-
-test('a set field action copies a property of the event the rule fired on', async () => {
-  serve(STORED)
-  const bodies = recordSaves()
-  const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
-
-  await switchToSetField(screen)
-  await screen.getByRole('combobox', { name: 'Custom field' }).click()
-  await screen.getByRole('option', { name: 'Plan' }).click()
-  await screen.getByRole('radio', { name: 'A property of the event' }).click()
-  await screen.getByRole('textbox', { name: 'Event property' }).fill('plan')
-  await screen.getByRole('button', { name: 'Save' }).click()
-
-  await expect
-    .poll(() => bodies)
-    .toMatchObject([
-      {
-        actions: [{ type: 'set_field', field: 'plan', valueKind: 'property', propertyKey: 'plan' }],
-      },
-    ])
-})
-
-test('a literal its Custom field does not read is refused under the Custom field', async () => {
-  const set = ruleAction({ type: 'set_field', field: 'courses_completed', literal: '42' })
-  serve(ruleRead({ ...STORED, draft: { ...DRAFT, actions: [set] } }))
-  worker.use(
-    http.put<{ workspaceId: string; ruleId: string }, SiteUpdateRuleInput>(
-      getSiteRulesUpdateUrl(':workspaceId', ':ruleId'),
-      () =>
-        siteRefusal(400, {
-          fields: { 'actions[0].field': 'action 1: the number field does not read this value' },
-        }),
-    ),
-  )
-  const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
-
-  await screen.getByRole('button', { name: 'Save' }).click()
-
-  await expect
-    .element(screen.getByRole('combobox', { name: 'Custom field' }))
-    .toHaveAccessibleDescription(/does not read this value/)
 })

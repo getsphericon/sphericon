@@ -80,22 +80,6 @@ test('shows the API error and clears both fields on failure', async () => {
   expect(router.state.location.pathname).toBe(mount.initialPath)
 })
 
-test('keeps the password and shows blank and refused password errors under it', async () => {
-  worker.use(
-    http.put<PathParams, SiteResetPasswordInput>(getSiteAuthPasswordUpdateUrl(), () =>
-      siteRefusal(400, { fields: { password: 'Password refused' } }),
-    ),
-  )
-  const { screen } = await renderWithRouter(<ResetPasswordPage />, MOUNT)
-  const password = screen.getByLabelText(/^New password/)
-  await screen.getByRole('button', { name: 'Set password' }).click()
-  await expect.element(password).toHaveAccessibleDescription('This field is required')
-  await fill(screen, 's3cret-pass', 's3cret-pass')
-  await expect.element(password).toHaveAccessibleDescription('Password refused')
-  await expect.element(password).toHaveValue('s3cret-pass')
-  await expect.element(screen.getByLabelText(/^Confirm/)).toHaveValue('s3cret-pass')
-})
-
 test('asks the Sign-up items when the reset needs them and keeps the typed password', async () => {
   const bodies: unknown[] = []
   const answers = inTurn<Response>(

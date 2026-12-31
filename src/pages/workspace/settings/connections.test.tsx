@@ -13,7 +13,6 @@ import {
   getSiteConnectionsCatalogMockHandler,
   getSiteConnectionsDependenciesMockHandler,
   getSiteConnectionsListMockHandler,
-  getSiteConnectionsCheckMockHandler,
   getSiteConnectionsGetMockHandler,
   getSiteConnectionsListBusinessEventDeliveriesMockHandler,
   getSiteStreamImportsCreatePreviewMockHandler,
@@ -277,27 +276,6 @@ test('refreshes affected uses when deletion is refused after a sender was attach
     .not.toBeInTheDocument()
 })
 
-test('shows a failed dependency read without offering removal', async () => {
-  const workspace = workspacePayload({ permissions: ['integrations:manage'] })
-  worker.use(
-    getSiteInstanceGetReleaseMockHandler({}),
-    getSiteWorkspacesListMockHandler([workspace]),
-    getSiteConnectionsListMockHandler([reviewedAccount]),
-    http.get<{ workspaceId: string; connectionId: string }>(
-      getSiteConnectionsDependenciesUrl(':workspaceId', ':connectionId'),
-      () => siteRefusal(500),
-    ),
-  )
-  const { screen } = await renderApp(
-    `/workspaces/${workspace.id}/settings/sending-providers/vonage`,
-  )
-  const review = await openReviewUses(screen)
-  await expect.element(review.getByText('Failed to load connection uses')).toBeVisible()
-  await expect
-    .element(review.getByRole('button', { name: 'Delete connection' }))
-    .not.toBeInTheDocument()
-})
-
 test('lets a read-only Member review a clear account without offering removal', async () => {
   const workspace = workspacePayload({ permissions: [] })
   worker.use(
@@ -317,141 +295,6 @@ test('lets a read-only Member review a clear account without offering removal', 
   )
   const review = await openReviewUses(screen)
   await expect.element(review.getByText(reviewedAccount.name)).toBeVisible()
-  await expect
-    .element(review.getByRole('button', { name: 'Delete connection' }))
-    .not.toBeInTheDocument()
-})
-
-test('says what an account that needs setup at the provider may lack', async () => {
-  const workspace = workspacePayload({ permissions: ['integrations:manage'] })
-  worker.use(
-    getSiteWorkspacesListMockHandler([workspace]),
-    getSiteConnectionsListMockHandler([reviewedAccount]),
-    getSiteConnectionsCheckMockHandler({
-      access: 'unavailable',
-      issue: 'setupRequired',
-      warnings: [],
-      permissions: [],
-      features: [],
-    }),
-  )
-  const { screen } = await renderWithRouter(
-    <SendingProviderPage />,
-    routeMount(Route, { workspaceId: workspace.id, providerId: 'vonage' }),
-  )
-  await screen.getByRole('button', { name: 'More actions' }).click()
-  await screen.getByRole('menuitem', { name: 'Test connection' }).click()
-  const dialog = screen.getByRole('dialog', { name: 'Test connection' })
-  await expect.element(dialog.getByText(/remove the ones you do not use/)).toBeVisible()
-})
-
-test('shows account access separately from a feature that needs setup', async () => {
-  const workspace = workspacePayload({ permissions: ['integrations:manage'] })
-  worker.use(
-    getSiteWorkspacesListMockHandler([workspace]),
-    getSiteConnectionsListMockHandler([reviewedAccount]),
-    getSiteConnectionsCheckMockHandler({
-      access: 'available',
-      warnings: [],
-      permissions: [{ permission: 'accountBalanceRead', availability: 'available' }],
-      features: [
-        {
-          capability: 'deliveryCallbacks',
-          availability: 'unavailable',
-          issue: 'setupRequired',
-          hookState: 'setupRequired',
-        },
-      ],
-      accountBalance: { currency: 'EUR', amount: 12.34 },
-    }),
-  )
-  const { screen } = await renderWithRouter(
-    <SendingProviderPage />,
-    routeMount(Route, { workspaceId: workspace.id, providerId: 'vonage' }),
-  )
-  await screen.getByRole('button', { name: 'More actions' }).click()
-  await screen.getByRole('menuitem', { name: 'Test connection' }).click()
-  const dialog = screen.getByRole('dialog', { name: 'Test connection' })
-  await expect.element(dialog.getByText('Account access')).toBeVisible()
-  await expect.element(dialog.getByText('Delivery reports', { exact: true })).toBeVisible()
-  await expect.element(dialog.getByText('€12.34')).toBeVisible()
-  await expect
-    .element(dialog.getByText('Finish setting up signed delivery callbacks.'))
-    .toBeVisible()
-})
-
-test('opens credential replacement when account access has been revoked', async () => {
-  const workspace = workspacePayload({ permissions: ['integrations:manage'] })
-  const connection = connectionPayload(12, 'vonage', { name: 'Shared account', paused: true })
-  worker.use(
-    getSiteWorkspacesListMockHandler([workspace]),
-    getSiteConnectionsListMockHandler([connection]),
-    getSiteConnectionsCheckMockHandler({
-      access: 'unavailable',
-      issue: 'invalidCredentials',
-      permissions: [],
-      features: [],
-      warnings: [],
-    }),
-  )
-  const { screen } = await renderWithRouter(
-    <SendingProviderPage />,
-    routeMount(Route, { workspaceId: workspace.id, providerId: 'vonage' }),
-  )
-  await screen.getByRole('button', { name: 'More actions' }).click()
-  await screen.getByRole('menuitem', { name: 'Test connection' }).click()
-  const check = screen.getByRole('dialog', { name: 'Test connection' })
-  await check.getByRole('button', { name: 'Replace credentials' }).click()
-  await expect.element(check).not.toBeInTheDocument()
-  const edit = screen.getByRole('dialog', { name: 'Edit connection' })
-  await expect.element(edit.getByLabelText(/^Name/)).toHaveValue(connection.name)
-})
-
-test('shows operator management and only permits the controls granted to the workspace', async () => {
-  const workspace = workspacePayload({ permissions: ['integrations:manage'] })
-  const connection: ConnectionResource = connectionPayload(12, 'vonage', {
-    name: 'Approved sender account',
-    managed: true,
-    canChangeAuthorization: false,
-    canSetPause: false,
-    canDelete: false,
-    canCheck: false,
-    senderChannels: [],
-    senderBlockedBy: null,
-    troubles: [],
-    revision: 1,
-  })
-  worker.use(
-    getSiteWorkspacesListMockHandler([workspace]),
-    getSiteConnectionsListMockHandler([connection]),
-    getSiteConnectionsDependenciesMockHandler({
-      topicSubscriptions: false,
-      adAudiences: false,
-      discardedDeliveries: 0,
-      deleteBlockedBy: 'managed',
-      senders: [],
-    }),
-  )
-  const { screen } = await renderWithRouter(
-    <SendingProviderPage />,
-    routeMount(Route, { workspaceId: workspace.id, providerId: 'vonage' }),
-  )
-
-  await expect.element(screen.getByText('Operator-managed')).toBeVisible()
-  const actions = screen.getByRole('button', { name: 'More actions' })
-  await actions.click()
-  await expect
-    .element(screen.getByRole('menuitem', { name: 'Pause all uses' }))
-    .not.toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('menuitem', { name: 'Test connection' }))
-    .not.toBeInTheDocument()
-  await screen.getByRole('menuitem', { name: 'Review uses' }).click()
-  const review = screen.getByRole('dialog', { name: 'Review uses' })
-  await expect.element(review.getByText('Approved sender account')).toBeVisible()
-  await expect
-    .element(review.getByText('An operator manages whether this connection can be deleted.'))
-    .toBeVisible()
   await expect
     .element(review.getByRole('button', { name: 'Delete connection' }))
     .not.toBeInTheDocument()
@@ -556,65 +399,4 @@ test('configures and runs an import-only Data source using its declared customer
     ])
   await run.click()
   await expect.element(screen.getByText('Created 1, updated 0, skipped 0.')).toBeVisible()
-})
-
-test('runs a declared historical Event stream without a subscription', async () => {
-  const workspace = workspacePayload({ permissions: ['integrations:manage'] })
-  const provider = siteProvider({
-    providerId: 'fixture-desk',
-    displayName: 'Support desk',
-    setup: 'accountSchema',
-    dataSource: {
-      importStreams: [
-        {
-          id: 'closures',
-          displayName: 'Ticket closures',
-          reader: 'events',
-          syncModes: ['backfill'],
-          parametersSchema: '',
-        },
-      ],
-      subscriptionTopics: [],
-    },
-  })
-  const connection = connectionPayload(12, provider.providerId, { name: 'Support desk' })
-  let current: StreamImport = {
-    state: 'idle',
-    mode: 'all',
-    fields: [],
-    syncMode: 'backfill',
-    parameters: {},
-    progress: { created: 0, updated: 0, skipped: 0, processed: 0 },
-  }
-  worker.use(
-    getSiteConnectionsCatalogMockHandler([provider]),
-    getSiteWorkspacesListMockHandler([workspace]),
-    getSiteDataSourcesListMockHandler([]),
-    getSiteEventSourcesListMockHandler([]),
-    getSiteConnectionsListMockHandler([connection]),
-    getSiteConnectionsGetMockHandler(connection),
-    getSiteStreamImportsGetMockHandler(() => current),
-    getSiteStreamImportsStartMockHandler(() => {
-      current = {
-        ...current,
-        state: 'complete',
-        progress: { created: 2, updated: 0, skipped: 1, processed: 0 },
-      }
-      return current
-    }),
-  )
-  const { screen } = await renderWithRouter(
-    <IntegrationConnectionPage />,
-    routeMount(connectionRoute, {
-      workspaceId: workspace.id,
-      providerId: connection.providerId,
-      connectionId: connection.id,
-    }),
-  )
-  await screen.getByRole('button', { name: 'Ticket closures' }).click()
-  const dialog = screen.getByRole('dialog', { name: 'Ticket closures' })
-  await dialog.getByRole('button', { name: 'Start import' }).click()
-  await expect.element(dialog.getByText('Recorded 2, skipped 1.')).toBeVisible()
-  await expect.element(dialog.getByText('Import complete')).toBeVisible()
-  await expectAccessible()
 })

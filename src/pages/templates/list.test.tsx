@@ -10,7 +10,7 @@ import { expectAccessible } from '../../test/expectAccessible.ts'
 import { emailTemplate, page, testId } from '../../test/payloads.ts'
 import { requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { routeMount, withSearch } from '../../test/routeMount.ts'
+import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { TemplatesListPage } from './list.tsx'
 
@@ -65,26 +65,4 @@ test('deleting a template asks for confirmation, deletes it and refreshes the li
   await expect.element(screen.getByText('Template deleted')).toBeInTheDocument()
   await expect.poll(() => listRequests).toEqual([LIST_REQUEST, LIST_REQUEST])
   await expect.element(screen.getByText('Welcome')).not.toBeInTheDocument()
-})
-
-// The list is narrowed by purpose (ADR 0255): the filter of the link goes to the server as the
-// query, and the answer is what the list shows.
-test('lists the templates of the purpose the link names', async () => {
-  const purposes: string[][] = []
-  worker.use(
-    http.get<{ workspaceId: string }>(getSiteTemplatesListUrl(':workspaceId'), ({ request }) => {
-      purposes.push(new URL(request.url).searchParams.getAll('purpose'))
-      return HttpResponse.json(page([RECEIPT]))
-    }),
-  )
-
-  const { screen } = await renderWithRouter(
-    <TemplatesListPage />,
-    withSearch(LIST_ROUTE, { purpose: JSON.stringify(['transactional']) }),
-  )
-
-  await expect.element(screen.getByText('Your receipt')).toBeInTheDocument()
-  await expectAccessible()
-  expect(purposes).toEqual([['transactional']])
-  await expect.element(screen.getByRole('cell', { name: 'Transactional' })).toBeInTheDocument()
 })

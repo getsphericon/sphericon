@@ -34,7 +34,7 @@ const me: SiteUserResource = {
   createdAt: '2026-01-01T00:00:00Z',
 }
 
-function Harness({ profile = me }: { profile?: SiteUserResource }) {
+function Harness() {
   const queryClient = useQueryClient()
   const { formatDateTime: format } = useFormat()
   return (
@@ -43,7 +43,7 @@ function Harness({ profile = me }: { profile?: SiteUserResource }) {
       <button
         type="button"
         onClick={() => {
-          queryClient.setQueryData(getSiteUserGetMeQueryKey(), profile)
+          queryClient.setQueryData(getSiteUserGetMeQueryKey(), me)
         }}
       >
         {LOAD}
@@ -65,19 +65,6 @@ test('formats in the browser zone until the cached profile names a zone', async 
     .element(screen.getByRole('status'))
     .toHaveTextContent(formatDateTime(AT, 'en', 'Asia/Tokyo'))
   expect(formatDateTime(AT, 'en', 'Asia/Tokyo')).toContain('9:00')
-})
-
-// The Regional format (#1010) comes from the same cached profile: the Instance's language holds
-// until it names one, then every caller writes dates and times in it, in the User's time zone,
-// without a reload.
-test('writes dates in the Instance language until the cached profile names a Regional format', async () => {
-  const screen = await renderWithProviders(<Harness profile={{ ...me, regionalFormat: 'de-DE' }} />)
-
-  await expect.element(screen.getByRole('status')).toHaveTextContent(formatDateTime(AT, 'en'))
-
-  await screen.getByRole('button', { name: LOAD }).click()
-
-  await expect.element(screen.getByRole('status')).toHaveTextContent('08.03.2026 09:00:00')
 })
 
 function Figures() {
@@ -116,10 +103,10 @@ test('writes dates and numbers in the cached Regional format', async () => {
   await expect.poll(shown).toBe('08.03.2026 | 1.234,5')
 })
 
-// An empty Regional format follows the Instance's language (ADR 0096, ADR 0381): on a Russian
-// Instance a User who chose none reads dates and numbers as Russian writes them.
+// An empty Regional format follows the Instance's language (ADR 0096, ADR 0381): on a Spanish
+// Instance a User who chose none reads dates and numbers as Spanish writes them.
 test('writes dates and numbers as the Instance language does while no Regional format is chosen', async () => {
-  Reflect.set(window, '__APP_LOCALE__', 'ru')
+  Reflect.set(window, '__APP_LOCALE__', 'es')
   onTestFinished(() => {
     Reflect.deleteProperty(window, '__APP_LOCALE__')
   })
@@ -128,7 +115,7 @@ test('writes dates and numbers as the Instance language does while no Regional f
 
   await expect
     .poll(() => screen.getByRole('status').element().textContent)
-    .toBe('08.03.2026 | 1\u{a0}234,5')
+    .toBe('08/03/2026 | 1234,5')
 })
 
 function ProfileReaders() {

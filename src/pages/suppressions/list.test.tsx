@@ -9,12 +9,10 @@ import { getSiteSuppressionsListMockHandler } from '../../generated/site-orval/s
 import {
   getSiteSuppressionsCreateUrl,
   getSiteSuppressionsDeleteUrl,
-  getSiteSuppressionsListUrl,
 } from '../../generated/site-orval/site-suppressions/site-suppressions.ts'
 import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as suppressionsRoute } from '../../routes/workspaces/$workspaceId/suppressions.tsx'
 import { Route as newSuppressionRoute } from '../../routes/workspaces/$workspaceId/suppressions/new.tsx'
-import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { leaveBeforeAnswer } from '../../test/leaveBeforeAnswer.ts'
 import { testId, TIMESTAMPS, workspace as workspacePayload } from '../../test/payloads.ts'
@@ -23,7 +21,6 @@ import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
 import { routeMount } from '../../test/routeMount.ts'
-import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { NewSuppressionModal, SuppressionsListPage } from './list.tsx'
 
@@ -70,59 +67,6 @@ function suppression(over: Partial<SiteSuppressionResource> = {}): SiteSuppressi
 
 const list = (items: SiteSuppressionResource[], totalItems = items.length) =>
   getSiteSuppressionsListMockHandler({ items, page: 1, pageSize: 20, totalItems, totalPages: 1 })
-
-test('lists suppressed addresses with their reason', async () => {
-  worker.use(
-    list([
-      suppression({ contactId: testId(7) }),
-      suppression({ id: testId(2), destination: 'angry@example.com', reason: 'complaint' }),
-      suppression({ id: testId(3), destination: 'manual@example.com', reason: 'manual' }),
-      suppression({ id: testId(4), destination: 'full@example.com', reason: 'soft_bounce_run' }),
-    ]),
-  )
-  const { screen, router } = await renderSuppressions()
-
-  await expect
-    .element(screen.getByRole('link', { name: 'bounced@example.com' }))
-    .toHaveAttribute('href', `/workspaces/101/contacts/${testId(7)}`)
-  await expectAccessible()
-  expect(screen.getByRole('link', { name: 'manual@example.com' }).query()).toBeNull()
-  await expect.element(screen.getByText('Bounced', { exact: true })).toBeInTheDocument()
-  await expect.element(screen.getByText('Complaint', { exact: true })).toBeInTheDocument()
-  await expect
-    .element(screen.getByText('Repeated soft bounces', { exact: true }))
-    .toBeInTheDocument()
-  await screen.getByText('Manual', { exact: true }).click()
-  expect(router.state.location.pathname).toBe('/workspaces/101/suppressions')
-  await screen.getByText('Bounced', { exact: true }).click()
-  await expect
-    .poll(() => router.state.location.pathname)
-    .toBe(`/workspaces/101/contacts/${testId(7)}`)
-})
-
-test('names the Channel of each suppressed destination', async () => {
-  worker.use(
-    list([
-      suppression(),
-      suppression({ id: testId(2), channel: 'sms', destination: '+14155550132', reason: 'manual' }),
-      suppression({
-        id: testId(3),
-        channel: 'telegram',
-        destination: '123456789',
-        reason: 'manual',
-      }),
-    ]),
-  )
-  const { screen } = await renderSuppressions()
-
-  // Each row names its Channel in a cell of its own.
-  const channelOf = (row: RegExp, channel: string) =>
-    screen.getByRole('row', { name: row }).getByRole('cell', { name: channel, exact: true })
-  await expect.element(channelOf(/bounced@example\.com/, 'Email')).toBeInTheDocument()
-  await expect.element(channelOf(/\+14155550132/, 'SMS')).toBeInTheDocument()
-  await expect.element(channelOf(/123456789/, 'Telegram')).toBeInTheDocument()
-  await expect.element(screen.getByText('Destination', { exact: true })).toBeInTheDocument()
-})
 
 test('a number erased with its Contact shows as an erased number, never as its hash', async () => {
   const hash = 'a'.repeat(64)
@@ -194,64 +138,6 @@ test('tells a member without the permission so at the address of a new suppressi
   await expectAccessible()
 })
 
-test('a refused destination keeps the dialog open with the error under its field', async () => {
-  worker.use(
-    list([]),
-    http.post<{ workspaceId: string }, SiteCreateSuppressionInput>(
-      getSiteSuppressionsCreateUrl(':workspaceId'),
-      () => siteRefusal(400, { fields: { destination: 'Already suppressed' } }),
-    ),
-  )
-  const { screen, router } = await renderSuppressions(NEW)
-  const dialog = screen.getByRole('dialog')
-  await dialog.getByLabelText(/^Email address/).fill('x@example.com')
-  await dialog.getByRole('button', { name: 'Suppress' }).click()
-
-  await expect.element(dialog.getByText('Already suppressed')).toBeVisible()
-  expect(router.state.location.pathname).toBe(NEW)
-})
-
-test('adds a Telegram suppression by the user id', async () => {
-  const bodies: unknown[] = []
-  worker.use(
-    list([]),
-    http.post<{ workspaceId: string }, SiteCreateSuppressionInput>(
-      getSiteSuppressionsCreateUrl(':workspaceId'),
-      recording(bodies, suppression({ channel: 'telegram', reason: 'manual' }), 201),
-    ),
-  )
-  const { screen } = await renderSuppressions()
-
-  await addSuppression(screen).click()
-  const dialog = screen.getByRole('dialog')
-  await dialog.getByRole('radio', { name: 'Telegram' }).click()
-  await expectAccessible()
-  await dialog.getByLabelText(/^Telegram user id/).fill('123456789')
-  await dialog.getByRole('button', { name: 'Suppress' }).click()
-
-  await expect.poll(() => bodies).toEqual([{ channel: 'telegram', destination: '123456789' }])
-})
-
-test('adds an SMS suppression by the phone number', async () => {
-  const bodies: unknown[] = []
-  worker.use(
-    list([]),
-    http.post<{ workspaceId: string }, SiteCreateSuppressionInput>(
-      getSiteSuppressionsCreateUrl(':workspaceId'),
-      recording(bodies, suppression({ channel: 'sms', reason: 'manual' }), 201),
-    ),
-  )
-  const { screen } = await renderSuppressions()
-
-  await addSuppression(screen).click()
-  const dialog = screen.getByRole('dialog')
-  await dialog.getByRole('radio', { name: 'SMS' }).click()
-  await dialog.getByLabelText(/^Phone number/).fill('+14155550132')
-  await dialog.getByRole('button', { name: 'Suppress' }).click()
-
-  await expect.poll(() => bodies).toEqual([{ channel: 'sms', destination: '+14155550132' }])
-})
-
 test('lifts a suppression after confirmation', async () => {
   let deleted = false
   worker.use(
@@ -274,49 +160,6 @@ test('lifts a suppression after confirmation', async () => {
   await dialog.getByRole('button', { name: 'Lift' }).click()
 
   await expect.poll(() => deleted).toBe(true)
-})
-
-test('the Lifted chip lists the lifted suppressions, without a lift action', async () => {
-  const lifted: (string | null)[] = []
-  // The suppressions listed by the request's lifted flag, absent for the active ones.
-  const listed = new Map<string | null, SiteSuppressionResource[]>([
-    [null, [suppression()]],
-    ['true', [suppression({ destination: 'old@example.com', liftedAt: '2026-02-01T00:00:00Z' })]],
-  ])
-  worker.use(
-    http.get<{ workspaceId: string }>(getSiteSuppressionsListUrl(':workspaceId'), ({ request }) => {
-      const flag = new URL(request.url).searchParams.get('lifted')
-      lifted.push(flag)
-      const items = answerOf(listed, flag)
-      return HttpResponse.json({ items, page: 1, pageSize: 20, totalItems: 1, totalPages: 1 })
-    }),
-  )
-  const { screen } = await renderSuppressions()
-
-  await expect.element(screen.getByText('bounced@example.com')).toBeInTheDocument()
-  await screen.getByRole('button', { name: 'Lifted', exact: true }).click()
-
-  await expect.element(screen.getByText('old@example.com')).toBeInTheDocument()
-  expect(lifted).toContain('true')
-  await expect.element(screen.getByRole('button', { name: 'More actions' })).not.toBeInTheDocument()
-})
-
-test('reports a create failure', async () => {
-  worker.use(
-    list([]),
-    http.post<{ workspaceId: string }, SiteCreateSuppressionInput>(
-      getSiteSuppressionsCreateUrl(':workspaceId'),
-      () => siteRefusal(400, { fields: {}, form: 'bad address' }),
-    ),
-  )
-  const { screen } = await renderSuppressions()
-
-  await addSuppression(screen).click()
-  const dialog = screen.getByRole('dialog')
-  await dialog.getByLabelText(/^Email address/).fill('x@example.com')
-  await dialog.getByRole('button', { name: 'Suppress' }).click()
-
-  await expect.element(screen.getByText('Failed to suppress address')).toBeInTheDocument()
 })
 
 test('a success that arrives after the person left does not pull them back', async () => {

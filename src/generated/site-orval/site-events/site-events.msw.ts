@@ -33,7 +33,7 @@ import type {
 
 export const getSiteContactTimelinesGetResponseMock = (overrideResponse: Partial<Extract<SiteContactTimeline, object>> = {}): SiteContactTimeline => ({days: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), points: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteContactTimelinePointMock() })), ...overrideResponse})
 
-export const getSiteEventsListResponseMock = (overrideResponse: Partial<Extract<SiteEventsList200, object>> = {}): SiteEventsList200 => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteEventResourceMock() })), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
+export const getSiteEventsListResponseMock = (overrideResponse: Partial<Extract<SiteEventsList200, object>> = {}): SiteEventsList200 => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteEventResourceMock() })), page: faker.number.int(), pageSize: faker.number.int(), totalItems: (() => 0)(), totalPages: faker.number.int(), ...overrideResponse})
 
 export const getSiteEventsActionsResponseMock = (overrideResponse: Partial<Extract<SiteEventActionsResult, object>> = {}): SiteEventActionsResult => ({actions: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), messageActions: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), ...overrideResponse})
 
