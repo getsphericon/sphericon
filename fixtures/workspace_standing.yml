@@ -1085,6 +1085,11 @@
   workspace_id: 3700000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# EventInputs.
+- id: 3700200
+  workspace_id: 3700200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 # EventLog.
 - id: 3700100
   workspace_id: 3700100

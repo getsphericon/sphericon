@@ -14,126 +14,22 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func TestEventSourceCreatesItsFirstNamedInputOnlyAfterValidation(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	member := env.SiteActor(t, fixtures.MemberMaryEmail)
-	admin := env.SiteActor(t, fixtures.AdminAliceEmail)
-	create := siteapi.SiteEventSourcesAddInputParams{WorkspaceID: acme(), Platform: "segment"}
-	name := &siteapi.SiteCreateEventSourceInput{Name: "Website"}
-
-	_, err := member.SiteEventSourcesAddInput(ctx, name, create)
-	testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	invalid := send(t, env, fixtures.AdminAliceEmail, http.MethodPost,
-		acmePath("/event-sources/segment/inputs"), `{"name":" "}`)
-	assert.Equal(t, rejected, invalid)
-
-	first, err := admin.SiteEventSourcesAddInput(ctx, name, create)
-	require.NoError(t, err)
-	assert.Equal(t, "Website", first.Resource.InputName)
-	assert.NotEmpty(t, first.Key)
-	inputs := lo.Filter(listEventSources(t, member), func(input siteapi.SiteEventSourceResource, _ int) bool {
-		return input.Platform == "segment"
-	})
-	assert.Equal(t, []siteapi.SiteEventSourceResource{first.Resource}, inputs)
+func postEventSourceInput(t *testing.T, env *testhelper.TestEnv, key, message string, wantStatus int) {
+	t.Helper()
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/sources/segment", strings.NewReader(message))
+	req.Header.Set("Authorization", "Bearer "+key)
+	rec := env.Serve(req)
+	require.Equal(t, wantStatus, rec.Code, rec.Body.String())
 }
 
-func TestEventSourceInputsKeepTheirIdentityWhenRenamed(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	admin := env.SiteActor(t, fixtures.AdminAliceEmail)
-	member := env.SiteActor(t, fixtures.MemberMaryEmail)
-	first := issueKey(t, admin, "segment")
-	create := siteapi.SiteEventSourcesAddInputParams{WorkspaceID: acme(), Platform: "segment"}
-	name := &siteapi.SiteCreateEventSourceInput{Name: "Backend"}
-	_, err := member.SiteEventSourcesAddInput(ctx, name, create)
-	testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	second, err := admin.SiteEventSourcesAddInput(ctx, name, create)
-	require.NoError(t, err)
-	assert.Equal(t, first.Resource.ID, second.Resource.ID)
-	assert.NotEqual(t, first.Resource.InputID, second.Resource.InputID)
-	assert.NotEqual(t, first.Key, second.Key)
-	assert.False(t, second.Resource.ServerOnly)
-
-	rename := siteapi.SiteEventSourcesUpdateParams{WorkspaceID: acme(), InputID: first.Resource.InputID}
-	_, err = member.SiteEventSourcesUpdate(ctx, &siteapi.SiteUpdateEventSourceInput{Name: "Frontend"}, rename)
-	testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	otherWorkspace := rename
-	otherWorkspace.WorkspaceID = testhelper.EID[siteapi.EntityID](fixtures.GlobexID)
-	_, err = env.SiteActor(t, fixtures.OwnerJaneEmail).SiteEventSourcesUpdate(ctx,
-		&siteapi.SiteUpdateEventSourceInput{Name: "Frontend"}, otherWorkspace)
-	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	renamed, err := admin.SiteEventSourcesUpdate(ctx, &siteapi.SiteUpdateEventSourceInput{Name: "Frontend"}, rename)
-	require.NoError(t, err)
-	assert.Equal(t, first.Resource.InputID, renamed.Resource.InputID)
-	assert.Equal(t, first.Resource.KeyPrefix, renamed.Resource.KeyPrefix)
-	assert.Empty(t, renamed.Key, "a rename issues no Key")
-	listed := listEventSources(t, member)
-	segmentInputs := lo.Filter(listed, func(input siteapi.SiteEventSourceResource, _ int) bool {
-		return input.Platform == "segment"
-	})
-	assert.ElementsMatch(t, []siteapi.SiteEventSourceResource{renamed.Resource, second.Resource}, segmentInputs)
-}
-
-func TestEventSourceInputsShareVisitorHistoryAndKeepTheirOwnRetries(t *testing.T) {
-	now := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
-	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }))
-	ctx := t.Context()
-	admin := env.SiteActor(t, fixtures.AdminAliceEmail)
-	first := issueKey(t, admin, "segment")
-	backend, err := admin.SiteEventSourcesAddInput(ctx, &siteapi.SiteCreateEventSourceInput{
-		Name: "Backend", ServerOnly: siteapi.NewOptBool(true),
-	}, siteapi.SiteEventSourcesAddInputParams{WorkspaceID: acme(), Platform: "segment"})
-	require.NoError(t, err)
-	assert.True(t, backend.Resource.ServerOnly)
-	assert.Equal(t, first.Resource.ID, backend.Resource.ID)
-	assert.False(t, backend.Resource.PreviousKey.Set)
-
-	track := fixtureInputMessage(t, "segment", "track_anonymous", nil)
-	sendInputMessage(t, env, "segment", first.Key, track)
-	sendInputMessage(t, env, "segment", backend.Key, track)
-
-	_, err = admin.SiteEventSourcesUpdate(ctx, &siteapi.SiteUpdateEventSourceInput{Name: "Frontend"},
-		siteapi.SiteEventSourcesUpdateParams{WorkspaceID: acme(), InputID: first.Resource.InputID})
-	require.NoError(t, err)
-	sendInputMessage(t, env, "segment", first.Key, track)
-
-	// The claim consumes its own Identify ID without binding the Visitor in the recorded Track.
-	claim := fixtureInputMessage(t, "segment", "identify_anonymous", map[string]any{
-		"anonymousId": "another-browser", "userId": "another-subject",
-	})
-	proven := fixtureInputMessage(t, "segment", "identify_anonymous", map[string]any{
-		"userId": "input-retries-alice", "traits": map[string]string{"email": fixtures.ContactAliceEmail},
-	})
-	sendInputMessage(t, env, "segment", first.Key, claim)
-	sendInputMessage(t, env, "segment", backend.Key, proven)
-	sendInputMessage(t, env, "segment", backend.Key, proven)
-
-	rudder := issueKey(t, admin, "rudderstack")
-	named := fixtureInputMessage(t, "rudderstack", "track_browser", map[string]any{"userId": "input-retries-alice"})
-	sendInputMessage(t, env, "rudderstack", rudder.Key, named)
-	sendInputMessage(t, env, "rudderstack", rudder.Key, named)
-
-	res, err := admin.SiteContactDataExportsCreate(ctx, siteapi.SiteContactDataExportsCreateParams{WorkspaceID: acme(), ContactID: testhelper.EID[siteapi.EntityID](fixtures.ContactAliceID)})
-	require.NoError(t, err)
-	doc := readSiteExport(t, res)
-	tracks := lo.Filter(doc.Events, func(e siteapi.ContactExportEvent, _ int) bool {
-		return e.Action == "Pricing Viewed" || e.Action == "Lesson Completed"
-	})
-	type trackView struct{ action, namespace string }
-	observed := lo.Map(tracks, func(e siteapi.ContactExportEvent, _ int) trackView {
-		return trackView{e.Action, e.VisitorNamespace.Value}
-	})
-	assert.ElementsMatch(t, []trackView{
-		{"Pricing Viewed", "segment"}, {"Pricing Viewed", "segment"}, {"Lesson Completed", ""},
-	}, observed, "Track retries take effect once per input while visitors retain their platform namespace")
-}
-
+// fixtureInputMessage is the recorded message of the platform with some of its fields replaced.
 func fixtureInputMessage(t *testing.T, platform, name string, replacements map[string]any) string {
 	t.Helper()
 	raw, err := integrationstest.ForwardedFixture(platform, name)
@@ -146,12 +42,131 @@ func fixtureInputMessage(t *testing.T, platform, name string, replacements map[s
 	return string(data)
 }
 
-// test writes: delivers Track and Identify for the exported Contact history and replay assertions.
-func sendInputMessage(t *testing.T, env *testhelper.TestEnv, platform, key, message string) {
+// deliverToInput posts body to the path with the Key and answers what came back.
+func deliverToInput(t *testing.T, env *testhelper.TestEnv, path, key, body string) *httptest.ResponseRecorder {
 	t.Helper()
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/sources/"+platform, strings.NewReader(message))
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, path, strings.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Authorization", "Bearer "+key)
-	res := env.Serve(req)
-	require.Equal(t, http.StatusOK, res.Code, res.Body.String())
+	return env.Serve(req)
+}
+
+// newInputAttempts are the attempts of EventInputs recorded by the test, the first first.
+func newInputAttempts(t *testing.T, env *testhelper.TestEnv) []*ent.TrackingAttempt {
+	t.Helper()
+	return env.Unscoped.TrackingAttempt.Query().
+		Where(trackingattempt.WorkspaceID(fixtures.EventInputsID), trackingattempt.IDGT(fixtures.AttemptEventInputsBrowserID)).
+		Order(ent.Asc(trackingattempt.FieldID)).AllX(t.Context())
+}
+
+func attemptOutcomeNames(attempts []*ent.TrackingAttempt) []string {
+	return lo.Map(attempts, func(attempt *ent.TrackingAttempt, _ int) string { return attempt.Outcome })
+}
+
+// inputAttemptsText is all the attempts store, to look for what they must not.
+func inputAttemptsText(attempts []*ent.TrackingAttempt) string {
+	return strings.Join(lo.Map(attempts, func(attempt *ent.TrackingAttempt, _ int) string { return attempt.String() }), "\n")
+}
+
+const inputTrack = `{"type":"track","anonymousId":"browser-2","event":"Viewed pricing","messageId":"pricing-2"}`
+
+// Both Keys of a rotation open the input until the overlap ends. A disabled input refuses the Keys that would
+// open it, and one that expired opens nothing whatever the input's state.
+func TestEventSourceDeliveryIsAdmittedByTheKeyAndTheStateOfItsInput(t *testing.T) {
+	for name, tc := range map[string]struct {
+		path, prefix string
+		status       int
+		outcomes     []string
+	}{
+		"the only Key":                        {"/sources/segment", "inwebsitekey", http.StatusOK, []string{"accepted"}},
+		"a predecessor in its overlap":        {"/sources/segment", "inrotatingp1", http.StatusOK, []string{"accepted"}},
+		"its successor":                       {"/sources/segment", "inrotatingp2", http.StatusOK, []string{"accepted"}},
+		"a predecessor after its overlap":     {"/sources/segment", "inrotatedkp1", http.StatusUnauthorized, []string{}},
+		"a disabled input":                    {"/sources/segment", "inpausedkey2", http.StatusForbidden, []string{}},
+		"a disabled input, by a predecessor":  {"/sources/segment", "inpausedkey1", http.StatusForbidden, []string{}},
+		"a disabled input, by an expired Key": {"/sources/segment", "inpausedrot1", http.StatusUnauthorized, []string{}},
+		"another platform":                    {"/sources/rudderstack", "inwebsitekey", http.StatusUnauthorized, []string{}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.SetupAtFixturesNow(t)
+
+			answer := deliverToInput(t, env, tc.path, eventInputKey(tc.prefix), inputTrack)
+
+			assert.Equal(t, tc.status, answer.Code)
+			outcomes := attemptOutcomeNames(newInputAttempts(t, env))
+			assert.Equal(t, tc.outcomes, outcomes)
+		})
+	}
+}
+
+// Any authenticated message is a use of its Key, and only one that is taken is a delivery of the input: an
+// Identify and a Backfill are, a refused and an ignored call are not.
+func TestEventSourceMessageRecordsTheUseOfItsKeyAndTheDeliveryOfItsInput(t *testing.T) {
+	const twoHoursAgo = -2 * time.Hour
+	for name, tc := range map[string]struct {
+		message   string
+		status    int
+		delivered time.Duration
+	}{
+		"a track":     {inputTrack, http.StatusOK, 0},
+		"an identify": {`{"type":"identify","userId":"desk-1","messageId":"m-1","traits":{"plan":"pro"}}`, http.StatusOK, 0},
+		"a Backfill": {`{"type":"track","event":"Course Started","userId":"desk-1","messageId":"m-1","timestamp":"2025-06-01T10:00:00Z"}`,
+			http.StatusOK, 0},
+		"a refused call":  {`{"type":"track","userId":"desk-1","messageId":"m-1"}`, http.StatusBadRequest, twoHoursAgo},
+		"an ignored call": {`{"type":"group","userId":"desk-1","groupId":"g-1","messageId":"m-1"}`, http.StatusOK, twoHoursAgo},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.SetupAtFixturesNow(t)
+
+			answer := deliverToInput(t, env, "/sources/segment", eventInputKey("inwebsitekey"), tc.message)
+
+			require.Equal(t, tc.status, answer.Code)
+			key := env.Unscoped.EventSourceKey.GetX(t.Context(), fixtures.EventInputsKeyWebsiteID)
+			assert.WithinDuration(t, env.FixturesNow(), *key.LastUsedAt, time.Second)
+			input := env.Unscoped.EventSourceInput.GetX(t.Context(), fixtures.EventInputsWebsiteID)
+			assert.WithinDuration(t, env.FixturesNow().Add(tc.delivered), *input.LastDeliveredAt, time.Second)
+		})
+	}
+}
+
+// During a rotation the use of a predecessor is its own, so the Member sees whether anything still sends it.
+func TestEventSourceMessageRecordsTheUseOfAPredecessorApart(t *testing.T) {
+	env := testhelper.SetupAtFixturesNow(t)
+
+	answer := deliverToInput(t, env, "/sources/segment", eventInputKey("inrotatingp1"), inputTrack)
+
+	require.Equal(t, http.StatusOK, answer.Code)
+	previous := env.Unscoped.EventSourceKey.GetX(t.Context(), fixtures.EventInputsKeyRotatingPreviousID)
+	assert.NotNil(t, previous.LastUsedAt)
+	current := env.Unscoped.EventSourceKey.GetX(t.Context(), fixtures.EventInputsKeyRotatingID)
+	assert.Nil(t, current.LastUsedAt)
+}
+
+// A message id is of its input: Website delivered pricing-1 already, so a retry through it changes nothing and
+// the same id through another input is another Event. The Visitor is of the platform, the same for both.
+func TestEventSourceInputsKeepTheirOwnRetriesAndShareTheVisitor(t *testing.T) {
+	const track = `{"type":"track","anonymousId":"browser-1","event":"Pricing Viewed","messageId":"pricing-1"}`
+	for name, tc := range map[string]struct {
+		prefix   string
+		outcomes []string
+		inputs   []int64
+	}{
+		"a retry":       {"inwebsitekey", []string{"duplicate"}, []int64{fixtures.EventInputsWebsiteID}},
+		"another input": {"inbackendkp2", []string{"accepted"}, []int64{fixtures.EventInputsWebsiteID, fixtures.EventInputsBackendID}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+
+			answer := deliverToInput(t, env, "/sources/segment", eventInputKey(tc.prefix), track)
+
+			require.Equal(t, http.StatusOK, answer.Code)
+			outcomes := attemptOutcomeNames(newInputAttempts(t, env))
+			assert.Equal(t, tc.outcomes, outcomes)
+			viewed := env.Unscoped.Event.Query().
+				Where(event.EventSourceID(fixtures.EventSourceEventInputsSegmentID), event.VisitorID("browser-1")).
+				Order(ent.Asc(event.FieldID)).AllX(t.Context())
+			inputs := lo.Map(viewed, func(e *ent.Event, _ int) int64 { return *e.EventSourceInputID })
+			assert.Equal(t, tc.inputs, inputs)
+		})
+	}
 }

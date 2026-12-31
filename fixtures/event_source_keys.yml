@@ -70,6 +70,101 @@
   issued_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# EventInputs: a rotation's predecessor is the first Key of its input, and expires within a day or did an hour ago.
+- id: 3700200 # fixture: EventInputsKeyWebsite
+  event_source_input_id: 3700200
+  workspace_id: 3700200
+  prefix: inwebsitekey
+  hash: '{{secretHash "event-inputs-inwebsitekey-secret00000000"}}'
+  issued_at: '{{daysAgo 10}}'
+  last_used_at: '{{hoursAgo 2}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3700201 # fixture: EventInputsKeyBackendPrevious
+  event_source_input_id: 3700201
+  workspace_id: 3700200
+  prefix: inbackendkp1
+  hash: '{{secretHash "event-inputs-inbackendkp1-secret00000000"}}'
+  issued_at: '{{daysAgo 20}}'
+  expires_at: '{{hoursAhead 12}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3700202 # fixture: EventInputsKeyBackend
+  event_source_input_id: 3700201
+  workspace_id: 3700200
+  prefix: inbackendkp2
+  hash: '{{secretHash "event-inputs-inbackendkp2-secret00000000"}}'
+  issued_at: '{{daysAgo 10}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3700203 # fixture: EventInputsKeyRotatingPrevious
+  event_source_input_id: 3700202
+  workspace_id: 3700200
+  prefix: inrotatingp1
+  hash: '{{secretHash "event-inputs-inrotatingp1-secret00000000"}}'
+  issued_at: '{{daysAgo 20}}'
+  expires_at: '{{hoursAhead 12}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3700204 # fixture: EventInputsKeyRotating
+  event_source_input_id: 3700202
+  workspace_id: 3700200
+  prefix: inrotatingp2
+  hash: '{{secretHash "event-inputs-inrotatingp2-secret00000000"}}'
+  issued_at: '{{daysAgo 10}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3700205 # fixture: EventInputsKeyRotatedPrevious
+  event_source_input_id: 3700203
+  workspace_id: 3700200
+  prefix: inrotatedkp1
+  hash: '{{secretHash "event-inputs-inrotatedkp1-secret00000000"}}'
+  issued_at: '{{daysAgo 20}}'
+  expires_at: '{{hoursAgo 1}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3700206 # fixture: EventInputsKeyRotated
+  event_source_input_id: 3700203
+  workspace_id: 3700200
+  prefix: inrotatedkp2
+  hash: '{{secretHash "event-inputs-inrotatedkp2-secret00000000"}}'
+  issued_at: '{{daysAgo 10}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3700207 # fixture: EventInputsKeyPausedPrevious
+  event_source_input_id: 3700204
+  workspace_id: 3700200
+  prefix: inpausedkey1
+  hash: '{{secretHash "event-inputs-inpausedkey1-secret00000000"}}'
+  issued_at: '{{daysAgo 20}}'
+  expires_at: '{{hoursAhead 12}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3700208 # fixture: EventInputsKeyPaused
+  event_source_input_id: 3700204
+  workspace_id: 3700200
+  prefix: inpausedkey2
+  hash: '{{secretHash "event-inputs-inpausedkey2-secret00000000"}}'
+  issued_at: '{{daysAgo 10}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3700209 # fixture: EventInputsKeyPausedRotatedPrevious
+  event_source_input_id: 3700205
+  workspace_id: 3700200
+  prefix: inpausedrot1
+  hash: '{{secretHash "event-inputs-inpausedrot1-secret00000000"}}'
+  issued_at: '{{daysAgo 20}}'
+  expires_at: '{{hoursAgo 1}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3700210 # fixture: EventInputsKeyPausedRotated
+  event_source_input_id: 3700205
+  workspace_id: 3700200
+  prefix: inpausedrot2
+  hash: '{{secretHash "event-inputs-inpausedrot2-secret00000000"}}'
+  issued_at: '{{daysAgo 10}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 # A historical Key exercises audited writes in Acme without accepting delivery.
 - id: 4
   event_source_input_id: 4

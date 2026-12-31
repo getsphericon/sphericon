@@ -7592,6 +7592,16 @@
   workspace_id: 2232
   occurred_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
+# EventInputs: a page view Website delivered, whose message id its other inputs may use too.
+- id: 3700200 # fixture: EventEventInputsPricing
+  source_id: 'event-source-3700200:3700200:pricing-1'
+  visitor_id: browser-1
+  event_source_id: 3700200
+  event_source_input_id: 3700200
+  action: Pricing Viewed
+  workspace_id: 3700200
+  occurred_at: '{{hoursAgo 2}}'
+  created_at: '{{hoursAgo 2}}'
 # EventLog (see workspaces.yml), the newest first.
 - id: 3700100 # fixture: EventEventLogClick
   action: message.clicked

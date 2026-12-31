@@ -38,6 +38,71 @@
   visitor_id: call-filter
   created_at: '{{hoursAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+# EventInputs: what became of the messages of its inputs, and of one of its own site.
+- id: 3700200 # fixture: AttemptEventInputsWebsite
+  workspace_id: 3700200
+  request_id: fixture-event-inputs-0
+  source: segment
+  call: event
+  action: 'Pricing Viewed'
+  outcome: accepted
+  event_source_id: 3700200
+  event_source_input_id: 3700200
+  created_at: '{{hoursAgo 2}}'
+  updated_at: '{{hoursAgo 2}}'
+- id: 3700201 # fixture: AttemptEventInputsBackendAccepted
+  workspace_id: 3700200
+  request_id: fixture-event-inputs-1
+  source: segment
+  call: event
+  action: 'Pricing Viewed'
+  outcome: accepted
+  event_source_id: 3700200
+  event_source_input_id: 3700201
+  created_at: '{{hoursAgo 2}}'
+  updated_at: '{{hoursAgo 2}}'
+- id: 3700202 # fixture: AttemptEventInputsBackendDuplicate
+  workspace_id: 3700200
+  request_id: fixture-event-inputs-2
+  source: segment
+  call: event
+  action: 'Pricing Viewed'
+  outcome: duplicate
+  event_source_id: 3700200
+  event_source_input_id: 3700201
+  created_at: '{{hoursAgo 2}}'
+  updated_at: '{{hoursAgo 2}}'
+- id: 3700203 # fixture: AttemptEventInputsBackendIgnored
+  workspace_id: 3700200
+  request_id: fixture-event-inputs-3
+  source: segment
+  call: group
+  outcome: ignored
+  event_source_id: 3700200
+  event_source_input_id: 3700201
+  created_at: '{{hoursAgo 2}}'
+  updated_at: '{{hoursAgo 2}}'
+- id: 3700204 # fixture: AttemptEventInputsBackendRejected
+  workspace_id: 3700200
+  request_id: fixture-event-inputs-4
+  source: segment
+  call: event
+  action: 'Pricing Viewed'
+  outcome: rejected
+  reason: 'messageId is required'
+  event_source_id: 3700200
+  event_source_input_id: 3700201
+  created_at: '{{hoursAgo 2}}'
+  updated_at: '{{hoursAgo 2}}'
+- id: 3700205 # fixture: AttemptEventInputsBrowser
+  workspace_id: 3700200
+  request_id: fixture-event-inputs-5
+  source: browser
+  call: event
+  action: 'Pricing Viewed'
+  outcome: ignored
+  created_at: '{{hoursAgo 2}}'
+  updated_at: '{{hoursAgo 2}}'
 # InRazedAll: its tracking attempts rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
 - id: 985000
   created_at: '{{daysAgo 2}}'

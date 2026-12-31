@@ -502,6 +502,30 @@
   email_proven_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 3700200 # fixture: EventInputsOwner
+  name: Ivy
+  email: ivy@eventinputs.test
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3700201 # fixture: EventInputsAdmin
+  name: Ada
+  email: ada@eventinputs.test
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3700202 # fixture: EventInputsMember
+  name: Max
+  email: max@eventinputs.test
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 # PostalGap's owner.
 - id: 900000 # fixture: PostalGapOwnerPat
   name: Pat

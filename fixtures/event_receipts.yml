@@ -8,6 +8,12 @@
   receipt_key: fixture-receipt-recent
   created_at: '{{daysAgo 29}}'
   updated_at: '{{daysAgo 29}}'
+# EventInputs: Website (see event_source_inputs.yml) took the message pricing-1. The key is the digest of
+# [3700200, "event.collected", "event-source-3700200:3700200:pricing-1"].
+- id: 3700200
+  receipt_key: ee719cf276553cc8d641a2311cdec11ff9a305728a7e7ae331cc9fbd053269e5
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
 # Acme's ordinary Event that the external API took with client event id "ordinary": an Order
 # fact under that id is refused (internal/api/site/order_retries_test.go). The key is the digest
 # of [1, "event.collected", "api:1:ordinary"].

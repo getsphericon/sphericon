@@ -100,6 +100,95 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   last_delivered_at: '{{daysAgo 3}}'
+# EventInputs: Backend and what holds no Key or takes no delivery last delivered three days ago, so Backend alone is quiet.
+- id: 3700200 # fixture: EventInputsWebsite
+  event_source_id: 3700200
+  workspace_id: 3700200
+  name: Website
+  is_default: true
+  enabled: true
+  trust_state: claim
+  last_delivered_at: '{{hoursAgo 2}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3700201 # fixture: EventInputsBackend
+  event_source_id: 3700200
+  workspace_id: 3700200
+  name: Backend
+  is_default: false
+  enabled: true
+  trust_state: server_only
+  last_delivered_at: '{{daysAgo 3}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3700202 # fixture: EventInputsRotating
+  event_source_id: 3700200
+  workspace_id: 3700200
+  name: Rotating
+  is_default: false
+  enabled: true
+  trust_state: claim
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3700203 # fixture: EventInputsRotated
+  event_source_id: 3700200
+  workspace_id: 3700200
+  name: Rotated
+  is_default: false
+  enabled: true
+  trust_state: claim
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3700204 # fixture: EventInputsPaused
+  event_source_id: 3700200
+  workspace_id: 3700200
+  name: Paused
+  is_default: false
+  enabled: false
+  trust_state: claim
+  last_delivered_at: '{{daysAgo 3}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3700205 # fixture: EventInputsPausedRotated
+  event_source_id: 3700200
+  workspace_id: 3700200
+  name: PausedRotated
+  is_default: false
+  enabled: false
+  trust_state: claim
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3700206 # fixture: EventInputsArchived
+  event_source_id: 3700200
+  workspace_id: 3700200
+  name: Archived
+  is_default: false
+  enabled: true
+  trust_state: claim
+  last_delivered_at: '{{daysAgo 3}}'
+  archived_at: '{{daysAgo 2}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3700207 # fixture: EventInputsArchivedPaused
+  event_source_id: 3700200
+  workspace_id: 3700200
+  name: ArchivedPaused
+  is_default: false
+  enabled: false
+  trust_state: claim
+  archived_at: '{{daysAgo 2}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3700208 # fixture: EventInputsDisconnected
+  event_source_id: 3700200
+  workspace_id: 3700200
+  name: Disconnected
+  is_default: false
+  enabled: true
+  trust_state: server_only
+  last_delivered_at: '{{daysAgo 3}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 # At the quiet Trigger report's clock (two days before fixture time), Server is quiet.
 - id: 904702 # fixture: EventSourceHushedSegmentServer
   event_source_id: 904700

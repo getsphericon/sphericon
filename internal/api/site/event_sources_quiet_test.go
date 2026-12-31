@@ -12,26 +12,17 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// A Quiet Event source input is a Needs attention item (GLOSSARY). These tests move the clock
-// around deliveries to /sources and read the resulting history and report on /ui.
-
 // hushedKey is the Key of Hushed's Segment Event source (fixtures/event_sources.yml).
 const hushedKey = "omes_hushedsegmnt_hushed-segment-secret-000000000000000000"
 
-const (
-	trackCall    = `{"type":"track","event":"Course Started","userId":"quiet-1","messageId":%q}`
-	identifyCall = `{"type":"identify","userId":"quiet-1","messageId":%q,"traits":{"plan":"pro"}}`
-	// An Event of a year ago is taken as a Backfill.
-	backfillCall = `{"type":"track","event":"Course Started","userId":"quiet-1","messageId":%q,"timestamp":"2025-06-01T10:00:00Z"}`
-	// A track with no event name is refused, and a group call is ignored.
-	refusedCall = `{"type":"track","userId":"quiet-1","messageId":%q}`
-	ignoredCall = `{"type":"group","userId":"quiet-1","groupId":"g-1","messageId":%q}`
-)
+const trackCall = `{"type":"track","event":"Course Started","userId":"quiet-1","messageId":%q}`
 
 // postToSegment posts the call, with the message id, through Hushed's Segment Event source,
 // and requires the status of the answer.
@@ -42,35 +33,6 @@ func postToSegment(t *testing.T, env *testhelper.TestEnv, call, messageID string
 	req.Header.Set("Authorization", "Bearer "+hushedKey)
 	rec := env.Serve(req)
 	require.Equal(t, status, rec.Code, rec.Body.String())
-}
-
-// quietItem is what an item about a quiet input says, its moment in UTC.
-type quietItem struct {
-	Source   siteapi.SiteAttentionEventSourceSubject
-	Severity siteapi.AttentionSeverity
-	Since    time.Time
-}
-
-// quietSources is the items of Hushed's report about quiet inputs.
-func quietSources(t *testing.T, env *testhelper.TestEnv) []quietItem {
-	t.Helper()
-	report, err := env.SiteActor(t, fixtures.HushedOwnerEmail).SiteAttentionGet(t.Context(), siteapi.SiteAttentionGetParams{WorkspaceID: hushed()})
-	require.NoError(t, err)
-	return lo.FilterMap(report.Items, func(i siteapi.SiteAttentionItem, _ int) (quietItem, bool) {
-		source, _ := i.Subject.Value.OneOf.GetSiteAttentionEventSourceSubject()
-		return quietItem{Source: source, Severity: i.Severity, Since: time.Time(i.Since.Value).UTC()}, i.Kind == siteapi.AttentionKindEventSourceQuiet
-	})
-}
-
-// quietSegment is the item about the Segment Event source, which last delivered at since.
-func quietSegment(since time.Time) quietItem {
-	return quietItem{
-		Source: siteapi.SiteAttentionEventSourceSubject{
-			Type: siteapi.SiteAttentionEventSourceSubjectTypeEventSource, ID: testhelper.EID[siteapi.EntityID](fixtures.EventSourceHushedSegmentID), Platform: "segment",
-			InputID: testhelper.EID[siteapi.EntityID](fixtures.EventSourceHushedSegmentDefaultID), InputName: fixtures.EventSourceHushedSegmentDefaultName,
-		},
-		Severity: siteapi.AttentionSeverityDegraded, Since: since,
-	}
 }
 
 func hushed() siteapi.EntityID { return testhelper.EID[siteapi.EntityID](fixtures.HushedID) }
@@ -86,50 +48,53 @@ func setupQuiet(t *testing.T) (*testhelper.TestEnv, *testhelper.Clock, time.Time
 	return env, clock, now.Add(-72 * time.Hour)
 }
 
-// Fixtures: Hushed's RudderStack Event source last delivered when its Segment one did and was
-// disconnected since, so it is never an item.
-func TestAConnectedEventSourceThatDeliversNothingForADayNeedsAttentionUntilItsNextDelivery(t *testing.T) {
-	env, clock, last := setupQuiet(t)
-
-	threeDaysOn := quietSources(t, env)
-	delivered := clock.Now()
-	postToSegment(t, env, identifyCall, "m-1", http.StatusOK)
-	afterTheNext := quietSources(t, env)
-	clock.Advance(23 * time.Hour)
-	withinADay := quietSources(t, env)
-	clock.Advance(time.Hour)
-	afterADay := quietSources(t, env)
-
-	assert.Equal(t, []quietItem{quietSegment(last)}, threeDaysOn)
-	assert.Empty(t, afterTheNext, "an Identify taken is a delivery too")
-	assert.Empty(t, withinADay)
-	assert.Equal(t, []quietItem{quietSegment(delivered)}, afterADay)
+// quietInput is what a report says of a quiet input.
+type quietInput struct {
+	SourceID, InputID, Platform, Name string
 }
 
-// A source whose every call is refused or ignored has nothing taken, so it is quiet too.
-func TestACallThatIsRefusedOrIgnoredIsNoDelivery(t *testing.T) {
-	env, _, last := setupQuiet(t)
+var backendIsQuiet = []quietInput{{
+	string(eid(fixtures.EventSourceEventInputsSegmentID)), string(eid(fixtures.EventInputsBackendID)), "segment", fixtures.EventInputsBackendName,
+}}
 
-	postToSegment(t, env, refusedCall, "m-1", http.StatusBadRequest)
-	postToSegment(t, env, ignoredCall, "m-2", http.StatusOK)
-	afterRefusals := quietSources(t, env)
-	postToSegment(t, env, backfillCall, "m-3", http.StatusOK)
-	afterABackfill := quietSources(t, env)
+// A Quiet Event source input is a Needs attention item (GLOSSARY) on both surfaces. Of the inputs that last
+// delivered three days ago only the one a delivery could reach is: a disabled, an archived and a disconnected
+// input are quiet on purpose.
+func TestSiteAttentionNamesTheQuietEventSourceInput(t *testing.T) {
+	env := testhelper.SetupAtFixturesNow(t)
+	ivy := env.SiteActor(t, fixtures.EventInputsOwnerEmail)
+	params := siteapi.SiteAttentionGetParams{WorkspaceID: eid(fixtures.EventInputsID)}
 
-	assert.Equal(t, []quietItem{quietSegment(last)}, afterRefusals)
-	assert.Empty(t, afterABackfill, "a Backfill taken is a delivery")
-}
-
-func TestTheEventSourcesListSaysWhenEachLastDelivered(t *testing.T) {
-	env, clock, last := setupQuiet(t)
-	postToSegment(t, env, trackCall, "m-1", http.StatusOK)
-
-	list, err := env.SiteActor(t, fixtures.HushedOwnerEmail).SiteEventSourcesList(t.Context(), siteapi.SiteEventSourcesListParams{WorkspaceID: hushed()})
+	report, err := ivy.SiteAttentionGet(t.Context(), params)
 
 	require.NoError(t, err)
-	delivered := lo.SliceToMap(list, func(it siteapi.SiteEventSourceResource) (siteapi.EntityID, time.Time) {
-		return it.InputID, time.Time(it.LastDeliveredAt.Value).UTC()
+	quiet := lo.Filter(report.Items, func(item siteapi.SiteAttentionItem, _ int) bool {
+		return item.Kind == siteapi.AttentionKindEventSourceQuiet
 	})
-	assert.Equal(t, clock.Now(), delivered[testhelper.EID[siteapi.EntityID](fixtures.EventSourceHushedSegmentDefaultID)])
-	assert.Equal(t, last, delivered[testhelper.EID[siteapi.EntityID](fixtures.EventSourceHushedRudderStackDefaultID)])
+	inputs := lo.Map(quiet, func(item siteapi.SiteAttentionItem, _ int) quietInput {
+		source, _ := item.Subject.Value.OneOf.GetSiteAttentionEventSourceSubject()
+		return quietInput{string(source.ID), string(source.InputID), source.Platform, source.InputName}
+	})
+	require.Equal(t, backendIsQuiet, inputs)
+	assert.Equal(t, siteapi.AttentionSeverityDegraded, quiet[0].Severity)
+	assert.WithinDuration(t, env.FixturesNow().Add(-72*time.Hour), time.Time(quiet[0].Since.Value), time.Second)
+}
+
+func TestExternalAttentionNamesTheQuietEventSourceInput(t *testing.T) {
+	env := testhelper.SetupAtFixturesNow(t)
+	reader := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.EventInputsID, apitokens.ScopeAttentionRead))
+
+	report, err := reader.AttentionGet(t.Context())
+
+	require.NoError(t, err)
+	quiet := lo.Filter(report.Items, func(item externalapi.AttentionItem, _ int) bool {
+		return item.Kind == externalapi.AttentionKindEventSourceQuiet
+	})
+	inputs := lo.Map(quiet, func(item externalapi.AttentionItem, _ int) quietInput {
+		source, _ := item.Object.Value.OneOf.GetAttentionEventSourceObject()
+		return quietInput{string(source.ID), string(source.InputID), source.Platform, source.InputName}
+	})
+	require.Equal(t, backendIsQuiet, inputs)
+	assert.Equal(t, externalapi.AttentionSeverityDegraded, quiet[0].Severity)
+	assert.WithinDuration(t, env.FixturesNow().Add(-72*time.Hour), time.Time(quiet[0].Since.Value), time.Second)
 }
