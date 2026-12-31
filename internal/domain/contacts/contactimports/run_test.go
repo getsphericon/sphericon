@@ -56,7 +56,7 @@ func TestARunReadsAFileOfSeveralChunksInBatches(t *testing.T) {
 
 	uploaded, err := imports.Upload(ctx, acme, contactimports.UploadInput{File: strings.NewReader(file.String()), MembershipID: fixtures.AcmeOwnerMembershipID})
 	require.NoError(t, err)
-	_, err = imports.SaveMapping(ctx, acme, uploaded.Import.ID, contactimports.MappingInput{Mapping: csvimport.Mapping{
+	_, err = imports.SaveMapping(ctx, acme, uploaded.Import.ID, contactimports.MappingInput{Mapping: csvimport.Mapping{EmailVerified: &csvimport.VerifiedAnswer{},
 		Columns:          []csvimport.Column{{Kind: csvimport.KindKey, Key: fieldname.Email}, {Kind: csvimport.KindIgnore}},
 		DecimalSeparator: csvimport.DecimalPoint,
 	}})
@@ -105,7 +105,7 @@ func runningImportMapped(t *testing.T, env *testhelper.TestEnv, file string, mem
 	uploaded, err := imports.Upload(ctx, acme, contactimports.UploadInput{File: strings.NewReader(file), MembershipID: membershipID})
 	require.NoError(t, err)
 	// test writes: SaveMapping stores the mapping whose run the callers assert: the columns are per test
-	_, err = imports.SaveMapping(ctx, acme, uploaded.Import.ID, contactimports.MappingInput{Role: ms.Role, Mapping: csvimport.Mapping{
+	_, err = imports.SaveMapping(ctx, acme, uploaded.Import.ID, contactimports.MappingInput{Role: ms.Role, Mapping: csvimport.Mapping{EmailVerified: &csvimport.VerifiedAnswer{},
 		Columns:          columns,
 		DecimalSeparator: csvimport.DecimalPoint,
 	}})
@@ -387,7 +387,7 @@ func TestASecondImportIsNotRunWhileOneRuns(t *testing.T) {
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	uploaded, err := imports.Upload(t.Context(), acme, contactimports.UploadInput{File: strings.NewReader("email\nsecond@example.com\n"), MembershipID: fixtures.AcmeOwnerMembershipID})
 	require.NoError(t, err)
-	_, err = imports.SaveMapping(t.Context(), acme, uploaded.Import.ID, contactimports.MappingInput{Mapping: csvimport.Mapping{
+	_, err = imports.SaveMapping(t.Context(), acme, uploaded.Import.ID, contactimports.MappingInput{Mapping: csvimport.Mapping{EmailVerified: &csvimport.VerifiedAnswer{},
 		Columns:          []csvimport.Column{{Kind: csvimport.KindKey, Key: fieldname.Email}},
 		DecimalSeparator: csvimport.DecimalPoint,
 	}})
@@ -405,7 +405,7 @@ func TestAnImportRunsOnceAfterItsMappingIsSaved(t *testing.T) {
 	env := testhelper.Setup(t)
 	imports := testhelper.Module[*contactimports.Module](env)
 	acme := env.DB.Scoped(fixtures.AcmeID)
-	mapping := contactimports.MappingInput{Mapping: csvimport.Mapping{
+	mapping := contactimports.MappingInput{Mapping: csvimport.Mapping{EmailVerified: &csvimport.VerifiedAnswer{},
 		Columns:          []csvimport.Column{{Kind: csvimport.KindKey, Key: fieldname.Email}},
 		DecimalSeparator: csvimport.DecimalPoint,
 	}}
@@ -518,7 +518,7 @@ func TestAnImportIsItsRunnersWhoeverUploadedTheFile(t *testing.T) {
 	acme := env.DB.Scoped(fixtures.AcmeID)
 	uploaded, err := imports.Upload(t.Context(), acme, contactimports.UploadInput{File: strings.NewReader("email\nann@example.com\n"), MembershipID: fixtures.AcmeOwnerMembershipID})
 	require.NoError(t, err)
-	_, err = imports.SaveMapping(t.Context(), acme, uploaded.Import.ID, contactimports.MappingInput{Mapping: csvimport.Mapping{
+	_, err = imports.SaveMapping(t.Context(), acme, uploaded.Import.ID, contactimports.MappingInput{Mapping: csvimport.Mapping{EmailVerified: &csvimport.VerifiedAnswer{},
 		Columns:          []csvimport.Column{{Kind: csvimport.KindKey, Key: fieldname.Email}},
 		DecimalSeparator: csvimport.DecimalPoint,
 	}})

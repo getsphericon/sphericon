@@ -2,6 +2,7 @@ package contactimports
 
 import (
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/samber/lo"
@@ -97,6 +98,8 @@ func (e exported) column(header string, at int, cells []string) (csvimport.Colum
 	switch header {
 	case string(contactsexport.ColumnCreatedVia), string(contactsexport.ColumnCreatedAt), string(contactsexport.ColumnUpdatedAt):
 		return csvimport.Column{Kind: csvimport.KindIgnore}, true
+	case contactsexport.HeaderEmailVerified:
+		return csvimport.Column{Kind: csvimport.KindEmailVerified, Fact: &csvimport.Fact{Values: []string{strconv.FormatBool(true)}}}, true
 	}
 	if key, ok := strings.CutPrefix(header, contactsexport.CustomFieldPrefix); ok {
 		return e.customField(strings.TrimSpace(key), cells)

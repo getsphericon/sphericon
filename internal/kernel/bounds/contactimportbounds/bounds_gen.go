@@ -30,6 +30,13 @@ const (
 	ConsentValuesMaxItems = 50
 )
 
+// VerifiedValues are the values that mean yes in the column of a CSV import saying which addresses are verified.
+// From site ContactImportEmailVerifiedColumnInput.values.
+const (
+	VerifiedValuesMinItems = 1
+	VerifiedValuesMaxItems = 50
+)
+
 // TrackingValues are the values an Engagement tracking column of a CSV import lists for a grant or a refusal.
 // From site ContactImportEngagementTrackingColumnInput.granted, site ContactImportEngagementTrackingColumnInput.denied.
 const (
@@ -64,6 +71,8 @@ var Owners = map[string][]string{
 	"RefusalValueMaxLength":    {"ContactImport"},
 	"ConsentValuesMinItems":    {"ContactImport"},
 	"ConsentValuesMaxItems":    {"ContactImport"},
+	"VerifiedValuesMinItems":   {"ContactImport"},
+	"VerifiedValuesMaxItems":   {"ContactImport"},
 	"TrackingValuesMaxItems":   {"ContactImport"},
 	"EvidenceWordingMaxLength": {"ContactImport"},
 	"EvidenceSourceMaxLength":  {"ContactImport"},

@@ -392,6 +392,10 @@ var Bounds = []Bound{
 		Spec: site, Schema: "ContactImportConsentColumnInput", Property: "values", Owners: []string{contactImportOwner},
 	},
 	{
+		Name: "ContactImportVerifiedValues", Doc: "are the values that mean yes in the column of a CSV import saying which addresses are verified.",
+		Spec: site, Schema: "ContactImportEmailVerifiedColumnInput", Property: "values", Owners: []string{contactImportOwner},
+	},
+	{
 		Name: "ContactImportTrackingValues", Doc: "are the values an Engagement tracking column of a CSV import lists for a grant or a refusal.",
 		Spec: site, Schema: "ContactImportEngagementTrackingColumnInput", Property: "granted", Owners: []string{contactImportOwner},
 	},

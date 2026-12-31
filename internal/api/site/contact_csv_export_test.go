@@ -87,7 +87,7 @@ func TestContactCsvExportOfASegmentHasTheChosenColumns(t *testing.T) {
 	rows := csvExportRows(t, res)
 
 	header := rows[0]
-	assert.Equal(t, []string{"email", "firstName", "birthday"}, header[:3], "the columns in the order chosen, a repeated one once")
+	assert.Equal(t, []string{"email", "emailVerified", "firstName", "birthday"}, header[:4], "the columns in the order chosen, a repeated one once")
 	assert.Equal(t, "tags", header[len(header)-1])
 	assert.Subset(t, header, []string{"customFields.plan", "customFields.courses_completed", "customFields.is_trial"})
 	liam := byEmail(t, rows, "liam.python@codebasics.dev")
@@ -113,7 +113,7 @@ func TestContactCsvExportNamesWhatEachContactWasCreatedVia(t *testing.T) {
 	rows := csvExportRows(t, res)
 
 	alice := byEmail(t, rows, fixtures.ContactAliceEmail)
-	assert.Equal(t, []string{"email", "createdVia"}, rows[0])
+	assert.Equal(t, []string{"email", "emailVerified", "createdVia"}, rows[0], "the address brings whether it is verified")
 	assert.Equal(t, "manual", alice["createdVia"])
 }
 
@@ -269,7 +269,7 @@ func TestContactCsvExportOfChosenContactsHoldsThoseAlone(t *testing.T) {
 	entries := exportEntries(t, env)
 	counted := lo.Map(entries, func(e *events.AuditEntry, _ int) string { return fmt.Sprint(e.Diff["rows"]) })
 
-	assert.ElementsMatch(t, [][]string{{"email"}, {fixtures.ContactAliceEmail}, {fixtures.ContactBobEmail}}, rows)
+	assert.ElementsMatch(t, [][]string{{"email", "emailVerified"}, {fixtures.ContactAliceEmail, "false"}, {fixtures.ContactBobEmail, "false"}}, rows)
 	assert.Equal(t, []string{"2"}, counted, "the rows of the file")
 }
 
@@ -330,6 +330,6 @@ func TestContactCsvExportHasTheWhatsAppColumn(t *testing.T) {
 	rows := csvExportRows(t, res)
 	texter := byEmail(t, rows, fixtures.ContactTexterEmail)
 
-	assert.Equal(t, []string{"email", "whatsapp.state", "whatsapp.optedOutScopes", "whatsapp.optedOutAt", "whatsapp.suppressionReason", "whatsapp.confirmation", "whatsapp.confirmedAt"}, rows[0])
+	assert.Equal(t, []string{"email", "emailVerified", "whatsapp.state", "whatsapp.optedOutScopes", "whatsapp.optedOutAt", "whatsapp.suppressionReason", "whatsapp.confirmation", "whatsapp.confirmedAt"}, rows[0])
 	assert.Equal(t, "needs_confirmation", texter["whatsapp.state"])
 }

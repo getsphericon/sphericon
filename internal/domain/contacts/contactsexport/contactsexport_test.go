@@ -123,7 +123,7 @@ func TestASegmentsExportHoldsItsMembers(t *testing.T) {
 
 	rows := export(t, env, env.DB.Scoped(fixtures.TyrellID), &segment, contactsexport.ColumnEmail)
 
-	assert.Equal(t, [][]string{{"email"}, {fixtures.TyrellMatrixConfirmedEmail}}, rows)
+	assert.Equal(t, [][]string{{"email", "emailVerified"}, {fixtures.TyrellMatrixConfirmedEmail, "false"}}, rows)
 }
 
 // A cell a spreadsheet would run is written with a leading apostrophe.

@@ -38,7 +38,7 @@ func TestMappingANewCustomFieldNeedsCustomFieldsManage(t *testing.T) {
 	scope := env.DB.Scoped(fixtures.ImportFieldsID)
 
 	// test writes: SaveMapping is the operation under test: it refuses a Role without custom_fields:manage that maps a column to a new Custom field
-	_, err := imports.SaveMapping(t.Context(), scope, fixtures.ContactImportFieldsUploadedID, contactimports.MappingInput{Role: memberrole.Member, Mapping: csvimport.Mapping{
+	_, err := imports.SaveMapping(t.Context(), scope, fixtures.ContactImportFieldsUploadedID, contactimports.MappingInput{Role: memberrole.Member, Mapping: csvimport.Mapping{EmailVerified: &csvimport.VerifiedAnswer{},
 		Columns: []csvimport.Column{
 			{Kind: csvimport.KindKey, Key: fieldname.Email},
 			{Kind: csvimport.KindNewCustomField, Key: "visits", Label: "Visits", FieldType: string(customfieldtype.Number)},

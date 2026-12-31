@@ -4,6 +4,7 @@ import {
   Button,
   Group,
   Progress,
+  Radio,
   SimpleGrid,
   Stack,
   Table,
@@ -66,8 +67,16 @@ import { countryOptions } from '../../utils/countries.ts'
 import { can } from '../../utils/permissions.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 import { FactColumnFields } from './importFactEditor.tsx'
-import { consent, engagementTracking, refusal, time, timesFacts } from './importFacts.ts'
 import {
+  consent,
+  emailVerified,
+  engagementTracking,
+  refusal,
+  time,
+  timesFacts,
+} from './importFacts.ts'
+import {
+  asksWhetherVerified,
   blankMapping,
   columnHeading,
   columnFor,
@@ -238,6 +247,7 @@ const ColumnFields = withForm({
       consent: mapped,
       engagementTracking: mapped,
       time: mapped,
+      emailVerified: mapped,
     }
     // The label of a date format is the format itself, a date and time named in words.
     const dateFormats = zContactImportDateFormat.options.map((format) => ({
@@ -331,7 +341,7 @@ const ColumnFields = withForm({
                   )}
                 </Table.Td>
               </Table.Tr>
-              {timesFacts(column.kind) || column.kind === time ? (
+              {timesFacts(column.kind) || column.kind === time || column.kind === emailVerified ? (
                 <Table.Tr>
                   <Table.Td />
                   <Table.Td colSpan={3}>
@@ -407,6 +417,7 @@ function MappingForm({ workspaceId, imp }: { workspaceId: string; imp: SiteConta
   const undecided = useSelector(form.store, (state) =>
     state.values.columns.some((column) => column.kind === 'undecided'),
   )
+  const asksVerified = useSelector(form.store, (state) => asksWhetherVerified(state.values.columns))
   const ready =
     (save.data?.progressState ?? imp.progressState) === 'ready' &&
     !changed &&
@@ -458,6 +469,7 @@ function MappingForm({ workspaceId, imp }: { workspaceId: string; imp: SiteConta
         { value: time, label: t(($) => $.contactImports.facts.kinds.time) },
       ],
     },
+    { value: emailVerified, label: t(($) => $.contactImports.verified.kind) },
   ]
 
   // The preview is read, not edited, so it sits outside the form: a pending Save disables the
@@ -565,6 +577,30 @@ function MappingForm({ workspaceId, imp }: { workspaceId: string; imp: SiteConta
             </form.AppField>
           </SimpleGrid>
 
+          {asksVerified ? (
+            <form.AppField name="emailVerified">
+              {(field) => (
+                <field.RadioGroupOfField<boolean | null>
+                  label={t(($) => $.contactImports.verified.question)}
+                  description={
+                    imp.emailVerifiedAnsweredBy === null
+                      ? t(($) => $.contactImports.verified.hint)
+                      : t(($) => $.contactImports.verified.answeredBy, {
+                          name: imp.emailVerifiedAnsweredBy,
+                        })
+                  }
+                  withAsterisk
+                  toOption={(value) => (value === null ? null : String(value))}
+                  fromOption={(option) => option === 'true'}
+                >
+                  <Stack gap="xs" mt="xs">
+                    <Radio value="true" label={t(($) => $.contactImports.verified.yes)} />
+                    <Radio value="false" label={t(($) => $.contactImports.verified.no)} />
+                  </Stack>
+                </field.RadioGroupOfField>
+              )}
+            </form.AppField>
+          ) : null}
           {canCreateFields ? null : (
             <Text c="dimmed">{t(($) => $.contactImports.newCustomFieldNeedsPermission)}</Text>
           )}
@@ -732,6 +768,17 @@ function RunView({ workspaceId, imp }: { workspaceId: string; imp: SiteContactIm
             optedOut: counts.optedOut,
             suppressed: counts.suppressed,
           })}
+        </Text>
+      ) : null}
+      {imp.emailVerifiedAnsweredBy !== null ? (
+        <Text>
+          {imp.mapping.emailVerified === true
+            ? t(($) => $.contactImports.verified.answeredYes, {
+                name: imp.emailVerifiedAnsweredBy,
+              })
+            : t(($) => $.contactImports.verified.answeredNo, {
+                name: imp.emailVerifiedAnsweredBy,
+              })}
         </Text>
       ) : null}
       {imp.reportRows > 0 && imp.progressState !== 'running' ? (

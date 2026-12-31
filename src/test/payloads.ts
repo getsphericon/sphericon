@@ -666,6 +666,7 @@ export function contactImport({
     header: ['email'],
     rows: 1,
     malformedRows: 0,
+    emailVerifiedAnsweredBy: null,
     mapping: {
       columns: [{ kind: 'key', key: 'email' }],
       decimalSeparator: 'point',
@@ -673,6 +674,7 @@ export function contactImport({
       tag: '',
       onlyAddNew: false,
       asNewSignUps: false,
+      emailVerified: null,
       ...mapping,
     },
     counts: {

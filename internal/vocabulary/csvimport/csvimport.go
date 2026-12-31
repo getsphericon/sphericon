@@ -44,6 +44,9 @@ const (
 	// KindTime states when the fact of the refusal, consent or Engagement tracking column Fact.Of
 	// occurred, read in Column.DateFormat (ADR 0154).
 	KindTime Kind = "time"
+	// KindEmailVerified says whether a row's email address is a Verified address: yes for a row
+	// whose cell is one of Fact.Values (ADR 0428).
+	KindEmailVerified Kind = "emailVerified"
 )
 
 // Refusal is what a value of a refusal column records: the values of the contract's
@@ -104,14 +107,15 @@ type Column struct {
 	Fact *Fact `json:"fact,omitempty"`
 }
 
-// Fact is what a refusal, consent, Engagement tracking or time column records.
+// Fact is what a refusal, consent, Engagement tracking, time or email-verified column records.
 type Fact struct {
 	// Channel is the Channel of a refusal, consent or Engagement tracking column: email or sms,
 	// and telegram for a refusal.
 	Channel channels.Channel `json:"channel,omitempty"`
 	// Refusals are the values of a refusal column, each with what it records.
 	Refusals []RefusalValue `json:"refusals,omitempty"`
-	// Values mean consent in a consent column, and a grant in an Engagement tracking one.
+	// Values mean consent in a consent column, a grant in an Engagement tracking one and yes in an
+	// email-verified one.
 	Values []string `json:"values,omitempty"`
 	// Denied mean a refusal of tracking in an Engagement tracking column.
 	Denied []string `json:"denied,omitempty"`
@@ -132,6 +136,16 @@ type Mapping struct {
 	DefaultCountry string `json:"defaultCountry,omitempty"`
 	// Tag is given to every row; "" for none.
 	Tag string `json:"tag,omitempty"`
+	// EmailVerified is the Member's answer for the whole file to "are these email addresses
+	// verified?" (ADR 0428); nil when none is given or the file asks none.
+	EmailVerified *VerifiedAnswer `json:"emailVerified,omitempty"`
+}
+
+// VerifiedAnswer is the answer for a file and who gave it.
+type VerifiedAnswer struct {
+	Verified bool `json:"verified"`
+	// By is the name of the Member who gave it, kept after they leave.
+	By string `json:"by"`
 }
 
 // DecimalSeparator is the character a file's numbers write their decimals after, by name: the
@@ -238,8 +252,8 @@ const (
 	// ReasonTimeInFuture: a time column's cell is later than the run; the fact is recorded as
 	// occurring now.
 	ReasonTimeInFuture Reason = "timeInFuture"
-	// ReasonNoDestination: a refusal, consent or tracking value on a row that has no Destination
-	// on its Channel; nothing is recorded for it.
+	// ReasonNoDestination: a refusal, consent, tracking or email-verified value on a row that has
+	// no Destination on its Channel; nothing is recorded for it.
 	ReasonNoDestination Reason = "noDestination"
 	// ReasonNoEvidence: a consent value on a row whose evidence cell is blank or too long; no
 	// consent is recorded for it.

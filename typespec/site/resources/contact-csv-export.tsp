@@ -12,6 +12,9 @@ namespace Sphericon;
  * A choice of columns of the CSV export of contacts. A key or a core attribute is one column, under
  * its own name. `customFields` is a column per custom field of the workspace, `customFields.<key>`,
  * in the order of the keys. `tags` is one column holding the contact's tag names as one CSV record.
+ * `email` is two columns: the address and `emailVerified`, `true` or `false` for whether it is a
+ * Verified address, empty for a contact with no address (ADR 0428).
+ *
  * A channel (`email`, `sms`, `telegram`) is six columns of its state as a broadcast meets it:
  * `<channel>.state` (its `ChannelState`, with an empty cell for `none`), `<channel>.optedOutScopes` (one CSV record of the scopes opted out of:
  * `everything`, `broadcasts`, `automation:<id>`), `<channel>.optedOutAt` (the latest of them),

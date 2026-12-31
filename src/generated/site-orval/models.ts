@@ -7747,6 +7747,9 @@ export interface ContactCreatedHistoryEvent {
  * A choice of columns of the CSV export of contacts. A key or a core attribute is one column, under
  * its own name. `customFields` is a column per custom field of the workspace, `customFields.<key>`,
  * in the order of the keys. `tags` is one column holding the contact's tag names as one CSV record.
+ * `email` is two columns: the address and `emailVerified`, `true` or `false` for whether it is a
+ * Verified address, empty for a contact with no address (ADR 0428).
+ *
  * A channel (`email`, `sms`, `telegram`) is six columns of its state as a broadcast meets it:
  * `<channel>.state` (its `ChannelState`, with an empty cell for `none`), `<channel>.optedOutScopes` (one CSV record of the scopes opted out of:
  * `everything`, `broadcasts`, `automation:<id>`), `<channel>.optedOutAt` (the latest of them),
@@ -8573,10 +8576,34 @@ export interface ContactImportTimeColumn {
   dateFormat: ContactImportDateFormat | null;
 }
 
+export type ContactImportEmailVerifiedColumnKind = typeof ContactImportEmailVerifiedColumnKind[keyof typeof ContactImportEmailVerifiedColumnKind];
+
+
+export const ContactImportEmailVerifiedColumnKind = {
+  emailVerified: 'emailVerified',
+} as const;
+
+/**
+ * A column saying whether each row's email address is a Verified address (ADR 0428): a row whose
+ * cell is one of the listed values verifies the address it names, with the origin `import`. Any other
+ * value changes nothing: a new Contact stays unverified and a known one keeps what it had, since an
+ * import takes no verified address back. A value on a row with no email address is dropped and
+ * reported (`noDestination`). A mapping has at most one such column.
+ */
+export interface ContactImportEmailVerifiedColumn {
+  kind: ContactImportEmailVerifiedColumnKind;
+  /**
+     * The values that mean yes, matched ignoring case and the spaces around them
+     * @minItems 1
+     * @maxItems 50
+     */
+  values: string[];
+}
+
 /**
  * What a column of the file is, by `kind`
  */
-export type ContactImportColumn = ContactImportKeyColumn | ContactImportAttributeColumn | ContactImportCustomFieldColumn | ContactImportNewCustomFieldColumn | ContactImportTagsColumn | ContactImportIgnoreColumn | ContactImportUndecidedColumn | ContactImportRefusalColumn | ContactImportConsentColumn | ContactImportEngagementTrackingColumn | ContactImportTimeColumn;
+export type ContactImportColumn = ContactImportKeyColumn | ContactImportAttributeColumn | ContactImportCustomFieldColumn | ContactImportNewCustomFieldColumn | ContactImportTagsColumn | ContactImportIgnoreColumn | ContactImportUndecidedColumn | ContactImportRefusalColumn | ContactImportConsentColumn | ContactImportEngagementTrackingColumn | ContactImportTimeColumn | ContactImportEmailVerifiedColumn;
 
 export type ContactImportKeyColumnInputKind = typeof ContactImportKeyColumnInputKind[keyof typeof ContactImportKeyColumnInputKind];
 
@@ -8814,10 +8841,34 @@ export interface ContactImportTimeColumnInput {
   dateFormat: ContactImportDateFormat | null;
 }
 
+export type ContactImportEmailVerifiedColumnInputKind = typeof ContactImportEmailVerifiedColumnInputKind[keyof typeof ContactImportEmailVerifiedColumnInputKind];
+
+
+export const ContactImportEmailVerifiedColumnInputKind = {
+  emailVerified: 'emailVerified',
+} as const;
+
+/**
+ * A column saying whether each row's email address is a Verified address (ADR 0428): a row whose
+ * cell is one of the listed values verifies the address it names, with the origin `import`. Any other
+ * value changes nothing: a new Contact stays unverified and a known one keeps what it had, since an
+ * import takes no verified address back. A value on a row with no email address is dropped and
+ * reported (`noDestination`). A mapping has at most one such column.
+ */
+export interface ContactImportEmailVerifiedColumnInput {
+  kind: ContactImportEmailVerifiedColumnInputKind;
+  /**
+     * The values that mean yes, matched ignoring case and the spaces around them
+     * @minItems 1
+     * @maxItems 50
+     */
+  values: string[];
+}
+
 /**
  * What a column of the file is, by `kind`, as a request writes it
  */
-export type ContactImportColumnInput = ContactImportKeyColumnInput | ContactImportAttributeColumnInput | ContactImportCustomFieldColumnInput | ContactImportNewCustomFieldColumnInput | ContactImportTagsColumnInput | ContactImportIgnoreColumnInput | ContactImportUndecidedColumnInput | ContactImportRefusalColumnInput | ContactImportConsentColumnInput | ContactImportEngagementTrackingColumnInput | ContactImportTimeColumnInput;
+export type ContactImportColumnInput = ContactImportKeyColumnInput | ContactImportAttributeColumnInput | ContactImportCustomFieldColumnInput | ContactImportNewCustomFieldColumnInput | ContactImportTagsColumnInput | ContactImportIgnoreColumnInput | ContactImportUndecidedColumnInput | ContactImportRefusalColumnInput | ContactImportConsentColumnInput | ContactImportEngagementTrackingColumnInput | ContactImportTimeColumnInput | ContactImportEmailVerifiedColumnInput;
 
 /**
  * What an import's run has written so far
@@ -8925,6 +8976,14 @@ export interface ContactImportMapping {
   onlyAddNew: boolean;
   /** Treat the rows as new sign-ups: their Events start what a sign-up starts (they enroll in Automations, fire Rules and reach Webhook endpoints), where an import otherwise starts nothing */
   asNewSignUps: boolean;
+  /**
+     * The Member's answer for the whole file to "are these email addresses verified?" (ADR 0428),
+     * null while none is given. A mapping with an `email` key column and no `emailVerified` column is
+     * not saved or run without it (400 naming this field); any other mapping ignores it and keeps
+     * null. `true` verifies the address of every row that names one, with the origin `import`; `false`
+     * changes nothing.
+     */
+  emailVerified: boolean | null;
 }
 
 /**
@@ -8948,6 +9007,14 @@ export interface ContactImportMappingInput {
   onlyAddNew: boolean;
   /** Treat the rows as new sign-ups: their Events start what a sign-up starts (they enroll in Automations, fire Rules and reach Webhook endpoints), where an import otherwise starts nothing */
   asNewSignUps: boolean;
+  /**
+     * The Member's answer for the whole file to "are these email addresses verified?" (ADR 0428),
+     * null while none is given. A mapping with an `email` key column and no `emailVerified` column is
+     * not saved or run without it (400 naming this field); any other mapping ignores it and keeps
+     * null. `true` verifies the address of every row that names one, with the origin `import`; `false`
+     * changes nothing.
+     */
+  emailVerified: boolean | null;
 }
 
 /**
@@ -16067,6 +16134,8 @@ export interface SiteContactImport {
   /** The saved mapping, or before one is saved the proposal read from the header and the first rows: a header that names a key, a core attribute or a Custom field is mapped to it, a date column gets the format its sample reads in when only one fits */
   mapping: ContactImportMapping;
   counts: ContactImportCounts;
+  /** The name of the Member who gave the mapping's `emailVerified` answer, kept after they leave; null without an answer */
+  emailVerifiedAnsweredBy: string | null;
   /** Rows of the refused rows' report, refused rows, rows with dropped values and written rows whose keys name two Contacts or whose email address looks like a typo: 0 when there is nothing to download */
   reportRows: number;
   /** Upload timestamp */

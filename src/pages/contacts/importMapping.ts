@@ -13,11 +13,11 @@ import type {
   ContactImportRefusalValueInput,
   CustomFieldType,
 } from '../../generated/site-orval/models.ts'
-import { consent, engagementTracking, refusal, time } from './importFacts.ts'
+import { consent, emailVerified, engagementTracking, refusal, time } from './importFacts.ts'
 
 // What a column of a CSV import writes, as the value of its type control: `ignore`, `tags`,
 // `key:<key>`, `attribute:<attribute>`, `customField:<key>`, `newCustomField`, or a fact kind of
-// importFacts.ts (`refusal`, `consent`, `engagementTracking`, `time`) (ADR 0138). Mantine's Select
+// importFacts.ts (`refusal`, `consent`, `engagementTracking`, `time`), or `emailVerified` (ADR 0138). Mantine's Select
 // takes strings, so the control shows a column as its target and makes a column of the target
 // chosen; the form holds the column as the contract writes it (ADR 0206).
 export type Target = string
@@ -52,6 +52,7 @@ export const blankMapping: MappingDraft = {
   tag: '',
   onlyAddNew: false,
   asNewSignUps: false,
+  emailVerified: null,
 }
 
 // The value a column of refusals starts with, and one added to it.
@@ -142,6 +143,8 @@ export function columnFor(target: Target, header: string, column: MappingColumn)
       }
     case engagementTracking:
       return { kind: 'engagementTracking', channel: 'email', granted: [], denied: [] }
+    case emailVerified:
+      return { kind: 'emailVerified', values: [] }
     case time:
       return { kind: 'time', of: null, dateFormat }
     default:
@@ -163,6 +166,15 @@ export function writesDate(column: MappingColumn, fields: readonly FieldOption[]
     return fields.some((field) => field.key === column.key && field.type === 'datetime')
   }
   return column.kind === 'time'
+}
+
+// Whether the file asks for one answer about its addresses (ADR 0428): it has a column of them and
+// none that says which are verified.
+export function asksWhetherVerified(columns: readonly MappingColumn[]) {
+  return (
+    columns.some((column) => column.kind === 'key' && column.key === 'email') &&
+    !columns.some((column) => column.kind === 'emailVerified')
+  )
 }
 
 // Duplicate or blank CSV headings are addressed by position in every mapping control.

@@ -11,8 +11,10 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/customfield"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/kernel/csvfile"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
@@ -43,6 +45,10 @@ const (
 	ColumnTelegramChannel Column = "telegramChannel"
 	ColumnWhatsAppChannel Column = "whatsappChannel"
 )
+
+// HeaderEmailVerified is the header the email choice writes beside the address: whether it is a
+// Verified address (ADR 0428), "" for a Contact with none.
+const HeaderEmailVerified = fieldname.EmailVerified
 
 // The headers of the export that are not a column's own name: a Custom field's is its key after
 // CustomFieldPrefix, a Channel's six are the Channel and a part (ChannelHeader). The CSV import maps
@@ -104,6 +110,14 @@ var attributes = map[Column]attribute{
 	},
 }
 
+// emailVerified is the cell beside the address.
+func emailVerified(c *ent.Contact, _ eligibility.ContactStates) string {
+	if c.Email == nil {
+		return ""
+	}
+	return strconv.FormatBool(contacts.VerificationOf(c) != nil)
+}
+
 // channelOf is the Channel of a Channel's choice.
 var channelOf = map[Column]channels.Channel{
 	ColumnEmailChannel:    channels.Email,
@@ -143,6 +157,9 @@ func newLayout(ctx context.Context, s *ent.Scoped, cols []Column) (layout, error
 			attr := attributes[col]
 			l.tags = l.tags || col == ColumnTags
 			l.cells = append(l.cells, cell{header: string(col), value: func(c *ent.Contact, _ eligibility.ContactStates) string { return attr(c) }})
+			if col == ColumnEmail {
+				l.cells = append(l.cells, cell{header: HeaderEmailVerified, value: emailVerified})
+			}
 		case ColumnEmailChannel, ColumnSMSChannel, ColumnTelegramChannel, ColumnWhatsAppChannel:
 			l.states = true
 			l.cells = append(l.cells, channelCells(channelOf[col])...)

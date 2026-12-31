@@ -35,6 +35,7 @@ func (h *Handlers) SiteContactImportsGet(ctx context.Context, params siteapi.Sit
 func (h *Handlers) SiteContactImportsSaveMapping(ctx context.Context, req *siteapi.ContactImportMappingInput, params siteapi.SiteContactImportsSaveMappingParams) (*siteapi.SiteContactImport, error) {
 	in := inputs.ContactImportMapping(req)
 	in.Role = callerMembership(ctx).Role
+	in.MemberName = callerMembership(ctx).Edges.User.Name
 	v, err := h.ContactImports.SaveMapping(ctx, workspaceScope(ctx), resources.EntityKey(params.ImportID), in)
 	if err != nil {
 		return nil, err

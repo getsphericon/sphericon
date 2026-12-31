@@ -24,7 +24,7 @@ import (
 
 // mappedTo is the mapping of a file `email,n` whose second column is a new number field of key.
 func mappedTo(key string) contactimports.MappingInput {
-	return contactimports.MappingInput{Role: memberrole.Owner, Mapping: csvimport.Mapping{
+	return contactimports.MappingInput{Role: memberrole.Owner, Mapping: csvimport.Mapping{EmailVerified: &csvimport.VerifiedAnswer{},
 		Columns: []csvimport.Column{
 			{Kind: csvimport.KindKey, Key: fieldname.Email},
 			{Kind: csvimport.KindNewCustomField, Key: key, Label: key, FieldType: string(customfieldtype.Number)},

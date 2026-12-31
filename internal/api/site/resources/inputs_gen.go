@@ -1101,6 +1101,7 @@ func (c *InputsImpl) ContactImportMapping(source *site.ContactImportMappingInput
 		contactimportsMappingInput.OnlyAddNew = (*source).OnlyAddNew
 		contactimportsMappingInput.AsNewSignUps = (*source).AsNewSignUps
 		// contactimportsMappingInput.Role: ignore
+		// contactimportsMappingInput.MemberName: ignore
 	}
 	return contactimportsMappingInput
 }

@@ -116,6 +116,13 @@ export const FactColumnFields = withForm({
       </form.AppField>
     )
 
+    if (column.kind === 'emailVerified') {
+      return (
+        <form.AppField name={`columns[${at}].values`}>
+          {(field) => <field.TagsField label={t(($) => $.contactImports.verified.values)} />}
+        </form.AppField>
+      )
+    }
     if (column.kind === 'time') {
       return (
         <form.AppField name={`columns[${at}].of`}>

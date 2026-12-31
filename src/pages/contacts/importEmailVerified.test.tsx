@@ -1,0 +1,81 @@
+import { expect, test } from 'vitest'
+import { userEvent } from 'vitest/browser'
+
+import type {
+  ContactImportMappingInput,
+  SiteContactImport,
+} from '../../generated/site-orval/models.ts'
+import {
+  getSiteContactImportsGetMockHandler,
+  getSiteContactImportsPreviewMockHandler,
+} from '../../generated/site-orval/site-contact-imports/site-contact-imports.msw.ts'
+import { getSiteCustomFieldsListMockHandler } from '../../generated/site-orval/site-custom-fields/site-custom-fields.msw.ts'
+import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
+import { importPreview, renderImportPage, serveMappingSave } from '../../test/contactImportPage.tsx'
+import { expectAccessible } from '../../test/expectAccessible.ts'
+import { contactImport, page, workspace } from '../../test/payloads.ts'
+import { worker } from '../../test/worker.ts'
+
+const UPLOADED = contactImport({
+  header: ['email', 'Checked'],
+  mapping: {
+    columns: [{ kind: 'key', key: 'email' }, { kind: 'ignore' }],
+  },
+})
+
+async function renderImport(imp: SiteContactImport, sent: ContactImportMappingInput[] = []) {
+  worker.use(
+    getSiteWorkspacesListMockHandler([workspace({ permissions: ['contacts:import'] })]),
+    getSiteContactImportsGetMockHandler(imp),
+    getSiteCustomFieldsListMockHandler(page([])),
+    serveMappingSave(sent, imp),
+    getSiteContactImportsPreviewMockHandler(importPreview({ totalRows: 1 })),
+  )
+  return renderImportPage()
+}
+
+const question = { name: 'Are these email addresses verified?' }
+
+test('asks one question of a file with addresses, with no answer chosen', async () => {
+  const sent: ContactImportMappingInput[] = []
+  const { screen } = await renderImport(UPLOADED, sent)
+
+  await expect.element(screen.getByRole('radiogroup', question)).toBeVisible()
+  await expect.element(screen.getByRole('radio', { name: 'Yes, verified' })).not.toBeChecked()
+  await expect.element(screen.getByRole('radio', { name: 'No' })).not.toBeChecked()
+  await expectAccessible()
+
+  await screen.getByRole('radio', { name: 'No' }).click()
+  await screen.getByRole('button', { name: 'Save and preview' }).click()
+
+  await expect.poll(() => sent[0]?.emailVerified).toBe(false)
+})
+
+test('a column that says which addresses are verified takes the place of the question', async () => {
+  const sent: ContactImportMappingInput[] = []
+  const { screen } = await renderImport(UPLOADED, sent)
+
+  await screen.getByRole('combobox', { name: 'What Checked imports as' }).click()
+  await screen.getByRole('option', { name: 'Email address is verified' }).click()
+  await screen.getByRole('combobox', { name: 'Values that mean yes' }).fill('yes')
+  await userEvent.keyboard('{Enter}')
+
+  await expect.element(screen.getByRole('radiogroup', question)).not.toBeInTheDocument()
+  await screen.getByRole('button', { name: 'Save and preview' }).click()
+
+  await expect.poll(() => sent[0]?.columns[1]).toEqual({ kind: 'emailVerified', values: ['yes'] })
+})
+
+test('says who answered on an import that has run', async () => {
+  const { screen } = await renderImport(
+    contactImport({
+      progressState: 'done',
+      emailVerifiedAnsweredBy: 'Jane',
+      mapping: { columns: [{ kind: 'key', key: 'email' }], emailVerified: true },
+    }),
+  )
+
+  await expect
+    .element(screen.getByText('Jane answered that the addresses in the file are verified.'))
+    .toBeVisible()
+})

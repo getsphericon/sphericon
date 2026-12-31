@@ -18639,8 +18639,11 @@ func (s *ContactCreatedVia) UnmarshalText(data []byte) error {
 
 // A choice of columns of the CSV export of contacts. A key or a core attribute is one column, under
 // its own name. `customFields` is a column per custom field of the workspace, `customFields.<key>`, in
-// the order of the keys. `tags` is one column holding the contact's tag names as one CSV record. A
-// channel (`email`, `sms`, `telegram`) is six columns of its state as a broadcast meets it:
+// the order of the keys. `tags` is one column holding the contact's tag names as one CSV record.
+// `email` is two columns: the address and `emailVerified`, `true` or `false` for whether it is a
+// Verified address, empty for a contact with no address (ADR 0428).
+//
+// A channel (`email`, `sms`, `telegram`) is six columns of its state as a broadcast meets it:
 // `<channel>.state` (its `ChannelState`, with an empty cell for `none`), `<channel>.optedOutScopes`
 // (one CSV record of the scopes opted out of: `everything`, `broadcasts`, `automation:<id>`),
 // `<channel>.optedOutAt` (the latest of them), `<channel>.suppressionReason`, `<channel>.confirmation`
@@ -20945,6 +20948,7 @@ type ContactImportColumnInputSum struct {
 	ContactImportConsentColumnInput            ContactImportConsentColumnInput
 	ContactImportEngagementTrackingColumnInput ContactImportEngagementTrackingColumnInput
 	ContactImportTimeColumnInput               ContactImportTimeColumnInput
+	ContactImportEmailVerifiedColumnInput      ContactImportEmailVerifiedColumnInput
 }
 
 // ContactImportColumnInputSumType is oneOf type of ContactImportColumnInputSum.
@@ -20963,6 +20967,7 @@ const (
 	ContactImportConsentColumnInputContactImportColumnInputSum            ContactImportColumnInputSumType = "consent"
 	ContactImportEngagementTrackingColumnInputContactImportColumnInputSum ContactImportColumnInputSumType = "engagementTracking"
 	ContactImportTimeColumnInputContactImportColumnInputSum               ContactImportColumnInputSumType = "time"
+	ContactImportEmailVerifiedColumnInputContactImportColumnInputSum      ContactImportColumnInputSumType = "emailVerified"
 )
 
 // IsContactImportKeyColumnInput reports whether ContactImportColumnInputSum is ContactImportKeyColumnInput.
@@ -21018,6 +21023,11 @@ func (s ContactImportColumnInputSum) IsContactImportEngagementTrackingColumnInpu
 // IsContactImportTimeColumnInput reports whether ContactImportColumnInputSum is ContactImportTimeColumnInput.
 func (s ContactImportColumnInputSum) IsContactImportTimeColumnInput() bool {
 	return s.Type == ContactImportTimeColumnInputContactImportColumnInputSum
+}
+
+// IsContactImportEmailVerifiedColumnInput reports whether ContactImportColumnInputSum is ContactImportEmailVerifiedColumnInput.
+func (s ContactImportColumnInputSum) IsContactImportEmailVerifiedColumnInput() bool {
+	return s.Type == ContactImportEmailVerifiedColumnInputContactImportColumnInputSum
 }
 
 // SetContactImportKeyColumnInput sets ContactImportColumnInputSum to ContactImportKeyColumnInput.
@@ -21251,6 +21261,27 @@ func NewContactImportTimeColumnInputContactImportColumnInputSum(v ContactImportT
 	return s
 }
 
+// SetContactImportEmailVerifiedColumnInput sets ContactImportColumnInputSum to ContactImportEmailVerifiedColumnInput.
+func (s *ContactImportColumnInputSum) SetContactImportEmailVerifiedColumnInput(v ContactImportEmailVerifiedColumnInput) {
+	s.Type = ContactImportEmailVerifiedColumnInputContactImportColumnInputSum
+	s.ContactImportEmailVerifiedColumnInput = v
+}
+
+// GetContactImportEmailVerifiedColumnInput returns ContactImportEmailVerifiedColumnInput and true boolean if ContactImportColumnInputSum is ContactImportEmailVerifiedColumnInput.
+func (s ContactImportColumnInputSum) GetContactImportEmailVerifiedColumnInput() (v ContactImportEmailVerifiedColumnInput, ok bool) {
+	if !s.IsContactImportEmailVerifiedColumnInput() {
+		return v, false
+	}
+	return s.ContactImportEmailVerifiedColumnInput, true
+}
+
+// NewContactImportEmailVerifiedColumnInputContactImportColumnInputSum returns new ContactImportColumnInputSum from ContactImportEmailVerifiedColumnInput.
+func NewContactImportEmailVerifiedColumnInputContactImportColumnInputSum(v ContactImportEmailVerifiedColumnInput) ContactImportColumnInputSum {
+	var s ContactImportColumnInputSum
+	s.SetContactImportEmailVerifiedColumnInput(v)
+	return s
+}
+
 // ContactImportColumnSum represents sum type.
 type ContactImportColumnSum struct {
 	// Type selects the active sum variant, switch on this field.
@@ -21266,6 +21297,7 @@ type ContactImportColumnSum struct {
 	ContactImportConsentColumn            ContactImportConsentColumn
 	ContactImportEngagementTrackingColumn ContactImportEngagementTrackingColumn
 	ContactImportTimeColumn               ContactImportTimeColumn
+	ContactImportEmailVerifiedColumn      ContactImportEmailVerifiedColumn
 }
 
 // ContactImportColumnSumType is oneOf type of ContactImportColumnSum.
@@ -21284,6 +21316,7 @@ const (
 	ContactImportConsentColumnContactImportColumnSum            ContactImportColumnSumType = "consent"
 	ContactImportEngagementTrackingColumnContactImportColumnSum ContactImportColumnSumType = "engagementTracking"
 	ContactImportTimeColumnContactImportColumnSum               ContactImportColumnSumType = "time"
+	ContactImportEmailVerifiedColumnContactImportColumnSum      ContactImportColumnSumType = "emailVerified"
 )
 
 // IsContactImportKeyColumn reports whether ContactImportColumnSum is ContactImportKeyColumn.
@@ -21339,6 +21372,11 @@ func (s ContactImportColumnSum) IsContactImportEngagementTrackingColumn() bool {
 // IsContactImportTimeColumn reports whether ContactImportColumnSum is ContactImportTimeColumn.
 func (s ContactImportColumnSum) IsContactImportTimeColumn() bool {
 	return s.Type == ContactImportTimeColumnContactImportColumnSum
+}
+
+// IsContactImportEmailVerifiedColumn reports whether ContactImportColumnSum is ContactImportEmailVerifiedColumn.
+func (s ContactImportColumnSum) IsContactImportEmailVerifiedColumn() bool {
+	return s.Type == ContactImportEmailVerifiedColumnContactImportColumnSum
 }
 
 // SetContactImportKeyColumn sets ContactImportColumnSum to ContactImportKeyColumn.
@@ -21569,6 +21607,27 @@ func (s ContactImportColumnSum) GetContactImportTimeColumn() (v ContactImportTim
 func NewContactImportTimeColumnContactImportColumnSum(v ContactImportTimeColumn) ContactImportColumnSum {
 	var s ContactImportColumnSum
 	s.SetContactImportTimeColumn(v)
+	return s
+}
+
+// SetContactImportEmailVerifiedColumn sets ContactImportColumnSum to ContactImportEmailVerifiedColumn.
+func (s *ContactImportColumnSum) SetContactImportEmailVerifiedColumn(v ContactImportEmailVerifiedColumn) {
+	s.Type = ContactImportEmailVerifiedColumnContactImportColumnSum
+	s.ContactImportEmailVerifiedColumn = v
+}
+
+// GetContactImportEmailVerifiedColumn returns ContactImportEmailVerifiedColumn and true boolean if ContactImportColumnSum is ContactImportEmailVerifiedColumn.
+func (s ContactImportColumnSum) GetContactImportEmailVerifiedColumn() (v ContactImportEmailVerifiedColumn, ok bool) {
+	if !s.IsContactImportEmailVerifiedColumn() {
+		return v, false
+	}
+	return s.ContactImportEmailVerifiedColumn, true
+}
+
+// NewContactImportEmailVerifiedColumnContactImportColumnSum returns new ContactImportColumnSum from ContactImportEmailVerifiedColumn.
+func NewContactImportEmailVerifiedColumnContactImportColumnSum(v ContactImportEmailVerifiedColumn) ContactImportColumnSum {
+	var s ContactImportColumnSum
+	s.SetContactImportEmailVerifiedColumn(v)
 	return s
 }
 
@@ -22373,6 +22432,138 @@ func (s *ContactImportDelimiter) UnmarshalText(data []byte) error {
 	}
 }
 
+// A column saying whether each row's email address is a Verified address (ADR 0428): a row whose cell
+// is one of the listed values verifies the address it names, with the origin `import`. Any other value
+// changes nothing: a new Contact stays unverified and a known one keeps what it had, since an import
+// takes no verified address back. A value on a row with no email address is dropped and reported
+// (`noDestination`). A mapping has at most one such column.
+// Ref: #/components/schemas/ContactImportEmailVerifiedColumn
+type ContactImportEmailVerifiedColumn struct {
+	Kind ContactImportEmailVerifiedColumnKind `json:"kind"`
+	// The values that mean yes, matched ignoring case and the spaces around them.
+	Values []string `json:"values"`
+}
+
+// GetKind returns the value of Kind.
+func (s *ContactImportEmailVerifiedColumn) GetKind() ContactImportEmailVerifiedColumnKind {
+	return s.Kind
+}
+
+// GetValues returns the value of Values.
+func (s *ContactImportEmailVerifiedColumn) GetValues() []string {
+	return s.Values
+}
+
+// SetKind sets the value of Kind.
+func (s *ContactImportEmailVerifiedColumn) SetKind(val ContactImportEmailVerifiedColumnKind) {
+	s.Kind = val
+}
+
+// SetValues sets the value of Values.
+func (s *ContactImportEmailVerifiedColumn) SetValues(val []string) {
+	s.Values = val
+}
+
+// A column saying whether each row's email address is a Verified address (ADR 0428): a row whose cell
+// is one of the listed values verifies the address it names, with the origin `import`. Any other value
+// changes nothing: a new Contact stays unverified and a known one keeps what it had, since an import
+// takes no verified address back. A value on a row with no email address is dropped and reported
+// (`noDestination`). A mapping has at most one such column.
+// Ref: #/components/schemas/ContactImportEmailVerifiedColumnInput
+type ContactImportEmailVerifiedColumnInput struct {
+	Kind ContactImportEmailVerifiedColumnInputKind `json:"kind"`
+	// The values that mean yes, matched ignoring case and the spaces around them.
+	Values []string `json:"values"`
+}
+
+// GetKind returns the value of Kind.
+func (s *ContactImportEmailVerifiedColumnInput) GetKind() ContactImportEmailVerifiedColumnInputKind {
+	return s.Kind
+}
+
+// GetValues returns the value of Values.
+func (s *ContactImportEmailVerifiedColumnInput) GetValues() []string {
+	return s.Values
+}
+
+// SetKind sets the value of Kind.
+func (s *ContactImportEmailVerifiedColumnInput) SetKind(val ContactImportEmailVerifiedColumnInputKind) {
+	s.Kind = val
+}
+
+// SetValues sets the value of Values.
+func (s *ContactImportEmailVerifiedColumnInput) SetValues(val []string) {
+	s.Values = val
+}
+
+type ContactImportEmailVerifiedColumnInputKind string
+
+const (
+	ContactImportEmailVerifiedColumnInputKindEmailVerified ContactImportEmailVerifiedColumnInputKind = "emailVerified"
+)
+
+// AllValues returns all ContactImportEmailVerifiedColumnInputKind values.
+func (ContactImportEmailVerifiedColumnInputKind) AllValues() []ContactImportEmailVerifiedColumnInputKind {
+	return []ContactImportEmailVerifiedColumnInputKind{
+		ContactImportEmailVerifiedColumnInputKindEmailVerified,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ContactImportEmailVerifiedColumnInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case ContactImportEmailVerifiedColumnInputKindEmailVerified:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ContactImportEmailVerifiedColumnInputKind) UnmarshalText(data []byte) error {
+	switch ContactImportEmailVerifiedColumnInputKind(data) {
+	case ContactImportEmailVerifiedColumnInputKindEmailVerified:
+		*s = ContactImportEmailVerifiedColumnInputKindEmailVerified
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type ContactImportEmailVerifiedColumnKind string
+
+const (
+	ContactImportEmailVerifiedColumnKindEmailVerified ContactImportEmailVerifiedColumnKind = "emailVerified"
+)
+
+// AllValues returns all ContactImportEmailVerifiedColumnKind values.
+func (ContactImportEmailVerifiedColumnKind) AllValues() []ContactImportEmailVerifiedColumnKind {
+	return []ContactImportEmailVerifiedColumnKind{
+		ContactImportEmailVerifiedColumnKindEmailVerified,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ContactImportEmailVerifiedColumnKind) MarshalText() ([]byte, error) {
+	switch s {
+	case ContactImportEmailVerifiedColumnKindEmailVerified:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ContactImportEmailVerifiedColumnKind) UnmarshalText(data []byte) error {
+	switch ContactImportEmailVerifiedColumnKind(data) {
+	case ContactImportEmailVerifiedColumnKindEmailVerified:
+		*s = ContactImportEmailVerifiedColumnKindEmailVerified
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // A column of Engagement tracking consent (ADR 0120): a row whose cell is one of the granted values
 // records a grant at its Destination on the Channel, one of the denied values a refusal; any other
 // value records nothing.
@@ -23054,6 +23245,11 @@ type ContactImportMapping struct {
 	// Treat the rows as new sign-ups: their Events start what a sign-up starts (they enroll in
 	// Automations, fire Rules and reach Webhook endpoints), where an import otherwise starts nothing.
 	AsNewSignUps bool `json:"asNewSignUps"`
+	// The Member's answer for the whole file to "are these email addresses verified?" (ADR 0428), null
+	// while none is given. A mapping with an `email` key column and no `emailVerified` column is not saved
+	// or run without it (400 naming this field); any other mapping ignores it and keeps null. `true`
+	// verifies the address of every row that names one, with the origin `import`; `false` changes nothing.
+	EmailVerified NilBool `json:"emailVerified"`
 }
 
 // GetColumns returns the value of Columns.
@@ -23086,6 +23282,11 @@ func (s *ContactImportMapping) GetAsNewSignUps() bool {
 	return s.AsNewSignUps
 }
 
+// GetEmailVerified returns the value of EmailVerified.
+func (s *ContactImportMapping) GetEmailVerified() NilBool {
+	return s.EmailVerified
+}
+
 // SetColumns sets the value of Columns.
 func (s *ContactImportMapping) SetColumns(val []ContactImportColumn) {
 	s.Columns = val
@@ -23116,6 +23317,11 @@ func (s *ContactImportMapping) SetAsNewSignUps(val bool) {
 	s.AsNewSignUps = val
 }
 
+// SetEmailVerified sets the value of EmailVerified.
+func (s *ContactImportMapping) SetEmailVerified(val NilBool) {
+	s.EmailVerified = val
+}
+
 // How an import reads its file, as a request writes it: the mapping as read (ADR 0206). A column's
 // date format is read only where the column writes a date, and a refused field of a column is named by
 // its place (`columns[1].dateFormat`, `columns[2].values[0].value`).
@@ -23135,6 +23341,11 @@ type ContactImportMappingInput struct {
 	// Treat the rows as new sign-ups: their Events start what a sign-up starts (they enroll in
 	// Automations, fire Rules and reach Webhook endpoints), where an import otherwise starts nothing.
 	AsNewSignUps bool `json:"asNewSignUps"`
+	// The Member's answer for the whole file to "are these email addresses verified?" (ADR 0428), null
+	// while none is given. A mapping with an `email` key column and no `emailVerified` column is not saved
+	// or run without it (400 naming this field); any other mapping ignores it and keeps null. `true`
+	// verifies the address of every row that names one, with the origin `import`; `false` changes nothing.
+	EmailVerified NilBool `json:"emailVerified"`
 }
 
 // GetColumns returns the value of Columns.
@@ -23167,6 +23378,11 @@ func (s *ContactImportMappingInput) GetAsNewSignUps() bool {
 	return s.AsNewSignUps
 }
 
+// GetEmailVerified returns the value of EmailVerified.
+func (s *ContactImportMappingInput) GetEmailVerified() NilBool {
+	return s.EmailVerified
+}
+
 // SetColumns sets the value of Columns.
 func (s *ContactImportMappingInput) SetColumns(val []ContactImportColumnInput) {
 	s.Columns = val
@@ -23195,6 +23411,11 @@ func (s *ContactImportMappingInput) SetOnlyAddNew(val bool) {
 // SetAsNewSignUps sets the value of AsNewSignUps.
 func (s *ContactImportMappingInput) SetAsNewSignUps(val bool) {
 	s.AsNewSignUps = val
+}
+
+// SetEmailVerified sets the value of EmailVerified.
+func (s *ContactImportMappingInput) SetEmailVerified(val NilBool) {
+	s.EmailVerified = val
 }
 
 // A column whose cells write a Custom field the import creates (ADR 0138): its key, its label and the
@@ -85658,6 +85879,9 @@ type SiteContactImport struct {
 	// format its sample reads in when only one fits.
 	Mapping ContactImportMapping `json:"mapping"`
 	Counts  ContactImportCounts  `json:"counts"`
+	// The name of the Member who gave the mapping's `emailVerified` answer, kept after they leave; null
+	// without an answer.
+	EmailVerifiedAnsweredBy NilString `json:"emailVerifiedAnsweredBy"`
 	// Rows of the refused rows' report, refused rows, rows with dropped values and written rows whose keys
 	// name two Contacts or whose email address looks like a typo: 0 when there is nothing to download.
 	ReportRows int32 `json:"reportRows"`
@@ -85710,6 +85934,11 @@ func (s *SiteContactImport) GetMapping() ContactImportMapping {
 // GetCounts returns the value of Counts.
 func (s *SiteContactImport) GetCounts() ContactImportCounts {
 	return s.Counts
+}
+
+// GetEmailVerifiedAnsweredBy returns the value of EmailVerifiedAnsweredBy.
+func (s *SiteContactImport) GetEmailVerifiedAnsweredBy() NilString {
+	return s.EmailVerifiedAnsweredBy
 }
 
 // GetReportRows returns the value of ReportRows.
@@ -85775,6 +86004,11 @@ func (s *SiteContactImport) SetMapping(val ContactImportMapping) {
 // SetCounts sets the value of Counts.
 func (s *SiteContactImport) SetCounts(val ContactImportCounts) {
 	s.Counts = val
+}
+
+// SetEmailVerifiedAnsweredBy sets the value of EmailVerifiedAnsweredBy.
+func (s *SiteContactImport) SetEmailVerifiedAnsweredBy(val NilString) {
+	s.EmailVerifiedAnsweredBy = val
 }
 
 // SetReportRows sets the value of ReportRows.

@@ -35,7 +35,24 @@ func contactImportMapping(c Converter, v contactimports.View) siteapi.ContactImp
 		Tag:              v.Mapping.Tag,
 		OnlyAddNew:       v.Import.OnlyAddNew,
 		AsNewSignUps:     v.Import.AsNewSignUps,
+		EmailVerified:    contactImportAnswer(v.Mapping.EmailVerified),
 	}
+}
+
+// contactImportAnswer is the answer for the file, null while none is given.
+func contactImportAnswer(answer *csvimport.VerifiedAnswer) siteapi.NilBool {
+	if answer == nil {
+		return siteapi.NilBool{Null: true}
+	}
+	return siteapi.NewNilBool(answer.Verified)
+}
+
+// contactImportAnsweredBy is who gave the answer for the file, null without one.
+func contactImportAnsweredBy(v contactimports.View) siteapi.NilString {
+	if answer := v.Mapping.EmailVerified; answer != nil {
+		return siteapi.NewNilString(answer.By)
+	}
+	return siteapi.NilString{Null: true}
 }
 
 // contactImportColumn is a column of a mapping by its kind. A stored mapping is checked when it is
@@ -77,6 +94,10 @@ func contactImportColumn(c Converter, col csvimport.Column) siteapi.ContactImpor
 		})}
 	case csvimport.KindRefusal, csvimport.KindConsent, csvimport.KindEngagementTracking, csvimport.KindTime:
 		return contactImportFactColumn(c, col, format)
+	case csvimport.KindEmailVerified:
+		return siteapi.ContactImportColumn{OneOf: siteapi.NewContactImportEmailVerifiedColumnContactImportColumnSum(siteapi.ContactImportEmailVerifiedColumn{
+			Kind: siteapi.ContactImportEmailVerifiedColumnKindEmailVerified, Values: lo.CoalesceSliceOrEmpty(lo.FromPtr(col.Fact).Values),
+		})}
 	case csvimport.KindIgnore:
 		return siteapi.ContactImportColumn{OneOf: siteapi.NewContactImportIgnoreColumnContactImportColumnSum(siteapi.ContactImportIgnoreColumn{
 			Kind: siteapi.ContactImportIgnoreColumnKindIgnore,
@@ -114,7 +135,17 @@ func contactImportMappingIn(c Inputs, source *siteapi.ContactImportMappingInput)
 		DecimalSeparator: c.ContactImportDecimalSeparatorIn(source.DecimalSeparator),
 		DefaultCountry:   lo.FromPtr((*string)(source.DefaultCountry.Ptr())),
 		Tag:              source.Tag,
+		EmailVerified:    contactImportAnswerIn(source.EmailVerified),
 	}
+}
+
+// contactImportAnswerIn is the answer a request gives for the file, nil for none. Who gave it is
+// the module's to say.
+func contactImportAnswerIn(answer siteapi.NilBool) *csvimport.VerifiedAnswer {
+	if v, ok := answer.Get(); ok {
+		return &csvimport.VerifiedAnswer{Verified: v}
+	}
+	return nil
 }
 
 // contactImportColumnIn is a column a request maps, by its kind; a column of no kind writes
@@ -152,6 +183,8 @@ func contactImportColumnIn(c Inputs, col *siteapi.ContactImportColumnInput) csvi
 		siteapi.ContactImportEngagementTrackingColumnInputContactImportColumnInputSum,
 		siteapi.ContactImportTimeColumnInputContactImportColumnInputSum:
 		return contactImportFactColumnIn(c, col)
+	case siteapi.ContactImportEmailVerifiedColumnInputContactImportColumnInputSum:
+		return csvimport.Column{Kind: csvimport.KindEmailVerified, Fact: &csvimport.Fact{Values: col.OneOf.ContactImportEmailVerifiedColumnInput.Values}}
 	}
 	return csvimport.Column{}
 }
@@ -189,7 +222,7 @@ func contactImportFactColumn(c Converter, col csvimport.Column, format siteapi.N
 			Kind: siteapi.ContactImportTimeColumnKindTime, Of: nilInt32(fact.Of), DateFormat: format,
 		})}
 	case csvimport.KindKey, csvimport.KindAttribute, csvimport.KindCustomField, csvimport.KindNewCustomField,
-		csvimport.KindTags, csvimport.KindIgnore, csvimport.KindUndecided:
+		csvimport.KindTags, csvimport.KindIgnore, csvimport.KindUndecided, csvimport.KindEmailVerified:
 		// No fact column: contactImportColumn maps it.
 	}
 	return siteapi.ContactImportColumn{}
@@ -245,7 +278,8 @@ func contactImportFactColumnIn(c Inputs, col *siteapi.ContactImportColumnInput) 
 		siteapi.ContactImportNewCustomFieldColumnInputContactImportColumnInputSum,
 		siteapi.ContactImportTagsColumnInputContactImportColumnInputSum,
 		siteapi.ContactImportIgnoreColumnInputContactImportColumnInputSum,
-		siteapi.ContactImportUndecidedColumnInputContactImportColumnInputSum:
+		siteapi.ContactImportUndecidedColumnInputContactImportColumnInputSum,
+		siteapi.ContactImportEmailVerifiedColumnInputContactImportColumnInputSum:
 		// No fact column: contactImportColumnIn maps it.
 	}
 	return csvimport.Column{}

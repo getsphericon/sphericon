@@ -3907,6 +3907,7 @@ func (c *ConverterImpl) ContactImportToResource(source contactimports.View) site
 	}
 	siteapiSiteContactImport.Mapping = contactImportMapping(c, source)
 	siteapiSiteContactImport.Counts = c.ContactImportCounts(source.Import)
+	siteapiSiteContactImport.EmailVerifiedAnsweredBy = contactImportAnsweredBy(source)
 	siteapiSiteContactImport.ReportRows = count(source.ReportRows)
 	var pTimeTime *time.Time
 	if source.Import != nil {

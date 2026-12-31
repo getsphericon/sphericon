@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
 	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailverifiedvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
 )
 
@@ -73,6 +74,8 @@ type rowState struct {
 	// facts are the refusal, consent and tracking values its cells named, settled once its keys
 	// are read.
 	facts []pendingFact
+	// verified is the column whose cell says yes, the row's address is verified; nil when none does.
+	verified *int
 }
 
 // drop records that the value of column at could not be read, and why.
@@ -99,6 +102,7 @@ var cellReaders = map[csvimport.Kind]cellReader{
 	csvimport.KindRefusal:            readRefusal,
 	csvimport.KindConsent:            readConsent,
 	csvimport.KindEngagementTracking: readTracking,
+	csvimport.KindEmailVerified:      readEmailVerified,
 	// A time column is read with the fact it times (reading.settle).
 	csvimport.KindTime: func(*rowState, csvimport.Column, int, string) {},
 }
@@ -136,6 +140,7 @@ func (rd reading) row(cells []string) readRow {
 		}
 	}
 	rd.settle(state, cells)
+	rd.verify(state)
 	if rd.mapping.Tag != "" {
 		state.in.Tags = append(state.in.Tags, rd.mapping.Tag)
 	}
@@ -144,6 +149,27 @@ func (rd reading) row(cells []string) readRow {
 		state.refusal = &refusal
 	}
 	return state.readRow
+}
+
+// readEmailVerified notes that the cell says yes.
+func readEmailVerified(r *rowState, col csvimport.Column, at int, cell string) {
+	if lo.SomeBy(lo.FromPtr(col.Fact).Values, func(v string) bool { return is(cell, v) }) {
+		r.verified = &at
+	}
+}
+
+// verify says of the row's address that it is verified, once its keys are read (ADR 0428): when its
+// column says yes, else when the answer for the file does. A yes of a column on a row with no
+// address is dropped and reported. A no says nothing: an import takes no verified address back.
+func (rd reading) verify(r *rowState) {
+	answered := rd.mapping.EmailVerified != nil && rd.mapping.EmailVerified.Verified
+	switch {
+	case r.verified == nil && !answered:
+	case r.in.Email != nil:
+		r.in.EmailVerified = patch.Set(emailverifiedvia.Import)
+	case r.verified != nil:
+		r.drop(*r.verified, csvimport.ReasonNoDestination)
+	}
 }
 
 // readKey fills an alias key: a subject ID as written, an email read as the intake takes it, a
