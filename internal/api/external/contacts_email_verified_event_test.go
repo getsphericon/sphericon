@@ -115,9 +115,7 @@ func TestAStrongerProofOfAVerifiedAddressRecordsNothing(t *testing.T) {
 // makes no Verified address (ADR 0058), so it records nothing, and the real proof after it does.
 func TestThePressOfConfirmRecordsTheEventUnlessItWasCaptured(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := relocationClient(t, env)
-	const address = "press@verified.example.com"
-	id := createContactOf(t, c, address, false)
+	const address, id = fixtures.ContactStarkMoverEmail, int64(fixtures.ContactStarkMoverID)
 	link := linktarget.Confirmation{Destination: address, WorkspaceID: fixtures.StarkID, ContactID: id}
 	capturedLink := link
 	capturedLink.Captured = true
@@ -136,8 +134,7 @@ func TestThePressOfConfirmRecordsTheEventUnlessItWasCaptured(t *testing.T) {
 func TestTheServersWordAfterACapturedPressRecordsTheEvent(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := relocationClient(t, env)
-	const address = "press@verified.example.com"
-	id := createContactOf(t, c, address, false)
+	const address, id = fixtures.ContactStarkMoverEmail, int64(fixtures.ContactStarkMoverID)
 
 	pressConfirm(t, env, linktarget.Confirmation{Destination: address, WorkspaceID: fixtures.StarkID, ContactID: id, Captured: true})
 	setEmailVerified(t, c, id, address, true)

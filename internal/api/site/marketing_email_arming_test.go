@@ -20,8 +20,8 @@ import (
 func TestSchedulingMarketingEmailLocksTheTwoFactorRequirement(t *testing.T) {
 	at := time.Now().UTC().Truncate(time.Second)
 	env := requirementEnv(t, at)
-	owner := env.SiteActor(t, fixtures.UnstatedConfirmingOwnerEmail)
-	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.UnstatedConfirmingID)
+	owner := env.SiteActor(t, fixtures.StatedConfirmingOwnerEmail)
+	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.StatedConfirmingID)
 	before := workspaceOf(t, owner, workspaceID)
 	require.True(t, before.SecondFactorRequiredAt.Null)
 
@@ -35,7 +35,7 @@ func TestSchedulingMarketingEmailLocksTheTwoFactorRequirement(t *testing.T) {
 
 	// test writes: unscheduling the Broadcast leaves the requirement permanently locked
 	_, err := testhelper.Module[*broadcasts.Module](env).Unschedule(t.Context(),
-		env.DB.Scoped(fixtures.UnstatedConfirmingID), fixtures.BroadcastUnstatedConfirmingDraftID)
+		env.DB.Scoped(fixtures.StatedConfirmingID), fixtures.BroadcastStatedConfirmingDraftID)
 	require.NoError(t, err)
 
 	_, err = tryLiftRequirement(t, owner, workspaceID)
@@ -48,16 +48,14 @@ func TestConcurrentMarketingArmingStartsOneGraceAndNotifiesOnce(t *testing.T) {
 	at := time.Now().UTC().Truncate(time.Second)
 	clock := testhelper.NewClock(at)
 	env := testhelper.Setup(t, testhelper.Committed(), testhelper.WithClock(clock.Now))
-	owner := env.SiteActor(t, fixtures.UnstatedConfirmingOwnerEmail)
-	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.UnstatedConfirmingID)
+	owner := env.SiteActor(t, fixtures.StatedConfirmingOwnerEmail)
+	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.StatedConfirmingID)
 	before := workspaceOf(t, owner, workspaceID)
 	require.True(t, before.SecondFactorRequiredAt.Null)
-	_, err := stateConsent(t, owner, fixtures.UnstatedConfirmingID)
-	require.NoError(t, err)
 
-	s := env.Bus.Act(env.DB.Scoped(fixtures.UnstatedConfirmingID), events.SessionActor(fixtures.UnstatedConfirmingOwnerID, "Owner"))
-	broadcastID := int64(fixtures.BroadcastUnstatedConfirmingDraftID)
-	automationID := int64(fixtures.AutomationUnstatedConfirmingInactiveID)
+	s := env.Bus.Act(env.DB.Scoped(fixtures.StatedConfirmingID), events.SessionActor(fixtures.StatedConfirmingOwnerID, "Owner"))
+	broadcastID := int64(fixtures.BroadcastStatedConfirmingDraftID)
+	automationID := int64(fixtures.AutomationStatedConfirmingInactiveID)
 	revision := env.BroadcastRevision(t.Context(), t, broadcastID)
 	automationRevision := env.AutomationRevision(t.Context(), t, automationID)
 	broadcastsModule := testhelper.Module[*broadcasts.Module](env)
@@ -90,7 +88,7 @@ func assertMarketingArmingNoticeAndAudit(t *testing.T, env *testhelper.TestEnv, 
 	messages := env.SystemMail.Messages()
 	for i := range messages {
 		notice := &messages[i]
-		if notice.Subject != "Two-factor authentication is required for UnstatedConfirming" {
+		if notice.Subject != "Two-factor authentication is required for StatedConfirming" {
 			continue
 		}
 		recipients = append(recipients, notice.To)
@@ -101,31 +99,28 @@ func assertMarketingArmingNoticeAndAudit(t *testing.T, env *testhelper.TestEnv, 
 			assert.NotContains(t, notice.Text, "Your grace period ends")
 		}
 	}
-	assert.Equal(t, []string{fixtures.UnstatedConfirmingOwnerEmail}, recipients)
+	assert.Equal(t, []string{fixtures.StatedConfirmingOwnerEmail}, recipients)
 
 	var targets []string
 	for _, entry := range testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry) {
-		if entry.WorkspaceID == fixtures.UnstatedConfirmingID && entry.Action == auditaction.WorkspaceMarketingEmailArmed {
+		if entry.WorkspaceID == fixtures.StatedConfirmingID && entry.Action == auditaction.WorkspaceMarketingEmailArmed {
 			targets = append(targets, entry.TargetID)
 		}
 	}
-	assert.Equal(t, []string{testhelper.ID(fixtures.UnstatedConfirmingID)}, targets)
+	assert.Equal(t, []string{testhelper.ID(fixtures.StatedConfirmingID)}, targets)
 }
 
-// scheduleConfirmingEmail states the Workspace's consent and arms the fixture email Broadcast through
-// the ordinary Site operations.
+// scheduleConfirmingEmail arms the fixture email Broadcast through the ordinary Site operation.
 func scheduleConfirmingEmail(t *testing.T, env *testhelper.TestEnv, at time.Time) {
 	t.Helper()
-	owner := env.SiteActor(t, fixtures.UnstatedConfirmingOwnerEmail)
-	id := int64(fixtures.BroadcastUnstatedConfirmingDraftID)
-	_, err := stateConsent(t, owner, fixtures.UnstatedConfirmingID)
-	require.NoError(t, err)
+	owner := env.SiteActor(t, fixtures.StatedConfirmingOwnerEmail)
+	id := int64(fixtures.BroadcastStatedConfirmingDraftID)
 	// test writes: this schedules the fixture Broadcast to observe the arming policy and Audit
-	_, err = owner.SiteBroadcastsSchedule(t.Context(), &siteapi.SiteScheduleBroadcastInput{
+	_, err := owner.SiteBroadcastsSchedule(t.Context(), &siteapi.SiteScheduleBroadcastInput{
 		Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, id)),
 		Schedule: testhelper.SiteMoment(at.Add(time.Hour)),
 	}, siteapi.SiteBroadcastsScheduleParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.UnstatedConfirmingID), BroadcastID: idStr(id),
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.StatedConfirmingID), BroadcastID: idStr(id),
 	})
 	require.NoError(t, err)
 }

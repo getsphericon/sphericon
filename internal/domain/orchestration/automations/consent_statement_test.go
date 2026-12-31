@@ -87,19 +87,16 @@ func TestPublishOfAnEmailStepNeedsTheConsentStatementWithTheVerifiedAddressRuleO
 
 func TestPublishingOrActivatingEmailLocksTheTwoFactorRequirement(t *testing.T) {
 	for name, id := range map[string]int64{
-		"publish draft":         fixtures.AutomationUnstatedConfirmingWinBackID,
-		"activate live version": fixtures.AutomationUnstatedConfirmingInactiveID,
+		"publish draft":         fixtures.AutomationStatedConfirmingWinBackID,
+		"activate live version": fixtures.AutomationStatedConfirmingInactiveID,
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
-			// test writes: the statement is what lets the email be armed
-			_, err := testhelper.Module[*workspaces.Module](env).StateConsent(t.Context(), env.DB.Scoped(fixtures.UnstatedConfirmingID), fixtures.UnstatedConfirmingOwnerID)
+
+			err := publishWinBack(t, env, fixtures.StatedConfirmingID, id)
 			require.NoError(t, err)
 
-			err = publishWinBack(t, env, fixtures.UnstatedConfirmingID, id)
-			require.NoError(t, err)
-
-			ws, err := testhelper.Module[*workspaces.Module](env).Get(t.Context(), env.DB.Scoped(fixtures.UnstatedConfirmingID))
+			ws, err := testhelper.Module[*workspaces.Module](env).Get(t.Context(), env.DB.Scoped(fixtures.StatedConfirmingID))
 			require.NoError(t, err)
 			require.NotNil(t, ws.MarketingEmailArmedAt)
 			assert.Equal(t, ws.MarketingEmailArmedAt, ws.SecondFactorRequiredAt)

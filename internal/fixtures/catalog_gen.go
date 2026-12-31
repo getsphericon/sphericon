@@ -2667,6 +2667,18 @@ const (
 	AutomationStarkRenewalsName = "Renewals"
 	// AutomationStarkRenewalsVersionID is from fixtures/automation_versions.
 	AutomationStarkRenewalsVersionID = 946980
+	// AutomationStatedConfirmingInactiveID is from fixtures/automations.
+	AutomationStatedConfirmingInactiveID = 900621
+	// AutomationStatedConfirmingInactiveName is from fixtures/automations.
+	AutomationStatedConfirmingInactiveName = "Inactive email"
+	// AutomationStatedConfirmingInactiveVersionID is from fixtures/automation_versions.
+	AutomationStatedConfirmingInactiveVersionID = 900621
+	// AutomationStatedConfirmingWinBackID is from fixtures/automations.
+	AutomationStatedConfirmingWinBackID = 900620
+	// AutomationStatedConfirmingWinBackName is from fixtures/automations.
+	AutomationStatedConfirmingWinBackName = "Win-back"
+	// AutomationStatedConfirmingWinBackVersionID is from fixtures/automation_versions.
+	AutomationStatedConfirmingWinBackVersionID = 900620
 	// AutomationStepRecordDeclinedManyID is from fixtures/automation_step_records.
 	AutomationStepRecordDeclinedManyID = 930082
 	// AutomationStepRecordEnrollingCouponCallingID is from fixtures/automation_step_records.
@@ -4695,6 +4707,10 @@ const (
 	BroadcastSqWithdrawUsageID = 1090001
 	// BroadcastSqWithdrawUsageName is from fixtures/broadcasts.
 	BroadcastSqWithdrawUsageName = "Withdraw news"
+	// BroadcastStatedConfirmingDraftID is from fixtures/broadcasts.
+	BroadcastStatedConfirmingDraftID = 900620
+	// BroadcastStatedConfirmingDraftName is from fixtures/broadcasts.
+	BroadcastStatedConfirmingDraftName = "StatedConfirming draft"
 	// BroadcastSurgeFast1001ID is from fixtures/broadcasts.
 	BroadcastSurgeFast1001ID = 903807
 	// BroadcastSurgeFast1001Name is from fixtures/broadcasts.
@@ -12753,6 +12769,12 @@ const (
 	IntegrationSqTwilioIngestKey = "omik_test_integrationsqtwilio"
 	// IntegrationSqTwilioName is from fixtures/integrations.
 	IntegrationSqTwilioName = "Sq Twilio"
+	// IntegrationStatedConfirmingDefaultID is from fixtures/integrations.
+	IntegrationStatedConfirmingDefaultID = 900620
+	// IntegrationStatedConfirmingDefaultIngestKey is from fixtures/integrations.
+	IntegrationStatedConfirmingDefaultIngestKey = "omik_test_integrationstatedconfirmingdefault"
+	// IntegrationStatedConfirmingDefaultName is from fixtures/integrations.
+	IntegrationStatedConfirmingDefaultName = "StatedConfirming SMTP"
 	// IntegrationStrainedDefaultID is from fixtures/integrations.
 	IntegrationStrainedDefaultID = 980050
 	// IntegrationStrainedDefaultIngestKey is from fixtures/integrations.
@@ -16821,6 +16843,10 @@ const (
 	SegmentSpellingVipsID = 950016
 	// SegmentSpellingVipsName is from fixtures/segments.
 	SegmentSpellingVipsName = "VIPs"
+	// SegmentStatedConfirmingAllID is from fixtures/segments.
+	SegmentStatedConfirmingAllID = 900620
+	// SegmentStatedConfirmingAllName is from fixtures/segments.
+	SegmentStatedConfirmingAllName = "All contacts"
 	// SegmentSurgeFirstTwoID is from fixtures/segments.
 	SegmentSurgeFirstTwoID = 903800
 	// SegmentSurgeFirstTwoName is from fixtures/segments.
@@ -17387,6 +17413,10 @@ const (
 	SendingDomainSqIdnDomain = "xn--bcher-kva.de"
 	// SendingDomainSqIdnID is from fixtures/sending_domains.
 	SendingDomainSqIdnID = 1060000
+	// SendingDomainStatedConfirmingDomain is from fixtures/sending_domains.
+	SendingDomainStatedConfirmingDomain = "mail.statedconfirming.test"
+	// SendingDomainStatedConfirmingID is from fixtures/sending_domains.
+	SendingDomainStatedConfirmingID = 900620
 	// SendingDomainStrainedDomain is from fixtures/sending_domains.
 	SendingDomainStrainedDomain = "mail.strained.test"
 	// SendingDomainStrainedID is from fixtures/sending_domains.
@@ -18075,6 +18105,22 @@ const (
 	StartTokenJtTelegramErasableOpenID = 911000
 	// StartTokenJtTelegramErasableOpenToken is from fixtures/start_tokens.
 	StartTokenJtTelegramErasableOpenToken = "fixture-start-token-jttelegram-erasable"
+	// StatedConfirmingCollectKey is from fixtures/workspaces.
+	StatedConfirmingCollectKey = "omck_test_statedconfirming_collect_key"
+	// StatedConfirmingID is from fixtures/workspaces.
+	StatedConfirmingID = 900620
+	// StatedConfirmingName is from fixtures/workspaces.
+	StatedConfirmingName = "StatedConfirming"
+	// StatedConfirmingOwnerEmail is from fixtures/users.
+	StatedConfirmingOwnerEmail = "owner@statedconfirming.test"
+	// StatedConfirmingOwnerID is from fixtures/users.
+	StatedConfirmingOwnerID = 900620
+	// StatedConfirmingOwnerMembershipID is from fixtures/memberships.
+	StatedConfirmingOwnerMembershipID = 900620
+	// StatedConfirmingOwnerName is from fixtures/users.
+	StatedConfirmingOwnerName = "StatedConfirming owner"
+	// StatedConfirmingOwnerPassword is from fixtures/users.
+	StatedConfirmingOwnerPassword = "password"
 	// StepRecordErasableID is from fixtures/automation_step_records.
 	StepRecordErasableID = 3000
 	// StrainedCollectKey is from fixtures/workspaces.

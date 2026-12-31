@@ -1691,3 +1691,10 @@
   provider_sandbox: false
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
+# StatedConfirming.
+- id: 900620
+  connection_id: 900620
+  workspace_id: 900620
+  provider_sandbox: false
+  created_at: '{{daysAgo 180}}'
+  updated_at: '{{daysAgo 180}}'

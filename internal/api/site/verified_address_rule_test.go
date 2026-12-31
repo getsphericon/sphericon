@@ -51,18 +51,18 @@ func TestAnAdminTurnsTheVerifiedAddressRuleOnAndNobodyBecomesVerified(t *testing
 	env := testhelper.Setup(t)
 	admin := env.SiteActor(t, fixtures.AdminAliceEmail)
 	before, verified := emailAudienceOf(t, env, fixtures.AcmeID), verifiedOf(t, env, fixtures.AcmeID)
-	confirmations := env.Unscoped.Confirmation.Query().IDsX(t.Context())
-	require.NotEmpty(t, before)
+	confirmations := env.DB.Scoped(fixtures.AcmeID).Confirmation().Query().IDsX(t.Context())
 
 	set, err := setVerifiedAddressRule(t, admin, fixtures.AcmeID, true)
 	require.NoError(t, err)
 
 	after, verifiedAfter := emailAudienceOf(t, env, fixtures.AcmeID), verifiedOf(t, env, fixtures.AcmeID)
-	confirmationsAfter := env.Unscoped.Confirmation.Query().IDsX(t.Context())
+	confirmationsAfter := env.DB.Scoped(fixtures.AcmeID).Confirmation().Query().IDsX(t.Context())
 	verifications := env.QueuedMessages(t, systemevent.EmailVerified)
 	entries := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
 	assert.True(t, set.RequireVerifiedAddress)
-	assert.ElementsMatch(t, lo.Intersect(before, verified), after)
+	assert.Contains(t, before, int64(fixtures.ContactEmmaID), "an unverified address is reached until then")
+	assert.Equal(t, []int64{fixtures.ContactPaymentFailedID}, after)
 	assert.ElementsMatch(t, verified, verifiedAfter, "nobody is verified by it")
 	assert.ElementsMatch(t, confirmations, confirmationsAfter, "and no consent is recorded")
 	assert.Empty(t, verifications)
@@ -81,8 +81,8 @@ func TestTurningTheVerifiedAddressRuleOffHoldsNobodyBackForIt(t *testing.T) {
 
 	after := emailAudienceOf(t, env, fixtures.VantageID)
 	assert.False(t, set.RequireVerifiedAddress)
-	assert.NotContains(t, before, int64(fixtures.VantageUnconfirmedID))
-	assert.ElementsMatch(t, append(before, fixtures.VantageUnconfirmedID), after)
+	assert.ElementsMatch(t, []int64{fixtures.VantageReachableID, fixtures.VantageOptedOutAutomationID}, before)
+	assert.ElementsMatch(t, []int64{fixtures.VantageReachableID, fixtures.VantageOptedOutAutomationID, fixtures.VantageUnconfirmedID}, after)
 }
 
 func TestSettingTheVerifiedAddressRuleItHasRecordsNothing(t *testing.T) {

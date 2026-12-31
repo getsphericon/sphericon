@@ -402,8 +402,7 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	walkWarehouseFeed(t, owner)                 // warehouse_feed.enable, .start_over, .pause, .resume, .update, .turn_off
 	eraseSegmentAndSelection(t, env)            // segment.erasure, contact.erasure
 
-	// test writes: arming the fixture email Broadcast produces a Workspace arming Audit entry
-	scheduleConfirmingEmail(t, env, time.Now())
+	walkConsentAndArming(t, env) // workspace.consent_stated, workspace.marketing_email_armed
 
 	var seen []auditaction.Action
 	for _, ev := range testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry) {
@@ -419,6 +418,16 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	want := append(lo.Without(events.ExplicitAuditActions, auditaction.AuditLogExport), "ad_spend_entry.create", "broadcast.update", "connection.create", "connection.update")
 	slices.Sort(want)
 	assert.Equal(t, want, seen)
+}
+
+// walkConsentAndArming states a Workspace's consent and arms the first marketing email of another,
+// which has stated it already.
+func walkConsentAndArming(t *testing.T, env *testhelper.TestEnv) {
+	t.Helper()
+	_, err := stateConsent(t, env.SiteActor(t, fixtures.UnstatedConfirmingOwnerEmail), fixtures.UnstatedConfirmingID)
+	require.NoError(t, err)
+	// test writes: arming the fixture email Broadcast produces a Workspace arming Audit entry
+	scheduleConfirmingEmail(t, env, time.Now())
 }
 
 // configureStreamImport connects a source of customers and saves what its import reads, the one
