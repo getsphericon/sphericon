@@ -1635,7 +1635,7 @@ marketing comes with the customer: a subscription is a **Confirmation**, and an 
 
 **Sync run**:
 One execution of an **Import stream**, a historical import or a reconciliation of later changes, or one load
-of a table of a **Warehouse feed**, with its result and counts. A record the app refuses, or the adapter cannot return, is skipped, and the run names the last one. A resumed import goes
+of a table of a **Warehouse feed**, or one read of a period of **Ad spend**, with its result and counts. A record the app refuses, or the adapter cannot return, is skipped, and the run names the last one. A resumed import goes
 on in the same run, and the retries of a failing reconciliation or of a failing load are one run.
 _Avoid_: Sync job, import (for one execution)
 
@@ -1653,12 +1653,18 @@ _Avoid_: Audience (alone), custom audience, retargeting list, ad segment
 
 **Ad spend**:
 What an advertising campaign cost on one day, with its impressions and clicks where they are known. A row is
-named by its **origin** (a file, the external API or an entry by hand), its ad account, its campaign and its day, which is
+named by its **origin** (a file, the external API, an entry by hand or a **Connection**), its ad account, its campaign and its day, which is
 the ad account's own; sent again, it replaces the one before. The campaign is named by its ID at its **Ad platform**, or by
 its exact name where the origin knows no ID; within one origin, a row with only the name and one with an ID and the same
-name are the same campaign. Two origins never replace each other's rows, so the same spend given
-through two of them counts twice. A Member with the Permission `ad_spend:manage` enters by hand what a campaign spent over a period, an **entry**, and its
+name are the same campaign. The same spend given through two origins counts twice: only a
+**Connection** replaces the rows of another origin, where a Member chose so. A Member with the Permission `ad_spend:manage` enters by hand what a campaign spent over a period, an **entry**, and its
 amount is spread evenly over the days (ADR 0427).
+A Member may turn on the **reading of ad spend** of a Connection whose Provider tells it. The history the platform keeps is
+read first, then the last 30 days anew each day, since a platform corrects its figures; a campaign and day that it no longer
+reports goes to zero once the whole period was read. A read that meets spend given by hand, by file or through the API
+for the same campaigns and days waits until a Member chooses to replace that spend or to add the two up. The choice holds
+from then on for the origin and ad account it was made for, and any other is asked about. Turned off, or
+with its Connection deleted, the reading ends and what it brought stays.
 _Avoid_: Ad cost, budget (that is what a campaign may spend), marketing expense
 
 **Warehouse feed**:
@@ -2541,7 +2547,7 @@ without DMARC, a Mailbox provider that rejects a Sending domain's mail (**Sender
 complaint of its mail comes back, or one whose **Ingest hook** went quiet, a **Quiet Event source input**, listing the Automations it left quiet, a live Automation whose Event Trigger went quiet for another cause); notice, sending is not hurt now (what failed without a
 retry this week, Automation runs or a Broadcast, a disabled Webhook endpoint, turned off by its
 deliveries or by a member, an enabled one with a **Webhook delivery** that has waited for its turn for more
-than 24 hours, and a **Warehouse feed** that stopped or has failed for 3 hours). A Broadcast series whose feed cannot be read is an item too. Every item is read live from the rows that hold the fact;
+than 24 hours, a **Warehouse feed** that stopped or has failed for 3 hours, and the reading of a Connection's **Ad spend** that fails or waits for a choice). A Broadcast series whose feed cannot be read is an item too. Every item is read live from the rows that hold the fact;
 none is stored. A Workspace suspension and a Staff hold are banners of their own, not items, and a
 Recommendation is not one either.
 _Avoid_: Alerts, notifications, issues, health

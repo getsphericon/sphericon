@@ -85,6 +85,12 @@ const (
 	AdSpendOfAFileID = 4
 	// AdSpendOfTheAPIID is from fixtures/ad_spend.
 	AdSpendOfTheAPIID = 5
+	// AdSpendReadingAcmeID is from fixtures/ad_spend_readings.
+	AdSpendReadingAcmeID = 1
+	// AdSpendReadingGlobexID is from fixtures/ad_spend_readings.
+	AdSpendReadingGlobexID = 900
+	// AdSpendReadingInRazedAllID is from fixtures/ad_spend_readings.
+	AdSpendReadingInRazedAllID = 985000
 	// AdminAliceEmail is from fixtures/users.
 	AdminAliceEmail = "alice@acme.test"
 	// AdminAliceID is from fixtures/users.

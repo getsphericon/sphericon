@@ -33,6 +33,7 @@ export function ConnectionStatusIndicator({
     unconfirmedTopic: t(($) => $.settings.connections.statusDetails.unconfirmedTopic),
     notOffered: t(($) => $.settings.connections.statusDetails.notOffered),
     warehouseFeed: t(($) => $.settings.connections.statusDetails.warehouseFeed),
+    adSpend: t(($) => $.settings.connections.statusDetails.adSpend),
   }
   const statuses: Record<
     ConnectionStatus,

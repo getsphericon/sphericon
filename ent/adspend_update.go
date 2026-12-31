@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/adspend"
+	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/shopspring/decimal"
 )
@@ -181,9 +182,60 @@ func (_u *AdSpendUpdate) ClearClicks() *AdSpendUpdate {
 	return _u
 }
 
+// SetConnectionID sets the "connection_id" field.
+func (_u *AdSpendUpdate) SetConnectionID(v int64) *AdSpendUpdate {
+	_u.mutation.SetConnectionID(v)
+	return _u
+}
+
+// SetNillableConnectionID sets the "connection_id" field if the given value is not nil.
+func (_u *AdSpendUpdate) SetNillableConnectionID(v *int64) *AdSpendUpdate {
+	if v != nil {
+		_u.SetConnectionID(*v)
+	}
+	return _u
+}
+
+// ClearConnectionID clears the value of the "connection_id" field.
+func (_u *AdSpendUpdate) ClearConnectionID() *AdSpendUpdate {
+	_u.mutation.ClearConnectionID()
+	return _u
+}
+
+// SetReadAt sets the "read_at" field.
+func (_u *AdSpendUpdate) SetReadAt(v time.Time) *AdSpendUpdate {
+	_u.mutation.SetReadAt(v)
+	return _u
+}
+
+// SetNillableReadAt sets the "read_at" field if the given value is not nil.
+func (_u *AdSpendUpdate) SetNillableReadAt(v *time.Time) *AdSpendUpdate {
+	if v != nil {
+		_u.SetReadAt(*v)
+	}
+	return _u
+}
+
+// ClearReadAt clears the value of the "read_at" field.
+func (_u *AdSpendUpdate) ClearReadAt() *AdSpendUpdate {
+	_u.mutation.ClearReadAt()
+	return _u
+}
+
+// SetConnection sets the "connection" edge to the Connection entity.
+func (_u *AdSpendUpdate) SetConnection(v *Connection) *AdSpendUpdate {
+	return _u.SetConnectionID(v.ID)
+}
+
 // Mutation returns the AdSpendMutation object of the builder.
 func (_u *AdSpendUpdate) Mutation() *AdSpendMutation {
 	return _u.mutation
+}
+
+// ClearConnection clears the "connection" edge to the Connection entity.
+func (_u *AdSpendUpdate) ClearConnection() *AdSpendUpdate {
+	_u.mutation.ClearConnection()
+	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -304,6 +356,41 @@ func (_u *AdSpendUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.ClicksCleared() {
 		_spec.ClearField(adspend.FieldClicks, field.TypeInt64)
+	}
+	if value, ok := _u.mutation.ReadAt(); ok {
+		_spec.SetField(adspend.FieldReadAt, field.TypeTime, value)
+	}
+	if _u.mutation.ReadAtCleared() {
+		_spec.ClearField(adspend.FieldReadAt, field.TypeTime)
+	}
+	if _u.mutation.ConnectionCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   adspend.ConnectionTable,
+			Columns: []string{adspend.ConnectionColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connection.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ConnectionIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   adspend.ConnectionTable,
+			Columns: []string{adspend.ConnectionColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connection.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
@@ -478,9 +565,60 @@ func (_u *AdSpendUpdateOne) ClearClicks() *AdSpendUpdateOne {
 	return _u
 }
 
+// SetConnectionID sets the "connection_id" field.
+func (_u *AdSpendUpdateOne) SetConnectionID(v int64) *AdSpendUpdateOne {
+	_u.mutation.SetConnectionID(v)
+	return _u
+}
+
+// SetNillableConnectionID sets the "connection_id" field if the given value is not nil.
+func (_u *AdSpendUpdateOne) SetNillableConnectionID(v *int64) *AdSpendUpdateOne {
+	if v != nil {
+		_u.SetConnectionID(*v)
+	}
+	return _u
+}
+
+// ClearConnectionID clears the value of the "connection_id" field.
+func (_u *AdSpendUpdateOne) ClearConnectionID() *AdSpendUpdateOne {
+	_u.mutation.ClearConnectionID()
+	return _u
+}
+
+// SetReadAt sets the "read_at" field.
+func (_u *AdSpendUpdateOne) SetReadAt(v time.Time) *AdSpendUpdateOne {
+	_u.mutation.SetReadAt(v)
+	return _u
+}
+
+// SetNillableReadAt sets the "read_at" field if the given value is not nil.
+func (_u *AdSpendUpdateOne) SetNillableReadAt(v *time.Time) *AdSpendUpdateOne {
+	if v != nil {
+		_u.SetReadAt(*v)
+	}
+	return _u
+}
+
+// ClearReadAt clears the value of the "read_at" field.
+func (_u *AdSpendUpdateOne) ClearReadAt() *AdSpendUpdateOne {
+	_u.mutation.ClearReadAt()
+	return _u
+}
+
+// SetConnection sets the "connection" edge to the Connection entity.
+func (_u *AdSpendUpdateOne) SetConnection(v *Connection) *AdSpendUpdateOne {
+	return _u.SetConnectionID(v.ID)
+}
+
 // Mutation returns the AdSpendMutation object of the builder.
 func (_u *AdSpendUpdateOne) Mutation() *AdSpendMutation {
 	return _u.mutation
+}
+
+// ClearConnection clears the "connection" edge to the Connection entity.
+func (_u *AdSpendUpdateOne) ClearConnection() *AdSpendUpdateOne {
+	_u.mutation.ClearConnection()
+	return _u
 }
 
 // Where appends a list predicates to the AdSpendUpdate builder.
@@ -631,6 +769,41 @@ func (_u *AdSpendUpdateOne) sqlSave(ctx context.Context) (_node *AdSpend, err er
 	}
 	if _u.mutation.ClicksCleared() {
 		_spec.ClearField(adspend.FieldClicks, field.TypeInt64)
+	}
+	if value, ok := _u.mutation.ReadAt(); ok {
+		_spec.SetField(adspend.FieldReadAt, field.TypeTime, value)
+	}
+	if _u.mutation.ReadAtCleared() {
+		_spec.ClearField(adspend.FieldReadAt, field.TypeTime)
+	}
+	if _u.mutation.ConnectionCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   adspend.ConnectionTable,
+			Columns: []string{adspend.ConnectionColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connection.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ConnectionIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   adspend.ConnectionTable,
+			Columns: []string{adspend.ConnectionColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connection.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &AdSpend{config: _u.config}

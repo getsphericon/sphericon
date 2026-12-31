@@ -186,9 +186,11 @@ func (m *Module) expectedHookURL(ctx context.Context, s *ent.Scoped, id int64) (
 	return paths.HookEndpoint.Link(rows[0].IngestKey).On(m.ingestURL), nil
 }
 
-// permissionNames are the rights of an account that the app tells of, by the names its APIs give them.
+// permissionNames are the permissions the app tells of, by the names it gives them. An account without one keeps every
+// use that does not need it.
 var permissionNames = map[integrationv1.Permission]string{
 	integrationv1.Permission_PERMISSION_ACCOUNT_BALANCE_READ: "accountBalanceRead",
+	integrationv1.Permission_PERMISSION_AD_SPEND_READ:        "adSpendRead",
 	integrationv1.Permission_PERMISSION_WON_DEALS_READ:       "wonDealsRead",
 }
 

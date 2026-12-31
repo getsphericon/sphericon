@@ -109,6 +109,7 @@ var owners = map[string]string{
 	"AdAudience":                    "internal/domain/sending/adaudiences",
 	"AdSpend":                       adSpendPath,
 	"AdSpendEntry":                  adSpendPath,
+	"AdSpendReading":                "internal/domain/sending/adspendreadings",
 	"AuditEntry":                    "ee/domain/insights/auditentries",
 	"AuthAttempt":                   "internal/infra/throttle",
 	"Automation":                    automationsPath,

@@ -11,6 +11,8 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/adaudience"
+	"github.com/getsphericon/sphericon/ent/adspend"
+	"github.com/getsphericon/sphericon/ent/adspendreading"
 	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionimportstream"
@@ -391,6 +393,40 @@ func (_c *ConnectionCreate) SetNillableWarehouseFeedID(id *int64) *ConnectionCre
 // SetWarehouseFeed sets the "warehouse_feed" edge to the WarehouseFeed entity.
 func (_c *ConnectionCreate) SetWarehouseFeed(v *WarehouseFeed) *ConnectionCreate {
 	return _c.SetWarehouseFeedID(v.ID)
+}
+
+// AddAdSpendIDs adds the "ad_spend" edge to the AdSpend entity by IDs.
+func (_c *ConnectionCreate) AddAdSpendIDs(ids ...int64) *ConnectionCreate {
+	_c.mutation.AddAdSpendIDs(ids...)
+	return _c
+}
+
+// AddAdSpend adds the "ad_spend" edges to the AdSpend entity.
+func (_c *ConnectionCreate) AddAdSpend(v ...*AdSpend) *ConnectionCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddAdSpendIDs(ids...)
+}
+
+// SetAdSpendReadingID sets the "ad_spend_reading" edge to the AdSpendReading entity by ID.
+func (_c *ConnectionCreate) SetAdSpendReadingID(id int64) *ConnectionCreate {
+	_c.mutation.SetAdSpendReadingID(id)
+	return _c
+}
+
+// SetNillableAdSpendReadingID sets the "ad_spend_reading" edge to the AdSpendReading entity by ID if the given value is not nil.
+func (_c *ConnectionCreate) SetNillableAdSpendReadingID(id *int64) *ConnectionCreate {
+	if id != nil {
+		_c = _c.SetAdSpendReadingID(*id)
+	}
+	return _c
+}
+
+// SetAdSpendReading sets the "ad_spend_reading" edge to the AdSpendReading entity.
+func (_c *ConnectionCreate) SetAdSpendReading(v *AdSpendReading) *ConnectionCreate {
+	return _c.SetAdSpendReadingID(v.ID)
 }
 
 // SetProviderStateID sets the "provider_state" edge to the ConnectionProviderState entity by ID.
@@ -808,6 +844,38 @@ func (_c *ConnectionCreate) createSpec() (*Connection, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(warehousefeed.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.AdSpendIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   connection.AdSpendTable,
+			Columns: []string{connection.AdSpendColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adspend.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.AdSpendReadingIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   connection.AdSpendReadingTable,
+			Columns: []string{connection.AdSpendReadingColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adspendreading.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

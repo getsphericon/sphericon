@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/integrations"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/pquerna/otp/totp"
 	"github.com/samber/lo"
@@ -260,10 +261,11 @@ func importContactsAndAdSpend(t *testing.T, env *testhelper.TestEnv, owner *site
 // Every explicit path is driven here, and the actions that reached the log are exactly
 // events.ExplicitAuditActions.
 func TestExplicitAuditPathsAreAllListed(t *testing.T) {
+	platform := &integrationstest.AdPlatform{}
 	registry := checkRotationRegistry(t)
-	require.NoError(t, registry.Register((&integrationstest.CustomerFeed{}).Provider()))
-	require.NoError(t, registry.Register((&integrationstest.AdPlatform{}).Provider()))
-	require.NoError(t, registry.Register((&integrationstest.Warehouse{}).Provider()))
+	for _, provider := range []integrations.Provider{(&integrationstest.CustomerFeed{}).Provider(), platform.Provider(), (&integrationstest.Warehouse{}).Provider()} {
+		require.NoError(t, registry.Register(provider))
+	}
 	env, fake := signinEnv(t, testhelper.WithProviderExecutor(registry),
 		testhelper.WithConfig(func(c *config.Config) {
 			c.BootstrapToken, c.ProviderOAuthApps = "bootstrap-secret", adPlatformApps()
@@ -395,9 +397,10 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	_, err = owner.SiteUserSessionsDelete(ctx) // user.sign_out_everywhere
 	require.NoError(t, err)
 
-	walkAdAudience(t, env, owner)    // ad_audience.enable, .take_version, .turn_off, .leave
-	walkWarehouseFeed(t, owner)      // warehouse_feed.enable, .start_over, .pause, .resume, .update, .turn_off
-	eraseSegmentAndSelection(t, env) // segment.erasure, contact.erasure
+	walkAdAudience(t, env, owner)               // ad_audience.enable, .take_version, .turn_off, .leave
+	walkAdSpendReading(t, env, owner, platform) // ad_spend_reading.enable, .settle_overlap, .turn_off
+	walkWarehouseFeed(t, owner)                 // warehouse_feed.enable, .start_over, .pause, .resume, .update, .turn_off
+	eraseSegmentAndSelection(t, env)            // segment.erasure, contact.erasure
 
 	// test writes: arming the fixture email Broadcast produces a Workspace arming Audit entry
 	scheduleConfirmingEmail(t, env, time.Now())
@@ -410,9 +413,10 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	slices.Sort(seen)
 	seen = slices.Compact(seen)
 	// Scheduling the arming fixture also writes the ordinary auto-audited Broadcast update, and
-	// creating and editing the walked Connections the auto-audited entries of their rows.
+	// creating and editing the walked Connections, and the spend given by hand that the walked reading meets,
+	// the auto-audited entries of their rows.
 	// An Edition that stores the Audit log exports it, so it records audit_log.export.
-	want := append(lo.Without(events.ExplicitAuditActions, auditaction.AuditLogExport), "broadcast.update", "connection.create", "connection.update")
+	want := append(lo.Without(events.ExplicitAuditActions, auditaction.AuditLogExport), "ad_spend_entry.create", "broadcast.update", "connection.create", "connection.update")
 	slices.Sort(want)
 	assert.Equal(t, want, seen)
 }

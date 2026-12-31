@@ -104,7 +104,9 @@ type Entry struct {
 	SetupInstructions string
 	DataSource        *integrationv1.DataSourceDefinition
 	// AdAudiences is what an Ad platform declares (ADR 0402), nil for every other Provider.
-	AdAudiences            *AdAudiences
+	AdAudiences *AdAudiences
+	// AdSpend is what a Provider that tells its accounts' ad spend declares (ADR 0427), nil for every other.
+	AdSpend                *AdSpend
 	BuiltIn                bool
 	CanAddEventSourceInput bool
 	CanAuthorizeAccount    bool
@@ -194,7 +196,7 @@ func AccountCapabilities(manifest *integrationv1.ProviderManifest) []integration
 // account of it wants a feed.
 func WarehouseFeedAlone(manifest *integrationv1.ProviderManifest) bool {
 	return slices.Equal(manifest.GetCapabilities(), []integrationv1.Capability{integrationv1.Capability_CAPABILITY_WAREHOUSE_FEED}) &&
-		manifest.GetDataSource() == nil && manifest.GetAdAudiences() == nil
+		manifest.GetDataSource() == nil && !advertises(manifest)
 }
 
 // sendingChannels are the Channels the use schemas are for, in the Channels' order: what the
@@ -297,6 +299,11 @@ func (m *Module) ObservedEntries(ctx context.Context) ([]Entry, error) {
 // TakesAdAudiences reports an Ad platform whose accounts the app can set up (ADR 0402).
 func (e Entry) TakesAdAudiences() bool {
 	return e.AdAudiences != nil && (e.Setup == SetupOAuth || e.Setup == SetupAccountSchema)
+}
+
+// TellsAdSpend reports a Provider whose accounts the app can set up and read the ad spend of (ADR 0427).
+func (e Entry) TellsAdSpend() bool {
+	return e.AdSpend != nil && (e.Setup == SetupOAuth || e.Setup == SetupAccountSchema)
 }
 
 // TakesWarehouseFeed reports a Provider whose accounts are databases a Warehouse feed writes into (ADR 0417).
@@ -439,6 +446,7 @@ func (m *Module) entry(ctx context.Context, observation providerexecutor.Observa
 		EventSourceSetup:    eventSetup,
 		DataSource:          manifest.GetDataSource(),
 		AdAudiences:         adAudiencesOf(manifest),
+		AdSpend:             adSpendOf(manifest),
 		SetupSections:       setupSections(manifest),
 		Capabilities:        knownNames(capabilitiesOf(manifest), capabilityNames),
 		Setup:               status,
@@ -803,6 +811,27 @@ func adAudiencesOf(manifest *integrationv1.ProviderManifest) *AdAudiences {
 	return &AdAudiences{MinimumMembers: int(definition.GetMinimumMembers())}
 }
 
+// AdSpend is what a Provider says of the ad spend it tells (ADR 0427).
+type AdSpend struct {
+	// HistoryDays is how many days back it tells its figures, 0 when it names no limit.
+	HistoryDays int
+	// Permission is the right the account needs, as the Provider's own console names it.
+	Permission string
+}
+
+func adSpendOf(manifest *integrationv1.ProviderManifest) *AdSpend {
+	definition := manifest.GetAdSpend()
+	if definition == nil {
+		return nil
+	}
+	return &AdSpend{HistoryDays: int(definition.GetHistoryDays()), Permission: definition.GetPermission()}
+}
+
+// advertises is whether the Provider is an Ad platform: it takes audiences or tells spend.
+func advertises(manifest *integrationv1.ProviderManifest) bool {
+	return manifest.GetAdAudiences() != nil || manifest.GetAdSpend() != nil
+}
+
 // oauthSetup is how an account is set up whose operations take a token: a Member authorizes it on the
 // Provider's site, or enters its own keys as the settings of any account. An account with keys
 // takes no events and no topic subscriptions: nothing there replaces a token the Provider ends early (ADR 0401).
@@ -833,10 +862,10 @@ func connectionDataSource(manifest *integrationv1.ProviderManifest) bool {
 
 // connectsAccount is the one rule that says whether an account of the Provider is connected and
 // checked (ADR 0422): the Provider authorizes by OAuth or has an account schema, and does not send.
-// One that sends and also gives data or takes Ad audiences is connected and checked for those too.
+// One that sends and also gives data, takes Ad audiences or tells ad spend is connected and checked for those too.
 func connectsAccount(manifest *integrationv1.ProviderManifest) bool {
 	authorizes := manifest.GetOauth() != nil || manifest.GetAccountSchemaJson() != ""
-	onlySends := sends(manifest) && manifest.GetDataSource() == nil && manifest.GetAdAudiences() == nil
+	onlySends := sends(manifest) && manifest.GetDataSource() == nil && !advertises(manifest)
 	return authorizes && !onlySends
 }
 

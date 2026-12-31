@@ -24,7 +24,7 @@ const (
 	Working Status = "working"
 )
 
-// Trouble is one thing wrong with one use of a Connection alone, a Data source or a Warehouse feed, that a Member
+// Trouble is one thing wrong with one use of a Connection alone, a Data source, a Warehouse feed or its ad spend, that a Member
 // should settle, as /ui carries it.
 type Trouble string
 
@@ -40,6 +40,9 @@ const (
 	// TroubleWarehouseFeed: the Warehouse feed stopped, or fails for longer than a short outage. The feeds are kept
 	// above the Connections, so it is no Fact of theirs (Troubled).
 	TroubleWarehouseFeed Trouble = "warehouseFeed"
+	// TroubleAdSpend: the ad spend is not read, or waits for a Member's choice about spend given before. It is no Fact
+	// of the Connections either.
+	TroubleAdSpend Trouble = "adSpend"
 )
 
 // Facts is what the status of a Connection is decided from. A quota that could not be read and a

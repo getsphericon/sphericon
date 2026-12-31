@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/insights/warehousefeeds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/jobs/jobextension"
+	"github.com/getsphericon/sphericon/internal/usecase/connectionresuming"
 )
 
 // warehouseFeedSweep is how often the tables of the Warehouse feeds with a load due are looked for.
@@ -56,19 +57,19 @@ func (w *LoadWarehouseTableWorker) Work(ctx context.Context, job *river.Job[ware
 	return riverResult(w.feeds.Load(ctx, w.unscoped.Scoped(job.Args.WorkspaceID), job.Args.TableID))
 }
 
-// ConnectionAuthorizedWorker has the Warehouse feed of a Connection that was authorized again go on
-// (warehousefeeds.Module.GoOn).
+// ConnectionAuthorizedWorker has what a Connection does by itself go on once it was authorized again
+// (connectionresuming.UseCase.Resume).
 type ConnectionAuthorizedWorker struct {
 	river.WorkerDefaults[connections.AuthorizedArgs]
 
 	unscoped *ent.Unscoped
-	feeds    *warehousefeeds.Module
+	resuming *connectionresuming.UseCase
 }
 
-func NewConnectionAuthorizedWorker(unscoped *ent.Unscoped, feeds *warehousefeeds.Module) *ConnectionAuthorizedWorker {
-	return &ConnectionAuthorizedWorker{unscoped: unscoped, feeds: feeds}
+func NewConnectionAuthorizedWorker(unscoped *ent.Unscoped, resuming *connectionresuming.UseCase) *ConnectionAuthorizedWorker {
+	return &ConnectionAuthorizedWorker{unscoped: unscoped, resuming: resuming}
 }
 
 func (w *ConnectionAuthorizedWorker) Work(ctx context.Context, job *river.Job[connections.AuthorizedArgs]) error {
-	return w.feeds.GoOn(ctx, w.unscoped.Scoped(job.Args.WorkspaceID), job.Args.ConnectionID)
+	return w.resuming.Resume(ctx, w.unscoped.Scoped(job.Args.WorkspaceID), job.Args.ConnectionID)
 }

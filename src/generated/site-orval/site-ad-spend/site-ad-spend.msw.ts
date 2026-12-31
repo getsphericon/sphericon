@@ -19,7 +19,13 @@ import type {
 } from 'msw';
 
 import {
-  AdSpendOrigin
+  AdSpendOrigin,
+  SiteAdSpendReadingState,
+  SyncRunAction,
+  SyncRunErrorCode,
+  SyncRunKind,
+  SyncRunSkipReason,
+  SyncRunState
 } from '../models.ts';
 import type {
   SiteAdSpendEntryInput,
@@ -27,8 +33,11 @@ import type {
   SiteAdSpendEntryResource,
   SiteAdSpendFile,
   SiteAdSpendList200,
+  SiteAdSpendReading,
+  SiteAdSpendReadingsListSyncRuns200,
   SiteCreatedAdSpendEntry,
-  SiteDeleteAdSpendInput
+  SiteDeleteAdSpendInput,
+  SiteSettleAdSpendOverlapInput
 } from '../models.ts';
 
 
@@ -43,6 +52,18 @@ export const getSiteAdSpendEntriesGetResponseMock = (overrideResponse: Partial<E
 export const getSiteAdSpendLoadFileResponseMock = (overrideResponse: Partial<Extract<SiteAdSpendFile, object>> = {}): SiteAdSpendFile => ({rightRows: faker.number.int(), wrongRows: faker.number.int(), wrong: Array.from({ length: faker.number.int({min: 1, max: 100}) }, (_, i) => i + 1).map(() => ({line: faker.number.int(), reason: faker.string.alpha({length: {min: 10, max: 20}})})), firstDay: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 10),null,]), lastDay: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 10),null,]), totals: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({currency: faker.helpers.fromRegExp("^[A-Z]{3}$"), spend: faker.helpers.fromRegExp("^-?\\d+(\\.\\d+)?$")})), ignoredColumns: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), elsewhere: Array.from({ length: faker.number.int({min: 1, max: 50}) }, (_, i) => i + 1).map(() => ({origin: faker.helpers.arrayElement(Object.values(AdSpendOrigin)), accountId: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), campaigns: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), moreCampaigns: faker.number.int()})), ...overrideResponse})
 
 export const getSiteAdSpendPreviewFileResponseMock = (overrideResponse: Partial<Extract<SiteAdSpendFile, object>> = {}): SiteAdSpendFile => ({rightRows: faker.number.int(), wrongRows: faker.number.int(), wrong: Array.from({ length: faker.number.int({min: 1, max: 100}) }, (_, i) => i + 1).map(() => ({line: faker.number.int(), reason: faker.string.alpha({length: {min: 10, max: 20}})})), firstDay: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 10),null,]), lastDay: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 10),null,]), totals: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({currency: faker.helpers.fromRegExp("^[A-Z]{3}$"), spend: faker.helpers.fromRegExp("^-?\\d+(\\.\\d+)?$")})), ignoredColumns: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), elsewhere: Array.from({ length: faker.number.int({min: 1, max: 50}) }, (_, i) => i + 1).map(() => ({origin: faker.helpers.arrayElement(Object.values(AdSpendOrigin)), accountId: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), campaigns: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), moreCampaigns: faker.number.int()})), ...overrideResponse})
+
+export const getSiteAdSpendReadingsGetResponseMock = (overrideResponse: Partial<Extract<SiteAdSpendReading, object>> = {}): SiteAdSpendReading => ({reading: faker.helpers.arrayElement([{state: faker.helpers.arrayElement(Object.values(SiteAdSpendReadingState)), lastReadAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), nextReadAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), error: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(SyncRunErrorCode)),null,]), overlap: Array.from({ length: faker.number.int({min: 1, max: 50}) }, (_, i) => i + 1).map(() => ({origin: faker.helpers.arrayElement(Object.values(AdSpendOrigin)), accountId: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), campaigns: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), moreCampaigns: faker.number.int()}))},null,]), ...overrideResponse})
+
+export const getSiteAdSpendReadingsReadResponseMock = (overrideResponse: Partial<Extract<SiteAdSpendReading, object>> = {}): SiteAdSpendReading => ({reading: faker.helpers.arrayElement([{state: faker.helpers.arrayElement(Object.values(SiteAdSpendReadingState)), lastReadAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), nextReadAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), error: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(SyncRunErrorCode)),null,]), overlap: Array.from({ length: faker.number.int({min: 1, max: 50}) }, (_, i) => i + 1).map(() => ({origin: faker.helpers.arrayElement(Object.values(AdSpendOrigin)), accountId: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), campaigns: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), moreCampaigns: faker.number.int()}))},null,]), ...overrideResponse})
+
+export const getSiteAdSpendReadingsSettleOverlapResponseMock = (overrideResponse: Partial<Extract<SiteAdSpendReading, object>> = {}): SiteAdSpendReading => ({reading: faker.helpers.arrayElement([{state: faker.helpers.arrayElement(Object.values(SiteAdSpendReadingState)), lastReadAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), nextReadAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), error: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(SyncRunErrorCode)),null,]), overlap: Array.from({ length: faker.number.int({min: 1, max: 50}) }, (_, i) => i + 1).map(() => ({origin: faker.helpers.arrayElement(Object.values(AdSpendOrigin)), accountId: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), campaigns: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), moreCampaigns: faker.number.int()}))},null,]), ...overrideResponse})
+
+export const getSiteAdSpendReadingsListSyncRunsResponseMock = (overrideResponse: Partial<Extract<SiteAdSpendReadingsListSyncRuns200, object>> = {}): SiteAdSpendReadingsListSyncRuns200 => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), kind: faker.helpers.arrayElement(Object.values(SyncRunKind)), runState: faker.helpers.arrayElement(Object.values(SyncRunState)), startedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...(faker.datatype.boolean() ? {finishedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'} : {}), counts: {created: faker.number.int(), updated: faker.number.int(), skipped: faker.number.int(), processed: faker.number.int()}, ...(faker.datatype.boolean() ? {error: {code: faker.helpers.arrayElement(Object.values(SyncRunErrorCode)), action: faker.helpers.arrayElement(Object.values(SyncRunAction))}} : {}), ...(faker.datatype.boolean() ? {lastSkipped: {id: faker.string.alpha({length: {min: 10, max: 20}}), reason: faker.helpers.arrayElement(Object.values(SyncRunSkipReason))}} : {})})), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
+
+export const getSiteAdSpendReadingsTurnOffResponseMock = (overrideResponse: Partial<Extract<SiteAdSpendReading, object>> = {}): SiteAdSpendReading => ({reading: faker.helpers.arrayElement([{state: faker.helpers.arrayElement(Object.values(SiteAdSpendReadingState)), lastReadAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), nextReadAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), error: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(SyncRunErrorCode)),null,]), overlap: Array.from({ length: faker.number.int({min: 1, max: 50}) }, (_, i) => i + 1).map(() => ({origin: faker.helpers.arrayElement(Object.values(AdSpendOrigin)), accountId: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), campaigns: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), moreCampaigns: faker.number.int()}))},null,]), ...overrideResponse})
+
+export const getSiteAdSpendReadingsTurnOnResponseMock = (overrideResponse: Partial<Extract<SiteAdSpendReading, object>> = {}): SiteAdSpendReading => ({reading: faker.helpers.arrayElement([{state: faker.helpers.arrayElement(Object.values(SiteAdSpendReadingState)), lastReadAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), nextReadAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), error: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(SyncRunErrorCode)),null,]), overlap: Array.from({ length: faker.number.int({min: 1, max: 50}) }, (_, i) => i + 1).map(() => ({origin: faker.helpers.arrayElement(Object.values(AdSpendOrigin)), accountId: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), campaigns: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), moreCampaigns: faker.number.int()}))},null,]), ...overrideResponse})
 
 
 export const getSiteAdSpendListMockHandler = (overrideResponse?: SiteAdSpendList200 | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteAdSpendList200> | SiteAdSpendList200), options?: RequestHandlerOptions) => {
@@ -146,6 +167,78 @@ export const getSiteAdSpendPreviewFileMockHandler = (overrideResponse?: SiteAdSp
       })
   }, options)
 }
+
+export const getSiteAdSpendReadingsGetMockHandler = (overrideResponse?: SiteAdSpendReading | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => Promise<SiteAdSpendReading> | SiteAdSpendReading), options?: RequestHandlerOptions) => {
+  return http.get<{ workspaceId: string; connectionId: string }>('*/ui/workspaces/:workspaceId/connections/:connectionId/ad-spend-reading', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSiteAdSpendReadingsGetResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
+export const getSiteAdSpendReadingsReadMockHandler = (overrideResponse?: SiteAdSpendReading | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => Promise<SiteAdSpendReading> | SiteAdSpendReading), options?: RequestHandlerOptions) => {
+  return http.post<{ workspaceId: string; connectionId: string }>('*/ui/workspaces/:workspaceId/connections/:connectionId/ad-spend-reading/read', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSiteAdSpendReadingsReadResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
+export const getSiteAdSpendReadingsSettleOverlapMockHandler = (overrideResponse?: SiteAdSpendReading | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }, SiteSettleAdSpendOverlapInput>>[0]) => Promise<SiteAdSpendReading> | SiteAdSpendReading), options?: RequestHandlerOptions) => {
+  return http.post<{ workspaceId: string; connectionId: string }, SiteSettleAdSpendOverlapInput>('*/ui/workspaces/:workspaceId/connections/:connectionId/ad-spend-reading/settle-overlap', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }, SiteSettleAdSpendOverlapInput>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSiteAdSpendReadingsSettleOverlapResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
+export const getSiteAdSpendReadingsListSyncRunsMockHandler = (overrideResponse?: SiteAdSpendReadingsListSyncRuns200 | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => Promise<SiteAdSpendReadingsListSyncRuns200> | SiteAdSpendReadingsListSyncRuns200), options?: RequestHandlerOptions) => {
+  return http.get<{ workspaceId: string; connectionId: string }>('*/ui/workspaces/:workspaceId/connections/:connectionId/ad-spend-reading/sync-runs', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSiteAdSpendReadingsListSyncRunsResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
+export const getSiteAdSpendReadingsTurnOffMockHandler = (overrideResponse?: SiteAdSpendReading | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => Promise<SiteAdSpendReading> | SiteAdSpendReading), options?: RequestHandlerOptions) => {
+  return http.post<{ workspaceId: string; connectionId: string }>('*/ui/workspaces/:workspaceId/connections/:connectionId/ad-spend-reading/turn-off', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSiteAdSpendReadingsTurnOffResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
+export const getSiteAdSpendReadingsTurnOnMockHandler = (overrideResponse?: SiteAdSpendReading | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => Promise<SiteAdSpendReading> | SiteAdSpendReading), options?: RequestHandlerOptions) => {
+  return http.post<{ workspaceId: string; connectionId: string }>('*/ui/workspaces/:workspaceId/connections/:connectionId/ad-spend-reading/turn-on', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; connectionId: string }>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSiteAdSpendReadingsTurnOnResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
 export const getSiteAdSpendMock = () => [
   getSiteAdSpendListMockHandler(),
   getSiteAdSpendEntriesCreateMockHandler(),
@@ -155,5 +248,11 @@ export const getSiteAdSpendMock = () => [
   getSiteAdSpendEntriesDeleteMockHandler(),
   getSiteAdSpendDeleteManyMockHandler(),
   getSiteAdSpendLoadFileMockHandler(),
-  getSiteAdSpendPreviewFileMockHandler()
+  getSiteAdSpendPreviewFileMockHandler(),
+  getSiteAdSpendReadingsGetMockHandler(),
+  getSiteAdSpendReadingsReadMockHandler(),
+  getSiteAdSpendReadingsSettleOverlapMockHandler(),
+  getSiteAdSpendReadingsListSyncRunsMockHandler(),
+  getSiteAdSpendReadingsTurnOffMockHandler(),
+  getSiteAdSpendReadingsTurnOnMockHandler()
 ]

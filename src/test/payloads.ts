@@ -910,6 +910,8 @@ const ATTENTION_SUBJECT_TYPE = {
   webhookDisabled: 'webhookEndpoint',
   webhookDeliveriesLate: 'webhookEndpoint',
   warehouseFeedFailing: 'connection',
+  adSpendReadingFailing: 'connection',
+  adSpendOverlap: 'connection',
   sendingDomainNotBulkReady: 'sendingDomain',
   postalAddressMissing: null,
   consentStatementMissing: null,

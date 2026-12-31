@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/adspend"
 	"github.com/getsphericon/sphericon/ent/adspendentry"
+	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/adspendorigin"
 	"github.com/shopspring/decimal"
@@ -174,6 +175,34 @@ func (_c *AdSpendCreate) SetNillableAdSpendEntryID(v *int64) *AdSpendCreate {
 	return _c
 }
 
+// SetConnectionID sets the "connection_id" field.
+func (_c *AdSpendCreate) SetConnectionID(v int64) *AdSpendCreate {
+	_c.mutation.SetConnectionID(v)
+	return _c
+}
+
+// SetNillableConnectionID sets the "connection_id" field if the given value is not nil.
+func (_c *AdSpendCreate) SetNillableConnectionID(v *int64) *AdSpendCreate {
+	if v != nil {
+		_c.SetConnectionID(*v)
+	}
+	return _c
+}
+
+// SetReadAt sets the "read_at" field.
+func (_c *AdSpendCreate) SetReadAt(v time.Time) *AdSpendCreate {
+	_c.mutation.SetReadAt(v)
+	return _c
+}
+
+// SetNillableReadAt sets the "read_at" field if the given value is not nil.
+func (_c *AdSpendCreate) SetNillableReadAt(v *time.Time) *AdSpendCreate {
+	if v != nil {
+		_c.SetReadAt(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *AdSpendCreate) SetID(v int64) *AdSpendCreate {
 	_c.mutation.SetID(v)
@@ -202,6 +231,11 @@ func (_c *AdSpendCreate) SetNillableEntryID(id *int64) *AdSpendCreate {
 // SetEntry sets the "entry" edge to the AdSpendEntry entity.
 func (_c *AdSpendCreate) SetEntry(v *AdSpendEntry) *AdSpendCreate {
 	return _c.SetEntryID(v.ID)
+}
+
+// SetConnection sets the "connection" edge to the Connection entity.
+func (_c *AdSpendCreate) SetConnection(v *Connection) *AdSpendCreate {
+	return _c.SetConnectionID(v.ID)
 }
 
 // Mutation returns the AdSpendMutation object of the builder.
@@ -397,6 +431,10 @@ func (_c *AdSpendCreate) createSpec() (*AdSpend, *sqlgraph.CreateSpec) {
 		_spec.SetField(adspend.FieldClicks, field.TypeInt64, value)
 		_node.Clicks = &value
 	}
+	if value, ok := _c.mutation.ReadAt(); ok {
+		_spec.SetField(adspend.FieldReadAt, field.TypeTime, value)
+		_node.ReadAt = &value
+	}
 	if nodes := _c.mutation.WorkspaceIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -429,6 +467,23 @@ func (_c *AdSpendCreate) createSpec() (*AdSpend, *sqlgraph.CreateSpec) {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.AdSpendEntryID = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.ConnectionIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   adspend.ConnectionTable,
+			Columns: []string{adspend.ConnectionColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(connection.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.ConnectionID = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec
@@ -618,6 +673,42 @@ func (u *AdSpendUpsert) AddClicks(v int64) *AdSpendUpsert {
 // ClearClicks clears the value of the "clicks" field.
 func (u *AdSpendUpsert) ClearClicks() *AdSpendUpsert {
 	u.SetNull(adspend.FieldClicks)
+	return u
+}
+
+// SetConnectionID sets the "connection_id" field.
+func (u *AdSpendUpsert) SetConnectionID(v int64) *AdSpendUpsert {
+	u.Set(adspend.FieldConnectionID, v)
+	return u
+}
+
+// UpdateConnectionID sets the "connection_id" field to the value that was provided on create.
+func (u *AdSpendUpsert) UpdateConnectionID() *AdSpendUpsert {
+	u.SetExcluded(adspend.FieldConnectionID)
+	return u
+}
+
+// ClearConnectionID clears the value of the "connection_id" field.
+func (u *AdSpendUpsert) ClearConnectionID() *AdSpendUpsert {
+	u.SetNull(adspend.FieldConnectionID)
+	return u
+}
+
+// SetReadAt sets the "read_at" field.
+func (u *AdSpendUpsert) SetReadAt(v time.Time) *AdSpendUpsert {
+	u.Set(adspend.FieldReadAt, v)
+	return u
+}
+
+// UpdateReadAt sets the "read_at" field to the value that was provided on create.
+func (u *AdSpendUpsert) UpdateReadAt() *AdSpendUpsert {
+	u.SetExcluded(adspend.FieldReadAt)
+	return u
+}
+
+// ClearReadAt clears the value of the "read_at" field.
+func (u *AdSpendUpsert) ClearReadAt() *AdSpendUpsert {
+	u.SetNull(adspend.FieldReadAt)
 	return u
 }
 
@@ -842,6 +933,48 @@ func (u *AdSpendUpsertOne) UpdateClicks() *AdSpendUpsertOne {
 func (u *AdSpendUpsertOne) ClearClicks() *AdSpendUpsertOne {
 	return u.Update(func(s *AdSpendUpsert) {
 		s.ClearClicks()
+	})
+}
+
+// SetConnectionID sets the "connection_id" field.
+func (u *AdSpendUpsertOne) SetConnectionID(v int64) *AdSpendUpsertOne {
+	return u.Update(func(s *AdSpendUpsert) {
+		s.SetConnectionID(v)
+	})
+}
+
+// UpdateConnectionID sets the "connection_id" field to the value that was provided on create.
+func (u *AdSpendUpsertOne) UpdateConnectionID() *AdSpendUpsertOne {
+	return u.Update(func(s *AdSpendUpsert) {
+		s.UpdateConnectionID()
+	})
+}
+
+// ClearConnectionID clears the value of the "connection_id" field.
+func (u *AdSpendUpsertOne) ClearConnectionID() *AdSpendUpsertOne {
+	return u.Update(func(s *AdSpendUpsert) {
+		s.ClearConnectionID()
+	})
+}
+
+// SetReadAt sets the "read_at" field.
+func (u *AdSpendUpsertOne) SetReadAt(v time.Time) *AdSpendUpsertOne {
+	return u.Update(func(s *AdSpendUpsert) {
+		s.SetReadAt(v)
+	})
+}
+
+// UpdateReadAt sets the "read_at" field to the value that was provided on create.
+func (u *AdSpendUpsertOne) UpdateReadAt() *AdSpendUpsertOne {
+	return u.Update(func(s *AdSpendUpsert) {
+		s.UpdateReadAt()
+	})
+}
+
+// ClearReadAt clears the value of the "read_at" field.
+func (u *AdSpendUpsertOne) ClearReadAt() *AdSpendUpsertOne {
+	return u.Update(func(s *AdSpendUpsert) {
+		s.ClearReadAt()
 	})
 }
 
@@ -1232,6 +1365,48 @@ func (u *AdSpendUpsertBulk) UpdateClicks() *AdSpendUpsertBulk {
 func (u *AdSpendUpsertBulk) ClearClicks() *AdSpendUpsertBulk {
 	return u.Update(func(s *AdSpendUpsert) {
 		s.ClearClicks()
+	})
+}
+
+// SetConnectionID sets the "connection_id" field.
+func (u *AdSpendUpsertBulk) SetConnectionID(v int64) *AdSpendUpsertBulk {
+	return u.Update(func(s *AdSpendUpsert) {
+		s.SetConnectionID(v)
+	})
+}
+
+// UpdateConnectionID sets the "connection_id" field to the value that was provided on create.
+func (u *AdSpendUpsertBulk) UpdateConnectionID() *AdSpendUpsertBulk {
+	return u.Update(func(s *AdSpendUpsert) {
+		s.UpdateConnectionID()
+	})
+}
+
+// ClearConnectionID clears the value of the "connection_id" field.
+func (u *AdSpendUpsertBulk) ClearConnectionID() *AdSpendUpsertBulk {
+	return u.Update(func(s *AdSpendUpsert) {
+		s.ClearConnectionID()
+	})
+}
+
+// SetReadAt sets the "read_at" field.
+func (u *AdSpendUpsertBulk) SetReadAt(v time.Time) *AdSpendUpsertBulk {
+	return u.Update(func(s *AdSpendUpsert) {
+		s.SetReadAt(v)
+	})
+}
+
+// UpdateReadAt sets the "read_at" field to the value that was provided on create.
+func (u *AdSpendUpsertBulk) UpdateReadAt() *AdSpendUpsertBulk {
+	return u.Update(func(s *AdSpendUpsert) {
+		s.UpdateReadAt()
+	})
+}
+
+// ClearReadAt clears the value of the "read_at" field.
+func (u *AdSpendUpsertBulk) ClearReadAt() *AdSpendUpsertBulk {
+	return u.Update(func(s *AdSpendUpsert) {
+		s.ClearReadAt()
 	})
 }
 

@@ -229,22 +229,24 @@ func addDays(ctx context.Context, ts *ent.Scoped, id int64, rows []checked) erro
 	}
 	return constraints.Write(ctx, ts, func() error {
 		return ts.AdSpend().CreateBulk(lo.Map(rows, func(r checked, _ int) *ent.AdSpendScopedCreate {
-			return create(ts, adspendorigin.Manual, r).SetAdSpendEntryID(id)
+			return create(ts, source{origin: adspendorigin.Manual}, r).SetAdSpendEntryID(id)
 		})...).Exec(ctx)
 	})
 }
 
 // DeleteEntry removes an entry with every row of it. An unknown id is ErrEntryNotFound.
 func (m *Module) DeleteEntry(ctx context.Context, s *ent.Scoped, id int64) error {
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
-		// The entry before its rows, as a correction locks them.
-		if _, err := ts.AdSpendEntry().Query().Where(adspendentry.ID(id)).ForUpdate().Only(ctx); err != nil {
-			return db.NotFoundAs(err, ErrEntryNotFound)
-		}
-		// By a delete of their own rather than the key's cascade, which no hook sees.
-		if _, err := ts.AdSpend().Delete().Where(entadspend.AdSpendEntryID(id)).Exec(ctx); err != nil {
-			return err
-		}
-		return ts.AdSpendEntry().DeleteOneID(id).Exec(ctx)
-	})
+	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error { return deleteEntry(ctx, ts, id) })
+}
+
+func deleteEntry(ctx context.Context, ts *ent.Scoped, id int64) error {
+	// The entry before its rows, as a correction locks them.
+	if _, err := ts.AdSpendEntry().Query().Where(adspendentry.ID(id)).ForUpdate().Only(ctx); err != nil {
+		return db.NotFoundAs(err, ErrEntryNotFound)
+	}
+	// By a delete of their own rather than the key's cascade, which no hook sees.
+	if _, err := ts.AdSpend().Delete().Where(entadspend.AdSpendEntryID(id)).Exec(ctx); err != nil {
+		return err
+	}
+	return ts.AdSpendEntry().DeleteOneID(id).Exec(ctx)
 }

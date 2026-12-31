@@ -5207,6 +5207,29 @@ func HasAdSpendEntriesWith(preds ...predicate.AdSpendEntry) predicate.Workspace 
 	})
 }
 
+// HasAdSpendReadings applies the HasEdge predicate on the "ad_spend_readings" edge.
+func HasAdSpendReadings() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, AdSpendReadingsTable, AdSpendReadingsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasAdSpendReadingsWith applies the HasEdge predicate on the "ad_spend_readings" edge with a given conditions (other predicates).
+func HasAdSpendReadingsWith(preds ...predicate.AdSpendReading) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newAdSpendReadingsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasWarehouseFeeds applies the HasEdge predicate on the "warehouse_feeds" edge.
 func HasWarehouseFeeds() predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {

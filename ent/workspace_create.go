@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/adaudience"
 	"github.com/getsphericon/sphericon/ent/adspend"
 	"github.com/getsphericon/sphericon/ent/adspendentry"
+	"github.com/getsphericon/sphericon/ent/adspendreading"
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/attentionbaseline"
 	"github.com/getsphericon/sphericon/ent/attentionitem"
@@ -2405,6 +2406,21 @@ func (_c *WorkspaceCreate) AddAdSpendEntries(v ...*AdSpendEntry) *WorkspaceCreat
 	return _c.AddAdSpendEntryIDs(ids...)
 }
 
+// AddAdSpendReadingIDs adds the "ad_spend_readings" edge to the AdSpendReading entity by IDs.
+func (_c *WorkspaceCreate) AddAdSpendReadingIDs(ids ...int64) *WorkspaceCreate {
+	_c.mutation.AddAdSpendReadingIDs(ids...)
+	return _c
+}
+
+// AddAdSpendReadings adds the "ad_spend_readings" edges to the AdSpendReading entity.
+func (_c *WorkspaceCreate) AddAdSpendReadings(v ...*AdSpendReading) *WorkspaceCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddAdSpendReadingIDs(ids...)
+}
+
 // AddWarehouseFeedIDs adds the "warehouse_feeds" edge to the WarehouseFeed entity by IDs.
 func (_c *WorkspaceCreate) AddWarehouseFeedIDs(ids ...int64) *WorkspaceCreate {
 	_c.mutation.AddWarehouseFeedIDs(ids...)
@@ -4760,6 +4776,22 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(adspendentry.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.AdSpendReadingsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.AdSpendReadingsTable,
+			Columns: []string{workspace.AdSpendReadingsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adspendreading.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

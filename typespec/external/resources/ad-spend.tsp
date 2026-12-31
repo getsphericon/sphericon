@@ -26,6 +26,9 @@ enum AdSpendOrigin {
 
   /** An entry a member made by hand for a period: a row for each of its days */
   manual,
+
+  /** A Connection that reads its ad account */
+  connection,
 }
 
 /** What one advertising campaign spent on one day, as one origin gave it */
@@ -36,7 +39,7 @@ model AdSpendResource {
   @key("adSpendId")
   id: EntityId;
 
-  /** Where the row came from. Rows of two origins stand side by side */
+  /** Where the row came from. Rows of two origins stand side by side, unless a Connection replaces the others */
   origin: AdSpendOrigin;
 
   /** The ad account; null when the origin named none */
@@ -46,6 +49,7 @@ model AdSpendResource {
   campaignId: string | null;
 
   /** The campaign's name; null when the origin gave only the id */
+  @untrusted
   campaignName: string | null;
 
   /** The day, in the ad account's own time zone */
@@ -196,7 +200,8 @@ namespace AdSpendBatch {
   /**
    * Keep what advertising campaigns spent, up to 1000 rows of a campaign and a day. A row you send
    * again replaces the one before, so send the last days again whenever the platform corrects them. A
-   * day the platform no longer reports is sent as a row that spent `0`.
+   * day the platform no longer reports is sent as a row that spent `0`. A Connection that reads the same
+   * campaigns and days deletes your rows when a member chose so, and else both are added up.
    *
    * A row that breaks this schema, such as negative `clicks` or a too long `campaignId`, refuses the
    * whole request. A row refused for another reason does not stop the others. Two rows of one request for the same account,

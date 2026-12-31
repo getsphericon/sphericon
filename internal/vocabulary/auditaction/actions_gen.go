@@ -17,6 +17,9 @@ const (
 	WarehouseFeedUpdate                        Action = "warehouse_feed.update"
 	WarehouseFeedTurnOff                       Action = "warehouse_feed.turn_off"
 	WarehouseFeedStartOver                     Action = "warehouse_feed.start_over"
+	AdSpendReadingEnable                       Action = "ad_spend_reading.enable"
+	AdSpendReadingSettleOverlap                Action = "ad_spend_reading.settle_overlap"
+	AdSpendReadingTurnOff                      Action = "ad_spend_reading.turn_off"
 	APITokenBootstrap                          Action = "api_token.bootstrap"
 	ConnectionConfigure                        Action = "connection.configure"
 	ConnectionSetupFailed                      Action = "connection.setup_failed"
@@ -184,6 +187,9 @@ var Actions = []Action{
 	WarehouseFeedUpdate,
 	WarehouseFeedTurnOff,
 	WarehouseFeedStartOver,
+	AdSpendReadingEnable,
+	AdSpendReadingSettleOverlap,
+	AdSpendReadingTurnOff,
 	APITokenBootstrap,
 	ConnectionConfigure,
 	ConnectionSetupFailed,

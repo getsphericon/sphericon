@@ -648,14 +648,16 @@ type AdCampaignName string
 
 type AdPlatformID string
 
-// Where a row of ad spend came from (ADR 0427): a file, the external API or an entry by hand.
+// Where a row of ad spend came from (ADR 0427): a file, the external API, an entry by hand or a
+// Connection.
 // Ref: #/components/schemas/AdSpendOrigin
 type AdSpendOrigin string
 
 const (
-	AdSpendOriginFile   AdSpendOrigin = "file"
-	AdSpendOriginAPI    AdSpendOrigin = "api"
-	AdSpendOriginManual AdSpendOrigin = "manual"
+	AdSpendOriginFile       AdSpendOrigin = "file"
+	AdSpendOriginAPI        AdSpendOrigin = "api"
+	AdSpendOriginManual     AdSpendOrigin = "manual"
+	AdSpendOriginConnection AdSpendOrigin = "connection"
 )
 
 // AllValues returns all AdSpendOrigin values.
@@ -664,6 +666,7 @@ func (AdSpendOrigin) AllValues() []AdSpendOrigin {
 		AdSpendOriginFile,
 		AdSpendOriginAPI,
 		AdSpendOriginManual,
+		AdSpendOriginConnection,
 	}
 }
 
@@ -675,6 +678,8 @@ func (s AdSpendOrigin) MarshalText() ([]byte, error) {
 	case AdSpendOriginAPI:
 		return []byte(s), nil
 	case AdSpendOriginManual:
+		return []byte(s), nil
+	case AdSpendOriginConnection:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -692,6 +697,9 @@ func (s *AdSpendOrigin) UnmarshalText(data []byte) error {
 		return nil
 	case AdSpendOriginManual:
 		*s = AdSpendOriginManual
+		return nil
+	case AdSpendOriginConnection:
+		*s = AdSpendOriginConnection
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -973,6 +981,8 @@ const (
 	AttentionKindWebhookDisabled                     AttentionKind = "webhookDisabled"
 	AttentionKindWebhookDeliveriesLate               AttentionKind = "webhookDeliveriesLate"
 	AttentionKindWarehouseFeedFailing                AttentionKind = "warehouseFeedFailing"
+	AttentionKindAdSpendReadingFailing               AttentionKind = "adSpendReadingFailing"
+	AttentionKindAdSpendOverlap                      AttentionKind = "adSpendOverlap"
 	AttentionKindSendingDomainNotBulkReady           AttentionKind = "sendingDomainNotBulkReady"
 	AttentionKindIntegrationNoInboundAdapter         AttentionKind = "integrationNoInboundAdapter"
 	AttentionKindIntegrationSilentIngestHook         AttentionKind = "integrationSilentIngestHook"
@@ -1011,6 +1021,8 @@ func (AttentionKind) AllValues() []AttentionKind {
 		AttentionKindWebhookDisabled,
 		AttentionKindWebhookDeliveriesLate,
 		AttentionKindWarehouseFeedFailing,
+		AttentionKindAdSpendReadingFailing,
+		AttentionKindAdSpendOverlap,
 		AttentionKindSendingDomainNotBulkReady,
 		AttentionKindIntegrationNoInboundAdapter,
 		AttentionKindIntegrationSilentIngestHook,
@@ -1072,6 +1084,10 @@ func (s AttentionKind) MarshalText() ([]byte, error) {
 	case AttentionKindWebhookDeliveriesLate:
 		return []byte(s), nil
 	case AttentionKindWarehouseFeedFailing:
+		return []byte(s), nil
+	case AttentionKindAdSpendReadingFailing:
+		return []byte(s), nil
+	case AttentionKindAdSpendOverlap:
 		return []byte(s), nil
 	case AttentionKindSendingDomainNotBulkReady:
 		return []byte(s), nil
@@ -1169,6 +1185,12 @@ func (s *AttentionKind) UnmarshalText(data []byte) error {
 		return nil
 	case AttentionKindWarehouseFeedFailing:
 		*s = AttentionKindWarehouseFeedFailing
+		return nil
+	case AttentionKindAdSpendReadingFailing:
+		*s = AttentionKindAdSpendReadingFailing
+		return nil
+	case AttentionKindAdSpendOverlap:
+		*s = AttentionKindAdSpendOverlap
 		return nil
 	case AttentionKindSendingDomainNotBulkReady:
 		*s = AttentionKindSendingDomainNotBulkReady
@@ -1634,6 +1656,9 @@ const (
 	AuditActionWarehouseFeedUpdate                        AuditAction = "warehouse_feed.update"
 	AuditActionWarehouseFeedTurnOff                       AuditAction = "warehouse_feed.turn_off"
 	AuditActionWarehouseFeedStartOver                     AuditAction = "warehouse_feed.start_over"
+	AuditActionAdSpendReadingEnable                       AuditAction = "ad_spend_reading.enable"
+	AuditActionAdSpendReadingSettleOverlap                AuditAction = "ad_spend_reading.settle_overlap"
+	AuditActionAdSpendReadingTurnOff                      AuditAction = "ad_spend_reading.turn_off"
 	AuditActionAPITokenBootstrap                          AuditAction = "api_token.bootstrap"
 	AuditActionConnectionConfigure                        AuditAction = "connection.configure"
 	AuditActionConnectionSetupFailed                      AuditAction = "connection.setup_failed"
@@ -1802,6 +1827,9 @@ func (AuditAction) AllValues() []AuditAction {
 		AuditActionWarehouseFeedUpdate,
 		AuditActionWarehouseFeedTurnOff,
 		AuditActionWarehouseFeedStartOver,
+		AuditActionAdSpendReadingEnable,
+		AuditActionAdSpendReadingSettleOverlap,
+		AuditActionAdSpendReadingTurnOff,
 		AuditActionAPITokenBootstrap,
 		AuditActionConnectionConfigure,
 		AuditActionConnectionSetupFailed,
@@ -1980,6 +2008,12 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 	case AuditActionWarehouseFeedTurnOff:
 		return []byte(s), nil
 	case AuditActionWarehouseFeedStartOver:
+		return []byte(s), nil
+	case AuditActionAdSpendReadingEnable:
+		return []byte(s), nil
+	case AuditActionAdSpendReadingSettleOverlap:
+		return []byte(s), nil
+	case AuditActionAdSpendReadingTurnOff:
 		return []byte(s), nil
 	case AuditActionAPITokenBootstrap:
 		return []byte(s), nil
@@ -2324,6 +2358,15 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 		return nil
 	case AuditActionWarehouseFeedStartOver:
 		*s = AuditActionWarehouseFeedStartOver
+		return nil
+	case AuditActionAdSpendReadingEnable:
+		*s = AuditActionAdSpendReadingEnable
+		return nil
+	case AuditActionAdSpendReadingSettleOverlap:
+		*s = AuditActionAdSpendReadingSettleOverlap
+		return nil
+	case AuditActionAdSpendReadingTurnOff:
+		*s = AuditActionAdSpendReadingTurnOff
 		return nil
 	case AuditActionAPITokenBootstrap:
 		*s = AuditActionAPITokenBootstrap
@@ -17562,6 +17605,7 @@ const (
 	ConnectionTroubleUnconfirmedTopic  ConnectionTrouble = "unconfirmedTopic"
 	ConnectionTroubleNotOffered        ConnectionTrouble = "notOffered"
 	ConnectionTroubleWarehouseFeed     ConnectionTrouble = "warehouseFeed"
+	ConnectionTroubleAdSpend           ConnectionTrouble = "adSpend"
 )
 
 // AllValues returns all ConnectionTrouble values.
@@ -17572,6 +17616,7 @@ func (ConnectionTrouble) AllValues() []ConnectionTrouble {
 		ConnectionTroubleUnconfirmedTopic,
 		ConnectionTroubleNotOffered,
 		ConnectionTroubleWarehouseFeed,
+		ConnectionTroubleAdSpend,
 	}
 }
 
@@ -17587,6 +17632,8 @@ func (s ConnectionTrouble) MarshalText() ([]byte, error) {
 	case ConnectionTroubleNotOffered:
 		return []byte(s), nil
 	case ConnectionTroubleWarehouseFeed:
+		return []byte(s), nil
+	case ConnectionTroubleAdSpend:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -17610,6 +17657,9 @@ func (s *ConnectionTrouble) UnmarshalText(data []byte) error {
 		return nil
 	case ConnectionTroubleWarehouseFeed:
 		*s = ConnectionTroubleWarehouseFeed
+		return nil
+	case ConnectionTroubleAdSpend:
+		*s = ConnectionTroubleAdSpend
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -41677,6 +41727,72 @@ func (o NilAbuseWarning) Ptr() *AbuseWarning {
 	return &v
 }
 
+// NewNilAdPlatformID returns new NilAdPlatformID with value set to v.
+func NewNilAdPlatformID(v AdPlatformID) NilAdPlatformID {
+	return NilAdPlatformID{
+		Value: v,
+	}
+}
+
+// NilAdPlatformID is nullable AdPlatformID.
+type NilAdPlatformID struct {
+	Value AdPlatformID
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilAdPlatformID) SetTo(v AdPlatformID) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilAdPlatformID) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilAdPlatformID) SetToNull() {
+	o.Null = true
+	var v AdPlatformID
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilAdPlatformID) Get() (v AdPlatformID, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilAdPlatformID) Or(d AdPlatformID) AdPlatformID {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilAdPlatformIDFromPtr returns new NilAdPlatformID with value set to *v.
+//
+// A nil v is null.
+func NewNilAdPlatformIDFromPtr(v *AdPlatformID) NilAdPlatformID {
+	if v == nil {
+		return NilAdPlatformID{
+			Null: true,
+		}
+	}
+	return NewNilAdPlatformID(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilAdPlatformID) Ptr() *AdPlatformID {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilAttentionBounces returns new NilAttentionBounces with value set to v.
 func NewNilAttentionBounces(v AttentionBounces) NilAttentionBounces {
 	return NilAttentionBounces{
@@ -46950,6 +47066,72 @@ func NewNilSiteAdAudienceIssueFromPtr(v *SiteAdAudienceIssue) NilSiteAdAudienceI
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilSiteAdAudienceIssue) Ptr() *SiteAdAudienceIssue {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilSiteAdSpendReadingSettings returns new NilSiteAdSpendReadingSettings with value set to v.
+func NewNilSiteAdSpendReadingSettings(v SiteAdSpendReadingSettings) NilSiteAdSpendReadingSettings {
+	return NilSiteAdSpendReadingSettings{
+		Value: v,
+	}
+}
+
+// NilSiteAdSpendReadingSettings is nullable SiteAdSpendReadingSettings.
+type NilSiteAdSpendReadingSettings struct {
+	Value SiteAdSpendReadingSettings
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilSiteAdSpendReadingSettings) SetTo(v SiteAdSpendReadingSettings) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilSiteAdSpendReadingSettings) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilSiteAdSpendReadingSettings) SetToNull() {
+	o.Null = true
+	var v SiteAdSpendReadingSettings
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilSiteAdSpendReadingSettings) Get() (v SiteAdSpendReadingSettings, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilSiteAdSpendReadingSettings) Or(d SiteAdSpendReadingSettings) SiteAdSpendReadingSettings {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilSiteAdSpendReadingSettingsFromPtr returns new NilSiteAdSpendReadingSettings with value set to *v.
+//
+// A nil v is null.
+func NewNilSiteAdSpendReadingSettingsFromPtr(v *SiteAdSpendReadingSettings) NilSiteAdSpendReadingSettings {
+	if v == nil {
+		return NilSiteAdSpendReadingSettings{
+			Null: true,
+		}
+	}
+	return NewNilSiteAdSpendReadingSettings(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilSiteAdSpendReadingSettings) Ptr() *SiteAdSpendReadingSettings {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -59017,6 +59199,71 @@ func NewOptSiteAdAudienceDefinitionFromPtr(v *SiteAdAudienceDefinition) OptSiteA
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptSiteAdAudienceDefinition) Ptr() *SiteAdAudienceDefinition {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptSiteAdSpendDefinition returns new OptSiteAdSpendDefinition with value set to v.
+func NewOptSiteAdSpendDefinition(v SiteAdSpendDefinition) OptSiteAdSpendDefinition {
+	return OptSiteAdSpendDefinition{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptSiteAdSpendDefinition is optional SiteAdSpendDefinition.
+type OptSiteAdSpendDefinition struct {
+	Value SiteAdSpendDefinition
+	Set   bool
+}
+
+// IsSet returns true if OptSiteAdSpendDefinition was set.
+func (o OptSiteAdSpendDefinition) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptSiteAdSpendDefinition) Reset() {
+	var v SiteAdSpendDefinition
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptSiteAdSpendDefinition) SetTo(v SiteAdSpendDefinition) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptSiteAdSpendDefinition) Get() (v SiteAdSpendDefinition, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptSiteAdSpendDefinition) Or(d SiteAdSpendDefinition) SiteAdSpendDefinition {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptSiteAdSpendDefinitionFromPtr returns new OptSiteAdSpendDefinition with value set to *v.
+//
+// A nil v is not set.
+func NewOptSiteAdSpendDefinitionFromPtr(v *SiteAdSpendDefinition) OptSiteAdSpendDefinition {
+	if v == nil {
+		return OptSiteAdSpendDefinition{}
+	}
+	return NewOptSiteAdSpendDefinition(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptSiteAdSpendDefinition) Ptr() *SiteAdSpendDefinition {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -75363,6 +75610,7 @@ const (
 	ServiceUseEvents        ServiceUse = "events"
 	ServiceUseAdAudiences   ServiceUse = "adAudiences"
 	ServiceUseWarehouseFeed ServiceUse = "warehouseFeed"
+	ServiceUseAdSpend       ServiceUse = "adSpend"
 )
 
 // AllValues returns all ServiceUse values.
@@ -75372,6 +75620,7 @@ func (ServiceUse) AllValues() []ServiceUse {
 		ServiceUseEvents,
 		ServiceUseAdAudiences,
 		ServiceUseWarehouseFeed,
+		ServiceUseAdSpend,
 	}
 }
 
@@ -75385,6 +75634,8 @@ func (s ServiceUse) MarshalText() ([]byte, error) {
 	case ServiceUseAdAudiences:
 		return []byte(s), nil
 	case ServiceUseWarehouseFeed:
+		return []byte(s), nil
+	case ServiceUseAdSpend:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -75405,6 +75656,9 @@ func (s *ServiceUse) UnmarshalText(data []byte) error {
 		return nil
 	case ServiceUseWarehouseFeed:
 		*s = ServiceUseWarehouseFeed
+		return nil
+	case ServiceUseAdSpend:
+		*s = ServiceUseAdSpend
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -77547,11 +77801,41 @@ type SiteAdAudiencesLeaveNoContent struct{}
 // SiteAdAudiencesTurnOffNoContent is response for SiteAdAudiencesTurnOff operation.
 type SiteAdAudiencesTurnOffNoContent struct{}
 
+// What a Provider says of the ad spend it tells (ADR 0427).
+// Ref: #/components/schemas/SiteAdSpendDefinition
+type SiteAdSpendDefinition struct {
+	// How many days back it tells its figures; 0 when it names no limit.
+	HistoryDays int32 `json:"historyDays"`
+	// The right the account needs, named as the Provider's own console names it.
+	Permission string `json:"permission"`
+}
+
+// GetHistoryDays returns the value of HistoryDays.
+func (s *SiteAdSpendDefinition) GetHistoryDays() int32 {
+	return s.HistoryDays
+}
+
+// GetPermission returns the value of Permission.
+func (s *SiteAdSpendDefinition) GetPermission() string {
+	return s.Permission
+}
+
+// SetHistoryDays sets the value of HistoryDays.
+func (s *SiteAdSpendDefinition) SetHistoryDays(val int32) {
+	s.HistoryDays = val
+}
+
+// SetPermission sets the value of Permission.
+func (s *SiteAdSpendDefinition) SetPermission(val string) {
+	s.Permission = val
+}
+
 // SiteAdSpendDeleteManyNoContent is response for SiteAdSpendDeleteMany operation.
 type SiteAdSpendDeleteManyNoContent struct{}
 
 // A place, an origin and an ad account of it, that holds spend of the same campaigns on the same days
-// already. Spend of two places is added up, so one spend given to both counts twice (ADR 0427).
+// already. Spend of two places is added up, so one spend given to both counts twice, unless a
+// Connection replaces it, as a Member chose on its page (ADR 0427).
 // Ref: #/components/schemas/SiteAdSpendElsewhere
 type SiteAdSpendElsewhere struct {
 	Origin AdSpendOrigin `json:"origin"`
@@ -77964,6 +78248,79 @@ func (s SiteAdSpendLoadFileReq) Read(p []byte) (n int, err error) {
 	return s.Data.Read(p)
 }
 
+// What becomes of ad spend given by hand, by file or through the API for the campaigns and days a
+// Connection reads. It holds for the places of `overlap` and for every read from then on, and any
+// other place is asked about.
+// Ref: #/components/schemas/SiteAdSpendOverlapChoice
+type SiteAdSpendOverlapChoice string
+
+const (
+	SiteAdSpendOverlapChoiceReplace SiteAdSpendOverlapChoice = "replace"
+	SiteAdSpendOverlapChoiceAdd     SiteAdSpendOverlapChoice = "add"
+)
+
+// AllValues returns all SiteAdSpendOverlapChoice values.
+func (SiteAdSpendOverlapChoice) AllValues() []SiteAdSpendOverlapChoice {
+	return []SiteAdSpendOverlapChoice{
+		SiteAdSpendOverlapChoiceReplace,
+		SiteAdSpendOverlapChoiceAdd,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteAdSpendOverlapChoice) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteAdSpendOverlapChoiceReplace:
+		return []byte(s), nil
+	case SiteAdSpendOverlapChoiceAdd:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteAdSpendOverlapChoice) UnmarshalText(data []byte) error {
+	switch SiteAdSpendOverlapChoice(data) {
+	case SiteAdSpendOverlapChoiceReplace:
+		*s = SiteAdSpendOverlapChoiceReplace
+		return nil
+	case SiteAdSpendOverlapChoiceAdd:
+		*s = SiteAdSpendOverlapChoiceAdd
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A place that spend was given in, as `overlap` names it.
+// Ref: #/components/schemas/SiteAdSpendPlace
+type SiteAdSpendPlace struct {
+	Origin AdSpendOrigin `json:"origin"`
+	// The ad account; null for the rows of none.
+	AccountID NilAdPlatformID `json:"accountId"`
+}
+
+// GetOrigin returns the value of Origin.
+func (s *SiteAdSpendPlace) GetOrigin() AdSpendOrigin {
+	return s.Origin
+}
+
+// GetAccountID returns the value of AccountID.
+func (s *SiteAdSpendPlace) GetAccountID() NilAdPlatformID {
+	return s.AccountID
+}
+
+// SetOrigin sets the value of Origin.
+func (s *SiteAdSpendPlace) SetOrigin(val AdSpendOrigin) {
+	s.Origin = val
+}
+
+// SetAccountID sets the value of AccountID.
+func (s *SiteAdSpendPlace) SetAccountID(val NilAdPlatformID) {
+	s.AccountID = val
+}
+
 type SiteAdSpendPreviewFileReq struct {
 	Data io.Reader
 }
@@ -77976,6 +78333,209 @@ func (s SiteAdSpendPreviewFileReq) Read(p []byte) (n int, err error) {
 		return 0, io.EOF
 	}
 	return s.Data.Read(p)
+}
+
+// The reading of a Connection's ad spend.
+// Ref: #/components/schemas/SiteAdSpendReading
+type SiteAdSpendReading struct {
+	// Null while it is not turned on.
+	Reading NilSiteAdSpendReadingSettings `json:"reading"`
+}
+
+// GetReading returns the value of Reading.
+func (s *SiteAdSpendReading) GetReading() NilSiteAdSpendReadingSettings {
+	return s.Reading
+}
+
+// SetReading sets the value of Reading.
+func (s *SiteAdSpendReading) SetReading(val NilSiteAdSpendReadingSettings) {
+	s.Reading = val
+}
+
+// The reading of a Connection's ad spend that is turned on (ADR 0427).
+// Ref: #/components/schemas/SiteAdSpendReadingSettings
+type SiteAdSpendReadingSettings struct {
+	State SiteAdSpendReadingState `json:"state"`
+	// When a period was last read whole; null before the first.
+	LastReadAt NilTimestamp `json:"lastReadAt"`
+	// When the next read or the next try is due; null while the reading waits or is paused.
+	NextReadAt NilTimestamp `json:"nextReadAt"`
+	// Why the last read failed; null once one succeeds.
+	Error NilSyncRunErrorCode `json:"error"`
+	// The first places that hold spend of the same campaigns and days, while the reading waits for a
+	// choice; a place met later is asked about then.
+	Overlap []SiteAdSpendElsewhere `json:"overlap"`
+}
+
+// GetState returns the value of State.
+func (s *SiteAdSpendReadingSettings) GetState() SiteAdSpendReadingState {
+	return s.State
+}
+
+// GetLastReadAt returns the value of LastReadAt.
+func (s *SiteAdSpendReadingSettings) GetLastReadAt() NilTimestamp {
+	return s.LastReadAt
+}
+
+// GetNextReadAt returns the value of NextReadAt.
+func (s *SiteAdSpendReadingSettings) GetNextReadAt() NilTimestamp {
+	return s.NextReadAt
+}
+
+// GetError returns the value of Error.
+func (s *SiteAdSpendReadingSettings) GetError() NilSyncRunErrorCode {
+	return s.Error
+}
+
+// GetOverlap returns the value of Overlap.
+func (s *SiteAdSpendReadingSettings) GetOverlap() []SiteAdSpendElsewhere {
+	return s.Overlap
+}
+
+// SetState sets the value of State.
+func (s *SiteAdSpendReadingSettings) SetState(val SiteAdSpendReadingState) {
+	s.State = val
+}
+
+// SetLastReadAt sets the value of LastReadAt.
+func (s *SiteAdSpendReadingSettings) SetLastReadAt(val NilTimestamp) {
+	s.LastReadAt = val
+}
+
+// SetNextReadAt sets the value of NextReadAt.
+func (s *SiteAdSpendReadingSettings) SetNextReadAt(val NilTimestamp) {
+	s.NextReadAt = val
+}
+
+// SetError sets the value of Error.
+func (s *SiteAdSpendReadingSettings) SetError(val NilSyncRunErrorCode) {
+	s.Error = val
+}
+
+// SetOverlap sets the value of Overlap.
+func (s *SiteAdSpendReadingSettings) SetOverlap(val []SiteAdSpendElsewhere) {
+	s.Overlap = val
+}
+
+// Where the reading of a Connection's ad spend stands.
+// Ref: #/components/schemas/SiteAdSpendReadingState
+type SiteAdSpendReadingState string
+
+const (
+	SiteAdSpendReadingStateHistory   SiteAdSpendReadingState = "history"
+	SiteAdSpendReadingStateFollowing SiteAdSpendReadingState = "following"
+	SiteAdSpendReadingStateOverlap   SiteAdSpendReadingState = "overlap"
+	SiteAdSpendReadingStatePaused    SiteAdSpendReadingState = "paused"
+)
+
+// AllValues returns all SiteAdSpendReadingState values.
+func (SiteAdSpendReadingState) AllValues() []SiteAdSpendReadingState {
+	return []SiteAdSpendReadingState{
+		SiteAdSpendReadingStateHistory,
+		SiteAdSpendReadingStateFollowing,
+		SiteAdSpendReadingStateOverlap,
+		SiteAdSpendReadingStatePaused,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteAdSpendReadingState) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteAdSpendReadingStateHistory:
+		return []byte(s), nil
+	case SiteAdSpendReadingStateFollowing:
+		return []byte(s), nil
+	case SiteAdSpendReadingStateOverlap:
+		return []byte(s), nil
+	case SiteAdSpendReadingStatePaused:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteAdSpendReadingState) UnmarshalText(data []byte) error {
+	switch SiteAdSpendReadingState(data) {
+	case SiteAdSpendReadingStateHistory:
+		*s = SiteAdSpendReadingStateHistory
+		return nil
+	case SiteAdSpendReadingStateFollowing:
+		*s = SiteAdSpendReadingStateFollowing
+		return nil
+	case SiteAdSpendReadingStateOverlap:
+		*s = SiteAdSpendReadingStateOverlap
+		return nil
+	case SiteAdSpendReadingStatePaused:
+		*s = SiteAdSpendReadingStatePaused
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Paginated response.
+type SiteAdSpendReadingsListSyncRunsOK struct {
+	// List of items.
+	Items []SyncRun `json:"items"`
+	// Page number (1-based).
+	Page int32 `json:"page"`
+	// Page size.
+	PageSize int32 `json:"pageSize"`
+	// Total number of elements.
+	TotalItems int32 `json:"totalItems"`
+	// Total number of pages.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *SiteAdSpendReadingsListSyncRunsOK) GetItems() []SyncRun {
+	return s.Items
+}
+
+// GetPage returns the value of Page.
+func (s *SiteAdSpendReadingsListSyncRunsOK) GetPage() int32 {
+	return s.Page
+}
+
+// GetPageSize returns the value of PageSize.
+func (s *SiteAdSpendReadingsListSyncRunsOK) GetPageSize() int32 {
+	return s.PageSize
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *SiteAdSpendReadingsListSyncRunsOK) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *SiteAdSpendReadingsListSyncRunsOK) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *SiteAdSpendReadingsListSyncRunsOK) SetItems(val []SyncRun) {
+	s.Items = val
+}
+
+// SetPage sets the value of Page.
+func (s *SiteAdSpendReadingsListSyncRunsOK) SetPage(val int32) {
+	s.Page = val
+}
+
+// SetPageSize sets the value of PageSize.
+func (s *SiteAdSpendReadingsListSyncRunsOK) SetPageSize(val int32) {
+	s.PageSize = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *SiteAdSpendReadingsListSyncRunsOK) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *SiteAdSpendReadingsListSyncRunsOK) SetTotalPages(val int32) {
+	s.TotalPages = val
 }
 
 // What one campaign spent on one day, as one origin gave it (ADR 0427).
@@ -101526,6 +102086,8 @@ type SiteProviderCatalogEntry struct {
 	DataSource OptSiteDataSourceDefinition `json:"dataSource"`
 	// Present for an Ad platform: a Provider whose Connections take Ad audiences (ADR 0402).
 	AdAudiences OptSiteAdAudienceDefinition `json:"adAudiences"`
+	// Present for a Provider that tells what its ad accounts spent (ADR 0427).
+	AdSpend OptSiteAdSpendDefinition `json:"adSpend"`
 	// Whether this Member can add an Event source input now.
 	CanAddEventSourceInput OptBool `json:"canAddEventSourceInput"`
 	// Whether this Member can start account authorization now.
@@ -101678,6 +102240,11 @@ func (s *SiteProviderCatalogEntry) GetDataSource() OptSiteDataSourceDefinition {
 // GetAdAudiences returns the value of AdAudiences.
 func (s *SiteProviderCatalogEntry) GetAdAudiences() OptSiteAdAudienceDefinition {
 	return s.AdAudiences
+}
+
+// GetAdSpend returns the value of AdSpend.
+func (s *SiteProviderCatalogEntry) GetAdSpend() OptSiteAdSpendDefinition {
+	return s.AdSpend
 }
 
 // GetCanAddEventSourceInput returns the value of CanAddEventSourceInput.
@@ -101843,6 +102410,11 @@ func (s *SiteProviderCatalogEntry) SetDataSource(val OptSiteDataSourceDefinition
 // SetAdAudiences sets the value of AdAudiences.
 func (s *SiteProviderCatalogEntry) SetAdAudiences(val OptSiteAdAudienceDefinition) {
 	s.AdAudiences = val
+}
+
+// SetAdSpend sets the value of AdSpend.
+func (s *SiteProviderCatalogEntry) SetAdSpend(val OptSiteAdSpendDefinition) {
+	s.AdSpend = val
 }
 
 // SetCanAddEventSourceInput sets the value of CanAddEventSourceInput.
@@ -106868,6 +107440,33 @@ func (s *SiteSetTrackerConsentInput) SetRequireTrackerConsent(val bool) {
 // SetRevision sets the value of Revision.
 func (s *SiteSetTrackerConsentInput) SetRevision(val jx.Raw) {
 	s.Revision = val
+}
+
+// Ref: #/components/schemas/SiteSettleAdSpendOverlapInput
+type SiteSettleAdSpendOverlapInput struct {
+	// Every place of `overlap` that the person was shown, in any order.
+	Places []SiteAdSpendPlace       `json:"places"`
+	Choice SiteAdSpendOverlapChoice `json:"choice"`
+}
+
+// GetPlaces returns the value of Places.
+func (s *SiteSettleAdSpendOverlapInput) GetPlaces() []SiteAdSpendPlace {
+	return s.Places
+}
+
+// GetChoice returns the value of Choice.
+func (s *SiteSettleAdSpendOverlapInput) GetChoice() SiteAdSpendOverlapChoice {
+	return s.Choice
+}
+
+// SetPlaces sets the value of Places.
+func (s *SiteSettleAdSpendOverlapInput) SetPlaces(val []SiteAdSpendPlace) {
+	s.Places = val
+}
+
+// SetChoice sets the value of Choice.
+func (s *SiteSettleAdSpendOverlapInput) SetChoice(val SiteAdSpendOverlapChoice) {
+	s.Choice = val
 }
 
 // SiteSetupChecklistDismissNoContent is response for SiteSetupChecklistDismiss operation.
@@ -121068,6 +121667,7 @@ const (
 	SyncRunKindImport         SyncRunKind = "import"
 	SyncRunKindReconciliation SyncRunKind = "reconciliation"
 	SyncRunKindWarehouseFeed  SyncRunKind = "warehouse_feed"
+	SyncRunKindAdSpend        SyncRunKind = "ad_spend"
 )
 
 // AllValues returns all SyncRunKind values.
@@ -121076,6 +121676,7 @@ func (SyncRunKind) AllValues() []SyncRunKind {
 		SyncRunKindImport,
 		SyncRunKindReconciliation,
 		SyncRunKindWarehouseFeed,
+		SyncRunKindAdSpend,
 	}
 }
 
@@ -121087,6 +121688,8 @@ func (s SyncRunKind) MarshalText() ([]byte, error) {
 	case SyncRunKindReconciliation:
 		return []byte(s), nil
 	case SyncRunKindWarehouseFeed:
+		return []byte(s), nil
+	case SyncRunKindAdSpend:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -121104,6 +121707,9 @@ func (s *SyncRunKind) UnmarshalText(data []byte) error {
 		return nil
 	case SyncRunKindWarehouseFeed:
 		*s = SyncRunKindWarehouseFeed
+		return nil
+	case SyncRunKindAdSpend:
+		*s = SyncRunKindAdSpend
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

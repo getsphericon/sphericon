@@ -139,6 +139,7 @@ test('warns that the campaign has spend elsewhere before it saves an entry', asy
     }),
     getSiteAdSpendEntriesPreviewMockHandler({
       elsewhere: [
+        { origin: 'connection', accountId: '9', campaigns: ['Spring sale'], moreCampaigns: 0 },
         { origin: 'file', accountId: '123', campaigns: ['Spring sale'], moreCampaigns: 0 },
       ],
     }),
@@ -150,6 +151,9 @@ test('warns that the campaign has spend elsewhere before it saves an entry', asy
   await dialog.getByRole('button', { name: 'Save' }).click()
 
   await expect.element(dialog.getByText('File, Account: 123: Spring sale')).toBeVisible()
+  await expect
+    .element(dialog.getByText('A connection may also replace yours', { exact: false }))
+    .toBeVisible()
   expect(sent).toEqual([])
   await expectAccessible()
   await dialog.getByRole('button', { name: 'Save anyway' }).click()

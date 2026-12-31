@@ -748,6 +748,8 @@ func (s *AdSpendOrigin) Decode(d *jx.Decoder) error {
 		*s = AdSpendOriginAPI
 	case AdSpendOriginManual:
 		*s = AdSpendOriginManual
+	case AdSpendOriginConnection:
+		*s = AdSpendOriginConnection
 	default:
 		*s = AdSpendOrigin(v)
 	}
@@ -1514,6 +1516,10 @@ func (s *AttentionKind) Decode(d *jx.Decoder) error {
 		*s = AttentionKindWebhookDeliveriesLate
 	case AttentionKindWarehouseFeedFailing:
 		*s = AttentionKindWarehouseFeedFailing
+	case AttentionKindAdSpendReadingFailing:
+		*s = AttentionKindAdSpendReadingFailing
+	case AttentionKindAdSpendOverlap:
+		*s = AttentionKindAdSpendOverlap
 	case AttentionKindSendingDomainNotBulkReady:
 		*s = AttentionKindSendingDomainNotBulkReady
 	case AttentionKindIntegrationNoInboundAdapter:
@@ -2436,6 +2442,12 @@ func (s *AuditAction) Decode(d *jx.Decoder) error {
 		*s = AuditActionWarehouseFeedTurnOff
 	case AuditActionWarehouseFeedStartOver:
 		*s = AuditActionWarehouseFeedStartOver
+	case AuditActionAdSpendReadingEnable:
+		*s = AuditActionAdSpendReadingEnable
+	case AuditActionAdSpendReadingSettleOverlap:
+		*s = AuditActionAdSpendReadingSettleOverlap
+	case AuditActionAdSpendReadingTurnOff:
+		*s = AuditActionAdSpendReadingTurnOff
 	case AuditActionAPITokenBootstrap:
 		*s = AuditActionAPITokenBootstrap
 	case AuditActionConnectionConfigure:
@@ -29099,6 +29111,8 @@ func (s *ConnectionTrouble) Decode(d *jx.Decoder) error {
 		*s = ConnectionTroubleNotOffered
 	case ConnectionTroubleWarehouseFeed:
 		*s = ConnectionTroubleWarehouseFeed
+	case ConnectionTroubleAdSpend:
+		*s = ConnectionTroubleAdSpend
 	default:
 		*s = ConnectionTrouble(v)
 	}
@@ -73722,6 +73736,50 @@ func (s *NilAbuseWarning) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes AdPlatformID as json.
+func (o NilAdPlatformID) Encode(e *jx.Encoder) {
+	if o.Null {
+		e.Null()
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes AdPlatformID from json.
+func (o *NilAdPlatformID) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode NilAdPlatformID to nil")
+	}
+	if d.Next() == jx.Null {
+		if err := d.Null(); err != nil {
+			return err
+		}
+
+		var v AdPlatformID
+		o.Value = v
+		o.Null = true
+		return nil
+	}
+	o.Null = false
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s NilAdPlatformID) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *NilAdPlatformID) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes AttentionBounces as json.
 func (o NilAttentionBounces) Encode(e *jx.Encoder) {
 	if o.Null {
@@ -77251,6 +77309,50 @@ func (s NilSiteAdAudienceIssue) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *NilSiteAdAudienceIssue) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes SiteAdSpendReadingSettings as json.
+func (o NilSiteAdSpendReadingSettings) Encode(e *jx.Encoder) {
+	if o.Null {
+		e.Null()
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes SiteAdSpendReadingSettings from json.
+func (o *NilSiteAdSpendReadingSettings) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode NilSiteAdSpendReadingSettings to nil")
+	}
+	if d.Next() == jx.Null {
+		if err := d.Null(); err != nil {
+			return err
+		}
+
+		var v SiteAdSpendReadingSettings
+		o.Value = v
+		o.Null = true
+		return nil
+	}
+	o.Null = false
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s NilSiteAdSpendReadingSettings) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *NilSiteAdSpendReadingSettings) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -86910,6 +87012,46 @@ func (s OptSiteAdAudienceDefinition) MarshalJSON() ([]byte, error) {
 func (s *OptSiteAdAudienceDefinition) UnmarshalJSON(data []byte) error {
 	if string(data) == "null" {
 		*s = OptSiteAdAudienceDefinition{}
+		return nil
+	}
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes SiteAdSpendDefinition as json.
+func (o OptSiteAdSpendDefinition) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes SiteAdSpendDefinition from json.
+func (o *OptSiteAdSpendDefinition) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptSiteAdSpendDefinition to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptSiteAdSpendDefinition) MarshalJSON() ([]byte, error) {
+	if !s.Set {
+		return []byte("null"), nil
+	}
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptSiteAdSpendDefinition) UnmarshalJSON(data []byte) error {
+	if string(data) == "null" {
+		*s = OptSiteAdSpendDefinition{}
 		return nil
 	}
 	d := jx.DecodeBytes(data)
@@ -109968,6 +110110,8 @@ func (s *ServiceUse) Decode(d *jx.Decoder) error {
 		*s = ServiceUseAdAudiences
 	case ServiceUseWarehouseFeed:
 		*s = ServiceUseWarehouseFeed
+	case ServiceUseAdSpend:
+		*s = ServiceUseAdSpend
 	default:
 		*s = ServiceUse(v)
 	}
@@ -113859,6 +114003,119 @@ func (s *SiteAdAudienceWanted) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
+func (s *SiteAdSpendDefinition) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SiteAdSpendDefinition) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("historyDays")
+		e.Int32(s.HistoryDays)
+	}
+	{
+		e.FieldStart("permission")
+		e.Str(s.Permission)
+	}
+}
+
+var jsonFieldsNameOfSiteAdSpendDefinition = [2]string{
+	0: "historyDays",
+	1: "permission",
+}
+
+// Decode decodes SiteAdSpendDefinition from json.
+func (s *SiteAdSpendDefinition) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteAdSpendDefinition to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "historyDays":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Int32()
+				s.HistoryDays = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"historyDays\"")
+			}
+		case "permission":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Str()
+				s.Permission = string(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"permission\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SiteAdSpendDefinition")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSiteAdSpendDefinition) {
+					name = jsonFieldsNameOfSiteAdSpendDefinition[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SiteAdSpendDefinition) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteAdSpendDefinition) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
 func (s *SiteAdSpendElsewhere) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -114907,6 +115164,633 @@ func (s *SiteAdSpendListOK) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *SiteAdSpendListOK) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes SiteAdSpendOverlapChoice as json.
+func (s SiteAdSpendOverlapChoice) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes SiteAdSpendOverlapChoice from json.
+func (s *SiteAdSpendOverlapChoice) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteAdSpendOverlapChoice to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch SiteAdSpendOverlapChoice(v) {
+	case SiteAdSpendOverlapChoiceReplace:
+		*s = SiteAdSpendOverlapChoiceReplace
+	case SiteAdSpendOverlapChoiceAdd:
+		*s = SiteAdSpendOverlapChoiceAdd
+	default:
+		*s = SiteAdSpendOverlapChoice(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s SiteAdSpendOverlapChoice) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteAdSpendOverlapChoice) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *SiteAdSpendPlace) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SiteAdSpendPlace) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("origin")
+		s.Origin.Encode(e)
+	}
+	{
+		e.FieldStart("accountId")
+		s.AccountID.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfSiteAdSpendPlace = [2]string{
+	0: "origin",
+	1: "accountId",
+}
+
+// Decode decodes SiteAdSpendPlace from json.
+func (s *SiteAdSpendPlace) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteAdSpendPlace to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "origin":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Origin.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"origin\"")
+			}
+		case "accountId":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.AccountID.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"accountId\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SiteAdSpendPlace")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSiteAdSpendPlace) {
+					name = jsonFieldsNameOfSiteAdSpendPlace[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SiteAdSpendPlace) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteAdSpendPlace) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *SiteAdSpendReading) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SiteAdSpendReading) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("reading")
+		s.Reading.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfSiteAdSpendReading = [1]string{
+	0: "reading",
+}
+
+// Decode decodes SiteAdSpendReading from json.
+func (s *SiteAdSpendReading) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteAdSpendReading to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "reading":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Reading.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"reading\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SiteAdSpendReading")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000001,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSiteAdSpendReading) {
+					name = jsonFieldsNameOfSiteAdSpendReading[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SiteAdSpendReading) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteAdSpendReading) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *SiteAdSpendReadingSettings) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SiteAdSpendReadingSettings) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("state")
+		s.State.Encode(e)
+	}
+	{
+		e.FieldStart("lastReadAt")
+		s.LastReadAt.Encode(e)
+	}
+	{
+		e.FieldStart("nextReadAt")
+		s.NextReadAt.Encode(e)
+	}
+	{
+		e.FieldStart("error")
+		s.Error.Encode(e)
+	}
+	{
+		e.FieldStart("overlap")
+		e.ArrStart()
+		for _, elem := range s.Overlap {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+}
+
+var jsonFieldsNameOfSiteAdSpendReadingSettings = [5]string{
+	0: "state",
+	1: "lastReadAt",
+	2: "nextReadAt",
+	3: "error",
+	4: "overlap",
+}
+
+// Decode decodes SiteAdSpendReadingSettings from json.
+func (s *SiteAdSpendReadingSettings) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteAdSpendReadingSettings to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "state":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.State.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"state\"")
+			}
+		case "lastReadAt":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.LastReadAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"lastReadAt\"")
+			}
+		case "nextReadAt":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.NextReadAt.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"nextReadAt\"")
+			}
+		case "error":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				if err := s.Error.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"error\"")
+			}
+		case "overlap":
+			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				s.Overlap = make([]SiteAdSpendElsewhere, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem SiteAdSpendElsewhere
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Overlap = append(s.Overlap, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"overlap\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SiteAdSpendReadingSettings")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00011111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSiteAdSpendReadingSettings) {
+					name = jsonFieldsNameOfSiteAdSpendReadingSettings[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SiteAdSpendReadingSettings) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteAdSpendReadingSettings) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes SiteAdSpendReadingState as json.
+func (s SiteAdSpendReadingState) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes SiteAdSpendReadingState from json.
+func (s *SiteAdSpendReadingState) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteAdSpendReadingState to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch SiteAdSpendReadingState(v) {
+	case SiteAdSpendReadingStateHistory:
+		*s = SiteAdSpendReadingStateHistory
+	case SiteAdSpendReadingStateFollowing:
+		*s = SiteAdSpendReadingStateFollowing
+	case SiteAdSpendReadingStateOverlap:
+		*s = SiteAdSpendReadingStateOverlap
+	case SiteAdSpendReadingStatePaused:
+		*s = SiteAdSpendReadingStatePaused
+	default:
+		*s = SiteAdSpendReadingState(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s SiteAdSpendReadingState) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteAdSpendReadingState) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *SiteAdSpendReadingsListSyncRunsOK) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SiteAdSpendReadingsListSyncRunsOK) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("items")
+		e.ArrStart()
+		for _, elem := range s.Items {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+	{
+		e.FieldStart("page")
+		e.Int32(s.Page)
+	}
+	{
+		e.FieldStart("pageSize")
+		e.Int32(s.PageSize)
+	}
+	{
+		e.FieldStart("totalItems")
+		e.Int32(s.TotalItems)
+	}
+	{
+		e.FieldStart("totalPages")
+		e.Int32(s.TotalPages)
+	}
+}
+
+var jsonFieldsNameOfSiteAdSpendReadingsListSyncRunsOK = [5]string{
+	0: "items",
+	1: "page",
+	2: "pageSize",
+	3: "totalItems",
+	4: "totalPages",
+}
+
+// Decode decodes SiteAdSpendReadingsListSyncRunsOK from json.
+func (s *SiteAdSpendReadingsListSyncRunsOK) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteAdSpendReadingsListSyncRunsOK to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "items":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				s.Items = make([]SyncRun, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem SyncRun
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Items = append(s.Items, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"items\"")
+			}
+		case "page":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Int32()
+				s.Page = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"page\"")
+			}
+		case "pageSize":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				v, err := d.Int32()
+				s.PageSize = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"pageSize\"")
+			}
+		case "totalItems":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				v, err := d.Int32()
+				s.TotalItems = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"totalItems\"")
+			}
+		case "totalPages":
+			requiredBitSet[0] |= 1 << 4
+			if err := func() error {
+				v, err := d.Int32()
+				s.TotalPages = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"totalPages\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SiteAdSpendReadingsListSyncRunsOK")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00011111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSiteAdSpendReadingsListSyncRunsOK) {
+					name = jsonFieldsNameOfSiteAdSpendReadingsListSyncRunsOK[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SiteAdSpendReadingsListSyncRunsOK) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteAdSpendReadingsListSyncRunsOK) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -168494,6 +169378,12 @@ func (s *SiteProviderCatalogEntry) encodeFields(e *jx.Encoder) {
 		}
 	}
 	{
+		if s.AdSpend.Set {
+			e.FieldStart("adSpend")
+			s.AdSpend.Encode(e)
+		}
+	}
+	{
 		if s.CanAddEventSourceInput.Set {
 			e.FieldStart("canAddEventSourceInput")
 			s.CanAddEventSourceInput.Encode(e)
@@ -168523,7 +169413,7 @@ func (s *SiteProviderCatalogEntry) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteProviderCatalogEntry = [33]string{
+var jsonFieldsNameOfSiteProviderCatalogEntry = [34]string{
 	0:  "iconUrl",
 	1:  "setupInstructions",
 	2:  "providerId",
@@ -168553,10 +169443,11 @@ var jsonFieldsNameOfSiteProviderCatalogEntry = [33]string{
 	26: "eventSourceSetup",
 	27: "dataSource",
 	28: "adAudiences",
-	29: "canAddEventSourceInput",
-	30: "canAuthorizeAccount",
-	31: "canCreateConnection",
-	32: "setupSections",
+	29: "adSpend",
+	30: "canAddEventSourceInput",
+	31: "canAuthorizeAccount",
+	32: "canCreateConnection",
+	33: "setupSections",
 }
 
 // Decode decodes SiteProviderCatalogEntry from json.
@@ -168919,6 +169810,16 @@ func (s *SiteProviderCatalogEntry) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"adAudiences\"")
+			}
+		case "adSpend":
+			if err := func() error {
+				s.AdSpend.Reset()
+				if err := s.AdSpend.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"adSpend\"")
 			}
 		case "canAddEventSourceInput":
 			if err := func() error {
@@ -180049,6 +180950,127 @@ func (s *SiteSetTrackerConsentInput) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *SiteSetTrackerConsentInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *SiteSettleAdSpendOverlapInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SiteSettleAdSpendOverlapInput) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("places")
+		e.ArrStart()
+		for _, elem := range s.Places {
+			elem.Encode(e)
+		}
+		e.ArrEnd()
+	}
+	{
+		e.FieldStart("choice")
+		s.Choice.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfSiteSettleAdSpendOverlapInput = [2]string{
+	0: "places",
+	1: "choice",
+}
+
+// Decode decodes SiteSettleAdSpendOverlapInput from json.
+func (s *SiteSettleAdSpendOverlapInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteSettleAdSpendOverlapInput to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "places":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				s.Places = make([]SiteAdSpendPlace, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem SiteAdSpendPlace
+					if err := elem.Decode(d); err != nil {
+						return err
+					}
+					s.Places = append(s.Places, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"places\"")
+			}
+		case "choice":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Choice.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"choice\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SiteSettleAdSpendOverlapInput")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSiteSettleAdSpendOverlapInput) {
+					name = jsonFieldsNameOfSiteSettleAdSpendOverlapInput[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SiteSettleAdSpendOverlapInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteSettleAdSpendOverlapInput) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -207277,6 +208299,8 @@ func (s *SyncRunKind) Decode(d *jx.Decoder) error {
 		*s = SyncRunKindReconciliation
 	case SyncRunKindWarehouseFeed:
 		*s = SyncRunKindWarehouseFeed
+	case SyncRunKindAdSpend:
+		*s = SyncRunKindAdSpend
 	default:
 		*s = SyncRunKind(v)
 	}

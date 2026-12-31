@@ -29,6 +29,7 @@ import (
 	versioneddefinition "github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	webhookendpoints "github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	workspaceresults "github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
+	adspendreadings "github.com/getsphericon/sphericon/internal/domain/sending/adspendreadings"
 	confirmationrequests "github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	connections "github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	frequencycap "github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
@@ -68,6 +69,7 @@ import (
 	teammembers "github.com/getsphericon/sphericon/internal/usecase/teammembers"
 	workspaceview "github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 	adspendorigin "github.com/getsphericon/sphericon/internal/vocabulary/adspendorigin"
+	adspendoverlap "github.com/getsphericon/sphericon/internal/vocabulary/adspendoverlap"
 	apiversion "github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
 	auditaction "github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	authorkind "github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
@@ -205,6 +207,8 @@ func (c *ConverterImpl) AdSpendOriginToResource(source adspendorigin.Origin) ext
 	switch source {
 	case adspendorigin.API:
 		externalapiAdSpendOrigin = external.AdSpendOriginAPI
+	case adspendorigin.Connection:
+		externalapiAdSpendOrigin = external.AdSpendOriginConnection
 	case adspendorigin.File:
 		externalapiAdSpendOrigin = external.AdSpendOriginFile
 	case adspendorigin.Manual:
@@ -213,6 +217,17 @@ func (c *ConverterImpl) AdSpendOriginToResource(source adspendorigin.Origin) ext
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return externalapiAdSpendOrigin
+}
+func (c *ConverterImpl) AdSpendOverlapToResource(source adspendoverlap.Elsewhere) external.AdSpendOverlap {
+	var externalapiAdSpendOverlap external.AdSpendOverlap
+	externalapiAdSpendOverlap.Origin = c.AdSpendOriginToResource(source.Origin)
+	externalapiAdSpendOverlap.AccountID = adSpendText(source.AccountID)
+	externalapiAdSpendOverlap.Campaigns = make([]string, len(source.Campaigns))
+	for i := 0; i < len(source.Campaigns); i++ {
+		externalapiAdSpendOverlap.Campaigns[i] = source.Campaigns[i]
+	}
+	externalapiAdSpendOverlap.MoreCampaigns = count(source.MoreCampaigns)
+	return externalapiAdSpendOverlap
 }
 func (c *ConverterImpl) AdSpendPage(source pagination.Page[*ent.AdSpend]) *external.AdSpendPage {
 	var externalapiAdSpendPage external.AdSpendPage
@@ -223,6 +238,34 @@ func (c *ConverterImpl) AdSpendPage(source pagination.Page[*ent.AdSpend]) *exter
 	externalapiAdSpendPage.TotalItems = count(source.TotalItems)
 	externalapiAdSpendPage.TotalPages = count(source.TotalPages)
 	return &externalapiAdSpendPage
+}
+func (c *ConverterImpl) AdSpendReadingStateToResource(source adspendreadings.State) external.AdSpendReadingState {
+	var externalapiAdSpendReadingState external.AdSpendReadingState
+	switch source {
+	case adspendreadings.StateFollowing:
+		externalapiAdSpendReadingState = external.AdSpendReadingStateFollowing
+	case adspendreadings.StateHistory:
+		externalapiAdSpendReadingState = external.AdSpendReadingStateHistory
+	case adspendreadings.StateOverlap:
+		externalapiAdSpendReadingState = external.AdSpendReadingStateOverlap
+	case adspendreadings.StatePaused:
+		externalapiAdSpendReadingState = external.AdSpendReadingStatePaused
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiAdSpendReadingState
+}
+func (c *ConverterImpl) AdSpendReadingToResource(source adspendreadings.Reading) external.AdSpendReadingSettings {
+	var externalapiAdSpendReadingSettings external.AdSpendReadingSettings
+	externalapiAdSpendReadingSettings.State = c.AdSpendReadingStateToResource(source.State)
+	externalapiAdSpendReadingSettings.LastReadAt = nilTimestamp(source.LastReadAt)
+	externalapiAdSpendReadingSettings.NextReadAt = nilTimestamp(source.NextReadAt)
+	externalapiAdSpendReadingSettings.Error = nilSyncRunErrorCode(c, source.ErrorCode)
+	externalapiAdSpendReadingSettings.Overlap = make([]external.AdSpendOverlap, len(source.Overlap))
+	for i := 0; i < len(source.Overlap); i++ {
+		externalapiAdSpendReadingSettings.Overlap[i] = c.AdSpendOverlapToResource(source.Overlap[i])
+	}
+	return externalapiAdSpendReadingSettings
 }
 func (c *ConverterImpl) AdSpendToResource(source *ent.AdSpend) external.AdSpendResource {
 	var externalapiAdSpendResource external.AdSpendResource
@@ -588,6 +631,10 @@ func (c *ConverterImpl) AttentionItemsToResources(source []needsattentionreport.
 func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind) external.AttentionKind {
 	var externalapiAttentionKind external.AttentionKind
 	switch source {
+	case needsattentionreport.KindAdSpendOverlap:
+		externalapiAttentionKind = external.AttentionKindAdSpendOverlap
+	case needsattentionreport.KindAdSpendReadingFailing:
+		externalapiAttentionKind = external.AttentionKindAdSpendReadingFailing
 	case needsattentionreport.KindAutomationCannotSend:
 		externalapiAttentionKind = external.AttentionKindAutomationCannotSend
 	case needsattentionreport.KindAutomationTriggerQuiet:
@@ -732,6 +779,12 @@ func (c *ConverterImpl) AuditAction(source auditaction.Action) external.AuditAct
 		externalapiAuditAction = external.AuditActionAdSpendEntryUpdate
 	case auditaction.AdSpendImport:
 		externalapiAuditAction = external.AuditActionAdSpendImport
+	case auditaction.AdSpendReadingEnable:
+		externalapiAuditAction = external.AuditActionAdSpendReadingEnable
+	case auditaction.AdSpendReadingSettleOverlap:
+		externalapiAuditAction = external.AuditActionAdSpendReadingSettleOverlap
+	case auditaction.AdSpendReadingTurnOff:
+		externalapiAuditAction = external.AuditActionAdSpendReadingTurnOff
 	case auditaction.AuditLogExport:
 		externalapiAuditAction = external.AuditActionAuditLogExport
 	case auditaction.AutomationArchive:
@@ -6319,6 +6372,8 @@ func (c *ConverterImpl) SyncRunErrorCodeToResource(source syncrun.ErrorCode) ext
 func (c *ConverterImpl) SyncRunKindToResource(source syncrun.Kind) external.SyncRunKind {
 	var externalapiSyncRunKind external.SyncRunKind
 	switch source {
+	case syncrun.AdSpend:
+		externalapiSyncRunKind = external.SyncRunKindAdSpend
 	case syncrun.Import:
 		externalapiSyncRunKind = external.SyncRunKindImport
 	case syncrun.Reconciliation:

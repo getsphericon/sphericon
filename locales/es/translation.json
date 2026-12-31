@@ -174,6 +174,7 @@
     "day": "Día",
     "deleteError": "No se pudo eliminar el gasto publicitario",
     "elsewhere": {
+      "besideConnection": "El gasto de distintos lugares se suma, así que el mismo gasto cuenta dos veces. Una conexión también puede reemplazar el tuyo: si eso se eligió en su página, su próxima lectura de estos días elimina lo que añadas. Si no se eligió nada, pregunta antes.",
       "description": "El gasto de distintos lugares se suma. Si es el mismo gasto, contará dos veces.",
       "noAccount": "sin cuenta",
       "place": "{{origin}}, {{account}}: {{campaigns}}",
@@ -234,6 +235,7 @@
     "origin": "Origen",
     "origins": {
       "api": "API",
+      "connection": "Conexión",
       "file": "Archivo",
       "manual": "Introducido a mano"
     },
@@ -485,6 +487,22 @@
     "affectedAutomations": "Automatizaciones afectadas",
     "empty": "Nada requiere atención",
     "kinds": {
+      "adSpendOverlap": {
+        "detail_one": "Ya tienes gasto de las mismas campañas y días. No se lee nada más hasta que elijas en la página de la conexión.",
+        "detail_many": "Ya tienes gasto de las mismas campañas y días. No se lee nada más hasta que elijas en la página de cada conexión.",
+        "detail_other": "Ya tienes gasto de las mismas campañas y días. No se lee nada más hasta que elijas en la página de cada conexión.",
+        "title_one": "Elige qué hacer con el gasto publicitario de {{name}}",
+        "title_many": "Elige qué hacer con el gasto publicitario de {{count, number}} de conexiones",
+        "title_other": "Elige qué hacer con el gasto publicitario de {{count, number}} conexiones"
+      },
+      "adSpendReadingFailing": {
+        "detail_one": "Lo que ya se leyó se conserva y faltan los días más recientes. La página de la conexión dice por qué y qué hacer.",
+        "detail_many": "Lo que ya se leyó se conserva y faltan los días más recientes. La página de cada conexión dice por qué y qué hacer.",
+        "detail_other": "Lo que ya se leyó se conserva y faltan los días más recientes. La página de cada conexión dice por qué y qué hacer.",
+        "title_one": "No se lee el gasto publicitario de {{name}}",
+        "title_many": "No se lee el gasto publicitario de {{count, number}} de conexiones",
+        "title_other": "No se lee el gasto publicitario de {{count, number}} conexiones"
+      },
       "automationCannotSend": {
         "detail": "Cada correo espera hasta que se pueda enviar",
         "detailWithReason": "{{reason}} Cada correo espera hasta que se solucione.",
@@ -721,6 +739,9 @@
     "adSpendEntryDelete": "Gasto publicitario introducido a mano eliminado",
     "adSpendEntryUpdate": "Gasto publicitario introducido a mano cambiado",
     "adSpendImport": "Gasto publicitario importado",
+    "adSpendReadingEnable": "Lectura del gasto publicitario activada",
+    "adSpendReadingSettleOverlap": "Elegido qué hacer con el gasto publicitario anterior",
+    "adSpendReadingTurnOff": "Lectura del gasto publicitario desactivada",
     "apiTokenBootstrap": "Primer token de API creado con el token de arranque",
     "apiTokenCreate": "Token de API creado",
     "apiTokenDelete": "Token de API eliminado",
@@ -3173,6 +3194,7 @@
     "phoneConsentNotCarried": "Este número tiene consentimiento para SMS y un número nuevo no lo hereda: los SMS a este contacto se detienen hasta que se confirme el número nuevo"
   },
   "guides": {
+    "guide-ad-spend": "Guía de gasto publicitario",
     "guide-app": "Guía de la aplicación",
     "guide-deliverability": "Guía de entregabilidad",
     "guide-segments": "Guía de segmentos",
@@ -4515,6 +4537,70 @@
     }
   },
   "settings": {
+    "adSpendReading": {
+      "description": "Lo que gastaron las campañas de esta cuenta publicitaria, leído cada día",
+      "errorActions": {
+        "authorizationRejected": "Autoriza de nuevo esta conexión",
+        "testConnection": "Elige «Probar conexión» en las acciones de la cuenta para ver qué falla y corrígelo",
+        "tryAgain": "Elige «Leer ahora» para volver a intentarlo. Si continúa, consulta al operador de tu instancia."
+      },
+      "errors": {
+        "authorizationRejected": "La plataforma rechazó la autorización",
+        "permissionDenied": "La cuenta conectada no puede leer informes",
+        "recordsRejected": "La plataforma dio cifras que la aplicación no puede leer",
+        "requestRefused": "La plataforma rechazó la lectura y no dio más detalles",
+        "settingsRejected": "Un ajuste de esta conexión no funciona",
+        "setupRequired": "La plataforma necesita más configuración",
+        "unavailable": "La plataforma no respondió o sigue pidiendo esperar",
+        "unsupported": "La plataforma ya no ofrece su gasto publicitario"
+      },
+      "firstRead_one": "Primero se lee el último día. Después, cada día se vuelven a leer los últimos 30 días, porque la plataforma corrige sus cifras.",
+      "firstRead_many": "Primero se leen los últimos {{count, number}} de días. Después, cada día se vuelven a leer los últimos 30 días, porque la plataforma corrige sus cifras.",
+      "firstRead_other": "Primero se leen los últimos {{count, number}} días. Después, cada día se vuelven a leer los últimos 30 días, porque la plataforma corrige sus cifras.",
+      "firstReadWhole": "Primero se lee todo el historial. Después, cada día se vuelven a leer los últimos 30 días, porque la plataforma corrige sus cifras.",
+      "lastRead": "Última lectura completa",
+      "loadError": "No se pudo cargar el estado del gasto publicitario",
+      "needsRight": "La cuenta conectada necesita este permiso en la plataforma: {{permission}}",
+      "never": "Nunca",
+      "nextRead": "Próxima lectura",
+      "off": "El gasto publicitario no se lee. Puede activarlo un miembro con permiso para gestionar integraciones y gasto publicitario.",
+      "overlap": {
+        "add": "Conservar ambos y sumarlos",
+        "description": "No se lee nada más hasta que elijas, así que nada se cuenta dos veces. Tu elección vale para estos lugares desde ahora, también para el gasto que se dé allí más adelante. Por el gasto de cualquier otro lugar se te preguntará.",
+        "error": "No se pudo guardar tu elección",
+        "replace": "Reemplazar el gasto anterior",
+        "replaceDescription": "En los lugares indicados se elimina el gasto de las campañas y los días que esta cuenta también tiene: el que hay ahora y el que se dé allí más adelante. Una entrada hecha a mano se elimina entera, con todos los días de su periodo.",
+        "replaceTitle": "Reemplazar el gasto anterior",
+        "settled": "Tu elección se ha guardado y la lectura continúa",
+        "title": "Ya tienes gasto de las mismas campañas y días"
+      },
+      "readError": "No se pudo iniciar la lectura",
+      "readNow": "Leer ahora",
+      "readStarted": "La lectura ha comenzado",
+      "runs": {
+        "empty": "Aún no hay lecturas",
+        "loadError": "No se pudieron cargar las lecturas recientes",
+        "rows": "Filas leídas",
+        "title": "Lecturas recientes"
+      },
+      "state": "Estado",
+      "states": {
+        "failed": "La última lectura falló",
+        "following": "Activado",
+        "history": "Se está leyendo el historial",
+        "overlap": "Espera tu elección",
+        "paused": "En pausa"
+      },
+      "title": "Gasto publicitario",
+      "turnedOff": "El gasto publicitario ya no se lee",
+      "turnedOn": "Se está leyendo el gasto publicitario",
+      "turnOff": "Desactivar",
+      "turnOffDescription": "No se lee nada más. El gasto que ya se leyó se conserva y deja de corregirse.",
+      "turnOffError": "No se pudo desactivar la lectura del gasto publicitario",
+      "turnOffTitle": "Desactivar la lectura del gasto publicitario",
+      "turnOn": "Activar",
+      "turnOnError": "No se pudo activar la lectura del gasto publicitario"
+    },
     "agentConnections": {
       "agent": "Agente",
       "created": "Conectado",
@@ -4619,6 +4705,7 @@
       "access": "Acceso a la cuenta",
       "accountSetupRequired": "Revisa los ajustes de esta conexión y la cuenta en el proveedor. Un valor de aquí puede ser incorrecto, allí puede faltar activar un ajuste o la cuenta puede tener todos los tokens de acceso que permite: elimina los que no uses o espera a que caduquen.",
       "accountUnsupported": "La aplicación no funciona con esta versión del servicio o con este tipo de cuenta. Las instrucciones del proveedor dicen qué se necesita.",
+      "adSpendPermission": "Permiso para leer el gasto publicitario",
       "available": "Disponible",
       "balance": "Saldo de la cuenta",
       "balancePermission": "Permiso para consultar el saldo",
@@ -4727,6 +4814,7 @@
         "working": "OK"
       },
       "statusDetails": {
+        "adSpend": "El gasto publicitario no se lee o espera tu elección.",
         "alsoHeld": "Además está retenida: {{reason}}.",
         "needsSetup": "No se han guardado los ajustes de verificación del webhook, así que no se reciben eventos.",
         "notOffered": "El servicio ya no ofrece una suscripción o importación.",
@@ -5310,6 +5398,7 @@
       "usedFor": "Uso",
       "uses": {
         "adAudiences": "Audiencias publicitarias",
+        "adSpend": "Gasto publicitario",
         "events": "Eventos",
         "imports": "Importaciones",
         "warehouseFeed": "Copia en el almacén de datos"
@@ -5840,6 +5929,7 @@
         "finished": "Finalizada",
         "kind": "Ejecución",
         "kinds": {
+          "ad_spend": "Gasto publicitario",
           "import": "Importación",
           "reconciliation": "Cambios posteriores",
           "warehouse_feed": "Copia en el almacén de datos"

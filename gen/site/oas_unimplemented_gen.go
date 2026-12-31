@@ -163,6 +163,65 @@ func (UnimplementedHandler) SiteAdSpendPreviewFile(ctx context.Context, req Site
 	return r, ht.ErrNotImplemented
 }
 
+// SiteAdSpendReadingsGet implements SiteAdSpendReadings_get operation.
+//
+// The state of the reading of the Connection's ad spend, for any Member.
+//
+// GET /workspaces/{workspaceId}/connections/{connectionId}/ad-spend-reading
+func (UnimplementedHandler) SiteAdSpendReadingsGet(ctx context.Context, params SiteAdSpendReadingsGetParams) (r *SiteAdSpendReading, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteAdSpendReadingsListSyncRuns implements SiteAdSpendReadings_listSyncRuns operation.
+//
+// List the Sync runs of the Connection's ad spend, newest first: its reads of the last 30 days, for
+// any Member.
+//
+// GET /workspaces/{workspaceId}/connections/{connectionId}/ad-spend-reading/sync-runs
+func (UnimplementedHandler) SiteAdSpendReadingsListSyncRuns(ctx context.Context, params SiteAdSpendReadingsListSyncRunsParams) (r *SiteAdSpendReadingsListSyncRunsOK, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteAdSpendReadingsRead implements SiteAdSpendReadings_read operation.
+//
+// Read now, beside the daily read. Refused with 409 while the Connection takes no calls or the reading
+// waits for a choice.
+//
+// POST /workspaces/{workspaceId}/connections/{connectionId}/ad-spend-reading/read
+func (UnimplementedHandler) SiteAdSpendReadingsRead(ctx context.Context, params SiteAdSpendReadingsReadParams) (r *SiteAdSpendReading, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteAdSpendReadingsSettleOverlap implements SiteAdSpendReadings_settleOverlap operation.
+//
+// Go on with a read that waits, and say what becomes of the spend given in the places of `overlap`,
+// now and in later reads. Refused with 409 while nothing waits, or when other places wait than
+// `places` names.
+//
+// POST /workspaces/{workspaceId}/connections/{connectionId}/ad-spend-reading/settle-overlap
+func (UnimplementedHandler) SiteAdSpendReadingsSettleOverlap(ctx context.Context, req *SiteSettleAdSpendOverlapInput, params SiteAdSpendReadingsSettleOverlapParams) (r *SiteAdSpendReading, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteAdSpendReadingsTurnOff implements SiteAdSpendReadings_turnOff operation.
+//
+// Read no more. The spend that was read stays.
+//
+// POST /workspaces/{workspaceId}/connections/{connectionId}/ad-spend-reading/turn-off
+func (UnimplementedHandler) SiteAdSpendReadingsTurnOff(ctx context.Context, params SiteAdSpendReadingsTurnOffParams) (r *SiteAdSpendReading, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteAdSpendReadingsTurnOn implements SiteAdSpendReadings_turnOn operation.
+//
+// Read the Connection's ad spend: the history the platform tells first, then the last 30 days anew
+// each day.
+//
+// POST /workspaces/{workspaceId}/connections/{connectionId}/ad-spend-reading/turn-on
+func (UnimplementedHandler) SiteAdSpendReadingsTurnOn(ctx context.Context, params SiteAdSpendReadingsTurnOnParams) (r *SiteAdSpendReading, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteAgentConnectionsDelete implements SiteAgentConnections_delete operation.
 //
 // Revoke an Agent connection: the caller's own, or anyone's with members:manage.

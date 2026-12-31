@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/adaudience"
 	"github.com/getsphericon/sphericon/ent/adspend"
 	"github.com/getsphericon/sphericon/ent/adspendentry"
+	"github.com/getsphericon/sphericon/ent/adspendreading"
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/attentionbaseline"
 	"github.com/getsphericon/sphericon/ent/attentionitem"
@@ -135,6 +136,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspaceresult"
 	"github.com/getsphericon/sphericon/internal/vocabulary/adaudiencestate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/adspendorigin"
+	"github.com/getsphericon/sphericon/internal/vocabulary/adspendoverlap"
 	"github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditactor"
@@ -270,10 +272,18 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"ad_spend", "ad_spend_entry_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"ad_spend", "ad_spend_entry_id"}]["AdSpend"] = edgeRef{edge: "entry", entity: "AdSpendEntry"}
+	if serves[column{"ad_spend", "connection_id"}] == nil {
+		serves[column{"ad_spend", "connection_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"ad_spend", "connection_id"}]["AdSpend"] = edgeRef{edge: "connection", entity: "Connection"}
 	if serves[column{"ad_spend", "ad_spend_entry_id"}] == nil {
 		serves[column{"ad_spend", "ad_spend_entry_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"ad_spend", "ad_spend_entry_id"}]["AdSpendEntry"] = edgeRef{edge: "rows", entity: "AdSpend"}
+	if serves[column{"ad_spend_readings", "connection_id"}] == nil {
+		serves[column{"ad_spend_readings", "connection_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"ad_spend_readings", "connection_id"}]["AdSpendReading"] = edgeRef{edge: "connection", entity: "Connection"}
 	if serves[column{"automation_versions", "automation_id"}] == nil {
 		serves[column{"automation_versions", "automation_id"}] = map[string]edgeRef{}
 	}
@@ -486,6 +496,14 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"warehouse_feeds", "connection_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"warehouse_feeds", "connection_id"}]["Connection"] = edgeRef{edge: "warehouse_feed", entity: "WarehouseFeed"}
+	if serves[column{"ad_spend", "connection_id"}] == nil {
+		serves[column{"ad_spend", "connection_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"ad_spend", "connection_id"}]["Connection"] = edgeRef{edge: "ad_spend", entity: "AdSpend"}
+	if serves[column{"ad_spend_readings", "connection_id"}] == nil {
+		serves[column{"ad_spend_readings", "connection_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"ad_spend_readings", "connection_id"}]["Connection"] = edgeRef{edge: "ad_spend_reading", entity: "AdSpendReading"}
 	if serves[column{"connection_provider_state", "connection_id"}] == nil {
 		serves[column{"connection_provider_state", "connection_id"}] = map[string]edgeRef{}
 	}
@@ -4339,6 +4357,42 @@ func (x *AdSpendScopedCreate) SetNillableAdSpendEntryID(v *int64) *AdSpendScoped
 
 const RoleOf_AdSpendScopedCreate_SetNillableAdSpendEntryID = RoleStep
 
+// SetConnectionID sets the "connection_id" field.
+func (x *AdSpendScopedCreate) SetConnectionID(v int64) *AdSpendScopedCreate {
+	x.set = append(x.set, func(b *AdSpendCreate) { b.SetConnectionID(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedCreate_SetConnectionID = RoleStep
+
+// SetNillableConnectionID sets the "connection_id" field if the given value is not nil.
+func (x *AdSpendScopedCreate) SetNillableConnectionID(v *int64) *AdSpendScopedCreate {
+	if v != nil {
+		x.SetConnectionID(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendScopedCreate_SetNillableConnectionID = RoleStep
+
+// SetReadAt sets the "read_at" field.
+func (x *AdSpendScopedCreate) SetReadAt(v time.Time) *AdSpendScopedCreate {
+	x.set = append(x.set, func(b *AdSpendCreate) { b.SetReadAt(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedCreate_SetReadAt = RoleStep
+
+// SetNillableReadAt sets the "read_at" field if the given value is not nil.
+func (x *AdSpendScopedCreate) SetNillableReadAt(v *time.Time) *AdSpendScopedCreate {
+	if v != nil {
+		x.SetReadAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendScopedCreate_SetNillableReadAt = RoleStep
+
 // SetEntryID sets the "entry" edge to the AdSpendEntry entity by ID.
 func (x *AdSpendScopedCreate) SetEntryID(id int64) *AdSpendScopedCreate {
 	x.set = append(x.set, func(b *AdSpendCreate) { b.SetEntryID(id) })
@@ -4364,6 +4418,14 @@ func (x *AdSpendScopedCreate) SetEntry(v *AdSpendEntry) *AdSpendScopedCreate {
 }
 
 const RoleOf_AdSpendScopedCreate_SetEntry = RoleStep
+
+// SetConnection sets the "connection" edge to the Connection entity.
+func (x *AdSpendScopedCreate) SetConnection(v *Connection) *AdSpendScopedCreate {
+	x.set = append(x.set, func(b *AdSpendCreate) { b.SetConnection(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedCreate_SetConnection = RoleStep
 
 const (
 	TypeOf_AdSpendScopedCreate                        = TypeScopedCreate
@@ -4654,6 +4716,46 @@ func (u *AdSpendScopedUpsert) ClearClicks() *AdSpendScopedUpsert {
 }
 
 const RoleOf_AdSpendScopedUpsert_ClearClicks = RoleStep
+
+// UpdateConnectionID sets the "connection_id" field to the value that was provided on create.
+func (u *AdSpendScopedUpsert) UpdateConnectionID() *AdSpendScopedUpsert {
+	u.u.SetExcluded(adspend.FieldConnectionID)
+	return u
+}
+
+const RoleOf_AdSpendScopedUpsert_UpdateConnectionID = RoleStep
+
+// ClearConnectionID clears the value of the "connection_id" field.
+func (u *AdSpendScopedUpsert) ClearConnectionID() *AdSpendScopedUpsert {
+	u.u.SetNull(adspend.FieldConnectionID)
+	return u
+}
+
+const RoleOf_AdSpendScopedUpsert_ClearConnectionID = RoleStep
+
+// SetReadAt sets the "read_at" field.
+func (u *AdSpendScopedUpsert) SetReadAt(v time.Time) *AdSpendScopedUpsert {
+	u.u.Set(adspend.FieldReadAt, v)
+	return u
+}
+
+const RoleOf_AdSpendScopedUpsert_SetReadAt = RoleStep
+
+// UpdateReadAt sets the "read_at" field to the value that was provided on create.
+func (u *AdSpendScopedUpsert) UpdateReadAt() *AdSpendScopedUpsert {
+	u.u.SetExcluded(adspend.FieldReadAt)
+	return u
+}
+
+const RoleOf_AdSpendScopedUpsert_UpdateReadAt = RoleStep
+
+// ClearReadAt clears the value of the "read_at" field.
+func (u *AdSpendScopedUpsert) ClearReadAt() *AdSpendScopedUpsert {
+	u.u.SetNull(adspend.FieldReadAt)
+	return u
+}
+
+const RoleOf_AdSpendScopedUpsert_ClearReadAt = RoleStep
 
 // AdSpendScopedUpsertOne is the "upsert" of one AdSpend: the create it was started on, which a setter
 // called later still changes, and what to do on a conflict.
@@ -5028,6 +5130,74 @@ func (x *AdSpendScopedUpdateOne) ClearClicks() *AdSpendScopedUpdateOne {
 
 const RoleOf_AdSpendScopedUpdateOne_ClearClicks = RoleStep
 
+// SetConnectionID sets the "connection_id" field.
+func (x *AdSpendScopedUpdateOne) SetConnectionID(v int64) *AdSpendScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendUpdateOne) { b.SetConnectionID(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdateOne_SetConnectionID = RoleStep
+
+// SetNillableConnectionID sets the "connection_id" field if the given value is not nil.
+func (x *AdSpendScopedUpdateOne) SetNillableConnectionID(v *int64) *AdSpendScopedUpdateOne {
+	if v != nil {
+		x.SetConnectionID(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdateOne_SetNillableConnectionID = RoleStep
+
+// ClearConnectionID clears the value of the "connection_id" field.
+func (x *AdSpendScopedUpdateOne) ClearConnectionID() *AdSpendScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendUpdateOne) { b.ClearConnectionID() })
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdateOne_ClearConnectionID = RoleStep
+
+// SetReadAt sets the "read_at" field.
+func (x *AdSpendScopedUpdateOne) SetReadAt(v time.Time) *AdSpendScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendUpdateOne) { b.SetReadAt(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdateOne_SetReadAt = RoleStep
+
+// SetNillableReadAt sets the "read_at" field if the given value is not nil.
+func (x *AdSpendScopedUpdateOne) SetNillableReadAt(v *time.Time) *AdSpendScopedUpdateOne {
+	if v != nil {
+		x.SetReadAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdateOne_SetNillableReadAt = RoleStep
+
+// ClearReadAt clears the value of the "read_at" field.
+func (x *AdSpendScopedUpdateOne) ClearReadAt() *AdSpendScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendUpdateOne) { b.ClearReadAt() })
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdateOne_ClearReadAt = RoleStep
+
+// SetConnection sets the "connection" edge to the Connection entity.
+func (x *AdSpendScopedUpdateOne) SetConnection(v *Connection) *AdSpendScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendUpdateOne) { b.SetConnection(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdateOne_SetConnection = RoleStep
+
+// ClearConnection clears the "connection" edge to the Connection entity.
+func (x *AdSpendScopedUpdateOne) ClearConnection() *AdSpendScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendUpdateOne) { b.ClearConnection() })
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdateOne_ClearConnection = RoleStep
+
 // Save updates the AdSpend.
 func (x *AdSpendScopedUpdateOne) Save(ctx context.Context) (*AdSpend, error) {
 	return x.save(ctx, "update", skipUnchanged)
@@ -5301,6 +5471,74 @@ func (x *AdSpendScopedUpdate) ClearClicks() *AdSpendScopedUpdate {
 }
 
 const RoleOf_AdSpendScopedUpdate_ClearClicks = RoleStep
+
+// SetConnectionID sets the "connection_id" field.
+func (x *AdSpendScopedUpdate) SetConnectionID(v int64) *AdSpendScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendUpdate) { b.SetConnectionID(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdate_SetConnectionID = RoleStep
+
+// SetNillableConnectionID sets the "connection_id" field if the given value is not nil.
+func (x *AdSpendScopedUpdate) SetNillableConnectionID(v *int64) *AdSpendScopedUpdate {
+	if v != nil {
+		x.SetConnectionID(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdate_SetNillableConnectionID = RoleStep
+
+// ClearConnectionID clears the value of the "connection_id" field.
+func (x *AdSpendScopedUpdate) ClearConnectionID() *AdSpendScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendUpdate) { b.ClearConnectionID() })
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdate_ClearConnectionID = RoleStep
+
+// SetReadAt sets the "read_at" field.
+func (x *AdSpendScopedUpdate) SetReadAt(v time.Time) *AdSpendScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendUpdate) { b.SetReadAt(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdate_SetReadAt = RoleStep
+
+// SetNillableReadAt sets the "read_at" field if the given value is not nil.
+func (x *AdSpendScopedUpdate) SetNillableReadAt(v *time.Time) *AdSpendScopedUpdate {
+	if v != nil {
+		x.SetReadAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdate_SetNillableReadAt = RoleStep
+
+// ClearReadAt clears the value of the "read_at" field.
+func (x *AdSpendScopedUpdate) ClearReadAt() *AdSpendScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendUpdate) { b.ClearReadAt() })
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdate_ClearReadAt = RoleStep
+
+// SetConnection sets the "connection" edge to the Connection entity.
+func (x *AdSpendScopedUpdate) SetConnection(v *Connection) *AdSpendScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendUpdate) { b.SetConnection(v) })
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdate_SetConnection = RoleStep
+
+// ClearConnection clears the "connection" edge to the Connection entity.
+func (x *AdSpendScopedUpdate) ClearConnection() *AdSpendScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendUpdate) { b.ClearConnection() })
+	return x
+}
+
+const RoleOf_AdSpendScopedUpdate_ClearConnection = RoleStep
 
 // build makes the ent update on the client of s.
 func (x *AdSpendScopedUpdate) build(s *Scoped) *AdSpendUpdate {
@@ -6237,6 +6475,1370 @@ const (
 	RoleOf_AdSpendEntryScopedUpdate_Modify = RoleStep
 	RoleOf_AdSpendEntryScopedUpdate_Save   = RoleStep
 	RoleOf_AdSpendEntryScopedUpdate_Exec   = RoleStep
+)
+
+// AdSpendReadingScoped reaches AdSpendReading entities of one Workspace.
+type AdSpendReadingScoped struct{ s *Scoped }
+
+// AdSpendReading returns the AdSpendReading entities of the Workspace.
+func (s *Scoped) AdSpendReading() *AdSpendReadingScoped { return &AdSpendReadingScoped{s: s} }
+
+const (
+	TypeOf_AdSpendReadingScoped             = TypeWrapper
+	EntityOf_AdSpendReadingScoped           = "AdSpendReading"
+	RoleOf_Scoped_AdSpendReading            = RoleNone
+	RoleOf_AdSpendReadingScoped_Query       = RoleRead
+	RoleOf_AdSpendReadingScoped_Get         = RoleRead
+	RoleOf_AdSpendReadingScoped_DeleteOneID = RoleStart
+	RoleOf_AdSpendReadingScoped_UpdateOneID = RoleStart
+	RoleOf_AdSpendReadingScoped_Delete      = RoleStart
+	RoleOf_AdSpendReadingScoped_Create      = RoleStart
+	RoleOf_AdSpendReadingScoped_CreateBulk  = RoleStart
+	RoleOf_AdSpendReadingScoped_Update      = RoleStart
+)
+
+// inAdSpendReading confines predicates of AdSpendReading rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inAdSpendReading(ps ...predicate.AdSpendReading) []predicate.AdSpendReading {
+	return append([]predicate.AdSpendReading{adspendreading.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a AdSpendReading query already confined to the Workspace.
+func (t *AdSpendReadingScoped) Query() *AdSpendReadingQuery {
+	return t.s.c.AdSpendReading.Query().Where(t.s.inAdSpendReading()...)
+}
+
+// Get returns the AdSpendReading with the id; a row of another Workspace is not found.
+func (t *AdSpendReadingScoped) Get(ctx context.Context, id int64) (*AdSpendReading, error) {
+	return t.Query().Where(adspendreading.ID(id)).Only(ctx)
+}
+
+// writeAdSpendReading runs a write of AdSpendReading rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeAdSpendReading(ctx context.Context, verb string, where []predicate.AdSpendReading, unchanged unchangedRows, run func(s *Scoped) (wrote[AdSpendReading], error)) error {
+	return refusedReference(s.unrefusedWriteAdSpendReading(ctx, verb, where, unchanged, run), "AdSpendReading")
+}
+
+// refusedParentsAdSpendReading is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
+// AdSpendReading rows set an edge whose key is a column of the target's table (the write sets that column on
+// the target's rows) and ent refused it as a constraint error: ent counts the rows it updated against
+// the targets it was given, and a target that is missing, or in another Workspace, or already taken,
+// updates none. The database's key, which refuses the same reference of an edge the row owns, is not
+// asked here; the targets are read again only after the write has failed, in the Workspace.
+func (s *Scoped) refusedParentsAdSpendReading(ctx context.Context, err error, ms ...*AdSpendReadingMutation) error {
+	if err == nil || !IsConstraintError(err) {
+		return err
+	}
+	return err
+}
+
+// unrefusedWriteAdSpendReading is writeAdSpendReading before the database's refusal of a reference is read.
+func (s *Scoped) unrefusedWriteAdSpendReading(ctx context.Context, verb string, where []predicate.AdSpendReading, unchanged unchangedRows, run func(s *Scoped) (wrote[AdSpendReading], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// AdSpendReadingScopedDeleteOne deletes one AdSpendReading: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type AdSpendReadingScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.AdSpendReading
+}
+
+// DeleteOneID deletes the AdSpendReading with the id; a row of another Workspace is not found.
+func (t *AdSpendReadingScoped) DeleteOneID(id int64) *AdSpendReadingScopedDeleteOne {
+	return &AdSpendReadingScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *AdSpendReadingScopedDeleteOne) Where(ps ...predicate.AdSpendReading) *AdSpendReadingScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_AdSpendReadingScopedDeleteOne       = TypeScopedDelete
+	EntityOf_AdSpendReadingScopedDeleteOne     = "AdSpendReading"
+	RoleOf_AdSpendReadingScopedDeleteOne_Where = RoleStep
+	RoleOf_AdSpendReadingScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *AdSpendReadingScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inAdSpendReading(x.where...)
+	return x.s.writeAdSpendReading(ctx, "delete", append([]predicate.AdSpendReading{adspendreading.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[AdSpendReading], error) {
+		return wrote[AdSpendReading]{gone: true}, s.c.AdSpendReading.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// AdSpendReadingScopedDelete deletes the AdSpendReading rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type AdSpendReadingScopedDelete struct {
+	s     *Scoped
+	where []predicate.AdSpendReading
+}
+
+// Delete deletes the AdSpendReading entities of the Workspace that match the predicates.
+func (t *AdSpendReadingScoped) Delete() *AdSpendReadingScopedDelete {
+	return &AdSpendReadingScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *AdSpendReadingScopedDelete) Where(ps ...predicate.AdSpendReading) *AdSpendReadingScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_AdSpendReadingScopedDelete       = TypeScopedDelete
+	EntityOf_AdSpendReadingScopedDelete     = "AdSpendReading"
+	RoleOf_AdSpendReadingScopedDelete_Where = RoleStep
+	RoleOf_AdSpendReadingScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *AdSpendReadingScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inAdSpendReading(x.where...)
+	var n int
+	err := x.s.writeAdSpendReading(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[AdSpendReading], error) {
+		var err error
+		n, err = s.c.AdSpendReading.Delete().Where(where...).Exec(ctx)
+		return wrote[AdSpendReading]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// AdSpendReadingScopedCreate creates a AdSpendReading of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type AdSpendReadingScopedCreate struct {
+	s   *Scoped
+	set []func(*AdSpendReadingCreate)
+}
+
+// Create starts a AdSpendReading in the Workspace.
+func (t *AdSpendReadingScoped) Create() *AdSpendReadingScopedCreate {
+	return &AdSpendReadingScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace.
+func (x *AdSpendReadingScopedCreate) raw(s *Scoped) *AdSpendReadingCreate {
+	b := s.c.AdSpendReading.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s.
+func (x *AdSpendReadingScopedCreate) build(s *Scoped) *AdSpendReadingCreate {
+	return x.raw(s)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *AdSpendReadingScopedCreate) SetCreatedAt(v time.Time) *AdSpendReadingScopedCreate {
+	x.set = append(x.set, func(b *AdSpendReadingCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *AdSpendReadingScopedCreate) SetNillableCreatedAt(v *time.Time) *AdSpendReadingScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *AdSpendReadingScopedCreate) SetUpdatedAt(v time.Time) *AdSpendReadingScopedCreate {
+	x.set = append(x.set, func(b *AdSpendReadingCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *AdSpendReadingScopedCreate) SetNillableUpdatedAt(v *time.Time) *AdSpendReadingScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetConnectionID sets the "connection_id" field.
+func (x *AdSpendReadingScopedCreate) SetConnectionID(v int64) *AdSpendReadingScopedCreate {
+	x.set = append(x.set, func(b *AdSpendReadingCreate) { b.SetConnectionID(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedCreate_SetConnectionID = RoleStep
+
+// SetAccountID sets the "account_id" field.
+func (x *AdSpendReadingScopedCreate) SetAccountID(v string) *AdSpendReadingScopedCreate {
+	x.set = append(x.set, func(b *AdSpendReadingCreate) { b.SetAccountID(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedCreate_SetAccountID = RoleStep
+
+// SetNillableAccountID sets the "account_id" field if the given value is not nil.
+func (x *AdSpendReadingScopedCreate) SetNillableAccountID(v *string) *AdSpendReadingScopedCreate {
+	if v != nil {
+		x.SetAccountID(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedCreate_SetNillableAccountID = RoleStep
+
+// SetReadStartedAt sets the "read_started_at" field.
+func (x *AdSpendReadingScopedCreate) SetReadStartedAt(v time.Time) *AdSpendReadingScopedCreate {
+	x.set = append(x.set, func(b *AdSpendReadingCreate) { b.SetReadStartedAt(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedCreate_SetReadStartedAt = RoleStep
+
+// SetNillableReadStartedAt sets the "read_started_at" field if the given value is not nil.
+func (x *AdSpendReadingScopedCreate) SetNillableReadStartedAt(v *time.Time) *AdSpendReadingScopedCreate {
+	if v != nil {
+		x.SetReadStartedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedCreate_SetNillableReadStartedAt = RoleStep
+
+// SetFirstDay sets the "first_day" field.
+func (x *AdSpendReadingScopedCreate) SetFirstDay(v time.Time) *AdSpendReadingScopedCreate {
+	x.set = append(x.set, func(b *AdSpendReadingCreate) { b.SetFirstDay(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedCreate_SetFirstDay = RoleStep
+
+// SetNillableFirstDay sets the "first_day" field if the given value is not nil.
+func (x *AdSpendReadingScopedCreate) SetNillableFirstDay(v *time.Time) *AdSpendReadingScopedCreate {
+	if v != nil {
+		x.SetFirstDay(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedCreate_SetNillableFirstDay = RoleStep
+
+// SetLastDay sets the "last_day" field.
+func (x *AdSpendReadingScopedCreate) SetLastDay(v time.Time) *AdSpendReadingScopedCreate {
+	x.set = append(x.set, func(b *AdSpendReadingCreate) { b.SetLastDay(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedCreate_SetLastDay = RoleStep
+
+// SetNillableLastDay sets the "last_day" field if the given value is not nil.
+func (x *AdSpendReadingScopedCreate) SetNillableLastDay(v *time.Time) *AdSpendReadingScopedCreate {
+	if v != nil {
+		x.SetLastDay(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedCreate_SetNillableLastDay = RoleStep
+
+// SetCheckpoint sets the "checkpoint" field.
+func (x *AdSpendReadingScopedCreate) SetCheckpoint(v []byte) *AdSpendReadingScopedCreate {
+	x.set = append(x.set, func(b *AdSpendReadingCreate) { b.SetCheckpoint(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedCreate_SetCheckpoint = RoleStep
+
+// SetReadUntil sets the "read_until" field.
+func (x *AdSpendReadingScopedCreate) SetReadUntil(v time.Time) *AdSpendReadingScopedCreate {
+	x.set = append(x.set, func(b *AdSpendReadingCreate) { b.SetReadUntil(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedCreate_SetReadUntil = RoleStep
+
+// SetNillableReadUntil sets the "read_until" field if the given value is not nil.
+func (x *AdSpendReadingScopedCreate) SetNillableReadUntil(v *time.Time) *AdSpendReadingScopedCreate {
+	if v != nil {
+		x.SetReadUntil(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedCreate_SetNillableReadUntil = RoleStep
+
+// SetLastReadAt sets the "last_read_at" field.
+func (x *AdSpendReadingScopedCreate) SetLastReadAt(v time.Time) *AdSpendReadingScopedCreate {
+	x.set = append(x.set, func(b *AdSpendReadingCreate) { b.SetLastReadAt(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedCreate_SetLastReadAt = RoleStep
+
+// SetNillableLastReadAt sets the "last_read_at" field if the given value is not nil.
+func (x *AdSpendReadingScopedCreate) SetNillableLastReadAt(v *time.Time) *AdSpendReadingScopedCreate {
+	if v != nil {
+		x.SetLastReadAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedCreate_SetNillableLastReadAt = RoleStep
+
+// SetNextReadAt sets the "next_read_at" field.
+func (x *AdSpendReadingScopedCreate) SetNextReadAt(v time.Time) *AdSpendReadingScopedCreate {
+	x.set = append(x.set, func(b *AdSpendReadingCreate) { b.SetNextReadAt(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedCreate_SetNextReadAt = RoleStep
+
+// SetOverlapChoices sets the "overlap_choices" field.
+func (x *AdSpendReadingScopedCreate) SetOverlapChoices(v []adspendoverlap.Settled) *AdSpendReadingScopedCreate {
+	x.set = append(x.set, func(b *AdSpendReadingCreate) { b.SetOverlapChoices(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedCreate_SetOverlapChoices = RoleStep
+
+// SetOverlap sets the "overlap" field.
+func (x *AdSpendReadingScopedCreate) SetOverlap(v []adspendoverlap.Elsewhere) *AdSpendReadingScopedCreate {
+	x.set = append(x.set, func(b *AdSpendReadingCreate) { b.SetOverlap(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedCreate_SetOverlap = RoleStep
+
+// SetOverlapFoundAt sets the "overlap_found_at" field.
+func (x *AdSpendReadingScopedCreate) SetOverlapFoundAt(v time.Time) *AdSpendReadingScopedCreate {
+	x.set = append(x.set, func(b *AdSpendReadingCreate) { b.SetOverlapFoundAt(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedCreate_SetOverlapFoundAt = RoleStep
+
+// SetNillableOverlapFoundAt sets the "overlap_found_at" field if the given value is not nil.
+func (x *AdSpendReadingScopedCreate) SetNillableOverlapFoundAt(v *time.Time) *AdSpendReadingScopedCreate {
+	if v != nil {
+		x.SetOverlapFoundAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedCreate_SetNillableOverlapFoundAt = RoleStep
+
+// SetErrorCode sets the "error_code" field.
+func (x *AdSpendReadingScopedCreate) SetErrorCode(v syncrun.ErrorCode) *AdSpendReadingScopedCreate {
+	x.set = append(x.set, func(b *AdSpendReadingCreate) { b.SetErrorCode(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedCreate_SetErrorCode = RoleStep
+
+// SetNillableErrorCode sets the "error_code" field if the given value is not nil.
+func (x *AdSpendReadingScopedCreate) SetNillableErrorCode(v *syncrun.ErrorCode) *AdSpendReadingScopedCreate {
+	if v != nil {
+		x.SetErrorCode(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedCreate_SetNillableErrorCode = RoleStep
+
+// SetFailures sets the "failures" field.
+func (x *AdSpendReadingScopedCreate) SetFailures(v int) *AdSpendReadingScopedCreate {
+	x.set = append(x.set, func(b *AdSpendReadingCreate) { b.SetFailures(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedCreate_SetFailures = RoleStep
+
+// SetNillableFailures sets the "failures" field if the given value is not nil.
+func (x *AdSpendReadingScopedCreate) SetNillableFailures(v *int) *AdSpendReadingScopedCreate {
+	if v != nil {
+		x.SetFailures(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedCreate_SetNillableFailures = RoleStep
+
+// SetFailingSince sets the "failing_since" field.
+func (x *AdSpendReadingScopedCreate) SetFailingSince(v time.Time) *AdSpendReadingScopedCreate {
+	x.set = append(x.set, func(b *AdSpendReadingCreate) { b.SetFailingSince(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedCreate_SetFailingSince = RoleStep
+
+// SetNillableFailingSince sets the "failing_since" field if the given value is not nil.
+func (x *AdSpendReadingScopedCreate) SetNillableFailingSince(v *time.Time) *AdSpendReadingScopedCreate {
+	if v != nil {
+		x.SetFailingSince(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedCreate_SetNillableFailingSince = RoleStep
+
+// SetConnection sets the "connection" edge to the Connection entity.
+func (x *AdSpendReadingScopedCreate) SetConnection(v *Connection) *AdSpendReadingScopedCreate {
+	x.set = append(x.set, func(b *AdSpendReadingCreate) { b.SetConnection(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedCreate_SetConnection = RoleStep
+
+const (
+	TypeOf_AdSpendReadingScopedCreate      = TypeScopedCreate
+	EntityOf_AdSpendReadingScopedCreate    = "AdSpendReading"
+	RoleOf_AdSpendReadingScopedCreate_Save = RoleStep
+	RoleOf_AdSpendReadingScopedCreate_Exec = RoleStep
+)
+
+// Save creates the AdSpendReading.
+func (x *AdSpendReadingScopedCreate) Save(ctx context.Context) (*AdSpendReading, error) {
+	var created *AdSpendReading
+	err := x.s.writeAdSpendReading(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AdSpendReading], error) {
+		b := x.build(s)
+		var err error
+		if created, err = b.Save(ctx); err != nil {
+			err = s.refusedParentsAdSpendReading(ctx, err, b.Mutation())
+			return wrote[AdSpendReading]{}, err
+		}
+		return wrote[AdSpendReading]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *AdSpendReadingScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// AdSpendReadingScopedCreateBulk creates several AdSpendReading entities of one Workspace at once.
+type AdSpendReadingScopedCreateBulk struct {
+	s  *Scoped
+	xs []*AdSpendReadingScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *AdSpendReadingScoped) CreateBulk(xs ...*AdSpendReadingScopedCreate) *AdSpendReadingScopedCreateBulk {
+	return &AdSpendReadingScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *AdSpendReadingScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("AdSpendReading: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace.
+func (b *AdSpendReadingScopedCreateBulk) build(s *Scoped) *AdSpendReadingCreateBulk {
+	builders := make([]*AdSpendReadingCreate, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+	}
+	return s.c.AdSpendReading.CreateBulk(builders...)
+}
+
+// Save creates the AdSpendReading entities.
+func (b *AdSpendReadingScopedCreateBulk) Save(ctx context.Context) ([]*AdSpendReading, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*AdSpendReading
+	err := b.s.writeAdSpendReading(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[AdSpendReading], error) {
+		raw := b.build(s)
+		var err error
+		if created, err = raw.Save(ctx); err != nil {
+			err = s.refusedParentsAdSpendReading(ctx, err, bulkMutations(raw.builders)...)
+			return wrote[AdSpendReading]{}, err
+		}
+		return wrote[AdSpendReading]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *AdSpendReadingScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_AdSpendReadingScopedCreateBulk      = TypeScopedCreate
+	EntityOf_AdSpendReadingScopedCreateBulk    = "AdSpendReading"
+	RoleOf_AdSpendReadingScopedCreateBulk_Save = RoleStep
+	RoleOf_AdSpendReadingScopedCreateBulk_Exec = RoleStep
+)
+
+// ---------------------------------------------------------------- update
+
+// AdSpendReadingScopedUpdateOne updates one AdSpendReading. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type AdSpendReadingScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.AdSpendReading
+	set   []func(*AdSpendReadingUpdateOne)
+}
+
+// UpdateOneID updates the AdSpendReading with the id; a row of another Workspace is not found.
+func (t *AdSpendReadingScoped) UpdateOneID(id int64) *AdSpendReadingScopedUpdateOne {
+	return &AdSpendReadingScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *AdSpendReadingScopedUpdateOne) Where(ps ...predicate.AdSpendReading) *AdSpendReadingScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *AdSpendReadingScopedUpdateOne) SetUpdatedAt(v time.Time) *AdSpendReadingScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendReadingUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// SetAccountID sets the "account_id" field.
+func (x *AdSpendReadingScopedUpdateOne) SetAccountID(v string) *AdSpendReadingScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendReadingUpdateOne) { b.SetAccountID(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdateOne_SetAccountID = RoleStep
+
+// SetNillableAccountID sets the "account_id" field if the given value is not nil.
+func (x *AdSpendReadingScopedUpdateOne) SetNillableAccountID(v *string) *AdSpendReadingScopedUpdateOne {
+	if v != nil {
+		x.SetAccountID(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdateOne_SetNillableAccountID = RoleStep
+
+// ClearAccountID clears the value of the "account_id" field.
+func (x *AdSpendReadingScopedUpdateOne) ClearAccountID() *AdSpendReadingScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendReadingUpdateOne) { b.ClearAccountID() })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdateOne_ClearAccountID = RoleStep
+
+// SetReadStartedAt sets the "read_started_at" field.
+func (x *AdSpendReadingScopedUpdateOne) SetReadStartedAt(v time.Time) *AdSpendReadingScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendReadingUpdateOne) { b.SetReadStartedAt(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdateOne_SetReadStartedAt = RoleStep
+
+// SetNillableReadStartedAt sets the "read_started_at" field if the given value is not nil.
+func (x *AdSpendReadingScopedUpdateOne) SetNillableReadStartedAt(v *time.Time) *AdSpendReadingScopedUpdateOne {
+	if v != nil {
+		x.SetReadStartedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdateOne_SetNillableReadStartedAt = RoleStep
+
+// ClearReadStartedAt clears the value of the "read_started_at" field.
+func (x *AdSpendReadingScopedUpdateOne) ClearReadStartedAt() *AdSpendReadingScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendReadingUpdateOne) { b.ClearReadStartedAt() })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdateOne_ClearReadStartedAt = RoleStep
+
+// SetFirstDay sets the "first_day" field.
+func (x *AdSpendReadingScopedUpdateOne) SetFirstDay(v time.Time) *AdSpendReadingScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendReadingUpdateOne) { b.SetFirstDay(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdateOne_SetFirstDay = RoleStep
+
+// SetNillableFirstDay sets the "first_day" field if the given value is not nil.
+func (x *AdSpendReadingScopedUpdateOne) SetNillableFirstDay(v *time.Time) *AdSpendReadingScopedUpdateOne {
+	if v != nil {
+		x.SetFirstDay(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdateOne_SetNillableFirstDay = RoleStep
+
+// ClearFirstDay clears the value of the "first_day" field.
+func (x *AdSpendReadingScopedUpdateOne) ClearFirstDay() *AdSpendReadingScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendReadingUpdateOne) { b.ClearFirstDay() })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdateOne_ClearFirstDay = RoleStep
+
+// SetLastDay sets the "last_day" field.
+func (x *AdSpendReadingScopedUpdateOne) SetLastDay(v time.Time) *AdSpendReadingScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendReadingUpdateOne) { b.SetLastDay(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdateOne_SetLastDay = RoleStep
+
+// SetNillableLastDay sets the "last_day" field if the given value is not nil.
+func (x *AdSpendReadingScopedUpdateOne) SetNillableLastDay(v *time.Time) *AdSpendReadingScopedUpdateOne {
+	if v != nil {
+		x.SetLastDay(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdateOne_SetNillableLastDay = RoleStep
+
+// ClearLastDay clears the value of the "last_day" field.
+func (x *AdSpendReadingScopedUpdateOne) ClearLastDay() *AdSpendReadingScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendReadingUpdateOne) { b.ClearLastDay() })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdateOne_ClearLastDay = RoleStep
+
+// SetCheckpoint sets the "checkpoint" field.
+func (x *AdSpendReadingScopedUpdateOne) SetCheckpoint(v []byte) *AdSpendReadingScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendReadingUpdateOne) { b.SetCheckpoint(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdateOne_SetCheckpoint = RoleStep
+
+// ClearCheckpoint clears the value of the "checkpoint" field.
+func (x *AdSpendReadingScopedUpdateOne) ClearCheckpoint() *AdSpendReadingScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendReadingUpdateOne) { b.ClearCheckpoint() })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdateOne_ClearCheckpoint = RoleStep
+
+// SetReadUntil sets the "read_until" field.
+func (x *AdSpendReadingScopedUpdateOne) SetReadUntil(v time.Time) *AdSpendReadingScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendReadingUpdateOne) { b.SetReadUntil(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdateOne_SetReadUntil = RoleStep
+
+// SetNillableReadUntil sets the "read_until" field if the given value is not nil.
+func (x *AdSpendReadingScopedUpdateOne) SetNillableReadUntil(v *time.Time) *AdSpendReadingScopedUpdateOne {
+	if v != nil {
+		x.SetReadUntil(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdateOne_SetNillableReadUntil = RoleStep
+
+// ClearReadUntil clears the value of the "read_until" field.
+func (x *AdSpendReadingScopedUpdateOne) ClearReadUntil() *AdSpendReadingScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendReadingUpdateOne) { b.ClearReadUntil() })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdateOne_ClearReadUntil = RoleStep
+
+// SetLastReadAt sets the "last_read_at" field.
+func (x *AdSpendReadingScopedUpdateOne) SetLastReadAt(v time.Time) *AdSpendReadingScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendReadingUpdateOne) { b.SetLastReadAt(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdateOne_SetLastReadAt = RoleStep
+
+// SetNillableLastReadAt sets the "last_read_at" field if the given value is not nil.
+func (x *AdSpendReadingScopedUpdateOne) SetNillableLastReadAt(v *time.Time) *AdSpendReadingScopedUpdateOne {
+	if v != nil {
+		x.SetLastReadAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdateOne_SetNillableLastReadAt = RoleStep
+
+// ClearLastReadAt clears the value of the "last_read_at" field.
+func (x *AdSpendReadingScopedUpdateOne) ClearLastReadAt() *AdSpendReadingScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendReadingUpdateOne) { b.ClearLastReadAt() })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdateOne_ClearLastReadAt = RoleStep
+
+// SetNextReadAt sets the "next_read_at" field.
+func (x *AdSpendReadingScopedUpdateOne) SetNextReadAt(v time.Time) *AdSpendReadingScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendReadingUpdateOne) { b.SetNextReadAt(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdateOne_SetNextReadAt = RoleStep
+
+// SetNillableNextReadAt sets the "next_read_at" field if the given value is not nil.
+func (x *AdSpendReadingScopedUpdateOne) SetNillableNextReadAt(v *time.Time) *AdSpendReadingScopedUpdateOne {
+	if v != nil {
+		x.SetNextReadAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdateOne_SetNillableNextReadAt = RoleStep
+
+// SetOverlapChoices sets the "overlap_choices" field.
+func (x *AdSpendReadingScopedUpdateOne) SetOverlapChoices(v []adspendoverlap.Settled) *AdSpendReadingScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendReadingUpdateOne) { b.SetOverlapChoices(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdateOne_SetOverlapChoices = RoleStep
+
+// AppendOverlapChoices appends value to the "overlap_choices" field.
+func (x *AdSpendReadingScopedUpdateOne) AppendOverlapChoices(v []adspendoverlap.Settled) *AdSpendReadingScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendReadingUpdateOne) { b.AppendOverlapChoices(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdateOne_AppendOverlapChoices = RoleStep
+
+// ClearOverlapChoices clears the value of the "overlap_choices" field.
+func (x *AdSpendReadingScopedUpdateOne) ClearOverlapChoices() *AdSpendReadingScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendReadingUpdateOne) { b.ClearOverlapChoices() })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdateOne_ClearOverlapChoices = RoleStep
+
+// SetOverlap sets the "overlap" field.
+func (x *AdSpendReadingScopedUpdateOne) SetOverlap(v []adspendoverlap.Elsewhere) *AdSpendReadingScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendReadingUpdateOne) { b.SetOverlap(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdateOne_SetOverlap = RoleStep
+
+// AppendOverlap appends value to the "overlap" field.
+func (x *AdSpendReadingScopedUpdateOne) AppendOverlap(v []adspendoverlap.Elsewhere) *AdSpendReadingScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendReadingUpdateOne) { b.AppendOverlap(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdateOne_AppendOverlap = RoleStep
+
+// ClearOverlap clears the value of the "overlap" field.
+func (x *AdSpendReadingScopedUpdateOne) ClearOverlap() *AdSpendReadingScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendReadingUpdateOne) { b.ClearOverlap() })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdateOne_ClearOverlap = RoleStep
+
+// SetOverlapFoundAt sets the "overlap_found_at" field.
+func (x *AdSpendReadingScopedUpdateOne) SetOverlapFoundAt(v time.Time) *AdSpendReadingScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendReadingUpdateOne) { b.SetOverlapFoundAt(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdateOne_SetOverlapFoundAt = RoleStep
+
+// SetNillableOverlapFoundAt sets the "overlap_found_at" field if the given value is not nil.
+func (x *AdSpendReadingScopedUpdateOne) SetNillableOverlapFoundAt(v *time.Time) *AdSpendReadingScopedUpdateOne {
+	if v != nil {
+		x.SetOverlapFoundAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdateOne_SetNillableOverlapFoundAt = RoleStep
+
+// ClearOverlapFoundAt clears the value of the "overlap_found_at" field.
+func (x *AdSpendReadingScopedUpdateOne) ClearOverlapFoundAt() *AdSpendReadingScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendReadingUpdateOne) { b.ClearOverlapFoundAt() })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdateOne_ClearOverlapFoundAt = RoleStep
+
+// SetErrorCode sets the "error_code" field.
+func (x *AdSpendReadingScopedUpdateOne) SetErrorCode(v syncrun.ErrorCode) *AdSpendReadingScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendReadingUpdateOne) { b.SetErrorCode(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdateOne_SetErrorCode = RoleStep
+
+// SetNillableErrorCode sets the "error_code" field if the given value is not nil.
+func (x *AdSpendReadingScopedUpdateOne) SetNillableErrorCode(v *syncrun.ErrorCode) *AdSpendReadingScopedUpdateOne {
+	if v != nil {
+		x.SetErrorCode(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdateOne_SetNillableErrorCode = RoleStep
+
+// ClearErrorCode clears the value of the "error_code" field.
+func (x *AdSpendReadingScopedUpdateOne) ClearErrorCode() *AdSpendReadingScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendReadingUpdateOne) { b.ClearErrorCode() })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdateOne_ClearErrorCode = RoleStep
+
+// SetFailures sets the "failures" field.
+func (x *AdSpendReadingScopedUpdateOne) SetFailures(v int) *AdSpendReadingScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendReadingUpdateOne) { b.SetFailures(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdateOne_SetFailures = RoleStep
+
+// SetNillableFailures sets the "failures" field if the given value is not nil.
+func (x *AdSpendReadingScopedUpdateOne) SetNillableFailures(v *int) *AdSpendReadingScopedUpdateOne {
+	if v != nil {
+		x.SetFailures(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdateOne_SetNillableFailures = RoleStep
+
+// AddFailures adds value to the "failures" field.
+func (x *AdSpendReadingScopedUpdateOne) AddFailures(v int) *AdSpendReadingScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendReadingUpdateOne) { b.AddFailures(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdateOne_AddFailures = RoleStep
+
+// SetFailingSince sets the "failing_since" field.
+func (x *AdSpendReadingScopedUpdateOne) SetFailingSince(v time.Time) *AdSpendReadingScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendReadingUpdateOne) { b.SetFailingSince(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdateOne_SetFailingSince = RoleStep
+
+// SetNillableFailingSince sets the "failing_since" field if the given value is not nil.
+func (x *AdSpendReadingScopedUpdateOne) SetNillableFailingSince(v *time.Time) *AdSpendReadingScopedUpdateOne {
+	if v != nil {
+		x.SetFailingSince(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdateOne_SetNillableFailingSince = RoleStep
+
+// ClearFailingSince clears the value of the "failing_since" field.
+func (x *AdSpendReadingScopedUpdateOne) ClearFailingSince() *AdSpendReadingScopedUpdateOne {
+	x.set = append(x.set, func(b *AdSpendReadingUpdateOne) { b.ClearFailingSince() })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdateOne_ClearFailingSince = RoleStep
+
+// Save updates the AdSpendReading.
+func (x *AdSpendReadingScopedUpdateOne) Save(ctx context.Context) (*AdSpendReading, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s.
+func (x *AdSpendReadingScopedUpdateOne) build(s *Scoped) *AdSpendReadingUpdateOne {
+	b := s.c.AdSpendReading.UpdateOneID(x.id).Where(s.inAdSpendReading(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *AdSpendReadingScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*AdSpendReading, error) {
+	where := x.s.inAdSpendReading(x.where...)
+	var updated *AdSpendReading
+	err := x.s.writeAdSpendReading(ctx, verb, append([]predicate.AdSpendReading{adspendreading.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[AdSpendReading], error) {
+		b := x.build(s)
+		var err error
+		updated, err = b.Save(ctx)
+		err = s.refusedParentsAdSpendReading(ctx, err, b.Mutation())
+		return wrote[AdSpendReading]{rows: []*AdSpendReading{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *AdSpendReadingScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_AdSpendReadingScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_AdSpendReadingScopedUpdateOne     = "AdSpendReading"
+	RoleOf_AdSpendReadingScopedUpdateOne_Where = RoleStep
+	RoleOf_AdSpendReadingScopedUpdateOne_Save  = RoleStep
+	RoleOf_AdSpendReadingScopedUpdateOne_Exec  = RoleStep
+)
+
+// AdSpendReadingScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type AdSpendReadingScopedUpdate struct {
+	s     *Scoped
+	where []predicate.AdSpendReading
+	set   []func(*AdSpendReadingUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the AdSpendReading entities of the Workspace that match the predicates.
+func (t *AdSpendReadingScoped) Update() *AdSpendReadingScopedUpdate {
+	return &AdSpendReadingScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *AdSpendReadingScopedUpdate) Where(ps ...predicate.AdSpendReading) *AdSpendReadingScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *AdSpendReadingScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *AdSpendReadingScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(adspendreading.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *AdSpendReadingUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *AdSpendReadingScopedUpdate) SetUpdatedAt(v time.Time) *AdSpendReadingScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendReadingUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetAccountID sets the "account_id" field.
+func (x *AdSpendReadingScopedUpdate) SetAccountID(v string) *AdSpendReadingScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendReadingUpdate) { b.SetAccountID(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdate_SetAccountID = RoleStep
+
+// SetNillableAccountID sets the "account_id" field if the given value is not nil.
+func (x *AdSpendReadingScopedUpdate) SetNillableAccountID(v *string) *AdSpendReadingScopedUpdate {
+	if v != nil {
+		x.SetAccountID(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdate_SetNillableAccountID = RoleStep
+
+// ClearAccountID clears the value of the "account_id" field.
+func (x *AdSpendReadingScopedUpdate) ClearAccountID() *AdSpendReadingScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendReadingUpdate) { b.ClearAccountID() })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdate_ClearAccountID = RoleStep
+
+// SetReadStartedAt sets the "read_started_at" field.
+func (x *AdSpendReadingScopedUpdate) SetReadStartedAt(v time.Time) *AdSpendReadingScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendReadingUpdate) { b.SetReadStartedAt(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdate_SetReadStartedAt = RoleStep
+
+// SetNillableReadStartedAt sets the "read_started_at" field if the given value is not nil.
+func (x *AdSpendReadingScopedUpdate) SetNillableReadStartedAt(v *time.Time) *AdSpendReadingScopedUpdate {
+	if v != nil {
+		x.SetReadStartedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdate_SetNillableReadStartedAt = RoleStep
+
+// ClearReadStartedAt clears the value of the "read_started_at" field.
+func (x *AdSpendReadingScopedUpdate) ClearReadStartedAt() *AdSpendReadingScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendReadingUpdate) { b.ClearReadStartedAt() })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdate_ClearReadStartedAt = RoleStep
+
+// SetFirstDay sets the "first_day" field.
+func (x *AdSpendReadingScopedUpdate) SetFirstDay(v time.Time) *AdSpendReadingScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendReadingUpdate) { b.SetFirstDay(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdate_SetFirstDay = RoleStep
+
+// SetNillableFirstDay sets the "first_day" field if the given value is not nil.
+func (x *AdSpendReadingScopedUpdate) SetNillableFirstDay(v *time.Time) *AdSpendReadingScopedUpdate {
+	if v != nil {
+		x.SetFirstDay(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdate_SetNillableFirstDay = RoleStep
+
+// ClearFirstDay clears the value of the "first_day" field.
+func (x *AdSpendReadingScopedUpdate) ClearFirstDay() *AdSpendReadingScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendReadingUpdate) { b.ClearFirstDay() })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdate_ClearFirstDay = RoleStep
+
+// SetLastDay sets the "last_day" field.
+func (x *AdSpendReadingScopedUpdate) SetLastDay(v time.Time) *AdSpendReadingScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendReadingUpdate) { b.SetLastDay(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdate_SetLastDay = RoleStep
+
+// SetNillableLastDay sets the "last_day" field if the given value is not nil.
+func (x *AdSpendReadingScopedUpdate) SetNillableLastDay(v *time.Time) *AdSpendReadingScopedUpdate {
+	if v != nil {
+		x.SetLastDay(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdate_SetNillableLastDay = RoleStep
+
+// ClearLastDay clears the value of the "last_day" field.
+func (x *AdSpendReadingScopedUpdate) ClearLastDay() *AdSpendReadingScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendReadingUpdate) { b.ClearLastDay() })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdate_ClearLastDay = RoleStep
+
+// SetCheckpoint sets the "checkpoint" field.
+func (x *AdSpendReadingScopedUpdate) SetCheckpoint(v []byte) *AdSpendReadingScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendReadingUpdate) { b.SetCheckpoint(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdate_SetCheckpoint = RoleStep
+
+// ClearCheckpoint clears the value of the "checkpoint" field.
+func (x *AdSpendReadingScopedUpdate) ClearCheckpoint() *AdSpendReadingScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendReadingUpdate) { b.ClearCheckpoint() })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdate_ClearCheckpoint = RoleStep
+
+// SetReadUntil sets the "read_until" field.
+func (x *AdSpendReadingScopedUpdate) SetReadUntil(v time.Time) *AdSpendReadingScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendReadingUpdate) { b.SetReadUntil(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdate_SetReadUntil = RoleStep
+
+// SetNillableReadUntil sets the "read_until" field if the given value is not nil.
+func (x *AdSpendReadingScopedUpdate) SetNillableReadUntil(v *time.Time) *AdSpendReadingScopedUpdate {
+	if v != nil {
+		x.SetReadUntil(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdate_SetNillableReadUntil = RoleStep
+
+// ClearReadUntil clears the value of the "read_until" field.
+func (x *AdSpendReadingScopedUpdate) ClearReadUntil() *AdSpendReadingScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendReadingUpdate) { b.ClearReadUntil() })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdate_ClearReadUntil = RoleStep
+
+// SetLastReadAt sets the "last_read_at" field.
+func (x *AdSpendReadingScopedUpdate) SetLastReadAt(v time.Time) *AdSpendReadingScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendReadingUpdate) { b.SetLastReadAt(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdate_SetLastReadAt = RoleStep
+
+// SetNillableLastReadAt sets the "last_read_at" field if the given value is not nil.
+func (x *AdSpendReadingScopedUpdate) SetNillableLastReadAt(v *time.Time) *AdSpendReadingScopedUpdate {
+	if v != nil {
+		x.SetLastReadAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdate_SetNillableLastReadAt = RoleStep
+
+// ClearLastReadAt clears the value of the "last_read_at" field.
+func (x *AdSpendReadingScopedUpdate) ClearLastReadAt() *AdSpendReadingScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendReadingUpdate) { b.ClearLastReadAt() })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdate_ClearLastReadAt = RoleStep
+
+// SetNextReadAt sets the "next_read_at" field.
+func (x *AdSpendReadingScopedUpdate) SetNextReadAt(v time.Time) *AdSpendReadingScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendReadingUpdate) { b.SetNextReadAt(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdate_SetNextReadAt = RoleStep
+
+// SetNillableNextReadAt sets the "next_read_at" field if the given value is not nil.
+func (x *AdSpendReadingScopedUpdate) SetNillableNextReadAt(v *time.Time) *AdSpendReadingScopedUpdate {
+	if v != nil {
+		x.SetNextReadAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdate_SetNillableNextReadAt = RoleStep
+
+// SetOverlapChoices sets the "overlap_choices" field.
+func (x *AdSpendReadingScopedUpdate) SetOverlapChoices(v []adspendoverlap.Settled) *AdSpendReadingScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendReadingUpdate) { b.SetOverlapChoices(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdate_SetOverlapChoices = RoleStep
+
+// AppendOverlapChoices appends value to the "overlap_choices" field.
+func (x *AdSpendReadingScopedUpdate) AppendOverlapChoices(v []adspendoverlap.Settled) *AdSpendReadingScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendReadingUpdate) { b.AppendOverlapChoices(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdate_AppendOverlapChoices = RoleStep
+
+// ClearOverlapChoices clears the value of the "overlap_choices" field.
+func (x *AdSpendReadingScopedUpdate) ClearOverlapChoices() *AdSpendReadingScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendReadingUpdate) { b.ClearOverlapChoices() })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdate_ClearOverlapChoices = RoleStep
+
+// SetOverlap sets the "overlap" field.
+func (x *AdSpendReadingScopedUpdate) SetOverlap(v []adspendoverlap.Elsewhere) *AdSpendReadingScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendReadingUpdate) { b.SetOverlap(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdate_SetOverlap = RoleStep
+
+// AppendOverlap appends value to the "overlap" field.
+func (x *AdSpendReadingScopedUpdate) AppendOverlap(v []adspendoverlap.Elsewhere) *AdSpendReadingScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendReadingUpdate) { b.AppendOverlap(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdate_AppendOverlap = RoleStep
+
+// ClearOverlap clears the value of the "overlap" field.
+func (x *AdSpendReadingScopedUpdate) ClearOverlap() *AdSpendReadingScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendReadingUpdate) { b.ClearOverlap() })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdate_ClearOverlap = RoleStep
+
+// SetOverlapFoundAt sets the "overlap_found_at" field.
+func (x *AdSpendReadingScopedUpdate) SetOverlapFoundAt(v time.Time) *AdSpendReadingScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendReadingUpdate) { b.SetOverlapFoundAt(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdate_SetOverlapFoundAt = RoleStep
+
+// SetNillableOverlapFoundAt sets the "overlap_found_at" field if the given value is not nil.
+func (x *AdSpendReadingScopedUpdate) SetNillableOverlapFoundAt(v *time.Time) *AdSpendReadingScopedUpdate {
+	if v != nil {
+		x.SetOverlapFoundAt(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdate_SetNillableOverlapFoundAt = RoleStep
+
+// ClearOverlapFoundAt clears the value of the "overlap_found_at" field.
+func (x *AdSpendReadingScopedUpdate) ClearOverlapFoundAt() *AdSpendReadingScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendReadingUpdate) { b.ClearOverlapFoundAt() })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdate_ClearOverlapFoundAt = RoleStep
+
+// SetErrorCode sets the "error_code" field.
+func (x *AdSpendReadingScopedUpdate) SetErrorCode(v syncrun.ErrorCode) *AdSpendReadingScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendReadingUpdate) { b.SetErrorCode(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdate_SetErrorCode = RoleStep
+
+// SetNillableErrorCode sets the "error_code" field if the given value is not nil.
+func (x *AdSpendReadingScopedUpdate) SetNillableErrorCode(v *syncrun.ErrorCode) *AdSpendReadingScopedUpdate {
+	if v != nil {
+		x.SetErrorCode(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdate_SetNillableErrorCode = RoleStep
+
+// ClearErrorCode clears the value of the "error_code" field.
+func (x *AdSpendReadingScopedUpdate) ClearErrorCode() *AdSpendReadingScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendReadingUpdate) { b.ClearErrorCode() })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdate_ClearErrorCode = RoleStep
+
+// SetFailures sets the "failures" field.
+func (x *AdSpendReadingScopedUpdate) SetFailures(v int) *AdSpendReadingScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendReadingUpdate) { b.SetFailures(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdate_SetFailures = RoleStep
+
+// SetNillableFailures sets the "failures" field if the given value is not nil.
+func (x *AdSpendReadingScopedUpdate) SetNillableFailures(v *int) *AdSpendReadingScopedUpdate {
+	if v != nil {
+		x.SetFailures(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdate_SetNillableFailures = RoleStep
+
+// AddFailures adds value to the "failures" field.
+func (x *AdSpendReadingScopedUpdate) AddFailures(v int) *AdSpendReadingScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendReadingUpdate) { b.AddFailures(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdate_AddFailures = RoleStep
+
+// SetFailingSince sets the "failing_since" field.
+func (x *AdSpendReadingScopedUpdate) SetFailingSince(v time.Time) *AdSpendReadingScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendReadingUpdate) { b.SetFailingSince(v) })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdate_SetFailingSince = RoleStep
+
+// SetNillableFailingSince sets the "failing_since" field if the given value is not nil.
+func (x *AdSpendReadingScopedUpdate) SetNillableFailingSince(v *time.Time) *AdSpendReadingScopedUpdate {
+	if v != nil {
+		x.SetFailingSince(*v)
+	}
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdate_SetNillableFailingSince = RoleStep
+
+// ClearFailingSince clears the value of the "failing_since" field.
+func (x *AdSpendReadingScopedUpdate) ClearFailingSince() *AdSpendReadingScopedUpdate {
+	x.set = append(x.set, func(b *AdSpendReadingUpdate) { b.ClearFailingSince() })
+	return x
+}
+
+const RoleOf_AdSpendReadingScopedUpdate_ClearFailingSince = RoleStep
+
+// build makes the ent update on the client of s.
+func (x *AdSpendReadingScopedUpdate) build(s *Scoped) *AdSpendReadingUpdate {
+	b := s.c.AdSpendReading.Update().Where(s.inAdSpendReading(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// Save updates the rows and
+// returns how many changed.
+func (x *AdSpendReadingScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inAdSpendReading(x.where...)
+	var n int
+	err := x.s.writeAdSpendReading(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[AdSpendReading], error) {
+		b := x.build(s)
+		var err error
+		n, err = b.Save(ctx)
+		err = s.refusedParentsAdSpendReading(ctx, err, b.Mutation())
+		return wrote[AdSpendReading]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *AdSpendReadingScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_AdSpendReadingScopedUpdate        = TypeScopedUpdate
+	EntityOf_AdSpendReadingScopedUpdate      = "AdSpendReading"
+	RoleOf_AdSpendReadingScopedUpdate_Where  = RoleStep
+	RoleOf_AdSpendReadingScopedUpdate_Modify = RoleStep
+	RoleOf_AdSpendReadingScopedUpdate_Save   = RoleStep
+	RoleOf_AdSpendReadingScopedUpdate_Exec   = RoleStep
 )
 
 // AttentionBaselineScoped reaches AttentionBaseline entities of one Workspace.
@@ -33120,6 +34722,34 @@ func (s *Scoped) refusedParentsConnection(ctx context.Context, err error, ms ...
 	{
 		var ids []int64
 		for _, m := range ms {
+			ids = append(ids, m.AdSpendIDs()...)
+		}
+		slices.Sort(ids)
+		ids = slices.Compact(ids)
+		if len(ids) > 0 {
+			if n, countErr := s.c.AdSpend.Query().Where(adspend.IDIn(ids...), adspend.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("ad_spend: AdSpend: %w", ErrNotInWorkspace)
+			}
+		}
+	}
+	{
+		var ids []int64
+		for _, m := range ms {
+			if id, ok := m.AdSpendReadingID(); ok {
+				ids = append(ids, id)
+			}
+		}
+		slices.Sort(ids)
+		ids = slices.Compact(ids)
+		if len(ids) > 0 {
+			if n, countErr := s.c.AdSpendReading.Query().Where(adspendreading.IDIn(ids...), adspendreading.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("ad_spend_reading: AdSpendReading: %w", ErrNotInWorkspace)
+			}
+		}
+	}
+	{
+		var ids []int64
+		for _, m := range ms {
 			if id, ok := m.ProviderStateID(); ok {
 				ids = append(ids, id)
 			}
@@ -33747,6 +35377,48 @@ func (x *ConnectionScopedCreate) SetWarehouseFeed(v *WarehouseFeed) *ConnectionS
 }
 
 const RoleOf_ConnectionScopedCreate_SetWarehouseFeed = RoleStep
+
+// AddAdSpendIDs adds the "ad_spend" edge to the AdSpend entity by IDs.
+func (x *ConnectionScopedCreate) AddAdSpendIDs(ids ...int64) *ConnectionScopedCreate {
+	x.set = append(x.set, func(b *ConnectionCreate) { b.AddAdSpendIDs(ids...) })
+	return x
+}
+
+const RoleOf_ConnectionScopedCreate_AddAdSpendIDs = RoleStep
+
+// AddAdSpend adds the "ad_spend" edges to the AdSpend entity.
+func (x *ConnectionScopedCreate) AddAdSpend(v ...*AdSpend) *ConnectionScopedCreate {
+	x.set = append(x.set, func(b *ConnectionCreate) { b.AddAdSpend(v...) })
+	return x
+}
+
+const RoleOf_ConnectionScopedCreate_AddAdSpend = RoleStep
+
+// SetAdSpendReadingID sets the "ad_spend_reading" edge to the AdSpendReading entity by ID.
+func (x *ConnectionScopedCreate) SetAdSpendReadingID(id int64) *ConnectionScopedCreate {
+	x.set = append(x.set, func(b *ConnectionCreate) { b.SetAdSpendReadingID(id) })
+	return x
+}
+
+const RoleOf_ConnectionScopedCreate_SetAdSpendReadingID = RoleStep
+
+// SetNillableAdSpendReadingID sets the "ad_spend_reading" edge to the AdSpendReading entity by ID if the given value is not nil.
+func (x *ConnectionScopedCreate) SetNillableAdSpendReadingID(id *int64) *ConnectionScopedCreate {
+	if id != nil {
+		x.SetAdSpendReadingID(*id)
+	}
+	return x
+}
+
+const RoleOf_ConnectionScopedCreate_SetNillableAdSpendReadingID = RoleStep
+
+// SetAdSpendReading sets the "ad_spend_reading" edge to the AdSpendReading entity.
+func (x *ConnectionScopedCreate) SetAdSpendReading(v *AdSpendReading) *ConnectionScopedCreate {
+	x.set = append(x.set, func(b *ConnectionCreate) { b.SetAdSpendReading(v) })
+	return x
+}
+
+const RoleOf_ConnectionScopedCreate_SetAdSpendReading = RoleStep
 
 // SetProviderStateID sets the "provider_state" edge to the ConnectionProviderState entity by ID.
 func (x *ConnectionScopedCreate) SetProviderStateID(id int64) *ConnectionScopedCreate {
@@ -34595,6 +36267,80 @@ func (x *ConnectionScopedUpdateOne) ClearWarehouseFeed() *ConnectionScopedUpdate
 
 const RoleOf_ConnectionScopedUpdateOne_ClearWarehouseFeed = RoleStep
 
+// AddAdSpendIDs adds the "ad_spend" edge to the AdSpend entity by IDs.
+func (x *ConnectionScopedUpdateOne) AddAdSpendIDs(ids ...int64) *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.AddAdSpendIDs(ids...) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdateOne_AddAdSpendIDs = RoleStep
+
+// AddAdSpend adds the "ad_spend" edges to the AdSpend entity.
+func (x *ConnectionScopedUpdateOne) AddAdSpend(v ...*AdSpend) *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.AddAdSpend(v...) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdateOne_AddAdSpend = RoleStep
+
+// ClearAdSpend clears the "ad_spend" edges to the AdSpend entity.
+func (x *ConnectionScopedUpdateOne) ClearAdSpend() *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.ClearAdSpend() })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdateOne_ClearAdSpend = RoleStep
+
+// RemoveAdSpendIDs removes the "ad_spend" edge to AdSpend entities by IDs.
+func (x *ConnectionScopedUpdateOne) RemoveAdSpendIDs(ids ...int64) *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.RemoveAdSpendIDs(ids...) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdateOne_RemoveAdSpendIDs = RoleStep
+
+// RemoveAdSpend removes "ad_spend" edges to AdSpend entities.
+func (x *ConnectionScopedUpdateOne) RemoveAdSpend(v ...*AdSpend) *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.RemoveAdSpend(v...) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdateOne_RemoveAdSpend = RoleStep
+
+// SetAdSpendReadingID sets the "ad_spend_reading" edge to the AdSpendReading entity by ID.
+func (x *ConnectionScopedUpdateOne) SetAdSpendReadingID(id int64) *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.SetAdSpendReadingID(id) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdateOne_SetAdSpendReadingID = RoleStep
+
+// SetNillableAdSpendReadingID sets the "ad_spend_reading" edge to the AdSpendReading entity by ID if the given value is not nil.
+func (x *ConnectionScopedUpdateOne) SetNillableAdSpendReadingID(id *int64) *ConnectionScopedUpdateOne {
+	if id != nil {
+		x.SetAdSpendReadingID(*id)
+	}
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdateOne_SetNillableAdSpendReadingID = RoleStep
+
+// SetAdSpendReading sets the "ad_spend_reading" edge to the AdSpendReading entity.
+func (x *ConnectionScopedUpdateOne) SetAdSpendReading(v *AdSpendReading) *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.SetAdSpendReading(v) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdateOne_SetAdSpendReading = RoleStep
+
+// ClearAdSpendReading clears the "ad_spend_reading" edge to the AdSpendReading entity.
+func (x *ConnectionScopedUpdateOne) ClearAdSpendReading() *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.ClearAdSpendReading() })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdateOne_ClearAdSpendReading = RoleStep
+
 // SetProviderStateID sets the "provider_state" edge to the ConnectionProviderState entity by ID.
 func (x *ConnectionScopedUpdateOne) SetProviderStateID(id int64) *ConnectionScopedUpdateOne {
 	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.SetProviderStateID(id) })
@@ -35327,6 +37073,80 @@ func (x *ConnectionScopedUpdate) ClearWarehouseFeed() *ConnectionScopedUpdate {
 }
 
 const RoleOf_ConnectionScopedUpdate_ClearWarehouseFeed = RoleStep
+
+// AddAdSpendIDs adds the "ad_spend" edge to the AdSpend entity by IDs.
+func (x *ConnectionScopedUpdate) AddAdSpendIDs(ids ...int64) *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.AddAdSpendIDs(ids...) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdate_AddAdSpendIDs = RoleStep
+
+// AddAdSpend adds the "ad_spend" edges to the AdSpend entity.
+func (x *ConnectionScopedUpdate) AddAdSpend(v ...*AdSpend) *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.AddAdSpend(v...) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdate_AddAdSpend = RoleStep
+
+// ClearAdSpend clears the "ad_spend" edges to the AdSpend entity.
+func (x *ConnectionScopedUpdate) ClearAdSpend() *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.ClearAdSpend() })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdate_ClearAdSpend = RoleStep
+
+// RemoveAdSpendIDs removes the "ad_spend" edge to AdSpend entities by IDs.
+func (x *ConnectionScopedUpdate) RemoveAdSpendIDs(ids ...int64) *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.RemoveAdSpendIDs(ids...) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdate_RemoveAdSpendIDs = RoleStep
+
+// RemoveAdSpend removes "ad_spend" edges to AdSpend entities.
+func (x *ConnectionScopedUpdate) RemoveAdSpend(v ...*AdSpend) *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.RemoveAdSpend(v...) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdate_RemoveAdSpend = RoleStep
+
+// SetAdSpendReadingID sets the "ad_spend_reading" edge to the AdSpendReading entity by ID.
+func (x *ConnectionScopedUpdate) SetAdSpendReadingID(id int64) *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.SetAdSpendReadingID(id) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdate_SetAdSpendReadingID = RoleStep
+
+// SetNillableAdSpendReadingID sets the "ad_spend_reading" edge to the AdSpendReading entity by ID if the given value is not nil.
+func (x *ConnectionScopedUpdate) SetNillableAdSpendReadingID(id *int64) *ConnectionScopedUpdate {
+	if id != nil {
+		x.SetAdSpendReadingID(*id)
+	}
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdate_SetNillableAdSpendReadingID = RoleStep
+
+// SetAdSpendReading sets the "ad_spend_reading" edge to the AdSpendReading entity.
+func (x *ConnectionScopedUpdate) SetAdSpendReading(v *AdSpendReading) *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.SetAdSpendReading(v) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdate_SetAdSpendReading = RoleStep
+
+// ClearAdSpendReading clears the "ad_spend_reading" edge to the AdSpendReading entity.
+func (x *ConnectionScopedUpdate) ClearAdSpendReading() *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.ClearAdSpendReading() })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdate_ClearAdSpendReading = RoleStep
 
 // SetProviderStateID sets the "provider_state" edge to the ConnectionProviderState entity by ID.
 func (x *ConnectionScopedUpdate) SetProviderStateID(id int64) *ConnectionScopedUpdate {

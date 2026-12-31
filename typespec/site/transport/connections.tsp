@@ -178,6 +178,9 @@ enum ConnectionTrouble {
 
   /** Its Warehouse feed stopped, or fails for longer than a short outage. A paused one is not told of, nor is that of a paused or held Connection. */
   warehouseFeed,
+
+  /** Its ad spend is not read, or waits for a Member's choice about spend given before (ADR 0427). */
+  adSpend,
 }
 
 /** A reason to look at a Connection's account. */
@@ -645,6 +648,9 @@ enum SyncRunKind {
 
   /** A load of one table of a Warehouse feed (ADR 0417). Its counts have only `processed`, the rows sent. */
   warehouseFeed: "warehouse_feed",
+
+  /** A read of a period of ad spend (ADR 0427). Its counts have only `processed`, the rows read. */
+  adSpend: "ad_spend",
 }
 
 /** Where a Sync run stands, or how it ended. */

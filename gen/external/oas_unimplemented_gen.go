@@ -17,7 +17,8 @@ var _ Handler = UnimplementedHandler{}
 //
 // Keep what advertising campaigns spent, up to 1000 rows of a campaign and a day. A row you send again
 // replaces the one before, so send the last days again whenever the platform corrects them. A day the
-// platform no longer reports is sent as a row that spent `0`.
+// platform no longer reports is sent as a row that spent `0`. A Connection that reads the same
+// campaigns and days deletes your rows when a member chose so, and else both are added up.
 //
 // A row that breaks this schema, such as negative `clicks` or a too long `campaignId`, refuses the
 // whole request. A row refused for another reason does not stop the others. Two rows of one request
@@ -44,6 +45,64 @@ func (UnimplementedHandler) AdSpendDelete(ctx context.Context, params AdSpendDel
 //
 // GET /ad-spend
 func (UnimplementedHandler) AdSpendList(ctx context.Context, params AdSpendListParams) (r *AdSpendPage, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdSpendReadingsGet implements AdSpendReadings_get operation.
+//
+// Read whether and how the Connection's ad spend is read.
+//
+// GET /connections/{connectionId}/ad-spend-reading
+func (UnimplementedHandler) AdSpendReadingsGet(ctx context.Context, params AdSpendReadingsGetParams) (r *AdSpendReading, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdSpendReadingsListSyncRuns implements AdSpendReadings_listSyncRuns operation.
+//
+// List the reads of the Connection's ad spend, newest first. A run is removed 30 days after it
+// finished.
+//
+// GET /connections/{connectionId}/ad-spend-reading/sync-runs
+func (UnimplementedHandler) AdSpendReadingsListSyncRuns(ctx context.Context, params AdSpendReadingsListSyncRunsParams) (r *SyncRunPage, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdSpendReadingsRead implements AdSpendReadings_read operation.
+//
+// Read now, beside the daily read. Refused with `409` in the states `overlap` and `paused`.
+//
+// POST /connections/{connectionId}/ad-spend-reading/read
+func (UnimplementedHandler) AdSpendReadingsRead(ctx context.Context, params AdSpendReadingsReadParams) (r *AdSpendReading, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdSpendReadingsSettleOverlap implements AdSpendReadings_settleOverlap operation.
+//
+// Go on with a reading that waits for a choice, and say what becomes of the spend given in the places
+// of `overlap`, now and in later reads. Refused with `409` when none waits, or when other places wait
+// than `places` names: read them again. A paused reading takes the choice too.
+//
+// POST /connections/{connectionId}/ad-spend-reading/settle-overlap
+func (UnimplementedHandler) AdSpendReadingsSettleOverlap(ctx context.Context, req *SettleAdSpendOverlapInput, params AdSpendReadingsSettleOverlapParams) (r *AdSpendReading, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdSpendReadingsTurnOff implements AdSpendReadings_turnOff operation.
+//
+// Read no more. The spend that was read stays.
+//
+// POST /connections/{connectionId}/ad-spend-reading/turn-off
+func (UnimplementedHandler) AdSpendReadingsTurnOff(ctx context.Context, params AdSpendReadingsTurnOffParams) (r *AdSpendReading, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// AdSpendReadingsTurnOn implements AdSpendReadings_turnOn operation.
+//
+// Read the Connection's ad spend from now on: the history first, then the last 30 days anew each day.
+// Refused with `409` when the provider tells none.
+//
+// POST /connections/{connectionId}/ad-spend-reading/turn-on
+func (UnimplementedHandler) AdSpendReadingsTurnOn(ctx context.Context, params AdSpendReadingsTurnOnParams) (r *AdSpendReading, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

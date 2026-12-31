@@ -1002,9 +1002,10 @@ func (s *AdSpendInput) SetClicks(val OptNilAdSpendCount) {
 type AdSpendOrigin string
 
 const (
-	AdSpendOriginFile   AdSpendOrigin = "file"
-	AdSpendOriginAPI    AdSpendOrigin = "api"
-	AdSpendOriginManual AdSpendOrigin = "manual"
+	AdSpendOriginFile       AdSpendOrigin = "file"
+	AdSpendOriginAPI        AdSpendOrigin = "api"
+	AdSpendOriginManual     AdSpendOrigin = "manual"
+	AdSpendOriginConnection AdSpendOrigin = "connection"
 )
 
 // AllValues returns all AdSpendOrigin values.
@@ -1013,6 +1014,7 @@ func (AdSpendOrigin) AllValues() []AdSpendOrigin {
 		AdSpendOriginFile,
 		AdSpendOriginAPI,
 		AdSpendOriginManual,
+		AdSpendOriginConnection,
 	}
 }
 
@@ -1024,6 +1026,8 @@ func (s AdSpendOrigin) MarshalText() ([]byte, error) {
 	case AdSpendOriginAPI:
 		return []byte(s), nil
 	case AdSpendOriginManual:
+		return []byte(s), nil
+	case AdSpendOriginConnection:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -1041,6 +1045,107 @@ func (s *AdSpendOrigin) UnmarshalText(data []byte) error {
 		return nil
 	case AdSpendOriginManual:
 		*s = AdSpendOriginManual
+		return nil
+	case AdSpendOriginConnection:
+		*s = AdSpendOriginConnection
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A place that holds ad spend of the same campaigns and days.
+// Ref: #/components/schemas/AdSpendOverlap
+type AdSpendOverlap struct {
+	// Who gave it.
+	Origin AdSpendOrigin `json:"origin"`
+	// The ad account; null for the rows of none.
+	AccountID NilString `json:"accountId"`
+	// The first campaigns, by name, or by id where there is none.
+	Campaigns []string `json:"campaigns"`
+	// How many campaigns there are beyond those.
+	MoreCampaigns int32 `json:"moreCampaigns"`
+}
+
+// GetOrigin returns the value of Origin.
+func (s *AdSpendOverlap) GetOrigin() AdSpendOrigin {
+	return s.Origin
+}
+
+// GetAccountID returns the value of AccountID.
+func (s *AdSpendOverlap) GetAccountID() NilString {
+	return s.AccountID
+}
+
+// GetCampaigns returns the value of Campaigns.
+func (s *AdSpendOverlap) GetCampaigns() []string {
+	return s.Campaigns
+}
+
+// GetMoreCampaigns returns the value of MoreCampaigns.
+func (s *AdSpendOverlap) GetMoreCampaigns() int32 {
+	return s.MoreCampaigns
+}
+
+// SetOrigin sets the value of Origin.
+func (s *AdSpendOverlap) SetOrigin(val AdSpendOrigin) {
+	s.Origin = val
+}
+
+// SetAccountID sets the value of AccountID.
+func (s *AdSpendOverlap) SetAccountID(val NilString) {
+	s.AccountID = val
+}
+
+// SetCampaigns sets the value of Campaigns.
+func (s *AdSpendOverlap) SetCampaigns(val []string) {
+	s.Campaigns = val
+}
+
+// SetMoreCampaigns sets the value of MoreCampaigns.
+func (s *AdSpendOverlap) SetMoreCampaigns(val int32) {
+	s.MoreCampaigns = val
+}
+
+// What becomes of ad spend given by hand, by file or through the API for the campaigns and days a
+// Connection reads. It holds for the places of `overlap` and for every read from then on, and any
+// other place is asked about.
+// Ref: #/components/schemas/AdSpendOverlapChoice
+type AdSpendOverlapChoice string
+
+const (
+	AdSpendOverlapChoiceReplace AdSpendOverlapChoice = "replace"
+	AdSpendOverlapChoiceAdd     AdSpendOverlapChoice = "add"
+)
+
+// AllValues returns all AdSpendOverlapChoice values.
+func (AdSpendOverlapChoice) AllValues() []AdSpendOverlapChoice {
+	return []AdSpendOverlapChoice{
+		AdSpendOverlapChoiceReplace,
+		AdSpendOverlapChoiceAdd,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AdSpendOverlapChoice) MarshalText() ([]byte, error) {
+	switch s {
+	case AdSpendOverlapChoiceReplace:
+		return []byte(s), nil
+	case AdSpendOverlapChoiceAdd:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AdSpendOverlapChoice) UnmarshalText(data []byte) error {
+	switch AdSpendOverlapChoice(data) {
+	case AdSpendOverlapChoiceReplace:
+		*s = AdSpendOverlapChoiceReplace
+		return nil
+	case AdSpendOverlapChoiceAdd:
+		*s = AdSpendOverlapChoiceAdd
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -1088,12 +1193,181 @@ func (s *AdSpendPage) SetTotalPages(val int32) {
 	s.TotalPages = val
 }
 
+// A place that spend was given in, as `overlap` names it.
+// Ref: #/components/schemas/AdSpendPlace
+type AdSpendPlace struct {
+	// Who gave it.
+	Origin AdSpendOrigin `json:"origin"`
+	// The ad account; null for the rows of none.
+	AccountID NilAdPlatformID `json:"accountId"`
+}
+
+// GetOrigin returns the value of Origin.
+func (s *AdSpendPlace) GetOrigin() AdSpendOrigin {
+	return s.Origin
+}
+
+// GetAccountID returns the value of AccountID.
+func (s *AdSpendPlace) GetAccountID() NilAdPlatformID {
+	return s.AccountID
+}
+
+// SetOrigin sets the value of Origin.
+func (s *AdSpendPlace) SetOrigin(val AdSpendOrigin) {
+	s.Origin = val
+}
+
+// SetAccountID sets the value of AccountID.
+func (s *AdSpendPlace) SetAccountID(val NilAdPlatformID) {
+	s.AccountID = val
+}
+
+// The reading of a Connection's ad spend.
+// Ref: #/components/schemas/AdSpendReading
+type AdSpendReading struct {
+	// Null while it is not turned on.
+	Reading NilAdSpendReadingSettings `json:"reading"`
+}
+
+// GetReading returns the value of Reading.
+func (s *AdSpendReading) GetReading() NilAdSpendReadingSettings {
+	return s.Reading
+}
+
+// SetReading sets the value of Reading.
+func (s *AdSpendReading) SetReading(val NilAdSpendReadingSettings) {
+	s.Reading = val
+}
+
+// The reading of a Connection's ad spend that is turned on.
+// Ref: #/components/schemas/AdSpendReadingSettings
+type AdSpendReadingSettings struct {
+	// Where it stands.
+	State AdSpendReadingState `json:"state"`
+	// When a period was last read whole; null before the first.
+	LastReadAt NilTimestamp `json:"lastReadAt"`
+	// When the next read or try is due; null while the reading waits or is paused.
+	NextReadAt NilTimestamp `json:"nextReadAt"`
+	// Why the last read failed; null once one succeeds.
+	Error NilSyncRunErrorCode `json:"error"`
+	// While the reading waits for a choice, the first places without one that it met.
+	Overlap []AdSpendOverlap `json:"overlap"`
+}
+
+// GetState returns the value of State.
+func (s *AdSpendReadingSettings) GetState() AdSpendReadingState {
+	return s.State
+}
+
+// GetLastReadAt returns the value of LastReadAt.
+func (s *AdSpendReadingSettings) GetLastReadAt() NilTimestamp {
+	return s.LastReadAt
+}
+
+// GetNextReadAt returns the value of NextReadAt.
+func (s *AdSpendReadingSettings) GetNextReadAt() NilTimestamp {
+	return s.NextReadAt
+}
+
+// GetError returns the value of Error.
+func (s *AdSpendReadingSettings) GetError() NilSyncRunErrorCode {
+	return s.Error
+}
+
+// GetOverlap returns the value of Overlap.
+func (s *AdSpendReadingSettings) GetOverlap() []AdSpendOverlap {
+	return s.Overlap
+}
+
+// SetState sets the value of State.
+func (s *AdSpendReadingSettings) SetState(val AdSpendReadingState) {
+	s.State = val
+}
+
+// SetLastReadAt sets the value of LastReadAt.
+func (s *AdSpendReadingSettings) SetLastReadAt(val NilTimestamp) {
+	s.LastReadAt = val
+}
+
+// SetNextReadAt sets the value of NextReadAt.
+func (s *AdSpendReadingSettings) SetNextReadAt(val NilTimestamp) {
+	s.NextReadAt = val
+}
+
+// SetError sets the value of Error.
+func (s *AdSpendReadingSettings) SetError(val NilSyncRunErrorCode) {
+	s.Error = val
+}
+
+// SetOverlap sets the value of Overlap.
+func (s *AdSpendReadingSettings) SetOverlap(val []AdSpendOverlap) {
+	s.Overlap = val
+}
+
+// Where the reading of a Connection's ad spend stands.
+// Ref: #/components/schemas/AdSpendReadingState
+type AdSpendReadingState string
+
+const (
+	AdSpendReadingStateHistory   AdSpendReadingState = "history"
+	AdSpendReadingStateFollowing AdSpendReadingState = "following"
+	AdSpendReadingStateOverlap   AdSpendReadingState = "overlap"
+	AdSpendReadingStatePaused    AdSpendReadingState = "paused"
+)
+
+// AllValues returns all AdSpendReadingState values.
+func (AdSpendReadingState) AllValues() []AdSpendReadingState {
+	return []AdSpendReadingState{
+		AdSpendReadingStateHistory,
+		AdSpendReadingStateFollowing,
+		AdSpendReadingStateOverlap,
+		AdSpendReadingStatePaused,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AdSpendReadingState) MarshalText() ([]byte, error) {
+	switch s {
+	case AdSpendReadingStateHistory:
+		return []byte(s), nil
+	case AdSpendReadingStateFollowing:
+		return []byte(s), nil
+	case AdSpendReadingStateOverlap:
+		return []byte(s), nil
+	case AdSpendReadingStatePaused:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AdSpendReadingState) UnmarshalText(data []byte) error {
+	switch AdSpendReadingState(data) {
+	case AdSpendReadingStateHistory:
+		*s = AdSpendReadingStateHistory
+		return nil
+	case AdSpendReadingStateFollowing:
+		*s = AdSpendReadingStateFollowing
+		return nil
+	case AdSpendReadingStateOverlap:
+		*s = AdSpendReadingStateOverlap
+		return nil
+	case AdSpendReadingStatePaused:
+		*s = AdSpendReadingStatePaused
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // What one advertising campaign spent on one day, as one origin gave it.
 // Ref: #/components/schemas/AdSpendResource
 type AdSpendResource struct {
 	// Unique identifier: it stays when the row is sent again.
 	ID EntityID `json:"id"`
-	// Where the row came from. Rows of two origins stand side by side.
+	// Where the row came from. Rows of two origins stand side by side, unless a Connection replaces the
+	// others.
 	Origin AdSpendOrigin `json:"origin"`
 	// The ad account; null when the origin named none.
 	AccountID NilString `json:"accountId"`
@@ -4150,6 +4424,8 @@ const (
 	AttentionKindWebhookDisabled                     AttentionKind = "webhookDisabled"
 	AttentionKindWebhookDeliveriesLate               AttentionKind = "webhookDeliveriesLate"
 	AttentionKindWarehouseFeedFailing                AttentionKind = "warehouseFeedFailing"
+	AttentionKindAdSpendReadingFailing               AttentionKind = "adSpendReadingFailing"
+	AttentionKindAdSpendOverlap                      AttentionKind = "adSpendOverlap"
 	AttentionKindSendingDomainNotBulkReady           AttentionKind = "sendingDomainNotBulkReady"
 	AttentionKindIntegrationNoInboundAdapter         AttentionKind = "integrationNoInboundAdapter"
 	AttentionKindIntegrationSilentIngestHook         AttentionKind = "integrationSilentIngestHook"
@@ -4188,6 +4464,8 @@ func (AttentionKind) AllValues() []AttentionKind {
 		AttentionKindWebhookDisabled,
 		AttentionKindWebhookDeliveriesLate,
 		AttentionKindWarehouseFeedFailing,
+		AttentionKindAdSpendReadingFailing,
+		AttentionKindAdSpendOverlap,
 		AttentionKindSendingDomainNotBulkReady,
 		AttentionKindIntegrationNoInboundAdapter,
 		AttentionKindIntegrationSilentIngestHook,
@@ -4249,6 +4527,10 @@ func (s AttentionKind) MarshalText() ([]byte, error) {
 	case AttentionKindWebhookDeliveriesLate:
 		return []byte(s), nil
 	case AttentionKindWarehouseFeedFailing:
+		return []byte(s), nil
+	case AttentionKindAdSpendReadingFailing:
+		return []byte(s), nil
+	case AttentionKindAdSpendOverlap:
 		return []byte(s), nil
 	case AttentionKindSendingDomainNotBulkReady:
 		return []byte(s), nil
@@ -4346,6 +4628,12 @@ func (s *AttentionKind) UnmarshalText(data []byte) error {
 		return nil
 	case AttentionKindWarehouseFeedFailing:
 		*s = AttentionKindWarehouseFeedFailing
+		return nil
+	case AttentionKindAdSpendReadingFailing:
+		*s = AttentionKindAdSpendReadingFailing
+		return nil
+	case AttentionKindAdSpendOverlap:
+		*s = AttentionKindAdSpendOverlap
 		return nil
 	case AttentionKindSendingDomainNotBulkReady:
 		*s = AttentionKindSendingDomainNotBulkReady
@@ -5260,6 +5548,9 @@ const (
 	AuditActionWarehouseFeedUpdate                        AuditAction = "warehouse_feed.update"
 	AuditActionWarehouseFeedTurnOff                       AuditAction = "warehouse_feed.turn_off"
 	AuditActionWarehouseFeedStartOver                     AuditAction = "warehouse_feed.start_over"
+	AuditActionAdSpendReadingEnable                       AuditAction = "ad_spend_reading.enable"
+	AuditActionAdSpendReadingSettleOverlap                AuditAction = "ad_spend_reading.settle_overlap"
+	AuditActionAdSpendReadingTurnOff                      AuditAction = "ad_spend_reading.turn_off"
 	AuditActionAPITokenBootstrap                          AuditAction = "api_token.bootstrap"
 	AuditActionConnectionConfigure                        AuditAction = "connection.configure"
 	AuditActionConnectionSetupFailed                      AuditAction = "connection.setup_failed"
@@ -5428,6 +5719,9 @@ func (AuditAction) AllValues() []AuditAction {
 		AuditActionWarehouseFeedUpdate,
 		AuditActionWarehouseFeedTurnOff,
 		AuditActionWarehouseFeedStartOver,
+		AuditActionAdSpendReadingEnable,
+		AuditActionAdSpendReadingSettleOverlap,
+		AuditActionAdSpendReadingTurnOff,
 		AuditActionAPITokenBootstrap,
 		AuditActionConnectionConfigure,
 		AuditActionConnectionSetupFailed,
@@ -5606,6 +5900,12 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 	case AuditActionWarehouseFeedTurnOff:
 		return []byte(s), nil
 	case AuditActionWarehouseFeedStartOver:
+		return []byte(s), nil
+	case AuditActionAdSpendReadingEnable:
+		return []byte(s), nil
+	case AuditActionAdSpendReadingSettleOverlap:
+		return []byte(s), nil
+	case AuditActionAdSpendReadingTurnOff:
 		return []byte(s), nil
 	case AuditActionAPITokenBootstrap:
 		return []byte(s), nil
@@ -5950,6 +6250,15 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 		return nil
 	case AuditActionWarehouseFeedStartOver:
 		*s = AuditActionWarehouseFeedStartOver
+		return nil
+	case AuditActionAdSpendReadingEnable:
+		*s = AuditActionAdSpendReadingEnable
+		return nil
+	case AuditActionAdSpendReadingSettleOverlap:
+		*s = AuditActionAdSpendReadingSettleOverlap
+		return nil
+	case AuditActionAdSpendReadingTurnOff:
+		*s = AuditActionAdSpendReadingTurnOff
 		return nil
 	case AuditActionAPITokenBootstrap:
 		*s = AuditActionAPITokenBootstrap
@@ -42390,6 +42699,138 @@ func (o NilAbuseWarning) Ptr() *AbuseWarning {
 	return &v
 }
 
+// NewNilAdPlatformID returns new NilAdPlatformID with value set to v.
+func NewNilAdPlatformID(v AdPlatformID) NilAdPlatformID {
+	return NilAdPlatformID{
+		Value: v,
+	}
+}
+
+// NilAdPlatformID is nullable AdPlatformID.
+type NilAdPlatformID struct {
+	Value AdPlatformID
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilAdPlatformID) SetTo(v AdPlatformID) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilAdPlatformID) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilAdPlatformID) SetToNull() {
+	o.Null = true
+	var v AdPlatformID
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilAdPlatformID) Get() (v AdPlatformID, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilAdPlatformID) Or(d AdPlatformID) AdPlatformID {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilAdPlatformIDFromPtr returns new NilAdPlatformID with value set to *v.
+//
+// A nil v is null.
+func NewNilAdPlatformIDFromPtr(v *AdPlatformID) NilAdPlatformID {
+	if v == nil {
+		return NilAdPlatformID{
+			Null: true,
+		}
+	}
+	return NewNilAdPlatformID(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilAdPlatformID) Ptr() *AdPlatformID {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilAdSpendReadingSettings returns new NilAdSpendReadingSettings with value set to v.
+func NewNilAdSpendReadingSettings(v AdSpendReadingSettings) NilAdSpendReadingSettings {
+	return NilAdSpendReadingSettings{
+		Value: v,
+	}
+}
+
+// NilAdSpendReadingSettings is nullable AdSpendReadingSettings.
+type NilAdSpendReadingSettings struct {
+	Value AdSpendReadingSettings
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilAdSpendReadingSettings) SetTo(v AdSpendReadingSettings) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilAdSpendReadingSettings) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilAdSpendReadingSettings) SetToNull() {
+	o.Null = true
+	var v AdSpendReadingSettings
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilAdSpendReadingSettings) Get() (v AdSpendReadingSettings, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilAdSpendReadingSettings) Or(d AdSpendReadingSettings) AdSpendReadingSettings {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilAdSpendReadingSettingsFromPtr returns new NilAdSpendReadingSettings with value set to *v.
+//
+// A nil v is null.
+func NewNilAdSpendReadingSettingsFromPtr(v *AdSpendReadingSettings) NilAdSpendReadingSettings {
+	if v == nil {
+		return NilAdSpendReadingSettings{
+			Null: true,
+		}
+	}
+	return NewNilAdSpendReadingSettings(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilAdSpendReadingSettings) Ptr() *AdSpendReadingSettings {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilAnalyticsResult returns new NilAnalyticsResult with value set to v.
 func NewNilAnalyticsResult(v AnalyticsResult) NilAnalyticsResult {
 	return NilAnalyticsResult{
@@ -72055,6 +72496,35 @@ func (s *SetTrackingDomainInput) SetHost(val string) {
 	s.Host = val
 }
 
+// Request body for settling an overlap of ad spend.
+// Ref: #/components/schemas/SettleAdSpendOverlapInput
+type SettleAdSpendOverlapInput struct {
+	// Every place of `overlap` as you read it, in any order.
+	Places []AdSpendPlace `json:"places"`
+	// What becomes of the given spend.
+	Choice AdSpendOverlapChoice `json:"choice"`
+}
+
+// GetPlaces returns the value of Places.
+func (s *SettleAdSpendOverlapInput) GetPlaces() []AdSpendPlace {
+	return s.Places
+}
+
+// GetChoice returns the value of Choice.
+func (s *SettleAdSpendOverlapInput) GetChoice() AdSpendOverlapChoice {
+	return s.Choice
+}
+
+// SetPlaces sets the value of Places.
+func (s *SettleAdSpendOverlapInput) SetPlaces(val []AdSpendPlace) {
+	s.Places = val
+}
+
+// SetChoice sets the value of Choice.
+func (s *SettleAdSpendOverlapInput) SetChoice(val AdSpendOverlapChoice) {
+	s.Choice = val
+}
+
 type SigningSecret string
 
 // A page of an Automation's skipped entries, with the exact totals of the Automation's skipped entries
@@ -74841,7 +75311,7 @@ type StreamImportProgress struct {
 	Updated int64 `json:"updated"`
 	// Records left out.
 	Skipped int64 `json:"skipped"`
-	// Order operations processed, or the rows a Warehouse feed sent.
+	// Order operations processed, or the rows a Warehouse feed sent or a read of ad spend brought.
 	Processed int64 `json:"processed"`
 }
 
@@ -75462,7 +75932,8 @@ func (s *SyncRunErrorCode) UnmarshalText(data []byte) error {
 	}
 }
 
-// What runs: a Member's import, the schedule's reconciliation, or a load of a Warehouse feed.
+// What runs: a Member's import, the schedule's reconciliation, a load of a Warehouse feed, or a read
+// of ad spend.
 // Ref: #/components/schemas/SyncRunKind
 type SyncRunKind string
 
@@ -75470,6 +75941,7 @@ const (
 	SyncRunKindImport         SyncRunKind = "import"
 	SyncRunKindReconciliation SyncRunKind = "reconciliation"
 	SyncRunKindWarehouseFeed  SyncRunKind = "warehouse_feed"
+	SyncRunKindAdSpend        SyncRunKind = "ad_spend"
 )
 
 // AllValues returns all SyncRunKind values.
@@ -75478,6 +75950,7 @@ func (SyncRunKind) AllValues() []SyncRunKind {
 		SyncRunKindImport,
 		SyncRunKindReconciliation,
 		SyncRunKindWarehouseFeed,
+		SyncRunKindAdSpend,
 	}
 }
 
@@ -75489,6 +75962,8 @@ func (s SyncRunKind) MarshalText() ([]byte, error) {
 	case SyncRunKindReconciliation:
 		return []byte(s), nil
 	case SyncRunKindWarehouseFeed:
+		return []byte(s), nil
+	case SyncRunKindAdSpend:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -75506,6 +75981,9 @@ func (s *SyncRunKind) UnmarshalText(data []byte) error {
 		return nil
 	case SyncRunKindWarehouseFeed:
 		*s = SyncRunKindWarehouseFeed
+		return nil
+	case SyncRunKindAdSpend:
+		*s = SyncRunKindAdSpend
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

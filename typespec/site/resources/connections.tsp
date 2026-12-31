@@ -318,6 +318,15 @@ model SiteAdAudienceDefinition {
   minimumMembers: int32;
 }
 
+/** What a Provider says of the ad spend it tells (ADR 0427). */
+model SiteAdSpendDefinition {
+  /** How many days back it tells its figures; 0 when it names no limit. */
+  historyDays: int32;
+
+  /** The right the account needs, named as the Provider's own console names it. */
+  permission: string;
+}
+
 model SiteProviderCatalogEntry {
   ...ProviderCatalogEntry;
 
@@ -368,6 +377,9 @@ model SiteProviderCatalogEntry {
 
   /** Present for an Ad platform: a Provider whose Connections take Ad audiences (ADR 0402). */
   adAudiences?: SiteAdAudienceDefinition;
+
+  /** Present for a Provider that tells what its ad accounts spent (ADR 0427). */
+  adSpend?: SiteAdSpendDefinition;
 
   /** Whether this Member can add an Event source input now. */
   canAddEventSourceInput?: boolean;
@@ -650,6 +662,9 @@ enum ServiceUse {
 
   /** A Warehouse feed exists. */
   warehouseFeed,
+
+  /** A Connection reads its ad spend. */
+  adSpend,
 }
 
 /** Observable activity and configuration across the current Connections and Event source inputs of one outside service. */

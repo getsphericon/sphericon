@@ -51,6 +51,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
 	"github.com/getsphericon/sphericon/internal/domain/sending/adaudiences"
 	"github.com/getsphericon/sphericon/internal/domain/sending/adspend"
+	"github.com/getsphericon/sphericon/internal/domain/sending/adspendreadings"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -78,6 +79,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/userdeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 	"github.com/getsphericon/sphericon/internal/vocabulary/adspendorigin"
+	"github.com/getsphericon/sphericon/internal/vocabulary/adspendoverlap"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -211,6 +213,11 @@ type Inputs interface {
 	WarehouseFeedInterval(source siteapi.SiteWarehouseFeedInterval) warehousefeedstate.Interval
 	// goverter:enum:transform value
 	WarehouseFeedTable(source siteapi.SiteWarehouseFeedTableName) warehousefeedstate.Table
+	// goverter:enum:transform value
+	AdSpendOverlapChoice(source siteapi.SiteAdSpendOverlapChoice) adspendoverlap.Choice
+	SettleAdSpendOverlap(source *siteapi.SiteSettleAdSpendOverlapInput) adspendreadings.SettleOverlapInput
+	// goverter:map AccountID.Value AccountID
+	AdSpendPlace(source siteapi.SiteAdSpendPlace) adspendoverlap.Place
 
 	// goverter:ignore Platform
 	// goverter:map ServerOnly.Value ServerOnly

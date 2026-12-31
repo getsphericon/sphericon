@@ -6,7 +6,8 @@
 // A campaign is named by its id at the ad platform, and by its exact name where the origin knows no id
 // (campaigns.go).
 // What a Member enters by hand is an entry of a campaign and a period (entries.go), whose even parts
-// are the rows of its days.
+// are the rows of its days. What a Connection of an ad platform reads comes in pages of a period
+// (reading.go).
 package adspend
 
 import (
@@ -212,7 +213,7 @@ func (m *Module) keep(ctx context.Context, s *ent.Scoped, origin adspendorigin.O
 		if err := was.adopt(ctx, ts, rows); err != nil {
 			return err
 		}
-		if err := upsert(ctx, ts, origin, rows); err != nil {
+		if err := upsert(ctx, ts, source{origin: origin}, rows); err != nil {
 			return err
 		}
 		return m.bus.RecordAuditIn(ctx, ts, &events.AuditEntry{
@@ -223,8 +224,15 @@ func (m *Module) keep(ctx context.Context, s *ent.Scoped, origin adspendorigin.O
 	return items, err
 }
 
+// source is where rows come from: of a Connection's, also the Connection and the mark of the read.
+type source struct {
+	origin       adspendorigin.Origin
+	connectionID *int64
+	readAt       *time.Time
+}
+
 // upsert writes rows of different names, each over the one its origin gave before.
-func upsert(ctx context.Context, ts *ent.Scoped, origin adspendorigin.Origin, rows []checked) error {
+func upsert(ctx context.Context, ts *ent.Scoped, from source, rows []checked) error {
 	withID, nameOnly := lo.FilterReject(rows, func(r checked, _ int) bool { return r.CampaignID != "" })
 	for _, named := range []struct {
 		rows   []checked
@@ -235,14 +243,14 @@ func upsert(ctx context.Context, ts *ent.Scoped, origin adspendorigin.Origin, ro
 		{nameOnly, entsql.EQ(entadspend.FieldCampaignID, ""), entadspend.FieldCampaignName},
 	} {
 		for chunk := range slices.Chunk(named.rows, writeChunk) {
-			creates := lo.Map(chunk, func(r checked, _ int) *ent.AdSpendScopedCreate { return create(ts, origin, r) })
+			creates := lo.Map(chunk, func(r checked, _ int) *ent.AdSpendScopedCreate { return create(ts, from, r) })
 			err := ts.AdSpend().CreateBulk(creates...).
 				OnConflictColumnsWhere(named.index,
 					entadspend.FieldWorkspaceID, entadspend.FieldOrigin, entadspend.FieldAccountID, named.column, entadspend.FieldDay).
 				// Every value of the row, also one the new row does not know.
 				Update(func(u *ent.AdSpendScopedUpsert) {
 					u.UpdateCampaignName().UpdateCurrency().UpdateSpend().UpdateImpressions().UpdateClicks().
-						UpdateUpdatedAt().UpdateWrittenXid()
+						UpdateConnectionID().UpdateReadAt().UpdateUpdatedAt().UpdateWrittenXid()
 				}).
 				Exec(ctx)
 			if err != nil {
@@ -253,8 +261,8 @@ func upsert(ctx context.Context, ts *ent.Scoped, origin adspendorigin.Origin, ro
 	return nil
 }
 
-func create(ts *ent.Scoped, origin adspendorigin.Origin, r checked) *ent.AdSpendScopedCreate {
-	return ts.AdSpend().Create().SetOrigin(origin).SetAccountID(r.AccountID).
+func create(ts *ent.Scoped, from source, r checked) *ent.AdSpendScopedCreate {
+	return ts.AdSpend().Create().SetOrigin(from.origin).SetNillableConnectionID(from.connectionID).SetNillableReadAt(from.readAt).SetAccountID(r.AccountID).
 		SetCampaignID(r.CampaignID).SetCampaignName(r.CampaignName).SetDay(r.Day).
 		SetCurrency(r.spend.Currency()).SetSpend(r.spend.Decimal()).
 		SetNillableImpressions(r.Impressions).SetNillableClicks(r.Clicks)
@@ -290,7 +298,7 @@ func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, f
 		Order(ent.Desc(entadspend.FieldDay, entadspend.FieldID)))
 }
 
-// Delete deletes one row, a file's or the API's. An unknown id is ErrNotFound, and a day of an entry by
+// Delete deletes one row of any origin but an entry's. One that a Connection reads may come back with its next read. An unknown id is ErrNotFound, and a day of an entry by
 // hand ErrRowOfEntry.
 func (m *Module) Delete(ctx context.Context, s *ent.Scoped, id int64) error {
 	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {

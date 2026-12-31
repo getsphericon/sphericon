@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"slices"
+	"time"
 
 	"github.com/riverqueue/river"
 )
@@ -34,6 +35,22 @@ func QueueEach[T any](ctx context.Context, rows []T, args func(T) river.JobArgs)
 	params := make([]river.InsertManyParams, len(rows))
 	for i, row := range rows {
 		params[i] = river.InsertManyParams{Args: args(row)}
+	}
+	return InsertMany(ctx, river.ClientFromContext[*sql.Tx](ctx), params)
+}
+
+// QueueSpread is QueueEach with the jobs spread evenly over the time over, from now on, so that a sweep that finds
+// many rows due does not call their services at one moment.
+func QueueSpread[T any](ctx context.Context, rows []T, now time.Time, over time.Duration, args func(T) river.JobArgs) error {
+	if len(rows) == 0 {
+		return nil
+	}
+	params := make([]river.InsertManyParams, len(rows))
+	for i, row := range rows {
+		params[i] = river.InsertManyParams{Args: args(row)}
+		if i > 0 {
+			params[i].InsertOpts = &river.InsertOpts{ScheduledAt: now.Add(over * time.Duration(i) / time.Duration(len(rows)))}
+		}
 	}
 	return InsertMany(ctx, river.ClientFromContext[*sql.Tx](ctx), params)
 }

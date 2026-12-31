@@ -24,6 +24,8 @@ type Unscoped struct {
 	AdSpend *AdSpendClient
 	// AdSpendEntry is the client for interacting with the AdSpendEntry builders.
 	AdSpendEntry *AdSpendEntryClient
+	// AdSpendReading is the client for interacting with the AdSpendReading builders.
+	AdSpendReading *AdSpendReadingClient
 	// AnalyticsRemoval is the client for interacting with the AnalyticsRemoval builders.
 	AnalyticsRemoval *AnalyticsRemovalClient
 	// AttentionBaseline is the client for interacting with the AttentionBaseline builders.
@@ -351,6 +353,7 @@ func NewUnscoped(c *Client) *Unscoped {
 		AdAudience:                    c.AdAudience,
 		AdSpend:                       c.AdSpend,
 		AdSpendEntry:                  c.AdSpendEntry,
+		AdSpendReading:                c.AdSpendReading,
 		AnalyticsRemoval:              c.AnalyticsRemoval,
 		AttentionBaseline:             c.AttentionBaseline,
 		AttentionItem:                 c.AttentionItem,

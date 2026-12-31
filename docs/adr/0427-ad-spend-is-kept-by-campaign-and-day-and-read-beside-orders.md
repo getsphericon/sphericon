@@ -22,7 +22,8 @@ platform. A blogger or a billboard has no platform at all, and an agency's fee i
   row with an ID and that name are one campaign, so one replaces the other. A name that several IDs have is refused,
   and so is such a pair among entries by hand, as entries that overlap.
 - **Origins and accounts add up.** The same spend given to two of them counts twice, so the preview of a file and the form of
-  an entry warn the person when another origin or account holds spend of the campaign on those days.
+  an entry warn the person when another origin or account holds spend of the campaign on those days. Only a Connection
+  replaces what another origin gave, where a Member chose so.
 - **Writing it takes the Permission `ad_spend:manage`**, which an owner and an admin hold; reading it is any Member's. The
   scope `ad_spend:write` is granted only by a person who holds it
   ([[0061-access-to-an-operation-is-declared-in-the-contract]]).
@@ -30,6 +31,14 @@ platform. A blogger or a billboard has no platform at all, and an agency's fee i
   campaign and a period, spread evenly over its days. The last three need no adapter, so any platform works from the start.
 - **A Connection reads each day anew the last 30 days**, since platforms correct their figures. A row sent again replaces
   the one before. A campaign and day the platform no longer reports goes to zero and keeps its row.
+- **The reading is off until a Member turns it on**, and the first read takes the history the platform tells.
+- **A choice about spend given twice holds for the places it was made for**: the origin and the ad account that the
+  Member was shown. A read, of the history or of a day, that meets spend a person gave for the same campaigns and days in a
+  place without a choice waits, and shows the place. The Member chooses to replace that spend or to add the two up, and
+  later reads do the same there without asking. Replace deletes nothing of a place it was not chosen for, and a
+  choice names the places it was made about: it is refused when the read waits for others by then. A place with
+  another ad account is shown too, since an exported file may write the same account in another way.
+- **A platform that only asks to wait is told of as a failure** once no period was read whole for three days.
 - **Reading spend is a Capability of a Connection**, with state and runs as an Import stream has
   ([[0350-each-subscription-and-import-stream-keeps-its-own-state-and-runs-in-the-background]]). A Connection of audiences
   gains it beside them. The app names no platform

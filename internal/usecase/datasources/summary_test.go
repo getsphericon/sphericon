@@ -109,10 +109,10 @@ func TestAConnectionWhoseProviderIsNotListedIsHereUnlessItHasASender(t *testing.
 		func(c connections.ConnectionActivity) int64 { return c.ConnectionID })
 
 	// What is on shows without the catalog: Acme's stores have a topic subscription, and its account of
-	// Twilio an Ad audience and a Warehouse feed.
+	// Twilio an Ad audience, a Warehouse feed and a reading of ad spend.
 	uses := usesByProvider(rows)
 	assert.Equal(t, []datasources.Use{datasources.UseEvents}, uses["shopify"])
-	assert.Equal(t, []datasources.Use{datasources.UseAdAudiences, datasources.UseWarehouseFeed}, uses["twilio"])
+	assert.Equal(t, []datasources.Use{datasources.UseAdAudiences, datasources.UseWarehouseFeed, datasources.UseAdSpend}, uses["twilio"])
 	assert.Contains(t, activity, int64(fixtures.ConnectionAcmeShopifyID))
 	assert.NotContains(t, activity, *sender.ConnectionID)
 	// The last activity of an account that takes Ad audiences is the last list it was sent.

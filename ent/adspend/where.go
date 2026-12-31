@@ -122,6 +122,16 @@ func AdSpendEntryID(v int64) predicate.AdSpend {
 	return predicate.AdSpend(sql.FieldEQ(FieldAdSpendEntryID, v))
 }
 
+// ConnectionID applies equality check predicate on the "connection_id" field. It's identical to ConnectionIDEQ.
+func ConnectionID(v int64) predicate.AdSpend {
+	return predicate.AdSpend(sql.FieldEQ(FieldConnectionID, v))
+}
+
+// ReadAt applies equality check predicate on the "read_at" field. It's identical to ReadAtEQ.
+func ReadAt(v time.Time) predicate.AdSpend {
+	return predicate.AdSpend(sql.FieldEQ(FieldReadAt, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.AdSpend {
 	return predicate.AdSpend(sql.FieldEQ(FieldCreatedAt, v))
@@ -762,6 +772,86 @@ func AdSpendEntryIDNotNil() predicate.AdSpend {
 	return predicate.AdSpend(sql.FieldNotNull(FieldAdSpendEntryID))
 }
 
+// ConnectionIDEQ applies the EQ predicate on the "connection_id" field.
+func ConnectionIDEQ(v int64) predicate.AdSpend {
+	return predicate.AdSpend(sql.FieldEQ(FieldConnectionID, v))
+}
+
+// ConnectionIDNEQ applies the NEQ predicate on the "connection_id" field.
+func ConnectionIDNEQ(v int64) predicate.AdSpend {
+	return predicate.AdSpend(sql.FieldNEQ(FieldConnectionID, v))
+}
+
+// ConnectionIDIn applies the In predicate on the "connection_id" field.
+func ConnectionIDIn(vs ...int64) predicate.AdSpend {
+	return predicate.AdSpend(sql.FieldIn(FieldConnectionID, vs...))
+}
+
+// ConnectionIDNotIn applies the NotIn predicate on the "connection_id" field.
+func ConnectionIDNotIn(vs ...int64) predicate.AdSpend {
+	return predicate.AdSpend(sql.FieldNotIn(FieldConnectionID, vs...))
+}
+
+// ConnectionIDIsNil applies the IsNil predicate on the "connection_id" field.
+func ConnectionIDIsNil() predicate.AdSpend {
+	return predicate.AdSpend(sql.FieldIsNull(FieldConnectionID))
+}
+
+// ConnectionIDNotNil applies the NotNil predicate on the "connection_id" field.
+func ConnectionIDNotNil() predicate.AdSpend {
+	return predicate.AdSpend(sql.FieldNotNull(FieldConnectionID))
+}
+
+// ReadAtEQ applies the EQ predicate on the "read_at" field.
+func ReadAtEQ(v time.Time) predicate.AdSpend {
+	return predicate.AdSpend(sql.FieldEQ(FieldReadAt, v))
+}
+
+// ReadAtNEQ applies the NEQ predicate on the "read_at" field.
+func ReadAtNEQ(v time.Time) predicate.AdSpend {
+	return predicate.AdSpend(sql.FieldNEQ(FieldReadAt, v))
+}
+
+// ReadAtIn applies the In predicate on the "read_at" field.
+func ReadAtIn(vs ...time.Time) predicate.AdSpend {
+	return predicate.AdSpend(sql.FieldIn(FieldReadAt, vs...))
+}
+
+// ReadAtNotIn applies the NotIn predicate on the "read_at" field.
+func ReadAtNotIn(vs ...time.Time) predicate.AdSpend {
+	return predicate.AdSpend(sql.FieldNotIn(FieldReadAt, vs...))
+}
+
+// ReadAtGT applies the GT predicate on the "read_at" field.
+func ReadAtGT(v time.Time) predicate.AdSpend {
+	return predicate.AdSpend(sql.FieldGT(FieldReadAt, v))
+}
+
+// ReadAtGTE applies the GTE predicate on the "read_at" field.
+func ReadAtGTE(v time.Time) predicate.AdSpend {
+	return predicate.AdSpend(sql.FieldGTE(FieldReadAt, v))
+}
+
+// ReadAtLT applies the LT predicate on the "read_at" field.
+func ReadAtLT(v time.Time) predicate.AdSpend {
+	return predicate.AdSpend(sql.FieldLT(FieldReadAt, v))
+}
+
+// ReadAtLTE applies the LTE predicate on the "read_at" field.
+func ReadAtLTE(v time.Time) predicate.AdSpend {
+	return predicate.AdSpend(sql.FieldLTE(FieldReadAt, v))
+}
+
+// ReadAtIsNil applies the IsNil predicate on the "read_at" field.
+func ReadAtIsNil() predicate.AdSpend {
+	return predicate.AdSpend(sql.FieldIsNull(FieldReadAt))
+}
+
+// ReadAtNotNil applies the NotNil predicate on the "read_at" field.
+func ReadAtNotNil() predicate.AdSpend {
+	return predicate.AdSpend(sql.FieldNotNull(FieldReadAt))
+}
+
 // HasWorkspace applies the HasEdge predicate on the "workspace" edge.
 func HasWorkspace() predicate.AdSpend {
 	return predicate.AdSpend(func(s *sql.Selector) {
@@ -800,6 +890,29 @@ func HasEntry() predicate.AdSpend {
 func HasEntryWith(preds ...predicate.AdSpendEntry) predicate.AdSpend {
 	return predicate.AdSpend(func(s *sql.Selector) {
 		step := newEntryStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasConnection applies the HasEdge predicate on the "connection" edge.
+func HasConnection() predicate.AdSpend {
+	return predicate.AdSpend(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, ConnectionTable, ConnectionColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasConnectionWith applies the HasEdge predicate on the "connection" edge with a given conditions (other predicates).
+func HasConnectionWith(preds ...predicate.Connection) predicate.AdSpend {
+	return predicate.AdSpend(func(s *sql.Selector) {
+		step := newConnectionStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

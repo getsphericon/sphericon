@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/domain/insights/warehousefeeds"
+	"github.com/getsphericon/sphericon/internal/domain/sending/adspendreadings"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/datasourcehealth"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
@@ -23,10 +24,20 @@ type UseCase struct {
 	inputs      *eventsources.Module
 	connections *connections.Module
 	feeds       *warehousefeeds.Module
+	adSpend     *adspendreadings.Module
 }
 
-func New(catalog *providercatalog.Module, inputs *eventsources.Module, accounts *connections.Module, feeds *warehousefeeds.Module) *UseCase {
-	return &UseCase{catalog: catalog, inputs: inputs, connections: accounts, feeds: feeds}
+// Deps are the modules the use case reads.
+type Deps struct {
+	Catalog     *providercatalog.Module
+	Inputs      *eventsources.Module
+	Connections *connections.Module
+	Feeds       *warehousefeeds.Module
+	AdSpend     *adspendreadings.Module
+}
+
+func New(deps Deps) *UseCase {
+	return &UseCase{catalog: deps.Catalog, inputs: deps.Inputs, connections: deps.Connections, feeds: deps.Feeds, adSpend: deps.AdSpend}
 }
 
 // Use is something the Workspace does with a service.
@@ -41,6 +52,8 @@ const (
 	UseAdAudiences Use = "adAudiences"
 	// UseWarehouseFeed: a Warehouse feed exists.
 	UseWarehouseFeed Use = "warehouseFeed"
+	// UseAdSpend: a Connection reads its ad spend.
+	UseAdSpend Use = "adSpend"
 )
 
 type Summary struct {
@@ -110,13 +123,26 @@ func (u *UseCase) List(ctx context.Context, s *ent.Scoped) ([]Summary, error) {
 	if err != nil {
 		return nil, err
 	}
+	reads, err := u.adSpend.LastReads(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	troubled, err := u.adSpend.ListTroubled(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+	for _, reading := range troubled {
+		failingIDs[reading.ConnectionID] = true
+	}
 	for _, connection := range activity {
 		turnOn(connection.ProviderID, UseImports, connection.Imports)
 		turnOn(connection.ProviderID, UseEvents, connection.Events)
 		turnOn(connection.ProviderID, UseAdAudiences, connection.AdAudiences)
 		turnOn(connection.ProviderID, UseWarehouseFeed, feeds[connection.ConnectionID])
+		turnOn(connection.ProviderID, UseAdSpend, lo.HasKey(reads, connection.ConnectionID))
 		connection.NeedsAttention = connection.NeedsAttention || failingIDs[connection.ConnectionID]
 		connection.LastActivityAt = datasourcehealth.LastActivity(connection.LastActivityAt, loads[connection.ConnectionID])
+		connection.LastActivityAt = datasourcehealth.LastActivity(connection.LastActivityAt, reads[connection.ConnectionID])
 		summary := grouped[connection.ProviderID]
 		summary.ProviderID = connection.ProviderID
 		summary.ConnectionActivity = append(summary.ConnectionActivity, connection)
@@ -127,7 +153,7 @@ func (u *UseCase) List(ctx context.Context, s *ent.Scoped) ([]Summary, error) {
 		grouped[connection.ProviderID] = summary
 	}
 
-	order := []Use{UseImports, UseEvents, UseAdAudiences, UseWarehouseFeed}
+	order := []Use{UseImports, UseEvents, UseAdAudiences, UseWarehouseFeed, UseAdSpend}
 	return lo.Map(slices.Sorted(maps.Keys(grouped)), func(id providers.ID, _ int) Summary {
 		summary := grouped[id]
 		summary.Uses = lo.Filter(order, func(use Use, _ int) bool { return on[id][use] })

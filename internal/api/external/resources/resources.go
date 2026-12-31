@@ -47,6 +47,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
+	"github.com/getsphericon/sphericon/internal/domain/sending/adspend"
+	"github.com/getsphericon/sphericon/internal/domain/sending/adspendreadings"
 	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
@@ -978,6 +980,14 @@ type Converter interface {
 	// goverter:enum:transform value
 	AdSpendOriginToResource(source adspendorigin.Origin) externalapi.AdSpendOrigin
 	AdSpendPage(source pagination.Page[*ent.AdSpend]) *externalapi.AdSpendPage
+	// goverter:map AccountID | adSpendText
+	AdSpendOverlapToResource(source adspend.Elsewhere) externalapi.AdSpendOverlap
+	// goverter:enum:transform value
+	AdSpendReadingStateToResource(source adspendreadings.State) externalapi.AdSpendReadingState
+	// goverter:map LastReadAt | nilTimestamp
+	// goverter:map NextReadAt | nilTimestamp
+	// goverter:map ErrorCode Error | nilSyncRunErrorCode
+	AdSpendReadingToResource(source adspendreadings.Reading) externalapi.AdSpendReadingSettings
 	// The rows of a batch, each kept or refused on its own.
 	// goverter:context ctx
 	// goverter:map Items Results | adSpendBatchResults

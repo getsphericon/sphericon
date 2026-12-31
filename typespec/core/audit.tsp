@@ -36,6 +36,15 @@ enum AuditAction {
   /** A Member had a Warehouse feed load everything again (ADR 0417). */
   warehouseFeedStartOver: "warehouse_feed.start_over",
 
+  /** The reading of a Connection's ad spend was turned on (ADR 0427). */
+  adSpendReadingEnable: "ad_spend_reading.enable",
+
+  /** A Member chose what becomes of spend given before a Connection read it. */
+  adSpendReadingSettleOverlap: "ad_spend_reading.settle_overlap",
+
+  /** The reading of a Connection's ad spend was turned off; what it read stays. */
+  adSpendReadingTurnOff: "ad_spend_reading.turn_off",
+
   /** The Instance's bootstrap token minted its one API token (ADR 0373); the actor is the system and the diff names the scopes. */
   apiTokenBootstrap: "api_token.bootstrap",
 

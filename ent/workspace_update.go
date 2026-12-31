@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/adaudience"
 	"github.com/getsphericon/sphericon/ent/adspend"
 	"github.com/getsphericon/sphericon/ent/adspendentry"
+	"github.com/getsphericon/sphericon/ent/adspendreading"
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/attentionbaseline"
 	"github.com/getsphericon/sphericon/ent/attentionitem"
@@ -2651,6 +2652,21 @@ func (_u *WorkspaceUpdate) AddAdSpendEntries(v ...*AdSpendEntry) *WorkspaceUpdat
 	return _u.AddAdSpendEntryIDs(ids...)
 }
 
+// AddAdSpendReadingIDs adds the "ad_spend_readings" edge to the AdSpendReading entity by IDs.
+func (_u *WorkspaceUpdate) AddAdSpendReadingIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddAdSpendReadingIDs(ids...)
+	return _u
+}
+
+// AddAdSpendReadings adds the "ad_spend_readings" edges to the AdSpendReading entity.
+func (_u *WorkspaceUpdate) AddAdSpendReadings(v ...*AdSpendReading) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAdSpendReadingIDs(ids...)
+}
+
 // AddWarehouseFeedIDs adds the "warehouse_feeds" edge to the WarehouseFeed entity by IDs.
 func (_u *WorkspaceUpdate) AddWarehouseFeedIDs(ids ...int64) *WorkspaceUpdate {
 	_u.mutation.AddWarehouseFeedIDs(ids...)
@@ -5104,6 +5120,27 @@ func (_u *WorkspaceUpdate) RemoveAdSpendEntries(v ...*AdSpendEntry) *WorkspaceUp
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveAdSpendEntryIDs(ids...)
+}
+
+// ClearAdSpendReadings clears all "ad_spend_readings" edges to the AdSpendReading entity.
+func (_u *WorkspaceUpdate) ClearAdSpendReadings() *WorkspaceUpdate {
+	_u.mutation.ClearAdSpendReadings()
+	return _u
+}
+
+// RemoveAdSpendReadingIDs removes the "ad_spend_readings" edge to AdSpendReading entities by IDs.
+func (_u *WorkspaceUpdate) RemoveAdSpendReadingIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveAdSpendReadingIDs(ids...)
+	return _u
+}
+
+// RemoveAdSpendReadings removes "ad_spend_readings" edges to AdSpendReading entities.
+func (_u *WorkspaceUpdate) RemoveAdSpendReadings(v ...*AdSpendReading) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAdSpendReadingIDs(ids...)
 }
 
 // ClearWarehouseFeeds clears all "warehouse_feeds" edges to the WarehouseFeed entity.
@@ -10661,6 +10698,51 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.AdSpendReadingsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.AdSpendReadingsTable,
+			Columns: []string{workspace.AdSpendReadingsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adspendreading.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAdSpendReadingsIDs(); len(nodes) > 0 && !_u.mutation.AdSpendReadingsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.AdSpendReadingsTable,
+			Columns: []string{workspace.AdSpendReadingsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adspendreading.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AdSpendReadingsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.AdSpendReadingsTable,
+			Columns: []string{workspace.AdSpendReadingsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adspendreading.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _u.mutation.WarehouseFeedsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -13509,6 +13591,21 @@ func (_u *WorkspaceUpdateOne) AddAdSpendEntries(v ...*AdSpendEntry) *WorkspaceUp
 	return _u.AddAdSpendEntryIDs(ids...)
 }
 
+// AddAdSpendReadingIDs adds the "ad_spend_readings" edge to the AdSpendReading entity by IDs.
+func (_u *WorkspaceUpdateOne) AddAdSpendReadingIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddAdSpendReadingIDs(ids...)
+	return _u
+}
+
+// AddAdSpendReadings adds the "ad_spend_readings" edges to the AdSpendReading entity.
+func (_u *WorkspaceUpdateOne) AddAdSpendReadings(v ...*AdSpendReading) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAdSpendReadingIDs(ids...)
+}
+
 // AddWarehouseFeedIDs adds the "warehouse_feeds" edge to the WarehouseFeed entity by IDs.
 func (_u *WorkspaceUpdateOne) AddWarehouseFeedIDs(ids ...int64) *WorkspaceUpdateOne {
 	_u.mutation.AddWarehouseFeedIDs(ids...)
@@ -15962,6 +16059,27 @@ func (_u *WorkspaceUpdateOne) RemoveAdSpendEntries(v ...*AdSpendEntry) *Workspac
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveAdSpendEntryIDs(ids...)
+}
+
+// ClearAdSpendReadings clears all "ad_spend_readings" edges to the AdSpendReading entity.
+func (_u *WorkspaceUpdateOne) ClearAdSpendReadings() *WorkspaceUpdateOne {
+	_u.mutation.ClearAdSpendReadings()
+	return _u
+}
+
+// RemoveAdSpendReadingIDs removes the "ad_spend_readings" edge to AdSpendReading entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveAdSpendReadingIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveAdSpendReadingIDs(ids...)
+	return _u
+}
+
+// RemoveAdSpendReadings removes "ad_spend_readings" edges to AdSpendReading entities.
+func (_u *WorkspaceUpdateOne) RemoveAdSpendReadings(v ...*AdSpendReading) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAdSpendReadingIDs(ids...)
 }
 
 // ClearWarehouseFeeds clears all "warehouse_feeds" edges to the WarehouseFeed entity.
@@ -21542,6 +21660,51 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(adspendentry.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AdSpendReadingsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.AdSpendReadingsTable,
+			Columns: []string{workspace.AdSpendReadingsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adspendreading.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAdSpendReadingsIDs(); len(nodes) > 0 && !_u.mutation.AdSpendReadingsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.AdSpendReadingsTable,
+			Columns: []string{workspace.AdSpendReadingsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adspendreading.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AdSpendReadingsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.AdSpendReadingsTable,
+			Columns: []string{workspace.AdSpendReadingsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(adspendreading.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

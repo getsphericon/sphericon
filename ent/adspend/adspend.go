@@ -44,10 +44,16 @@ const (
 	FieldClicks = "clicks"
 	// FieldAdSpendEntryID holds the string denoting the ad_spend_entry_id field in the database.
 	FieldAdSpendEntryID = "ad_spend_entry_id"
+	// FieldConnectionID holds the string denoting the connection_id field in the database.
+	FieldConnectionID = "connection_id"
+	// FieldReadAt holds the string denoting the read_at field in the database.
+	FieldReadAt = "read_at"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
 	// EdgeEntry holds the string denoting the entry edge name in mutations.
 	EdgeEntry = "entry"
+	// EdgeConnection holds the string denoting the connection edge name in mutations.
+	EdgeConnection = "connection"
 	// Table holds the table name of the adspend in the database.
 	Table = "ad_spend"
 	// WorkspaceTable is the table that holds the workspace relation/edge.
@@ -64,6 +70,13 @@ const (
 	EntryInverseTable = "ad_spend_entries"
 	// EntryColumn is the table column denoting the entry relation/edge.
 	EntryColumn = "ad_spend_entry_id"
+	// ConnectionTable is the table that holds the connection relation/edge.
+	ConnectionTable = "ad_spend"
+	// ConnectionInverseTable is the table name for the Connection entity.
+	// It exists in this package in order to avoid circular dependency with the "connection" package.
+	ConnectionInverseTable = "connections"
+	// ConnectionColumn is the table column denoting the connection relation/edge.
+	ConnectionColumn = "connection_id"
 )
 
 // Columns holds all SQL columns for adspend fields.
@@ -83,6 +96,8 @@ var Columns = []string{
 	FieldImpressions,
 	FieldClicks,
 	FieldAdSpendEntryID,
+	FieldConnectionID,
+	FieldReadAt,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -119,7 +134,7 @@ var (
 // OriginValidator is a validator for the "origin" field enum values. It is called by the builders before save.
 func OriginValidator(o adspendorigin.Origin) error {
 	switch o {
-	case "file", "api", "manual":
+	case "file", "api", "manual", "connection":
 		return nil
 	default:
 		return fmt.Errorf("adspend: invalid enum value for origin field: %q", o)
@@ -204,6 +219,16 @@ func ByAdSpendEntryID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldAdSpendEntryID, opts...).ToFunc()
 }
 
+// ByConnectionID orders the results by the connection_id field.
+func ByConnectionID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldConnectionID, opts...).ToFunc()
+}
+
+// ByReadAt orders the results by the read_at field.
+func ByReadAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldReadAt, opts...).ToFunc()
+}
+
 // ByWorkspaceField orders the results by workspace field.
 func ByWorkspaceField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -215,6 +240,13 @@ func ByWorkspaceField(field string, opts ...sql.OrderTermOption) OrderOption {
 func ByEntryField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newEntryStep(), sql.OrderByField(field, opts...))
+	}
+}
+
+// ByConnectionField orders the results by connection field.
+func ByConnectionField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newConnectionStep(), sql.OrderByField(field, opts...))
 	}
 }
 func newWorkspaceStep() *sqlgraph.Step {
@@ -231,14 +263,24 @@ func newEntryStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.M2O, true, EntryTable, EntryColumn),
 	)
 }
+func newConnectionStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ConnectionInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, true, ConnectionTable, ConnectionColumn),
+	)
+}
 
 // ReadsOf_<function> names the entities the edge helper reads besides its source.
 // Has on a source-owned foreign key checks its nullability in the source table alone.
 const (
-	ReadsOf_HasWorkspace     = ""
-	ReadsOf_HasWorkspaceWith = "Workspace"
-	ReadsOf_ByWorkspaceField = "Workspace"
-	ReadsOf_HasEntry         = ""
-	ReadsOf_HasEntryWith     = "AdSpendEntry"
-	ReadsOf_ByEntryField     = "AdSpendEntry"
+	ReadsOf_HasWorkspace      = ""
+	ReadsOf_HasWorkspaceWith  = "Workspace"
+	ReadsOf_ByWorkspaceField  = "Workspace"
+	ReadsOf_HasEntry          = ""
+	ReadsOf_HasEntryWith      = "AdSpendEntry"
+	ReadsOf_ByEntryField      = "AdSpendEntry"
+	ReadsOf_HasConnection     = ""
+	ReadsOf_HasConnectionWith = "Connection"
+	ReadsOf_ByConnectionField = "Connection"
 )

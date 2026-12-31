@@ -12,7 +12,8 @@ type Handler interface {
 	//
 	// Keep what advertising campaigns spent, up to 1000 rows of a campaign and a day. A row you send again
 	// replaces the one before, so send the last days again whenever the platform corrects them. A day the
-	// platform no longer reports is sent as a row that spent `0`.
+	// platform no longer reports is sent as a row that spent `0`. A Connection that reads the same
+	// campaigns and days deletes your rows when a member chose so, and else both are added up.
 	//
 	// A row that breaks this schema, such as negative `clicks` or a too long `campaignId`, refuses the
 	// whole request. A row refused for another reason does not stop the others. Two rows of one request
@@ -33,6 +34,46 @@ type Handler interface {
 	//
 	// GET /ad-spend
 	AdSpendList(ctx context.Context, params AdSpendListParams) (*AdSpendPage, error)
+	// AdSpendReadingsGet implements AdSpendReadings_get operation.
+	//
+	// Read whether and how the Connection's ad spend is read.
+	//
+	// GET /connections/{connectionId}/ad-spend-reading
+	AdSpendReadingsGet(ctx context.Context, params AdSpendReadingsGetParams) (*AdSpendReading, error)
+	// AdSpendReadingsListSyncRuns implements AdSpendReadings_listSyncRuns operation.
+	//
+	// List the reads of the Connection's ad spend, newest first. A run is removed 30 days after it
+	// finished.
+	//
+	// GET /connections/{connectionId}/ad-spend-reading/sync-runs
+	AdSpendReadingsListSyncRuns(ctx context.Context, params AdSpendReadingsListSyncRunsParams) (*SyncRunPage, error)
+	// AdSpendReadingsRead implements AdSpendReadings_read operation.
+	//
+	// Read now, beside the daily read. Refused with `409` in the states `overlap` and `paused`.
+	//
+	// POST /connections/{connectionId}/ad-spend-reading/read
+	AdSpendReadingsRead(ctx context.Context, params AdSpendReadingsReadParams) (*AdSpendReading, error)
+	// AdSpendReadingsSettleOverlap implements AdSpendReadings_settleOverlap operation.
+	//
+	// Go on with a reading that waits for a choice, and say what becomes of the spend given in the places
+	// of `overlap`, now and in later reads. Refused with `409` when none waits, or when other places wait
+	// than `places` names: read them again. A paused reading takes the choice too.
+	//
+	// POST /connections/{connectionId}/ad-spend-reading/settle-overlap
+	AdSpendReadingsSettleOverlap(ctx context.Context, req *SettleAdSpendOverlapInput, params AdSpendReadingsSettleOverlapParams) (*AdSpendReading, error)
+	// AdSpendReadingsTurnOff implements AdSpendReadings_turnOff operation.
+	//
+	// Read no more. The spend that was read stays.
+	//
+	// POST /connections/{connectionId}/ad-spend-reading/turn-off
+	AdSpendReadingsTurnOff(ctx context.Context, params AdSpendReadingsTurnOffParams) (*AdSpendReading, error)
+	// AdSpendReadingsTurnOn implements AdSpendReadings_turnOn operation.
+	//
+	// Read the Connection's ad spend from now on: the history first, then the last 30 days anew each day.
+	// Refused with `409` when the provider tells none.
+	//
+	// POST /connections/{connectionId}/ad-spend-reading/turn-on
+	AdSpendReadingsTurnOn(ctx context.Context, params AdSpendReadingsTurnOnParams) (*AdSpendReading, error)
 	// AnalyticsOverviewGet implements AnalyticsOverview_get operation.
 	//
 	// Read how the Workspace did over a period and over as many days just before it: Contacts, revenue,

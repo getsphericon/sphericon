@@ -29,11 +29,11 @@ func (t FeedTable) target() ImportTarget {
 	return ImportTarget{ConnectionID: t.ConnectionID, StreamID: string(t.Table)}
 }
 
-// FeedCall is one call of a load that was answered, or given up.
+// FeedCall is one call of a load, or of a read of ad spend, that was answered or given up.
 type FeedCall struct {
 	// StartedAt is when the call began, and so the run when the call is its first.
 	StartedAt time.Time
-	// Rows is how many rows the database took.
+	// Rows is how many rows the database took, or the platform gave.
 	Rows int64
 	// More says the load goes on with another call.
 	More bool
@@ -44,19 +44,23 @@ type FeedCall struct {
 // RecordFeedCall records the call in the run of the table's load, in the transaction of s that moves the
 // table, and holds the Connection to its end. A deleted Connection keeps no runs.
 func (m *Module) RecordFeedCall(ctx context.Context, s *ent.Scoped, of FeedTable, call FeedCall) error {
-	if _, err := lockConnection(ctx, s, of.ConnectionID); err != nil {
+	return m.recordCall(ctx, s, of.target(), syncrun.WarehouseFeed, call)
+}
+
+func (m *Module) recordCall(ctx context.Context, s *ent.Scoped, target ImportTarget, kind syncrun.Kind, call FeedCall) error {
+	if _, err := lockConnection(ctx, s, target.ConnectionID); err != nil {
 		if errors.Is(err, ErrNotFound) {
 			return nil
 		}
 		return err
 	}
-	run, err := latestRun(ctx, s, of.target(), syncrun.WarehouseFeed)
+	run, err := latestRun(ctx, s, target, kind)
 	if err != nil {
 		return err
 	}
 	goesOn := run != nil && (run.RunState == syncrun.Running || run.RunState == syncrun.Failed && call.Failure != "")
 	if !goesOn {
-		if run, err = createRun(ctx, s, of.target(), syncrun.WarehouseFeed, call.StartedAt); err != nil {
+		if run, err = createRun(ctx, s, target, kind, call.StartedAt); err != nil {
 			return err
 		}
 	}
@@ -103,6 +107,12 @@ func (m *Module) StopFeedRun(ctx context.Context, s *ent.Scoped, of FeedTable) e
 
 // ListFeedRuns reads a page of the loads of the table, newest first, for whoever the surface admitted.
 func (m *Module) ListFeedRuns(ctx context.Context, s *ent.Scoped, of FeedTable, p pagination.Params) (pagination.Page[SyncRun], error) {
+	return m.listRuns(ctx, s, of.target(), syncrun.WarehouseFeed, false, p)
+}
+
+// listRuns reads a page of the runs of kind. A running one of a Connection that takes no calls reads as paused, and
+// so does one that waits.
+func (m *Module) listRuns(ctx context.Context, s *ent.Scoped, of ImportTarget, kind syncrun.Kind, waits bool, p pagination.Params) (pagination.Page[SyncRun], error) {
 	var none pagination.Page[SyncRun]
 	row, err := readConnection(ctx, s, of.ConnectionID, bindingFields)
 	if err != nil {
@@ -112,9 +122,9 @@ func (m *Module) ListFeedRuns(ctx context.Context, s *ent.Scoped, of FeedTable, 
 	if err != nil {
 		return none, err
 	}
-	rows, err := pagination.List(ctx, p, runsOf(s, of.target(), syncrun.WarehouseFeed).Order(ent.Desc(connectionsyncrun.FieldID)))
+	rows, err := pagination.List(ctx, p, runsOf(s, of, kind).Order(ent.Desc(connectionsyncrun.FieldID)))
 	if err != nil {
 		return none, err
 	}
-	return rows.Map(func(run *ent.ConnectionSyncRun) SyncRun { return readRun(run, !called) }), nil
+	return rows.Map(func(run *ent.ConnectionSyncRun) SyncRun { return readRun(run, waits || !called) }), nil
 }

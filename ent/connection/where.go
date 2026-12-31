@@ -1313,6 +1313,52 @@ func HasWarehouseFeedWith(preds ...predicate.WarehouseFeed) predicate.Connection
 	})
 }
 
+// HasAdSpend applies the HasEdge predicate on the "ad_spend" edge.
+func HasAdSpend() predicate.Connection {
+	return predicate.Connection(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, AdSpendTable, AdSpendColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasAdSpendWith applies the HasEdge predicate on the "ad_spend" edge with a given conditions (other predicates).
+func HasAdSpendWith(preds ...predicate.AdSpend) predicate.Connection {
+	return predicate.Connection(func(s *sql.Selector) {
+		step := newAdSpendStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasAdSpendReading applies the HasEdge predicate on the "ad_spend_reading" edge.
+func HasAdSpendReading() predicate.Connection {
+	return predicate.Connection(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, AdSpendReadingTable, AdSpendReadingColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasAdSpendReadingWith applies the HasEdge predicate on the "ad_spend_reading" edge with a given conditions (other predicates).
+func HasAdSpendReadingWith(preds ...predicate.AdSpendReading) predicate.Connection {
+	return predicate.Connection(func(s *sql.Selector) {
+		step := newAdSpendReadingStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasProviderState applies the HasEdge predicate on the "provider_state" edge.
 func HasProviderState() predicate.Connection {
 	return predicate.Connection(func(s *sql.Selector) {

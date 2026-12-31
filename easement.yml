@@ -137,6 +137,7 @@ forbid_symbol:
       - internal/domain/identity/users/*.go
       - internal/domain/identity/workspacefeed/*.go
       - internal/domain/sending/adaudiences/due.go # the audiences the sweep queues a call for, across Workspaces
+      - internal/domain/sending/adspendreadings/due.go # the readings the sweep queues a page for, across Workspaces (ADR 0427)
       - internal/domain/sending/businesseventdeliveries/*.go
       - internal/domain/sending/businesseventintake/*.go
       - internal/domain/sending/callbackinterpretation/*.go

@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/url"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -44,17 +45,43 @@ type processingPlatform struct {
 	// same.
 	during, duringDelete func()
 	lists                int
+	// taken are the lists it was sent, each as the name of its audience and the addresses of its people.
+	taken []string
+	// duringRead runs once while the platform is reading its spend, as during, and periods are the days each
+	// read asked for.
+	duringRead func()
+	periods    []string
 }
 
 func (p *processingPlatform) Provider() integrations.Provider {
 	provider := p.AdPlatform.Provider()
-	provider.AdAudiences = p
+	provider.AdAudiences, provider.AdSpend = p, p
 	return provider
+}
+
+func (p *processingPlatform) ReadAdSpend(ctx context.Context, req *v1.ReadAdSpendRequest) (*v1.ReadAdSpendResponse, error) {
+	p.periods = append(p.periods, req.GetFirstDay()+" "+req.GetLastDay())
+	response, err := p.AdPlatform.ReadAdSpend(ctx, req)
+	run(&p.duringRead)
+	if ctx.Err() != nil {
+		return nil, ctx.Err()
+	}
+	return response, err
 }
 
 func (p *processingPlatform) ReplaceAdAudience(ctx context.Context, target *v1.AdAudienceTarget, members integrations.AdAudienceList) (*v1.ReplaceAdAudienceResponse, error) {
 	p.lists++
-	response, err := p.AdPlatform.ReplaceAdAudience(ctx, target, members)
+	var emails []string
+	response, err := p.AdPlatform.ReplaceAdAudience(ctx, target, func(yield func(*v1.AdAudienceMember, error) bool) {
+		for member, err := range members {
+			emails = append(emails, member.GetEmail())
+			if !yield(member, err) {
+				return
+			}
+		}
+	})
+	slices.Sort(emails)
+	p.taken = append(p.taken, target.GetName()+": "+strings.Join(emails, " "))
 	run(&p.during)
 	if ctx.Err() != nil {
 		return nil, ctx.Err()

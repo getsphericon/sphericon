@@ -335,6 +335,8 @@ const (
 	EdgeAdSpend = "ad_spend"
 	// EdgeAdSpendEntries holds the string denoting the ad_spend_entries edge name in mutations.
 	EdgeAdSpendEntries = "ad_spend_entries"
+	// EdgeAdSpendReadings holds the string denoting the ad_spend_readings edge name in mutations.
+	EdgeAdSpendReadings = "ad_spend_readings"
 	// EdgeWarehouseFeeds holds the string denoting the warehouse_feeds edge name in mutations.
 	EdgeWarehouseFeeds = "warehouse_feeds"
 	// EdgeWarehouseFeedTables holds the string denoting the warehouse_feed_tables edge name in mutations.
@@ -1146,6 +1148,13 @@ const (
 	AdSpendEntriesInverseTable = "ad_spend_entries"
 	// AdSpendEntriesColumn is the table column denoting the ad_spend_entries relation/edge.
 	AdSpendEntriesColumn = "workspace_id"
+	// AdSpendReadingsTable is the table that holds the ad_spend_readings relation/edge.
+	AdSpendReadingsTable = "ad_spend_readings"
+	// AdSpendReadingsInverseTable is the table name for the AdSpendReading entity.
+	// It exists in this package in order to avoid circular dependency with the "adspendreading" package.
+	AdSpendReadingsInverseTable = "ad_spend_readings"
+	// AdSpendReadingsColumn is the table column denoting the ad_spend_readings relation/edge.
+	AdSpendReadingsColumn = "workspace_id"
 	// WarehouseFeedsTable is the table that holds the warehouse_feeds relation/edge.
 	WarehouseFeedsTable = "warehouse_feeds"
 	// WarehouseFeedsInverseTable is the table name for the WarehouseFeed entity.
@@ -3155,6 +3164,20 @@ func ByAdSpendEntries(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByAdSpendReadingsCount orders the results by ad_spend_readings count.
+func ByAdSpendReadingsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newAdSpendReadingsStep(), opts...)
+	}
+}
+
+// ByAdSpendReadings orders the results by ad_spend_readings terms.
+func ByAdSpendReadings(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newAdSpendReadingsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByWarehouseFeedsCount orders the results by warehouse_feeds count.
 func ByWarehouseFeedsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -4057,6 +4080,13 @@ func newAdSpendEntriesStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, AdSpendEntriesTable, AdSpendEntriesColumn),
 	)
 }
+func newAdSpendReadingsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(AdSpendReadingsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, AdSpendReadingsTable, AdSpendReadingsColumn),
+	)
+}
 func newWarehouseFeedsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -4574,6 +4604,10 @@ const (
 	ReadsOf_HasAdSpendEntriesWith                 = "AdSpendEntry"
 	ReadsOf_ByAdSpendEntriesCount                 = "AdSpendEntry"
 	ReadsOf_ByAdSpendEntries                      = "AdSpendEntry"
+	ReadsOf_HasAdSpendReadings                    = "AdSpendReading"
+	ReadsOf_HasAdSpendReadingsWith                = "AdSpendReading"
+	ReadsOf_ByAdSpendReadingsCount                = "AdSpendReading"
+	ReadsOf_ByAdSpendReadings                     = "AdSpendReading"
 	ReadsOf_HasWarehouseFeeds                     = "WarehouseFeed"
 	ReadsOf_HasWarehouseFeedsWith                 = "WarehouseFeed"
 	ReadsOf_ByWarehouseFeedsCount                 = "WarehouseFeed"

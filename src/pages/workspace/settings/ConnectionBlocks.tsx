@@ -10,6 +10,7 @@ import type {
 } from '../../../generated/site-orval/models.ts'
 import { takesWarehouseFeed } from '../../../utils/catalogEntry.ts'
 import { can } from '../../../utils/permissions.ts'
+import { AdSpendReading } from './connection/AdSpendReading.tsx'
 import { importStreamUnavailable, useConnectionCheck } from './connection/useAccountAccess.ts'
 import { WarehouseFeed } from './connection/WarehouseFeed.tsx'
 import { ConnectionAdAudiences } from './ConnectionAdAudiences.tsx'
@@ -38,6 +39,7 @@ export function ConnectionBlocks(props: ConnectionBlockProps) {
       <Imports {...props} />
       <AdAudiences {...props} />
       <Feed {...props} />
+      <AdSpend {...props} />
     </>
   )
 }
@@ -125,6 +127,22 @@ function Feed({ workspace, connection, provider, canManage }: ConnectionBlockPro
       connectionId={connection.id}
       provider={provider}
       canManage={canManage}
+    />
+  )
+}
+
+// Any Member reads its state (ADR 0427). Turning it on writes ad spend, so it takes both permissions. A reading
+// turned on while the catalog listed the Provider is still there.
+function AdSpend({ workspace, connection, provider, canManage }: ConnectionBlockProps) {
+  if (provider && !provider.adSpend) {
+    return null
+  }
+  return (
+    <AdSpendReading
+      workspaceId={workspace.id}
+      connectionId={connection.id}
+      adSpend={provider?.adSpend}
+      canManage={canManage && can(workspace, 'ad_spend:manage')}
     />
   )
 }

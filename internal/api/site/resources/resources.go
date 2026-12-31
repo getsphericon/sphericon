@@ -65,6 +65,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
 	"github.com/getsphericon/sphericon/internal/domain/sending/adaudiences"
 	"github.com/getsphericon/sphericon/internal/domain/sending/adspend"
+	"github.com/getsphericon/sphericon/internal/domain/sending/adspendreadings"
 	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
@@ -507,6 +508,13 @@ type Converter interface {
 	// goverter:map MoreCampaigns | count
 	AdSpendPlace(source adspend.Elsewhere) siteapi.SiteAdSpendElsewhere
 	AdSpendElsewhere(source []adspend.Elsewhere) []siteapi.SiteAdSpendElsewhere
+	// goverter:enum:transform value
+	AdSpendReadingStateToResource(source adspendreadings.State) siteapi.SiteAdSpendReadingState
+	// goverter:map LastReadAt | nilTimestamp
+	// goverter:map NextReadAt | nilTimestamp
+	// goverter:map ErrorCode Error | nilSyncRunErrorCode
+	AdSpendReadingToResource(source adspendreadings.Reading) siteapi.SiteAdSpendReadingSettings
+	AdSpendSyncRunsListPage(source pagination.Page[connections.SyncRun]) *siteapi.SiteAdSpendReadingsListSyncRunsOK
 	// goverter:map . Currency | adSpendTotalCurrency
 	// goverter:map . Spend
 	AdSpendTotal(source money.Amount) siteapi.SiteAdSpendTotal
@@ -1319,6 +1327,7 @@ type Converter interface {
 	// goverter:map CanCreateConnection CanCreateConnection | optTrue
 	// goverter:map DataSource | dataSourceOut
 	// goverter:map AdAudiences | adAudienceDefinition
+	// goverter:map AdSpend | adSpendDefinition
 	// goverter:map UseSchemas | useSchemasOut
 	// goverter:map . SetupKind | setupKindOut
 	// goverter:context ingest

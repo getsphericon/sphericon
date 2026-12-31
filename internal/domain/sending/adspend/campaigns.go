@@ -3,6 +3,7 @@ package adspend
 import (
 	"cmp"
 	"context"
+	"iter"
 	"maps"
 	"slices"
 	"strings"
@@ -15,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/kernel/batch"
 	"github.com/getsphericon/sphericon/internal/vocabulary/adspendorigin"
+	"github.com/getsphericon/sphericon/internal/vocabulary/adspendoverlap"
 )
 
 // A campaign goes by its id, and an origin that knows no id gives its name. So of the rows of one
@@ -101,7 +103,7 @@ func near(ctx context.Context, s *ent.Scoped, rows []checked, where ...predicate
 			Where(entadspend.DayGTE(chunk[0].Day), entadspend.DayLTE(chunk[len(chunk)-1].Day),
 				entadspend.Or(entadspend.CampaignIDIn(ids...), entadspend.CampaignNameIn(names...))).
 			Select(entadspend.FieldID, entadspend.FieldOrigin, entadspend.FieldAccountID, entadspend.FieldCampaignID,
-				entadspend.FieldCampaignName, entadspend.FieldDay).
+				entadspend.FieldCampaignName, entadspend.FieldDay, entadspend.FieldAdSpendEntryID).
 			All(ctx)
 		if err != nil {
 			return nil, err
@@ -197,17 +199,8 @@ func (h held) adopt(ctx context.Context, ts *ent.Scoped, rows []checked) error {
 	return nil
 }
 
-// Elsewhere is a place, an origin and an account of it, that holds spend of the same campaigns on the
-// same days as some rows of another place. The two are added up, which may count one spend twice.
-type Elsewhere struct {
-	Origin adspendorigin.Origin
-	// AccountID is empty for the rows of no account.
-	AccountID string
-	// Campaigns are the first maxElsewhereCampaigns of the campaigns, in alphabetical order, and
-	// MoreCampaigns how many there are beyond them.
-	Campaigns     []string
-	MoreCampaigns int
-}
+// Elsewhere is adspendoverlap.Elsewhere. A preview names the first maxElsewhereCampaigns campaigns of each.
+type Elsewhere = adspendoverlap.Elsewhere
 
 // accounts are rows of one campaign and day, of two accounts at most: enough to tell whether one of
 // them is of another account than a row held.
@@ -220,9 +213,8 @@ func (a accounts) with(r checked) accounts {
 	return a
 }
 
-// elsewhereOf are the places other than their own that hold spend of the campaigns of rows on their
-// days, by their names: the first maxElsewhere of them. The rows are of origin.
-func elsewhereOf(origin adspendorigin.Origin, rows []checked, near []*ent.AdSpend) []Elsewhere {
+// pairs are the rows of near that are of the campaign and the day of some of rows, each with those rows.
+func pairs(rows []checked, near []*ent.AdSpend) iter.Seq2[*ent.AdSpend, []checked] {
 	ids, nameOnly, withID := map[campaignDay]accounts{}, map[campaignDay]accounts{}, map[campaignDay]accounts{}
 	for i := range rows {
 		r := &rows[i]
@@ -236,21 +228,33 @@ func elsewhereOf(origin adspendorigin.Origin, rows []checked, near []*ent.AdSpen
 			withID[name] = withID[name].with(*r)
 		}
 	}
-	type place struct {
-		origin  adspendorigin.Origin
-		account string
-	}
-	places := map[place]map[string]bool{}
-	for _, h := range near {
-		id, name := byID("", h.CampaignID, h.Day), byName("", h.CampaignName, h.Day)
-		same := slices.Concat(ids[id], nameOnly[name])
-		if h.CampaignID == "" {
-			same = slices.Concat(withID[name], nameOnly[name])
+	return func(yield func(*ent.AdSpend, []checked) bool) {
+		for _, h := range near {
+			id, name := byID("", h.CampaignID, h.Day), byName("", h.CampaignName, h.Day)
+			same := slices.Concat(ids[id], nameOnly[name])
+			if h.CampaignID == "" {
+				same = slices.Concat(withID[name], nameOnly[name])
+			}
+			if len(same) > 0 && !yield(h, same) {
+				return
+			}
 		}
-		at := place{origin: h.Origin, account: h.AccountID}
+	}
+}
+
+func placeOf(h *ent.AdSpend) adspendoverlap.Place {
+	return adspendoverlap.Place{Origin: h.Origin, AccountID: h.AccountID}
+}
+
+// elsewhereOf are the places other than their own that hold spend of the campaigns of rows on their
+// days, by their names: the first maxElsewhere of them. The rows are of origin.
+func elsewhereOf(origin adspendorigin.Origin, rows []checked, near []*ent.AdSpend) []Elsewhere {
+	places := map[adspendoverlap.Place]map[string]bool{}
+	for h, same := range pairs(rows, near) {
+		at := placeOf(h)
 		for i := range same {
 			r := &same[i]
-			if at == (place{origin: origin, account: r.AccountID}) {
+			if at == (adspendoverlap.Place{Origin: origin, AccountID: r.AccountID}) {
 				continue
 			}
 			if places[at] == nil {
@@ -259,10 +263,10 @@ func elsewhereOf(origin adspendorigin.Origin, rows []checked, near []*ent.AdSpen
 			places[at][cmp.Or(r.CampaignName, r.CampaignID)] = true
 		}
 	}
-	out := lo.MapToSlice(places, func(at place, campaigns map[string]bool) Elsewhere {
+	out := lo.MapToSlice(places, func(at adspendoverlap.Place, campaigns map[string]bool) Elsewhere {
 		named := slices.Sorted(maps.Keys(campaigns))
 		told := named[:min(len(named), maxElsewhereCampaigns)]
-		return Elsewhere{Origin: at.origin, AccountID: at.account, Campaigns: told, MoreCampaigns: len(named) - len(told)}
+		return Elsewhere{Origin: at.Origin, AccountID: at.AccountID, Campaigns: told, MoreCampaigns: len(named) - len(told)}
 	})
 	slices.SortFunc(out, func(a, b Elsewhere) int {
 		return strings.Compare(string(a.Origin)+"\x00"+a.AccountID, string(b.Origin)+"\x00"+b.AccountID)

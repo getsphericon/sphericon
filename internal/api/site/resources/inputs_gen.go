@@ -46,6 +46,7 @@ import (
 	workspaceresults "github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
 	adaudiences "github.com/getsphericon/sphericon/internal/domain/sending/adaudiences"
 	adspend "github.com/getsphericon/sphericon/internal/domain/sending/adspend"
+	adspendreadings "github.com/getsphericon/sphericon/internal/domain/sending/adspendreadings"
 	connections "github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	frequencycap "github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	integrations "github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -67,6 +68,7 @@ import (
 	userdeletion "github.com/getsphericon/sphericon/internal/usecase/userdeletion"
 	workspaceview "github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 	adspendorigin "github.com/getsphericon/sphericon/internal/vocabulary/adspendorigin"
+	adspendoverlap "github.com/getsphericon/sphericon/internal/vocabulary/adspendoverlap"
 	auditaction "github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	automationstep "github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	channels "github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -171,6 +173,8 @@ func (c *InputsImpl) AdSpendOriginIn(source site.AdSpendOrigin) adspendorigin.Or
 	switch source {
 	case site.AdSpendOriginAPI:
 		adspendoriginOrigin = adspendorigin.API
+	case site.AdSpendOriginConnection:
+		adspendoriginOrigin = adspendorigin.Connection
 	case site.AdSpendOriginFile:
 		adspendoriginOrigin = adspendorigin.File
 	case site.AdSpendOriginManual:
@@ -179,6 +183,24 @@ func (c *InputsImpl) AdSpendOriginIn(source site.AdSpendOrigin) adspendorigin.Or
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return adspendoriginOrigin
+}
+func (c *InputsImpl) AdSpendOverlapChoice(source site.SiteAdSpendOverlapChoice) adspendoverlap.Choice {
+	var adspendoverlapChoice adspendoverlap.Choice
+	switch source {
+	case site.SiteAdSpendOverlapChoiceAdd:
+		adspendoverlapChoice = adspendoverlap.Add
+	case site.SiteAdSpendOverlapChoiceReplace:
+		adspendoverlapChoice = adspendoverlap.Replace
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return adspendoverlapChoice
+}
+func (c *InputsImpl) AdSpendPlace(source site.SiteAdSpendPlace) adspendoverlap.Place {
+	var adspendoverlapPlace adspendoverlap.Place
+	adspendoverlapPlace.Origin = c.AdSpendOriginIn(source.Origin)
+	adspendoverlapPlace.AccountID = string(source.AccountID.Value)
+	return adspendoverlapPlace
 }
 func (c *InputsImpl) ApplyTagStepIn(source site.ApplyTagStepInput) automationstep.ApplyTag {
 	var automationstepApplyTag automationstep.ApplyTag
@@ -214,6 +236,12 @@ func (c *InputsImpl) AuditActionIn(source site.AuditAction) auditaction.Action {
 		auditactionAction = auditaction.AdSpendEntryUpdate
 	case site.AuditActionAdSpendImport:
 		auditactionAction = auditaction.AdSpendImport
+	case site.AuditActionAdSpendReadingEnable:
+		auditactionAction = auditaction.AdSpendReadingEnable
+	case site.AuditActionAdSpendReadingSettleOverlap:
+		auditactionAction = auditaction.AdSpendReadingSettleOverlap
+	case site.AuditActionAdSpendReadingTurnOff:
+		auditactionAction = auditaction.AdSpendReadingTurnOff
 	case site.AuditActionAuditLogExport:
 		auditactionAction = auditaction.AuditLogExport
 	case site.AuditActionAutomationArchive:
@@ -2824,6 +2852,19 @@ func (c *InputsImpl) SendingWindowIn(source site.SendingWindowInput) sendingwind
 	sendingwindowSettingInput.Country = nilCountryIn(source.Country)
 	sendingwindowSettingInput.Days = c.siteapiSendingWindowWeekInputToSendingwindowWeek(source.Days)
 	return sendingwindowSettingInput
+}
+func (c *InputsImpl) SettleAdSpendOverlap(source *site.SiteSettleAdSpendOverlapInput) adspendreadings.SettleOverlapInput {
+	var adspendreadingsSettleOverlapInput adspendreadings.SettleOverlapInput
+	if source != nil {
+		if (*source).Places != nil {
+			adspendreadingsSettleOverlapInput.Places = make([]adspendoverlap.Place, len((*source).Places))
+			for i := 0; i < len((*source).Places); i++ {
+				adspendreadingsSettleOverlapInput.Places[i] = c.AdSpendPlace((*source).Places[i])
+			}
+		}
+		adspendreadingsSettleOverlapInput.Choice = c.AdSpendOverlapChoice((*source).Choice)
+	}
+	return adspendreadingsSettleOverlapInput
 }
 func (c *InputsImpl) SignUp(source *site.SiteSignUpInput) signup.SignUpInput {
 	var signupSignUpInput signup.SignUpInput

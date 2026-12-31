@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/adaudience"
 	"github.com/getsphericon/sphericon/ent/adspend"
 	"github.com/getsphericon/sphericon/ent/adspendentry"
+	"github.com/getsphericon/sphericon/ent/adspendreading"
 	"github.com/getsphericon/sphericon/ent/analyticsremoval"
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/attentionbaseline"
@@ -175,6 +176,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
 	"github.com/getsphericon/sphericon/internal/vocabulary/adaudiencestate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/adspendorigin"
+	"github.com/getsphericon/sphericon/internal/vocabulary/adspendoverlap"
 	"github.com/getsphericon/sphericon/internal/vocabulary/analyticsremovalkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
 	"github.com/getsphericon/sphericon/internal/vocabulary/attemptkind"
@@ -272,6 +274,7 @@ const (
 	TypeAdAudience                    = "AdAudience"
 	TypeAdSpend                       = "AdSpend"
 	TypeAdSpendEntry                  = "AdSpendEntry"
+	TypeAdSpendReading                = "AdSpendReading"
 	TypeAnalyticsRemoval              = "AnalyticsRemoval"
 	TypeAttentionBaseline             = "AttentionBaseline"
 	TypeAttentionItem                 = "AttentionItem"
@@ -1705,6 +1708,40 @@ func (m *AdSpendMutation) OldAdSpendEntryID(ctx context.Context) (v *int64, err 
 	return oldValue.AdSpendEntryID, nil
 }
 
+// OldConnectionID returns the old "connection_id" field's value of the AdSpend entity.
+// If the AdSpend object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdSpendMutation) OldConnectionID(ctx context.Context) (v *int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldConnectionID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldConnectionID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldConnectionID: %w", err)
+	}
+	return oldValue.ConnectionID, nil
+}
+
+// OldReadAt returns the old "read_at" field's value of the AdSpend entity.
+// If the AdSpend object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdSpendMutation) OldReadAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldReadAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldReadAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReadAt: %w", err)
+	}
+	return oldValue.ReadAt, nil
+}
+
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
@@ -1738,6 +1775,10 @@ func (m *AdSpendMutation) OldField(ctx context.Context, name string) (ent.Value,
 		return m.OldClicks(ctx)
 	case adspend.FieldAdSpendEntryID:
 		return m.OldAdSpendEntryID(ctx)
+	case adspend.FieldConnectionID:
+		return m.OldConnectionID(ctx)
+	case adspend.FieldReadAt:
+		return m.OldReadAt(ctx)
 	}
 	return nil, fmt.Errorf("unknown AdSpend field %s", name)
 }
@@ -2031,6 +2072,468 @@ func (m *AdSpendEntryMutation) OldField(ctx context.Context, name string) (ent.V
 		return m.OldSpend(ctx)
 	}
 	return nil, fmt.Errorf("unknown AdSpendEntry field %s", name)
+}
+
+// AdSpendReadingMutation represents an operation that mutates the AdSpendReading nodes in the graph.
+type AdSpendReadingMutation struct {
+	adspendreading.Mutation
+	config
+	id       *int64
+	done     bool
+	oldValue func(context.Context) (*AdSpendReading, error)
+}
+
+var _ ent.Mutation = (*AdSpendReadingMutation)(nil)
+
+// adspendreadingOption allows management of the mutation configuration using functional options.
+type adspendreadingOption func(*AdSpendReadingMutation)
+
+// newAdSpendReadingMutation creates new mutation for the AdSpendReading entity.
+func newAdSpendReadingMutation(c config, op Op, opts ...adspendreadingOption) *AdSpendReadingMutation {
+	m := &AdSpendReadingMutation{
+		Mutation: *adspendreading.NewMutation(op),
+		config:   c,
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of AdSpendReading entities.
+func (m *AdSpendReadingMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *AdSpendReadingMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// withAdSpendReadingID sets the ID field of the mutation.
+func withAdSpendReadingID(id int64) adspendreadingOption {
+	return func(m *AdSpendReadingMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *AdSpendReading
+		)
+		m.oldValue = func(ctx context.Context) (*AdSpendReading, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().AdSpendReading.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withAdSpendReading sets the old AdSpendReading of the mutation.
+func withAdSpendReading(node *AdSpendReading) adspendreadingOption {
+	return func(m *AdSpendReadingMutation) {
+		m.oldValue = func(context.Context) (*AdSpendReading, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m AdSpendReadingMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m AdSpendReadingMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *AdSpendReadingMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.Op().Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.Op().Is(OpUpdate | OpDelete):
+		return m.Client().AdSpendReading.Query().Where(m.Predicates()...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.Op())
+	}
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the AdSpendReading entity.
+// If the AdSpendReading object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdSpendReadingMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the AdSpendReading entity.
+// If the AdSpendReading object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdSpendReadingMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the AdSpendReading entity.
+// If the AdSpendReading object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdSpendReadingMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// OldConnectionID returns the old "connection_id" field's value of the AdSpendReading entity.
+// If the AdSpendReading object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdSpendReadingMutation) OldConnectionID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldConnectionID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldConnectionID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldConnectionID: %w", err)
+	}
+	return oldValue.ConnectionID, nil
+}
+
+// OldAccountID returns the old "account_id" field's value of the AdSpendReading entity.
+// If the AdSpendReading object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdSpendReadingMutation) OldAccountID(ctx context.Context) (v *string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldAccountID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldAccountID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAccountID: %w", err)
+	}
+	return oldValue.AccountID, nil
+}
+
+// OldReadStartedAt returns the old "read_started_at" field's value of the AdSpendReading entity.
+// If the AdSpendReading object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdSpendReadingMutation) OldReadStartedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldReadStartedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldReadStartedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReadStartedAt: %w", err)
+	}
+	return oldValue.ReadStartedAt, nil
+}
+
+// OldFirstDay returns the old "first_day" field's value of the AdSpendReading entity.
+// If the AdSpendReading object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdSpendReadingMutation) OldFirstDay(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldFirstDay is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldFirstDay requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFirstDay: %w", err)
+	}
+	return oldValue.FirstDay, nil
+}
+
+// OldLastDay returns the old "last_day" field's value of the AdSpendReading entity.
+// If the AdSpendReading object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdSpendReadingMutation) OldLastDay(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldLastDay is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldLastDay requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastDay: %w", err)
+	}
+	return oldValue.LastDay, nil
+}
+
+// OldCheckpoint returns the old "checkpoint" field's value of the AdSpendReading entity.
+// If the AdSpendReading object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdSpendReadingMutation) OldCheckpoint(ctx context.Context) (v []byte, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCheckpoint is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCheckpoint requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCheckpoint: %w", err)
+	}
+	return oldValue.Checkpoint, nil
+}
+
+// OldReadUntil returns the old "read_until" field's value of the AdSpendReading entity.
+// If the AdSpendReading object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdSpendReadingMutation) OldReadUntil(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldReadUntil is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldReadUntil requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReadUntil: %w", err)
+	}
+	return oldValue.ReadUntil, nil
+}
+
+// OldLastReadAt returns the old "last_read_at" field's value of the AdSpendReading entity.
+// If the AdSpendReading object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdSpendReadingMutation) OldLastReadAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldLastReadAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldLastReadAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastReadAt: %w", err)
+	}
+	return oldValue.LastReadAt, nil
+}
+
+// OldNextReadAt returns the old "next_read_at" field's value of the AdSpendReading entity.
+// If the AdSpendReading object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdSpendReadingMutation) OldNextReadAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldNextReadAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldNextReadAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNextReadAt: %w", err)
+	}
+	return oldValue.NextReadAt, nil
+}
+
+// OldOverlapChoices returns the old "overlap_choices" field's value of the AdSpendReading entity.
+// If the AdSpendReading object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdSpendReadingMutation) OldOverlapChoices(ctx context.Context) (v []adspendoverlap.Settled, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldOverlapChoices is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldOverlapChoices requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOverlapChoices: %w", err)
+	}
+	return oldValue.OverlapChoices, nil
+}
+
+// OldOverlap returns the old "overlap" field's value of the AdSpendReading entity.
+// If the AdSpendReading object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdSpendReadingMutation) OldOverlap(ctx context.Context) (v []adspendoverlap.Elsewhere, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldOverlap is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldOverlap requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOverlap: %w", err)
+	}
+	return oldValue.Overlap, nil
+}
+
+// OldOverlapFoundAt returns the old "overlap_found_at" field's value of the AdSpendReading entity.
+// If the AdSpendReading object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdSpendReadingMutation) OldOverlapFoundAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldOverlapFoundAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldOverlapFoundAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOverlapFoundAt: %w", err)
+	}
+	return oldValue.OverlapFoundAt, nil
+}
+
+// OldErrorCode returns the old "error_code" field's value of the AdSpendReading entity.
+// If the AdSpendReading object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdSpendReadingMutation) OldErrorCode(ctx context.Context) (v *syncrun.ErrorCode, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldErrorCode is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldErrorCode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldErrorCode: %w", err)
+	}
+	return oldValue.ErrorCode, nil
+}
+
+// OldFailures returns the old "failures" field's value of the AdSpendReading entity.
+// If the AdSpendReading object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdSpendReadingMutation) OldFailures(ctx context.Context) (v int, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldFailures is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldFailures requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFailures: %w", err)
+	}
+	return oldValue.Failures, nil
+}
+
+// OldFailingSince returns the old "failing_since" field's value of the AdSpendReading entity.
+// If the AdSpendReading object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdSpendReadingMutation) OldFailingSince(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldFailingSince is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldFailingSince requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFailingSince: %w", err)
+	}
+	return oldValue.FailingSince, nil
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *AdSpendReadingMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case adspendreading.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case adspendreading.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case adspendreading.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	case adspendreading.FieldConnectionID:
+		return m.OldConnectionID(ctx)
+	case adspendreading.FieldAccountID:
+		return m.OldAccountID(ctx)
+	case adspendreading.FieldReadStartedAt:
+		return m.OldReadStartedAt(ctx)
+	case adspendreading.FieldFirstDay:
+		return m.OldFirstDay(ctx)
+	case adspendreading.FieldLastDay:
+		return m.OldLastDay(ctx)
+	case adspendreading.FieldCheckpoint:
+		return m.OldCheckpoint(ctx)
+	case adspendreading.FieldReadUntil:
+		return m.OldReadUntil(ctx)
+	case adspendreading.FieldLastReadAt:
+		return m.OldLastReadAt(ctx)
+	case adspendreading.FieldNextReadAt:
+		return m.OldNextReadAt(ctx)
+	case adspendreading.FieldOverlapChoices:
+		return m.OldOverlapChoices(ctx)
+	case adspendreading.FieldOverlap:
+		return m.OldOverlap(ctx)
+	case adspendreading.FieldOverlapFoundAt:
+		return m.OldOverlapFoundAt(ctx)
+	case adspendreading.FieldErrorCode:
+		return m.OldErrorCode(ctx)
+	case adspendreading.FieldFailures:
+		return m.OldFailures(ctx)
+	case adspendreading.FieldFailingSince:
+		return m.OldFailingSince(ctx)
+	}
+	return nil, fmt.Errorf("unknown AdSpendReading field %s", name)
 }
 
 // AnalyticsRemovalMutation represents an operation that mutates the AnalyticsRemoval nodes in the graph.

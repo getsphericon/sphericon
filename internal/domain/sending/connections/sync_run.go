@@ -19,7 +19,7 @@ import (
 
 // A Sync run is one execution of an Import stream (ADR 0350). Every write of one is under the
 // Workspace lock, in the transaction that writes what of the stream it records. The runs of a Warehouse
-// feed are in feed_run.go.
+// feed are in feed_run.go, and the reads of ad spend in spend_run.go.
 //
 // An import's run lasts from a start to the import's end: its jobs, pauses and retries are the run,
 // and a resume of a failed import goes on in it. A reconciliation's run lasts until its window is

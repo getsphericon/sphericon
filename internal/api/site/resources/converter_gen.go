@@ -51,6 +51,7 @@ import (
 	workspaceresults "github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
 	adaudiences "github.com/getsphericon/sphericon/internal/domain/sending/adaudiences"
 	adspend "github.com/getsphericon/sphericon/internal/domain/sending/adspend"
+	adspendreadings "github.com/getsphericon/sphericon/internal/domain/sending/adspendreadings"
 	confirmationrequests "github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	connections "github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	frequencycap "github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
@@ -98,6 +99,7 @@ import (
 	workspaceview "github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 	adaudiencestate "github.com/getsphericon/sphericon/internal/vocabulary/adaudiencestate"
 	adspendorigin "github.com/getsphericon/sphericon/internal/vocabulary/adspendorigin"
+	adspendoverlap "github.com/getsphericon/sphericon/internal/vocabulary/adspendoverlap"
 	auditaction "github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	authorkind "github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
 	automationstep "github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
@@ -279,7 +281,7 @@ func (c *ConverterImpl) AdAudienceWantedToResource(source adaudiencestate.Wanted
 	}
 	return siteapiSiteAdAudienceWanted
 }
-func (c *ConverterImpl) AdSpendElsewhere(source []adspend.Elsewhere) []site.SiteAdSpendElsewhere {
+func (c *ConverterImpl) AdSpendElsewhere(source []adspendoverlap.Elsewhere) []site.SiteAdSpendElsewhere {
 	var siteapiSiteAdSpendElsewhereList []site.SiteAdSpendElsewhere
 	siteapiSiteAdSpendElsewhereList = make([]site.SiteAdSpendElsewhere, len(source))
 	for i := 0; i < len(source); i++ {
@@ -339,6 +341,8 @@ func (c *ConverterImpl) AdSpendOriginToResource(source adspendorigin.Origin) sit
 	switch source {
 	case adspendorigin.API:
 		siteapiAdSpendOrigin = site.AdSpendOriginAPI
+	case adspendorigin.Connection:
+		siteapiAdSpendOrigin = site.AdSpendOriginConnection
 	case adspendorigin.File:
 		siteapiAdSpendOrigin = site.AdSpendOriginFile
 	case adspendorigin.Manual:
@@ -348,7 +352,7 @@ func (c *ConverterImpl) AdSpendOriginToResource(source adspendorigin.Origin) sit
 	}
 	return siteapiAdSpendOrigin
 }
-func (c *ConverterImpl) AdSpendPlace(source adspend.Elsewhere) site.SiteAdSpendElsewhere {
+func (c *ConverterImpl) AdSpendPlace(source adspendoverlap.Elsewhere) site.SiteAdSpendElsewhere {
 	var siteapiSiteAdSpendElsewhere site.SiteAdSpendElsewhere
 	siteapiSiteAdSpendElsewhere.Origin = c.AdSpendOriginToResource(source.Origin)
 	siteapiSiteAdSpendElsewhere.AccountID = adSpendText(source.AccountID)
@@ -358,6 +362,43 @@ func (c *ConverterImpl) AdSpendPlace(source adspend.Elsewhere) site.SiteAdSpendE
 	}
 	siteapiSiteAdSpendElsewhere.MoreCampaigns = count(source.MoreCampaigns)
 	return siteapiSiteAdSpendElsewhere
+}
+func (c *ConverterImpl) AdSpendReadingStateToResource(source adspendreadings.State) site.SiteAdSpendReadingState {
+	var siteapiSiteAdSpendReadingState site.SiteAdSpendReadingState
+	switch source {
+	case adspendreadings.StateFollowing:
+		siteapiSiteAdSpendReadingState = site.SiteAdSpendReadingStateFollowing
+	case adspendreadings.StateHistory:
+		siteapiSiteAdSpendReadingState = site.SiteAdSpendReadingStateHistory
+	case adspendreadings.StateOverlap:
+		siteapiSiteAdSpendReadingState = site.SiteAdSpendReadingStateOverlap
+	case adspendreadings.StatePaused:
+		siteapiSiteAdSpendReadingState = site.SiteAdSpendReadingStatePaused
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiSiteAdSpendReadingState
+}
+func (c *ConverterImpl) AdSpendReadingToResource(source adspendreadings.Reading) site.SiteAdSpendReadingSettings {
+	var siteapiSiteAdSpendReadingSettings site.SiteAdSpendReadingSettings
+	siteapiSiteAdSpendReadingSettings.State = c.AdSpendReadingStateToResource(source.State)
+	siteapiSiteAdSpendReadingSettings.LastReadAt = nilTimestamp(source.LastReadAt)
+	siteapiSiteAdSpendReadingSettings.NextReadAt = nilTimestamp(source.NextReadAt)
+	siteapiSiteAdSpendReadingSettings.Error = nilSyncRunErrorCode(c, source.ErrorCode)
+	siteapiSiteAdSpendReadingSettings.Overlap = c.AdSpendElsewhere(source.Overlap)
+	return siteapiSiteAdSpendReadingSettings
+}
+func (c *ConverterImpl) AdSpendSyncRunsListPage(source pagination.Page[connections.SyncRun]) *site.SiteAdSpendReadingsListSyncRunsOK {
+	var siteapiSiteAdSpendReadingsListSyncRunsOK site.SiteAdSpendReadingsListSyncRunsOK
+	siteapiSiteAdSpendReadingsListSyncRunsOK.Items = make([]site.SyncRun, len(source.Items))
+	for i := 0; i < len(source.Items); i++ {
+		siteapiSiteAdSpendReadingsListSyncRunsOK.Items[i] = c.SyncRunToResource(source.Items[i])
+	}
+	siteapiSiteAdSpendReadingsListSyncRunsOK.Page = count(source.Page)
+	siteapiSiteAdSpendReadingsListSyncRunsOK.PageSize = count(source.PageSize)
+	siteapiSiteAdSpendReadingsListSyncRunsOK.TotalItems = count(source.TotalItems)
+	siteapiSiteAdSpendReadingsListSyncRunsOK.TotalPages = count(source.TotalPages)
+	return &siteapiSiteAdSpendReadingsListSyncRunsOK
 }
 func (c *ConverterImpl) AdSpendToResource(source *ent.AdSpend) site.SiteAdSpendResource {
 	var siteapiSiteAdSpendResource site.SiteAdSpendResource
@@ -862,6 +903,10 @@ func (c *ConverterImpl) AttentionItemsToResources(source []needsattentionreport.
 func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind) site.AttentionKind {
 	var siteapiAttentionKind site.AttentionKind
 	switch source {
+	case needsattentionreport.KindAdSpendOverlap:
+		siteapiAttentionKind = site.AttentionKindAdSpendOverlap
+	case needsattentionreport.KindAdSpendReadingFailing:
+		siteapiAttentionKind = site.AttentionKindAdSpendReadingFailing
 	case needsattentionreport.KindAutomationCannotSend:
 		siteapiAttentionKind = site.AttentionKindAutomationCannotSend
 	case needsattentionreport.KindAutomationTriggerQuiet:
@@ -1009,6 +1054,12 @@ func (c *ConverterImpl) AuditAction(source auditaction.Action) site.AuditAction 
 		siteapiAuditAction = site.AuditActionAdSpendEntryUpdate
 	case auditaction.AdSpendImport:
 		siteapiAuditAction = site.AuditActionAdSpendImport
+	case auditaction.AdSpendReadingEnable:
+		siteapiAuditAction = site.AuditActionAdSpendReadingEnable
+	case auditaction.AdSpendReadingSettleOverlap:
+		siteapiAuditAction = site.AuditActionAdSpendReadingSettleOverlap
+	case auditaction.AdSpendReadingTurnOff:
+		siteapiAuditAction = site.AuditActionAdSpendReadingTurnOff
 	case auditaction.AuditLogExport:
 		siteapiAuditAction = site.AuditActionAuditLogExport
 	case auditaction.AutomationArchive:
@@ -3277,6 +3328,8 @@ func (c *ConverterImpl) ConnectionToResource(source connections.Account) site.Co
 func (c *ConverterImpl) ConnectionTroubleToResource(source connectionstatus.Trouble) site.ConnectionTrouble {
 	var siteapiConnectionTrouble site.ConnectionTrouble
 	switch source {
+	case connectionstatus.TroubleAdSpend:
+		siteapiConnectionTrouble = site.ConnectionTroubleAdSpend
 	case connectionstatus.TroubleNotOffered:
 		siteapiConnectionTrouble = site.ConnectionTroubleNotOffered
 	case connectionstatus.TroubleUnauthorized:
@@ -7817,6 +7870,7 @@ func (c *ConverterImpl) ProviderCatalogEntryToResource(source providercatalog.En
 	siteapiSiteProviderCatalogEntry.EventSourceSetup = optEventSourceSetup(c, source.EventSourceSetup)
 	siteapiSiteProviderCatalogEntry.DataSource = dataSourceOut(source.DataSource)
 	siteapiSiteProviderCatalogEntry.AdAudiences = adAudienceDefinition(source.AdAudiences)
+	siteapiSiteProviderCatalogEntry.AdSpend = adSpendDefinition(source.AdSpend)
 	siteapiSiteProviderCatalogEntry.CanAddEventSourceInput = optTrue(source.CanAddEventSourceInput)
 	siteapiSiteProviderCatalogEntry.CanAuthorizeAccount = optTrue(source.CanAuthorizeAccount)
 	siteapiSiteProviderCatalogEntry.CanCreateConnection = optTrue(source.CanCreateConnection)
@@ -9088,6 +9142,8 @@ func (c *ConverterImpl) ServiceUseToResource(source datasources.Use) site.Servic
 	switch source {
 	case datasources.UseAdAudiences:
 		siteapiServiceUse = site.ServiceUseAdAudiences
+	case datasources.UseAdSpend:
+		siteapiServiceUse = site.ServiceUseAdSpend
 	case datasources.UseEvents:
 		siteapiServiceUse = site.ServiceUseEvents
 	case datasources.UseImports:
@@ -9917,6 +9973,8 @@ func (c *ConverterImpl) SyncRunErrorCodeToResource(source syncrun.ErrorCode) sit
 func (c *ConverterImpl) SyncRunKindToResource(source syncrun.Kind) site.SyncRunKind {
 	var siteapiSyncRunKind site.SyncRunKind
 	switch source {
+	case syncrun.AdSpend:
+		siteapiSyncRunKind = site.SyncRunKindAdSpend
 	case syncrun.Import:
 		siteapiSyncRunKind = site.SyncRunKindImport
 	case syncrun.Reconciliation:
