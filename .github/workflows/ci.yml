@@ -381,6 +381,10 @@ jobs:
           restore-keys: golangci-lint-pr-${{ matrix.pass }}-${{ runner.os }}-${{ github.event.pull_request.number }}-
 
       - name: Run golangci-lint
+        # Each pass now loads the module from a cold build cache independently.
+        # Leave room on the runner for the Go compiler and the filesystem cache.
+        env:
+          GOMEMLIMIT: 10GiB
         run: mise run check:go -- --pass ${{ matrix.pass }}
 
       # On a pull request after a red run too: the push that fixes it is the next one. check:go left
