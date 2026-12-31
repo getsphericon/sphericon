@@ -142,7 +142,9 @@ The tracker snippet (`/t.js`) is the `@sphericon/analytics` IIFE bundle, built a
 
 The Provider declares how to handle Feedback-ID in the email use schema
 (`x-feedback-id`, ADR 0130). With `header` the app signs its own header on Workspace
-mail. A Notice uses the System sender and relies on its relay for signing. With
+mail sent through a verified Sending domain. The System sender has no Workspace
+signing key. Its relay must DKIM-sign Notices and Test sends routed through it
+and include `Feedback-ID` in the signature's `h=` list when present. With
 `inputs` the app supplies `feedbackIdA` and, for Workspace mail, `feedbackIdB`
 in the request settings. Any other declaration or none leaves the header to the relay.
 The opaque identifiers are scoped to the Instance signing secret. Rotation starts

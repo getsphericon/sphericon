@@ -185,6 +185,7 @@ type systemEmailSender struct {
 func (s systemEmailSender) Send(ctx context.Context, msg messaging.EmailMessage) (messaging.Receipt, error) {
 	msg.From = s.Address
 	msg.FromName = s.Name
+	// The relay signs the System address, including Feedback-ID on Notices and Test sends.
 	msg.Unsigned = true
 	msg.ReplyTo = cmp.Or(msg.ReplyTo, s.replyTo)
 	return s.ExecutorEmailSender.Send(ctx, msg)

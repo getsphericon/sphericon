@@ -10,6 +10,7 @@ import (
 	integrationexecutor "github.com/getsphericon/integrations/executor"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/stretchr/testify/require"
+	"pgregory.net/rapid"
 
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/dkimtest"
@@ -50,24 +51,50 @@ func TestTheFeedbackHeaderNamesTheOriginAndWorkspaceAndIsSigned(t *testing.T) {
 	} {
 		t.Run(string(tc.surface), func(t *testing.T) {
 			headers, signed, settings := sendFeedback(t, "header", "mailer", &messaging.Origin{Surface: tc.surface, WorkspaceID: 42, OriginID: 42})
-			require.Equal(t, []string{tc.want + ":w_rAnOg8LfKkz0qZQL::mailer"}, headers.Values("Feedback-ID"))
+			values := headers.Values("Feedback-ID")
+			require.Equal(t, []string{tc.want + ":w_rAnOg8LfKkz0qZQL::mailer"}, values)
 			require.Contains(t, signed, "Feedback-ID")
 			require.NotContains(t, settings, "feedbackIdA")
 		})
 	}
 	headers, signed, _ := sendFeedback(t, "header", "mailer", nil)
-	require.Equal(t, []string{"notice:::mailer"}, headers.Values("Feedback-ID"))
+	values := headers.Values("Feedback-ID")
+	require.Equal(t, []string{"notice:::mailer"}, values)
 	require.Contains(t, signed, "Feedback-ID")
 }
 
 func TestOnlyTheProviderThatAcceptsFeedbackInputsGetsThem(t *testing.T) {
 	origin := &messaging.Origin{WorkspaceID: 42, Surface: messagesurface.Test}
 	headers, _, settings := sendFeedback(t, "inputs", "mailer", origin)
-	require.Empty(t, headers.Values("Feedback-ID"))
+	values := headers.Values("Feedback-ID")
+	require.Empty(t, values)
 	require.Equal(t, map[string]string{"testSend": "true", "feedbackIdA": "test", "feedbackIdB": "w_rAnOg8LfKkz0qZQL"}, settings)
 	headers, _, settings = sendFeedback(t, "provider", "mailer", origin)
-	require.Empty(t, headers.Values("Feedback-ID"))
+	values = headers.Values("Feedback-ID")
+	require.Empty(t, values)
 	require.Equal(t, map[string]string{"testSend": "true"}, settings)
 	headers, _, _ = sendFeedback(t, "header", "invalid:sender", origin)
-	require.Empty(t, headers.Values("Feedback-ID"))
+	values = headers.Values("Feedback-ID")
+	require.Empty(t, values)
+}
+
+func TestFeedbackInputsAndHeaderAreMutuallyExclusive(t *testing.T) {
+	rapid.Check(t, func(rt *rapid.T) {
+		origin := &messaging.Origin{
+			Surface:     rapid.SampledFrom([]messagesurface.Surface{messagesurface.Broadcast, messagesurface.Automation}).Draw(rt, "surface"),
+			WorkspaceID: rapid.Int64Min(1).Draw(rt, "workspace"),
+			OriginID:    rapid.Int64Min(1).Draw(rt, "origin"),
+		}
+		headers, _, relay := sendFeedback(t, "header", "mailer", origin)
+		provider, _, inputs := sendFeedback(t, "inputs", "mailer", origin)
+		signed := headers.Values("Feedback-ID")
+		injected := provider.Values("Feedback-ID")
+		a, b := inputs["feedbackIdA"], inputs["feedbackIdB"]
+		require.NotEmpty(rt, a)
+		require.NotEmpty(rt, b)
+		require.Equal(rt, []string{a + ":" + b + "::mailer"}, signed)
+		require.Empty(rt, injected)
+		require.NotContains(rt, relay, "feedbackIdA")
+		require.NotContains(rt, relay, "feedbackIdB")
+	})
 }
