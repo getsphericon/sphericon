@@ -7693,6 +7693,7 @@ const (
 	AutomationExitActionEmailOpened                       AutomationExitAction = "email.opened"
 	AutomationExitActionEmailUnsubscribed                 AutomationExitAction = "email.unsubscribed"
 	AutomationExitActionEmailConfirmed                    AutomationExitAction = "email.confirmed"
+	AutomationExitActionEmailVerified                     AutomationExitAction = "email.verified"
 	AutomationExitActionContactTagged                     AutomationExitAction = "contact.tagged"
 	AutomationExitActionContactUntagged                   AutomationExitAction = "contact.untagged"
 	AutomationExitActionContactFieldChanged               AutomationExitAction = "contact.field_changed"
@@ -7732,6 +7733,7 @@ func (AutomationExitAction) AllValues() []AutomationExitAction {
 		AutomationExitActionEmailOpened,
 		AutomationExitActionEmailUnsubscribed,
 		AutomationExitActionEmailConfirmed,
+		AutomationExitActionEmailVerified,
 		AutomationExitActionContactTagged,
 		AutomationExitActionContactUntagged,
 		AutomationExitActionContactFieldChanged,
@@ -7780,6 +7782,8 @@ func (s AutomationExitAction) MarshalText() ([]byte, error) {
 	case AutomationExitActionEmailUnsubscribed:
 		return []byte(s), nil
 	case AutomationExitActionEmailConfirmed:
+		return []byte(s), nil
+	case AutomationExitActionEmailVerified:
 		return []byte(s), nil
 	case AutomationExitActionContactTagged:
 		return []byte(s), nil
@@ -7865,6 +7869,9 @@ func (s *AutomationExitAction) UnmarshalText(data []byte) error {
 		return nil
 	case AutomationExitActionEmailConfirmed:
 		*s = AutomationExitActionEmailConfirmed
+		return nil
+	case AutomationExitActionEmailVerified:
+		*s = AutomationExitActionEmailVerified
 		return nil
 	case AutomationExitActionContactTagged:
 		*s = AutomationExitActionContactTagged
@@ -8405,6 +8412,7 @@ const (
 	AutomationGoalActionEmailOpened                       AutomationGoalAction = "email.opened"
 	AutomationGoalActionEmailUnsubscribed                 AutomationGoalAction = "email.unsubscribed"
 	AutomationGoalActionEmailConfirmed                    AutomationGoalAction = "email.confirmed"
+	AutomationGoalActionEmailVerified                     AutomationGoalAction = "email.verified"
 	AutomationGoalActionContactTagged                     AutomationGoalAction = "contact.tagged"
 	AutomationGoalActionContactUntagged                   AutomationGoalAction = "contact.untagged"
 	AutomationGoalActionContactFieldChanged               AutomationGoalAction = "contact.field_changed"
@@ -8444,6 +8452,7 @@ func (AutomationGoalAction) AllValues() []AutomationGoalAction {
 		AutomationGoalActionEmailOpened,
 		AutomationGoalActionEmailUnsubscribed,
 		AutomationGoalActionEmailConfirmed,
+		AutomationGoalActionEmailVerified,
 		AutomationGoalActionContactTagged,
 		AutomationGoalActionContactUntagged,
 		AutomationGoalActionContactFieldChanged,
@@ -8492,6 +8501,8 @@ func (s AutomationGoalAction) MarshalText() ([]byte, error) {
 	case AutomationGoalActionEmailUnsubscribed:
 		return []byte(s), nil
 	case AutomationGoalActionEmailConfirmed:
+		return []byte(s), nil
+	case AutomationGoalActionEmailVerified:
 		return []byte(s), nil
 	case AutomationGoalActionContactTagged:
 		return []byte(s), nil
@@ -8577,6 +8588,9 @@ func (s *AutomationGoalAction) UnmarshalText(data []byte) error {
 		return nil
 	case AutomationGoalActionEmailConfirmed:
 		*s = AutomationGoalActionEmailConfirmed
+		return nil
+	case AutomationGoalActionEmailVerified:
+		*s = AutomationGoalActionEmailVerified
 		return nil
 	case AutomationGoalActionContactTagged:
 		*s = AutomationGoalActionContactTagged
@@ -10697,6 +10711,7 @@ const (
 	AutomationStartActionEmailOpened                       AutomationStartAction = "email.opened"
 	AutomationStartActionEmailUnsubscribed                 AutomationStartAction = "email.unsubscribed"
 	AutomationStartActionEmailConfirmed                    AutomationStartAction = "email.confirmed"
+	AutomationStartActionEmailVerified                     AutomationStartAction = "email.verified"
 	AutomationStartActionContactTagged                     AutomationStartAction = "contact.tagged"
 	AutomationStartActionContactUntagged                   AutomationStartAction = "contact.untagged"
 	AutomationStartActionContactFieldChanged               AutomationStartAction = "contact.field_changed"
@@ -10736,6 +10751,7 @@ func (AutomationStartAction) AllValues() []AutomationStartAction {
 		AutomationStartActionEmailOpened,
 		AutomationStartActionEmailUnsubscribed,
 		AutomationStartActionEmailConfirmed,
+		AutomationStartActionEmailVerified,
 		AutomationStartActionContactTagged,
 		AutomationStartActionContactUntagged,
 		AutomationStartActionContactFieldChanged,
@@ -10784,6 +10800,8 @@ func (s AutomationStartAction) MarshalText() ([]byte, error) {
 	case AutomationStartActionEmailUnsubscribed:
 		return []byte(s), nil
 	case AutomationStartActionEmailConfirmed:
+		return []byte(s), nil
+	case AutomationStartActionEmailVerified:
 		return []byte(s), nil
 	case AutomationStartActionContactTagged:
 		return []byte(s), nil
@@ -10869,6 +10887,9 @@ func (s *AutomationStartAction) UnmarshalText(data []byte) error {
 		return nil
 	case AutomationStartActionEmailConfirmed:
 		*s = AutomationStartActionEmailConfirmed
+		return nil
+	case AutomationStartActionEmailVerified:
+		*s = AutomationStartActionEmailVerified
 		return nil
 	case AutomationStartActionContactTagged:
 		*s = AutomationStartActionContactTagged
@@ -13312,6 +13333,7 @@ const (
 	AutomationWaitActionEmailOpened                       AutomationWaitAction = "email.opened"
 	AutomationWaitActionEmailUnsubscribed                 AutomationWaitAction = "email.unsubscribed"
 	AutomationWaitActionEmailConfirmed                    AutomationWaitAction = "email.confirmed"
+	AutomationWaitActionEmailVerified                     AutomationWaitAction = "email.verified"
 	AutomationWaitActionContactTagged                     AutomationWaitAction = "contact.tagged"
 	AutomationWaitActionContactUntagged                   AutomationWaitAction = "contact.untagged"
 	AutomationWaitActionContactFieldChanged               AutomationWaitAction = "contact.field_changed"
@@ -13351,6 +13373,7 @@ func (AutomationWaitAction) AllValues() []AutomationWaitAction {
 		AutomationWaitActionEmailOpened,
 		AutomationWaitActionEmailUnsubscribed,
 		AutomationWaitActionEmailConfirmed,
+		AutomationWaitActionEmailVerified,
 		AutomationWaitActionContactTagged,
 		AutomationWaitActionContactUntagged,
 		AutomationWaitActionContactFieldChanged,
@@ -13399,6 +13422,8 @@ func (s AutomationWaitAction) MarshalText() ([]byte, error) {
 	case AutomationWaitActionEmailUnsubscribed:
 		return []byte(s), nil
 	case AutomationWaitActionEmailConfirmed:
+		return []byte(s), nil
+	case AutomationWaitActionEmailVerified:
 		return []byte(s), nil
 	case AutomationWaitActionContactTagged:
 		return []byte(s), nil
@@ -13484,6 +13509,9 @@ func (s *AutomationWaitAction) UnmarshalText(data []byte) error {
 		return nil
 	case AutomationWaitActionEmailConfirmed:
 		*s = AutomationWaitActionEmailConfirmed
+		return nil
+	case AutomationWaitActionEmailVerified:
+		*s = AutomationWaitActionEmailVerified
 		return nil
 	case AutomationWaitActionContactTagged:
 		*s = AutomationWaitActionContactTagged
@@ -25471,6 +25499,7 @@ const (
 	CountSystemEventActionEmailBounced                      CountSystemEventAction = "email.bounced"
 	CountSystemEventActionEmailComplained                   CountSystemEventAction = "email.complained"
 	CountSystemEventActionEmailConfirmed                    CountSystemEventAction = "email.confirmed"
+	CountSystemEventActionEmailVerified                     CountSystemEventAction = "email.verified"
 	CountSystemEventActionContactTagged                     CountSystemEventAction = "contact.tagged"
 	CountSystemEventActionContactUntagged                   CountSystemEventAction = "contact.untagged"
 	CountSystemEventActionContactFieldChanged               CountSystemEventAction = "contact.field_changed"
@@ -25527,6 +25556,7 @@ func (CountSystemEventAction) AllValues() []CountSystemEventAction {
 		CountSystemEventActionEmailBounced,
 		CountSystemEventActionEmailComplained,
 		CountSystemEventActionEmailConfirmed,
+		CountSystemEventActionEmailVerified,
 		CountSystemEventActionContactTagged,
 		CountSystemEventActionContactUntagged,
 		CountSystemEventActionContactFieldChanged,
@@ -25603,6 +25633,8 @@ func (s CountSystemEventAction) MarshalText() ([]byte, error) {
 	case CountSystemEventActionEmailComplained:
 		return []byte(s), nil
 	case CountSystemEventActionEmailConfirmed:
+		return []byte(s), nil
+	case CountSystemEventActionEmailVerified:
 		return []byte(s), nil
 	case CountSystemEventActionContactTagged:
 		return []byte(s), nil
@@ -25733,6 +25765,9 @@ func (s *CountSystemEventAction) UnmarshalText(data []byte) error {
 		return nil
 	case CountSystemEventActionEmailConfirmed:
 		*s = CountSystemEventActionEmailConfirmed
+		return nil
+	case CountSystemEventActionEmailVerified:
+		*s = CountSystemEventActionEmailVerified
 		return nil
 	case CountSystemEventActionContactTagged:
 		*s = CountSystemEventActionContactTagged
@@ -66837,6 +66872,7 @@ const (
 	RuleTriggerActionEmailOpened                       RuleTriggerAction = "email.opened"
 	RuleTriggerActionEmailUnsubscribed                 RuleTriggerAction = "email.unsubscribed"
 	RuleTriggerActionEmailConfirmed                    RuleTriggerAction = "email.confirmed"
+	RuleTriggerActionEmailVerified                     RuleTriggerAction = "email.verified"
 	RuleTriggerActionContactTagged                     RuleTriggerAction = "contact.tagged"
 	RuleTriggerActionContactUntagged                   RuleTriggerAction = "contact.untagged"
 	RuleTriggerActionContactFieldChanged               RuleTriggerAction = "contact.field_changed"
@@ -66880,6 +66916,7 @@ func (RuleTriggerAction) AllValues() []RuleTriggerAction {
 		RuleTriggerActionEmailOpened,
 		RuleTriggerActionEmailUnsubscribed,
 		RuleTriggerActionEmailConfirmed,
+		RuleTriggerActionEmailVerified,
 		RuleTriggerActionContactTagged,
 		RuleTriggerActionContactUntagged,
 		RuleTriggerActionContactFieldChanged,
@@ -66932,6 +66969,8 @@ func (s RuleTriggerAction) MarshalText() ([]byte, error) {
 	case RuleTriggerActionEmailUnsubscribed:
 		return []byte(s), nil
 	case RuleTriggerActionEmailConfirmed:
+		return []byte(s), nil
+	case RuleTriggerActionEmailVerified:
 		return []byte(s), nil
 	case RuleTriggerActionContactTagged:
 		return []byte(s), nil
@@ -67025,6 +67064,9 @@ func (s *RuleTriggerAction) UnmarshalText(data []byte) error {
 		return nil
 	case RuleTriggerActionEmailConfirmed:
 		*s = RuleTriggerActionEmailConfirmed
+		return nil
+	case RuleTriggerActionEmailVerified:
+		*s = RuleTriggerActionEmailVerified
 		return nil
 	case RuleTriggerActionContactTagged:
 		*s = RuleTriggerActionContactTagged
@@ -75658,6 +75700,7 @@ const (
 	SystemEventActionEmailBounced                      SystemEventAction = "email.bounced"
 	SystemEventActionEmailComplained                   SystemEventAction = "email.complained"
 	SystemEventActionEmailConfirmed                    SystemEventAction = "email.confirmed"
+	SystemEventActionEmailVerified                     SystemEventAction = "email.verified"
 	SystemEventActionContactTagged                     SystemEventAction = "contact.tagged"
 	SystemEventActionContactUntagged                   SystemEventAction = "contact.untagged"
 	SystemEventActionContactFieldChanged               SystemEventAction = "contact.field_changed"
@@ -75717,6 +75760,7 @@ func (SystemEventAction) AllValues() []SystemEventAction {
 		SystemEventActionEmailBounced,
 		SystemEventActionEmailComplained,
 		SystemEventActionEmailConfirmed,
+		SystemEventActionEmailVerified,
 		SystemEventActionContactTagged,
 		SystemEventActionContactUntagged,
 		SystemEventActionContactFieldChanged,
@@ -75796,6 +75840,8 @@ func (s SystemEventAction) MarshalText() ([]byte, error) {
 	case SystemEventActionEmailComplained:
 		return []byte(s), nil
 	case SystemEventActionEmailConfirmed:
+		return []byte(s), nil
+	case SystemEventActionEmailVerified:
 		return []byte(s), nil
 	case SystemEventActionContactTagged:
 		return []byte(s), nil
@@ -75932,6 +75978,9 @@ func (s *SystemEventAction) UnmarshalText(data []byte) error {
 		return nil
 	case SystemEventActionEmailConfirmed:
 		*s = SystemEventActionEmailConfirmed
+		return nil
+	case SystemEventActionEmailVerified:
+		*s = SystemEventActionEmailVerified
 		return nil
 	case SystemEventActionContactTagged:
 		*s = SystemEventActionContactTagged
@@ -87342,6 +87391,7 @@ const (
 	WorkspaceResultActionOnsiteFormSubmitted               WorkspaceResultAction = "onsite_form.submitted"
 	WorkspaceResultActionContactCreated                    WorkspaceResultAction = "contact.created"
 	WorkspaceResultActionEmailConfirmed                    WorkspaceResultAction = "email.confirmed"
+	WorkspaceResultActionEmailVerified                     WorkspaceResultAction = "email.verified"
 	WorkspaceResultActionContactTagged                     WorkspaceResultAction = "contact.tagged"
 	WorkspaceResultActionContactUntagged                   WorkspaceResultAction = "contact.untagged"
 	WorkspaceResultActionContactFieldChanged               WorkspaceResultAction = "contact.field_changed"
@@ -87370,6 +87420,7 @@ func (WorkspaceResultAction) AllValues() []WorkspaceResultAction {
 		WorkspaceResultActionOnsiteFormSubmitted,
 		WorkspaceResultActionContactCreated,
 		WorkspaceResultActionEmailConfirmed,
+		WorkspaceResultActionEmailVerified,
 		WorkspaceResultActionContactTagged,
 		WorkspaceResultActionContactUntagged,
 		WorkspaceResultActionContactFieldChanged,
@@ -87402,6 +87453,8 @@ func (s WorkspaceResultAction) MarshalText() ([]byte, error) {
 	case WorkspaceResultActionContactCreated:
 		return []byte(s), nil
 	case WorkspaceResultActionEmailConfirmed:
+		return []byte(s), nil
+	case WorkspaceResultActionEmailVerified:
 		return []byte(s), nil
 	case WorkspaceResultActionContactTagged:
 		return []byte(s), nil
@@ -87460,6 +87513,9 @@ func (s *WorkspaceResultAction) UnmarshalText(data []byte) error {
 		return nil
 	case WorkspaceResultActionEmailConfirmed:
 		*s = WorkspaceResultActionEmailConfirmed
+		return nil
+	case WorkspaceResultActionEmailVerified:
+		*s = WorkspaceResultActionEmailVerified
 		return nil
 	case WorkspaceResultActionContactTagged:
 		*s = WorkspaceResultActionContactTagged

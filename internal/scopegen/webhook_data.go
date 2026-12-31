@@ -24,7 +24,7 @@ var sendingWebhookData = webhookDataTable("sendingevents", []string{
 // ContactCreatedWebhookData stays by hand: it omits an empty createdVia, which the contract requires.
 var contactWebhookData = webhookDataTable("contactevents", []string{
 	"CarriedSourceWebhookData", "ConsentSupersededWebhookData", "ContactErasedWebhookData", "ContactTagWebhookData",
-	"EmailConfirmedWebhookData", "EmailResubscribedWebhookData", "EmailUnsubscribedWebhookData",
+	"EmailConfirmedWebhookData", "EmailVerifiedWebhookData", "EmailResubscribedWebhookData", "EmailUnsubscribedWebhookData",
 	"EngagementTrackingWebhookData", "OptOutsCarriedWebhookData", "SmsConfirmedWebhookData",
 	"SmsUnsubscribedWebhookData", "SuppressionWebhookData", "TelegramBindingWebhookData",
 	"OptOutWebhookScope", "TelegramReceivedWebhookData", "TelegramResubscribedWebhookData",
@@ -33,6 +33,7 @@ var contactWebhookData = webhookDataTable("contactevents", []string{
 }, []string{
 	`"time"`,
 	`"github.com/getsphericon/sphericon/internal/vocabulary/channels"`,
+	`"github.com/getsphericon/sphericon/internal/vocabulary/emailverifiedvia"`,
 	`"github.com/getsphericon/sphericon/internal/vocabulary/messagesurface"`,
 	`"github.com/getsphericon/sphericon/internal/vocabulary/provenance"`,
 	`"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"`,
@@ -121,6 +122,8 @@ func (schemas webhookSchemas) wireType(field webhookSchema) (string, error) {
 			return "systemevent.BounceKind", nil
 		case "MessageSurface":
 			return "messagesurface.Surface", nil
+		case "EmailVerifiedVia":
+			return "emailverifiedvia.Via", nil
 		case "ConfirmationProvenance":
 			return "provenance.Confirmation", nil
 		case "EngagementTrackingProvenance":

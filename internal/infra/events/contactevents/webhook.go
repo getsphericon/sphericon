@@ -38,6 +38,10 @@ func (e *EmailConfirmed) WebhookShape() any {
 	}
 }
 
+func (e *EmailVerified) WebhookShape() any {
+	return emailVerifiedWebhookData{ContactID: events.PublicID(e.ContactID), Email: e.Email, Via: e.Via}
+}
+
 func (e *SmsConfirmed) WebhookShape() any {
 	return smsConfirmedWebhookData{
 		ContactID: events.PublicIDOrNull(e.ContactID), Phone: e.Phone, Provenance: e.Provenance, LiftedRefusal: e.LiftedRefusal,

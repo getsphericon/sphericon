@@ -82,6 +82,9 @@ enum SystemEventAction {
   /** The Contact confirmed its email address for marketing */
   emailConfirmed: "email.confirmed",
 
+  /** The Contact's email address became a Verified address */
+  emailVerified: "email.verified",
+
   /** A Tag was applied to the Contact */
   contactTagged: "contact.tagged",
 
@@ -349,6 +352,13 @@ model EmailConfirmedHistoryEvent is SystemEventOf<
   SystemEventAction.emailConfirmed,
   "email",
   EmailConfirmationEventProperties
+>;
+
+@systemEvent(emailVerifiedPolicy)
+model EmailVerifiedHistoryEvent is SystemEventOf<
+  SystemEventAction.emailVerified,
+  "email",
+  EmailVerificationEventProperties
 >;
 
 @systemEvent(contactTaggedPolicy)
@@ -658,6 +668,10 @@ model EmailConfirmationEventProperties {
   captured: boolean;
 }
 
+model EmailVerificationEventProperties {
+  via: string;
+}
+
 model ContactTagEventProperties {
   tag: string;
 }
@@ -786,6 +800,7 @@ union SystemHistoryEvent {
   `email.bounced`: EmailBouncedHistoryEvent,
   `email.complained`: EmailComplainedHistoryEvent,
   `email.confirmed`: EmailConfirmedHistoryEvent,
+  `email.verified`: EmailVerifiedHistoryEvent,
   `contact.tagged`: ContactTaggedHistoryEvent,
   `contact.untagged`: ContactUntaggedHistoryEvent,
   `contact.field_changed`: ContactFieldChangedHistoryEvent,

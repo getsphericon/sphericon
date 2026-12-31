@@ -3094,6 +3094,7 @@
     "emailOpened": "Письмо открыто",
     "emailResubscribed": "Возвращение к источнику отправки",
     "emailUnsubscribed": "Отписка",
+    "emailVerified": "Адрес email проверен",
     "instanceActivityAutomationCreated": "Создана автоматизация",
     "instanceActivityAutomationPublished": "Опубликована автоматизация",
     "instanceActivityBroadcastCreated": "Создана рассылка",

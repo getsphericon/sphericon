@@ -688,7 +688,8 @@ type contactWrite struct {
 
 // save saves a Contact through save, under the constraints' refusals (ErrEmailTaken and its
 // kin), then does what every writer of a Contact owes: its dates kept (keepDates), contact.created
-// for a Contact new to the Workspace (before nil), and, when record, each profile field it changed
+// for a Contact new to the Workspace (before nil), email.verified for an address that became
+// verified (publishVerified), and, when record, each profile field it changed
 // recorded (publishFieldChanges). origin is the door the write came through, the one it is counted
 // under once the transaction committed (intakemetrics.ContactWriteIn, ADR 0260): created for a new
 // Contact, updated for one that existed.
@@ -712,6 +713,10 @@ func (w contactWrite) save(ctx context.Context, s *ent.Scoped, before *ent.Conta
 			return nil, err
 		}
 		intakemetrics.ContactWriteIn(ctx, s, intakemetrics.OpUpdated, w.origin)
+	}
+	// Whatever record says: an import records it too, as history under its cause.
+	if err := w.module.publishVerified(ctx, s, before, c); err != nil {
+		return nil, err
 	}
 	if !w.record {
 		return c, nil

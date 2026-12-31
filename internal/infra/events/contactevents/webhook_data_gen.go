@@ -4,6 +4,7 @@ package contactevents
 
 import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailverifiedvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/messagesurface"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -55,6 +56,12 @@ type emailConfirmedWebhookData struct {
 	Provenance provenance.Confirmation `json:"provenance"`
 	Source     *string                 `json:"source"`
 	Wording    *string                 `json:"wording"`
+}
+
+type emailVerifiedWebhookData struct {
+	ContactID string               `json:"contactId"`
+	Email     string               `json:"email"`
+	Via       emailverifiedvia.Via `json:"via"`
 }
 
 type emailResubscribedWebhookData struct {

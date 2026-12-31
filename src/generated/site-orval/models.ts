@@ -1256,6 +1256,7 @@ export const AutomationExitAction = {
   emailopened: 'email.opened',
   emailunsubscribed: 'email.unsubscribed',
   emailconfirmed: 'email.confirmed',
+  emailverified: 'email.verified',
   contacttagged: 'contact.tagged',
   contactuntagged: 'contact.untagged',
   contactfield_changed: 'contact.field_changed',
@@ -1915,6 +1916,7 @@ export const AutomationGoalAction = {
   emailopened: 'email.opened',
   emailunsubscribed: 'email.unsubscribed',
   emailconfirmed: 'email.confirmed',
+  emailverified: 'email.verified',
   contacttagged: 'contact.tagged',
   contactuntagged: 'contact.untagged',
   contactfield_changed: 'contact.field_changed',
@@ -2878,6 +2880,7 @@ export const CountSystemEventAction = {
   emailbounced: 'email.bounced',
   emailcomplained: 'email.complained',
   emailconfirmed: 'email.confirmed',
+  emailverified: 'email.verified',
   contacttagged: 'contact.tagged',
   contactuntagged: 'contact.untagged',
   contactfield_changed: 'contact.field_changed',
@@ -3343,6 +3346,7 @@ export const AutomationWaitAction = {
   emailopened: 'email.opened',
   emailunsubscribed: 'email.unsubscribed',
   emailconfirmed: 'email.confirmed',
+  emailverified: 'email.verified',
   contacttagged: 'contact.tagged',
   contactuntagged: 'contact.untagged',
   contactfield_changed: 'contact.field_changed',
@@ -5887,6 +5891,7 @@ export const AutomationStartAction = {
   emailopened: 'email.opened',
   emailunsubscribed: 'email.unsubscribed',
   emailconfirmed: 'email.confirmed',
+  emailverified: 'email.verified',
   contacttagged: 'contact.tagged',
   contactuntagged: 'contact.untagged',
   contactfield_changed: 'contact.field_changed',
@@ -9326,6 +9331,7 @@ export const RuleTriggerAction = {
   emailopened: 'email.opened',
   emailunsubscribed: 'email.unsubscribed',
   emailconfirmed: 'email.confirmed',
+  emailverified: 'email.verified',
   contacttagged: 'contact.tagged',
   contactuntagged: 'contact.untagged',
   contactfield_changed: 'contact.field_changed',
@@ -9717,6 +9723,7 @@ export const SystemEventAction = {
   emailbounced: 'email.bounced',
   emailcomplained: 'email.complained',
   emailconfirmed: 'email.confirmed',
+  emailverified: 'email.verified',
   contacttagged: 'contact.tagged',
   contactuntagged: 'contact.untagged',
   contactfield_changed: 'contact.field_changed',
@@ -10419,6 +10426,36 @@ export interface EmailUnsubscribedHistoryEvent {
   action: EmailUnsubscribedHistoryEventAction;
   channel: EmailUnsubscribedHistoryEventChannel;
   properties: EmailOptOutEventProperties | null;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
+export interface EmailVerificationEventProperties {
+  /** How the address was verified */
+  via: EmailVerifiedVia;
+}
+
+export type EmailVerifiedHistoryEventAction = typeof EmailVerifiedHistoryEventAction[keyof typeof EmailVerifiedHistoryEventAction];
+
+
+export const EmailVerifiedHistoryEventAction = {
+  emailverified: 'email.verified',
+} as const;
+
+export type EmailVerifiedHistoryEventChannel = typeof EmailVerifiedHistoryEventChannel[keyof typeof EmailVerifiedHistoryEventChannel];
+
+
+export const EmailVerifiedHistoryEventChannel = {
+  email: 'email',
+} as const;
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface EmailVerifiedHistoryEvent {
+  action: EmailVerifiedHistoryEventAction;
+  channel: EmailVerifiedHistoryEventChannel;
+  properties: EmailVerificationEventProperties | null;
   /** True when Erasure has removed the identity and personal properties. */
   redacted?: boolean;
 }
@@ -12412,6 +12449,7 @@ export const WorkspaceResultAction = {
   onsite_formsubmitted: 'onsite_form.submitted',
   contactcreated: 'contact.created',
   emailconfirmed: 'email.confirmed',
+  emailverified: 'email.verified',
   contacttagged: 'contact.tagged',
   contactuntagged: 'contact.untagged',
   contactfield_changed: 'contact.field_changed',
@@ -18232,7 +18270,7 @@ export interface WhatsappEngagementTrackingDeniedHistoryEvent {
 /**
  * System events projected by an available producer.
  */
-export type SystemHistoryEvent = OnsiteFormShownHistoryEvent | OnsiteFormClosedHistoryEvent | OnsiteFormClickedHistoryEvent | OnsiteFormSubmittedHistoryEvent | VisitStartedHistoryEvent | ContactCreatedHistoryEvent | ContactErasedHistoryEvent | MessageClickedHistoryEvent | MessageSentHistoryEvent | MessageSkippedHistoryEvent | MessageFailedHistoryEvent | MessageUnconfirmedHistoryEvent | MessageDeliveredHistoryEvent | EmailDelayedHistoryEvent | EmailDroppedHistoryEvent | EmailOpenedHistoryEvent | EmailUnsubscribedHistoryEvent | EmailBouncedHistoryEvent | EmailComplainedHistoryEvent | EmailConfirmedHistoryEvent | ContactTaggedHistoryEvent | ContactUntaggedHistoryEvent | ContactFieldChangedHistoryEvent | AutomationEnrolledHistoryEvent | AutomationCompletedHistoryEvent | AutomationGoalReachedHistoryEvent | AutomationExitedHistoryEvent | AutomationFailedHistoryEvent | TelegramBoundHistoryEvent | TelegramUnboundHistoryEvent | TelegramReceivedHistoryEvent | TelegramUnsubscribedHistoryEvent | TelegramResubscribedHistoryEvent | SmsReceivedHistoryEvent | MessageUndeliveredHistoryEvent | SmsConfirmedHistoryEvent | SmsUnsubscribedHistoryEvent | EmailEngagementTrackingGrantedHistoryEvent | EmailEngagementTrackingDeniedHistoryEvent | SmsEngagementTrackingGrantedHistoryEvent | SmsEngagementTrackingDeniedHistoryEvent | TelegramEngagementTrackingGrantedHistoryEvent | TelegramEngagementTrackingDeniedHistoryEvent | WhatsappReceivedHistoryEvent | WhatsappReadHistoryEvent | WhatsappConfirmedHistoryEvent | WhatsappUnsubscribedHistoryEvent | WhatsappResubscribedHistoryEvent | WhatsappNumberChangedHistoryEvent | WhatsappEngagementTrackingGrantedHistoryEvent | WhatsappEngagementTrackingDeniedHistoryEvent | EmailResubscribedHistoryEvent | ContactConsentSupersededHistoryEvent | ContactOptOutsCarriedHistoryEvent;
+export type SystemHistoryEvent = OnsiteFormShownHistoryEvent | OnsiteFormClosedHistoryEvent | OnsiteFormClickedHistoryEvent | OnsiteFormSubmittedHistoryEvent | VisitStartedHistoryEvent | ContactCreatedHistoryEvent | ContactErasedHistoryEvent | MessageClickedHistoryEvent | MessageSentHistoryEvent | MessageSkippedHistoryEvent | MessageFailedHistoryEvent | MessageUnconfirmedHistoryEvent | MessageDeliveredHistoryEvent | EmailDelayedHistoryEvent | EmailDroppedHistoryEvent | EmailOpenedHistoryEvent | EmailUnsubscribedHistoryEvent | EmailBouncedHistoryEvent | EmailComplainedHistoryEvent | EmailConfirmedHistoryEvent | EmailVerifiedHistoryEvent | ContactTaggedHistoryEvent | ContactUntaggedHistoryEvent | ContactFieldChangedHistoryEvent | AutomationEnrolledHistoryEvent | AutomationCompletedHistoryEvent | AutomationGoalReachedHistoryEvent | AutomationExitedHistoryEvent | AutomationFailedHistoryEvent | TelegramBoundHistoryEvent | TelegramUnboundHistoryEvent | TelegramReceivedHistoryEvent | TelegramUnsubscribedHistoryEvent | TelegramResubscribedHistoryEvent | SmsReceivedHistoryEvent | MessageUndeliveredHistoryEvent | SmsConfirmedHistoryEvent | SmsUnsubscribedHistoryEvent | EmailEngagementTrackingGrantedHistoryEvent | EmailEngagementTrackingDeniedHistoryEvent | SmsEngagementTrackingGrantedHistoryEvent | SmsEngagementTrackingDeniedHistoryEvent | TelegramEngagementTrackingGrantedHistoryEvent | TelegramEngagementTrackingDeniedHistoryEvent | WhatsappReceivedHistoryEvent | WhatsappReadHistoryEvent | WhatsappConfirmedHistoryEvent | WhatsappUnsubscribedHistoryEvent | WhatsappResubscribedHistoryEvent | WhatsappNumberChangedHistoryEvent | WhatsappEngagementTrackingGrantedHistoryEvent | WhatsappEngagementTrackingDeniedHistoryEvent | EmailResubscribedHistoryEvent | ContactConsentSupersededHistoryEvent | ContactOptOutsCarriedHistoryEvent;
 
 /**
  * A tracked event shown in the activity feed

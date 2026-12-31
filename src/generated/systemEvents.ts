@@ -843,6 +843,34 @@ export const systemEventCatalogue = {
       "via": "string"
     }
   },
+  "email.verified": {
+    "group": "contact",
+    "identity": "linked",
+    "erasure": "delete",
+    "anonymousProperties": [],
+    "filterKeys": [
+      "via"
+    ],
+    "channelUses": [
+      {
+        "channel": "email",
+        "uses": {
+          "history": true,
+          "count": true,
+          "rule": true,
+          "start": true,
+          "exit": true,
+          "goal": true,
+          "wait": true,
+          "webhook": true,
+          "result": true
+        }
+      }
+    ],
+    "filterKinds": {
+      "via": "string"
+    }
+  },
   "contact.tagged": {
     "group": "contact",
     "identity": "linked",

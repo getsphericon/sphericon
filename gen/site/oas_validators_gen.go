@@ -1649,6 +1649,8 @@ func (s AutomationExitAction) Validate() error {
 		return nil
 	case "email.confirmed":
 		return nil
+	case "email.verified":
+		return nil
 	case "contact.tagged":
 		return nil
 	case "contact.untagged":
@@ -2131,6 +2133,8 @@ func (s AutomationGoalAction) Validate() error {
 	case "email.unsubscribed":
 		return nil
 	case "email.confirmed":
+		return nil
+	case "email.verified":
 		return nil
 	case "contact.tagged":
 		return nil
@@ -3158,6 +3162,8 @@ func (s AutomationStartAction) Validate() error {
 	case "email.unsubscribed":
 		return nil
 	case "email.confirmed":
+		return nil
+	case "email.verified":
 		return nil
 	case "contact.tagged":
 		return nil
@@ -4316,6 +4322,8 @@ func (s AutomationWaitAction) Validate() error {
 	case "email.unsubscribed":
 		return nil
 	case "email.confirmed":
+		return nil
+	case "email.verified":
 		return nil
 	case "contact.tagged":
 		return nil
@@ -13054,6 +13062,8 @@ func (s CountSystemEventAction) Validate() error {
 		return nil
 	case "email.confirmed":
 		return nil
+	case "email.verified":
+		return nil
 	case "contact.tagged":
 		return nil
 	case "contact.untagged":
@@ -16042,6 +16052,99 @@ func (s EmailUnsubscribedHistoryEventAction) Validate() error {
 }
 
 func (s EmailUnsubscribedHistoryEventChannel) Validate() error {
+	switch s {
+	case "email":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s *EmailVerificationEventProperties) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Via.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "via",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *EmailVerifiedHistoryEvent) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Action.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "action",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Channel.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "channel",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if value, ok := s.Properties.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "properties",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s EmailVerifiedHistoryEventAction) Validate() error {
+	switch s {
+	case "email.verified":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s EmailVerifiedHistoryEventChannel) Validate() error {
 	switch s {
 	case "email":
 		return nil
@@ -26723,6 +26826,8 @@ func (s RuleTriggerAction) Validate() error {
 	case "email.unsubscribed":
 		return nil
 	case "email.confirmed":
+		return nil
+	case "email.verified":
 		return nil
 	case "contact.tagged":
 		return nil
@@ -57023,6 +57128,8 @@ func (s SystemEventAction) Validate() error {
 		return nil
 	case "email.confirmed":
 		return nil
+	case "email.verified":
+		return nil
 	case "contact.tagged":
 		return nil
 	case "contact.untagged":
@@ -57286,6 +57393,11 @@ func (s SystemHistoryEventSum) Validate() error {
 		return nil
 	case EmailConfirmedHistoryEventSystemHistoryEventSum:
 		if err := s.EmailConfirmedHistoryEvent.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case EmailVerifiedHistoryEventSystemHistoryEventSum:
+		if err := s.EmailVerifiedHistoryEvent.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -61645,6 +61757,8 @@ func (s WorkspaceResultAction) Validate() error {
 	case "contact.created":
 		return nil
 	case "email.confirmed":
+		return nil
+	case "email.verified":
 		return nil
 	case "contact.tagged":
 		return nil

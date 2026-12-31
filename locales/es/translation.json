@@ -3006,6 +3006,7 @@
     "emailOpened": "Abrió un correo",
     "emailResubscribed": "Volvió a un origen de envío",
     "emailUnsubscribed": "Se dio de baja",
+    "emailVerified": "Dirección de correo verificada",
     "instanceActivityAutomationCreated": "Automatización creada",
     "instanceActivityAutomationPublished": "Automatización publicada",
     "instanceActivityBroadcastCreated": "Campaña creada",
