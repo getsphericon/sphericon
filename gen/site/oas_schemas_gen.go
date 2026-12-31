@@ -98402,10 +98402,13 @@ func (s *SiteOnsiteFormActivityState) UnmarshalText(data []byte) error {
 // What follows a submit of an On-site form that asks for an email (ADR 0428).
 // Ref: #/components/schemas/SiteOnsiteFormAfterSubmit
 type SiteOnsiteFormAfterSubmit struct {
-	// Whether the submit sends the confirmation email: marketing email goes only to a Verified address.
+	// Whether the Workspace sends marketing email only to a Verified address, so that a submit asks for
+	// the confirmation email. It is the switch, not the outcome of one submit: an address that opted out
+	// of everything is asked with the switch off too, and a Suppression or a limit can hold the email back
+	// with it on.
 	ConfirmationEmail bool `json:"confirmationEmail"`
-	// Whether the success step holds a "check your inbox" block, which shows only while the submit sends
-	// that email.
+	// Whether the success step holds a "check your inbox" block, which shows only while that switch is on,
+	// whatever one submit sends.
 	CheckInbox bool `json:"checkInbox"`
 }
 

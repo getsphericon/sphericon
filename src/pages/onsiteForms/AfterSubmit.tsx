@@ -6,9 +6,9 @@ import type { SiteOnsiteFormAfterSubmit } from '../../generated/site-orval/model
 import { Route as privacyRoute } from '../../routes/workspaces/$workspaceId/settings/privacy.tsx'
 import { verifiedAddressAnchor } from '../../utils/settingAnchors.ts'
 
-// AfterSubmit says what follows a submit of a form that asks for an email (ADR 0428): whether the
-// confirmation email goes out and the "check your inbox" block shows, with a link to the setting that
-// decides it. It warns of an email the success step does not mention.
+// AfterSubmit says what follows a submit of a form that asks for an email (ADR 0428): whom the
+// Workspace asks to confirm the address and whether the "check your inbox" block shows, with a link to
+// the setting that decides it. It warns of an email the success step does not mention.
 export function AfterSubmit({
   workspaceId,
   afterSubmit: { confirmationEmail, checkInbox },

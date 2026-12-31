@@ -3698,9 +3698,9 @@
     "add": "Añadir formulario del sitio",
     "afterSubmit": {
       "confirmed": "Tras enviar el formulario, el visitante recibe el correo de confirmación y el paso de agradecimiento muestra el bloque «Revisa tu correo».",
-      "hidden": "Tras enviar el formulario, no se pide al visitante que confirme la dirección, así que el bloque «Revisa tu correo» no se muestra.",
+      "hidden": "Tras enviar el formulario, solo se pide confirmar la dirección a quien se dio de baja de todo. El bloque «Revisa tu correo» no se muestra.",
       "setting": "Ajuste de direcciones verificadas",
-      "unconfirmed": "Tras enviar el formulario, no se pide al visitante que confirme la dirección.",
+      "unconfirmed": "Tras enviar el formulario, solo se pide confirmar la dirección a quien se dio de baja de todo.",
       "unsaid": "Tras enviar el formulario, el visitante recibe el correo de confirmación, pero el paso de agradecimiento no lo dice. Añádele el bloque «Revisa tu correo»."
     },
     "allVersions": "Todas las versiones",

@@ -69,9 +69,12 @@ func (*Module) CheckVerifiedAddressRule(ctx context.Context, l *ent.WorkspaceLoc
 
 // AfterSubmit is what follows a submit of a version that asks for an email (ADR 0428).
 type AfterSubmit struct {
-	// ConfirmationEmail is whether every submit asks for the confirmation email.
+	// ConfirmationEmail is the Workspace's switch: while it is on, every submit asks for the confirmation
+	// email, which a Suppression or a limit can still hold back. An address that opted out of everything
+	// is asked with the switch off too.
 	ConfirmationEmail bool
-	// CheckInbox is whether the success step tells the visitor to check the inbox while it does.
+	// CheckInbox is whether the success step holds a "check your inbox" block, which shows only while the
+	// switch is on.
 	CheckInbox bool
 }
 

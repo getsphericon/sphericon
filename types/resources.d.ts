@@ -3500,9 +3500,9 @@ export default interface Resources {
       "add": "Add on-site form",
       "afterSubmit": {
         "confirmed": "After a submit, the visitor is sent the confirmation email, and the thank-you step shows the “Check your inbox” block.",
-        "hidden": "After a submit, the visitor is not asked to confirm the address, so the “Check your inbox” block does not show.",
+        "hidden": "After a submit, only a visitor who unsubscribed from everything is asked to confirm the address. The “Check your inbox” block does not show.",
         "setting": "Verified address setting",
-        "unconfirmed": "After a submit, the visitor is not asked to confirm the address.",
+        "unconfirmed": "After a submit, only a visitor who unsubscribed from everything is asked to confirm the address.",
         "unsaid": "After a submit, the visitor is sent the confirmation email, but the thank-you step does not say so. Add the “Check your inbox” block to it."
       },
       "allVersions": "All versions",

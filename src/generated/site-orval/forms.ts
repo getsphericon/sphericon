@@ -12091,8 +12091,8 @@ export type SiteOnsiteFormActivityState = zod.input<typeof SiteOnsiteFormActivit
 export type SiteOnsiteFormActivityStateOutput = zod.output<typeof SiteOnsiteFormActivityState>;
 
 export const SiteOnsiteFormAfterSubmit = zod.object({
-  "confirmationEmail": zod.boolean().describe('Whether the submit sends the confirmation email: marketing email goes only to a Verified address.'),
-  "checkInbox": zod.boolean().describe('Whether the success step holds a "check your inbox" block, which shows only while the submit\nsends that email.')
+  "confirmationEmail": zod.boolean().describe('Whether the Workspace sends marketing email only to a Verified address, so that a submit asks for the\nconfirmation email. It is the switch, not the outcome of one submit: an address that opted out of\neverything is asked with the switch off too, and a Suppression or a limit can hold the email back\nwith it on.'),
+  "checkInbox": zod.boolean().describe('Whether the success step holds a "check your inbox" block, which shows only while that\nswitch is on, whatever one submit sends.')
 }).describe('What follows a submit of an On-site form that asks for an email (ADR 0428).');
 
 export type SiteOnsiteFormAfterSubmit = zod.input<typeof SiteOnsiteFormAfterSubmit>;
