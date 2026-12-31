@@ -211,34 +211,3 @@ test('an expired verification step asks for the password again', async () => {
   await expect.element(screen.getByLabelText(/^Email/)).toHaveValue('ops@example.com')
   await expect.element(screen.getByLabelText(/^Password/)).toHaveValue('')
 })
-
-test('a wrong password shows the error and stays on the password step', async () => {
-  worker.use(
-    http.post<PathParams, StaffLoginInput>(getStaffSessionCreateUrl(), () =>
-      problem(401, { detail: 'Invalid credentials' }),
-    ),
-  )
-  const { screen, router } = await renderWithRouter(<ConsoleLoginPage />)
-
-  await screen.getByLabelText(/^Email/).fill('ops@example.com')
-  await screen.getByLabelText(/^Password/).fill('wrong')
-  await screen.getByRole('button', { name: 'Sign in' }).click()
-
-  await expect.element(screen.getByText('Invalid credentials')).toBeInTheDocument()
-  expect(router.state.location.pathname).toBe(START)
-})
-
-test('a rate-limited attempt says how long to wait', async () => {
-  worker.use(
-    http.post<PathParams, StaffLoginInput>(getStaffSessionCreateUrl(), () =>
-      problem(429, { retryAfter: 90 }),
-    ),
-  )
-  const { screen } = await renderWithRouter(<ConsoleLoginPage />)
-
-  await screen.getByLabelText(/^Email/).fill('ops@example.com')
-  await screen.getByLabelText(/^Password/).fill('secret')
-  await screen.getByRole('button', { name: 'Sign in' }).click()
-
-  await expect.element(screen.getByText(/Try again in 2 minutes/)).toBeInTheDocument()
-})

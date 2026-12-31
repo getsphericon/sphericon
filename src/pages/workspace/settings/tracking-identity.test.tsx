@@ -10,6 +10,10 @@ import type {
   SiteSetLinkIdentityInput,
 } from '../../../generated/site-orval/models.ts'
 import {
+  getSiteIdentitySecretGetMockHandler,
+  getSiteIdentitySecretRegenerateMockHandler,
+} from '../../../generated/site-orval/site-identity-secret/site-identity-secret.msw.ts'
+import {
   getSiteIdentitySecretGetUrl,
   getSiteIdentitySecretRegenerateUrl,
 } from '../../../generated/site-orval/site-identity-secret/site-identity-secret.ts'
@@ -27,6 +31,7 @@ import {
 import { Route as identityRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/website.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { page, workspace as workspacePayload } from '../../../test/payloads.ts'
+import { idle } from '../../../test/queryClients.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { settingOf } from '../../../test/settings.ts'
@@ -84,6 +89,34 @@ test('generates the identity secret for an owner and shows it', async () => {
     .toBeInTheDocument()
 })
 
+test('regenerating the identity secret replaces it only once it is confirmed', async () => {
+  const regenerated: string[] = []
+  let stored = { secret: 'idsec_old' }
+  worker.use(
+    getSiteWorkspacesListMockHandler([{ ...workspace, permissions: ['tokens:manage'] }]),
+    getSiteIdentitySecretGetMockHandler(() => stored),
+    getSiteIdentitySecretRegenerateMockHandler(({ params }) => {
+      regenerated.push(params.workspaceId)
+      stored = { secret: 'idsec_new' }
+      return stored
+    }),
+  )
+  const { screen } = await renderWithRouter(<WebsiteSourcePage />, IDENTITY_ROUTE)
+  const regenerate = screen.getByRole('button', { name: 'Regenerate secret' })
+  const dialog = screen.getByRole('dialog')
+
+  await regenerate.click()
+  await dialog.getByRole('button', { name: 'Cancel' }).click()
+  await expect.element(dialog).not.toBeInTheDocument()
+  await idle()
+  expect(regenerated).toEqual([])
+
+  await regenerate.click()
+  await dialog.getByRole('button', { name: 'Regenerate secret' }).click()
+  await expect.element(screen.getByText('idsec_new')).toBeVisible()
+  expect(regenerated).toEqual(['101'])
+})
+
 test('shows no identity secret to a member without tokens:manage', async () => {
   serveWorkspace()
 
@@ -127,9 +160,6 @@ test('an owner turns link identity tokens on for their sites', async () => {
 
   const { screen } = await renderWithRouter(<WebsiteSourcePage />, IDENTITY_ROUTE)
   const setting = settingOf(screen, 'Tokens on tracked links')
-  await expect
-    .element(setting.getByText('Off: tracked links carry no link identity token'))
-    .toBeInTheDocument()
   const pencil = screen.getByRole('button', { name: 'Edit link identity tokens' })
   await pencil.click()
   const dialog = screen.getByRole('dialog', { name: 'Tokens on tracked links' })
@@ -140,7 +170,6 @@ test('an owner turns link identity tokens on for their sites', async () => {
   await dialog.getByRole('button', { name: 'Save' }).click()
 
   await expect.element(dialog).not.toBeInTheDocument()
-  await expect.element(pencil).toHaveFocus()
   await expect.element(setting.getByText('On for shop.acme.test')).toBeInTheDocument()
   expect(bodies).toEqual([
     expect.objectContaining({
@@ -149,15 +178,4 @@ test('an owner turns link identity tokens on for their sites', async () => {
       linkIdentityHosts: ['shop.acme.test'],
     }),
   ])
-})
-
-test('a member sees the link identity tokens and cannot change them', async () => {
-  serveWorkspace({ ...workspace, linkIdentityEnabled: true, linkIdentityHosts: ['acme.test'] })
-
-  const { screen } = await renderWithRouter(<WebsiteSourcePage />, IDENTITY_ROUTE)
-
-  await expect.element(screen.getByText('On for acme.test')).toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('button', { name: 'Edit link identity tokens' }))
-    .not.toBeInTheDocument()
 })

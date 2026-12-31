@@ -1,0 +1,14 @@
+id: tests-are-in-english
+snapshots:
+  "await screen.getByRole('button', { name: 'Отправить' }).click()\n":
+    labels:
+      - source: Отправить
+        style: primary
+        start: 42
+        end: 60
+  "await screen.getByText(/Отправить/).click()\n":
+    labels:
+      - source: Отправить
+        style: primary
+        start: 24
+        end: 42

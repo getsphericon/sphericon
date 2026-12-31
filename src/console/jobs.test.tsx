@@ -11,14 +11,11 @@ import {
   getStaffJobsGetMockHandler,
 } from '../generated/staff-orval/staffmember-jobs/staffmember-jobs.msw.ts'
 import {
-  getStaffJobsGetUrl,
-  getStaffJobsRetryUrl,
   getStaffJobsCancelUrl,
   getStaffJobsListUrl,
   getStaffJobsListInfiniteQueryKey,
 } from '../generated/staff-orval/staffmember-jobs/staffmember-jobs.ts'
 import { Route } from '../routes/console/_authed/jobs.tsx'
-import { answerOf } from '../test/answers.ts'
 import { expectAccessible } from '../test/expectAccessible.ts'
 import { staffLicense, staffMe, testId } from '../test/payloads.ts'
 import { staffProblem as problem } from '../test/problem.ts'
@@ -50,32 +47,6 @@ async function openJob(permissions: StaffPermission[]) {
   return screen.getByRole('dialog', { name: `Job ${job.id}` })
 }
 
-test('a job reader can inspect a job without its action controls', async () => {
-  worker.use(getStaffJobsGetMockHandler(job))
-  const detail = await openJob([StaffPermission.jobsread])
-  await expect.element(detail.getByText(job.kind)).toBeInTheDocument()
-  await expectAccessible()
-  await expect.element(detail.getByRole('button', { name: 'Retry job' })).not.toBeInTheDocument()
-  await expect.element(detail.getByRole('button', { name: 'Delete job' })).not.toBeInTheDocument()
-})
-
-test('a Staff member with retry receives the new job state after retrying', async () => {
-  let state = job.state
-  worker.use(
-    http.get<{ jobId: string }>(getStaffJobsGetUrl(':jobId'), () =>
-      HttpResponse.json({ ...job, state }),
-    ),
-    http.post<{ jobId: string }>(getStaffJobsRetryUrl(':jobId'), () => {
-      state = StaffJobState.available
-      return new HttpResponse(null, { status: 204 })
-    }),
-  )
-  const detail = await openJob([StaffPermission.jobsread, StaffPermission.jobsretry])
-  await detail.getByRole('button', { name: 'Retry job' }).click()
-  await expect.element(detail.getByText('Available')).toBeInTheDocument()
-  await expect.element(detail.getByRole('button', { name: 'Cancel job' })).not.toBeInTheDocument()
-})
-
 test('a Staff member confirms a job cancellation before it is requested', async () => {
   const cancellations: string[] = []
   worker.use(
@@ -90,46 +61,10 @@ test('a Staff member confirms a job cancellation before it is requested', async 
   const confirmation = page.getByRole('dialog', { name: 'Cancel job' })
   const confirm = confirmation.getByRole('button', { name: 'Cancel job' })
   await expect.element(confirm).toBeVisible()
+  await expectAccessible()
   expect(cancellations).toEqual([])
   await confirm.click()
   await expect.poll(() => cancellations).toEqual([`POST /ui-staff/job-queue/jobs/${job.id}/cancel`])
-})
-
-test('the job list loads its second page with Load more and a click on a row opens its job', async () => {
-  const nextJob = { ...job, id: testId(742), kind: 'telemetry_report' }
-  worker.use(
-    signedInStaff([StaffPermission.jobsread]),
-    getStaffInstanceGetLicenseMockHandler(staffLicense()),
-    http.get(getStaffJobsListUrl(), ({ request }) => {
-      const cursor = new URL(request.url).searchParams.get('cursor')
-      const pages = new Map([
-        ['', { items: [job], nextCursor: 'next' }],
-        ['next', { items: [nextJob], nextCursor: null }],
-      ])
-      return HttpResponse.json(answerOf(pages, cursor))
-    }),
-    http.get<{ jobId: string }>(getStaffJobsGetUrl(':jobId'), ({ params }) =>
-      HttpResponse.json(
-        answerOf(
-          new Map([
-            [job.id, job],
-            [nextJob.id, nextJob],
-          ]),
-          params['jobId'],
-        ),
-      ),
-    ),
-  )
-  const { screen } = await renderWithRouter(<ConsoleJobsPage />, routeMount(Route))
-  await expect.element(screen.getByRole('button', { name: job.id })).toBeVisible()
-  await screen.getByRole('button', { name: 'Load more' }).click()
-  await expect.element(screen.getByRole('button', { name: nextJob.id })).toBeVisible()
-  await expect.element(screen.getByRole('button', { name: job.id })).toBeVisible()
-  await expect.element(screen.getByRole('button', { name: 'Load more' })).not.toBeInTheDocument()
-
-  await screen.getByRole('cell', { name: 'telemetry_report' }).click()
-  const detail = screen.getByRole('dialog', { name: `Job ${nextJob.id}` })
-  await expect.element(detail.getByText('telemetry_report')).toBeVisible()
 })
 
 // Each answer is built per request: a Response body is read once.
@@ -153,11 +88,4 @@ test('a Staff console whose session became invalid leads to the login on the nex
   await expect
     .poll(() => router.options.context.queryClient.getQueryData(getStaffJobsListInfiniteQueryKey()))
     .toBeUndefined()
-})
-
-test('the job list and the details name a job state in words', async () => {
-  worker.use(getStaffJobsGetMockHandler(job))
-  const detail = await openJob([StaffPermission.jobsread])
-  await expect.element(detail.getByText('Discarded')).toBeVisible()
-  await expect.element(page.getByRole('cell', { name: 'Discarded' })).toBeInTheDocument()
 })

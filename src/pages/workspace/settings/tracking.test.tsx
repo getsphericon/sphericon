@@ -29,7 +29,7 @@ import { Route as trackingRoute } from '../../../routes/workspaces/$workspaceId/
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { page, testId, TIMESTAMPS, workspace as workspacePayload } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
-import { linkTarget, routeMount } from '../../../test/routeMount.ts'
+import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { WebsiteSourcePage } from './website-source.tsx'
 
@@ -95,72 +95,6 @@ function trackingDomain(over: Partial<TrackingDomainResource> = {}): TrackingDom
     ...over,
   }
 }
-
-test('shows the tracking snippet and the test command with the collect key', async () => {
-  serveWorkspace()
-
-  const { screen } = await renderWithRouter(<WebsiteSourcePage />, TRACKING_ROUTE)
-
-  // Shiki splits a highlighted block into lines once it has loaded, so each check reads one line.
-  await expect.element(screen.getByText(/<script>/)).toBeInTheDocument()
-  await expectAccessible()
-  // The snippet is a queue stub that loads t.js asynchronously, not a bare script tag.
-  await expect
-    .element(screen.getByText(/_spq\.push\(\['init', \{ collectKey: "omck_test_key"/))
-    .toBeInTheDocument()
-  await expect.element(screen.getByText(/s\.async = true/)).toBeInTheDocument()
-  await expect.element(screen.getByText(/x-collect-key: omck_test_key/)).toBeInTheDocument()
-  // No events yet → waiting state.
-  await expect
-    .element(screen.getByText('No accepted website events in the last 24 hours'))
-    .toBeInTheDocument()
-})
-
-test('explains the impact of requiring Tracker consent and links to the banner guide', async () => {
-  serveWorkspace({ ...workspace, permissions: ['workspace:update'] })
-
-  const { screen } = await renderWithRouter(<WebsiteSourcePage />, TRACKING_ROUTE)
-
-  await expect
-    .element(screen.getByRole('switch', { name: /^Require visitor consent before tracking/ }))
-    .toHaveAccessibleDescription(
-      'When enabled, the tracker waits until your site grants consent through the browser SDK. Non-personalized forms remain available.',
-    )
-  await expect
-    .element(screen.getByRole('link', { name: 'Connect your consent banner' }))
-    .toHaveAttribute('href', 'https://getsphericon.com/docs/guide/tracker-consent')
-})
-
-test('shows the consent policy as text to a member who cannot change it', async () => {
-  serveWorkspace({ ...workspace, permissions: [], requireTrackerConsent: true })
-
-  const { screen } = await renderWithRouter(<WebsiteSourcePage />, TRACKING_ROUTE)
-
-  await expect.element(screen.getByText('Tracking waits for visitor consent')).toBeVisible()
-  await expect
-    .element(screen.getByRole('switch', { name: /^Require visitor consent before tracking/ }))
-    .not.toBeInTheDocument()
-})
-
-test('loads the snippet from the Form host and sends events to the Instance tracker origin', async () => {
-  serveWorkspace()
-
-  const { screen } = await renderWithRouter(<WebsiteSourcePage />, TRACKING_ROUTE)
-
-  await expect
-    .element(screen.getByText(/s\.src = "https:\/\/forms\.sphericon\.test\/t\.js"/))
-    .toBeInTheDocument()
-  await expect
-    .element(screen.getByText(/baseUrl: "https:\/\/t\.sphericon\.test"/))
-    .toBeInTheDocument()
-  await expect
-    .element(screen.getByText(/curl -X POST "https:\/\/t\.sphericon\.test\/collect\/events"/))
-    .toBeInTheDocument()
-  // Both are required, and an id used twice is one Event.
-  await expect
-    .element(screen.getByText(/"sentAt": "\$\(date .+"clientEventId": "\$\(uuidgen\)"/s))
-    .toBeInTheDocument()
-})
 
 test.each([
   {
@@ -317,31 +251,6 @@ test('submits a form from the installed snippet while the Tracking origin is blo
   }
 })
 
-test('links to Domains for the Tracking domain only when the Instance offers one', async () => {
-  serveWorkspace()
-
-  const { screen } = await renderWithRouter(<WebsiteSourcePage />, TRACKING_ROUTE)
-
-  await expect.element(screen.getByText(/s\.async = true/)).toBeInTheDocument()
-  await expect.element(screen.getByRole('link', { name: 'Domains' })).not.toBeInTheDocument()
-})
-
-test('the Tracking domain is set up on Domains, which the page links to', async () => {
-  serveTrackingDomains([trackingDomain()])
-
-  const { screen } = await renderWithRouter(<WebsiteSourcePage />, TRACKING_ROUTE)
-
-  await expect
-    .element(screen.getByText('The tracking domain is set up on', { exact: false }))
-    .toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('link', { name: 'Domains' }))
-    .toHaveAttribute('href', '/workspaces/101/settings/domains')
-  await expect
-    .element(screen.getByRole('heading', { name: 'Tracking domain' }))
-    .not.toBeInTheDocument()
-})
-
 test('loads the snippet from the Form host when a Tracking domain serves', async () => {
   serveTrackingDomains([
     trackingDomain({ servingState: 'serving', servedAt: '2026-01-02T00:00:00Z' }),
@@ -353,6 +262,7 @@ test('loads the snippet from the Form host when a Tracking domain serves', async
     .element(screen.getByText(/s\.src = "https:\/\/forms\.sphericon\.test\/t\.js"/))
     .toBeInTheDocument()
   await expect.element(screen.getByText(/baseUrl: "https:\/\/t\.acme\.test"/)).toBeInTheDocument()
+  await expectAccessible()
   await expect
     .element(screen.getByText(/curl -X POST "https:\/\/t\.acme\.test\/collect\/events"/))
     .toBeInTheDocument()
@@ -366,39 +276,4 @@ test('uses the Instance tracker origin while the current Tracking domain does no
   await expect
     .element(screen.getByText(/baseUrl: "https:\/\/t\.sphericon\.test"/))
     .toBeInTheDocument()
-})
-
-test('shows the latest accepted website event and links to Website activity', async () => {
-  serveWorkspace()
-  const receivedAt = '2026-01-02T12:00:00Z'
-  worker.use(
-    getSiteLiveEventsListMockHandler(
-      page([
-        {
-          id: testId(1),
-          requestId: 'website-request',
-          receivedAt,
-          source: 'browser',
-          call: 'event',
-          action: 'page.view',
-          outcome: 'accepted',
-          reason: '',
-          payload: null,
-          identityTokenPresent: false,
-          identityVerification: '',
-        },
-      ]),
-    ),
-  )
-
-  const { screen } = await renderWithRouter(<WebsiteSourcePage />, TRACKING_ROUTE)
-
-  await expect.element(screen.getByText('Website events observed')).toBeVisible()
-  await expect.element(screen.getByRole('time')).toHaveAttribute('datetime', receivedAt)
-  const link = screen.getByRole('link', { name: 'Open Live Events' })
-  await expect.element(link).toBeVisible()
-  expect(linkTarget(link.element())).toMatchObject({
-    path: '/workspaces/101/live-events',
-    search: { source: 'browser' },
-  })
 })

@@ -62,8 +62,17 @@ export const WhatsAppContentEditor = withFieldGroup({
       group.setFieldValue('templateName', next.templateName)
       group.setFieldValue('templateLanguage', next.templateLanguage)
       group.setFieldValue('body', next.body)
-      group.setFieldValue('headerText', next.headerText)
-      group.setFieldValue('headerMedia', next.headerMedia)
+      // A part the template has none of is left out: the contract refuses one that is undefined.
+      if (next.headerText) {
+        group.setFieldValue('headerText', next.headerText)
+      } else {
+        group.deleteField('headerText')
+      }
+      if (next.headerMedia) {
+        group.setFieldValue('headerMedia', next.headerMedia)
+      } else {
+        group.deleteField('headerMedia')
+      }
       group.setFieldValue('buttons', next.buttons)
     }
 

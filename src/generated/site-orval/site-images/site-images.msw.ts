@@ -33,7 +33,7 @@ import type {
 
 export const getSiteImagesCreateResponseMock = (overrideResponse: Partial<Extract<SiteImage, object>> = {}): SiteImage => ({id: getEntityIdMock(), url: faker.string.alpha({length: {min: 10, max: 20}}), type: getImageTypeMock(), size: faker.number.int(), createdAt: getTimestampMock(), ...overrideResponse})
 
-export const getSiteImagesListResponseMock = (overrideResponse: Partial<Extract<SiteImagesList200, object>> = {}): SiteImagesList200 => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteImageMock() })), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
+export const getSiteImagesListResponseMock = (overrideResponse: Partial<Extract<SiteImagesList200, object>> = {}): SiteImagesList200 => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteImageMock() })), page: faker.number.int(), pageSize: faker.number.int(), totalItems: (() => 0)(), totalPages: faker.number.int(), ...overrideResponse})
 
 
 export const getSiteImagesCreateMockHandler = (overrideResponse?: SiteImage | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, Blob>>[0]) => Promise<SiteImage> | SiteImage), options?: RequestHandlerOptions) => {

@@ -3,10 +3,7 @@ import { expect, onTestFinished, test, vi } from 'vitest'
 
 import type { SiteStartConnectionOAuthInput } from '../../../../generated/site-orval/models.ts'
 import { getSiteConnectionsCatalogMockHandler } from '../../../../generated/site-orval/site-connections/site-connections.msw.ts'
-import {
-  getSiteConnectionsCreateOAuthAttemptUrl,
-  getSiteConnectionsCreateUrl,
-} from '../../../../generated/site-orval/site-connections/site-connections.ts'
+import { getSiteConnectionsCreateOAuthAttemptUrl } from '../../../../generated/site-orval/site-connections/site-connections.ts'
 import { expectAccessible } from '../../../../test/expectAccessible.ts'
 import { SHOPIFY_SETUP_PROVIDER } from '../../../../test/payloads.ts'
 import { renderWithRouter } from '../../../../test/renderWithRouter.tsx'
@@ -168,28 +165,4 @@ test('a new Connection keeps its name and account for the return, and no other s
   await expect
     .element(again.screen.getByRole('textbox', { name: 'Shop' }))
     .toHaveValue('south.example.com')
-})
-
-test('a new Connection shows a setting its Provider does not take under its field', async () => {
-  worker.use(
-    http.post(getSiteConnectionsCreateUrl(':workspaceId'), () =>
-      siteRefusal(400, { fields: { 'authorization.zone': 'This value of Zone does not work.' } }),
-    ),
-  )
-  const { screen } = await renderWithRouter(
-    <NewAccountConnection
-      workspaceId="101"
-      provider={{ ...severalProperties, setup: 'accountSchema' }}
-      onCancel={vi.fn<() => void>()}
-      onSaved={vi.fn<() => void>()}
-    />,
-  )
-  await screen.getByRole('textbox', { name: 'Shop' }).fill('south.example.com')
-  await screen.getByRole('textbox', { name: 'Zone' }).fill('south')
-  await screen.getByLabelText(/^Access key/).fill('example-access-key')
-  await screen.getByRole('button', { name: 'Save changes' }).click()
-
-  await expect
-    .element(screen.getByRole('textbox', { name: 'Zone' }))
-    .toHaveAccessibleDescription(/This value of Zone does not work/)
 })

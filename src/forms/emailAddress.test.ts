@@ -7,8 +7,8 @@ import { EmailAddress as zStaffEmailAddress } from '../generated/staff-orval/for
 const rules = [zSiteEmailAddress, zStaffEmailAddress]
 
 test.each([
-  'user@пример.рф',
-  'user@xn--e1afmkfd.xn--p1ai',
+  'user@bücher.example',
+  'user@xn--bcher-kva.example',
   // The server judges these, under the field.
   'user@foo-.example',
   'user@intranet',

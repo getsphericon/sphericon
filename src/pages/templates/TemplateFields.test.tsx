@@ -1,5 +1,5 @@
-import { http, HttpResponse } from 'msw'
-import { onTestFinished, expect, test } from 'vitest'
+import { http } from 'msw'
+import { expect, test } from 'vitest'
 import { page as browser, userEvent } from 'vitest/browser'
 
 import { SiteEmailTemplateResource as zSiteEmailTemplateResource } from '../../generated/site-orval/forms.ts'
@@ -10,13 +10,11 @@ import type {
 } from '../../generated/site-orval/models.ts'
 import { getSiteBrandKitGetMockHandler } from '../../generated/site-orval/site-brand-kit/site-brand-kit.msw.ts'
 import { getSiteEmailPreviewCreateUrl } from '../../generated/site-orval/site-email-preview/site-email-preview.ts'
-import { getSiteImagesCreateUrl } from '../../generated/site-orval/site-images/site-images.ts'
 import { getSiteTemplatesGetMockHandler } from '../../generated/site-orval/site-templates/site-templates.msw.ts'
 import {
   getSiteTemplatesUpdateUrl,
   getSiteTemplatesCreateUrl,
 } from '../../generated/site-orval/site-templates/site-templates.ts'
-import { i18n } from '../../i18n.ts'
 import { Route as templatesEditRoute } from '../../routes/workspaces/$workspaceId/templates/$templateId/edit.tsx'
 import { Route as templatesCreateRoute } from '../../routes/workspaces/$workspaceId/templates/new.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -25,7 +23,6 @@ import {
   holdPictureUploads,
   PASTED_PICTURE_NAME,
   pastePicture,
-  UPLOADED_IMAGE,
   UPLOADED_PICTURE,
 } from '../../test/pictureUpload.ts'
 import { recording } from '../../test/recording.ts'
@@ -136,46 +133,6 @@ test('the "/" menu offers the Email blocks, and a button goes in with its text',
     )
 })
 
-// An emoji is text: BlockNote's picker, opened by ":", puts it into the message (ADR 0218).
-test('an emoji picked after ":" is saved in the text', async () => {
-  const { screen, bodies } = await openEditor()
-  await newLine(screen)
-  await userEvent.keyboard(':rocket')
-  await screen.getByText('🚀', { exact: true }).click()
-  await screen.getByRole('button', { name: 'Save' }).click()
-
-  await expect.poll(() => JSON.stringify(savedBlocks(bodies))).toContain('🚀')
-})
-
-// A block's text is aligned left, center, right or justified from the formatting toolbar (ADR 0218).
-test('the formatting toolbar justifies a block', async () => {
-  const { screen, bodies } = await openEditor()
-  await screen.getByText('Hello there').click({ clickCount: 3 })
-  await screen.getByRole('button', { name: 'Justify text' }).click()
-  await screen.getByRole('button', { name: 'Save' }).click()
-
-  await expect
-    .poll(() => savedBlocks(bodies))
-    .toContainEqual(
-      expect.objectContaining({
-        props: expect.objectContaining({ textAlignment: 'justify' }),
-      }),
-    )
-})
-
-// BlockNote's own interface text is in the app's language (ADR 0218): its menus speak it.
-test("the editor's menus are in the app's language", async () => {
-  await i18n.changeLanguage('de')
-  onTestFinished(async () => {
-    await i18n.changeLanguage('en')
-  })
-  const { screen } = await openEditor()
-  await newLine(screen)
-  await userEvent.keyboard('/')
-
-  await expect.element(screen.getByRole('option', { name: /^Zitat/ })).toBeVisible()
-})
-
 // "{{" offers the merge tags of email, and the one picked goes in as a variable, which the server
 // sends as Liquid.
 test.each(['first_name', 'telegram_start_url'])(
@@ -192,22 +149,6 @@ test.each(['first_name', 'telegram_start_url'])(
       .toContain(JSON.stringify({ type: 'variable', props: { name: tag, fallback: '' } }))
   },
 )
-
-// A name under a source the message does not have is not offered: a Template binds no Event.
-test('"{{" offers no property to a message that binds no Event', async () => {
-  const { screen } = await openEditor()
-  await newLine(screen)
-  await userEvent.keyboard('{{{{')
-  const first = screen.getByRole('option', { name: 'first_name', exact: true })
-  await expect.element(first).toBeVisible()
-  // The menu has answered what is typed once a variable it does not match is gone from it.
-  await userEvent.keyboard('event.properties.amount')
-  await expect.element(first).not.toBeInTheDocument()
-
-  await expect
-    .element(screen.getByRole('option', { name: 'event.properties.amount' }))
-    .not.toBeInTheDocument()
-})
 
 // A variable's fallback is set in a popover on it (ADR 0391).
 test('a click on a variable sets its fallback, which the save sends', async () => {
@@ -262,35 +203,6 @@ test.each([
   await screen.getByRole('button', { name: 'Save' }).click()
 
   await expect.poll(() => JSON.stringify(savedBlocks(bodies))).toContain(saved)
-})
-
-// A picture put into the message goes to the Workspace's image library (ADR 0078), and the message
-// holds its public address.
-test('a pasted picture is uploaded to the image library and saved at its address', async () => {
-  const uploads: unknown[] = []
-  worker.use(
-    http.post<{ workspaceId: string }, Blob>(getSiteImagesCreateUrl(':workspaceId'), () => {
-      uploads.push('upload')
-      return HttpResponse.json(UPLOADED_IMAGE)
-    }),
-  )
-  const { screen, bodies } = await openEditor()
-  await screen.getByText('Hello there').click()
-  pastePicture(screen.getByText('Hello there').element())
-
-  await expect.poll(() => uploads).toEqual(['upload'])
-  await expect
-    .element(screen.getByRole('img', { name: PASTED_PICTURE_NAME }))
-    .toHaveAttribute('src', UPLOADED_PICTURE)
-  await screen.getByRole('button', { name: 'Save' }).click()
-  await expect
-    .poll(() => savedBlocks(bodies))
-    .toContainEqual(
-      expect.objectContaining({
-        type: 'image',
-        props: expect.objectContaining({ url: UPLOADED_PICTURE }),
-      }),
-    )
 })
 
 // While a picture uploads, the message holds no address for it yet: a save would store an empty
@@ -388,21 +300,6 @@ test.each([
 
   await expect.poll(() => JSON.stringify(savedBlocks(bodies))).toContain(text)
   saved(JSON.stringify(savedBlocks(bodies)))
-})
-
-test('a refused save shows the reason the server gave', async () => {
-  const { screen } = await openEditor()
-  worker.use(
-    http.put<{ workspaceId: string; templateId: string }, SiteUpdateTemplateInput>(
-      getSiteTemplatesUpdateUrl(':workspaceId', ':templateId'),
-      () => siteRefusal(400, { fields: {}, form: 'The heading level is not one of 1, 2 or 3' }),
-    ),
-  )
-  await screen.getByRole('button', { name: 'Save' }).click()
-
-  await expect
-    .element(screen.getByText('The heading level is not one of 1, 2 or 3'))
-    .toBeInTheDocument()
 })
 
 // A new Template is authored in the Brand kit's style (ADR 0218): the style is copied into it, and

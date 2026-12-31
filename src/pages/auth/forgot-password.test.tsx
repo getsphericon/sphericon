@@ -5,12 +5,10 @@ import { expect, test, vi } from 'vitest'
 import type { SiteForgotPasswordInput } from '../../generated/site-orval/models.ts'
 import { getSiteAuthSignInProvidersListMockHandler } from '../../generated/site-orval/site-auth/site-auth.msw.ts'
 import { getSiteAuthPasswordResetsCreateUrl } from '../../generated/site-orval/site-auth/site-auth.ts'
-import { Route as forgotRoute } from '../../routes/forgot-password.tsx'
 import { inTurn } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { recording } from '../../test/recording.ts'
 import { renderApp, renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { routeMount } from '../../test/routeMount.ts'
 import { siteRefusal } from '../../test/siteRefusal.ts'
 import { widget } from '../../test/turnstileState.ts'
 import { worker } from '../../test/worker.ts'
@@ -44,34 +42,6 @@ test('a password reset request opens a confirmation page that can be reopened', 
   expect(requests).toEqual([{ email: 'user@example.com' }])
   await reopened.screen.getByRole('link', { name: 'Enter another email address' }).click()
   await expect.element(reopened.screen.getByLabelText(/^Email/)).toHaveValue('')
-})
-
-test('shows a refusal of the reset address under Email', async () => {
-  worker.use(
-    http.post<PathParams, SiteForgotPasswordInput>(getSiteAuthPasswordResetsCreateUrl(), () =>
-      siteRefusal(400, { fields: { email: 'Address refused' } }),
-    ),
-  )
-  const { screen } = await renderWithRouter(<ForgotPasswordPage />, routeMount(forgotRoute))
-  const email = screen.getByLabelText(/^Email/)
-  await email.fill('user@example.com')
-  await screen.getByRole('button', { name: 'Send reset link' }).click()
-  await expect.element(email).toHaveAccessibleDescription('Address refused')
-  await expect.element(screen.getByRole('alert')).not.toBeInTheDocument()
-})
-
-test('tells how many minutes to wait when the 429 carries a retry time', async () => {
-  worker.use(
-    http.post<PathParams, SiteForgotPasswordInput>(getSiteAuthPasswordResetsCreateUrl(), () =>
-      siteRefusal(429, { fields: {}, retryAfter: 3600 }),
-    ),
-  )
-  const { screen } = await renderWithRouter(<ForgotPasswordPage />)
-
-  await screen.getByLabelText(/^Email/).fill('user@example.com')
-  await screen.getByRole('button', { name: 'Send reset link' }).click()
-
-  await expect.element(screen.getByText(/Try again in 60 minutes/)).toBeInTheDocument()
 })
 
 test('with a site key the form waits for a token, sends it, and checks again after a refusal', async () => {
@@ -110,22 +80,4 @@ test('with a site key the form waits for a token, sends it, and checks again aft
   await screen.getByRole('button', { name: 'Solve check' }).click()
   await screen.getByRole('button', { name: 'Send reset link' }).click()
   await expect.poll(() => bodies.map((b) => b.turnstileToken)).toEqual(['token-0', 'token-1'])
-})
-
-test('without a site key no widget is rendered and the request carries no token', async () => {
-  widget.renders.length = 0
-  const bodies: unknown[] = []
-  worker.use(
-    http.post<PathParams, SiteForgotPasswordInput>(
-      getSiteAuthPasswordResetsCreateUrl(),
-      recording(bodies, () => new HttpResponse(null, { status: 202 })),
-    ),
-  )
-  const { screen } = await renderWithRouter(<ForgotPasswordPage />)
-
-  await screen.getByLabelText(/^Email/).fill('user@example.com')
-  await screen.getByRole('button', { name: 'Send reset link' }).click()
-
-  await expect.poll(() => bodies).toEqual([{ email: 'user@example.com' }])
-  expect(widget.renders).toEqual([])
 })

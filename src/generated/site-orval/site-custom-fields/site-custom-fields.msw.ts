@@ -35,7 +35,7 @@ import type {
 } from '../models.ts';
 
 
-export const getSiteCustomFieldsListResponseMock = (overrideResponse: Partial<Extract<SiteCustomFieldsList200, object>> = {}): SiteCustomFieldsList200 => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteCustomFieldResourceMock() })), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
+export const getSiteCustomFieldsListResponseMock = (overrideResponse: Partial<Extract<SiteCustomFieldsList200, object>> = {}): SiteCustomFieldsList200 => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteCustomFieldResourceMock() })), page: faker.number.int(), pageSize: faker.number.int(), totalItems: (() => 0)(), totalPages: faker.number.int(), ...overrideResponse})
 
 export const getSiteCustomFieldsGetResponseMock = (overrideResponse: Partial<Extract<SiteCustomFieldResource, object>> = {}): SiteCustomFieldResource => ({id: getEntityIdMock(), key: faker.string.alpha({length: {min: 10, max: 20}}), name: faker.string.alpha({length: {min: 10, max: 20}}), type: getCustomFieldTypeMock(), conditionTests: { ...getCustomFieldConditionTestsMock() }, revision: getRevisionMock(), createdAt: getTimestampMock(), updatedAt: getTimestampMock(), ...overrideResponse})
 

@@ -3,12 +3,7 @@ import { expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
 import { RuleTriggerAction } from '../../generated/site-orval/models.ts'
-import type {
-  SiteEventResource,
-  SiteRuleResource,
-  DryRunRuleInput,
-  SiteUpdateRuleInput,
-} from '../../generated/site-orval/models.ts'
+import type { SiteRuleResource, SiteUpdateRuleInput } from '../../generated/site-orval/models.ts'
 import { getSiteAutomationEnrollmentTargetsGetMockHandler } from '../../generated/site-orval/site-automations/site-automations.msw.ts'
 import {
   getSiteAutomationEnrollmentTargetsGetUrl,
@@ -19,14 +14,8 @@ import {
   getSiteEventsActionsMockHandler,
   getSiteEventsListMockHandler,
 } from '../../generated/site-orval/site-events/site-events.msw.ts'
-import {
-  getSiteRulesGetMockHandler,
-  getSiteRulesCreateFiringPreviewMockHandler,
-} from '../../generated/site-orval/site-rules/site-rules.msw.ts'
-import {
-  getSiteRulesCreateFiringPreviewUrl,
-  getSiteRulesUpdateUrl,
-} from '../../generated/site-orval/site-rules/site-rules.ts'
+import { getSiteRulesGetMockHandler } from '../../generated/site-orval/site-rules/site-rules.msw.ts'
+import { getSiteRulesUpdateUrl } from '../../generated/site-orval/site-rules/site-rules.ts'
 import { Route as rulesEditRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -65,30 +54,11 @@ const STORED: SiteRuleResource = ruleRead({
   ...TIMESTAMPS,
 })
 
-const SIGNED_UP: SiteEventResource = {
-  email: null,
-  properties: null,
-  contactId: null,
-  emailSubject: null,
-  tag: null,
-  customField: null,
-  automation: null,
-  topic: null,
-  broadcast: null,
-  id: testId(55),
-  subjectId: 's',
-  action: 'signed_up',
-  occurredAt: '2026-01-02T00:00:00Z',
-  createdAt: '2026-01-02T00:00:00Z',
-}
-
-const HTTP_ID = '01J00000000000000000000001'
-
-function serve(rule: SiteRuleResource, events: SiteEventResource[] = []) {
+function serve(rule: SiteRuleResource) {
   worker.use(
     getSiteEventsActionsMockHandler(eventActions(['signed_up', 'purchased'])),
     getSiteCustomFieldsListMockHandler(page([])),
-    getSiteEventsListMockHandler(page(events)),
+    getSiteEventsListMockHandler(page([])),
     getSiteRulesGetMockHandler(rule),
   )
 }
@@ -104,59 +74,6 @@ function recordSaves() {
   )
   return bodies
 }
-
-test('a dry run that would not fire says why and lists no actions', async () => {
-  serve(STORED, [SIGNED_UP])
-  worker.use(getSiteRulesCreateFiringPreviewMockHandler({ outcome: 'not_triggered', actions: [] }))
-
-  const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
-  await screen.getByRole('button', { name: 'Try on an event' }).click()
-  await screen.getByRole('combobox', { name: 'Event' }).click()
-  await screen.getByRole('option', { name: /signed_up/ }).click()
-  await screen.getByRole('button', { name: 'Try the rule' }).click()
-
-  await expect
-    .element(screen.getByText('Would not fire: the event is not one of the trigger events'))
-    .toBeInTheDocument()
-  await expectAccessible()
-  await expect.element(screen.getByRole('listitem')).not.toBeInTheDocument()
-})
-
-test('a failed dry run shows the problem', async () => {
-  serve(STORED, [SIGNED_UP])
-  worker.use(
-    http.post<{ workspaceId: string; ruleId: string }, DryRunRuleInput>(
-      getSiteRulesCreateFiringPreviewUrl(':workspaceId', ':ruleId'),
-      () => siteRefusal(404, { fields: {}, form: 'event not found' }),
-    ),
-  )
-
-  const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
-  await screen.getByRole('button', { name: 'Try on an event' }).click()
-  await screen.getByRole('combobox', { name: 'Event' }).click()
-  await screen.getByRole('option', { name: /signed_up/ }).click()
-  await screen.getByRole('button', { name: 'Try the rule' }).click()
-
-  await expect.element(screen.getByText('Failed to try the rule')).toBeInTheDocument()
-  await expect.element(screen.getByText('event not found')).toBeInTheDocument()
-})
-
-test('removing the last trigger event is refused before anything is sent', async () => {
-  serve(STORED)
-  const bodies = recordSaves()
-
-  const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
-  await expect.element(screen.getByLabelText('Name', { exact: false })).toHaveValue('Tag signups')
-  await screen.getByRole('combobox', { name: 'Trigger events' }).click()
-  await userEvent.keyboard('{Backspace}')
-  // Leaving the field shows nothing, so the button stays where it is under the click.
-  await userEvent.tab()
-  await expect.element(screen.getByText('This field is required')).not.toBeInTheDocument()
-  await screen.getByRole('button', { name: 'Save' }).click()
-
-  await expect.element(screen.getByText('This field is required')).toBeInTheDocument()
-  expect(bodies).toEqual([])
-})
 
 test('switching an action to a URL call shows its fields and saves the headers kept', async () => {
   serve(STORED)
@@ -192,155 +109,6 @@ test('switching an action to a URL call shows its fields and saves the headers k
         ],
       },
     ])
-})
-
-// A removed row takes its button with it, so the focus goes to the Remove of the row now last, or to
-// Add when none is left: a keyboard user would otherwise start again from the top of the page.
-test('removing the last action by keyboard keeps the focus in the list', async () => {
-  serve(
-    ruleRead({
-      ...STORED,
-      draft: {
-        number: 1,
-        condition: EMPTY_CONDITION,
-        triggerEvents: [{ selection: { kind: 'customer', action: 'signed_up' } }],
-        actions: [
-          ruleAction({ type: 'apply_tag', tag: 'new' }),
-          ruleAction({ type: 'apply_tag', tag: 'trial' }),
-        ],
-      },
-    }),
-  )
-  const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
-  const removeOf = (action: RegExp) =>
-    screen.getByRole('group', { name: action }).getByRole('button', { name: 'Remove action' })
-  const second = removeOf(/^Action 2/)
-  await expect.element(second).toBeVisible()
-
-  second.element().focus()
-  await userEvent.keyboard('{Enter}')
-  await expect.element(second).not.toBeInTheDocument()
-  await expect.element(removeOf(/^Action 1/)).toHaveFocus()
-
-  await userEvent.keyboard('{Enter}')
-  await expect.element(removeOf(/^Action 1/)).not.toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Add action' })).toHaveFocus()
-})
-
-test('at the limit of five headers Add adds nothing and says why, on hover and by keyboard', async () => {
-  serve(
-    ruleRead({
-      ...STORED,
-      draft: {
-        number: 1,
-        condition: EMPTY_CONDITION,
-        triggerEvents: [{ selection: { kind: 'customer', action: 'signed_up' } }],
-        actions: [
-          ruleAction({
-            type: 'http',
-            id: HTTP_ID,
-            headers: ['a', 'b', 'c', 'd', 'e'].map((name) => ({ name, value: '' })),
-          }),
-        ],
-      },
-    }),
-  )
-
-  const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
-
-  await expect
-    .poll(() =>
-      screen
-        .getByLabelText('Header name')
-        .elements()
-        .filter((field) => field instanceof HTMLInputElement)
-        .map((field) => field.value),
-    )
-    .toEqual(['a', 'b', 'c', 'd', 'e'])
-  const addHeader = screen.getByRole('button', { name: 'Add header' })
-  const reason = screen.getByRole('tooltip', { name: 'You have reached the limit of 5 headers' })
-  await addHeader.hover()
-  await expect.element(reason).toBeVisible()
-  await addHeader.unhover()
-  await expect.element(reason).not.toBeInTheDocument()
-
-  // The Remove of the last header is the stop before Add.
-  const lastRemove = screen
-    .getByRole('group', { name: 'Header 5' })
-    .getByRole('button', { name: 'Remove header' })
-  lastRemove.element().focus()
-  await userEvent.keyboard('{Tab}')
-  await expect.element(addHeader).toHaveFocus()
-  await expect.element(reason).toBeVisible()
-
-  await userEvent.keyboard('{Enter}')
-  await expect.element(screen.getByRole('group', { name: 'Header 6' })).not.toBeInTheDocument()
-})
-
-// The server names a refused field of an Action by its place in the Rule; Save shows each refusal
-// under its field.
-test("a refusal of an action's fields shows under them", async () => {
-  const rule = ruleRead({
-    ...STORED,
-    draft: {
-      number: 1,
-      condition: EMPTY_CONDITION,
-      triggerEvents: [{ selection: { kind: 'customer', action: 'signed_up' } }],
-      actions: [
-        ruleAction({ type: 'apply_tag', tag: 'new' }),
-        ruleAction({ type: 'http', id: HTTP_ID, headers: [{ name: 'X-One', value: '' }] }),
-      ],
-    },
-  })
-  serve(rule)
-  worker.use(
-    http.put<{ workspaceId: string; ruleId: string }, SiteUpdateRuleInput>(
-      getSiteRulesUpdateUrl(':workspaceId', ':ruleId'),
-      () =>
-        siteRefusal(400, {
-          fields: {
-            'actions[0].tag': 'Tag is too long.',
-            'actions[1].headers[0].name': 'Header name is not valid.',
-          },
-          form: 'invalid rule',
-        }),
-    ),
-  )
-
-  const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
-  await expect.element(screen.getByLabelText('Tag')).toHaveValue('new')
-  await screen.getByRole('button', { name: 'Save' }).click()
-
-  await expect.element(screen.getByLabelText('Tag')).toHaveAccessibleDescription('Tag is too long.')
-  await expect
-    .element(screen.getByLabelText('Header name'))
-    .toHaveAccessibleDescription('Header name is not valid.')
-})
-
-test('typing in the trigger events searches every group by the words and by the code', async () => {
-  serve(STORED)
-  worker.use(
-    getSiteEventsActionsMockHandler(
-      eventActions(['email.opened', 'message.clicked', 'added_to_cart', 'opened_app']),
-    ),
-  )
-
-  const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
-  await screen.getByRole('combobox', { name: 'Trigger events' }).fill('open')
-  const listbox = screen.getByRole('listbox')
-  await expect.element(listbox.getByText('Custom events')).toBeVisible()
-
-  expect(
-    listbox
-      .getByRole('option')
-      .elements()
-      .map((option) => option.textContent),
-  ).toEqual([
-    'Agreed to email open and click trackingemail.engagement_tracking_granted',
-    'Opened an emailemail.opened',
-    'Refused email open and click trackingemail.engagement_tracking_denied',
-    'opened_app',
-  ])
 })
 
 test('offers permitted System triggers before the Workspace records any events', async () => {

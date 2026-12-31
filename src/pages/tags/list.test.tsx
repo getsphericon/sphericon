@@ -1,12 +1,10 @@
 import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
-import { getSiteTagsListMockHandler } from '../../generated/site-orval/site-tags/site-tags.msw.ts'
 import {
   getSiteTagsListUrl,
   getSiteTagsDeleteUrl,
 } from '../../generated/site-orval/site-tags/site-tags.ts'
-import { Route as contactsRoute } from '../../routes/workspaces/$workspaceId/contacts.tsx'
 import { Route as tagsRoute } from '../../routes/workspaces/$workspaceId/tags/index.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { page, testId } from '../../test/payloads.ts'
@@ -59,18 +57,4 @@ test('deleting a tag asks for confirmation, deletes it and refreshes the list', 
   await expect.element(screen.getByText('Tag deleted')).toBeInTheDocument()
   await expect.poll(() => listRequests).toEqual([LIST_REQUEST, LIST_REQUEST])
   await expect.element(screen.getByText('vip')).not.toBeInTheDocument()
-})
-
-test('a tag opens the contacts that carry it', async () => {
-  worker.use(getSiteTagsListMockHandler(page([VIP, TRIAL])))
-
-  const { screen, router } = await renderWithRouter(<TagsListPage />, LIST_ROUTE)
-  await expect.element(screen.getByText('trial')).toBeInTheDocument()
-  await expectAccessible()
-  await screen.getByText('vip').click()
-
-  await expect
-    .poll(() => router.state.location.pathname)
-    .toBe(routeMount(contactsRoute, { workspaceId: '101' }).initialPath)
-  expect(router.state.location.search).toEqual({ tags: ['vip'] })
 })

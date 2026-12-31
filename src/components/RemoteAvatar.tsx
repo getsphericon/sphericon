@@ -1,4 +1,4 @@
-import { Avatar, Tooltip, UnstyledButton } from '@mantine/core'
+import { Avatar, Tooltip, UnstyledButton, VisuallyHidden } from '@mantine/core'
 import type { MantineSize } from '@mantine/core'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -27,8 +27,10 @@ export function RemoteAvatar({
   const label = t(($) => $.remoteImages.showPhoto, { host: URL.parse(url)?.host ?? url })
   return (
     <Tooltip label={label}>
-      <UnstyledButton aria-label={label} onClick={() => setShown(true)}>
-        <Avatar size={size} color="initials" name={name} alt={name} />
+      {/* Named by its content, so the name holds the initials a person sees on it (WCAG 2.5.3). */}
+      <UnstyledButton onClick={() => setShown(true)}>
+        <Avatar size={size} color="initials" name={name} />
+        <VisuallyHidden>{label}</VisuallyHidden>
       </UnstyledButton>
     </Tooltip>
   )

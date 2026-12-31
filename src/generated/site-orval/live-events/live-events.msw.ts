@@ -27,7 +27,7 @@ import type {
 } from '../models.ts';
 
 
-export const getSiteLiveEventsListResponseMock = (overrideResponse: Partial<Extract<SiteLiveEventsList200, object>> = {}): SiteLiveEventsList200 => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteTrackingAttemptMock() })), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
+export const getSiteLiveEventsListResponseMock = (overrideResponse: Partial<Extract<SiteLiveEventsList200, object>> = {}): SiteLiveEventsList200 => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteTrackingAttemptMock() })), page: faker.number.int(), pageSize: faker.number.int(), totalItems: (() => 0)(), totalPages: faker.number.int(), ...overrideResponse})
 
 
 export const getSiteLiveEventsListMockHandler = (overrideResponse?: SiteLiveEventsList200 | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteLiveEventsList200> | SiteLiveEventsList200), options?: RequestHandlerOptions) => {

@@ -59,20 +59,6 @@ test('pressing Confirm performs the confirmation through the contract and thanks
   expect(calls).toEqual(['performed'])
 })
 
-test('shows the error state when the confirmation fails', async () => {
-  serveLink()
-  worker.use(
-    http.post<{ token: string }>(getSitePublicConfirmationsPerformUrl(':token'), () =>
-      siteRefusal(500, { fields: {}, form: 'Internal Server Error' }),
-    ),
-  )
-  const { screen } = await renderWithRouter(<ConfirmSubscription token="tok-1" />)
-
-  await screen.getByRole('button', { name: 'Confirm subscription' }).click()
-
-  await expect.element(screen.getByText('Confirmation failed')).toBeInTheDocument()
-})
-
 test('a link that expires before the button is pressed offers a new one', async () => {
   serveLink()
   worker.use(
@@ -86,22 +72,6 @@ test('a link that expires before the button is pressed offers a new one', async 
 
   await expect.element(screen.getByText('Link expired')).toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Send a new link' })).toBeInTheDocument()
-})
-
-test('a rate-limited confirmation shows the localized too-many-requests message', async () => {
-  serveLink()
-  worker.use(
-    http.post<{ token: string }>(getSitePublicConfirmationsPerformUrl(':token'), () =>
-      siteRefusal(429, { fields: {}, form: 'Too Many Requests' }),
-    ),
-  )
-  const { screen } = await renderWithRouter(<ConfirmSubscription token="tok-1" />)
-
-  await screen.getByRole('button', { name: 'Confirm subscription' }).click()
-
-  await expect
-    .element(screen.getByText('Too many requests. Please wait a minute and try again.'))
-    .toBeInTheDocument()
 })
 
 test('an expired link asks for a new one instead of confirming', async () => {
@@ -123,12 +93,6 @@ test('an expired link asks for a new one instead of confirming', async () => {
 
   await expect.element(screen.getByText('Check your inbox')).toBeInTheDocument()
   expect(calls).toEqual(['renewed'])
-})
-
-test('a page without a token says the link is not valid', async () => {
-  const { screen } = await renderWithRouter(<ConfirmSubscription />)
-
-  await expect.element(screen.getByText('Link not valid')).toBeInTheDocument()
 })
 
 test('a token the server refuses says the link is not valid', async () => {

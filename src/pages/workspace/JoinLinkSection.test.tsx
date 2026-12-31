@@ -35,52 +35,6 @@ const recordCreate = (bodies: unknown[]) =>
     recording(bodies, link, 201),
   )
 
-test('shows the link with its expiry to copy, and Create new link and Revoke', async () => {
-  worker.use(getSiteJoinLinkGetMockHandler(link))
-  const { screen } = await renderWithRouter(<JoinLinkSection workspaceId={WORKSPACE_ID} />)
-
-  await expect
-    .element(screen.getByRole('textbox', { name: 'Join link' }))
-    .toHaveValue('https://app.test/join/abc')
-  await expectAccessible()
-  await expect.element(screen.getByText(/^Ends /)).toBeVisible()
-  await expect.element(screen.getByRole('button', { name: 'Copy' })).toBeVisible()
-  await expect.element(screen.getByRole('button', { name: 'Create new link' })).toBeVisible()
-  await expect.element(screen.getByRole('button', { name: 'Revoke' })).toBeVisible()
-  await expect.element(screen.getByRole('button', { name: 'Create link' })).not.toBeInTheDocument()
-})
-
-test('offers Create link while there is none, asking to be told when someone joins, ticked', async () => {
-  const bodies: unknown[] = []
-  worker.use(getSiteJoinLinkGetMockHandler(none), recordCreate(bodies))
-  const { screen } = await renderWithRouter(<JoinLinkSection workspaceId={WORKSPACE_ID} />)
-
-  await screen.getByRole('button', { name: 'Create link' }).click()
-  const dialog = screen.getByRole('dialog', { name: 'Create join link' })
-  await expect
-    .element(dialog.getByRole('checkbox', { name: /^Tell me when someone joins/ }))
-    .toBeChecked()
-  await expectAccessible()
-  expect(bodies).toEqual([])
-  await dialog.getByRole('button', { name: 'Create link' }).click()
-
-  await expect.poll(() => bodies).toEqual([{ notifyMe: true }])
-  await expect.element(dialog).not.toBeInTheDocument()
-})
-
-test('sends the unticked choice when the link is made', async () => {
-  const bodies: unknown[] = []
-  worker.use(getSiteJoinLinkGetMockHandler(none), recordCreate(bodies))
-  const { screen } = await renderWithRouter(<JoinLinkSection workspaceId={WORKSPACE_ID} />)
-
-  await screen.getByRole('button', { name: 'Create link' }).click()
-  const dialog = screen.getByRole('dialog', { name: 'Create join link' })
-  await dialog.getByRole('checkbox', { name: /^Tell me when someone joins/ }).click()
-  await dialog.getByRole('button', { name: 'Create link' }).click()
-
-  await expect.poll(() => bodies).toEqual([{ notifyMe: false }])
-})
-
 test('replaces the link after confirmation, asking anew to be told when someone joins', async () => {
   const bodies: unknown[] = []
   worker.use(getSiteJoinLinkGetMockHandler(link), recordCreate(bodies))
@@ -132,27 +86,6 @@ function serveTeam(joinLink: SiteJoinLinkResource) {
     getSiteJoinLinkGetMockHandler(joinLink),
   )
 }
-
-test('the Access tab holds the Join link for who manages members', async () => {
-  serveTeam(link)
-  const { screen } = await renderTeam(`${TEAM}/access`)
-
-  await expect.element(screen.getByRole('heading', { name: 'Join link' })).toBeVisible()
-  await expect
-    .element(screen.getByRole('textbox', { name: 'Join link' }))
-    .toHaveValue('https://app.test/join/abc')
-})
-
-test('the invite dialog shows the Join link to copy below the addresses', async () => {
-  serveTeam(link)
-  const { screen } = await renderTeam(`${TEAM}/invitations/new`)
-
-  const dialog = screen.getByRole('dialog')
-  await expect
-    .element(dialog.getByRole('textbox', { name: 'Join link' }))
-    .toHaveValue('https://app.test/join/abc')
-  await expect.element(dialog.getByRole('button', { name: 'Copy Join link' })).toBeVisible()
-})
 
 test('the invite dialog offers Create link while there is none', async () => {
   const bodies: unknown[] = []

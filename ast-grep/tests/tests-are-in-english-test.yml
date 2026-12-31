@@ -1,0 +1,11 @@
+id: tests-are-in-english
+valid:
+  - |
+    await screen.getByLabelText('Email').fill('ada@bücher.example')
+  - |
+    await expect.element(page.getByText(es.preferences.testLink)).toBeVisible()
+invalid:
+  - |
+    await screen.getByRole('button', { name: 'Отправить' }).click()
+  - |
+    await screen.getByText(/Отправить/).click()

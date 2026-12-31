@@ -37,17 +37,6 @@ test('a resource checkbox selects all of its actions and clears them again', asy
   expect(onValue).toHaveBeenLastCalledWith([])
 })
 
-test('one action leaves its resource partly selected', async () => {
-  const { screen, onValue } = await renderPicker()
-
-  await screen.getByRole('checkbox', { name: 'write' }).click()
-
-  expect(onValue).toHaveBeenLastCalledWith(['contacts:write'])
-  await expect
-    .element(screen.getByRole('checkbox', { name: 'contacts', exact: true }))
-    .toBePartiallyChecked()
-})
-
 test('the filter keeps the matching scopes, and a resource checkbox picks the ones shown', async () => {
   const { screen, onValue } = await renderPicker()
 

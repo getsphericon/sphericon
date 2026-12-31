@@ -89,10 +89,17 @@ function checkParameters(
   shape.parse(values)
 }
 
+function routeOf(request: Request) {
+  return routes.find((entry) => entry.method === request.method && entry.pattern.test(request.url))
+}
+
+// The permissions the contract requires of the person who makes the request.
+export function permissionsOf(request: Request): string[] {
+  return routeOf(request)?.permissions ?? []
+}
+
 export async function checkMockExchange(request: Request, response: Response) {
-  const route = routes.find(
-    (entry) => entry.method === request.method && entry.pattern.test(request.url),
-  )
+  const route = routeOf(request)
   if (!route) {
     return
   }

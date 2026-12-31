@@ -44,7 +44,7 @@ import type {
 } from '../models.ts';
 
 
-export const getSiteAdSpendListResponseMock = (overrideResponse: Partial<Extract<SiteAdSpendList200, object>> = {}): SiteAdSpendList200 => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteAdSpendResourceMock() })), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
+export const getSiteAdSpendListResponseMock = (overrideResponse: Partial<Extract<SiteAdSpendList200, object>> = {}): SiteAdSpendList200 => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteAdSpendResourceMock() })), page: faker.number.int(), pageSize: faker.number.int(), totalItems: (() => 0)(), totalPages: faker.number.int(), ...overrideResponse})
 
 export const getSiteAdSpendEntriesCreateResponseMock = (overrideResponse: Partial<Extract<SiteCreatedAdSpendEntry, object>> = {}): SiteCreatedAdSpendEntry => ({id: getEntityIdMock(), ...overrideResponse})
 
@@ -62,7 +62,7 @@ export const getSiteAdSpendReadingsReadResponseMock = (overrideResponse: Partial
 
 export const getSiteAdSpendReadingsSettleOverlapResponseMock = (overrideResponse: Partial<Extract<SiteAdSpendReading, object>> = {}): SiteAdSpendReading => ({reading: faker.helpers.arrayElement([{ ...getSiteAdSpendReadingSettingsMock() },null,]), ...overrideResponse})
 
-export const getSiteAdSpendReadingsListSyncRunsResponseMock = (overrideResponse: Partial<Extract<SiteAdSpendReadingsListSyncRuns200, object>> = {}): SiteAdSpendReadingsListSyncRuns200 => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSyncRunMock() })), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
+export const getSiteAdSpendReadingsListSyncRunsResponseMock = (overrideResponse: Partial<Extract<SiteAdSpendReadingsListSyncRuns200, object>> = {}): SiteAdSpendReadingsListSyncRuns200 => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSyncRunMock() })), page: faker.number.int(), pageSize: faker.number.int(), totalItems: (() => 0)(), totalPages: faker.number.int(), ...overrideResponse})
 
 export const getSiteAdSpendReadingsTurnOffResponseMock = (overrideResponse: Partial<Extract<SiteAdSpendReading, object>> = {}): SiteAdSpendReading => ({reading: faker.helpers.arrayElement([{ ...getSiteAdSpendReadingSettingsMock() },null,]), ...overrideResponse})
 

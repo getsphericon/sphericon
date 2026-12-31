@@ -2,10 +2,7 @@ import { http } from 'msw'
 import type { PathParams } from 'msw'
 import { expect, test } from 'vitest'
 
-import type {
-  SiteDeletedWorkspaceResource,
-  SiteDeletionLinkProofInput,
-} from '../../generated/site-orval/models.ts'
+import type { SiteDeletionLinkProofInput } from '../../generated/site-orval/models.ts'
 import { getSiteSecondFactorGetStatusMockHandler } from '../../generated/site-orval/site-second-factor/site-second-factor.msw.ts'
 import { getSiteUserGetMeMockHandler } from '../../generated/site-orval/site-user/site-user.msw.ts'
 import {
@@ -26,18 +23,10 @@ import { ConfirmUserDeletionPage } from './confirm-user-deletion.tsx'
 const mount = routeMount(deleteRoute)
 const linked = withSearch(mount, { token: 'link-token' })
 
-const waiting: SiteDeletedWorkspaceResource = {
-  id: '12',
-  name: 'Bluth',
-  discardedAt: '2026-01-01T00:00:00Z',
-  eraseAt: '2026-01-31T00:00:00Z',
-  onlyOwner: true,
-}
-
-function serve(bodies: unknown[], enabled: boolean, deleted: SiteDeletedWorkspaceResource[] = []) {
+function serve(bodies: unknown[]) {
   worker.use(
-    getSiteSecondFactorGetStatusMockHandler(secondFactorStatus({ enabled, passwordSet: false })),
-    getSiteWorkspaceDeletionsListMockHandler(deleted),
+    getSiteSecondFactorGetStatusMockHandler(secondFactorStatus({ passwordSet: false })),
+    getSiteWorkspaceDeletionsListMockHandler([]),
     getSiteUserGetMeMockHandler(siteUser()),
     http.post<PathParams, SiteDeletionLinkProofInput>(
       getSiteUserDeletionLinkProofsCreateUrl(),
@@ -49,37 +38,14 @@ function serve(bodies: unknown[], enabled: boolean, deleted: SiteDeletedWorkspac
 
 test('the link token proves, then the deletion finishes with the typed email checked on the page the deletion', async () => {
   const bodies: unknown[] = []
-  serve(bodies, false)
+  serve(bodies)
   const { screen, router } = await renderWithRouter(<ConfirmUserDeletionPage />, linked)
 
   await screen.getByLabelText(/^Type your email/).fill('info@getsphericon.com')
+  await expectAccessible()
   await screen.getByRole('button', { name: 'Delete my user' }).click()
 
   // The fields the form does not show go blank: the server reads a blank one as not given.
   await expect.poll(() => bodies).toEqual([{ token: 'link-token', code: '' }])
   await expect.poll(() => router.state.location.pathname).toBe(loginRoute.to)
-})
-
-test('a user with a second factor also sends a code', async () => {
-  const bodies: unknown[] = []
-  serve(bodies, true)
-  const { screen, router } = await renderWithRouter(<ConfirmUserDeletionPage />, linked)
-
-  await screen.getByLabelText(/^Type your email/).fill('info@getsphericon.com')
-  await screen.getByLabelText(/^Second factor code/).fill('123456')
-  await screen.getByRole('button', { name: 'Delete my user' }).click()
-
-  await expect.poll(() => bodies).toEqual([{ token: 'link-token', code: '123456' }])
-  // The deletion's success refetches the page's reads and leaves for the login screen; the test
-  // ends only after, so no read reaches the worker once its handlers are reset.
-  await expect.poll(() => router.state.location.pathname).toBe(loginRoute.to)
-})
-
-test('only a workspace the user solely owns is named in the no-restore warning', async () => {
-  serve([], false, [waiting, { ...waiting, id: '13', name: 'Dunder', onlyOwner: false }])
-  const { screen } = await renderWithRouter(<ConfirmUserDeletionPage />, linked)
-
-  await expect.element(screen.getByText(/once you are gone: Bluth$/)).toBeInTheDocument()
-  await expectAccessible()
-  await expect.element(screen.getByText(/Dunder/)).not.toBeInTheDocument()
 })

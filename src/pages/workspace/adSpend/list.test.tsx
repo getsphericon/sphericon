@@ -162,21 +162,6 @@ test('warns that the campaign has spend elsewhere before it saves an entry', asy
   expect(sent).toMatchObject([{ spend: '90' }])
 })
 
-test('without ad_spend:manage the list only shows, with the ID beside the name', async () => {
-  worker.use(
-    getSiteWorkspacesListMockHandler([workspace({ permissions: [] })]),
-    getSiteAdSpendListMockHandler(page([{ ...ENTERED, campaignId: '17' }])),
-  )
-  const { screen } = await renderAdSpend()
-
-  await expect
-    .element(screen.getByRole('cell', { name: 'Spring sale Campaign ID: 17' }))
-    .toBeVisible()
-  await expect.element(screen.getByRole('link', { name: 'Spring sale' })).not.toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Add spend' })).not.toBeInTheDocument()
-  await expect.element(screen.getByRole('checkbox')).not.toBeInTheDocument()
-})
-
 // Leaving the window while the entry is still previewed asks about the changes and saves nothing, also
 // when the preview answers before the person does.
 test.each<[string, (dialog: Locator, router: AnyRouter) => Promise<void> | void]>([
@@ -247,16 +232,6 @@ test('asks before it closes a file that is being checked', async () => {
 
   await expect.element(screen.getByRole('dialog', { name: 'Leave without saving?' })).toBeVisible()
   gate.release()
-})
-
-// A filter of origin that matches nothing offers to clear it, not to add the first spend.
-test('clears a filter of origin that matches nothing', async () => {
-  worker.use(getSiteAdSpendListMockHandler(page([])))
-  const { screen, router } = await renderAdSpend(`${LIST}?origin=%5B%22file%22%5D`)
-
-  await screen.getByRole('button', { name: 'Clear filter', exact: true }).click()
-
-  await expect.poll(() => router.state.location.search).toEqual({})
 })
 
 // The file is read first, and its right rows are added only once the person has seen the wrong ones.

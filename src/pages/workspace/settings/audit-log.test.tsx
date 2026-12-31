@@ -45,17 +45,6 @@ function serveTheLog() {
   )
 }
 
-test('a member who reads the log sees it with its export', async () => {
-  serveTheLog()
-  worker.use(getSiteWorkspacesListMockHandler([{ ...workspace, permissions: ['audit:read'] }]))
-
-  const { screen } = await renderWithRouter(<AuditLogPage />, AUDIT_LOG_ROUTE)
-
-  await expect.element(screen.getByText('John')).toBeInTheDocument()
-  await expectAccessible()
-  await expect.element(screen.getByRole('button', { name: 'Export CSV' })).toBeInTheDocument()
-})
-
 test('a member without audit:read sees the title and neither the log nor its export', async () => {
   serveTheLog()
   worker.use(getSiteWorkspacesListMockHandler([{ ...workspace, role: 'member' }]))
@@ -63,6 +52,7 @@ test('a member without audit:read sees the title and neither the log nor its exp
   const { screen } = await renderWithRouter(<AuditLogPage />, AUDIT_LOG_ROUTE)
 
   await expect.element(screen.getByRole('heading', { name: 'Audit log' })).toBeInTheDocument()
+  await expectAccessible()
   await expect.element(screen.getByText('John')).not.toBeInTheDocument()
   await expect.element(screen.getByRole('button', { name: 'Export CSV' })).not.toBeInTheDocument()
 })

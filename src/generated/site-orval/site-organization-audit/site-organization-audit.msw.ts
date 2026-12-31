@@ -30,7 +30,7 @@ import type {
 } from '../models.ts';
 
 
-export const getSiteOrganizationAuditListResponseMock = (overrideResponse: Partial<Extract<SiteOrganizationAuditList200, object>> = {}): SiteOrganizationAuditList200 => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteOrganizationAuditEntryMock() })), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
+export const getSiteOrganizationAuditListResponseMock = (overrideResponse: Partial<Extract<SiteOrganizationAuditList200, object>> = {}): SiteOrganizationAuditList200 => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteOrganizationAuditEntryMock() })), page: faker.number.int(), pageSize: faker.number.int(), totalItems: (() => 0)(), totalPages: faker.number.int(), ...overrideResponse})
 
 export const getSiteOrganizationAuditExportResponseMock = (): string => (faker.word.sample())
 

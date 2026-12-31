@@ -102,28 +102,6 @@ test('the refresh button fetches the current page again and the rows stay on scr
   await expect.element(screen.getByRole('time')).not.toHaveAttribute('datetime', before)
 })
 
-test('the time of the last refresh sits in a polite live region', async () => {
-  const list = source()
-  const screen = await renderTable(list)
-
-  const region = screen.getByRole('status')
-  await expect.element(region).toHaveAttribute('aria-live', 'polite')
-  await expect.element(region.getByText(/Updated/)).toBeInTheDocument()
-  await expect.element(region.getByRole('time')).toBeInTheDocument()
-})
-
-test('a failed first load offers retry and shows the rows after it succeeds', async () => {
-  const list = source()
-  list.fail(true)
-  const screen = await renderTable(list)
-
-  await expect.element(screen.getByText('Failed to load')).toBeInTheDocument()
-  list.fail(false)
-  await screen.getByRole('button', { name: 'Try again' }).click()
-
-  await expect.element(screen.getByText('row-2')).toBeVisible()
-})
-
 test('a failed refresh leaves the previous rows and time in place', async () => {
   const list = source()
   const screen = await renderTable(list)
@@ -169,12 +147,6 @@ test('a list with rows holds no hidden empty state', async () => {
   await expect.element(screen.getByText('No rows yet')).not.toBeInTheDocument()
 })
 
-test('the count follows the total of the collection', async () => {
-  const screen = await renderTable(source())
-
-  await expect.element(screen.getByText('1 row')).toBeInTheDocument()
-})
-
 // Whether a text is on screen.
 function shown(text: string) {
   return [...document.body.querySelectorAll('*')].some(
@@ -194,22 +166,6 @@ test('a list with rows never shows its empty state while the first page loads', 
   observer.disconnect()
 
   expect(flashed).toBe(false)
-})
-
-test('a pending first page becomes available when the request completes', async () => {
-  const { promise: answered, resolve: answer } = Promise.withResolvers<RowsPage>()
-  // The server of the list, which answers when the test lets it.
-  const load = async () => answered
-  const screen = await renderTable({
-    answers: [],
-    fail: () => undefined,
-    options: { queryKey: ['paged-table-first-load'], queryFn: load },
-  })
-
-  await expect.element(screen.getByRole('button', { name: 'Refresh' })).toBeInTheDocument()
-  expect(shown('No rows')).toBe(false)
-  answer(rowsPage([{ id: 'row-1' }]))
-  await expect.element(screen.getByText('row-1')).toBeInTheDocument()
 })
 
 // A list route on a real router, as the app's are: the loader loads the list of the search and the

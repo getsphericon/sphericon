@@ -17,30 +17,10 @@ import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { LoginPage } from './login.tsx'
 import { SecondFactorPage } from './second-factor.tsx'
-import { SignUpPage } from './sign-up.tsx'
 
 const LOGIN = routeMount(loginRoute)
 
 const GOOGLE = { items: [{ name: 'google', displayName: 'Google' }], signUpOpen: true }
-
-test('every enabled provider gets its own button, in the order the server lists them', async () => {
-  worker.use(
-    getSiteAuthSignInProvidersListMockHandler({
-      items: [
-        { name: 'google', displayName: 'Google' },
-        { name: 'github', displayName: 'GitHub' },
-      ],
-      signUpOpen: true,
-    }),
-  )
-  const { screen } = await renderWithRouter(<LoginPage />, LOGIN)
-
-  await expect
-    .element(screen.getByRole('link', { name: 'Continue with GitHub' }))
-    .toHaveAttribute('href', '/ui/sign-in-providers/github/authorization')
-  await expectAccessible()
-  await expect.element(screen.getByRole('link', { name: 'Continue with Google' })).toBeVisible()
-})
 
 test('the login page hands its return address to the provider flow', async () => {
   worker.use(getSiteAuthSignInProvidersListMockHandler(GOOGLE))
@@ -52,20 +32,7 @@ test('the login page hands its return address to the provider flow', async () =>
   await expect
     .element(screen.getByRole('link', { name: 'Continue with Google' }))
     .toHaveAttribute('href', '/ui/sign-in-providers/google/authorization?return_to=%2Fw%2Fabc')
-})
-
-test('the sign-up page offers the same buttons', async () => {
-  worker.use(getSiteAuthSignInProvidersListMockHandler(GOOGLE))
-  const { screen } = await renderWithRouter(<SignUpPage />)
-
-  await expect.element(screen.getByRole('link', { name: 'Continue with Google' })).toBeVisible()
-})
-
-test('with no provider enabled the login page has no provider button', async () => {
-  const { screen } = await renderWithRouter(<LoginPage />, LOGIN)
-
-  await expect.element(screen.getByRole('button', { name: 'Sign in' })).toBeVisible()
-  await expect.element(screen.getByText('Continue with')).not.toBeInTheDocument()
+  await expectAccessible()
 })
 
 test('a provider sign-in that needs a second factor opens the code step', async () => {

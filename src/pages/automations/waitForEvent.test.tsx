@@ -103,22 +103,6 @@ test('a Wait for event inserted on the canvas, its Event, timeout and Condition 
   ])
 })
 
-test('a blank key of the filter of an awaited Event is required at its input once a Save was tried', async () => {
-  const { screen, saved } = await editing([TAG])
-  await screen.getByRole('button', { name: 'Add a step before Apply tag' }).click()
-  await screen.getByRole('menuitem', { name: 'Wait for event' }).click()
-  const awaited = panelOf(screen, 'Wait for event').getByRole('group', { name: 'Event 1' })
-  await awaited.getByRole('combobox', { name: 'Event', exact: true }).fill('order.created')
-  await awaited.getByRole('button', { name: 'Add rule' }).click()
-  const key = awaited.getByLabelText('Event property name')
-  await expect.element(key).not.toHaveAccessibleDescription('This field is required')
-
-  await save(screen)
-
-  await expect.element(key).toHaveAccessibleDescription('This field is required')
-  expect(saved()).toEqual([])
-})
-
 test('the name is locked once the Wait for event is first saved, with the reason', async () => {
   const { screen, saved } = await editing([])
 
@@ -148,22 +132,6 @@ test('the name is locked once the Wait for event is first saved, with the reason
     .toBeVisible()
 })
 
-test('removing a Wait for event whose paths hold Steps asks first, naming how many go with it', async () => {
-  const { screen, saved } = await editing([purchase([WAIT, { ...TAG, id: stepId(14) }]), TAG])
-
-  await screen
-    .getByRole('group', { name: 'Wait for event', exact: true })
-    .getByRole('button', { name: 'Remove step' })
-    .click()
-  await expect
-    .element(screen.getByText('Removing this Wait for event also removes the 2 steps it holds'))
-    .toBeVisible()
-  await screen.getByRole('button', { name: 'Remove', exact: true }).click()
-  await save(screen)
-
-  await expect.poll(saved).toEqual([[TAG]])
-})
-
 const WELCOME: EmailStep = {
   id: stepId(30),
   type: 'email',
@@ -188,7 +156,7 @@ const WELCOME_SENT = omit(WELCOME, ['body'])
 const LATER_SENT = omit(LATER, ['body'])
 
 // A stored Wait for event on an open of the welcome email, its unknown path holding the Steps.
-function opened(unknown: AutomationStep[] | null = []): AutomationStep {
+function opened(unknown: AutomationStep[]): AutomationStep {
   return {
     id: stepId(20),
     type: 'wait_for_event',
@@ -197,7 +165,7 @@ function opened(unknown: AutomationStep[] | null = []): AutomationStep {
     awaits: { kind: 'message', step: WELCOME.id, engagement: 'opened' },
     arrived: { id: stepId(21), steps: [] },
     timedOut: { id: stepId(22), steps: [] },
-    ...(unknown === null ? {} : { unknown: { id: stepId(23), steps: unknown } }),
+    unknown: { id: stepId(23), steps: unknown },
   }
 }
 
@@ -248,20 +216,6 @@ test('switching back to an Event with Steps in the unknown path asks first, nami
     )
     .toBeVisible()
   await screen.getByRole('button', { name: 'Remove', exact: true }).click()
-  await panelOf(screen, 'Wait for event')
-    .getByRole('combobox', { name: 'Event' })
-    .fill('order.created')
-  await save(screen)
-
-  await expect.poll(saved).toEqual([[WELCOME_SENT, { ...purchase(), name: 'opened' }]])
-})
-
-// One stored without its unknown path switches to an Event as well: no path goes with it.
-test('a wait for an open stored without its unknown path switches to an Event', async () => {
-  const { screen, saved } = await editing([WELCOME, opened(null)])
-
-  await nodeButton(screen, 'Wait for event').click()
-  await panelOf(screen, 'Wait for event').getByText('An event', { exact: true }).click()
   await panelOf(screen, 'Wait for event')
     .getByRole('combobox', { name: 'Event' })
     .fill('order.created')

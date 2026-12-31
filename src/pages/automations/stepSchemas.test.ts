@@ -28,3 +28,9 @@ test('a new HTTP step needs its URL, a stored one keeps the stored URL when left
   ])
   expect(stored.success).toBe(true)
 })
+
+// A Save would write a blank wait as zero seconds (definitionOf), so the form must refuse it.
+test('a wait takes zero seconds and refuses a blank', () => {
+  expect(stepSchemas.wait.safeParse({ seconds: 0 }).success).toBe(true)
+  expect(stepSchemas.wait.safeParse({ seconds: null }).success).toBe(false)
+})

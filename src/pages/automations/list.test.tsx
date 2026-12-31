@@ -1,14 +1,9 @@
 import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
-import { page as browserPage, userEvent } from 'vitest/browser'
+import { page as browserPage } from 'vitest/browser'
 
 import { HostUse } from '../../generated/site-orval/models.ts'
-import type {
-  AutomationTrigger,
-  SiteAutomationResource,
-  SiteCustomFieldResource,
-  RevisionInput,
-} from '../../generated/site-orval/models.ts'
+import type { SiteAutomationResource, RevisionInput } from '../../generated/site-orval/models.ts'
 import {
   getSiteAutomationsListMockHandler,
   getSiteAutomationsGetMockHandler,
@@ -20,14 +15,9 @@ import {
   getSiteAutomationsReviewUrl,
   getSiteEnrollmentsListUrl,
   getSiteAutomationsDeactivateUrl,
-  getSiteAutomationsUnarchiveUrl,
-  getSiteAutomationsArchiveUrl,
 } from '../../generated/site-orval/site-automations/site-automations.ts'
-import { getSiteCustomFieldsListMockHandler } from '../../generated/site-orval/site-custom-fields/site-custom-fields.msw.ts'
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations.tsx'
 import { Route as settingsRoute } from '../../routes/workspaces/$workspaceId/settings/_general/index.tsx'
-import { Route as domainsRoute } from '../../routes/workspaces/$workspaceId/settings/domains.tsx'
-import { Route as privacyRoute } from '../../routes/workspaces/$workspaceId/settings/privacy.tsx'
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
@@ -40,13 +30,12 @@ import {
   TIMESTAMPS,
   eventTrigger,
   liveAutomation,
-  DEFAULT_STYLE,
 } from '../../test/payloads.ts'
 import { confirmPublish } from '../../test/publishConfirmation.ts'
 import { recording, requestTarget } from '../../test/recording.ts'
 import { appShell, renderApp, renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
-import { routeMount, withSearch } from '../../test/routeMount.ts'
+import { routeMount } from '../../test/routeMount.ts'
 import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { AutomationsListPage } from './list.tsx'
@@ -55,8 +44,6 @@ const LIST_ROUTE = routeMount(automationsRoute, { workspaceId: '101' })
 const LIST_REQUEST = 'GET /ui/workspaces/101/automations?page=1&pageSize=10&sort=updatedAt'
 
 const PUBLISH_DIALOG = 'Publish this automation?'
-
-const ARCHIVED_ROUTE = withSearch(LIST_ROUTE, { archived: 'true' })
 
 const WELCOME = liveAutomation({
   id: testId(1),
@@ -115,54 +102,6 @@ test('a paused automation resumes the reviewed revision from its row menu', asyn
   const dialog = screen.getByRole('dialog', { name: 'Resume this automation?' })
   await dialog.getByRole('button', { name: 'Resume' }).click()
   await expect.poll(() => bodies).toEqual([{ revision: 7 }])
-})
-
-test('shows the Enrollment counts, the failed ones under Entered only above zero, and a dash for a Draft', async () => {
-  worker.use(getSiteAutomationsListMockHandler(page([WELCOME, NURTURE, PAUSED])))
-
-  const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
-
-  await expect
-    .element(screen.getByRole('link', { name: 'Welcome flow' }))
-    .toHaveAttribute('href', `/workspaces/101/automations/${testId(1)}/report`)
-  // In the table: the state filter above it offers the same words.
-  const table = screen.getByRole('table')
-  await expect.element(table.getByText('Active', { exact: true })).toBeInTheDocument()
-  await expect.element(table.getByText('Draft', { exact: true })).toBeInTheDocument()
-  await expect.element(table.getByText('Inactive', { exact: true })).toBeInTheDocument()
-  await expect.element(table.getByText('In progress')).toBeInTheDocument()
-  await expect.element(table.getByText('Entered (7 days)')).toBeInTheDocument()
-  await expect.element(table.getByText('1,234')).toBeInTheDocument()
-  // Only Welcome has failed Enrollments; Paused counts zero and says nothing; Nurture is a Draft.
-  // A locator that matches more than one element fails: the 2 failed of Welcome is the only line.
-  await expect.element(table.getByText(/failed/)).toHaveTextContent('2 failed')
-  // A Draft has no Enrollments to count: it gives a dash, not a zero.
-  await expect.element(table.getByText('-', { exact: true }).first()).toBeInTheDocument()
-  await expectAccessible()
-})
-
-test("shows Can't send in place of Active, with the reason in the status's details", async () => {
-  const held: SiteAutomationResource = {
-    ...WELCOME,
-    draft: NURTURE.draft,
-    holdReason: 'unverified_domain',
-  }
-  worker.use(
-    getSiteAutomationsListMockHandler(page([held, { ...WELCOME, id: testId(9), name: 'Healthy' }])),
-  )
-
-  const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
-
-  const table = screen.getByRole('table')
-  const badge = table.getByRole('button', { name: "Can't send" })
-  await expect.element(badge).toBeInTheDocument()
-  await expect.element(table.getByText('Active', { exact: true })).toBeInTheDocument()
-  // Reached by keyboard: focus, then Enter.
-  badge.element().focus()
-  await userEvent.keyboard('{Enter}')
-  await expect.element(screen.getByText('The sending domain is not verified.')).toBeInTheDocument()
-  await expect.element(screen.getByText(/It runs its last published version/)).toBeInTheDocument()
-  await expectAccessible()
 })
 
 // Publish from a row asks first, as on the detail page, with the review of that row's draft.
@@ -226,60 +165,6 @@ test('Publish from the row menu confirms with the draft review and publishes onl
   await expect.poll(() => listRequests).toEqual([LIST_REQUEST, LIST_REQUEST])
 })
 
-// A list row holds no lint warnings: the row menu's confirmation reads the Automation for the
-// Content checks of the version Publish arms (ADR 0188) and shows them beside the review, as the
-// detail page does (spec #1606: #1759's checks and the review in one dialog).
-test('Publish from the row menu shows the Content checks beside the review', async () => {
-  const missingAlt = {
-    code: 'missing_alt' as const,
-    message: 'Image has no alt text',
-    element: '<img src="https://cdn.example.com/hero.png">',
-  }
-  const warned: SiteAutomationResource = {
-    ...NURTURE,
-    publicationDecision: 'publish',
-    draft: NURTURE.draft && {
-      ...NURTURE.draft,
-      steps: {
-        id: stepId(1),
-        steps: [
-          {
-            id: stepId(11),
-            type: 'email',
-            subject: 'Hi',
-            previewText: '',
-            style: DEFAULT_STYLE,
-            body: '<img src="https://cdn.example.com/hero.png">',
-            integrationId: null,
-            doc: null,
-          },
-        ],
-      },
-    },
-    warnings: [{ stepId: stepId(11), warnings: [missingAlt] }],
-  }
-  worker.use(
-    getSiteAutomationsListMockHandler(page([NURTURE])),
-    getSiteAutomationsReviewMockHandler({
-      ...EMPTY_PUBLICATION_REVIEW,
-      authors: [inAppAuthor('Ada')],
-    }),
-    getSiteAutomationsGetMockHandler(warned),
-  )
-
-  const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
-  await screen.getByRole('button', { name: 'More actions' }).click()
-  await screen.getByRole('menuitem', { name: 'Publish' }).click()
-
-  const dialog = screen.getByRole('dialog', { name: PUBLISH_DIALOG })
-  await expect.element(dialog.getByText('Send email: Hi')).toBeVisible()
-  await expectAccessible()
-  await expect.element(dialog.getByText('Image has no alt text')).toBeVisible()
-  await expect
-    .element(dialog.getByRole('list', { name: 'Authors' }).getByText('Ada in the app'))
-    .toBeVisible()
-})
-
 test('a Publish refused for the missing postal address links to the setting', async () => {
   worker.use(
     getSiteAutomationsListMockHandler(page([NURTURE])),
@@ -306,62 +191,6 @@ test('a Publish refused for the missing postal address links to the setting', as
   await expect
     .poll(() => router.state.location.pathname)
     .toBe(routeMount(settingsRoute, { workspaceId: '101' }).initialPath)
-})
-
-test('a Publish refused for a missing Consent statement links to Privacy and consent', async () => {
-  worker.use(
-    getSiteAutomationsListMockHandler(page([NURTURE])),
-    getSiteAutomationsReviewMockHandler(EMPTY_PUBLICATION_REVIEW),
-    getSiteAutomationsGetMockHandler(NURTURE),
-    http.post<{ workspaceId: string; automationId: string }, RevisionInput>(
-      getSiteAutomationsPublishUrl(':workspaceId', ':automationId'),
-      () =>
-        siteRefusal(409, {
-          fields: {},
-          form: 'state that your list agreed',
-          code: 'consent_statement_required',
-        }),
-    ),
-  )
-
-  const { screen, router } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
-  await screen.getByRole('button', { name: 'More actions' }).click()
-  await screen.getByRole('menuitem', { name: 'Publish' }).click()
-  await confirmPublish(screen, PUBLISH_DIALOG)
-
-  await expect.element(screen.getByText(/state that your list agreed/)).toBeInTheDocument()
-  await screen.getByRole('link', { name: 'State it in the workspace settings' }).click()
-  await expect
-    .poll(() => router.state.location.pathname)
-    .toBe(routeMount(privacyRoute, { workspaceId: '101' }).initialPath)
-})
-
-test('a Publish refused for an unverified From links to Domains', async () => {
-  worker.use(
-    getSiteAutomationsListMockHandler(page([NURTURE])),
-    getSiteAutomationsReviewMockHandler(EMPTY_PUBLICATION_REVIEW),
-    getSiteAutomationsGetMockHandler(NURTURE),
-    http.post<{ workspaceId: string; automationId: string }, RevisionInput>(
-      getSiteAutomationsPublishUrl(':workspaceId', ':automationId'),
-      () =>
-        siteRefusal(409, {
-          fields: {},
-          form: 'a send step sends from an unverified from: Mailpit sends from hello@example.com',
-          code: 'unverified_from',
-        }),
-    ),
-  )
-
-  const { screen, router } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
-  await screen.getByRole('button', { name: 'More actions' }).click()
-  await screen.getByRole('menuitem', { name: 'Publish' }).click()
-  await confirmPublish(screen, PUBLISH_DIALOG)
-
-  await expect.element(screen.getByText(/Mailpit sends from hello@example.com/)).toBeInTheDocument()
-  await screen.getByRole('link', { name: 'Open domains' }).click()
-  await expect
-    .poll(() => router.state.location.pathname)
-    .toBe(routeMount(domainsRoute, { workspaceId: '101' }).initialPath)
 })
 
 test('deactivating an active automation asks first with the active enrollments it ends, then calls the API', async () => {
@@ -407,143 +236,6 @@ test('deactivating an active automation asks first with the active enrollments i
   await expect
     .element(screen.getByText('Automation deactivated, 7 enrollments ended'))
     .toBeInTheDocument()
-})
-
-test('the archived filter lists archived automations and restores one', async () => {
-  const flags: (string | null)[] = []
-  const restored: string[] = []
-  worker.use(
-    http.get<{ workspaceId: string }>(getSiteAutomationsListUrl(':workspaceId'), ({ request }) => {
-      flags.push(new URL(request.url).searchParams.get('archived'))
-      return HttpResponse.json(
-        page([{ ...NURTURE, publicationDecision: 'archived', archivedAt: TIMESTAMPS.updatedAt }]),
-      )
-    }),
-    http.post<{ workspaceId: string; automationId: string }>(
-      getSiteAutomationsUnarchiveUrl(':workspaceId', ':automationId'),
-      ({ params }) => {
-        restored.push(params.automationId)
-        return HttpResponse.json(NURTURE)
-      },
-    ),
-  )
-
-  const { screen } = await renderWithRouter(<AutomationsListPage />, ARCHIVED_ROUTE)
-  await expect.poll(() => flags).toEqual(['true'])
-
-  await screen.getByRole('button', { name: 'More actions' }).click()
-  await expect
-    .element(screen.getByRole('menuitem', { name: 'Report' }))
-    .toHaveAttribute('href', `/workspaces/101/automations/${testId(2)}/report`)
-  await screen.getByRole('menuitem', { name: 'Restore' }).click()
-
-  await expect.poll(() => restored).toEqual([testId(2)])
-  await expect.element(screen.getByText('Automation restored')).toBeInTheDocument()
-})
-
-test('archiving an automation calls archive and refreshes the list', async () => {
-  const archived: string[] = []
-  const listRequests: string[] = []
-  worker.use(
-    http.get<{ workspaceId: string }>(getSiteAutomationsListUrl(':workspaceId'), ({ request }) => {
-      listRequests.push(requestTarget(request))
-      return HttpResponse.json(page([NURTURE]))
-    }),
-    http.post<{ workspaceId: string; automationId: string }>(
-      getSiteAutomationsArchiveUrl(':workspaceId', ':automationId'),
-      ({ params }) => {
-        archived.push(params.automationId)
-        return HttpResponse.json({
-          ...NURTURE,
-          publicationDecision: 'archived',
-          archivedAt: TIMESTAMPS.updatedAt,
-        })
-      },
-    ),
-  )
-
-  const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
-  await screen.getByRole('button', { name: 'More actions' }).click()
-  await screen.getByRole('menuitem', { name: 'Archive' }).click()
-
-  await expect.poll(() => archived).toEqual([testId(2)])
-  await expect.element(screen.getByText('Automation archived')).toBeInTheDocument()
-  await expect.poll(() => listRequests).toEqual([LIST_REQUEST, LIST_REQUEST])
-})
-
-test('an automation with active enrollments is not archived and their count is shown', async () => {
-  worker.use(
-    getSiteAutomationsListMockHandler(page([WELCOME])),
-    http.post<{ workspaceId: string; automationId: string }>(
-      getSiteAutomationsArchiveUrl(':workspaceId', ':automationId'),
-      () =>
-        siteRefusal(409, {
-          fields: {},
-          usedBy: [{ kind: 'enrollment', id: testId(1), name: 'Welcome flow', count: 3 }],
-        }),
-    ),
-  )
-
-  const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
-  await screen.getByRole('button', { name: 'More actions' }).click()
-  await screen.getByRole('menuitem', { name: 'Archive' }).click()
-
-  await expect.element(screen.getByText(/3 enrollments of "Welcome flow"/)).toBeInTheDocument()
-})
-
-test('the list asks the API with the search, the state and the order in the URL', async () => {
-  const requested: Record<string, string>[] = []
-  worker.use(
-    http.get<{ workspaceId: string }>(getSiteAutomationsListUrl(':workspaceId'), ({ request }) => {
-      requested.push(Object.fromEntries(new URL(request.url).searchParams))
-      return HttpResponse.json(page([WELCOME]))
-    }),
-  )
-
-  const { screen } = await renderWithRouter(
-    <AutomationsListPage />,
-    withSearch(LIST_ROUTE, {
-      search: 'welcome',
-      state: JSON.stringify(['active']),
-      sort: 'name',
-      direction: 'desc',
-    }),
-  )
-
-  await expect
-    .element(screen.getByRole('textbox', { name: 'Search by name' }))
-    .toHaveValue('welcome')
-  await expect
-    .element(screen.getByRole('button', { name: /^Status/ }).getByText('Active', { exact: true }))
-    .toBeVisible()
-  await expect
-    .poll(() => requested[0])
-    .toMatchObject({
-      search: 'welcome',
-      state: 'active',
-      sort: 'name',
-      direction: 'desc',
-    })
-})
-
-test('typing a name and picking states put them in the URL search and keep the order', async () => {
-  worker.use(getSiteAutomationsListMockHandler(page([WELCOME])))
-
-  const { screen, router } = await renderWithRouter(
-    <AutomationsListPage />,
-    withSearch(LIST_ROUTE, { sort: 'name', page: '2' }),
-  )
-  // Typed once the list has loaded, so the page does not render anew under the pending search.
-  await expect.element(screen.getByText('Welcome flow')).toBeInTheDocument()
-  await screen.getByRole('textbox', { name: 'Search by name' }).fill(' welcome ')
-  await expect.poll(() => router.state.location.search).toEqual({ sort: 'name', search: 'welcome' })
-
-  await screen.getByRole('button', { name: 'Status', exact: true }).click()
-  await screen.getByRole('checkbox', { name: 'Draft' }).click()
-  await screen.getByRole('checkbox', { name: 'Active' }).click()
-  await expect
-    .poll(() => router.state.location.search)
-    .toEqual({ sort: 'name', search: 'welcome', state: ['draft', 'active'] })
 })
 
 // The whole app, as a person presses the Archived chip: the route's loader reads the archived
@@ -595,71 +287,4 @@ test('the Archived chip keeps the kept rows until the archived list is in', asyn
     LIST_REQUEST,
     'GET /ui/workspaces/101/automations?page=1&pageSize=10&archived=true&sort=updatedAt',
   ])
-})
-
-// A Custom field of the catalogue, a date.
-const RENEWAL: SiteCustomFieldResource = {
-  id: testId(40),
-  key: 'renews_on',
-  name: 'Renewal date',
-  type: 'datetime',
-  conditionTests: { text: [], number: [], moment: [], withinLast: false, presence: [] },
-  revision: 1,
-  ...TIMESTAMPS,
-}
-
-function withTrigger(id: number, name: string, trigger: AutomationTrigger): SiteAutomationResource {
-  return liveAutomation({
-    id: testId(id),
-    name,
-    live: {
-      number: 1,
-      trigger,
-      exitEvents: [],
-      goalEvent: null,
-      steps: { id: stepId(1), steps: [] },
-    },
-  })
-}
-
-const DATE_TRIGGER = {
-  kind: 'date',
-  recurrence: 'yearly',
-  offsetDays: 0,
-  localTime: '09:00',
-} as const
-
-test('the Trigger cell names its kind: System and customer Events and dates', async () => {
-  worker.use(
-    getSiteCustomFieldsListMockHandler(page([RENEWAL])),
-    getSiteAutomationsListMockHandler(
-      page([
-        withTrigger(11, 'System flow', eventTrigger('contact.created')),
-        withTrigger(12, 'Own flow', eventTrigger('lesson_completed')),
-        withTrigger(13, 'Renewal flow', {
-          ...DATE_TRIGGER,
-          field: { kind: 'customField', key: 'renews_on' },
-        }),
-        withTrigger(14, 'Birthday flow', { ...DATE_TRIGGER, field: { kind: 'birthday' } }),
-      ]),
-    ),
-  )
-
-  const { screen } = await renderWithRouter(<AutomationsListPage />, LIST_ROUTE)
-
-  const row = (name: string) => screen.getByRole('row', { name: new RegExp(name) })
-  const system = row('System flow')
-  await expect.element(system.getByText('An event', { exact: true })).toBeInTheDocument()
-  await expect.element(system.getByText('contact.created', { exact: true })).toBeInTheDocument()
-  const own = row('Own flow')
-  await expect.element(own.getByText('An event', { exact: true })).toBeInTheDocument()
-  await expect.element(own.getByText('lesson_completed', { exact: true })).toBeInTheDocument()
-  await expect.element(own.getByText('Custom event', { exact: true })).toBeInTheDocument()
-  const renewal = row('Renewal flow')
-  await expect.element(renewal.getByText('A date', { exact: true })).toBeInTheDocument()
-  await expect.element(renewal.getByText('Renewal date', { exact: true })).toBeInTheDocument()
-  const birthday = row('Birthday flow')
-  await expect.element(birthday.getByText('A date', { exact: true })).toBeInTheDocument()
-  await expect.element(birthday.getByText('Birthday', { exact: true })).toBeInTheDocument()
-  await expectAccessible()
 })

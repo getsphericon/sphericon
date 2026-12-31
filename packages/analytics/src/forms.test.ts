@@ -5,6 +5,7 @@ import { page, userEvent } from 'vitest/browser'
 import { inTurn } from '../../../src/test/answers.ts'
 import { testMount } from '../../../src/test/trackerForms.ts'
 import { worker } from '../../../src/test/worker.ts'
+import { formPhrases } from './formPhrases.ts'
 import { renderForm } from './formPopup.ts'
 import { formChallenge, formTestDocument, signupFields } from './formTestDocument.ts'
 import type { FormSubmitInput } from './generated/forms/models.ts'
@@ -155,13 +156,18 @@ test('loads the published popup with tracking denied and keeps its answers when 
     .not.toBeChecked()
   await dialog.getByRole('textbox', { name: 'What should we call you?' }).fill('Alex')
   const popupRequests = [`config:default:${key}`, 'display', `content:${key}:51:82`]
-  expect(requests).toEqual(popupRequests)
+  // The configuration is a second from its refresh, so on a slow machine refreshes may follow already.
+  expect(requests.slice(0, popupRequests.length)).toEqual(popupRequests)
   expect(document.cookie).not.toContain('sph_vid_ck_public_form=')
   await dialog.getByLabelText('Your address').fill('visitor@example.com')
   publishedVersion = '83'
-  await vi.waitFor(() => expect(requests).toEqual([...popupRequests, `config:no-cache:${key}`]), {
-    timeout: 3000,
-  })
+  const beforeRefresh = requests.length
+  await vi.waitFor(
+    () => expect(requests.slice(beforeRefresh)).toContain(`config:no-cache:${key}`),
+    { timeout: 3000 },
+  )
+  // The new version is read from the configuration alone: the open popup's content is not asked again.
+  expect(new Set(requests.slice(popupRequests.length))).toEqual(new Set([`config:no-cache:${key}`]))
   await expect.element(dialog).toBeVisible()
   await expect.element(dialog.getByLabelText('Your address')).toHaveValue('visitor@example.com')
   await dialog.getByLabelText('Allow tracking of opens and clicks').click()
@@ -293,8 +299,7 @@ test('shows a final message when the displayed version is closed', async () => {
 })
 
 test.each([
-  ['ru-RU', 'Не удалось отправить форму. Попробуйте ещё раз.', 'Закрыть'],
-  ['es-MX', 'No se pudo enviar el formulario. Inténtalo de nuevo.', 'Cerrar'],
+  ['es-MX', formPhrases.es.failed, formPhrases.es.close],
   // No valid language tag, yet a browser may send it.
   ['en-US@posix', 'The form could not be submitted. Try again.', 'Close'],
 ])(

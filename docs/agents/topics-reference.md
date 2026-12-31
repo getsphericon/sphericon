@@ -15,10 +15,8 @@ exercise the real HTTP actors, and the end-to-end job runs the Workspace and Mai
 
 To locate the relevant browser cases, look at:
 
-- `src/pages/topics/navigation.test.tsx` for a saved filtered page, search and pagination, switching
-  to archived Topics, first-load retry and retained rows on failed refresh.
-- `src/pages/topics/list.test.tsx` for the empty state, accessible controls, create and rename,
-  dirty edits, blocked repeat submission, duplicate names, archive and restore, refusals and refresh.
+- `src/pages/topics/*.test.tsx` for a saved filtered page, what a refused archive names, and the
+  pending Save of its dialog. The guards every form and dialog shares are in `src/forms/guards.test.tsx`.
 - `src/components/TopicSelect.test.tsx`, `src/pages/broadcasts/email/EmailBroadcastForm.test.tsx`,
   `src/pages/automations/edit.test.tsx` and `src/pages/contacts/detail.email.test.tsx` for search,
   saved choices, Workspace changes and selecting an archived Topic when recording opt-outs.

@@ -1,10 +1,11 @@
 import { expect, test } from 'vitest'
 
 import type { SiteUpdateAutomationInput } from '../../generated/site-orval/models.ts'
-import { stepId } from '../../test/payloads.ts'
+import { automationVersion, stepId } from '../../test/payloads.ts'
 import { siteFields } from '../../test/siteRefusal.ts'
+import { flowOf } from './definition.ts'
 import { TRIGGER_NODE_ID } from './flowLayout.ts'
-import { refusedNodes, withoutRefusedField } from './refusedNodes.ts'
+import { atDraftRows, refusedNodes, withoutRefusedField } from './refusedNodes.ts'
 import type { NodeRefusal } from './refusedNodes.ts'
 
 // A Save's body: a date Trigger, then a Wait, an email, a Wait until on a date and a Branch whose
@@ -228,4 +229,45 @@ test('an edit of the node as a whole, or of its last refused field, leaves no re
 
   expect(whole).toBeNull()
   expect(last).toBeNull()
+})
+
+function refusedAt(name: string): NodeRefusal {
+  return {
+    error: new Error('refused'),
+    message: null,
+    fields: { [name]: ['recorded in the history'] },
+  }
+}
+
+// A blank row is never sent, so the server counts the rows without it.
+test('a refusal of an exit or an awaited Event below a blank row lands at the row it is about', () => {
+  const matchers = ['', 'paid'].map((action) => ({
+    selection: { kind: 'customer' as const, action },
+  }))
+  const flow = flowOf({
+    ...automationVersion([
+      {
+        id: stepId(40),
+        type: 'wait_for_event',
+        name: 'purchase',
+        timeoutSeconds: 86_400,
+        awaits: { kind: 'event', matchers },
+        arrived: { id: stepId(41), steps: [] },
+        timedOut: { id: stepId(42), steps: [] },
+      },
+    ]),
+    exitEvents: matchers,
+  })
+  const nodes = atDraftRows(
+    new Map([
+      [TRIGGER_NODE_ID, refusedAt('exitEvents[0].selection.action')],
+      [stepId(40), refusedAt('matchers[0].selection.action')],
+    ]),
+    flow,
+  )
+
+  expect([...nodes].map(([node, { fields }]) => [node, fields])).toEqual([
+    [TRIGGER_NODE_ID, { 'exitEvents[1].selection.action': ['recorded in the history'] }],
+    [stepId(40), { 'matchers[1].selection.action': ['recorded in the history'] }],
+  ])
 })

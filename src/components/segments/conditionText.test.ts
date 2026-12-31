@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import type { SegmentCondition } from '../../generated/site-orval/models.ts'
+import type { ElementFilterNode, SegmentCondition } from '../../generated/site-orval/models.ts'
 import { i18n } from '../../i18n.ts'
 import { and, EMPTY_CONDITION, propertyIs } from '../../test/payloads.ts'
 import { conditionText } from './conditionText.ts'
@@ -138,6 +138,49 @@ const CASES: [string, SegmentCondition, string][] = [
       },
     ),
     'At least 1 Order, with a line where sku is "Y" and Revenue of Orders with category is "C" at least EUR 200.00',
+  ],
+  [
+    'the tests that share a list element, apart from those of another list',
+    and({
+      kind: 'event',
+      selection: { kind: 'customer', action: 'purchase' },
+      operator: 'atLeast',
+      times: 2,
+      filter: and(
+        {
+          kind: 'property',
+          key: 'products',
+          test: {
+            kind: 'list',
+            filter: and<ElementFilterNode>(propertyIs('sku', 'Y'), {
+              kind: 'group',
+              combinator: 'or',
+              not: true,
+              entries: [
+                {
+                  kind: 'property',
+                  key: 'quantity',
+                  test: { kind: 'number', operator: 'lte', value: 1 },
+                },
+                propertyIs('kind', 'sample'),
+              ],
+            }),
+          },
+        },
+        {
+          kind: 'property',
+          key: 'categories',
+          test: {
+            kind: 'list',
+            filter: and({
+              kind: 'property',
+              test: { kind: 'text', operator: 'eq', value: 'outdoors' },
+            }),
+          },
+        },
+      ),
+    }),
+    'Did "purchase" at least 2 times, where products has an element matching (sku is "Y" and not (quantity less than or equal to 1 or kind is "sample")) and categories has an element matching (Element value is "outdoors")',
   ],
 ]
 

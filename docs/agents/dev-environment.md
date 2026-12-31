@@ -129,7 +129,8 @@ its size and modification time, not its content, so CI dates the checkout by con
 `mise run test:frontend` and `mise run check:vulns` (govulncheck) once a night and on demand
 (`workflow_dispatch`). A scheduled run skips the jobs that depend only on our code when `main` has not moved since the last successful scheduled run (its `gate` job); the dependency scan and the external links run every night. A pull request runs the tests without coverage. The coverage floors in
 `.testcoverage.yml` (Go) and `vite.config.ts` (frontend) are raised when coverage rises, never
-lowered. A new advisory can fail
+lowered. The one exception was the maintainer's decision: the frontend's functions and branches went down to 75%
+when the tests outside the criterion of `docs/agents/frontend-tests.md` were deleted. A new advisory can fail
 `check:vulns` with no change on our side, so it is deliberately not part of `check`: put a check
 there when its result does not depend on the diff under review. Its summary also has where CI's time goes
 (`mise run ci:timing`, which runs locally too): each CI job's median and max over the last

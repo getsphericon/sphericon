@@ -10,7 +10,6 @@ import { getSiteUserGetMeMockHandler } from '../../generated/site-orval/site-use
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { siteUser } from '../../test/payloads.ts'
 import { appShell, renderApp } from '../../test/renderWithRouter.tsx'
-import { linkTarget } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 
 const PAGE = '/organizations/10/workspaces'
@@ -66,21 +65,6 @@ beforeEach(() => {
       HttpResponse.json(listed),
     ),
   )
-})
-
-test('lists every workspace with its owners and where it stands', async () => {
-  const { screen } = await renderApp(PAGE)
-
-  await expect.element(screen.getByRole('row', { name: /Acme.*John.*Active/ })).toBeVisible()
-  await expect.element(screen.getByRole('row', { name: /Globex.*Jane.*Suspended/ })).toBeVisible()
-  await expect
-    .element(screen.getByRole('row', { name: /Initech.*Deleted, erased on/ }))
-    .toBeVisible()
-  expect(linkTarget(screen.getByRole('link', { name: 'Create workspace' }).element())).toEqual({
-    path: '/workspaces/new',
-    search: { organization: '10' },
-  })
-  await expectAccessible()
 })
 
 test('offers ownership of a live workspace of others only, and takes it once confirmed', async () => {

@@ -75,20 +75,6 @@ test('a column that says which addresses are verified takes the place of the que
   await expect.poll(() => sent[0]?.columns[1]).toEqual({ kind: 'emailVerified', values: ['yes'] })
 })
 
-test('says who answered on an import that has run', async () => {
-  const { screen } = await renderImport(
-    contactImport({
-      progressState: 'done',
-      emailVerifiedAnsweredBy: 'Jane',
-      mapping: { columns: [{ kind: 'key', key: 'email' }], emailVerified: true },
-    }),
-  )
-
-  await expect
-    .element(screen.getByText('Jane answered that the addresses in the file are verified.'))
-    .toBeVisible()
-})
-
 const ANSWERED = contactImport({
   progressState: 'ready',
   header: ['email', 'Work'],
@@ -109,17 +95,6 @@ test('asks again when another column takes the addresses', async () => {
 
   await expect.element(screen.getByRole('radio', { name: 'Yes, verified' })).not.toBeChecked()
   await expect.element(screen.getByRole('radio', { name: 'No' })).not.toBeChecked()
-})
-
-test('names who answered only while their answer is the selected one', async () => {
-  const { screen } = await renderImport(ANSWERED)
-  await expect.element(screen.getByText(answeredBy)).toBeVisible()
-
-  await screen.getByRole('radio', { name: 'No' }).click()
-  await expect.element(screen.getByText(answeredBy)).not.toBeInTheDocument()
-
-  await screen.getByRole('radio', { name: 'Yes, verified' }).click()
-  await expect.element(screen.getByText(answeredBy)).toBeVisible()
 })
 
 // Renders the page over an import another Member can change: a save and `change` move what the next

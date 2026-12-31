@@ -58,7 +58,7 @@ export const getStaffInstanceGetActivityDestinationResponseMock = (overrideRespo
 
 export const getStaffInstanceListActivityWorkspacesResponseMock = (overrideResponse: Partial<Extract<StaffActivityWorkspaceList, object>> = {}): StaffActivityWorkspaceList => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getStaffActivityWorkspaceMock() })), ...overrideResponse})
 
-export const getStaffInstanceListAuditEntriesResponseMock = (overrideResponse: Partial<Extract<StaffInstanceListAuditEntries200, object>> = {}): StaffInstanceListAuditEntries200 => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getStaffInstanceAuditEntryResourceMock() })), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
+export const getStaffInstanceListAuditEntriesResponseMock = (overrideResponse: Partial<Extract<StaffInstanceListAuditEntries200, object>> = {}): StaffInstanceListAuditEntries200 => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getStaffInstanceAuditEntryResourceMock() })), page: faker.number.int(), pageSize: faker.number.int(), totalItems: (() => 0)(), totalPages: faker.number.int(), ...overrideResponse})
 
 export const getStaffInstanceGetDefaultSendCapResponseMock = (overrideResponse: Partial<Extract<StaffDefaultSendCap, object>> = {}): StaffDefaultSendCap => ({perDay: faker.helpers.arrayElement([getMaxPerDayMock(),null,]), ...overrideResponse})
 

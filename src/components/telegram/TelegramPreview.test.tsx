@@ -24,29 +24,6 @@ test('the allowed formatting is applied to the text as it is given', async () =>
   await expect.element(bubble).toHaveTextContent('Hi Alex u s linkcpqspeafter')
 })
 
-test('previews the supplied image and complete buttons', async () => {
-  const screen = await renderWithProviders(
-    <TelegramPreview
-      content={{
-        ...BASE,
-        text: 'Hello',
-        imageUrl: 'https://cdn.example.com/a.png',
-        buttons: [
-          { label: 'Open', url: 'https://example.com/a' },
-          { label: '', url: 'https://example.com/b' },
-        ],
-      }}
-    />,
-  )
-
-  const bubble = screen.getByRole('figure', { name: 'Preview for a sample contact' })
-  expect(screen.container.querySelector('img')?.getAttribute('src')).toBe(
-    'https://cdn.example.com/a.png',
-  )
-  await expect.element(bubble.getByText('Hello', { exact: true })).toBeVisible()
-  await expect.element(bubble.getByText('Open', { exact: true })).toBeVisible()
-})
-
 test.each([
   'Read https://first.example. Then <a href="https://later.example">this</a>',
   '<code>https://code.example</code> <pre>https://pre.example</pre> (https://first.example).',

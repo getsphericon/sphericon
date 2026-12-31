@@ -39,6 +39,7 @@ import { OneTimeCodeInput } from '../components/OneTimeCodeInput.tsx'
 import { PasswordField as PasswordInput } from '../components/PasswordField.tsx'
 import type { PasswordFieldProps } from '../components/PasswordField.tsx'
 import { TopicSelect } from '../components/TopicSelect.tsx'
+import { useCalendarLabels } from '../hooks/useCalendarLabels.ts'
 import { numberOrNull } from './fieldState.ts'
 import { useBoundField } from './useBoundField.ts'
 
@@ -271,8 +272,10 @@ export function TagsField(props: Bound<TagsInputProps>) {
 // A calendar date as the contract writes it (`YYYY-MM-DD`), or null while none is picked.
 export function DateField(props: Bound<DateInputProps>) {
   const { field, error } = useBoundField<string | null>()
+  const calendarLabels = useCalendarLabels()
   return (
     <DateInput
+      ariaLabels={calendarLabels}
       {...props}
       name={field.name}
       value={field.state.value}
@@ -286,8 +289,10 @@ export function DateField(props: Bound<DateInputProps>) {
 // YYYY-MM-DDTHH:mm, on the Workspace's clock.
 export function DateTimeField(props: Bound<Omit<DateTimePickerProps, 'ref'>>) {
   const { field, error } = useBoundField<string>()
+  const calendarLabels = useCalendarLabels()
   return (
     <DateTimePicker
+      ariaLabels={calendarLabels}
       {...props}
       name={field.name}
       value={field.state.value || null}

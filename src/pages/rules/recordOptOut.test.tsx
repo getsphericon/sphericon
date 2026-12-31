@@ -11,7 +11,6 @@ import {
 } from '../../generated/site-orval/site-events/site-events.msw.ts'
 import { getSiteRulesGetMockHandler } from '../../generated/site-orval/site-rules/site-rules.msw.ts'
 import { getSiteRulesUpdateUrl } from '../../generated/site-orval/site-rules/site-rules.ts'
-import { getSiteTopicsGetMockHandler } from '../../generated/site-orval/site-topics/site-topics.msw.ts'
 import { Route as rulesEditRoute } from '../../routes/workspaces/$workspaceId/rules/$ruleId/edit.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
@@ -80,34 +79,13 @@ async function switchToRecordOptOut(screen: Screen) {
   await screen.getByRole('option', { name: 'Record opt-out' }).click()
 }
 
-test('a record opt-out action leaves everything on email and saves the channel and the source', async () => {
-  serve(STORED)
-  const bodies = recordSaves()
-  const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
-
-  await switchToRecordOptOut(screen)
-  await screen.getByRole('combobox', { name: 'Leaves' }).click()
-  await screen.getByRole('option', { name: 'All broadcasts' }).click()
-  await expectAccessible()
-  await screen.getByRole('button', { name: 'Save' }).click()
-
-  await expect
-    .poll(() => bodies)
-    .toMatchObject([
-      {
-        actions: [
-          { type: 'record_opt_out', optOutChannel: 'email', optOutSourceKind: 'broadcasts' },
-        ],
-      },
-    ])
-})
-
 test('a record opt-out action on SMS takes everything only', async () => {
   serve(STORED)
   const bodies = recordSaves()
   const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
 
   await switchToRecordOptOut(screen)
+  await expectAccessible()
   await screen.getByRole('combobox', { name: 'Leaves' }).click()
   await screen.getByRole('option', { name: 'All broadcasts' }).click()
   await screen.getByRole('combobox', { name: 'Channel' }).click()
@@ -128,32 +106,6 @@ test('a record opt-out action on SMS takes everything only', async () => {
     ])
 })
 
-test('a record opt-out action on WhatsApp takes everything only', async () => {
-  serve(STORED)
-  const bodies = recordSaves()
-  const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
-
-  await switchToRecordOptOut(screen)
-  await screen.getByRole('combobox', { name: 'Channel' }).click()
-  await screen.getByRole('option', { name: 'WhatsApp' }).click()
-  await screen.getByRole('combobox', { name: 'Leaves' }).click()
-  await expect
-    .element(screen.getByRole('option', { name: 'All broadcasts' }))
-    .not.toBeInTheDocument()
-  await screen.getByRole('option', { name: 'Everything' }).click()
-  await screen.getByRole('button', { name: 'Save' }).click()
-
-  await expect
-    .poll(() => bodies)
-    .toMatchObject([
-      {
-        actions: [
-          { type: 'record_opt_out', optOutChannel: 'whatsapp', optOutSourceKind: 'everything' },
-        ],
-      },
-    ])
-})
-
 // The lists serve the kept rows, and with `archived=true` the archived ones, as the API does.
 function serveLists(kept: object[], archived: object[]) {
   const answer = ({ request }: { request: Request }) =>
@@ -162,36 +114,6 @@ function serveLists(kept: object[], archived: object[]) {
     )
   worker.use(http.get<{ workspaceId: string }>(getSiteAutomationsListUrl(':workspaceId'), answer))
 }
-
-test('a saved record opt-out of an archived Topic shows its name', async () => {
-  serve(
-    ruleRead({
-      ...STORED,
-      draft: {
-        ...DRAFT,
-        actions: [
-          ruleAction({
-            type: 'record_opt_out',
-            optOutSourceKind: 'topic',
-            optOutTopicId: testId(31),
-          }),
-        ],
-      },
-    }),
-  )
-  worker.use(
-    getSiteTopicsGetMockHandler({
-      id: testId(31),
-      name: 'Old promotions',
-      archived: true,
-    }),
-  )
-  const { screen } = await renderWithRouter(<RuleEditPage />, EDIT_ROUTE)
-
-  await expect
-    .element(screen.getByRole('combobox', { name: 'Topic' }))
-    .toHaveValue('Old promotions (archived)')
-})
 
 test('a saved record opt-out of an archived Automation shows its name', async () => {
   serve(

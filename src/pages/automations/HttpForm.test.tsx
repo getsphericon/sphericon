@@ -3,7 +3,6 @@ import { beforeEach, expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
 import type { DryRunHttpStepInput } from '../../generated/site-orval/models.ts'
-import { getSiteAutomationsCreateHttpStepPreviewMockHandler } from '../../generated/site-orval/site-automations/site-automations.msw.ts'
 import { getSiteAutomationsCreateHttpStepPreviewUrl } from '../../generated/site-orval/site-automations/site-automations.ts'
 import { getSiteContactsListMockHandler } from '../../generated/site-orval/site-contacts/site-contacts.msw.ts'
 import { AUTOMATION_EDIT } from '../../test/automationEditor.tsx'
@@ -18,7 +17,6 @@ import {
 } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { automationTags } from '../../utils/mergeTags.ts'
 import type { StepDrafts } from './definition.ts'
@@ -47,28 +45,23 @@ function StepField({ data, onChange }: { data: StepData; onChange?: (data: StepD
   )
 }
 
-// The list of one Contact of the id, without an email unless the fields give one.
-function contactList(id: string, fields: { email?: string } = {}) {
-  return getSiteContactsListMockHandler(
-    page([
-      {
-        ...NO_CONTACT_FIELDS,
-        ...NO_CHANNEL_STATES,
-        id,
-        ...fields,
-        tags: [],
-        revision: 1,
-        ...TIMESTAMPS,
-      },
-    ]),
-  )
-}
-
-const contacts = contactList(testId(11), { email: 'alice@example.com' })
-
 // The dry run under the body offers the Workspace's Contacts.
 beforeEach(() => {
-  worker.use(contacts)
+  worker.use(
+    getSiteContactsListMockHandler(
+      page([
+        {
+          ...NO_CONTACT_FIELDS,
+          ...NO_CHANNEL_STATES,
+          id: testId(11),
+          email: 'alice@example.com',
+          tags: [],
+          revision: 1,
+          ...TIMESTAMPS,
+        },
+      ]),
+    ),
+  )
 })
 
 // Renders the new Step's form and keeps what it was last edited to.
@@ -119,26 +112,6 @@ test('headers are rows: added, edited and removed, at most five', async () => {
   await expect.poll(() => latest().headers).toEqual(names.map((name) => ({ name, value: '' })))
 })
 
-test('removing the last header by keyboard keeps the focus in the list', async () => {
-  const { screen } = await renderEditable()
-  const addHeader = screen.getByRole('button', { name: 'Add header' })
-  await addHeader.click()
-  await addHeader.click()
-  const removeOf = (header: string) =>
-    screen.getByRole('group', { name: header }).getByRole('button', { name: 'Remove header' })
-  const second = removeOf('Header 2')
-  await expect.element(second).toBeVisible()
-
-  second.element().focus()
-  await userEvent.keyboard('{Enter}')
-  await expect.element(second).not.toBeInTheDocument()
-  await expect.element(removeOf('Header 1')).toHaveFocus()
-
-  await userEvent.keyboard('{Enter}')
-  await expect.element(removeOf('Header 1')).not.toBeInTheDocument()
-  await expect.element(addHeader).toHaveFocus()
-})
-
 test('a dry run renders the body being edited for a contact, sending nothing', async () => {
   const asked: unknown[] = []
   worker.use(
@@ -158,69 +131,6 @@ test('a dry run renders the body being edited for a contact, sending nothing', a
 
   await expect.element(screen.getByText('{"email":"alice@example.com"}')).toBeInTheDocument()
   expect(asked).toEqual([{ body: '{"email":"{{ email }}"}', contactId: testId(11) }])
-})
-
-test('a contact without an email is offered by its id, and a dry run says why it refused the body or failed', async () => {
-  worker.use(
-    contactList(testId(12)),
-    getSiteAutomationsCreateHttpStepPreviewMockHandler({
-      errorKind: 'invalid_body',
-      detail: 'the body is not valid JSON',
-    }),
-  )
-  const { screen } = await renderWithRouter(
-    <StepField data={{ ...NEW, body: '{' }} />,
-    AUTOMATION_EDIT,
-  )
-
-  await screen.getByRole('combobox', { name: 'Render for contact' }).click()
-  await screen.getByRole('option', { name: testId(12) }).click()
-  await screen.getByRole('button', { name: 'Dry run' }).click()
-
-  await expect.element(screen.getByText('The body is not valid')).toBeInTheDocument()
-  await expect.element(screen.getByText('the body is not valid JSON')).toBeInTheDocument()
-
-  worker.use(
-    http.post<{ workspaceId: string }, DryRunHttpStepInput>(
-      getSiteAutomationsCreateHttpStepPreviewUrl(':workspaceId'),
-      () => siteRefusal(500, { fields: {}, form: 'renderer down' }),
-    ),
-  )
-  await screen.getByRole('button', { name: 'Dry run' }).click()
-
-  await expect.element(screen.getByText('Dry run failed')).toBeInTheDocument()
-  await expect.element(screen.getByText('renderer down')).toBeInTheDocument()
-})
-
-// The dry run's Contact is a small form of its own: none chosen is required, and nothing is sent;
-// a refusal of the Contact shows under it.
-test('a dry run with no contact chosen says one is needed, and a refusal of it shows under it', async () => {
-  const asked: unknown[] = []
-  worker.use(
-    http.post<{ workspaceId: string }, DryRunHttpStepInput>(
-      getSiteAutomationsCreateHttpStepPreviewUrl(':workspaceId'),
-      async ({ request }) => {
-        asked.push(await request.json())
-        return siteRefusal(400, { fields: { contactId: 'the contact is no longer stored' } })
-      },
-    ),
-  )
-  const { screen } = await renderWithRouter(<StepField data={NEW} />, AUTOMATION_EDIT)
-
-  await screen.getByRole('button', { name: 'Dry run' }).click()
-
-  await expect
-    .element(screen.getByRole('combobox', { name: 'Render for contact' }))
-    .toHaveAccessibleDescription('This field is required')
-  expect(asked).toEqual([])
-  await screen.getByRole('combobox', { name: 'Render for contact' }).click()
-  await screen.getByRole('option', { name: 'alice@example.com' }).click()
-  await screen.getByRole('button', { name: 'Dry run' }).click()
-
-  await expect
-    .element(screen.getByRole('combobox', { name: 'Render for contact' }))
-    .toHaveAccessibleDescription('the contact is no longer stored')
-  expect(asked).toEqual([{ body: '{}', contactId: testId(11) }])
 })
 
 test('the signing secret is typed masked', async () => {

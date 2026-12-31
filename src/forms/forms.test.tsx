@@ -399,20 +399,6 @@ test('a press on Save submits when it takes the focus from a changed invalid fie
   await expect.element(screen.getByLabelText('Brand')).toHaveAttribute('aria-invalid', 'true')
 })
 
-test('a press on Save submits when it takes the focus from an empty field that was never changed', async () => {
-  const submitters: unknown[] = []
-  const screen = await renderWithProviders(<Evidence submitters={submitters} />)
-  await screen.getByLabelText('Wording').fill('I agree')
-  await screen.getByLabelText('Brand').click()
-  const { x, y } = topEdgeOf(screen.getByRole('button', { name: SAVE }).element())
-
-  await press(x, y)
-
-  await expect.poll(() => submitters).toEqual([SAVE])
-  await expect.element(screen.getByLabelText('Source')).toHaveAttribute('aria-invalid', 'true')
-  await expect.element(screen.getByLabelText('Brand')).toHaveAttribute('aria-invalid', 'true')
-})
-
 test('a NumberField hands the form a number as typed, and null while it is blank', async () => {
   const values: unknown[] = []
   function Seconds() {

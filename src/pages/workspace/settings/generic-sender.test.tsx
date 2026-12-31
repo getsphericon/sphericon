@@ -148,19 +148,6 @@ test('draws the sender form of a made-up Provider from its use schema and sends 
     ])
 })
 
-test('shows a value the server refuses under its field', async () => {
-  const { screen } = await mount([
-    http.post<{ workspaceId: string }, SiteCreateIntegrationInput>(
-      getSiteIntegrationsCreateUrl(':workspaceId'),
-      () => siteRefusal(400, { fields: { 'config.values.from': 'From address is not valid.' } }),
-    ),
-  ])
-  await screen.getByRole('textbox', { name: 'From address' }).fill('nobody')
-  await screen.getByRole('button', { name: 'Add sender' }).click()
-  await expect.element(screen.getByText('From address is not valid.')).toBeVisible()
-  await expect.element(screen.getByRole('textbox', { name: 'From address' })).toHaveValue('nobody')
-})
-
 test('draws no field the server fills (a read-only property) and sends none', async () => {
   const created: unknown[] = []
   const withBotName = {

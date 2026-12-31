@@ -16,14 +16,6 @@ import { SigninConfirmPage } from './signin-confirm.tsx'
 const mount = routeMount(signinConfirmRoute)
 const MOUNT = withSearch(mount, { token: 'tok-c' })
 
-test('says to open the mailed link in this browser, with no token to send', async () => {
-  const { screen } = await renderWithRouter(<SigninConfirmPage />, mount)
-
-  await expect.element(screen.getByText('Check your email')).toBeInTheDocument()
-  await expect.element(screen.getByText(/Open it in this browser/)).toBeInTheDocument()
-  await expectAccessible()
-})
-
 test.each([
   [409, { fields: {}, form: 'Another browser' }, 'Open the link where you began'],
   [400, { fields: {}, code: 'invalid_reference' }, 'Link not accepted'],
@@ -46,5 +38,6 @@ test.each([
   )
 
   await expect.element(screen.getByText(title)).toBeInTheDocument()
+  await expectAccessible()
   expect(bodies).toEqual([{ token: 'tok-c' }])
 })

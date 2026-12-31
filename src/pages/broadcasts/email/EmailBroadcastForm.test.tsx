@@ -6,24 +6,19 @@ import { SiteUpdateEmailBroadcastInput as zSiteUpdateEmailBroadcastInput } from 
 import type {
   MessageStyle,
   SiteEmailTemplateResource,
-  SendingDomainResource,
   SiteUpdateEmailBroadcastInput,
 } from '../../../generated/site-orval/models.ts'
 import {
   getSiteEmailBroadcastsGetUrl,
   getSiteEmailBroadcastsUpdateUrl,
 } from '../../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
-import {
-  getSiteConnectionsListMockHandler,
-  getSiteConnectionsCatalogMockHandler,
-} from '../../../generated/site-orval/site-connections/site-connections.msw.ts'
+import { getSiteConnectionsListMockHandler } from '../../../generated/site-orval/site-connections/site-connections.msw.ts'
 import { getSiteIntegrationsListMockHandler } from '../../../generated/site-orval/site-integrations/site-integrations.msw.ts'
 import {
   getSiteSegmentsGetMockHandler,
   getSiteSegmentsListMockHandler,
 } from '../../../generated/site-orval/site-segments/site-segments.msw.ts'
 import { getSiteSendingDomainsListMockHandler } from '../../../generated/site-orval/site-sending-domains/site-sending-domains.msw.ts'
-import { getSiteSetupChecklistGetMockHandler } from '../../../generated/site-orval/site-setup-checklist/site-setup-checklist.msw.ts'
 import {
   getSiteTemplatesListUrl,
   getSiteTemplatesGetUrl,
@@ -40,20 +35,17 @@ import {
   emailBroadcast,
   DEFAULT_STYLE,
   emailIntegration,
-  genericEmailConfig,
   emailTemplate,
   hex,
   page,
   paragraphBlocks,
-  SMTP_SETUP_PROVIDER,
   testId,
-  TIMESTAMPS,
   workspace as workspacePayload,
 } from '../../../test/payloads.ts'
 import { recording } from '../../../test/recording.ts'
 import type { Screen } from '../../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
-import { linkTarget, routeMount } from '../../../test/routeMount.ts'
+import { routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { EmailBroadcastEditPage } from './edit.tsx'
 
@@ -275,105 +267,4 @@ test('search finds a topic beyond the first 100 and saves it with the broadcast'
   await screen.getByRole('button', { name: 'Save' }).click()
 
   await expect.poll(() => bodies).toEqual([expect.objectContaining({ topicId: topic.id })])
-})
-
-test('editing the subject keeps a saved archived topic and explains its availability', async () => {
-  const topic = { id: testId(131), name: 'Retired promotions', archived: true }
-  const bodies = serve({ overrides: { topicId: topic.id } })
-  worker.use(getSiteTopicsGetMockHandler(topic))
-  const screen = await openEditor()
-
-  await openRow(screen, 'To')
-  const input = screen.getByRole('combobox', { name: 'Topic' })
-  await expect.element(input).toHaveValue('Retired promotions (archived)')
-  await expect.element(input).toHaveAccessibleDescription(/This topic is archived/)
-  await openRow(screen, 'Subject')
-  await screen.getByRole('textbox', { name: 'Subject', exact: true }).fill('Revised subject')
-  await screen.getByRole('button', { name: 'Save' }).click()
-
-  await expect
-    .poll(() => bodies)
-    .toEqual([
-      expect.objectContaining({
-        topicId: topic.id,
-        variants: [expect.objectContaining({ subject: 'Revised subject' })],
-      }),
-    ])
-})
-
-test('sets up and resumes the sender in new tabs, leaving the unsaved Broadcast draft as it is', async () => {
-  const sender = emailIntegration(testId(30), 'Newsletter', {
-    config: genericEmailConfig(testId(19), 'news@example.com', 'Newsletter'),
-    warnings: [],
-    inboundAdapters: [],
-  })
-  const bodies = serve({ overrides: { integrationId: sender.id } })
-  const verified: SendingDomainResource = {
-    ...TIMESTAMPS,
-    id: testId(40),
-    domain: 'example.com',
-    dkimSelector: 'dk1',
-    dkimRecord: { type: 'TXT', host: 'dk1._domainkey.example.com', value: 'v=DKIM1; p=KEY' },
-    dmarcRecord: { type: 'TXT', host: '_dmarc.example.com', value: 'v=DMARC1; p=none' },
-    defaultReplyTo: null,
-    verified: true,
-    verifiedAt: TIMESTAMPS.updatedAt,
-    verificationLostAt: null,
-    lastCheckedAt: null,
-    dmarcCheckedAt: null,
-    dmarcFoundAt: null,
-    discardedAt: null,
-    envelopes: [],
-  }
-  worker.use(
-    getSiteWorkspacesListMockHandler([{ ...workspace, permissions: ['integrations:manage'] }]),
-    getSiteIntegrationsListMockHandler([sender]),
-    getSiteConnectionsCatalogMockHandler([SMTP_SETUP_PROVIDER]),
-    getSiteConnectionsListMockHandler([]),
-    getSiteSendingDomainsListMockHandler(page([verified])),
-    getSiteSetupChecklistGetMockHandler({
-      completedAt: null,
-      dismissed: false,
-      senders: [
-        {
-          id: sender.id,
-          name: sender.name,
-          channel: 'email',
-          status: 'missingBusinessDetails',
-          transactionalReady: false,
-          routeReady: true,
-          routeHold: null,
-          needsPostalAddress: true,
-          needsConsent: false,
-        },
-      ],
-    }),
-  )
-  const screen = await openEditor()
-  await openRow(screen, 'Subject')
-  await screen.getByRole('textbox', { name: 'Subject', exact: true }).fill('Still drafting')
-  await openRow(screen, 'From')
-  const resume = screen.getByRole('link', { name: /^Continue setup/ })
-  await expect
-    .poll(() => linkTarget(resume.element()))
-    .toMatchObject({
-      path: `/workspaces/101/settings/sending-providers/smtp/accounts/${testId(19)}`,
-    })
-  await expect.element(resume).toHaveAttribute('target', '_blank')
-  await expect.element(resume).toHaveAccessibleName('Continue setup (opens in a new tab)')
-  const setUp = screen.getByRole('link', { name: /^Set up sender/ })
-  await expect
-    .poll(() => linkTarget(setUp.element()))
-    .toMatchObject({
-      path: '/workspaces/101/settings/sending-providers/new/email',
-      search: {},
-    })
-  await expect.element(setUp).toHaveAttribute('target', '_blank')
-  await expect.element(setUp).toHaveAccessibleName('Set up sender (opens in a new tab)')
-  await expectAccessible()
-  await openRow(screen, 'Subject')
-  await expect
-    .element(screen.getByRole('textbox', { name: 'Subject', exact: true }))
-    .toHaveValue('Still drafting')
-  expect(bodies).toEqual([])
 })

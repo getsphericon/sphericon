@@ -93,21 +93,3 @@ test('a rule refused over a live form links to the confirmation email and stays 
   await screen.getByRole('link', { name: 'Set up the confirmation email' }).click()
   await expect.poll(() => router.state.location.hash).toBe('confirmation-email')
 })
-
-test('a member sees whether the rule is on and cannot change it', async () => {
-  worker.use(
-    getSiteWorkspacesGetVerifiedAddressRuleMockHandler({
-      requireVerifiedAddress: true,
-      revision: 1,
-    }),
-  )
-
-  const { screen } = await renderWithRouter(
-    <VerifiedAddressSection workspace={workspace({ id: '1', permissions: [], role: 'member' })} />,
-  )
-
-  await expect
-    .element(screen.getByText('On: marketing email goes only to verified addresses'))
-    .toBeInTheDocument()
-  await expect.element(screen.getByRole('switch', { name: SWITCH })).not.toBeInTheDocument()
-})

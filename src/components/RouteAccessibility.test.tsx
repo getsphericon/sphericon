@@ -2,37 +2,11 @@ import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 
-import { getSiteInstanceGetReleaseMockHandler } from '../generated/site-orval/site-instance/site-instance.msw.ts'
 import { getSitePublicInvitationsLookupUrl } from '../generated/site-orval/site-invitations/site-invitations.ts'
-import { getSiteSecondFactorGetStatusMockHandler } from '../generated/site-orval/site-second-factor/site-second-factor.msw.ts'
 import { getSiteWorkspacesListMockHandler } from '../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
-import { workspace } from '../test/payloads.ts'
 import { renderApp } from '../test/renderWithRouter.tsx'
 import { requestGate } from '../test/requestGate.ts'
 import { worker } from '../test/worker.ts'
-
-test.each([
-  ['/forgot-password', 'Reset your password'],
-  ['/no-such-page', 'Page not found'],
-  ['/preferences', 'Message preferences'],
-  ['/console/sign-in', 'Staff sign in'],
-  ['/account', 'Profile'],
-  ['/workspaces/1/brand-kit', 'Brand kit · Acme'],
-])('%s sets the browser title', async (path, title) => {
-  worker.use(
-    getSiteInstanceGetReleaseMockHandler({}),
-    getSiteSecondFactorGetStatusMockHandler({
-      enabled: false,
-      pending: false,
-      recoveryCodesRemaining: 0,
-      passwordSet: true,
-      identityProofFresh: false,
-    }),
-    getSiteWorkspacesListMockHandler([workspace({ id: '1', name: 'Acme' })]),
-  )
-  await renderApp(path)
-  await expect.poll(() => document.title).toBe(`${title} · sphericon`)
-})
 
 test('the first Tab skips navigation and a page change focuses the new heading', async () => {
   await page.viewport(1280, 800)

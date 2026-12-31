@@ -43,7 +43,7 @@ export const getSiteWarehouseFeedsResumeResponseMock = (overrideResponse: Partia
 
 export const getSiteWarehouseFeedsStartOverResponseMock = (overrideResponse: Partial<Extract<SiteWarehouseFeed, object>> = {}): SiteWarehouseFeed => ({feed: faker.helpers.arrayElement([{ ...getSiteWarehouseFeedSettingsMock() },null,]), ...overrideResponse})
 
-export const getSiteWarehouseFeedsListSyncRunsResponseMock = (overrideResponse: Partial<Extract<SiteWarehouseFeedsListSyncRuns200, object>> = {}): SiteWarehouseFeedsListSyncRuns200 => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSyncRunMock() })), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
+export const getSiteWarehouseFeedsListSyncRunsResponseMock = (overrideResponse: Partial<Extract<SiteWarehouseFeedsListSyncRuns200, object>> = {}): SiteWarehouseFeedsListSyncRuns200 => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSyncRunMock() })), page: faker.number.int(), pageSize: faker.number.int(), totalItems: (() => 0)(), totalPages: faker.number.int(), ...overrideResponse})
 
 export const getSiteWarehouseFeedsTurnOffResponseMock = (overrideResponse: Partial<Extract<SiteWarehouseFeed, object>> = {}): SiteWarehouseFeed => ({feed: faker.helpers.arrayElement([{ ...getSiteWarehouseFeedSettingsMock() },null,]), ...overrideResponse})
 

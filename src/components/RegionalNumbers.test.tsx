@@ -43,16 +43,6 @@ test('a number in a string follows the cached Regional format', async () => {
   await expect.element(screen.getByRole('status')).toHaveTextContent('1.234.567 matching contacts')
 })
 
-// The plural form is picked from the UI language's rules, never from the Regional format: with a
-// de-DE format a count of one is still "contact" and not "contacts".
-test('the plural form still follows the UI language', async () => {
-  const screen = await renderWithProviders(<Harness count={1} />)
-
-  await screen.getByRole('button', { name: LOAD }).click()
-
-  await expect.element(screen.getByRole('status')).toHaveTextContent('1 matching contact')
-})
-
 // The Staff console has no User preference: pinned to the Instance, the numbers stay in its
 // language even with a Regional format in the cache.
 test('a pinned page keeps the Instance language', async () => {

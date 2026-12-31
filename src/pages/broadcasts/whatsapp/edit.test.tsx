@@ -22,7 +22,6 @@ import {
 import { recording } from '../../../test/recording.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
-import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
 import { WhatsAppBroadcastEditPage } from './edit.tsx'
 
@@ -77,21 +76,4 @@ test('a WhatsApp broadcast is test-sent to the typed number', async () => {
 
   await expect.element(screen.getByText('Test message sent')).toBeInTheDocument()
   expect(tests).toMatchObject([{ phone: '+14155550100', content: { templateName: 'spring_sale' } }])
-})
-
-test('a refused WhatsApp test send says why', async () => {
-  serve()
-  worker.use(
-    http.post<{ workspaceId: string; integrationId: string }, TestSendWhatsAppInput>(
-      getSiteIntegrationsTestSendWhatsAppUrl(':workspaceId', ':integrationId'),
-      () => siteRefusal(400, { fields: {}, form: 'Meta refused the message' }),
-    ),
-  )
-  const { screen } = await renderWithRouter(<WhatsAppBroadcastEditPage />, EDIT_ROUTE)
-
-  await screen.getByRole('button', { name: 'Send test…' }).click()
-  await screen.getByLabelText('Send a test message to').fill('+1 415 555 0100')
-  await screen.getByRole('button', { name: 'Send test', exact: true }).click()
-
-  await expect.element(screen.getByText('Meta refused the message')).toBeInTheDocument()
 })

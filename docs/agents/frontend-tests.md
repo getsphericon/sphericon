@@ -19,6 +19,8 @@ silent. Take the first row that fits:
 | A decision of this screen alone: a condition builder, a canvas, an import, a sign-in step             | A logic test for the rule, one UI test for the path                                  |
 | A plain create, rename, archive, filter or read                                                       | None                                                                                 |
 
+- That a page opens, is accessible and asks for nothing its person may not read is held for every route
+  at once by `src/everyPage.test.tsx`, with generated data and empty lists: a page needs no such test.
 - A refusal is tested on a page only when the page handles it in its own way. The server can refuse for
   any number of reasons, and `src/forms/forms.test.tsx` holds how a form shows one.
 - A bug fix gets a test when its cause fits a row that has one. A wrong label does not.
@@ -58,6 +60,8 @@ A `*.test.ts` file runs in Node. One that needs the DOM, the MSW worker or `src/
   at the top of a file, or in a logic test, does not. A factory knows the shape and not the sense: when
   fields must agree (a sent Broadcast and its date), name them together. `src/test/payloads.ts` is older
   handwritten data: do not add to it.
+- Everything in a test is in English ("Tests are in English" in
+  [CODING_STANDARDS.md](../../CODING_STANDARDS.md)).
 
 For Site and Staff, the worker checks path and query parameters, request and response media
 types and bodies, and the status and required response headers declared in OpenAPI. Orval's

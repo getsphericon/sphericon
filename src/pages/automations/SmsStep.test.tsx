@@ -1,11 +1,6 @@
-import { http } from 'msw'
 import { expect, test } from 'vitest'
 
-import type {
-  AutomationStep,
-  SiteUpdateAutomationInput,
-} from '../../generated/site-orval/models.ts'
-import { getSiteAutomationsUpdateUrl } from '../../generated/site-orval/site-automations/site-automations.ts'
+import type { AutomationStep } from '../../generated/site-orval/models.ts'
 import { getSiteIntegrationsListMockHandler } from '../../generated/site-orval/site-integrations/site-integrations.msw.ts'
 import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import {
@@ -22,8 +17,6 @@ import {
   testId,
   workspace as workspacePayload,
 } from '../../test/payloads.ts'
-import { siteRefusal } from '../../test/siteRefusal.ts'
-import { worker } from '../../test/worker.ts'
 
 const STEP: AutomationStep = {
   id: stepId(11),
@@ -112,27 +105,4 @@ test('an SMS step round-trips: its Integration and text load, an edit saves them
         ],
       },
     ])
-})
-
-// A message the server refuses at one of the step's fields shows under that field of its panel.
-test("a refusal of an SMS step's text shows under its field", async () => {
-  const refusal = 'the text takes more segments than the provider sends'
-  const { screen } = await editing()
-  worker.use(
-    http.put<{ workspaceId: string; automationId: string }, SiteUpdateAutomationInput>(
-      getSiteAutomationsUpdateUrl(':workspaceId', ':automationId'),
-      () =>
-        siteRefusal(400, {
-          fields: { 'steps.steps[0].text': refusal },
-          form: 'The request is not valid.',
-        }),
-    ),
-  )
-
-  await nodeButton(screen, 'Send SMS').click()
-  await save(screen)
-
-  await expect
-    .element(screen.getByRole('textbox', { name: 'Message' }))
-    .toHaveAccessibleDescription(refusal)
 })

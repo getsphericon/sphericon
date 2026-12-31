@@ -442,3 +442,55 @@ test('items of a kind that carries its own figures, or whose objects are told ap
 
   expect(rows.map((row) => row.items.length)).toEqual([1, 1, 1, 1])
 })
+
+test("the rows keep the read's order, a grouped row where its first item stood", () => {
+  const rows = attentionRows([
+    attentionItem({ kind: 'sendingDomainNotBulkReady', severity: 'degraded' }, testId(1), 'mail'),
+    attentionItem({ kind: 'broadcastFailed', severity: 'notice' }, testId(2), 'Spring launch'),
+    attentionItem({ kind: 'sendingDomainNotBulkReady', severity: 'degraded' }, testId(3), 'news'),
+    attentionItem({ kind: 'webhookDisabled', severity: 'notice' }, testId(4), 'webhook'),
+  ])
+
+  expect(rows.map((row) => row.items.map(nameOf))).toEqual([
+    ['mail', 'news'],
+    ['Spring launch'],
+    ['webhook'],
+  ])
+})
+
+test('held broadcasts group by what holds them', () => {
+  const held = { kind: 'broadcastHeld', severity: 'blocked' } as const
+  const rows = attentionRows([
+    { ...attentionItem(held, testId(1), 'Spring'), holdReason: 'unverified_domain' },
+    { ...attentionItem(held, testId(2), 'Autumn'), holdReason: 'no_integration' },
+    { ...attentionItem(held, testId(3), 'Summer'), holdReason: 'unverified_domain' },
+  ])
+
+  expect(rows.map((row) => row.items.map(nameOf))).toEqual([['Spring', 'Summer'], ['Autumn']])
+})
+
+// The items of one Connection or one Event source share the id of their subject.
+test('the streams and topics of one Connection, and the inputs of one Event source, are rows of their own', () => {
+  const stream = attentionItem(
+    { kind: 'connectionImportStreamNotOffered', severity: 'notice' },
+    testId(1),
+    'Desk',
+  )
+  const topic = attentionItem(
+    { kind: 'connectionTopicNotOffered', severity: 'notice' },
+    testId(1),
+    'Desk',
+  )
+  const quiet = attentionItem({ kind: 'eventSourceQuiet', severity: 'degraded' }, testId(2))
+  const input = { type: 'eventSource', id: testId(2), platform: 'segment' } as const
+  const items: SiteAttentionItem[] = [
+    { ...stream, streamId: 'closures' },
+    { ...stream, streamId: 'replies' },
+    { ...topic, topicId: 'closed' },
+    { ...topic, topicId: 'opened' },
+    { ...quiet, subject: { ...input, inputId: testId(11), inputName: 'Website' } },
+    { ...quiet, subject: { ...input, inputId: testId(12), inputName: 'Backend' } },
+  ]
+
+  expect(attentionRows(items).map((row) => row.items)).toEqual(items.map((item) => [item]))
+})

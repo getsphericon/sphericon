@@ -47,10 +47,6 @@ test('turning the tracking default to dont_track says what it withdraws, then se
     <EngagementTrackingDefaultSection workspace={workspace()} />,
   )
 
-  await expect
-    .element(screen.getByText('Track: every recipient is tracked unless they refused'))
-    .toBeInTheDocument()
-  await expectAccessible()
   await screen.getByRole('button', { name: 'Track only those who agree' }).click()
   await expect
     .element(screen.getByText(/messages already sent to recipients who did not grant/))
@@ -62,23 +58,4 @@ test('turning the tracking default to dont_track says what it withdraws, then se
   await screen.getByRole('dialog').getByRole('button', { name: 'Change' }).click()
 
   await expect.poll(() => sent).toEqual([{ engagementTrackingDefault: 'dont_track' }])
-})
-
-test('a member sees the tracking default and cannot change it', async () => {
-  const member = workspace({
-    permissions: [],
-    role: 'member',
-    engagementTrackingDefault: 'dont_track',
-  })
-  worker.use(
-    getSiteWorkspacesListMockHandler([member]),
-    getSiteWorkspacesGetEngagementTrackingDefaultMockHandler(tracking('dont_track')),
-  )
-
-  const { screen } = await renderWithRouter(<EngagementTrackingDefaultSection workspace={member} />)
-
-  await expect
-    .element(screen.getByText("Don't track: only recipients who granted their consent are tracked"))
-    .toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: /Track/ })).not.toBeInTheDocument()
 })

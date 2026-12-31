@@ -1,4 +1,4 @@
-import { useNavigate, useRouter } from '@tanstack/react-router'
+import { useLocation, useNavigate, useRouter } from '@tanstack/react-router'
 import { omit } from 'es-toolkit'
 
 import type { FileRouteTypes } from '#edition/routeTree.gen.ts'
@@ -8,7 +8,8 @@ import type { FileRouteTypes } from '#edition/routeTree.gen.ts'
 // without asking. A dialog closed by its own write passes `replace`, so Back does not return to the
 // sent form. `ownSearch` is the search params of the dialog itself, which the list's address does not
 // keep. The page under the dialog stays where it was scrolled. With `returnFocus` the focus goes
-// back to the list's link to the address closed (AppRoot), not to the page's heading.
+// back to the list's link to the address closed (AppRoot), not to the page's heading. Once the person
+// is at another address it does nothing: a write that succeeds after they left does not pull them back.
 export function useCloseDialog(
   list: FileRouteTypes['to'],
   {
@@ -18,7 +19,11 @@ export function useCloseDialog(
 ) {
   const navigate = useNavigate()
   const router = useRouter()
-  return ({ replace = false }: { replace?: boolean } = {}) =>
+  const opened = useLocation({ select: (location) => location.pathname })
+  return ({ replace = false }: { replace?: boolean } = {}) => {
+    if (router.state.location.pathname !== opened) {
+      return
+    }
     void navigate({
       to: list,
       params: true,
@@ -30,4 +35,5 @@ export function useCloseDialog(
         ? { returnFocusTo: router.history.createHref(router.state.location.pathname) }
         : {},
     })
+  }
 }

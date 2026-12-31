@@ -1,4 +1,3 @@
-import { Button } from '@mantine/core'
 import type { ComponentProps } from 'react'
 import { expect, test, vi } from 'vitest'
 
@@ -7,8 +6,6 @@ import { contactProfile } from '../utils/contactProfile.ts'
 import { ContactProfileLink } from './ContactProfileLink.tsx'
 import { DataTable } from './DataTable.tsx'
 import type { RowClick } from './DataTable.tsx'
-
-const LIVE = 'Live'
 
 interface Row {
   id: string
@@ -66,14 +63,6 @@ test('a click with Cmd or Ctrl on a linked row opens its target in a new tab', a
   expect(router.state.location.pathname).toBe('/workspaces/101')
 })
 
-test('the name of a linked row is a link to the same target', async () => {
-  const { screen } = await renderTable(toContact)
-
-  await expect
-    .element(screen.getByRole('link', { name: 'Ada' }))
-    .toHaveAttribute('href', '/workspaces/101/contacts/c1')
-})
-
 test('a row whose target is gone opens nothing', async () => {
   const { screen, router } = await renderTable(toContact)
   const row = screen.getByRole('row', { name: /Nobody/ })
@@ -97,13 +86,6 @@ test('a row that opens a modal hands the clicked record over', async () => {
   expect(opened).toEqual(['r2'])
 })
 
-test('a table whose rows open nothing stays where it is on a click', async () => {
-  const { screen, router } = await renderTable('none')
-  await screen.getByRole('cell', { name: 'has a Contact' }).click()
-
-  expect(router.state.location.pathname).toBe('/workspaces/101')
-})
-
 // Rows whose details open under them: only a row with a Contact has any.
 const toDetails: RowClick<Row> = {
   expand: {
@@ -123,19 +105,6 @@ test('a click on an expandable row opens its details under it, and a second clos
   await expect.element(screen.getByText('Details of Ada')).not.toBeInTheDocument()
 })
 
-test('a click on a control in an expandable row does not open the row', async () => {
-  const { screen } = await renderTable(toDetails)
-
-  // The name links to the Contact: the click is the link's, and the row stays closed.
-  screen
-    .getByRole('link', { name: 'Ada' })
-    .element()
-    .addEventListener('click', (event) => event.preventDefault())
-  await screen.getByRole('link', { name: 'Ada' }).click()
-
-  await expect.element(screen.getByText('Details of Ada')).not.toBeInTheDocument()
-})
-
 test('a row without details opens nothing', async () => {
   const { screen } = await renderTable(toDetails)
   const row = screen.getByRole('row', { name: /Nobody/ })
@@ -145,8 +114,7 @@ test('a row without details opens nothing', async () => {
   await expect.element(screen.getByText('Details of Nobody')).not.toBeInTheDocument()
 })
 
-// A table with a toolbar: which of search and Refresh it shows is the page's choice, and the page
-// may put its own switches in the toolbar.
+// A table with a toolbar: which of search and Refresh it shows is the page's choice.
 async function renderToolbar(props: Partial<ComponentProps<typeof DataTable<Row>>>) {
   return renderWithRouter(
     <DataTable<Row>
@@ -158,16 +126,6 @@ async function renderToolbar(props: Partial<ComponentProps<typeof DataTable<Row>
     />,
   )
 }
-
-test('a page puts its own switches in the toolbar', async () => {
-  const { screen } = await renderToolbar({
-    refreshQueryKey: ['rows'],
-    switches: <Button>{LIVE}</Button>,
-  })
-
-  await expect.element(screen.getByRole('button', { name: LIVE })).toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Refresh' })).toBeInTheDocument()
-})
 
 test('a search that matches nothing shows the no-match state, and Clear brings the rows back', async () => {
   const { screen } = await renderToolbar({ search: true })

@@ -1,44 +1,30 @@
 import { http, HttpResponse } from 'msw'
-import type { RequestHandler } from 'msw'
 import { expect, test } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import type { Locator } from 'vitest/browser'
 
 import type {
   AutomationStep,
-  EventFilter,
   SiteAutomationResource,
   PathPreviewInput,
   PathPreviewResult,
-  SiteUpdateAutomationInput,
   RevisionInput,
 } from '../../generated/site-orval/models.ts'
 import {
   getSiteAutomationsGetMockHandler,
   getSiteAutomationsReviewMockHandler,
-  getSiteAutomationsUpdateMockHandler,
 } from '../../generated/site-orval/site-automations/site-automations.msw.ts'
 import {
   getSiteAutomationPathPreviewsPreviewUrl,
-  getSiteEnrollmentsListUrl,
   getSiteAutomationsGetUrl,
-  getSiteAutomationsUpdateUrl,
   getSiteAutomationsPublishUrl,
-  getSiteAutomationsReviewUrl,
 } from '../../generated/site-orval/site-automations/site-automations.ts'
 import { getSiteContactsListMockHandler } from '../../generated/site-orval/site-contacts/site-contacts.msw.ts'
-import { getSiteEventsActionsMockHandler } from '../../generated/site-orval/site-events/site-events.msw.ts'
-import { getSiteIntegrationsListWhatsAppTemplatesMockHandler } from '../../generated/site-orval/site-integrations/site-integrations.msw.ts'
-import { getSiteIntegrationsListWhatsAppTemplatesUrl } from '../../generated/site-orval/site-integrations/site-integrations.ts'
-import { getSiteTagsListMockHandler } from '../../generated/site-orval/site-tags/site-tags.msw.ts'
 import {
   getSiteTemplatesListMockHandler,
   getSiteTemplatesGetMockHandler,
 } from '../../generated/site-orval/site-templates/site-templates.msw.ts'
 import { getSiteTopicsGetMockHandler } from '../../generated/site-orval/site-topics/site-topics.msw.ts'
-import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as automationsReportRoute } from '../../routes/workspaces/$workspaceId/automations_/$automationId/report.tsx'
-import { answerOf } from '../../test/answers.ts'
 import {
   AUTOMATION_EDIT,
   draftAutomation,
@@ -51,10 +37,8 @@ import {
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { malformedResponse } from '../../test/mockContract.ts'
 import {
-  and,
   DEFAULT_STYLE,
   emailTemplate,
-  eventActions,
   hex,
   inAppAuthor,
   EMPTY_PUBLICATION_REVIEW,
@@ -63,10 +47,8 @@ import {
   TIMESTAMPS,
   page,
   paragraphBlocks,
-  propertyIs,
   stepId,
   testId,
-  workspace,
 } from '../../test/payloads.ts'
 import {
   holdPictureUploads,
@@ -77,7 +59,6 @@ import {
 import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
-import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { AutomationEditPage } from './edit.tsx'
 
@@ -110,18 +91,10 @@ const STORED = stored([
 
 // Renders the editor over STORED with one Contact, answering a path preview with `response`, and
 // opens Preview path for that Contact with its assumptions shown.
-async function openPreview(response: PathPreviewResult, ...handlers: RequestHandler[]) {
-  return openPreviewOf(STORED, response, ...handlers)
-}
-
-async function openPreviewOf(
-  automation: SiteAutomationResource,
-  response: PathPreviewResult,
-  ...handlers: RequestHandler[]
-) {
+async function openPreview(response: PathPreviewResult) {
   const requests: unknown[] = []
   const { screen, bodies } = await renderEditor(
-    automation,
+    STORED,
     getSiteContactsListMockHandler(
       page([
         {
@@ -142,7 +115,6 @@ async function openPreviewOf(
         return HttpResponse.json(response)
       },
     ),
-    ...handlers,
   )
 
   await screen.getByRole('button', { name: 'Preview path' }).click()
@@ -150,7 +122,7 @@ async function openPreviewOf(
   await dialog.getByRole('combobox', { name: 'Contact' }).click()
   await screen.getByRole('option', { name: 'alice@example.com' }).click()
   await dialog.getByRole('button', { name: 'Preview assumptions' }).click()
-  return { screen, dialog, bodies, requests }
+  return { dialog, bodies, requests }
 }
 
 test('previews the saved draft for a contact with the sample trigger properties', async () => {
@@ -174,142 +146,8 @@ test('previews the saved draft for a contact with the sample trigger properties'
   expect(bodies).toEqual([])
 })
 
-test('previews with a sample of the event a wait is assumed to receive', async () => {
-  const waits: AutomationStep = {
-    id: stepId(40),
-    type: 'wait_for_event',
-    name: 'purchase',
-    timeoutSeconds: 86_400,
-    awaits: {
-      kind: 'event',
-      matchers: [{ selection: { kind: 'customer', action: 'order.created' } }],
-    },
-    arrived: { id: stepId(41), steps: [] },
-    timedOut: { id: stepId(42), steps: [] },
-  }
-  const { screen, dialog, requests } = await openPreviewOf(stored([waits]), {
-    steps: [{ stepId: stepId(40), kind: 'wait_for_event', reachedAt: NOW }],
-  })
-  const sample = dialog.getByRole('textbox', { name: 'Sample event for purchase' })
-  await expect.element(sample).not.toBeInTheDocument()
-
-  await dialog.getByRole('combobox', { name: 'Assumed outcome for purchase' }).click()
-  await screen.getByRole('option', { name: 'Arrived' }).click()
-  await sample.fill('{"total":150}')
-  await dialog.getByRole('button', { name: 'Preview path' }).click()
-
-  await expect
-    .poll(() => requests)
-    .toMatchObject([
-      { waitOutcomes: { [stepId(40)]: 'arrived' }, awaitedSamples: { purchase: { total: 150 } } },
-    ])
-})
-
-test('words why the previewed path skips a send', async () => {
-  const { dialog } = await openPreview({
-    steps: [
-      {
-        stepId: stepId(11),
-        kind: 'email',
-        reachedAt: NOW,
-        send: { verdict: 'skipped', skippedReason: 'no_confirmation' },
-      },
-    ],
-  })
-  await dialog.getByRole('button', { name: 'Preview path' }).click()
-
-  await expect.element(dialog.getByText('skipped · Not confirmed')).toBeVisible()
-})
-
-const WHATSAPP_PATH: PathPreviewResult = {
-  steps: [
-    {
-      stepId: stepId(11),
-      kind: 'whatsapp',
-      reachedAt: NOW,
-      send: {
-        verdict: 'sent',
-        whatsapp: {
-          integrationId: testId(3),
-          templateName: 'spring_sale',
-          templateLanguage: 'en_US',
-          body: ['Alice'],
-          headerText: '',
-          buttons: [],
-          headerMediaUrl: '',
-        },
-      },
-    },
-  ],
-}
-
-test("a previewed WhatsApp step shows its values in the template's text", async () => {
-  const { dialog } = await openPreview(
-    WHATSAPP_PATH,
-    getSiteIntegrationsListWhatsAppTemplatesMockHandler({
-      items: [
-        {
-          name: 'spring_sale',
-          language: 'en_US',
-          header: null,
-          body: {
-            text: 'Hi {{1}}, the sale is on.',
-            variables: [{ placeholder: '1', parameterName: '' }],
-          },
-          footer: '',
-          buttons: [],
-        },
-      ],
-    }),
-  )
-  await dialog.getByRole('button', { name: 'Preview path' }).click()
-
-  await expect.element(dialog.getByText('Hi Alice, the sale is on.')).toBeVisible()
-  await expectAccessible()
-})
-
-test('a previewed WhatsApp step whose template Meta no longer offers shows the values alone', async () => {
-  const { dialog } = await openPreview(
-    WHATSAPP_PATH,
-    getSiteIntegrationsListWhatsAppTemplatesMockHandler({ items: [] }),
-  )
-  await dialog.getByRole('button', { name: 'Preview path' }).click()
-
-  await expect
-    .element(dialog.getByText('The template spring_sale (en_US) is no longer available'))
-    .toBeVisible()
-  await expect.element(dialog.getByText('Alice', { exact: true })).toBeVisible()
-})
-
-test('a previewed WhatsApp step whose templates Meta did not give shows why and the values', async () => {
-  const { dialog } = await openPreview(
-    WHATSAPP_PATH,
-    http.get(getSiteIntegrationsListWhatsAppTemplatesUrl(':workspaceId', ':integrationId'), () =>
-      siteRefusal(400, { fields: {}, form: 'Meta refused the token' }),
-    ),
-  )
-  await dialog.getByRole('button', { name: 'Preview path' }).click()
-
-  await expect.element(dialog.getByText('Meta refused the token')).toBeVisible()
-  await expect.element(dialog.getByText('spring_sale (en_US)', { exact: true })).toBeVisible()
-  await expect.element(dialog.getByText('Alice', { exact: true })).toBeVisible()
-})
-
-test('sample trigger properties that are no JSON object block the preview under their field', async () => {
-  const { dialog, requests } = await openPreview({ steps: [] })
-  const properties = dialog.getByRole('textbox', { name: 'Sample trigger event properties' })
-  await properties.fill('["order-42"]')
-  await dialog.getByRole('button', { name: 'Preview path' }).click()
-
-  await expect.element(properties).toHaveAccessibleDescription('Enter a JSON object')
-  expect(requests).toEqual([])
-})
-
 test('saving from the builder sends the name as typed, the trigger and the canvas steps, each with its id', async () => {
   const { screen, bodies } = await renderEditor(STORED)
-  await expect
-    .element(screen.getByRole('link', { name: 'Report' }))
-    .toHaveAttribute('href', `/workspaces/101/automations/${testId(5)}/report`)
   await screen.getByLabelText('Name', { exact: false }).fill('  Renamed  ')
   await save(screen)
 
@@ -354,77 +192,6 @@ test('the Trigger card sets the Entry policy and, under again, the cooldown in h
   await expect
     .poll(() => bodies)
     .toMatchObject([{ trigger: { kind: 'event', entryPolicy: 'again', cooldownHours: 24 } }])
-})
-
-test.each([
-  {
-    label: 'Email confirmed',
-    action: 'email.confirmed',
-    key: 'provenance',
-    value: 'double_opt_in',
-  },
-  {
-    label: 'Submitted an on-site form',
-    action: 'onsite_form.submitted',
-    key: 'formId',
-    value: testId(22),
-  },
-])(
-  'an empty event log still offers $label as an Automation Trigger',
-  async ({ label, action, key, value }) => {
-    const { screen, bodies } = await renderEditor(STORED)
-    await nodeButton(screen, 'Trigger').click()
-    await screen.getByRole('combobox', { name: 'Trigger event' }).fill(label)
-    await screen.getByRole('option', { name: label, exact: false }).click()
-    await screen.getByRole('button', { name: 'Add rule' }).click()
-    await screen.getByRole('combobox', { name: 'Field' }).click()
-    await screen.getByRole('option', { name: key, exact: true }).click()
-    await screen.getByRole('textbox', { name: 'Value' }).fill(value)
-    await save(screen)
-
-    await expect
-      .poll(() => bodies)
-      .toMatchObject([
-        {
-          trigger: {
-            kind: 'event',
-            selection: { kind: 'system', action },
-            filter: { entries: [{ kind: 'property', key, test: { kind: 'text', value } }] },
-          },
-        },
-      ])
-  },
-)
-
-test('the Trigger card suggests the property keys of recent events of its action as the Enrollment key, and the save sends the one picked', async () => {
-  const asked: (string | null)[] = []
-  const { screen, bodies } = await renderEditor(
-    STORED,
-    http.get<{ workspaceId: string }>(
-      '/ui/workspaces/:workspaceId/events/property-keys',
-      ({ request }) => {
-        asked.push(new URL(request.url).searchParams.get('action'))
-        return HttpResponse.json({ keys: ['order_id', 'total'] })
-      },
-    ),
-  )
-  await nodeButton(screen, 'Trigger').click()
-  await screen.getByRole('combobox', { name: 'Enrollment key' }).click()
-  await screen.getByRole('option', { name: 'order_id' }).click()
-  await save(screen)
-
-  expect(asked).toContain('message.clicked')
-  await expect
-    .poll(() => bodies)
-    .toMatchObject([
-      {
-        trigger: {
-          kind: 'event',
-          selection: { kind: 'system', action: 'message.clicked' },
-          enrollmentKey: 'order_id',
-        },
-      },
-    ])
 })
 
 test("saving sends the Trigger's filter edited on the canvas with the Event's property tests", async () => {
@@ -489,138 +256,6 @@ test('a filter left half-typed shows as it was left when the Trigger opens again
   expect(bodies).toEqual([])
 })
 
-// An exit event's filter is held the same way: half-typed, it is still there when the Trigger opens
-// again, and a Save marks what it lacks.
-test("an exit event's filter left half-typed shows as it was left when the Trigger opens again", async () => {
-  const { screen } = await renderEditor(STORED)
-  await nodeButton(screen, 'Trigger').click()
-  await screen.getByRole('button', { name: 'Add exit event' }).click()
-  const exit = screen.getByRole('group', { name: 'Exit event 1' })
-  await exit.getByRole('combobox', { name: 'Event', exact: true }).fill('order.closed')
-  await exit.getByRole('button', { name: 'Add rule' }).click()
-  await exit.getByRole('textbox', { name: 'Value' }).fill('cancelled')
-  await nodeButton(screen, 'Wait').click()
-  await expect.element(screen.getByText('Trigger event')).not.toBeInTheDocument()
-  await nodeButton(screen, 'Trigger').click()
-
-  await expect.element(exit.getByRole('textbox', { name: 'Value' })).toHaveValue('cancelled')
-  const key = exit.getByLabelText('Event property name')
-  await expect.element(key).toHaveValue('')
-  await save(screen)
-  await expect.element(key).toHaveAccessibleDescription('This field is required')
-})
-
-// An Event filter the way the server stores it: a property test of the Event's status.
-function statusIs(value: string): EventFilter {
-  return and(propertyIs('status', value))
-}
-
-test('the stored filters of the Trigger and of an exit event show in their builders, and a Save sends them as they were', async () => {
-  const automation = draftAutomation([{ id: stepId(11), type: 'wait', seconds: 60 }], {
-    trigger: { ...eventTrigger('order.completed'), filter: statusIs('paid') },
-  })
-  const withExit: SiteAutomationResource = {
-    ...automation,
-    draft: automation.draft && {
-      ...automation.draft,
-      exitEvents: [
-        { selection: { kind: 'customer', action: 'order.closed' }, filter: statusIs('cancelled') },
-      ],
-    },
-  }
-  const { screen, bodies } = await renderEditor(withExit)
-  await nodeButton(screen, 'Trigger').click()
-
-  await expect.element(screen.getByRole('textbox', { name: 'Value' }).first()).toHaveValue('paid')
-  await expect
-    .element(
-      screen.getByRole('group', { name: 'Exit event 1' }).getByRole('textbox', { name: 'Value' }),
-    )
-    .toHaveValue('cancelled')
-  await screen.getByRole('textbox', { name: 'Name', exact: true }).fill('Renamed')
-  await save(screen)
-
-  await expect
-    .poll(() => bodies)
-    .toMatchObject([
-      {
-        trigger: {
-          kind: 'event',
-          selection: { kind: 'customer', action: 'order.completed' },
-          filter: statusIs('paid'),
-        },
-        exitEvents: [
-          {
-            selection: { kind: 'customer', action: 'order.closed' },
-            filter: statusIs('cancelled'),
-          },
-        ],
-      },
-    ])
-})
-
-test("the filter of a Tag's Trigger offers the Workspace's Tags as the tag tested", async () => {
-  const { screen } = await renderEditor(
-    STORED,
-    getSiteTagsListMockHandler({
-      items: [{ id: testId(1), name: 'trial', createdAt: NOW }],
-      page: 1,
-      pageSize: 100,
-      totalItems: 1,
-      totalPages: 1,
-    }),
-  )
-
-  await nodeButton(screen, 'Trigger').click()
-  await screen.getByRole('combobox', { name: 'Trigger event' }).fill('contact.tagged')
-  await screen.getByRole('option', { name: /contact\.tagged/ }).click()
-  // The pick puts the code in the field, not its words.
-  await expect
-    .element(screen.getByRole('combobox', { name: 'Trigger event' }))
-    .toHaveValue('contact.tagged')
-  await screen.getByRole('button', { name: 'Add rule' }).click()
-  await expect.element(screen.getByRole('combobox', { name: 'Field' })).toHaveValue('tag')
-  await screen.getByRole('combobox', { name: 'Value' }).click()
-
-  await expect.element(screen.getByRole('option', { name: 'trial' })).toBeVisible()
-})
-
-test('saving sends a goal event added on the canvas, an Event matcher with its filter', async () => {
-  const { screen, bodies } = await renderEditor(STORED)
-  await nodeButton(screen, 'Trigger').click()
-  await screen.getByRole('button', { name: 'Add goal event' }).click()
-  await screen.getByRole('combobox', { name: 'Event', exact: true }).fill('order.closed')
-  await screen
-    .getByRole('group', { name: 'Goal event' })
-    .getByRole('button', { name: 'Add rule' })
-    .click()
-  await screen.getByLabelText('Event property name').fill('status')
-  await screen.getByRole('textbox', { name: 'Value' }).fill('paid')
-  await save(screen)
-
-  await expect
-    .poll(() => bodies)
-    .toMatchObject([
-      {
-        exitEvents: [],
-        goalEvent: {
-          selection: { kind: 'customer', action: 'order.closed' },
-          filter: {
-            kind: 'group',
-            combinator: 'and',
-            entries: [
-              {
-                kind: 'property',
-                key: 'status',
-                test: { kind: 'text', operator: 'eq', value: 'paid' },
-              },
-            ],
-          },
-        },
-      },
-    ])
-})
-
 // A Step of a kind newer than this editor is kept as stored: the version opens read-only, with
 // nothing to save that could drop it, and Publish still publishes it.
 test('a version holding a step of a kind the editor does not know opens read-only', async () => {
@@ -653,59 +288,6 @@ test('a version holding a step of a kind the editor does not know opens read-onl
   await expect.element(screen.getByRole('button', { name: 'Publish' })).toBeEnabled()
 })
 
-// An Enrollment an HTTP step failed on, answered by the 500s.
-function failed(n: number) {
-  return {
-    id: testId(n),
-    automationId: testId(5),
-    contactId: testId(100 + n),
-    progressState: 'failed' as const,
-    timeline: [],
-    ordinal: 1,
-    awaited: [],
-    http: [],
-    failure: { kind: 'http_status' as const, status: 500 + n, excerpt: `excerpt ${n}` },
-    createdAt: NOW,
-    updatedAt: NOW,
-  }
-}
-
-test('pages and searches the failed enrollments through the route', async () => {
-  const requests: string[] = []
-  const lists = new Map([
-    ['1|', { items: [failed(1)], page: 1, pageSize: 1, totalItems: 2, totalPages: 2 }],
-    ['2|', { items: [failed(2)], page: 2, pageSize: 1, totalItems: 2, totalPages: 2 }],
-    [
-      '1|' + testId(102),
-      { items: [failed(2)], page: 1, pageSize: 1, totalItems: 1, totalPages: 1 },
-    ],
-  ])
-  const { screen, router } = await renderEditor(
-    STORED,
-    http.get<{ workspaceId: string; automationId: string }>(
-      getSiteEnrollmentsListUrl(':workspaceId', ':automationId'),
-      ({ request }) => {
-        const params = new URL(request.url).searchParams
-        expect(params.get('withFailure')).toBe('true')
-        const key = `${params.get('page')}|${params.get('search') ?? ''}`
-        requests.push(key)
-        return HttpResponse.json(answerOf(lists, key))
-      },
-    ),
-  )
-
-  await screen.getByRole('button', { name: 'Failed enrollments (2)' }).click()
-  await expect.element(screen.getByText('excerpt 1')).toBeVisible()
-  await expect.element(screen.getByText('The receiver answered 501')).toBeVisible()
-  await screen.getByRole('button', { name: 'Next page' }).click()
-  await expect.element(screen.getByText('excerpt 2')).toBeVisible()
-  expect(router.state.location.search).toMatchObject({ page: 2 })
-
-  await screen.getByRole('textbox', { name: 'Contact ID' }).fill(testId(102))
-  await expect.poll(() => requests).toContain('1|' + testId(102))
-  expect(router.state.location.search).toEqual({ search: testId(102) })
-})
-
 // An email step written in Email blocks (ADR 0218), in the default style.
 const AUTHORED: AutomationStep = emailStep({
   body: '<p>Hello</p>',
@@ -727,7 +309,6 @@ test('an email step is written in the editor, with its preview text and style, a
   const { screen, saved } = await renderEditor(stored([AUTHORED]))
   const dialog = await openMessage(screen)
   await expectAccessible()
-  await expect.element(dialog.getByRole('button', { name: 'Preview' })).toBeVisible()
 
   await screen.getByText('Hello').click()
   await userEvent.keyboard('{End}{Enter}/')
@@ -738,7 +319,6 @@ test('an email step is written in the editor, with its preview text and style, a
   await userEvent.keyboard('{Backspace}{Backspace}')
   await dialog.getByRole('button', { name: 'Style' }).click()
   const panel = screen.getByRole('dialog', { name: 'Message style' })
-  await expect.element(panel.getByRole('button', { name: 'Close' })).toBeVisible()
   await screen.getByLabelText('Heading font').fill('Georgia, serif')
   await userEvent.keyboard('{Escape}')
   await expect.element(panel).not.toBeInTheDocument()
@@ -821,34 +401,6 @@ test('an email step starts from a Template, which copies its content into the st
   ])
 })
 
-test('the builder edits the draft and shows it pending above the live version', async () => {
-  const { screen } = await renderEditor({
-    ...STORED,
-    activityState: 'active',
-    live: {
-      number: 1,
-      trigger: eventTrigger('email.opened'),
-      exitEvents: [],
-      goalEvent: null,
-      steps: { id: stepId(1), steps: [] },
-    },
-    publicationDecision: 'publish',
-    draft: {
-      number: 2,
-      trigger: eventTrigger('message.clicked'),
-      exitEvents: [],
-      goalEvent: null,
-      steps: { id: stepId(1), steps: [] },
-    },
-  })
-  await expect.element(screen.getByText('Unpublished changes')).toBeInTheDocument()
-  await nodeButton(screen, 'Trigger').click()
-
-  await expect
-    .element(screen.getByRole('combobox', { name: 'Trigger event' }))
-    .toHaveValue('message.clicked')
-})
-
 // An archived Automation is read-only until it is unarchived (ADR 0100): its edit URL opens its page,
 // which has no Edit, instead of a builder whose Save would answer 409.
 test('an archived automation opens its page instead of the builder', async () => {
@@ -872,30 +424,6 @@ test('an archived automation opens its page instead of the builder', async () =>
   const canReturnToPreviousPage = router.history.canGoBack()
   expect(canReturnToPreviousPage).toBe(false)
   await expect.element(screen.getByRole('button', { name: 'Save' })).not.toBeInTheDocument()
-})
-
-test('saving sends the exit events added on the canvas, less the one removed', async () => {
-  const { screen, bodies } = await renderEditor(STORED)
-  await nodeButton(screen, 'Trigger').click()
-  await screen.getByRole('button', { name: 'Add exit event' }).click()
-  await screen.getByRole('combobox', { name: 'Event', exact: true }).fill('order.cancelled')
-  await screen.getByRole('button', { name: 'Add exit event' }).click()
-  await screen
-    .getByRole('group', { name: 'Exit event 2' })
-    .getByRole('combobox', { name: 'Event', exact: true })
-    .fill('order.refunded')
-  // The first exit event is order.cancelled.
-  await screen
-    .getByRole('group', { name: 'Exit event 1' })
-    .getByRole('button', { name: 'Remove', exact: true })
-    .click()
-  await save(screen)
-
-  await expect
-    .poll(() => bodies)
-    .toMatchObject([
-      { exitEvents: [{ selection: { kind: 'customer', action: 'order.refunded' } }] },
-    ])
 })
 
 test('saving a scoped email opt-out exit keeps its scope', async () => {
@@ -923,30 +451,6 @@ test('saving a scoped email opt-out exit keeps its scope', async () => {
     ])
 })
 
-// The Workspace the builder edits in, with no postal address yet (ADR 0156).
-const NO_ADDRESS = workspace({ postalAddress: null })
-
-test('an email step on the canvas shows the missing postal address with a link to the setting', async () => {
-  const { screen } = await renderEditor(
-    stored([emailStep()]),
-    getSiteWorkspacesListMockHandler([NO_ADDRESS]),
-  )
-
-  await expect.element(screen.getByText(/This workspace has no postal address/)).toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('link', { name: 'Set the postal address' }))
-    .toHaveAttribute('href', '/workspaces/101/settings')
-})
-
-test('a canvas without an email step shows no postal address notice', async () => {
-  const { screen } = await renderEditor(STORED, getSiteWorkspacesListMockHandler([NO_ADDRESS]))
-
-  await expect.element(nodeButton(screen, 'Wait')).toBeVisible()
-  await expect
-    .element(screen.getByText(/This workspace has no postal address/))
-    .not.toBeInTheDocument()
-})
-
 // The lint's warnings of an email step (ADR 0040), as the server words them: never a refusal.
 const missingAlt = {
   code: 'missing_alt' as const,
@@ -964,34 +468,6 @@ const WARNED: SiteAutomationResource = {
   revision: 2,
   warnings: [{ stepId: stepId(11), warnings: [missingAlt] }],
 }
-
-test("a save shows each email step's warnings in its panel, with their message and element", async () => {
-  let current = EMAILS
-  const { screen } = await renderEditor(
-    EMAILS,
-    http.get<{ workspaceId: string; automationId: string }>(
-      getSiteAutomationsGetUrl(':workspaceId', ':automationId'),
-      () => HttpResponse.json(current),
-    ),
-    http.put<{ workspaceId: string; automationId: string }, SiteUpdateAutomationInput>(
-      getSiteAutomationsUpdateUrl(':workspaceId', ':automationId'),
-      () => {
-        current = WARNED
-        return HttpResponse.json(WARNED)
-      },
-    ),
-  )
-  await nodeButton(screen, 'Send email', 'Hi').click()
-  const properties = panelOf(screen, 'Send email')
-  await expect.element(properties.getByLabelText('Subject')).toHaveValue('Hi')
-  await expect.element(properties.getByText('Image has no alt text')).not.toBeInTheDocument()
-
-  await save(screen)
-
-  await expect.element(screen.getByText('Automation updated')).toBeInTheDocument()
-  await expect.element(properties.getByText('Image has no alt text')).toBeVisible()
-  await expect.element(properties.getByText(missingAlt.element)).toBeVisible()
-})
 
 // The builder's Publish names the revision its review was read on, not the one the builder read
 // (ADR 0205).
@@ -1039,189 +515,6 @@ test('Publish shows the topic and the warnings of the email steps beside the rev
 
   await expect.poll(() => published).toEqual([{ revision: 7 }])
   await expect.element(screen.getByText('Automation published')).toBeInTheDocument()
-})
-
-type StructuralWarnings = NonNullable<
-  NonNullable<SiteAutomationResource['draft']>['structuralWarnings']
->
-
-// The Automation whose draft the server warns of, its parts overridden by `draft`.
-function warned(
-  structuralWarnings: StructuralWarnings,
-  draft: Partial<NonNullable<SiteAutomationResource['draft']>>,
-) {
-  return {
-    ...draftAutomation([]),
-    draft: {
-      number: 1,
-      trigger: eventTrigger('Cart Updated'),
-      exitEvents: [],
-      goalEvent: null,
-      steps: { id: stepId(1), steps: [] },
-      structuralWarnings,
-      ...draft,
-    },
-  } satisfies SiteAutomationResource
-}
-
-// Renders the editor over it, its draft review warning of the same.
-async function renderWarned(
-  warnings: StructuralWarnings,
-  draft: Partial<NonNullable<SiteAutomationResource['draft']>> = {},
-) {
-  return renderEditor(
-    warned(warnings, draft),
-    getSiteAutomationsReviewMockHandler({
-      ...EMPTY_PUBLICATION_REVIEW,
-      structuralWarnings: warnings,
-    }),
-  )
-}
-
-// An SMS step of the text.
-function smsStep(text: string): AutomationStep {
-  return { id: stepId(11), type: 'sms', text, linkTracking: true, integrationId: null }
-}
-
-test('a purchase ending warning points to its settings and appears in Publish review', async () => {
-  const { screen } = await renderWarned([
-    { code: 'purchase_ending_missing', setting: 'exitEvents' },
-  ])
-
-  await screen.getByRole('button', { name: 'Review exit and goal events' }).click()
-  const panel = panelOf(screen, 'Trigger')
-  await expect.element(panel.getByText(/can continue after a purchase/)).toBeVisible()
-  await screen.getByRole('button', { name: 'Publish' }).click()
-  const review = screen.getByRole('dialog', { name: 'Publish this automation?' })
-  await expect.element(review.getByText(/can continue after a purchase/)).toBeVisible()
-  await expect.element(review.getByRole('button', { name: 'Publish' })).toBeEnabled()
-})
-
-test('a repeat Order warning points to the entry settings and appears in Publish review', async () => {
-  const { screen } = await renderWarned(
-    [{ code: 'repeat_order_skipped', setting: 'entryPolicy' }],
-    {
-      trigger: eventTrigger('Order Completed'),
-      steps: { id: stepId(1), steps: [smsStep('Order received')] },
-    },
-  )
-
-  await screen.getByRole('button', { name: 'Review entry settings' }).click()
-  const panel = panelOf(screen, 'Trigger')
-  await expect.element(panel.getByText(/can skip a later Order/)).toBeVisible()
-  await screen.getByRole('button', { name: 'Publish' }).click()
-  const review = screen.getByRole('dialog', { name: 'Publish this automation?' })
-  await expect.element(review.getByText('Entry policy')).toBeVisible()
-  await expect.element(review.getByText(/can skip a later Order/)).toBeVisible()
-  await expect.element(review.getByRole('button', { name: 'Publish' })).toBeEnabled()
-})
-
-test('a send-before-wait warning identifies the send Step in the builder and Publish review', async () => {
-  const { screen } = await renderWarned([{ code: 'send_before_wait', stepId: stepId(11) }], {
-    exitEvents: [{ selection: { kind: 'customer', action: 'Order Completed' } }],
-    steps: { id: stepId(1), steps: [smsStep('Still shopping?')] },
-  })
-
-  await screen.getByRole('button', { name: 'Review 1. Send SMS' }).click()
-  const panel = panelOf(screen, 'Send SMS')
-  await expect.element(panel.getByText(/can send before a Wait/)).toBeVisible()
-  await screen.getByRole('button', { name: 'Publish' }).click()
-  const review = screen.getByRole('dialog', { name: 'Publish this automation?' })
-  await expect.element(review.getByText('1. Send SMS')).toBeVisible()
-  await expect.element(review.getByText(/can send before a Wait/)).toBeVisible()
-  await expect.element(review.getByRole('button', { name: 'Publish' })).toBeEnabled()
-})
-
-test('structural warnings follow the saved definition after an edit', async () => {
-  const initial = warned([{ code: 'purchase_ending_missing', setting: 'exitEvents' }], {})
-  const saved: SiteAutomationResource = {
-    ...initial,
-    revision: initial.revision + 1,
-    publicationDecision: 'publish',
-    draft: {
-      ...initial.draft,
-      trigger: eventTrigger('Order Completed'),
-      structuralWarnings: [],
-    },
-  }
-  const { screen } = await renderEditor(initial, getSiteAutomationsUpdateMockHandler(saved))
-
-  await screen.getByRole('button', { name: 'Review exit and goal events' }).click()
-  const warning = panelOf(screen, 'Trigger').getByText(/can continue after a purchase/)
-  await expect.element(warning).toBeVisible()
-  await screen.getByRole('combobox', { name: 'Trigger event' }).fill('Order Completed')
-  await expect.element(warning).not.toBeInTheDocument()
-  await save(screen)
-  await expect.element(screen.getByText('Automation updated')).toBeInTheDocument()
-  await expect.element(warning).not.toBeInTheDocument()
-})
-
-// The review a Publish is confirmed on refuses what the Publish would (ADR 0203): the same From
-// refused there says so with the same link to Domains, and the confirmation does not open.
-test('a review refused for an unverified From links to Domains and opens nothing', async () => {
-  const { screen } = await renderEditor(
-    WARNED,
-    http.get<{ workspaceId: string; automationId: string }>(
-      getSiteAutomationsReviewUrl(':workspaceId', ':automationId'),
-      () =>
-        siteRefusal(409, {
-          fields: {},
-          form: 'a send step sends from an unverified from: Mailpit sends from hello@example.com',
-          code: 'unverified_from',
-        }),
-    ),
-  )
-  await screen.getByRole('button', { name: 'Publish' }).click()
-
-  await expect.element(screen.getByText(/Mailpit sends from hello@example.com/)).toBeInTheDocument()
-  await expect.element(screen.getByRole('link', { name: 'Open domains' })).toBeVisible()
-  await expect
-    .element(screen.getByRole('dialog', { name: 'Publish this automation?' }))
-    .not.toBeInTheDocument()
-})
-
-// Fills an Event field with a click, which warns of nothing, then with an open, which warns that
-// clicks are a stronger signal, and saves.
-async function fillOpenAndSave(screen: Screen, field: Locator) {
-  const warning = screen.getByText(/clicks are a stronger signal/i)
-  await field.fill('message.clicked')
-  await expect.element(warning).not.toBeInTheDocument()
-  await field.fill('email.opened')
-  await expect.element(warning).toBeVisible()
-  await save(screen)
-}
-
-test('the Trigger warns on an open and saves the matcher', async () => {
-  const { screen, bodies } = await renderEditor(STORED)
-  await nodeButton(screen, 'Trigger').click()
-  await fillOpenAndSave(
-    screen,
-    screen.getByRole('combobox', { name: 'Trigger event', exact: true }),
-  )
-  await expect
-    .poll(() => bodies)
-    .toMatchObject([{ trigger: { selection: { kind: 'system', action: 'email.opened' } } }])
-})
-
-test("the Trigger event suggests the Workspace's own actions after the built-in events, and no other System event", async () => {
-  const { screen } = await renderEditor(
-    STORED,
-    getSiteEventsActionsMockHandler(eventActions(['message.sent', 'order.completed'])),
-  )
-  await nodeButton(screen, 'Trigger').click()
-  const trigger = screen.getByRole('combobox', { name: 'Trigger event' })
-  await trigger.fill('')
-  await trigger.click()
-  const listbox = screen.getByRole('listbox')
-  await expect.element(listbox.getByText('Custom events')).toBeVisible()
-
-  const options = listbox
-    .getByRole('option')
-    .elements()
-    .map((option) => option.textContent)
-  expect(options.at(0)).toBe('Became a contactcontact.created')
-  expect(options.at(-1)).toBe('order.completed')
-  expect(options).not.toContain('Message acceptedmessage.sent')
 })
 
 test('an empty Workspace can save a delivery Trigger for SMS alone', async () => {

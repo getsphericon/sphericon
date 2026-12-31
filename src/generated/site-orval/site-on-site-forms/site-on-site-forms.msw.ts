@@ -50,7 +50,7 @@ import type {
 } from '../models.ts';
 
 
-export const getSiteOnsiteFormsListResponseMock = (overrideResponse: Partial<Extract<SiteOnsiteFormsList200, object>> = {}): SiteOnsiteFormsList200 => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteOnsiteFormListItemMock() })), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
+export const getSiteOnsiteFormsListResponseMock = (overrideResponse: Partial<Extract<SiteOnsiteFormsList200, object>> = {}): SiteOnsiteFormsList200 => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteOnsiteFormListItemMock() })), page: faker.number.int(), pageSize: faker.number.int(), totalItems: (() => 0)(), totalPages: faker.number.int(), ...overrideResponse})
 
 export const getSiteOnsiteFormsCreateResponseMock = (overrideResponse: Partial<Extract<SiteOnsiteFormResource, object>> = {}): SiteOnsiteFormResource => ({id: getEntityIdMock(), name: faker.string.alpha({length: {min: 10, max: 20}}), format: getSiteOnsiteFormFormatMock(), revision: getRevisionMock(), ...overrideResponse})
 

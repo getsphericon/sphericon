@@ -92,16 +92,3 @@ test("a WhatsApp step takes a template of the default number's and saves its val
       },
     ])
 })
-
-test('a WhatsApp step with no template chosen is saved with none', async () => {
-  const { screen, bodies } = await editing()
-
-  await nodeButton(screen, 'Send WhatsApp message').click()
-  await screen.getByRole('combobox', { name: 'Sender' }).click()
-  await screen.getByRole('option', { name: 'Acme shop' }).click()
-  await save(screen)
-
-  await expect
-    .poll(() => bodies.map((body) => body.steps?.steps))
-    .toEqual([[{ id: stepId(11), type: 'whatsapp', integrationId: testId(3), content: null }]])
-})

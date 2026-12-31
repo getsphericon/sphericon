@@ -1,11 +1,8 @@
-import { Button } from '@mantine/core'
 import { http } from 'msw'
 import type { ReactElement } from 'react'
 import { expect, test, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
-import { refusedBy } from '../../forms/refusals.ts'
-import { submitForm } from '../../forms/submitForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import type { SitePreviewTelegramInput } from '../../generated/site-orval/models.ts'
 import { getSiteTelegramPreviewCreateMockHandler } from '../../generated/site-orval/site-telegram-preview/site-telegram-preview.msw.ts'
@@ -18,7 +15,6 @@ import { pictureFile, servePictureUploads, UPLOADED_PICTURE } from '../../test/p
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
-import { siteRefusal, refusedWith } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { NOTHING_BOUND } from '../../utils/mergeTags.ts'
 import type { TelegramContentValue } from '../../utils/telegramContent.ts'
@@ -32,51 +28,31 @@ const BASE: TelegramContentValue = {
   unsubscribeButton: '',
 }
 
-// The Save button's label: a test's own word, not the app's catalog.
-const SAVE = 'Save'
-
-// What the server refuses unless a test says otherwise: no field.
-const NO_REFUSAL: Record<string, string[]> = {}
-
 // The editor in a form of its own, as a Broadcast's or an Automation step's holds it: each change
-// reaches onChange as the form's values (the step's draft), and Save submits it, refused by the
-// server at the fields refusal names (none unless a test names some).
+// reaches onChange as the form's values (the step's draft).
 function Harness({
   initial,
   onChange,
-  refusal = NO_REFUSAL,
 }: {
   initial: TelegramContentValue
   onChange?: (next: TelegramContentValue) => void
-  refusal?: Record<string, string[]>
 }) {
   const form = useAppForm({
     defaultValues: initial,
-    validators: {
-      onSubmitAsync: async ({ formApi }) => refusedBy(formApi, refusedWith(refusal)),
-    },
     listeners: { onChange: ({ formApi }) => onChange?.(formApi.state.values) },
   })
   return (
-    <form
-      onSubmit={(event) => {
-        event.preventDefault()
-        void submitForm(form)
+    <TelegramContentEditor
+      form={form}
+      fields={{
+        text: 'text',
+        imageUrl: 'imageUrl',
+        buttons: 'buttons',
+        linkPreview: 'linkPreview',
+        unsubscribeButton: 'unsubscribeButton',
       }}
-    >
-      <TelegramContentEditor
-        form={form}
-        fields={{
-          text: 'text',
-          imageUrl: 'imageUrl',
-          buttons: 'buttons',
-          linkPreview: 'linkPreview',
-          unsubscribeButton: 'unsubscribeButton',
-        }}
-        bound={NOTHING_BOUND}
-      />
-      <Button type="submit">{SAVE}</Button>
-    </form>
+      bound={NOTHING_BOUND}
+    />
   )
 }
 
@@ -85,61 +61,6 @@ async function renderEditor(ui: ReactElement) {
   const { screen } = await renderWithRouter(ui, routeMount(workspaceRoute, { workspaceId: '1' }))
   return screen
 }
-
-// The counter counts against the limit that applies: a message's, or a caption's with an image. It
-// is a measure, and an error is the form's alone (ADR 0203).
-test("the counter counts against a message's limit, and a caption's with an image", async () => {
-  const long = 'x'.repeat(1100)
-
-  const asText = await renderEditor(<Harness initial={{ ...BASE, text: long }} />)
-  await expect.element(asText.getByText('1,100 / 4,096')).toBeVisible()
-  await asText.unmount()
-
-  const asCaption = await renderEditor(
-    <Harness initial={{ ...BASE, text: long, imageUrl: 'https://cdn.example.com/a.png' }} />,
-  )
-  await expect.element(asCaption.getByText('1,100 / 1,024')).toBeVisible()
-})
-
-test("the form's error at a field shows on its input: the text, the image URL and a button's URL", async () => {
-  const screen = await renderEditor(
-    <Harness
-      initial={{ ...BASE, text: 'Hi', buttons: [{ label: 'Open', url: 'http://example.com' }] }}
-      refusal={{
-        text: ['The text is blank'],
-        imageUrl: ['The image must be an https URL'],
-        'buttons[0].url': ['The URL must be https'],
-      }}
-    />,
-  )
-  await expect.element(screen.getByRole('textbox', { name: 'Message' })).toBeVisible()
-
-  await screen.getByRole('button', { name: SAVE }).click()
-
-  await expect.element(screen.getByText('The text is blank')).toBeVisible()
-  await expect
-    .element(screen.getByRole('textbox', { name: 'Image URL' }))
-    .toHaveAttribute('aria-invalid', 'true')
-  await expect.element(screen.getByText('The image must be an https URL')).toBeVisible()
-  await expect
-    .element(screen.getByLabelText('Button 1 URL'))
-    .toHaveAttribute('aria-invalid', 'true')
-  await expect.element(screen.getByText('The URL must be https')).toBeVisible()
-  await expect.element(screen.getByLabelText('Button 1 label')).not.toHaveAttribute('aria-invalid')
-})
-
-test('link buttons are added, edited and removed', async () => {
-  const screen = await renderEditor(<Harness initial={BASE} />)
-
-  await screen.getByRole('button', { name: 'Add a button' }).click()
-  await screen.getByLabelText('Button 1 label').fill('Open')
-  await screen.getByLabelText('Button 1 URL').fill('https://example.com/a')
-  await expect.element(screen.getByLabelText('Button 1 label')).toHaveValue('Open')
-
-  await screen.getByRole('button', { name: 'Remove button 1' }).click()
-
-  await expect.element(screen.getByLabelText('Button 1 label')).not.toBeInTheDocument()
-})
 
 test('removing the last link button by keyboard keeps the focus in the list', async () => {
   const buttons = ['a', 'b'].map((label) => ({ label, url: `https://example.com/${label}` }))
@@ -250,26 +171,6 @@ test('the Preview shows the text as the server renders the unsaved one, with its
   const preview = screen.getByRole('figure', { name: 'Preview for a sample contact' })
   await expect.element(preview).toHaveTextContent('Hi ALEX in BerlinOpen')
   expect(previews).toEqual([{ text }])
-})
-
-test('a text the server cannot render is refused with its reason in the Preview', async () => {
-  worker.use(
-    http.post<{ workspaceId: string }, SitePreviewTelegramInput>(
-      getSiteTelegramPreviewCreateUrl(':workspaceId'),
-      () =>
-        siteRefusal(400, {
-          fields: { text: 'The tag "if" has no condition.' },
-          form: 'The text is not valid',
-        }),
-    ),
-  )
-  const screen = await renderEditor(<Harness initial={{ ...BASE, text: 'Hi {% if %}' }} />)
-
-  await screen.getByRole('button', { name: 'Preview' }).click()
-
-  await expect
-    .element(screen.getByRole('alert').getByText(/The tag "if" has no condition/))
-    .toBeVisible()
 })
 
 test('the unsubscribe button is part of the content and shows last in the preview', async () => {

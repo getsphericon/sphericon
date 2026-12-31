@@ -850,7 +850,7 @@ test('a stored queue over the keepalive limit is delivered in order over several
   const stored = Array.from({ length: 100 }, (_, index) => ({
     visitorId: 'v',
     action: `stored ${index}`,
-    properties: { title: 'я'.repeat(500) },
+    properties: { title: 'é'.repeat(500) },
     occurredAt: '2026-01-01T00:00:00.000Z',
     clientEventId: `id-${index}`,
   }))

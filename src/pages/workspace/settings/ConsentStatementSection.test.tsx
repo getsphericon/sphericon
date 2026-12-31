@@ -55,16 +55,3 @@ test('a member is told who can state it', async () => {
   await expect.element(screen.getByText(/Only an owner or admin/)).toBeInTheDocument()
   await expect.element(screen.getByRole('button')).not.toBeInTheDocument()
 })
-
-test('a stated Workspace shows who stated it and when, and offers nothing', async () => {
-  const stated = workspace({
-    consentStatementRequired: false,
-    consentStatement: { statedAt: '2026-03-01T10:00:00Z', statedBy: 'owner@acme.test' },
-  })
-  worker.use(getSiteWorkspacesListMockHandler([stated]))
-
-  const { screen } = await renderWithRouter(<ConsentStatementSection workspace={stated} />)
-
-  await expect.element(screen.getByText(/Stated by owner@acme.test on/)).toBeInTheDocument()
-  await expect.element(screen.getByRole('button')).not.toBeInTheDocument()
-})

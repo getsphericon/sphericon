@@ -25,7 +25,6 @@ import {
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
-import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { CustomFieldsListPage } from './list.tsx'
 
@@ -86,33 +85,6 @@ test('changes a field name and type when the member may manage custom fields', a
   await expect.poll(() => bodies).toEqual([{ ...PLAN, name: 'Renewal', type: 'datetime' }])
   await expect.element(screen.getByText('Custom field updated')).toBeInTheDocument()
   await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
-})
-
-// A type a Segment's test of the field does not take is refused (409, `usedBy`): the modal stays
-// open with the edit kept, and the toast says why.
-test('a type change the server refuses says why and keeps the edit', async () => {
-  worker.use(
-    workspace(['custom_fields:manage']),
-    getSiteCustomFieldsListMockHandler(page([PLAN])),
-    getSiteCustomFieldsGetMockHandler(PLAN),
-    getSiteCustomFieldsUnreadCountMockHandler({ count: 0 }),
-    http.put<{ workspaceId: string; customFieldId: string }, SiteUpdateCustomFieldInput>(
-      getSiteCustomFieldsUpdateUrl(':workspaceId', ':customFieldId'),
-      () => siteRefusal(409, { fields: {}, form: 'The segment Ends soon tests this field' }),
-    ),
-  )
-  const { screen } = await renderWithRouter(<CustomFieldsListPage />, LIST_ROUTE)
-
-  await screen.getByRole('button', { name: 'More actions' }).click()
-  await screen.getByRole('menuitem', { name: 'Edit' }).click()
-  const dialog = screen.getByRole('dialog')
-  await dialog.getByRole('radio', { name: 'Number' }).click()
-  await dialog.getByRole('button', { name: 'Save' }).click()
-
-  await expect.element(screen.getByText('The segment Ends soon tests this field')).toBeVisible()
-  await expectAccessible()
-  await expect.element(dialog.getByRole('radio', { name: 'Number' })).toBeChecked()
-  await expect.element(dialog.getByRole('button', { name: 'Save' })).toBeEnabled()
 })
 
 test('offers no edit without the permission to manage custom fields', async () => {

@@ -11,6 +11,8 @@ interface MockRoute {
   operation: string
   requestTypes: string[]
   responses: { status: number; mediaTypes: string[]; headers: string[] }[]
+  // What the operation asks of the person who calls it (`x-required-permissions`).
+  permissions: string[]
 }
 
 declare module 'vitest' {
@@ -55,9 +57,14 @@ function declaredResponses(operation: OpenApiOperationObject) {
 // Read the documents once in Node. Only matching information travels to each browser test.
 function routes(surface: MockRoute['surface'], prefix: string): MockRoute[] {
   const source = new URL(`../../openapi/${surface}.openapi.json`, import.meta.url)
-  const { paths }: { paths: Record<string, Record<string, OpenApiOperationObject>> } = JSON.parse(
-    readFileSync(source, 'utf8'),
-  )
+  const {
+    paths,
+  }: {
+    paths: Record<
+      string,
+      Record<string, OpenApiOperationObject & { 'x-required-permissions'?: string[] }>
+    >
+  } = JSON.parse(readFileSync(source, 'utf8'))
   const result: MockRoute[] = []
   for (const [path, methods] of Object.entries(paths)) {
     for (const [method, operation] of Object.entries(methods)) {
@@ -76,6 +83,7 @@ function routes(surface: MockRoute['surface'], prefix: string): MockRoute[] {
         operation: pascal(id),
         requestTypes: Object.keys(body?.content ?? {}),
         responses: declaredResponses(operation),
+        permissions: operation['x-required-permissions'] ?? [],
       })
     }
   }

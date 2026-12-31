@@ -11,7 +11,6 @@ import {
 } from '../../../generated/site-orval/site-connections/site-connections.msw.ts'
 import {
   getSiteConnectionsCreateUrl,
-  getSiteConnectionsLogoUrl,
   getSiteConnectionsPreviewSenderOptionsUrl,
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { getSiteIntegrationsListMockHandler } from '../../../generated/site-orval/site-integrations/site-integrations.msw.ts'
@@ -26,7 +25,6 @@ import { routeMount } from '../../../test/routeMount.ts'
 import { connection, object } from '../../../test/sendingProviders.ts'
 import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
-import { docsLink } from '../../../utils/docs.ts'
 import { NewSendingAccountPage } from './new-sending-account.tsx'
 
 const workspace = workspacePayload({ permissions: ['integrations:manage'] })
@@ -82,7 +80,6 @@ test('walks the two steps of an account of any Provider, goes back to the access
   await expect
     .element(screen.getByRole('heading', { level: 1, name: 'Add workspace' }))
     .toBeVisible()
-  await expect.element(screen.getByText('A made-up Provider.')).toBeVisible()
   await expectAccessible()
 
   // Next checks the first step in the browser, and the second step is not shown yet.
@@ -127,34 +124,6 @@ test('walks the two steps of an account of any Provider, goes back to the access
       `/workspaces/${workspace.id}/settings/sending-providers/fixture-sender/accounts/${created.id}`,
     )
   expect(bodies.at(-1)).toMatchObject({ authorization: { apiKey: 'right-key' } })
-})
-
-test('a Member without the permission reads to ask who manages senders', async () => {
-  worker.use(getSiteWorkspacesListMockHandler([workspacePayload({ permissions: [] })]))
-  const { screen } = await render('fixture-sender')
-  await expect
-    .element(screen.getByText(/^Ask someone who can manage senders in this workspace/))
-    .toBeVisible()
-  await expect.element(screen.getByRole('textbox')).not.toBeInTheDocument()
-})
-
-test('shows a refusal of the sender at its field in the second step', async () => {
-  worker.use(
-    http.post<{ workspaceId: string }, SiteCreateConnectionInput>(
-      getSiteConnectionsCreateUrl(':workspaceId'),
-      () =>
-        siteRefusal(400, {
-          fields: { 'sender.config.values.from': 'The address is not one of the account' },
-        }),
-    ),
-  )
-  const { screen } = await render('fixture-sender')
-  await screen.getByLabelText(/^API key/).fill('key')
-  await screen.getByRole('button', { name: 'Next' }).click()
-  await screen.getByLabelText(/^From address/).fill('hello@example.com')
-  await screen.getByRole('button', { name: 'Connect' }).click()
-  await expect.element(screen.getByText('The address is not one of the account')).toBeVisible()
-  await expect.element(screen.getByLabelText(/^From address/)).toBeVisible()
 })
 
 test('recovers from an unavailable directory and selects from the current sender choices', async () => {
@@ -326,48 +295,4 @@ test('recovers from an unavailable directory and selects from the current sender
         },
       },
     ])
-})
-
-test('shows the manifest icon and plain-text setup instructions and links to Docs', async () => {
-  const logoHash = 'fixture-provider-logo'
-  const instructions = 'Use <img src=x onerror=alert(1)> as literal text.'
-  const png = Uint8Array.fromBase64(
-    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNgYGAAAAAEAAH2FzhVAAAAAElFTkSuQmCC',
-  )
-  worker.use(
-    http.get(
-      getSiteConnectionsLogoUrl(':workspaceId', ':hash'),
-      () =>
-        new HttpResponse(png, {
-          headers: {
-            'Content-Type': 'image/png',
-            'Cache-Control': 'private, max-age=86400, immutable',
-            ETag: `"${logoHash}"`,
-          },
-        }),
-    ),
-    getSiteConnectionsCatalogMockHandler([
-      {
-        ...madeUp,
-        displayName: 'Example Mail',
-        documentationUrl: docsLink('guide-webhooks'),
-        logoHash,
-        setupInstructions: instructions,
-        setupSections: [{ title: 'Prepare access', body: 'Open the sending workspace.' }],
-        setup: 'accountSchema',
-      },
-    ]),
-  )
-  const { screen } = await render(madeUp.providerId)
-  await expect.element(screen.getByText(instructions)).toBeVisible()
-  await expect
-    .poll(
-      () =>
-        screen.container.querySelector<HTMLImageElement>(`img[src$="/${logoHash}"]`)?.naturalWidth,
-    )
-    .toBe(1)
-  await expect.element(screen.getByText('Open the sending workspace.')).toBeVisible()
-  await expect
-    .element(screen.getByRole('link', { name: 'How to connect Example Mail' }))
-    .toHaveAttribute('href', docsLink('guide-webhooks'))
 })

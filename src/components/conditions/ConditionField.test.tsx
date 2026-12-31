@@ -1,6 +1,5 @@
 import { Button } from '@mantine/core'
 import { beforeEach, expect, test } from 'vitest'
-import { userEvent } from 'vitest/browser'
 import * as z from 'zod'
 
 import { refusedBy } from '../../forms/refusals.ts'
@@ -123,19 +122,6 @@ test.each<{ blank: string; start: ConditionDraft; input: string }>([
   await save()
 
   await expect.element(editor).toHaveAccessibleDescription(REQUIRED)
-})
-
-test('a count typed after the submit clears its error, and emptied again shows it', async () => {
-  const { screen, save } = await renderField(draft(counted))
-  const times = screen.getByLabelText('Times')
-  await save()
-  await expect.element(times).toHaveAccessibleDescription(REQUIRED)
-
-  await times.fill('15')
-  await expect.element(screen.getByText(REQUIRED)).not.toBeInTheDocument()
-
-  await userEvent.clear(times)
-  await expect.element(times).toHaveAccessibleDescription(REQUIRED)
 })
 
 test("a refusal of a test's value shows at that leaf's editor, in a group too", async () => {

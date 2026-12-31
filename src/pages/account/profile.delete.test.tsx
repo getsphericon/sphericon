@@ -102,38 +102,6 @@ test('the no-restore warning names only a waiting workspace the user solely owns
   await expect.element(screen.getByText(/Dunder/)).not.toBeInTheDocument()
 })
 
-test('a user with no password sees the no-restore warning before asking for the link', async () => {
-  serve([], { passwordSet: false }, [waiting])
-  const { screen } = await renderWithRouter(<ProfilePage />)
-
-  await screen.getByRole('button', { name: 'Delete my user' }).click()
-  await expect
-    .element(screen.getByText(/can no longer be restored once you are gone: Bluth/))
-    .toBeInTheDocument()
-})
-
-test('a refusal for a sole owned workspace names the workspaces and stays put', async () => {
-  serve([])
-  worker.use(
-    http.delete(getSiteUserDeleteMeUrl(), () =>
-      siteRefusal(400, {
-        fields: {},
-        form: 'only owner',
-        workspaces: [{ id: '10', name: 'Pied Piper' }],
-      }),
-    ),
-  )
-  const { screen, router } = await renderWithRouter(<ProfilePage />)
-
-  await screen.getByRole('button', { name: 'Delete my user' }).click()
-  await screen.getByLabelText(/^Type your email/).fill('info@getsphericon.com')
-  await screen.getByLabelText(/^Password to confirm/).fill('secret-pass')
-  await screen.getByRole('dialog').getByRole('button', { name: 'Delete my user' }).click()
-
-  await expect.element(screen.getByText(/only owner of: Pied Piper/)).toBeInTheDocument()
-  expect(router.state.location.pathname).toBe('/workspaces/101')
-})
-
 test('a refusal for a sole owned organization names it beside the workspaces', async () => {
   serve([])
   worker.use(

@@ -195,52 +195,6 @@ test('a saved template that Meta no longer offers is said to be gone', async () 
     .toBeVisible()
 })
 
-const UNTRACKED =
-  'Clicks on this button are not tracked: its link https://shop.example.com/{{1}} is not on your tracking domain. A full link here is added to it as it is written.'
-
-test('a link mapped to a button on another host is said to go untracked', async () => {
-  const { screen } = await render(FILLED)
-  const suffix = screen.getByRole('textbox', { name: 'End of the link of the button “Shop”' })
-  // The end of the template's own link is no link to track.
-  await expect.element(screen.getByText(UNTRACKED)).not.toBeInTheDocument()
-
-  await suffix.fill('https://shop.example.com/product/7')
-
-  await expect.element(screen.getByText(UNTRACKED)).toBeVisible()
-  await expect.element(suffix).toHaveAccessibleDescription(UNTRACKED)
-  await expectAccessible()
-})
-
-const NO_OPT_OUT = 'No button of this template unsubscribes: a tap on its quick replies does not.'
-const UNSUBSCRIBES = 'A tap unsubscribes'
-
-test('a template whose quick replies do not unsubscribe is said to', async () => {
-  const { screen } = await render(FILLED)
-
-  await expect.element(screen.getByText(NO_OPT_OUT)).toBeVisible()
-  await expectAccessible()
-})
-
-test('the button that unsubscribes is marked', async () => {
-  worker.use(
-    getSiteIntegrationsListWhatsAppTemplatesMockHandler({
-      items: [
-        {
-          ...SPRING_SALE,
-          buttons: SPRING_SALE.buttons.map((button) => ({
-            ...button,
-            optOut: button.kind === 'quick_reply',
-          })),
-        },
-      ],
-    }),
-  )
-  const { screen } = await render(FILLED)
-
-  await expect.element(screen.getByText(UNSUBSCRIBES)).toBeVisible()
-  await expect.element(screen.getByText(NO_OPT_OUT)).not.toBeInTheDocument()
-})
-
 test('the unsubscribe link in a button on another host is said to be added to its address', async () => {
   const { screen } = await render(FILLED)
   const suffix = screen.getByRole('textbox', { name: 'End of the link of the button “Shop”' })

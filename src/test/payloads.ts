@@ -11,11 +11,9 @@ import type {
   ChannelConsent,
   ConnectionResource,
   ConnectionStanding,
-  ConsentHistoryEntry,
   SiteApiTokenResource,
   ContactConsent,
   SiteAutomationDraftReview,
-  SiteBindingResource,
   AutomationPeriodResults,
   ContactImportCounts,
   ContactImportMapping,
@@ -28,7 +26,6 @@ import type {
   SiteEmailTemplateResource,
   SiteProviderCatalogEntry,
   CustomFieldConditionTests,
-  MailboxProviderFigures,
   RevenuePerRecipient,
   RuleCondition,
   SegmentCondition,
@@ -112,73 +109,9 @@ export function channelConsent(fields: Partial<ChannelConsent>): ChannelConsent 
   }
 }
 
-// One fact of a Consent history: an opt-out of everything recorded by hand, unless the fields given
-// say otherwise.
-export function consentHistoryEntry(fields: Partial<ConsentHistoryEntry>): ConsentHistoryEntry {
-  return {
-    kind: 'opted_out',
-    occurredAt: '2026-01-02T00:00:00Z',
-    changedNothing: false,
-    provenance: null,
-    liftedRefusal: null,
-    wording: null,
-    source: null,
-    brand: null,
-    sendingSource: { kind: 'everything' },
-    via: 'manual',
-    returnVia: null,
-    message: null,
-    suppressionReason: null,
-    trackingProvenance: null,
-    captured: false,
-    ...fields,
-  }
-}
-
 export const openFigure = (value: number) => ({ value, confidence: 'low' as const })
 
-// Mail split by Mailbox provider (ADR 0185): Gmail reports no complaints, the Yahoo family does,
-// and one domain is not looked up yet.
-export const MAILBOX_PROVIDER_ROWS: MailboxProviderFigures[] = [
-  {
-    provider: 'gmail',
-    delivered: { numerator: 1, denominator: 2, rate: 0.5 },
-    bounced: { numerator: 1, denominator: 2, rate: 0.5 },
-    clicked: { numerator: 1, denominator: 1, rate: 1 },
-    complainedCount: 0,
-    unconfirmedCount: 4,
-    complaintRate: null,
-  },
-  {
-    provider: 'yahoo',
-    delivered: { numerator: 1, denominator: 1, rate: 1 },
-    bounced: { numerator: 0, denominator: 1, rate: 0 },
-    clicked: { numerator: 0, denominator: 1, rate: 0 },
-    complainedCount: 1,
-    unconfirmedCount: 0,
-    complaintRate: { numerator: 1, denominator: 1, rate: 1 },
-  },
-  {
-    provider: null,
-    delivered: { numerator: 0, denominator: 1, rate: 0 },
-    bounced: { numerator: 1, denominator: 1, rate: 1 },
-    clicked: { numerator: 0, denominator: 0, rate: null },
-    complainedCount: 0,
-    unconfirmedCount: 0,
-    complaintRate: null,
-  },
-]
-
 export const TIMESTAMPS = { createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z' }
-
-// A Telegram chat bound to a Contact on the Acme bot.
-export const ACME_BOT_BINDING: SiteBindingResource = {
-  id: '1',
-  integrationId: '9',
-  integrationName: 'Acme bot',
-  botUsername: 'acme_bot',
-  boundAt: TIMESTAMPS.createdAt,
-}
 
 // The properties of a Contact that may have no value, as /ui returns them (ADR 0203): a text is
 // '', the rest null. A contact payload spreads it first and states the ones the test is about.
@@ -471,20 +404,6 @@ function sendingChannelsOf(capabilities: SiteProviderCatalogEntry['capabilities'
   return capabilities.flatMap((capability) => channels[capability] ?? [])
 }
 
-export const SMTP_SETUP_PROVIDER = siteProvider({
-  providerId: 'smtp',
-  displayName: 'SMTP',
-  categories: [{ id: 'email', title: 'Email' }],
-  capabilities: ['emailSend'],
-  setupSteps: ALL_SETUP_STEPS,
-  accountSchema: JSON.stringify({
-    type: 'object',
-    required: ['host'],
-    properties: { host: { type: 'string', title: 'Server host' } },
-  }),
-  sendersPerAccount: 'many',
-})
-
 // A generic email sender's config as the API returns it: its Provider's use schema values, shown
 // by the address (ADR 0319).
 export function genericEmailConfig(
@@ -635,7 +554,7 @@ function nothingDone(from: string, to: string): AutomationPeriodResults {
 }
 
 // A period in which an Automation's Enrollments did nothing, nor in the one before.
-export const NO_AUTOMATION_RESULTS: AutomationResults = {
+const NO_AUTOMATION_RESULTS: AutomationResults = {
   current: nothingDone('2026-02-16', '2026-03-17'),
   previous: nothingDone('2026-01-17', '2026-02-15'),
   series: [],
@@ -789,19 +708,6 @@ export const SMS_BROADCAST_FIGURES = {
   deliveryRate: 0,
 }
 
-// WhatsApp's figures of a Broadcast that sent nothing yet.
-export const WHATSAPP_BROADCAST_FIGURES = {
-  ...BROADCAST_FIGURES,
-  singleZoneCount: 0,
-  deliveredCount: 0,
-  readCount: 0,
-  undeliveredCount: 0,
-  deliveryRate: 0,
-}
-
-// Telegram's figures of a Broadcast that sent nothing yet: no opens, deliveries or Sending window.
-export const TELEGRAM_BROADCAST_FIGURES = BROADCAST_FIGURES
-
 // A Broadcast as /broadcasts reads it and its shared writes answer it (ADR 0210): no content, and
 // the figures every Channel reports; a test overrides the fields it reads.
 export function broadcastSummary(fields: Partial<SiteBroadcastSummary> = {}): SiteBroadcastSummary {
@@ -895,6 +801,9 @@ export function smsBroadcast(fields: Record<string, unknown> = {}) {
   )
 }
 
+// Telegram's figures of a Broadcast that sent nothing yet: no opens, deliveries or Sending window.
+const TELEGRAM_BROADCAST_FIGURES = BROADCAST_FIGURES
+
 // A Telegram Broadcast as Telegram's endpoint reads it: only Telegram's fields.
 export function telegramBroadcast(fields: Record<string, unknown> = {}) {
   const content = {
@@ -906,6 +815,16 @@ export function telegramBroadcast(fields: Record<string, unknown> = {}) {
     unsubscribeButton: '',
   }
   return broadcastRead(TELEGRAM_BROADCAST_FIGURES, content, fields)
+}
+
+// WhatsApp's figures of a Broadcast that sent nothing yet.
+const WHATSAPP_BROADCAST_FIGURES = {
+  ...BROADCAST_FIGURES,
+  singleZoneCount: 0,
+  deliveredCount: 0,
+  readCount: 0,
+  undeliveredCount: 0,
+  deliveryRate: 0,
 }
 
 // A WhatsApp Broadcast as WhatsApp's endpoint reads it: only WhatsApp's fields.

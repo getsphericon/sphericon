@@ -17,9 +17,9 @@ import {
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { stepId } from '../../test/payloads.ts'
 
-// The editor helps an author use the Event a Wait for event arrived on (ADR 0136): the merge tag
-// picker and the Branch's Condition builder offer `awaited.<name>` for the Wait for events that can
-// come before the Step, and a Step reading a name not every path before it passes is warned of.
+// The editor helps an author use the Event a Wait for event arrived on (ADR 0136): the message
+// editor and a later wait's Condition builder take `awaited.<name>`, and a Step reading a name not
+// every path before it passes is warned of. awaitedNames.test.ts holds which names are offered.
 
 // A stored Wait for event on order.created, its `arrived` path holding the Steps.
 function purchase(arrived: AutomationStep[] = []): WaitForEventStep {
@@ -62,25 +62,6 @@ function branch(listed: AutomationStep[] = []): AutomationStep {
 async function editing(steps: AutomationStep[]) {
   return renderEditor(draftAutomation(steps, { trigger: eventTrigger('signed_up') }))
 }
-
-test('the merge tag picker offers awaited.purchase after the Wait for event purchase, and not before it', async () => {
-  const { screen } = await editing([sms(10, 'Hi'), purchase([sms(30, 'Thanks')])])
-
-  await nodeButton(screen, 'Send SMS', 'Hi').click()
-  await panelOf(screen, 'Send SMS').getByText('Insert a merge tag').click()
-  await expect.element(screen.getByRole('menuitem', { name: 'event.action' })).toBeVisible()
-  await expectAccessible()
-  await expect
-    .element(screen.getByRole('menuitem', { name: 'awaited.purchase.action' }))
-    .not.toBeInTheDocument()
-  await userEvent.keyboard('{Escape}')
-
-  await nodeButton(screen, 'Send SMS', 'Thanks').click()
-  await panelOf(screen, 'Send SMS').getByText('Insert a merge tag').click()
-  await expect
-    .element(screen.getByRole('menuitem', { name: 'awaited.purchase.action' }))
-    .toBeVisible()
-})
 
 test("a property of the awaited Event is inserted by the Wait for event's name and saved", async () => {
   const { screen, saved } = await editing([purchase([sms(30, '')])])
@@ -125,43 +106,6 @@ test('a Step using awaited.purchase after a Branch path that skips the wait is w
   await save(screen)
 
   await expect.poll(saved).toEqual([[branch([purchase()]), sms(50, text)]])
-})
-
-test("the Branch's builder offers a test of the awaited Event by the Wait for event's name, and saves it", async () => {
-  const { screen, saved } = await editing([purchase(), branch()])
-
-  await nodeButton(screen, 'Branch').click()
-  const panel = panelOf(screen, 'Branch')
-  await panel.getByRole('button', { name: 'Add rule' }).click()
-  // The rule just added follows the stored one.
-  const added = panel.getByRole('group', { name: 'Rule 2', exact: true })
-  await added.getByRole('combobox', { name: 'Field' }).click()
-  await screen.getByRole('option', { name: 'Property of awaited.purchase' }).click()
-  await added.getByLabelText('Event property name').fill('plan')
-  await added.getByRole('textbox', { name: 'Value' }).fill('gold')
-  await save(screen)
-
-  const tested: BranchCondition = {
-    ...VIP,
-    entries: [
-      ...VIP.entries,
-      {
-        kind: 'property',
-        of: { kind: 'awaited', name: 'purchase' },
-        key: 'plan',
-        test: { kind: 'text', operator: 'eq', value: 'gold' },
-      },
-    ],
-  }
-  await expect.poll(saved).toEqual([
-    [
-      purchase(),
-      {
-        ...branch(),
-        paths: [{ id: stepId(41), condition: tested, steps: [] }],
-      },
-    ],
-  ])
 })
 
 test('a later Wait for event saves and reopens a list test on the saved purchase', async () => {

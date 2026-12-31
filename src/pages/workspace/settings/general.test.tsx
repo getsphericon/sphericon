@@ -9,10 +9,7 @@ import type {
   SiteWorkspaceResource,
 } from '../../../generated/site-orval/models.ts'
 import { getSitePostalAddressFormatsListCountriesMockHandler } from '../../../generated/site-orval/site-postal-address-formats/site-postal-address-formats.msw.ts'
-import {
-  getSitePostalAddressFormatsGetUrl,
-  getSitePostalAddressFormatsListCountriesUrl,
-} from '../../../generated/site-orval/site-postal-address-formats/site-postal-address-formats.ts'
+import { getSitePostalAddressFormatsGetUrl } from '../../../generated/site-orval/site-postal-address-formats/site-postal-address-formats.ts'
 import {
   getSiteWorkspaceResultsListMockHandler,
   getSiteWorkspaceResultsSuggestionsMockHandler,
@@ -33,7 +30,6 @@ import {
 } from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { Route as generalRoute } from '../../../routes/workspaces/$workspaceId/settings/_general/index.tsx'
 import { answerOf } from '../../../test/answers.ts'
-import { WAYS_TO_CLOSE } from '../../../test/closeModal.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../../test/payloads.ts'
 import { readAgain } from '../../../test/queryClients.ts'
@@ -43,7 +39,6 @@ import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { revisioned } from '../../../test/revisioned.ts'
 import { routeMount } from '../../../test/routeMount.ts'
 import { settingOf } from '../../../test/settings.ts'
-import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
 import { GeneralPage } from './general.tsx'
 
@@ -169,169 +164,6 @@ const storedHandlers = (stored: ReturnType<typeof revisioned<SiteWorkspaceResour
   ),
 ]
 
-test('renames the workspace in its modal', async () => {
-  const stored = revisioned<SiteWorkspaceResource>({ ...workspace, revision: 1 })
-  const puts: SiteUpdateWorkspaceInput[] = []
-  worker.use(
-    ...storedHandlers(stored),
-    http.put<{ workspaceId: string }, SiteUpdateWorkspaceInput>(
-      getSiteWorkspacesUpdateUrl(':workspaceId'),
-      async ({ request }) => {
-        const body = await request.json()
-        puts.push(body)
-        return stored.write(
-          () => ({ name: body.name }),
-          (current) => HttpResponse.json({ workspace: current, warnings: {} }),
-        )
-      },
-    ),
-  )
-
-  const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
-
-  await expect
-    .element(settingOf(screen, 'Workspace name').getByText('Acme', { exact: true }))
-    .toBeInTheDocument()
-  await expect.element(settingOf(screen, 'Postal address').getByText('-')).toBeInTheDocument()
-  const dialog = await openSetting(screen, 'Edit workspace name')
-  const nameInput = dialog.getByLabelText(/^Workspace name/)
-  await expect.element(nameInput).toHaveValue('Acme')
-  await expectAccessible()
-  await nameInput.fill('Acme Inc')
-  await dialog.getByRole('button', { name: 'Save' }).click()
-
-  await expect
-    .element(settingOf(screen, 'Workspace name').getByText('Acme Inc'))
-    .toBeInTheDocument()
-  await expect.element(dialog).not.toBeInTheDocument()
-  expect(puts).toEqual([expect.objectContaining({ name: 'Acme Inc', postalAddress: null })])
-})
-
-test('without workspace:update the name and address show as text', async () => {
-  worker.use(...workspaceHandlers({ ...workspace, role: 'member', permissions: [] }))
-
-  const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
-
-  await expect
-    .element(settingOf(screen, 'Workspace name').getByText('Acme', { exact: true }))
-    .toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('button', { name: 'Edit workspace name' }))
-    .not.toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('button', { name: 'Edit postal address' }))
-    .not.toBeInTheDocument()
-  await expect
-    .element(settingOf(screen, 'Workspace name').getByRole('textbox'))
-    .not.toBeInTheDocument()
-  await expect
-    .element(settingOf(screen, 'Postal address').getByRole('textbox'))
-    .not.toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Save' })).not.toBeInTheDocument()
-})
-
-test('workspace:timezone sets the time zone in its modal', async () => {
-  const stored = revisioned<SiteWorkspaceResource>({ ...workspace, revision: 1 })
-  const bodies: unknown[] = []
-  worker.use(
-    ...storedHandlers(stored),
-    http.put<{ workspaceId: string }, SiteUpdateWorkspaceInput>(
-      getSiteWorkspacesUpdateUrl(':workspaceId'),
-      async ({ request }) => {
-        const body = await request.json()
-        bodies.push(body)
-        return stored.write(
-          (current) => ({ timezone: body.timezone ?? current.timezone }),
-          (current) => HttpResponse.json({ workspace: current, warnings: {} }),
-        )
-      },
-    ),
-  )
-
-  const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
-
-  await expect.element(settingOf(screen, 'Time zone').getByText('UTC')).toBeInTheDocument()
-  const pencil = screen.getByRole('button', { name: 'Edit time zone' })
-  await pencil.click()
-  const dialog = screen.getByRole('dialog', { name: 'Time zone' })
-  const zone = dialog.getByRole('combobox', { name: 'Time zone' })
-  await expect.element(zone).toHaveValue('UTC')
-  await expectAccessible()
-  await zone.fill('Europe/Berlin')
-  await screen.getByRole('option', { name: 'Europe/Berlin' }).click()
-  await dialog.getByRole('button', { name: 'Save' }).click()
-
-  await expect.element(screen.getByText('Workspace updated')).toBeInTheDocument()
-  await expect.element(dialog).not.toBeInTheDocument()
-  await expect.element(pencil).toHaveFocus()
-  await expect
-    .element(settingOf(screen, 'Time zone').getByText('Europe/Berlin'))
-    .toBeInTheDocument()
-  expect(bodies).toEqual([expect.objectContaining({ timezone: 'Europe/Berlin', name: 'Acme' })])
-})
-
-test.each(WAYS_TO_CLOSE)('%s asks before it drops the edit of a setting', async (_, close) => {
-  worker.use(...workspaceHandlers(workspace))
-  const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
-  const dialog = await openSetting(screen, 'Edit workspace name')
-  const name = dialog.getByLabelText(/^Workspace name/)
-  const question = screen.getByRole('dialog', { name: 'Leave without saving?' })
-  await name.fill('Changed')
-
-  await close(screen, dialog)
-  await question.getByRole('button', { name: 'Keep editing' }).click()
-  await expect.element(question).not.toBeInTheDocument()
-  await expect.element(name).toHaveValue('Changed')
-
-  await close(screen, dialog)
-  await question.getByRole('button', { name: 'Leave' }).click()
-  await expect.element(dialog).not.toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Edit workspace name' })).toHaveFocus()
-  const reopened = await openSetting(screen, 'Edit workspace name')
-  await expect.element(reopened.getByLabelText(/^Workspace name/)).toHaveValue('Acme')
-})
-
-test.each(WAYS_TO_CLOSE)(
-  '%s closes a setting typed back to its value at once',
-  async (_, close) => {
-    worker.use(...workspaceHandlers(workspace))
-    const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
-    const dialog = await openSetting(screen, 'Edit workspace name')
-    const name = dialog.getByLabelText(/^Workspace name/)
-    await name.fill('Changed')
-    await name.fill('Acme')
-
-    await close(screen, dialog)
-
-    await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
-  },
-)
-
-test('without workspace:timezone the time zone shows as text', async () => {
-  worker.use(
-    ...workspaceHandlers({ ...workspace, role: 'member', permissions: ['workspace:update'] }),
-  )
-
-  const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
-
-  await expect.element(settingOf(screen, 'Time zone').getByText('UTC')).toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('button', { name: 'Edit workspace name' }))
-    .toBeInTheDocument()
-  await expect
-    .element(screen.getByRole('button', { name: 'Edit time zone' }))
-    .not.toBeInTheDocument()
-})
-
-test('shows an error alert when the workspaces fail to load', async () => {
-  worker.use(
-    http.get(getSiteWorkspacesListUrl(), () => siteRefusal(500, { fields: {}, form: 'boom' })),
-  )
-  const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
-
-  await expect.element(screen.getByRole('alert', { name: /Failed to load/ })).toBeInTheDocument()
-})
-
 test('workspace:delete deletes the workspace only after typing its name, which the server never gets', async () => {
   const posts: string[] = []
   worker.use(
@@ -402,24 +234,6 @@ test('leaves the workspace after confirmation', async () => {
   await expect.poll(() => router.state.location.pathname).toBe('/')
 })
 
-test('keeps the workspace and says why when the only owner tries to leave', async () => {
-  worker.use(
-    ...workspaceHandlers(workspace),
-    http.delete<{ workspaceId: string }>(getSiteWorkspacesDeleteMembershipUrl(':workspaceId'), () =>
-      siteRefusal(400, {
-        fields: {},
-        form: 'you are the only owner: make another member an owner or delete the workspace first',
-      }),
-    ),
-  )
-  const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
-
-  await screen.getByRole('button', { name: 'Leave workspace' }).click()
-  await screen.getByRole('dialog').getByRole('button', { name: 'Leave' }).click()
-
-  await expect.element(screen.getByText(/make another member an owner/)).toBeInTheDocument()
-})
-
 // The name and the time zone are two settings of one Workspace: saving one, then the other, says
 // nothing, since /ui compares no revision a save carries (ADR 0205), and the last write wins over
 // a change made in another window.
@@ -466,37 +280,6 @@ test('two settings of one Workspace save in turn, and the last write wins', asyn
   expect(stored.current.timezone).toBe('Asia/Tokyo')
 })
 
-test('choosing a country determines the required postal address fields and available regions', async () => {
-  worker.use(...workspaceHandlers(workspace))
-  const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
-  const dialog = await openSetting(screen, 'Edit postal address')
-  await expect.element(dialog.getByRole('combobox', { name: /^Country/ })).toBeVisible()
-  await expectAccessible()
-  await expect.element(dialog.getByLabelText(/^Address line 1/)).not.toBeInTheDocument()
-  await dialog.getByRole('combobox', { name: /^Country/ }).click()
-  await screen.getByRole('option', { name: 'United States' }).click()
-
-  const line1 = dialog.getByLabelText(/^Address line 1/)
-  const line2 = dialog.getByLabelText(/^Address line 2/)
-  const line3 = dialog.getByLabelText(/^Address line 3/)
-  const locality = dialog.getByLabelText(/^City or locality/)
-  const region = dialog.getByRole('combobox', { name: /^State or region/ })
-  const postalCode = dialog.getByLabelText(/^Postal code/)
-  await expect.element(line1).toBeRequired()
-  await expect.element(line2).not.toBeRequired()
-  await expect.element(line3).not.toBeRequired()
-  await expect.element(locality).toBeRequired()
-  await expect.element(region).toBeRequired()
-  await expect.element(postalCode).toBeRequired()
-  await region.click()
-  await screen.getByRole('option', { name: 'California' }).click()
-  await expect.element(region).toHaveValue('California')
-
-  await dialog.getByRole('combobox', { name: /^Country/ }).click()
-  await screen.getByRole('option', { name: 'Germany' }).click()
-  await expect.element(region).not.toBeInTheDocument()
-})
-
 const california = {
   ...workspace,
   postalAddress: {
@@ -510,37 +293,6 @@ const california = {
     postalCode: '94612',
   },
 } satisfies SiteWorkspaceResource
-
-// The server checks an address against its country's layout (ADR 0206): what it refuses shows
-// under each field it names.
-test('an address the server refuses shows each message under its field', async () => {
-  worker.use(
-    ...workspaceHandlers(california),
-    http.put<{ workspaceId: string }, SiteUpdateWorkspaceInput>(
-      getSiteWorkspacesUpdateUrl(':workspaceId'),
-      () =>
-        siteRefusal(400, {
-          fields: {
-            'postalAddress.line1': 'This field is required',
-            'postalAddress.postalCode': 'This field is required',
-          },
-        }),
-    ),
-  )
-  const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
-  const dialog = await openSetting(screen, 'Edit postal address')
-  await screen.getByRole('combobox', { name: /^Country/ }).click()
-  await screen.getByRole('option', { name: 'Germany' }).click()
-  await dialog.getByRole('button', { name: 'Save' }).click()
-
-  await expect
-    .element(screen.getByLabelText(/^Address line 1/))
-    .toHaveAccessibleDescription('This field is required')
-  const code = screen.getByLabelText(/^Postal code/)
-  await expect.element(code).toHaveAccessibleDescription('This field is required')
-  await code.fill('10115')
-  await expect.element(code).not.toHaveAccessibleDescription('This field is required')
-})
 
 // A rename sends the address as read, which the server keeps unchecked even where its country's
 // layout now asks more of it (ADR 0206).
@@ -561,38 +313,6 @@ test('renames a workspace with its address as read', async () => {
   await expect
     .poll(() => writes)
     .toEqual([expect.objectContaining({ name: 'Renamed', postalAddress: stored.postalAddress })])
-})
-
-test('the country list and the address format are read together, and a save does not read them again', async () => {
-  const reads: string[] = []
-  const held = Promise.withResolvers<undefined>()
-  worker.use(
-    ...workspaceHandlers(california),
-    http.get(getSitePostalAddressFormatsListCountriesUrl(), async () => {
-      reads.push('countries')
-      await held.promise
-      return HttpResponse.json({ items: [{ code: 'US', name: 'United States' }] })
-    }),
-    http.get<{ country: string }>(getSitePostalAddressFormatsGetUrl(':country'), ({ params }) => {
-      reads.push(`format ${params.country}`)
-      return HttpResponse.json(answerOf(FORMATS, params.country))
-    }),
-    http.put<{ workspaceId: string }, SiteUpdateWorkspaceInput>(
-      getSiteWorkspacesUpdateUrl(':workspaceId'),
-      () => HttpResponse.json({ workspace: { ...california, name: 'Renamed' }, warnings: {} }),
-    ),
-  )
-  const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
-  const dialog = await openSetting(screen, 'Edit postal address')
-
-  // The format is asked for while the country list is still out.
-  await expect.poll(() => reads).toEqual(expect.arrayContaining(['countries', 'format US']))
-  held.resolve(undefined)
-  await expect.element(dialog.getByLabelText(/^Postal code/)).toHaveValue('94612')
-  await dialog.getByRole('button', { name: 'Save' }).click()
-  await expect.element(dialog).not.toBeInTheDocument()
-  // The save invalidated every query; the reference data is static, so it was not read again.
-  expect(reads.toSorted()).toEqual(['countries', 'format US'])
 })
 
 test('choosing another country starts a blank address in it', async () => {
@@ -718,24 +438,4 @@ test('shows a successful save warning on the postal code until it changes', asyn
   await expect.poll(() => stored.postalAddress.postalCode).toBe('94612')
   await expect.element(address.getByText('94612')).toBeInTheDocument()
   await expect.element(screen.getByText(warning)).not.toBeInTheDocument()
-})
-
-test('holds the facts of the Workspace and none of the settings that have a page', async () => {
-  worker.use(...workspaceHandlers(workspace))
-
-  const { screen } = await renderWithRouter(<GeneralPage />, GENERAL_ROUTE)
-
-  await expect.element(settingOf(screen, 'Reporting currency').getByText('-')).toBeInTheDocument()
-  await expect
-    .element(settingOf(screen, 'Attribution window (days)').getByText('5'))
-    .toBeInTheDocument()
-  await expect
-    .poll(() =>
-      screen
-        .getByRole('heading', { level: 2 })
-        .elements()
-        .map((h) => h.textContent),
-    )
-    .toEqual(['Danger zone'])
-  await expectAccessible()
 })

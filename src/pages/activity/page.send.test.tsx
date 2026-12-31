@@ -60,29 +60,9 @@ test('a Broadcast in the URL filters the feed with the action and shows as an ac
     .poll(() => queries.at(-1))
     .toEqual({ action: 'email.unsubscribed', broadcastId: BROADCAST_ID, automationId: null })
   await expect.element(screen.getByText('Broadcast: Spring sale')).toBeVisible()
-  // No row is not "no events yet": the filter found none, and it can be cleared.
-  await expect.element(screen.getByText('No matching records')).toBeVisible()
   await expectAccessible()
 
   await screen.getByRole('button', { name: 'Remove Broadcast: Spring sale' }).click()
 
   await expect.poll(() => router.state.location.search).toEqual({ action: 'email.unsubscribed' })
-})
-
-test('an Automation in the URL filters the feed and shows as an active filter by its name', async () => {
-  const queries: Query[] = []
-  serveSend(queries)
-  const { screen, router } = await renderWithRouter(
-    <ActivityPage />,
-    withSearch(mount, { automationId: AUTOMATION_ID }),
-  )
-
-  await expect
-    .poll(() => queries.at(-1))
-    .toEqual({ action: null, broadcastId: null, automationId: AUTOMATION_ID })
-  await expect.element(screen.getByText('Automation: Welcome series')).toBeVisible()
-
-  await screen.getByRole('button', { name: 'Remove Automation: Welcome series' }).click()
-
-  await expect.poll(() => router.state.location.search).toEqual({})
 })

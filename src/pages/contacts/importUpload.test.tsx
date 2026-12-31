@@ -13,7 +13,6 @@ import { contactImport, testId, workspace } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
 import { routeMount } from '../../test/routeMount.ts'
-import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { NewContactImportModal } from './importUpload.tsx'
 
@@ -33,18 +32,6 @@ async function renderUpload() {
     destinations: [{ route: importRoute, ui: <NewContactImportModal /> }],
   })
 }
-
-test('cancelling the upload closes its dialog to the list, its filter kept', async () => {
-  const { screen, router } = await renderUpload()
-  const dialog = screen.getByRole('dialog', { name: 'Import contacts' })
-
-  await expect.element(dialog.getByRole('button', { name: 'Upload' })).toBeVisible()
-  await dialog.getByRole('button', { name: 'Cancel' }).click()
-
-  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
-  expect(router.state.location.pathname).toBe(LIST)
-  expect(router.state.location.search).toEqual({ country: ['FR'] })
-})
 
 test('a Member without the permission reads why a file cannot be imported', async () => {
   worker.use(getSiteWorkspacesListMockHandler([workspace({ permissions: [] })]))
@@ -115,35 +102,4 @@ test('the dialog does not close while the file is being sent', async () => {
   await expect
     .poll(() => router.state.location.pathname)
     .toBe(routeMount(importPageRoute, { workspaceId: '101', importId: testId(7) }).initialPath)
-})
-
-// Upload with no file says under the input that one is needed, and sends nothing; a file the
-// server refuses says why above the button: the refusal names no field.
-test('uploads nothing without a file, and says why a file is refused', async () => {
-  const uploaded: string[] = []
-  worker.use(
-    http.post<{ workspaceId: string }, Blob>(
-      getSiteContactImportsCreateUrl(':workspaceId'),
-      async ({ request }) => {
-        uploaded.push(await request.text())
-        return siteRefusal(400, { fields: {}, form: 'The file is not UTF-8.' })
-      },
-    ),
-  )
-  const { screen } = await renderUpload()
-
-  await screen.getByRole('button', { name: 'Upload' }).click()
-  await expect.element(screen.getByText('This field is required')).toBeVisible()
-  expect(uploaded).toEqual([])
-  await expectAccessible()
-  const input = screen.container.querySelector('input[type="file"]')
-  await userEvent.upload(
-    input ?? document.body,
-    new File(['\xff'], 'contacts.csv', { type: 'text/csv' }),
-  )
-  await screen.getByRole('button', { name: 'Upload' }).click()
-
-  await expect.element(screen.getByText('Could not upload the file')).toBeVisible()
-  await expect.element(screen.getByText('The file is not UTF-8.')).toBeVisible()
-  expect(uploaded).toEqual(['\xff'])
 })
