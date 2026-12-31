@@ -76,3 +76,17 @@ func TestWhatStartsAVisit(t *testing.T) {
 		})
 	}
 }
+
+func TestACampaignValueNoPlatformFilledIsAbsent(t *testing.T) {
+	for value, kept := range map[string]bool{
+		"{campaignid}": false, "{_campaignname}": false, "{{campaign.id}}": false, "__CAMPAIGN_ID__": false,
+		"Sale {50%}": true, "{a} and {b}": true, "__init__": true, "spring_sale": true,
+	} {
+		entry := visitstart.Entry{Campaign: map[string]string{"utm_campaign": value}}
+
+		_, ok := entry.Filled().Campaign["utm_campaign"]
+
+		assert.Equal(t, kept, ok, value)
+		assert.Equal(t, value, entry.Campaign["utm_campaign"], "what came stays")
+	}
+}

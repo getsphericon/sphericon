@@ -614,3 +614,73 @@ namespace SiteAnalytics {
     | SiteRecentActivity
     | SiteErrorResponse;
 }
+
+/** What a person does with a link suffix in its ad platform */
+enum SiteAdLinkStep {
+  /** Paste it into the field */
+  paste,
+
+  /** Paste it, and set each campaign's name in the custom parameter `campaignname` */
+  nameCampaigns: "name_campaigns",
+
+  /** Add it to the website address of each ad, with the field turned off */
+  addToAddress: "add_to_address",
+}
+
+/** The query parameters to paste into one ad platform, with the platform's own placeholders */
+model SiteAdLink {
+  id: string;
+
+  /** The platform's name */
+  name: string;
+
+  /** The field the step is about, in the platform's own words */
+  field: string;
+
+  step: SiteAdLinkStep;
+  suffix: string;
+}
+
+/** Paid visits of one tagging that came without a `utm_id` */
+model SiteUntaggedPaidVisits {
+  /** `utm_source`, empty when the address had none */
+  source: string;
+
+  /** `utm_medium`, empty when the address had none */
+  medium: string;
+
+  /** `utm_campaign`, empty when the address had none */
+  campaign: string;
+
+  /** The parameter of the click ID the ad's platform added (`gclid`, `msclkid` or `ttclid`), empty when none did */
+  clickId: string;
+
+  visits: int32;
+  lastAt: Timestamp;
+}
+
+/** The link suffixes of the ad platforms, and whether visits tagged by them arrive */
+model SiteAdLinks {
+  links: SiteAdLink[];
+
+  /** The Report days the arrivals are read over */
+  period: SiteReportPeriod;
+
+  /** When the last visit of the period with a `utm_id` came; null when none did */
+  lastTaggedAt: Timestamp | null;
+
+  /** The paid visits of the period that came without a `utm_id` */
+  untaggedVisits: int32;
+
+  /** The largest groups of them, 20 at most */
+  untagged: SiteUntaggedPaidVisits[];
+}
+
+namespace SiteAnalytics {
+  /** The link suffix of each ad platform, and the arrivals of the last 30 Report days. */
+  @get
+  // A report or list computed from stored data: a noun with no id, so there is nothing to `@key`.
+  @route("/ad-links")
+  @requiresPermissions(#[])
+  op adLinks(@path workspaceId: EntityId): SiteAdLinks | SiteErrorResponse;
+}

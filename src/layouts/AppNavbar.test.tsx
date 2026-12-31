@@ -31,6 +31,7 @@ test('a Channel adds no entry, and Analytics ends with Results and the Control g
     ['Clicks by link', 'clicks-by-link'],
     ['Events', 'events'],
     ['Results', 'results'],
+    ['Ad links', 'ad-links'],
     ['Control group', 'control-group'],
   ] as const
   await Promise.all(

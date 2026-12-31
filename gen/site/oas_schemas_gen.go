@@ -78681,6 +78681,182 @@ type SiteAdAudiencesLeaveNoContent struct{}
 // SiteAdAudiencesTurnOffNoContent is response for SiteAdAudiencesTurnOff operation.
 type SiteAdAudiencesTurnOffNoContent struct{}
 
+// The query parameters to paste into one ad platform, with the platform's own placeholders.
+// Ref: #/components/schemas/SiteAdLink
+type SiteAdLink struct {
+	ID string `json:"id"`
+	// The platform's name.
+	Name string `json:"name"`
+	// The field the step is about, in the platform's own words.
+	Field  string         `json:"field"`
+	Step   SiteAdLinkStep `json:"step"`
+	Suffix string         `json:"suffix"`
+}
+
+// GetID returns the value of ID.
+func (s *SiteAdLink) GetID() string {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *SiteAdLink) GetName() string {
+	return s.Name
+}
+
+// GetField returns the value of Field.
+func (s *SiteAdLink) GetField() string {
+	return s.Field
+}
+
+// GetStep returns the value of Step.
+func (s *SiteAdLink) GetStep() SiteAdLinkStep {
+	return s.Step
+}
+
+// GetSuffix returns the value of Suffix.
+func (s *SiteAdLink) GetSuffix() string {
+	return s.Suffix
+}
+
+// SetID sets the value of ID.
+func (s *SiteAdLink) SetID(val string) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *SiteAdLink) SetName(val string) {
+	s.Name = val
+}
+
+// SetField sets the value of Field.
+func (s *SiteAdLink) SetField(val string) {
+	s.Field = val
+}
+
+// SetStep sets the value of Step.
+func (s *SiteAdLink) SetStep(val SiteAdLinkStep) {
+	s.Step = val
+}
+
+// SetSuffix sets the value of Suffix.
+func (s *SiteAdLink) SetSuffix(val string) {
+	s.Suffix = val
+}
+
+// What a person does with a link suffix in its ad platform.
+// Ref: #/components/schemas/SiteAdLinkStep
+type SiteAdLinkStep string
+
+const (
+	SiteAdLinkStepPaste         SiteAdLinkStep = "paste"
+	SiteAdLinkStepNameCampaigns SiteAdLinkStep = "name_campaigns"
+	SiteAdLinkStepAddToAddress  SiteAdLinkStep = "add_to_address"
+)
+
+// AllValues returns all SiteAdLinkStep values.
+func (SiteAdLinkStep) AllValues() []SiteAdLinkStep {
+	return []SiteAdLinkStep{
+		SiteAdLinkStepPaste,
+		SiteAdLinkStepNameCampaigns,
+		SiteAdLinkStepAddToAddress,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SiteAdLinkStep) MarshalText() ([]byte, error) {
+	switch s {
+	case SiteAdLinkStepPaste:
+		return []byte(s), nil
+	case SiteAdLinkStepNameCampaigns:
+		return []byte(s), nil
+	case SiteAdLinkStepAddToAddress:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SiteAdLinkStep) UnmarshalText(data []byte) error {
+	switch SiteAdLinkStep(data) {
+	case SiteAdLinkStepPaste:
+		*s = SiteAdLinkStepPaste
+		return nil
+	case SiteAdLinkStepNameCampaigns:
+		*s = SiteAdLinkStepNameCampaigns
+		return nil
+	case SiteAdLinkStepAddToAddress:
+		*s = SiteAdLinkStepAddToAddress
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The link suffixes of the ad platforms, and whether visits tagged by them arrive.
+// Ref: #/components/schemas/SiteAdLinks
+type SiteAdLinks struct {
+	Links []SiteAdLink `json:"links"`
+	// The Report days the arrivals are read over.
+	Period SiteReportPeriod `json:"period"`
+	// When the last visit of the period with a `utm_id` came; null when none did.
+	LastTaggedAt NilTimestamp `json:"lastTaggedAt"`
+	// The paid visits of the period that came without a `utm_id`.
+	UntaggedVisits int32 `json:"untaggedVisits"`
+	// The largest groups of them, 20 at most.
+	Untagged []SiteUntaggedPaidVisits `json:"untagged"`
+}
+
+// GetLinks returns the value of Links.
+func (s *SiteAdLinks) GetLinks() []SiteAdLink {
+	return s.Links
+}
+
+// GetPeriod returns the value of Period.
+func (s *SiteAdLinks) GetPeriod() SiteReportPeriod {
+	return s.Period
+}
+
+// GetLastTaggedAt returns the value of LastTaggedAt.
+func (s *SiteAdLinks) GetLastTaggedAt() NilTimestamp {
+	return s.LastTaggedAt
+}
+
+// GetUntaggedVisits returns the value of UntaggedVisits.
+func (s *SiteAdLinks) GetUntaggedVisits() int32 {
+	return s.UntaggedVisits
+}
+
+// GetUntagged returns the value of Untagged.
+func (s *SiteAdLinks) GetUntagged() []SiteUntaggedPaidVisits {
+	return s.Untagged
+}
+
+// SetLinks sets the value of Links.
+func (s *SiteAdLinks) SetLinks(val []SiteAdLink) {
+	s.Links = val
+}
+
+// SetPeriod sets the value of Period.
+func (s *SiteAdLinks) SetPeriod(val SiteReportPeriod) {
+	s.Period = val
+}
+
+// SetLastTaggedAt sets the value of LastTaggedAt.
+func (s *SiteAdLinks) SetLastTaggedAt(val NilTimestamp) {
+	s.LastTaggedAt = val
+}
+
+// SetUntaggedVisits sets the value of UntaggedVisits.
+func (s *SiteAdLinks) SetUntaggedVisits(val int32) {
+	s.UntaggedVisits = val
+}
+
+// SetUntagged sets the value of Untagged.
+func (s *SiteAdLinks) SetUntagged(val []SiteUntaggedPaidVisits) {
+	s.Untagged = val
+}
+
 // What a Provider says of the ad spend it tells (ADR 0427).
 // Ref: #/components/schemas/SiteAdSpendDefinition
 type SiteAdSpendDefinition struct {
@@ -103978,6 +104154,35 @@ func (s *SiteReplaceWhatsAppTemplateInput) SetContent(val WhatsAppContent) {
 	s.Content = val
 }
 
+// The Report days a period of a report runs over, spread into each period model.
+// Ref: #/components/schemas/SiteReportPeriod
+type SiteReportPeriod struct {
+	// The period's first Report day, `YYYY-MM-DD` in the Workspace time zone.
+	From string `json:"from"`
+	// The period's last Report day, included.
+	To string `json:"to"`
+}
+
+// GetFrom returns the value of From.
+func (s *SiteReportPeriod) GetFrom() string {
+	return s.From
+}
+
+// GetTo returns the value of To.
+func (s *SiteReportPeriod) GetTo() string {
+	return s.To
+}
+
+// SetFrom sets the value of From.
+func (s *SiteReportPeriod) SetFrom(val string) {
+	s.From = val
+}
+
+// SetTo sets the value of To.
+func (s *SiteReportPeriod) SetTo(val string) {
+	s.To = val
+}
+
 // Switch the Two-factor requirement on: the body may be the requirement as read, and nothing in it is
 // read (ADR 0206).
 // Ref: #/components/schemas/SiteRequireSecondFactorInput
@@ -111800,6 +112005,82 @@ func (s *SiteUndoEmailChangeInput) GetToken() string {
 // SetToken sets the value of Token.
 func (s *SiteUndoEmailChangeInput) SetToken(val string) {
 	s.Token = val
+}
+
+// Paid visits of one tagging that came without a `utm_id`.
+// Ref: #/components/schemas/SiteUntaggedPaidVisits
+type SiteUntaggedPaidVisits struct {
+	// `utm_source`, empty when the address had none.
+	Source string `json:"source"`
+	// `utm_medium`, empty when the address had none.
+	Medium string `json:"medium"`
+	// `utm_campaign`, empty when the address had none.
+	Campaign string `json:"campaign"`
+	// The parameter of the click ID the ad's platform added (`gclid`, `msclkid` or `ttclid`), empty when
+	// none did.
+	ClickID string    `json:"clickId"`
+	Visits  int32     `json:"visits"`
+	LastAt  Timestamp `json:"lastAt"`
+}
+
+// GetSource returns the value of Source.
+func (s *SiteUntaggedPaidVisits) GetSource() string {
+	return s.Source
+}
+
+// GetMedium returns the value of Medium.
+func (s *SiteUntaggedPaidVisits) GetMedium() string {
+	return s.Medium
+}
+
+// GetCampaign returns the value of Campaign.
+func (s *SiteUntaggedPaidVisits) GetCampaign() string {
+	return s.Campaign
+}
+
+// GetClickID returns the value of ClickID.
+func (s *SiteUntaggedPaidVisits) GetClickID() string {
+	return s.ClickID
+}
+
+// GetVisits returns the value of Visits.
+func (s *SiteUntaggedPaidVisits) GetVisits() int32 {
+	return s.Visits
+}
+
+// GetLastAt returns the value of LastAt.
+func (s *SiteUntaggedPaidVisits) GetLastAt() Timestamp {
+	return s.LastAt
+}
+
+// SetSource sets the value of Source.
+func (s *SiteUntaggedPaidVisits) SetSource(val string) {
+	s.Source = val
+}
+
+// SetMedium sets the value of Medium.
+func (s *SiteUntaggedPaidVisits) SetMedium(val string) {
+	s.Medium = val
+}
+
+// SetCampaign sets the value of Campaign.
+func (s *SiteUntaggedPaidVisits) SetCampaign(val string) {
+	s.Campaign = val
+}
+
+// SetClickID sets the value of ClickID.
+func (s *SiteUntaggedPaidVisits) SetClickID(val string) {
+	s.ClickID = val
+}
+
+// SetVisits sets the value of Visits.
+func (s *SiteUntaggedPaidVisits) SetVisits(val int32) {
+	s.Visits = val
+}
+
+// SetLastAt sets the value of LastAt.
+func (s *SiteUntaggedPaidVisits) SetLastAt(val Timestamp) {
+	s.LastAt = val
 }
 
 // Request body for updating a automation from the console: the /api body without its `revision`, which

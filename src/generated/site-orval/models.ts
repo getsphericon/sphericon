@@ -13973,6 +13973,72 @@ export interface SiteAdAudienceStatement {
 }
 
 /**
+ * What a person does with a link suffix in its ad platform
+ */
+export type SiteAdLinkStep = typeof SiteAdLinkStep[keyof typeof SiteAdLinkStep];
+
+
+export const SiteAdLinkStep = {
+  paste: 'paste',
+  name_campaigns: 'name_campaigns',
+  add_to_address: 'add_to_address',
+} as const;
+
+/**
+ * The query parameters to paste into one ad platform, with the platform's own placeholders
+ */
+export interface SiteAdLink {
+  id: string;
+  /** The platform's name */
+  name: string;
+  /** The field the step is about, in the platform's own words */
+  field: string;
+  step: SiteAdLinkStep;
+  suffix: string;
+}
+
+/**
+ * The Report days a period of a report runs over, spread into each period model
+ */
+export interface SiteReportPeriod {
+  /** The period's first Report day, `YYYY-MM-DD` in the Workspace time zone */
+  from: string;
+  /** The period's last Report day, included */
+  to: string;
+}
+
+/**
+ * Paid visits of one tagging that came without a `utm_id`
+ */
+export interface SiteUntaggedPaidVisits {
+  /** `utm_source`, empty when the address had none */
+  source: string;
+  /** `utm_medium`, empty when the address had none */
+  medium: string;
+  /** `utm_campaign`, empty when the address had none */
+  campaign: string;
+  /** The parameter of the click ID the ad's platform added (`gclid`, `msclkid` or `ttclid`), empty when none did */
+  clickId: string;
+  visits: number;
+  lastAt: Timestamp;
+}
+
+/**
+ * The link suffixes of the ad platforms, and whether visits tagged by them arrive
+ */
+export interface SiteAdLinks {
+  links: SiteAdLink[];
+  /** The Report days the arrivals are read over */
+  period: SiteReportPeriod;
+  /** When the last visit of the period with a `utm_id` came; null when none did */
+  lastTaggedAt: Timestamp | null;
+  /** The paid visits of the period that came without a `utm_id` */
+  untaggedVisits: number;
+  /** The largest groups of them, 20 at most */
+  untagged: SiteUntaggedPaidVisits[];
+}
+
+/**
  * What a Provider says of the ad spend it tells (ADR 0427).
  */
 export interface SiteAdSpendDefinition {
@@ -21175,16 +21241,6 @@ export interface SiteReplaceWhatsAppTemplateInput {
   revision: Revision;
   /** The template and the values it takes */
   content: WhatsAppContent;
-}
-
-/**
- * The Report days a period of a report runs over, spread into each period model
- */
-export interface SiteReportPeriod {
-  /** The period's first Report day, `YYYY-MM-DD` in the Workspace time zone */
-  from: string;
-  /** The period's last Report day, included */
-  to: string;
 }
 
 /**

@@ -6,6 +6,7 @@ package visitsource
 import (
 	"encoding/json"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -63,6 +64,7 @@ var paid = map[origin]sourcekind.Kind{
 // its subdomains.
 func OfVisit(entry visitstart.Entry, message *Click, excluded []string) (Source, bool) {
 	c := known()
+	entry = entry.Filled()
 	if entry.Referrer != "" {
 		host, _ := split(entry.Referrer)
 		excluded = lo.Map(excluded, func(listed string, _ int) string { return bare(listed) })
@@ -110,16 +112,39 @@ func (c catalog) kindOf(entry visitstart.Entry) sourcekind.Kind {
 	return sourcekind.Direct
 }
 
+// AdClick is the click ID an ad platform adds: Name is the parameter it is known by, Params every
+// parameter it comes in, Kind the kind of such an ad.
+type AdClick struct {
+	Name   string
+	Params []string
+	Kind   sourcekind.Kind
+}
+
+// AdClicks are the click IDs that prove an ad.
+var AdClicks = []AdClick{
+	{"gclid", []string{"gclid", "gbraid", "wbraid"}, sourcekind.PaidSearch},
+	{"msclkid", []string{"msclkid"}, sourcekind.PaidSearch},
+	{"ttclid", []string{"ttclid"}, sourcekind.PaidSocial},
+}
+
 // adClick is the kind of the ad whose platform added its click ID; empty when none did.
 func adClick(campaign map[string]string) sourcekind.Kind {
-	switch {
-	case campaign["gclid"] != "", campaign["gbraid"] != "", campaign["wbraid"] != "", campaign["msclkid"] != "":
-		return sourcekind.PaidSearch
-	case campaign["ttclid"] != "":
-		return sourcekind.PaidSocial
+	for _, click := range AdClicks {
+		if slices.ContainsFunc(click.Params, func(p string) bool { return campaign[p] != "" }) {
+			return click.Kind
+		}
 	}
 	return ""
 }
+
+// The media of kindOfUTM for a query over many visits, matched against a `utm_medium` in lower case
+// with no space around it: PaidMedia always say an ad, UnpaidMedia never, and MailSource is the
+// `utm_source` that says an email.
+var (
+	PaidMedia   = paidMedium.String() + "|" + bannerMedium.String()
+	UnpaidMedia = mail.String() + "|" + socialMedium.String() + "|" + organicMedium.String() + "|" + referralMedium.String()
+	MailSource  = mail.String()
+)
 
 // The media, spelled as the default channel groups of web analytics read them.
 var (
@@ -127,6 +152,9 @@ var (
 	bannerMedium = regexp.MustCompile(`^(display|banner|expandable|interstitial)$`)
 	socialMedium = regexp.MustCompile(`^(social|social-network|social-media|sm|social network|social media)$`)
 	mail         = regexp.MustCompile(`^(e[-_ ]?mail|newsletter)$`)
+
+	organicMedium  = regexp.MustCompile(`^organic$`)
+	referralMedium = regexp.MustCompile(`^(referral|affiliate)$`)
 )
 
 // kindOfUTM is what `utm_source` and `utm_medium` say; empty when neither is one we know.
@@ -149,9 +177,9 @@ func (c catalog) kindOfUTM(source, medium string) sourcekind.Kind {
 		return unpaid[from]
 	case socialMedium.MatchString(medium):
 		return sourcekind.OrganicSocial
-	case medium == "organic":
+	case organicMedium.MatchString(medium):
 		return sourcekind.OrganicSearch
-	case medium == "referral", medium == "affiliate":
+	case referralMedium.MatchString(medium):
 		return sourcekind.Referral
 	}
 	return ""

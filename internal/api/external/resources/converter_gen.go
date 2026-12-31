@@ -16,6 +16,7 @@ import (
 	eventrecording "github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
 	orders "github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	segments "github.com/getsphericon/sphericon/internal/domain/contacts/segments"
+	adlinks "github.com/getsphericon/sphericon/internal/domain/contacts/stateless/adlinks"
 	brandkits "github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	apitokens "github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	invitations "github.com/getsphericon/sphericon/internal/domain/identity/invitations"
@@ -202,6 +203,37 @@ func (c *ConverterImpl) AccountCallbackToResource(source integrations.AccountCal
 	externalapiAccountCallback.URL = optNonEmpty(source.URL)
 	externalapiAccountCallback.VerifyToken = optNonEmpty(source.VerifyToken)
 	return externalapiAccountCallback
+}
+func (c *ConverterImpl) AdLinkStepToResource(source adlinks.Step) external.AdLinkStep {
+	var externalapiAdLinkStep external.AdLinkStep
+	switch source {
+	case adlinks.AddToAddress:
+		externalapiAdLinkStep = external.AdLinkStepAddToAddress
+	case adlinks.NameCampaigns:
+		externalapiAdLinkStep = external.AdLinkStepNameCampaigns
+	case adlinks.Paste:
+		externalapiAdLinkStep = external.AdLinkStepPaste
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return externalapiAdLinkStep
+}
+func (c *ConverterImpl) AdLinksToResource(source *analyticsreport.AdLinks) external.AdLinksResource {
+	var externalapiAdLinksResource external.AdLinksResource
+	if source != nil {
+		externalapiAdLinksResource.Links = make([]external.AdLink, len((*source).Links))
+		for i := 0; i < len((*source).Links); i++ {
+			externalapiAdLinksResource.Links[i] = c.adlinksLinkToExternalapiAdLink((*source).Links[i])
+		}
+		externalapiAdLinksResource.Period = c.analyticsreportAdLinksToExternalapiAnalyticsDays((*source))
+		externalapiAdLinksResource.LastTaggedAt = nilTimestamp((*source).LastTaggedAt)
+		externalapiAdLinksResource.UntaggedVisits = count((*source).UntaggedVisits)
+		externalapiAdLinksResource.Untagged = make([]external.UntaggedPaidVisits, len((*source).Untagged))
+		for j := 0; j < len((*source).Untagged); j++ {
+			externalapiAdLinksResource.Untagged[j] = c.analyticsreportUntaggedVisitsToExternalapiUntaggedPaidVisits((*source).Untagged[j])
+		}
+	}
+	return externalapiAdLinksResource
 }
 func (c *ConverterImpl) AdSpendOriginToResource(source adspendorigin.Origin) external.AdSpendOrigin {
 	var externalapiAdSpendOrigin external.AdSpendOrigin
@@ -7713,6 +7745,21 @@ func (c *ConverterImpl) WorkspaceToResource(source workspaceview.Summary) extern
 	}
 	return externalapiWorkspaceResource
 }
+func (c *ConverterImpl) adlinksLinkToExternalapiAdLink(source adlinks.Link) external.AdLink {
+	var externalapiAdLink external.AdLink
+	externalapiAdLink.ID = source.ID
+	externalapiAdLink.Name = source.Name
+	externalapiAdLink.Field = source.Field
+	externalapiAdLink.Step = c.AdLinkStepToResource(source.Step)
+	externalapiAdLink.Suffix = source.Suffix
+	return externalapiAdLink
+}
+func (c *ConverterImpl) analyticsreportAdLinksToExternalapiAnalyticsDays(source analyticsreport.AdLinks) external.AnalyticsDays {
+	var externalapiAnalyticsDays external.AnalyticsDays
+	externalapiAnalyticsDays.From = source.From
+	externalapiAnalyticsDays.To = source.To
+	return externalapiAnalyticsDays
+}
 func (c *ConverterImpl) analyticsreportClickCohortToExternalapiAnalyticsClickCohort(source analyticsreport.ClickCohort) external.AnalyticsClickCohort {
 	var externalapiAnalyticsClickCohort external.AnalyticsClickCohort
 	externalapiAnalyticsClickCohort.Tracked = count(source.Tracked)
@@ -7727,6 +7774,16 @@ func (c *ConverterImpl) analyticsreportSurfacesToExternalapiAnalyticsSurfaces(so
 	externalapiAnalyticsSurfaces.Automation = count(source.Automation)
 	externalapiAnalyticsSurfaces.Transactional = count(source.Transactional)
 	return externalapiAnalyticsSurfaces
+}
+func (c *ConverterImpl) analyticsreportUntaggedVisitsToExternalapiUntaggedPaidVisits(source analyticsreport.UntaggedVisits) external.UntaggedPaidVisits {
+	var externalapiUntaggedPaidVisits external.UntaggedPaidVisits
+	externalapiUntaggedPaidVisits.Source = source.Source
+	externalapiUntaggedPaidVisits.Medium = source.Medium
+	externalapiUntaggedPaidVisits.Campaign = source.Campaign
+	externalapiUntaggedPaidVisits.ClickID = source.ClickID
+	externalapiUntaggedPaidVisits.Visits = count(source.Visits)
+	externalapiUntaggedPaidVisits.LastAt = timestamp(source.LastAt)
+	return externalapiUntaggedPaidVisits
 }
 func (c *ConverterImpl) automationsAbsentFigureToExternalapiAbsentFigure(source automations.AbsentFigure) external.AbsentFigure {
 	var externalapiAbsentFigure external.AbsentFigure

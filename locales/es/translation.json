@@ -165,6 +165,29 @@
     "whatIsSent": "Cada día se envían a {{provider}} hashes de las direcciones de correo y los números de teléfono de las personas de este segmento. Quedan fuera quienes se dieron de baja de todo, están en la lista de supresión o en el grupo de control.",
     "whatIsSentUnchosen": "Cada día se envían a la plataforma elegida hashes de las direcciones de correo y los números de teléfono de las personas de este segmento. Quedan fuera quienes se dieron de baja de todo, están en la lista de supresión o en el grupo de control."
   },
+  "adLinks": {
+    "allTagged": "Ninguna visita de pago llegó sin utm_id",
+    "arrivals": "Visitas etiquetadas",
+    "campaign": "Campaña",
+    "clickId": "ID de clic",
+    "lastTagged": "Última visita con utm_id:",
+    "lastVisit": "Última visita",
+    "loadError": "No se pudieron cargar los enlaces de anuncios",
+    "matching": "Una campaña se reconoce por su ID, también si le cambias el nombre. No uses & ni # en los nombres de campaña para que lleguen completos.",
+    "medium": "Medio",
+    "noTagged": "No hay visitas con utm_id en este periodo",
+    "period": "Visitas del {{from}} al {{to}}",
+    "source": "Fuente",
+    "steps": {
+      "add_to_address": "Añádelo a la dirección del sitio web de cada anuncio, después de ?, o de & si la dirección ya tiene un ?, y antes de cualquier #, y desactiva {{field}}",
+      "name_campaigns": "Pégalo en {{field}}. Después, en cada campaña, añade el parámetro personalizado campaignname con el nombre de la campaña, sin espacios ni &.",
+      "paste": "Pégalo en {{field}}"
+    },
+    "suffixes": "Sufijos de enlace",
+    "title": "Enlaces de anuncios",
+    "untagged": "Visitas de pago sin utm_id: {{visits}}",
+    "visits": "Visitas"
+  },
   "adSpend": {
     "account": "Cuenta: {{account}}",
     "add": "Añadir gasto",
@@ -3253,6 +3276,7 @@
   "guides": {
     "guide-ad-spend": "Guía de gasto publicitario",
     "guide-app": "Guía de la aplicación",
+    "guide-contact-sources": "Guía de fuentes de contactos",
     "guide-deliverability": "Guía de entregabilidad",
     "guide-segments": "Guía de segmentos",
     "guide-sending": "Guía de envío",
@@ -4043,6 +4067,7 @@
     }
   },
   "pageConcepts": {
+    "adLinks": "Un sufijo de enlace etiqueta cada anuncio, como utm_source=bing",
     "adSpend": "El gasto publicitario es el coste diario de una campaña, como «Oferta»",
     "automations": "Una automatización es una secuencia por evento o fecha, como una bienvenida",
     "brandKit": "El logotipo, los colores, las fuentes y el pie de cada correo nuevo",

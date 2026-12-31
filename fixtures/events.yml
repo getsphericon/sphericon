@@ -9576,3 +9576,121 @@
   written_xid: '10'
 # {{end}}
 # {{end}}
+# The visits of the AdLinks Workspace: two with a utm_id, the paid ones without, the ones that are no ad, and an old one.
+- id: 4393000
+  visitor_id: vis-ad-links-0
+  action: visit.started
+  properties: '{"url":"https://shop.example/pricing","utm_source":"bing","utm_medium":"cpc","utm_id":"2"}'
+  workspace_id: 4393000
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+- id: 4393001
+  visitor_id: vis-ad-links-1
+  action: visit.started
+  properties: '{"url":"https://shop.example/pricing","utm_source":"bing","utm_medium":"cpc","utm_id":"1"}'
+  workspace_id: 4393000
+  occurred_at: '{{daysAgo 3}}'
+  created_at: '{{daysAgo 3}}'
+- id: 4393002
+  visitor_id: vis-ad-links-2
+  action: visit.started
+  properties: '{"url":"https://shop.example/pricing","gclid":"a"}'
+  workspace_id: 4393000
+  occurred_at: '{{daysAgo 4}}'
+  created_at: '{{daysAgo 4}}'
+- id: 4393003
+  visitor_id: vis-ad-links-3
+  action: visit.started
+  properties: '{"url":"https://shop.example/pricing","wbraid":"b"}'
+  workspace_id: 4393000
+  occurred_at: '{{daysAgo 3}}'
+  created_at: '{{daysAgo 3}}'
+- id: 4393004
+  visitor_id: vis-ad-links-4
+  action: visit.started
+  properties: '{"url":"https://shop.example/pricing","utm_source":"facebook","utm_medium":"paid_social","utm_campaign":"Spring"}'
+  workspace_id: 4393000
+  occurred_at: '{{daysAgo 2}}'
+  created_at: '{{daysAgo 2}}'
+- id: 4393005
+  visitor_id: vis-ad-links-5
+  action: visit.started
+  properties: '{"url":"https://shop.example/pricing","utm_source":"june","utm_medium":"email"}'
+  workspace_id: 4393000
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+- id: 4393006
+  visitor_id: vis-ad-links-6
+  action: visit.started
+  properties: '{"url":"https://shop.example/pricing","fbclid":"c"}'
+  workspace_id: 4393000
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+- id: 4393007
+  visitor_id: vis-ad-links-7
+  action: visit.started
+  properties: '{"url":"https://shop.example/pricing"}'
+  workspace_id: 4393000
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+- id: 4393008
+  visitor_id: vis-ad-links-8
+  action: visit.started
+  properties: '{"url":"https://shop.example/pricing","gclid":"d"}'
+  workspace_id: 4393000
+  occurred_at: '{{daysAgo 40}}'
+  created_at: '{{daysAgo 40}}'
+- id: 4393009
+  visitor_id: vis-ad-links-9
+  action: visit.started
+  properties: '{"url":"https://shop.example/pricing","utm_source":"google","utm_medium":"cpc","utm_id":"{campaignid}","utm_campaign":"{_campaignname}"}'
+  workspace_id: 4393000
+  occurred_at: '{{daysAgo 0}}'
+  created_at: '{{daysAgo 0}}'
+- id: 4393010
+  visitor_id: vis-ad-links-10
+  action: visit.started
+  properties: '{"url":"https://shop.example/pricing","utm_source":"fb","utm_medium":"paid_social","utm_id":"{{"{{campaign.id}}"}}","utm_campaign":"{{"{{campaign.name}}"}}"}'
+  workspace_id: 4393000
+  occurred_at: '{{daysAgo 5}}'
+  created_at: '{{daysAgo 5}}'
+- id: 4393011
+  visitor_id: vis-ad-links-11
+  action: visit.started
+  properties: '{"url":"https://shop.example/pricing","utm_source":"tiktok","utm_medium":"paid_social","utm_id":"__CAMPAIGN_ID__","utm_campaign":"__CAMPAIGN_NAME__"}'
+  workspace_id: 4393000
+  occurred_at: '{{daysAgo 6}}'
+  created_at: '{{daysAgo 6}}'
+- id: 4393012
+  visitor_id: vis-ad-links-12
+  action: visit.started
+  properties: '{"url":"https://shop.example/pricing","utm_medium":"weird","utm_campaign":"Sale {50%}","msclkid":"e"}'
+  workspace_id: 4393000
+  occurred_at: '{{daysAgo 7}}'
+  created_at: '{{daysAgo 7}}'
+- id: 4393013
+  visitor_id: vis-ad-links-13
+  action: visit.started
+  properties: '{"url":"https://shop.example/pricing","utm_source":"google","utm_medium":"weird","gclid":"f"}'
+  workspace_id: 4393000
+  occurred_at: '{{daysAgo 7}}'
+  created_at: '{{daysAgo 7}}'
+# AdLinksMany: more paid taggings than the report lists, and one unpaid tagging of more visits than any.
+# {{range $i := seq 4393100 4393120}}
+- id: '{{$i}}'
+  visitor_id: vis-ad-links-{{$i}}
+  action: visit.started
+  properties: '{"url":"https://shop.example/pricing","utm_medium":"cpc","utm_campaign":"campaign-{{$i}}"}'
+  workspace_id: 4393002
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+# {{end}}
+# {{range $i := seq 4393200 4393204}}
+- id: '{{$i}}'
+  visitor_id: vis-ad-links-{{$i}}
+  action: visit.started
+  properties: '{"url":"https://shop.example/pricing","utm_medium":"email","gclid":"g"}'
+  workspace_id: 4393002
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+# {{end}}

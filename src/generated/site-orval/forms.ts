@@ -8289,6 +8289,53 @@ export const SiteAdAudienceStatement = zod.object({
 export type SiteAdAudienceStatement = zod.input<typeof SiteAdAudienceStatement>;
 export type SiteAdAudienceStatementOutput = zod.output<typeof SiteAdAudienceStatement>;
 
+export const SiteAdLinkStep = zod.enum(['paste', 'name_campaigns', 'add_to_address']).describe('What a person does with a link suffix in its ad platform');
+
+export type SiteAdLinkStep = zod.input<typeof SiteAdLinkStep>;
+export type SiteAdLinkStepOutput = zod.output<typeof SiteAdLinkStep>;
+
+export const SiteAdLink = zod.object({
+  "id": zod.string(),
+  "name": zod.string().describe('The platform\'s name'),
+  "field": zod.string().describe('The field the step is about, in the platform\'s own words'),
+  "step": SiteAdLinkStep,
+  "suffix": zod.string()
+}).describe('The query parameters to paste into one ad platform, with the platform\'s own placeholders');
+
+export type SiteAdLink = zod.input<typeof SiteAdLink>;
+export type SiteAdLinkOutput = zod.output<typeof SiteAdLink>;
+
+export const SiteReportPeriod = zod.object({
+  "from": zod.string().describe('The period\'s first Report day, `YYYY-MM-DD` in the Workspace time zone'),
+  "to": zod.string().describe('The period\'s last Report day, included')
+}).describe('The Report days a period of a report runs over, spread into each period model');
+
+export type SiteReportPeriod = zod.input<typeof SiteReportPeriod>;
+export type SiteReportPeriodOutput = zod.output<typeof SiteReportPeriod>;
+
+export const SiteUntaggedPaidVisits = zod.object({
+  "source": zod.string().describe('`utm_source`, empty when the address had none'),
+  "medium": zod.string().describe('`utm_medium`, empty when the address had none'),
+  "campaign": zod.string().describe('`utm_campaign`, empty when the address had none'),
+  "clickId": zod.string().describe('The parameter of the click ID the ad\'s platform added (`gclid`, `msclkid` or `ttclid`), empty when none did'),
+  "visits": zod.int(),
+  "lastAt": Timestamp
+}).describe('Paid visits of one tagging that came without a `utm_id`');
+
+export type SiteUntaggedPaidVisits = zod.input<typeof SiteUntaggedPaidVisits>;
+export type SiteUntaggedPaidVisitsOutput = zod.output<typeof SiteUntaggedPaidVisits>;
+
+export const SiteAdLinks = zod.object({
+  "links": zod.array(SiteAdLink),
+  "period": SiteReportPeriod.describe('The Report days the arrivals are read over'),
+  "lastTaggedAt": zod.union([Timestamp,zod.null()]).describe('When the last visit of the period with a `utm_id` came; null when none did'),
+  "untaggedVisits": zod.int().describe('The paid visits of the period that came without a `utm_id`'),
+  "untagged": zod.array(SiteUntaggedPaidVisits).describe('The largest groups of them, 20 at most')
+}).describe('The link suffixes of the ad platforms, and whether visits tagged by them arrive');
+
+export type SiteAdLinks = zod.input<typeof SiteAdLinks>;
+export type SiteAdLinksOutput = zod.output<typeof SiteAdLinks>;
+
 export const SiteAdSpendDefinition = zod.object({
   "historyDays": zod.int().describe('How many days back it tells its figures; 0 when it names no limit.'),
   "permission": zod.string().describe('The right the account needs, named as the Provider\'s own console names it.')
@@ -12988,14 +13035,6 @@ export const SiteReplaceWhatsAppTemplateInput = zod.object({
 export type SiteReplaceWhatsAppTemplateInput = zod.input<typeof SiteReplaceWhatsAppTemplateInput>;
 export type SiteReplaceWhatsAppTemplateInputOutput = zod.output<typeof SiteReplaceWhatsAppTemplateInput>;
 
-export const SiteReportPeriod = zod.object({
-  "from": zod.string().describe('The period\'s first Report day, `YYYY-MM-DD` in the Workspace time zone'),
-  "to": zod.string().describe('The period\'s last Report day, included')
-}).describe('The Report days a period of a report runs over, spread into each period model');
-
-export type SiteReportPeriod = zod.input<typeof SiteReportPeriod>;
-export type SiteReportPeriodOutput = zod.output<typeof SiteReportPeriod>;
-
 export const SiteReportStep = zod.object({
   "from": zod.string().describe('The step\'s first Report day, `YYYY-MM-DD` in the Workspace time zone'),
   "to": zod.string().describe('The step\'s last Report day, included: `from` itself when the step is a day')
@@ -16995,6 +17034,16 @@ export const SiteAgentConnectionsDeleteParams = zod.object({
 })
 
 export const SiteAgentConnectionsDeleteResponse = zod.void()
+
+
+/**
+ * The link suffix of each ad platform, and the arrivals of the last 30 Report days.
+ */
+export const SiteAnalyticsAdLinksParams = zod.object({
+  "workspaceId": EntityId
+})
+
+export const SiteAnalyticsAdLinksResponse = SiteAdLinks
 
 
 /**

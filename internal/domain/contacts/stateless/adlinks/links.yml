@@ -1,0 +1,44 @@
+# The link suffix of each ad platform (adlinks.go). The campaign's id goes into `utm_id`, which a
+# campaign is matched by, its name into `utm_campaign`. The placeholders are each platform's own, as
+# its documentation has them (read 2026-12-31). The id comes before the name: the documentation
+# does not say that a `#` or an `&` of a name is escaped, and what follows one would be lost.
+#
+# `field` is where the suffix goes, in the platform's own words; `step` is what the person does with
+# it, which the console words (SiteAdLinkStep).
+
+# Google has no ValueTrack parameter of a campaign's name, so `{_campaignname}` is a custom parameter
+# the Member sets on each campaign. Google's Help and its Scripts reference disagree on
+# spaces in its value, so the console advises none.
+# https://support.google.com/google-ads/answer/6305348 (ValueTrack)
+# https://support.google.com/google-ads/answer/6325879 (custom parameters)
+# https://support.google.com/google-ads/answer/9054021 (Final URL suffix)
+- id: google_ads
+  name: Google Ads
+  field: Final URL suffix
+  step: name_campaigns
+  suffix: 'utm_source=google&utm_medium=cpc&utm_id={campaignid}&utm_campaign={_campaignname}'
+
+# `{{site_source_name}}` is fb, ig, msg, an or th. A space in a name arrives as %20.
+# https://www.facebook.com/business/help/2360940870872492
+- id: meta_ads
+  name: Meta Ads
+  field: URL parameters
+  step: paste
+  suffix: 'utm_source={{site_source_name}}&utm_medium=paid_social&utm_id={{campaign.id}}&utm_campaign={{campaign.name}}'
+
+# https://help.ads.microsoft.com/apex/index/3/en/56799 (parameters)
+# https://help.ads.microsoft.com/apex/index/3/en/56925 (Final URL suffix)
+- id: microsoft_advertising
+  name: Microsoft Advertising
+  field: Final URL suffix
+  step: paste
+  suffix: 'utm_source=bing&utm_medium=cpc&utm_id={CampaignId}&utm_campaign={Campaign}'
+
+# TikTok adds tags of its own to an address unless "Auto-attach" is off.
+# https://ads.tiktok.com/help/article/track-offsite-web-events-with-utm-parameters (macros)
+# https://ads.tiktok.com/help/article/how-to-add-url-parameters-to-your-website-url-in-tiktok-ads-manager
+- id: tiktok_ads
+  name: TikTok Ads
+  field: Auto-attach
+  step: add_to_address
+  suffix: 'utm_source=tiktok&utm_medium=paid_social&utm_id=__CAMPAIGN_ID__&utm_campaign=__CAMPAIGN_NAME__'

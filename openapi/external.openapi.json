@@ -624,6 +624,140 @@
         "x-required-scopes": ["ad_spend:write"]
       }
     },
+    "/analytics/ad-links": {
+      "get": {
+        "operationId": "AdLinks_get",
+        "summary": "Read the ad link suffixes",
+        "description": "Read the query parameters to paste into each ad platform, and whether visits tagged by them have arrived in the last 30 days. Needs the analytics:read\nscope.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdLinksResource"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The answer of a request over the token's rate limit (ADR 0025, ADR 0344): `429`, the wait in\n`Retry-After` and the limits in `RateLimit` and `RateLimit-Policy`. Declared on every operation\nthat declares the rate-limit headers, by `@derivedErrors`, never by hand.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again. The middleware that answers the `429` writes it, so it is optional here, as on the `Problem`",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits: `\"default\";a=0;w=41`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit: `\"default\";q=100;w=60`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Analytics"],
+        "x-required-scopes": ["analytics:read"]
+      }
+    },
     "/analytics/overview": {
       "get": {
         "operationId": "AnalyticsOverview_get",
@@ -44376,6 +44510,104 @@
         "maxLength": 400,
         "description": "A campaign's name at its advertising platform, trimmed"
       },
+      "AdLink": {
+        "type": "object",
+        "required": ["id", "name", "field", "step", "suffix"],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "description": "The platform's name"
+          },
+          "field": {
+            "type": "string",
+            "description": "The field the step is about, in the platform's own words"
+          },
+          "step": {
+            "$ref": "#/components/schemas/AdLinkStep"
+          },
+          "suffix": {
+            "type": "string"
+          }
+        },
+        "description": "The query parameters to paste into one ad platform, with the platform's own placeholders"
+      },
+      "AdLinkStep": {
+        "type": "string",
+        "enum": ["paste", "name_campaigns", "add_to_address"],
+        "description": "What a person does with a link suffix in its ad platform"
+      },
+      "AdLinksResource": {
+        "type": "object",
+        "required": ["links", "period", "lastTaggedAt", "untaggedVisits", "untagged"],
+        "properties": {
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdLink"
+            }
+          },
+          "period": {
+            "$ref": "#/components/schemas/AnalyticsDays",
+            "description": "The Report days the arrivals are read over: the last 30"
+          },
+          "lastTaggedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the last visit of the period with a `utm_id` came; null when none did"
+          },
+          "untaggedVisits": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The paid visits of the period that came without a `utm_id`"
+          },
+          "untagged": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UntaggedPaidVisits"
+            },
+            "description": "The largest groups of them, 20 at most"
+          }
+        },
+        "description": "The link suffixes of the ad platforms, and whether visits tagged by them arrive",
+        "examples": [
+          {
+            "links": [
+              {
+                "id": "example_ads",
+                "name": "Example Ads",
+                "field": "Final URL suffix",
+                "step": "paste",
+                "suffix": "utm_source=bing&utm_medium=cpc&utm_campaign={Campaign}&utm_id={CampaignId}"
+              }
+            ],
+            "period": {
+              "from": "2026-02-28",
+              "to": "2026-03-29"
+            },
+            "lastTaggedAt": "2026-03-29T14:05:00Z",
+            "untaggedVisits": 12,
+            "untagged": [
+              {
+                "source": "",
+                "medium": "",
+                "campaign": "",
+                "clickId": "gclid",
+                "visits": 12,
+                "lastAt": "2026-03-28T09:30:00Z"
+              }
+            ]
+          }
+        ]
+      },
       "AdPlatformId": {
         "type": "string",
         "maxLength": 100,
@@ -82412,6 +82644,39 @@
             "createdAt": "2026-03-14T09:30:00Z"
           }
         ]
+      },
+      "UntaggedPaidVisits": {
+        "type": "object",
+        "required": ["source", "medium", "campaign", "clickId", "visits", "lastAt"],
+        "properties": {
+          "source": {
+            "type": "string",
+            "description": "`utm_source`, empty when the address had none",
+            "x-untrusted": true
+          },
+          "medium": {
+            "type": "string",
+            "description": "`utm_medium`, empty when the address had none",
+            "x-untrusted": true
+          },
+          "campaign": {
+            "type": "string",
+            "description": "`utm_campaign`, empty when the address had none",
+            "x-untrusted": true
+          },
+          "clickId": {
+            "type": "string",
+            "description": "`gclid`, `msclkid` or `ttclid` when the ad's platform added that click ID, else empty"
+          },
+          "visits": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "lastAt": {
+            "$ref": "#/components/schemas/Timestamp"
+          }
+        },
+        "description": "Paid visits of one tagging that came without a `utm_id`"
       },
       "UpdateAutomationInput": {
         "type": "object",

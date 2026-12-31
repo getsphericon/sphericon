@@ -30,6 +30,7 @@ const (
 	SiteAdSpendReadingsTurnOnOperation                            OperationName = "SiteAdSpendReadingsTurnOn"
 	SiteAgentConnectionsDeleteOperation                           OperationName = "SiteAgentConnectionsDelete"
 	SiteAgentConnectionsListOperation                             OperationName = "SiteAgentConnectionsList"
+	SiteAnalyticsAdLinksOperation                                 OperationName = "SiteAnalyticsAdLinks"
 	SiteAnalyticsClicksByLinkOperation                            OperationName = "SiteAnalyticsClicksByLink"
 	SiteAnalyticsDeliverabilityOperation                          OperationName = "SiteAnalyticsDeliverability"
 	SiteAnalyticsEmailReportOperation                             OperationName = "SiteAnalyticsEmailReport"

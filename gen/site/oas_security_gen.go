@@ -58,6 +58,7 @@ var operationRolesAPIKeyAuth = map[string][]string{
 	SiteAdSpendReadingsTurnOnOperation:                       []string{},
 	SiteAgentConnectionsDeleteOperation:                      []string{},
 	SiteAgentConnectionsListOperation:                        []string{},
+	SiteAnalyticsAdLinksOperation:                            []string{},
 	SiteAnalyticsClicksByLinkOperation:                       []string{},
 	SiteAnalyticsDeliverabilityOperation:                     []string{},
 	SiteAnalyticsEmailReportOperation:                        []string{},

@@ -365,3 +365,102 @@ interface AnalyticsOverview {
     @query resultId?: EntityId,
   ): RateLimited<AnalyticsOverviewResource> | ApiProblem;
 }
+
+/** What a person does with a link suffix in its ad platform */
+enum AdLinkStep {
+  /** Paste it into the field */
+  paste,
+
+  /** Paste it, and set each campaign's name in the custom parameter `campaignname` */
+  nameCampaigns: "name_campaigns",
+
+  /** Add it to the website address of each ad, with the field turned off */
+  addToAddress: "add_to_address",
+}
+
+/** The query parameters to paste into one ad platform, with the platform's own placeholders */
+model AdLink {
+  id: string;
+
+  /** The platform's name */
+  name: string;
+
+  /** The field the step is about, in the platform's own words */
+  field: string;
+
+  step: AdLinkStep;
+  suffix: string;
+}
+
+/** Paid visits of one tagging that came without a `utm_id` */
+model UntaggedPaidVisits {
+  /** `utm_source`, empty when the address had none */
+  @untrusted
+  source: string;
+
+  /** `utm_medium`, empty when the address had none */
+  @untrusted
+  medium: string;
+
+  /** `utm_campaign`, empty when the address had none */
+  @untrusted
+  campaign: string;
+
+  /** `gclid`, `msclkid` or `ttclid` when the ad's platform added that click ID, else empty */
+  clickId: string;
+
+  visits: int32;
+  lastAt: Timestamp;
+}
+
+/** The link suffixes of the ad platforms, and whether visits tagged by them arrive */
+@example(#{
+  links: #[
+    #{
+      id: "example_ads",
+      name: "Example Ads",
+      field: "Final URL suffix",
+      step: AdLinkStep.paste,
+      suffix: "utm_source=bing&utm_medium=cpc&utm_campaign={Campaign}&utm_id={CampaignId}",
+    }
+  ],
+  period: #{ from: "2026-02-28", to: "2026-03-29" },
+  lastTaggedAt: "2026-03-29T14:05:00Z",
+  untaggedVisits: 12,
+  untagged: #[
+    #{
+      source: "",
+      medium: "",
+      campaign: "",
+      clickId: "gclid",
+      visits: 12,
+      lastAt: "2026-03-28T09:30:00Z",
+    }
+  ],
+})
+model AdLinksResource {
+  links: AdLink[];
+
+  /** The Report days the arrivals are read over: the last 30 */
+  period: AnalyticsDays;
+
+  /** When the last visit of the period with a `utm_id` came; null when none did */
+  lastTaggedAt: Timestamp | null;
+
+  /** The paid visits of the period that came without a `utm_id` */
+  untaggedVisits: int32;
+
+  /** The largest groups of them, 20 at most */
+  untagged: UntaggedPaidVisits[];
+}
+
+@tag("Analytics")
+@route("/analytics/ad-links")
+interface AdLinks {
+  /** Read the query parameters to paste into each ad platform, and whether visits tagged by them have arrived in the last 30 days. Needs the analytics:read
+   * scope. */
+  @summary("Read the ad link suffixes")
+  @get
+  @requiresScopes(#[ApiTokenScope.analyticsRead])
+  get(): RateLimited<AdLinksResource> | ApiProblem;
+}

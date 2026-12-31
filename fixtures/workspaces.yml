@@ -6223,3 +6223,52 @@
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
   attribution_window_days: 5
+# AdLinks and AdLinksQuiet: the arrivals of the ad link suffixes (ADR 0425): visits tagged in each way, and none.
+- id: 4393000 # fixture: AdLinks
+  revision: 1
+  name: Ad links
+  organization_id: 4393000
+  collect_key: omck_test_ad_links_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+- id: 4393001 # fixture: AdLinksQuiet
+  revision: 1
+  name: Ad links quiet
+  organization_id: 4393000
+  collect_key: omck_test_ad_links_quiet_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+- id: 4393002 # fixture: AdLinksMany
+  revision: 1
+  name: Ad links many
+  organization_id: 4393000
+  collect_key: omck_test_ad_links_many_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5

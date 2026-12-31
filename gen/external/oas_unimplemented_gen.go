@@ -13,6 +13,16 @@ type UnimplementedHandler struct{}
 
 var _ Handler = UnimplementedHandler{}
 
+// AdLinksGet implements AdLinks_get operation.
+//
+// Read the query parameters to paste into each ad platform, and whether visits tagged by them have
+// arrived in the last 30 days. Needs the analytics:read scope.
+//
+// GET /analytics/ad-links
+func (UnimplementedHandler) AdLinksGet(ctx context.Context) (r *AdLinksResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // AdSpendBatchUpsert implements AdSpendBatch_upsert operation.
 //
 // Keep what advertising campaigns spent, up to 1000 rows of a campaign and a day. A row you send again

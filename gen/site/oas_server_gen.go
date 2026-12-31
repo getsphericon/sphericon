@@ -163,6 +163,12 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/agent-connections
 	SiteAgentConnectionsList(ctx context.Context, params SiteAgentConnectionsListParams) ([]SiteAgentConnectionResource, error)
+	// SiteAnalyticsAdLinks implements SiteAnalytics_adLinks operation.
+	//
+	// The link suffix of each ad platform, and the arrivals of the last 30 Report days.
+	//
+	// GET /workspaces/{workspaceId}/analytics/ad-links
+	SiteAnalyticsAdLinks(ctx context.Context, params SiteAnalyticsAdLinksParams) (*SiteAdLinks, error)
 	// SiteAnalyticsClicksByLink implements SiteAnalytics_clicksByLink operation.
 	//
 	// Clicks by link over the whole workspace, split by the Broadcast or Automation that carried each link.

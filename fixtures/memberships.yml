@@ -1877,3 +1877,24 @@
   role: member
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 4393000 # fixture: AdLinksOwnerMembership
+  source: creator
+  user_id: 4393000
+  workspace_id: 4393000
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4393001 # fixture: AdLinksQuietOwnerMembership
+  source: creator
+  user_id: 4393000
+  workspace_id: 4393001
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4393002 # fixture: AdLinksManyOwnerMembership
+  source: creator
+  user_id: 4393000
+  workspace_id: 4393002
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

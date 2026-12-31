@@ -16,3 +16,12 @@ func (h *Handlers) AnalyticsOverviewGet(ctx context.Context, params externalapi.
 	}
 	return new(mapper.AnalyticsOverviewToResource(results)), nil
 }
+
+// AdLinksGet reads the link suffix of each ad platform and the arrivals of tagged visits (ADR 0425).
+func (h *Handlers) AdLinksGet(ctx context.Context) (*externalapi.AdLinksResource, error) {
+	report, err := h.Analytics.AdLinks(ctx, auth.TokenScoped(ctx))
+	if err != nil {
+		return nil, err
+	}
+	return new(mapper.AdLinksToResource(report)), nil
+}

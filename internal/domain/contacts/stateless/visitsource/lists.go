@@ -72,9 +72,9 @@ var known = sync.OnceValue(func() catalog {
 })
 
 // The names ad platforms and people give a source beside the service's own. Meta fills `fb`, `ig`,
-// `msg` and `an` (Audience Network) in place of its {{site_source_name}}.
+// `msg`, `an` (Audience Network) and `th` (Threads) in place of its {{site_source_name}}.
 var (
-	socialAliases = []string{"fb", "ig", "msg", "an", "meta", "messenger", "x", "whatsapp"}
+	socialAliases = []string{"fb", "ig", "msg", "an", "th", "meta", "messenger", "x", "whatsapp"}
 	searchAliases = []string{"adwords", "googleads", "bingads", "microsoft"}
 )
 

@@ -23,6 +23,7 @@ import {
 } from '../components/pageTabSets.ts'
 import type { PageTabSet } from '../components/pageTabSets.ts'
 import { useCarriedPeriod } from '../hooks/useCarriedPeriod.ts'
+import { Route as adLinksRoute } from '../routes/workspaces/$workspaceId/analytics/ad-links.tsx'
 import { Route as adSpendRoute } from '../routes/workspaces/$workspaceId/analytics/ad-spend.tsx'
 import { Route as clicksByLinkRoute } from '../routes/workspaces/$workspaceId/analytics/clicks-by-link.tsx'
 import { Route as controlGroupRoute } from '../routes/workspaces/$workspaceId/analytics/control-group.tsx'
@@ -126,6 +127,7 @@ export function useWorkspaceNavigation(): WorkspaceNavEntry[] {
     tabbed(events),
     { route: resultsRoute, label: t(($) => $.settings.results.title) },
     { route: adSpendRoute, label: t(($) => $.adSpend.title) },
+    { route: adLinksRoute, label: t(($) => $.adLinks.title) },
     { route: controlGroupRoute, label: t(($) => $.settings.controlGroup.title) },
   ]
 

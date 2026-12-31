@@ -17,11 +17,21 @@ import (
 	"strings"
 
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
+	"go.yaml.in/yaml/v4"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
 const docsRegistry = "internal/kernel/docslinks/links.json"
+
+// referenceData are the files of the app's reference data that name brands which are Providers too:
+// facts about the outside world that hold with no Provider connected, which nothing branches on by
+// Provider (ADR 0319).
+var referenceData = map[string]string{
+	"internal/domain/contacts/stateless/adlinks/links.yml":                   "the link suffix of each ad platform, connected or not",
+	"internal/domain/contacts/stateless/visitsource/lists/PassThrough.yml":   "the hosts a person only passes through on the way to a site",
+	"internal/domain/contacts/stateless/visitsource/lists/SearchEngines.yml": "the search engines a referrer may be",
+}
 
 var sourceRoots = []string{"cmd", "config", "deploy", "ent/schema", "internal", "locales", "src", "typespec"}
 var deploymentFiles = []string{"Dockerfile", "Dockerfile.release", "compose.yaml"}
@@ -78,7 +88,7 @@ func Scan(tree fs.FS, manifests []*v1.ProviderManifest) ([]string, error) {
 			return fs.SkipDir
 		}
 		// The check contains the fixture paths and vocabulary exceptions it enforces.
-		if !inScope || generatedOrTest.MatchString(name) || name == "internal/providerguard/guard.go" {
+		if !inScope || generatedOrTest.MatchString(name) || name == "internal/providerguard/guard.go" || referenceData[name] != "" {
 			return nil
 		}
 		if !scannedFile(name, deployment) {
@@ -103,6 +113,11 @@ func Scan(tree fs.FS, manifests []*v1.ProviderManifest) ([]string, error) {
 			}
 			findings = append(findings, hits...)
 			return nil
+		}
+		if isYAML(name) && strings.HasPrefix(name, "internal/") {
+			hits, err := m.scanYAML(name, data)
+			findings = append(findings, hits...)
+			return err
 		}
 		findings = append(findings, m.scanText(name, data, deployment || strings.HasPrefix(name, "config/"))...)
 		return nil
@@ -322,12 +337,34 @@ func quotedValues(text string) []string {
 	return values
 }
 
+func isYAML(name string) bool { return path.Ext(name) == ".yml" || path.Ext(name) == ".yaml" }
+
+// scanYAML reads every key and value of a data file of the app, quoted or not.
+func (m matcher) scanYAML(name string, data []byte) ([]string, error) {
+	var document yaml.Node
+	if err := yaml.Unmarshal(data, &document); err != nil {
+		return nil, fmt.Errorf("%s: %w", name, err)
+	}
+	var hits []string
+	var walk func(node *yaml.Node)
+	walk = func(node *yaml.Node) {
+		if node.Kind == yaml.ScalarNode && m.valueIsProvider(node.Value, false, false) {
+			hits = append(hits, fmt.Sprintf("%s:%d %q", name, node.Line, node.Value))
+		}
+		for _, child := range node.Content {
+			walk(child)
+		}
+	}
+	walk(&document)
+	return hits, nil
+}
+
 func scannedFile(name string, deployment bool) bool {
 	ext := path.Ext(name)
 	switch ext {
 	case ".go", ".json", ".tsp", ".ts", ".tsx":
 	default:
-		if !deployment && !strings.HasPrefix(name, "config/") {
+		if !deployment && !strings.HasPrefix(name, "config/") && (!isYAML(name) || !strings.HasPrefix(name, "internal/")) {
 			return false
 		}
 	}

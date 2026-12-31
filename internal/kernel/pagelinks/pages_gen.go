@@ -259,6 +259,11 @@ func WorkspacesWorkspaceIdAnalytics(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/analytics").Link(workspaceId)
 }
 
+// WorkspacesWorkspaceIdAnalyticsAdLinks is the link of the app's page /workspaces/$workspaceId/analytics/ad-links.
+func WorkspacesWorkspaceIdAnalyticsAdLinks(workspaceId string) applink.Link {
+	return applink.NewEndpoint("/workspaces/{workspaceId}/analytics/ad-links").Link(workspaceId)
+}
+
 // WorkspacesWorkspaceIdAnalyticsAdSpend is the link of the app's page /workspaces/$workspaceId/analytics/ad-spend.
 func WorkspacesWorkspaceIdAnalyticsAdSpend(workspaceId string) applink.Link {
 	return applink.NewEndpoint("/workspaces/{workspaceId}/analytics/ad-spend").Link(workspaceId)
