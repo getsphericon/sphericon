@@ -100,6 +100,9 @@ func (ms *Module) RaiseToAdminIn(ctx context.Context, ts *ent.Scoped, actor even
 // end in the same transaction (teammembers): this module sits below apitokens, invitations and
 // joinlinks. A target outside the Workspace is ErrMemberNotFound, one already deactivated ErrMemberDeactivated. The returned Membership carries its User.
 func (ms *Module) DeactivateIn(ctx context.Context, ts *ent.Scoped, caller Caller, targetID int64) (*ent.Membership, error) {
+	if err := ms.HoldManagerIn(ctx, ts, caller.Membership.UserID); err != nil {
+		return nil, err
+	}
 	callerRole, target, owners, err := ms.lockedChange(ctx, ts, caller, membership.ID(targetID))
 	if err != nil {
 		return nil, err

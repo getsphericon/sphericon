@@ -32,6 +32,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
+	"github.com/getsphericon/sphericon/internal/domain/identity/users/userhold"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
@@ -103,7 +104,7 @@ func Verified(u *ent.User) bool { return u.EmailVerifiedAt != nil }
 func (a *Module) VerifiedIn(ctx context.Context, tx *ent.Client, id int64) (*ent.User, error) {
 	// Take the Owner Membership's User key lock before Workspace creation takes the feed lock.
 	// User deletion locks the User before it moves the feed.
-	u, err := keyShareIn(ctx, tx.User, id)
+	u, err := userhold.KeyShare(ctx, tx.User, id)
 	if err != nil {
 		return nil, err
 	}
@@ -113,21 +114,11 @@ func (a *Module) VerifiedIn(ctx context.Context, tx *ent.Client, id int64) (*ent
 	return u, nil
 }
 
-// keyShareIn reads the User id on the transaction of users with a key share held until it ends.
-func keyShareIn(ctx context.Context, users *ent.UserClient, id int64) (*ent.User, error) {
-	return users.Query().Where(user.ID(id)).
-		ForShare(func(options *entsql.LockOptions) { options.Strength = entsql.LockKeyShare }).Only(ctx)
-}
-
 // HoldIn reads the User id on the transaction tx and holds their row against a User deletion until
 // the transaction ends: a deletion under way is waited for, and one that comes later waits. A
-// deletion locks the row first of all, so nothing it locks after can be waited for in a cycle.
+// caller must hold the User before the Memberships, Owners and feed locks a deletion takes next.
 func (a *Module) HoldIn(ctx context.Context, tx events.InTx, id int64) (*ent.User, error) {
-	u, err := a.bus.UnscopedIn(tx)
-	if err != nil {
-		return nil, err
-	}
-	return keyShareIn(ctx, u.User, id)
+	return userhold.In(ctx, a.bus, tx, id)
 }
 
 // User loads a User by id.

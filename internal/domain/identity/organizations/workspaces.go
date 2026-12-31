@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/organizationname"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
+	"github.com/getsphericon/sphericon/internal/domain/identity/users/userhold"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -216,6 +217,14 @@ func (m *Module) TakeOwnership(ctx context.Context, c Caller, workspaceID int64)
 	}
 	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
 		ts := l.Scope()
+		if c.UserID != 0 {
+			if _, err := userhold.In(ctx, m.bus, ts, c.UserID); err != nil {
+				if ent.IsNotFound(err) {
+					return memberships.ErrOrganizationOwnerRequired
+				}
+				return err
+			}
+		}
 		if err := m.LockOwnersIn(ctx, ts, c.OrganizationID); err != nil {
 			return err
 		}
