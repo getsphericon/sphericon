@@ -122,8 +122,7 @@ enum AttentionKind {
   postalAddressMissing,
 
   /** The Workspace has an email Integration and must still state that its list consented: on a
-   * `saas` Instance, while it does not require confirmed opt-in, marketing email cannot be
-   * scheduled, sent or published until a person with the right to update the Workspace states it in
+   * `saas` Instance marketing email cannot be scheduled, sent or published until a person with the right to update the Workspace states it in
    * the Workspace settings (ADR 0268). Neither `/api` nor MCP can state it. */
   consentStatementMissing,
 

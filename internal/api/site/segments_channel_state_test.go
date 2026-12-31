@@ -52,6 +52,7 @@ func TestASegmentCountsTheContactsInEachChannelState(t *testing.T) {
 	counts := map[string]int32{
 		"email may_receive":           countVantage(t, c, channelStateLeaf("email", "may_receive")),
 		"email needs_confirmation":    countVantage(t, c, channelStateLeaf("email", "needs_confirmation")),
+		"email not_verified":          countVantage(t, c, channelStateLeaf("email", "not_verified")),
 		"email opted_out":             countVantage(t, c, channelStateLeaf("email", "opted_out")),
 		"email suppressed":            countVantage(t, c, channelStateLeaf("email", "suppressed")),
 		"email none":                  countVantage(t, c, channelStateLeaf("email", "none")),
@@ -69,7 +70,8 @@ func TestASegmentCountsTheContactsInEachChannelState(t *testing.T) {
 
 	assert.Equal(t, map[string]int32{
 		"email may_receive":           2, // reachable, opted out of one Automation alone
-		"email needs_confirmation":    1,
+		"email needs_confirmation":    0,
+		"email not_verified":          1,
 		"email opted_out":             2, // of everything, of Broadcasts
 		"email suppressed":            1,
 		"email none":                  0,

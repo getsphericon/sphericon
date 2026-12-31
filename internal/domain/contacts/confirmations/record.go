@@ -1,4 +1,4 @@
-// Package confirmations is the one place a Confirmation (confirmed opt-in) is written (ADR 0013,
+// Package confirmations is the one place a Confirmation is written (ADR 0013,
 // ADR 0077, ADR 0102): the derived destination-keyed row with the immutable confirmed Event of its
 // Channel. It records the consent a double opt-in link, a START texted to the Workspace or the
 // evidence an API client or an import collected gives, reads the SMS consent of a Contact's phone, and drops a

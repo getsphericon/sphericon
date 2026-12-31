@@ -93,7 +93,7 @@ tables and controls use the width their layout provides.
 - A page that opens with a collection (a Channel's providers, Webhooks, Sending domains) puts that collection's Add
   in the page's own header (`SettingsFrame`'s `renderAdd`); the collection draws no section header
   under it, so a second title never sits right under the page's with the Add beside it instead of
-  beside the page's name. The sections after it (Confirmed opt-in) keep their `order={2}` headers.
+  beside the page's name. The sections after it (Verified addresses) keep their `order={2}` headers.
   A page of sections of equal weight (API access's API tokens and Personal tokens) gives each its own `order={2}` header, with its Add when it has one.
 - Several header controls beside one name are separate buttons with a gap of `xs`, as Cloudscape
   spaces a header's actions. A `Button.Group` joins only a button and the chevron that opens more of
@@ -386,8 +386,8 @@ How it is written (the Contact's create modal and edit page, `src/pages/contacts
   by side or in a repeated row stays a `Select`, since a radio group is taller than the row and does
   not fit it (a Rule Action's type, a Frequency cap's Channel). A filter over a list is in such a row.
 - A switch says that the change is already made, so a form that ends with Save has none: link
-  tracking of an SMS (`SmsContentEditor`) is a checkbox, and "Require confirmed opt-in"
-  (`ConfirmedOptInSection`), which is written without a Save, is a switch. The one exception is the
+  tracking of an SMS (`SmsContentEditor`) is a checkbox, and "Send marketing email only to
+  verified addresses" (`VerifiedAddressSection`), which is written without a Save, is a switch. The one exception is the
   Condition builder's "Negate group", the switch its library draws (ADR 0091).
 - A `SegmentedControl` changes what is on screen: the figures of a report by step or by version
   (`AutomationReport`), or the fields that follow it, as "Now" and "At a time" of a Broadcast's Send
@@ -410,7 +410,7 @@ A control that a click cannot refuse, a `Switch` or a `Checkbox` that would only
 disabled until its prerequisite is met, and the reason sits under it as an `InlineHint`: the
 missing step, named by the control's `aria-describedby` (a Mantine text input sets that attribute
 from its own description and error only), shown only while the control is off
-(`ConfirmedOptInSection`). A prerequisite on the same page comes before the control that needs it.
+(the split test of `BroadcastEditor`). A prerequisite on the same page comes before the control that needs it.
 The reason is not the control's `description`, which says what the control is: Mantine's `Switch`
 label holds its description, which then joins the control's name. The reason never lives only in a
 tooltip of the disabled control, which takes no focus.

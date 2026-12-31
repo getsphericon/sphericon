@@ -17,7 +17,7 @@ import (
 )
 
 // scheduleIn schedules the draft of a Workspace the fixtures leave with a postal address and no Consent
-// statement: Unstated, or UnstatedConfirming under confirmed opt-in.
+// statement: Unstated, or UnstatedConfirming with the verified address rule on.
 func scheduleIn(t *testing.T, env *testhelper.TestEnv, workspaceID, draftID int64) error {
 	t.Helper()
 	s := env.DB.Scoped(workspaceID)
@@ -89,12 +89,12 @@ func TestAnEmailBroadcastNeedsNoConsentStatementOnASelfHostedInstance(t *testing
 	assert.Nil(t, ws.SecondFactorRequiredAt)
 }
 
-// A Workspace that requires confirmed opt-in is not asked: every recipient holds a Confirmation. UnstatedConfirming has
-// no statement either.
-func TestAnEmailBroadcastNeedsNoConsentStatementUnderConfirmedOptIn(t *testing.T) {
+// A Verified address says nothing of consent (ADR 0428): with the rule on the statement is asked for all
+// the same. UnstatedConfirming has none.
+func TestAnEmailBroadcastNeedsTheConsentStatementWithTheVerifiedAddressRuleOn(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	err := scheduleIn(t, env, fixtures.UnstatedConfirmingID, fixtures.BroadcastUnstatedConfirmingDraftID)
 
-	require.NoError(t, err)
+	require.ErrorIs(t, err, outboundmessages.ErrConsentStatementRequired)
 }

@@ -7190,6 +7190,8 @@ func (s ChannelState) Validate() error {
 		return nil
 	case "needs_confirmation":
 		return nil
+	case "not_verified":
+		return nil
 	case "opted_out":
 		return nil
 	case "suppressed":
@@ -7528,8 +7530,6 @@ func (s ConfirmationProvenance) Validate() error {
 	case "keyword":
 		return nil
 	case "imported":
-		return nil
-	case "grandfathered":
 		return nil
 	case "carried":
 		return nil
@@ -21323,6 +21323,8 @@ func (s MessageOutcomeReason) Validate() error {
 		return nil
 	case "no_confirmation":
 		return nil
+	case "address_not_verified":
+		return nil
 	case "no_destination":
 		return nil
 	case "contact_erased":
@@ -34632,7 +34634,7 @@ func (s *SiteCapturedMessagesListOK) Validate() error {
 	return nil
 }
 
-func (s *SiteConfirmedOptInResource) Validate() error {
+func (s *SiteConfirmationEmail) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
 	}
@@ -50267,36 +50269,6 @@ func (s *SiteSendingWindowForecastInput) Validate() error {
 	return nil
 }
 
-func (s *SiteSetConfirmedOptInInput) Validate() error {
-	if s == nil {
-		return validate.ErrNilPointer
-	}
-
-	var failures []validate.FieldError
-	if err := func() error {
-		if value, ok := s.ConfirmationEmail.Get(); ok {
-			if err := func() error {
-				if err := value.Validate(); err != nil {
-					return err
-				}
-				return nil
-			}(); err != nil {
-				return err
-			}
-		}
-		return nil
-	}(); err != nil {
-		failures = append(failures, validate.FieldError{
-			Name:  "confirmationEmail",
-			Error: err,
-		})
-	}
-	if len(failures) > 0 {
-		return &validate.Error{Fields: failures}
-	}
-	return nil
-}
-
 func (s *SiteSetEngagementTrackingDefaultInput) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -54719,6 +54691,29 @@ func (s *SiteUserResourceHeaders) Validate() error {
 	return nil
 }
 
+func (s *SiteVerifiedAddressRuleResource) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Revision.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "revision",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
 func (s *SiteVerifyEmailInput) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -56727,6 +56722,8 @@ func (s SkippedReason) Validate() error {
 		return nil
 	case "no_confirmation":
 		return nil
+	case "address_not_verified":
+		return nil
 	case "no_destination":
 		return nil
 	case "contact_erased":
@@ -57627,6 +57624,8 @@ func (s StepSkipReason) Validate() error {
 	case "control_group":
 		return nil
 	case "no_confirmation":
+		return nil
+	case "address_not_verified":
 		return nil
 	case "no_destination":
 		return nil

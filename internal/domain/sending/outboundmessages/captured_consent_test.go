@@ -26,9 +26,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
-// DomOptIn requires confirmed opt-in and its Contact holds no Confirmation. One given through a link
-// of a Captured message counts for captured sends alone, until a delivered link confirms (ADR 0058).
-func TestACapturedConfirmationCountsOnlyForACapturedSend(t *testing.T) {
+// DomOptIn sends marketing email only to a Verified address, and its Contact has none. One verified by a
+// link of a Captured message counts for captured sends alone, until a delivered link confirms (ADR 0058).
+func TestACapturedClickCountsOnlyForACapturedSend(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	s := env.DB.Scoped(fixtures.DomOptInID)
@@ -65,7 +65,7 @@ func TestACapturedConfirmationCountsOnlyForACapturedSend(t *testing.T) {
 	assert.Equal(t, [][2]bool{{true, true}}, kinds, "and is kept in the history as captured")
 	delivered, err := newModule(env).Send(ctx, s, marketing(t, env, "bc:outside", fixtures.ContactDomOptInID))
 	require.NoError(t, err)
-	assert.Equal(t, skipreason.NoConfirmation, delivered.SkippedReason)
+	assert.Equal(t, skipreason.AddressNotVerified, delivered.SkippedReason)
 
 	confirm(false)
 

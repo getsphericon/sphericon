@@ -1909,6 +1909,32 @@ func (x *WorkspaceScopedUpdateOne) SetNillableRequireConfirmedOptIn(v *bool) *Wo
 
 const RoleOf_WorkspaceScopedUpdateOne_SetNillableRequireConfirmedOptIn = RoleStep
 
+// ClearRequireConfirmedOptIn clears the value of the "require_confirmed_opt_in" field.
+func (x *WorkspaceScopedUpdateOne) ClearRequireConfirmedOptIn() *WorkspaceScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.ClearRequireConfirmedOptIn() })
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_ClearRequireConfirmedOptIn = RoleStep
+
+// SetRequireVerifiedAddress sets the "require_verified_address" field.
+func (x *WorkspaceScopedUpdateOne) SetRequireVerifiedAddress(v bool) *WorkspaceScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.SetRequireVerifiedAddress(v) })
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_SetRequireVerifiedAddress = RoleStep
+
+// SetNillableRequireVerifiedAddress sets the "require_verified_address" field if the given value is not nil.
+func (x *WorkspaceScopedUpdateOne) SetNillableRequireVerifiedAddress(v *bool) *WorkspaceScopedUpdateOne {
+	if v != nil {
+		x.SetRequireVerifiedAddress(*v)
+	}
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_SetNillableRequireVerifiedAddress = RoleStep
+
 // SetConsentStatedAt sets the "consent_stated_at" field.
 func (x *WorkspaceScopedUpdateOne) SetConsentStatedAt(v time.Time) *WorkspaceScopedUpdateOne {
 	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.SetConsentStatedAt(v) })

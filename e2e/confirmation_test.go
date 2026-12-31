@@ -8,14 +8,15 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-// Double opt-in (ADR 0013): in a Workspace that requires confirmed opt-in, an imported Contact gets
-// no Broadcast until it confirms; the confirmation email the API asks for reaches it with no
-// unsubscribe header, and following its link and pressing Confirm makes the next Broadcast reach it.
+// Double opt-in (ADR 0013): in a Workspace that sends marketing email only to a Verified address
+// (ADR 0428), an imported Contact gets no Broadcast until it confirms; the confirmation email the API
+// asks for reaches it with no unsubscribe header, and following its link and pressing Confirm makes the
+// next Broadcast reach it.
 func TestDoubleOptInConfirmationMakesTheContactMailable(t *testing.T) {
 	t.Parallel()
 	w := env.NewWorkspace(t).Ready()
 	confirmSubject := "Confirm " + uniq()
-	w.RequireConfirmedOptIn(confirmSubject)
+	w.RequireVerifiedAddress(confirmSubject)
 	joiner, confirmed := w.NewRecipient(), w.NewRecipient()
 	w.ImportContacts(joiner, confirmed)
 

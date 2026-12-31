@@ -56,6 +56,8 @@ func eligibilityStateOf(st conditiontree.ChannelState) (eligibility.State, error
 		return eligibility.StateMayReceive, nil
 	case conditiontree.ChannelStateNeedsConfirmation:
 		return eligibility.StateNeedsConfirmation, nil
+	case conditiontree.ChannelStateNotVerified:
+		return eligibility.StateNotVerified, nil
 	case conditiontree.ChannelStateOptedOut:
 		return eligibility.StateOptedOut, nil
 	case conditiontree.ChannelStateSuppressed:

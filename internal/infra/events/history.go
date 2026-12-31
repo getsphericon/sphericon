@@ -24,7 +24,7 @@ type Cause struct {
 }
 
 // Backfill is the cause of an event loaded as history (ADR 0044), and of a Confirmation recorded as
-// history (a grandfathered one, ADR 0013): no import names it.
+// history (a carried one, ADR 0274): no import names it.
 func Backfill() Cause { return Cause{History: true} }
 
 // Import is the cause of an event the import job jobID brought: history, as a Backfill's.

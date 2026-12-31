@@ -244,6 +244,26 @@ func (_u *WorkspaceUpdate) SetNillableRequireConfirmedOptIn(v *bool) *WorkspaceU
 	return _u
 }
 
+// ClearRequireConfirmedOptIn clears the value of the "require_confirmed_opt_in" field.
+func (_u *WorkspaceUpdate) ClearRequireConfirmedOptIn() *WorkspaceUpdate {
+	_u.mutation.ClearRequireConfirmedOptIn()
+	return _u
+}
+
+// SetRequireVerifiedAddress sets the "require_verified_address" field.
+func (_u *WorkspaceUpdate) SetRequireVerifiedAddress(v bool) *WorkspaceUpdate {
+	_u.mutation.SetRequireVerifiedAddress(v)
+	return _u
+}
+
+// SetNillableRequireVerifiedAddress sets the "require_verified_address" field if the given value is not nil.
+func (_u *WorkspaceUpdate) SetNillableRequireVerifiedAddress(v *bool) *WorkspaceUpdate {
+	if v != nil {
+		_u.SetRequireVerifiedAddress(*v)
+	}
+	return _u
+}
+
 // SetConsentStatedAt sets the "consent_stated_at" field.
 func (_u *WorkspaceUpdate) SetConsentStatedAt(v time.Time) *WorkspaceUpdate {
 	_u.mutation.SetConsentStatedAt(v)
@@ -5527,6 +5547,12 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.RequireConfirmedOptIn(); ok {
 		_spec.SetField(workspace.FieldRequireConfirmedOptIn, field.TypeBool, value)
+	}
+	if _u.mutation.RequireConfirmedOptInCleared() {
+		_spec.ClearField(workspace.FieldRequireConfirmedOptIn, field.TypeBool)
+	}
+	if value, ok := _u.mutation.RequireVerifiedAddress(); ok {
+		_spec.SetField(workspace.FieldRequireVerifiedAddress, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.ConsentStatedAt(); ok {
 		_spec.SetField(workspace.FieldConsentStatedAt, field.TypeTime, value)
@@ -11284,6 +11310,26 @@ func (_u *WorkspaceUpdateOne) SetNillableRequireConfirmedOptIn(v *bool) *Workspa
 	return _u
 }
 
+// ClearRequireConfirmedOptIn clears the value of the "require_confirmed_opt_in" field.
+func (_u *WorkspaceUpdateOne) ClearRequireConfirmedOptIn() *WorkspaceUpdateOne {
+	_u.mutation.ClearRequireConfirmedOptIn()
+	return _u
+}
+
+// SetRequireVerifiedAddress sets the "require_verified_address" field.
+func (_u *WorkspaceUpdateOne) SetRequireVerifiedAddress(v bool) *WorkspaceUpdateOne {
+	_u.mutation.SetRequireVerifiedAddress(v)
+	return _u
+}
+
+// SetNillableRequireVerifiedAddress sets the "require_verified_address" field if the given value is not nil.
+func (_u *WorkspaceUpdateOne) SetNillableRequireVerifiedAddress(v *bool) *WorkspaceUpdateOne {
+	if v != nil {
+		_u.SetRequireVerifiedAddress(*v)
+	}
+	return _u
+}
+
 // SetConsentStatedAt sets the "consent_stated_at" field.
 func (_u *WorkspaceUpdateOne) SetConsentStatedAt(v time.Time) *WorkspaceUpdateOne {
 	_u.mutation.SetConsentStatedAt(v)
@@ -16597,6 +16643,12 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 	}
 	if value, ok := _u.mutation.RequireConfirmedOptIn(); ok {
 		_spec.SetField(workspace.FieldRequireConfirmedOptIn, field.TypeBool, value)
+	}
+	if _u.mutation.RequireConfirmedOptInCleared() {
+		_spec.ClearField(workspace.FieldRequireConfirmedOptIn, field.TypeBool)
+	}
+	if value, ok := _u.mutation.RequireVerifiedAddress(); ok {
+		_spec.SetField(workspace.FieldRequireVerifiedAddress, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.ConsentStatedAt(); ok {
 		_spec.SetField(workspace.FieldConsentStatedAt, field.TypeTime, value)

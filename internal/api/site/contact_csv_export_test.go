@@ -31,17 +31,29 @@ import (
 // carry different ones.
 func csvExportLink(t *testing.T, c *siteapi.Client, in siteapi.SiteContactCsvExportInput) string {
 	t.Helper()
+	return csvExportLinkIn(t, c, fixtures.AcmeID, in)
+}
+
+// csvExportLinkIn is csvExportLink in the Workspace of workspaceID.
+func csvExportLinkIn(t *testing.T, c *siteapi.Client, workspaceID int64, in siteapi.SiteContactCsvExportInput) string {
+	t.Helper()
 	// test writes: starting the CSV export is the operation under test: every caller asserts the link, its use, its lapse, its audit entry or the file it serves
-	link, err := c.SiteContactCsvExportsCreate(t.Context(), &in, siteapi.SiteContactCsvExportsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+	link, err := c.SiteContactCsvExportsCreate(t.Context(), &in, siteapi.SiteContactCsvExportsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](workspaceID)})
 	require.NoError(t, err)
-	assert.Equal(t, "/ui/workspaces/"+testhelper.ID(fixtures.AcmeID)+"/csv-exports", path.Dir(link.URL), "the link is a path of /ui")
+	assert.Equal(t, "/ui/workspaces/"+testhelper.ID(workspaceID)+"/csv-exports", path.Dir(link.URL), "the link is a path of /ui")
 	return path.Base(link.URL)
 }
 
 // followCSVExport follows the link of a CSV export.
 func followCSVExport(t *testing.T, c *siteapi.Client, token string) (*siteapi.SiteContactCsvExportsDownloadOKHeaders, error) {
 	t.Helper()
-	return c.SiteContactCsvExportsDownload(t.Context(), siteapi.SiteContactCsvExportsDownloadParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), Token: token})
+	return followCSVExportIn(t, c, fixtures.AcmeID, token)
+}
+
+// followCSVExportIn is followCSVExport in the Workspace of workspaceID.
+func followCSVExportIn(t *testing.T, c *siteapi.Client, workspaceID int64, token string) (*siteapi.SiteContactCsvExportsDownloadOKHeaders, error) {
+	t.Helper()
+	return c.SiteContactCsvExportsDownload(t.Context(), siteapi.SiteContactCsvExportsDownloadParams{WorkspaceID: testhelper.EID[siteapi.EntityID](workspaceID), Token: token})
 }
 
 // csvExportRows reads the streamed file: one BOM, then the records.
@@ -332,4 +344,21 @@ func TestContactCsvExportHasTheWhatsAppColumn(t *testing.T) {
 
 	assert.Equal(t, []string{"email", "emailVerified", "whatsapp.state", "whatsapp.optedOutScopes", "whatsapp.optedOutAt", "whatsapp.suppressionReason", "whatsapp.confirmation", "whatsapp.confirmedAt"}, rows[0])
 	assert.Equal(t, "needs_confirmation", texter["whatsapp.state"])
+}
+
+// The email column of the export writes an unverified address as its own state (ADR 0428).
+func TestContactCsvExportWritesAnUnverifiedAddressAsItsOwnState(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteWithToken(t, env.SiteToken(t, fixtures.VantageOwnerVeraEmail, nil))
+
+	token := csvExportLinkIn(t, owner, fixtures.VantageID, siteapi.SiteContactCsvExportInput{
+		Columns: []siteapi.ContactCsvColumn{siteapi.ContactCsvColumnEmail, siteapi.ContactCsvColumnEmailChannel},
+	})
+	res, err := followCSVExportIn(t, owner, fixtures.VantageID, token)
+	require.NoError(t, err)
+	rows := csvExportRows(t, res)
+	unverified, reachable := byEmail(t, rows, fixtures.VantageUnconfirmedEmail), byEmail(t, rows, fixtures.VantageReachableEmail)
+
+	assert.Equal(t, "not_verified", unverified["email.state"])
+	assert.Equal(t, "may_receive", reachable["email.state"])
 }

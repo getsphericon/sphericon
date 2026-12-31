@@ -38,12 +38,12 @@ func readAs(states map[int64]eligibility.ContactStates, ch channels.Channel, st 
 }
 
 // A test of a state selects exactly the Contacts the batch read gives that state, and its negation
-// every other one, on every Channel: the Vantage matrix, both confirmed opt-in policies, Telegram's
-// Bindings, and a lifted Suppression.
+// every other one, on every Channel: the Vantage matrix, the verified address rule off and on, with
+// each of its cases (Confirming), Telegram's Bindings, and a lifted Suppression.
 func TestAStateTestSelectsTheContactsTheReadGivesTheState(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	for _, ws := range []int64{fixtures.VantageID, fixtures.TyrellID, fixtures.LumonID, fixtures.LacunaID, fixtures.AcmeID} {
+	for _, ws := range []int64{fixtures.VantageID, fixtures.TyrellID, fixtures.LumonID, fixtures.ConfirmingID, fixtures.LacunaID, fixtures.AcmeID} {
 		states := statesOf(t, env, ws)
 		for _, ch := range channels.All() {
 			for _, st := range everyState {

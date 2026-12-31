@@ -15,6 +15,7 @@ import {
 } from '../../../generated/site-orval/site-contacts/site-contacts.ts'
 import {
   getSiteWorkspacesGetEngagementTrackingDefaultMockHandler,
+  getSiteWorkspacesGetVerifiedAddressRuleMockHandler,
   getSiteWorkspacesListMockHandler,
 } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as privacyRoute } from '../../../routes/workspaces/$workspaceId/settings/privacy.tsx'
@@ -287,11 +288,15 @@ test('Export is disabled when the address has no Contact', async () => {
   await expect.element(screen.getByRole('button', { name: 'Export data' })).toBeDisabled()
 })
 
-test('without contacts:erase the requests are not offered and confirmed opt-in is shown', async () => {
+test('without contacts:erase the requests are not offered and the verified address rule is shown', async () => {
   worker.use(
     getSiteWorkspacesListMockHandler([
-      { ...workspace, role: 'member', permissions: [], requireConfirmedOptIn: true },
+      { ...workspace, role: 'member', permissions: [], requireVerifiedAddress: true },
     ]),
+    getSiteWorkspacesGetVerifiedAddressRuleMockHandler({
+      requireVerifiedAddress: true,
+      revision: 1,
+    }),
   )
 
   const { screen } = await renderWithRouter(<PrivacyPage />, PRIVACY_ROUTE)
@@ -300,9 +305,9 @@ test('without contacts:erase the requests are not offered and confirmed opt-in i
   await expect
     .element(screen.getByRole('button', { name: 'Look up an address' }))
     .not.toBeInTheDocument()
-  await expect.element(screen.getByRole('heading', { name: 'Confirmed opt-in' })).toBeVisible()
+  await expect.element(screen.getByRole('heading', { name: 'Verified addresses' })).toBeVisible()
   await expect
-    .element(screen.getByText('On: email reaches an address only once it confirms'))
+    .element(screen.getByText('On: marketing email goes only to verified addresses'))
     .toBeVisible()
   await expectAccessible()
 })
@@ -466,7 +471,7 @@ test('a phone number shows its counts and refusals, with an Erase and no Export'
   expect(asked).toEqual(['+1 415 555 0302'])
 })
 
-test('holds the Consent statement and the Engagement tracking default beside confirmed opt-in', async () => {
+test('holds the Consent statement and the Engagement tracking default beside the verified address rule', async () => {
   worker.use(getSiteWorkspacesListMockHandler([workspace]))
 
   const { screen } = await renderWithRouter(<PrivacyPage />, PRIVACY_ROUTE)

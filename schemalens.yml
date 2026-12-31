@@ -71,3 +71,6 @@ exclusions:
   - rule: fk-without-index
     object: public.tracking_attempts.foreign_key:tracking_attempts_event_sources_event_source
     reason: 'An Event source is deleted only by the erasure of its Workspace, after the Tracking attempts (internal/usecase/workspacedeletion, eraseSteps), and no query looks them up by it alone. The check then finds the Workspace has no row left by any index that leads with workspace_id.'
+  - rule: nullable-boolean
+    object: public.workspaces.column:require_confirmed_opt_in
+    reason: "A deprecated column that its release neither writes nor reads, nullable so that an insert may leave it out, until the next release drops it (ADR 0368). The migration that drops it also runs DELETE FROM confirmations WHERE provenance = 'grandfathered' again, before it alters workspaces: an Instance rolled back to the release before, which turned the policy on and upgraded again, has such rows, and the code knows no such provenance."

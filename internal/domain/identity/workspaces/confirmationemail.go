@@ -99,8 +99,8 @@ func PreferenceEmailOf(ws *ent.Workspace, page i18n.Language) ConfirmationEmail 
 }
 
 // HasConfirmationEmail reports whether the Workspace has its confirmation email set up: it has a
-// From, which was on a verified Sending domain when it was saved. Without it confirmed opt-in
-// cannot be turned on and no confirmation email is requested (ErrConfirmationEmailRequired).
+// From, which was on a verified Sending domain when it was saved. Without it
+// no confirmation email is requested (ErrConfirmationEmailRequired).
 func HasConfirmationEmail(ws *ent.Workspace) bool {
 	return ws.ConfirmationFromEmail != nil
 }
@@ -115,8 +115,7 @@ func RequireConfirmationEmail(ws *ent.Workspace) error {
 }
 
 var (
-	// ErrConfirmationEmailRequired refuses confirmed opt-in, or a Confirmation request, while the
-	// Workspace has no confirmation email set up (ADR 0013).
+	// ErrConfirmationEmailRequired refuses a Confirmation request while the Workspace has no confirmation email set up (ADR 0013).
 	ErrConfirmationEmailRequired = validation.Conflict(
 		"workspaces: no confirmation email set up", i18n.ErrorsConfirmationEmailRequired).Coded(validation.CodeConfirmationEmailRequired)
 	// ErrConfirmationFromNotVerified refuses a confirmation email From whose domain is not a
@@ -140,21 +139,4 @@ type SetConfirmationEmailInput struct {
 	Intro       *string
 	ButtonLabel *string
 	Closing     *string
-}
-
-// ConfirmedOptInSwitch decides a switch of ws's confirmed opt-in to on, made on revision (ADR
-// 0013, ADR 0119), before anything is written for it: whether it changes the Workspace (a switch to
-// the state it is in changes nothing), refused with ErrRevisionChanged on a revision the Workspace
-// has moved past (a nil revision names none, ADR 0205), and turning it on with
-// ErrConfirmationEmailRequired while the Workspace has no confirmation email set up.
-func ConfirmedOptInSwitch(ws *ent.Workspace, revision *int64, on bool) (changes bool, err error) {
-	switch {
-	case ws.RequireConfirmedOptIn == on:
-		return false, nil
-	case revision != nil && ws.Revision != *revision:
-		return false, ErrRevisionChanged
-	case on && !HasConfirmationEmail(ws):
-		return false, ErrConfirmationEmailRequired
-	}
-	return true, nil
 }

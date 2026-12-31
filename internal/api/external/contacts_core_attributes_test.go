@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/contact"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
@@ -129,16 +130,17 @@ func TestExternalUpsertCarriesTheUnsubscribesOfAReplacedAddress(t *testing.T) {
 		lo.Map(email.OptOuts, func(o externalapi.StandingOptOut, _ int) externalapi.NilOptOutVia { return o.Via }))
 }
 
-// ADR 0274: a batch upsert that replaces the address of a Contact who confirmed, in a Workspace
-// that requires confirmed opt-in, leaves the new address mailable.
-func TestExternalUpsertThatReplacesAConfirmedAddressLeavesTheNewOneMailable(t *testing.T) {
+// ADR 0274, ADR 0428: a batch upsert that replaces the address of a Contact who confirmed, in a Workspace
+// that sends marketing email only to a Verified address, moves the consent to the new address, which gets
+// marketing once it is verified.
+func TestExternalUpsertThatReplacesAConfirmedAddressCarriesTheConsentAndNotTheVerification(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.SqConfirmerID, apitokens.ScopeContactsWrite))
 	s := env.DB.Scoped(fixtures.SqConfirmerID)
 	check := eligibility.CheckInput{Channel: channels.Email, Destination: "moved@sqconfirmer.test", Mode: eligibility.Marketing(sendingsource.Broadcasts())}
 	before, err := eligibility.New().Check(t.Context(), s, check)
 	require.NoError(t, err)
-	require.Equal(t, skipreason.NoConfirmation, before.Reason, "the new address needs a Confirmation of its own until the Contact carries one")
+	require.Equal(t, skipreason.AddressNotVerified, before.Reason)
 
 	// test writes: the upsert that replaces the address is the operation under test
 	_, err = c.ContactsBatchUpsert(t.Context(), &externalapi.UpsertContactsInput{Contacts: []externalapi.UpsertContactInput{{
@@ -149,7 +151,10 @@ func TestExternalUpsertThatReplacesAConfirmedAddressLeavesTheNewOneMailable(t *t
 
 	after, err := eligibility.New().Check(t.Context(), s, check)
 	require.NoError(t, err)
-	assert.Equal(t, eligibility.Decision{Eligible: true}, after)
+	assert.Equal(t, eligibility.Decision{Reason: skipreason.AddressNotVerified}, after)
+	carried, err := s.Confirmation().Query().Where(confirmation.Destination("moved@sqconfirmer.test")).Exist(t.Context())
+	require.NoError(t, err)
+	assert.True(t, carried, "the consent follows the person")
 }
 
 // ADR 0274: a batch upsert item that replaces a confirmed phone is written and warns that the new

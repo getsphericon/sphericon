@@ -64,7 +64,7 @@ func TestTheConsentReadGivesEachChannelItsState(t *testing.T) {
 		},
 		"opted out broadcasts": {email: externalapi.ChannelStateOptedOut, telegram: externalapi.ChannelStateOptedOut},
 		"opted out automation": {email: externalapi.ChannelStateMayReceive, telegram: externalapi.ChannelStateMayReceive},
-		"unconfirmed":          {email: externalapi.ChannelStateNeedsConfirmation, sms: externalapi.ChannelStateNeedsConfirmation, whatsapp: externalapi.ChannelStateNeedsConfirmation},
+		"unconfirmed":          {email: externalapi.ChannelStateNotVerified, sms: externalapi.ChannelStateNeedsConfirmation, whatsapp: externalapi.ChannelStateNeedsConfirmation},
 	}, states)
 }
 

@@ -52,6 +52,8 @@ func TestConcurrentMarketingArmingStartsOneGraceAndNotifiesOnce(t *testing.T) {
 	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.UnstatedConfirmingID)
 	before := workspaceOf(t, owner, workspaceID)
 	require.True(t, before.SecondFactorRequiredAt.Null)
+	_, err := stateConsent(t, owner, fixtures.UnstatedConfirmingID)
+	require.NoError(t, err)
 
 	s := env.Bus.Act(env.DB.Scoped(fixtures.UnstatedConfirmingID), events.SessionActor(fixtures.UnstatedConfirmingOwnerID, "Owner"))
 	broadcastID := int64(fixtures.BroadcastUnstatedConfirmingDraftID)
@@ -110,13 +112,16 @@ func assertMarketingArmingNoticeAndAudit(t *testing.T, env *testhelper.TestEnv, 
 	assert.Equal(t, []string{testhelper.ID(fixtures.UnstatedConfirmingID)}, targets)
 }
 
-// scheduleConfirmingEmail arms the fixture email Broadcast through the ordinary Site operation.
+// scheduleConfirmingEmail states the Workspace's consent and arms the fixture email Broadcast through
+// the ordinary Site operations.
 func scheduleConfirmingEmail(t *testing.T, env *testhelper.TestEnv, at time.Time) {
 	t.Helper()
 	owner := env.SiteActor(t, fixtures.UnstatedConfirmingOwnerEmail)
 	id := int64(fixtures.BroadcastUnstatedConfirmingDraftID)
+	_, err := stateConsent(t, owner, fixtures.UnstatedConfirmingID)
+	require.NoError(t, err)
 	// test writes: this schedules the fixture Broadcast to observe the arming policy and Audit
-	_, err := owner.SiteBroadcastsSchedule(t.Context(), &siteapi.SiteScheduleBroadcastInput{
+	_, err = owner.SiteBroadcastsSchedule(t.Context(), &siteapi.SiteScheduleBroadcastInput{
 		Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, id)),
 		Schedule: testhelper.SiteMoment(at.Add(time.Hour)),
 	}, siteapi.SiteBroadcastsScheduleParams{

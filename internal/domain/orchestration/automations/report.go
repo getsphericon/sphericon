@@ -503,7 +503,7 @@ func enrollSkipped(by map[automationstep.SkipReason]int) EnrollSkipped {
 		case automationstep.SkipDateTrigger:
 			out.DateTrigger += n
 		case automationstep.SkipSuppressed, automationstep.SkipUnsubscribedEverything, automationstep.SkipUnsubscribedSource,
-			automationstep.SkipControlGroup, automationstep.SkipNoConfirmation, automationstep.SkipNoDestination,
+			automationstep.SkipControlGroup, automationstep.SkipNoConfirmation, automationstep.SkipAddressNotVerified, automationstep.SkipNoDestination,
 			automationstep.SkipContactErased, automationstep.SkipNoLocalTime, automationstep.SkipFrequencyCap,
 			automationstep.SkipNoProperty, automationstep.SkipTypeMismatch, automationstep.SkipNoField,
 			automationstep.SkipNoMembers, automationstep.SkipNoSystemSender, automationstep.SkipNotifyCap, automationstep.SkipRenderFailed,
@@ -526,7 +526,7 @@ func setFieldSkipped(by map[automationstep.SkipReason]int) SetFieldSkipped {
 		case automationstep.SkipNoField:
 			out.NoField += n
 		case automationstep.SkipSuppressed, automationstep.SkipUnsubscribedEverything, automationstep.SkipUnsubscribedSource,
-			automationstep.SkipControlGroup, automationstep.SkipNoConfirmation, automationstep.SkipNoDestination,
+			automationstep.SkipControlGroup, automationstep.SkipNoConfirmation, automationstep.SkipAddressNotVerified, automationstep.SkipNoDestination,
 			automationstep.SkipContactErased, automationstep.SkipNoLocalTime, automationstep.SkipFrequencyCap,
 			automationstep.SkipNoEnrollmentKey, automationstep.SkipCycle, automationstep.SkipActiveEnrollment, automationstep.SkipOnce,
 			automationstep.SkipCooldown, automationstep.SkipEnrollmentCeiling, automationstep.SkipInactiveTarget, automationstep.SkipDateTrigger, automationstep.SkipMissed, automationstep.SkipSendLocked,
@@ -551,7 +551,7 @@ func notifySkipped(by map[automationstep.SkipReason]int) NotifySkipped {
 		case automationstep.SkipRenderFailed:
 			out.RenderFailed += n
 		case automationstep.SkipSuppressed, automationstep.SkipUnsubscribedEverything, automationstep.SkipUnsubscribedSource,
-			automationstep.SkipControlGroup, automationstep.SkipNoConfirmation, automationstep.SkipNoDestination,
+			automationstep.SkipControlGroup, automationstep.SkipNoConfirmation, automationstep.SkipAddressNotVerified, automationstep.SkipNoDestination,
 			automationstep.SkipContactErased, automationstep.SkipNoLocalTime, automationstep.SkipFrequencyCap,
 			automationstep.SkipNoEnrollmentKey, automationstep.SkipCycle, automationstep.SkipActiveEnrollment, automationstep.SkipOnce,
 			automationstep.SkipCooldown, automationstep.SkipEnrollmentCeiling, automationstep.SkipInactiveTarget, automationstep.SkipDateTrigger, automationstep.SkipMissed, automationstep.SkipSendLocked,

@@ -57,8 +57,9 @@ list mailed at 500 a day, so the two rates alone do not bring such a Workspace t
   strangers' addresses cannot get a Workspace frozen. Declined once On-site forms were built. A bad list sent
   through one's own form would be excused too, and a Mailbox provider counts the complaint whoever typed the
   address. The defence is at the form ([[0315-a-form-submit-that-fails-a-bot-check-is-answered-with-success-and-recorded-as-spam]])
-  and in confirmed opt-in ([[0013-double-opt-in-confirmation]]). Reopen when Staff lift a freeze that a bot in a
-  form caused.
+  and in the switch that sends marketing email only to a Verified address
+  ([[0428-marketing-email-goes-only-to-a-verified-address]]). Reopen when Staff lift a freeze that a bot in a form
+  caused.
 
 ## Consequences
 

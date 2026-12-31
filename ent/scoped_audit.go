@@ -1320,7 +1320,7 @@ func (e *Workspace) auditFields() map[string]any {
 		"discarded_at":                derefAudit(e.DiscardedAt),
 		"name":                        e.Name,
 		"collect_key":                 e.CollectKey,
-		"require_confirmed_opt_in":    e.RequireConfirmedOptIn,
+		"require_verified_address":    e.RequireVerifiedAddress,
 		"consent_stated_at":           derefAudit(e.ConsentStatedAt),
 		"consent_stated_by":           derefAudit(e.ConsentStatedBy),
 		"confirmation_from_email":     derefAudit(e.ConfirmationFromEmail),

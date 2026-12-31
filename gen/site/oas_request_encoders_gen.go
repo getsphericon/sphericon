@@ -2248,8 +2248,8 @@ func encodeSiteWorkspacesRequireSecondFactorRequest(
 	return nil
 }
 
-func encodeSiteWorkspacesSetConfirmedOptInRequest(
-	req *SiteSetConfirmedOptInInput,
+func encodeSiteWorkspacesSetConfirmationEmailRequest(
+	req *SiteUpdateConfirmationEmailInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -2306,6 +2306,20 @@ func encodeSiteWorkspacesSetLinkIdentityRequest(
 
 func encodeSiteWorkspacesSetTrackerConsentRequest(
 	req *SiteSetTrackerConsentInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteWorkspacesSetVerifiedAddressRuleRequest(
+	req *SiteSetVerifiedAddressRuleInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"

@@ -175,6 +175,12 @@ func (m *Module) SetEngagementTrackingDefault(ctx context.Context, s *ent.Scoped
 	return edit(s, revision).SetEngagementTrackingDefault(d).Save(ctx)
 }
 
+// SetVerifiedAddressRule sets whether marketing email goes only to a Verified address (ADR 0428). It
+// verifies no address and needs no confirmation email. Only a person changes it, in the console.
+func (m *Module) SetVerifiedAddressRule(ctx context.Context, s *ent.Scoped, revision *int64, required bool) (*ent.Workspace, error) {
+	return edit(s, revision).SetRequireVerifiedAddress(required).Save(ctx)
+}
+
 // SetTrackerConsent sets whether the browser tracker requires an explicit grant (ADR 0296).
 func (m *Module) SetTrackerConsent(ctx context.Context, s *ent.Scoped, revision *int64, required bool) (*ent.Workspace, error) {
 	return edit(s, revision).SetRequireTrackerConsent(required).Save(ctx)

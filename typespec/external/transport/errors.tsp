@@ -207,8 +207,7 @@ enum ProblemCode {
    * step are refused until a person sets one in the Workspace settings */
   postalAddressRequired: "postal_address_required",
 
-  /** A Workspace of a `saas` Instance that does not require confirmed opt-in has no Consent
-   * statement (ADR 0268): Schedule and Send of an email Broadcast and Publish and Activate of an
+  /** A Workspace of a `saas` Instance has no Consent statement (ADR 0268): Schedule and Send of an email Broadcast and Publish and Activate of an
    * Automation with an email send step are refused until an Owner or Admin states, in the
    * Workspace settings, that the people on the list agreed to receive its marketing */
   consentStatementRequired: "consent_statement_required",
@@ -231,9 +230,8 @@ enum ProblemCode {
    * created in the console by an Owner or Admin (ADR 0373) */
   bootstrapTokenSpent: "bootstrap_token_spent",
 
-  /** The Workspace has no confirmation email set up (ADR 0013): confirmed opt-in cannot be turned
-   * on, and no confirmation email requested, until a person sets its From in the Workspace
-   * settings */
+  /** The Workspace has no confirmation email set up (ADR 0013): none can be requested until
+   * a person sets its From in the Workspace settings */
   confirmationEmailRequired: "confirmation_email_required",
 
   /** The opt-out the customer's server asked to lift was not recorded by an API token (ADR 0270): a

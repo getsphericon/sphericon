@@ -13,8 +13,6 @@ type Confirmation string
 const (
 	// DoubleOptIn is the person confirming through the link of a Confirmation request.
 	DoubleOptIn Confirmation = "double_opt_in"
-	// Grandfathered is a Confirmation the Workspace held before double opt-in (ADR 0013).
-	Grandfathered Confirmation = "grandfathered"
 	// ImportedConfirmation is a Confirmation imported with its evidence (ADR 0077).
 	ImportedConfirmation Confirmation = "imported"
 	// Keyword is a text message's start keyword.
@@ -23,7 +21,7 @@ const (
 	Carried Confirmation = "carried"
 )
 
-var confirmationOrder = closedset.Order[Confirmation]{DoubleOptIn: 0, Grandfathered: 1, ImportedConfirmation: 2, Keyword: 3, Carried: 4}
+var confirmationOrder = closedset.Order[Confirmation]{DoubleOptIn: 0, ImportedConfirmation: 1, Keyword: 2, Carried: 3}
 
 // Values is every Confirmation provenance as a string, for the ent enum column typed with it.
 func (Confirmation) Values() []string { return confirmationOrder.Values() }

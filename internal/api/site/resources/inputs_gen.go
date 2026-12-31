@@ -854,6 +854,8 @@ func (c *InputsImpl) ChannelStateIn(source site.ChannelState) eligibility.State 
 		eligibilityState = eligibility.StateNeedsConfirmation
 	case site.ChannelStateNone:
 		eligibilityState = eligibility.StateNone
+	case site.ChannelStateNotVerified:
+		eligibilityState = eligibility.StateNotVerified
 	case site.ChannelStateOptedOut:
 		eligibilityState = eligibility.StateOptedOut
 	case site.ChannelStateSuppressed:
@@ -884,16 +886,6 @@ func (c *InputsImpl) ConfirmationEmailSet(source *site.SiteUpdateConfirmationEma
 		workspacesSetConfirmationEmailInput.Closing = stringPtrIn((*source).Closing)
 	}
 	return workspacesSetConfirmationEmailInput
-}
-func (c *InputsImpl) ConfirmedOptInSet(source *site.SiteSetConfirmedOptInInput) workspaceview.SetConfirmedOptInInput {
-	var workspaceviewSetConfirmedOptInInput workspaceview.SetConfirmedOptInInput
-	if source != nil {
-		// workspaceviewSetConfirmedOptInInput.Revision: ignore
-		workspaceviewSetConfirmedOptInInput.On = (*source).Enabled
-		workspaceviewSetConfirmedOptInInput.StatesConsent = boolIn((*source).StatesConsent)
-		workspaceviewSetConfirmedOptInInput.ConfirmationEmail = confirmationEmailPtrIn(c, (*source).ConfirmationEmail)
-	}
-	return workspaceviewSetConfirmedOptInInput
 }
 func (c *InputsImpl) ConnectionCreate(source *site.SiteCreateConnectionInput) connections.CreateInput {
 	var connectionsCreateInput connections.CreateInput
@@ -3349,6 +3341,14 @@ func (c *InputsImpl) TrackingCall(source site.SiteTrackingCall) trackingcall.Cal
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return trackingcallCall
+}
+func (c *InputsImpl) VerifiedAddressRuleSet(source *site.SiteSetVerifiedAddressRuleInput) workspaceview.SetVerifiedAddressRuleInput {
+	var workspaceviewSetVerifiedAddressRuleInput workspaceview.SetVerifiedAddressRuleInput
+	if source != nil {
+		workspaceviewSetVerifiedAddressRuleInput.Revision = noRevision((*source).Revision)
+		workspaceviewSetVerifiedAddressRuleInput.RequireVerifiedAddress = (*source).RequireVerifiedAddress
+	}
+	return workspaceviewSetVerifiedAddressRuleInput
 }
 func (c *InputsImpl) VerifyEmailLink(source *site.SiteVerifyEmailInput) signup.VerifyEmailLinkInput {
 	var signupVerifyEmailLinkInput signup.VerifyEmailLinkInput

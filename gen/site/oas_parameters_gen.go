@@ -67683,14 +67683,14 @@ func decodeSiteWorkspacesGetParams(args [1]string, argsEscaped bool, r *http.Req
 	return params, nil
 }
 
-// SiteWorkspacesGetConfirmedOptInParams is parameters of SiteWorkspaces_getConfirmedOptIn operation.
-type SiteWorkspacesGetConfirmedOptInParams struct {
+// SiteWorkspacesGetConfirmationEmailParams is parameters of SiteWorkspaces_getConfirmationEmail operation.
+type SiteWorkspacesGetConfirmationEmailParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
 	WorkspaceID EntityID
 }
 
-func unpackSiteWorkspacesGetConfirmedOptInParams(packed middleware.Parameters) (params SiteWorkspacesGetConfirmedOptInParams) {
+func unpackSiteWorkspacesGetConfirmationEmailParams(packed middleware.Parameters) (params SiteWorkspacesGetConfirmationEmailParams) {
 	{
 		key := middleware.ParameterKey{
 			Name: "workspaceId",
@@ -67701,7 +67701,7 @@ func unpackSiteWorkspacesGetConfirmedOptInParams(packed middleware.Parameters) (
 	return params
 }
 
-func decodeSiteWorkspacesGetConfirmedOptInParams(args [1]string, argsEscaped bool, r *http.Request) (params SiteWorkspacesGetConfirmedOptInParams, _ error) {
+func decodeSiteWorkspacesGetConfirmationEmailParams(args [1]string, argsEscaped bool, r *http.Request) (params SiteWorkspacesGetConfirmationEmailParams, _ error) {
 	// Decode path: workspaceId.
 	if err := func() error {
 		param := args[0]
@@ -68501,6 +68501,88 @@ func decodeSiteWorkspacesGetTrackerConsentParams(args [1]string, argsEscaped boo
 	return params, nil
 }
 
+// SiteWorkspacesGetVerifiedAddressRuleParams is parameters of SiteWorkspaces_getVerifiedAddressRule operation.
+type SiteWorkspacesGetVerifiedAddressRuleParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
+	WorkspaceID EntityID
+}
+
+func unpackSiteWorkspacesGetVerifiedAddressRuleParams(packed middleware.Parameters) (params SiteWorkspacesGetVerifiedAddressRuleParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspaceId",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(EntityID)
+	}
+	return params
+}
+
+func decodeSiteWorkspacesGetVerifiedAddressRuleParams(args [1]string, argsEscaped bool, r *http.Request) (params SiteWorkspacesGetVerifiedAddressRuleParams, _ error) {
+	// Decode path: workspaceId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspaceId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.WorkspaceID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspaceId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
 // SiteWorkspacesLiftSecondFactorRequirementParams is parameters of SiteWorkspaces_liftSecondFactorRequirement operation.
 type SiteWorkspacesLiftSecondFactorRequirementParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
@@ -68747,14 +68829,14 @@ func decodeSiteWorkspacesRequireSecondFactorParams(args [1]string, argsEscaped b
 	return params, nil
 }
 
-// SiteWorkspacesSetConfirmedOptInParams is parameters of SiteWorkspaces_setConfirmedOptIn operation.
-type SiteWorkspacesSetConfirmedOptInParams struct {
+// SiteWorkspacesSetConfirmationEmailParams is parameters of SiteWorkspaces_setConfirmationEmail operation.
+type SiteWorkspacesSetConfirmationEmailParams struct {
 	// The Workspace id: its short opaque public address and the route key for nested workspace resources
 	// (ADR 0043).
 	WorkspaceID EntityID
 }
 
-func unpackSiteWorkspacesSetConfirmedOptInParams(packed middleware.Parameters) (params SiteWorkspacesSetConfirmedOptInParams) {
+func unpackSiteWorkspacesSetConfirmationEmailParams(packed middleware.Parameters) (params SiteWorkspacesSetConfirmationEmailParams) {
 	{
 		key := middleware.ParameterKey{
 			Name: "workspaceId",
@@ -68765,7 +68847,7 @@ func unpackSiteWorkspacesSetConfirmedOptInParams(packed middleware.Parameters) (
 	return params
 }
 
-func decodeSiteWorkspacesSetConfirmedOptInParams(args [1]string, argsEscaped bool, r *http.Request) (params SiteWorkspacesSetConfirmedOptInParams, _ error) {
+func decodeSiteWorkspacesSetConfirmationEmailParams(args [1]string, argsEscaped bool, r *http.Request) (params SiteWorkspacesSetConfirmationEmailParams, _ error) {
 	// Decode path: workspaceId.
 	if err := func() error {
 		param := args[0]
@@ -69094,6 +69176,88 @@ func unpackSiteWorkspacesSetTrackerConsentParams(packed middleware.Parameters) (
 }
 
 func decodeSiteWorkspacesSetTrackerConsentParams(args [1]string, argsEscaped bool, r *http.Request) (params SiteWorkspacesSetTrackerConsentParams, _ error) {
+	// Decode path: workspaceId.
+	if err := func() error {
+		param := args[0]
+		if argsEscaped {
+			unescaped, err := url.PathUnescape(args[0])
+			if err != nil {
+				return errors.Wrap(err, "unescape path")
+			}
+			param = unescaped
+		}
+		if len(param) > 0 {
+			d := uri.NewPathDecoder(uri.PathDecoderConfig{
+				Param:   "workspaceId",
+				Value:   param,
+				Style:   uri.PathStyleSimple,
+				Explode: false,
+			})
+
+			if err := func() error {
+				var paramsDotWorkspaceIDVal string
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotWorkspaceIDVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.WorkspaceID = EntityID(paramsDotWorkspaceIDVal)
+				return nil
+			}(); err != nil {
+				return err
+			}
+			if err := func() error {
+				if err := params.WorkspaceID.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		} else {
+			return validate.ErrFieldRequired
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "workspaceId",
+			In:   "path",
+			Err:  err,
+		}
+	}
+	return params, nil
+}
+
+// SiteWorkspacesSetVerifiedAddressRuleParams is parameters of SiteWorkspaces_setVerifiedAddressRule operation.
+type SiteWorkspacesSetVerifiedAddressRuleParams struct {
+	// The Workspace id: its short opaque public address and the route key for nested workspace resources
+	// (ADR 0043).
+	WorkspaceID EntityID
+}
+
+func unpackSiteWorkspacesSetVerifiedAddressRuleParams(packed middleware.Parameters) (params SiteWorkspacesSetVerifiedAddressRuleParams) {
+	{
+		key := middleware.ParameterKey{
+			Name: "workspaceId",
+			In:   "path",
+		}
+		params.WorkspaceID = packed[key].(EntityID)
+	}
+	return params
+}
+
+func decodeSiteWorkspacesSetVerifiedAddressRuleParams(args [1]string, argsEscaped bool, r *http.Request) (params SiteWorkspacesSetVerifiedAddressRuleParams, _ error) {
 	// Decode path: workspaceId.
 	if err := func() error {
 		param := args[0]

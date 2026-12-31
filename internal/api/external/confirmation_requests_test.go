@@ -47,7 +47,7 @@ func askConfirmation(t *testing.T, c *externalapi.Client, contactID int64) (*ext
 	return c.ConfirmationRequestsCreate(t.Context(), externalapi.ConfirmationRequestsCreateParams{ContactID: entityIDString(contactID)})
 }
 
-// An unconfirmed Contact of a Workspace that requires confirmed opt-in gets one confirmation email
+// An unconfirmed Contact of a Workspace that sends marketing email only to a Verified address gets one confirmation email
 // from the request; following its link and pressing Confirm records a Confirmation of the double
 // opt-in, and the next Broadcast reaches them (ADR 0013). SqConfirmer requires it, with its
 // confirmation email set up.

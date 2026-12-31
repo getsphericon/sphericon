@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/confirmation"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
@@ -42,9 +43,10 @@ func TestChangingAContactsEmailInTheEditorCarriesItsOptOutsToTheNewAddress(t *te
 	assert.Equal(t, []siteapi.NilOptOutVia{siteapi.NewNilOptOutVia(siteapi.OptOutViaManual)}, vias)
 }
 
-// ADR 0274: a Member who replaces the address of a Contact who confirmed, in a Workspace that
-// requires confirmed opt-in, leaves the new address mailable.
-func TestChangingAConfirmedContactsEmailInTheEditorLeavesTheNewAddressMailable(t *testing.T) {
+// ADR 0274, ADR 0428: a Member who replaces the address of a Contact who confirmed, in a Workspace
+// that sends marketing email only to a Verified address, moves the consent to the new address, which gets
+// marketing once it is verified.
+func TestChangingAConfirmedContactsEmailInTheEditorCarriesTheConsentAndNotTheVerification(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.SiteActor(t, fixtures.SqOwnerEmail)
 	ctx := t.Context()
@@ -53,7 +55,7 @@ func TestChangingAConfirmedContactsEmailInTheEditorLeavesTheNewAddressMailable(t
 	check := eligibility.CheckInput{Channel: channels.Email, Destination: "moved@sqconfirmer.test", Mode: eligibility.Marketing(sendingsource.Broadcasts())}
 	before, err := eligibility.New().Check(ctx, s, check)
 	require.NoError(t, err)
-	require.Equal(t, skipreason.NoConfirmation, before.Reason, "the new address needs a Confirmation of its own until the Contact carries one")
+	require.Equal(t, skipreason.AddressNotVerified, before.Reason)
 	form := testhelper.SiteContactEdit(ctx, t, c, fixtures.SqConfirmerID, id, func(in *siteapi.SiteUpdateContactInput) {
 		in.Email = "moved@sqconfirmer.test"
 	})
@@ -64,7 +66,10 @@ func TestChangingAConfirmedContactsEmailInTheEditorLeavesTheNewAddressMailable(t
 
 	after, err := eligibility.New().Check(ctx, s, check)
 	require.NoError(t, err)
-	assert.Equal(t, eligibility.Decision{Eligible: true}, after)
+	assert.Equal(t, eligibility.Decision{Reason: skipreason.AddressNotVerified}, after)
+	carried, err := s.Confirmation().Query().Where(confirmation.Destination("moved@sqconfirmer.test")).Exist(t.Context())
+	require.NoError(t, err)
+	assert.True(t, carried, "the consent follows the person")
 	// The carried Confirmation is history: no Automation is evaluated for it and no webhook is queued.
 	for _, row := range env.EvaluatedEvents(t, jobs.EvaluateTriggerArgs{}.Kind()) {
 		assert.NotEqual(t, systemevent.EmailConfirmed, row.Action, "no Automation starts")

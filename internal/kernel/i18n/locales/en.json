@@ -388,7 +388,7 @@
   "errors.permission.suppressions_manage": "your role in this workspace does not allow adding or lifting suppressions",
   "errors.permission.custom_fields_manage": "your role in this workspace does not allow creating custom fields, renaming them or changing their type",
   "errors.permission.second_factor_manage": "your role in this workspace does not allow changing the two-factor requirement or resetting a second factor",
-  "errors.permission.workspace_update": "your role in this workspace does not allow renaming it or changing its postal address or confirmed opt-in",
+  "errors.permission.workspace_update": "your role in this workspace does not allow renaming it or changing its postal address or its marketing email settings",
   "errors.permission.workspace_timezone": "your role in this workspace does not allow setting its time zone",
   "errors.permission.ad_spend_manage": "your role in this workspace does not allow changing ad spend",
   "errors.permission.revenue_configure": "your role in this workspace does not allow changing the revenue settings",

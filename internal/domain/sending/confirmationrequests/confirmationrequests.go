@@ -99,7 +99,7 @@ func New(bus *events.Bus, budget Budget, out *outboundmessages.Module, people *c
 // no address, and for an address that is suppressed or opted out of everything, naming which; one
 // over the limit is a *ratelimit.WaitError. A verified address that holds a Confirmation gets nothing
 // and is Confirmed; one that is not verified gets the email, whose link verifies it (ADR
-// 0428). It works whether or not the Workspace requires confirmed opt-in.
+// 0428). It works whether or not the Workspace requires a Verified address.
 func (m *Module) AskByWorkspace(ctx context.Context, s *ent.Scoped, contactID int64) (Status, error) {
 	if err := m.setUp(ctx, s); err != nil {
 		return "", err
@@ -127,9 +127,9 @@ func (m *Module) AskByWorkspace(ctx context.Context, s *ent.Scoped, contactID in
 		return "", ErrSuppressed
 	case skipreason.UnsubscribedEverything:
 		return "", ErrUnsubscribedEverything
-	case skipreason.UnsubscribedSource, skipreason.ControlGroup, skipreason.NoConfirmation:
+	case skipreason.UnsubscribedSource, skipreason.ControlGroup, skipreason.NoConfirmation, skipreason.AddressNotVerified:
 		// The Workspace's mode names no Sending source, meets no Control group and asks for no
-		// Confirmation: never given.
+		// Confirmation nor a Verified address: never given.
 	case skipreason.NoDestination, skipreason.ContactErased, skipreason.NoLocalTime, skipreason.FrequencyCap:
 		// Outbound send's reasons, which Send-eligibility never gives.
 	}

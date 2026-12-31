@@ -822,9 +822,9 @@ func WorkspacesGet(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}").Link(workspaceId)
 }
 
-// WorkspacesGetConfirmedOptIn is the link of GET /ui/workspaces/{workspaceId}/confirmed-opt-in (SiteWorkspaces_getConfirmedOptIn).
-func WorkspacesGetConfirmedOptIn(workspaceId string) applink.Link {
-	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/confirmed-opt-in").Link(workspaceId)
+// WorkspacesGetConfirmationEmail is the link of GET /ui/workspaces/{workspaceId}/confirmation-email (SiteWorkspaces_getConfirmationEmail).
+func WorkspacesGetConfirmationEmail(workspaceId string) applink.Link {
+	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/confirmation-email").Link(workspaceId)
 }
 
 // WorkspacesGetControlGroup is the link of GET /ui/workspaces/{workspaceId}/control-group (SiteWorkspaces_getControlGroup).
@@ -870,6 +870,11 @@ func WorkspacesGetSendingRules(workspaceId string) applink.Link {
 // WorkspacesGetTrackerConsent is the link of GET /ui/workspaces/{workspaceId}/tracker-consent (SiteWorkspaces_getTrackerConsent).
 func WorkspacesGetTrackerConsent(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/tracker-consent").Link(workspaceId)
+}
+
+// WorkspacesGetVerifiedAddressRule is the link of GET /ui/workspaces/{workspaceId}/verified-address-rule (SiteWorkspaces_getVerifiedAddressRule).
+func WorkspacesGetVerifiedAddressRule(workspaceId string) applink.Link {
+	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/verified-address-rule").Link(workspaceId)
 }
 
 // WorkspacesList is the link of GET /ui/workspaces (SiteWorkspaces_list).

@@ -666,12 +666,11 @@ type Invoker interface {
 	// no default for the step's channel): a draft may name such an integration, only publishing it is
 	// refused. 409 for an archived automation too, and 409 postal_address_required when the version has an
 	// email send step and the Workspace has no postal address (ADR 0156), and 409
-	// consent_statement_required when a Workspace of a `saas` Instance that does not require confirmed
-	// opt-in has no Consent statement (ADR 0268), and 409 unverified_from when a send step sends from a
-	// From on no verified sending domain (ADR 0233): a step has none of its own, so it is its
-	// integration's, and the detail names the integration and the From. A step through a test inbox is
-	// never refused; a publish that changes nothing is not checked again. So is a WhatsApp step whose
-	// template Meta does not offer as written.
+	// consent_statement_required when a Workspace of a `saas` Instance has no Consent statement (ADR
+	// 0268), and 409 unverified_from when a send step sends from a From on no verified sending domain (ADR
+	// 0233): a step has none of its own, so it is its integration's, and the detail names the integration
+	// and the From. A step through a test inbox is never refused; a publish that changes nothing is not
+	// checked again. So is a WhatsApp step whose template Meta does not offer as written.
 	//
 	// POST /workspaces/{workspaceId}/automations/{automationId}/publish
 	SiteAutomationsPublish(ctx context.Context, request *RevisionInput, params SiteAutomationsPublishParams, options ...RequestOption) (*SiteAutomationResource, error)
@@ -807,10 +806,9 @@ type Invoker interface {
 	// through cannot send (disabled or archived, or no default): a draft may name such an integration,
 	// only scheduling it is refused. An archived broadcast is a 409 too, and so is one past draft and
 	// scheduled, and an email broadcast while the Workspace has no postal address
-	// (postal_address_required, ADR 0156) or, on a `saas` Instance, no Consent statement while it does not
-	// require confirmed opt-in (consent_statement_required, ADR 0268). An email broadcast whose From (its
-	// own, else the integration's) is on no verified sending domain is a 400 naming `fromEmail` (ADR
-	// 0233).
+	// (postal_address_required, ADR 0156) or, on a `saas` Instance, no Consent statement
+	// (consent_statement_required, ADR 0268). An email broadcast whose From (its own, else the
+	// integration's) is on no verified sending domain is a 400 naming `fromEmail` (ADR 0233).
 	//
 	// POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/schedule
 	SiteBroadcastsSchedule(ctx context.Context, request *SiteScheduleBroadcastInput, params SiteBroadcastsScheduleParams, options ...RequestOption) (*SiteBroadcastSummary, error)
@@ -822,10 +820,10 @@ type Invoker interface {
 	// (revision_changed): nothing is sent. Sending arms the broadcast as scheduling does (ADR 0233) and
 	// counts no recipients: an email broadcast is a 409 postal_address_required while the Workspace has no
 	// postal address (ADR 0156), a 409 consent_statement_required while a Workspace of a `saas` Instance
-	// that does not require confirmed opt-in has no Consent statement (ADR 0268), a 409 when the
-	// integration it sends through cannot send (disabled or archived, or no default), a 400 naming
-	// `fromEmail` while its From (its own, else the integration's) is on no verified sending domain, and a
-	// 400 for content its channel cannot send (blank SMS text, Telegram text over its limit).
+	// has no Consent statement (ADR 0268), a 409 when the integration it sends through cannot send
+	// (disabled or archived, or no default), a 400 naming `fromEmail` while its From (its own, else the
+	// integration's) is on no verified sending domain, and a 400 for content its channel cannot send
+	// (blank SMS text, Telegram text over its limit).
 	//
 	// POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/send
 	SiteBroadcastsSend(ctx context.Context, request *RevisionInput, params SiteBroadcastsSendParams, options ...RequestOption) (*SiteBroadcastSummary, error)
@@ -3276,10 +3274,9 @@ type Invoker interface {
 	// State that the people the Workspace mails agreed to receive its marketing (Owner and Admin, ADR
 	// 0268). Stated once for the Workspace and never withdrawn; the Workspace keeps when and by which
 	// User. Only a person states it, here: neither `/api` nor MCP does. Until it is stated, on a `saas`
-	// Instance and while the Workspace does not require confirmed opt-in, marketing email is refused with
-	// 409 `consent_statement_required`. Stating it again changes nothing, keeps the first record and
-	// answers it. The first statement is recorded as an Audit entry. It records no Confirmation and
-	// changes no Contact.
+	// Instance, marketing email is refused with 409 `consent_statement_required`. Stating it again changes
+	// nothing, keeps the first record and answers it. The first statement is recorded as an Audit entry.
+	// It records no Confirmation and changes no Contact.
 	//
 	// POST /workspaces/{workspaceId}/consent-statements
 	SiteWorkspacesCreateConsentStatement(ctx context.Context, params SiteWorkspacesCreateConsentStatementParams, options ...RequestOption) (*SiteConsentStatement, error)
@@ -3306,13 +3303,12 @@ type Invoker interface {
 	//
 	// GET /workspaces/{workspaceId}
 	SiteWorkspacesGet(ctx context.Context, params SiteWorkspacesGetParams, options ...RequestOption) (*SiteWorkspaceResource, error)
-	// SiteWorkspacesGetConfirmedOptIn invokes SiteWorkspaces_getConfirmedOptIn operation.
+	// SiteWorkspacesGetConfirmationEmail invokes SiteWorkspaces_getConfirmationEmail operation.
 	//
-	// Read the confirmed opt-in settings (Owner and Admin, ADR 0013): whether it is on and the
-	// confirmation email.
+	// Read the confirmation email (Owner and Admin, ADR 0013).
 	//
-	// GET /workspaces/{workspaceId}/confirmed-opt-in
-	SiteWorkspacesGetConfirmedOptIn(ctx context.Context, params SiteWorkspacesGetConfirmedOptInParams, options ...RequestOption) (*SiteConfirmedOptInResource, error)
+	// GET /workspaces/{workspaceId}/confirmation-email
+	SiteWorkspacesGetConfirmationEmail(ctx context.Context, params SiteWorkspacesGetConfirmationEmailParams, options ...RequestOption) (*SiteConfirmationEmail, error)
 	// SiteWorkspacesGetControlGroup invokes SiteWorkspaces_getControlGroup operation.
 	//
 	// Read the Workspace's Control group (ADR 0163): whether it is on, its share and when its period
@@ -3375,6 +3371,12 @@ type Invoker interface {
 	//
 	// GET /workspaces/{workspaceId}/tracker-consent
 	SiteWorkspacesGetTrackerConsent(ctx context.Context, params SiteWorkspacesGetTrackerConsentParams, options ...RequestOption) (*SiteTrackerConsentResource, error)
+	// SiteWorkspacesGetVerifiedAddressRule invokes SiteWorkspaces_getVerifiedAddressRule operation.
+	//
+	// Read whether marketing email goes only to a Verified address (ADR 0428). Open to every member.
+	//
+	// GET /workspaces/{workspaceId}/verified-address-rule
+	SiteWorkspacesGetVerifiedAddressRule(ctx context.Context, params SiteWorkspacesGetVerifiedAddressRuleParams, options ...RequestOption) (*SiteVerifiedAddressRuleResource, error)
 	// SiteWorkspacesLiftSecondFactorRequirement invokes SiteWorkspaces_liftSecondFactorRequirement operation.
 	//
 	// Switch the Two-factor requirement off (owner and admin only). It is the one operation a User
@@ -3409,21 +3411,14 @@ type Invoker interface {
 	//
 	// PUT /workspaces/{workspaceId}/second-factor-requirement
 	SiteWorkspacesRequireSecondFactor(ctx context.Context, request *SiteRequireSecondFactorInput, params SiteWorkspacesRequireSecondFactorParams, options ...RequestOption) (*SiteSecondFactorRequirementResource, error)
-	// SiteWorkspacesSetConfirmedOptIn invokes SiteWorkspaces_setConfirmedOptIn operation.
+	// SiteWorkspacesSetConfirmationEmail invokes SiteWorkspaces_setConfirmationEmail operation.
 	//
-	// Change the confirmed opt-in settings (Owner and Admin, ADR 0013): turn it on or off and set up the
-	// confirmation email, its From an address on a verified Sending domain of the Workspace (400
-	// otherwise), its name, the subject, the introductory paragraph, the Confirm button's label and the
-	// closing line. Only a person turns it on or off, here: neither `/api` nor MCP does. Turning it on
-	// records a `grandfathered` Confirmation for every email address of a Contact that is mailable now (no
-	// Suppression, no opt-out of everything, no Confirmation yet), each with its `email.confirmed` Event
-	// recorded as history that starts no Automation and reaches no webhook, before the policy turns on. It
-	// is refused with 409 `confirmation_email_required` while the confirmation email is not set up.
-	// Turning it on while it is on, or off while it is off, changes nothing. A change is one Audit entry
-	// carrying the number of Confirmations it recorded.
+	// Set up the confirmation email (Owner and Admin, ADR 0013): its From an address on a verified Sending
+	// domain of the Workspace (400 otherwise), its name, the subject, the introductory paragraph, the
+	// Confirm button's label and the closing line. A change is recorded as an Audit entry.
 	//
-	// PUT /workspaces/{workspaceId}/confirmed-opt-in
-	SiteWorkspacesSetConfirmedOptIn(ctx context.Context, request *SiteSetConfirmedOptInInput, params SiteWorkspacesSetConfirmedOptInParams, options ...RequestOption) (*SiteConfirmedOptInResource, error)
+	// PUT /workspaces/{workspaceId}/confirmation-email
+	SiteWorkspacesSetConfirmationEmail(ctx context.Context, request *SiteUpdateConfirmationEmailInput, params SiteWorkspacesSetConfirmationEmailParams, options ...RequestOption) (*SiteConfirmationEmail, error)
 	// SiteWorkspacesSetEngagementTrackingDefault invokes SiteWorkspaces_setEngagementTrackingDefault operation.
 	//
 	// Set the Engagement tracking default (Owner and Admin, ADR 0120): whether a Destination with no
@@ -3455,6 +3450,15 @@ type Invoker interface {
 	//
 	// PUT /workspaces/{workspaceId}/tracker-consent
 	SiteWorkspacesSetTrackerConsent(ctx context.Context, request *SiteSetTrackerConsentInput, params SiteWorkspacesSetTrackerConsentParams, options ...RequestOption) (*SiteTrackerConsentResource, error)
+	// SiteWorkspacesSetVerifiedAddressRule invokes SiteWorkspaces_setVerifiedAddressRule operation.
+	//
+	// Set whether marketing email goes only to a Verified address (Owner and Admin, ADR 0428). Only a
+	// person changes it, here: neither `/api` nor MCP does. It decides every marketing email sent from
+	// then on. Turning it on verifies no address and needs no confirmation email. Setting the value it has
+	// changes nothing. A change is recorded as an Audit entry.
+	//
+	// PUT /workspaces/{workspaceId}/verified-address-rule
+	SiteWorkspacesSetVerifiedAddressRule(ctx context.Context, request *SiteSetVerifiedAddressRuleInput, params SiteWorkspacesSetVerifiedAddressRuleParams, options ...RequestOption) (*SiteVerifiedAddressRuleResource, error)
 	// SiteWorkspacesUpdate invokes SiteWorkspaces_update operation.
 	//
 	// Rename a workspace, change its postal address or its time zone (Owner and Admin only; the time zone,
@@ -17219,12 +17223,11 @@ func (c *Client) sendSiteAutomationsList(ctx context.Context, params SiteAutomat
 // no default for the step's channel): a draft may name such an integration, only publishing it is
 // refused. 409 for an archived automation too, and 409 postal_address_required when the version has an
 // email send step and the Workspace has no postal address (ADR 0156), and 409
-// consent_statement_required when a Workspace of a `saas` Instance that does not require confirmed
-// opt-in has no Consent statement (ADR 0268), and 409 unverified_from when a send step sends from a
-// From on no verified sending domain (ADR 0233): a step has none of its own, so it is its
-// integration's, and the detail names the integration and the From. A step through a test inbox is
-// never refused; a publish that changes nothing is not checked again. So is a WhatsApp step whose
-// template Meta does not offer as written.
+// consent_statement_required when a Workspace of a `saas` Instance has no Consent statement (ADR
+// 0268), and 409 unverified_from when a send step sends from a From on no verified sending domain (ADR
+// 0233): a step has none of its own, so it is its integration's, and the detail names the integration
+// and the From. A step through a test inbox is never refused; a publish that changes nothing is not
+// checked again. So is a WhatsApp step whose template Meta does not offer as written.
 //
 // POST /workspaces/{workspaceId}/automations/{automationId}/publish
 func (c *Client) SiteAutomationsPublish(ctx context.Context, request *RevisionInput, params SiteAutomationsPublishParams, options ...RequestOption) (*SiteAutomationResource, error) {
@@ -20299,10 +20302,9 @@ func (c *Client) sendSiteBroadcastsReview(ctx context.Context, params SiteBroadc
 // through cannot send (disabled or archived, or no default): a draft may name such an integration,
 // only scheduling it is refused. An archived broadcast is a 409 too, and so is one past draft and
 // scheduled, and an email broadcast while the Workspace has no postal address
-// (postal_address_required, ADR 0156) or, on a `saas` Instance, no Consent statement while it does not
-// require confirmed opt-in (consent_statement_required, ADR 0268). An email broadcast whose From (its
-// own, else the integration's) is on no verified sending domain is a 400 naming `fromEmail` (ADR
-// 0233).
+// (postal_address_required, ADR 0156) or, on a `saas` Instance, no Consent statement
+// (consent_statement_required, ADR 0268). An email broadcast whose From (its own, else the
+// integration's) is on no verified sending domain is a 400 naming `fromEmail` (ADR 0233).
 //
 // POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/schedule
 func (c *Client) SiteBroadcastsSchedule(ctx context.Context, request *SiteScheduleBroadcastInput, params SiteBroadcastsScheduleParams, options ...RequestOption) (*SiteBroadcastSummary, error) {
@@ -20494,10 +20496,10 @@ func (c *Client) sendSiteBroadcastsSchedule(ctx context.Context, request *SiteSc
 // (revision_changed): nothing is sent. Sending arms the broadcast as scheduling does (ADR 0233) and
 // counts no recipients: an email broadcast is a 409 postal_address_required while the Workspace has no
 // postal address (ADR 0156), a 409 consent_statement_required while a Workspace of a `saas` Instance
-// that does not require confirmed opt-in has no Consent statement (ADR 0268), a 409 when the
-// integration it sends through cannot send (disabled or archived, or no default), a 400 naming
-// `fromEmail` while its From (its own, else the integration's) is on no verified sending domain, and a
-// 400 for content its channel cannot send (blank SMS text, Telegram text over its limit).
+// has no Consent statement (ADR 0268), a 409 when the integration it sends through cannot send
+// (disabled or archived, or no default), a 400 naming `fromEmail` while its From (its own, else the
+// integration's) is on no verified sending domain, and a 400 for content its channel cannot send
+// (blank SMS text, Telegram text over its limit).
 //
 // POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/send
 func (c *Client) SiteBroadcastsSend(ctx context.Context, request *RevisionInput, params SiteBroadcastsSendParams, options ...RequestOption) (*SiteBroadcastSummary, error) {
@@ -83718,10 +83720,9 @@ func (c *Client) sendSiteWorkspacesCreate(ctx context.Context, request *SiteCrea
 // State that the people the Workspace mails agreed to receive its marketing (Owner and Admin, ADR
 // 0268). Stated once for the Workspace and never withdrawn; the Workspace keeps when and by which
 // User. Only a person states it, here: neither `/api` nor MCP does. Until it is stated, on a `saas`
-// Instance and while the Workspace does not require confirmed opt-in, marketing email is refused with
-// 409 `consent_statement_required`. Stating it again changes nothing, keeps the first record and
-// answers it. The first statement is recorded as an Audit entry. It records no Confirmation and
-// changes no Contact.
+// Instance, marketing email is refused with 409 `consent_statement_required`. Stating it again changes
+// nothing, keeps the first record and answers it. The first statement is recorded as an Audit entry.
+// It records no Confirmation and changes no Contact.
 //
 // POST /workspaces/{workspaceId}/consent-statements
 func (c *Client) SiteWorkspacesCreateConsentStatement(ctx context.Context, params SiteWorkspacesCreateConsentStatementParams, options ...RequestOption) (*SiteConsentStatement, error) {
@@ -84366,22 +84367,21 @@ func (c *Client) sendSiteWorkspacesGet(ctx context.Context, params SiteWorkspace
 	return result, nil
 }
 
-// SiteWorkspacesGetConfirmedOptIn invokes SiteWorkspaces_getConfirmedOptIn operation.
+// SiteWorkspacesGetConfirmationEmail invokes SiteWorkspaces_getConfirmationEmail operation.
 //
-// Read the confirmed opt-in settings (Owner and Admin, ADR 0013): whether it is on and the
-// confirmation email.
+// Read the confirmation email (Owner and Admin, ADR 0013).
 //
-// GET /workspaces/{workspaceId}/confirmed-opt-in
-func (c *Client) SiteWorkspacesGetConfirmedOptIn(ctx context.Context, params SiteWorkspacesGetConfirmedOptInParams, options ...RequestOption) (*SiteConfirmedOptInResource, error) {
-	res, err := c.sendSiteWorkspacesGetConfirmedOptIn(ctx, params, options...)
+// GET /workspaces/{workspaceId}/confirmation-email
+func (c *Client) SiteWorkspacesGetConfirmationEmail(ctx context.Context, params SiteWorkspacesGetConfirmationEmailParams, options ...RequestOption) (*SiteConfirmationEmail, error) {
+	res, err := c.sendSiteWorkspacesGetConfirmationEmail(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendSiteWorkspacesGetConfirmedOptIn(ctx context.Context, params SiteWorkspacesGetConfirmedOptInParams, requestOptions ...RequestOption) (res *SiteConfirmedOptInResource, err error) {
+func (c *Client) sendSiteWorkspacesGetConfirmationEmail(ctx context.Context, params SiteWorkspacesGetConfirmationEmailParams, requestOptions ...RequestOption) (res *SiteConfirmationEmail, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteWorkspaces_getConfirmedOptIn"),
+		otelogen.OperationID("SiteWorkspaces_getConfirmationEmail"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/confirmed-opt-in"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/confirmation-email"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -84397,7 +84397,7 @@ func (c *Client) sendSiteWorkspacesGetConfirmedOptIn(ctx context.Context, params
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SiteWorkspacesGetConfirmedOptInOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteWorkspacesGetConfirmationEmailOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -84447,7 +84447,7 @@ func (c *Client) sendSiteWorkspacesGetConfirmedOptIn(ctx context.Context, params
 		}
 		pathParts[1] = encoded
 	}
-	pathParts[2] = "/confirmed-opt-in"
+	pathParts[2] = "/confirmation-email"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -84461,7 +84461,7 @@ func (c *Client) sendSiteWorkspacesGetConfirmedOptIn(ctx context.Context, params
 		var satisfied bitset
 		{
 			stage = "Security:APIKeyAuth"
-			switch err := c.securityAPIKeyAuth(ctx, SiteWorkspacesGetConfirmedOptInOperation, r); {
+			switch err := c.securityAPIKeyAuth(ctx, SiteWorkspacesGetConfirmationEmailOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -84520,7 +84520,7 @@ func (c *Client) sendSiteWorkspacesGetConfirmedOptIn(ctx context.Context, params
 	}
 
 	stage = "DecodeResponse"
-	result, err := decodeSiteWorkspacesGetConfirmedOptInResponse(resp)
+	result, err := decodeSiteWorkspacesGetConfirmationEmailResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -85985,6 +85985,167 @@ func (c *Client) sendSiteWorkspacesGetTrackerConsent(ctx context.Context, params
 	return result, nil
 }
 
+// SiteWorkspacesGetVerifiedAddressRule invokes SiteWorkspaces_getVerifiedAddressRule operation.
+//
+// Read whether marketing email goes only to a Verified address (ADR 0428). Open to every member.
+//
+// GET /workspaces/{workspaceId}/verified-address-rule
+func (c *Client) SiteWorkspacesGetVerifiedAddressRule(ctx context.Context, params SiteWorkspacesGetVerifiedAddressRuleParams, options ...RequestOption) (*SiteVerifiedAddressRuleResource, error) {
+	res, err := c.sendSiteWorkspacesGetVerifiedAddressRule(ctx, params, options...)
+	return res, err
+}
+
+func (c *Client) sendSiteWorkspacesGetVerifiedAddressRule(ctx context.Context, params SiteWorkspacesGetVerifiedAddressRuleParams, requestOptions ...RequestOption) (res *SiteVerifiedAddressRuleResource, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteWorkspaces_getVerifiedAddressRule"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/verified-address-rule"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteWorkspacesGetVerifiedAddressRuleOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [3]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/verified-address-rule"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, SiteWorkspacesGetVerifiedAddressRuleOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteWorkspacesGetVerifiedAddressRuleResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // SiteWorkspacesLiftSecondFactorRequirement invokes SiteWorkspaces_liftSecondFactorRequirement operation.
 //
 // Switch the Two-factor requirement off (owner and admin only). It is the one operation a User
@@ -86623,30 +86784,23 @@ func (c *Client) sendSiteWorkspacesRequireSecondFactor(ctx context.Context, requ
 	return result, nil
 }
 
-// SiteWorkspacesSetConfirmedOptIn invokes SiteWorkspaces_setConfirmedOptIn operation.
+// SiteWorkspacesSetConfirmationEmail invokes SiteWorkspaces_setConfirmationEmail operation.
 //
-// Change the confirmed opt-in settings (Owner and Admin, ADR 0013): turn it on or off and set up the
-// confirmation email, its From an address on a verified Sending domain of the Workspace (400
-// otherwise), its name, the subject, the introductory paragraph, the Confirm button's label and the
-// closing line. Only a person turns it on or off, here: neither `/api` nor MCP does. Turning it on
-// records a `grandfathered` Confirmation for every email address of a Contact that is mailable now (no
-// Suppression, no opt-out of everything, no Confirmation yet), each with its `email.confirmed` Event
-// recorded as history that starts no Automation and reaches no webhook, before the policy turns on. It
-// is refused with 409 `confirmation_email_required` while the confirmation email is not set up.
-// Turning it on while it is on, or off while it is off, changes nothing. A change is one Audit entry
-// carrying the number of Confirmations it recorded.
+// Set up the confirmation email (Owner and Admin, ADR 0013): its From an address on a verified Sending
+// domain of the Workspace (400 otherwise), its name, the subject, the introductory paragraph, the
+// Confirm button's label and the closing line. A change is recorded as an Audit entry.
 //
-// PUT /workspaces/{workspaceId}/confirmed-opt-in
-func (c *Client) SiteWorkspacesSetConfirmedOptIn(ctx context.Context, request *SiteSetConfirmedOptInInput, params SiteWorkspacesSetConfirmedOptInParams, options ...RequestOption) (*SiteConfirmedOptInResource, error) {
-	res, err := c.sendSiteWorkspacesSetConfirmedOptIn(ctx, request, params, options...)
+// PUT /workspaces/{workspaceId}/confirmation-email
+func (c *Client) SiteWorkspacesSetConfirmationEmail(ctx context.Context, request *SiteUpdateConfirmationEmailInput, params SiteWorkspacesSetConfirmationEmailParams, options ...RequestOption) (*SiteConfirmationEmail, error) {
+	res, err := c.sendSiteWorkspacesSetConfirmationEmail(ctx, request, params, options...)
 	return res, err
 }
 
-func (c *Client) sendSiteWorkspacesSetConfirmedOptIn(ctx context.Context, request *SiteSetConfirmedOptInInput, params SiteWorkspacesSetConfirmedOptInParams, requestOptions ...RequestOption) (res *SiteConfirmedOptInResource, err error) {
+func (c *Client) sendSiteWorkspacesSetConfirmationEmail(ctx context.Context, request *SiteUpdateConfirmationEmailInput, params SiteWorkspacesSetConfirmationEmailParams, requestOptions ...RequestOption) (res *SiteConfirmationEmail, err error) {
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteWorkspaces_setConfirmedOptIn"),
+		otelogen.OperationID("SiteWorkspaces_setConfirmationEmail"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/confirmed-opt-in"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/confirmation-email"),
 	}
 	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
 
@@ -86662,7 +86816,7 @@ func (c *Client) sendSiteWorkspacesSetConfirmedOptIn(ctx context.Context, reques
 	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
 
 	// Start a span for this request.
-	ctx, span := c.cfg.Tracer.Start(ctx, SiteWorkspacesSetConfirmedOptInOperation,
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteWorkspacesSetConfirmationEmailOperation,
 		trace.WithAttributes(otelAttrs...),
 		clientSpanKind,
 	)
@@ -86712,7 +86866,7 @@ func (c *Client) sendSiteWorkspacesSetConfirmedOptIn(ctx context.Context, reques
 		}
 		pathParts[1] = encoded
 	}
-	pathParts[2] = "/confirmed-opt-in"
+	pathParts[2] = "/confirmation-email"
 	uri.AddPathParts(u, pathParts[:]...)
 
 	stage = "EncodeRequest"
@@ -86720,7 +86874,7 @@ func (c *Client) sendSiteWorkspacesSetConfirmedOptIn(ctx context.Context, reques
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
 	}
-	if err := encodeSiteWorkspacesSetConfirmedOptInRequest(request, r); err != nil {
+	if err := encodeSiteWorkspacesSetConfirmationEmailRequest(request, r); err != nil {
 		return res, errors.Wrap(err, "encode request")
 	}
 
@@ -86729,7 +86883,7 @@ func (c *Client) sendSiteWorkspacesSetConfirmedOptIn(ctx context.Context, reques
 		var satisfied bitset
 		{
 			stage = "Security:APIKeyAuth"
-			switch err := c.securityAPIKeyAuth(ctx, SiteWorkspacesSetConfirmedOptInOperation, r); {
+			switch err := c.securityAPIKeyAuth(ctx, SiteWorkspacesSetConfirmationEmailOperation, r); {
 			case err == nil: // if NO error
 				satisfied[0] |= 1 << 0
 			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
@@ -86788,7 +86942,7 @@ func (c *Client) sendSiteWorkspacesSetConfirmedOptIn(ctx context.Context, reques
 	}
 
 	stage = "DecodeResponse"
-	result, err := decodeSiteWorkspacesSetConfirmedOptInResponse(resp)
+	result, err := decodeSiteWorkspacesSetConfirmationEmailResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -87452,6 +87606,173 @@ func (c *Client) sendSiteWorkspacesSetTrackerConsent(ctx context.Context, reques
 
 	stage = "DecodeResponse"
 	result, err := decodeSiteWorkspacesSetTrackerConsentResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SiteWorkspacesSetVerifiedAddressRule invokes SiteWorkspaces_setVerifiedAddressRule operation.
+//
+// Set whether marketing email goes only to a Verified address (Owner and Admin, ADR 0428). Only a
+// person changes it, here: neither `/api` nor MCP does. It decides every marketing email sent from
+// then on. Turning it on verifies no address and needs no confirmation email. Setting the value it has
+// changes nothing. A change is recorded as an Audit entry.
+//
+// PUT /workspaces/{workspaceId}/verified-address-rule
+func (c *Client) SiteWorkspacesSetVerifiedAddressRule(ctx context.Context, request *SiteSetVerifiedAddressRuleInput, params SiteWorkspacesSetVerifiedAddressRuleParams, options ...RequestOption) (*SiteVerifiedAddressRuleResource, error) {
+	res, err := c.sendSiteWorkspacesSetVerifiedAddressRule(ctx, request, params, options...)
+	return res, err
+}
+
+func (c *Client) sendSiteWorkspacesSetVerifiedAddressRule(ctx context.Context, request *SiteSetVerifiedAddressRuleInput, params SiteWorkspacesSetVerifiedAddressRuleParams, requestOptions ...RequestOption) (res *SiteVerifiedAddressRuleResource, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteWorkspaces_setVerifiedAddressRule"),
+		semconv.HTTPRequestMethodKey.String("PUT"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/verified-address-rule"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteWorkspacesSetVerifiedAddressRuleOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [3]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/verified-address-rule"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "PUT", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeSiteWorkspacesSetVerifiedAddressRuleRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, SiteWorkspacesSetVerifiedAddressRuleOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteWorkspacesSetVerifiedAddressRuleResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

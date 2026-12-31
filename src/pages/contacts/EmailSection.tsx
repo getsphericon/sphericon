@@ -183,6 +183,7 @@ function EmailState({ email }: { email: ChannelConsent }) {
     none: [t(($) => $.contacts.emailStateNoneDetails)],
     may_receive: [t(($) => $.contacts.emailStateMayReceiveDetails)],
     needs_confirmation: [t(($) => $.contacts.emailStateNeedsConfirmationDetails)],
+    not_verified: [t(($) => $.contacts.emailStateNotVerifiedDetails)],
     opted_out: optOut
       ? [
           optOut.sendingSource.kind === 'everything'

@@ -69,8 +69,8 @@ func (e *ContactErased) Project() events.Projection {
 // confirmation — the derived Confirmation row is the read-model — and carries the
 // GDPR Art. 7 proof: when, how (provenance), and the confirming IP. Publishing it
 // also lets a welcome Automation trigger on email.confirmed. SMS consent has its own
-// event, SmsConfirmed. Grandfathered (ADR 0013) and carried (ADR 0274) confirmations use a
-// Backfill envelope so they remain history.
+// event, SmsConfirmed. A carried confirmation (ADR 0274) uses a Backfill envelope so it
+// remains history.
 type EmailConfirmed struct {
 	ObservedAt  time.Time               `json:"observedAt,omitzero"`
 	WorkspaceID int64                   `json:"workspaceId"`

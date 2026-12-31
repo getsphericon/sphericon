@@ -136,7 +136,7 @@ func TestTelegramConditions(t *testing.T) {
 
 // `sms is may_receive` selects the Contacts that can be texted: a phone with an SMS Confirmation, no SMS
 // opt-out and no Suppression, Send-eligibility on sms read live. Fixtures (the eligibility matrix of
-// Tyrell, confirmed opt-in off, and Lumon, on): "clean" has a phone and no Confirmation,
+// Tyrell, the verified address rule off, and Lumon, on): "clean" has a phone and no Confirmation,
 // "unsubscribed from everything" a phone with a Confirmation and an SMS opt-out, "confirmed" a phone
 // with a Confirmation; the others have no phone. Lumon's email gate changes nothing on sms.
 func TestSMSConditions(t *testing.T) {

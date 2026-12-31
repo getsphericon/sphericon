@@ -52170,6 +52170,23 @@ func (m *WorkspaceMutation) OldRequireConfirmedOptIn(ctx context.Context) (v boo
 	return oldValue.RequireConfirmedOptIn, nil
 }
 
+// OldRequireVerifiedAddress returns the old "require_verified_address" field's value of the Workspace entity.
+// If the Workspace object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WorkspaceMutation) OldRequireVerifiedAddress(ctx context.Context) (v bool, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldRequireVerifiedAddress is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldRequireVerifiedAddress requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRequireVerifiedAddress: %w", err)
+	}
+	return oldValue.RequireVerifiedAddress, nil
+}
+
 // OldConsentStatedAt returns the old "consent_stated_at" field's value of the Workspace entity.
 // If the Workspace object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -52869,6 +52886,8 @@ func (m *WorkspaceMutation) OldField(ctx context.Context, name string) (ent.Valu
 		return m.OldCollectKey(ctx)
 	case workspace.FieldRequireConfirmedOptIn:
 		return m.OldRequireConfirmedOptIn(ctx)
+	case workspace.FieldRequireVerifiedAddress:
+		return m.OldRequireVerifiedAddress(ctx)
 	case workspace.FieldConsentStatedAt:
 		return m.OldConsentStatedAt(ctx)
 	case workspace.FieldConsentStatedBy:

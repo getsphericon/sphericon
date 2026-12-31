@@ -5,7 +5,7 @@ import "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 // SkipReason is why an Enrollment moved on from a Step without doing it, kept on the Step's record
 // beside the outcome `skipped` (ADR 0124): the one column of every skipped Step. A skipped entry
 // of an Automation keeps its reason under the same type (ADR 0311). A send Step gives
-// its send's reason (the first nine, skipreason.Reason's, which the Outbound message keeps too), an
+// its send's reason (the first ten, skipreason.Reason's, which the Outbound message keeps too), an
 // Enroll step the reason of the entry into its target (ADR 0125), and a Set field or a Notify step
 // the reason it did nothing.
 //
@@ -20,6 +20,7 @@ const (
 	SkipUnsubscribedSource     SkipReason = "unsubscribed_source"
 	SkipControlGroup           SkipReason = "control_group"
 	SkipNoConfirmation         SkipReason = "no_confirmation"
+	SkipAddressNotVerified     SkipReason = "address_not_verified"
 	SkipNoDestination          SkipReason = "no_destination"
 	SkipContactErased          SkipReason = "contact_erased"
 	SkipNoLocalTime            SkipReason = "no_local_time"
@@ -76,12 +77,12 @@ const (
 // skipOrder is every reason: the send reasons first, in skipreason's order.
 var skipOrder = closedset.Order[SkipReason]{
 	SkipSuppressed: 0, SkipUnsubscribedEverything: 1, SkipUnsubscribedSource: 2, SkipControlGroup: 3, SkipNoConfirmation: 4,
-	SkipNoDestination: 5, SkipContactErased: 6, SkipNoLocalTime: 7, SkipFrequencyCap: 8,
-	SkipNoEnrollmentKey: 9, SkipCycle: 10, SkipActiveEnrollment: 11, SkipOnce: 12, SkipCooldown: 13,
-	SkipEnrollmentCeiling: 14, SkipInactiveTarget: 15, SkipDateTrigger: 16,
-	SkipNoProperty: 17, SkipTypeMismatch: 18, SkipNoField: 19,
-	SkipNoMembers: 20, SkipNoSystemSender: 21, SkipNotifyCap: 22, SkipRenderFailed: 23,
-	SkipMissed: 24, SkipSendLocked: 25,
+	SkipAddressNotVerified: 5, SkipNoDestination: 6, SkipContactErased: 7, SkipNoLocalTime: 8, SkipFrequencyCap: 9,
+	SkipNoEnrollmentKey: 10, SkipCycle: 11, SkipActiveEnrollment: 12, SkipOnce: 13, SkipCooldown: 14,
+	SkipEnrollmentCeiling: 15, SkipInactiveTarget: 16, SkipDateTrigger: 17,
+	SkipNoProperty: 18, SkipTypeMismatch: 19, SkipNoField: 20,
+	SkipNoMembers: 21, SkipNoSystemSender: 22, SkipNotifyCap: 23, SkipRenderFailed: 24,
+	SkipMissed: 25, SkipSendLocked: 26,
 }
 
 // Values is every reason, as an ent enum column takes them.

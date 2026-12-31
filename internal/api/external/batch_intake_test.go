@@ -110,8 +110,8 @@ func TestABatchItemAddsItsTagsCreatingTheNewOnes(t *testing.T) {
 }
 
 // An item's email consent records an imported email Confirmation with its evidence, which the
-// Contact's data export reads back and a Workspace requiring confirmed opt-in mails (ADR 0013,
-// ADR 0138).
+// Contact's data export reads back (ADR 0013, ADR 0138). It verifies no address (ADR 0428): the item's
+// `emailVerified` does, and a Workspace that needs a Verified address mails the one it was sent for.
 func TestABatchItemRecordsEmailConsentAsAnImportedConfirmation(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.ConfirmingID, apitokens.ScopeContactsWrite))
@@ -119,15 +119,18 @@ func TestABatchItemRecordsEmailConsentAsAnImportedConfirmation(t *testing.T) {
 
 	confirmed := upsertOne(t, c, &externalapi.UpsertContactInput{
 		Email: externalapi.NewOptNilEmailAddress("consented@example.com"), EmailConsent: emailConsentAt(time.Time{}),
+		EmailVerified: externalapi.NewOptBool(true),
 	})
-	unconfirmed := upsertOne(t, c, &externalapi.UpsertContactInput{Email: externalapi.NewOptNilEmailAddress("silent@example.com")})
+	unverified := upsertOne(t, c, &externalapi.UpsertContactInput{
+		Email: externalapi.NewOptNilEmailAddress("silent@example.com"), EmailConsent: emailConsentAt(time.Time{}),
+	})
 	noEmail := upsertOne(t, c, &externalapi.UpsertContactInput{
 		SubjectID: externalapi.NewOptNilString("no-email"), EmailConsent: emailConsentAt(time.Time{}),
 	})
 	exported := exportWith(t, reader, "consented@example.com").Confirmations
 
 	assert.Equal(t, externalapi.ContactBatchStatusCreated, confirmed.Status)
-	assert.Equal(t, externalapi.ContactBatchStatusCreated, unconfirmed.Status)
+	assert.Equal(t, externalapi.ContactBatchStatusCreated, unverified.Status)
 	assert.Equal(t, externalapi.ContactBatchStatusFailed, noEmail.Status, "consent for an address the contact lacks")
 	exportedChannels := lo.Map(exported, func(c externalapi.ContactExportConfirmation, _ int) string { return c.Channel })
 	require.Equal(t, []string{string(channels.Email)}, exportedChannels)
@@ -136,7 +139,7 @@ func TestABatchItemRecordsEmailConsentAsAnImportedConfirmation(t *testing.T) {
 	consented := emailDecisionIn(t, env, fixtures.ConfirmingID, "consented@example.com")
 	assert.True(t, consented.Eligible)
 	silent := emailDecisionIn(t, env, fixtures.ConfirmingID, "silent@example.com")
-	assert.Equal(t, skipreason.NoConfirmation, silent.Reason)
+	assert.Equal(t, skipreason.AddressNotVerified, silent.Reason, "a consent verifies no address")
 	env.QueuedOne(t, systemevent.EmailConfirmed, map[string]any{
 		"email": "consented@example.com", "provenance": "imported", "wording": "Send me the newsletter", "brand": "Acme",
 	})

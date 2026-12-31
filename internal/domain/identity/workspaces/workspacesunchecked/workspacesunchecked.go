@@ -298,7 +298,7 @@ func cycleStorage(c *ent.WorkspaceClient, id int64, now time.Time) lifecycle.Sto
 func forgetCustomer(u *ent.WorkspaceUpdate) {
 	u.SetName("").
 		SetCollectKey(credentials.GenerateCollectKey()).
-		SetRequireConfirmedOptIn(false).
+		SetRequireVerifiedAddress(false).
 		ClearConsentStatedBy().
 		ClearConfirmationFromEmail().ClearConfirmationFromName().ClearConfirmationSubject().ClearConfirmationIntro().
 		ClearConfirmationButtonLabel().ClearConfirmationClosing().
@@ -316,58 +316,6 @@ func forgetCustomer(u *ent.WorkspaceUpdate) {
 		SetExcludedReferrers([]string{}).
 		ClearSecondFactorRequiredAt().
 		ClearSuspensionReason()
-}
-
-// DiffConfirmationsRecorded is the key of the switch of confirmed opt-in's Audit diff that holds
-// how many Confirmations the switch recorded (ADR 0013): the grandfathered ones turning it on
-// asserts, none when it is turned off.
-const DiffConfirmationsRecorded = "confirmations_recorded"
-
-// SwitchConfirmedOptInInput turns confirmed opt-in On or off, when Recorded Confirmations were
-// recorded for it.
-type SwitchConfirmedOptInInput struct {
-	On       bool
-	Recorded int
-}
-
-// SwitchedConfirmedOptIn is a switch of confirmed opt-in: the Workspace as it now reads, and the
-// switch's Audit entry for the caller to record, nil when the switch changed nothing.
-type SwitchedConfirmedOptIn struct {
-	Workspace *ent.Workspace
-	Audit     *events.AuditEntry
-}
-
-// SwitchConfirmedOptInIn turns the scoped Workspace's confirmed opt-in on or off in the
-// transaction s is bound to. It is unchecked: turning it on is sound only once every address
-// mailable now holds a Confirmation, which the contacts context records and identity cannot
-// check, so its caller grandfathers them in the same transaction (ADR 0013), and the caller has
-// decided the switch on the revision it was made on (workspaces.ConfirmedOptInSwitch) before it
-// recorded any. The write is conditioned on the policy alone, not on that revision: a change of
-// another setting while the Confirmations were recorded does not undo the switch and leave them
-// recorded with no Audit entry. Of two switches to the same state the second waits for the first
-// and writes nothing. The write goes through an unaudited scope, and it returns the switch's one
-// `workspace.update` Audit entry for the caller to record, carrying in.Recorded, which a change of
-// a column alone cannot carry; none, with nothing written, for a switch to the state the Workspace
-// is in.
-func (m *Module) SwitchConfirmedOptInIn(ctx context.Context, s *ent.Scoped, in SwitchConfirmedOptInInput) (SwitchedConfirmedOptIn, error) {
-	after, err := events.Unaudited(s).UpdateWorkspace().
-		Where(workspace.RequireConfirmedOptIn(!in.On)).
-		SetRequireConfirmedOptIn(in.On).Save(ctx)
-	if ent.IsNotFound(err) {
-		now, err := s.Workspace(ctx)
-		return SwitchedConfirmedOptIn{Workspace: now}, err
-	}
-	if err != nil {
-		return SwitchedConfirmedOptIn{}, err
-	}
-	diff := map[string]any{
-		workspace.FieldRequireConfirmedOptIn: events.Change(!in.On, in.On),
-		DiffConfirmationsRecorded:            in.Recorded,
-	}
-	return SwitchedConfirmedOptIn{
-		Workspace: after,
-		Audit:     events.WorkspaceAudit(after, s.Actor(), auditaction.WorkspaceUpdate, diff),
-	}, nil
 }
 
 // ConfirmationEmail is a save of the confirmation email's settings, opened on its input with the

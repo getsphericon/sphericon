@@ -5265,6 +5265,10 @@ const (
 	ConfirmationDomWindowLateAdaTollFreeDestination = "+18005550100"
 	// ConfirmationDomWindowLateAdaTollFreeID is from fixtures/confirmations.
 	ConfirmationDomWindowLateAdaTollFreeID = 950117
+	// ConfirmationEmailCarriedDestination is from fixtures/confirmations.
+	ConfirmationEmailCarriedDestination = "carried@example.com"
+	// ConfirmationEmailCarriedID is from fixtures/confirmations.
+	ConfirmationEmailCarriedID = 3
 	// ConfirmationErasableDestination is from fixtures/confirmations.
 	ConfirmationErasableDestination = "erin@initech.test"
 	// ConfirmationErasableID is from fixtures/confirmations.
@@ -5397,10 +5401,6 @@ const (
 	ConfirmationReturnedMovedDestination = "returned.moved@example.com"
 	// ConfirmationReturnedMovedID is from fixtures/confirmations.
 	ConfirmationReturnedMovedID = 1110000
-	// ConfirmationSmsGrandfatheredDestination is from fixtures/confirmations.
-	ConfirmationSmsGrandfatheredDestination = "+14155550821"
-	// ConfirmationSmsGrandfatheredID is from fixtures/confirmations.
-	ConfirmationSmsGrandfatheredID = 3
 	// ConfirmationSmsKeywordDestination is from fixtures/confirmations.
 	ConfirmationSmsKeywordDestination = "+14155550820"
 	// ConfirmationSmsKeywordID is from fixtures/confirmations.
@@ -5437,10 +5437,22 @@ const (
 	ConfirmationVouchedOwnNumberDestination = "+14155572904"
 	// ConfirmationVouchedOwnNumberID is from fixtures/confirmations.
 	ConfirmationVouchedOwnNumberID = 2785102
+	// ConfirmingBouncedEmail is from fixtures/contacts.
+	ConfirmingBouncedEmail = "bounced@confirming.test"
+	// ConfirmingBouncedID is from fixtures/contacts.
+	ConfirmingBouncedID = 947310
 	// ConfirmingCollectKey is from fixtures/workspaces.
 	ConfirmingCollectKey = "omck_test_confirming_collect_key"
 	// ConfirmingID is from fixtures/workspaces.
 	ConfirmingID = 947300
+	// ConfirmingLeftBroadcastsEmail is from fixtures/contacts.
+	ConfirmingLeftBroadcastsEmail = "left-broadcasts@confirming.test"
+	// ConfirmingLeftBroadcastsID is from fixtures/contacts.
+	ConfirmingLeftBroadcastsID = 947309
+	// ConfirmingLeftEmail is from fixtures/contacts.
+	ConfirmingLeftEmail = "left@confirming.test"
+	// ConfirmingLeftID is from fixtures/contacts.
+	ConfirmingLeftID = 947308
 	// ConfirmingName is from fixtures/workspaces.
 	ConfirmingName = "Confirming"
 	// ConfirmingOwnerEmail is from fixtures/users.
@@ -5453,6 +5465,34 @@ const (
 	ConfirmingOwnerName = "Confirming owner"
 	// ConfirmingOwnerPassword is from fixtures/users.
 	ConfirmingOwnerPassword = "password"
+	// ConfirmingServiceConfirmedEmail is from fixtures/contacts.
+	ConfirmingServiceConfirmedEmail = "service-confirmed@confirming.test"
+	// ConfirmingServiceConfirmedID is from fixtures/contacts.
+	ConfirmingServiceConfirmedID = 947305
+	// ConfirmingServiceNewEmail is from fixtures/contacts.
+	ConfirmingServiceNewEmail = "service-new@confirming.test"
+	// ConfirmingServiceNewID is from fixtures/contacts.
+	ConfirmingServiceNewID = 947307
+	// ConfirmingServiceReadyEmail is from fixtures/contacts.
+	ConfirmingServiceReadyEmail = "service-ready@confirming.test"
+	// ConfirmingServiceReadyID is from fixtures/contacts.
+	ConfirmingServiceReadyID = 947306
+	// ConfirmingServiceVerifiedEmail is from fixtures/contacts.
+	ConfirmingServiceVerifiedEmail = "service-verified@confirming.test"
+	// ConfirmingServiceVerifiedID is from fixtures/contacts.
+	ConfirmingServiceVerifiedID = 947304
+	// ConfirmingUnverifiedEmail is from fixtures/contacts.
+	ConfirmingUnverifiedEmail = "unverified@confirming.test"
+	// ConfirmingUnverifiedID is from fixtures/contacts.
+	ConfirmingUnverifiedID = 947303
+	// ConfirmingVerifiedCapturedEmail is from fixtures/contacts.
+	ConfirmingVerifiedCapturedEmail = "captured@confirming.test"
+	// ConfirmingVerifiedCapturedID is from fixtures/contacts.
+	ConfirmingVerifiedCapturedID = 947302
+	// ConfirmingVerifiedEmail is from fixtures/contacts.
+	ConfirmingVerifiedEmail = "verified@confirming.test"
+	// ConfirmingVerifiedID is from fixtures/contacts.
+	ConfirmingVerifiedID = 947301
 	// ConnectionAcmeCallbackPlainID is from fixtures/connections.
 	ConnectionAcmeCallbackPlainID = 985101
 	// ConnectionAcmeCallbackPlainName is from fixtures/connections.

@@ -22,16 +22,10 @@ func HasConsentStatement(ws *ent.Workspace) bool {
 }
 
 // Required is the one rule of whether ws must state its list consented before marketing email is
-// armed (ADR 0268): the Instance asks for it, the Workspace does not require confirmed opt-in (every
-// recipient then holds a Confirmation) and has no statement. Every caller that arms marketing email,
-// shows the gap or reports it asks this, never the parts.
+// armed (ADR 0268): the Instance asks for it and ws has no statement, whatever its verified address
+// rule says, which proves an address and no consent (ADR 0428). Every caller that arms marketing
+// email, shows the gap or reports it asks this, never the parts.
 func (a ConsentAsked) Required(ws *ent.Workspace) bool {
-	return !ws.RequireConfirmedOptIn && a.RequiredWithoutConfirmedOptIn(ws)
-}
-
-// RequiredWithoutConfirmedOptIn is Required as it would read with confirmed opt-in off: whether
-// turning the policy off makes the statement required (ADR 0268), so the same request asks for it.
-func (a ConsentAsked) RequiredWithoutConfirmedOptIn(ws *ent.Workspace) bool {
 	return bool(a) && !HasConsentStatement(ws)
 }
 

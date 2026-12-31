@@ -1,7 +1,7 @@
 // Package skipreason names why an Outbound send is Skipped (GLOSSARY: Outcome, ADR 0178): the one
 // closed list of reasons a send is final for its Destination, which the Outbound message stores and
 // the contracts' SkippedReason carries. It is a leaf, so the ent schema types its column with it.
-// Send-eligibility gives the first five; Outbound send the rest.
+// Send-eligibility gives the first six; Outbound send the rest.
 package skipreason
 
 import "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
@@ -13,7 +13,7 @@ import "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 // switches that do not list it, and TestEveryReasonHasItsColumnInTheFigures.
 type Reason string
 
-// The reasons Send-eligibility gives a Destination (ADR 0001, 0013, 0077, 0163).
+// The reasons Send-eligibility gives a Destination (ADR 0001, 0013, 0077, 0163, 0428).
 const (
 	// Suppressed: the Destination is on the Workspace's Suppression list.
 	Suppressed Reason = "suppressed"
@@ -26,6 +26,9 @@ const (
 	ControlGroup Reason = "control_group"
 	// NoConfirmation: the Channel asks for a Confirmation the Destination does not have.
 	NoConfirmation Reason = "no_confirmation"
+	// AddressNotVerified: the message is marketing email, the Workspace sends it only to a Verified
+	// address, and this one is not (ADR 0428).
+	AddressNotVerified Reason = "address_not_verified"
 )
 
 // The reasons Outbound send gives a send.
@@ -46,7 +49,7 @@ const (
 // order is every reason, Send-eligibility's first.
 var order = closedset.Order[Reason]{
 	Suppressed: 0, UnsubscribedEverything: 1, UnsubscribedSource: 2, ControlGroup: 3, NoConfirmation: 4,
-	NoDestination: 5, ContactErased: 6, NoLocalTime: 7, FrequencyCap: 8,
+	AddressNotVerified: 5, NoDestination: 6, ContactErased: 7, NoLocalTime: 8, FrequencyCap: 9,
 }
 
 // All is every reason, in the order of the closed list.

@@ -1499,7 +1499,7 @@ export const ChannelStateOperator = zod.enum(['is', 'isNot']).describe('Whether 
 export type ChannelStateOperator = zod.input<typeof ChannelStateOperator>;
 export type ChannelStateOperatorOutput = zod.output<typeof ChannelStateOperator>;
 
-export const ChannelState = zod.enum(['none', 'may_receive', 'needs_confirmation', 'opted_out', 'suppressed']).describe('A Destination\'s standing on its Channel as a Broadcast meets it (ADR 0213): `none` without a\nDestination on the Channel, `may_receive` where a Broadcast reaches it, `needs_confirmation` where\nthe Channel asks a Confirmation it has not given, `opted_out` where it opted out of everything or\nof Broadcasts, and `suppressed` where a Suppression stands. An opt-out of one Automation leaves it\n`may_receive`. On Telegram a Contact reads as the chat that fares best.');
+export const ChannelState = zod.enum(['none', 'may_receive', 'needs_confirmation', 'not_verified', 'opted_out', 'suppressed']).describe('A Destination\'s standing on its Channel as a Broadcast meets it (ADR 0213): `none` without a\nDestination on the Channel, `may_receive` where a Broadcast reaches it, `needs_confirmation` where\nthe Channel asks a Confirmation it has not given, `not_verified` where an email address is not a\nVerified address and the Workspace requires one, `opted_out` where it opted out of everything or\nof Broadcasts, and `suppressed` where a Suppression stands. An opt-out of one Automation leaves it\n`may_receive`. On Telegram a Contact reads as the chat that fares best.');
 
 export type ChannelState = zod.input<typeof ChannelState>;
 export type ChannelStateOutput = zod.output<typeof ChannelState>;
@@ -3250,7 +3250,7 @@ export const WorkspaceResultNamedFigure = zod.object({
 export type WorkspaceResultNamedFigure = zod.input<typeof WorkspaceResultNamedFigure>;
 export type WorkspaceResultNamedFigureOutput = zod.output<typeof WorkspaceResultNamedFigure>;
 
-export const SkippedReason = zod.enum(['suppressed', 'unsubscribed_everything', 'unsubscribed_source', 'control_group', 'no_confirmation', 'no_destination', 'contact_erased', 'no_local_time', 'frequency_cap']).describe('Why an Outbound message was Skipped: final for its Destination, never retried. The first five\nare Send-eligibility\'s; a client switches over the list.');
+export const SkippedReason = zod.enum(['suppressed', 'unsubscribed_everything', 'unsubscribed_source', 'control_group', 'no_confirmation', 'address_not_verified', 'no_destination', 'contact_erased', 'no_local_time', 'frequency_cap']).describe('Why an Outbound message was Skipped: final for its Destination, never retried. The first six\nare Send-eligibility\'s; a client switches over the list.');
 
 export type SkippedReason = zod.input<typeof SkippedReason>;
 export type SkippedReasonOutput = zod.output<typeof SkippedReason>;
@@ -3897,7 +3897,7 @@ export const CarriedOptOutsEventProperties = zod.object({
 export type CarriedOptOutsEventProperties = zod.input<typeof CarriedOptOutsEventProperties>;
 export type CarriedOptOutsEventPropertiesOutput = zod.output<typeof CarriedOptOutsEventProperties>;
 
-export const ConfirmationProvenance = zod.enum(['double_opt_in', 'keyword', 'imported', 'grandfathered', 'carried']).describe('How a Confirmation was obtained, strongest first: a double opt-in (the person clicked the link), a keyword (the person texted START), imported (consent an API client or an import collected itself, with its evidence), grandfathered (a prior basis asserted when confirmed opt-in was turned on), carried (the email Confirmation of the Contact\'s previous address, which followed it to a new one; the weakest). A Confirmation is replaced only by a stronger one.');
+export const ConfirmationProvenance = zod.enum(['double_opt_in', 'keyword', 'imported', 'carried']).describe('How a Confirmation was obtained, strongest first: a double opt-in (the person clicked the link), a keyword (the person texted START), imported (consent an API client or an import collected itself, with its evidence), carried (the email Confirmation of the Contact\'s previous address, which followed it to a new one; the weakest). A Confirmation is replaced only by a stronger one.');
 
 export type ConfirmationProvenance = zod.input<typeof ConfirmationProvenance>;
 export type ConfirmationProvenanceOutput = zod.output<typeof ConfirmationProvenance>;
@@ -6349,7 +6349,7 @@ export const StepMessageState = zod.enum(['pending', 'sent', 'skipped', 'failed'
 export type StepMessageState = zod.input<typeof StepMessageState>;
 export type StepMessageStateOutput = zod.output<typeof StepMessageState>;
 
-export const StepSkipReason = zod.enum(['suppressed', 'unsubscribed_everything', 'unsubscribed_source', 'control_group', 'no_confirmation', 'no_destination', 'contact_erased', 'no_local_time', 'frequency_cap', 'no_enrollment_key', 'cycle', 'active_enrollment', 'once', 'cooldown', 'enrollment_ceiling', 'inactive_target', 'date_trigger', 'no_property', 'type_mismatch', 'no_field', 'no_members', 'no_system_sender', 'notify_cap', 'render_failed']).describe('Why a Step is skipped: a send\'s reasons (SkippedReason\'s, under the same values), an Enroll step\'s, a Set field step\'s and a Notify step\'s.');
+export const StepSkipReason = zod.enum(['suppressed', 'unsubscribed_everything', 'unsubscribed_source', 'control_group', 'no_confirmation', 'address_not_verified', 'no_destination', 'contact_erased', 'no_local_time', 'frequency_cap', 'no_enrollment_key', 'cycle', 'active_enrollment', 'once', 'cooldown', 'enrollment_ceiling', 'inactive_target', 'date_trigger', 'no_property', 'type_mismatch', 'no_field', 'no_members', 'no_system_sender', 'notify_cap', 'render_failed']).describe('Why a Step is skipped: a send\'s reasons (SkippedReason\'s, under the same values), an Enroll step\'s, a Set field step\'s and a Notify step\'s.');
 
 export type StepSkipReason = zod.input<typeof StepSkipReason>;
 export type StepSkipReasonOutput = zod.output<typeof StepSkipReason>;
@@ -6846,7 +6846,7 @@ export const MessageDeliveryState = zod.enum(['pending', 'sent', 'skipped', 'fai
 export type MessageDeliveryState = zod.input<typeof MessageDeliveryState>;
 export type MessageDeliveryStateOutput = zod.output<typeof MessageDeliveryState>;
 
-export const MessageOutcomeReason = zod.enum(['suppressed', 'unsubscribed_everything', 'unsubscribed_source', 'control_group', 'no_confirmation', 'no_destination', 'contact_erased', 'no_local_time', 'frequency_cap', 'invalid_content', 'provider_refused', 'settings_unusable', 'retries_exhausted', 'recipient_failed', 'provider_answer_unknown', 'lease_expired']);
+export const MessageOutcomeReason = zod.enum(['suppressed', 'unsubscribed_everything', 'unsubscribed_source', 'control_group', 'no_confirmation', 'address_not_verified', 'no_destination', 'contact_erased', 'no_local_time', 'frequency_cap', 'invalid_content', 'provider_refused', 'settings_unusable', 'retries_exhausted', 'recipient_failed', 'provider_answer_unknown', 'lease_expired']);
 
 export type MessageOutcomeReason = zod.input<typeof MessageOutcomeReason>;
 export type MessageOutcomeReasonOutput = zod.output<typeof MessageOutcomeReason>;
@@ -9467,14 +9467,15 @@ export type SiteConfirmationEmailDefaults = zod.input<typeof SiteConfirmationEma
 export type SiteConfirmationEmailDefaultsOutput = zod.output<typeof SiteConfirmationEmailDefaults>;
 
 export const SiteConfirmationEmail = zod.object({
-  "fromEmail": zod.string().describe('The From address, on a verified Sending domain when it was saved; `\'\'` until the email is\nset up, and confirmed opt-in cannot be turned on before'),
+  "fromEmail": zod.string().describe('The From address, on a verified Sending domain when it was saved; `\'\'` until the email is\nset up, and none can be requested before'),
   "fromName": zod.string().describe('The From name; `\'\'` while it is the default'),
   "subject": zod.string().describe('The subject; `\'\'` while it is the default'),
   "intro": zod.string().describe('The introductory paragraph; `\'\'` while it is the default'),
   "buttonLabel": zod.string().describe('The label of the Confirm button; `\'\'` while it is the default'),
   "closing": zod.string().describe('The line under the button, for a person who did not ask; `\'\'` while it is the default'),
-  "defaults": SiteConfirmationEmailDefaults.describe('What a blank name, subject, intro, button label or closing line goes out as')
-}).describe('The confirmation email of the Workspace (ADR 0013): the email a Confirmation request sends,\nwhose link records a Confirmation when the person presses Confirm. The Workspace sets its From,\nsubject, introductory paragraph, the label of the Confirm button and the closing line; the button\nitself, the link it carries and the postal address when there is one are fixed.');
+  "defaults": SiteConfirmationEmailDefaults.describe('What a blank name, subject, intro, button label or closing line goes out as'),
+  "revision": Revision.describe('The Workspace\'s revision this answer shows (ADR 0119): a change of the email may carry it, and it is ignored (ADR 0205)')
+}).describe('The confirmation email of the Workspace (ADR 0013): the email a Confirmation request sends,\nwhose link records a Confirmation and verifies the address when the person presses Confirm. The Workspace sets its From,\nsubject, introductory paragraph, the label of the Confirm button and the closing line; the button\nitself, the link it carries and the postal address when there is one are fixed.');
 
 export type SiteConfirmationEmail = zod.input<typeof SiteConfirmationEmail>;
 export type SiteConfirmationEmailOutput = zod.output<typeof SiteConfirmationEmail>;
@@ -9500,16 +9501,6 @@ export const SiteConfirmationPage = zod.object({
 
 export type SiteConfirmationPage = zod.input<typeof SiteConfirmationPage>;
 export type SiteConfirmationPageOutput = zod.output<typeof SiteConfirmationPage>;
-
-export const SiteConfirmedOptInResource = zod.object({
-  "enabled": zod.boolean().describe('Whether email reaches an address only once it holds a Confirmation. Off until an Owner or\nAdmin turns it on, which needs the confirmation email set up.'),
-  "consentStatementRequiredWithoutConfirmedOptIn": zod.boolean().describe('Whether turning confirmed opt-in off would make the Consent statement required: the Instance\nasks for it and none is stated. The switch then states it in the same request\n(`statesConsent` of the update).'),
-  "confirmationEmail": SiteConfirmationEmail.describe('The confirmation email'),
-  "revision": Revision.describe('The Workspace\'s revision this answer shows (ADR 0119): a change of the confirmed opt-in settings may carry it, and it is ignored (ADR 0205)')
-}).describe('The Workspace\'s confirmed opt-in settings, the one form of the console (ADR 0013): whether it is\non and the confirmation email it needs');
-
-export type SiteConfirmedOptInResource = zod.input<typeof SiteConfirmedOptInResource>;
-export type SiteConfirmedOptInResourceOutput = zod.output<typeof SiteConfirmedOptInResource>;
 
 export const SiteConnectionActivity = zod.object({
   "connectionId": EntityId,
@@ -13369,30 +13360,6 @@ export const SiteSendingWindowForecastInput = zod.object({
 export type SiteSendingWindowForecastInput = zod.input<typeof SiteSendingWindowForecastInput>;
 export type SiteSendingWindowForecastInputOutput = zod.output<typeof SiteSendingWindowForecastInput>;
 
-export const SiteUpdateConfirmationEmailInput = zod.object({
-  "fromEmail": EmailAddress.describe('The From address: 400 unless its domain is a verified Sending domain of the Workspace'),
-  "fromName": zod.string().exactOptional().describe('The From name, trimmed; omitted or blank, the default'),
-  "subject": zod.string().exactOptional().describe('The subject, trimmed; omitted or blank, the default'),
-  "intro": zod.string().exactOptional().describe('The introductory paragraph, trimmed; omitted or blank, the default'),
-  "buttonLabel": zod.string().exactOptional().describe('The label of the Confirm button, trimmed; omitted or blank, the default'),
-  "closing": zod.string().exactOptional().describe('The line under the button, trimmed; omitted or blank, the default'),
-  "defaults": zod.unknown().exactOptional().describe('The resource\'s `defaults` as read: taken and ignored')
-}).describe('Set up the confirmation email');
-
-export type SiteUpdateConfirmationEmailInput = zod.input<typeof SiteUpdateConfirmationEmailInput>;
-export type SiteUpdateConfirmationEmailInputOutput = zod.output<typeof SiteUpdateConfirmationEmailInput>;
-
-export const SiteSetConfirmedOptInInput = zod.object({
-  "enabled": zod.boolean().describe('On: email reaches an address only once it holds a Confirmation. Turning it on affirms that\nthe Workspace\'s current mailable list consented, and records a `grandfathered` Confirmation\nfor every address mailable now; off keeps every Confirmation. Turning it off can make the\nConsent statement required (`consentStatementRequired` of the Workspace); then the same request\nstates it with `statesConsent`, and without it the request is refused with 409\n`consent_statement_required` and the policy stays on.'),
-  "statesConsent": zod.boolean().exactOptional().describe('Turning it off: state, in the same request, that the people the Workspace mails agreed to\nreceive its marketing (ADR 0268). The policy and the statement are written together, and a\nrefused request changes neither. Ignored when nothing is asked: the policy goes on, a statement\nexists, or the Instance asks for none.'),
-  "confirmationEmail": SiteUpdateConfirmationEmailInput.exactOptional().describe('Set up the confirmation email'),
-  "consentStatementRequiredWithoutConfirmedOptIn": zod.unknown().exactOptional().describe('The resource\'s `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored'),
-  "revision": zod.unknown().exactOptional().describe('The resource\'s `revision` as read: taken and ignored')
-}).describe('Change the confirmed opt-in settings, as the resource was read. The confirmation email, when\nsent, is saved before the switch, so one request may set it up and turn confirmed opt-in on.');
-
-export type SiteSetConfirmedOptInInput = zod.input<typeof SiteSetConfirmedOptInInput>;
-export type SiteSetConfirmedOptInInputOutput = zod.output<typeof SiteSetConfirmedOptInInput>;
-
 export const SiteSetDomainJoinInput = zod.object({
   "enabled": zod.boolean().describe('Whether to admit Users by Join domain from now on'),
   "notifyMe": zod.boolean().describe('Whether the caller is told of each person who joins by domain, while it stays on their\nswitch. The Workspace keeps it with who turned the switch on last; switching off keeps it.'),
@@ -13442,6 +13409,14 @@ export const SiteSetTrackerConsentInput = zod.object({
 
 export type SiteSetTrackerConsentInput = zod.input<typeof SiteSetTrackerConsentInput>;
 export type SiteSetTrackerConsentInputOutput = zod.output<typeof SiteSetTrackerConsentInput>;
+
+export const SiteSetVerifiedAddressRuleInput = zod.object({
+  "requireVerifiedAddress": zod.boolean().describe('On: a Broadcast and an Automation skip an email address that is not a Verified address. Off:\nno address is held back for being unverified. A contact whose consent is required needs it\neither way.'),
+  "revision": zod.unknown().exactOptional().describe('The resource\'s `revision` as read: taken and ignored')
+}).describe('Set the verified address rule (ADR 0428)');
+
+export type SiteSetVerifiedAddressRuleInput = zod.input<typeof SiteSetVerifiedAddressRuleInput>;
+export type SiteSetVerifiedAddressRuleInputOutput = zod.output<typeof SiteSetVerifiedAddressRuleInput>;
 
 export const siteSettleAdSpendOverlapInputPlacesMin = 1;
 export const siteSettleAdSpendOverlapInputPlacesMax = 50;
@@ -14054,6 +14029,20 @@ export const SiteUpdateAutomationInput = zod.object({
 export type SiteUpdateAutomationInput = zod.input<typeof SiteUpdateAutomationInput>;
 export type SiteUpdateAutomationInputOutput = zod.output<typeof SiteUpdateAutomationInput>;
 
+export const SiteUpdateConfirmationEmailInput = zod.object({
+  "fromEmail": EmailAddress.describe('The From address: 400 unless its domain is a verified Sending domain of the Workspace'),
+  "fromName": zod.string().exactOptional().describe('The From name, trimmed; omitted or blank, the default'),
+  "subject": zod.string().exactOptional().describe('The subject, trimmed; omitted or blank, the default'),
+  "intro": zod.string().exactOptional().describe('The introductory paragraph, trimmed; omitted or blank, the default'),
+  "buttonLabel": zod.string().exactOptional().describe('The label of the Confirm button, trimmed; omitted or blank, the default'),
+  "closing": zod.string().exactOptional().describe('The line under the button, trimmed; omitted or blank, the default'),
+  "defaults": zod.unknown().exactOptional().describe('The resource\'s `defaults` as read: taken and ignored'),
+  "revision": zod.unknown().exactOptional().describe('The resource\'s `revision` as read: taken and ignored')
+}).describe('Set up the confirmation email');
+
+export type SiteUpdateConfirmationEmailInput = zod.input<typeof SiteUpdateConfirmationEmailInput>;
+export type SiteUpdateConfirmationEmailInputOutput = zod.output<typeof SiteUpdateConfirmationEmailInput>;
+
 export const SiteUpdateConnectionInput = zod.object({
   "name": Name,
   "authorization": ConnectionSettings.exactOptional(),
@@ -14526,8 +14515,7 @@ export const SiteUpdateWorkspaceInput = zod.object({
   "collectKey": zod.unknown().exactOptional().describe('The resource\'s `collectKey` as read: taken and ignored'),
   "consentStatement": zod.unknown().exactOptional().describe('The resource\'s `consentStatement` as read: taken and ignored'),
   "consentStatementRequired": zod.unknown().exactOptional().describe('The resource\'s `consentStatementRequired` as read: taken and ignored'),
-  "consentStatementRequiredWithoutConfirmedOptIn": zod.unknown().exactOptional().describe('The resource\'s `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored'),
-  "requireConfirmedOptIn": zod.unknown().exactOptional().describe('The resource\'s `requireConfirmedOptIn` as read: taken and ignored'),
+  "requireVerifiedAddress": zod.unknown().exactOptional().describe('The resource\'s `requireVerifiedAddress` as read: taken and ignored'),
   "engagementTrackingDefault": zod.unknown().exactOptional().describe('The resource\'s `engagementTrackingDefault` as read: taken and ignored'),
   "requireTrackerConsent": zod.unknown().exactOptional().describe('The resource\'s `requireTrackerConsent` as read: taken and ignored'),
   "linkIdentityEnabled": zod.unknown().exactOptional().describe('The resource\'s `linkIdentityEnabled` as read: taken and ignored'),
@@ -14593,6 +14581,14 @@ export const SiteVerificationRequestAccepted = zod.object({
 
 export type SiteVerificationRequestAccepted = zod.input<typeof SiteVerificationRequestAccepted>;
 export type SiteVerificationRequestAcceptedOutput = zod.output<typeof SiteVerificationRequestAccepted>;
+
+export const SiteVerifiedAddressRuleResource = zod.object({
+  "requireVerifiedAddress": zod.boolean().describe('On: marketing email goes only to a Verified address. Off: no address is held back for being\nunverified. Off until an Owner or Admin turns it on.'),
+  "revision": Revision.describe('The Workspace\'s revision this answer shows (ADR 0119): a change of the rule may carry it, and it is ignored (ADR 0205)')
+}).describe('The Workspace\'s verified address rule (ADR 0428)');
+
+export type SiteVerifiedAddressRuleResource = zod.input<typeof SiteVerifiedAddressRuleResource>;
+export type SiteVerifiedAddressRuleResourceOutput = zod.output<typeof SiteVerifiedAddressRuleResource>;
 
 export const SiteVerifyEmailInput = zod.object({
   "token": zod.string(),
@@ -14889,9 +14885,8 @@ export const SiteWorkspaceResource = zod.object({
   "postalAddress": zod.union([SitePostalAddress,zod.null()]).describe('Physical postal address printed in the marketing email footer (CAN-SPAM\n15 U.S.C. §7704(a)(5)). Null until the workspace sets one; while it is empty, marketing email\ncannot be scheduled, sent or published (409 postal_address_required, ADR 0156).'),
   "timezone": TimeZoneName.describe('The Workspace time zone (ADR 0057): the IANA name every analytics report counts its days\nin. UTC until an Owner or Admin sets it.'),
   "consentStatement": zod.union([SiteConsentStatement,zod.null()]).describe('The Consent statement (ADR 0268): that the people the Workspace mails agreed to receive its\nmarketing, stated once by an Owner or Admin and never withdrawn. Null until stated.'),
-  "consentStatementRequired": zod.boolean().describe('Whether the Consent statement is still required before marketing email is armed: the Instance\nasks for it, the Workspace does not require confirmed opt-in and none is stated. While true,\nSchedule and Send of an email Broadcast and Publish of an Automation with an email send step\nare a 409 consent_statement_required.'),
-  "consentStatementRequiredWithoutConfirmedOptIn": zod.boolean().describe('Whether turning confirmed opt-in off would make the Consent statement required: the Instance\nasks for it and none is stated. The switch then states it in the same request\n(`statesConsent` of the switch\'s input).'),
-  "requireConfirmedOptIn": zod.boolean().describe('Whether email reaches an address only once it holds a Confirmation (confirmed opt-in, ADR\n0013). Off until an Owner or Admin turns it on in the console, which needs the confirmation\nemail set up.'),
+  "consentStatementRequired": zod.boolean().describe('Whether the Consent statement is still required before marketing email is armed: the Instance\nasks for it and none is stated. While true,\nSchedule and Send of an email Broadcast and Publish of an Automation with an email send step\nare a 409 consent_statement_required.'),
+  "requireVerifiedAddress": zod.boolean().describe('Whether marketing email goes only to a Verified address (ADR 0428). Off until an Owner or Admin\nturns it on in the console.'),
   "engagementTrackingDefault": EngagementTrackingDecision.describe('The Engagement tracking default (ADR 0120): whether a Destination with no Engagement tracking\nconsent recorded has its opens and clicks tracked. `track` until an Owner or Admin changes it.'),
   "requireTrackerConsent": zod.boolean().describe('Require an explicit site grant before browser tracking (ADR 0296).'),
   "linkIdentityEnabled": zod.boolean().describe('Whether the click of a tracked link adds a Link identity token to a destination on one of\n`linkIdentityHosts` (ADR 0160), so the tracker there binds the anonymous visitor to the\nrecipient\'s contact. Off until an Owner or Admin turns it on.'),
@@ -17451,8 +17446,8 @@ export const SiteAutomationPathPreviewsPreviewResponse = PathPreviewResult
  * another channel, or no default for the step's channel): a draft may name such an integration,
  * only publishing it is refused. 409 for an archived automation too, and 409 postal_address_required
  * when the version has an email send step and the Workspace has no postal address (ADR 0156), and
- * 409 consent_statement_required when a Workspace of a `saas` Instance that does not require
- * confirmed opt-in has no Consent statement (ADR 0268), and
+ * 409 consent_statement_required when a Workspace of a `saas` Instance has no Consent statement
+ * (ADR 0268), and
  * 409 unverified_from when a send step sends from a From on no verified sending domain (ADR 0233):
  * a step has none of its own, so it is its integration's, and the detail names the integration
  * and the From. A step through a test inbox is never refused; a publish that changes nothing is
@@ -17738,7 +17733,7 @@ export const SiteBroadcastsReviewResponse = SiteBroadcastReview
 
 
 /**
- * Schedule a broadcast to send at a future time, a local date and time read in the Workspace time zone (ADR 0206). The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused. An archived broadcast is a 409 too, and so is one past draft and scheduled, and an email broadcast while the Workspace has no postal address (postal_address_required, ADR 0156) or, on a `saas` Instance, no Consent statement while it does not require confirmed opt-in (consent_statement_required, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `fromEmail` (ADR 0233).
+ * Schedule a broadcast to send at a future time, a local date and time read in the Workspace time zone (ADR 0206). The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused. An archived broadcast is a 409 too, and so is one past draft and scheduled, and an email broadcast while the Workspace has no postal address (postal_address_required, ADR 0156) or, on a `saas` Instance, no Consent statement (consent_statement_required, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `fromEmail` (ADR 0233).
  */
 export const SiteBroadcastsScheduleParams = zod.object({
   "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
@@ -17751,7 +17746,7 @@ export const SiteBroadcastsScheduleResponse = SiteBroadcastSummary
 
 
 /**
- * Send a broadcast immediately. Sending pins its segment's latest version (`segmentVersion`), which its recipients are resolved from; an archived segment is refused. An archived broadcast is a 409, and so is one past draft and scheduled, and one changed since the `revision` it names (revision_changed): nothing is sent. Sending arms the broadcast as scheduling does (ADR 0233) and counts no recipients: an email broadcast is a 409 postal_address_required while the Workspace has no postal address (ADR 0156), a 409 consent_statement_required while a Workspace of a `saas` Instance that does not require confirmed opt-in has no Consent statement (ADR 0268), a 409 when the integration it sends through cannot send (disabled or archived, or no default), a 400 naming `fromEmail` while its From (its own, else the integration's) is on no verified sending domain, and a 400 for content its channel cannot send (blank SMS text, Telegram text over its limit).
+ * Send a broadcast immediately. Sending pins its segment's latest version (`segmentVersion`), which its recipients are resolved from; an archived segment is refused. An archived broadcast is a 409, and so is one past draft and scheduled, and one changed since the `revision` it names (revision_changed): nothing is sent. Sending arms the broadcast as scheduling does (ADR 0233) and counts no recipients: an email broadcast is a 409 postal_address_required while the Workspace has no postal address (ADR 0156), a 409 consent_statement_required while a Workspace of a `saas` Instance has no Consent statement (ADR 0268), a 409 when the integration it sends through cannot send (disabled or archived, or no default), a 400 naming `fromEmail` while its From (its own, else the integration's) is on no verified sending domain, and a 400 for content its channel cannot send (blank SMS text, Telegram text over its limit).
  */
 export const SiteBroadcastsSendParams = zod.object({
   "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
@@ -17934,36 +17929,28 @@ export const SiteCapturedMessagesDeleteResponse = zod.void()
 
 
 /**
- * Read the confirmed opt-in settings (Owner and Admin, ADR 0013): whether it is on and the
- * confirmation email.
+ * Read the confirmation email (Owner and Admin, ADR 0013).
  */
-export const SiteWorkspacesGetConfirmedOptInParams = zod.object({
+export const SiteWorkspacesGetConfirmationEmailParams = zod.object({
   "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
-export const SiteWorkspacesGetConfirmedOptInResponse = SiteConfirmedOptInResource
+export const SiteWorkspacesGetConfirmationEmailResponse = SiteConfirmationEmail
 
 
 /**
- * Change the confirmed opt-in settings (Owner and Admin, ADR 0013): turn it on or off and set up
- * the confirmation email, its From an address on a verified Sending domain of the Workspace
- * (400 otherwise), its name, the subject, the introductory paragraph, the Confirm button's label
- * and the closing line. Only a person turns it
- * on or off, here: neither `/api` nor MCP does. Turning it on records a `grandfathered` Confirmation for
- * every email address of a Contact that is mailable now (no Suppression, no opt-out of
- * everything, no Confirmation yet), each with its `email.confirmed` Event recorded as
- * history that starts no Automation and reaches no webhook, before the policy turns on. It is
- * refused with 409 `confirmation_email_required` while the confirmation email is not set up.
- * Turning it on while it is on, or off while it is off, changes nothing. A change is one Audit
- * entry carrying the number of Confirmations it recorded.
+ * Set up the confirmation email (Owner and Admin, ADR 0013): its From an address on a verified
+ * Sending domain of the Workspace (400 otherwise), its name, the subject, the introductory
+ * paragraph, the Confirm button's label and the closing line. A change is recorded as an Audit
+ * entry.
  */
-export const SiteWorkspacesSetConfirmedOptInParams = zod.object({
+export const SiteWorkspacesSetConfirmationEmailParams = zod.object({
   "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
 })
 
-export const SiteWorkspacesSetConfirmedOptInBody = SiteSetConfirmedOptInInput
+export const SiteWorkspacesSetConfirmationEmailBody = SiteUpdateConfirmationEmailInput
 
-export const SiteWorkspacesSetConfirmedOptInResponse = SiteConfirmedOptInResource
+export const SiteWorkspacesSetConfirmationEmailResponse = SiteConfirmationEmail
 
 
 /**
@@ -18544,8 +18531,7 @@ export const SiteWarehouseFeedsTurnOnResponse = SiteWarehouseFeed
  * State that the people the Workspace mails agreed to receive its marketing (Owner and Admin,
  * ADR 0268). Stated once for the Workspace and never withdrawn; the Workspace keeps when and by
  * which User. Only a person states it, here: neither `/api` nor MCP does. Until it is stated, on a
- * `saas` Instance and while the Workspace does not require confirmed opt-in, marketing email is
- * refused with 409 `consent_statement_required`. Stating it again changes nothing, keeps the
+ * `saas` Instance, marketing email is refused with 409 `consent_statement_required`. Stating it again changes nothing, keeps the
  * first record and answers it. The first statement is recorded as an Audit entry. It records no
  * Confirmation and changes no Contact.
  */
@@ -21770,6 +21756,31 @@ export const SiteAutomationsCreateUnknownPathCheckParams = zod.object({
 export const SiteAutomationsCreateUnknownPathCheckBody = BranchUnknownPathInput
 
 export const SiteAutomationsCreateUnknownPathCheckResponse = BranchUnknownPathResult
+
+
+/**
+ * Read whether marketing email goes only to a Verified address (ADR 0428). Open to every member.
+ */
+export const SiteWorkspacesGetVerifiedAddressRuleParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
+})
+
+export const SiteWorkspacesGetVerifiedAddressRuleResponse = SiteVerifiedAddressRuleResource
+
+
+/**
+ * Set whether marketing email goes only to a Verified address (Owner and Admin, ADR 0428). Only a
+ * person changes it, here: neither `/api` nor MCP does. It decides every marketing email sent from
+ * then on. Turning it on verifies no address and needs no confirmation email. Setting the value it
+ * has changes nothing. A change is recorded as an Audit entry.
+ */
+export const SiteWorkspacesSetVerifiedAddressRuleParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
+})
+
+export const SiteWorkspacesSetVerifiedAddressRuleBody = SiteSetVerifiedAddressRuleInput
+
+export const SiteWorkspacesSetVerifiedAddressRuleResponse = SiteVerifiedAddressRuleResource
 
 
 /**

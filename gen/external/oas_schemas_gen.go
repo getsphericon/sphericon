@@ -20257,7 +20257,8 @@ func (s *ChannelConsent) SetHistory(val []DestinationConsentHistory) {
 
 // A Destination's standing on its Channel as a Broadcast meets it (ADR 0213): `none` without a
 // Destination on the Channel, `may_receive` where a Broadcast reaches it, `needs_confirmation` where
-// the Channel asks a Confirmation it has not given, `opted_out` where it opted out of everything or of
+// the Channel asks a Confirmation it has not given, `not_verified` where an email address is not a
+// Verified address and the Workspace requires one, `opted_out` where it opted out of everything or of
 // Broadcasts, and `suppressed` where a Suppression stands. An opt-out of one Automation leaves it
 // `may_receive`. On Telegram a Contact reads as the chat that fares best.
 // Ref: #/components/schemas/ChannelState
@@ -20267,6 +20268,7 @@ const (
 	ChannelStateNone              ChannelState = "none"
 	ChannelStateMayReceive        ChannelState = "may_receive"
 	ChannelStateNeedsConfirmation ChannelState = "needs_confirmation"
+	ChannelStateNotVerified       ChannelState = "not_verified"
 	ChannelStateOptedOut          ChannelState = "opted_out"
 	ChannelStateSuppressed        ChannelState = "suppressed"
 )
@@ -20277,6 +20279,7 @@ func (ChannelState) AllValues() []ChannelState {
 		ChannelStateNone,
 		ChannelStateMayReceive,
 		ChannelStateNeedsConfirmation,
+		ChannelStateNotVerified,
 		ChannelStateOptedOut,
 		ChannelStateSuppressed,
 	}
@@ -20290,6 +20293,8 @@ func (s ChannelState) MarshalText() ([]byte, error) {
 	case ChannelStateMayReceive:
 		return []byte(s), nil
 	case ChannelStateNeedsConfirmation:
+		return []byte(s), nil
+	case ChannelStateNotVerified:
 		return []byte(s), nil
 	case ChannelStateOptedOut:
 		return []byte(s), nil
@@ -20311,6 +20316,9 @@ func (s *ChannelState) UnmarshalText(data []byte) error {
 		return nil
 	case ChannelStateNeedsConfirmation:
 		*s = ChannelStateNeedsConfirmation
+		return nil
+	case ChannelStateNotVerified:
+		*s = ChannelStateNotVerified
 		return nil
 	case ChannelStateOptedOut:
 		*s = ChannelStateOptedOut
@@ -21023,18 +21031,16 @@ func (s *ConfirmationPage) SetTotalPages(val int32) {
 
 // How a Confirmation was obtained, strongest first: a double opt-in (the person clicked the link), a
 // keyword (the person texted START), imported (consent an API client or an import collected itself,
-// with its evidence), grandfathered (a prior basis asserted when confirmed opt-in was turned on),
-// carried (the email Confirmation of the Contact's previous address, which followed it to a new one;
-// the weakest). A Confirmation is replaced only by a stronger one.
+// with its evidence), carried (the email Confirmation of the Contact's previous address, which
+// followed it to a new one; the weakest). A Confirmation is replaced only by a stronger one.
 // Ref: #/components/schemas/ConfirmationProvenance
 type ConfirmationProvenance string
 
 const (
-	ConfirmationProvenanceDoubleOptIn   ConfirmationProvenance = "double_opt_in"
-	ConfirmationProvenanceKeyword       ConfirmationProvenance = "keyword"
-	ConfirmationProvenanceImported      ConfirmationProvenance = "imported"
-	ConfirmationProvenanceGrandfathered ConfirmationProvenance = "grandfathered"
-	ConfirmationProvenanceCarried       ConfirmationProvenance = "carried"
+	ConfirmationProvenanceDoubleOptIn ConfirmationProvenance = "double_opt_in"
+	ConfirmationProvenanceKeyword     ConfirmationProvenance = "keyword"
+	ConfirmationProvenanceImported    ConfirmationProvenance = "imported"
+	ConfirmationProvenanceCarried     ConfirmationProvenance = "carried"
 )
 
 // AllValues returns all ConfirmationProvenance values.
@@ -21043,7 +21049,6 @@ func (ConfirmationProvenance) AllValues() []ConfirmationProvenance {
 		ConfirmationProvenanceDoubleOptIn,
 		ConfirmationProvenanceKeyword,
 		ConfirmationProvenanceImported,
-		ConfirmationProvenanceGrandfathered,
 		ConfirmationProvenanceCarried,
 	}
 }
@@ -21056,8 +21061,6 @@ func (s ConfirmationProvenance) MarshalText() ([]byte, error) {
 	case ConfirmationProvenanceKeyword:
 		return []byte(s), nil
 	case ConfirmationProvenanceImported:
-		return []byte(s), nil
-	case ConfirmationProvenanceGrandfathered:
 		return []byte(s), nil
 	case ConfirmationProvenanceCarried:
 		return []byte(s), nil
@@ -21077,9 +21080,6 @@ func (s *ConfirmationProvenance) UnmarshalText(data []byte) error {
 		return nil
 	case ConfirmationProvenanceImported:
 		*s = ConfirmationProvenanceImported
-		return nil
-	case ConfirmationProvenanceGrandfathered:
-		*s = ConfirmationProvenanceGrandfathered
 		return nil
 	case ConfirmationProvenanceCarried:
 		*s = ConfirmationProvenanceCarried
@@ -73128,7 +73128,7 @@ func (s *SkippedEntryResource) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
 }
 
-// Why an Outbound message was Skipped: final for its Destination, never retried. The first five are
+// Why an Outbound message was Skipped: final for its Destination, never retried. The first six are
 // Send-eligibility's; a client switches over the list.
 // Ref: #/components/schemas/SkippedReason
 type SkippedReason string
@@ -73139,6 +73139,7 @@ const (
 	SkippedReasonUnsubscribedSource     SkippedReason = "unsubscribed_source"
 	SkippedReasonControlGroup           SkippedReason = "control_group"
 	SkippedReasonNoConfirmation         SkippedReason = "no_confirmation"
+	SkippedReasonAddressNotVerified     SkippedReason = "address_not_verified"
 	SkippedReasonNoDestination          SkippedReason = "no_destination"
 	SkippedReasonContactErased          SkippedReason = "contact_erased"
 	SkippedReasonNoLocalTime            SkippedReason = "no_local_time"
@@ -73153,6 +73154,7 @@ func (SkippedReason) AllValues() []SkippedReason {
 		SkippedReasonUnsubscribedSource,
 		SkippedReasonControlGroup,
 		SkippedReasonNoConfirmation,
+		SkippedReasonAddressNotVerified,
 		SkippedReasonNoDestination,
 		SkippedReasonContactErased,
 		SkippedReasonNoLocalTime,
@@ -73172,6 +73174,8 @@ func (s SkippedReason) MarshalText() ([]byte, error) {
 	case SkippedReasonControlGroup:
 		return []byte(s), nil
 	case SkippedReasonNoConfirmation:
+		return []byte(s), nil
+	case SkippedReasonAddressNotVerified:
 		return []byte(s), nil
 	case SkippedReasonNoDestination:
 		return []byte(s), nil
@@ -73203,6 +73207,9 @@ func (s *SkippedReason) UnmarshalText(data []byte) error {
 		return nil
 	case SkippedReasonNoConfirmation:
 		*s = SkippedReasonNoConfirmation
+		return nil
+	case SkippedReasonAddressNotVerified:
+		*s = SkippedReasonAddressNotVerified
 		return nil
 	case SkippedReasonNoDestination:
 		*s = SkippedReasonNoDestination
@@ -75198,6 +75205,7 @@ const (
 	StepSkipReasonUnsubscribedSource     StepSkipReason = "unsubscribed_source"
 	StepSkipReasonControlGroup           StepSkipReason = "control_group"
 	StepSkipReasonNoConfirmation         StepSkipReason = "no_confirmation"
+	StepSkipReasonAddressNotVerified     StepSkipReason = "address_not_verified"
 	StepSkipReasonNoDestination          StepSkipReason = "no_destination"
 	StepSkipReasonContactErased          StepSkipReason = "contact_erased"
 	StepSkipReasonNoLocalTime            StepSkipReason = "no_local_time"
@@ -75227,6 +75235,7 @@ func (StepSkipReason) AllValues() []StepSkipReason {
 		StepSkipReasonUnsubscribedSource,
 		StepSkipReasonControlGroup,
 		StepSkipReasonNoConfirmation,
+		StepSkipReasonAddressNotVerified,
 		StepSkipReasonNoDestination,
 		StepSkipReasonContactErased,
 		StepSkipReasonNoLocalTime,
@@ -75261,6 +75270,8 @@ func (s StepSkipReason) MarshalText() ([]byte, error) {
 	case StepSkipReasonControlGroup:
 		return []byte(s), nil
 	case StepSkipReasonNoConfirmation:
+		return []byte(s), nil
+	case StepSkipReasonAddressNotVerified:
 		return []byte(s), nil
 	case StepSkipReasonNoDestination:
 		return []byte(s), nil
@@ -75322,6 +75333,9 @@ func (s *StepSkipReason) UnmarshalText(data []byte) error {
 		return nil
 	case StepSkipReasonNoConfirmation:
 		*s = StepSkipReasonNoConfirmation
+		return nil
+	case StepSkipReasonAddressNotVerified:
+		*s = StepSkipReasonAddressNotVerified
 		return nil
 	case StepSkipReasonNoDestination:
 		*s = StepSkipReasonNoDestination
@@ -81858,9 +81872,9 @@ type UpsertContactInput struct {
 	// is, and none is removed.
 	Tags []string `json:"tags"`
 	// The evidence of the email consent the contact's address gave outside sphericon: records an
-	// `imported` email confirmation for the address, as `POST /confirmations` does, which a workspace
-	// requiring confirmed opt-in needs to mail it. It lifts no opt-out, and a confirmation already
-	// standing that is stronger stays. An item with it and no email fails.
+	// `imported` email confirmation for the address, as `POST /confirmations` does. It verifies no
+	// address: that is `emailVerified`. It lifts no opt-out, and a confirmation already standing that is
+	// stronger stays. An item with it and no email fails.
 	EmailConsent OptImportedConsentEvidence `json:"emailConsent"`
 	// The evidence of the SMS consent the contact's phone gave outside sphericon: records an `imported`
 	// SMS confirmation for the phone, as `POST /confirmations` does. Without it a phone stays unreachable
@@ -88114,15 +88128,15 @@ type WorkspaceResource struct {
 	// console's Workspace settings.
 	PostalAddress NilPostalAddress `json:"postalAddress"`
 	// Whether a Consent statement (ADR 0268) is still required before marketing email is armed: true while
-	// the Instance asks for one, the Workspace does not require confirmed opt-in and no person has stated,
-	// in the console's Workspace settings, that its list agreed to receive its marketing. While true,
-	// Schedule and Send of an email Broadcast and Publish of an Automation with an email send step are a
-	// 409 consent_statement_required. Read-only: only a person states it.
+	// the Instance asks for one and no person has stated, in the console's Workspace settings, that its
+	// list agreed to receive its marketing. While true, Schedule and Send of an email Broadcast and
+	// Publish of an Automation with an email send step are a 409 consent_statement_required. Read-only:
+	// only a person states it.
 	ConsentStatementRequired bool `json:"consentStatementRequired"`
-	// Whether email reaches an address only once it holds a Confirmation (confirmed opt-in, ADR 0013);
-	// off, email is single opt-in by the Workspace's choice. Read-only: only a person turns it on, in the
-	// console's Workspace settings, affirming that the current mailable list consented.
-	RequireConfirmedOptIn bool `json:"requireConfirmedOptIn"`
+	// Whether marketing email goes only to a Verified address (`emailVerified` of the contact, ADR 0428):
+	// an address that is not is skipped with `address_not_verified`. Off, no address is held back for
+	// being unverified. Read-only: only a person changes it, in the console's Workspace settings.
+	RequireVerifiedAddress bool `json:"requireVerifiedAddress"`
 	// The Engagement tracking default (ADR 0120): whether a Destination with no Engagement tracking
 	// consent recorded has its opens and clicks tracked. Read-only: only a person changes it, in the
 	// console's Workspace settings.
@@ -88166,9 +88180,9 @@ func (s *WorkspaceResource) GetConsentStatementRequired() bool {
 	return s.ConsentStatementRequired
 }
 
-// GetRequireConfirmedOptIn returns the value of RequireConfirmedOptIn.
-func (s *WorkspaceResource) GetRequireConfirmedOptIn() bool {
-	return s.RequireConfirmedOptIn
+// GetRequireVerifiedAddress returns the value of RequireVerifiedAddress.
+func (s *WorkspaceResource) GetRequireVerifiedAddress() bool {
+	return s.RequireVerifiedAddress
 }
 
 // GetEngagementTrackingDefault returns the value of EngagementTrackingDefault.
@@ -88226,9 +88240,9 @@ func (s *WorkspaceResource) SetConsentStatementRequired(val bool) {
 	s.ConsentStatementRequired = val
 }
 
-// SetRequireConfirmedOptIn sets the value of RequireConfirmedOptIn.
-func (s *WorkspaceResource) SetRequireConfirmedOptIn(val bool) {
-	s.RequireConfirmedOptIn = val
+// SetRequireVerifiedAddress sets the value of RequireVerifiedAddress.
+func (s *WorkspaceResource) SetRequireVerifiedAddress(val bool) {
+	s.RequireVerifiedAddress = val
 }
 
 // SetEngagementTrackingDefault sets the value of EngagementTrackingDefault.

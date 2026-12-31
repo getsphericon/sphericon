@@ -129,7 +129,7 @@ func bindingStates(dialect string, where func(t *sql.SelectTable) *sql.Predicate
 // bindingStatesBestFirst is the States a Telegram Binding can have, from the best for a Contact to the
 // worst: the Binding a Contact's Telegram state reads is the first of the best place. A Channel of
 // Bindings asks for no Confirmation and its layers name no Contact, so a Binding is never in
-// StateNeedsConfirmation or StateNone.
+// StateNeedsConfirmation, StateNotVerified or StateNone.
 var bindingStatesBestFirst = []State{StateMayReceive, StateOptedOut, StateSuppressed}
 
 // byRank writes the place of the State in column among bindingStatesBestFirst, the order a Contact's

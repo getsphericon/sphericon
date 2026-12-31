@@ -2700,7 +2700,8 @@ export const ChannelStateOperator = {
 /**
  * A Destination's standing on its Channel as a Broadcast meets it (ADR 0213): `none` without a
  * Destination on the Channel, `may_receive` where a Broadcast reaches it, `needs_confirmation` where
- * the Channel asks a Confirmation it has not given, `opted_out` where it opted out of everything or
+ * the Channel asks a Confirmation it has not given, `not_verified` where an email address is not a
+ * Verified address and the Workspace requires one, `opted_out` where it opted out of everything or
  * of Broadcasts, and `suppressed` where a Suppression stands. An opt-out of one Automation leaves it
  * `may_receive`. On Telegram a Contact reads as the chat that fares best.
  */
@@ -2711,6 +2712,7 @@ export const ChannelState = {
   none: 'none',
   may_receive: 'may_receive',
   needs_confirmation: 'needs_confirmation',
+  not_verified: 'not_verified',
   opted_out: 'opted_out',
   suppressed: 'suppressed',
 } as const;
@@ -5419,7 +5421,7 @@ export interface WorkspaceResultNamedFigure {
 }
 
 /**
- * Why an Outbound message was Skipped: final for its Destination, never retried. The first five
+ * Why an Outbound message was Skipped: final for its Destination, never retried. The first six
  * are Send-eligibility's; a client switches over the list.
  */
 export type SkippedReason = typeof SkippedReason[keyof typeof SkippedReason];
@@ -5431,6 +5433,7 @@ export const SkippedReason = {
   unsubscribed_source: 'unsubscribed_source',
   control_group: 'control_group',
   no_confirmation: 'no_confirmation',
+  address_not_verified: 'address_not_verified',
   no_destination: 'no_destination',
   contact_erased: 'contact_erased',
   no_local_time: 'no_local_time',
@@ -6710,7 +6713,7 @@ export interface CarriedOptOutsEventProperties {
 }
 
 /**
- * How a Confirmation was obtained, strongest first: a double opt-in (the person clicked the link), a keyword (the person texted START), imported (consent an API client or an import collected itself, with its evidence), grandfathered (a prior basis asserted when confirmed opt-in was turned on), carried (the email Confirmation of the Contact's previous address, which followed it to a new one; the weakest). A Confirmation is replaced only by a stronger one.
+ * How a Confirmation was obtained, strongest first: a double opt-in (the person clicked the link), a keyword (the person texted START), imported (consent an API client or an import collected itself, with its evidence), carried (the email Confirmation of the Contact's previous address, which followed it to a new one; the weakest). A Confirmation is replaced only by a stronger one.
  */
 export type ConfirmationProvenance = typeof ConfirmationProvenance[keyof typeof ConfirmationProvenance];
 
@@ -6719,7 +6722,6 @@ export const ConfirmationProvenance = {
   double_opt_in: 'double_opt_in',
   keyword: 'keyword',
   imported: 'imported',
-  grandfathered: 'grandfathered',
   carried: 'carried',
 } as const;
 
@@ -10853,6 +10855,7 @@ export const StepSkipReason = {
   unsubscribed_source: 'unsubscribed_source',
   control_group: 'control_group',
   no_confirmation: 'no_confirmation',
+  address_not_verified: 'address_not_verified',
   no_destination: 'no_destination',
   contact_erased: 'contact_erased',
   no_local_time: 'no_local_time',
@@ -11639,6 +11642,7 @@ export const MessageOutcomeReason = {
   unsubscribed_source: 'unsubscribed_source',
   control_group: 'control_group',
   no_confirmation: 'no_confirmation',
+  address_not_verified: 'address_not_verified',
   no_destination: 'no_destination',
   contact_erased: 'contact_erased',
   no_local_time: 'no_local_time',
@@ -15826,14 +15830,14 @@ export interface SiteConfirmationEmailDefaults {
 
 /**
  * The confirmation email of the Workspace (ADR 0013): the email a Confirmation request sends,
- * whose link records a Confirmation when the person presses Confirm. The Workspace sets its From,
+ * whose link records a Confirmation and verifies the address when the person presses Confirm. The Workspace sets its From,
  * subject, introductory paragraph, the label of the Confirm button and the closing line; the button
  * itself, the link it carries and the postal address when there is one are fixed.
  */
 export interface SiteConfirmationEmail {
   /**
      * The From address, on a verified Sending domain when it was saved; `''` until the email is
-     * set up, and confirmed opt-in cannot be turned on before
+     * set up, and none can be requested before
      */
   fromEmail: string;
   /** The From name; `''` while it is the default */
@@ -15848,6 +15852,8 @@ export interface SiteConfirmationEmail {
   closing: string;
   /** What a blank name, subject, intro, button label or closing line goes out as */
   defaults: SiteConfirmationEmailDefaults;
+  /** The Workspace's revision this answer shows (ADR 0119): a change of the email may carry it, and it is ignored (ADR 0205) */
+  revision: Revision;
 }
 
 /**
@@ -15880,28 +15886,6 @@ export interface SiteConfirmationPage {
   workspaceName: string;
   /** The Workspace's Brand kit, read now */
   brand: SitePublicBrand;
-}
-
-/**
- * The Workspace's confirmed opt-in settings, the one form of the console (ADR 0013): whether it is
- * on and the confirmation email it needs
- */
-export interface SiteConfirmedOptInResource {
-  /**
-     * Whether email reaches an address only once it holds a Confirmation. Off until an Owner or
-     * Admin turns it on, which needs the confirmation email set up.
-     */
-  enabled: boolean;
-  /**
-     * Whether turning confirmed opt-in off would make the Consent statement required: the Instance
-     * asks for it and none is stated. The switch then states it in the same request
-     * (`statesConsent` of the update).
-     */
-  consentStatementRequiredWithoutConfirmedOptIn: boolean;
-  /** The confirmation email */
-  confirmationEmail: SiteConfirmationEmail;
-  /** The Workspace's revision this answer shows (ADR 0119): a change of the confirmed opt-in settings may carry it, and it is ignored (ADR 0205) */
-  revision: Revision;
 }
 
 /**
@@ -21726,55 +21710,6 @@ export interface SiteSendingWindowForecastInput {
 }
 
 /**
- * Set up the confirmation email
- */
-export interface SiteUpdateConfirmationEmailInput {
-  /** The From address: 400 unless its domain is a verified Sending domain of the Workspace */
-  fromEmail: EmailAddress;
-  /** The From name, trimmed; omitted or blank, the default */
-  fromName?: string;
-  /** The subject, trimmed; omitted or blank, the default */
-  subject?: string;
-  /** The introductory paragraph, trimmed; omitted or blank, the default */
-  intro?: string;
-  /** The label of the Confirm button, trimmed; omitted or blank, the default */
-  buttonLabel?: string;
-  /** The line under the button, trimmed; omitted or blank, the default */
-  closing?: string;
-  /** The resource's `defaults` as read: taken and ignored */
-  defaults?: unknown;
-}
-
-/**
- * Change the confirmed opt-in settings, as the resource was read. The confirmation email, when
- * sent, is saved before the switch, so one request may set it up and turn confirmed opt-in on.
- */
-export interface SiteSetConfirmedOptInInput {
-  /**
-     * On: email reaches an address only once it holds a Confirmation. Turning it on affirms that
-     * the Workspace's current mailable list consented, and records a `grandfathered` Confirmation
-     * for every address mailable now; off keeps every Confirmation. Turning it off can make the
-     * Consent statement required (`consentStatementRequired` of the Workspace); then the same request
-     * states it with `statesConsent`, and without it the request is refused with 409
-     * `consent_statement_required` and the policy stays on.
-     */
-  enabled: boolean;
-  /**
-     * Turning it off: state, in the same request, that the people the Workspace mails agreed to
-     * receive its marketing (ADR 0268). The policy and the statement are written together, and a
-     * refused request changes neither. Ignored when nothing is asked: the policy goes on, a statement
-     * exists, or the Instance asks for none.
-     */
-  statesConsent?: boolean;
-  /** Set up the confirmation email */
-  confirmationEmail?: SiteUpdateConfirmationEmailInput;
-  /** The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored */
-  consentStatementRequiredWithoutConfirmedOptIn?: unknown;
-  /** The resource's `revision` as read: taken and ignored */
-  revision?: unknown;
-}
-
-/**
  * Switch domain join on or off
  */
 export interface SiteSetDomainJoinInput {
@@ -21843,6 +21778,20 @@ export interface SiteSetLinkIdentityInput {
  */
 export interface SiteSetTrackerConsentInput {
   requireTrackerConsent: boolean;
+  /** The resource's `revision` as read: taken and ignored */
+  revision?: unknown;
+}
+
+/**
+ * Set the verified address rule (ADR 0428)
+ */
+export interface SiteSetVerifiedAddressRuleInput {
+  /**
+     * On: a Broadcast and an Automation skip an email address that is not a Verified address. Off:
+     * no address is held back for being unverified. A contact whose consent is required needs it
+     * either way.
+     */
+  requireVerifiedAddress: boolean;
   /** The resource's `revision` as read: taken and ignored */
   revision?: unknown;
 }
@@ -22819,6 +22768,28 @@ export interface SiteUpdateAutomationInput {
 }
 
 /**
+ * Set up the confirmation email
+ */
+export interface SiteUpdateConfirmationEmailInput {
+  /** The From address: 400 unless its domain is a verified Sending domain of the Workspace */
+  fromEmail: EmailAddress;
+  /** The From name, trimmed; omitted or blank, the default */
+  fromName?: string;
+  /** The subject, trimmed; omitted or blank, the default */
+  subject?: string;
+  /** The introductory paragraph, trimmed; omitted or blank, the default */
+  intro?: string;
+  /** The label of the Confirm button, trimmed; omitted or blank, the default */
+  buttonLabel?: string;
+  /** The line under the button, trimmed; omitted or blank, the default */
+  closing?: string;
+  /** The resource's `defaults` as read: taken and ignored */
+  defaults?: unknown;
+  /** The resource's `revision` as read: taken and ignored */
+  revision?: unknown;
+}
+
+/**
  * Request body for updating a Connection from the console. It takes what an update takes, and the
  * read's other members are taken and ignored (ADR 0206).
  */
@@ -23639,10 +23610,8 @@ export interface SiteUpdateWorkspaceInput {
   consentStatement?: unknown;
   /** The resource's `consentStatementRequired` as read: taken and ignored */
   consentStatementRequired?: unknown;
-  /** The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored */
-  consentStatementRequiredWithoutConfirmedOptIn?: unknown;
-  /** The resource's `requireConfirmedOptIn` as read: taken and ignored */
-  requireConfirmedOptIn?: unknown;
+  /** The resource's `requireVerifiedAddress` as read: taken and ignored */
+  requireVerifiedAddress?: unknown;
   /** The resource's `engagementTrackingDefault` as read: taken and ignored */
   engagementTrackingDefault?: unknown;
   /** The resource's `requireTrackerConsent` as read: taken and ignored */
@@ -23769,6 +23738,19 @@ export interface SiteVerificationRequestAccepted {
      * verification.
      */
   nextRequestAt?: Timestamp;
+}
+
+/**
+ * The Workspace's verified address rule (ADR 0428)
+ */
+export interface SiteVerifiedAddressRuleResource {
+  /**
+     * On: marketing email goes only to a Verified address. Off: no address is held back for being
+     * unverified. Off until an Owner or Admin turns it on.
+     */
+  requireVerifiedAddress: boolean;
+  /** The Workspace's revision this answer shows (ADR 0119): a change of the rule may carry it, and it is ignored (ADR 0205) */
+  revision: Revision;
 }
 
 /**
@@ -24303,23 +24285,16 @@ export interface SiteWorkspaceResource {
   consentStatement: SiteConsentStatement | null;
   /**
      * Whether the Consent statement is still required before marketing email is armed: the Instance
-     * asks for it, the Workspace does not require confirmed opt-in and none is stated. While true,
+     * asks for it and none is stated. While true,
      * Schedule and Send of an email Broadcast and Publish of an Automation with an email send step
      * are a 409 consent_statement_required.
      */
   consentStatementRequired: boolean;
   /**
-     * Whether turning confirmed opt-in off would make the Consent statement required: the Instance
-     * asks for it and none is stated. The switch then states it in the same request
-     * (`statesConsent` of the switch's input).
+     * Whether marketing email goes only to a Verified address (ADR 0428). Off until an Owner or Admin
+     * turns it on in the console.
      */
-  consentStatementRequiredWithoutConfirmedOptIn: boolean;
-  /**
-     * Whether email reaches an address only once it holds a Confirmation (confirmed opt-in, ADR
-     * 0013). Off until an Owner or Admin turns it on in the console, which needs the confirmation
-     * email set up.
-     */
-  requireConfirmedOptIn: boolean;
+  requireVerifiedAddress: boolean;
   /**
      * The Engagement tracking default (ADR 0120): whether a Destination with no Engagement tracking
      * consent recorded has its opens and clicks tracked. `track` until an Owner or Admin changes it.

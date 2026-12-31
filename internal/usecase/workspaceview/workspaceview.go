@@ -28,7 +28,6 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsources"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/organizations"
@@ -81,10 +80,6 @@ type Summary struct {
 	// ConsentStatementRequired is whether the Workspace must still state that its list consented
 	// before its marketing email is armed (outboundmessages.Module.ConsentStatementRequired, ADR 0268).
 	ConsentStatementRequired bool
-	// ConsentStatementRequiredWithoutConfirmedOptIn is whether turning confirmed opt-in off would
-	// make it required, so the switch asks for it in the same request
-	// (outboundmessages.Module.ConsentStatementRequiredWithoutConfirmedOptIn).
-	ConsentStatementRequiredWithoutConfirmedOptIn bool
 	// ConsentStatedBy is the email of the User who stated it, nil while it is not stated or once that
 	// User is deleted.
 	ConsentStatedBy *emailaddress.Address
@@ -129,6 +124,13 @@ type SetTrackerConsentInput struct {
 	RequireTrackerConsent bool
 }
 
+// SetVerifiedAddressRuleInput changes whether marketing email goes only to a Verified address (ADR
+// 0428), made on Revision (ADR 0119).
+type SetVerifiedAddressRuleInput struct {
+	Revision               *int64
+	RequireVerifiedAddress bool
+}
+
 // SetLinkIdentityInput is a change of the Workspace's Link identity token settings (ADR 0160): the
 // switch and the hostnames of its sites, made on Revision (ADR 0119).
 type SetLinkIdentityInput struct {
@@ -157,16 +159,14 @@ type UseCase struct {
 	outbound        *outboundmessages.Module
 	trackingDomains *trackingdomains.Module
 	removalCheck    *removalcheck.Module
-	confirmations   *confirmations.Module
 	sources         *contactsources.Module
 	unchecked       *workspacesunchecked.Module
 	now             func() time.Time
 }
 
 // Modules are the modules the use case reads and changes the Workspace through. RemovalCheck finds the marketing email still to send that holds the postal address
-// (ADR 0156); Confirmations records the grandfathered Confirmations turning confirmed opt-in on
-// asserts (ADR 0013); Organizations makes a created Workspace in one; ContactSources finds the Sources
-// again after a change of the excluded referrers (ADR 0425).
+// (ADR 0156); Organizations makes a created Workspace in one; ContactSources finds the Sources again after a
+// change of the excluded referrers (ADR 0425).
 type Modules struct {
 	Users           *users.Module
 	Workspaces      *workspaces.Module
@@ -178,7 +178,6 @@ type Modules struct {
 	Outbound        *outboundmessages.Module
 	TrackingDomains *trackingdomains.Module
 	RemovalCheck    *removalcheck.Module
-	Confirmations   *confirmations.Module
 	ContactSources  *contactsources.Module
 }
 
@@ -191,8 +190,7 @@ func New(bus *events.Bus, mods Modules, now func() time.Time) *UseCase {
 		bus: bus, users: mods.Users, workspaces: mods.Workspaces, memberships: mods.Memberships,
 		organizations: mods.Organizations, instance: mods.Instance, secondFactors: mods.SecondFactors,
 		holds: mods.Holds, outbound: mods.Outbound, trackingDomains: mods.TrackingDomains,
-		removalCheck: mods.RemovalCheck, confirmations: mods.Confirmations, sources: mods.ContactSources,
-		unchecked: workspacesunchecked.New(bus, now), now: now,
+		removalCheck: mods.RemovalCheck, sources: mods.ContactSources, unchecked: workspacesunchecked.New(bus, now), now: now,
 	}
 }
 
@@ -383,6 +381,16 @@ func (u *UseCase) SetEngagementTrackingDefault(ctx context.Context, s *ent.Scope
 // SetTrackerConsent sets the browser tracking policy of the Workspace and returns the caller's view.
 func (u *UseCase) SetTrackerConsent(ctx context.Context, s *ent.Scoped, c memberships.Caller, in SetTrackerConsentInput) (View, error) {
 	ws, err := u.workspaces.SetTrackerConsent(ctx, s, in.Revision, in.RequireTrackerConsent)
+	if err != nil {
+		return View{}, err
+	}
+	return u.view(ctx, s, c.Membership, c.StrongSession, ws)
+}
+
+// SetVerifiedAddressRule sets whether the Workspace of s sends marketing email only to a Verified
+// address (workspaces.Module.SetVerifiedAddressRule, ADR 0428) and answers the caller's View.
+func (u *UseCase) SetVerifiedAddressRule(ctx context.Context, s *ent.Scoped, c memberships.Caller, in SetVerifiedAddressRuleInput) (View, error) {
+	ws, err := u.workspaces.SetVerifiedAddressRule(ctx, s, in.Revision, in.RequireVerifiedAddress)
 	if err != nil {
 		return View{}, err
 	}
@@ -636,9 +644,8 @@ func (u *UseCase) summaryOf(ws *ent.Workspace, standing holds.Standing, sendCap 
 		SMSMaxLength:    u.outbound.SMSLengthLimit(),
 		TrackingTarget:  u.trackingDomains.Target(),
 
-		ConsentStatementRequired:                      u.outbound.ConsentStatementRequired(ws),
-		ConsentStatementRequiredWithoutConfirmedOptIn: u.outbound.ConsentStatementRequiredWithoutConfirmedOptIn(ws),
-		ConsentStatedBy:                               statedBy,
+		ConsentStatementRequired: u.outbound.ConsentStatementRequired(ws),
+		ConsentStatedBy:          statedBy,
 
 		SecondFactorRequirementGraceEndsAt: secondfactors.RequirementGraceEnds(ws.SecondFactorRequiredAt),
 	}

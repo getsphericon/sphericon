@@ -93,6 +93,11 @@ func RequireConfirmedOptIn(v bool) predicate.Workspace {
 	return predicate.Workspace(sql.FieldEQ(FieldRequireConfirmedOptIn, v))
 }
 
+// RequireVerifiedAddress applies equality check predicate on the "require_verified_address" field. It's identical to RequireVerifiedAddressEQ.
+func RequireVerifiedAddress(v bool) predicate.Workspace {
+	return predicate.Workspace(sql.FieldEQ(FieldRequireVerifiedAddress, v))
+}
+
 // ConsentStatedAt applies equality check predicate on the "consent_stated_at" field. It's identical to ConsentStatedAtEQ.
 func ConsentStatedAt(v time.Time) predicate.Workspace {
 	return predicate.Workspace(sql.FieldEQ(FieldConsentStatedAt, v))
@@ -577,6 +582,26 @@ func RequireConfirmedOptInEQ(v bool) predicate.Workspace {
 // RequireConfirmedOptInNEQ applies the NEQ predicate on the "require_confirmed_opt_in" field.
 func RequireConfirmedOptInNEQ(v bool) predicate.Workspace {
 	return predicate.Workspace(sql.FieldNEQ(FieldRequireConfirmedOptIn, v))
+}
+
+// RequireConfirmedOptInIsNil applies the IsNil predicate on the "require_confirmed_opt_in" field.
+func RequireConfirmedOptInIsNil() predicate.Workspace {
+	return predicate.Workspace(sql.FieldIsNull(FieldRequireConfirmedOptIn))
+}
+
+// RequireConfirmedOptInNotNil applies the NotNil predicate on the "require_confirmed_opt_in" field.
+func RequireConfirmedOptInNotNil() predicate.Workspace {
+	return predicate.Workspace(sql.FieldNotNull(FieldRequireConfirmedOptIn))
+}
+
+// RequireVerifiedAddressEQ applies the EQ predicate on the "require_verified_address" field.
+func RequireVerifiedAddressEQ(v bool) predicate.Workspace {
+	return predicate.Workspace(sql.FieldEQ(FieldRequireVerifiedAddress, v))
+}
+
+// RequireVerifiedAddressNEQ applies the NEQ predicate on the "require_verified_address" field.
+func RequireVerifiedAddressNEQ(v bool) predicate.Workspace {
+	return predicate.Workspace(sql.FieldNEQ(FieldRequireVerifiedAddress, v))
 }
 
 // ConsentStatedAtEQ applies the EQ predicate on the "consent_stated_at" field.

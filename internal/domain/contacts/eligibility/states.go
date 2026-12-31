@@ -34,6 +34,9 @@ const (
 	StateMayReceive State = "may_receive"
 	// StateNeedsConfirmation is a Destination the Channel asks a Confirmation of, and that has none.
 	StateNeedsConfirmation State = "needs_confirmation"
+	// StateNotVerified is an email address that is no Verified address, in a Workspace that requires one
+	// (ADR 0428).
+	StateNotVerified State = "not_verified"
 	// StateOptedOut is a Destination opted out of everything or of Broadcasts.
 	StateOptedOut State = "opted_out"
 	// StateSuppressed is a Destination with a Suppression standing.

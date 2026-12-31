@@ -141,7 +141,7 @@ func OutcomeValidator(o automationstep.Outcome) error {
 // SkipReasonValidator is a validator for the "skip_reason" field enum values. It is called by the builders before save.
 func SkipReasonValidator(sr automationstep.SkipReason) error {
 	switch sr {
-	case "suppressed", "unsubscribed_everything", "unsubscribed_source", "control_group", "no_confirmation", "no_destination", "contact_erased", "no_local_time", "frequency_cap", "no_enrollment_key", "cycle", "active_enrollment", "once", "cooldown", "enrollment_ceiling", "inactive_target", "date_trigger", "no_property", "type_mismatch", "no_field", "no_members", "no_system_sender", "notify_cap", "render_failed", "missed", "send_locked":
+	case "suppressed", "unsubscribed_everything", "unsubscribed_source", "control_group", "no_confirmation", "address_not_verified", "no_destination", "contact_erased", "no_local_time", "frequency_cap", "no_enrollment_key", "cycle", "active_enrollment", "once", "cooldown", "enrollment_ceiling", "inactive_target", "date_trigger", "no_property", "type_mismatch", "no_field", "no_members", "no_system_sender", "notify_cap", "render_failed", "missed", "send_locked":
 		return nil
 	default:
 		return fmt.Errorf("automationsteprecord: invalid enum value for skip_reason field: %q", sr)

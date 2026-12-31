@@ -125,20 +125,14 @@ model SiteWorkspaceResource {
   consentStatement: SiteConsentStatement | null;
 
   /** Whether the Consent statement is still required before marketing email is armed: the Instance
-   * asks for it, the Workspace does not require confirmed opt-in and none is stated. While true,
+   * asks for it and none is stated. While true,
    * Schedule and Send of an email Broadcast and Publish of an Automation with an email send step
    * are a 409 consent_statement_required. */
   consentStatementRequired: boolean;
 
-  /** Whether turning confirmed opt-in off would make the Consent statement required: the Instance
-   * asks for it and none is stated. The switch then states it in the same request
-   * (`statesConsent` of the switch's input). */
-  consentStatementRequiredWithoutConfirmedOptIn: boolean;
-
-  /** Whether email reaches an address only once it holds a Confirmation (confirmed opt-in, ADR
-   * 0013). Off until an Owner or Admin turns it on in the console, which needs the confirmation
-   * email set up. */
-  requireConfirmedOptIn: boolean;
+  /** Whether marketing email goes only to a Verified address (ADR 0428). Off until an Owner or Admin
+   * turns it on in the console. */
+  requireVerifiedAddress: boolean;
 
   /** The Engagement tracking default (ADR 0120): whether a Destination with no Engagement tracking
    * consent recorded has its opens and clicks tracked. `track` until an Owner or Admin changes it. */
@@ -309,45 +303,23 @@ model SiteUpdateWorkspaceInput {
   timezone?: TimeZoneName;
 }
 
-/** The Workspace's confirmed opt-in settings, the one form of the console (ADR 0013): whether it is
- * on and the confirmation email it needs */
-model SiteConfirmedOptInResource {
-  /** Whether email reaches an address only once it holds a Confirmation. Off until an Owner or
-   * Admin turns it on, which needs the confirmation email set up. */
-  enabled: boolean;
+/** The Workspace's verified address rule (ADR 0428) */
+model SiteVerifiedAddressRuleResource {
+  /** On: marketing email goes only to a Verified address. Off: no address is held back for being
+   * unverified. Off until an Owner or Admin turns it on. */
+  requireVerifiedAddress: boolean;
 
-  /** Whether turning confirmed opt-in off would make the Consent statement required: the Instance
-   * asks for it and none is stated. The switch then states it in the same request
-   * (`statesConsent` of the update). */
-  consentStatementRequiredWithoutConfirmedOptIn: boolean;
-
-  /** The confirmation email */
-  confirmationEmail: SiteConfirmationEmail;
-
-  /** The Workspace's revision this answer shows (ADR 0119): a change of the confirmed opt-in settings may carry it, and it is ignored (ADR 0205) */
+  /** The Workspace's revision this answer shows (ADR 0119): a change of the rule may carry it, and it is ignored (ADR 0205) */
   revision: Revision;
 }
 
-/** Change the confirmed opt-in settings, as the resource was read. The confirmation email, when
- * sent, is saved before the switch, so one request may set it up and turn confirmed opt-in on. */
-@takesTheRead(SiteConfirmedOptInResource)
-model SiteSetConfirmedOptInInput {
-  /** On: email reaches an address only once it holds a Confirmation. Turning it on affirms that
-   * the Workspace's current mailable list consented, and records a `grandfathered` Confirmation
-   * for every address mailable now; off keeps every Confirmation. Turning it off can make the
-   * Consent statement required (`consentStatementRequired` of the Workspace); then the same request
-   * states it with `statesConsent`, and without it the request is refused with 409
-   * `consent_statement_required` and the policy stays on. */
-  enabled: boolean;
-
-  /** Turning it off: state, in the same request, that the people the Workspace mails agreed to
-   * receive its marketing (ADR 0268). The policy and the statement are written together, and a
-   * refused request changes neither. Ignored when nothing is asked: the policy goes on, a statement
-   * exists, or the Instance asks for none. */
-  statesConsent?: boolean;
-
-  /** Set up the confirmation email */
-  confirmationEmail?: SiteUpdateConfirmationEmailInput;
+/** Set the verified address rule (ADR 0428) */
+@takesTheRead(SiteVerifiedAddressRuleResource)
+model SiteSetVerifiedAddressRuleInput {
+  /** On: a Broadcast and an Automation skip an email address that is not a Verified address. Off:
+   * no address is held back for being unverified. A contact whose consent is required needs it
+   * either way. */
+  requireVerifiedAddress: boolean;
 }
 
 /** The Workspace's Engagement tracking default (ADR 0120) */
@@ -461,12 +433,12 @@ model SiteConfirmationEmailDefaults {
 }
 
 /** The confirmation email of the Workspace (ADR 0013): the email a Confirmation request sends,
- * whose link records a Confirmation when the person presses Confirm. The Workspace sets its From,
+ * whose link records a Confirmation and verifies the address when the person presses Confirm. The Workspace sets its From,
  * subject, introductory paragraph, the label of the Confirm button and the closing line; the button
  * itself, the link it carries and the postal address when there is one are fixed. */
 model SiteConfirmationEmail {
   /** The From address, on a verified Sending domain when it was saved; `''` until the email is
-   * set up, and confirmed opt-in cannot be turned on before */
+   * set up, and none can be requested before */
   fromEmail: string;
 
   /** The From name; `''` while it is the default */
@@ -486,6 +458,9 @@ model SiteConfirmationEmail {
 
   /** What a blank name, subject, intro, button label or closing line goes out as */
   defaults: SiteConfirmationEmailDefaults;
+
+  /** The Workspace's revision this answer shows (ADR 0119): a change of the email may carry it, and it is ignored (ADR 0205) */
+  revision: Revision;
 }
 
 /** Set up the confirmation email */
@@ -834,41 +809,54 @@ namespace SiteWorkspaces {
     @body body: SiteUpdateWorkspaceInput,
   ): SiteWorkspaceUpdateResult | SiteErrorResponse;
 
-  /** Read the confirmed opt-in settings (Owner and Admin, ADR 0013): whether it is on and the
-   * confirmation email. */
+  /** Read whether marketing email goes only to a Verified address (ADR 0428). Open to every member. */
   @get
-  @action("confirmed-opt-in")
+  @action("verified-address-rule")
   @autoRoute
-  @requiresPermissions(#[Permission.workspaceUpdate])
-  op getConfirmedOptIn(...ResourceParameters<SiteWorkspaceResource>):
-    | SiteConfirmedOptInResource
+  @requiresPermissions(#[])
+  op getVerifiedAddressRule(...ResourceParameters<SiteWorkspaceResource>):
+    | SiteVerifiedAddressRuleResource
     | SiteErrorResponse;
 
-  /** Change the confirmed opt-in settings (Owner and Admin, ADR 0013): turn it on or off and set up
-   * the confirmation email, its From an address on a verified Sending domain of the Workspace
-   * (400 otherwise), its name, the subject, the introductory paragraph, the Confirm button's label
-   * and the closing line. Only a person turns it
-   * on or off, here: neither `/api` nor MCP does. Turning it on records a `grandfathered` Confirmation for
-   * every email address of a Contact that is mailable now (no Suppression, no opt-out of
-   * everything, no Confirmation yet), each with its `email.confirmed` Event recorded as
-   * history that starts no Automation and reaches no webhook, before the policy turns on. It is
-   * refused with 409 `confirmation_email_required` while the confirmation email is not set up.
-   * Turning it on while it is on, or off while it is off, changes nothing. A change is one Audit
-   * entry carrying the number of Confirmations it recorded. */
+  /** Set whether marketing email goes only to a Verified address (Owner and Admin, ADR 0428). Only a
+   * person changes it, here: neither `/api` nor MCP does. It decides every marketing email sent from
+   * then on. Turning it on verifies no address and needs no confirmation email. Setting the value it
+   * has changes nothing. A change is recorded as an Audit entry. */
   @put
-  @action("confirmed-opt-in")
+  @action("verified-address-rule")
   @autoRoute
   @requiresPermissions(#[Permission.workspaceUpdate])
-  op setConfirmedOptIn(
+  op setVerifiedAddressRule(
     ...ResourceParameters<SiteWorkspaceResource>,
-    @body body: SiteSetConfirmedOptInInput,
-  ): SiteConfirmedOptInResource | SiteErrorResponse;
+    @body body: SiteSetVerifiedAddressRuleInput,
+  ): SiteVerifiedAddressRuleResource | SiteErrorResponse;
+
+  /** Read the confirmation email (Owner and Admin, ADR 0013). */
+  @get
+  @action("confirmation-email")
+  @autoRoute
+  @requiresPermissions(#[Permission.workspaceUpdate])
+  op getConfirmationEmail(...ResourceParameters<SiteWorkspaceResource>):
+    | SiteConfirmationEmail
+    | SiteErrorResponse;
+
+  /** Set up the confirmation email (Owner and Admin, ADR 0013): its From an address on a verified
+   * Sending domain of the Workspace (400 otherwise), its name, the subject, the introductory
+   * paragraph, the Confirm button's label and the closing line. A change is recorded as an Audit
+   * entry. */
+  @put
+  @action("confirmation-email")
+  @autoRoute
+  @requiresPermissions(#[Permission.workspaceUpdate])
+  op setConfirmationEmail(
+    ...ResourceParameters<SiteWorkspaceResource>,
+    @body body: SiteUpdateConfirmationEmailInput,
+  ): SiteConfirmationEmail | SiteErrorResponse;
 
   /** State that the people the Workspace mails agreed to receive its marketing (Owner and Admin,
    * ADR 0268). Stated once for the Workspace and never withdrawn; the Workspace keeps when and by
    * which User. Only a person states it, here: neither `/api` nor MCP does. Until it is stated, on a
-   * `saas` Instance and while the Workspace does not require confirmed opt-in, marketing email is
-   * refused with 409 `consent_statement_required`. Stating it again changes nothing, keeps the
+   * `saas` Instance, marketing email is refused with 409 `consent_statement_required`. Stating it again changes nothing, keeps the
    * first record and answers it. The first statement is recorded as an Audit entry. It records no
    * Confirmation and changes no Contact. */
   @post

@@ -390,7 +390,7 @@
   "errors.permission.suppressions_manage": "tu rol en este espacio de trabajo no permite añadir ni levantar supresiones",
   "errors.permission.custom_fields_manage": "tu rol en este espacio de trabajo no permite crear campos personalizados, cambiarles el nombre ni cambiar su tipo",
   "errors.permission.second_factor_manage": "tu rol en este espacio de trabajo no permite cambiar el requisito de autenticación en dos pasos ni restablecer un segundo factor",
-  "errors.permission.workspace_update": "tu rol en este espacio de trabajo no permite cambiar su nombre, su dirección postal ni la suscripción confirmada",
+  "errors.permission.workspace_update": "tu rol en este espacio de trabajo no permite cambiar su nombre, su dirección postal ni sus ajustes de correo de marketing",
   "errors.permission.workspace_timezone": "tu rol en este espacio de trabajo no permite definir su zona horaria",
   "errors.permission.ad_spend_manage": "tu rol en este espacio de trabajo no permite cambiar el gasto publicitario",
   "errors.permission.revenue_configure": "tu rol en este espacio de trabajo no permite cambiar los ajustes de ingresos",

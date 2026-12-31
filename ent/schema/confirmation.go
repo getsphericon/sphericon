@@ -20,8 +20,8 @@ import (
 // "confirmed" flag on the
 // Contact (ADR 0001/0011 pattern).
 //
-// Marketing email requires it when the Workspace uses confirmed opt-in or the Contact came from
-// a Data source (ADR 0339). On sms it is always required (ADR 0077). A deliberate "everything"
+// Marketing email requires it of a Contact a Data source brought (ADR 0339), whatever the Workspace's
+// verified address rule (ADR 0428). On sms it is always required (ADR 0077). A deliberate "everything"
 // unsubscribe deletes the row (stale consent never silently reactivates); the Event log is
 // preserved. A Confirmation is replaced only by a stronger one (confirmations.Stronger).
 type Confirmation struct {
@@ -49,8 +49,7 @@ func (Confirmation) Fields() []ent.Field {
 		field.String("destination").
 			NotEmpty(),
 		// How the confirmation was obtained. "double_opt_in" is the gold standard
-		// (the recipient clicked the link); "grandfathered" is written by the
-		// policy-enablement backfill (admin asserts a prior-consent basis);
+		// (the recipient clicked the link);
 		// "imported" is asserted by an API client or an import for consent it collected itself,
 		// with its evidence; "keyword" is a START the person texted (ADR 0077); "carried" is an email
 		// Confirmation that followed its Contact to a new address, the weakest of all (ADR 0274).

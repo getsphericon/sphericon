@@ -185,24 +185,22 @@ func (w *Workspace) exportedContact(email string) externalapi.ContactExportDocum
 	return doc
 }
 
-// RequireConfirmedOptIn sets up the Workspace's confirmation email, from its own From and with
-// subject, and turns confirmed opt-in on, as its owner does in the settings: only a person turns the
-// policy on (ADR 0013), so the step goes through the SPA's API.
-func (w *Workspace) RequireConfirmedOptIn(subject string) {
+// RequireVerifiedAddress sets up the Workspace's confirmation email, from its own From and with
+// subject, and turns the verified address rule on, as its owner does in the settings: only a person
+// changes the rule (ADR 0428), so the step goes through the SPA's API.
+func (w *Workspace) RequireVerifiedAddress(subject string) {
 	w.t.Helper()
 	w.setConfirmationEmail(subject)
-	_, err := w.site.SiteWorkspacesSetConfirmedOptIn(w.t.Context(), &siteapi.SiteSetConfirmedOptInInput{Enabled: true},
-		siteapi.SiteWorkspacesSetConfirmedOptInParams{WorkspaceID: w.workspaceID})
-	require.NoError(w.t, err, "turn confirmed opt-in on")
+	_, err := w.site.SiteWorkspacesSetVerifiedAddressRule(w.t.Context(), &siteapi.SiteSetVerifiedAddressRuleInput{RequireVerifiedAddress: true},
+		siteapi.SiteWorkspacesSetVerifiedAddressRuleParams{WorkspaceID: w.workspaceID})
+	require.NoError(w.t, err, "turn the verified address rule on")
 }
 
 func (w *Workspace) setConfirmationEmail(subject string) {
 	w.t.Helper()
-	_, err := w.site.SiteWorkspacesSetConfirmedOptIn(w.t.Context(), &siteapi.SiteSetConfirmedOptInInput{
-		ConfirmationEmail: siteapi.NewOptSiteUpdateConfirmationEmailInput(siteapi.SiteUpdateConfirmationEmailInput{
-			FromEmail: siteapi.EmailAddress(w.FromEmail), Subject: siteapi.NewOptString(subject),
-		}),
-	}, siteapi.SiteWorkspacesSetConfirmedOptInParams{WorkspaceID: w.workspaceID})
+	_, err := w.site.SiteWorkspacesSetConfirmationEmail(w.t.Context(), &siteapi.SiteUpdateConfirmationEmailInput{
+		FromEmail: siteapi.EmailAddress(w.FromEmail), Subject: siteapi.NewOptString(subject),
+	}, siteapi.SiteWorkspacesSetConfirmationEmailParams{WorkspaceID: w.workspaceID})
 	require.NoError(w.t, err, "set up the confirmation email")
 }
 

@@ -43,13 +43,13 @@ func (Workspace) Fields() []ent.Field {
 			Unique().
 			Sensitive().
 			Annotations(UniqueOverAll{Reason: "a collect key names one Workspace for ever, and a discarded Workspace keeps it to be restored"}),
-		// Confirmed opt-in policy (ADR 0013). When true, marketing sends require a
-		// Confirmation for the destination (double opt-in); when false (the default),
-		// the subtractive single-opt-in model applies unchanged. Only a person turns it on, in
-		// the console, and only while the confirmation email is set up: enabling it records a
-		// grandfathered Confirmation for every mailable address rather than muting the existing
-		// list.
 		field.Bool("require_confirmed_opt_in").
+			Annotations(Attribute(reasonSetting)).
+			Optional().
+			Deprecated("the last release reads it: the next one drops the column, whose place require_verified_address took"),
+		// The verified address rule (ADR 0428): when true, marketing email goes only to a Verified
+		// address. Only a person changes it, in the console; turning it on verifies nobody.
+		field.Bool("require_verified_address").
 			Annotations(Attribute(reasonSetting)).
 			Default(false),
 		// The Consent statement (ADR 0268): when an Owner or Admin stated that the people the Workspace
