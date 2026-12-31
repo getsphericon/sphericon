@@ -31,6 +31,77 @@
   workspace_id: 974036
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 1}}'
+# SqConfirmer: a draft that asks for an email, published with the confirmation email set up.
+- id: 974037 # fixture: OnsiteFormSqConfirmerDraft
+  name: Draft signup
+  format: popup
+  revision: 1
+  activity_state: inactive
+  workspace_id: 974030
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+# FormsUnset, FormsMessage and FormsReady: the forms their comment in workspaces.yml names.
+- id: 974050 # fixture: OnsiteFormFormsUnsetStopped
+  name: Stopped signup
+  format: popup
+  revision: 2
+  activity_state: inactive
+  activated_at: '{{daysAgo 1}}'
+  workspace_id: 974050
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 974051 # fixture: OnsiteFormFormsUnsetDraft
+  name: Draft signup
+  format: popup
+  revision: 1
+  activity_state: inactive
+  workspace_id: 974050
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+- id: 974052 # fixture: OnsiteFormFormsUnsetMessage
+  name: Free shipping
+  format: bar
+  revision: 2
+  activity_state: active
+  activated_at: '{{daysAgo 1}}'
+  workspace_id: 974050
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 974053 # fixture: OnsiteFormFormsUnsetMessageDraft
+  name: Holiday hours
+  format: bar
+  revision: 1
+  activity_state: inactive
+  workspace_id: 974050
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+- id: 974054 # fixture: OnsiteFormFormsMessageLive
+  name: Free shipping
+  format: bar
+  revision: 2
+  activity_state: active
+  activated_at: '{{daysAgo 1}}'
+  workspace_id: 974051
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 974055 # fixture: OnsiteFormFormsMessageStopped
+  name: Stopped signup
+  format: popup
+  revision: 2
+  activity_state: inactive
+  activated_at: '{{daysAgo 1}}'
+  workspace_id: 974051
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 974056 # fixture: OnsiteFormFormsReadySignup
+  name: Signup
+  format: popup
+  revision: 2
+  activity_state: active
+  activated_at: '{{daysAgo 1}}'
+  workspace_id: 974052
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 1}}'
 
 # Acme and Globex: inactive forms for scoped-client isolation and Audit entry tests.
 - id: 985001
@@ -111,7 +182,7 @@
 # Brightpath (workspace 20), the demo workspace: one live form per page of the demo site's
 # /forms section (demo/brightpath), each with its own trigger and audience.
 # A popup for anonymous Visitors, three seconds after /forms/welcome opens.
-- id: 20001
+- id: 20001 # fixture: OnsiteFormBrightpathWelcome
   name: 'Welcome offer'
   format: popup
   revision: 2

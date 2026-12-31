@@ -14,6 +14,7 @@ enum SiteErrorCode {
   migrationsPending: "migrations_pending",
   postalAddressRequired: "postal_address_required",
   consentStatementRequired: "consent_statement_required",
+  confirmationEmailRequired: "confirmation_email_required",
   localTimePassed: "local_time_passed",
   unverifiedFrom: "unverified_from",
   workspaceSuspendedInOrganization: "workspace_suspended_in_organization",

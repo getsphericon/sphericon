@@ -14,6 +14,7 @@ import {
 } from '../../generated/site-orval/site-on-site-forms/site-on-site-forms.ts'
 import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route } from '../../routes/workspaces/$workspaceId/onsite-forms_/$onsiteFormId/index.tsx'
+import { Route as privacyRoute } from '../../routes/workspaces/$workspaceId/settings/privacy.tsx'
 import { inTurn } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { workspace } from '../../test/payloads.ts'
@@ -157,4 +158,88 @@ test('a refused publication identifies the block to repair', async () => {
   await expect.element(refusal).toBeVisible()
   await expect.element(refusal).toMatchTextContent('Capture step, block 3')
   await expect.element(refusal).toMatchTextContent('Use this control only once.')
+})
+
+async function openReview() {
+  await page.getByRole('button', { name: 'Publish', exact: true }).click()
+}
+
+test.each([
+  {
+    refused: 'review',
+    url: getSiteOnsiteFormsReviewUrl(':workspaceId', ':onsiteFormId'),
+    ask: openReview,
+  },
+  {
+    refused: 'Publish',
+    url: getSiteOnsiteFormsPublishUrl(':workspaceId', ':onsiteFormId'),
+    ask: async () => {
+      await openReview()
+      await expect.element(page.getByRole('dialog')).toBeVisible()
+      await expectAccessible()
+      await page.getByRole('dialog').getByRole('button', { name: 'Publish', exact: true }).click()
+    },
+  },
+])(
+  'a $refused refused for the missing confirmation email links to that setting',
+  async ({ url, ask }) => {
+    worker.use(
+      getSiteWorkspacesListMockHandler([
+        workspace({ permissions: ['onsite_forms:publish', 'workspace:update'] }),
+      ]),
+      getSiteOnsiteFormsGetMockHandler(form),
+      getSiteOnsiteFormsReviewMockHandler({ revision: form.revision, authors: [], hosts: [] }),
+    )
+    worker.use(
+      http.all(url, () =>
+        siteRefusal(409, {
+          fields: {},
+          form: 'set up the confirmation email first',
+          code: 'confirmation_email_required',
+        }),
+      ),
+    )
+    const { router } = await renderWithRouter(
+      <OnsiteFormDetailPage />,
+      routeMount(Route, { workspaceId: '101', onsiteFormId: form.id }),
+    )
+    await ask()
+    await expect.element(page.getByText(/set up the confirmation email first/)).toBeVisible()
+    await expectAccessible()
+    const link = page.getByRole('link', { name: 'Set up the confirmation email' })
+    await expect
+      .element(link)
+      .toHaveAttribute('href', '/workspaces/101/settings/privacy#confirmation-email')
+    await link.click()
+    await expect
+      .poll(() => router.state.location)
+      .toMatchObject({
+        pathname: routeMount(privacyRoute, { workspaceId: '101' }).initialPath,
+        hash: 'confirmation-email',
+      })
+  },
+)
+
+test('a member who cannot open the setting reads the refusal without a link to it', async () => {
+  worker.use(
+    getSiteWorkspacesListMockHandler([workspace({ permissions: [] })]),
+    getSiteOnsiteFormsGetMockHandler(form),
+    http.get(getSiteOnsiteFormsReviewUrl(':workspaceId', ':onsiteFormId'), () =>
+      siteRefusal(409, {
+        fields: {},
+        form: 'set up the confirmation email first',
+        code: 'confirmation_email_required',
+      }),
+    ),
+  )
+  await renderWithRouter(
+    <OnsiteFormDetailPage />,
+    routeMount(Route, { workspaceId: '101', onsiteFormId: form.id }),
+  )
+  await openReview()
+  await expect.element(page.getByText('set up the confirmation email first')).toBeVisible()
+  await expectAccessible()
+  await expect
+    .element(page.getByRole('link', { name: 'Set up the confirmation email' }))
+    .not.toBeInTheDocument()
 })

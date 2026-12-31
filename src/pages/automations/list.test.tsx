@@ -302,7 +302,7 @@ test('a Publish refused for the missing postal address links to the setting', as
   await confirmPublish(screen, PUBLISH_DIALOG)
 
   await expect.element(screen.getByText(/the workspace has no postal address/)).toBeInTheDocument()
-  await screen.getByRole('button', { name: 'Set the postal address' }).click()
+  await screen.getByRole('link', { name: 'Set the postal address' }).click()
   await expect
     .poll(() => router.state.location.pathname)
     .toBe(routeMount(settingsRoute, { workspaceId: '101' }).initialPath)
@@ -330,7 +330,7 @@ test('a Publish refused for a missing Consent statement links to Privacy and con
   await confirmPublish(screen, PUBLISH_DIALOG)
 
   await expect.element(screen.getByText(/state that your list agreed/)).toBeInTheDocument()
-  await screen.getByRole('button', { name: 'State it in the workspace settings' }).click()
+  await screen.getByRole('link', { name: 'State it in the workspace settings' }).click()
   await expect
     .poll(() => router.state.location.pathname)
     .toBe(routeMount(privacyRoute, { workspaceId: '101' }).initialPath)
@@ -358,7 +358,7 @@ test('a Publish refused for an unverified From links to Domains', async () => {
   await confirmPublish(screen, PUBLISH_DIALOG)
 
   await expect.element(screen.getByText(/Mailpit sends from hello@example.com/)).toBeInTheDocument()
-  await screen.getByRole('button', { name: 'Open domains' }).click()
+  await screen.getByRole('link', { name: 'Open domains' }).click()
   await expect
     .poll(() => router.state.location.pathname)
     .toBe(routeMount(domainsRoute, { workspaceId: '101' }).initialPath)

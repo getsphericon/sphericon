@@ -15751,6 +15751,7 @@ export const SiteErrorCode = {
   migrations_pending: 'migrations_pending',
   postal_address_required: 'postal_address_required',
   consent_statement_required: 'consent_statement_required',
+  confirmation_email_required: 'confirmation_email_required',
   local_time_passed: 'local_time_passed',
   unverified_from: 'unverified_from',
   workspace_suspended_in_organization: 'workspace_suspended_in_organization',

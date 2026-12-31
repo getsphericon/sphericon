@@ -4525,6 +4525,7 @@ export default interface Resources {
         "loadError": "Failed to load the confirmation email",
         "preferenceLink": "Recipients need your confirmation email set up to return to a subscription from an older preference link.",
         "saveErrorTitle": "Could not save the confirmation email",
+        "setUpLink": "Set up the confirmation email",
         "subjectLabel": "Subject",
         "title": "Confirmation email"
       },

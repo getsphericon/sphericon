@@ -1827,6 +1827,7 @@ var usecasePackage = do.Package(
 			SecondFactors: do.MustInvoke[*secondfactors.Module](i), Holds: do.MustInvoke[*holds.Holds](i),
 			Outbound: do.MustInvoke[*outboundmessages.Module](i), TrackingDomains: do.MustInvoke[*trackingdomains.Module](i),
 			RemovalCheck:   do.MustInvoke[*removalcheck.Module](i),
+			OnsiteForms:    do.MustInvoke[*onsiteforms.Module](i),
 			ContactSources: do.MustInvoke[*contactsources.Module](i),
 		}, do.MustInvoke[Clock](i)), nil
 	}),

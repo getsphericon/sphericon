@@ -1168,7 +1168,7 @@ test('a review refused for an unverified From links to Domains and opens nothing
   await screen.getByRole('button', { name: 'Publish' }).click()
 
   await expect.element(screen.getByText(/Mailpit sends from hello@example.com/)).toBeInTheDocument()
-  await expect.element(screen.getByRole('button', { name: 'Open domains' })).toBeVisible()
+  await expect.element(screen.getByRole('link', { name: 'Open domains' })).toBeVisible()
   await expect
     .element(screen.getByRole('dialog', { name: 'Publish this automation?' }))
     .not.toBeInTheDocument()

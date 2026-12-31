@@ -92677,6 +92677,7 @@ const (
 	SiteErrorCodeMigrationsPending                SiteErrorCode = "migrations_pending"
 	SiteErrorCodePostalAddressRequired            SiteErrorCode = "postal_address_required"
 	SiteErrorCodeConsentStatementRequired         SiteErrorCode = "consent_statement_required"
+	SiteErrorCodeConfirmationEmailRequired        SiteErrorCode = "confirmation_email_required"
 	SiteErrorCodeLocalTimePassed                  SiteErrorCode = "local_time_passed"
 	SiteErrorCodeUnverifiedFrom                   SiteErrorCode = "unverified_from"
 	SiteErrorCodeWorkspaceSuspendedInOrganization SiteErrorCode = "workspace_suspended_in_organization"
@@ -92694,6 +92695,7 @@ func (SiteErrorCode) AllValues() []SiteErrorCode {
 		SiteErrorCodeMigrationsPending,
 		SiteErrorCodePostalAddressRequired,
 		SiteErrorCodeConsentStatementRequired,
+		SiteErrorCodeConfirmationEmailRequired,
 		SiteErrorCodeLocalTimePassed,
 		SiteErrorCodeUnverifiedFrom,
 		SiteErrorCodeWorkspaceSuspendedInOrganization,
@@ -92718,6 +92720,8 @@ func (s SiteErrorCode) MarshalText() ([]byte, error) {
 	case SiteErrorCodePostalAddressRequired:
 		return []byte(s), nil
 	case SiteErrorCodeConsentStatementRequired:
+		return []byte(s), nil
+	case SiteErrorCodeConfirmationEmailRequired:
 		return []byte(s), nil
 	case SiteErrorCodeLocalTimePassed:
 		return []byte(s), nil
@@ -92757,6 +92761,9 @@ func (s *SiteErrorCode) UnmarshalText(data []byte) error {
 		return nil
 	case SiteErrorCodeConsentStatementRequired:
 		*s = SiteErrorCodeConsentStatementRequired
+		return nil
+	case SiteErrorCodeConfirmationEmailRequired:
+		*s = SiteErrorCodeConfirmationEmailRequired
 		return nil
 	case SiteErrorCodeLocalTimePassed:
 		*s = SiteErrorCodeLocalTimePassed

@@ -233,7 +233,7 @@ var issueMessages = map[onsiteformdef.Reason]i18n.ID{
 	onsiteformdef.ReasonSuccess:      i18n.ErrorsOnsiteFormSuccess,
 }
 
-func (versioned) Publishable(_ context.Context, _ *ent.WorkspaceLocked, form *ent.OnsiteForm, version *ent.OnsiteFormVersion) error {
+func (versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, form *ent.OnsiteForm, version *ent.OnsiteFormVersion) error {
 	issue, err := version.Content.Check(form.Format.RequiresSignup())
 	if err != nil {
 		return err
@@ -243,7 +243,7 @@ func (versioned) Publishable(_ context.Context, _ *ent.WorkspaceLocked, form *en
 		return validation.RefuseField(fieldname.Definition+"."+fieldname.Placement, "onsiteforms: an embedded form needs a placement", i18n.ErrorsOnsiteFormPlacement)
 	}
 	if issue == nil {
-		return nil
+		return requireConfirmationEmail(ctx, l, version)
 	}
 	field := fieldname.Definition + "." + fieldname.Content + issue.Path
 	return validation.RefuseField(field, "onsiteforms: invalid document", issueMessages[issue.Reason])

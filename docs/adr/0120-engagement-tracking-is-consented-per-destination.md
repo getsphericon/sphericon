@@ -77,8 +77,9 @@ after the component it governs; "storage" read as data retention.
 - **A form's grant has the standing of the email consent it comes with.** When the form sends the
   confirmation email ([[0428-marketing-email-goes-only-to-a-verified-address]]), the grant is carried by
   the confirmation link and recorded when the person confirms; otherwise it is recorded with the Form
-  submit. Consent typed by someone else is none (ADR 0088), and a grant is no stronger than the address
-  it rides with.
+  submit. With the rule on, it counts at once while no confirmation email is set up, and is not granted
+  when a Suppression or the limit on confirmation emails stops the email. Consent typed by someone else is none (ADR 0088), and a grant is no stronger than the
+  address it rides with.
 - **Erasure keeps a `denied`**, as it keeps an Unsubscribe (on SMS by the number's hash), so a
   re-imported address is not tracked again by the default. A `granted` goes, as a Confirmation does:
   losing it falls back to the default.

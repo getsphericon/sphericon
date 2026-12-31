@@ -307,7 +307,9 @@ interface SiteOnsiteForms {
     @body body: RevisionInput,
   ): SiteOnsiteFormPreview | SiteErrorResponse;
 
-  /** Make the approved definition live. */
+  /** Make the approved definition live. While marketing email goes only to a Verified address, a form
+   * that asks for an email is refused with 409 `confirmation_email_required` until the confirmation
+   * email is set up (ADR 0428). */
   @action("publish")
   @autoRoute
   @requiresPermissions(#[Permission.onsiteFormsPublish])
@@ -316,7 +318,8 @@ interface SiteOnsiteForms {
     @body body: RevisionInput,
   ): SiteOnsiteFormResource | SiteErrorResponse;
 
-  /** Review a saved draft or the live version that would be reactivated. */
+  /** Review a saved draft or the live version that would be reactivated. It is refused as its Publish
+   * would be. */
   @action("review")
   @get
   @autoRoute

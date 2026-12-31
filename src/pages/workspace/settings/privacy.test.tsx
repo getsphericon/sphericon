@@ -14,6 +14,7 @@ import {
   getSitePrivacyErasuresCreateUrl,
 } from '../../../generated/site-orval/site-contacts/site-contacts.ts'
 import {
+  getSiteWorkspacesGetConfirmationEmailMockHandler,
   getSiteWorkspacesGetEngagementTrackingDefaultMockHandler,
   getSiteWorkspacesGetVerifiedAddressRuleMockHandler,
   getSiteWorkspacesListMockHandler,
@@ -23,7 +24,7 @@ import { recordDownloads } from '../../../test/downloads.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { holdings, testId, workspace as workspacePayload } from '../../../test/payloads.ts'
 import type { Screen } from '../../../test/renderWithProviders.tsx'
-import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
+import { appShell, renderApp, renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
 import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
@@ -485,5 +486,47 @@ test('holds the Consent statement and the Engagement tracking default beside the
   await expect
     .element(screen.getByRole('heading', { name: 'Privacy requests' }))
     .toBeInTheDocument()
+  await expectAccessible()
+})
+
+// The URL the refusals for the missing confirmation email link to.
+test('the link to the confirmation email opens the page with the setting and its form', async () => {
+  worker.use(
+    getSiteWorkspacesListMockHandler([workspacePayload({ permissions: ['workspace:update'] })]),
+    ...appShell(),
+    getSiteWorkspacesGetVerifiedAddressRuleMockHandler({
+      requireVerifiedAddress: false,
+      revision: 1,
+    }),
+    getSiteWorkspacesGetConfirmationEmailMockHandler({
+      fromEmail: '',
+      fromName: '',
+      subject: '',
+      intro: '',
+      buttonLabel: '',
+      closing: '',
+      defaults: {
+        fromName: 'Acme',
+        subject: 'Confirm your subscription to Acme',
+        intro: 'You asked to receive email from Acme.',
+        buttonLabel: 'Confirm my address',
+        closing: 'If you did not ask for this, ignore this email.',
+      },
+      revision: 1,
+    }),
+  )
+
+  const { screen } = await renderApp('/workspaces/101/settings/privacy#confirmation-email')
+
+  await expect
+    .element(screen.getByRole('heading', { name: 'Confirmation email', level: 2 }))
+    .toBeInViewport()
+  await expectAccessible()
+  await screen.getByRole('button', { name: 'Edit confirmation email' }).click()
+  await expect
+    .element(
+      screen.getByRole('dialog', { name: 'Confirmation email' }).getByLabelText(/^From address/),
+    )
+    .toBeVisible()
   await expectAccessible()
 })

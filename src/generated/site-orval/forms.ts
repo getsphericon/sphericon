@@ -9391,7 +9391,7 @@ export const SplitTestSampleSize = zod.object({
 export type SplitTestSampleSize = zod.input<typeof SplitTestSampleSize>;
 export type SplitTestSampleSizeOutput = zod.output<typeof SplitTestSampleSize>;
 
-export const SiteErrorCode = zod.enum(['invalid_reference', 'second_factor_required', 'permission_required', 'email_verification_required', 'migrations_pending', 'postal_address_required', 'consent_statement_required', 'local_time_passed', 'unverified_from', 'workspace_suspended_in_organization', 'organization_token_required', 'api_token_required']).describe('A distinction a console workflow needs in addition to the HTTP status and message.');
+export const SiteErrorCode = zod.enum(['invalid_reference', 'second_factor_required', 'permission_required', 'email_verification_required', 'migrations_pending', 'postal_address_required', 'consent_statement_required', 'confirmation_email_required', 'local_time_passed', 'unverified_from', 'workspace_suspended_in_organization', 'organization_token_required', 'api_token_required']).describe('A distinction a console workflow needs in addition to the HTTP status and message.');
 
 export type SiteErrorCode = zod.input<typeof SiteErrorCode>;
 export type SiteErrorCodeOutput = zod.output<typeof SiteErrorCode>;
@@ -20468,7 +20468,9 @@ export const SiteOnsiteFormsPreviewResponse = SiteOnsiteFormPreview
 
 
 /**
- * Make the approved definition live.
+ * Make the approved definition live. While marketing email goes only to a Verified address, a form
+ * that asks for an email is refused with 409 `confirmation_email_required` until the confirmation
+ * email is set up (ADR 0428).
  */
 export const SiteOnsiteFormsPublishParams = zod.object({
   "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
@@ -20506,7 +20508,8 @@ export const SiteOnsiteFormsRevertResponse = SiteOnsiteFormResource
 
 
 /**
- * Review a saved draft or the live version that would be reactivated.
+ * Review a saved draft or the live version that would be reactivated. It is refused as its Publish
+ * would be.
  */
 export const SiteOnsiteFormsReviewParams = zod.object({
   "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
@@ -21922,8 +21925,9 @@ export const SiteWorkspacesGetVerifiedAddressRuleResponse = SiteVerifiedAddressR
 /**
  * Set whether marketing email goes only to a Verified address (Owner and Admin, ADR 0428). Only a
  * person changes it, here: neither `/api` nor MCP does. It decides every marketing email sent from
- * then on. Turning it on verifies no address and needs no confirmation email. Setting the value it
- * has changes nothing. A change is recorded as an Audit entry.
+ * then on. Turning it on verifies no address and needs no confirmation email, unless a live On-site
+ * form asks for an email: 409 `confirmation_email_required` until that email is set up. Setting the
+ * value it has changes nothing. A change is recorded as an Audit entry.
  */
 export const SiteWorkspacesSetVerifiedAddressRuleParams = zod.object({
   "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')

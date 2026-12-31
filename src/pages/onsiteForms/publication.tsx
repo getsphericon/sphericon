@@ -14,6 +14,7 @@ import {
   useSiteOnsiteFormsPublish,
   useSiteOnsiteFormsRevert,
 } from '../../generated/site-orval/site-on-site-forms/site-on-site-forms.ts'
+import { useConfirmationEmailRefusal } from '../../hooks/useConfirmationEmailRefusal.tsx'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { useReviewModal } from '../../hooks/useReviewModal.tsx'
 import { getSiteFieldErrors } from '../../utils/apiErrors.ts'
@@ -78,11 +79,14 @@ export function FormPublication({
     setBlockErrors(issues)
     return issues.length > 0
   }
+  const refuseWithoutConfirmationEmail = useConfirmationEmailRefusal(workspace, errorTitle)
+  const handleRefusal = (error: unknown) =>
+    refuseWithoutConfirmationEmail(error) || showBlockErrors(error)
   const publish = useSiteOnsiteFormsPublish({
     mutation: {
       onSuccess: () => actionFeedback.success(t(($) => $.onsiteForms.published)),
       onError: (error) => {
-        if (!showBlockErrors(error)) {
+        if (!handleRefusal(error)) {
           actionFeedback.error(error, errorTitle)
         }
       },
@@ -103,7 +107,7 @@ export function FormPublication({
     title: reviewTitle,
     review: (_request: undefined) => getSiteOnsiteFormsReviewQueryOptions(workspaceId, form.id),
     errorTitle: t(($) => $.review.readError),
-    handleError: showBlockErrors,
+    handleError: handleRefusal,
     render: (_request, snapshot, close) => (
       <ReviewConfirmation
         consequence={t(($) => $.onsiteForms.publishConsequence)}

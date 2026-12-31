@@ -36,6 +36,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces/workspacesunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/removalcheck"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -159,13 +160,14 @@ type UseCase struct {
 	outbound        *outboundmessages.Module
 	trackingDomains *trackingdomains.Module
 	removalCheck    *removalcheck.Module
+	forms           *onsiteforms.Module
 	sources         *contactsources.Module
 	unchecked       *workspacesunchecked.Module
 	now             func() time.Time
 }
 
 // Modules are the modules the use case reads and changes the Workspace through. RemovalCheck finds the marketing email still to send that holds the postal address
-// (ADR 0156); Organizations makes a created Workspace in one; ContactSources finds the Sources again after a
+// (ADR 0156); OnsiteForms finds the live form that holds the verified address rule off (ADR 0428); Organizations makes a created Workspace in one; ContactSources finds the Sources again after a
 // change of the excluded referrers (ADR 0425).
 type Modules struct {
 	Users           *users.Module
@@ -178,6 +180,7 @@ type Modules struct {
 	Outbound        *outboundmessages.Module
 	TrackingDomains *trackingdomains.Module
 	RemovalCheck    *removalcheck.Module
+	OnsiteForms     *onsiteforms.Module
 	ContactSources  *contactsources.Module
 }
 
@@ -190,7 +193,7 @@ func New(bus *events.Bus, mods Modules, now func() time.Time) *UseCase {
 		bus: bus, users: mods.Users, workspaces: mods.Workspaces, memberships: mods.Memberships,
 		organizations: mods.Organizations, instance: mods.Instance, secondFactors: mods.SecondFactors,
 		holds: mods.Holds, outbound: mods.Outbound, trackingDomains: mods.TrackingDomains,
-		removalCheck: mods.RemovalCheck, sources: mods.ContactSources, unchecked: workspacesunchecked.New(bus, now), now: now,
+		removalCheck: mods.RemovalCheck, forms: mods.OnsiteForms, sources: mods.ContactSources, unchecked: workspacesunchecked.New(bus, now), now: now,
 	}
 }
 
@@ -388,9 +391,25 @@ func (u *UseCase) SetTrackerConsent(ctx context.Context, s *ent.Scoped, c member
 }
 
 // SetVerifiedAddressRule sets whether the Workspace of s sends marketing email only to a Verified
-// address (workspaces.Module.SetVerifiedAddressRule, ADR 0428) and answers the caller's View.
+// address (ADR 0428) and answers the caller's View. Turning it on is refused with
+// onsiteforms.ErrLiveFormAsksForEmail while a live On-site form asks for an email and no confirmation email
+// is set up. The check and the write hold the Workspace lock, which a form's Publish takes too, so no such
+// form goes live between them. The value it has changes nothing and is not checked.
 func (u *UseCase) SetVerifiedAddressRule(ctx context.Context, s *ent.Scoped, c memberships.Caller, in SetVerifiedAddressRuleInput) (View, error) {
-	ws, err := u.workspaces.SetVerifiedAddressRule(ctx, s, in.Revision, in.RequireVerifiedAddress)
+	var ws *ent.Workspace
+	err := u.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked) error {
+		was, err := u.workspaces.Get(ctx, wl.Scope())
+		if err != nil {
+			return err
+		}
+		if in.RequireVerifiedAddress && !was.RequireVerifiedAddress {
+			if err := u.forms.CheckVerifiedAddressRule(ctx, wl); err != nil {
+				return err
+			}
+		}
+		ws, err = u.unchecked.SetVerifiedAddressRule(ctx, wl, in.Revision, in.RequireVerifiedAddress)
+		return err
+	})
 	if err != nil {
 		return View{}, err
 	}

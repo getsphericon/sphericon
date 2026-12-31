@@ -2834,8 +2834,10 @@ answers, the path and the Form result the server picked. Unlike Identify it is t
 anyone, so it binds only an anonymous Visitor to the Contact it names, never moves a Visitor that
 belongs to another Contact, and only fills a known Contact's empty attributes. A ticked tracking
 checkbox grants **Engagement tracking consent** for the email typed into it, with that email's
-consent: at once under single opt-in, on confirmation otherwise. It acts on nothing else: Tags, enrollments and calls are a Rule's, reacting to its Event. There is no submission record
-besides that Event. It records no consent for a phone typed into it (that comes from a message the
+consent: at once under single opt-in or while no confirmation email is set up, on confirmation
+otherwise. It is not granted when a Suppression or the limit on confirmation emails stops that email.
+A Form submit acts on nothing else: Tags, enrollments and calls are a Rule's, reacting to its Event.
+There is no submission record besides that Event. It records no consent for a phone typed into it (that comes from a message the
 person sends) and never lifts an `everything` Unsubscribe or a Suppression; returning through a
 form takes the email confirmation link. An address at a domain that cannot receive mail is refused in
 the form (ADR 0117), also one a Contact already holds, so the answer tells nobody whom the Workspace

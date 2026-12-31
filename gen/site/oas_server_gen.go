@@ -1775,7 +1775,9 @@ type Handler interface {
 	SiteOnsiteFormsPreview(ctx context.Context, req *RevisionInput, params SiteOnsiteFormsPreviewParams) (*SiteOnsiteFormPreview, error)
 	// SiteOnsiteFormsPublish implements SiteOnsiteForms_publish operation.
 	//
-	// Make the approved definition live.
+	// Make the approved definition live. While marketing email goes only to a Verified address, a form
+	// that asks for an email is refused with 409 `confirmation_email_required` until the confirmation
+	// email is set up (ADR 0428).
 	//
 	// POST /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/publish
 	SiteOnsiteFormsPublish(ctx context.Context, req *RevisionInput, params SiteOnsiteFormsPublishParams) (*SiteOnsiteFormResource, error)
@@ -1787,7 +1789,8 @@ type Handler interface {
 	SiteOnsiteFormsRevert(ctx context.Context, req *RevisionInput, params SiteOnsiteFormsRevertParams) (*SiteOnsiteFormResource, error)
 	// SiteOnsiteFormsReview implements SiteOnsiteForms_review operation.
 	//
-	// Review a saved draft or the live version that would be reactivated.
+	// Review a saved draft or the live version that would be reactivated. It is refused as its Publish
+	// would be.
 	//
 	// GET /workspaces/{workspaceId}/onsite-forms/{onsiteFormId}/review
 	SiteOnsiteFormsReview(ctx context.Context, params SiteOnsiteFormsReviewParams) (*SiteOnsiteFormReview, error)
@@ -3380,8 +3383,9 @@ type Handler interface {
 	//
 	// Set whether marketing email goes only to a Verified address (Owner and Admin, ADR 0428). Only a
 	// person changes it, here: neither `/api` nor MCP does. It decides every marketing email sent from
-	// then on. Turning it on verifies no address and needs no confirmation email. Setting the value it has
-	// changes nothing. A change is recorded as an Audit entry.
+	// then on. Turning it on verifies no address and needs no confirmation email, unless a live On-site
+	// form asks for an email: 409 `confirmation_email_required` until that email is set up. Setting the
+	// value it has changes nothing. A change is recorded as an Audit entry.
 	//
 	// PUT /workspaces/{workspaceId}/verified-address-rule
 	SiteWorkspacesSetVerifiedAddressRule(ctx context.Context, req *SiteSetVerifiedAddressRuleInput, params SiteWorkspacesSetVerifiedAddressRuleParams) (*SiteVerifiedAddressRuleResource, error)

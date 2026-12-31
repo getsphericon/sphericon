@@ -82,7 +82,9 @@ ADR 0067, ADR 0146) and its `workspace.create` Audit entry, discards one through
 Workspace row lock, and recording that in the Instance audit log with no Staff member (ADR 0231), and answering with whether its Owner is the only one, moves a deleted one back through
 `workspacesunchecked.Module.RestoreIn`, which records its `workspace.restore` Audit entry, and renames one or changes its postal address through
 `workspacesunchecked.Module.EditIn`, which it applies (`ApplyEdit`) after the Removal check under the Workspace lock when
-the edit takes away an address that marketing email still to send needs (ADR 0156); and User deletion
+the edit takes away an address that marketing email still to send needs (ADR 0156), and turns the verified address rule on through
+`workspacesunchecked.Module.SetVerifiedAddressRule` once `onsiteforms.Module.CheckVerifiedAddressRule` finds, under the Workspace lock,
+no live form that needs a confirmation email the Workspace has not set up (ADR 0428); and User deletion
 (`internal/usecase/userdeletion`), which proves who asks (the password through `login`'s `Prove`,
 or the Login throttle and the deletion link, then the Second factor code through
 `secondfactors.Module.DeletionCode` in its transaction, a wrong one counted on the Login throttle),

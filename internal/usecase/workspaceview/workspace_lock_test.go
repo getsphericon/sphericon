@@ -11,12 +11,14 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
@@ -80,5 +82,52 @@ func newPostalAddressRace(t *testing.T) postalAddressRace {
 			_, err := sends.Schedule(ctx, s, fixtures.BroadcastPostmasterID, broadcasts.ScheduleInput{Revision: testhelper.BroadcastRevisionIn(ctx, t, s, fixtures.BroadcastPostmasterID), Schedule: broadcasts.Moment{At: time.Now().Add(time.Hour)}})
 			return err
 		}},
+	}
+}
+
+// The Publish of a form that asks for an email and the switch of the verified address rule take the
+// Workspace's lock (ADR 0099), so with no confirmation email set up whichever comes second reads what
+// the first one wrote and is refused: the rule is never on over such a live form (ADR 0428).
+func TestAFormPublishAndTheVerifiedAddressRuleNeverPassTogether(t *testing.T) {
+	for _, tc := range []struct {
+		first, second string
+		refusal       error
+		live, on      bool
+	}{
+		{first: "publish", second: "rule", refusal: onsiteforms.ErrLiveFormAsksForEmail, live: true},
+		{first: "rule", second: "publish", refusal: onsiteforms.ErrConfirmationEmailRequired, on: true},
+	} {
+		t.Run(tc.first+" first", func(t *testing.T) {
+			ctx := t.Context()
+			env := testhelper.Setup(t, testhelper.Committed())
+			member, err := testhelper.Module[*memberships.Module](env).Scope(ctx, env.User(t, fixtures.OwnerJohnID), fixtures.AcmeID)
+			require.NoError(t, err)
+			s := member.Scope
+			forms := testhelper.Module[*onsiteforms.Module](env)
+			views := testhelper.Module[*workspaceview.UseCase](env)
+			writers := map[string]testhelper.Writer{
+				"publish": {Name: "publish", Run: func() error {
+					// test writes: the Publish is one of the two writes that race
+					_, err := forms.Publish(ctx, s, fixtures.OnsiteFormAcmeGraceID, 1)
+					return err
+				}},
+				"rule": {Name: "rule", Run: func() error {
+					// test writes: the switch is the other write of the race
+					_, err := views.SetVerifiedAddressRule(ctx, s, memberships.Caller{Membership: member.Membership},
+						workspaceview.SetVerifiedAddressRuleInput{RequireVerifiedAddress: true})
+					return err
+				}},
+			}
+
+			errs := env.QueueBehindWorkspaceLock(t, s, writers[tc.first], writers[tc.second])
+
+			require.NoError(t, errs[tc.first])
+			require.ErrorIs(t, errs[tc.second], tc.refusal)
+			form, err := s.OnsiteForm().Get(ctx, fixtures.OnsiteFormAcmeGraceID)
+			require.NoError(t, err)
+			ws := env.DB.Workspace.GetX(ctx, fixtures.AcmeID)
+			assert.Equal(t, tc.live, form.ActivityState == definitionstate.ActivityStateActive)
+			assert.Equal(t, tc.on, ws.RequireVerifiedAddress)
+		})
 	}
 }
