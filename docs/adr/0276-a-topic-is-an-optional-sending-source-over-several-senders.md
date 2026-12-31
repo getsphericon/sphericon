@@ -43,7 +43,8 @@ reason against a required Topic, not against one a Workspace adds when it has se
   is what is recorded, never a subscription. An opt-out is of one Channel; on SMS and web push it stays
   Channel-wide, as ADR 0077 and ADR 0179 decide.
 - **The Preference page nests**: everything, then each Topic, then the Automations of it that
-  the Destination received from or left. A sender with no Topic has a line of its own. Every Topic that is
+  the Destination received from or left. An Automation with no Topic has a line of its own, and all
+  Broadcasts share one, the issues of a series included. Every Topic that is
   not archived is listed, whether or not the person received from it: its name is written for them, so it
   publishes nothing internal, and they can leave a subject before the first message. While a Topic stands
   opted out, what is under it shows as covered and offers no return of its own.

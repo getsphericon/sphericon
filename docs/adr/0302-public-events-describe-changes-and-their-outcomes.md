@@ -41,7 +41,7 @@ differs. A Channel-specific fact keeps its Channel name.
 - A notice can arrive out of order or without a correlated message. Deduplicate by upstream identity in its
   Integration. Keep distinct observations, including repeat human clicks. Preserve the first valid final
   delivery state and the earliest stamps under ADR 0113. Never infer delivery for Telegram or web push. Keep
-  email delay, drop, bounce (including `bounceKind`), complaint, open and reply distinct. A `whatsapp.read`
+  email delay, drop, bounce (including `bounceKind`), complaint and open distinct. A `whatsapp.read`
   remains a read. A Site message records `site.viewed`, the first view of each Presentation, and its
   `message.clicked` names the Presentation
   ([[0363-a-site-message-records-a-view-and-a-click-and-only-the-click-starts-anything]]). The new Channels of
@@ -66,8 +66,7 @@ keeps one meaning across the catalogue.
   facts, though several Channels have their like, so `*.confirmed`, `*.unsubscribed`,
   `*.resubscribed`, `*.engagement_tracking_*` and `*.received` keep the Channel's name:
   the action alone says which permission or conversation it is.
-- `received` is a message from the person, never one that reached them. `replied` is a
-  reply tied to a message that was sent.
+- `received` is a message from the person, never one that reached them.
 - `confirmed` is a new, provable consent. `resubscribed` is a refusal lifted. On SMS a
   return is always a START, which is a new consent, so it is `sms.confirmed` with
   `liftedRefusal`, and there is no `sms.resubscribed`.
@@ -122,8 +121,8 @@ version. A terminal Event includes the last Step id when applicable. The id of t
 Event itself is for deduplication. It cannot pair the two Events. A raw Enrollment key
 may hold personal data and stays out.
 
-Distinguish a configured exit, deactivation, a direct exit, an Automation-scoped
-Telegram link and a reply to this Enrollment.
+Distinguish a configured exit, deactivation, a direct exit and an Automation-scoped
+Telegram link.
 Use a closed reason on exit, including the matching action when one decided it.
 Deactivation stays one exit per active Enrollment. Failures carry a category without
 response excerpts. Publish with the winning transition, even for immediate endings.

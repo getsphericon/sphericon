@@ -12,13 +12,13 @@ Segment and cart; an SMS consent element).
 ## Decisions
 
 - **sphericon shows on-site popups, banners and forms** through its first-party tracker. They are
-  a source of Identify, of Confirmations on every Channel (an SMS or WhatsApp consent element
-  included) and of the web push permission prompt.
+  a source of Identify and of Confirmations on email and SMS
+  ([[0088-phone-consent-from-an-on-site-form-comes-from-a-message-the-person-sends]]).
 - **They are designed as an effort of their own,** not inside the channels map: their builder,
   display rules, targeting, frequency, accessibility and the way a browser's consent is made
   trustworthy (the tracker's collect key is public, and sphericon runs no SMS double opt-in of its
   own, ADR 0077) are a product the size of the channels themselves. The channels map only relies on
-  them as a consent and Binding source.
+  them as a consent source.
 - **The tracker also offers calls for the customer's own UI:** `subscribeToPush()`, called from a
   button the site draws (the user gesture browsers require), creates the web push Binding for the
   current Visitor (ADR 0075); and a Telegram start link for the current Visitor (ADR 0254).

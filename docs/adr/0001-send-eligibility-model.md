@@ -5,7 +5,8 @@ reach destination D (the channel-specific address: email, phone, messenger id) i
 
 1. (C, D) in the **Suppression** list → never.
 2. (C, D) **Unsubscribed** from _everything_ → never.
-3. (C, D) **Unsubscribed** from any source that covers the message → never: S itself, and the Topic S belongs to
+3. (C, D) **Unsubscribed** from any source that covers the message → never: S itself (`broadcasts` for a Broadcast
+   and for an issue of a Broadcast series), and the Topic its sender belongs to, each checked on its own
    ([[0276-a-topic-is-an-optional-sending-source-over-several-senders]]).
 4. The Contact is in the Workspace's **Control group** → never
    ([[0163-a-workspaces-control-group-receives-no-marketing]]).

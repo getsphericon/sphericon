@@ -50,8 +50,9 @@ Publish, and Publish is send-class (ADR 0065).
 
 ### A series sends as `broadcasts`, or under its Topic
 
-- **An issue's Sending source is any Broadcast's**: the series' Topic when it has one
-  ([[0276-a-topic-is-an-optional-sending-source-over-several-senders]]), else `broadcasts`. A Workspace that wants
+- **What stops a Broadcast stops an issue**: an opt-out of `everything`, of `broadcasts` or of the series' Topic
+  ([[0276-a-topic-is-an-optional-sending-source-over-several-senders]]). Its unsubscribe link carries the Topic when
+  there is one, else `broadcasts`. A Workspace that wants
   readers to leave the digest alone gives the series a Topic. So every `broadcasts` opt-out applies to a new
   series, and a series cannot be used to reach people who left the Workspace's Broadcasts.
 
