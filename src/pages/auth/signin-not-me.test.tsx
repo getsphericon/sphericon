@@ -1,4 +1,4 @@
-import { http } from 'msw'
+import { http, HttpResponse } from 'msw'
 import type { PathParams } from 'msw'
 import { StrictMode } from 'react'
 import { expect, test } from 'vitest'
@@ -23,7 +23,7 @@ test('unlinks the provider once, under StrictMode too, and links to sign in', as
   worker.use(
     http.post<PathParams, SiteSigninNotMeInput>(
       getSiteAuthLinkedIdentityRevocationsCreateUrl(),
-      recording(bodies, {}),
+      recording(bodies, () => new HttpResponse(null)),
     ),
   )
   const { screen } = await renderWithRouter(

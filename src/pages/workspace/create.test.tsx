@@ -49,7 +49,7 @@ test('a User with no workspace creates one by name and lands in it', async () =>
     getSiteWorkspacesListMockHandler([]),
     http.post<PathParams, SiteCreateWorkspaceInput>(
       getSiteWorkspacesCreateUrl(),
-      recording(bodies, { ...existing, id: 'NewWs001', name: 'Brand' }, 201),
+      recording(bodies, { ...existing, id: '102', name: 'Brand' }, 201),
     ),
   )
   const { screen, router } = await renderWithRouter(<CreateWorkspacePage />, MOUNT)
@@ -66,7 +66,7 @@ test('a User with no workspace creates one by name and lands in it', async () =>
   await expect.poll(() => bodies).toEqual([{ name: '  Brand  ' }])
   await expect
     .poll(() => router.state.location.pathname)
-    .toBe(routeMount(overviewRoute, { workspaceId: 'NewWs001' }).initialPath)
+    .toBe(routeMount(overviewRoute, { workspaceId: '102' }).initialPath)
 })
 
 test('a User with workspaces can cancel back to the app', async () => {
@@ -129,7 +129,7 @@ test('an owner of several organizations chooses the one the workspace goes to', 
     getSiteWorkspacesListMockHandler([existing]),
     http.post<PathParams, SiteCreateWorkspaceInput>(
       getSiteWorkspacesCreateUrl(),
-      recording(bodies, { ...existing, id: 'NewWs001', name: 'Brand' }, 201),
+      recording(bodies, { ...existing, id: '102', name: 'Brand' }, 201),
     ),
   )
   const { screen } = await renderWithRouter(<CreateWorkspacePage />, MOUNT)
@@ -155,7 +155,7 @@ test('the organization of the page the user came from is chosen already', async 
     getSiteWorkspacesListMockHandler([existing]),
     http.post<PathParams, SiteCreateWorkspaceInput>(
       getSiteWorkspacesCreateUrl(),
-      recording(bodies, { ...existing, id: 'NewWs001', name: 'Brand' }, 201),
+      recording(bodies, { ...existing, id: '102', name: 'Brand' }, 201),
     ),
   )
   const { screen } = await renderWithRouter(<CreateWorkspacePage />, {
@@ -176,7 +176,7 @@ test('a user who owns no organization names one of their own', async () => {
     getSiteWorkspacesListMockHandler([existing]),
     http.post<PathParams, SiteCreateWorkspaceInput>(
       getSiteWorkspacesCreateUrl(),
-      recording(bodies, { ...existing, id: 'NewWs001', name: 'Brand' }, 201),
+      recording(bodies, { ...existing, id: '102', name: 'Brand' }, 201),
     ),
   )
   const { screen } = await renderWithRouter(<CreateWorkspacePage />, MOUNT)

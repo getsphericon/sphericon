@@ -27,6 +27,7 @@ import { expectAccessible } from '../../../../test/expectAccessible.ts'
 import { siteProvider, testId } from '../../../../test/payloads.ts'
 import { idle } from '../../../../test/queryClients.ts'
 import { renderWithRouter } from '../../../../test/renderWithRouter.tsx'
+import { connection } from '../../../../test/sendingProviders.ts'
 import { settingOf } from '../../../../test/settings.ts'
 import { worker } from '../../../../test/worker.ts'
 import { WarehouseFeed } from './WarehouseFeed.tsx'
@@ -92,7 +93,7 @@ function runsPage(items: SyncRun[]) {
 beforeEach(() => {
   worker.use(
     getSiteWarehouseFeedsListSyncRunsMockHandler(runsPage([])),
-    getSiteConnectionsGetMockHandler(),
+    getSiteConnectionsGetMockHandler(connection(45, 'example-database')),
   )
 })
 

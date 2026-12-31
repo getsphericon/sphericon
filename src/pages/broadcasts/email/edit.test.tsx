@@ -59,7 +59,8 @@ import {
 } from '../../../test/broadcastEditor.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
-  DEFAULT_STYLE,
+  emailBroadcast,
+  sendingDomain as domainPayload,
   TIMESTAMPS,
   broadcastSummary,
   agentConnectionAuthor,
@@ -100,32 +101,13 @@ const REPORT = routeMount(emailReportRoute, {
 // Variant, and fromEmail its From address.
 function broadcast(sendState: string, content: Record<string, unknown> = {}) {
   const { fromEmail = 'ada@example.com', ...variant } = content
+  const draft = emailBroadcast()
   return {
-    id: testId(7),
-    name: 'Launch',
+    ...draft,
     fromEmail,
-    variants: [
-      {
-        id: testId(9),
-        channel: 'email',
-        subject: 'Hello',
-        previewText: '',
-        style: DEFAULT_STYLE,
-        fromName: 'Ada',
-        body: '<p></p>',
-        doc: null,
-        ...variant,
-      },
-    ],
+    variants: [{ ...draft.variants[0], ...variant }],
     sendState,
-    revision: 1,
     segmentId: EVERYONE.id,
-    segmentVersion: null,
-    topicId: null,
-    integrationId: null,
-    testShare: null,
-    winnerMetric: null,
-    testDuration: null,
   }
 }
 
@@ -150,7 +132,7 @@ const WORKSPACE = workspacePayload({
 const workspaces = getSiteWorkspacesListMockHandler([WORKSPACE])
 
 function sendingDomain(domain: string, verified: boolean) {
-  return { id: domain, domain, dkimSelector: 'sphericon', verified }
+  return domainPayload({ domain, dkimSelector: 'sphericon', verified })
 }
 
 function domainReads(domains: ReturnType<typeof sendingDomain>[]) {
@@ -431,7 +413,7 @@ test('a mixed case From stays selected when its exact lookup fails', async () =>
       'Example.COM',
       async () => {
         await read.promise
-        return new HttpResponse(null, { status: 503 })
+        return siteRefusal(503)
       },
     ],
   ])
@@ -894,15 +876,16 @@ test('a saved audience outside the first page survives search, paging and an unr
     segmentId: VIP_SEGMENT.id,
   }
   const saved: unknown[] = []
-  const birthday = { ...EVERYONE, id: testId(110), name: 'Birthday subscribers' }
-  const recentBirthday = { ...EVERYONE, id: testId(111), name: 'Recent birthday subscribers' }
+  const listedSegment = { ...EVERYONE, uses: 0 }
+  const birthday = { ...listedSegment, id: testId(110), name: 'Birthday subscribers' }
+  const recentBirthday = { ...listedSegment, id: testId(111), name: 'Recent birthday subscribers' }
   const firstPage = Array.from({ length: 25 }, (_, i) => ({
-    ...EVERYONE,
+    ...listedSegment,
     id: testId(200 + i),
     name: `Birthday segment ${i + 1}`,
   }))
   const pages = new Map([
-    ['|1', page([EVERYONE, ...firstPage.slice(1)], 102)],
+    ['|1', page([listedSegment, ...firstPage.slice(1)], 102)],
     ['Birthday|1', page(firstPage, 26)],
     ['Birthday|2', { ...page([recentBirthday], 26), page: 2 }],
     ['Recent|1', page([recentBirthday, birthday])],

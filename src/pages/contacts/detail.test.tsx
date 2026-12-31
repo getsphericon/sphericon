@@ -63,6 +63,8 @@ import { ADA as SHARED_ADA } from '../../test/contactChannels.tsx'
 import { recordDownloads } from '../../test/downloads.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import {
+  contactExport,
+  siteEvent,
   channelConsent,
   contactConsent,
   eventActions,
@@ -386,7 +388,7 @@ test('lists the contact events and filters them by contact id', async () => {
       return HttpResponse.json(
         page([
           {
-            id: 'e1',
+            ...siteEvent(),
             subjectId: 's1',
             action: 'page.viewed',
             createdAt: '2026-03-04T12:00:00Z',
@@ -419,8 +421,20 @@ const eventsBySwitch = (requested: (string | null)[]) =>
   http.get<{ workspaceId: string }>(getSiteEventsListUrl(':workspaceId'), ({ request }) => {
     const includeMachine = new URL(request.url).searchParams.get('includeMachine')
     requested.push(includeMachine)
-    const human = { id: 'e2', subjectId: 's1', action: 'message.clicked', createdAt: NOW }
-    const machine = { id: 'e1', subjectId: 's1', action: 'email.opened', createdAt: NOW }
+    const human = siteEvent({
+      id: testId(2),
+      subjectId: 's1',
+      action: 'message.clicked',
+      createdAt: NOW,
+      occurredAt: NOW,
+    })
+    const machine = siteEvent({
+      id: testId(1),
+      subjectId: 's1',
+      action: 'email.opened',
+      createdAt: NOW,
+      occurredAt: NOW,
+    })
     return HttpResponse.json(
       page(
         includeMachine === 'true' ? [machine, human] : [human],
@@ -515,7 +529,18 @@ test('moving to another contact resets the events page to the first', async () =
       })
       // The server answers in the page size asked for.
       return HttpResponse.json({
-        ...page([{ id: 'e1', subjectId: 's1', action: 'page.viewed', createdAt: NOW }], 25),
+        ...page(
+          [
+            siteEvent({
+              id: testId(1),
+              subjectId: 's1',
+              action: 'page.viewed',
+              createdAt: NOW,
+              occurredAt: NOW,
+            }),
+          ],
+          25,
+        ),
         pageSize: 10,
         totalPages: 3,
       })
@@ -576,7 +601,13 @@ test('without contacts:export and contacts:erase the profile offers Edit and no 
 })
 
 test('merging shows the irreversible consequences before sending the confirmed preview', async () => {
-  const other = { ...ADA, ...NO_CHANNEL_STATES, id: testId(10), email: 'other@example.com' }
+  const other = {
+    ...ADA,
+    ...NO_CHANNEL_STATES,
+    id: testId(10),
+    email: 'other@example.com',
+    revision: 2,
+  }
   const contacts = new Map([
     [ADA.id, ADA],
     [other.id, other],
@@ -680,15 +711,12 @@ test('exporting a contact saves the document under the filename the server sugge
     http.post<{ workspaceId: string; contactId: string }>(
       getSiteContactDataExportsCreateUrl(':workspaceId', ':contactId'),
       () =>
-        HttpResponse.json(
-          { id: testId(9) },
-          {
-            headers: {
-              'Content-Disposition':
-                'attachment; filename="export.json"; filename*=UTF-8\'\'%D0%90%D0%B4%D0%B0.json',
-            },
+        HttpResponse.json(contactExport(ADA.email), {
+          headers: {
+            'Content-Disposition':
+              'attachment; filename="export.json"; filename*=UTF-8\'\'%D0%90%D0%B4%D0%B0.json',
           },
-        ),
+        }),
     ),
   )
 
@@ -865,7 +893,7 @@ test('records SMS consent with its evidence and an SMS opt-out of everything', a
     texterConsent({ state: 'needs_confirmation' }),
     http.post<{ workspaceId: string; contactId: string }, ConsentEvidence>(
       getSiteSmsConsentsCreateConfirmationUrl(':workspaceId', ':contactId'),
-      recording(consents, { phone: '+14155550810' }),
+      recording(consents, { phone: '+14155550810', confirmation: null, optOut: null }),
     ),
     http.post<{ workspaceId: string; contactId: string }, ContactOptOutInput>(
       getSiteContactOptOutsCreateUrl(':workspaceId', ':contactId'),

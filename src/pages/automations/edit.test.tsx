@@ -49,6 +49,7 @@ import {
   save,
 } from '../../test/automationEditor.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
+import { malformedResponse } from '../../test/mockContract.ts'
 import {
   and,
   DEFAULT_STYLE,
@@ -627,8 +628,12 @@ test('a version holding a step of a kind the editor does not know opens read-onl
   const newer: AutomationStep = JSON.parse(
     JSON.stringify({ id: stepId(12), type: 'wait_for_reply' }),
   )
+  const future = stored([{ id: stepId(11), type: 'wait', seconds: 60 }, newer])
   const { screen } = await renderEditor(
-    stored([{ id: stepId(11), type: 'wait', seconds: 60 }, newer]),
+    future,
+    http.get(getSiteAutomationsGetUrl('101', future.id), () =>
+      malformedResponse(HttpResponse.json(future)),
+    ),
   )
 
   await expect.element(nodeButton(screen, 'wait_for_reply')).toBeInTheDocument()
@@ -655,6 +660,7 @@ function failed(n: number) {
     automationId: testId(5),
     contactId: testId(100 + n),
     progressState: 'failed' as const,
+    timeline: [],
     ordinal: 1,
     awaited: [],
     http: [],

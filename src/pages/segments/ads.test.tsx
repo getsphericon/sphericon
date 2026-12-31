@@ -122,7 +122,7 @@ test('turning on takes a Connection the Segment does not use and the statement',
         fields: siteFields({ statementAccepted: ['Confirm the statement'] }),
         form: '',
       }),
-    () => HttpResponse.json(audience(), { status: 201 }),
+    () => HttpResponse.json(audience()),
   )
   serve({ items: [], connections: [CONNECTION] })
   worker.use(
@@ -260,9 +260,7 @@ test('with no Connection to an Ad platform, who may add one is sent to the catal
 test('a version saved while the dialog is open is the one stated, with the box ticked again', async () => {
   const sent: unknown[] = []
   serve({ items: [], connections: [CONNECTION] })
-  worker.use(
-    http.post(getSiteAdAudiencesTurnOnUrl('101', testId(1)), recording(sent, audience(), 201)),
-  )
+  worker.use(http.post(getSiteAdAudiencesTurnOnUrl('101', testId(1)), recording(sent, audience())))
   const { screen, queryClient } = await render()
   await screen.getByRole('button', { name: 'Turn on ad audience' }).click()
   const dialog = screen.getByRole('dialog', { name: 'Turn on ad audience' })

@@ -147,7 +147,7 @@ test('a Staff console whose session became invalid leads to the login on the nex
   const { screen, router } = await renderApp('/console/jobs')
   await expect.element(screen.getByRole('button', { name: job.id })).toBeVisible()
   session = () => problem(401)
-  jobs = () => new HttpResponse('Unauthorized', { status: 401 })
+  jobs = () => problem(401)
   await readAgain()
   await expect.element(screen.getByRole('heading', { name: 'Staff sign in' })).toBeVisible()
   await expect

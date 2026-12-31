@@ -1,4 +1,4 @@
-import { http } from 'msw'
+import { http, HttpResponse } from 'msw'
 import type { PathParams } from 'msw'
 import { StrictMode } from 'react'
 import { expect, test } from 'vitest'
@@ -22,7 +22,7 @@ test('restores the email once and offers password reset', async () => {
   worker.use(
     http.post<PathParams, SiteUndoEmailChangeInput>(
       getSiteAuthEmailChangeReversalsCreateUrl(),
-      recording(bodies, {}),
+      recording(bodies, () => new HttpResponse(null)),
     ),
   )
   const { screen } = await renderWithRouter(

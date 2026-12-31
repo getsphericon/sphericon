@@ -22,7 +22,15 @@ import {
 } from '../../generated/site-orval/site-events/site-events.msw.ts'
 import { getSiteWorkspacesGetRevenueSettingsMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { and, eventActions, page, propertyIs, testId, TIMESTAMPS } from '../../test/payloads.ts'
+import {
+  broadcastSummary,
+  and,
+  eventActions,
+  page,
+  propertyIs,
+  testId,
+  TIMESTAMPS,
+} from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { worker } from '../../test/worker.ts'
 import { emptyGroup, toCondition } from './condition.ts'
@@ -446,7 +454,13 @@ function serveClicks() {
       const items = archived
         ? [{ id: testId(9), name: 'Last month', archivedAt: TIMESTAMPS.createdAt }]
         : [{ id: testId(8), name: 'Newsletter', archivedAt: null }]
-      return HttpResponse.json({ items, page: 1, pageSize: 100, totalItems: 1, totalPages: 1 })
+      return HttpResponse.json({
+        items: items.map((item) => broadcastSummary(item)),
+        page: 1,
+        pageSize: 100,
+        totalItems: 1,
+        totalPages: 1,
+      })
     }),
     http.get<{ workspaceId: string }>(getSiteAutomationsListUrl(':workspaceId'), () =>
       HttpResponse.json(page([])),

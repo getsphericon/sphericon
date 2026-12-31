@@ -97,6 +97,17 @@ const BLANK_BODY = {
 }
 
 // What a create answers with about an address it has nothing to say of.
+const LOADED_CONTACT: SiteContactResource = {
+  ...NO_CONTACT_FIELDS,
+  ...TIMESTAMPS,
+  id: testId(7),
+  email: 'ada@example.com',
+  firstName: 'Ada',
+  customFields: { plan: 'pro' },
+  tags: ['vip'],
+  revision: 1,
+}
+
 const NO_WARNING = { warnings: [], suggestedEmail: null }
 
 // The new Contact's dialog at its address, over `list`.
@@ -119,7 +130,13 @@ test('creating a contact sends the form with its tags, refreshes the list and cl
       getSiteContactsCreateUrl(':workspaceId'),
       recording(
         bodies,
-        { id: testId(42), email: 'ada@example.com', firstName: 'Ada', ...NO_WARNING },
+        {
+          ...LOADED_CONTACT,
+          id: testId(42),
+          email: 'ada@example.com',
+          firstName: 'Ada',
+          ...NO_WARNING,
+        },
         201,
       ),
     ),
@@ -162,7 +179,13 @@ test('a Contact on an internationalized domain is sent as typed', async () => {
       getSiteContactsCreateUrl(':workspaceId'),
       recording(
         bodies,
-        { id: testId(42), email: 'ada@xn--e1afmkfd.xn--p1ai', firstName: '', ...NO_WARNING },
+        {
+          ...LOADED_CONTACT,
+          id: testId(42),
+          email: 'ada@xn--e1afmkfd.xn--p1ai',
+          firstName: '',
+          ...NO_WARNING,
+        },
         201,
       ),
     ),
@@ -195,17 +218,6 @@ test('a refused email address shows under its field and the modal stays open', a
 
 const EDIT_ROUTE = routeMount(contactsEditRoute, { workspaceId: '101', contactId: testId(7) })
 const DETAIL_REQUEST = `GET /ui/workspaces/101/contacts/${testId(7)}`
-
-const LOADED_CONTACT: SiteContactResource = {
-  ...NO_CONTACT_FIELDS,
-  ...TIMESTAMPS,
-  id: testId(7),
-  email: 'ada@example.com',
-  firstName: 'Ada',
-  customFields: { plan: 'pro' },
-  tags: ['vip'],
-  revision: 1,
-}
 
 // Active detail query next to the edit page, so its invalidation is observable.
 function DetailProbe() {
@@ -527,7 +539,7 @@ test.each([
     name: 'the consent read fails',
     consent: http.get<{ workspaceId: string; contactId: string }>(
       getSiteContactConsentsGetUrl(':workspaceId', ':contactId'),
-      () => new HttpResponse(null, { status: 500 }),
+      () => siteRefusal(500),
     ),
   },
   {
@@ -559,7 +571,7 @@ test('a success that arrives after the person left does not pull them back', asy
   worker.use(
     http.post(getSiteContactsCreateUrl('101'), async () => {
       await gate.hold()
-      return HttpResponse.json({}, { status: 201 })
+      return HttpResponse.json({ ...LOADED_CONTACT, ...NO_WARNING }, { status: 201 })
     }),
   )
   const { screen, router, queryClient } = await renderNewContact()

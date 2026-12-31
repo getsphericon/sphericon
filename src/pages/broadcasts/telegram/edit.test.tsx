@@ -188,6 +188,7 @@ test('editing a Telegram draft loads its message content and clears what is empt
   const read = telegramBroadcast({
     variants: [
       {
+        id: testId(9),
         channel: 'telegram',
         text: 'Hi',
         imageUrl: 'https://example.com/a.png',

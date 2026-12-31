@@ -7,7 +7,7 @@ import {
   getStaffInstanceGetStateMockHandler,
 } from '../generated/staff-orval/staffmember-instance/staffmember-instance.msw.ts'
 import { getStaffSignUpItemsListMockHandler } from '../generated/staff-orval/staffmember-signup-items/staffmember-signup-items.msw.ts'
-import { staffLicense } from '../test/payloads.ts'
+import { staffLicense, testId } from '../test/payloads.ts'
 import { appShell, renderApp } from '../test/renderWithRouter.tsx'
 import { signedInStaff } from '../test/staffSession.ts'
 import { worker } from '../test/worker.ts'
@@ -18,7 +18,7 @@ beforeEach(async () => {
   worker.use(
     ...appShell(),
     getSiteUserGetMeMockHandler({
-      id: 'UserDefault01',
+      id: testId(1),
       name: 'Test User',
       email: 'user@example.test',
       emailVerified: true,

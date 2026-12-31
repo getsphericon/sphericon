@@ -11,6 +11,7 @@ interface MockRoute {
   operation: string
   body: boolean
   status: number
+  jsonResponse: boolean
 }
 
 declare module 'vitest' {
@@ -20,8 +21,8 @@ declare module 'vitest' {
 }
 
 // Read the documents once in Node. Only matching information travels to each browser test.
-// Check the console POST reads and the reference resource (Topics), where JSON writes,
-// empty successes and refusals all occur. Binary uploads need their own decoding.
+// Both consoles use JSON or no body. Leave streams, images, CSV and redirects to
+// their own tests. The URL rules allow only one success status per operation.
 function routes(surface: MockRoute['surface'], prefix: string): MockRoute[] {
   const source = new URL(`../../openapi/${surface}.openapi.json`, import.meta.url)
   const { paths }: { paths: Record<string, Record<string, OpenApiOperationObject>> } = JSON.parse(
@@ -31,7 +32,7 @@ function routes(surface: MockRoute['surface'], prefix: string): MockRoute[] {
   for (const [path, methods] of Object.entries(paths)) {
     for (const [method, operation] of Object.entries(methods)) {
       const id = operation.operationId
-      if (!id || (operation['x-effect'] !== 'read' && !id.startsWith('SiteTopics_'))) {
+      if (!id) {
         continue
       }
       const body = operation.requestBody
@@ -41,8 +42,9 @@ function routes(surface: MockRoute['surface'], prefix: string): MockRoute[] {
       const success = Object.keys(operation.responses ?? {}).find((status) =>
         status.startsWith('2'),
       )
-      if (!success) {
-        throw new Error(`Missing success response for ${id}`)
+      const response = success && operation.responses?.[success]
+      if (!response || ('content' in response && !response.content['application/json'])) {
+        continue
       }
       result.push({
         surface,
@@ -51,10 +53,12 @@ function routes(surface: MockRoute['surface'], prefix: string): MockRoute[] {
         operation: pascal(id),
         body: Boolean(body),
         status: Number(success),
+        jsonResponse: 'content' in response,
       })
     }
   }
-  return result
+  // A literal path wins over a template such as /contacts/{contactId}.
+  return result.toSorted((a, b) => a.pathname.split(':').length - b.pathname.split(':').length)
 }
 
 export function setup(project: TestProject) {

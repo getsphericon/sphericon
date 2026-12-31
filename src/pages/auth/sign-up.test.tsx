@@ -49,7 +49,7 @@ const SENT = {
 }
 
 // The 202 a Sign-up or a resend is answered with, without a body.
-const accepted = () => new HttpResponse(null, { status: 202 })
+const accepted = () => HttpResponse.json({}, { status: 202 })
 
 async function fillAndSubmit(
   screen: Screen,
@@ -190,7 +190,7 @@ test('shows a refused field under that field, and signs up once it is corrected'
   const answers = inTurn<Response>(
     () =>
       siteRefusal(400, { fields: { password: 'the password must be 8 to 256 characters long' } }),
-    () => new HttpResponse(null, { status: 202 }),
+    accepted,
   )
   worker.use(http.post<PathParams, SiteSignUpInput>(getSiteAuthSignUpsCreateUrl(), answers))
   const { screen } = await openSignUp()
@@ -488,7 +488,7 @@ test('with a site key the form waits for a token, sends it, and checks again aft
   const bodies: { turnstileToken?: string }[] = []
   const answers = inTurn<Response>(
     () => siteRefusal(400, { fields: {}, form: 'the bot check failed' }),
-    () => new HttpResponse(null, { status: 202 }),
+    accepted,
   )
   worker.use(
     getSiteAuthSignInProvidersListMockHandler({

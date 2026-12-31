@@ -24,7 +24,7 @@ test('the suggested name is confirmed and opens the first workspace', async () =
     getSiteFirstOrganizationGetMockHandler({ due: true, name: 'Acme' }),
     http.post<PathParams, SiteNameOrganizationInput>(
       getSiteFirstOrganizationCreateUrl(),
-      recording(bodies, { workspaceId: 'FirstWs1' }, 201),
+      recording(bodies, { workspaceId: '102' }, 201),
     ),
   )
   const { screen, router } = await renderWithRouter(<NameOrganizationPage />, MOUNT)
@@ -36,7 +36,7 @@ test('the suggested name is confirmed and opens the first workspace', async () =
   await expect.poll(() => bodies).toEqual([{ name: 'Acme' }])
   await expect
     .poll(() => router.state.location.pathname)
-    .toBe(routeMount(overviewRoute, { workspaceId: 'FirstWs1' }).initialPath)
+    .toBe(routeMount(overviewRoute, { workspaceId: '102' }).initialPath)
 })
 
 test('an Organization named meanwhile leaves the screen for the app', async () => {

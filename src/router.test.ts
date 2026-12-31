@@ -65,6 +65,7 @@ import { Route as newTopicRoute } from './routes/workspaces/$workspaceId/setting
 import { Route as newWebhookRoute } from './routes/workspaces/$workspaceId/settings/webhooks/new.tsx'
 import { Route as newSuppressionRoute } from './routes/workspaces/$workspaceId/suppressions/new.tsx'
 import { Route as newWorkspaceRoute } from './routes/workspaces/new.tsx'
+import { malformedResponse } from './test/mockContract.ts'
 import { staffLicense, staffMe, testId, workspace as workspacePayload } from './test/payloads.ts'
 import { staffProblem } from './test/problem.ts'
 import { requestGate } from './test/requestGate.ts'
@@ -103,7 +104,11 @@ function serveWorkspaces(ids: string[] | 'unauthorized') {
   worker.use(
     getSiteWorkspacesListMockHandler(ids.map((workspaceId) => workspace(workspaceId))),
     // What the create screen reads before it draws.
-    getSiteNewWorkspaceGetMockHandler(),
+    getSiteNewWorkspaceGetMockHandler({
+      organizations: [],
+      organizationNameRequired: true,
+      organizationName: '',
+    }),
   )
 }
 
@@ -143,7 +148,11 @@ test('the index route sends an unauthorized user to login', async () => {
 
 test('a protected route preserves the return path when an expired Site session has no error body', async () => {
   const router = newRouter()
-  worker.use(http.get(getSiteUserGetMeUrl(), () => new HttpResponse(null, { status: 401 })))
+  worker.use(
+    http.get(getSiteUserGetMeUrl(), () =>
+      malformedResponse(new HttpResponse(null, { status: 401 })),
+    ),
+  )
 
   await router.navigate({ to: workspaceRoute.to, params: { workspaceId: '1' } })
 
@@ -251,7 +260,7 @@ test('the OAuth consent screen sends a signed-out user to login and remembers wh
 })
 
 const user = (signupSurveyDue: boolean) => ({
-  id: 'UserDefault01',
+  id: testId(1),
   name: 'Test User',
   email: 'user@example.test',
   emailVerified: true,

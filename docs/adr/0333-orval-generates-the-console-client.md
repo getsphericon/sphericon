@@ -52,3 +52,13 @@ property the scenario depends on. A test that needs a refusal, a custom status o
 use an ordinary MSW handler with the generated URL. Scope handlers to their surface so a Staff
 request cannot be satisfied by a site fixture. Check the generated client and handlers together
 under the project's actual compiler and browser test setup.
+
+Check both messages of a mocked JSON exchange after MSW serializes the response, using the
+OpenAPI route and Orval's generated schemas. A test can exempt one deliberately malformed
+response. Keep checking its request. The browser reports violations at teardown so handling
+an error in the UI cannot hide them.
+
+Run `mise run check:console-contract` in CI with the generated code. A Site integration test
+passes real Topic responses from the Go server to the generated Fetch client and Zod in Node.
+A creation, a name conflict and an empty update exercise the three decoding paths without
+storing another copy of the contract or adding validation to the production client.

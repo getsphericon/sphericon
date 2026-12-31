@@ -44,18 +44,24 @@ async function json(message: Request | Response, type = 'application/json') {
   return message.json()
 }
 
-// URLSearchParams gives strings even for typed fields. Decode scalar parameters before
+// The URL gives strings even for typed fields. Decode scalar parameters before
 // checking their bounds. A numeric search string must remain a string.
-function checkQuery(query: unknown, url: string) {
-  if (!(query instanceof z.ZodObject)) {
+function checkParameters(
+  shape: unknown,
+  params: URLSearchParams | Record<string, string | undefined>,
+) {
+  if (!(shape instanceof z.ZodObject)) {
     return
   }
   const values: Record<string, unknown> = {}
-  for (const [key, value] of new URL(url).searchParams) {
-    const field: unknown = query.shape[key]
+  const entries = params instanceof URLSearchParams ? params : Object.entries(params)
+  for (const [key, value] of entries) {
+    const field: unknown = shape.shape[key]
     const scalar =
       field instanceof z.ZodDefault || field instanceof z.ZodExactOptional ? field.unwrap() : field
-    if (scalar instanceof z.ZodNumber && value !== '') {
+    if (scalar instanceof z.ZodArray && params instanceof URLSearchParams) {
+      values[key] = params.getAll(key)
+    } else if (scalar instanceof z.ZodNumber && value && value.trim() !== '') {
       values[key] = Number(value)
     } else if (scalar instanceof z.ZodBoolean && (value === 'true' || value === 'false')) {
       values[key] = value === 'true'
@@ -63,7 +69,7 @@ function checkQuery(query: unknown, url: string) {
       values[key] = value
     }
   }
-  query.parse(values)
+  shape.parse(values)
 }
 
 export async function checkMockExchange(request: Request, response: Response) {
@@ -74,8 +80,10 @@ export async function checkMockExchange(request: Request, response: Response) {
     return
   }
   try {
-    route.params?.parse(route.pattern.exec(request.url)?.pathname.groups)
-    checkQuery(route.query, request.url)
+    if (route.params) {
+      checkParameters(route.params, route.pattern.exec(request.url)?.pathname.groups ?? {})
+    }
+    checkParameters(route.query, new URL(request.url).searchParams)
     if (route.input) {
       route.input.parse(await json(request))
     } else if (request.body !== null && (await request.text()) !== '') {
@@ -95,7 +103,11 @@ export async function checkMockExchange(request: Request, response: Response) {
     if (response.status !== route.status) {
       throw new Error(`Expected HTTP ${route.status}, received ${response.status}`)
     }
-    route.output.parse(response.status === 204 ? undefined : await json(response))
+    if (route.jsonResponse) {
+      route.output.parse(await json(response))
+    } else if (await response.text()) {
+      throw new Error('Expected an empty response')
+    }
   } catch (error) {
     throw new Error(`${route.operation} mock violates the contract. ${String(error)}`, {
       cause: error,

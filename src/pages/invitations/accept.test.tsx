@@ -42,7 +42,7 @@ test('a signed-out invitee supplies a name and password to accept', async () => 
     getSitePublicInvitationsLookupMockHandler(invite),
     http.post<{ token: string }, SiteAcceptInvitationInput>(
       getSitePublicInvitationsAcceptUrl(':token'),
-      recording(bodies, {}),
+      recording(bodies, () => new HttpResponse(null, { status: 200 })),
     ),
   )
   const { screen, router } = await renderWithRouter(<AcceptInvitationPage />, MOUNT)
@@ -96,7 +96,7 @@ test('a signed-in invitee can join with an empty body', async () => {
     getSitePublicInvitationsLookupMockHandler(invite),
     http.post<{ token: string }, SiteAcceptInvitationInput>(
       getSitePublicInvitationsAcceptUrl(':token'),
-      recording(bodies, {}),
+      recording(bodies, () => new HttpResponse(null, { status: 200 })),
     ),
   )
   const { screen } = await renderWithRouter(<AcceptInvitationPage />, MOUNT)
@@ -201,7 +201,7 @@ test('an invitee who sets up an account answers the Sign-up items, each unticked
     getSiteSignUpItemsListMockHandler({ items: SIGNUP_ITEMS }),
     http.post<{ token: string }, SiteAcceptInvitationInput>(
       getSitePublicInvitationsAcceptUrl(':token'),
-      recording(bodies, {}),
+      recording(bodies, () => new HttpResponse(null, { status: 200 })),
     ),
   )
   const { screen } = await renderWithRouter(<AcceptInvitationPage />, MOUNT)
@@ -268,7 +268,7 @@ test('a signed-in invitee joins without answering the Sign-up items', async () =
     getSiteSignUpItemsListMockHandler({ items: SIGNUP_ITEMS }),
     http.post<{ token: string }, SiteAcceptInvitationInput>(
       getSitePublicInvitationsAcceptUrl(':token'),
-      recording(bodies, {}),
+      recording(bodies, () => new HttpResponse(null, { status: 200 })),
     ),
   )
   const { screen } = await renderWithRouter(<AcceptInvitationPage />, MOUNT)

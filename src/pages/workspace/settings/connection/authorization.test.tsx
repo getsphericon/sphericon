@@ -63,7 +63,7 @@ function serveStarts(...answers: Array<() => Response>) {
   return sent
 }
 
-const redirect = () => HttpResponse.json({ authorizationUrl: AUTHORIZATION_URL }, { status: 201 })
+const redirect = () => HttpResponse.json({ authorizationUrl: AUTHORIZATION_URL })
 
 test('authorizing again asks for several settings and shows a refusal under its field', async () => {
   const sent = serveStarts(

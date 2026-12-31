@@ -96,7 +96,7 @@ function review(overrides: Partial<SiteBroadcastReview>) {
 
 test('an SMS broadcast is written as a plain text and saved through its own endpoint', async () => {
   const saved = serve(
-    smsBroadcast({ variants: [{ channel: 'sms', text: '', linkTracking: true }] }),
+    smsBroadcast({ variants: [{ id: testId(9), channel: 'sms', text: '', linkTracking: true }] }),
   )
   const { screen } = await renderWithRouter(<SmsBroadcastEditPage />, EDIT_ROUTE)
 
@@ -123,7 +123,7 @@ test('an SMS broadcast is written as a plain text and saved through its own endp
 
 test('an SMS broadcast counts its links as short links and may keep them as written', async () => {
   const saved = serve(
-    smsBroadcast({ variants: [{ channel: 'sms', text: '', linkTracking: true }] }),
+    smsBroadcast({ variants: [{ id: testId(9), channel: 'sms', text: '', linkTracking: true }] }),
   )
   const { screen } = await renderWithRouter(<SmsBroadcastEditPage />, EDIT_ROUTE)
   const text = `Sale https://shop.example/${'p'.repeat(100)}`

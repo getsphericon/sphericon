@@ -21,7 +21,7 @@ import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { VerifyEmailPage } from './verify-email.tsx'
 
-const LANDING = 'JoinedWs'
+const LANDING = '102'
 const mount = routeMount(verifyEmailRoute)
 const MOUNT = withSearch(mount, { token: 'tok-v' })
 const LANDING_PATH = routeMount(overviewRoute, { workspaceId: LANDING }).initialPath

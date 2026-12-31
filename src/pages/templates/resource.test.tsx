@@ -75,7 +75,7 @@ test('creating a template sends the form as it is, refreshes the list and opens 
     getSiteBrandKitGetMockHandler(UNSAVED_BRAND_KIT),
     http.post<{ workspaceId: string }, SiteCreateTemplateInput>(
       getSiteTemplatesCreateUrl(':workspaceId'),
-      recording(bodies, { id: testId(42), name: 'Welcome' }, 201),
+      recording(bodies, { ...STORED, id: testId(42), name: 'Welcome' }, 201),
     ),
     http.get<{ workspaceId: string }>(getSiteTemplatesListUrl(':workspaceId'), ({ request }) => {
       listRequests.push(requestTarget(request))
@@ -125,7 +125,7 @@ test('a template is created with the purpose chosen', async () => {
     getSiteBrandKitGetMockHandler(UNSAVED_BRAND_KIT),
     http.post<{ workspaceId: string }, SiteCreateTemplateInput>(
       getSiteTemplatesCreateUrl(':workspaceId'),
-      recording(bodies, { id: testId(43), name: 'Receipt' }, 201),
+      recording(bodies, { ...STORED, id: testId(43), name: 'Receipt' }, 201),
     ),
     getSiteTemplatesListMockHandler(page([])),
   )
@@ -162,7 +162,7 @@ test('switching the purpose adds or removes the footer and keeps what was typed'
     getSiteBrandKitGetMockHandler(UNSAVED_BRAND_KIT),
     http.post<{ workspaceId: string }, SiteCreateTemplateInput>(
       getSiteTemplatesCreateUrl(':workspaceId'),
-      recording(bodies, { id: testId(44), name: 'Receipt' }, 201),
+      recording(bodies, { ...STORED, id: testId(44), name: 'Receipt' }, 201),
     ),
     getSiteTemplatesListMockHandler(page([])),
   )

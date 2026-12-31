@@ -110,7 +110,12 @@ test('an archived draft previews its SMS text instead of offering Edit', async (
       ...NO_AUDIENCE,
       archivedAt: '2026-01-02T00:00:00Z',
       variants: [
-        { channel: 'sms', text: 'Sale today\nReply STOP to opt out', linkTracking: false },
+        {
+          id: testId(9),
+          channel: 'sms',
+          text: 'Sale today\nReply STOP to opt out',
+          linkTracking: false,
+        },
       ],
     }),
   )

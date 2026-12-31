@@ -32,7 +32,7 @@ test('sends the token and new password, then navigates to login', async () => {
   worker.use(
     http.put<PathParams, SiteResetPasswordInput>(
       getSiteAuthPasswordUpdateUrl(),
-      recording(bodies, {}),
+      recording(bodies, () => new HttpResponse(null)),
     ),
   )
   const { screen, router } = await renderWithRouter(<ResetPasswordPage />, MOUNT)
@@ -52,7 +52,7 @@ test('rejects mismatching passwords without calling the API', async () => {
   worker.use(
     http.put<PathParams, SiteResetPasswordInput>(
       getSiteAuthPasswordUpdateUrl(),
-      recording(bodies, {}),
+      recording(bodies, () => new HttpResponse(null)),
     ),
   )
   const { screen, router } = await renderWithRouter(<ResetPasswordPage />, MOUNT)
@@ -100,7 +100,7 @@ test('asks the Sign-up items when the reset needs them and keeps the typed passw
   const bodies: unknown[] = []
   const answers = inTurn<Response>(
     () => siteRefusal(428, { fields: {}, form: 'accept the sign-up items' }),
-    () => HttpResponse.json({}),
+    () => new HttpResponse(null),
   )
   worker.use(
     getSiteSignUpItemsListMockHandler({ items: [SIGNUP_TERMS] }),

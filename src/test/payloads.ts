@@ -2,6 +2,8 @@ import { automationStartSelection } from '../components/matcher/eventSelection.t
 import { ProviderSetupStep } from '../generated/site-orval/models.ts'
 import type {
   Author,
+  SendingDomainResource,
+  SiteEmailBroadcastFigures,
   IntegrationChannel,
   AutomationStep,
   AutomationTrigger,
@@ -35,6 +37,7 @@ import type {
   SiteContactListItem,
   SendingSource,
   StandingOptOut,
+  ContactExportDocument,
   SiteContactResource,
   SiteEventActionsResult,
   SiteIntegrationResource,
@@ -752,10 +755,28 @@ export const SUMMARY_FIGURES: BroadcastFigures = {
 // The figures every Channel's Broadcast reports and what it earned, of one that sent nothing yet.
 const BROADCAST_FIGURES = {
   ...SUMMARY_FIGURES,
+  firstDueAt: null,
+  lastDueAt: null,
+  notYetDueCount: 0,
   revenue: { ...NO_REVENUE, reportingCurrency: null },
   revenuePerRecipient: NO_REVENUE_PER_RECIPIENT,
   results: [],
   variants: [],
+}
+
+export const EMAIL_BROADCAST_FIGURES: SiteEmailBroadcastFigures = {
+  ...BROADCAST_FIGURES,
+  openedCount: openFigure(0),
+  machineOpenedCount: openFigure(0),
+  deliveredCount: 0,
+  bouncedCount: 0,
+  hardBouncedCount: 0,
+  complainedCount: 0,
+  capturedCount: 0,
+  deliveryRate: 0,
+  openRate: openFigure(0),
+  clickToOpenRate: openFigure(0),
+  mailboxProviders: [],
 }
 
 // SMS's figures of a Broadcast that sent nothing yet.
@@ -847,6 +868,22 @@ function broadcastRead(stats: object, content: object, fields: Record<string, un
     integrationId: null,
     ...fields,
   }
+}
+
+export function emailBroadcast(fields: Record<string, unknown> = {}) {
+  return broadcastRead(
+    EMAIL_BROADCAST_FIGURES,
+    {
+      channel: 'email',
+      subject: 'Hello',
+      previewText: '',
+      style: DEFAULT_STYLE,
+      fromName: 'Ada',
+      body: '<p></p>',
+      doc: null,
+    },
+    { fromEmail: 'ada@example.com', ...fields },
+  )
 }
 
 // An SMS Broadcast as SMS's endpoint reads it: only SMS's fields.
@@ -1149,6 +1186,63 @@ export function standing(extra: Partial<ConnectionStanding> = {}): ConnectionSta
     hold: null,
     warnings: [],
     ...extra,
+  }
+}
+
+export function contactExport(email: string): ContactExportDocument {
+  return {
+    contact: {
+      id: testId(9),
+      email,
+      subjectId: null,
+      emailVerifiedAt: null,
+      emailVerifiedVia: null,
+      emailVerifiedCaptured: false,
+      phone: null,
+      firstName: null,
+      lastName: null,
+      timeZone: null,
+      country: null,
+      locale: null,
+      birthday: null,
+      city: null,
+      avatar: null,
+      customFields: null,
+      createdVia: 'manual',
+      ...TIMESTAMPS,
+    },
+    firstSource: null,
+    lastSource: null,
+    visitors: [],
+    tags: [],
+    unsubscribes: [],
+    suppressions: [],
+    confirmations: [],
+    whatsappUserIds: [],
+    events: [],
+    outboundMessages: [],
+    broadcastRecipients: [],
+  }
+}
+
+export function sendingDomain(over: Partial<SendingDomainResource> = {}): SendingDomainResource {
+  return {
+    id: testId(1),
+    domain: 'mail.acme.com',
+    dkimSelector: 'om1',
+    defaultReplyTo: null,
+    verified: false,
+    dkimRecord: { type: 'TXT', host: 'om1._domainkey.mail.acme.com', value: 'v=DKIM1; p=KEY' },
+    dmarcRecord: { type: 'TXT', host: '_dmarc.mail.acme.com', value: 'v=DMARC1; p=none' },
+    envelopes: [],
+    ...TIMESTAMPS,
+    dmarcCheckedAt: null,
+    dmarcFoundAt: null,
+    lastCheckedAt: null,
+    verifiedAt: null,
+    verificationLostAt: null,
+    discardedAt: null,
+    ...over,
   }
 }
 

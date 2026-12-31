@@ -177,7 +177,7 @@ test('sends the applied filter to the list and to the export', async () => {
   worker.use(
     http.get<{ workspaceId: string }>(getSiteAuditListUrl(':workspaceId'), ({ request }) => {
       queries.push(new URL(request.url).search)
-      return HttpResponse.json({ items: [entry()] })
+      return HttpResponse.json(page([entry()]))
     }),
     http.get<{ workspaceId: string }>(getSiteAuditExportUrl(':workspaceId'), ({ request }) => {
       exported = new URL(request.url).search

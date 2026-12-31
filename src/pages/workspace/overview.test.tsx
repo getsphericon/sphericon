@@ -261,7 +261,7 @@ test('one table lists what is going out soonest first, then what went out last w
     http.get<{ workspaceId: string }>(getSiteBroadcastsListUrl(':workspaceId'), ({ request }) => {
       const query = new URL(request.url).searchParams
       asked.push(`${query.getAll('sendState').join('+')} by ${query.get('order')}`)
-      return HttpResponse.json({ items: answerOf(byOrder, query.get('order')), totalItems: 2 })
+      return HttpResponse.json(page(answerOf(byOrder, query.get('order')), 2))
     }),
   )
 
@@ -323,7 +323,7 @@ test("a Broadcast scheduled for a local time shows it as the recipient's local t
   worker.use(
     http.get<{ workspaceId: string }>(getSiteBroadcastsListUrl(':workspaceId'), ({ request }) => {
       const items = answerOf(byOrder, new URL(request.url).searchParams.get('order'))
-      return HttpResponse.json({ items, totalItems: items.length })
+      return HttpResponse.json(page(items))
     }),
   )
 
@@ -359,7 +359,7 @@ test('a Broadcast sending to an audience not counted yet shows no count, and a h
   worker.use(
     http.get<{ workspaceId: string }>(getSiteBroadcastsListUrl(':workspaceId'), ({ request }) => {
       const order = new URL(request.url).searchParams.get('order')
-      return HttpResponse.json({ items: answerOf(byOrder, order), totalItems: 2 })
+      return HttpResponse.json(page(answerOf(byOrder, order), 2))
     }),
   )
 
@@ -409,7 +409,7 @@ test('a Broadcast going or gone out links to the report of its Channel, whicheve
   worker.use(
     http.get<{ workspaceId: string }>(getSiteBroadcastsListUrl(':workspaceId'), ({ request }) => {
       const order = new URL(request.url).searchParams.get('order')
-      return HttpResponse.json({ items: answerOf(byOrder, order), totalItems: channels.length })
+      return HttpResponse.json(page(answerOf(byOrder, order), channels.length))
     }),
   )
 

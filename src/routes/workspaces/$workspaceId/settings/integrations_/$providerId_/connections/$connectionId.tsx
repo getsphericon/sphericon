@@ -1,5 +1,6 @@
-import { createFileRoute, stripSearchParams } from '@tanstack/react-router'
+import { createFileRoute, notFound, stripSearchParams } from '@tanstack/react-router'
 
+import { EntityId as zEntityId } from '../../../../../../../generated/site-orval/forms.ts'
 import {
   getSiteConnectionsGetQueryOptions,
   getSiteConnectionsListBusinessEventDeliveriesQueryOptions,
@@ -19,6 +20,9 @@ export const Route = createFileRoute(
   search: { middlewares: [stripSearchParams(PAGED_DEFAULTS)] },
   loaderDeps: ({ search }) => ({ page: search.page }),
   loader: async ({ context: { queryClient }, params: { workspaceId, connectionId }, deps }) => {
+    if (!zEntityId.safeParse(connectionId).success) {
+      throw notFound()
+    }
     await Promise.all([
       preloadFound(queryClient, getSiteConnectionsGetQueryOptions(workspaceId, connectionId)),
       preload(

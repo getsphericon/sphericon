@@ -110,7 +110,7 @@ test('an expired link asks for a new one instead of confirming', async () => {
   worker.use(
     http.post<{ token: string }>(getSitePublicConfirmationsCreateRenewalUrl(':token'), () => {
       calls.push('renewed')
-      return HttpResponse.json({ outcome: 'sent' })
+      return HttpResponse.json({ outcome: 'sent' }, { status: 202 })
     }),
   )
   const { screen } = await renderWithRouter(<ConfirmSubscription token="tok-1" />)

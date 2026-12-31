@@ -75,10 +75,7 @@ test('a suggested goal fills the form, and nothing is added until it is saved', 
       getSiteWorkspaceResultsCreateUrl(':workspaceId'),
       async ({ request }) => {
         added.push(await request.json())
-        return HttpResponse.json(
-          { result: result('9', 'Paid', 'payment_succeeded') },
-          { status: 201 },
-        )
+        return HttpResponse.json({ id: '9' }, { status: 201 })
       },
     ),
   )
@@ -200,7 +197,7 @@ test('a Member reads the list and each matcher, with no controls', async () => {
 
 test('a full list says so in place of Add', async () => {
   worker.use(
-    ...serves(Array.from({ length: 20 }, (_, i) => result(String(i), `R${String(i)}`, 'e'))),
+    ...serves(Array.from({ length: 20 }, (_, i) => result(String(i + 1), `R${String(i)}`, 'e'))),
   )
   const { screen } = await render(owner)
 

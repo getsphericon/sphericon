@@ -101,7 +101,11 @@ test('the workspace menu, its settings and the account menu are in sight on a wi
 
 test('the workspace menu opens the create screen', async () => {
   worker.use(list([workspace({})]))
-  const { screen, router } = await renderWithRouter(<WorkspaceLayout />, MOUNT)
+  // Mount the literal /new route so the test router never reads "new" as a Workspace ID.
+  const { screen, router } = await renderWithRouter(<WorkspaceLayout />, {
+    ...MOUNT,
+    destinations: [{ route: newWorkspaceRoute, ui: <div /> }],
+  })
 
   await openSwitcher(screen)
   await screen.getByRole('menuitem', { name: 'Create workspace' }).click()

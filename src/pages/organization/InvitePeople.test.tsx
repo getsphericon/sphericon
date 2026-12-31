@@ -65,19 +65,23 @@ test('an organization owner invites addresses into several workspaces with a rol
   worker.use(
     http.post(
       getSiteOrganizationInvitationsCreateUrl(':organizationId'),
-      recording(bodies, {
-        invitations: [
-          { id: '31', email: 'ada@example.com', inviteUrl: 'https://example.com/invitations/t' },
-        ],
-        skipped: [
-          {
-            email: 'ada@example.com',
-            workspaceId: '2',
-            workspaceName: 'Cycles',
-            reason: 'already_member',
-          },
-        ],
-      }),
+      recording(
+        bodies,
+        {
+          invitations: [
+            { id: '31', email: 'ada@example.com', inviteUrl: 'https://example.com/invitations/t' },
+          ],
+          skipped: [
+            {
+              email: 'ada@example.com',
+              workspaceId: '2',
+              workspaceName: 'Cycles',
+              reason: 'already_member',
+            },
+          ],
+        },
+        201,
+      ),
     ),
   )
   const { screen } = await renderApp(INVITE)

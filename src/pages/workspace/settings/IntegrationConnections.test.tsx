@@ -393,7 +393,7 @@ test('a success that arrives after the person left does not pull them back', asy
     getSiteConnectionsCatalogMockHandler([directProvider]),
     http.post(getSiteConnectionsCreateUrl('101'), async () => {
       await gate.hold()
-      return HttpResponse.json({ id: testId(8) }, { status: 201 })
+      return HttpResponse.json(connection(8, directProvider.providerId), { status: 201 })
     }),
   )
   const { screen, router, queryClient } = await renderStore('/connections/new')
@@ -414,7 +414,7 @@ test('a late authorization answer does not send the person to the store', async 
   worker.use(
     http.post(getSiteConnectionsCreateOAuthAttemptUrl('101'), async () => {
       await gate.hold()
-      return HttpResponse.json({ authorizationUrl }, { status: 201 })
+      return HttpResponse.json({ authorizationUrl })
     }),
   )
   const { screen, router, queryClient } = await renderStore('/connections/new')

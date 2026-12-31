@@ -37,6 +37,7 @@ import { Route as emailEditRoute } from '../../../routes/workspaces/$workspaceId
 import { EVERYONE, openRow } from '../../../test/broadcastEditor.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
+  emailBroadcast,
   DEFAULT_STYLE,
   emailIntegration,
   genericEmailConfig,
@@ -60,30 +61,12 @@ const mount = routeMount(emailEditRoute, { workspaceId: '101', broadcastId: test
 
 // A draft as the create modal leaves it, its audience (the Segment of all contacts) chosen since:
 // no content, as email's endpoint reads it (ADR 0210).
+const initial = emailBroadcast()
 const DRAFT = {
-  id: testId(7),
-  name: 'Launch',
-  sendState: 'draft',
-  revision: 1,
+  ...initial,
   segmentId: EVERYONE.id,
-  topicId: null,
-  integrationId: null,
   fromEmail: '',
-  testShare: null,
-  winnerMetric: null,
-  testDuration: null,
-  variants: [
-    {
-      id: testId(9),
-      channel: 'email',
-      subject: '',
-      previewText: '',
-      style: DEFAULT_STYLE,
-      fromName: '',
-      body: '',
-      doc: null,
-    },
-  ],
+  variants: [{ ...initial.variants[0], subject: '', fromName: '', body: '' }],
 }
 
 // A style of a Template's own, unlike the Brand kit's.

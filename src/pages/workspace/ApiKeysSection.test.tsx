@@ -59,6 +59,9 @@ test('creates a token and reveals the one-time secret', async () => {
     id: testId(2),
     name: 'CI',
     prefix: 'newprefix',
+    expiresAt: null,
+    lastUsedAt: null,
+    revokedAt: null,
     scopes: ['contacts:read'],
     createdAt: '2026-06-01T00:00:00Z',
   }

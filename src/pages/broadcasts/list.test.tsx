@@ -9,7 +9,7 @@ import {
 } from '../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
 import { Route as broadcastsRoute } from '../../routes/workspaces/$workspaceId/broadcasts.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { page, testId, TIMESTAMPS } from '../../test/payloads.ts'
+import { broadcastSummary, SUMMARY_FIGURES, page, testId } from '../../test/payloads.ts'
 import { requestTarget } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
@@ -22,11 +22,11 @@ const LIST_REQUEST = 'GET /ui/workspaces/101/broadcasts?page=1&pageSize=10'
 const ARCHIVED_ROUTE = withSearch(LIST_ROUTE, { archived: 'true' })
 
 // The audience is counted when the send is planned: a draft and a held send have no count yet.
-const UNCOUNTED = { recipientsTotal: 0, sentCount: 0, clickRate: 0 }
-const STATS = { recipientsTotal: 120, sentCount: 120, clickRate: 0.12 }
+const UNCOUNTED = SUMMARY_FIGURES
+const STATS = { ...SUMMARY_FIGURES, recipientsTotal: 120, sentCount: 120, clickRate: 0.12 }
 const SEGMENT = { id: testId(9), name: 'Active learners', archivedAt: null, version: 1 }
 const DRAFT = {
-  ...TIMESTAMPS,
+  ...broadcastSummary(),
   id: testId(1),
   name: 'Spring launch',
   channel: 'email',
@@ -35,7 +35,7 @@ const DRAFT = {
   stats: UNCOUNTED,
 }
 const HELD = {
-  ...TIMESTAMPS,
+  ...broadcastSummary(),
   id: testId(2),
   name: 'Autumn digest',
   channel: 'email',
@@ -135,6 +135,7 @@ test('each row shows its audience, when, recipients and click rate by its state'
 // how soon it comes, the instant on hover (ADR 0157).
 test("shows a scheduled local time as the recipient's local time and a moment as the moment", async () => {
   const local = {
+    ...DRAFT,
     id: testId(3),
     name: 'Local launch',
     channel: 'email',
@@ -363,6 +364,7 @@ test('a scheduled broadcast is unscheduled from its row, which becomes a draft',
 })
 
 const SENT = {
+  ...DRAFT,
   id: testId(3),
   name: 'Winter recap',
   channel: 'email',

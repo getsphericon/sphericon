@@ -24,7 +24,7 @@ test('a password reset request opens a confirmation page that can be reopened', 
   worker.use(
     http.post<PathParams, SiteForgotPasswordInput>(
       getSiteAuthPasswordResetsCreateUrl(),
-      recording(requests, {}, 202),
+      recording(requests, () => new HttpResponse(null, { status: 202 })),
     ),
   )
   const { screen, router } = await renderApp('/forgot-password')

@@ -23,7 +23,7 @@ import {
   getSiteWorkspacesGetEngagementTrackingDefaultMockHandler,
   getSiteWorkspacesGetConfirmationEmailMockHandler,
 } from '../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
-import { TIMESTAMPS, UNSAVED_BRAND_KIT, workspace } from './payloads.ts'
+import { testId, TIMESTAMPS, UNSAVED_BRAND_KIT, workspace } from './payloads.ts'
 import { siteRefusal } from './siteRefusal.ts'
 
 // The MSW service-worker worker of this test file (started and reset in setup.tsx). A test
@@ -99,7 +99,7 @@ export const worker = setupWorker(
   getSiteAttentionGetMockHandler({ items: [] }),
   // The header's user menu shows the signed-in User; a test about the User installs its own.
   getSiteUserGetMeMockHandler({
-    id: 'UserDefault01',
+    id: testId(1),
     name: 'Test User',
     email: 'user@example.test',
     emailVerified: true,

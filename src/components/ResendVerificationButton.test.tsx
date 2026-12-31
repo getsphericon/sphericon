@@ -19,7 +19,7 @@ test('with a site key the button waits for a token, sends it, and checks again a
   const bodies: { email: string; turnstileToken?: string }[] = []
   const answers = inTurn<Response>(
     () => siteRefusal(400, { fields: {}, form: 'the bot check failed' }),
-    () => new HttpResponse(null, { status: 202 }),
+    () => HttpResponse.json({}, { status: 202 }),
   )
   worker.use(
     getSiteAuthSignInProvidersListMockHandler({
@@ -62,7 +62,7 @@ test('without a site key no widget is rendered and the request carries no token'
   worker.use(
     http.post(
       getSiteAuthVerificationEmailsCreateUrl(),
-      recording(bodies, () => new HttpResponse(null, { status: 202 })),
+      recording(bodies, () => HttpResponse.json({}, { status: 202 })),
     ),
   )
   const { screen } = await renderWithRouter(

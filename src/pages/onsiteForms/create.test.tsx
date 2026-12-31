@@ -19,11 +19,24 @@ import { worker } from '../../test/worker.ts'
 import { NewOnsiteFormModal } from './create.tsx'
 import { OnsiteFormsListPage } from './list.tsx'
 
+const form = { id: testId(9), name: 'Newsletter', format: 'popup', revision: 1 } as const
+
 const LIST = '/workspaces/101/onsite-forms'
 const NEW = `${LIST}/new`
 
 async function renderForms(initialPath = LIST) {
-  worker.use(getSiteOnsiteFormsListMockHandler(page([])), getSiteOnsiteFormsGetMockHandler())
+  worker.use(
+    getSiteOnsiteFormsListMockHandler(page([])),
+    getSiteOnsiteFormsGetMockHandler({
+      ...form,
+      purpose: 'capture',
+      activityState: 'inactive',
+      liveVersion: null,
+      draftVersion: 1,
+      archivedAt: null,
+      liveSegment: null,
+    }),
+  )
   return renderWithRouter(<OnsiteFormsListPage />, {
     ...routeMount(listRoute, { workspaceId: '101' }),
     initialPath,
@@ -32,11 +45,7 @@ async function renderForms(initialPath = LIST) {
 }
 
 test('a created form opens its editor, and Back does not return to the sent form', async () => {
-  worker.use(
-    http.post(getSiteOnsiteFormsCreateUrl('101'), () =>
-      HttpResponse.json({ id: testId(9) }, { status: 201 }),
-    ),
-  )
+  worker.use(http.post(getSiteOnsiteFormsCreateUrl('101'), () => HttpResponse.json(form)))
   const { screen, router } = await renderForms()
   await screen.getByRole('link', { name: 'Add on-site form' }).first().click()
   await screen.getByRole('textbox', { name: 'Name' }).fill('Newsletter')
@@ -56,7 +65,7 @@ test('a success that arrives after the person left does not pull them back', asy
   worker.use(
     http.post(getSiteOnsiteFormsCreateUrl('101'), async () => {
       await gate.hold()
-      return HttpResponse.json({ id: testId(9) }, { status: 201 })
+      return HttpResponse.json(form)
     }),
   )
   const { screen, router, queryClient } = await renderForms(NEW)

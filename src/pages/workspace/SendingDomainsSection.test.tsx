@@ -29,7 +29,7 @@ import { Route as newDomainRoute } from '../../routes/workspaces/$workspaceId/se
 import { answerOf } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { leaveBeforeAnswer } from '../../test/leaveBeforeAnswer.ts'
-import { page, testId, TIMESTAMPS, workspace } from '../../test/payloads.ts'
+import { sendingDomain as domain, page, testId, workspace } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -56,27 +56,6 @@ async function renderDomains(
     ...(history && { history }),
     destinations: [{ route: newDomainRoute, ui: <NewSendingDomainModal /> }],
   })
-}
-
-function domain(over: Partial<SendingDomainResource> = {}): SendingDomainResource {
-  return {
-    id: testId(1),
-    domain: 'mail.acme.com',
-    dkimSelector: 'om1',
-    defaultReplyTo: null,
-    verified: false,
-    dkimRecord: { type: 'TXT', host: 'om1._domainkey.mail.acme.com', value: 'v=DKIM1; p=KEY' },
-    dmarcRecord: { type: 'TXT', host: '_dmarc.mail.acme.com', value: 'v=DMARC1; p=none' },
-    envelopes: [],
-    ...TIMESTAMPS,
-    dmarcCheckedAt: null,
-    dmarcFoundAt: null,
-    lastCheckedAt: null,
-    verifiedAt: null,
-    verificationLostAt: null,
-    discardedAt: null,
-    ...over,
-  }
 }
 
 const list = (items: SendingDomainResource[]) => getSiteSendingDomainsListMockHandler(page(items))

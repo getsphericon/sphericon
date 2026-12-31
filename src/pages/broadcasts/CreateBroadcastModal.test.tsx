@@ -25,7 +25,16 @@ import { Route as whatsappEditRoute } from '../../routes/workspaces/$workspaceId
 import { EVERYONE } from '../../test/broadcastEditor.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { leaveBeforeAnswer } from '../../test/leaveBeforeAnswer.ts'
-import { DEFAULT_FOOTER, emailIntegration, page, testId } from '../../test/payloads.ts'
+import {
+  emailBroadcast,
+  smsBroadcast,
+  telegramBroadcast,
+  whatsAppBroadcast,
+  DEFAULT_FOOTER,
+  emailIntegration,
+  page,
+  testId,
+} from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
@@ -68,7 +77,7 @@ test('an SMS broadcast is created through its own endpoint and opens on its own 
     getSiteIntegrationsListMockHandler(INTEGRATIONS),
     http.post<{ workspaceId: string }, SiteCreateSmsBroadcastInput>(
       getSiteSmsBroadcastsCreateUrl(':workspaceId'),
-      recording(bodies, { id: testId(42), name: 'Spring' }, 201),
+      recording(bodies, smsBroadcast({ id: testId(42), name: 'Spring' }), 201),
     ),
   )
   const { screen, router } = await renderBroadcasts()
@@ -92,7 +101,7 @@ test('a broadcast opened from a segment names it and starts with it as its audie
     getSiteSegmentsGetMockHandler({ ...EVERYONE, name: 'Big spenders' }),
     http.post<{ workspaceId: string }, SiteCreateSmsBroadcastInput>(
       getSiteSmsBroadcastsCreateUrl(':workspaceId'),
-      recording(bodies, { id: testId(42), name: 'Spring' }, 201),
+      recording(bodies, smsBroadcast({ id: testId(42), name: 'Spring' }), 201),
     ),
   )
   const { screen } = await renderBroadcasts(
@@ -127,7 +136,7 @@ test('a Workspace without senders can create a Telegram draft and open its edito
     getSiteIntegrationsListMockHandler([]),
     http.post<{ workspaceId: string }, SiteCreateTelegramBroadcastInput>(
       getSiteTelegramBroadcastsCreateUrl(':workspaceId'),
-      recording(bodies, { id: testId(42), name: 'News' }, 201),
+      recording(bodies, telegramBroadcast({ id: testId(42), name: 'News' }), 201),
     ),
   )
   const { screen, router } = await renderBroadcasts()
@@ -150,7 +159,7 @@ test('a WhatsApp broadcast is created through its own endpoint and opens on its 
     getSiteIntegrationsListMockHandler(INTEGRATIONS),
     http.post<{ workspaceId: string }, SiteCreateWhatsAppBroadcastInput>(
       getSiteWhatsAppBroadcastsCreateUrl(':workspaceId'),
-      recording(bodies, { id: testId(42), name: 'Offer' }, 201),
+      recording(bodies, whatsAppBroadcast({ id: testId(42), name: 'Offer' }), 201),
     ),
   )
   const { screen, router } = await renderBroadcasts()
@@ -174,7 +183,7 @@ test('an email broadcast is created from the list through its own endpoint, and 
     getSiteIntegrationsListMockHandler(INTEGRATIONS),
     http.post<{ workspaceId: string }, SiteCreateEmailBroadcastInput>(
       getSiteEmailBroadcastsCreateUrl(':workspaceId'),
-      recording(bodies, { id: testId(42), name: 'Spring' }, 201),
+      recording(bodies, emailBroadcast({ id: testId(42), name: 'Spring' }), 201),
     ),
   )
   const { screen, router } = await renderBroadcasts(LIST)
@@ -226,7 +235,7 @@ test('no Channel is picked until the person picks one', async () => {
     getSiteIntegrationsListMockHandler(INTEGRATIONS),
     http.post<{ workspaceId: string }, SiteCreateEmailBroadcastInput>(
       getSiteEmailBroadcastsCreateUrl(':workspaceId'),
-      recording(bodies, { id: testId(42), name: 'Spring' }, 201),
+      recording(bodies, emailBroadcast({ id: testId(42), name: 'Spring' }), 201),
     ),
   )
   const { screen } = await renderBroadcasts()
@@ -248,7 +257,7 @@ test('a success that arrives after the person left does not pull them back', asy
   worker.use(
     http.post(getSiteEmailBroadcastsCreateUrl('101'), async () => {
       await gate.hold()
-      return HttpResponse.json({ id: testId(42), name: 'Spring' }, { status: 201 })
+      return HttpResponse.json(emailBroadcast({ id: testId(42), name: 'Spring' }), { status: 201 })
     }),
   )
   const { screen, router, queryClient } = await renderBroadcasts()

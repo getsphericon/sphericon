@@ -229,7 +229,7 @@ test('recovers from an unavailable directory and selects from the current sender
     ],
     [
       JSON.stringify(['South', 'offline', '']),
-      () => HttpResponse.json({ title: 'Service unavailable', status: 503 }, { status: 503 }),
+      () => siteRefusal(503, { fields: {}, form: 'Service unavailable' }),
     ],
   ])
   worker.use(

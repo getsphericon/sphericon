@@ -59,7 +59,8 @@ function serveProfile(
     ),
     http.post<PathParams, SiteEmailChangeInput>(
       getSiteUserEmailChangesCreateUrl(),
-      async ({ request }) => serve('emailChange', noContent)(request),
+      async ({ request }) =>
+        serve('emailChange', () => new Response(null, { status: 202 }))(request),
     ),
     http.delete(getSiteUserSessionsDeleteUrl(), async ({ request }) =>
       serve('signOutEverywhere', noContent)(request),

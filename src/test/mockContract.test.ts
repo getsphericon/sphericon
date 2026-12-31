@@ -1,10 +1,15 @@
 import { expect, test } from 'vitest'
 
-import { getSiteSegmentsPreviewUrl } from '../generated/site-orval/site-segments/site-segments.ts'
 import {
+  getSiteSegmentsPreviewUrl,
+  getSiteSegmentVersionsGetUrl,
+} from '../generated/site-orval/site-segments/site-segments.ts'
+import {
+  getSiteTopicChoicesListUrl,
   getSiteTopicsCreateUrl,
   getSiteTopicsListUrl,
 } from '../generated/site-orval/site-topics/site-topics.ts'
+import { getSiteUserGetMeUrl } from '../generated/site-orval/site-user/site-user.ts'
 import { getStaffActivationLookupCreateUrl } from '../generated/staff-orval/staffmember-auth/staffmember-auth.ts'
 import { checkMockExchange, malformedResponse } from './mockContract.ts'
 
@@ -73,4 +78,27 @@ test('a deliberately malformed response still checks the request', async () => {
   const empty = malformedResponse(new Response(null, { status: 201 }))
   await expect(checkMockExchange(create(), empty)).resolves.toBeUndefined()
   await expect(checkMockExchange(create(''), empty)).rejects.toThrow(/name/)
+})
+
+test('checks reads beyond Topics, including a missing field on the signed-in user', async () => {
+  const request = new Request(new URL(getSiteUserGetMeUrl(), 'https://example.com'))
+  await expect(checkMockExchange(request, Response.json({}))).rejects.toThrow(/email/)
+})
+
+test('an exploded query array validates every entry including the first', async () => {
+  const url = getSiteTopicChoicesListUrl('101', { excludeTopic: ['bad', '1'] })
+  await expect(
+    checkMockExchange(new Request(new URL(url, 'https://example.com')), emptyPage()),
+  ).rejects.toThrow(/excludeTopic/)
+})
+
+async function readSegmentVersion(version: number) {
+  const url = getSiteSegmentVersionsGetUrl('101', '7', version)
+  const request = new Request(new URL(url, 'https://example.com'))
+  return checkMockExchange(request, Response.json({ fields: {} }, { status: 404 }))
+}
+
+test('a numeric path parameter is decoded and must be an integer', async () => {
+  await expect(readSegmentVersion(1)).resolves.toBeUndefined()
+  await expect(readSegmentVersion(1.5)).rejects.toThrow(/number/)
 })

@@ -19,6 +19,8 @@ import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/
 import { Route as emailReportRoute } from '../../../routes/workspaces/$workspaceId/email-broadcasts/$broadcastId/report.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import {
+  emailBroadcast,
+  EMAIL_BROADCAST_FIGURES,
   broadcastSummary,
   MAILBOX_PROVIDER_ROWS,
   openFigure,
@@ -46,6 +48,7 @@ const REPORT_ROUTE = routeMount(emailReportRoute, {
 })
 
 const STATS = {
+  ...EMAIL_BROADCAST_FIGURES,
   recipientsTotal: 200,
   sentCount: 190,
   skippedCount: 4,
@@ -84,6 +87,7 @@ const STATS = {
 }
 
 const BROADCAST = {
+  ...emailBroadcast(),
   id: testId(5),
   name: 'Big news',
   segmentId: null,
@@ -91,7 +95,7 @@ const BROADCAST = {
   fromEmail: '',
   testEndsAt: null,
   winnerVariantId: null,
-  variants: [{ channel: 'email', subject: 'Read this', body: '<p></p>' }],
+  variants: [{ ...emailBroadcast().variants[0], subject: 'Read this' }],
   sendState: 'sent',
   stats: STATS,
 }
@@ -258,8 +262,7 @@ test('a sent email broadcast previews its sender, subject and body', async () =>
     fromEmail: 'team@example.com',
     variants: [
       {
-        channel: 'email',
-        subject: 'Read this',
+        ...BROADCAST.variants[0],
         fromName: 'Team',
         body: '<p>Hello</p>',
         doc: null,
@@ -593,7 +596,13 @@ test('shows a local-time schedule, the span of its due moments and the Recipient
       startsAt: '2030-05-05T20:00:00Z',
       endsAt: '2030-05-06T22:00:00Z',
     },
-    progress: { processedCount: 120, remainingCount: 80, limitedBy: 'localTime' },
+    progress: {
+      processedCount: 120,
+      remainingCount: 80,
+      estimatedCompletionAt: null,
+      resumesAt: null,
+      limitedBy: 'localTime',
+    },
     stats: {
       ...STATS,
       firstDueAt: '2030-05-05T20:00:00Z',
@@ -708,6 +717,8 @@ test('names the segment a scheduled broadcast pinned, archived since, with the p
         HttpResponse.json({
           id: testId(7),
           name: 'Renewal audience',
+          authors: [],
+          revision: 3,
           version: 3,
           condition: { kind: 'group', combinator: 'and', entries: [] },
           archivedAt: '2026-10-01T00:00:00Z',
@@ -751,6 +762,8 @@ test('shows the latest condition of the segment of a draft, with no newer-versio
         HttpResponse.json({
           id: testId(7),
           name: 'Renewal audience',
+          authors: [],
+          revision: 3,
           version: 3,
           condition: {
             kind: 'group',
@@ -818,6 +831,7 @@ test('a broadcast of another Channel at the email report path shows the not-foun
 // The page's menu holds what the Broadcast's row offers besides Report and Edit (docs/standards/ui.md,
 // "Page header"): Archive of a sent one, which acts at once, and Restore of an archived one.
 test('the broadcast actions menu archives a sent broadcast and restores it', async () => {
+  const summary = broadcastSummary({ id: BROADCAST.id, name: BROADCAST.name, sendState: 'sent' })
   let current: Record<string, unknown> = { ...BROADCAST, archivedAt: null }
   const calls: string[] = []
   serve(() => current)
@@ -827,7 +841,7 @@ test('the broadcast actions menu archives a sent broadcast and restores it', asy
       ({ params }) => {
         calls.push(`archive ${params.broadcastId}`)
         current = { ...current, archivedAt: TIMESTAMPS.updatedAt }
-        return HttpResponse.json(current)
+        return HttpResponse.json({ ...summary, archivedAt: TIMESTAMPS.updatedAt })
       },
     ),
     http.post<{ workspaceId: string; broadcastId: string }>(
@@ -835,7 +849,7 @@ test('the broadcast actions menu archives a sent broadcast and restores it', asy
       ({ params }) => {
         calls.push(`restore ${params.broadcastId}`)
         current = { ...current, archivedAt: null }
-        return HttpResponse.json(current)
+        return HttpResponse.json(summary)
       },
     ),
   )

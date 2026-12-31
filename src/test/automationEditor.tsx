@@ -162,7 +162,21 @@ function savedOver(
     : base.exitEvents
   const goalEvent: AutomationVersion['goalEvent'] =
     body.goalEvent === undefined ? base.goalEvent : JSON.parse(JSON.stringify(body.goalEvent))
-  const steps: AutomationPath = body.steps ? JSON.parse(JSON.stringify(body.steps)) : base.steps
+  // A write omits rendered email HTML and whether an HTTP secret is set.
+  // The read after saving includes both, even for Steps nested in a Branch.
+  const steps: AutomationPath = body.steps
+    ? JSON.parse(JSON.stringify(body.steps), (_key, value: unknown) => {
+        if (typeof value === 'object' && value !== null && 'type' in value) {
+          if (value.type === 'email') {
+            return { body: '<p></p>', ...value }
+          }
+          if (value.type === 'http') {
+            return { hasSecret: false, ...value }
+          }
+        }
+        return value
+      })
+    : base.steps
   return {
     ...current,
     ...(body.name !== undefined && { name: body.name.trim() }),

@@ -857,6 +857,11 @@ test "$(helm show chart "$pkg" | sed -n 's/^appVersion: *//p' | tr -d '"')" = "$
 if [ -n "${usage_registry:-}" ]; then helm push "$pkg" "$usage_registry"; fi
 '''
 
+["check:console-contract"]
+description = "Read real Site responses through the generated Fetch client and Zod schemas"
+extends = "test-db"
+run = "heavy -- go test -count=1 -tags console_contract ./internal/api/site -run '^TestSiteConsoleContract$'"
+
 ["check:api-changes"]
 description = "Report breaking changes to the external API since the pull request base (ADR 0385)"
 run = '''

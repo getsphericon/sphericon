@@ -123,6 +123,7 @@ test('a sent Telegram broadcast previews its message and buttons', async () => {
       sendState: 'sent',
       variants: [
         {
+          id: testId(9),
           channel: 'telegram',
           text: 'Hello <b>there</b>',
           imageUrl: '',

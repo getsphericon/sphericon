@@ -22,7 +22,12 @@ import {
 import { Route as privacyRoute } from '../../../routes/workspaces/$workspaceId/settings/privacy.tsx'
 import { recordDownloads } from '../../../test/downloads.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
-import { holdings, testId, workspace as workspacePayload } from '../../../test/payloads.ts'
+import {
+  contactExport,
+  holdings,
+  testId,
+  workspace as workspacePayload,
+} from '../../../test/payloads.ts'
 import type { Screen } from '../../../test/renderWithProviders.tsx'
 import { appShell, renderApp, renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount } from '../../../test/routeMount.ts'
@@ -260,10 +265,9 @@ test('a found Contact can be exported by the looked-up address', async () => {
       async ({ request }) => {
         const { email } = await request.json()
         asked.push(email)
-        return HttpResponse.json(
-          { id: testId(9) },
-          { headers: { 'Content-Disposition': 'attachment; filename="alice.json"' } },
-        )
+        return HttpResponse.json(contactExport(email), {
+          headers: { 'Content-Disposition': 'attachment; filename="alice.json"' },
+        })
       },
     ),
   )

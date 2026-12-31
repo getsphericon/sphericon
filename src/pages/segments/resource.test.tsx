@@ -132,7 +132,11 @@ test('creating a segment sends name and a rule, refreshes the list and opens its
   worker.use(
     http.post<{ workspaceId: string }, CreateSegmentInput>(
       getSiteSegmentsCreateUrl(':workspaceId'),
-      recording(bodies, { id: testId(42), name: 'Everyone' }, 201),
+      recording(
+        bodies,
+        segment({ id: testId(42), name: 'Everyone', condition: EMPTY_CONDITION }),
+        201,
+      ),
     ),
     http.get<{ workspaceId: string }>(getSiteSegmentsListUrl(':workspaceId'), ({ request }) => {
       listRequests.push(requestTarget(request))
@@ -198,7 +202,7 @@ test('editing shows the stored rule untouched, saves a renamed segment and refre
   worker.use(
     http.put<{ workspaceId: string; segmentId: string }, SiteUpdateSegmentInput>(
       getSiteSegmentsUpdateUrl(':workspaceId', ':segmentId'),
-      recording(bodies, { id: testId(7), name: 'Renamed', condition: RULE, revision: 2 }),
+      recording(bodies, segment({ name: 'Renamed', revision: 2 })),
     ),
     http.get<{ workspaceId: string }>(getSiteSegmentsListUrl(':workspaceId'), ({ request }) => {
       listRequests.push(requestTarget(request))
@@ -208,12 +212,7 @@ test('editing shows the stored rule untouched, saves a renamed segment and refre
       getSiteSegmentsGetUrl(':workspaceId', ':segmentId'),
       ({ request }) => {
         detailRequests.push(requestTarget(request))
-        return HttpResponse.json({
-          id: testId(7),
-          name: 'Mail users',
-          condition: RULE,
-          revision: 1,
-        })
+        return HttpResponse.json(segment())
       },
     ),
   )
@@ -233,9 +232,7 @@ test('editing shows the stored rule untouched, saves a renamed segment and refre
   await screen.getByRole('button', { name: 'Save' }).click()
 
   // The Segment is sent back as read with the edit: the server ignores what it does not take.
-  await expect
-    .poll(() => bodies)
-    .toEqual([{ id: testId(7), name: 'Renamed', condition: RULE, revision: 1 }])
+  await expect.poll(() => bodies).toEqual([segment({ name: 'Renamed' })])
   await expect.element(screen.getByText('Segment updated')).toBeInTheDocument()
   await expect.poll(() => listRequests).toEqual([LIST_REQUEST, LIST_REQUEST])
   await expect.poll(() => detailRequests).toEqual([DETAIL_REQUEST, DETAIL_REQUEST])
@@ -297,13 +294,7 @@ test('an unfinished Condition is refused, then saves its completed structured ed
       async ({ request }) => {
         const body: unknown = await request.json()
         bodies.push(body)
-        return HttpResponse.json({
-          id: testId(7),
-          name: 'Buyers',
-          condition,
-          revision: 2,
-          ...TIMESTAMPS,
-        })
+        return HttpResponse.json(segment({ name: 'Buyers', condition, revision: 2 }))
       },
     ),
   )
@@ -343,7 +334,7 @@ test('an unfinished Condition is refused, then saves its completed structured ed
 // answered the form holds what was saved, so leaving asks nothing until the next edit.
 test('the form waits while Save is pending, and is clean once it is saved', async () => {
   const gate = requestGate()
-  let stored = { id: testId(7), name: 'Mail users', condition: RULE, revision: 1, ...TIMESTAMPS }
+  let stored = segment()
   serveCatalogue()
   worker.use(
     http.get<{ workspaceId: string; segmentId: string }>(
@@ -423,13 +414,7 @@ test('an archived segment opens its page instead of the form', async () => {
   worker.use(
     http.get<{ workspaceId: string; segmentId: string }>(
       getSiteSegmentsGetUrl(':workspaceId', ':segmentId'),
-      () =>
-        HttpResponse.json({
-          id: testId(7),
-          name: 'Mail users',
-          condition: RULE,
-          archivedAt: '2026-01-02T00:00:00Z',
-        }),
+      () => HttpResponse.json(segment({ archivedAt: '2026-01-02T00:00:00Z' })),
     ),
   )
 
@@ -504,13 +489,7 @@ test("a Segment's Condition edited in the builder is saved in the typed shape it
     getSiteSegmentsGetMockHandler(segment({ name: 'Buyers', condition: EVERY_LEAF })),
     http.put<{ workspaceId: string; segmentId: string }, SiteUpdateSegmentInput>(
       getSiteSegmentsUpdateUrl(':workspaceId', ':segmentId'),
-      recording(bodies, {
-        id: testId(7),
-        name: 'Buyers',
-        condition: EVERY_LEAF,
-        revision: 2,
-        ...TIMESTAMPS,
-      }),
+      recording(bodies, segment({ name: 'Buyers', condition: EVERY_LEAF, revision: 2 })),
     ),
   )
 
@@ -663,7 +642,11 @@ test('a duplicate starts from the condition under a name that says so, and is ma
     getSiteSegmentsGetMockHandler(BUYERS),
     http.post<{ workspaceId: string }, CreateSegmentInput>(
       getSiteSegmentsCreateUrl(':workspaceId'),
-      recording(creates, { id: testId(42), name: 'Copy of Buyers' }, 201),
+      recording(
+        creates,
+        segment({ id: testId(42), name: 'Copy of Buyers', condition: BOUGHT_TWICE }),
+        201,
+      ),
     ),
   )
   const { screen, router } = await renderWithRouter(

@@ -28,7 +28,7 @@ import { Route as editRoute } from '../../routes/workspaces/$workspaceId/onsite-
 import { Route as privacyRoute } from '../../routes/workspaces/$workspaceId/settings/privacy.tsx'
 import { inTurn, revisionChanged } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { page, UNSAVED_BRAND_KIT, workspace } from '../../test/payloads.ts'
+import { EMPTY_CONDITION, page, UNSAVED_BRAND_KIT, workspace } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
@@ -376,7 +376,7 @@ test('stands on the saved draft when the read after the save fails', async () =>
   }
   const read = inTurn(
     () => HttpResponse.json(stored),
-    () => new HttpResponse(null, { status: 503 }),
+    () => siteRefusal(503),
   )
   worker.use(
     getSiteBrandKitGetMockHandler(UNSAVED_BRAND_KIT),
@@ -615,6 +615,10 @@ test('shows the Segment version the live version pinned beside a draft and marks
       () =>
         HttpResponse.json({
           id: '451',
+          archivedAt: null,
+          authors: [],
+          condition: EMPTY_CONDITION,
+          revision: 1,
           name: 'Members',
           version: 4,
           createdAt: '2026-09-01T00:00:00Z',

@@ -17,6 +17,7 @@ import { getSiteConnectionsGetMockHandler } from '../../../../generated/site-orv
 import { expectAccessible } from '../../../../test/expectAccessible.ts'
 import { testId } from '../../../../test/payloads.ts'
 import { renderWithRouter } from '../../../../test/renderWithRouter.tsx'
+import { connection } from '../../../../test/sendingProviders.ts'
 import { settingOf } from '../../../../test/settings.ts'
 import { siteRefusal } from '../../../../test/siteRefusal.ts'
 import { worker } from '../../../../test/worker.ts'
@@ -53,7 +54,7 @@ beforeEach(() => {
       totalItems: 0,
       totalPages: 0,
     }),
-    getSiteConnectionsGetMockHandler(),
+    getSiteConnectionsGetMockHandler(connection(45, 'example-ads')),
   )
 })
 

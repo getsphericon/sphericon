@@ -42,7 +42,7 @@ vi.mock('@simplewebauthn/browser', () => ({
   startAuthentication: registration.check,
 }))
 
-const LAPTOP = { id: testId(1), name: 'My laptop', createdAt: '2026-01-01T00:00:00Z' }
+const LAPTOP = { id: testId(1), name: 'My laptop', createdAt: '2026-01-01T12:00:00Z' }
 const PHONE = {
   id: testId(2),
   name: 'My phone',

@@ -7,6 +7,7 @@ import { getSiteAutomationsCreateUrl } from '../../generated/site-orval/site-aut
 import { Route as automationsRoute } from '../../routes/workspaces/$workspaceId/automations.tsx'
 import { Route as newAutomationRoute } from '../../routes/workspaces/$workspaceId/automations/new.tsx'
 import { Route as automationsEditRoute } from '../../routes/workspaces/$workspaceId/automations_/$automationId/edit.tsx'
+import { draftAutomation } from '../../test/automationEditor.tsx'
 import { WAYS_TO_CLOSE } from '../../test/closeModal.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { leaveBeforeAnswer } from '../../test/leaveBeforeAnswer.ts'
@@ -24,7 +25,6 @@ const WORKSPACE_ID = { workspaceId: '101' }
 const LIST_ROUTE = routeMount(automationsRoute, WORKSPACE_ID)
 const LIST = '/workspaces/101/automations'
 const NEW = `${LIST}/new`
-const NOW = '2026-01-01T00:00:00Z'
 
 async function renderAutomations(initialPath = NEW) {
   worker.use(getSiteAutomationsListMockHandler(page([])))
@@ -36,19 +36,17 @@ async function renderAutomations(initialPath = NEW) {
 }
 
 const created = {
+  ...draftAutomation([], {
+    name: 'Welcome',
+    trigger: {
+      kind: 'event',
+      selection: { kind: 'system', action: 'contact.created' },
+      entryPolicy: 'once',
+      cooldownHours: 1,
+      enrollmentKey: '',
+    },
+  }),
   id: testId(7),
-  name: 'Welcome',
-  status: 'inactive',
-  trigger: {
-    kind: 'event',
-    selection: { kind: 'system', action: 'contact.created' },
-    entryPolicy: 'once',
-    cooldownHours: 1,
-    enrollmentKey: '',
-  },
-  steps: [],
-  createdAt: NOW,
-  updatedAt: NOW,
 }
 
 test('creating an automation sends the name as typed, which the server trims, and the default trigger, opens the builder, and Back does not return to the sent form', async () => {
