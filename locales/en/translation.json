@@ -4153,6 +4153,7 @@
     "deleteUserLinkDescription": "You sign in without a password. Type your email and we will mail you a one-time link that finishes deleting your user. You are removed from every workspace; the contacts and data of those workspaces are not touched. This cannot be undone.",
     "deleteUserLinkErrorTitle": "Could not send the link",
     "deleteUserLinkSent": "Check your email for the link that confirms the deletion",
+    "deleteUserLoadError": "Could not load what the deletion needs",
     "deleteUserPasswordLabel": "Password to confirm",
     "deleteUserSectionTitle": "Delete my user",
     "deleteUserTitle": "Delete your user?",
@@ -6410,6 +6411,7 @@
     "errorTitle": "Sign-up failed",
     "goneBody": "It was cancelled, completed or left open for too long. Start again from the sign-up page.",
     "goneTitle": "This sign-up has expired",
+    "loadError": "Could not load your sign-up",
     "startAgain": "Sign up again",
     "submitButton": "Create account",
     "title": "Finish signing up"

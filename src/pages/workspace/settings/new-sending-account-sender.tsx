@@ -18,6 +18,7 @@ import {
   getSiteConnectionsCatalogSuspenseQueryOptions,
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { getSiteIntegrationsListSuspenseQueryOptions } from '../../../generated/site-orval/site-integrations/site-integrations.ts'
+import { useCloseDialog } from '../../../hooks/useCloseDialog.ts'
 import { Route as accountRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/new.tsx'
 import { hasErrorStatus } from '../../../utils/apiErrors.ts'
@@ -32,19 +33,12 @@ import { useAccountAccess } from './connection/useAccountAccess.ts'
 // closing goes back to the account.
 export function NewSenderModal() {
   const { t } = useTranslation()
-  const { workspaceId, providerId, accountId } = Route.useParams()
-  const navigate = Route.useNavigate()
-  // Past the form's leave guard: the modal has asked.
-  const toAccount = () =>
-    void navigate({
-      to: accountRoute.to,
-      params: { workspaceId, providerId, accountId },
-      ignoreBlocker: true,
-    })
+  const { workspaceId, accountId } = Route.useParams()
+  const close = useCloseDialog(accountRoute.to)
   return (
     <Modal
       opened
-      onClose={toAccount}
+      onClose={() => close()}
       size="lg"
       title={t(($) => $.settings.sendingProviders.addSender)}
     >
@@ -53,7 +47,11 @@ export function NewSenderModal() {
         errorTitle={t(($) => $.settings.integrations.loadError)}
         renderError={(error) => (hasErrorStatus(error, [403, 404]) ? <NotFoundPage /> : undefined)}
       >
-        <NewSender workspaceId={workspaceId} accountId={accountId} onClose={toAccount} />
+        <NewSender
+          workspaceId={workspaceId}
+          accountId={accountId}
+          onClose={() => close({ replace: true })}
+        />
       </QueryBoundary>
     </Modal>
   )

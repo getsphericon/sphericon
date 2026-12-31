@@ -2,6 +2,7 @@ import { http } from 'msw'
 import type { PathParams } from 'msw'
 import { expect, test } from 'vitest'
 
+import { getSiteDeletedWorkspaceResourceMock } from '../../generated/site-orval/factories/index.faker.ts'
 import type { SiteDeletionLinkProofInput } from '../../generated/site-orval/models.ts'
 import { getSiteSecondFactorGetStatusMockHandler } from '../../generated/site-orval/site-second-factor/site-second-factor.msw.ts'
 import { getSiteUserGetMeMockHandler } from '../../generated/site-orval/site-user/site-user.msw.ts'
@@ -10,6 +11,7 @@ import {
   getSiteUserDeleteMeUrl,
 } from '../../generated/site-orval/site-user/site-user.ts'
 import { getSiteWorkspaceDeletionsListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
+import { getSiteWorkspaceDeletionsListUrl } from '../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { Route as deleteRoute } from '../../routes/delete-account.tsx'
 import { Route as loginRoute } from '../../routes/sign-in.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -17,6 +19,7 @@ import { secondFactorStatus, siteUser } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { ConfirmUserDeletionPage } from './confirm-user-deletion.tsx'
 
@@ -48,4 +51,29 @@ test('the link token proves, then the deletion finishes with the typed email che
   // The fields the form does not show go blank: the server reads a blank one as not given.
   await expect.poll(() => bodies).toEqual([{ token: 'link-token', code: '' }])
   await expect.poll(() => router.state.location.pathname).toBe(loginRoute.to)
+})
+
+// The User would lose these Workspaces for good without having been told.
+test('nothing can be deleted until the Workspaces that go with the User are read', async () => {
+  serve([])
+  worker.use(
+    http.get(getSiteWorkspaceDeletionsListUrl(), () => siteRefusal(500, { fields: {} }), {
+      once: true,
+    }),
+    getSiteWorkspaceDeletionsListMockHandler([
+      getSiteDeletedWorkspaceResourceMock({ name: 'Bluth', onlyOwner: true }),
+    ]),
+  )
+  const { screen } = await renderWithRouter(<ConfirmUserDeletionPage />, linked)
+
+  await expect.element(screen.getByText('Could not load what the deletion needs')).toBeVisible()
+  await expect
+    .element(screen.getByRole('button', { name: 'Delete my user' }))
+    .not.toBeInTheDocument()
+  await screen.getByRole('button', { name: 'Try again' }).click()
+
+  await expect
+    .element(screen.getByText(/can no longer be restored once you are gone: Bluth/))
+    .toBeVisible()
+  await expect.element(screen.getByRole('button', { name: 'Delete my user' })).toBeVisible()
 })

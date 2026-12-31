@@ -34,12 +34,12 @@ function NameForm({
   onSaved?: (() => void) | undefined
   leaveGuard?: boolean
 }) {
-  const write = useMutation({ mutationFn: save })
+  // On the hook, as a late answer runs it: with what the form's last draw before it was gone passed.
+  const write = useMutation({ mutationFn: save, onSuccess: () => onSaved?.() })
   const form = useAppForm({
     defaultValues: { name: 'Ada' },
     onSubmit: async ({ value }) => {
       await write.mutateAsync(value.name)
-      onSaved?.()
     },
   })
   return (
@@ -150,10 +150,10 @@ test('leaving a page asks while it holds changes, and not while its Save carries
 })
 
 // A dialog with an address of its own over its list, whose write closes it.
-async function renderDialog(save?: () => Promise<void>) {
+async function renderDialog(save?: () => Promise<void>, path = DIALOG.initialPath) {
   return renderWithRouter(<Outlet />, {
     ...LIST,
-    initialPath: `${DIALOG.initialPath}?search=prom&page=2`,
+    initialPath: `${path}?search=prom&page=2`,
     destinations: [
       {
         route: newTopicRoute,
@@ -167,8 +167,11 @@ async function renderDialog(save?: () => Promise<void>) {
   })
 }
 
-test('a dialog with an address closes to its list as it was searched', async () => {
-  const { screen, router } = await renderDialog()
+test.each([
+  ['as the app writes it', DIALOG.initialPath],
+  ['with a slash at its end', `${DIALOG.initialPath}/`],
+])('a dialog with an address %s closes to its list as it was searched', async (_, path) => {
+  const { screen, router } = await renderDialog(undefined, path)
   await expect.element(screen.getByRole('dialog', { name: 'New record' })).toBeVisible()
 
   await userEvent.keyboard('{Escape}')

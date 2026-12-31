@@ -269,6 +269,29 @@ test('regenerates the recovery codes with the password and a code', async () => 
   ])
 })
 
+test('new recovery codes refused after their dialog closes still report the failure', async () => {
+  const answered = Promise.withResolvers<undefined>()
+  serveSecurity([], on, {
+    hold: { regenerate: answered.promise },
+    overrides: {
+      regenerate: () => siteRefusal(400, { fields: { currentPassword: 'Wrong password' } }),
+    },
+  })
+  const { screen } = await renderPage()
+  await screen.getByRole('button', { name: 'Generate new codes' }).click()
+  await screen.getByLabelText(/^Current password/).fill('pw-123456')
+  await screen.getByLabelText(/^Code from the app/).fill('654321')
+  const submit = screen.getByRole('dialog').getByRole('button', { name: 'Generate new codes' })
+  await submit.click()
+  await expect.element(submit).toBeDisabled()
+  await userEvent.keyboard('{Escape}')
+  await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
+
+  answered.resolve(undefined)
+
+  await expect.element(screen.getByText('Wrong password')).toBeVisible()
+})
+
 test('disables the second factor with the password and a code', async () => {
   const calls: Call[] = []
   serveSecurity(calls, on)

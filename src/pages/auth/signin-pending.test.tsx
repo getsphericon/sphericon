@@ -1,4 +1,4 @@
-import { http } from 'msw'
+import { delay, http } from 'msw'
 import type { PathParams } from 'msw'
 import { expect, test } from 'vitest'
 
@@ -12,6 +12,7 @@ import {
   getSiteAuthPendingSignUpDeclineUrl,
 } from '../../generated/site-orval/site-auth/site-auth.ts'
 import { getSiteSignUpItemsListMockHandler } from '../../generated/site-orval/site-sign-up-items/site-sign-up-items.msw.ts'
+import { getSiteSignUpItemsListUrl } from '../../generated/site-orval/site-sign-up-items/site-sign-up-items.ts'
 import { Route as signUpRoute } from '../../routes/sign-up.tsx'
 import { Route as signinPendingRoute } from '../../routes/sign-up/pending.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -97,7 +98,8 @@ test('an expired sign-up says so and offers to start again', async () => {
     http.get('/ui/pending-sign-up', () =>
       siteRefusal(400, { fields: {}, form: 'this sign-up has expired', code: 'invalid_reference' }),
     ),
-    getSiteSignUpItemsListMockHandler({ items: SIGNUP_ITEMS }),
+    // Its answer does not wait for the items.
+    http.get(getSiteSignUpItemsListUrl(), async () => delay('infinite')),
   )
   const { screen } = await renderWithRouter(<SigninPendingPage />, MOUNT)
 
@@ -127,4 +129,35 @@ test('a sign-up that expired before the answers came says so in place of the pag
     .element(screen.getByRole('button', { name: 'Create account' }))
     .not.toBeInTheDocument()
   await expect.element(screen.getByText(/nina@gmail\.com with Google/)).not.toBeInTheDocument()
+})
+
+test('a sign-up that could not be read says so, and a retry shows it', async () => {
+  pendingSignup()
+  worker.use(
+    http.get('/ui/pending-sign-up', () => siteRefusal(500, { fields: {} }), { once: true }),
+  )
+  const { screen } = await renderWithRouter(<SigninPendingPage />, MOUNT)
+
+  await expect.element(screen.getByText('Could not load your sign-up')).toBeVisible()
+  await screen.getByRole('button', { name: 'Try again' }).click()
+
+  await expect.element(screen.getByText(/nina@gmail\.com with Google/)).toBeVisible()
+})
+
+test('a sign-up found expired by a later read says so in place of the page', async () => {
+  pendingSignup()
+  const { screen } = await renderWithRouter(<SigninPendingPage />, MOUNT)
+  const decline = screen.getByRole('button', { name: 'Cancel' })
+  await expect.element(decline).toBeVisible()
+  // A refused write reads again what is shown.
+  worker.use(
+    http.post(getSiteAuthPendingSignUpDeclineUrl(), () => siteRefusal(500, { fields: {} })),
+    http.get('/ui/pending-sign-up', () =>
+      siteRefusal(400, { fields: {}, form: 'this sign-up has expired', code: 'invalid_reference' }),
+    ),
+  )
+
+  await decline.click()
+
+  await expect.element(screen.getByText('This sign-up has expired')).toBeVisible()
 })

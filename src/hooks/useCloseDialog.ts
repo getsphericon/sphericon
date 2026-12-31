@@ -1,7 +1,9 @@
-import { useLocation, useNavigate, useRouter } from '@tanstack/react-router'
+import { useNavigate, useRouter } from '@tanstack/react-router'
 import { omit } from 'es-toolkit'
 
 import type { FileRouteTypes } from '#edition/routeTree.gen.ts'
+
+import { useStillHere } from './useStillHere.ts'
 
 // Closes a dialog with an address of its own (ADR 0348): it goes to the path of the list under it,
 // its search and page kept, past the form's leave guard, as closing a dialog drops what was typed
@@ -19,9 +21,9 @@ export function useCloseDialog(
 ) {
   const navigate = useNavigate()
   const router = useRouter()
-  const opened = useLocation({ select: (location) => location.pathname })
+  const stillHere = useStillHere()
   return ({ replace = false }: { replace?: boolean } = {}) => {
-    if (router.state.location.pathname !== opened) {
+    if (!stillHere()) {
       return
     }
     void navigate({

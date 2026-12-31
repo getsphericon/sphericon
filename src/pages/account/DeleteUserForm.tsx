@@ -1,36 +1,54 @@
 import { Alert, Button, Divider, Group, Stack, Text } from '@mantine/core'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient, useSuspenseQueries, useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import * as z from 'zod'
 
 import { CurrentPasswordField } from '../../components/CurrentPasswordField.tsx'
+import { QueryBoundary } from '../../components/QueryBoundary.tsx'
+import { BlockSkeleton } from '../../components/Skeletons.tsx'
 import { FormActions } from '../../forms/FormActions.tsx'
 import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { SitePasswordProofInput as zSitePasswordProofInput } from '../../generated/site-orval/forms.ts'
-import { getSiteSecondFactorGetStatusQueryOptions } from '../../generated/site-orval/site-second-factor/site-second-factor.ts'
+import { getSiteSecondFactorGetStatusSuspenseQueryOptions } from '../../generated/site-orval/site-second-factor/site-second-factor.ts'
 import {
-  getSiteUserGetMeQueryOptions,
+  getSiteUserGetMeSuspenseQueryOptions,
   useSiteUserPasswordProofsCreate,
   useSiteUserDeletionLinkProofsCreate,
   useSiteUserDeleteMe,
   useSiteUserDeletionLinksCreate,
 } from '../../generated/site-orval/site-user/site-user.ts'
-import { getSiteWorkspaceDeletionsListQueryOptions } from '../../generated/site-orval/site-workspaces/site-workspaces.ts'
+import { getSiteWorkspaceDeletionsListSuspenseQueryOptions } from '../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { useActionModal } from '../../hooks/useActionModal.tsx'
 import { useMutationFeedback } from '../../hooks/useMutationFeedback.ts'
 import { Route as loginRoute } from '../../routes/sign-in.tsx'
+
+// DeletionReads holds what the deletion reads: nothing can be deleted before all of it is in. A failed
+// read shows its error and a retry in place of the form, so the warning of what goes for good is never
+// left out without a word.
+function DeletionReads({ children }: { children: ReactNode }) {
+  const { t } = useTranslation()
+  return (
+    <QueryBoundary
+      fallback={<BlockSkeleton />}
+      errorTitle={t(($) => $.profile.deleteUserLoadError)}
+    >
+      {children}
+    </QueryBoundary>
+  )
+}
 
 // SoleOwnedWindowAlert warns that a Workspace in its deletion window, whose only Owner the
 // User is, can no longer be restored once the User is gone (User deletion, ADR 0050). Nothing
 // is shown when there is no such Workspace.
 function SoleOwnedWindowAlert() {
   const { t } = useTranslation()
-  const deletedQuery = useQuery(getSiteWorkspaceDeletionsListQueryOptions())
-  const doomed = (deletedQuery.data ?? []).filter((workspace) => workspace.onlyOwner)
+  const { data: deleted } = useSuspenseQuery(getSiteWorkspaceDeletionsListSuspenseQueryOptions())
+  const doomed = deleted.filter((workspace) => workspace.onlyOwner)
   if (doomed.length === 0) {
     return null
   }
@@ -57,15 +75,31 @@ function typedEmail(own: string, message: string) {
 // is sent first and puts a fresh proof in the session, then `DELETE /me` deletes (ADR 0176). It
 // lands on the login screen once the User is gone. onCancel, when given, adds a Cancel button.
 // The fields it does not show go blank, which the server reads as not given.
-export function DeleteUserForm({ token, onCancel }: { token?: string; onCancel?: () => void }) {
+export function DeleteUserForm(props: { token?: string; onCancel?: () => void }) {
+  return (
+    <DeletionReads>
+      <DeletionForm {...props} />
+    </DeletionReads>
+  )
+}
+
+function DeletionForm({ token, onCancel }: { token?: string; onCancel?: () => void }) {
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const statusQuery = useQuery(getSiteSecondFactorGetStatusQueryOptions())
-  const meQuery = useQuery(getSiteUserGetMeQueryOptions())
-  const email = meQuery.data?.email ?? ''
+  const [
+    { data: status },
+    {
+      data: { email },
+    },
+  ] = useSuspenseQueries({
+    queries: [
+      getSiteSecondFactorGetStatusSuspenseQueryOptions(),
+      getSiteUserGetMeSuspenseQueryOptions(),
+    ],
+  })
   // The form holds every field, a blank one standing for none, as the server reads it: the proof's
   // own fields as the contract has them (the password only where the password proves), and the
   // typed email, which only this form checks. `required()` types the contract's optional code as
@@ -131,11 +165,6 @@ export function DeleteUserForm({ token, onCancel }: { token?: string; onCancel?:
 
   const pending = deleteUser.isPending || provePassword.isPending || proveLink.isPending
 
-  const status = statusQuery.data
-  if (!status || meQuery.data === undefined) {
-    return null
-  }
-
   return (
     <SaveForm form={form} pending={pending}>
       <Stack>
@@ -185,13 +214,13 @@ function DeleteUserLinkForm({ onCancel, onSent }: { onCancel: () => void; onSent
   const actionFeedback = useMutationFeedback()
 
   const { t } = useTranslation()
-  const meQuery = useQuery(getSiteUserGetMeQueryOptions())
+  const { data: me } = useSuspenseQuery(getSiteUserGetMeSuspenseQueryOptions())
   const form = useAppForm({
     defaultValues: { email: '' },
     validators: {
       onDynamic: z.object({
         email: typedEmail(
-          meQuery.data?.email ?? '',
+          me.email,
           t(($) => $.profile.deleteUserEmailMismatch),
         ),
       }),
@@ -247,9 +276,27 @@ function DeleteUserLinkForm({ onCancel, onSent }: { onCancel: () => void; onSent
 // afterwards. A User with no password asks there for a one-time link to their Verified email
 // instead of typing a password; the link lands on the confirm page.
 export function DeleteUserSection() {
+  return (
+    <DeletionReads>
+      <DeletionSection />
+    </DeletionReads>
+  )
+}
+
+function DeletionSection() {
   const { t } = useTranslation()
-  const statusQuery = useQuery(getSiteSecondFactorGetStatusQueryOptions())
-  const passwordSet = statusQuery.data?.passwordSet
+  // The dialog's reads are the section's: it then opens with its form, and the focus on the first field.
+  const [
+    {
+      data: { passwordSet },
+    },
+  ] = useSuspenseQueries({
+    queries: [
+      getSiteSecondFactorGetStatusSuspenseQueryOptions(),
+      getSiteUserGetMeSuspenseQueryOptions(),
+      getSiteWorkspaceDeletionsListSuspenseQueryOptions(),
+    ],
+  })
   const { open, modal } = useActionModal(
     t(($) => $.profile.deleteUserTitle),
     (close) =>
@@ -259,10 +306,6 @@ export function DeleteUserSection() {
         <DeleteUserLinkForm onCancel={close} onSent={close} />
       ),
   )
-
-  if (passwordSet === undefined) {
-    return null
-  }
 
   return (
     <Stack>
