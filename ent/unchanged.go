@@ -528,8 +528,11 @@ func (m *WorkspaceMutation) ifChanged() (func(context.Context) (Value, error), b
 	if v, ok := m.AppendedLinkIdentityHosts(); ok && len(v) > 0 {
 		return nil, false
 	}
+	if v, ok := m.AppendedExcludedReferrers(); ok && len(v) > 0 {
+		return nil, false
+	}
 	noise := []string{workspace.FieldUpdatedAt, workspace.FieldRevision}
-	differ, ok := differs(m, noise, workspace.FieldAuthoritativeOrderFeeds, workspace.FieldLinkIdentityHosts)
+	differ, ok := differs(m, noise, workspace.FieldAuthoritativeOrderFeeds, workspace.FieldLinkIdentityHosts, workspace.FieldExcludedReferrers)
 	if !ok {
 		return nil, false
 	}

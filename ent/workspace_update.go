@@ -49,6 +49,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contactimport"
 	"github.com/getsphericon/sphericon/ent/contactimportchunk"
 	"github.com/getsphericon/sphericon/ent/contactimportreportrow"
+	"github.com/getsphericon/sphericon/ent/contactsource"
 	"github.com/getsphericon/sphericon/ent/controlgroupperiod"
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/dealturn"
@@ -798,6 +799,18 @@ func (_u *WorkspaceUpdate) AppendLinkIdentityHosts(v []string) *WorkspaceUpdate 
 	return _u
 }
 
+// SetExcludedReferrers sets the "excluded_referrers" field.
+func (_u *WorkspaceUpdate) SetExcludedReferrers(v []string) *WorkspaceUpdate {
+	_u.mutation.SetExcludedReferrers(v)
+	return _u
+}
+
+// AppendExcludedReferrers appends value to the "excluded_referrers" field.
+func (_u *WorkspaceUpdate) AppendExcludedReferrers(v []string) *WorkspaceUpdate {
+	_u.mutation.AppendExcludedReferrers(v)
+	return _u
+}
+
 // SetSecondFactorRequiredAt sets the "second_factor_required_at" field.
 func (_u *WorkspaceUpdate) SetSecondFactorRequiredAt(v time.Time) *WorkspaceUpdate {
 	_u.mutation.SetSecondFactorRequiredAt(v)
@@ -1055,6 +1068,21 @@ func (_u *WorkspaceUpdate) AddContactDates(v ...*ContactDate) *WorkspaceUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.AddContactDateIDs(ids...)
+}
+
+// AddContactSourceIDs adds the "contact_sources" edge to the ContactSource entity by IDs.
+func (_u *WorkspaceUpdate) AddContactSourceIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddContactSourceIDs(ids...)
+	return _u
+}
+
+// AddContactSources adds the "contact_sources" edges to the ContactSource entity.
+func (_u *WorkspaceUpdate) AddContactSources(v ...*ContactSource) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddContactSourceIDs(ids...)
 }
 
 // AddSegmentIDs adds the "segments" edge to the Segment entity by IDs.
@@ -2888,6 +2916,27 @@ func (_u *WorkspaceUpdate) RemoveContactDates(v ...*ContactDate) *WorkspaceUpdat
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveContactDateIDs(ids...)
+}
+
+// ClearContactSources clears all "contact_sources" edges to the ContactSource entity.
+func (_u *WorkspaceUpdate) ClearContactSources() *WorkspaceUpdate {
+	_u.mutation.ClearContactSources()
+	return _u
+}
+
+// RemoveContactSourceIDs removes the "contact_sources" edge to ContactSource entities by IDs.
+func (_u *WorkspaceUpdate) RemoveContactSourceIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveContactSourceIDs(ids...)
+	return _u
+}
+
+// RemoveContactSources removes "contact_sources" edges to ContactSource entities.
+func (_u *WorkspaceUpdate) RemoveContactSources(v ...*ContactSource) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveContactSourceIDs(ids...)
 }
 
 // ClearSegments clears all "segments" edges to the Segment entity.
@@ -5639,6 +5688,14 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			sqljson.Append(u, workspace.FieldLinkIdentityHosts, value)
 		})
 	}
+	if value, ok := _u.mutation.ExcludedReferrers(); ok {
+		_spec.SetField(workspace.FieldExcludedReferrers, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedExcludedReferrers(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, workspace.FieldExcludedReferrers, value)
+		})
+	}
 	if value, ok := _u.mutation.SecondFactorRequiredAt(); ok {
 		_spec.SetField(workspace.FieldSecondFactorRequiredAt, field.TypeTime, value)
 	}
@@ -5892,6 +5949,51 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(contactdate.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.ContactSourcesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ContactSourcesTable,
+			Columns: []string{workspace.ContactSourcesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contactsource.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedContactSourcesIDs(); len(nodes) > 0 && !_u.mutation.ContactSourcesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ContactSourcesTable,
+			Columns: []string{workspace.ContactSourcesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contactsource.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ContactSourcesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ContactSourcesTable,
+			Columns: []string{workspace.ContactSourcesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contactsource.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {
@@ -11737,6 +11839,18 @@ func (_u *WorkspaceUpdateOne) AppendLinkIdentityHosts(v []string) *WorkspaceUpda
 	return _u
 }
 
+// SetExcludedReferrers sets the "excluded_referrers" field.
+func (_u *WorkspaceUpdateOne) SetExcludedReferrers(v []string) *WorkspaceUpdateOne {
+	_u.mutation.SetExcludedReferrers(v)
+	return _u
+}
+
+// AppendExcludedReferrers appends value to the "excluded_referrers" field.
+func (_u *WorkspaceUpdateOne) AppendExcludedReferrers(v []string) *WorkspaceUpdateOne {
+	_u.mutation.AppendExcludedReferrers(v)
+	return _u
+}
+
 // SetSecondFactorRequiredAt sets the "second_factor_required_at" field.
 func (_u *WorkspaceUpdateOne) SetSecondFactorRequiredAt(v time.Time) *WorkspaceUpdateOne {
 	_u.mutation.SetSecondFactorRequiredAt(v)
@@ -11994,6 +12108,21 @@ func (_u *WorkspaceUpdateOne) AddContactDates(v ...*ContactDate) *WorkspaceUpdat
 		ids[i] = v[i].ID
 	}
 	return _u.AddContactDateIDs(ids...)
+}
+
+// AddContactSourceIDs adds the "contact_sources" edge to the ContactSource entity by IDs.
+func (_u *WorkspaceUpdateOne) AddContactSourceIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddContactSourceIDs(ids...)
+	return _u
+}
+
+// AddContactSources adds the "contact_sources" edges to the ContactSource entity.
+func (_u *WorkspaceUpdateOne) AddContactSources(v ...*ContactSource) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddContactSourceIDs(ids...)
 }
 
 // AddSegmentIDs adds the "segments" edge to the Segment entity by IDs.
@@ -13827,6 +13956,27 @@ func (_u *WorkspaceUpdateOne) RemoveContactDates(v ...*ContactDate) *WorkspaceUp
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveContactDateIDs(ids...)
+}
+
+// ClearContactSources clears all "contact_sources" edges to the ContactSource entity.
+func (_u *WorkspaceUpdateOne) ClearContactSources() *WorkspaceUpdateOne {
+	_u.mutation.ClearContactSources()
+	return _u
+}
+
+// RemoveContactSourceIDs removes the "contact_sources" edge to ContactSource entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveContactSourceIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveContactSourceIDs(ids...)
+	return _u
+}
+
+// RemoveContactSources removes "contact_sources" edges to ContactSource entities.
+func (_u *WorkspaceUpdateOne) RemoveContactSources(v ...*ContactSource) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveContactSourceIDs(ids...)
 }
 
 // ClearSegments clears all "segments" edges to the Segment entity.
@@ -16608,6 +16758,14 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 			sqljson.Append(u, workspace.FieldLinkIdentityHosts, value)
 		})
 	}
+	if value, ok := _u.mutation.ExcludedReferrers(); ok {
+		_spec.SetField(workspace.FieldExcludedReferrers, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedExcludedReferrers(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, workspace.FieldExcludedReferrers, value)
+		})
+	}
 	if value, ok := _u.mutation.SecondFactorRequiredAt(); ok {
 		_spec.SetField(workspace.FieldSecondFactorRequiredAt, field.TypeTime, value)
 	}
@@ -16861,6 +17019,51 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(contactdate.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.ContactSourcesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ContactSourcesTable,
+			Columns: []string{workspace.ContactSourcesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contactsource.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedContactSourcesIDs(); len(nodes) > 0 && !_u.mutation.ContactSourcesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ContactSourcesTable,
+			Columns: []string{workspace.ContactSourcesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contactsource.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ContactSourcesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.ContactSourcesTable,
+			Columns: []string{workspace.ContactSourcesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contactsource.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

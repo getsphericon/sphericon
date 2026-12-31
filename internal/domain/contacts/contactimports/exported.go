@@ -101,6 +101,9 @@ func (e exported) column(header string, at int, cells []string) (csvimport.Colum
 	case contactsexport.HeaderEmailVerified:
 		return csvimport.Column{Kind: csvimport.KindEmailVerified, Fact: &csvimport.Fact{Values: []string{strconv.FormatBool(true)}}}, true
 	}
+	if contactsexport.OfSource(header) {
+		return csvimport.Column{Kind: csvimport.KindIgnore}, true
+	}
 	if key, ok := strings.CutPrefix(header, contactsexport.CustomFieldPrefix); ok {
 		return e.customField(strings.TrimSpace(key), cells)
 	}

@@ -842,6 +842,11 @@ func WorkspacesGetEngagementTrackingDefault(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/engagement-tracking-default").Link(workspaceId)
 }
 
+// WorkspacesGetExcludedReferrers is the link of GET /ui/workspaces/{workspaceId}/excluded-referrers (SiteWorkspaces_getExcludedReferrers).
+func WorkspacesGetExcludedReferrers(workspaceId string) applink.Link {
+	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/excluded-referrers").Link(workspaceId)
+}
+
 // WorkspacesGetLinkIdentity is the link of GET /ui/workspaces/{workspaceId}/link-identity (SiteWorkspaces_getLinkIdentity).
 func WorkspacesGetLinkIdentity(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/link-identity").Link(workspaceId)

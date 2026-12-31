@@ -12,6 +12,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsources"
 	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/organizationpeople"
 	"github.com/getsphericon/sphericon/internal/usecase/organizationprovisioning"
@@ -120,6 +121,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sourcekind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
 	"github.com/getsphericon/sphericon/internal/vocabulary/syncrun"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -755,6 +757,8 @@ type Converter interface {
 	// The counts of a Segment's unsaved rule: the Recipients are the Channel's, absent for none.
 	SegmentPreviewToResource(source segments.Counts) externalapi.PreviewSegmentResult
 	// goverter:map . EmailVerified | contactEmailVerified
+	// goverter:map . FirstSource | firstSource
+	// goverter:map . LastSource | lastSource
 	ContactToResource(source *ent.Contact) externalapi.ContactResource
 	// A Contact a read or an update answers: its Revision is the ETag (ADR 0222). The server-written headers (RateLimit, Sphericon-Version, Idempotent-Replayed) are not fields of the wrappers (openapi/ogen-server.jq).
 	// goverter:map Revision ETag | github.com/getsphericon/sphericon/internal/kernel/etag:Of
@@ -1780,6 +1784,17 @@ type Converter interface {
 	// The Data export members (ADR 0021): the contract's typed projection of the
 	// stored rows, so the ent JSON tags are never the public format.
 	ContactToExport(source *ent.Contact) externalapi.ContactExportContact
+	// A Source of a Contact (ADR 0425): what its address or lead did not give is null.
+	// goverter:map CampaignID | nilText
+	// goverter:map CampaignName | nilText
+	// goverter:map UtmSource | nilText
+	// goverter:map UtmMedium | nilText
+	// goverter:map UtmTerm | nilText
+	// goverter:map UtmContent | nilText
+	// goverter:map Referrer | nilText
+	ContactSourceToResource(source *ent.ContactSource) externalapi.ContactSource
+	// goverter:enum:transform value
+	ContactSourceKindToResource(source sourcekind.Kind) externalapi.ContactSourceKind
 	TagToExport(source *ent.Tag) externalapi.ContactExportTag
 	// goverter:map . Namespace | visitorNamespace
 	VisitorToExport(source *ent.Visitor) externalapi.ContactExportVisitor
@@ -1998,6 +2013,9 @@ type ExportMapper struct{ Converter }
 
 func (m ExportMapper) Contact(r *ent.Contact) json.Marshaler { return new(m.ContactToExport(r)) }
 func (m ExportMapper) Tag(r *ent.Tag) json.Marshaler         { return new(m.TagToExport(r)) }
+func (m ExportMapper) Source(r *ent.ContactSource) json.Marshaler {
+	return new(m.ContactSourceToResource(r))
+}
 func (m ExportMapper) Visitor(r *ent.Visitor) json.Marshaler { return new(m.VisitorToExport(r)) }
 func (m ExportMapper) Event(r *ent.Event) json.Marshaler     { return new(m.EventToExport(r)) }
 func (m ExportMapper) Unsubscribe(r *ent.Unsubscribe) json.Marshaler {
@@ -3699,3 +3717,23 @@ func nilWinnerMetric(c Converter, v *winnermetric.Metric) externalapi.NilWinnerM
 }
 
 func customFieldValues(fields exactjson.Object) externalapi.NilJSONObject { return jsonObject(fields) }
+
+// nilText renders a text that is empty when there is none: null then.
+func nilText(v string) externalapi.NilString {
+	return externalapi.NewNilStringFromPtr(lo.EmptyableToPtr(v))
+}
+
+// firstSource is the Contact's first Source, null when it is unknown. The Contact is read with its
+// Sources loaded (`WithSources`).
+func firstSource(c Converter, v *ent.Contact) externalapi.NilContactSource {
+	return nilSource(c, contactsources.First(v))
+}
+
+// lastSource is firstSource for the last one.
+func lastSource(c Converter, v *ent.Contact) externalapi.NilContactSource {
+	return nilSource(c, contactsources.Last(v))
+}
+
+func nilSource(c Converter, v *ent.ContactSource) externalapi.NilContactSource {
+	return convert.NilVia[externalapi.NilContactSource](v, func(source ent.ContactSource) externalapi.ContactSource { return c.ContactSourceToResource(&source) })
+}

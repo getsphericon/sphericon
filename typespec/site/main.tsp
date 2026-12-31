@@ -27,6 +27,7 @@ import "./transport/outcomes.tsp";
 import "./transport/consent.tsp";
 import "./transport/engagement-tracking.tsp";
 import "./transport/channel-state.tsp";
+import "./transport/contact-sources.tsp";
 import "./transport/contacts.tsp";
 import "./transport/limits.tsp";
 import "./transport/integrations.tsp";

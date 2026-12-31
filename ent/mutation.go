@@ -52,6 +52,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contactimport"
 	"github.com/getsphericon/sphericon/ent/contactimportchunk"
 	"github.com/getsphericon/sphericon/ent/contactimportreportrow"
+	"github.com/getsphericon/sphericon/ent/contactsource"
 	"github.com/getsphericon/sphericon/ent/contacttag"
 	"github.com/getsphericon/sphericon/ent/controlgroupperiod"
 	"github.com/getsphericon/sphericon/ent/customfield"
@@ -234,6 +235,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/signupitemkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/signupsurvey"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sourcekind"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sourceposition"
 	"github.com/getsphericon/sphericon/internal/vocabulary/staffinvitationdelivery"
 	"github.com/getsphericon/sphericon/internal/vocabulary/staffpermission"
 	"github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
@@ -311,6 +314,7 @@ const (
 	TypeContactImport                 = "ContactImport"
 	TypeContactImportChunk            = "ContactImportChunk"
 	TypeContactImportReportRow        = "ContactImportReportRow"
+	TypeContactSource                 = "ContactSource"
 	TypeContactTag                    = "ContactTag"
 	TypeControlGroupPeriod            = "ControlGroupPeriod"
 	TypeCustomField                   = "CustomField"
@@ -16487,6 +16491,430 @@ func (m *ContactImportReportRowMutation) OldField(ctx context.Context, name stri
 		return m.OldIssues(ctx)
 	}
 	return nil, fmt.Errorf("unknown ContactImportReportRow field %s", name)
+}
+
+// ContactSourceMutation represents an operation that mutates the ContactSource nodes in the graph.
+type ContactSourceMutation struct {
+	contactsource.Mutation
+	config
+	id       *int64
+	done     bool
+	oldValue func(context.Context) (*ContactSource, error)
+}
+
+var _ ent.Mutation = (*ContactSourceMutation)(nil)
+
+// contactsourceOption allows management of the mutation configuration using functional options.
+type contactsourceOption func(*ContactSourceMutation)
+
+// newContactSourceMutation creates new mutation for the ContactSource entity.
+func newContactSourceMutation(c config, op Op, opts ...contactsourceOption) *ContactSourceMutation {
+	m := &ContactSourceMutation{
+		Mutation: *contactsource.NewMutation(op),
+		config:   c,
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of ContactSource entities.
+func (m *ContactSourceMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *ContactSourceMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// withContactSourceID sets the ID field of the mutation.
+func withContactSourceID(id int64) contactsourceOption {
+	return func(m *ContactSourceMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *ContactSource
+		)
+		m.oldValue = func(ctx context.Context) (*ContactSource, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().ContactSource.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withContactSource sets the old ContactSource of the mutation.
+func withContactSource(node *ContactSource) contactsourceOption {
+	return func(m *ContactSourceMutation) {
+		m.oldValue = func(context.Context) (*ContactSource, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m ContactSourceMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m ContactSourceMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *ContactSourceMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.Op().Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.Op().Is(OpUpdate | OpDelete):
+		return m.Client().ContactSource.Query().Where(m.Predicates()...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.Op())
+	}
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the ContactSource entity.
+// If the ContactSource object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ContactSourceMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the ContactSource entity.
+// If the ContactSource object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ContactSourceMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the ContactSource entity.
+// If the ContactSource object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ContactSourceMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// OldContactID returns the old "contact_id" field's value of the ContactSource entity.
+// If the ContactSource object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ContactSourceMutation) OldContactID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldContactID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldContactID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldContactID: %w", err)
+	}
+	return oldValue.ContactID, nil
+}
+
+// OldPosition returns the old "position" field's value of the ContactSource entity.
+// If the ContactSource object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ContactSourceMutation) OldPosition(ctx context.Context) (v sourceposition.Position, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldPosition is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldPosition requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPosition: %w", err)
+	}
+	return oldValue.Position, nil
+}
+
+// OldKind returns the old "kind" field's value of the ContactSource entity.
+// If the ContactSource object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ContactSourceMutation) OldKind(ctx context.Context) (v sourcekind.Kind, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldKind is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldKind requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldKind: %w", err)
+	}
+	return oldValue.Kind, nil
+}
+
+// OldOccurredAt returns the old "occurred_at" field's value of the ContactSource entity.
+// If the ContactSource object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ContactSourceMutation) OldOccurredAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldOccurredAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldOccurredAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOccurredAt: %w", err)
+	}
+	return oldValue.OccurredAt, nil
+}
+
+// OldCampaignID returns the old "campaign_id" field's value of the ContactSource entity.
+// If the ContactSource object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ContactSourceMutation) OldCampaignID(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCampaignID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCampaignID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCampaignID: %w", err)
+	}
+	return oldValue.CampaignID, nil
+}
+
+// OldCampaignName returns the old "campaign_name" field's value of the ContactSource entity.
+// If the ContactSource object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ContactSourceMutation) OldCampaignName(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCampaignName is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCampaignName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCampaignName: %w", err)
+	}
+	return oldValue.CampaignName, nil
+}
+
+// OldUtmSource returns the old "utm_source" field's value of the ContactSource entity.
+// If the ContactSource object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ContactSourceMutation) OldUtmSource(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUtmSource is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUtmSource requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUtmSource: %w", err)
+	}
+	return oldValue.UtmSource, nil
+}
+
+// OldUtmMedium returns the old "utm_medium" field's value of the ContactSource entity.
+// If the ContactSource object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ContactSourceMutation) OldUtmMedium(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUtmMedium is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUtmMedium requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUtmMedium: %w", err)
+	}
+	return oldValue.UtmMedium, nil
+}
+
+// OldUtmTerm returns the old "utm_term" field's value of the ContactSource entity.
+// If the ContactSource object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ContactSourceMutation) OldUtmTerm(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUtmTerm is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUtmTerm requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUtmTerm: %w", err)
+	}
+	return oldValue.UtmTerm, nil
+}
+
+// OldUtmContent returns the old "utm_content" field's value of the ContactSource entity.
+// If the ContactSource object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ContactSourceMutation) OldUtmContent(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUtmContent is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUtmContent requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUtmContent: %w", err)
+	}
+	return oldValue.UtmContent, nil
+}
+
+// OldReferrer returns the old "referrer" field's value of the ContactSource entity.
+// If the ContactSource object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ContactSourceMutation) OldReferrer(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldReferrer is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldReferrer requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReferrer: %w", err)
+	}
+	return oldValue.Referrer, nil
+}
+
+// OldBroadcastID returns the old "broadcast_id" field's value of the ContactSource entity.
+// If the ContactSource object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ContactSourceMutation) OldBroadcastID(ctx context.Context) (v *int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldBroadcastID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldBroadcastID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBroadcastID: %w", err)
+	}
+	return oldValue.BroadcastID, nil
+}
+
+// OldAutomationID returns the old "automation_id" field's value of the ContactSource entity.
+// If the ContactSource object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ContactSourceMutation) OldAutomationID(ctx context.Context) (v *int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldAutomationID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldAutomationID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAutomationID: %w", err)
+	}
+	return oldValue.AutomationID, nil
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *ContactSourceMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case contactsource.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case contactsource.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case contactsource.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	case contactsource.FieldContactID:
+		return m.OldContactID(ctx)
+	case contactsource.FieldPosition:
+		return m.OldPosition(ctx)
+	case contactsource.FieldKind:
+		return m.OldKind(ctx)
+	case contactsource.FieldOccurredAt:
+		return m.OldOccurredAt(ctx)
+	case contactsource.FieldCampaignID:
+		return m.OldCampaignID(ctx)
+	case contactsource.FieldCampaignName:
+		return m.OldCampaignName(ctx)
+	case contactsource.FieldUtmSource:
+		return m.OldUtmSource(ctx)
+	case contactsource.FieldUtmMedium:
+		return m.OldUtmMedium(ctx)
+	case contactsource.FieldUtmTerm:
+		return m.OldUtmTerm(ctx)
+	case contactsource.FieldUtmContent:
+		return m.OldUtmContent(ctx)
+	case contactsource.FieldReferrer:
+		return m.OldReferrer(ctx)
+	case contactsource.FieldBroadcastID:
+		return m.OldBroadcastID(ctx)
+	case contactsource.FieldAutomationID:
+		return m.OldAutomationID(ctx)
+	}
+	return nil, fmt.Errorf("unknown ContactSource field %s", name)
 }
 
 // ContactTagMutation represents an operation that mutates the ContactTag nodes in the graph.
@@ -52235,6 +52663,23 @@ func (m *WorkspaceMutation) OldLinkIdentityHosts(ctx context.Context) (v []strin
 	return oldValue.LinkIdentityHosts, nil
 }
 
+// OldExcludedReferrers returns the old "excluded_referrers" field's value of the Workspace entity.
+// If the Workspace object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WorkspaceMutation) OldExcludedReferrers(ctx context.Context) (v []string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldExcludedReferrers is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldExcludedReferrers requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExcludedReferrers: %w", err)
+	}
+	return oldValue.ExcludedReferrers, nil
+}
+
 // OldSecondFactorRequiredAt returns the old "second_factor_required_at" field's value of the Workspace entity.
 // If the Workspace object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -52482,6 +52927,8 @@ func (m *WorkspaceMutation) OldField(ctx context.Context, name string) (ent.Valu
 		return m.OldLinkIdentityEnabled(ctx)
 	case workspace.FieldLinkIdentityHosts:
 		return m.OldLinkIdentityHosts(ctx)
+	case workspace.FieldExcludedReferrers:
+		return m.OldExcludedReferrers(ctx)
 	case workspace.FieldSecondFactorRequiredAt:
 		return m.OldSecondFactorRequiredAt(ctx)
 	case workspace.FieldMarketingEmailArmedAt:

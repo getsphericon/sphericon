@@ -23,6 +23,8 @@ extend-exclude = [
   # IANA's zone.tab, kept as the time zone database ships it: its country codes and place names
   # are no prose.
   "internal/kernel/phone/zone.tab",
+  # Matomo's lists of search engines, networks and assistants, kept as published.
+  "internal/domain/contacts/stateless/visitsource/lists",
 ]
 
 [default]

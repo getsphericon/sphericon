@@ -89,6 +89,8 @@ const (
 	FieldLinkIdentityEnabled = "link_identity_enabled"
 	// FieldLinkIdentityHosts holds the string denoting the link_identity_hosts field in the database.
 	FieldLinkIdentityHosts = "link_identity_hosts"
+	// FieldExcludedReferrers holds the string denoting the excluded_referrers field in the database.
+	FieldExcludedReferrers = "excluded_referrers"
 	// FieldSecondFactorRequiredAt holds the string denoting the second_factor_required_at field in the database.
 	FieldSecondFactorRequiredAt = "second_factor_required_at"
 	// FieldMarketingEmailArmedAt holds the string denoting the marketing_email_armed_at field in the database.
@@ -121,6 +123,8 @@ const (
 	EdgeContactTags = "contact_tags"
 	// EdgeContactDates holds the string denoting the contact_dates edge name in mutations.
 	EdgeContactDates = "contact_dates"
+	// EdgeContactSources holds the string denoting the contact_sources edge name in mutations.
+	EdgeContactSources = "contact_sources"
 	// EdgeSegments holds the string denoting the segments edge name in mutations.
 	EdgeSegments = "segments"
 	// EdgeSegmentAuthors holds the string denoting the segment_authors edge name in mutations.
@@ -399,6 +403,13 @@ const (
 	ContactDatesInverseTable = "contact_dates"
 	// ContactDatesColumn is the table column denoting the contact_dates relation/edge.
 	ContactDatesColumn = "workspace_id"
+	// ContactSourcesTable is the table that holds the contact_sources relation/edge.
+	ContactSourcesTable = "contact_sources"
+	// ContactSourcesInverseTable is the table name for the ContactSource entity.
+	// It exists in this package in order to avoid circular dependency with the "contactsource" package.
+	ContactSourcesInverseTable = "contact_sources"
+	// ContactSourcesColumn is the table column denoting the contact_sources relation/edge.
+	ContactSourcesColumn = "workspace_id"
 	// SegmentsTable is the table that holds the segments relation/edge.
 	SegmentsTable = "segments"
 	// SegmentsInverseTable is the table name for the Segment entity.
@@ -1259,6 +1270,7 @@ var Columns = []string{
 	FieldRequireTrackerConsent,
 	FieldLinkIdentityEnabled,
 	FieldLinkIdentityHosts,
+	FieldExcludedReferrers,
 	FieldSecondFactorRequiredAt,
 	FieldMarketingEmailArmedAt,
 	FieldErasedAt,
@@ -1344,6 +1356,8 @@ var (
 	DefaultLinkIdentityEnabled bool
 	// DefaultLinkIdentityHosts holds the default value on creation for the "link_identity_hosts" field.
 	DefaultLinkIdentityHosts []string
+	// DefaultExcludedReferrers holds the default value on creation for the "excluded_referrers" field.
+	DefaultExcludedReferrers []string
 	// DefaultAbuseExempt holds the default value on creation for the "abuse_exempt" field.
 	DefaultAbuseExempt bool
 )
@@ -1670,6 +1684,20 @@ func ByContactDatesCount(opts ...sql.OrderTermOption) OrderOption {
 func ByContactDates(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newContactDatesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByContactSourcesCount orders the results by contact_sources count.
+func ByContactSourcesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newContactSourcesStep(), opts...)
+	}
+}
+
+// ByContactSources orders the results by contact_sources terms.
+func ByContactSources(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newContactSourcesStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
 
@@ -3331,6 +3359,13 @@ func newContactDatesStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, ContactDatesTable, ContactDatesColumn),
 	)
 }
+func newContactSourcesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ContactSourcesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, ContactSourcesTable, ContactSourcesColumn),
+	)
+}
 func newSegmentsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -4177,6 +4212,10 @@ const (
 	ReadsOf_HasContactDatesWith                   = "ContactDate"
 	ReadsOf_ByContactDatesCount                   = "ContactDate"
 	ReadsOf_ByContactDates                        = "ContactDate"
+	ReadsOf_HasContactSources                     = "ContactSource"
+	ReadsOf_HasContactSourcesWith                 = "ContactSource"
+	ReadsOf_ByContactSourcesCount                 = "ContactSource"
+	ReadsOf_ByContactSources                      = "ContactSource"
 	ReadsOf_HasSegments                           = "Segment"
 	ReadsOf_HasSegmentsWith                       = "Segment"
 	ReadsOf_BySegmentsCount                       = "Segment"

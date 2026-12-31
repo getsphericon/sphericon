@@ -9334,6 +9334,15 @@
   workspace_id: 3374000
   occurred_at: '2026-01-02 00:00:00'
   created_at: '2026-01-02 00:00:00'
+# A page of a forwarded newsletter, whose campaign repeats the address Mona had.
+- id: 3374026 # fixture: EventUnheldMonaVisited
+  contact_id: 3374000
+  email: left@unheld.test
+  action: visit.started
+  properties: '{"url":"https://unheld.test/","utm_source":"crm","utm_medium":"email","utm_content":"left@unheld.test"}'
+  workspace_id: 3374000
+  occurred_at: '2026-01-02 00:00:00'
+  created_at: '2026-01-02 00:00:00'
 # The Events of the Cursor Workspace: the paging of the Events list, and an action whose properties
 # differ in type from one Event to the other. `plan` is text in both, `items` a list and then null.
 - id: 944101 # fixture: SxCursorEventA

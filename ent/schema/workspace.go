@@ -177,6 +177,12 @@ func (Workspace) Fields() []ent.Field {
 		field.Strings("link_identity_hosts").
 			Default([]string{}).
 			Annotations(entsql.Default("[]")),
+		// The hostnames of payment and sign-in pages a person comes back from, and of other sites of the
+		// Workspace, which are never a Source (ADR 0425), beside the built-in ones and link_identity_hosts:
+		// each normalized as a Sending domain is (domainname), and each standing for its subdomains.
+		field.Strings("excluded_referrers").
+			Default([]string{}).
+			Annotations(entsql.Default("[]")),
 		// Two-factor requirement (ADRs 0020 and 0281): when the requirement started;
 		// NULL while off. Each member's grace ends accounts.GracePeriod after the
 		// later of this and their Membership's creation.
@@ -247,6 +253,7 @@ func (Workspace) Edges() []ent.Edge {
 		edge.To("tags", Tag.Type),
 		edge.To("contact_tags", ContactTag.Type),
 		edge.To("contact_dates", ContactDate.Type),
+		edge.To("contact_sources", ContactSource.Type),
 		edge.To("segments", Segment.Type),
 		edge.To("segment_authors", SegmentAuthor.Type),
 		edge.To("segment_versions", SegmentVersion.Type),

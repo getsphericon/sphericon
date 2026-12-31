@@ -40,6 +40,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contactimport"
 	"github.com/getsphericon/sphericon/ent/contactimportchunk"
 	"github.com/getsphericon/sphericon/ent/contactimportreportrow"
+	"github.com/getsphericon/sphericon/ent/contactsource"
 	"github.com/getsphericon/sphericon/ent/controlgroupperiod"
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/dealturn"
@@ -429,6 +430,8 @@ func (m *UseCase) eraseSteps() []eraseStep {
 		stepOf((*ent.Scoped).AdSpendEntry, adspendentry.IDIn),
 		stepOf((*ent.Scoped).AdSpendReading, adspendreading.IDIn),
 		m.imageStep(),
+		// Before the Broadcasts and Automations a Source may name.
+		stepOf((*ent.Scoped).ContactSource, contactsource.IDIn),
 		keptStepOf((*ent.Scoped).Broadcast, (*ent.BroadcastScoped).QueryWithArchived, (*ent.BroadcastScoped).Purge, broadcast.IDIn),
 		keptStepOf((*ent.Scoped).Automation, (*ent.AutomationScoped).QueryWithArchived, (*ent.AutomationScoped).Purge, automation.IDIn),
 		keptStepOf((*ent.Scoped).Segment, (*ent.SegmentScoped).QueryWithArchived, (*ent.SegmentScoped).Purge, segment.IDIn),

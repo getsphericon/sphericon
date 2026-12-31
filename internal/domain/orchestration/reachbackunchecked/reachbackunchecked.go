@@ -4,7 +4,9 @@
 // stamps, every copy a Wait for event kept of one of those Events (ADR 0136) and the credit of
 // every Order credited through one of their clicks are deleted. What they did stays: an Automation
 // the Events triggered, its Enrollment, the path a Wait for event took on one, a send, a Rule's
-// action, a picked Winner. The Result credits their clicks earned are deleted too (ADR 0404).
+// action, a picked Winner. The Result credits their clicks earned are deleted too (ADR 0404), and the
+// Sources of the messages' Contacts are found again, for a visit after one of those clicks no longer
+// comes from the message (ADR 0425).
 //
 // It writes the rows of five owners, each through the owner's function: the Outbound messages
 // (outboundmessagesunchecked's withdrawal and outboundmessages' ForgetEngagement), the Events
@@ -32,6 +34,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsources"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
@@ -54,14 +57,25 @@ type Module struct {
 	automations *automations.Module
 	credits     *orders.Module
 	results     *workspaceresults.Module
+	sources     *contactsources.Module
 }
 
-// New builds the reach-back over the modules whose rows it deletes, and the clock the withdrawal
-// records its moment by.
-func New(registry *events.Registry, outbound *outboundmessages.Module, automationsModule *automations.Module, credits *orders.Module, results *workspaceresults.Module, now func() time.Time) *Module {
+// Owners are the modules whose rows the reach-back deletes, and that of the Contacts' Sources, which
+// are found again without the deleted clicks.
+type Owners struct {
+	OutboundMessages *outboundmessages.Module
+	Automations      *automations.Module
+	Orders           *orders.Module
+	Results          *workspaceresults.Module
+	Sources          *contactsources.Module
+}
+
+// New builds the reach-back over the owners, and the clock the withdrawal records its moment by.
+func New(registry *events.Registry, owners Owners, now func() time.Time) *Module {
 	return &Module{
-		messages: outboundmessages.NewMessages(), withdrawals: outboundmessagesunchecked.New(outbound, now),
-		events: eventsunchecked.New(registry), automations: automationsModule, credits: credits, results: results,
+		messages: outboundmessages.NewMessages(), withdrawals: outboundmessagesunchecked.New(owners.OutboundMessages, now),
+		events: eventsunchecked.New(registry), automations: owners.Automations, credits: owners.Orders, results: owners.Results,
+		sources: owners.Sources,
 	}
 }
 
@@ -110,5 +124,8 @@ func (m *Module) forget(ctx context.Context, s *ent.Scoped, msgs []*ent.Outbound
 	if err := m.results.ClearCredits(ctx, s, ids); err != nil {
 		return err
 	}
-	return m.credits.ClearCredits(ctx, s, ids)
+	if err := m.credits.ClearCredits(ctx, s, ids); err != nil {
+		return err
+	}
+	return m.sources.LaterIn(ctx, s, lo.Map(msgs, func(msg *ent.OutboundMessage, _ int) int64 { return lo.FromPtr(msg.ContactID) })...)
 }

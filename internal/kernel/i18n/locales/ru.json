@@ -875,6 +875,7 @@
   "errors.sending_window_channel": "окно отправки есть только у SMS: email и Telegram уходят в любое время",
   "errors.sending_window_never_opens": "окно отправки никогда не открывается: задайте часы хотя бы для одного дня",
   "errors.sending_window_hours": "окно отправки должно закрываться позже, чем открывается",
+  "errors.excluded_referrer_invalid": "{{.Host}} не является именем хоста: введите домен, например pay.example.com",
   "errors.link_identity_host_invalid": "{{.Host}} не является именем хоста: введите домен, например shop.example.com",
   "errors.link_identity_host_required": "перечислите хотя бы один сайт, прежде чем включать токены идентичности в ссылках",
   "errors.contact_email_missing": "у контакта нет email",

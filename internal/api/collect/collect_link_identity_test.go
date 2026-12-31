@@ -34,7 +34,7 @@ func setLinkIdentity(t *testing.T, env *testhelper.TestEnv, enabled bool) {
 	t.Helper()
 	// test writes: the switch decides whether the token presented after it binds, which the callers assert
 	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteWorkspacesSetLinkIdentity(t.Context(),
-		&siteapi.SiteSetLinkIdentityInput{LinkIdentityEnabled: enabled, LinkIdentityHosts: []siteapi.LinkIdentityHost{"acme.example"}},
+		&siteapi.SiteSetLinkIdentityInput{LinkIdentityEnabled: enabled, LinkIdentityHosts: []siteapi.ListedHostname{"acme.example"}},
 		siteapi.SiteWorkspacesSetLinkIdentityParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
 }

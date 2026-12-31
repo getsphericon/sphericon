@@ -98,6 +98,8 @@ type Unscoped struct {
 	ContactImportChunk *ContactImportChunkClient
 	// ContactImportReportRow is the client for interacting with the ContactImportReportRow builders.
 	ContactImportReportRow *ContactImportReportRowClient
+	// ContactSource is the client for interacting with the ContactSource builders.
+	ContactSource *ContactSourceClient
 	// ContactTag is the client for interacting with the ContactTag builders.
 	ContactTag *ContactTagClient
 	// ControlGroupPeriod is the client for interacting with the ControlGroupPeriod builders.
@@ -390,6 +392,7 @@ func NewUnscoped(c *Client) *Unscoped {
 		ContactImport:                 c.ContactImport,
 		ContactImportChunk:            c.ContactImportChunk,
 		ContactImportReportRow:        c.ContactImportReportRow,
+		ContactSource:                 c.ContactSource,
 		ContactTag:                    c.ContactTag,
 		ControlGroupPeriod:            c.ControlGroupPeriod,
 		CustomField:                   c.CustomField,

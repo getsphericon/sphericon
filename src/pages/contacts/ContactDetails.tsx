@@ -33,6 +33,7 @@ import { AttributeList } from './AttributeList.tsx'
 import type { Attribute } from './AttributeList.tsx'
 import { channelStateTypes } from './channelConsent.ts'
 import { ContactMemberships } from './ContactMemberships.tsx'
+import { ContactSources } from './ContactSources.tsx'
 
 interface Props {
   workspaceId: string
@@ -64,6 +65,7 @@ export function ContactDetails({ workspaceId, contact }: Props) {
         <CoreFields contact={contact} />
         <CustomFields workspaceId={workspaceId} contact={contact} />
       </SimpleGrid>
+      <ContactSources workspaceId={workspaceId} contact={contact} />
       <ContactMemberships workspaceId={workspaceId} contactId={contact.id} />
     </Stack>
   )

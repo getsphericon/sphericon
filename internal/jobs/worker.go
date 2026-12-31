@@ -24,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bulkerasure"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsources"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/domain/content/images"
 	"github.com/getsphericon/sphericon/internal/domain/identity/idempotencykeys"
@@ -130,6 +131,8 @@ type Deps struct {
 	Orders   *orderrecording.UseCase
 	// Results credits a recorded Event to the Results it matches (ADR 0404).
 	Results *workspaceresults.Module
+	// ContactSources finds the Sources of the Contacts again (ADR 0425).
+	ContactSources *contactsources.Module
 	// BusinessEvents records the operations of a kept delivery, and EventDeliveries prunes the settled ones.
 	BusinessEvents  *businesseventintake.Module
 	EventDeliveries *businesseventdeliveries.Module
@@ -263,6 +266,8 @@ func Registrations(deps Deps, more ...jobextension.Registration) []jobextension.
 		jobextension.OfWorkspace(NewOrderEventWorker(entClient, deps.Orders, deps.Bus)),
 		jobextension.OfWorkspace(NewResultCreditWorker(entClient, deps.Results)),
 		jobextension.OfWorkspace(NewVisitorResultCreditWorker(entClient, deps.Results)),
+		jobextension.OfWorkspace(NewContactSourcesWorker(entClient, deps.ContactSources)),
+		jobextension.OfWorkspace(NewAllContactSourcesWorker(entClient, deps.ContactSources, now)),
 		jobextension.OfWorkspace(NewRecountResultWorker(unscoped, deps.Results, now)),
 		jobextension.OfWorkspace(NewProcessBusinessEventDeliveryWorker(unscoped, deps.BusinessEvents)),
 		jobextension.OfWorkspace(&QueueStreamReconciliationWorker{}),
@@ -407,6 +412,8 @@ func Queues() map[string]river.QueueConfig {
 		contacts.QueueTags:          {MaxWorkers: 2},
 		// The runs that credit a Result over the past (ADR 0404): few, so they hold up nothing else.
 		workspaceresults.QueueRecounts: {MaxWorkers: 2},
+		// The jobs that find the Sources of all of a Workspace's Contacts (ADR 0425): few, as those above.
+		contactsources.QueueAll: {MaxWorkers: 2},
 		// The domain events' consumers (ADR 0101): short jobs, most of which only queue more.
 		events.QueueEvents: {MaxWorkers: 10},
 	}

@@ -1200,6 +1200,7 @@ func trimmed(s *string) *string {
 func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Contact, error) {
 	c, err := s.Contact().Query().Where(contact.ID(id)).
 		WithTags(func(q *ent.TagQuery) { q.Order(ent.Asc(tag.FieldName)) }).
+		WithSources().
 		Only(ctx)
 	if err != nil {
 		return nil, db.NotFoundAs(err, ErrNotFound)
@@ -1304,6 +1305,7 @@ func (f Filter) Query(s *ent.Scoped) *ent.ContactQuery {
 func (f Filter) query(s *ent.Scoped, o ListOrder) *ent.ContactQuery {
 	return s.Contact().Query().
 		WithTags(func(q *ent.TagQuery) { q.Order(ent.Asc(tag.FieldName)) }).
+		WithSources().
 		Where(f.Where()...).
 		Order(o.terms()...)
 }

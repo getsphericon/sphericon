@@ -195,7 +195,7 @@ func TestTheTombstoneClassifiesEveryColumn(t *testing.T) {
 		workspace.FieldPostalPostalCode, workspace.FieldRetentionDays, workspace.FieldTimezone, workspace.FieldEngagementTrackingDefault,
 		workspace.FieldAuthoritativeOrderFeeds, workspace.FieldReportingCurrency, workspace.FieldAttributionWindowDays,
 		workspace.FieldDomainJoinEnabled, workspace.FieldDomainJoinOpenerID, workspace.FieldDomainJoinNotify,
-		workspace.FieldRequireTrackerConsent, workspace.FieldLinkIdentityEnabled, workspace.FieldLinkIdentityHosts,
+		workspace.FieldRequireTrackerConsent, workspace.FieldLinkIdentityEnabled, workspace.FieldLinkIdentityHosts, workspace.FieldExcludedReferrers,
 		workspace.FieldSecondFactorRequiredAt, workspace.FieldSuspensionReason,
 	}
 

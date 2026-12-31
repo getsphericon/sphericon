@@ -56054,6 +56054,8 @@
         "required": [
           "contact",
           "tags",
+          "firstSource",
+          "lastSource",
           "visitors",
           "unsubscribes",
           "suppressions",
@@ -56074,6 +56076,28 @@
               "$ref": "#/components/schemas/ContactExportTag"
             },
             "description": "Tags the contact carries"
+          },
+          "firstSource": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContactSource"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What brought the person first; `null` when it is unknown"
+          },
+          "lastSource": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContactSource"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What brought the person last, a direct visit only when there is nothing else; `null` when it is unknown"
           },
           "visitors": {
             "type": "array",
@@ -56159,6 +56183,8 @@
               "updatedAt": "2026-03-14T09:30:00Z"
             },
             "tags": [],
+            "firstSource": null,
+            "lastSource": null,
             "visitors": [],
             "unsubscribes": [],
             "suppressions": [],
@@ -57321,6 +57347,32 @@
                 "customFields": {
                   "plan": "pro"
                 },
+                "firstSource": {
+                  "kind": "paid_search",
+                  "occurredAt": "2026-03-01T09:52:00Z",
+                  "campaignId": "21000000001",
+                  "campaignName": "spring",
+                  "utmSource": "google",
+                  "utmMedium": "cpc",
+                  "utmTerm": null,
+                  "utmContent": null,
+                  "referrer": "https://www.google.com/",
+                  "broadcastId": null,
+                  "automationId": null
+                },
+                "lastSource": {
+                  "kind": "paid_search",
+                  "occurredAt": "2026-03-01T09:52:00Z",
+                  "campaignId": "21000000001",
+                  "campaignName": "spring",
+                  "utmSource": "google",
+                  "utmMedium": "cpc",
+                  "utmTerm": null,
+                  "utmContent": null,
+                  "referrer": "https://www.google.com/",
+                  "broadcastId": null,
+                  "automationId": null
+                },
                 "revision": 2,
                 "createdAt": "2026-03-01T10:00:00Z",
                 "updatedAt": "2026-03-14T09:30:00Z"
@@ -57348,6 +57400,8 @@
           "city",
           "avatar",
           "customFields",
+          "firstSource",
+          "lastSource",
           "revision",
           "createdAt",
           "updatedAt"
@@ -57504,6 +57558,28 @@
             "description": "Typed custom field values keyed by the field's machine key",
             "x-untrusted": true
           },
+          "firstSource": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContactSource"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What brought the contact first: its earliest visit seen or ad lead, a direct visit included. Null\nwhen unknown: no visit or lead was seen, as of an imported contact or one that refused tracking, which is not `direct`"
+          },
+          "lastSource": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContactSource"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What brought the contact last: its latest visit or ad lead that was not direct, and a direct one only\nwhen there is no other. Null when unknown. A change of the sources alone does not move `updatedAt` or `revision`"
+          },
           "revision": {
             "$ref": "#/components/schemas/Revision",
             "description": "The revision of the state this answer shows (ADR 0119, 0222), which is also the answer's `ETag`: an update names it in `If-Match`. Every write of the contact moves it: an update, an Identify or import that changes it, a tag applied or removed"
@@ -57536,11 +57612,186 @@
             "customFields": {
               "plan": "pro"
             },
+            "firstSource": {
+              "kind": "paid_search",
+              "occurredAt": "2026-03-01T09:52:00Z",
+              "campaignId": "21000000001",
+              "campaignName": "spring",
+              "utmSource": "google",
+              "utmMedium": "cpc",
+              "utmTerm": null,
+              "utmContent": null,
+              "referrer": "https://www.google.com/",
+              "broadcastId": null,
+              "automationId": null
+            },
+            "lastSource": {
+              "kind": "paid_search",
+              "occurredAt": "2026-03-01T09:52:00Z",
+              "campaignId": "21000000001",
+              "campaignName": "spring",
+              "utmSource": "google",
+              "utmMedium": "cpc",
+              "utmTerm": null,
+              "utmContent": null,
+              "referrer": "https://www.google.com/",
+              "broadcastId": null,
+              "automationId": null
+            },
             "revision": 2,
             "createdAt": "2026-03-01T10:00:00Z",
             "updatedAt": "2026-03-14T09:30:00Z"
           }
         ]
+      },
+      "ContactSource": {
+        "type": "object",
+        "required": [
+          "kind",
+          "occurredAt",
+          "campaignId",
+          "campaignName",
+          "utmSource",
+          "utmMedium",
+          "utmTerm",
+          "utmContent",
+          "referrer",
+          "broadcastId",
+          "automationId"
+        ],
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/ContactSourceKind",
+            "description": "What it is"
+          },
+          "occurredAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the visit started or the lead was left"
+          },
+          "campaignId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The campaign's id: `utm_id` or the lead's",
+            "x-untrusted": true
+          },
+          "campaignName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The campaign's name: `utm_campaign` or the lead's",
+            "x-untrusted": true
+          },
+          "utmSource": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`utm_source`",
+            "x-untrusted": true
+          },
+          "utmMedium": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`utm_medium`",
+            "x-untrusted": true
+          },
+          "utmTerm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`utm_term`",
+            "x-untrusted": true
+          },
+          "utmContent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`utm_content`",
+            "x-untrusted": true
+          },
+          "referrer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The page before the visit, without its query",
+            "x-untrusted": true
+          },
+          "broadcastId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The broadcast, for the kind `message`"
+          },
+          "automationId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The automation, for the kind `message`"
+          }
+        },
+        "description": "What brought a contact to the site, or the lead it left in an ad platform's form. The campaign and the UTM parameters are as the address or the platform gave them, null when not given"
+      },
+      "ContactSourceKind": {
+        "type": "string",
+        "enum": [
+          "paid_search",
+          "paid_social",
+          "paid_other",
+          "organic_search",
+          "organic_social",
+          "email",
+          "message",
+          "ai_assistant",
+          "referral",
+          "direct"
+        ],
+        "description": "What brought a contact: an ad (`paid_*`), an unpaid search result, a link in a social network or an email, a broadcast or automation of this workspace (`message`), an AI assistant, another site (`referral`), or nothing that is known of the visit (`direct`)"
       },
       "ContactTagEventProperties": {
         "type": "object",
@@ -67521,6 +67772,32 @@
               "avatar": "https://example.com/avatars/ann.png",
               "customFields": {
                 "plan": "pro"
+              },
+              "firstSource": {
+                "kind": "paid_search",
+                "occurredAt": "2026-03-01T09:52:00Z",
+                "campaignId": "21000000001",
+                "campaignName": "spring",
+                "utmSource": "google",
+                "utmMedium": "cpc",
+                "utmTerm": null,
+                "utmContent": null,
+                "referrer": "https://www.google.com/",
+                "broadcastId": null,
+                "automationId": null
+              },
+              "lastSource": {
+                "kind": "paid_search",
+                "occurredAt": "2026-03-01T09:52:00Z",
+                "campaignId": "21000000001",
+                "campaignName": "spring",
+                "utmSource": "google",
+                "utmMedium": "cpc",
+                "utmTerm": null,
+                "utmContent": null,
+                "referrer": "https://www.google.com/",
+                "broadcastId": null,
+                "automationId": null
               },
               "revision": 2,
               "createdAt": "2026-03-01T10:00:00Z",
@@ -87280,6 +87557,7 @@
           "engagementTrackingDefault",
           "linkIdentityEnabled",
           "linkIdentityHosts",
+          "excludedReferrers",
           "timezone",
           "sendCap",
           "revision"
@@ -87329,6 +87607,13 @@
             },
             "description": "The hostnames of the Workspace's own sites a Link identity token may be added to a link of"
           },
+          "excludedReferrers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The hostnames that are never a source of a contact, each with its subdomains, beside the common\npayment and sign-in pages, the visited site's own domain and `linkIdentityHosts` (ADR 0425).\nRead-only: only a person changes them, in the console's tracking settings."
+          },
           "timezone": {
             "$ref": "#/components/schemas/TimeZoneName",
             "description": "The IANA time zone every analytics report counts its days in (ADR 0057)"
@@ -87366,6 +87651,7 @@
             "engagementTrackingDefault": "track",
             "linkIdentityEnabled": false,
             "linkIdentityHosts": [],
+            "excludedReferrers": [],
             "timezone": "America/New_York",
             "sendCap": {
               "perDay": 50000,

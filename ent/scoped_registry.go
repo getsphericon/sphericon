@@ -44,6 +44,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contactimport"
 	"github.com/getsphericon/sphericon/ent/contactimportchunk"
 	"github.com/getsphericon/sphericon/ent/contactimportreportrow"
+	"github.com/getsphericon/sphericon/ent/contactsource"
 	"github.com/getsphericon/sphericon/ent/controlgroupperiod"
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/dealturn"
@@ -3250,6 +3251,12 @@ func ScopedEntities() []*ScopedEntity {
 					},
 				},
 				{
+					Name: "sources", Target: "ContactSource", OwnsKey: false,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.Contact().UpdateOneID(id).AddSourceIDs(target).Exec(ctx)
+					},
+				},
+				{
 					Name: "events", Target: "Event", OwnsKey: false,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.Contact().UpdateOneID(id).AddEventIDs(target).Exec(ctx)
@@ -3546,6 +3553,97 @@ func ScopedEntities() []*ScopedEntity {
 				return created.WorkspaceID, nil
 			},
 			Refs: []ScopedRef{},
+		},
+		{
+			Kind:           Kinds["ContactSource"],
+			Name:           "ContactSource",
+			Wrapper:        reflect.TypeFor[*ContactSourceScoped](),
+			Upsert:         false,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*ContactSourceUpdate](), reflect.TypeFor[*ContactSourceUpdateOne](), reflect.TypeFor[*ContactSourceScopedUpdateOne]()},
+			AuditActions:   []auditaction.Action{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.ContactSource.Query().Where(contactsource.WorkspaceID(ws)).Order(Asc(contactsource.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.ContactSource().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.ContactSource().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.ContactSource().Update().Where(contactsource.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.ContactSource().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.ContactSource().Delete().Where(contactsource.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				src, err := s.c.ContactSource.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.ContactSource().Create()
+				b.SetContactID(remap("contact", "Contact", src.ContactID))
+				b.SetPosition(src.Position)
+				b.SetKind(src.Kind)
+				b.SetOccurredAt(src.OccurredAt)
+				b.SetCampaignID(src.CampaignID)
+				b.SetCampaignName(src.CampaignName)
+				b.SetUtmSource(src.UtmSource)
+				b.SetUtmMedium(src.UtmMedium)
+				b.SetUtmTerm(src.UtmTerm)
+				b.SetUtmContent(src.UtmContent)
+				b.SetReferrer(src.Referrer)
+				{
+					var stored int64
+					if src.BroadcastID != nil {
+						stored = *src.BroadcastID
+					}
+					if to := remap("broadcast", "Broadcast", stored); to != 0 {
+						b.SetBroadcastID(to)
+					}
+				}
+				{
+					var stored int64
+					if src.AutomationID != nil {
+						stored = *src.AutomationID
+					}
+					if to := remap("automation", "Automation", stored); to != 0 {
+						b.SetAutomationID(to)
+					}
+				}
+				switch via {
+				case ReplantBulk:
+					created, err := s.ContactSource().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					return 0, errReplantNoUpsert
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{
+				{
+					Name: "broadcast", Target: "Broadcast", OwnsKey: true,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.ContactSource().UpdateOneID(id).SetBroadcastID(target).Exec(ctx)
+					},
+				},
+				{
+					Name: "automation", Target: "Automation", OwnsKey: true,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.ContactSource().UpdateOneID(id).SetAutomationID(target).Exec(ctx)
+					},
+				},
+			},
 		},
 		{
 			Kind:           Kinds["ControlGroupPeriod"],

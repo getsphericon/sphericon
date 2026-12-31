@@ -313,6 +313,7 @@ func forgetCustomer(u *ent.WorkspaceUpdate) {
 		SetDomainJoinEnabled(false).ClearDomainJoinOpenerID().SetDomainJoinNotify(false).
 		SetRequireTrackerConsent(false).
 		SetLinkIdentityEnabled(false).SetLinkIdentityHosts([]string{}).
+		SetExcludedReferrers([]string{}).
 		ClearSecondFactorRequiredAt().
 		ClearSuspensionReason()
 }

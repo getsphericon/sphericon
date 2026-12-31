@@ -6,6 +6,7 @@ import { Route as dataSourcesRoute } from '../../../routes/workspaces/$workspace
 import { Route as websiteRoute } from '../../../routes/workspaces/$workspaceId/settings/data-sources_/website.tsx'
 import { can } from '../../../utils/permissions.ts'
 import { OwnSourceLogo } from './DataSourceLogo.tsx'
+import { ExcludedReferrersSection } from './ExcludedReferrersSection.tsx'
 import { IdentitySecretSection } from './IdentitySecretSection.tsx'
 import { LinkIdentitySection } from './LinkIdentitySection.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
@@ -54,6 +55,7 @@ export function WebsiteSourcePage() {
             <Title order={2}>{t(($) => $.settings.dataSources.consent)}</Title>
             <TrackerConsentSetting workspace={workspace} />
           </Stack>
+          <ExcludedReferrersSection workspace={workspace} />
         </Stack>
       )}
     </SettingsFrame>

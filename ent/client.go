@@ -56,6 +56,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contactimport"
 	"github.com/getsphericon/sphericon/ent/contactimportchunk"
 	"github.com/getsphericon/sphericon/ent/contactimportreportrow"
+	"github.com/getsphericon/sphericon/ent/contactsource"
 	"github.com/getsphericon/sphericon/ent/contacttag"
 	"github.com/getsphericon/sphericon/ent/controlgroupperiod"
 	"github.com/getsphericon/sphericon/ent/customfield"
@@ -269,6 +270,8 @@ type Client struct {
 	ContactImportChunk *ContactImportChunkClient
 	// ContactImportReportRow is the client for interacting with the ContactImportReportRow builders.
 	ContactImportReportRow *ContactImportReportRowClient
+	// ContactSource is the client for interacting with the ContactSource builders.
+	ContactSource *ContactSourceClient
 	// ContactTag is the client for interacting with the ContactTag builders.
 	ContactTag *ContactTagClient
 	// ControlGroupPeriod is the client for interacting with the ControlGroupPeriod builders.
@@ -565,6 +568,7 @@ func (c *Client) init() {
 	c.ContactImport = NewContactImportClient(c.config)
 	c.ContactImportChunk = NewContactImportChunkClient(c.config)
 	c.ContactImportReportRow = NewContactImportReportRowClient(c.config)
+	c.ContactSource = NewContactSourceClient(c.config)
 	c.ContactTag = NewContactTagClient(c.config)
 	c.ControlGroupPeriod = NewControlGroupPeriodClient(c.config)
 	c.CustomField = NewCustomFieldClient(c.config)
@@ -820,6 +824,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		ContactImport:                 NewContactImportClient(cfg),
 		ContactImportChunk:            NewContactImportChunkClient(cfg),
 		ContactImportReportRow:        NewContactImportReportRowClient(cfg),
+		ContactSource:                 NewContactSourceClient(cfg),
 		ContactTag:                    NewContactTagClient(cfg),
 		ControlGroupPeriod:            NewControlGroupPeriodClient(cfg),
 		CustomField:                   NewCustomFieldClient(cfg),
@@ -1002,6 +1007,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		ContactImport:                 NewContactImportClient(cfg),
 		ContactImportChunk:            NewContactImportChunkClient(cfg),
 		ContactImportReportRow:        NewContactImportReportRowClient(cfg),
+		ContactSource:                 NewContactSourceClient(cfg),
 		ContactTag:                    NewContactTagClient(cfg),
 		ControlGroupPeriod:            NewControlGroupPeriodClient(cfg),
 		CustomField:                   NewCustomFieldClient(cfg),
@@ -1163,7 +1169,7 @@ func (c *Client) Use(hooks ...Hook) {
 		c.ConnectionImportStream, c.ConnectionLimiter, c.ConnectionProviderState,
 		c.ConnectionSyncRun, c.ConnectionSystemState, c.ConnectionTopicSubscription,
 		c.ConsentRecord, c.ConsentStamp, c.Contact, c.ContactDate, c.ContactImport,
-		c.ContactImportChunk, c.ContactImportReportRow, c.ContactTag,
+		c.ContactImportChunk, c.ContactImportReportRow, c.ContactSource, c.ContactTag,
 		c.ControlGroupPeriod, c.CustomField, c.DealTurn, c.DefaultSendCap,
 		c.DownloadLink, c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
 		c.EmailTemplateTransactionalUse, c.EngagementTrackingConsent, c.Event,
@@ -1214,7 +1220,7 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.ConnectionImportStream, c.ConnectionLimiter, c.ConnectionProviderState,
 		c.ConnectionSyncRun, c.ConnectionSystemState, c.ConnectionTopicSubscription,
 		c.ConsentRecord, c.ConsentStamp, c.Contact, c.ContactDate, c.ContactImport,
-		c.ContactImportChunk, c.ContactImportReportRow, c.ContactTag,
+		c.ContactImportChunk, c.ContactImportReportRow, c.ContactSource, c.ContactTag,
 		c.ControlGroupPeriod, c.CustomField, c.DealTurn, c.DefaultSendCap,
 		c.DownloadLink, c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
 		c.EmailTemplateTransactionalUse, c.EngagementTrackingConsent, c.Event,
@@ -1336,6 +1342,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.ContactImportChunk.mutate(ctx, m)
 	case *ContactImportReportRowMutation:
 		return c.ContactImportReportRow.mutate(ctx, m)
+	case *ContactSourceMutation:
+		return c.ContactSource.mutate(ctx, m)
 	case *ContactTagMutation:
 		return c.ContactTag.mutate(ctx, m)
 	case *ControlGroupPeriodMutation:
@@ -8433,6 +8441,22 @@ func (c *ContactClient) QueryDates(_m *Contact) *ContactDateQuery {
 	return query
 }
 
+// QuerySources queries the sources edge of a Contact.
+func (c *ContactClient) QuerySources(_m *Contact) *ContactSourceQuery {
+	query := (&ContactSourceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(contact.Table, contact.FieldID, id),
+			sqlgraph.To(contactsource.Table, contactsource.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, contact.SourcesTable, contact.SourcesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryTags queries the tags edge of a Contact.
 func (c *ContactClient) QueryTags(_m *Contact) *TagQuery {
 	query := (&TagClient{config: c.config}).Query()
@@ -9211,6 +9235,203 @@ func (c *ContactImportReportRowClient) mutate(ctx context.Context, m *ContactImp
 		return (&ContactImportReportRowDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown ContactImportReportRow mutation op: %q", m.Op())
+	}
+}
+
+// ContactSourceClient is a client for the ContactSource schema.
+type ContactSourceClient struct {
+	config
+}
+
+// NewContactSourceClient returns a client for the ContactSource from the given config.
+func NewContactSourceClient(c config) *ContactSourceClient {
+	return &ContactSourceClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `contactsource.Hooks(f(g(h())))`.
+func (c *ContactSourceClient) Use(hooks ...Hook) {
+	c.hooks.ContactSource = append(c.hooks.ContactSource, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `contactsource.Intercept(f(g(h())))`.
+func (c *ContactSourceClient) Intercept(interceptors ...Interceptor) {
+	c.inters.ContactSource = append(c.inters.ContactSource, interceptors...)
+}
+
+// Create returns a builder for creating a ContactSource entity.
+func (c *ContactSourceClient) Create() *ContactSourceCreate {
+	mutation := newContactSourceMutation(c.config, OpCreate)
+	return &ContactSourceCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of ContactSource entities.
+func (c *ContactSourceClient) CreateBulk(builders ...*ContactSourceCreate) *ContactSourceCreateBulk {
+	return &ContactSourceCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *ContactSourceClient) MapCreateBulk(slice any, setFunc func(*ContactSourceCreate, int)) *ContactSourceCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &ContactSourceCreateBulk{err: fmt.Errorf("calling to ContactSourceClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*ContactSourceCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &ContactSourceCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for ContactSource.
+func (c *ContactSourceClient) Update() *ContactSourceUpdate {
+	mutation := newContactSourceMutation(c.config, OpUpdate)
+	return &ContactSourceUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *ContactSourceClient) UpdateOne(_m *ContactSource) *ContactSourceUpdateOne {
+	mutation := newContactSourceMutation(c.config, OpUpdateOne, withContactSource(_m))
+	return &ContactSourceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *ContactSourceClient) UpdateOneID(id int64) *ContactSourceUpdateOne {
+	mutation := newContactSourceMutation(c.config, OpUpdateOne, withContactSourceID(id))
+	return &ContactSourceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for ContactSource.
+func (c *ContactSourceClient) Delete() *ContactSourceDelete {
+	mutation := newContactSourceMutation(c.config, OpDelete)
+	return &ContactSourceDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *ContactSourceClient) DeleteOne(_m *ContactSource) *ContactSourceDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *ContactSourceClient) DeleteOneID(id int64) *ContactSourceDeleteOne {
+	builder := c.Delete().Where(contactsource.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &ContactSourceDeleteOne{builder}
+}
+
+// Query returns a query builder for ContactSource.
+func (c *ContactSourceClient) Query() *ContactSourceQuery {
+	return &ContactSourceQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeContactSource},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a ContactSource entity by its id.
+func (c *ContactSourceClient) Get(ctx context.Context, id int64) (*ContactSource, error) {
+	return c.Query().Where(contactsource.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *ContactSourceClient) GetX(ctx context.Context, id int64) *ContactSource {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a ContactSource.
+func (c *ContactSourceClient) QueryWorkspace(_m *ContactSource) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(contactsource.Table, contactsource.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, contactsource.WorkspaceTable, contactsource.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryContact queries the contact edge of a ContactSource.
+func (c *ContactSourceClient) QueryContact(_m *ContactSource) *ContactQuery {
+	query := (&ContactClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(contactsource.Table, contactsource.FieldID, id),
+			sqlgraph.To(contact.Table, contact.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, contactsource.ContactTable, contactsource.ContactColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryBroadcast queries the broadcast edge of a ContactSource.
+func (c *ContactSourceClient) QueryBroadcast(_m *ContactSource) *BroadcastQuery {
+	query := (&BroadcastClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(contactsource.Table, contactsource.FieldID, id),
+			sqlgraph.To(broadcast.Table, broadcast.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, contactsource.BroadcastTable, contactsource.BroadcastColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryAutomation queries the automation edge of a ContactSource.
+func (c *ContactSourceClient) QueryAutomation(_m *ContactSource) *AutomationQuery {
+	query := (&AutomationClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(contactsource.Table, contactsource.FieldID, id),
+			sqlgraph.To(automation.Table, automation.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, contactsource.AutomationTable, contactsource.AutomationColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *ContactSourceClient) Hooks() []Hook {
+	return c.hooks.ContactSource
+}
+
+// Interceptors returns the client interceptors.
+func (c *ContactSourceClient) Interceptors() []Interceptor {
+	return c.inters.ContactSource
+}
+
+func (c *ContactSourceClient) mutate(ctx context.Context, m *ContactSourceMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&ContactSourceCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&ContactSourceUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&ContactSourceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&ContactSourceDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown ContactSource mutation op: %q", m.Op())
 	}
 }
 
@@ -29849,6 +30070,22 @@ func (c *WorkspaceClient) QueryContactDates(_m *Workspace) *ContactDateQuery {
 	return query
 }
 
+// QueryContactSources queries the contact_sources edge of a Workspace.
+func (c *WorkspaceClient) QueryContactSources(_m *Workspace) *ContactSourceQuery {
+	query := (&ContactSourceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(contactsource.Table, contactsource.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.ContactSourcesTable, workspace.ContactSourcesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QuerySegments queries the segments edge of a Workspace.
 func (c *WorkspaceClient) QuerySegments(_m *Workspace) *SegmentQuery {
 	query := (&SegmentClient{config: c.config}).Query()
@@ -32088,18 +32325,19 @@ type (
 		Connection, ConnectionImportStream, ConnectionLimiter, ConnectionProviderState,
 		ConnectionSyncRun, ConnectionSystemState, ConnectionTopicSubscription,
 		ConsentRecord, ConsentStamp, Contact, ContactDate, ContactImport,
-		ContactImportChunk, ContactImportReportRow, ContactTag, ControlGroupPeriod,
-		CustomField, DealTurn, DefaultSendCap, DownloadLink, EmailChangeRecovery,
-		EmailTemplate, EmailTemplateAuthor, EmailTemplateTransactionalUse,
-		EngagementTrackingConsent, Event, EventJournalEntry, EventReceipt, EventSource,
-		EventSourceIdentify, EventSourceInput, EventSourceKey, FrequencyCap,
-		FrequencyCount, HeldOrderEvent, Hold, IdempotencyKey, IdentitySecret, Image,
-		InstanceAuditEntry, InstanceState, Integration, IntegrationKeyRotation,
-		IntegrationLimiter, IntegrationProviderState, Invitation, InvitationWorkspace,
-		InvitedAddress, JoinDomain, JoinLink, KnownHost, Membership, Notify,
-		OAuthClient, OAuthCode, OAuthRefreshToken, OnsiteForm, OnsiteFormAuthor,
-		OnsiteFormDailyFigures, OnsiteFormDailyStepFigures, OnsiteFormVersion, Order,
-		OrderFact, OrderFactIdentity, OrderMovement, OrderReport, Organization,
+		ContactImportChunk, ContactImportReportRow, ContactSource, ContactTag,
+		ControlGroupPeriod, CustomField, DealTurn, DefaultSendCap, DownloadLink,
+		EmailChangeRecovery, EmailTemplate, EmailTemplateAuthor,
+		EmailTemplateTransactionalUse, EngagementTrackingConsent, Event,
+		EventJournalEntry, EventReceipt, EventSource, EventSourceIdentify,
+		EventSourceInput, EventSourceKey, FrequencyCap, FrequencyCount, HeldOrderEvent,
+		Hold, IdempotencyKey, IdentitySecret, Image, InstanceAuditEntry, InstanceState,
+		Integration, IntegrationKeyRotation, IntegrationLimiter,
+		IntegrationProviderState, Invitation, InvitationWorkspace, InvitedAddress,
+		JoinDomain, JoinLink, KnownHost, Membership, Notify, OAuthClient, OAuthCode,
+		OAuthRefreshToken, OnsiteForm, OnsiteFormAuthor, OnsiteFormDailyFigures,
+		OnsiteFormDailyStepFigures, OnsiteFormVersion, Order, OrderFact,
+		OrderFactIdentity, OrderMovement, OrderReport, Organization,
 		OrganizationAuditEntry, OrganizationDeletionBlock, OrganizationHold,
 		OrganizationIdempotencyKey, OrganizationOAuthCode,
 		OrganizationOAuthRefreshToken, OrganizationRole, OrganizationStanding,
@@ -32127,18 +32365,19 @@ type (
 		Connection, ConnectionImportStream, ConnectionLimiter, ConnectionProviderState,
 		ConnectionSyncRun, ConnectionSystemState, ConnectionTopicSubscription,
 		ConsentRecord, ConsentStamp, Contact, ContactDate, ContactImport,
-		ContactImportChunk, ContactImportReportRow, ContactTag, ControlGroupPeriod,
-		CustomField, DealTurn, DefaultSendCap, DownloadLink, EmailChangeRecovery,
-		EmailTemplate, EmailTemplateAuthor, EmailTemplateTransactionalUse,
-		EngagementTrackingConsent, Event, EventJournalEntry, EventReceipt, EventSource,
-		EventSourceIdentify, EventSourceInput, EventSourceKey, FrequencyCap,
-		FrequencyCount, HeldOrderEvent, Hold, IdempotencyKey, IdentitySecret, Image,
-		InstanceAuditEntry, InstanceState, Integration, IntegrationKeyRotation,
-		IntegrationLimiter, IntegrationProviderState, Invitation, InvitationWorkspace,
-		InvitedAddress, JoinDomain, JoinLink, KnownHost, Membership, Notify,
-		OAuthClient, OAuthCode, OAuthRefreshToken, OnsiteForm, OnsiteFormAuthor,
-		OnsiteFormDailyFigures, OnsiteFormDailyStepFigures, OnsiteFormVersion, Order,
-		OrderFact, OrderFactIdentity, OrderMovement, OrderReport, Organization,
+		ContactImportChunk, ContactImportReportRow, ContactSource, ContactTag,
+		ControlGroupPeriod, CustomField, DealTurn, DefaultSendCap, DownloadLink,
+		EmailChangeRecovery, EmailTemplate, EmailTemplateAuthor,
+		EmailTemplateTransactionalUse, EngagementTrackingConsent, Event,
+		EventJournalEntry, EventReceipt, EventSource, EventSourceIdentify,
+		EventSourceInput, EventSourceKey, FrequencyCap, FrequencyCount, HeldOrderEvent,
+		Hold, IdempotencyKey, IdentitySecret, Image, InstanceAuditEntry, InstanceState,
+		Integration, IntegrationKeyRotation, IntegrationLimiter,
+		IntegrationProviderState, Invitation, InvitationWorkspace, InvitedAddress,
+		JoinDomain, JoinLink, KnownHost, Membership, Notify, OAuthClient, OAuthCode,
+		OAuthRefreshToken, OnsiteForm, OnsiteFormAuthor, OnsiteFormDailyFigures,
+		OnsiteFormDailyStepFigures, OnsiteFormVersion, Order, OrderFact,
+		OrderFactIdentity, OrderMovement, OrderReport, Organization,
 		OrganizationAuditEntry, OrganizationDeletionBlock, OrganizationHold,
 		OrganizationIdempotencyKey, OrganizationOAuthCode,
 		OrganizationOAuthRefreshToken, OrganizationRole, OrganizationStanding,

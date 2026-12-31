@@ -3256,6 +3256,12 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/engagement-tracking-default
 	SiteWorkspacesGetEngagementTrackingDefault(ctx context.Context, params SiteWorkspacesGetEngagementTrackingDefaultParams) (*SiteEngagementTrackingDefaultResource, error)
+	// SiteWorkspacesGetExcludedReferrers implements SiteWorkspaces_getExcludedReferrers operation.
+	//
+	// Read the hosts that are never a source of the Workspace's contacts (ADR 0425). Open to every member.
+	//
+	// GET /workspaces/{workspaceId}/excluded-referrers
+	SiteWorkspacesGetExcludedReferrers(ctx context.Context, params SiteWorkspacesGetExcludedReferrersParams) (*SiteExcludedReferrersResource, error)
 	// SiteWorkspacesGetLinkIdentity implements SiteWorkspaces_getLinkIdentity operation.
 	//
 	// Read the Link identity token settings (ADR 0160). Open to every member.
@@ -3347,6 +3353,14 @@ type Handler interface {
 	//
 	// PUT /workspaces/{workspaceId}/engagement-tracking-default
 	SiteWorkspacesSetEngagementTrackingDefault(ctx context.Context, req *SiteSetEngagementTrackingDefaultInput, params SiteWorkspacesSetEngagementTrackingDefaultParams) (*SiteEngagementTrackingDefaultResource, error)
+	// SiteWorkspacesSetExcludedReferrers implements SiteWorkspaces_setExcludedReferrers operation.
+	//
+	// Set the hosts that are never a source of the Workspace's contacts (Owner and Admin, ADR 0425). A
+	// change finds the sources of its contacts again, their earlier visits included, and is recorded as an
+	// Audit entry.
+	//
+	// PUT /workspaces/{workspaceId}/excluded-referrers
+	SiteWorkspacesSetExcludedReferrers(ctx context.Context, req *SiteSetExcludedReferrersInput, params SiteWorkspacesSetExcludedReferrersParams) (*SiteExcludedReferrersResource, error)
 	// SiteWorkspacesSetLinkIdentity implements SiteWorkspaces_setLinkIdentity operation.
 	//
 	// Set the Link identity token settings (Owner and Admin, ADR 0160): the switch and the hostnames of

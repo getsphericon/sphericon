@@ -150,6 +150,7 @@ function ColumnsField() {
     attributes: t(($) => $.contactCsvExport.groups.attributes),
     fields: t(($) => $.contactCsvExport.groups.fields),
     channels: t(($) => $.contactCsvExport.groups.channels),
+    sources: t(($) => $.contactCsvExport.groups.sources),
   }
   return (
     <Checkbox.Group

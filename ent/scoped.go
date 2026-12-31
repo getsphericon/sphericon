@@ -51,6 +51,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contactimport"
 	"github.com/getsphericon/sphericon/ent/contactimportchunk"
 	"github.com/getsphericon/sphericon/ent/contactimportreportrow"
+	"github.com/getsphericon/sphericon/ent/contactsource"
 	"github.com/getsphericon/sphericon/ent/contacttag"
 	"github.com/getsphericon/sphericon/ent/controlgroupperiod"
 	"github.com/getsphericon/sphericon/ent/customfield"
@@ -184,6 +185,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sourcekind"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sourceposition"
 	"github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
 	"github.com/getsphericon/sphericon/internal/vocabulary/syncrun"
 	"github.com/getsphericon/sphericon/internal/vocabulary/telegram"
@@ -560,6 +563,10 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"contact_dates", "contact_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"contact_dates", "contact_id"}]["Contact"] = edgeRef{edge: "dates", entity: "ContactDate"}
+	if serves[column{"contact_sources", "contact_id"}] == nil {
+		serves[column{"contact_sources", "contact_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"contact_sources", "contact_id"}]["Contact"] = edgeRef{edge: "sources", entity: "ContactSource"}
 	if serves[column{"events", "contact_id"}] == nil {
 		serves[column{"events", "contact_id"}] = map[string]edgeRef{}
 	}
@@ -592,6 +599,18 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"contact_import_report_rows", "contact_import_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"contact_import_report_rows", "contact_import_id"}]["ContactImportReportRow"] = edgeRef{edge: "contact_import", entity: "ContactImport"}
+	if serves[column{"contact_sources", "contact_id"}] == nil {
+		serves[column{"contact_sources", "contact_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"contact_sources", "contact_id"}]["ContactSource"] = edgeRef{edge: "contact", entity: "Contact"}
+	if serves[column{"contact_sources", "broadcast_id"}] == nil {
+		serves[column{"contact_sources", "broadcast_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"contact_sources", "broadcast_id"}]["ContactSource"] = edgeRef{edge: "broadcast", entity: "Broadcast"}
+	if serves[column{"contact_sources", "automation_id"}] == nil {
+		serves[column{"contact_sources", "automation_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"contact_sources", "automation_id"}]["ContactSource"] = edgeRef{edge: "automation", entity: "Automation"}
 	if serves[column{"contact_tags", "contact_id"}] == nil {
 		serves[column{"contact_tags", "contact_id"}] = map[string]edgeRef{}
 	}
@@ -45703,6 +45722,19 @@ func (s *Scoped) refusedParentsContact(ctx context.Context, err error, ms ...*Co
 	{
 		var ids []int64
 		for _, m := range ms {
+			ids = append(ids, m.SourcesIDs()...)
+		}
+		slices.Sort(ids)
+		ids = slices.Compact(ids)
+		if len(ids) > 0 {
+			if n, countErr := s.c.ContactSource.Query().Where(contactsource.IDIn(ids...), contactsource.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("sources: ContactSource: %w", ErrNotInWorkspace)
+			}
+		}
+	}
+	{
+		var ids []int64
+		for _, m := range ms {
 			ids = append(ids, m.EventsIDs()...)
 		}
 		slices.Sort(ids)
@@ -46307,6 +46339,22 @@ func (x *ContactScopedCreate) AddDates(v ...*ContactDate) *ContactScopedCreate {
 }
 
 const RoleOf_ContactScopedCreate_AddDates = RoleStep
+
+// AddSourceIDs adds the "sources" edge to the ContactSource entity by IDs.
+func (x *ContactScopedCreate) AddSourceIDs(ids ...int64) *ContactScopedCreate {
+	x.set = append(x.set, func(b *ContactCreate) { b.AddSourceIDs(ids...) })
+	return x
+}
+
+const RoleOf_ContactScopedCreate_AddSourceIDs = RoleStep
+
+// AddSources adds the "sources" edges to the ContactSource entity.
+func (x *ContactScopedCreate) AddSources(v ...*ContactSource) *ContactScopedCreate {
+	x.set = append(x.set, func(b *ContactCreate) { b.AddSources(v...) })
+	return x
+}
+
+const RoleOf_ContactScopedCreate_AddSources = RoleStep
 
 // AddEventIDs adds the "events" edge to the Event entity by IDs.
 func (x *ContactScopedCreate) AddEventIDs(ids ...int64) *ContactScopedCreate {
@@ -47127,6 +47175,46 @@ func (x *ContactScopedUpdateOne) RemoveDates(v ...*ContactDate) *ContactScopedUp
 
 const RoleOf_ContactScopedUpdateOne_RemoveDates = RoleStep
 
+// AddSourceIDs adds the "sources" edge to the ContactSource entity by IDs.
+func (x *ContactScopedUpdateOne) AddSourceIDs(ids ...int64) *ContactScopedUpdateOne {
+	x.set = append(x.set, func(b *ContactUpdateOne) { b.AddSourceIDs(ids...) })
+	return x
+}
+
+const RoleOf_ContactScopedUpdateOne_AddSourceIDs = RoleStep
+
+// AddSources adds the "sources" edges to the ContactSource entity.
+func (x *ContactScopedUpdateOne) AddSources(v ...*ContactSource) *ContactScopedUpdateOne {
+	x.set = append(x.set, func(b *ContactUpdateOne) { b.AddSources(v...) })
+	return x
+}
+
+const RoleOf_ContactScopedUpdateOne_AddSources = RoleStep
+
+// ClearSources clears the "sources" edges to the ContactSource entity.
+func (x *ContactScopedUpdateOne) ClearSources() *ContactScopedUpdateOne {
+	x.set = append(x.set, func(b *ContactUpdateOne) { b.ClearSources() })
+	return x
+}
+
+const RoleOf_ContactScopedUpdateOne_ClearSources = RoleStep
+
+// RemoveSourceIDs removes the "sources" edge to ContactSource entities by IDs.
+func (x *ContactScopedUpdateOne) RemoveSourceIDs(ids ...int64) *ContactScopedUpdateOne {
+	x.set = append(x.set, func(b *ContactUpdateOne) { b.RemoveSourceIDs(ids...) })
+	return x
+}
+
+const RoleOf_ContactScopedUpdateOne_RemoveSourceIDs = RoleStep
+
+// RemoveSources removes "sources" edges to ContactSource entities.
+func (x *ContactScopedUpdateOne) RemoveSources(v ...*ContactSource) *ContactScopedUpdateOne {
+	x.set = append(x.set, func(b *ContactUpdateOne) { b.RemoveSources(v...) })
+	return x
+}
+
+const RoleOf_ContactScopedUpdateOne_RemoveSources = RoleStep
+
 // AddEventIDs adds the "events" edge to the Event entity by IDs.
 func (x *ContactScopedUpdateOne) AddEventIDs(ids ...int64) *ContactScopedUpdateOne {
 	x.set = append(x.set, func(b *ContactUpdateOne) { b.AddEventIDs(ids...) })
@@ -47863,6 +47951,46 @@ func (x *ContactScopedUpdate) RemoveDates(v ...*ContactDate) *ContactScopedUpdat
 }
 
 const RoleOf_ContactScopedUpdate_RemoveDates = RoleStep
+
+// AddSourceIDs adds the "sources" edge to the ContactSource entity by IDs.
+func (x *ContactScopedUpdate) AddSourceIDs(ids ...int64) *ContactScopedUpdate {
+	x.set = append(x.set, func(b *ContactUpdate) { b.AddSourceIDs(ids...) })
+	return x
+}
+
+const RoleOf_ContactScopedUpdate_AddSourceIDs = RoleStep
+
+// AddSources adds the "sources" edges to the ContactSource entity.
+func (x *ContactScopedUpdate) AddSources(v ...*ContactSource) *ContactScopedUpdate {
+	x.set = append(x.set, func(b *ContactUpdate) { b.AddSources(v...) })
+	return x
+}
+
+const RoleOf_ContactScopedUpdate_AddSources = RoleStep
+
+// ClearSources clears the "sources" edges to the ContactSource entity.
+func (x *ContactScopedUpdate) ClearSources() *ContactScopedUpdate {
+	x.set = append(x.set, func(b *ContactUpdate) { b.ClearSources() })
+	return x
+}
+
+const RoleOf_ContactScopedUpdate_ClearSources = RoleStep
+
+// RemoveSourceIDs removes the "sources" edge to ContactSource entities by IDs.
+func (x *ContactScopedUpdate) RemoveSourceIDs(ids ...int64) *ContactScopedUpdate {
+	x.set = append(x.set, func(b *ContactUpdate) { b.RemoveSourceIDs(ids...) })
+	return x
+}
+
+const RoleOf_ContactScopedUpdate_RemoveSourceIDs = RoleStep
+
+// RemoveSources removes "sources" edges to ContactSource entities.
+func (x *ContactScopedUpdate) RemoveSources(v ...*ContactSource) *ContactScopedUpdate {
+	x.set = append(x.set, func(b *ContactUpdate) { b.RemoveSources(v...) })
+	return x
+}
+
+const RoleOf_ContactScopedUpdate_RemoveSources = RoleStep
 
 // AddEventIDs adds the "events" edge to the Event entity by IDs.
 func (x *ContactScopedUpdate) AddEventIDs(ids ...int64) *ContactScopedUpdate {
@@ -51893,6 +52021,1168 @@ const (
 	RoleOf_ContactImportReportRowScopedUpdate_Modify = RoleStep
 	RoleOf_ContactImportReportRowScopedUpdate_Save   = RoleStep
 	RoleOf_ContactImportReportRowScopedUpdate_Exec   = RoleStep
+)
+
+// ContactSourceScoped reaches ContactSource entities of one Workspace.
+type ContactSourceScoped struct{ s *Scoped }
+
+// ContactSource returns the ContactSource entities of the Workspace.
+func (s *Scoped) ContactSource() *ContactSourceScoped { return &ContactSourceScoped{s: s} }
+
+const (
+	TypeOf_ContactSourceScoped             = TypeWrapper
+	EntityOf_ContactSourceScoped           = "ContactSource"
+	RoleOf_Scoped_ContactSource            = RoleNone
+	RoleOf_ContactSourceScoped_Query       = RoleRead
+	RoleOf_ContactSourceScoped_Get         = RoleRead
+	RoleOf_ContactSourceScoped_DeleteOneID = RoleStart
+	RoleOf_ContactSourceScoped_UpdateOneID = RoleStart
+	RoleOf_ContactSourceScoped_Delete      = RoleStart
+	RoleOf_ContactSourceScoped_Create      = RoleStart
+	RoleOf_ContactSourceScoped_CreateBulk  = RoleStart
+	RoleOf_ContactSourceScoped_Update      = RoleStart
+)
+
+// inContactSource confines predicates of ContactSource rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inContactSource(ps ...predicate.ContactSource) []predicate.ContactSource {
+	return append([]predicate.ContactSource{contactsource.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a ContactSource query already confined to the Workspace.
+func (t *ContactSourceScoped) Query() *ContactSourceQuery {
+	return t.s.c.ContactSource.Query().Where(t.s.inContactSource()...)
+}
+
+// Get returns the ContactSource with the id; a row of another Workspace is not found.
+func (t *ContactSourceScoped) Get(ctx context.Context, id int64) (*ContactSource, error) {
+	return t.Query().Where(contactsource.ID(id)).Only(ctx)
+}
+
+// writeContactSource runs a write of ContactSource rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeContactSource(ctx context.Context, verb string, where []predicate.ContactSource, unchanged unchangedRows, run func(s *Scoped) (wrote[ContactSource], error)) error {
+	return refusedReference(s.unrefusedWriteContactSource(ctx, verb, where, unchanged, run), "ContactSource")
+}
+
+// refusedParentsContactSource is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
+// ContactSource rows set an edge whose key is a column of the target's table (the write sets that column on
+// the target's rows) and ent refused it as a constraint error: ent counts the rows it updated against
+// the targets it was given, and a target that is missing, or in another Workspace, or already taken,
+// updates none. The database's key, which refuses the same reference of an edge the row owns, is not
+// asked here; the targets are read again only after the write has failed, in the Workspace.
+func (s *Scoped) refusedParentsContactSource(ctx context.Context, err error, ms ...*ContactSourceMutation) error {
+	if err == nil || !IsConstraintError(err) {
+		return err
+	}
+	return err
+}
+
+// unrefusedWriteContactSource is writeContactSource before the database's refusal of a reference is read.
+func (s *Scoped) unrefusedWriteContactSource(ctx context.Context, verb string, where []predicate.ContactSource, unchanged unchangedRows, run func(s *Scoped) (wrote[ContactSource], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// ContactSourceScopedDeleteOne deletes one ContactSource: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type ContactSourceScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.ContactSource
+}
+
+// DeleteOneID deletes the ContactSource with the id; a row of another Workspace is not found.
+func (t *ContactSourceScoped) DeleteOneID(id int64) *ContactSourceScopedDeleteOne {
+	return &ContactSourceScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *ContactSourceScopedDeleteOne) Where(ps ...predicate.ContactSource) *ContactSourceScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_ContactSourceScopedDeleteOne       = TypeScopedDelete
+	EntityOf_ContactSourceScopedDeleteOne     = "ContactSource"
+	RoleOf_ContactSourceScopedDeleteOne_Where = RoleStep
+	RoleOf_ContactSourceScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *ContactSourceScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inContactSource(x.where...)
+	return x.s.writeContactSource(ctx, "delete", append([]predicate.ContactSource{contactsource.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[ContactSource], error) {
+		return wrote[ContactSource]{gone: true}, s.c.ContactSource.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// ContactSourceScopedDelete deletes the ContactSource rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type ContactSourceScopedDelete struct {
+	s     *Scoped
+	where []predicate.ContactSource
+}
+
+// Delete deletes the ContactSource entities of the Workspace that match the predicates.
+func (t *ContactSourceScoped) Delete() *ContactSourceScopedDelete {
+	return &ContactSourceScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *ContactSourceScopedDelete) Where(ps ...predicate.ContactSource) *ContactSourceScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_ContactSourceScopedDelete       = TypeScopedDelete
+	EntityOf_ContactSourceScopedDelete     = "ContactSource"
+	RoleOf_ContactSourceScopedDelete_Where = RoleStep
+	RoleOf_ContactSourceScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *ContactSourceScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inContactSource(x.where...)
+	var n int
+	err := x.s.writeContactSource(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[ContactSource], error) {
+		var err error
+		n, err = s.c.ContactSource.Delete().Where(where...).Exec(ctx)
+		return wrote[ContactSource]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// ContactSourceScopedCreate creates a ContactSource of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type ContactSourceScopedCreate struct {
+	s   *Scoped
+	set []func(*ContactSourceCreate)
+}
+
+// Create starts a ContactSource in the Workspace.
+func (t *ContactSourceScoped) Create() *ContactSourceScopedCreate {
+	return &ContactSourceScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace.
+func (x *ContactSourceScopedCreate) raw(s *Scoped) *ContactSourceCreate {
+	b := s.c.ContactSource.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s.
+func (x *ContactSourceScopedCreate) build(s *Scoped) *ContactSourceCreate {
+	return x.raw(s)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *ContactSourceScopedCreate) SetCreatedAt(v time.Time) *ContactSourceScopedCreate {
+	x.set = append(x.set, func(b *ContactSourceCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_ContactSourceScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *ContactSourceScopedCreate) SetNillableCreatedAt(v *time.Time) *ContactSourceScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactSourceScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *ContactSourceScopedCreate) SetUpdatedAt(v time.Time) *ContactSourceScopedCreate {
+	x.set = append(x.set, func(b *ContactSourceCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_ContactSourceScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *ContactSourceScopedCreate) SetNillableUpdatedAt(v *time.Time) *ContactSourceScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactSourceScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetContactID sets the "contact_id" field.
+func (x *ContactSourceScopedCreate) SetContactID(v int64) *ContactSourceScopedCreate {
+	x.set = append(x.set, func(b *ContactSourceCreate) { b.SetContactID(v) })
+	return x
+}
+
+const RoleOf_ContactSourceScopedCreate_SetContactID = RoleStep
+
+// SetPosition sets the "position" field.
+func (x *ContactSourceScopedCreate) SetPosition(v sourceposition.Position) *ContactSourceScopedCreate {
+	x.set = append(x.set, func(b *ContactSourceCreate) { b.SetPosition(v) })
+	return x
+}
+
+const RoleOf_ContactSourceScopedCreate_SetPosition = RoleStep
+
+// SetKind sets the "kind" field.
+func (x *ContactSourceScopedCreate) SetKind(v sourcekind.Kind) *ContactSourceScopedCreate {
+	x.set = append(x.set, func(b *ContactSourceCreate) { b.SetKind(v) })
+	return x
+}
+
+const RoleOf_ContactSourceScopedCreate_SetKind = RoleStep
+
+// SetOccurredAt sets the "occurred_at" field.
+func (x *ContactSourceScopedCreate) SetOccurredAt(v time.Time) *ContactSourceScopedCreate {
+	x.set = append(x.set, func(b *ContactSourceCreate) { b.SetOccurredAt(v) })
+	return x
+}
+
+const RoleOf_ContactSourceScopedCreate_SetOccurredAt = RoleStep
+
+// SetCampaignID sets the "campaign_id" field.
+func (x *ContactSourceScopedCreate) SetCampaignID(v string) *ContactSourceScopedCreate {
+	x.set = append(x.set, func(b *ContactSourceCreate) { b.SetCampaignID(v) })
+	return x
+}
+
+const RoleOf_ContactSourceScopedCreate_SetCampaignID = RoleStep
+
+// SetNillableCampaignID sets the "campaign_id" field if the given value is not nil.
+func (x *ContactSourceScopedCreate) SetNillableCampaignID(v *string) *ContactSourceScopedCreate {
+	if v != nil {
+		x.SetCampaignID(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactSourceScopedCreate_SetNillableCampaignID = RoleStep
+
+// SetCampaignName sets the "campaign_name" field.
+func (x *ContactSourceScopedCreate) SetCampaignName(v string) *ContactSourceScopedCreate {
+	x.set = append(x.set, func(b *ContactSourceCreate) { b.SetCampaignName(v) })
+	return x
+}
+
+const RoleOf_ContactSourceScopedCreate_SetCampaignName = RoleStep
+
+// SetNillableCampaignName sets the "campaign_name" field if the given value is not nil.
+func (x *ContactSourceScopedCreate) SetNillableCampaignName(v *string) *ContactSourceScopedCreate {
+	if v != nil {
+		x.SetCampaignName(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactSourceScopedCreate_SetNillableCampaignName = RoleStep
+
+// SetUtmSource sets the "utm_source" field.
+func (x *ContactSourceScopedCreate) SetUtmSource(v string) *ContactSourceScopedCreate {
+	x.set = append(x.set, func(b *ContactSourceCreate) { b.SetUtmSource(v) })
+	return x
+}
+
+const RoleOf_ContactSourceScopedCreate_SetUtmSource = RoleStep
+
+// SetNillableUtmSource sets the "utm_source" field if the given value is not nil.
+func (x *ContactSourceScopedCreate) SetNillableUtmSource(v *string) *ContactSourceScopedCreate {
+	if v != nil {
+		x.SetUtmSource(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactSourceScopedCreate_SetNillableUtmSource = RoleStep
+
+// SetUtmMedium sets the "utm_medium" field.
+func (x *ContactSourceScopedCreate) SetUtmMedium(v string) *ContactSourceScopedCreate {
+	x.set = append(x.set, func(b *ContactSourceCreate) { b.SetUtmMedium(v) })
+	return x
+}
+
+const RoleOf_ContactSourceScopedCreate_SetUtmMedium = RoleStep
+
+// SetNillableUtmMedium sets the "utm_medium" field if the given value is not nil.
+func (x *ContactSourceScopedCreate) SetNillableUtmMedium(v *string) *ContactSourceScopedCreate {
+	if v != nil {
+		x.SetUtmMedium(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactSourceScopedCreate_SetNillableUtmMedium = RoleStep
+
+// SetUtmTerm sets the "utm_term" field.
+func (x *ContactSourceScopedCreate) SetUtmTerm(v string) *ContactSourceScopedCreate {
+	x.set = append(x.set, func(b *ContactSourceCreate) { b.SetUtmTerm(v) })
+	return x
+}
+
+const RoleOf_ContactSourceScopedCreate_SetUtmTerm = RoleStep
+
+// SetNillableUtmTerm sets the "utm_term" field if the given value is not nil.
+func (x *ContactSourceScopedCreate) SetNillableUtmTerm(v *string) *ContactSourceScopedCreate {
+	if v != nil {
+		x.SetUtmTerm(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactSourceScopedCreate_SetNillableUtmTerm = RoleStep
+
+// SetUtmContent sets the "utm_content" field.
+func (x *ContactSourceScopedCreate) SetUtmContent(v string) *ContactSourceScopedCreate {
+	x.set = append(x.set, func(b *ContactSourceCreate) { b.SetUtmContent(v) })
+	return x
+}
+
+const RoleOf_ContactSourceScopedCreate_SetUtmContent = RoleStep
+
+// SetNillableUtmContent sets the "utm_content" field if the given value is not nil.
+func (x *ContactSourceScopedCreate) SetNillableUtmContent(v *string) *ContactSourceScopedCreate {
+	if v != nil {
+		x.SetUtmContent(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactSourceScopedCreate_SetNillableUtmContent = RoleStep
+
+// SetReferrer sets the "referrer" field.
+func (x *ContactSourceScopedCreate) SetReferrer(v string) *ContactSourceScopedCreate {
+	x.set = append(x.set, func(b *ContactSourceCreate) { b.SetReferrer(v) })
+	return x
+}
+
+const RoleOf_ContactSourceScopedCreate_SetReferrer = RoleStep
+
+// SetNillableReferrer sets the "referrer" field if the given value is not nil.
+func (x *ContactSourceScopedCreate) SetNillableReferrer(v *string) *ContactSourceScopedCreate {
+	if v != nil {
+		x.SetReferrer(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactSourceScopedCreate_SetNillableReferrer = RoleStep
+
+// SetBroadcastID sets the "broadcast_id" field.
+func (x *ContactSourceScopedCreate) SetBroadcastID(v int64) *ContactSourceScopedCreate {
+	x.set = append(x.set, func(b *ContactSourceCreate) { b.SetBroadcastID(v) })
+	return x
+}
+
+const RoleOf_ContactSourceScopedCreate_SetBroadcastID = RoleStep
+
+// SetNillableBroadcastID sets the "broadcast_id" field if the given value is not nil.
+func (x *ContactSourceScopedCreate) SetNillableBroadcastID(v *int64) *ContactSourceScopedCreate {
+	if v != nil {
+		x.SetBroadcastID(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactSourceScopedCreate_SetNillableBroadcastID = RoleStep
+
+// SetAutomationID sets the "automation_id" field.
+func (x *ContactSourceScopedCreate) SetAutomationID(v int64) *ContactSourceScopedCreate {
+	x.set = append(x.set, func(b *ContactSourceCreate) { b.SetAutomationID(v) })
+	return x
+}
+
+const RoleOf_ContactSourceScopedCreate_SetAutomationID = RoleStep
+
+// SetNillableAutomationID sets the "automation_id" field if the given value is not nil.
+func (x *ContactSourceScopedCreate) SetNillableAutomationID(v *int64) *ContactSourceScopedCreate {
+	if v != nil {
+		x.SetAutomationID(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactSourceScopedCreate_SetNillableAutomationID = RoleStep
+
+// SetContact sets the "contact" edge to the Contact entity.
+func (x *ContactSourceScopedCreate) SetContact(v *Contact) *ContactSourceScopedCreate {
+	x.set = append(x.set, func(b *ContactSourceCreate) { b.SetContact(v) })
+	return x
+}
+
+const RoleOf_ContactSourceScopedCreate_SetContact = RoleStep
+
+// SetBroadcast sets the "broadcast" edge to the Broadcast entity.
+func (x *ContactSourceScopedCreate) SetBroadcast(v *Broadcast) *ContactSourceScopedCreate {
+	x.set = append(x.set, func(b *ContactSourceCreate) { b.SetBroadcast(v) })
+	return x
+}
+
+const RoleOf_ContactSourceScopedCreate_SetBroadcast = RoleStep
+
+// SetAutomation sets the "automation" edge to the Automation entity.
+func (x *ContactSourceScopedCreate) SetAutomation(v *Automation) *ContactSourceScopedCreate {
+	x.set = append(x.set, func(b *ContactSourceCreate) { b.SetAutomation(v) })
+	return x
+}
+
+const RoleOf_ContactSourceScopedCreate_SetAutomation = RoleStep
+
+const (
+	TypeOf_ContactSourceScopedCreate      = TypeScopedCreate
+	EntityOf_ContactSourceScopedCreate    = "ContactSource"
+	RoleOf_ContactSourceScopedCreate_Save = RoleStep
+	RoleOf_ContactSourceScopedCreate_Exec = RoleStep
+)
+
+// Save creates the ContactSource.
+func (x *ContactSourceScopedCreate) Save(ctx context.Context) (*ContactSource, error) {
+	var created *ContactSource
+	err := x.s.writeContactSource(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ContactSource], error) {
+		b := x.build(s)
+		var err error
+		if created, err = b.Save(ctx); err != nil {
+			err = s.refusedParentsContactSource(ctx, err, b.Mutation())
+			return wrote[ContactSource]{}, err
+		}
+		return wrote[ContactSource]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *ContactSourceScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// ContactSourceScopedCreateBulk creates several ContactSource entities of one Workspace at once.
+type ContactSourceScopedCreateBulk struct {
+	s  *Scoped
+	xs []*ContactSourceScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *ContactSourceScoped) CreateBulk(xs ...*ContactSourceScopedCreate) *ContactSourceScopedCreateBulk {
+	return &ContactSourceScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *ContactSourceScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("ContactSource: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace.
+func (b *ContactSourceScopedCreateBulk) build(s *Scoped) *ContactSourceCreateBulk {
+	builders := make([]*ContactSourceCreate, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+	}
+	return s.c.ContactSource.CreateBulk(builders...)
+}
+
+// Save creates the ContactSource entities.
+func (b *ContactSourceScopedCreateBulk) Save(ctx context.Context) ([]*ContactSource, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*ContactSource
+	err := b.s.writeContactSource(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[ContactSource], error) {
+		raw := b.build(s)
+		var err error
+		if created, err = raw.Save(ctx); err != nil {
+			err = s.refusedParentsContactSource(ctx, err, bulkMutations(raw.builders)...)
+			return wrote[ContactSource]{}, err
+		}
+		return wrote[ContactSource]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *ContactSourceScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_ContactSourceScopedCreateBulk      = TypeScopedCreate
+	EntityOf_ContactSourceScopedCreateBulk    = "ContactSource"
+	RoleOf_ContactSourceScopedCreateBulk_Save = RoleStep
+	RoleOf_ContactSourceScopedCreateBulk_Exec = RoleStep
+)
+
+// ---------------------------------------------------------------- update
+
+// ContactSourceScopedUpdateOne updates one ContactSource. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type ContactSourceScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.ContactSource
+	set   []func(*ContactSourceUpdateOne)
+}
+
+// UpdateOneID updates the ContactSource with the id; a row of another Workspace is not found.
+func (t *ContactSourceScoped) UpdateOneID(id int64) *ContactSourceScopedUpdateOne {
+	return &ContactSourceScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *ContactSourceScopedUpdateOne) Where(ps ...predicate.ContactSource) *ContactSourceScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *ContactSourceScopedUpdateOne) SetUpdatedAt(v time.Time) *ContactSourceScopedUpdateOne {
+	x.set = append(x.set, func(b *ContactSourceUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// SetKind sets the "kind" field.
+func (x *ContactSourceScopedUpdateOne) SetKind(v sourcekind.Kind) *ContactSourceScopedUpdateOne {
+	x.set = append(x.set, func(b *ContactSourceUpdateOne) { b.SetKind(v) })
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdateOne_SetKind = RoleStep
+
+// SetNillableKind sets the "kind" field if the given value is not nil.
+func (x *ContactSourceScopedUpdateOne) SetNillableKind(v *sourcekind.Kind) *ContactSourceScopedUpdateOne {
+	if v != nil {
+		x.SetKind(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdateOne_SetNillableKind = RoleStep
+
+// SetOccurredAt sets the "occurred_at" field.
+func (x *ContactSourceScopedUpdateOne) SetOccurredAt(v time.Time) *ContactSourceScopedUpdateOne {
+	x.set = append(x.set, func(b *ContactSourceUpdateOne) { b.SetOccurredAt(v) })
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdateOne_SetOccurredAt = RoleStep
+
+// SetNillableOccurredAt sets the "occurred_at" field if the given value is not nil.
+func (x *ContactSourceScopedUpdateOne) SetNillableOccurredAt(v *time.Time) *ContactSourceScopedUpdateOne {
+	if v != nil {
+		x.SetOccurredAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdateOne_SetNillableOccurredAt = RoleStep
+
+// SetCampaignID sets the "campaign_id" field.
+func (x *ContactSourceScopedUpdateOne) SetCampaignID(v string) *ContactSourceScopedUpdateOne {
+	x.set = append(x.set, func(b *ContactSourceUpdateOne) { b.SetCampaignID(v) })
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdateOne_SetCampaignID = RoleStep
+
+// SetNillableCampaignID sets the "campaign_id" field if the given value is not nil.
+func (x *ContactSourceScopedUpdateOne) SetNillableCampaignID(v *string) *ContactSourceScopedUpdateOne {
+	if v != nil {
+		x.SetCampaignID(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdateOne_SetNillableCampaignID = RoleStep
+
+// SetCampaignName sets the "campaign_name" field.
+func (x *ContactSourceScopedUpdateOne) SetCampaignName(v string) *ContactSourceScopedUpdateOne {
+	x.set = append(x.set, func(b *ContactSourceUpdateOne) { b.SetCampaignName(v) })
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdateOne_SetCampaignName = RoleStep
+
+// SetNillableCampaignName sets the "campaign_name" field if the given value is not nil.
+func (x *ContactSourceScopedUpdateOne) SetNillableCampaignName(v *string) *ContactSourceScopedUpdateOne {
+	if v != nil {
+		x.SetCampaignName(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdateOne_SetNillableCampaignName = RoleStep
+
+// SetUtmSource sets the "utm_source" field.
+func (x *ContactSourceScopedUpdateOne) SetUtmSource(v string) *ContactSourceScopedUpdateOne {
+	x.set = append(x.set, func(b *ContactSourceUpdateOne) { b.SetUtmSource(v) })
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdateOne_SetUtmSource = RoleStep
+
+// SetNillableUtmSource sets the "utm_source" field if the given value is not nil.
+func (x *ContactSourceScopedUpdateOne) SetNillableUtmSource(v *string) *ContactSourceScopedUpdateOne {
+	if v != nil {
+		x.SetUtmSource(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdateOne_SetNillableUtmSource = RoleStep
+
+// SetUtmMedium sets the "utm_medium" field.
+func (x *ContactSourceScopedUpdateOne) SetUtmMedium(v string) *ContactSourceScopedUpdateOne {
+	x.set = append(x.set, func(b *ContactSourceUpdateOne) { b.SetUtmMedium(v) })
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdateOne_SetUtmMedium = RoleStep
+
+// SetNillableUtmMedium sets the "utm_medium" field if the given value is not nil.
+func (x *ContactSourceScopedUpdateOne) SetNillableUtmMedium(v *string) *ContactSourceScopedUpdateOne {
+	if v != nil {
+		x.SetUtmMedium(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdateOne_SetNillableUtmMedium = RoleStep
+
+// SetUtmTerm sets the "utm_term" field.
+func (x *ContactSourceScopedUpdateOne) SetUtmTerm(v string) *ContactSourceScopedUpdateOne {
+	x.set = append(x.set, func(b *ContactSourceUpdateOne) { b.SetUtmTerm(v) })
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdateOne_SetUtmTerm = RoleStep
+
+// SetNillableUtmTerm sets the "utm_term" field if the given value is not nil.
+func (x *ContactSourceScopedUpdateOne) SetNillableUtmTerm(v *string) *ContactSourceScopedUpdateOne {
+	if v != nil {
+		x.SetUtmTerm(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdateOne_SetNillableUtmTerm = RoleStep
+
+// SetUtmContent sets the "utm_content" field.
+func (x *ContactSourceScopedUpdateOne) SetUtmContent(v string) *ContactSourceScopedUpdateOne {
+	x.set = append(x.set, func(b *ContactSourceUpdateOne) { b.SetUtmContent(v) })
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdateOne_SetUtmContent = RoleStep
+
+// SetNillableUtmContent sets the "utm_content" field if the given value is not nil.
+func (x *ContactSourceScopedUpdateOne) SetNillableUtmContent(v *string) *ContactSourceScopedUpdateOne {
+	if v != nil {
+		x.SetUtmContent(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdateOne_SetNillableUtmContent = RoleStep
+
+// SetReferrer sets the "referrer" field.
+func (x *ContactSourceScopedUpdateOne) SetReferrer(v string) *ContactSourceScopedUpdateOne {
+	x.set = append(x.set, func(b *ContactSourceUpdateOne) { b.SetReferrer(v) })
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdateOne_SetReferrer = RoleStep
+
+// SetNillableReferrer sets the "referrer" field if the given value is not nil.
+func (x *ContactSourceScopedUpdateOne) SetNillableReferrer(v *string) *ContactSourceScopedUpdateOne {
+	if v != nil {
+		x.SetReferrer(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdateOne_SetNillableReferrer = RoleStep
+
+// SetBroadcastID sets the "broadcast_id" field.
+func (x *ContactSourceScopedUpdateOne) SetBroadcastID(v int64) *ContactSourceScopedUpdateOne {
+	x.set = append(x.set, func(b *ContactSourceUpdateOne) { b.SetBroadcastID(v) })
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdateOne_SetBroadcastID = RoleStep
+
+// SetNillableBroadcastID sets the "broadcast_id" field if the given value is not nil.
+func (x *ContactSourceScopedUpdateOne) SetNillableBroadcastID(v *int64) *ContactSourceScopedUpdateOne {
+	if v != nil {
+		x.SetBroadcastID(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdateOne_SetNillableBroadcastID = RoleStep
+
+// ClearBroadcastID clears the value of the "broadcast_id" field.
+func (x *ContactSourceScopedUpdateOne) ClearBroadcastID() *ContactSourceScopedUpdateOne {
+	x.set = append(x.set, func(b *ContactSourceUpdateOne) { b.ClearBroadcastID() })
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdateOne_ClearBroadcastID = RoleStep
+
+// SetAutomationID sets the "automation_id" field.
+func (x *ContactSourceScopedUpdateOne) SetAutomationID(v int64) *ContactSourceScopedUpdateOne {
+	x.set = append(x.set, func(b *ContactSourceUpdateOne) { b.SetAutomationID(v) })
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdateOne_SetAutomationID = RoleStep
+
+// SetNillableAutomationID sets the "automation_id" field if the given value is not nil.
+func (x *ContactSourceScopedUpdateOne) SetNillableAutomationID(v *int64) *ContactSourceScopedUpdateOne {
+	if v != nil {
+		x.SetAutomationID(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdateOne_SetNillableAutomationID = RoleStep
+
+// ClearAutomationID clears the value of the "automation_id" field.
+func (x *ContactSourceScopedUpdateOne) ClearAutomationID() *ContactSourceScopedUpdateOne {
+	x.set = append(x.set, func(b *ContactSourceUpdateOne) { b.ClearAutomationID() })
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdateOne_ClearAutomationID = RoleStep
+
+// SetBroadcast sets the "broadcast" edge to the Broadcast entity.
+func (x *ContactSourceScopedUpdateOne) SetBroadcast(v *Broadcast) *ContactSourceScopedUpdateOne {
+	x.set = append(x.set, func(b *ContactSourceUpdateOne) { b.SetBroadcast(v) })
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdateOne_SetBroadcast = RoleStep
+
+// ClearBroadcast clears the "broadcast" edge to the Broadcast entity.
+func (x *ContactSourceScopedUpdateOne) ClearBroadcast() *ContactSourceScopedUpdateOne {
+	x.set = append(x.set, func(b *ContactSourceUpdateOne) { b.ClearBroadcast() })
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdateOne_ClearBroadcast = RoleStep
+
+// SetAutomation sets the "automation" edge to the Automation entity.
+func (x *ContactSourceScopedUpdateOne) SetAutomation(v *Automation) *ContactSourceScopedUpdateOne {
+	x.set = append(x.set, func(b *ContactSourceUpdateOne) { b.SetAutomation(v) })
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdateOne_SetAutomation = RoleStep
+
+// ClearAutomation clears the "automation" edge to the Automation entity.
+func (x *ContactSourceScopedUpdateOne) ClearAutomation() *ContactSourceScopedUpdateOne {
+	x.set = append(x.set, func(b *ContactSourceUpdateOne) { b.ClearAutomation() })
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdateOne_ClearAutomation = RoleStep
+
+// Save updates the ContactSource.
+func (x *ContactSourceScopedUpdateOne) Save(ctx context.Context) (*ContactSource, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s.
+func (x *ContactSourceScopedUpdateOne) build(s *Scoped) *ContactSourceUpdateOne {
+	b := s.c.ContactSource.UpdateOneID(x.id).Where(s.inContactSource(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *ContactSourceScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*ContactSource, error) {
+	where := x.s.inContactSource(x.where...)
+	var updated *ContactSource
+	err := x.s.writeContactSource(ctx, verb, append([]predicate.ContactSource{contactsource.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[ContactSource], error) {
+		b := x.build(s)
+		var err error
+		updated, err = b.Save(ctx)
+		err = s.refusedParentsContactSource(ctx, err, b.Mutation())
+		return wrote[ContactSource]{rows: []*ContactSource{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *ContactSourceScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_ContactSourceScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_ContactSourceScopedUpdateOne     = "ContactSource"
+	RoleOf_ContactSourceScopedUpdateOne_Where = RoleStep
+	RoleOf_ContactSourceScopedUpdateOne_Save  = RoleStep
+	RoleOf_ContactSourceScopedUpdateOne_Exec  = RoleStep
+)
+
+// ContactSourceScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type ContactSourceScopedUpdate struct {
+	s     *Scoped
+	where []predicate.ContactSource
+	set   []func(*ContactSourceUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the ContactSource entities of the Workspace that match the predicates.
+func (t *ContactSourceScoped) Update() *ContactSourceScopedUpdate {
+	return &ContactSourceScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *ContactSourceScopedUpdate) Where(ps ...predicate.ContactSource) *ContactSourceScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *ContactSourceScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *ContactSourceScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(contactsource.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *ContactSourceUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *ContactSourceScopedUpdate) SetUpdatedAt(v time.Time) *ContactSourceScopedUpdate {
+	x.set = append(x.set, func(b *ContactSourceUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetKind sets the "kind" field.
+func (x *ContactSourceScopedUpdate) SetKind(v sourcekind.Kind) *ContactSourceScopedUpdate {
+	x.set = append(x.set, func(b *ContactSourceUpdate) { b.SetKind(v) })
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdate_SetKind = RoleStep
+
+// SetNillableKind sets the "kind" field if the given value is not nil.
+func (x *ContactSourceScopedUpdate) SetNillableKind(v *sourcekind.Kind) *ContactSourceScopedUpdate {
+	if v != nil {
+		x.SetKind(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdate_SetNillableKind = RoleStep
+
+// SetOccurredAt sets the "occurred_at" field.
+func (x *ContactSourceScopedUpdate) SetOccurredAt(v time.Time) *ContactSourceScopedUpdate {
+	x.set = append(x.set, func(b *ContactSourceUpdate) { b.SetOccurredAt(v) })
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdate_SetOccurredAt = RoleStep
+
+// SetNillableOccurredAt sets the "occurred_at" field if the given value is not nil.
+func (x *ContactSourceScopedUpdate) SetNillableOccurredAt(v *time.Time) *ContactSourceScopedUpdate {
+	if v != nil {
+		x.SetOccurredAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdate_SetNillableOccurredAt = RoleStep
+
+// SetCampaignID sets the "campaign_id" field.
+func (x *ContactSourceScopedUpdate) SetCampaignID(v string) *ContactSourceScopedUpdate {
+	x.set = append(x.set, func(b *ContactSourceUpdate) { b.SetCampaignID(v) })
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdate_SetCampaignID = RoleStep
+
+// SetNillableCampaignID sets the "campaign_id" field if the given value is not nil.
+func (x *ContactSourceScopedUpdate) SetNillableCampaignID(v *string) *ContactSourceScopedUpdate {
+	if v != nil {
+		x.SetCampaignID(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdate_SetNillableCampaignID = RoleStep
+
+// SetCampaignName sets the "campaign_name" field.
+func (x *ContactSourceScopedUpdate) SetCampaignName(v string) *ContactSourceScopedUpdate {
+	x.set = append(x.set, func(b *ContactSourceUpdate) { b.SetCampaignName(v) })
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdate_SetCampaignName = RoleStep
+
+// SetNillableCampaignName sets the "campaign_name" field if the given value is not nil.
+func (x *ContactSourceScopedUpdate) SetNillableCampaignName(v *string) *ContactSourceScopedUpdate {
+	if v != nil {
+		x.SetCampaignName(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdate_SetNillableCampaignName = RoleStep
+
+// SetUtmSource sets the "utm_source" field.
+func (x *ContactSourceScopedUpdate) SetUtmSource(v string) *ContactSourceScopedUpdate {
+	x.set = append(x.set, func(b *ContactSourceUpdate) { b.SetUtmSource(v) })
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdate_SetUtmSource = RoleStep
+
+// SetNillableUtmSource sets the "utm_source" field if the given value is not nil.
+func (x *ContactSourceScopedUpdate) SetNillableUtmSource(v *string) *ContactSourceScopedUpdate {
+	if v != nil {
+		x.SetUtmSource(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdate_SetNillableUtmSource = RoleStep
+
+// SetUtmMedium sets the "utm_medium" field.
+func (x *ContactSourceScopedUpdate) SetUtmMedium(v string) *ContactSourceScopedUpdate {
+	x.set = append(x.set, func(b *ContactSourceUpdate) { b.SetUtmMedium(v) })
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdate_SetUtmMedium = RoleStep
+
+// SetNillableUtmMedium sets the "utm_medium" field if the given value is not nil.
+func (x *ContactSourceScopedUpdate) SetNillableUtmMedium(v *string) *ContactSourceScopedUpdate {
+	if v != nil {
+		x.SetUtmMedium(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdate_SetNillableUtmMedium = RoleStep
+
+// SetUtmTerm sets the "utm_term" field.
+func (x *ContactSourceScopedUpdate) SetUtmTerm(v string) *ContactSourceScopedUpdate {
+	x.set = append(x.set, func(b *ContactSourceUpdate) { b.SetUtmTerm(v) })
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdate_SetUtmTerm = RoleStep
+
+// SetNillableUtmTerm sets the "utm_term" field if the given value is not nil.
+func (x *ContactSourceScopedUpdate) SetNillableUtmTerm(v *string) *ContactSourceScopedUpdate {
+	if v != nil {
+		x.SetUtmTerm(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdate_SetNillableUtmTerm = RoleStep
+
+// SetUtmContent sets the "utm_content" field.
+func (x *ContactSourceScopedUpdate) SetUtmContent(v string) *ContactSourceScopedUpdate {
+	x.set = append(x.set, func(b *ContactSourceUpdate) { b.SetUtmContent(v) })
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdate_SetUtmContent = RoleStep
+
+// SetNillableUtmContent sets the "utm_content" field if the given value is not nil.
+func (x *ContactSourceScopedUpdate) SetNillableUtmContent(v *string) *ContactSourceScopedUpdate {
+	if v != nil {
+		x.SetUtmContent(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdate_SetNillableUtmContent = RoleStep
+
+// SetReferrer sets the "referrer" field.
+func (x *ContactSourceScopedUpdate) SetReferrer(v string) *ContactSourceScopedUpdate {
+	x.set = append(x.set, func(b *ContactSourceUpdate) { b.SetReferrer(v) })
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdate_SetReferrer = RoleStep
+
+// SetNillableReferrer sets the "referrer" field if the given value is not nil.
+func (x *ContactSourceScopedUpdate) SetNillableReferrer(v *string) *ContactSourceScopedUpdate {
+	if v != nil {
+		x.SetReferrer(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdate_SetNillableReferrer = RoleStep
+
+// SetBroadcastID sets the "broadcast_id" field.
+func (x *ContactSourceScopedUpdate) SetBroadcastID(v int64) *ContactSourceScopedUpdate {
+	x.set = append(x.set, func(b *ContactSourceUpdate) { b.SetBroadcastID(v) })
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdate_SetBroadcastID = RoleStep
+
+// SetNillableBroadcastID sets the "broadcast_id" field if the given value is not nil.
+func (x *ContactSourceScopedUpdate) SetNillableBroadcastID(v *int64) *ContactSourceScopedUpdate {
+	if v != nil {
+		x.SetBroadcastID(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdate_SetNillableBroadcastID = RoleStep
+
+// ClearBroadcastID clears the value of the "broadcast_id" field.
+func (x *ContactSourceScopedUpdate) ClearBroadcastID() *ContactSourceScopedUpdate {
+	x.set = append(x.set, func(b *ContactSourceUpdate) { b.ClearBroadcastID() })
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdate_ClearBroadcastID = RoleStep
+
+// SetAutomationID sets the "automation_id" field.
+func (x *ContactSourceScopedUpdate) SetAutomationID(v int64) *ContactSourceScopedUpdate {
+	x.set = append(x.set, func(b *ContactSourceUpdate) { b.SetAutomationID(v) })
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdate_SetAutomationID = RoleStep
+
+// SetNillableAutomationID sets the "automation_id" field if the given value is not nil.
+func (x *ContactSourceScopedUpdate) SetNillableAutomationID(v *int64) *ContactSourceScopedUpdate {
+	if v != nil {
+		x.SetAutomationID(*v)
+	}
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdate_SetNillableAutomationID = RoleStep
+
+// ClearAutomationID clears the value of the "automation_id" field.
+func (x *ContactSourceScopedUpdate) ClearAutomationID() *ContactSourceScopedUpdate {
+	x.set = append(x.set, func(b *ContactSourceUpdate) { b.ClearAutomationID() })
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdate_ClearAutomationID = RoleStep
+
+// SetBroadcast sets the "broadcast" edge to the Broadcast entity.
+func (x *ContactSourceScopedUpdate) SetBroadcast(v *Broadcast) *ContactSourceScopedUpdate {
+	x.set = append(x.set, func(b *ContactSourceUpdate) { b.SetBroadcast(v) })
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdate_SetBroadcast = RoleStep
+
+// ClearBroadcast clears the "broadcast" edge to the Broadcast entity.
+func (x *ContactSourceScopedUpdate) ClearBroadcast() *ContactSourceScopedUpdate {
+	x.set = append(x.set, func(b *ContactSourceUpdate) { b.ClearBroadcast() })
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdate_ClearBroadcast = RoleStep
+
+// SetAutomation sets the "automation" edge to the Automation entity.
+func (x *ContactSourceScopedUpdate) SetAutomation(v *Automation) *ContactSourceScopedUpdate {
+	x.set = append(x.set, func(b *ContactSourceUpdate) { b.SetAutomation(v) })
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdate_SetAutomation = RoleStep
+
+// ClearAutomation clears the "automation" edge to the Automation entity.
+func (x *ContactSourceScopedUpdate) ClearAutomation() *ContactSourceScopedUpdate {
+	x.set = append(x.set, func(b *ContactSourceUpdate) { b.ClearAutomation() })
+	return x
+}
+
+const RoleOf_ContactSourceScopedUpdate_ClearAutomation = RoleStep
+
+// build makes the ent update on the client of s.
+func (x *ContactSourceScopedUpdate) build(s *Scoped) *ContactSourceUpdate {
+	b := s.c.ContactSource.Update().Where(s.inContactSource(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// Save updates the rows and
+// returns how many changed.
+func (x *ContactSourceScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inContactSource(x.where...)
+	var n int
+	err := x.s.writeContactSource(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[ContactSource], error) {
+		b := x.build(s)
+		var err error
+		n, err = b.Save(ctx)
+		err = s.refusedParentsContactSource(ctx, err, b.Mutation())
+		return wrote[ContactSource]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *ContactSourceScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_ContactSourceScopedUpdate        = TypeScopedUpdate
+	EntityOf_ContactSourceScopedUpdate      = "ContactSource"
+	RoleOf_ContactSourceScopedUpdate_Where  = RoleStep
+	RoleOf_ContactSourceScopedUpdate_Modify = RoleStep
+	RoleOf_ContactSourceScopedUpdate_Save   = RoleStep
+	RoleOf_ContactSourceScopedUpdate_Exec   = RoleStep
 )
 
 // ContactTagScoped reaches ContactTag entities of one Workspace.

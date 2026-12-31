@@ -46,6 +46,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contactimport"
 	"github.com/getsphericon/sphericon/ent/contactimportchunk"
 	"github.com/getsphericon/sphericon/ent/contactimportreportrow"
+	"github.com/getsphericon/sphericon/ent/contactsource"
 	"github.com/getsphericon/sphericon/ent/controlgroupperiod"
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/dealturn"
@@ -1147,6 +1148,49 @@ func init() {
 	contactimportreportrow.DefaultUpdatedAt = contactimportreportrowDescUpdatedAt.Default.(func() time.Time)
 	// contactimportreportrow.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	contactimportreportrow.UpdateDefaultUpdatedAt = contactimportreportrowDescUpdatedAt.UpdateDefault.(func() time.Time)
+	contactsourceMixin := schema.ContactSource{}.Mixin()
+	contactsourceMixinFields0 := contactsourceMixin[0].Fields()
+	_ = contactsourceMixinFields0
+	contactsourceFields := schema.ContactSource{}.Fields()
+	_ = contactsourceFields
+	// contactsourceDescCreatedAt is the schema descriptor for created_at field.
+	contactsourceDescCreatedAt := contactsourceMixinFields0[0].Descriptor()
+	// contactsource.DefaultCreatedAt holds the default value on creation for the created_at field.
+	contactsource.DefaultCreatedAt = contactsourceDescCreatedAt.Default.(func() time.Time)
+	// contactsourceDescUpdatedAt is the schema descriptor for updated_at field.
+	contactsourceDescUpdatedAt := contactsourceMixinFields0[1].Descriptor()
+	// contactsource.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	contactsource.DefaultUpdatedAt = contactsourceDescUpdatedAt.Default.(func() time.Time)
+	// contactsource.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	contactsource.UpdateDefaultUpdatedAt = contactsourceDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// contactsourceDescCampaignID is the schema descriptor for campaign_id field.
+	contactsourceDescCampaignID := contactsourceFields[4].Descriptor()
+	// contactsource.DefaultCampaignID holds the default value on creation for the campaign_id field.
+	contactsource.DefaultCampaignID = contactsourceDescCampaignID.Default.(string)
+	// contactsourceDescCampaignName is the schema descriptor for campaign_name field.
+	contactsourceDescCampaignName := contactsourceFields[5].Descriptor()
+	// contactsource.DefaultCampaignName holds the default value on creation for the campaign_name field.
+	contactsource.DefaultCampaignName = contactsourceDescCampaignName.Default.(string)
+	// contactsourceDescUtmSource is the schema descriptor for utm_source field.
+	contactsourceDescUtmSource := contactsourceFields[6].Descriptor()
+	// contactsource.DefaultUtmSource holds the default value on creation for the utm_source field.
+	contactsource.DefaultUtmSource = contactsourceDescUtmSource.Default.(string)
+	// contactsourceDescUtmMedium is the schema descriptor for utm_medium field.
+	contactsourceDescUtmMedium := contactsourceFields[7].Descriptor()
+	// contactsource.DefaultUtmMedium holds the default value on creation for the utm_medium field.
+	contactsource.DefaultUtmMedium = contactsourceDescUtmMedium.Default.(string)
+	// contactsourceDescUtmTerm is the schema descriptor for utm_term field.
+	contactsourceDescUtmTerm := contactsourceFields[8].Descriptor()
+	// contactsource.DefaultUtmTerm holds the default value on creation for the utm_term field.
+	contactsource.DefaultUtmTerm = contactsourceDescUtmTerm.Default.(string)
+	// contactsourceDescUtmContent is the schema descriptor for utm_content field.
+	contactsourceDescUtmContent := contactsourceFields[9].Descriptor()
+	// contactsource.DefaultUtmContent holds the default value on creation for the utm_content field.
+	contactsource.DefaultUtmContent = contactsourceDescUtmContent.Default.(string)
+	// contactsourceDescReferrer is the schema descriptor for referrer field.
+	contactsourceDescReferrer := contactsourceFields[10].Descriptor()
+	// contactsource.DefaultReferrer holds the default value on creation for the referrer field.
+	contactsource.DefaultReferrer = contactsourceDescReferrer.Default.(string)
 	controlgroupperiodMixin := schema.ControlGroupPeriod{}.Mixin()
 	controlgroupperiodMixinFields0 := controlgroupperiodMixin[0].Fields()
 	_ = controlgroupperiodMixinFields0
@@ -4019,8 +4063,12 @@ func init() {
 	workspaceDescLinkIdentityHosts := workspaceFields[31].Descriptor()
 	// workspace.DefaultLinkIdentityHosts holds the default value on creation for the link_identity_hosts field.
 	workspace.DefaultLinkIdentityHosts = workspaceDescLinkIdentityHosts.Default.([]string)
+	// workspaceDescExcludedReferrers is the schema descriptor for excluded_referrers field.
+	workspaceDescExcludedReferrers := workspaceFields[32].Descriptor()
+	// workspace.DefaultExcludedReferrers holds the default value on creation for the excluded_referrers field.
+	workspace.DefaultExcludedReferrers = workspaceDescExcludedReferrers.Default.([]string)
 	// workspaceDescAbuseExempt is the schema descriptor for abuse_exempt field.
-	workspaceDescAbuseExempt := workspaceFields[40].Descriptor()
+	workspaceDescAbuseExempt := workspaceFields[41].Descriptor()
 	// workspace.DefaultAbuseExempt holds the default value on creation for the abuse_exempt field.
 	workspace.DefaultAbuseExempt = workspaceDescAbuseExempt.Default.(bool)
 	workspaceresultMixin := schema.WorkspaceResult{}.Mixin()

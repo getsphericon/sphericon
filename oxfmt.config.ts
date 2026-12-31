@@ -26,6 +26,8 @@ export default defineConfig({
     'libs/email-editor/emailblocksrender/testdata/golden.html',
     // Written by the recorder of the recorded Telegram tests (mise run record:telegram).
     'internal/infra/messaging/telegram/testdata/recorded',
+    // Matomo's lists, kept as published (their README.md names the commit).
+    'internal/domain/contacts/stateless/visitsource/lists/*.yml',
     'charts/*/templates',
     'gen',
     'ent',

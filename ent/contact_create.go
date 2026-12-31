@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/binding"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/contactdate"
+	"github.com/getsphericon/sphericon/ent/contactsource"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/starttoken"
@@ -385,6 +386,21 @@ func (_c *ContactCreate) AddDates(v ...*ContactDate) *ContactCreate {
 	return _c.AddDateIDs(ids...)
 }
 
+// AddSourceIDs adds the "sources" edge to the ContactSource entity by IDs.
+func (_c *ContactCreate) AddSourceIDs(ids ...int64) *ContactCreate {
+	_c.mutation.AddSourceIDs(ids...)
+	return _c
+}
+
+// AddSources adds the "sources" edges to the ContactSource entity.
+func (_c *ContactCreate) AddSources(v ...*ContactSource) *ContactCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddSourceIDs(ids...)
+}
+
 // AddTagIDs adds the "tags" edge to the Tag entity by IDs.
 func (_c *ContactCreate) AddTagIDs(ids ...int64) *ContactCreate {
 	_c.mutation.AddTagIDs(ids...)
@@ -724,6 +740,22 @@ func (_c *ContactCreate) createSpec() (*Contact, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(contactdate.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.SourcesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   contact.SourcesTable,
+			Columns: []string{contact.SourcesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contactsource.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

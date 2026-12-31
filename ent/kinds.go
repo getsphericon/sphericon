@@ -64,6 +64,7 @@ var Kinds = map[string]Kind{
 	"ContactImport":                 {Table: "contact_imports", Kind: schema.Kind{WorkspaceOwned: true}},
 	"ContactImportChunk":            {Table: "contact_import_chunks", Kind: schema.Kind{WorkspaceOwned: true}},
 	"ContactImportReportRow":        {Table: "contact_import_report_rows", Kind: schema.Kind{WorkspaceOwned: true}},
+	"ContactSource":                 {Table: "contact_sources", Kind: schema.Kind{WorkspaceOwned: true}},
 	"ContactTag":                    {Table: "contact_tags", Kind: schema.Kind{WorkspaceOwned: true}},
 	"ControlGroupPeriod":            {Table: "control_group_periods", Kind: schema.Kind{WorkspaceOwned: true}},
 	"CustomField":                   {Table: "custom_fields", Kind: schema.Kind{WorkspaceOwned: true, Revised: true}},

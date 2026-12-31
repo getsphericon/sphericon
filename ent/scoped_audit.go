@@ -1350,6 +1350,7 @@ func (e *Workspace) auditFields() map[string]any {
 		"require_tracker_consent":     e.RequireTrackerConsent,
 		"link_identity_enabled":       e.LinkIdentityEnabled,
 		"link_identity_hosts":         e.LinkIdentityHosts,
+		"excluded_referrers":          e.ExcludedReferrers,
 		"second_factor_required_at":   derefAudit(e.SecondFactorRequiredAt),
 		"marketing_email_armed_at":    derefAudit(e.MarketingEmailArmedAt),
 		"erased_at":                   derefAudit(e.ErasedAt),

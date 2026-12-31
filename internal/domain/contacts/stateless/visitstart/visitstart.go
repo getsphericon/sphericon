@@ -9,6 +9,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"golang.org/x/net/idna"
 	"golang.org/x/net/publicsuffix"
 )
 
@@ -99,7 +100,7 @@ func Starts(current *Entry, entry Entry) bool {
 	if current == nil {
 		return true
 	}
-	entered := entry.Referrer != "" && entry.Referrer != current.Referrer && !sameSite(entry.URL, entry.Referrer)
+	entered := entry.Referrer != "" && entry.Referrer != current.Referrer && !SameSite(entry.URL, entry.Referrer)
 	return entered || len(entry.Campaign) > 0 && !maps.Equal(entry.Campaign, current.Campaign)
 }
 
@@ -127,7 +128,19 @@ func bare(u *url.URL) string {
 	return u.Scheme + "://" + strings.ToLower(u.Host) + path
 }
 
-func sameSite(a, b string) bool { return site(a) == site(b) }
+// ASCII is a host in the form hosts are compared in: in lower case, an internationalized name as punycode,
+// with no final dot. A server may send either form of such a name. A host that is no domain name (an IP
+// address, an app's name) stays as it is in lower case.
+func ASCII(host string) string {
+	host = strings.ToLower(host)
+	if ascii, err := idna.Lookup.ToASCII(host); err == nil {
+		host = ascii
+	}
+	return strings.TrimSuffix(host, ".")
+}
+
+// SameSite reports whether two addresses are of one site: their hosts share a registrable domain.
+func SameSite(a, b string) bool { return site(a) == site(b) }
 
 // site is the registrable domain of an address, which the site's subdomains share, and the host
 // itself where there is none (an IP address, localhost).
@@ -136,7 +149,7 @@ func site(address string) string {
 	if !ok {
 		return ""
 	}
-	host := strings.TrimSuffix(strings.ToLower(u.Hostname()), ".")
+	host := ASCII(u.Hostname())
 	if registrable, err := publicsuffix.EffectiveTLDPlusOne(host); err == nil {
 		return registrable
 	}

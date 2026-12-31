@@ -20137,6 +20137,126 @@
         "x-required-permissions": []
       }
     },
+    "/workspaces/{workspaceId}/excluded-referrers": {
+      "get": {
+        "operationId": "SiteWorkspaces_getExcludedReferrers",
+        "description": "Read the hosts that are never a source of the Workspace's contacts (ADR 0425). Open to every member.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteExcludedReferrersResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Workspaces"],
+        "x-required-permissions": []
+      },
+      "put": {
+        "operationId": "SiteWorkspaces_setExcludedReferrers",
+        "description": "Set the hosts that are never a source of the Workspace's contacts (Owner and Admin, ADR 0425). A\nchange finds the sources of its contacts again, their earlier visits included, and is recorded as an\nAudit entry.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteExcludedReferrersResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Workspaces"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteSetExcludedReferrersInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": ["workspace:update"]
+      }
+    },
     "/workspaces/{workspaceId}/http-step-previews": {
       "post": {
         "operationId": "SiteAutomations_createHttpStepPreview",
@@ -39468,12 +39588,14 @@
           "updatedAt",
           "customFields",
           "tags",
+          "firstSource",
+          "lastSource",
           "emailChannel",
           "smsChannel",
           "telegramChannel",
           "whatsappChannel"
         ],
-        "description": "A choice of columns of the CSV export of contacts. A key or a core attribute is one column, under\nits own name. `customFields` is a column per custom field of the workspace, `customFields.<key>`,\nin the order of the keys. `tags` is one column holding the contact's tag names as one CSV record.\n`email` is two columns: the address and `emailVerified`, `true` or `false` for whether it is a\nVerified address, empty for a contact with no address (ADR 0428).\n\nA channel (`email`, `sms`, `telegram`) is six columns of its state as a broadcast meets it:\n`<channel>.state` (its `ChannelState`, with an empty cell for `none`), `<channel>.optedOutScopes` (one CSV record of the scopes opted out of:\n`everything`, `broadcasts`, `automation:<id>`), `<channel>.optedOutAt` (the latest of them),\n`<channel>.suppressionReason`, `<channel>.confirmation` (its provenance) and\n`<channel>.confirmedAt`. Times are RFC 3339 in UTC. The headers are the import's own, so an\nexport maps onto an import by itself."
+        "description": "A choice of columns of the CSV export of contacts. A key or a core attribute is one column, under\nits own name. `customFields` is a column per custom field of the workspace, `customFields.<key>`,\nin the order of the keys. `tags` is one column holding the contact's tag names as one CSV record.\n`email` is two columns: the address and `emailVerified`, `true` or `false` for whether it is a\nVerified address, empty for a contact with no address (ADR 0428).\n`firstSource` and `lastSource` are what brought the contact, a column per part: `<choice>.kind`\n(`unknown` when no visit or lead was seen), `.occurredAt`, `.campaignId`, `.campaignName`, `.utmSource`,\n`.utmMedium`, `.utmTerm`, `.utmContent`, `.referrer`, `.broadcastId` and `.automationId`.\n\nA channel (`email`, `sms`, `telegram`) is six columns of its state as a broadcast meets it:\n`<channel>.state` (its `ChannelState`, with an empty cell for `none`), `<channel>.optedOutScopes` (one CSV record of the scopes opted out of:\n`everything`, `broadcasts`, `automation:<id>`), `<channel>.optedOutAt` (the latest of them),\n`<channel>.suppressionReason`, `<channel>.confirmation` (its provenance) and\n`<channel>.confirmedAt`. Times are RFC 3339 in UTC. The headers are the import's own, so an\nexport maps onto an import by itself."
       },
       "ContactErasedEventProperties": {
         "type": "object",
@@ -39862,6 +39984,8 @@
         "required": [
           "contact",
           "tags",
+          "firstSource",
+          "lastSource",
           "visitors",
           "unsubscribes",
           "suppressions",
@@ -39882,6 +40006,28 @@
               "$ref": "#/components/schemas/ContactExportTag"
             },
             "description": "Tags the contact carries"
+          },
+          "firstSource": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContactSource"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What brought the person first; `null` when it is unknown"
+          },
+          "lastSource": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContactSource"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What brought the person last, a direct visit only when there is nothing else; `null` when it is unknown"
           },
           "visitors": {
             "type": "array",
@@ -39967,6 +40113,8 @@
               "updatedAt": "2026-03-14T09:30:00Z"
             },
             "tags": [],
+            "firstSource": null,
+            "lastSource": null,
             "visitors": [],
             "unsubscribes": [],
             "suppressions": [],
@@ -42021,6 +42169,155 @@
             }
           ]
         }
+      },
+      "ContactSource": {
+        "type": "object",
+        "required": [
+          "kind",
+          "occurredAt",
+          "campaignId",
+          "campaignName",
+          "utmSource",
+          "utmMedium",
+          "utmTerm",
+          "utmContent",
+          "referrer",
+          "broadcastId",
+          "automationId"
+        ],
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/ContactSourceKind",
+            "description": "What it is"
+          },
+          "occurredAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the visit started or the lead was left"
+          },
+          "campaignId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The campaign's id: `utm_id` or the lead's",
+            "x-untrusted": true
+          },
+          "campaignName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The campaign's name: `utm_campaign` or the lead's",
+            "x-untrusted": true
+          },
+          "utmSource": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`utm_source`",
+            "x-untrusted": true
+          },
+          "utmMedium": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`utm_medium`",
+            "x-untrusted": true
+          },
+          "utmTerm": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`utm_term`",
+            "x-untrusted": true
+          },
+          "utmContent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`utm_content`",
+            "x-untrusted": true
+          },
+          "referrer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The page before the visit, without its query",
+            "x-untrusted": true
+          },
+          "broadcastId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The broadcast, for the kind `message`"
+          },
+          "automationId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The automation, for the kind `message`"
+          }
+        },
+        "description": "What brought a contact to the site, or the lead it left in an ad platform's form. The campaign and the UTM parameters are as the address or the platform gave them, null when not given"
+      },
+      "ContactSourceKind": {
+        "type": "string",
+        "enum": [
+          "paid_search",
+          "paid_social",
+          "paid_other",
+          "organic_search",
+          "organic_social",
+          "email",
+          "message",
+          "ai_assistant",
+          "referral",
+          "direct"
+        ],
+        "description": "What brought a contact: an ad (`paid_*`), an unpaid search result, a link in a social network or an email, a broadcast or automation of this workspace (`message`), an AI assistant, another site (`referral`), or nothing that is known of the visit (`direct`)"
       },
       "ContactTagEventProperties": {
         "type": "object",
@@ -47362,12 +47659,6 @@
         },
         "description": "How often one link of a broadcast's or an automation's emails was clicked"
       },
-      "LinkIdentityHost": {
-        "type": "string",
-        "minLength": 1,
-        "maxLength": 253,
-        "description": "A hostname a Link identity token may be added to a link of"
-      },
       "LintCode": {
         "type": "string",
         "enum": [
@@ -47439,6 +47730,12 @@
         },
         "description": "A test that holds when at least one element of a list passes the whole filter.\nSeparate list tests may match different elements. A missing key, a value that is not\na list, or an empty list fails the test.",
         "additionalProperties": false
+      },
+      "ListedHostname": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 253,
+        "description": "A hostname a setting of the Workspace lists"
       },
       "LocalDateTime": {
         "type": "string",
@@ -58582,6 +58879,8 @@
           "tags",
           "emailVerification",
           "customFields",
+          "firstSource",
+          "lastSource",
           "revision",
           "createdAt",
           "updatedAt",
@@ -58709,6 +59008,28 @@
               }
             ],
             "description": "Typed custom field values keyed by the field's machine key. The tracker and /api write them, and an update the ones a Member changed"
+          },
+          "firstSource": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContactSource"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What brought the contact first: its earliest visit seen or ad lead, a direct visit included. Null\nwhen unknown: no visit or lead was seen, as of an imported contact or one that refused tracking, which is not `direct`"
+          },
+          "lastSource": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContactSource"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What brought the contact last: its latest visit or ad lead that was not direct, and a direct one only\nwhen there is no other. Null when unknown. A change of the sources alone does not move `updatedAt` or `revision`"
           },
           "revision": {
             "$ref": "#/components/schemas/Revision",
@@ -58846,6 +59167,8 @@
           "tags",
           "emailVerification",
           "customFields",
+          "firstSource",
+          "lastSource",
           "revision",
           "createdAt",
           "updatedAt"
@@ -58969,6 +59292,28 @@
               }
             ],
             "description": "Typed custom field values keyed by the field's machine key. The tracker and /api write them, and an update the ones a Member changed"
+          },
+          "firstSource": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContactSource"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What brought the contact first: its earliest visit seen or ad lead, a direct visit included. Null\nwhen unknown: no visit or lead was seen, as of an imported contact or one that refused tracking, which is not `direct`"
+          },
+          "lastSource": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContactSource"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What brought the contact last: its latest visit or ad lead that was not direct, and a direct one only\nwhen there is no other. Null when unknown. A change of the sources alone does not move `updatedAt` or `revision`"
           },
           "revision": {
             "$ref": "#/components/schemas/Revision",
@@ -60100,6 +60445,8 @@
           "tags",
           "emailVerification",
           "customFields",
+          "firstSource",
+          "lastSource",
           "revision",
           "createdAt",
           "updatedAt",
@@ -60225,6 +60572,28 @@
               }
             ],
             "description": "Typed custom field values keyed by the field's machine key. The tracker and /api write them, and an update the ones a Member changed"
+          },
+          "firstSource": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContactSource"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What brought the contact first: its earliest visit seen or ad lead, a direct visit included. Null\nwhen unknown: no visit or lead was seen, as of an imported contact or one that refused tracking, which is not `direct`"
+          },
+          "lastSource": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContactSource"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What brought the contact last: its latest visit or ad lead that was not direct, and a direct one only\nwhen there is no other. Null when unknown. A change of the sources alone does not move `updatedAt` or `revision`"
           },
           "revision": {
             "$ref": "#/components/schemas/Revision",
@@ -61869,6 +62238,24 @@
         },
         "description": "Relative endpoints for configuring and testing a platform's Event source."
       },
+      "SiteExcludedReferrersResource": {
+        "type": "object",
+        "required": ["excludedReferrers", "revision"],
+        "properties": {
+          "excludedReferrers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The hostnames, each standing for its subdomains too: a visit that starts with a return from one\nof them changes no source. Left out with no setting are the common payment and sign-in pages, the\ndomain of the page the visit enters with its subdomains, and `linkIdentityHosts`; any other site\nof the Workspace is listed here."
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision",
+            "description": "The Workspace's revision this answer shows (ADR 0119): a change of the settings may carry it, and it is ignored (ADR 0205)"
+          }
+        },
+        "description": "The hosts of payment and sign-in pages, and of other sites of the Workspace, that are never a source of its contacts (ADR 0425)"
+      },
       "SiteExcludedTopicId": {
         "type": "string",
         "pattern": "^[1-9][0-9]{0,17}$",
@@ -62721,7 +63108,7 @@
             "items": {
               "type": "string"
             },
-            "description": "The hostnames of the Workspace's own sites, where its tracker runs: only an `https` link to\none of them gets a Link identity token. Each is matched exactly, so a subdomain is listed on its\nown."
+            "description": "The hostnames of the Workspace's own sites, where its tracker runs: only an `https` link to\none of them gets a Link identity token. Each is matched exactly, so a subdomain is listed on its\nown. With their subdomains they are never a source of a contact either (ADR 0425)."
           },
           "revision": {
             "$ref": "#/components/schemas/Revision",
@@ -67829,6 +68216,25 @@
         "description": "Set the Engagement tracking default (ADR 0120)",
         "additionalProperties": false
       },
+      "SiteSetExcludedReferrersInput": {
+        "type": "object",
+        "required": ["excludedReferrers"],
+        "properties": {
+          "excludedReferrers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ListedHostname"
+            },
+            "maxItems": 100,
+            "description": "The hostnames, such as `pay.example.com`: each is normalized as a Sending domain is (lower case,\nIDN as punycode, no trailing dot), and one that is not a domain name is refused with 400. The list\nreplaces the one stored."
+          },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
+          }
+        },
+        "description": "Set the hosts that are never a source of the Workspace's contacts (ADR 0425)",
+        "additionalProperties": false
+      },
       "SiteSetLinkIdentityInput": {
         "type": "object",
         "required": ["linkIdentityEnabled", "linkIdentityHosts"],
@@ -67840,7 +68246,7 @@
           "linkIdentityHosts": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/LinkIdentityHost"
+              "$ref": "#/components/schemas/ListedHostname"
             },
             "maxItems": 25,
             "description": "The hostnames of the Workspace's own sites, such as `shop.example.com`: each is normalized as\na Sending domain is (lower case, IDN as punycode, no trailing dot), and one that is not a\ndomain name is refused with 400. The list replaces the one stored."
@@ -70240,6 +70646,12 @@
           },
           "emailVerification": {
             "description": "The resource's `emailVerification` as read: taken and ignored"
+          },
+          "firstSource": {
+            "description": "The resource's `firstSource` as read: taken and ignored"
+          },
+          "lastSource": {
+            "description": "The resource's `lastSource` as read: taken and ignored"
           },
           "revision": {
             "description": "The resource's `revision` as read: taken and ignored"
@@ -72776,7 +73188,7 @@
             "items": {
               "type": "string"
             },
-            "description": "The hostnames of the Workspace's own sites, where its tracker runs: only an `https` link to\none of them gets a Link identity token. Each is matched exactly, so a subdomain is listed on its\nown."
+            "description": "The hostnames of the Workspace's own sites, where its tracker runs: only an `https` link to\none of them gets a Link identity token. Each is matched exactly, so a subdomain is listed on its\nown. With their subdomains they are never a source of a contact either (ADR 0425)."
           },
           "role": {
             "$ref": "#/components/schemas/SiteMembershipRole",

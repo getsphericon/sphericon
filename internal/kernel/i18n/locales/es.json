@@ -873,6 +873,7 @@
   "errors.sending_window_channel": "solo SMS tiene ventana de envío: el correo y Telegram salen a cualquier hora",
   "errors.sending_window_never_opens": "la ventana de envío no se abre nunca: asígnale horas al menos un día",
   "errors.sending_window_hours": "una ventana de envío se cierra después de abrirse",
+  "errors.excluded_referrer_invalid": "{{.Host}} no es un nombre de host: introduce un dominio como pay.example.com",
   "errors.link_identity_host_invalid": "{{.Host}} no es un nombre de host: introduce un dominio como shop.example.com",
   "errors.link_identity_host_required": "indica al menos un sitio antes de activar los tokens de identidad en enlaces",
   "errors.contact_email_missing": "el contacto no tiene correo electrónico",

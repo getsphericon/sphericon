@@ -2408,6 +2408,9 @@ const (
 	RoleOf_ContactClient_QueryDates       = RoleRead
 	RoleOf_Contact_QueryDates             = RoleRead
 	RoleOf_ContactQuery_QueryDates        = RoleRead
+	RoleOf_ContactClient_QuerySources     = RoleRead
+	RoleOf_Contact_QuerySources           = RoleRead
+	RoleOf_ContactQuery_QuerySources      = RoleRead
 	RoleOf_ContactClient_QueryTags        = RoleRead
 	RoleOf_Contact_QueryTags              = RoleRead
 	RoleOf_ContactQuery_QueryTags         = RoleRead
@@ -2657,6 +2660,67 @@ const (
 	RoleOf_ContactImportReportRowCreate_OnConflictColumns     = RoleStart
 	RoleOf_ContactImportReportRowCreateBulk_OnConflict        = RoleStart
 	RoleOf_ContactImportReportRowCreateBulk_OnConflictColumns = RoleStart
+)
+
+// The types ent generates for ContactSource.
+const (
+	TypeOf_ContactSource             = TypeEntity
+	TypeOf_ContactSources            = TypeOther
+	TypeOf_ContactSourceEdges        = TypeOther
+	EntityOf_ContactSourceEdges      = "ContactSource"
+	TypeOf_ContactSourceMutation     = TypeOther
+	TypeOf_ContactSourceClient       = TypeClient
+	TypeOf_ContactSourceQuery        = TypeQuery
+	TypeOf_ContactSourceSelect       = TypeQuery
+	TypeOf_ContactSourceGroupBy      = TypeQuery
+	TypeOf_ContactSourceCreate       = TypeCreate
+	TypeOf_ContactSourceCreateBulk   = TypeCreate
+	TypeOf_ContactSourceUpdate       = TypeUpdate
+	TypeOf_ContactSourceUpdateOne    = TypeUpdate
+	TypeOf_ContactSourceDelete       = TypeDelete
+	TypeOf_ContactSourceDeleteOne    = TypeDelete
+	EntityOf_ContactSources          = "ContactSource"
+	EntityOf_ContactSource           = "ContactSource"
+	EntityOf_ContactSourceMutation   = "ContactSource"
+	EntityOf_ContactSourceClient     = "ContactSource"
+	EntityOf_ContactSourceQuery      = "ContactSource"
+	EntityOf_ContactSourceSelect     = "ContactSource"
+	EntityOf_ContactSourceGroupBy    = "ContactSource"
+	EntityOf_ContactSourceCreate     = "ContactSource"
+	EntityOf_ContactSourceCreateBulk = "ContactSource"
+	EntityOf_ContactSourceUpdate     = "ContactSource"
+	EntityOf_ContactSourceUpdateOne  = "ContactSource"
+	EntityOf_ContactSourceDelete     = "ContactSource"
+	EntityOf_ContactSourceDeleteOne  = "ContactSource"
+)
+
+// The reads and the writes ent's methods for ContactSource start.
+const (
+	RoleOf_ContactSourceClient_Create          = RoleStart
+	RoleOf_ContactSourceClient_CreateBulk      = RoleStart
+	RoleOf_ContactSourceClient_MapCreateBulk   = RoleStart
+	RoleOf_ContactSourceClient_Update          = RoleStart
+	RoleOf_ContactSourceClient_UpdateOne       = RoleStart
+	RoleOf_ContactSourceClient_Delete          = RoleStart
+	RoleOf_ContactSourceClient_Query           = RoleRead
+	RoleOf_ContactSourceClient_UpdateOneID     = RoleStart
+	RoleOf_ContactSourceClient_DeleteOne       = RoleStart
+	RoleOf_ContactSourceClient_DeleteOneID     = RoleStart
+	RoleOf_ContactSourceClient_Get             = RoleRead
+	RoleOf_ContactSourceClient_GetX            = RoleRead
+	RoleOf_ContactSourceClient_QueryWorkspace  = RoleRead
+	RoleOf_ContactSource_QueryWorkspace        = RoleRead
+	RoleOf_ContactSourceQuery_QueryWorkspace   = RoleRead
+	RoleOf_ContactSourceClient_QueryContact    = RoleRead
+	RoleOf_ContactSource_QueryContact          = RoleRead
+	RoleOf_ContactSourceQuery_QueryContact     = RoleRead
+	RoleOf_ContactSourceClient_QueryBroadcast  = RoleRead
+	RoleOf_ContactSource_QueryBroadcast        = RoleRead
+	RoleOf_ContactSourceQuery_QueryBroadcast   = RoleRead
+	RoleOf_ContactSourceClient_QueryAutomation = RoleRead
+	RoleOf_ContactSource_QueryAutomation       = RoleRead
+	RoleOf_ContactSourceQuery_QueryAutomation  = RoleRead
+	RoleOf_ContactSource_Update                = RoleStart
 )
 
 // The types ent generates for ContactTag.
@@ -9889,6 +9953,9 @@ const (
 	RoleOf_WorkspaceClient_QueryContactDates                   = RoleRead
 	RoleOf_Workspace_QueryContactDates                         = RoleRead
 	RoleOf_WorkspaceQuery_QueryContactDates                    = RoleRead
+	RoleOf_WorkspaceClient_QueryContactSources                 = RoleRead
+	RoleOf_Workspace_QueryContactSources                       = RoleRead
+	RoleOf_WorkspaceQuery_QueryContactSources                  = RoleRead
 	RoleOf_WorkspaceClient_QuerySegments                       = RoleRead
 	RoleOf_Workspace_QuerySegments                             = RoleRead
 	RoleOf_WorkspaceQuery_QuerySegments                        = RoleRead

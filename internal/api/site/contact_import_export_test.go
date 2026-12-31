@@ -188,7 +188,7 @@ func proposedKinds(t *testing.T, imp *siteapi.SiteContactImport) map[string]csvi
 }
 
 // Every header an export writes is proposed as what it means, or deliberately ignored: the
-// Contact's Created via and timestamps and each Channel's state are the exporting Workspace's own, and
+// Contact's Created via, timestamps and Sources and each Channel's state are the exporting Workspace's own, and
 // Telegram has no Confirmation an import records.
 func TestEveryHeaderOfAnExportIsProposed(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -217,7 +217,10 @@ func TestEveryHeaderOfAnExportIsProposed(t *testing.T) {
 		"telegram.suppressionReason": csvimport.KindRefusal, "telegram.confirmation": csvimport.KindIgnore, "telegram.confirmedAt": csvimport.KindIgnore,
 		"whatsapp.state": csvimport.KindIgnore, "whatsapp.optedOutScopes": csvimport.KindRefusal, "whatsapp.optedOutAt": csvimport.KindTime,
 		"whatsapp.suppressionReason": csvimport.KindRefusal, "whatsapp.confirmation": csvimport.KindConsent, "whatsapp.confirmedAt": csvimport.KindTime,
-	}, kinds)
+	}, lo.OmitBy(kinds, func(header string, _ csvimport.Kind) bool { return strings.Contains(header, "Source.") }))
+	ofSources := lo.PickBy(kinds, func(header string, _ csvimport.Kind) bool { return strings.Contains(header, "Source.") })
+	assert.Contains(t, ofSources, "firstSource.kind")
+	assert.Equal(t, []csvimport.Kind{csvimport.KindIgnore}, lo.Uniq(lo.Values(ofSources)))
 }
 
 // A Custom field header of an export maps to the Workspace's field of its key, and a cell the

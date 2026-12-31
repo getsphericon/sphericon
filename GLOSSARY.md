@@ -155,6 +155,22 @@ path of the entry page and of the page before it, the `utm_*` parameters and the
 either address (ADR 0425).
 _Avoid_: Session, page view (one page of a visit)
 
+**Source**:
+What brought a person to the customer's site: the kind of a **Visit**'s entry or of a lead left in an ad
+platform's form (an ad, a search, a social network, an email, a **Broadcast** or an **Automation** of this Workspace, an AI
+assistant, a referral or `direct`), with its campaign, its UTM parameters, its referrer and its time. A Contact has a
+first Source, the earliest seen, and a last one, the latest that is not `direct`, or the latest `direct` one when there
+is no other; both are found from its Events and nobody sets them. With no visit and no lead seen they are `unknown`,
+which is not `direct`. An **Excluded referrer** and the Workspace's own sites are
+never one (ADR 0425).
+_Avoid_: Created via (how the record came to exist), origin, channel, attribution
+
+**Excluded referrer**:
+The host of a payment or sign-in page a person passes through and returns from, or of another site of the Workspace,
+which is never a **Source**: one of the built-in list, one of the sites of its **Link identity tokens** or one it adds,
+each with its subdomains.
+_Avoid_: Ignored domain, unwanted referral
+
 **Contact lock**:
 The row lock on a Contact that every write about that Contact takes first and holds to the end of its
 transaction: an Enrollment made or ended, a change of its Tags or Custom fields, its **Erasure**, a

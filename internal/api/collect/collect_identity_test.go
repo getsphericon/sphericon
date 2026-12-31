@@ -16,6 +16,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/collect"
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/app/entclient"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsources"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -145,7 +147,7 @@ func TestCollectEventsCarryOccurredAtPropertiesAndTheKeysWorkspace(t *testing.T)
 func TestCollectEventsStorageFailureIsNotAcknowledged(t *testing.T) {
 	sqlDB := testhelper.ClosedDB(t)
 	bus := events.New(entclient.Core.New(sqlDB), time.Now, app.EventRegistry())
-	h := collect.NewHandlers(visitors.New(bus, orders.New(nil, bus, time.Now), time.Now), nil, nil, nil, nil, 32<<10)
+	h := collect.NewHandlers(visitors.New(bus, orders.New(nil, bus, time.Now), contactsources.New(bus, contactlock.New(), time.Now), time.Now), nil, nil, nil, nil, 32<<10)
 
 	_, err := h.CollectEventsCreate(
 		auth.WithCollectAuth(t.Context(), &auth.CollectAuth{WorkspaceID: fixtures.AcmeID, Scoped: entclient.Core.New(sqlDB).Scoped(fixtures.AcmeID)}),

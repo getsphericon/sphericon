@@ -144,6 +144,7 @@ var owners = map[string]string{
 	"ContactImport":                 "internal/domain/contacts/contactimports",
 	"ContactImportChunk":            "internal/domain/contacts/contactimports",
 	"ContactImportReportRow":        "internal/domain/contacts/contactimports",
+	"ContactSource":                 "internal/domain/contacts/contactsources",
 	"ContactTag":                    "internal/domain/contacts/contacts",
 	"ControlGroupPeriod":            "internal/domain/contacts/eligibility",
 	"CustomField":                   "internal/domain/contacts/contacts",

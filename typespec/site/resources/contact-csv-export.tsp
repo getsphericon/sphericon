@@ -14,6 +14,9 @@ namespace Sphericon;
  * in the order of the keys. `tags` is one column holding the contact's tag names as one CSV record.
  * `email` is two columns: the address and `emailVerified`, `true` or `false` for whether it is a
  * Verified address, empty for a contact with no address (ADR 0428).
+ * `firstSource` and `lastSource` are what brought the contact, a column per part: `<choice>.kind`
+ * (`unknown` when no visit or lead was seen), `.occurredAt`, `.campaignId`, `.campaignName`, `.utmSource`,
+ * `.utmMedium`, `.utmTerm`, `.utmContent`, `.referrer`, `.broadcastId` and `.automationId`.
  *
  * A channel (`email`, `sms`, `telegram`) is six columns of its state as a broadcast meets it:
  * `<channel>.state` (its `ChannelState`, with an empty cell for `none`), `<channel>.optedOutScopes` (one CSV record of the scopes opted out of:
@@ -32,6 +35,8 @@ enum ContactCsvColumn {
   updatedAt,
   customFields,
   tags,
+  firstSource,
+  lastSource,
   emailChannel,
   smsChannel,
   telegramChannel,

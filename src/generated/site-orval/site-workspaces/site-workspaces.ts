@@ -38,6 +38,7 @@ import type {
   SiteDeletedWorkspaceResource,
   SiteEngagementTrackingDefaultResource,
   SiteError,
+  SiteExcludedReferrersResource,
   SiteLinkIdentityResource,
   SiteReplaceSendingRulesInput,
   SiteRequireSecondFactorInput,
@@ -46,6 +47,7 @@ import type {
   SiteSendingRulesResource,
   SiteSetConfirmedOptInInput,
   SiteSetEngagementTrackingDefaultInput,
+  SiteSetExcludedReferrersInput,
   SiteSetLinkIdentityInput,
   SiteSetTrackerConsentInput,
   SiteTrackerConsentResource,
@@ -2399,6 +2401,315 @@ export const useSiteWorkspacesSetEngagementTrackingDefault = <TError = globalThi
         TContext
       > => {
       return useMutation(getSiteWorkspacesSetEngagementTrackingDefaultMutationOptions(options), queryClient);
+    }
+    export const getSiteWorkspacesGetExcludedReferrersUrl = (workspaceId: string,) => {
+
+
+
+
+  return `/ui/workspaces/${workspaceId}/excluded-referrers`
+}
+
+/**
+ * Read the hosts that are never a source of the Workspace's contacts (ADR 0425). Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export const siteWorkspacesGetExcludedReferrers = async (workspaceId: string, options?: RequestInit): Promise<SiteExcludedReferrersResource> => {
+
+  const res = await fetch(getSiteWorkspacesGetExcludedReferrersUrl(workspaceId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteExcludedReferrersResource, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteExcludedReferrersResource = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteWorkspacesGetExcludedReferrersQueryKey = (workspaceId: string,) => {
+    const queryKey = [
+    `/ui/workspaces/${workspaceId}/excluded-referrers`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteWorkspacesGetExcludedReferrers>>, globalThis.Error & { info?: SiteError; status?: number }>;
+    }
+
+
+export const getSiteWorkspacesGetExcludedReferrersQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGetExcludedReferrers>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetExcludedReferrers>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteWorkspacesGetExcludedReferrersQueryKey(workspaceId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteWorkspacesGetExcludedReferrers>>> = ({ signal }) => siteWorkspacesGetExcludedReferrers(workspaceId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetExcludedReferrers>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetExcludedReferrers>>, TError> }
+}
+
+export type SiteWorkspacesGetExcludedReferrersQueryResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesGetExcludedReferrers>>>
+export type SiteWorkspacesGetExcludedReferrersQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * Read the hosts that are never a source of the Workspace's contacts (ADR 0425). Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteWorkspacesGetExcludedReferrers<TData = Awaited<ReturnType<typeof siteWorkspacesGetExcludedReferrers>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetExcludedReferrers>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteWorkspacesGetExcludedReferrers>>,
+          TError,
+          Awaited<ReturnType<typeof siteWorkspacesGetExcludedReferrers>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetExcludedReferrers>>, TError> }
+/**
+ * Read the hosts that are never a source of the Workspace's contacts (ADR 0425). Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteWorkspacesGetExcludedReferrers<TData = Awaited<ReturnType<typeof siteWorkspacesGetExcludedReferrers>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetExcludedReferrers>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteWorkspacesGetExcludedReferrers>>,
+          TError,
+          Awaited<ReturnType<typeof siteWorkspacesGetExcludedReferrers>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetExcludedReferrers>>, TError> }
+/**
+ * Read the hosts that are never a source of the Workspace's contacts (ADR 0425). Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteWorkspacesGetExcludedReferrers<TData = Awaited<ReturnType<typeof siteWorkspacesGetExcludedReferrers>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetExcludedReferrers>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetExcludedReferrers>>, TError> }
+/**
+ * Read the hosts that are never a source of the Workspace's contacts (ADR 0425). Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteWorkspacesGetExcludedReferrers<TData = Awaited<ReturnType<typeof siteWorkspacesGetExcludedReferrers>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetExcludedReferrers>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetExcludedReferrers>>, TError> } {
+
+  const queryOptions = getSiteWorkspacesGetExcludedReferrersQueryOptions(workspaceId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetExcludedReferrers>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteWorkspacesGetExcludedReferrersSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGetExcludedReferrers>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetExcludedReferrers>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteWorkspacesGetExcludedReferrersQueryKey(workspaceId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteWorkspacesGetExcludedReferrers>>> = ({ signal }) => siteWorkspacesGetExcludedReferrers(workspaceId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetExcludedReferrers>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetExcludedReferrers>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteWorkspacesGetExcludedReferrersSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesGetExcludedReferrers>>>
+export type SiteWorkspacesGetExcludedReferrersSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * Read the hosts that are never a source of the Workspace's contacts (ADR 0425). Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteWorkspacesGetExcludedReferrersSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetExcludedReferrers>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetExcludedReferrers>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetExcludedReferrers>>, TError> }
+/**
+ * Read the hosts that are never a source of the Workspace's contacts (ADR 0425). Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteWorkspacesGetExcludedReferrersSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetExcludedReferrers>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetExcludedReferrers>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetExcludedReferrers>>, TError> }
+/**
+ * Read the hosts that are never a source of the Workspace's contacts (ADR 0425). Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteWorkspacesGetExcludedReferrersSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetExcludedReferrers>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetExcludedReferrers>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetExcludedReferrers>>, TError> }
+/**
+ * Read the hosts that are never a source of the Workspace's contacts (ADR 0425). Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteWorkspacesGetExcludedReferrersSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetExcludedReferrers>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetExcludedReferrers>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetExcludedReferrers>>, TError> } {
+
+  const queryOptions = getSiteWorkspacesGetExcludedReferrersSuspenseQueryOptions(workspaceId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetExcludedReferrers>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteWorkspacesSetExcludedReferrersUrl = (workspaceId: string,) => {
+
+
+
+
+  return `/ui/workspaces/${workspaceId}/excluded-referrers`
+}
+
+/**
+ * Set the hosts that are never a source of the Workspace's contacts (Owner and Admin, ADR 0425). A
+ * change finds the sources of its contacts again, their earlier visits included, and is recorded as an
+ * Audit entry.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export const siteWorkspacesSetExcludedReferrers = async (workspaceId: string,
+    siteSetExcludedReferrersInput: SiteSetExcludedReferrersInput, options?: RequestInit): Promise<SiteExcludedReferrersResource> => {
+
+  const res = await fetch(getSiteWorkspacesSetExcludedReferrersUrl(workspaceId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(siteSetExcludedReferrersInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteExcludedReferrersResource, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteExcludedReferrersResource = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteWorkspacesSetExcludedReferrersMutationKey = () => ['siteWorkspacesSetExcludedReferrers'] as const;
+
+export const getSiteWorkspacesSetExcludedReferrersMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesSetExcludedReferrers>>, TError,SiteWorkspacesSetExcludedReferrersMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesSetExcludedReferrers>>, TError,SiteWorkspacesSetExcludedReferrersMutationVariables, TContext> => {
+
+const mutationKey = getSiteWorkspacesSetExcludedReferrersMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteWorkspacesSetExcludedReferrers>>, SiteWorkspacesSetExcludedReferrersMutationVariables> = (props) => {
+          const {workspaceId,data} = props ?? {};
+
+          return  siteWorkspacesSetExcludedReferrers(workspaceId,data,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SiteWorkspacesSetExcludedReferrersMutationResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesSetExcludedReferrers>>>
+    export type SiteWorkspacesSetExcludedReferrersMutationBody = SiteSetExcludedReferrersInput
+    export type SiteWorkspacesSetExcludedReferrersMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteWorkspacesSetExcludedReferrersMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;data: SiteSetExcludedReferrersInput}
+
+    /**
+ * Set the hosts that are never a source of the Workspace's contacts (Owner and Admin, ADR 0425). A
+ * change finds the sources of its contacts again, their earlier visits included, and is recorded as an
+ * Audit entry.
+ */
+export const useSiteWorkspacesSetExcludedReferrers = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesSetExcludedReferrers>>, TError,SiteWorkspacesSetExcludedReferrersMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof siteWorkspacesSetExcludedReferrers>>,
+        TError,
+        SiteWorkspacesSetExcludedReferrersMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSiteWorkspacesSetExcludedReferrersMutationOptions(options), queryClient);
     }
     export const getSiteWorkspacesGetLinkIdentityUrl = (workspaceId: string,) => {
 

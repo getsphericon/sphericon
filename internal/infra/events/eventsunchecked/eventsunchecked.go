@@ -55,10 +55,10 @@ func (subj Subject) emails() []emailaddress.Address {
 }
 
 // Events is the predicate of the Events that are the subject's, those EraseSubject deletes or
-// anonymizes: by contact_id (Identify stitched earlier anonymous Events onto it), by the visitor
-// ids (Events not yet stitched, each matched with its Event source), and, of those that name no
-// Contact, by the phone and the addresses. false when the subject names nothing an Event is found
-// by.
+// anonymizes: by contact_id (Identify stitched earlier anonymous Events onto it), and, of those that
+// name no Contact, by the visitor ids (each matched with its Event source), the phone and the
+// addresses. An Event that names another Contact, who used the same browser before, is that Contact's.
+// false when the subject names nothing an Event is found by.
 func (subj Subject) Events() (predicate.Event, bool) {
 	var matches []predicate.Event
 	if subj.ContactID != 0 {
@@ -71,7 +71,7 @@ func (subj Subject) Events() (predicate.Event, bool) {
 		matches = append(matches, event.And(event.ContactIDIsNil(), event.EmailIn(addresses...)))
 	}
 	for _, v := range subj.Visitors {
-		matches = append(matches, v.EventMatch())
+		matches = append(matches, event.And(event.ContactIDIsNil(), v.EventMatch()))
 	}
 	if len(matches) == 0 {
 		return nil, false
@@ -81,11 +81,11 @@ func (subj Subject) Events() (predicate.Event, bool) {
 
 // EraseSubject is the Events part of a Contact's Erasure (ADR 0021): it deletes the subject's
 // customer-tracked Events and anonymizes its system Events in place. Events are found by
-// contact_id (Identify stitched earlier anonymous Events onto it), by the subject's visitor ids
-// (Events not yet stitched, each matched with its Event source), and, of those that name no Contact,
-// by the subject's phone and addresses, whatever their action. An Event that names another Contact,
-// who had the phone or the address before, stays that Contact's and loses it. Run it inside the
-// Erasure's transaction.
+// contact_id (Identify stitched earlier anonymous Events onto it), and, of those that name no Contact,
+// by the subject's visitor ids (each matched with its Event source), phone and addresses, whatever their
+// action. An Event that names another Contact, who used the browser or had the phone or the address
+// before, stays that Contact's and loses the phone and the address. Run it inside the Erasure's
+// transaction.
 func (m *Module) EraseSubject(ctx context.Context, s *ent.Scoped, subj Subject) error {
 	phone, addresses := subj.Phone, subj.emails()
 	match, ok := subj.Events()

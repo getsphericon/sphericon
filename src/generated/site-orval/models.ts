@@ -7756,6 +7756,9 @@ export interface ContactCreatedHistoryEvent {
  * in the order of the keys. `tags` is one column holding the contact's tag names as one CSV record.
  * `email` is two columns: the address and `emailVerified`, `true` or `false` for whether it is a
  * Verified address, empty for a contact with no address (ADR 0428).
+ * `firstSource` and `lastSource` are what brought the contact, a column per part: `<choice>.kind`
+ * (`unknown` when no visit or lead was seen), `.occurredAt`, `.campaignId`, `.campaignName`, `.utmSource`,
+ * `.utmMedium`, `.utmTerm`, `.utmContent`, `.referrer`, `.broadcastId` and `.automationId`.
  *
  * A channel (`email`, `sms`, `telegram`) is six columns of its state as a broadcast meets it:
  * `<channel>.state` (its `ChannelState`, with an empty cell for `none`), `<channel>.optedOutScopes` (one CSV record of the scopes opted out of:
@@ -7784,6 +7787,8 @@ export const ContactCsvColumn = {
   updatedAt: 'updatedAt',
   customFields: 'customFields',
   tags: 'tags',
+  firstSource: 'firstSource',
+  lastSource: 'lastSource',
   emailChannel: 'emailChannel',
   smsChannel: 'smsChannel',
   telegramChannel: 'telegramChannel',
@@ -7955,6 +7960,53 @@ export interface ContactExportTag {
   name: string;
   /** Creation timestamp */
   createdAt: Timestamp;
+}
+
+/**
+ * What brought a contact: an ad (`paid_*`), an unpaid search result, a link in a social network or an email, a broadcast or automation of this workspace (`message`), an AI assistant, another site (`referral`), or nothing that is known of the visit (`direct`)
+ */
+export type ContactSourceKind = typeof ContactSourceKind[keyof typeof ContactSourceKind];
+
+
+export const ContactSourceKind = {
+  paid_search: 'paid_search',
+  paid_social: 'paid_social',
+  paid_other: 'paid_other',
+  organic_search: 'organic_search',
+  organic_social: 'organic_social',
+  email: 'email',
+  message: 'message',
+  ai_assistant: 'ai_assistant',
+  referral: 'referral',
+  direct: 'direct',
+} as const;
+
+/**
+ * What brought a contact to the site, or the lead it left in an ad platform's form. The campaign and the UTM parameters are as the address or the platform gave them, null when not given
+ */
+export interface ContactSource {
+  /** What it is */
+  kind: ContactSourceKind;
+  /** When the visit started or the lead was left */
+  occurredAt: Timestamp;
+  /** The campaign's id: `utm_id` or the lead's */
+  campaignId: string | null;
+  /** The campaign's name: `utm_campaign` or the lead's */
+  campaignName: string | null;
+  /** `utm_source` */
+  utmSource: string | null;
+  /** `utm_medium` */
+  utmMedium: string | null;
+  /** `utm_term` */
+  utmTerm: string | null;
+  /** `utm_content` */
+  utmContent: string | null;
+  /** The page before the visit, without its query */
+  referrer: string | null;
+  /** The broadcast, for the kind `message` */
+  broadcastId: EntityId | null;
+  /** The automation, for the kind `message` */
+  automationId: EntityId | null;
 }
 
 /**
@@ -8148,6 +8200,10 @@ export interface ContactExportDocument {
   contact: ContactExportContact;
   /** Tags the contact carries */
   tags: ContactExportTag[];
+  /** What brought the person first; `null` when it is unknown */
+  firstSource: ContactSource | null;
+  /** What brought the person last, a direct visit only when there is nothing else; `null` when it is unknown */
+  lastSource: ContactSource | null;
   /** Visitors bound to the contact */
   visitors: ContactExportVisitor[];
   /** Opt-outs for the contact's addresses */
@@ -11350,11 +11406,11 @@ export interface IssueWhatsAppStartLinkInput {
 }
 
 /**
- * A hostname a Link identity token may be added to a link of
+ * A hostname a setting of the Workspace lists
  * @minLength 1
  * @maxLength 253
  */
-export type LinkIdentityHost = string;
+export type ListedHostname = string;
 
 /**
  * A local date and time, `YYYY-MM-DDTHH:MM` in whole minutes, read in the Workspace time zone
@@ -16336,6 +16392,16 @@ export interface SiteContactListItem {
   emailVerification: SiteEmailVerification | null;
   /** Typed custom field values keyed by the field's machine key. The tracker and /api write them, and an update the ones a Member changed */
   customFields: JsonObject | null;
+  /**
+     * What brought the contact first: its earliest visit seen or ad lead, a direct visit included. Null
+     * when unknown: no visit or lead was seen, as of an imported contact or one that refused tracking, which is not `direct`
+     */
+  firstSource: ContactSource | null;
+  /**
+     * What brought the contact last: its latest visit or ad lead that was not direct, and a direct one only
+     * when there is no other. Null when unknown. A change of the sources alone does not move `updatedAt` or `revision`
+     */
+  lastSource: ContactSource | null;
   /** The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). Every write of the contact moves it: an update, an Identify or import that changes it, a tag applied or removed */
   revision: Revision;
   /** Creation timestamp */
@@ -16448,6 +16514,16 @@ export interface SiteContactResource {
   emailVerification: SiteEmailVerification | null;
   /** Typed custom field values keyed by the field's machine key. The tracker and /api write them, and an update the ones a Member changed */
   customFields: JsonObject | null;
+  /**
+     * What brought the contact first: its earliest visit seen or ad lead, a direct visit included. Null
+     * when unknown: no visit or lead was seen, as of an imported contact or one that refused tracking, which is not `direct`
+     */
+  firstSource: ContactSource | null;
+  /**
+     * What brought the contact last: its latest visit or ad lead that was not direct, and a direct one only
+     * when there is no other. Null when unknown. A change of the sources alone does not move `updatedAt` or `revision`
+     */
+  lastSource: ContactSource | null;
   /** The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). Every write of the contact moves it: an update, an Identify or import that changes it, a tag applied or removed */
   revision: Revision;
   /** Creation timestamp */
@@ -17355,6 +17431,16 @@ export interface SiteCreatedContact {
   emailVerification: SiteEmailVerification | null;
   /** Typed custom field values keyed by the field's machine key. The tracker and /api write them, and an update the ones a Member changed */
   customFields: JsonObject | null;
+  /**
+     * What brought the contact first: its earliest visit seen or ad lead, a direct visit included. Null
+     * when unknown: no visit or lead was seen, as of an imported contact or one that refused tracking, which is not `direct`
+     */
+  firstSource: ContactSource | null;
+  /**
+     * What brought the contact last: its latest visit or ad lead that was not direct, and a direct one only
+     * when there is no other. Null when unknown. A change of the sources alone does not move `updatedAt` or `revision`
+     */
+  lastSource: ContactSource | null;
   /** The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). Every write of the contact moves it: an update, an Identify or import that changes it, a tag applied or removed */
   revision: Revision;
   /** Creation timestamp */
@@ -18723,6 +18809,21 @@ export interface SiteEventSourceUrls {
 }
 
 /**
+ * The hosts of payment and sign-in pages, and of other sites of the Workspace, that are never a source of its contacts (ADR 0425)
+ */
+export interface SiteExcludedReferrersResource {
+  /**
+     * The hostnames, each standing for its subdomains too: a visit that starts with a return from one
+     * of them changes no source. Left out with no setting are the common payment and sign-in pages, the
+     * domain of the page the visit enters with its subdomains, and `linkIdentityHosts`; any other site
+     * of the Workspace is listed here.
+     */
+  excludedReferrers: string[];
+  /** The Workspace's revision this answer shows (ADR 0119): a change of the settings may carry it, and it is ignored (ADR 0205) */
+  revision: Revision;
+}
+
+/**
  * ID of an existing choice to omit, as a positive decimal string.
  * @pattern ^[1-9][0-9]{0,17}$
  */
@@ -19080,7 +19181,7 @@ export interface SiteLinkIdentityResource {
   /**
      * The hostnames of the Workspace's own sites, where its tracker runs: only an `https` link to
      * one of them gets a Link identity token. Each is matched exactly, so a subdomain is listed on its
-     * own.
+     * own. With their subdomains they are never a source of a contact either (ADR 0425).
      */
   linkIdentityHosts: string[];
   /** The Workspace's revision this answer shows (ADR 0119): a change of the settings may carry it, and it is ignored (ADR 0205) */
@@ -21703,6 +21804,21 @@ export interface SiteSetEngagementTrackingDefaultInput {
 }
 
 /**
+ * Set the hosts that are never a source of the Workspace's contacts (ADR 0425)
+ */
+export interface SiteSetExcludedReferrersInput {
+  /**
+     * The hostnames, such as `pay.example.com`: each is normalized as a Sending domain is (lower case,
+     * IDN as punycode, no trailing dot), and one that is not a domain name is refused with 400. The list
+     * replaces the one stored.
+     * @maxItems 100
+     */
+  excludedReferrers: ListedHostname[];
+  /** The resource's `revision` as read: taken and ignored */
+  revision?: unknown;
+}
+
+/**
  * Set the Link identity token settings (ADR 0160)
  */
 export interface SiteSetLinkIdentityInput {
@@ -21717,7 +21833,7 @@ export interface SiteSetLinkIdentityInput {
      * domain name is refused with 400. The list replaces the one stored.
      * @maxItems 25
      */
-  linkIdentityHosts: LinkIdentityHost[];
+  linkIdentityHosts: ListedHostname[];
   /** The resource's `revision` as read: taken and ignored */
   revision?: unknown;
 }
@@ -22820,6 +22936,10 @@ export interface SiteUpdateContactInput {
   subjectId?: unknown;
   /** The resource's `emailVerification` as read: taken and ignored */
   emailVerification?: unknown;
+  /** The resource's `firstSource` as read: taken and ignored */
+  firstSource?: unknown;
+  /** The resource's `lastSource` as read: taken and ignored */
+  lastSource?: unknown;
   /** The resource's `revision` as read: taken and ignored */
   revision?: unknown;
   /** The resource's `createdAt` as read: taken and ignored */
@@ -24216,7 +24336,7 @@ export interface SiteWorkspaceResource {
   /**
      * The hostnames of the Workspace's own sites, where its tracker runs: only an `https` link to
      * one of them gets a Link identity token. Each is matched exactly, so a subdomain is listed on its
-     * own.
+     * own. With their subdomains they are never a source of a contact either (ADR 0425).
      */
   linkIdentityHosts: string[];
   /**

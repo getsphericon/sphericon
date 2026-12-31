@@ -22,12 +22,14 @@ package workspaceview
 import (
 	"context"
 	"errors"
+	"slices"
 	"time"
 
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsources"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/organizations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
@@ -135,6 +137,13 @@ type SetLinkIdentityInput struct {
 	LinkIdentityHosts   []string
 }
 
+// SetExcludedReferrersInput is a change of the hosts that are never a Source of the Workspace's Contacts
+// (ADR 0425), made on Revision (ADR 0119).
+type SetExcludedReferrersInput struct {
+	Revision          *int64
+	ExcludedReferrers []string
+}
+
 // UseCase reads the Workspace view, and makes the changes of a Workspace that answer with it.
 type UseCase struct {
 	bus             *events.Bus
@@ -149,13 +158,15 @@ type UseCase struct {
 	trackingDomains *trackingdomains.Module
 	removalCheck    *removalcheck.Module
 	confirmations   *confirmations.Module
+	sources         *contactsources.Module
 	unchecked       *workspacesunchecked.Module
 	now             func() time.Time
 }
 
 // Modules are the modules the use case reads and changes the Workspace through. RemovalCheck finds the marketing email still to send that holds the postal address
 // (ADR 0156); Confirmations records the grandfathered Confirmations turning confirmed opt-in on
-// asserts (ADR 0013); Organizations makes a created Workspace in one.
+// asserts (ADR 0013); Organizations makes a created Workspace in one; ContactSources finds the Sources
+// again after a change of the excluded referrers (ADR 0425).
 type Modules struct {
 	Users           *users.Module
 	Workspaces      *workspaces.Module
@@ -168,6 +179,7 @@ type Modules struct {
 	TrackingDomains *trackingdomains.Module
 	RemovalCheck    *removalcheck.Module
 	Confirmations   *confirmations.Module
+	ContactSources  *contactsources.Module
 }
 
 // New builds the use case over the bus whose transactions create and restore a Workspace and the
@@ -179,7 +191,8 @@ func New(bus *events.Bus, mods Modules, now func() time.Time) *UseCase {
 		bus: bus, users: mods.Users, workspaces: mods.Workspaces, memberships: mods.Memberships,
 		organizations: mods.Organizations, instance: mods.Instance, secondFactors: mods.SecondFactors,
 		holds: mods.Holds, outbound: mods.Outbound, trackingDomains: mods.TrackingDomains,
-		removalCheck: mods.RemovalCheck, confirmations: mods.Confirmations, unchecked: workspacesunchecked.New(bus, now), now: now,
+		removalCheck: mods.RemovalCheck, confirmations: mods.Confirmations, sources: mods.ContactSources,
+		unchecked: workspacesunchecked.New(bus, now), now: now,
 	}
 }
 
@@ -377,13 +390,50 @@ func (u *UseCase) SetTrackerConsent(ctx context.Context, s *ent.Scoped, c member
 }
 
 // SetLinkIdentity sets the Link identity token settings of the Workspace of s
-// (workspaces.Module.SetLinkIdentity, ADR 0160) and answers its View for the caller.
+// (workspaces.Module.SetLinkIdentity, ADR 0160) and answers its View for the caller. Its hosts are the
+// Workspace's own sites, so they are never a Source either (ADR 0425).
 func (u *UseCase) SetLinkIdentity(ctx context.Context, s *ent.Scoped, c memberships.Caller, in SetLinkIdentityInput) (View, error) {
-	ws, err := u.workspaces.SetLinkIdentity(ctx, s, in.Revision, workspaces.SetLinkIdentityInput{Enabled: in.LinkIdentityEnabled, Hosts: in.LinkIdentityHosts})
+	ws, err := u.leavingOut(ctx, s, func(ts *ent.Scoped) (*ent.Workspace, error) {
+		return u.workspaces.SetLinkIdentity(ctx, ts, in.Revision, workspaces.SetLinkIdentityInput{Enabled: in.LinkIdentityEnabled, Hosts: in.LinkIdentityHosts})
+	})
 	if err != nil {
 		return View{}, err
 	}
 	return u.view(ctx, s, c.Membership, c.StrongSession, ws)
+}
+
+// SetExcludedReferrers sets the hosts that are never a Source of the Contacts of the Workspace of s
+// (workspaces.Module.SetExcludedReferrers, ADR 0425) and answers its View for the caller.
+func (u *UseCase) SetExcludedReferrers(ctx context.Context, s *ent.Scoped, c memberships.Caller, in SetExcludedReferrersInput) (View, error) {
+	ws, err := u.leavingOut(ctx, s, func(ts *ent.Scoped) (*ent.Workspace, error) {
+		return u.workspaces.SetExcludedReferrers(ctx, ts, in.Revision, in.ExcludedReferrers)
+	})
+	if err != nil {
+		return View{}, err
+	}
+	return u.view(ctx, s, c.Membership, c.StrongSession, ws)
+}
+
+// leavingOut makes an edit of the hosts that are never a Source. A change of the set of them queues, in its
+// transaction, the job that finds the Sources of all the Contacts again. It holds the Workspace lock, so of
+// two edits at once the later one compares its hosts with those the earlier one left.
+func (u *UseCase) leavingOut(ctx context.Context, s *ent.Scoped, edit func(*ent.Scoped) (*ent.Workspace, error)) (*ent.Workspace, error) {
+	var ws *ent.Workspace
+	err := u.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
+		ts := l.Scope()
+		was, err := u.workspaces.Get(ctx, ts)
+		if err != nil {
+			return err
+		}
+		if ws, err = edit(ts); err != nil {
+			return err
+		}
+		if slices.Equal(contactsources.LeftOut(was), contactsources.LeftOut(ws)) {
+			return nil
+		}
+		return u.sources.LaterForAllIn(ctx, ts, ws)
+	})
+	return ws, err
 }
 
 // SetSecondFactorRequirement switches the Two-factor requirement of the Workspace of s on, from

@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/visitor"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsources"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
@@ -38,14 +39,15 @@ import (
 // Module resolves Visitors and collects their Events. The bus opens the transaction each collected
 // Event is published in; now is the Instance clock a Visitor is marked seen by.
 type Module struct {
-	bus    *events.Bus
-	orders *orders.Module
-	now    func() time.Time
+	bus     *events.Bus
+	orders  *orders.Module
+	sources *contactsources.Module
+	now     func() time.Time
 }
 
 // New builds the module.
-func New(bus *events.Bus, shop *orders.Module, now func() time.Time) *Module {
-	return &Module{bus: bus, orders: shop, now: now}
+func New(bus *events.Bus, shop *orders.Module, sources *contactsources.Module, now func() time.Time) *Module {
+	return &Module{bus: bus, orders: shop, sources: sources, now: now}
 }
 
 // CollectEventInput is one Event a tracker sent.
@@ -154,6 +156,9 @@ func (m *Module) BindIn(ctx context.Context, s *ent.Scoped, in BindInput) (*ent.
 		args := EventsStitchedArgs{WorkspaceID: s.WorkspaceID(), VisitorRowID: vis.ID, ContactID: in.ContactID}
 		if err := m.bus.EnqueueIn(ctx, s, args, nil); err != nil {
 			return nil, fmt.Errorf("queue the job of the stitched Events: %w", err)
+		}
+		if err := m.sources.LaterIn(ctx, s, in.ContactID); err != nil {
+			return nil, err
 		}
 	}
 	if err := m.orders.AttachVisitorIn(ctx, s, visitorRef, in.ContactID); err != nil {

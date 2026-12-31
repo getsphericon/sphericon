@@ -73,6 +73,8 @@ const (
 	EdgeStartTokens = "start_tokens"
 	// EdgeDates holds the string denoting the dates edge name in mutations.
 	EdgeDates = "dates"
+	// EdgeSources holds the string denoting the sources edge name in mutations.
+	EdgeSources = "sources"
 	// EdgeTags holds the string denoting the tags edge name in mutations.
 	EdgeTags = "tags"
 	// EdgeEvents holds the string denoting the events edge name in mutations.
@@ -125,6 +127,13 @@ const (
 	DatesInverseTable = "contact_dates"
 	// DatesColumn is the table column denoting the dates relation/edge.
 	DatesColumn = "contact_id"
+	// SourcesTable is the table that holds the sources relation/edge.
+	SourcesTable = "contact_sources"
+	// SourcesInverseTable is the table name for the ContactSource entity.
+	// It exists in this package in order to avoid circular dependency with the "contactsource" package.
+	SourcesInverseTable = "contact_sources"
+	// SourcesColumn is the table column denoting the sources relation/edge.
+	SourcesColumn = "contact_id"
 	// TagsTable is the table that holds the tags relation/edge. The primary key declared below.
 	TagsTable = "contact_tags"
 	// TagsInverseTable is the table name for the Tag entity.
@@ -414,6 +423,20 @@ func ByDates(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// BySourcesCount orders the results by sources count.
+func BySourcesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newSourcesStep(), opts...)
+	}
+}
+
+// BySources orders the results by sources terms.
+func BySources(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newSourcesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByTagsCount orders the results by tags count.
 func ByTagsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -511,6 +534,13 @@ func newDatesStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, DatesTable, DatesColumn),
 	)
 }
+func newSourcesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(SourcesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, SourcesTable, SourcesColumn),
+	)
+}
 func newTagsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -565,6 +595,10 @@ const (
 	ReadsOf_HasDatesWith       = "ContactDate"
 	ReadsOf_ByDatesCount       = "ContactDate"
 	ReadsOf_ByDates            = "ContactDate"
+	ReadsOf_HasSources         = "ContactSource"
+	ReadsOf_HasSourcesWith     = "ContactSource"
+	ReadsOf_BySourcesCount     = "ContactSource"
+	ReadsOf_BySources          = "ContactSource"
 	ReadsOf_HasTags            = "ContactTag"
 	ReadsOf_HasTagsWith        = "ContactTag,Tag"
 	ReadsOf_ByTagsCount        = "ContactTag"

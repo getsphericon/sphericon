@@ -519,6 +519,7 @@ var (
 	ErrorsEventSourceNotFound                             = ID{key: "errors.event_source_not_found"}
 	ErrorsEventSourceRotationInProgress                   = ID{key: "errors.event_source_rotation_in_progress"}
 	ErrorsEventTooOld                                     = ID{key: "errors.event_too_old"}
+	ErrorsExcludedReferrerInvalid                         = ID{key: "errors.excluded_referrer_invalid"}
 	ErrorsExportCursorInvalid                             = ID{key: "errors.export_cursor_invalid"}
 	ErrorsFeedCursorInvalid                               = ID{key: "errors.feed_cursor_invalid"}
 	ErrorsFormClosed                                      = ID{key: "errors.form_closed"}

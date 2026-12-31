@@ -1,0 +1,69 @@
+# The first and the last Source of a Contact (GLOSSARY: Source, ADR 0425). A test of how they are found
+# publishes the visits; these rows stand for a Contact whose Sources are read, scoped or deleted.
+# Codebasics' Liam: an ad brought him, and then a Broadcast's link.
+- id: 100 # fixture: ContactSourceLiamFirst
+  workspace_id: 1
+  contact_id: 100
+  position: first
+  kind: paid_social
+  occurred_at: '2026-01-02 10:00:00'
+  campaign_id: '120210000000000001'
+  campaign_name: 'Spring courses'
+  utm_source: facebook
+  utm_medium: paid_social
+  utm_term: 'python'
+  utm_content: 'video-1'
+  referrer: 'https://l.facebook.com/'
+  created_at: '2026-01-02 10:00:00'
+  updated_at: '2026-01-02 10:00:00'
+- id: 101 # fixture: ContactSourceLiamLast
+  workspace_id: 1
+  contact_id: 100
+  position: last
+  kind: message
+  occurred_at: '2026-02-03 11:00:00'
+  broadcast_id: 5700
+  created_at: '2026-02-03 11:00:00'
+  updated_at: '2026-02-03 11:00:00'
+# Globex (workspace 2), the other Workspace of the scoping tests.
+- id: 900
+  workspace_id: 2
+  contact_id: 900
+  position: last
+  kind: message
+  occurred_at: '2026-01-03 10:00:00'
+  broadcast_id: 900
+  created_at: '2026-01-03 10:00:00'
+  updated_at: '2026-01-03 10:00:00'
+# Unheld's Mona: the Sources of EventUnheldMonaVisited, which repeat the address she had.
+- id: 3374000
+  workspace_id: 3374000
+  contact_id: 3374000
+  position: first
+  kind: email
+  occurred_at: '2026-01-02 00:00:00'
+  utm_source: crm
+  utm_medium: email
+  utm_content: 'left@unheld.test'
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'
+- id: 3374001
+  workspace_id: 3374000
+  contact_id: 3374000
+  position: last
+  kind: email
+  occurred_at: '2026-01-02 00:00:00'
+  utm_source: crm
+  utm_medium: email
+  utm_content: 'left@unheld.test'
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'
+# InRazedAll: its contact sources row, with the rows it depends on (workspacedeletion erase_test, one row of every entity).
+- id: 985000
+  workspace_id: 985000
+  contact_id: 985000
+  position: first
+  kind: direct
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

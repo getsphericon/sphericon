@@ -4599,6 +4599,15 @@ func (UnimplementedHandler) SiteWorkspacesGetEngagementTrackingDefault(ctx conte
 	return r, ht.ErrNotImplemented
 }
 
+// SiteWorkspacesGetExcludedReferrers implements SiteWorkspaces_getExcludedReferrers operation.
+//
+// Read the hosts that are never a source of the Workspace's contacts (ADR 0425). Open to every member.
+//
+// GET /workspaces/{workspaceId}/excluded-referrers
+func (UnimplementedHandler) SiteWorkspacesGetExcludedReferrers(ctx context.Context, params SiteWorkspacesGetExcludedReferrersParams) (r *SiteExcludedReferrersResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteWorkspacesGetLinkIdentity implements SiteWorkspaces_getLinkIdentity operation.
 //
 // Read the Link identity token settings (ADR 0160). Open to every member.
@@ -4720,6 +4729,17 @@ func (UnimplementedHandler) SiteWorkspacesSetConfirmedOptIn(ctx context.Context,
 //
 // PUT /workspaces/{workspaceId}/engagement-tracking-default
 func (UnimplementedHandler) SiteWorkspacesSetEngagementTrackingDefault(ctx context.Context, req *SiteSetEngagementTrackingDefaultInput, params SiteWorkspacesSetEngagementTrackingDefaultParams) (r *SiteEngagementTrackingDefaultResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteWorkspacesSetExcludedReferrers implements SiteWorkspaces_setExcludedReferrers operation.
+//
+// Set the hosts that are never a source of the Workspace's contacts (Owner and Admin, ADR 0425). A
+// change finds the sources of its contacts again, their earlier visits included, and is recorded as an
+// Audit entry.
+//
+// PUT /workspaces/{workspaceId}/excluded-referrers
+func (UnimplementedHandler) SiteWorkspacesSetExcludedReferrers(ctx context.Context, req *SiteSetExcludedReferrersInput, params SiteWorkspacesSetExcludedReferrersParams) (r *SiteExcludedReferrersResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

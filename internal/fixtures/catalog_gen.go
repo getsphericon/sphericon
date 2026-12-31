@@ -7783,6 +7783,10 @@ const (
 	ContactSoukEurBuyerEmail = "buyer@soukeur.example"
 	// ContactSoukEurBuyerID is from fixtures/contacts.
 	ContactSoukEurBuyerID = 1020007
+	// ContactSourceLiamFirstID is from fixtures/contact_sources.
+	ContactSourceLiamFirstID = 100
+	// ContactSourceLiamLastID is from fixtures/contact_sources.
+	ContactSourceLiamLastID = 101
 	// ContactSqConfirmerAliceEmail is from fixtures/contacts.
 	ContactSqConfirmerAliceEmail = "alice@sqconfirmer.test"
 	// ContactSqConfirmerAliceID is from fixtures/contacts.
@@ -9933,6 +9937,12 @@ const (
 	EventUnheldMonaTextSentPhone = "+14155553399"
 	// EventUnheldMonaTextSentURL is from fixtures/events.
 	EventUnheldMonaTextSentURL = "https://unheld.test/preferences?phone=%2B14155553399"
+	// EventUnheldMonaVisitedAction is from fixtures/events.
+	EventUnheldMonaVisitedAction = "visit.started"
+	// EventUnheldMonaVisitedEmail is from fixtures/events.
+	EventUnheldMonaVisitedEmail = "left@unheld.test"
+	// EventUnheldMonaVisitedID is from fixtures/events.
+	EventUnheldMonaVisitedID = 3374026
 	// EventUnheldSentAction is from fixtures/events.
 	EventUnheldSentAction = "message.sent"
 	// EventUnheldSentEmail is from fixtures/events.

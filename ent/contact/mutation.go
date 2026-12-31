@@ -59,6 +59,9 @@ type Mutation struct {
 	dates                   map[int64]struct{}
 	removeddates            map[int64]struct{}
 	cleareddates            bool
+	sources                 map[int64]struct{}
+	removedsources          map[int64]struct{}
+	clearedsources          bool
 	tags                    map[int64]struct{}
 	removedtags             map[int64]struct{}
 	clearedtags             bool
@@ -1008,6 +1011,60 @@ func (m *Mutation) ResetDates() {
 	m.removeddates = nil
 }
 
+// AddSourceIDs adds the "sources" edge to the ContactSource entity by ids.
+func (m *Mutation) AddSourceIDs(ids ...int64) {
+	if m.sources == nil {
+		m.sources = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.sources[ids[i]] = struct{}{}
+	}
+}
+
+// ClearSources clears the "sources" edge to the ContactSource entity.
+func (m *Mutation) ClearSources() {
+	m.clearedsources = true
+}
+
+// SourcesCleared reports if the "sources" edge to the ContactSource entity was cleared.
+func (m *Mutation) SourcesCleared() bool {
+	return m.clearedsources
+}
+
+// RemoveSourceIDs removes the "sources" edge to the ContactSource entity by IDs.
+func (m *Mutation) RemoveSourceIDs(ids ...int64) {
+	if m.removedsources == nil {
+		m.removedsources = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.sources, ids[i])
+		m.removedsources[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedSources returns the removed IDs of the "sources" edge to the ContactSource entity.
+func (m *Mutation) RemovedSourcesIDs() (ids []int64) {
+	for id := range m.removedsources {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// SourcesIDs returns the "sources" edge IDs in the mutation.
+func (m *Mutation) SourcesIDs() (ids []int64) {
+	for id := range m.sources {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetSources resets all changes to the "sources" edge.
+func (m *Mutation) ResetSources() {
+	m.sources = nil
+	m.clearedsources = false
+	m.removedsources = nil
+}
+
 // AddTagIDs adds the "tags" edge to the Tag entity by ids.
 func (m *Mutation) AddTagIDs(ids ...int64) {
 	if m.tags == nil {
@@ -1734,7 +1791,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 9)
+	edges := make([]string, 0, 10)
 	if m.workspace != nil {
 		edges = append(edges, EdgeWorkspace)
 	}
@@ -1752,6 +1809,9 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.dates != nil {
 		edges = append(edges, EdgeDates)
+	}
+	if m.sources != nil {
+		edges = append(edges, EdgeSources)
 	}
 	if m.tags != nil {
 		edges = append(edges, EdgeTags)
@@ -1801,6 +1861,12 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeSources:
+		ids := make([]ent.Value, 0, len(m.sources))
+		for id := range m.sources {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeTags:
 		ids := make([]ent.Value, 0, len(m.tags))
 		for id := range m.tags {
@@ -1825,7 +1891,7 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 9)
+	edges := make([]string, 0, 10)
 	if m.removedvisitors != nil {
 		edges = append(edges, EdgeVisitors)
 	}
@@ -1837,6 +1903,9 @@ func (m *Mutation) RemovedEdges() []string {
 	}
 	if m.removeddates != nil {
 		edges = append(edges, EdgeDates)
+	}
+	if m.removedsources != nil {
+		edges = append(edges, EdgeSources)
 	}
 	if m.removedtags != nil {
 		edges = append(edges, EdgeTags)
@@ -1878,6 +1947,12 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeSources:
+		ids := make([]ent.Value, 0, len(m.removedsources))
+		for id := range m.removedsources {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeTags:
 		ids := make([]ent.Value, 0, len(m.removedtags))
 		for id := range m.removedtags {
@@ -1902,7 +1977,7 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 9)
+	edges := make([]string, 0, 10)
 	if m.clearedworkspace {
 		edges = append(edges, EdgeWorkspace)
 	}
@@ -1920,6 +1995,9 @@ func (m *Mutation) ClearedEdges() []string {
 	}
 	if m.cleareddates {
 		edges = append(edges, EdgeDates)
+	}
+	if m.clearedsources {
+		edges = append(edges, EdgeSources)
 	}
 	if m.clearedtags {
 		edges = append(edges, EdgeTags)
@@ -1949,6 +2027,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedstart_tokens
 	case EdgeDates:
 		return m.cleareddates
+	case EdgeSources:
+		return m.clearedsources
 	case EdgeTags:
 		return m.clearedtags
 	case EdgeEvents:
@@ -1994,6 +2074,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeDates:
 		m.ResetDates()
+		return nil
+	case EdgeSources:
+		m.ResetSources()
 		return nil
 	case EdgeTags:
 		m.ResetTags()
