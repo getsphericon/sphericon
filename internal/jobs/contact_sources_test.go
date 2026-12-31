@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"context"
 	"errors"
+	"io"
 	"maps"
 	"slices"
 	"testing"
@@ -608,6 +609,34 @@ func TestAnErasureLeavesTheVisitsOfWhoUsedTheBrowserBefore(t *testing.T) {
 	require.NoError(t, err)
 	owners := lo.Map(left, func(e *ent.Event, _ int) int64 { return lo.FromPtr(e.ContactID) })
 	assert.Equal(t, []int64{fixtures.ContactAliceID}, owners)
+}
+
+// The Data export of who uses the browser next holds its anonymous visits, and none of the Contact's
+// who used it before.
+func TestADataExportLeavesOutTheVisitsOfWhoUsedTheBrowserBefore(t *testing.T) {
+	env := testhelper.Setup(t)
+	browser := visitors.Ref{VisitorID: "v-shared"}
+	before := byAd
+	before.visitor, before.page = browser.VisitorID, "https://dest.test/before"
+	enters(t, env, before)
+	identifyAs(t, env, browser)
+	identifyContact(t, env, browser, fixtures.ContactBobID)
+	nobodys := directly
+	nobodys.visitor, nobodys.page = browser.VisitorID, "https://dest.test/nobody"
+	enters(t, env, nobodys)
+
+	// test writes: the Data export is the operation under test; it records its Audit entry
+	res, err := env.ExternalScoped(t, apitokens.ScopeContactsExport).ContactDataExportsCreate(t.Context(), externalapi.ContactDataExportsCreateParams{
+		ContactID: testhelper.EID[externalapi.EntityID](fixtures.ContactBobID),
+	})
+	require.NoError(t, err)
+	download, ok := res.(*externalapi.ContactDataExportsCreateOKHeaders)
+	require.True(t, ok, "%T", res)
+	export, err := io.ReadAll(download.Response)
+	require.NoError(t, err)
+
+	assert.Contains(t, string(export), nobodys.page)
+	assert.NotContains(t, string(export), before.page)
 }
 
 // A Contact whose only visit is a Source no more has none.

@@ -163,6 +163,9 @@ already looks for its row.
   `OutboundMessage` and `BroadcastRecipient` metadata, and the content of its live Site messages (ADR 0366); no other
   rendered bodies. It needs the permission to export Contacts. It is asked for from a Contact's page or by email
   address; a Contact known only by a number is exported from its page.
+- **Events are found as the Erasure finds them by Contact and Visitor:** by `contact_id` and, of those that name no
+  Contact, by the Contact's visitor ids. An Event that names another Contact, who used the browser before, is that
+  Contact's and is not in the export.
 - **The document is a typed model in the contract**, not the stored rows, so the ent JSON tags are never the public
   format. The contract answers `application/json` alone. ogen can only stream an `io.Reader` for a binary body, so
   the server is generated from a copy of the contract whose download is a binary body, and streams the document as

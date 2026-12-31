@@ -71,7 +71,7 @@ func (subj Subject) Events() (predicate.Event, bool) {
 		matches = append(matches, event.And(event.ContactIDIsNil(), event.EmailIn(addresses...)))
 	}
 	for _, v := range subj.Visitors {
-		matches = append(matches, event.And(event.ContactIDIsNil(), v.EventMatch()))
+		matches = append(matches, v.AnonymousEventMatch())
 	}
 	if len(matches) == 0 {
 		return nil, false
