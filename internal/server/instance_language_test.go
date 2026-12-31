@@ -13,13 +13,14 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 // One refusal is worded for the surface that answers it: the frontend in the Instance's language,
 // the external API and MCP in English (ADR 0381).
 func TestARefusalIsInTheInstancesLanguageOnTheFrontendAndInEnglishForPrograms(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithLocale(t, "ru"))
+	env := testhelper.Setup(t, testhelper.WithLocale(t, "es"))
 	var site, api answer
 	bearer := env.ScopedBearer(t, apitokens.ScopeTokensWrite, apitokens.ScopeContactsRead)
 	siteClient := env.SiteActorVia(t, fixtures.OwnerJohnEmail, siteCapture(&site))
@@ -38,18 +39,20 @@ func TestARefusalIsInTheInstancesLanguageOnTheFrontendAndInEnglishForPrograms(t 
 	_, err = mcpClient.TokensCreate(t.Context(), input, externalapi.TokensCreateParams{})
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 
-	assert.Regexp(t, `\p{Cyrillic}`, site.body)
+	blank := i18n.TIn(i18n.Spanish, i18n.ErrorsNameEmpty, nil)
+	assert.Contains(t, site.body, blank)
 	assert.Contains(t, api.body, `"detail":"name must not be empty"`)
-	assert.NotRegexp(t, `\p{Cyrillic}`, api.body)
+	assert.NotContains(t, api.body, blank)
 	assert.Equal(t, "name must not be empty", refused.Detail.Or(""))
 }
 
 // A recipient's page is in the browser's language whatever the Instance's is.
-func TestARussianInstanceAnswersARecipientInTheBrowsersLanguage(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithLocale(t, "ru"))
+func TestASpanishInstanceAnswersARecipientInTheBrowsersLanguage(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithLocale(t, "es"))
+	invalid := i18n.TIn(i18n.English, i18n.ErrorsTrackingLinkInvalid, nil)
 	cases := map[string]struct{ language, want string }{
-		"spanish":                {"es-MX", "enlace no válido"},
-		"a language not written": {"de", "invalid link"},
+		"english":                {"en-US", invalid},
+		"a language not written": {"de", invalid},
 	}
 
 	for name, c := range cases {
@@ -62,12 +65,14 @@ func TestARussianInstanceAnswersARecipientInTheBrowsersLanguage(t *testing.T) {
 }
 
 // The answers no module words are the frontend's in the Instance's language too.
-func TestARussianInstanceWordsTheAnswersOfTheMiddleware(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithLocale(t, "ru"), withSmallBodyCap())
+func TestASpanishInstanceWordsTheAnswersOfTheMiddleware(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithLocale(t, "es"), withSmallBodyCap())
 
 	unsigned := env.Serve(httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/ui/me", nil))
 	large := postJSON(t, env, "/ui/session", `{"password":"`+strings.Repeat("x", bodyCap)+`"}`, nil)
 
-	assert.JSONEq(t, `{"fields":{},"form":"Требуется вход"}`, unsigned.Body.String())
-	assert.JSONEq(t, `{"fields":{},"form":"тело запроса больше предела в 4096 байт"}`, large.Body.String())
+	signIn := i18n.TIn(i18n.Spanish, i18n.ProblemStatus401, nil)
+	tooLarge := i18n.TIn(i18n.Spanish, i18n.ProblemBodyTooLarge, map[string]any{"Limit": bodyCap})
+	assert.JSONEq(t, `{"fields":{},"form":"`+signIn+`"}`, unsigned.Body.String())
+	assert.JSONEq(t, `{"fields":{},"form":"`+tooLarge+`"}`, large.Body.String())
 }

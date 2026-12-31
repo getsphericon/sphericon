@@ -22,9 +22,6 @@ func TestIsStopKeyword(t *testing.T) {
 		{"cancel", true},
 		{"End", true},
 		{"QUIT", true},
-		{"СТОП", true},
-		{"стоп", true},
-		{"Отписаться", true},
 		{"BAJA", true},
 		{" Parar ", true},
 		{"Detener", true},
@@ -76,7 +73,6 @@ func TestIsOptOutButton(t *testing.T) {
 	}{
 		{"Stop promotions", true},
 		{"DETENER PROMOCIONES", true},
-		{" Остановить рекламу ", true},
 		{"Unsubscribe", true},
 		{"Baja", true},
 		{"Not now", false},

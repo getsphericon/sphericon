@@ -13,6 +13,7 @@ import (
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -20,7 +21,7 @@ import (
 // Live events say why they rejected something in the Instance's language, while the API that was
 // called goes on answering in English (ADR 0381).
 func TestARejectedLiveEventsReasonIsInTheInstancesLanguage(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithLocale(t, "ru"))
+	env := testhelper.Setup(t, testhelper.WithLocale(t, "es"))
 	ctx := t.Context()
 	admin := env.SiteActor(t, fixtures.AdminAliceEmail)
 	key := issueKey(t, admin, "segment")
@@ -47,12 +48,14 @@ func TestARejectedLiveEventsReasonIsInTheInstancesLanguage(t *testing.T) {
 	require.NoError(t, err)
 	reasons := lo.Map(listed.Items, func(a siteapi.SiteTrackingAttempt, _ int) string { return a.Reason })
 	assert.Empty(t, lo.Filter(reasons, func(reason string, _ int) bool { return strings.Contains(reason, "decode") }), "the decoder's English")
-	assert.Subset(t, reasons, []string{
-		"/events/0/action: неверный тип значения",
-		"не удалось разобрать запрос на приём событий",
-		"событие отклонено: нужен messageId: передайте постоянный ID и повторяйте его при повторных отправках",
-		"событие отклонено: действие «email.opened» зарезервировано системой",
-	})
+	wrongValue := i18n.TIn(i18n.Spanish, i18n.ProblemInvalidType, nil)
+	rejected := func(why i18n.Text) string {
+		return i18n.Joined(": ", i18n.Msg(i18n.ErrorsEventRejected, nil), why).In(i18n.Spanish)
+	}
+	undecoded := i18n.TIn(i18n.Spanish, i18n.ErrorsLiveRequestUndecoded, nil)
+	noID := rejected(i18n.Msg(i18n.ErrorsEventMessageIdRequired, nil))
+	reserved := rejected(i18n.Msg(i18n.ErrorsEventActionReserved, map[string]any{"Action": systemevent.EmailOpened}))
+	assert.Subset(t, reasons, []string{"/events/0/action: " + wrongValue, undecoded, noID, reserved})
 	assert.Contains(t, answered.Results[0].Error.Value.Detail.Value, `action "email.opened" is reserved for the system`)
-	assert.NotContains(t, wrongType+withoutID, "неверный")
+	assert.NotContains(t, wrongType+withoutID, wrongValue)
 }

@@ -11,9 +11,10 @@ rule:
     - kind: jsx_text
     - kind: regex_pattern
     - kind: comment
-  regex: '[\x{0400}-\x{04FF}]'
+  regex: '\p{Cyrillic}'
 files:
   - src/**/*.test.{ts,tsx}
   - src/test/**
   - packages/**/*.test.ts
+  - mise/scripts/**/*.test.ts
   - orval-browser.ts

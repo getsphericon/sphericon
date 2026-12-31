@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
 )
@@ -29,7 +30,7 @@ func (refusingOptOuter) OptOut(context.Context, *ent.Scoped, rules.OptOutInput) 
 // the external API in English (ADR 0381). The Firing records an opt-out its Rule's Contact cannot be
 // given.
 func TestARuleActionsRefusalReadsInEachSurfacesLanguage(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithLocale(t, "ru"))
+	env := testhelper.Setup(t, testhelper.WithLocale(t, "es"))
 	ctx := t.Context()
 	runner := rules.NewRunner(testhelper.Module[*rules.Module](env), nil, refusingOptOuter{})
 	// test writes: running the fixture Firing's Actions, as the Actions job does, is the operation under test
@@ -43,7 +44,8 @@ func TestARuleActionsRefusalReadsInEachSurfacesLanguage(t *testing.T) {
 	require.NoError(t, err)
 
 	said := lo.Map(frontend.Items[0].Results, func(r siteapi.RuleActionResult, _ int) string { return r.Detail.Or("") })
-	assert.Equal(t, []string{"sendingSource не указывает ни на одну автоматизацию этого отправителя"}, said)
+	unknown := i18n.TIn(i18n.Spanish, i18n.ErrorsSendingSourceAutomationUnknown, nil)
+	assert.Equal(t, []string{unknown}, said)
 	answered := lo.Map(external.Items[0].Results, func(r externalapi.RuleActionResult, _ int) string { return r.Detail.Or("") })
 	assert.Equal(t, []string{"sendingSource names no automation of this workspace"}, answered)
 }

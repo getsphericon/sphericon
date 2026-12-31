@@ -12,13 +12,14 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 // A failure the app words itself is stored as a code: the frontend reads it in the Instance's
 // language and the external API in English (ADR 0381).
 func TestAMessagesFailureReadsInEachSurfacesLanguage(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithLocale(t, "ru"))
+	env := testhelper.Setup(t, testhelper.WithLocale(t, "es"))
 	env.JtTelegram(t)
 	ctx := t.Context()
 	runID := standingOn(t, env, fixtures.AutomationJtTelegramOverLimitID, fixtures.ContactJtTelegramLongNameID)
@@ -35,7 +36,8 @@ func TestAMessagesFailureReadsInEachSurfacesLanguage(t *testing.T) {
 	require.NoError(t, err)
 
 	said := lo.FilterMap(frontend.Timeline, func(s siteapi.EnrollmentTimelineStep, _ int) (string, bool) { return s.Failure.Get() })
-	assert.Equal(t, []string{"текст сообщения длиннее, чем позволяет канал"}, said)
+	tooLong := i18n.TIn(i18n.Spanish, i18n.ReasonsMessageContentTooLong, nil)
+	assert.Equal(t, []string{tooLong}, said)
 	answered := lo.FilterMap(external.Timeline, func(s externalapi.EnrollmentTimelineStep, _ int) (string, bool) { return s.Failure.Get() })
 	assert.Equal(t, []string{"the message text is longer than the channel allows"}, answered)
 }

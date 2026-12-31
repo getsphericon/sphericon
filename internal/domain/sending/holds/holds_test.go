@@ -201,7 +201,7 @@ func TestStaffSinceIsIndependentOfTheOrderOfRenewedAndOriginalHolds(t *testing.T
 // The Hold of a Workspace pending deletion is the app's own: a person reads it in the Instance's
 // language and a program in English (ADR 0381).
 func TestThePendingDeletionHoldReadsInItsReadersLanguage(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithLocale(t, "ru"))
+	env := testhelper.Setup(t, testhelper.WithLocale(t, "es"))
 	s := env.DB.Scoped(fixtures.FrozenDoomedID)
 	m := testhelper.Module[*holds.Holds](env)
 
@@ -210,6 +210,7 @@ func TestThePendingDeletionHoldReadsInItsReadersLanguage(t *testing.T) {
 	program, err := m.Standing(i18n.WithEnglish(t.Context()), s)
 	require.NoError(t, err)
 
-	assert.Equal(t, "это рабочее пространство удалено и ожидает стирания", frontend.Deletion.Message)
+	deleted := i18n.TIn(i18n.Spanish, i18n.ReasonsHoldDeleted, nil)
+	assert.Equal(t, deleted, frontend.Deletion.Message)
 	assert.Equal(t, "this workspace is deleted and pending erasure", program.Deletion.Message)
 }

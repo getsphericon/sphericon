@@ -54,7 +54,7 @@ func TestFirstWorkspaceIsNamedAfterTheOrganizationWithoutADomainOfItsOwn(t *test
 		"a free mailbox":                    {"Ada's shop", "ada@gmail.com", "Ada's shop workspace"},
 		"the Organization named as domain":  {"acme.com", "ada@acme.com", "acme.com workspace"},
 		"named as the domain but for case":  {"Acme.com", "ada@acme.com", "Acme.com workspace"},
-		"a name that leaves no room for it": {strings.Repeat("я", 100), "ada@gmail.com", strings.Repeat("я", 90) + " workspace"},
+		"a name that leaves no room for it": {strings.Repeat("é", 100), "ada@gmail.com", strings.Repeat("é", 90) + " workspace"},
 	} {
 		got := organizationname.FirstWorkspace(c.organization, c.address)
 

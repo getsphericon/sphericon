@@ -9,12 +9,13 @@ import (
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 // A Provider that names no word for its accounts gets the app's, in the Instance's language.
 func TestAProviderWithNoAccountNounGetsTheCatalogsInTheInstancesLanguage(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithLocale(t, "ru"))
+	env := testhelper.Setup(t, testhelper.WithLocale(t, "es"))
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
 	catalog, err := c.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceID: acme()})
@@ -22,7 +23,9 @@ func TestAProviderWithNoAccountNounGetsTheCatalogsInTheInstancesLanguage(t *test
 	require.NoError(t, err)
 	nouns := lo.Map(catalog, func(entry siteapi.SiteProviderCatalogEntry, _ int) string { return entry.AccountNoun })
 	plurals := lo.Map(catalog, func(entry siteapi.SiteProviderCatalogEntry, _ int) string { return entry.AccountNounPlural })
-	assert.Contains(t, nouns, "аккаунт")
+	noun := i18n.TIn(i18n.Spanish, i18n.ReasonsProviderAccount, nil)
+	plural := i18n.TIn(i18n.Spanish, i18n.ReasonsProviderAccounts, nil)
+	assert.Contains(t, nouns, noun)
 	assert.NotContains(t, nouns, "account")
-	assert.Contains(t, plurals, "аккаунты")
+	assert.Contains(t, plurals, plural)
 }

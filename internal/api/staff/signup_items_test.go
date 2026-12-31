@@ -163,7 +163,7 @@ func TestALineThatIsNotTextAndHTTPSLinksIsRefusedOnItsField(t *testing.T) {
 // The length is counted in characters, whatever the alphabet: 1,000 of these take 1,975 bytes.
 func TestALineOfTheGreatestLengthInAnotherAlphabetIsSaved(t *testing.T) {
 	h := newHarness(t)
-	line := staffapi.SignupItemLine("[" + strings.Repeat("я", 975) + "](https://example.com/a)")
+	line := staffapi.SignupItemLine("[" + strings.Repeat("é", 975) + "](https://example.com/a)")
 	require.Equal(t, 1000, utf8.RuneCountInString(string(line)))
 
 	item := addItem(t, h.console(t), staffapi.StaffSignupItemInput{Key: "long", Line: line, Kind: staffapi.SignupItemKindNotice})

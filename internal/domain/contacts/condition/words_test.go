@@ -11,13 +11,14 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
-func TestARefusedConditionHasNoEnglishReasonInRussian(t *testing.T) {
+func TestARefusedConditionHasNoEnglishReasonInSpanish(t *testing.T) {
 	filter := filterOf(prop("newValue", leaf{"kind": "list", "filter": groupOf("and", false)}))
 
 	_, err := condition.CompileSelectedEventFilter(systemevent.ContactFieldChanged, nil, filter)
 
 	var refusal *condition.RefusalError
 	require.ErrorAs(t, err, &refusal)
-	assert.Contains(t, refusal.MessageIn(i18n.Russian), "свойство «newValue» не поддерживает эту проверку")
+	wrongTest := i18n.TIn(i18n.Spanish, i18n.ReasonsPropertyWrongTest, map[string]any{"Key": "newValue"})
+	assert.Contains(t, refusal.MessageIn(i18n.Spanish), wrongTest)
 	assert.Contains(t, refusal.MessageIn(i18n.English), `property "newValue" does not accept this test`)
 }

@@ -17,8 +17,8 @@ func TestARefusedBlockAndRefusedHTMLAreWordedInTheReadersLanguage(t *testing.T) 
 	require.ErrorAs(t, emailrender.DocumentError(emailblocksrender.CheckDocument([]byte(`[{"type":1}]`), "doc")), &block)
 	markup := emailrender.Check("subject", "<div>")
 
-	assert.Regexp(t, `\p{Cyrillic}`, block.Reasons().In(i18n.Russian))
-	assert.NotRegexp(t, `\p{Cyrillic}`, block.Reasons().In(i18n.English))
-	assert.Contains(t, validation.MessageIn(i18n.Russian, markup), "html: <div> так и не закрыт")
+	assert.NotEqual(t, block.Reasons().In(i18n.English), block.Reasons().In(i18n.Spanish))
+	neverClosed := i18n.TIn(i18n.Spanish, i18n.EmailrenderHtmlNeverClosed, map[string]any{"Tag": "div"})
+	assert.Contains(t, validation.MessageIn(i18n.Spanish, markup), neverClosed)
 	assert.Contains(t, validation.MessageIn(i18n.English, markup), "html: <div> is never closed")
 }

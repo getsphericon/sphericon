@@ -358,7 +358,7 @@ func TestWhoRecommendedIsStoredTrimmedWithTheRecommendation(t *testing.T) {
 	}{
 		"a text":       {typed: "  Grace Hopper ", stored: new("Grace Hopper")},
 		"a blank text": {typed: "   ", stored: nil},
-		"the greatest length in another alphabet": {typed: strings.Repeat("я", 100), stored: new(strings.Repeat("я", 100))},
+		"the greatest length in another alphabet": {typed: strings.Repeat("é", 100), stored: new(strings.Repeat("é", 100))},
 	}
 	for name, c := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -400,11 +400,11 @@ func TestWhoRecommendedIsNotStoredWithoutTheRecommendation(t *testing.T) {
 	}
 }
 
-// The contract counts characters, and a Cyrillic letter takes two bytes.
+// The contract counts characters, and é takes two bytes.
 func TestTextsOfTheGreatestLengthInAnotherAlphabetAreStored(t *testing.T) {
 	env := surveyOn(t)
 	newcomer := signUpForSurvey(t, env)
-	longest := strings.Repeat("я", 100)
+	longest := strings.Repeat("é", 100)
 	other := validAnswers()
 	other.Role = siteapi.SignupRoleOther
 	other.RoleOther = siteapi.NewOptString(longest)

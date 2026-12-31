@@ -1,0 +1,11 @@
+id: go-tests-are-in-english
+valid:
+  - 'want := i18n.TIn(i18n.Spanish, i18n.ErrorsNameEmpty, nil)'
+  - 'name := "Zoé ☃ bücher.example"'
+invalid:
+  - 'want := "Привет"'
+  - 'want := `Привет`'
+  - "r := 'я'"
+  - '// Привет'
+  - 'want := "ԁ"'
+  - 'func TestПривет(t *testing.T) {}'

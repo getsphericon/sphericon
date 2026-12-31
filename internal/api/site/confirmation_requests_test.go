@@ -62,7 +62,7 @@ func TestAConfirmationEmailCarriesTheSavedButtonLabelAndClosingLine(t *testing.T
 	owner := env.SiteActor(t, fixtures.SqOwnerEmail)
 	// test writes: saving the two texts is under test with the email that goes out with them.
 	_, err := setUpConfirmationEmailIn(t, owner, fixtures.SqConfirmerID, siteapi.SiteUpdateConfirmationEmailInput{
-		FromEmail: "hello@codebasics.dev", ButtonLabel: siteapi.NewOptString("Да, подписаться"), Closing: siteapi.NewOptString("Не вы? Ничего не делайте."),
+		FromEmail: "hello@codebasics.dev", ButtonLabel: siteapi.NewOptString("Yes, sign me up ☃"), Closing: siteapi.NewOptString("Not you, Zoé? Do nothing."),
 	})
 	require.NoError(t, err)
 
@@ -75,10 +75,10 @@ func TestAConfirmationEmailCarriesTheSavedButtonLabelAndClosingLine(t *testing.T
 	recipients := testhelper.MailRecipients(mail)
 	require.Equal(t, []string{fixtures.ContactSqConfirmerAliceEmail}, recipients)
 	require.Regexp(t, confirmLinkToken, mail[0].HTML)
-	assert.Contains(t, mail[0].HTML, ">Да, подписаться</a>")
-	assert.Contains(t, mail[0].HTML, "Не вы? Ничего не делайте.")
-	assert.Contains(t, mail[0].Text, "Да, подписаться")
-	assert.Contains(t, mail[0].Text, "Не вы? Ничего не делайте.")
+	assert.Contains(t, mail[0].HTML, ">Yes, sign me up ☃</a>")
+	assert.Contains(t, mail[0].HTML, "Not you, Zoé? Do nothing.")
+	assert.Contains(t, mail[0].Text, "Yes, sign me up ☃")
+	assert.Contains(t, mail[0].Text, "Not you, Zoé? Do nothing.")
 }
 
 func TestAQueuedConfirmationRenewalDoesNotFollowTheContactToANewAddress(t *testing.T) {

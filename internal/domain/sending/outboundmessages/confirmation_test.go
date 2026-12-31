@@ -82,7 +82,7 @@ func TestConfirmationEmailCarriesTheWorkspacesButtonLabelAndClosingLineAsText(t 
 	env := testhelper.Setup(t)
 	s := env.DB.Scoped(fixtures.AcmeID)
 	email := acmeConfirmation
-	email.ButtonLabel, email.Closing = "Да <i>подтверждаю</i>", `Не вы? "Ничего" не <script>случится</script>.`
+	email.ButtonLabel, email.Closing = "Yes <i>I confirm</i> ☃", `Not you, Zoé? "Nothing" will <script>happen</script>.`
 	c := env.Unscoped.Contact.GetX(t.Context(), fixtures.ContactAliceID)
 
 	res, err := newModule(env).Send(t.Context(), s, outboundmessages.Confirmation(outboundmessages.ConfirmationMessage{
@@ -97,11 +97,11 @@ func TestConfirmationEmailCarriesTheWorkspacesButtonLabelAndClosingLineAsText(t 
 
 	require.Regexp(t, confirmLink, msg.HTML)
 	link := confirmLink.FindString(msg.HTML)
-	assert.Regexp(t, regexp.QuoteMeta(link)+`"[^>]*>Да &lt;i&gt;подтверждаю&lt;/i&gt;</a>`, msg.HTML)
-	assert.Contains(t, msg.HTML, "Не вы? &#34;Ничего&#34; не &lt;script&gt;случится&lt;/script&gt;.")
-	assert.Contains(t, msg.Text, "Да <i>подтверждаю</i>")
+	assert.Regexp(t, regexp.QuoteMeta(link)+`"[^>]*>Yes &lt;i&gt;I confirm&lt;/i&gt; ☃</a>`, msg.HTML)
+	assert.Contains(t, msg.HTML, "Not you, Zoé? &#34;Nothing&#34; will &lt;script&gt;happen&lt;/script&gt;.")
+	assert.Contains(t, msg.Text, "Yes <i>I confirm</i> ☃")
 	assert.Contains(t, msg.Text, link)
-	assert.Contains(t, msg.Text, `Не вы? "Ничего" не <script>случится</script>.`)
+	assert.Contains(t, msg.Text, `Not you, Zoé? "Nothing" will <script>happen</script>.`)
 }
 
 // Who asked decides what an opt-out of everything does: the Workspace's request is Skipped for it,

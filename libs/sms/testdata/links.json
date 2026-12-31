@@ -43,7 +43,7 @@
     },
     {
       "name": "a link outside GSM-7 leaves the text GSM-7 once short",
-      "text": [["Go https://shop.example/путь", 1]],
+      "text": [["Go https://shop.example/☃☃☃☃", 1]],
       "linkLength": 30,
       "encoding": "GSM-7",
       "characters": 33,

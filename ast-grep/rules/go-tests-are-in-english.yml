@@ -1,0 +1,20 @@
+id: go-tests-are-in-english
+language: Go
+severity: error
+message: Tests are in English, names, data, expected text and comments alike.
+note: >-
+  A test of another language reads the text it expects from that language's translation
+  (i18n.TIn(i18n.Spanish, id, args)) and never spells it out, and one language stands for them all. A
+  test of characters outside ASCII takes an accented Latin letter or a symbol (é, bücher.example, ☃).
+files:
+  - '**/*_test.go'
+rule:
+  any:
+    - kind: interpreted_string_literal
+    - kind: raw_string_literal
+    - kind: rune_literal
+    - kind: comment
+    - kind: identifier
+    - kind: field_identifier
+    - kind: type_identifier
+  regex: '\p{Cyrillic}'

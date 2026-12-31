@@ -20,7 +20,7 @@ func TestAPointerEscapesTheTildeAndTheSlashOfAKey(t *testing.T) {
 		"a tilde":          {"~", "/~0"},
 		"a tilde and one":  {"~1", "/~01"},
 		"a tilde, a slash": {"a~0/", "/a~00~1"},
-		"cyrillic":         {"имя", "/имя"},
+		"non-ASCII":        {"é☃", "/é☃"},
 		"a dot":            {"x.y", "/x/y"},
 		"keys and indexes": {"items[2].a/b", "/items/2/a~1b"},
 	} {

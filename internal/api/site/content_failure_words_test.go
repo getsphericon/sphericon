@@ -12,13 +12,14 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 // What the app itself says of content that renders to nothing reads in the Instance's language on
 // the frontend and in English in the external API (ADR 0381).
 func TestAnSMSWithNoTextReadsInEachSurfacesLanguage(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithLocale(t, "ru"))
+	env := testhelper.Setup(t, testhelper.WithLocale(t, "es"))
 	ctx := t.Context()
 	c := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
 	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.LacunaID)
@@ -36,9 +37,10 @@ func TestAnSMSWithNoTextReadsInEachSurfacesLanguage(t *testing.T) {
 	require.NoError(t, err)
 
 	refused := testhelper.SiteRefusal(t, testSend, http.StatusBadRequest)
-	assert.Contains(t, testhelper.SiteMessage(refused), "после подстановки в сообщении не остаётся текста")
+	empty := i18n.TIn(i18n.Spanish, i18n.ReasonsMessageContentEmpty, nil)
+	assert.Contains(t, testhelper.SiteMessage(refused), empty)
 	said := lo.Map(frontend.Steps, func(s siteapi.PathPreviewStep, _ int) string { return s.Send.Value.RenderError.Value })
-	assert.Contains(t, said, "после подстановки в сообщении не остаётся текста")
+	assert.Contains(t, said, empty)
 	answered := lo.Map(external.Steps, func(s externalapi.PathPreviewStep, _ int) string { return s.Send.Value.RenderError.Value })
 	assert.Contains(t, answered, "the message text renders to nothing")
 }

@@ -13,5 +13,6 @@ func TestAFindingIsWordedInTheReadersLanguage(t *testing.T) {
 	finding := emailrender.Finding{Code: emailrender.CodeMissingAlt, Message: "this image has no alt attribute"}
 
 	assert.Equal(t, "this image has no alt attribute", finding.MessageIn(i18n.English))
-	assert.Equal(t, "у этого изображения нет атрибута alt", finding.MessageIn(i18n.Russian))
+	noAlt := i18n.TIn(i18n.Spanish, i18n.LintMissingAlt, nil)
+	assert.Equal(t, noAlt, finding.MessageIn(i18n.Spanish))
 }
