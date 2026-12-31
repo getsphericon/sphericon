@@ -45,15 +45,13 @@ different: it is recorded where no refusal stands, and it lifts none.
   ([[0276-a-topic-is-an-optional-sending-source-over-several-senders]]), with the Engagement tracking consent
   and, on email and Telegram, the Personal frequency cap
   ([[0190-a-person-may-cap-their-own-destination-at-one-message-a-week]]).
-- **Every Topic that is not archived is listed**, since its name is written for the person. An Automation or a
-  Broadcast series is listed only when the Destination received from it or left it: listing every one would
+- **Every Topic that is not archived is listed**, since its name is written for the person. An Automation
+  is listed only when the Destination received from it or left it: listing every one would
   publish how the Workspace works. The sources are those of the Destination's Outbound messages still held and
   of its Unsubscribes; one whose Automation no longer exists is not listed.
-- **An Automation and a Broadcast series are listed by their Public name**, a name written for the person. An
-  Automation with a Send step cannot be published without one, nor a series created; the internal name is never
-  filled in for it.
-- **What a standing opt-out covers shows as covered and offers no return of its own**: the senders of a Topic, and each
-  Broadcast series under all Broadcasts ([[0135-a-broadcast-series-makes-an-ordinary-broadcast-at-each-occurrence]]).
+- **An Automation is listed by its Public name**, a name written for the person. One with a Send step cannot be
+  published without it; the internal name is never filled in for it.
+- **What a standing opt-out covers shows as covered and offers no return of its own**: the senders of a Topic.
 
 ### Narrowing and widening
 

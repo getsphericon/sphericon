@@ -59,33 +59,32 @@ the Contact's activity when linked. Count means an Event test in a Condition. Ru
 a Trigger event of a Rule. Start, exit, goal and wait are distinct Automation uses.
 Webhook means a live delivery. Explicit means only an endpoint naming that action receives it.
 
-| Action                                                                                          | History | Count | Rule | Start | Exit | Goal | Wait             | Webhook  |
-| ----------------------------------------------------------------------------------------------- | ------- | ----- | ---- | ----- | ---- | ---- | ---------------- | -------- |
-| contact.created, contact.tagged, contact.untagged, contact.field_changed, contact.score_reached | yes     | yes   | yes  | yes   | yes  | yes  | yes              | yes      |
-| contact.merged, contact.erased                                                                  | yes     | –     | –    | –     | –    | –    | –                | yes      |
-| contact.opt_outs_carried, contact.consent_superseded                                            | yes     | –     | –    | –     | –    | –    | –                | yes      |
-| message.sent, message.skipped, message.failed, message.unconfirmed                              | yes     | yes   | –    | –     | –    | –    | –                | yes      |
-| message.delivered on email, email.delayed, email.dropped, email.bounced, email.complained       | yes     | yes   | –    | –     | –    | –    | –                | yes      |
-| message.delivered on SMS and WhatsApp, message.undelivered on SMS and WhatsApp                  | yes     | yes   | yes  | yes   | yes  | yes  | yes              | yes      |
-| message.clicked, email.opened, email.replied                                                    | yes     | yes   | yes  | yes   | yes  | yes  | yes              | yes      |
-| site.viewed                                                                                     | yes     | yes   | –    | –     | –    | –    | own message only | yes      |
-| email.auto_replied                                                                              | yes     | –     | –    | –     | –    | –    | –                | yes      |
-| sms.received, telegram.received, telegram.bound, whatsapp.received                              | yes     | yes   | yes  | yes   | yes  | yes  | yes              | yes      |
-| whatsapp.number_changed                                                                         | yes     | yes   | yes  | yes   | yes  | yes  | yes              | yes      |
-| telegram.unbound                                                                                | yes     | yes   | –    | –     | –    | –    | –                | yes      |
-| email.confirmed, sms.confirmed, whatsapp.confirmed                                              | yes     | yes   | yes  | yes   | yes  | yes  | yes              | yes      |
-| email.unsubscribed, sms.unsubscribed, telegram.unsubscribed, whatsapp.unsubscribed              | yes     | yes   | yes  | yes   | yes  | yes  | yes              | yes      |
-| email.resubscribed, telegram.resubscribed, whatsapp.resubscribed, whatsapp.read                 | yes     | yes   | yes  | –     | –    | –    | –                | yes      |
-| email.engagement_tracking_granted, email.engagement_tracking_denied                             | yes     | yes   | yes  | yes   | yes  | yes  | yes              | yes      |
-| sms.engagement_tracking_granted, sms.engagement_tracking_denied                                 | yes     | yes   | yes  | yes   | yes  | yes  | yes              | yes      |
-| telegram.engagement_tracking_granted, telegram.engagement_tracking_denied                       | yes     | yes   | yes  | yes   | yes  | yes  | yes              | yes      |
-| whatsapp.engagement_tracking_granted, whatsapp.engagement_tracking_denied                       | yes     | yes   | yes  | yes   | yes  | yes  | yes              | yes      |
-| automation.enrolled, automation.completed, automation.goal_reached, automation.exited           | yes     | yes   | yes  | yes   | yes  | yes  | yes              | yes      |
-| automation.failed                                                                               | yes     | yes   | –    | –     | –    | –    | –                | yes      |
-| onsite_form.shown, onsite_form.closed, visit.started                                            | yes     | yes   | –    | –     | –    | –    | –                | yes      |
-| onsite_form.submitted, onsite_form.clicked                                                      | yes     | yes   | yes  | yes   | yes  | yes  | yes              | yes      |
-| suppression.added, suppression.lifted                                                           | –       | –     | –    | –     | –    | –    | –                | explicit |
-| needs_attention.opened, needs_attention.resolved, audit.entry                                   | –       | –     | –    | –     | –    | –    | –                | explicit |
+| Action                                                                                    | History | Count | Rule | Start | Exit | Goal | Wait             | Webhook  |
+| ----------------------------------------------------------------------------------------- | ------- | ----- | ---- | ----- | ---- | ---- | ---------------- | -------- |
+| contact.created, contact.tagged, contact.untagged, contact.field_changed                  | yes     | yes   | yes  | yes   | yes  | yes  | yes              | yes      |
+| contact.merged, contact.erased                                                            | yes     | –     | –    | –     | –    | –    | –                | yes      |
+| contact.opt_outs_carried, contact.consent_superseded                                      | yes     | –     | –    | –     | –    | –    | –                | yes      |
+| message.sent, message.skipped, message.failed, message.unconfirmed                        | yes     | yes   | –    | –     | –    | –    | –                | yes      |
+| message.delivered on email, email.delayed, email.dropped, email.bounced, email.complained | yes     | yes   | –    | –     | –    | –    | –                | yes      |
+| message.delivered on SMS and WhatsApp, message.undelivered on SMS and WhatsApp            | yes     | yes   | yes  | yes   | yes  | yes  | yes              | yes      |
+| message.clicked, email.opened                                                             | yes     | yes   | yes  | yes   | yes  | yes  | yes              | yes      |
+| site.viewed                                                                               | yes     | yes   | –    | –     | –    | –    | own message only | yes      |
+| sms.received, telegram.received, telegram.bound, whatsapp.received                        | yes     | yes   | yes  | yes   | yes  | yes  | yes              | yes      |
+| whatsapp.number_changed                                                                   | yes     | yes   | yes  | yes   | yes  | yes  | yes              | yes      |
+| telegram.unbound                                                                          | yes     | yes   | –    | –     | –    | –    | –                | yes      |
+| email.confirmed, sms.confirmed, whatsapp.confirmed                                        | yes     | yes   | yes  | yes   | yes  | yes  | yes              | yes      |
+| email.unsubscribed, sms.unsubscribed, telegram.unsubscribed, whatsapp.unsubscribed        | yes     | yes   | yes  | yes   | yes  | yes  | yes              | yes      |
+| email.resubscribed, telegram.resubscribed, whatsapp.resubscribed, whatsapp.read           | yes     | yes   | yes  | –     | –    | –    | –                | yes      |
+| email.engagement_tracking_granted, email.engagement_tracking_denied                       | yes     | yes   | yes  | yes   | yes  | yes  | yes              | yes      |
+| sms.engagement_tracking_granted, sms.engagement_tracking_denied                           | yes     | yes   | yes  | yes   | yes  | yes  | yes              | yes      |
+| telegram.engagement_tracking_granted, telegram.engagement_tracking_denied                 | yes     | yes   | yes  | yes   | yes  | yes  | yes              | yes      |
+| whatsapp.engagement_tracking_granted, whatsapp.engagement_tracking_denied                 | yes     | yes   | yes  | yes   | yes  | yes  | yes              | yes      |
+| automation.enrolled, automation.completed, automation.goal_reached, automation.exited     | yes     | yes   | yes  | yes   | yes  | yes  | yes              | yes      |
+| automation.failed                                                                         | yes     | yes   | –    | –     | –    | –    | –                | yes      |
+| onsite_form.shown, onsite_form.closed, visit.started                                      | yes     | yes   | –    | –     | –    | –    | –                | yes      |
+| onsite_form.submitted, onsite_form.clicked                                                | yes     | yes   | yes  | yes   | yes  | yes  | yes              | yes      |
+| suppression.added, suppression.lifted                                                     | –       | –     | –    | –     | –    | –    | –                | explicit |
+| needs_attention.opened, needs_attention.resolved, audit.entry                             | –       | –     | –    | –     | –    | –    | –                | explicit |
 
 `site.viewed` is the first view of each Presentation of a Site message. It starts and ends nothing, since a view
 is only a chance to see, and a Wait for event asks it of the Enrollment's own message alone
@@ -133,7 +132,7 @@ or close alone gives no reason to start messaging someone.
   tracking consent on collection and withdrawal. For a cross-Channel engagement count,
   an untracked Destination on any selected applicable Channel makes the count unknown
   in both directions, including negation (ADR 0123). A narrower explicit Channel choice
-  narrows that check. Keep engagement out of Scores (ADR 0129).
+  narrows that check.
 - Keep Rule causation, Automation chain, cooldown and Enrollment key protections. Apply
   the send lock to starts, Rule Firings and wakeups, including deferred evaluations.
   An existing Enrollment can still exit or reach its goal under that lock.

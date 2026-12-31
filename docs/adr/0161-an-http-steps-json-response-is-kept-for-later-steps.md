@@ -35,8 +35,7 @@ cleared when the Enrollment ends. A response is the same kind of data: something
   test), naming only an HTTP step that can come before the Branch (ADR 0122). A Segment, a Rule, a Wait
   for event's Condition and an Event matcher's filter refuse it. An Enroll step does not carry it.
 - **It is untrusted.** Its values are `@untrusted` (ADR 0132) and escaped like any merge tag. Publish of
-  an Automation whose send Step reads `http.*` lists the hosts whose responses reach its messages, as a
-  series' Publish lists its feed's hosts. No further gate: a Member chose the host.
+  an Automation whose send Step reads `http.*` lists the hosts whose responses reach its messages. No further gate: a Member chose the host.
 - **It lives as long as the Enrollment runs**: the body is cleared when it ends, and only the status code stays, for
   the Enrollment timeline ([[0159-an-enrollment-explains-its-path-and-a-path-preview-shows-one-without-effects]]).
   It is deleted by an Erasure and moved by a Merge with its Enrollment; each Enrollment of a Contact enrolled again

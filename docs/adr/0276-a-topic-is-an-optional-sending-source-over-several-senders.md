@@ -23,8 +23,8 @@ reason against a required Topic, not against one a Workspace adds when it has se
 
 - **A Topic is a named entity of the Workspace and a kind of Sending source.** An Automation, a Broadcast
   series and a Broadcast each belong to one Topic or to none. With none, everything works as before.
-- **Any opt-out that covers a message stops it.** A Broadcast is stopped by `everything`, `broadcasts`,
-  its series and its Topic; an Automation's message by `everything`, its Topic and the Automation. So
+- **Any opt-out that covers a message stops it.** A Broadcast, a series' issue included, is stopped by `everything`,
+  `broadcasts` and its Topic; an Automation's message by `everything`, its Topic and the Automation. So
   giving a Broadcast a Topic never reaches someone who left all Broadcasts.
 - **A Topic can be added at any time, and not changed or removed once a message has gone out.** Adding
   one only narrows who is reached. Moving an Automation to another Topic would bring its mail back to a
@@ -42,7 +42,7 @@ reason against a required Topic, not against one a Workspace adds when it has se
 - **A person receives a Topic until they leave it.** There is no Topic that a person has to join: an opt-out
   is what is recorded, never a subscription. An opt-out is of one Channel; on SMS and web push it stays
   Channel-wide, as ADR 0077 and ADR 0179 decide.
-- **The Preference page nests**: everything, then each Topic, then the Automations and series of it that
+- **The Preference page nests**: everything, then each Topic, then the Automations of it that
   the Destination received from or left. A sender with no Topic has a line of its own. Every Topic that is
   not archived is listed, whether or not the person received from it: its name is written for them, so it
   publishes nothing internal, and they can leave a subject before the first message. While a Topic stands

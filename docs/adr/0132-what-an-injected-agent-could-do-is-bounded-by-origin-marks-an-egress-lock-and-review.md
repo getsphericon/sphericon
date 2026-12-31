@@ -54,9 +54,8 @@ it writes is reviewed by host and author
 
 - **A write made through an Agent connection that lacks `mcp:send` starts nothing that sends.** An Event it
   records, a Tag or a field it changes, a Contact it creates and a Confirmation it records carry a mark on the
-  envelope every Event has. A marked Event enrolls no one, fires no Rule, satisfies no Wait for event
-  ([[0136-a-wait-for-event-keeps-the-event-that-ended-it-for-later-steps]]) and records no
-  `contact.score_reached` (ADR 0129). The send lock thus covers the sends a write would start, not only the
+  envelope every Event has. A marked Event enrolls no one, fires no Rule, and satisfies no Wait for event
+  ([[0136-a-wait-for-event-keeps-the-event-that-ended-it-for-later-steps]]). The send lock thus covers the sends a write would start, not only the
   operations named send-class. Webhook endpoints still receive such Events: that is data the Workspace already
   sends out.
 - **A date such a write set enrolls no one either.** A date Trigger reads no Event, so the Contact keeps the
@@ -116,8 +115,8 @@ it writes is reviewed by host and author
   anything an Agent connection or a token did make nothing known, so an agent cannot make its own host familiar.
   Nor does an Approval given through an agent's client: the server learns what the client says, not who said it
   (ADR 0365).
-- **A Broadcast series approves its feed's hosts at Publish**, for the issues that follow, which go out with no
-  person looking ([[0135-a-broadcast-series-makes-an-ordinary-broadcast-at-each-occurrence]]).
+- **The hosts of a Broadcast series' feed are not listed**: its issues go out with no person looking, and whoever
+  controls the feed controls their links ([[0135-a-broadcast-series-makes-an-ordinary-broadcast-at-each-occurrence]]).
 - **It is a warning beside the Content checks (ADR 0130), never a block.** It applies to every
   author: a member pastes links too.
 - **An image whose URL a non-Member wrote, such as a Contact's avatar, is shown only after a

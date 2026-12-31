@@ -19,7 +19,7 @@ binds it as `event` (`event.action`, `event.properties.<key>`). The awaited Even
 - **An Event an agent wrote without the send lock satisfies no Wait for event.** An Event whose cause
   marks it as written through a Connection without `mcp:send` (ADR 0132) does not take a Wait for event
   to `arrived`, whose path may send, and so is never copied into what a message prints.
-- **A Wait for event has a name**, a key fixed when the Step is created, like a Custom field's or a Score's:
+- **A Wait for event has a name**, a key fixed when the Step is created, like a Custom field's:
   lower-case letters, digits and underscores, starting with a letter, unique in the Automation: across all its
   versions a name belongs to one Step id, so a removed Wait for event's name is not given to another. Templates read
   `awaited.<name>`, the same shape as `event`: `{{ awaited.purchase.properties.total }}`. An email names the
@@ -41,7 +41,7 @@ binds it as `event` (`event.action`, `event.properties.<key>`). The awaited Even
   Step, by the rule ADR 0122 sets for testing an earlier message, and a Condition naming none is
   refused. A Segment, a Rule and an Event matcher's filter (ADR 0133) refuse it.
 - **The copy lives as long as the Enrollment runs.** It is cleared when the Enrollment ends: nothing
-  reads it after, and an awaited `email.replied` or `sms.received` holds the person's own words, which
+  reads it after, and an awaited `sms.received` holds the person's own words, which
   an Enrollment row, kept for reports, must not go on holding. Its properties are untrusted
   (ADR 0132), and the Enrollment resource returns them so marked. Each Enrollment of a Contact
   enrolled again has its own (ADR 0127), a Merge moves it with its Enrollment (ADR 0128), and an

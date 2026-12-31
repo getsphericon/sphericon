@@ -43,7 +43,7 @@ rejected: what an assistant makes is a governed object, and its home is that obj
   audited where the Audit log exists. When the operator changes any of the three, the switch turns off until an
   owner accepts the new ones.
 - **The model gets definitions and figures, never a Contact.** For a Segment it gets the schema (core
-  attributes, Custom fields, Tags, Event actions, Scores), not the Conditions already saved, which may
+  attributes, Custom fields, Tags, Event actions), not the Conditions already saved, which may
   hold an address a Member typed. For a draft it gets the brief the Member typed, the draft in the
   editor, the Brand kit and the Workspace's Skills. For an explanation it gets a report's figures and
   labels (Step names, the links as authored), not an HTTP step's stored response or any list of

@@ -50,10 +50,7 @@ The rule this ADR sets: **a Condition a use has pinned never changes; a name is 
   ([[0326-form-figures-identify-receipts-and-an-archived-segment-at-publish]]).
 - **Versions are kept.** None is deleted or collapsed (ADRs 0049, 0215). A value inside a version's
   Condition falls under the same erasure rules as a Segment's Condition does today.
-- **A Score leaf cannot be pinned.** A Score's formula changes in place (ADR 0129), so a pinned
-  version that reads one would still drift. Schedule and Publish refuse a version with a Score leaf,
-  naming the leaf, until Scores keep versions themselves. Such a Segment can still be listed and
-  counted. The other definitions a Condition names stay put already: a Tag is named by a name that
+- **The definitions a Condition names stay put**, so a pinned version does not drift: a Tag is named by a name that
   cannot change, a Custom field's type is held by Definition use, and a Condition cannot name a
   Segment.
 - **The Broadcast list shows the audience.** A Broadcast summary carries its Segment's id, current

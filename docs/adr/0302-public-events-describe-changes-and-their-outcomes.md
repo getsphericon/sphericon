@@ -94,8 +94,7 @@ not a part of an activity.
   SMS START records keyword Confirmation when it establishes consent. Include whether
   it lifted an existing refusal. Telegram binds a new chat or records the return when
   a refusal was lifted without a new Binding. A repeat changes nothing. A superseded
-  observation and carried opt-outs are evidence only. A human reply can end the
-  Enrollment that sent the message under ADR 0131. An auto-reply cannot.
+  observation and carried opt-outs are evidence only.
 - `contact.field_changed` covers changes to core profile attributes and Custom fields.
   Use a tagged field reference (core attribute or Custom field key), operation
   (set or cleared) and the typed new value when set. Emit once per actual difference.

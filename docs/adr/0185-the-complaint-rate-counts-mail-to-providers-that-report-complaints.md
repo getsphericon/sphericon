@@ -29,12 +29,12 @@ feedback"; marketing platforms that divide by all delivered mail tell their user
   A job looks up the domains that delivery Events name and refreshes them. A domain not yet looked up is not counted, and is
   counted once it is, so a new list of custom domains heals within the job's period. The record holds a domain and its
   provider only, with no link to a person or a Workspace, and is never deleted.
-- **The rate shows how much mail it covers**: the share of the window's deliveries it counts, beside it. Where the Workspace
-  has connected Postmaster Tools, Gmail's own spam rate is shown beside too, labelled as Gmail's
-  ([[0130-deliverability-is-observed-through-feedback-ids-gmails-postmaster-data-and-content-checks]]).
+- **The rate shows how much mail it covers**: the share of the window's deliveries it counts, beside it. Gmail's
+  own spam rate is in Postmaster Tools, which the customer reads at Google
+  ([[0130-deliverability-is-observed-through-feedback-ids-and-content-checks]]).
 - **The rate is undefined under 1,000 counted deliveries in the window.** A Workspace whose mail is mostly at Gmail or in
-  Microsoft 365 may not reach it: neither the warning nor the freeze then reads its complaints, and Gmail's own rate is the
-  signal there. The limits of both, 0.1% and 0.3%, are the reporting providers' own thresholds for bulk senders, read on the
+  Microsoft 365 may not reach it: neither the warning nor the freeze then reads its complaints, and Gmail's own rate, in
+  Postmaster Tools, is the signal there. The limits of both, 0.1% and 0.3%, are the reporting providers' own thresholds for bulk senders, read on the
   mail they are about.
 - **A Broadcast's report and the deliverability figures split by Mailbox provider**: delivered, bounced, clicked and
   complaints, and a row for the domains not yet looked up. A problem at one provider hides in a total. The complaint rate

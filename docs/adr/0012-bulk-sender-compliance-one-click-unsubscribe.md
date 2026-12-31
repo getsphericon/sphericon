@@ -40,7 +40,7 @@ emitted.** RFC 8058 §5 requires the one-click headers to be covered by the DKIM
 attacker cannot inject a forged unsubscribe URL); Gmail and Yahoo honor one-click **only** when the headers are
 within the signed scope. Headers added _outside_ `h=` produce mail that looks correct, emits no error, and
 silently fails one-click. The `Feedback-ID` sphericon writes is signed in the same list
-([[0130-deliverability-is-observed-through-feedback-ids-gmails-postmaster-data-and-content-checks]]).
+([[0130-deliverability-is-observed-through-feedback-ids-and-content-checks]]).
 
 ### Headers on Broadcast + Automation only, never Transactional
 
@@ -62,10 +62,8 @@ cannot get them is a failed send, never sent without them. A message without a `
 
 The header's HTTPS URI carries the **same source-scoped token** as the link in the body: the Topic of the
 message's sender when it has one ([[0276-a-topic-is-an-optional-sending-source-over-several-senders]]), else
-`automation:<id>` for an Automation, `series:<id>` for an issue of a Broadcast series, a scope inside
-`broadcasts` ([[0135-a-broadcast-series-makes-an-ordinary-broadcast-at-each-occurrence]]), and `broadcasts` for
-any other Broadcast. The token's claims are sealed, so the link shows no address
-([[0279-the-token-of-a-mailed-link-is-sealed]]).
+`automation:<id>` for an Automation and `broadcasts` for a Broadcast. The token's claims are sealed, so the link
+shows no address ([[0279-the-token-of-a-mailed-link-is-sealed]]).
 
 The reserved **`everything`** scope stays reachable only by a deliberate human act on the Preference page: a
 mailbox provider's one-click button must never silently detach the whole contact.
@@ -87,13 +85,11 @@ proxies (Mimecast, Barracuda, Gmail Safe Links, corporate gateways) routinely `G
 silently unsubscribing legitimate subscribers. RFC 8058's `POST` requirement exists for exactly this reason. The
 cost is one extra click on the footer path; the mailbox one-click path, what most users actually use, skips it.
 
-### The HTTPS URI always, a `mailto:` only where replies are received
+### The HTTPS URI only, no `mailto:`
 
 `List-Unsubscribe` carries the HTTPS URI, with `List-Unsubscribe-Post: List-Unsubscribe=One-Click`. That
-combination **is** RFC 8058-compliant and satisfies the Gmail and Yahoo mandate. A `mailto:` is added beside it
-only under Reply handling, which brings the inbound mail it needs
-([[0131-email-replies-arrive-through-the-providers-inbound-route]]): a `mailto:` nobody acts on is worse than
-none.
+combination **is** RFC 8058-compliant and satisfies the Gmail and Yahoo mandate. No `mailto:`
+stands beside it: the app receives no email, and a `mailto:` nobody acts on is worse than none.
 
 ### DMARC = warn-not-block bulk-readiness signal; send-gate stays DKIM-only
 

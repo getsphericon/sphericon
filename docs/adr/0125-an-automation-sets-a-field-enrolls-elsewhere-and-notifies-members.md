@@ -24,8 +24,8 @@ for the hand-off, and an HTTP step to Slack for telling the team, which covers n
   Automation does is already published as `contact.tagged`, `contact.field_changed` and
   `automation.*`. One Automation signals another by a Tag, on which a goal, an exit or a Trigger can
   filter ([[0133-a-trigger-exit-or-goal-matches-an-event-by-its-action-and-properties]]).
-- **No Step adds to a number.** A Score is computed from Events and attributes, never counted
-  ([[0129-a-score-is-computed-from-events-and-attributes-never-kept-as-a-counter]]).
+- **No Step adds to a number.** A counter drifts from the Events it counts; "did X at least N times" is a
+  Condition's test.
 
 ### Set field
 

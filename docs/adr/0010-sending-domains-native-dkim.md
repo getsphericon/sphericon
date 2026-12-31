@@ -35,8 +35,6 @@ maintained Go DKIM library, not hand-rolled.
   check does not depend on the Sender, as identity does not, so a Workspace with only a Test inbox and no Sending domain
   leaves it empty. A write that leaves the From unchanged is not re-checked, so a Broadcast held for a domain that lost
   verification after the save stays editable.
-- **Under Reply handling a Sending domain names the one Sender whose inbound route receives its replies**; sending from it
-  stays open to every Sender ([[0131-email-replies-arrive-through-the-providers-inbound-route]]).
 - **A Sending domain is distinct from a Sending source** (the unsubscribe scope) despite the similar name: one is an
   authenticated identity, the other a consent boundary.
 

@@ -51,5 +51,4 @@ and claim of an Outbound message (ADR 0137, 0178).
 - **A stored answer the sender honours by hand**: the page would promise what the app does not keep.
 - **A free number per period**: a choice the person has to compute, and a cap that can be looser than
   the Workspace's for nothing.
-- **A digest series kept when the person leaves `broadcasts`**: leaving `broadcasts` leaves every
-  series (ADR 0135), and the digest is the sender's to build.
+- **A digest series kept when the person leaves `broadcasts`**: a series sends as `broadcasts` (ADR 0135), and the digest is the sender's to build.

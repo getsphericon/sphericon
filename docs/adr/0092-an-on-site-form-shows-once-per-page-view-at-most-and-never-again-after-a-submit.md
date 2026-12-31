@@ -17,10 +17,9 @@ on-site messages. Decided in the frequency ticket
   ([[0328-a-display-shares-the-page-with-on-site-forms-by-one-priority]]).
 - **On-site priority** (`high`, `normal`, `low`, the most recently published winning a tie) picks among forms
   that qualify at once, and picks the one form a Placement shows. A Display is on the same scale (ADR 0328).
-- **A capture form does not ask the known by default.** A new form's audience is anonymous Visitors,
-  as Klaviyo's "don't show to existing profiles"; the author may widen it. A web push button hides
-  when the browser has already allowed or blocked notifications, and a form with nothing else then
-  does not show. sphericon infers nothing more from what a Contact already has.
+- **A capture form does not ask the known by default.** A new form's audience is anonymous Visitors, as
+  Klaviyo's "don't show to existing profiles"; the author may widen it. sphericon infers nothing more from what
+  a Contact already has.
 - **The state lives in the browser,** beside the Visitor, and is not synced across devices. Safari wipes script
   storage after seven days without interaction, so a form closed long ago may return there; that is accepted.
   Without a grant of Tracker consent closes and submits are remembered only for the tab session

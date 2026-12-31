@@ -5,7 +5,7 @@ build: done
 # A Transactional email carries copies, a reply address and files, and the Message keeps none of them
 
 Builds on [[0005-transactional-send-surface]] (the Transactional send),
-[[0257-reply-to-belongs-to-reply-handling-and-the-sending-domain]] (who sets `Reply-To`) and
+[[0257-reply-to-belongs-to-the-sending-domain]] (who sets `Reply-To`) and
 [[0365-a-person-approves-what-an-agent-sends]] (what a Persistent approval covers).
 
 ## Context

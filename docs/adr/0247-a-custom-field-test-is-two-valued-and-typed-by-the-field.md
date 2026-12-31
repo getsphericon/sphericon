@@ -22,7 +22,7 @@ and fails `gte 42`, and `42.0` fails `eq 42`. A Property test already follows th
 - **A value the field's type does not read is no value.** A missing key, a JSON null and a value of
   another shape (what `TypeReads` refuses) fail every test of the field, `neq` and "is set" included.
 - **A negated group is the exact complement of its test.** Such a Contact is in it. A Segment, a Rule,
-  a Branch and a Score read one rule, the one a Property test already follows; no Custom field leaf
+  and a Branch read one rule, the one a Property test already follows; no Custom field leaf
   stays three-valued.
 - **A retype says whom it leaves out.** Before a type change is saved, its screen gives the number of
   Contacts whose stored value the new type does not read. No one-off preview of how existing Segments
