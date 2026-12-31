@@ -162,7 +162,10 @@ test('loads the published popup with tracking denied and keeps its answers when 
   await dialog.getByLabelText('Your address').fill('visitor@example.com')
   publishedVersion = '83'
   const beforeRefresh = requests.length
-  await vi.waitFor(() => expect(requests.length).toBeGreaterThan(beforeRefresh), { timeout: 3000 })
+  await vi.waitFor(
+    () => expect(requests.slice(beforeRefresh)).toContain(`config:no-cache:${key}`),
+    { timeout: 3000 },
+  )
   // The new version is read from the configuration alone: the open popup's content is not asked again.
   expect(new Set(requests.slice(popupRequests.length))).toEqual(new Set([`config:no-cache:${key}`]))
   await expect.element(dialog).toBeVisible()
