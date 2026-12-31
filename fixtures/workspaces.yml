@@ -3822,6 +3822,78 @@
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
   attribution_window_days: 5
+# SegStates: Segments in the states their tests read: archived while Broadcasts name it, written by three
+# authors, three to sort, and four whose Event filters name a Broadcast, a Tag and a Custom field
+# (internal/api/site/segments_*_test.go, segment_authors_test.go).
+- id: 3100000 # fixture: SegStates
+  revision: 1
+  name: SegStates
+  organization_id: 6
+  collect_key: omck_test_segstates_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SegRefused: two of its three clickers refused tracking of their address (internal/api/site/segments_event_filter_test.go).
+- id: 3100010 # fixture: SegRefused
+  revision: 1
+  name: SegRefused
+  organization_id: 6
+  collect_key: omck_test_segrefused_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SegDontTrack: its Engagement tracking default is dont_track and nobody granted it: two Contacts have an address, one
+# has none (internal/api/site/segments_preview_test.go).
+- id: 3100020 # fixture: SegDontTrack
+  revision: 1
+  name: SegDontTrack
+  organization_id: 6
+  collect_key: omck_test_segdonttrack_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: dont_track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SegTopicChat: two Contacts are bound to its bot, one in two chats and one in a chat that left a Topic
+# (internal/api/site/segments_preview_test.go).
+- id: 3100030 # fixture: SegTopicChat
+  revision: 1
+  name: SegTopicChat
+  organization_id: 6
+  collect_key: omck_test_segtopicchat_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 # SqShopfrontYen: Revenue: a shop like Shopfront that already reports in JPY (revenue_test TestYenAre..., revenue_movements_test TestReportingCurrencySelects...).
 - id: 974000 # fixture: SqShopfrontYen
   revision: 1
@@ -5014,13 +5086,13 @@
   engagement_tracking_default: track
   attribution_window_days: 5
 
-# SegOrdersCurrencySwitch: one Order in the Reporting currency, and an Owner who switches it (internal/api/site/segments_order_test.go).
+# SegOrdersCurrencySwitch: an Order in dollars, and a Reporting currency switched to euros since (internal/api/site/segments_order_test.go).
 - id: 1000660 # fixture: SegOrdersCurrencySwitch
   revision: 1
   name: SegOrdersCurrencySwitch
   organization_id: 1000660
   collect_key: omck_test_segorderscurrencyswitch_collect_key
-  reporting_currency: USD
+  reporting_currency: EUR
   postal_country: US
   postal_line1: 100 Market Street
   postal_locality: Springfield

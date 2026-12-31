@@ -687,7 +687,7 @@
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
 
-# SegOrdersCurrencySwitch: one Order in the Reporting currency, and an Owner who switches it (internal/api/site/segments_order_test.go).
+# SegOrdersCurrencySwitch: an Order in dollars, and a Reporting currency switched to euros since (internal/api/site/segments_order_test.go).
 - id: 1000660
   order_id: 1000660
   currency: 'USD'

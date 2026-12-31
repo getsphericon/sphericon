@@ -101,17 +101,6 @@ func switchCurrency(t *testing.T, c *siteapi.Client, code string) {
 	require.NoError(t, err)
 }
 
-// chooseCurrencyOf is the Owner's choice of the Workspace's Reporting currency, the change a test
-// asserts the effect of.
-func chooseCurrencyOf(t *testing.T, c *siteapi.Client, workspaceID int64, code string) {
-	t.Helper()
-	// test writes: the choice of the Reporting currency is the operation the caller's test asserts.
-	_, err := c.SiteWorkspacesUpdateRevenueSettings(t.Context(),
-		&siteapi.SiteUpdateRevenueSettingsInput{ReportingCurrency: siteapi.NewOptNilCurrencyCode(siteapi.CurrencyCode(code))},
-		siteapi.SiteWorkspacesUpdateRevenueSettingsParams{WorkspaceID: testhelper.EID[siteapi.EntityID](workspaceID)})
-	require.NoError(t, err)
-}
-
 // revenueDates are the Report days of a revenue series, in its order.
 func revenueDates(series []siteapi.SiteRevenuePoint) []string {
 	return lo.Map(series, func(p siteapi.SiteRevenuePoint, _ int) string { return p.From })

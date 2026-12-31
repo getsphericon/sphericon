@@ -561,6 +561,17 @@
   workspace_id: 944100
   created_at: '{{daysAgo 18}}'
   updated_at: '{{daysAgo 18}}'
+# SegTopicChat: the opt-out of the Topic by the chat of One.
+- id: 3100030
+  channel: telegram
+  destination: '3100032'
+  sending_source: topic
+  topic_id: 3100030
+  via: manual
+  contact_id: 3100031
+  workspace_id: 3100030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 # Tally: TallyRefuser's opt-outs of everything, by email and by a STOP text (analyticsreport overview_test).
 - id: 987000
   channel: email

@@ -804,6 +804,85 @@
   name: 'All contacts'
   condition: '{"combinator":"and","entries":[],"kind":"group"}'
   workspace_id: 985000
+# SegStates (see workspaces.yml).
+- id: 3100000 # fixture: SegmentStatesArchived
+  revision: 1
+  version: 1
+  name: Archived since it was chosen
+  workspace_id: 3100000
+  archived_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3100001 # fixture: SegmentStatesAuthored
+  revision: 3
+  version: 2
+  name: Written by three
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"presence","operator":"set"}}]}'
+  workspace_id: 3100000
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 2}}'
+- id: 3100002
+  revision: 2
+  version: 1
+  name: Sort probe Bravo
+  workspace_id: 3100000
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 2}}'
+- id: 3100003
+  revision: 1
+  version: 1
+  name: Sort probe Alpha
+  workspace_id: 3100000
+  created_at: '{{daysAgo 8}}'
+  updated_at: '{{daysAgo 8}}'
+- id: 3100004
+  revision: 1
+  version: 1
+  name: Sort probe Charlie
+  workspace_id: 3100000
+  created_at: '{{daysAgo 7}}'
+  updated_at: '{{daysAgo 7}}'
+- id: 3100005
+  revision: 1
+  version: 1
+  name: Clicked the promo
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"event","selection":{"kind":"system","action":"message.clicked","channels":["email"]},"operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[{"kind":"sentBy","sender":"broadcast","id":"3100003"}]}}]}'
+  workspace_id: 3100000
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+- id: 3100006 # fixture: SegmentStatesClickedArchived
+  revision: 1
+  version: 1
+  name: Clicked the old promo
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"event","selection":{"kind":"system","action":"message.clicked","channels":["email"]},"operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[{"kind":"sentBy","sender":"broadcast","id":"3100004"}]}}]}'
+  workspace_id: 3100000
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+- id: 3100007 # fixture: SegmentStatesBecameTrial
+  revision: 1
+  version: 1
+  name: Became a trial
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"group","combinator":"or","entries":[{"kind":"event","selection":{"kind":"system","action":"contact.tagged","channels":[]},"operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[{"kind":"property","key":"tag","test":{"kind":"text","operator":"eq","value":"trial"}}]}}]}]}'
+  workspace_id: 3100000
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+- id: 3100008 # fixture: SegmentStatesChangedPlan
+  revision: 1
+  version: 1
+  name: Changed plan
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"event","selection":{"kind":"system","action":"contact.field_changed","channels":[]},"operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[{"kind":"property","key":"customFieldKey","test":{"kind":"text","operator":"eq","value":"plan"}}]}}]}'
+  workspace_id: 3100000
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+# SegOrdersStored: the Segment whose list is read.
+- id: 3100040 # fixture: SegmentStoredRepeatBuyers
+  revision: 1
+  version: 1
+  name: Repeat buyers
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"order","test":{"measure":"count","operator":"atLeast","times":2}}]}'
+  workspace_id: 1000580
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 # JcWindow: the Segment of all its Contacts.
 - id: 928030 # fixture: SegmentJcWindowAll
   revision: 1

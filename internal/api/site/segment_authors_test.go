@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -25,141 +26,162 @@ func shownList(authors []siteapi.Author) []shown {
 	})
 }
 
-// segmentOf reads the Acme Segment id through /ui, as its Owner.
-func segmentOf(t *testing.T, env *testhelper.TestEnv, id int64) *siteapi.SiteSegmentResource {
-	t.Helper()
-	s, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteSegmentsGet(t.Context(),
-		siteapi.SiteSegmentsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), SegmentID: testhelper.EID[siteapi.EntityID](id)})
-	require.NoError(t, err)
-	return s
-}
+var (
+	shownJohn  = shown{Kind: siteapi.AuthorKindUser, UserID: siteapi.NewOptEntityID(eid(fixtures.OwnerJohnID)), UserName: fixtures.OwnerJohnName}
+	shownMary  = shown{Kind: siteapi.AuthorKindUser, UserID: siteapi.NewOptEntityID(eid(fixtures.MemberMaryID)), UserName: fixtures.MemberMaryName}
+	shownAlice = shown{Kind: siteapi.AuthorKindUser, UserID: siteapi.NewOptEntityID(eid(fixtures.AdminAliceID)), UserName: fixtures.AdminAliceName}
 
-// renameSegmentOverAPI renames the Acme Segment id through /api with the bearer.
-func renameSegmentOverAPI(t *testing.T, env *testhelper.TestEnv, bearer string, id int64, name string) {
-	t.Helper()
-	revision := segmentOf(t, env, id).Revision
-	// test writes: callers assert the authors the rename adds, or that the review names only the last writer of the Segment after it
-	_, err := env.ExternalOverMCP(t, bearer).SegmentsUpdate(t.Context(),
-		&externalapi.UpdateSegmentInput{Name: externalapi.NewOptName(externalapi.Name(name))},
-		externalapi.SegmentsUpdateParams{SegmentID: testhelper.EID[externalapi.EntityID](id), IfMatch: testhelper.ETag(int64(revision))})
-	require.NoError(t, err)
-}
-
-// renameSegmentInApp renames the Acme Segment id in the app, as the User with email.
-func renameSegmentInApp(t *testing.T, env *testhelper.TestEnv, email string, id int64, name string) *siteapi.SiteSegmentResource {
-	t.Helper()
-	// test writes: the edit whose author the Segment lists
-	res, err := env.SiteActor(t, email).SiteSegmentsUpdate(t.Context(),
-		&siteapi.SiteUpdateSegmentInput{Name: siteapi.NewOptName(siteapi.Name(name))},
-		siteapi.SiteSegmentsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), SegmentID: testhelper.EID[siteapi.EntityID](id)})
-	require.NoError(t, err)
-	return res
-}
-
-// An Agent connection makes a Segment and edits it, then a User edits it in the app: every read lists
-// both, the Agent connection with its User and client, each with its first and last write (ADR 0132).
-func TestASegmentListsTheAgentConnectionAndTheUserThatWroteIt(t *testing.T) {
-	env := testhelper.Setup(t)
-	agent := env.MetadataClientBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeSegmentsRead, apitokens.ScopeSegmentsWrite)
-	// test writes: the agent's create over the external API is the Segment whose author is listed
-	created, err := env.ExternalOverMCP(t, agent).SegmentsCreate(t.Context(), &externalapi.CreateSegmentInput{
-		Name:      "Agent's audience",
-		Condition: testhelper.ConditionInput[externalapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[]}`),
-	}, externalapi.SegmentsCreateParams{})
-	require.NoError(t, err)
-	id := testhelper.Key(created.Response.ID)
-	firstWrite := segmentOf(t, env, id).Authors[0].FirstWriteAt
-	renameSegmentOverAPI(t, env, agent, id, "Agent's audience, again")
-
-	updated := renameSegmentInApp(t, env, fixtures.OwnerJohnEmail, id, "John's audience")
-
-	want := []shown{
-		{Kind: siteapi.AuthorKindAgentConnection, UserID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.MemberMaryID)), UserName: fixtures.MemberMaryName,
-			TokenName: "Example Agent", ClientName: "Example Agent", ClientHost: siteapi.NewNilString("agent.example")},
-		{Kind: siteapi.AuthorKindUser, UserID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.OwnerJohnID)), UserName: fixtures.OwnerJohnName},
+	// The authors of SegmentStatesAuthored, in the order of their first writes.
+	shownSam       = shown{Kind: siteapi.AuthorKindUser, UserID: siteapi.NewOptEntityID(eid(fixtures.SegStatesOwnerID)), UserName: fixtures.SegStatesOwnerName}
+	shownMiasAgent = shown{
+		Kind: siteapi.AuthorKindAgentConnection, UserID: siteapi.NewOptEntityID(eid(fixtures.SegStatesMemberID)), UserName: fixtures.SegStatesMemberName,
+		TokenName: "Example Agent", ClientName: "Example Agent", ClientHost: siteapi.NewNilString("agent.example"),
 	}
-	read := segmentOf(t, env, id)
-	assert.Equal(t, want, shownList(read.Authors))
-	assert.Equal(t, want, shownList(updated.Authors), "the update's answer lists them too")
-	agentConnection, john := read.Authors[0], read.Authors[1]
-	// The API shows whole seconds, so two writes in one second read alike: the second write keeps
-	// the first write's moment and never puts the last one before it.
-	assert.Equal(t, firstWrite, agentConnection.FirstWriteAt, "the Agent connection's second write kept its first write")
-	assert.False(t, time.Time(agentConnection.LastWriteAt).Before(time.Time(agentConnection.FirstWriteAt)), "the last write is not before the first")
-	assert.False(t, time.Time(john.FirstWriteAt).Before(time.Time(agentConnection.LastWriteAt)), "John wrote after the Agent connection")
+	shownAlan = shown{Kind: siteapi.AuthorKindUser, UserID: siteapi.NewOptEntityID(eid(fixtures.SegStatesAdminID)), UserName: fixtures.SegStatesAdminName}
+)
 
-	page, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteSegmentsList(t.Context(), siteapi.SiteSegmentsListParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), PageSize: siteapi.NewOptInt32(100),
-	})
-	require.NoError(t, err)
-	listed, found := lo.Find(page.Items, func(s siteapi.SiteSegmentListItem) bool { return testhelper.Key(s.ID) == id })
-	require.True(t, found)
-	assert.Equal(t, want, shownList(listed.Authors), "the list shows them too")
-
-	api, err := env.ExternalOverMCP(t, agent).SegmentsGet(t.Context(), externalapi.SegmentsGetParams{SegmentID: testhelper.EID[externalapi.EntityID](id)})
-	require.NoError(t, err)
-	apiKinds := lo.Map(api.Response.Authors, func(a externalapi.Author, _ int) externalapi.AuthorKind { return a.Kind })
-	assert.Equal(t, []externalapi.AuthorKind{externalapi.AuthorKindAgentConnection, externalapi.AuthorKindUser}, apiKinds, "/api reads the same")
-}
-
-// The answer of a create names its author.
 func TestASegmentsCreateAnswersWithItsAuthor(t *testing.T) {
 	env := testhelper.Setup(t)
+	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+	params := siteapi.SiteSegmentsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := fakeNewSegmentForm(t, gofakeit.New(1))
 
-	created, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteSegmentsCreate(t.Context(), &siteapi.CreateSegmentInput{
-		Name:      "Mary's audience",
-		Condition: testhelper.ConditionInput[siteapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[]}`),
-	}, siteapi.SiteSegmentsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+	created, err := mary.SiteSegmentsCreate(t.Context(), form, params)
 
 	require.NoError(t, err)
-	assert.Equal(t, []shown{{Kind: siteapi.AuthorKindUser, UserID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.MemberMaryID)), UserName: fixtures.MemberMaryName}},
-		shownList(created.Authors))
+	assert.Equal(t, []shown{shownMary}, shownList(created.Authors))
 }
 
-// Archiving and unarchiving a Segment is no author's write: only its name and Condition are.
+// Another person's save adds them after the authors the Segment has (ADR 0132).
+func TestASegmentsUpdateAddsItsAuthor(t *testing.T) {
+	env := testhelper.Setup(t)
+	alice := env.SiteActor(t, fixtures.AdminAliceEmail)
+	params := siteapi.SiteSegmentsUpdateParams{WorkspaceID: eid(fixtures.AcmeID), SegmentID: eid(fixtures.SegmentCompletedCourseID)}
+	form := fakeSegmentForm(t, gofakeit.New(1))
+
+	updated, err := alice.SiteSegmentsUpdate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, []shown{shownJohn, shownAlice}, shownList(updated.Authors))
+}
+
+// An author who saves again is listed once: their first write stays, their last one moves (ADR 0132).
+func TestASegmentsAuthorWhoSavesAgainKeepsTheirFirstWrite(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteSegmentsUpdateParams{WorkspaceID: eid(fixtures.AcmeID), SegmentID: eid(fixtures.SegmentCompletedCourseID)}
+	form := fakeSegmentForm(t, gofakeit.New(1))
+
+	updated, err := john.SiteSegmentsUpdate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	require.Equal(t, []shown{shownJohn}, shownList(updated.Authors))
+	author := updated.Authors[0]
+	assert.WithinDuration(t, time.Now().AddDate(0, 0, -20), time.Time(author.FirstWriteAt), 26*time.Hour, "John's first write is 20 days old")
+	assert.WithinDuration(t, time.Now(), time.Time(author.LastWriteAt), time.Minute)
+}
+
+// An Agent connection's save over the external API lists it with its User and client (ADR 0132).
+func TestASegmentListsTheAgentConnectionThatWroteIt(t *testing.T) {
+	env := testhelper.Setup(t)
+	agent := env.ExternalOverMCP(t, env.MetadataClientBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeSegmentsRead, apitokens.ScopeSegmentsWrite))
+	params := externalapi.SegmentsUpdateParams{SegmentID: testhelper.EID[externalapi.EntityID](fixtures.SegmentCompletedCourseID), IfMatch: testhelper.ETag(1)}
+	form := &externalapi.UpdateSegmentInput{Name: externalapi.NewOptName("Agent's audience")}
+
+	// test writes: the agent's save is the operation under test: its answer lists the Agent connection
+	updated, err := agent.SegmentsUpdate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	kinds := lo.Map(updated.Response.Authors, func(a externalapi.Author, _ int) externalapi.AuthorKind { return a.Kind })
+	require.Equal(t, []externalapi.AuthorKind{externalapi.AuthorKindUser, externalapi.AuthorKindAgentConnection}, kinds)
+	added := updated.Response.Authors[1]
+	assert.Equal(t, fixtures.MemberMaryName, added.User.Value.Name)
+	assert.Equal(t, "Example Agent", added.Client.Value.Name)
+	assert.Equal(t, externalapi.NewNilString("agent.example"), added.Client.Value.Host)
+}
+
+// Every read of a Segment lists its authors in the order of their first writes (ADR 0132).
+func TestTheReadsOfASegmentListItsAuthors(t *testing.T) {
+	env := testhelper.Setup(t)
+	sam := env.SiteActor(t, fixtures.SegStatesOwnerEmail)
+
+	t.Run("the Segment", func(t *testing.T) {
+		params := siteapi.SiteSegmentsGetParams{WorkspaceID: eid(fixtures.SegStatesID), SegmentID: eid(fixtures.SegmentStatesAuthoredID)}
+
+		segment, err := sam.SiteSegmentsGet(t.Context(), params)
+
+		require.NoError(t, err)
+		assert.Equal(t, []shown{shownSam, shownMiasAgent, shownAlan}, shownList(segment.Authors))
+	})
+
+	t.Run("the list", func(t *testing.T) {
+		params := siteapi.SiteSegmentsListParams{WorkspaceID: eid(fixtures.SegStatesID), Search: siteapi.NewOptString(fixtures.SegmentStatesAuthoredName)}
+
+		page, err := sam.SiteSegmentsList(t.Context(), params)
+
+		require.NoError(t, err)
+		authors := lo.Map(page.Items, func(s siteapi.SiteSegmentListItem, _ int) []shown { return shownList(s.Authors) })
+		assert.Equal(t, [][]shown{{shownSam, shownMiasAgent, shownAlan}}, authors)
+	})
+}
+
+func TestTheExternalReadOfASegmentListsItsAuthors(t *testing.T) {
+	env := testhelper.Setup(t)
+	agent := env.ExternalOverMCP(t, env.MetadataClientBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeSegmentsRead, apitokens.ScopeSegmentsWrite))
+	params := externalapi.SegmentsGetParams{SegmentID: testhelper.EID[externalapi.EntityID](fixtures.SegmentCompletedCourseID)}
+
+	segment, err := agent.SegmentsGet(t.Context(), params)
+
+	require.NoError(t, err)
+	names := lo.Map(segment.Response.Authors, func(a externalapi.Author, _ int) string { return a.User.Value.Name })
+	assert.Equal(t, []string{fixtures.OwnerJohnName}, names)
+}
+
+// Archiving a Segment is no author's write: only its name and Condition are.
 func TestArchivingASegmentIsNoAuthorsWrite(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
 	alice := env.SiteActor(t, fixtures.AdminAliceEmail)
+	params := siteapi.SiteSegmentsArchiveParams{WorkspaceID: eid(fixtures.AcmeID), SegmentID: eid(fixtures.SegmentCompletedCourseID)}
 
-	archived, err := alice.SiteSegmentsArchive(ctx, siteapi.SiteSegmentsArchiveParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), SegmentID: testhelper.EID[siteapi.EntityID](fixtures.SegmentCompletedCourseID)})
-	require.NoError(t, err)
-	_, err = alice.SiteSegmentsUnarchive(ctx, siteapi.SiteSegmentsUnarchiveParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), SegmentID: testhelper.EID[siteapi.EntityID](fixtures.SegmentCompletedCourseID)})
-	require.NoError(t, err)
+	archived, err := alice.SiteSegmentsArchive(t.Context(), params)
 
-	john := []shown{{Kind: siteapi.AuthorKindUser, UserID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.OwnerJohnID)), UserName: fixtures.OwnerJohnName}}
-	assert.Equal(t, john, shownList(archived.Authors), "the archive's answer lists the authors")
-	completed := segmentOf(t, env, fixtures.SegmentCompletedCourseID)
-	assert.Equal(t, john, shownList(completed.Authors))
+	require.NoError(t, err)
+	assert.Equal(t, []shown{shownJohn}, shownList(archived.Authors))
+}
+
+func TestUnarchivingASegmentIsNoAuthorsWrite(t *testing.T) {
+	env := testhelper.Setup(t)
+	alice := env.SiteActor(t, fixtures.AdminAliceEmail)
+	params := siteapi.SiteSegmentsUnarchiveParams{WorkspaceID: eid(fixtures.AcmeID), SegmentID: eid(fixtures.SegmentArchivedID)}
+
+	restored, err := alice.SiteSegmentsUnarchive(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Empty(t, restored.Authors)
 }
 
 // The review of a Broadcast sent to a Segment names who last changed the Segment: a User, then an
 // Agent connection, then another User wrote it, and the last of them is named (ADR 0132).
 func TestTheReviewNamesTheSegmentsLastAuthor(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	agent := env.MetadataClientBearer(t, fixtures.MemberMaryEmail, apitokens.ScopeSegmentsRead, apitokens.ScopeSegmentsWrite)
-	renameSegmentInApp(t, env, fixtures.MemberMaryEmail, fixtures.SegmentNewsletterID, "by Mary")
-	renameSegmentOverAPI(t, env, agent, fixtures.SegmentNewsletterID, "by an agent")
-	renameSegmentInApp(t, env, fixtures.AdminAliceEmail, fixtures.SegmentNewsletterID, "by Alice")
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	_, err := john.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, john, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
-		in.SegmentID = siteapi.NewNilEntityID(testhelper.EID[siteapi.EntityID](fixtures.SegmentNewsletterID))
-	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: testhelper.EID[siteapi.EntityID](fixtures.BroadcastDraftID)})
+	sam := env.SiteActor(t, fixtures.SegStatesOwnerEmail)
+	params := siteapi.SiteBroadcastsReviewParams{WorkspaceID: eid(fixtures.SegStatesID), BroadcastID: eid(fixtures.BroadcastStatesDraftOfAuthoredID)}
+
+	review, err := sam.SiteBroadcastsReview(t.Context(), params)
+
 	require.NoError(t, err)
-
-	got := reviewOf(t, env, fixtures.BroadcastDraftID)
-
-	require.True(t, got.SegmentAuthor.Set)
-	assert.Equal(t, []shown{{Kind: siteapi.AuthorKindUser, UserID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.AdminAliceID)), UserName: fixtures.AdminAliceName}},
-		shownList([]siteapi.Author{got.SegmentAuthor.Value}))
+	assert.Equal(t, []shown{shownAlan}, shownList([]siteapi.Author{review.SegmentAuthor.Value}))
 }
 
-// A Broadcast sent to every Contact has no Segment author in its review.
+// A Broadcast sent to every Contact has no Segment author in its review, though Acme has a Segment
+// with one (SegmentCompletedCourse).
 func TestTheReviewOfABroadcastToEveryContactNamesNoSegmentAuthor(t *testing.T) {
 	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteBroadcastsReviewParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(fixtures.BroadcastDraftID)}
 
-	got := reviewOf(t, env, fixtures.BroadcastDraftID)
+	review, err := john.SiteBroadcastsReview(t.Context(), params)
 
-	assert.False(t, got.SegmentAuthor.Set, "though Acme has a Segment with an author (SegmentCompletedCourse)")
+	require.NoError(t, err)
+	assert.False(t, review.SegmentAuthor.Set)
 }

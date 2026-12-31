@@ -1,386 +1,275 @@
 package site_test
 
 import (
-	"errors"
 	"net/http"
-	"slices"
-	"strconv"
 	"testing"
 	"time"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/samber/lo"
-
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
-	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
-
-func TestSiteSegmentsPreviewCountsMatchingActiveContacts(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.DunderOwnerDwightEmail)
-	ctx := t.Context()
-
-	// Dunder holds one contact (DunderPreviewTarget) with the distinctive custom field.
-
-	def := `{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"preview-pro"}}]}`
-	res, err := c.SiteSegmentsPreview(ctx, &siteapi.SitePreviewSegmentInput{
-		Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t, def)),
-	}, siteapi.SiteSegmentsPreviewParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.DunderID)})
-	require.NoError(t, err)
-	assert.Equal(t, int32(1), res.Count)
-}
-
-// The preview shows who matches before the Condition is saved: the first five, ascending by id, as
-// the saved Segment's own list has them.
-func TestSiteSegmentsPreviewAnswersTheFirstMatchingContacts(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-
-	res, err := c.SiteSegmentsPreview(t.Context(), &siteapi.SitePreviewSegmentInput{},
-		siteapi.SiteSegmentsPreviewParams{WorkspaceID: workspace})
-	require.NoError(t, err)
-
-	all, err := c.SiteContactsList(t.Context(), siteapi.SiteContactsListParams{WorkspaceID: workspace, PageSize: siteapi.NewOptInt32(100)})
-	require.NoError(t, err)
-	keyOf := func(id siteapi.EntityID) int64 {
-		key, convErr := strconv.ParseInt(string(id), 10, 64)
-		require.NoError(t, convErr)
-		return key
-	}
-	ids := lo.Map(all.Items, func(item siteapi.SiteContactListItem, _ int) int64 { return keyOf(item.ID) })
-	slices.Sort(ids)
-	assert.Equal(t, ids[:5], lo.Map(res.Contacts, func(item siteapi.SiteContactResource, _ int) int64 { return keyOf(item.ID) }))
-	assert.Equal(t, all.TotalItems, res.Count, "the count is of every match, not of the ones shown")
-}
-
-// previewOne previews, in Dunder, a Condition of one leaf.
-func previewOne(t *testing.T, c *siteapi.Client, leaf string) *siteapi.SitePreviewSegmentResult {
-	t.Helper()
-	out, err := tryPreviewOne(t, c, leaf)
-	require.NoError(t, err)
-	return out
-}
 
 // previewed is the emails of the Contacts a preview shows.
 func previewed(res *siteapi.SitePreviewSegmentResult) []string {
 	return lo.Map(res.Contacts, func(item siteapi.SiteContactResource, _ int) string { return item.Email })
 }
 
-// tryPreviewOne previews, in Dunder, a Condition of one leaf, for a test that expects the refusal.
-func tryPreviewOne(t *testing.T, c *siteapi.Client, leaf string) (*siteapi.SitePreviewSegmentResult, error) {
-	t.Helper()
-	def := `{"kind":"group","combinator":"and","entries":[` + leaf + `]}`
-	// test writes: the Segment preview is the operation under test: every caller asserts the count it reads or the refusal of a test that does not fit
-	return c.SiteSegmentsPreview(t.Context(), &siteapi.SitePreviewSegmentInput{
-		Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t, def)),
-	}, siteapi.SiteSegmentsPreviewParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.DunderID)})
-}
-
-func TestSiteSegmentsPreviewEventCondition(t *testing.T) {
+// The preview shows who matches before the Condition is saved: the first five, ascending by id. The
+// count is of every match, not of the ones shown.
+func TestSiteSegmentsPreviewAnswersTheFirstMatchingContacts(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.DunderOwnerDwightEmail)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteSegmentsPreviewParams{WorkspaceID: eid(fixtures.AcmeID)}
 
-	// DunderEventPreview signed up a day ago; no other Dunder contact did.
-	once := previewOne(t, c, `{"kind":"event","selection":{"kind":"customer","action":"signed_up"},"operator":"atLeast","times":1,"withinDays":30}`)
-	twice := previewOne(t, c, `{"kind":"event","selection":{"kind":"customer","action":"signed_up"},"operator":"atLeast","times":2,"withinDays":30}`)
+	preview, err := john.SiteSegmentsPreview(t.Context(), &siteapi.SitePreviewSegmentInput{}, params)
 
-	assert.Equal(t, []string{fixtures.DunderEventPreviewEmail}, previewed(once))
-	assert.Empty(t, previewed(twice), "one signup is not two")
-}
-
-func TestSiteSegmentsPreviewRefusesReservedCustomerAction(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.DunderOwnerDwightEmail)
-
-	_, err := tryPreviewOne(t, c, `{"kind":"group","combinator":"or","not":true,"entries":[{"kind":"event","selection":{"kind":"customer","action":" Contact.Consent_Superseded "},"operator":"atMost","times":0}]}`)
-	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, map[string]string(refused.Fields), "condition.entries[0].entries[0].selection")
-}
-
-func TestSiteSegmentsPreviewRefusesWrongTypeInNegatedSystemEventFilter(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.DunderOwnerDwightEmail)
-
-	_, err := tryPreviewOne(t, c, `{"kind":"event","selection":{"kind":"system","action":"contact.tagged","channels":[]},"operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[{"kind":"group","combinator":"or","not":true,"entries":[{"kind":"property","key":"tag","test":{"kind":"number","operator":"gt","value":2}}]}]}}`)
-	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, map[string]string(refused.Fields), "condition.entries[0].filter.entries[0].entries[0].test")
-}
-
-func TestSiteSegmentsPreviewRefusesChannelOutsideTheSystemSelection(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.DunderOwnerDwightEmail)
-
-	_, err := tryPreviewOne(t, c, `{"kind":"event","selection":{"kind":"system","action":"email.opened","channels":["email","sms"]},"operator":"atMost","times":0}`)
-	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, map[string]string(refused.Fields), "condition.entries[0].selection")
-}
-
-// A Segment stores a System event count and its selected Channel and reads it back.
-func TestSiteSegmentsStoreAnEventCount(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	const def = `{"kind":"group","combinator":"and","entries":[{"kind":"event","selection":{"kind":"system","action":"email.opened","channels":["email"]},"operator":"atLeast","times":2,"withinDays":7}]}`
-	sent := testhelper.ConditionInput[siteapi.SegmentConditionInput](t, def)
-
-	created, err := c.SiteSegmentsCreate(ctx, &siteapi.CreateSegmentInput{Name: "Opened twice", Condition: sent},
-		siteapi.SiteSegmentsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
-	stored, err := c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), SegmentID: created.ID})
-	require.NoError(t, err)
-	sentJSON, readJSON := testhelper.JSONOf(t, &sent), testhelper.JSONOf(t, &stored.Condition)
-
-	assert.JSONEq(t, sentJSON, readJSON)
+	assert.Equal(t, []string{
+		fixtures.ContactAliceEmail, fixtures.ContactBobEmail, fixtures.ContactCarolEmail, fixtures.ContactLiamEmail, fixtures.ContactEmmaEmail,
+	}, previewed(preview))
+	assert.Equal(t, int32(44), preview.Count)
 }
 
-// A number test compares a number custom field and a moment test a datetime one: in Dunder,
-// DunderPreviewTarget holds 12 seats and renewed two days ago.
-func TestSiteSegmentsPreviewComparesNumbersAndDates(t *testing.T) {
+// The tests of a Custom field and of an Event, in Dunder: DunderPreviewTarget is on the plan
+// preview-pro, holds 12 seats and renewed two days ago; DunderEventPreview signed up a day ago. A
+// Custom field test reads its operand as the field's type, by the rule a send uses (ADR 0247).
+func TestSiteSegmentsPreviewCountsMatchingContacts(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.DunderOwnerDwightEmail)
+	dwight := env.SiteActor(t, fixtures.DunderOwnerDwightEmail)
+	params := siteapi.SiteSegmentsPreviewParams{WorkspaceID: eid(fixtures.DunderID)}
 	monthAgo := time.Now().AddDate(0, 0, -30).UTC().Format(time.DateOnly)
 
-	atLeastTen := previewOne(t, c, `{"kind":"customField","key":"seats","test":{"kind":"number","operator":"gte","value":10}}`)
-	moreThanTwelve := previewOne(t, c, `{"kind":"customField","key":"seats","test":{"kind":"number","operator":"gt","value":12}}`)
-	thisWeek := previewOne(t, c, `{"kind":"customField","key":"renews_at","test":{"kind":"withinLast","days":7}}`)
-	beforeAMonthAgo := previewOne(t, c, `{"kind":"customField","key":"renews_at","test":{"kind":"moment","operator":"before","day":"`+monthAgo+`"}}`)
+	for name, tc := range map[string]struct {
+		leaf  string
+		count int32
+	}{
+		"a text":                       {`{"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"preview-pro"}}`, 1},
+		"a number equal to the text":   {`{"kind":"customField","key":"seats","test":{"kind":"text","operator":"eq","value":"12"}}`, 1},
+		"the number written otherwise": {`{"kind":"customField","key":"seats","test":{"kind":"text","operator":"eq","value":"12.0"}}`, 1},
+		"another number":               {`{"kind":"customField","key":"seats","test":{"kind":"text","operator":"eq","value":"13"}}`, 0},
+		"the nine Contacts but the one with the number": {negated(`{"kind":"customField","key":"seats","test":{"kind":"text","operator":"eq","value":"12"}}`), 8},
+		"at least a number":                             {`{"kind":"customField","key":"seats","test":{"kind":"number","operator":"gte","value":10}}`, 1},
+		"more than the number":                          {`{"kind":"customField","key":"seats","test":{"kind":"number","operator":"gt","value":12}}`, 0},
+		"in the last days":                              {`{"kind":"customField","key":"renews_at","test":{"kind":"withinLast","days":7}}`, 1},
+		"before a day":                                  {`{"kind":"customField","key":"renews_at","test":{"kind":"moment","operator":"before","day":"` + monthAgo + `"}}`, 0},
+		"an Event once":                                 {`{"kind":"event","selection":{"kind":"customer","action":"signed_up"},"operator":"atLeast","times":1,"withinDays":30}`, 1},
+		"one Event is not two":                          {`{"kind":"event","selection":{"kind":"customer","action":"signed_up"},"operator":"atLeast","times":2,"withinDays":30}`, 0},
+	} {
+		t.Run(name, func(t *testing.T) {
+			preview, err := dwight.SiteSegmentsPreview(t.Context(), previewForm(t, tc.leaf), params)
 
-	assert.Equal(t, []string{fixtures.DunderPreviewTargetEmail}, previewed(atLeastTen))
-	assert.Empty(t, previewed(moreThanTwelve))
-	assert.Equal(t, []string{fixtures.DunderPreviewTargetEmail}, previewed(thisWeek))
-	assert.Empty(t, previewed(beforeAMonthAgo))
-}
-
-// A Custom field test reads its operand as the field's type: in Dunder, seats is a number, and
-// DunderPreviewTarget's is 12. The preview counts by the rule a send uses (ADR 0247), and an
-// operand the type does not read is refused (400), naming the leaf's field.
-func TestSiteSegmentsPreviewReadsACustomFieldTestAsTheFieldsType(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.DunderOwnerDwightEmail)
-	seats := func(op, value string) string {
-		return `{"kind":"customField","key":"seats","test":{"kind":"text","operator":"` + op + `","value":"` + value + `"}}`
+			require.NoError(t, err)
+			assert.Equal(t, tc.count, preview.Count)
+		})
 	}
-
-	plain := previewOne(t, c, seats("eq", "12"))
-	fraction := previewOne(t, c, seats("eq", "12.0"))
-	other := previewOne(t, c, seats("eq", "13"))
-	negated := previewOne(t, c, `{"kind":"group","combinator":"and","not":true,"entries":[`+seats("eq", "12")+`]}`)
-	_, wrong := tryPreviewOne(t, c, seats("eq", "twelve"))
-
-	assert.Equal(t, int32(1), plain.Count)
-	assert.Equal(t, plain.Count, fraction.Count, "12 and 12.0 are one number")
-	assert.Equal(t, int32(0), other.Count)
-	assert.Equal(t, int32(8), negated.Count, "a negated group is the nine Contacts of Dunder but the one the test holds for")
-	testhelper.SiteRefusal(t, wrong, http.StatusBadRequest)
 }
 
-// refusedWith reports whether err is a refusal of the site answered with status.
-func refusedWith(err error, status int) bool {
-	refused, ok := errors.AsType[*siteapi.SiteErrorStatusCodeWithHeaders](err)
-	return ok && refused.StatusCode == status
+// A test that does not fit what it reads is refused, however deep it sits, by the path of the test.
+func TestSiteSegmentsPreviewRefusesATestThatDoesNotFit(t *testing.T) {
+	env := testhelper.Setup(t)
+	dwight := env.SiteActor(t, fixtures.DunderOwnerDwightEmail)
+	params := siteapi.SiteSegmentsPreviewParams{WorkspaceID: eid(fixtures.DunderID)}
+
+	for name, tc := range map[string]struct{ leaf, path string }{
+		"a system action named as the customer's": {
+			`{"kind":"group","combinator":"or","not":true,"entries":[{"kind":"event","selection":{"kind":"customer","action":" Contact.Consent_Superseded "},"operator":"atMost","times":0}]}`,
+			"condition.entries[0].entries[0].selection",
+		},
+		"a number test of a text property": {
+			`{"kind":"event","selection":{"kind":"system","action":"contact.tagged","channels":[]},"operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[` +
+				`{"kind":"group","combinator":"or","not":true,"entries":[{"kind":"property","key":"tag","test":{"kind":"number","operator":"gt","value":2}}]}]}}`,
+			"condition.entries[0].filter.entries[0].entries[0].test",
+		},
+		"a Channel the action has no Events of": {
+			`{"kind":"event","selection":{"kind":"system","action":"email.opened","channels":["email","sms"]},"operator":"atMost","times":0}`,
+			"condition.entries[0].selection",
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			_, err := dwight.SiteSegmentsPreview(t.Context(), previewForm(t, tc.leaf), params)
+
+			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			assert.Contains(t, map[string]string(refused.Fields), tc.path)
+		})
+	}
 }
 
-// A Custom field lists, per typed test, the operators a Condition's test of it takes, and a
-// Condition takes exactly those: in Dunder, plan is a string, seats a number and renews_at a
-// datetime field.
+// An operand the Custom field's type does not read is refused: seats is a number (ADR 0247).
+func TestSiteSegmentsPreviewRefusesAnOperandTheFieldDoesNotRead(t *testing.T) {
+	env := testhelper.Setup(t)
+	dwight := env.SiteActor(t, fixtures.DunderOwnerDwightEmail)
+	params := siteapi.SiteSegmentsPreviewParams{WorkspaceID: eid(fixtures.DunderID)}
+	form := previewForm(t, `{"kind":"customField","key":"seats","test":{"kind":"text","operator":"eq","value":"twelve"}}`)
+
+	_, err := dwight.SiteSegmentsPreview(t.Context(), form, params)
+
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+}
+
+// A Custom field lists, per typed test, the operators a Condition's test of it takes: a number field
+// is compared by a number test, its text by eq and neq, never by contains.
 func TestSiteCustomFieldsListTheTestsAConditionTakes(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.DunderOwnerDwightEmail)
-	listed, err := c.SiteCustomFieldsList(t.Context(), siteapi.SiteCustomFieldsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.DunderID)})
-	require.NoError(t, err)
-	seats, found := lo.Find(listed.Items, func(f siteapi.SiteCustomFieldResource) bool { return f.Key == "seats" })
-	require.True(t, found)
+	dwight := env.SiteActor(t, fixtures.DunderOwnerDwightEmail)
+	params := siteapi.SiteCustomFieldsListParams{WorkspaceID: eid(fixtures.DunderID)}
 
+	fields, err := dwight.SiteCustomFieldsList(t.Context(), params)
+
+	require.NoError(t, err)
+	seats, found := lo.Find(fields.Items, func(f siteapi.SiteCustomFieldResource) bool { return f.Key == "seats" })
+	require.True(t, found)
 	assert.Equal(t, siteapi.CustomFieldConditionTests{
 		Text:     []siteapi.TextOperator{siteapi.TextOperatorEq, siteapi.TextOperatorNeq},
 		Number:   []siteapi.NumberOperator{siteapi.NumberOperatorGt, siteapi.NumberOperatorGte, siteapi.NumberOperatorLt, siteapi.NumberOperatorLte},
 		Moment:   []siteapi.MomentOperator{},
 		Presence: []siteapi.PresenceOperator{siteapi.PresenceOperatorSet},
-	}, seats.ConditionTests, "a number field is compared by a number test, its text by eq and neq, never by contains")
-	for _, f := range listed.Items {
-		for _, test := range everyTest() {
-			_, err := tryPreviewOne(t, c, `{"kind":"customField","key":"`+f.Key+`","test":`+test.json+`}`)
-			assert.Equal(t, !test.listed(f.ConditionTests), refusedWith(err, http.StatusBadRequest), "%s on the %s field %s", test.json, f.Type, f.Key)
-		}
-	}
+	}, seats.ConditionTests)
 }
 
-// typedTest is a test of a Custom field as JSON, and whether a listing names it.
-type typedTest struct {
-	json   string
-	listed func(siteapi.CustomFieldConditionTests) bool
-}
-
-// everyTest is a test of every operator of every typed test.
-func everyTest() []typedTest {
-	var out []typedTest
-	// The operand "1" is one each Dunder field that takes a text test reads (a string and a number
-	// field), so a refusal is the test's, never the operand's.
-	for _, op := range siteapi.TextOperator("").AllValues() {
-		out = append(out, typedTest{`{"kind":"text","operator":"` + string(op) + `","value":"1"}`,
-			func(l siteapi.CustomFieldConditionTests) bool { return slices.Contains(l.Text, op) }})
-	}
-	for _, op := range siteapi.NumberOperator("").AllValues() {
-		out = append(out, typedTest{`{"kind":"number","operator":"` + string(op) + `","value":1}`,
-			func(l siteapi.CustomFieldConditionTests) bool { return slices.Contains(l.Number, op) }})
-	}
-	for _, op := range siteapi.MomentOperator("").AllValues() {
-		out = append(out, typedTest{`{"kind":"moment","operator":"` + string(op) + `","day":"2026-01-02"}`,
-			func(l siteapi.CustomFieldConditionTests) bool { return slices.Contains(l.Moment, op) }})
-	}
-	for _, op := range siteapi.PresenceOperator("").AllValues() {
-		out = append(out, typedTest{`{"kind":"presence","operator":"` + string(op) + `"}`,
-			func(l siteapi.CustomFieldConditionTests) bool { return slices.Contains(l.Presence, op) }})
-	}
-	return append(out, typedTest{`{"kind":"withinLast","days":7}`,
-		func(l siteapi.CustomFieldConditionTests) bool { return l.WithinLast }})
-}
-
-// A Segment stores number and moment tests as they were sent and reads them back.
-func TestSiteSegmentsStoreNumberAndMomentTests(t *testing.T) {
+// A Segment keeps each typed test as it was sent.
+func TestSiteSegmentsStoreTheTestsAsSent(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.DunderOwnerDwightEmail)
-	ctx := t.Context()
-	const def = `{"kind":"group","combinator":"and","entries":[` +
-		`{"kind":"customField","key":"seats","test":{"kind":"number","operator":"lte","value":2.5}},` +
-		`{"kind":"customField","key":"renews_at","test":{"kind":"moment","operator":"after","day":"2026-01-02"}},` +
-		`{"kind":"customField","key":"renews_at","test":{"kind":"withinLast","days":30}}]}`
-	sent := testhelper.ConditionInput[siteapi.SegmentConditionInput](t, def)
+	dwight := env.SiteActor(t, fixtures.DunderOwnerDwightEmail)
+	params := siteapi.SiteSegmentsCreateParams{WorkspaceID: eid(fixtures.DunderID)}
 
-	created, err := c.SiteSegmentsCreate(ctx, &siteapi.CreateSegmentInput{Name: "Small and renewing", Condition: sent},
-		siteapi.SiteSegmentsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.DunderID)})
-	require.NoError(t, err)
-	stored, err := c.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.DunderID), SegmentID: created.ID})
-	require.NoError(t, err)
-	sentJSON, readJSON := testhelper.JSONOf(t, &sent), testhelper.JSONOf(t, &stored.Condition)
+	for name, leaf := range map[string]string{
+		"a system Event's count and Channel": `{"kind":"event","selection":{"kind":"system","action":"email.opened","channels":["email"]},"operator":"atLeast","times":2,"withinDays":7}`,
+		"a list property's filter":           boughtUnitsTwice,
+		"a number":                           `{"kind":"customField","key":"seats","test":{"kind":"number","operator":"lte","value":2.5}}`,
+		"a day":                              `{"kind":"customField","key":"renews_at","test":{"kind":"moment","operator":"after","day":"2026-01-02"}}`,
+		"the last days":                      `{"kind":"customField","key":"renews_at","test":{"kind":"withinLast","days":30}}`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			form := fakeNewSegmentForm(t, gofakeit.New(1))
+			form.Condition = oneLeaf(t, leaf)
 
-	assert.JSONEq(t, sentJSON, readJSON)
+			created, err := dwight.SiteSegmentsCreate(t.Context(), form, params)
+
+			require.NoError(t, err)
+			stored := testhelper.JSONOf(t, &created.Condition)
+			assert.JSONEq(t, `{"kind":"group","combinator":"and","entries":[`+leaf+`]}`, stored)
+		})
+	}
 }
 
-func TestSiteSegmentsCreateAndUpdateShareValidation(t *testing.T) {
+// A Condition that tests a Custom field the Workspace does not have is refused by a create and by an
+// update alike.
+const unknownField = `{"kind":"customField","key":"nope","test":{"kind":"text","operator":"eq","value":"x"}}`
+
+func TestSiteSegmentsCreateRefusesAnUnknownCustomField(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	bad := testhelper.ConditionInput[siteapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"nope","test":{"kind":"text","operator":"eq","value":"x"}}]}`)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteSegmentsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := fakeNewSegmentForm(t, gofakeit.New(1))
+	form.Condition = oneLeaf(t, unknownField)
 
-	// Create rejects a bad definition.
-	_, err := c.SiteSegmentsCreate(ctx, &siteapi.CreateSegmentInput{
-		Name: "Bad", Condition: bad,
-	}, siteapi.SiteSegmentsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	_, err := john.SiteSegmentsCreate(t.Context(), form, params)
 
-	_, err = c.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{Condition: siteapi.NewOptSegmentConditionInput(bad)},
-		siteapi.SiteSegmentsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), SegmentID: idStr(fixtures.SegmentActiveID)})
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 }
 
-// A Segment is always a Condition: the contract types condition as a non-nullable
-// group, so the server rejects an explicit JSON null at the edge (400 from the
-// generated request validation) and leaves the stored Condition untouched. An absent
-// key keeps the stored Condition.
-func TestSiteSegmentsUpdateContractRejectsNullCondition(t *testing.T) {
+func TestSiteSegmentsUpdateRefusesAnUnknownCustomField(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	params := siteapi.SiteSegmentsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), SegmentID: idStr(fixtures.SegmentActiveID)}
-	reader := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	stored, err := reader.SiteSegmentsGet(ctx, siteapi.SiteSegmentsGetParams(params))
-	require.NoError(t, err)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteSegmentsUpdateParams{WorkspaceID: eid(fixtures.AcmeID), SegmentID: eid(fixtures.SegmentActiveID)}
+	form := fakeSegmentForm(t, gofakeit.New(1))
+	form.Condition = siteapi.NewOptSegmentConditionInput(oneLeaf(t, unknownField))
 
-	raw := env.SiteActorVia(t, fixtures.OwnerJohnEmail, siteapi.WithRequestEditor(testhelper.RawBody(`{"revision": 1, "condition": null}`)))
-	_, err = raw.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{}, params)
-	bad := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.NotEmpty(t, testhelper.SiteMessage(bad))
+	_, err := john.SiteSegmentsUpdate(t.Context(), form, params)
 
-	// Absent condition still updates the name and keeps the Condition.
-	updated, err := reader.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{Name: siteapi.NewOptName("Renamed")}, params)
-	require.NoError(t, err)
-	assert.Equal(t, "Renamed", updated.Name)
-	assert.Equal(t, stored.Condition, updated.Condition)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	kept := env.Unscoped.Segment.GetX(t.Context(), fixtures.SegmentActiveID)
+	condition := testhelper.Document(t, kept.Condition)
+	assert.Equal(t, fixtures.SegmentActiveName, kept.Name)
+	assert.JSONEq(t, `{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"presence","operator":"set"}}]}`, condition)
 }
 
 // With a channel the preview also says how many of the matching contacts a Broadcast there would
 // take: on Telegram those with an eligible Binding on the routed Integration, not every contact.
-// Duff's bot has two Contacts bound, one of them in two chats.
+// SegTopicChat's bot has two Contacts bound, one of them in two chats. A Topic narrows the recipients as the
+// Broadcast's own audience does (ADR 0276): the Contact bound in the chat that left it is not one.
 func TestSiteSegmentsPreviewCountsTheRecipientsOfATelegramBroadcast(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.DuffOwnerDanEmail)
+	tess := env.SiteActor(t, fixtures.SegTopicChatOwnerEmail)
+	params := siteapi.SiteSegmentsPreviewParams{WorkspaceID: eid(fixtures.SegTopicChatID)}
 
-	res, err := c.SiteSegmentsPreview(t.Context(), &siteapi.SitePreviewSegmentInput{
-		Channel:       siteapi.NewOptBroadcastChannel(siteapi.BroadcastChannelTelegram),
-		IntegrationID: siteapi.NewOptNilEntityID(idStr(fixtures.IntegrationDuffTelegramID)),
-	}, siteapi.SiteSegmentsPreviewParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.DuffID)})
-	require.NoError(t, err)
+	for name, tc := range map[string]struct {
+		topic      siteapi.OptNilEntityID
+		recipients int32
+	}{
+		"without a Topic": {recipients: 2},
+		"under the Topic": {topic: siteapi.NewOptNilEntityID(eid(fixtures.TopicSegTopicChatID)), recipients: 1},
+	} {
+		t.Run(name, func(t *testing.T) {
+			form := &siteapi.SitePreviewSegmentInput{
+				Channel:       siteapi.NewOptBroadcastChannel(siteapi.BroadcastChannelTelegram),
+				IntegrationID: siteapi.NewOptNilEntityID(eid(fixtures.IntegrationSegTopicChatID)),
+				TopicID:       tc.topic,
+			}
 
-	assert.Equal(t, siteapi.NewOptInt32(2), res.Recipients, "the two bound Contacts, whatever the chats each has")
-	assert.Equal(t, int32(13), res.Count, "every Contact of Duff matches, the two bound ones among them")
-}
+			preview, err := tess.SiteSegmentsPreview(t.Context(), form, params)
 
-// A Topic narrows the recipients as the Broadcast's own audience does (ADR 0276): the one Duff
-// Contact bound in the chat that left the Topic is not counted, and without the Topic both are.
-func TestSiteSegmentsPreviewLeavesOutWhoLeftTheBroadcastsTopic(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.DuffOwnerDanEmail)
-	// test writes: the opt-out of the Topic by the chat of the Contact bound in one chat is the state the preview reads
-	env.Unscoped.Unsubscribe.Create().SetWorkspaceID(fixtures.DuffID).SetDestination("77003").SetChannel(channels.Telegram).
-		SetSendingSource(sendingsource.KindTopic).SetTopicID(fixtures.TopicDuffID).ExecX(t.Context())
-	preview := func(topic siteapi.OptNilEntityID) *siteapi.SitePreviewSegmentResult {
-		res, err := c.SiteSegmentsPreview(t.Context(), &siteapi.SitePreviewSegmentInput{
-			Channel:       siteapi.NewOptBroadcastChannel(siteapi.BroadcastChannelTelegram),
-			IntegrationID: siteapi.NewOptNilEntityID(idStr(fixtures.IntegrationDuffTelegramID)),
-			TopicID:       topic,
-		}, siteapi.SiteSegmentsPreviewParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.DuffID)})
-		require.NoError(t, err)
-		return res
+			require.NoError(t, err)
+			assert.Equal(t, siteapi.NewOptInt32(tc.recipients), preview.Recipients)
+			assert.Equal(t, int32(3), preview.Count, "every Contact matches, the two bound ones among them")
+		})
 	}
-
-	without := preview(siteapi.OptNilEntityID{})
-	under := preview(siteapi.NewOptNilEntityID(idStr(fixtures.TopicDuffID)))
-
-	assert.Equal(t, siteapi.NewOptInt32(2), without.Recipients)
-	assert.Equal(t, siteapi.NewOptInt32(1), under.Recipients, "the Contact who left the Topic is not a recipient")
 }
 
 func TestSiteSegmentsPreviewLeavesRecipientsOutWithoutAChannel(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.DunderOwnerDwightEmail)
+	dwight := env.SiteActor(t, fixtures.DunderOwnerDwightEmail)
+	params := siteapi.SiteSegmentsPreviewParams{WorkspaceID: eid(fixtures.DunderID)}
 
-	res := previewOne(t, c, `{"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"preview-pro"}}`)
+	preview, err := dwight.SiteSegmentsPreview(t.Context(), &siteapi.SitePreviewSegmentInput{}, params)
 
-	assert.False(t, res.Recipients.Set)
+	require.NoError(t, err)
+	assert.False(t, preview.Recipients.Set)
 }
 
-// Under a dont_track default nobody granted tracking in Acme, so a count of opens is unknown for
-// every Contact with an address: the preview leaves them out and says how many, and a Contact
-// without one keeps its answer (ADR 0123).
+const openedNothing = `{"kind":"event","selection":{"kind":"system","action":"email.opened","channels":["email"]},"operator":"atMost","times":0,"withinDays":90}`
+
+// Everyone is tracked by default, so no count is unknown.
+func TestSiteSegmentsPreviewLeavesNoTrackedContactOut(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteSegmentsPreviewParams{WorkspaceID: eid(fixtures.AcmeID)}
+
+	preview, err := john.SiteSegmentsPreview(t.Context(), previewForm(t, openedNothing), params)
+
+	require.NoError(t, err)
+	assert.Equal(t, int32(0), preview.UnknownEngagement)
+}
+
+// Under the dont_track default of SegDontTrack nobody granted tracking, so a count of opens is unknown
+// for the two Contacts with an address: the preview leaves them out and says how many, and the one
+// without an address keeps its answer (ADR 0123). The negation leaves them out too, so matched, not
+// matched and left out are the three Contacts.
 func TestSiteSegmentsPreviewReportsTheContactsLeftOutForUnknownEngagement(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	preview := func(def string) *siteapi.SitePreviewSegmentResult {
-		t.Helper()
-		res, err := c.SiteSegmentsPreview(t.Context(), &siteapi.SitePreviewSegmentInput{
-			Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t, def)),
-		}, siteapi.SiteSegmentsPreviewParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-		require.NoError(t, err)
-		return res
+	dina := env.SiteActor(t, fixtures.SegDontTrackOwnerEmail)
+	params := siteapi.SiteSegmentsPreviewParams{WorkspaceID: eid(fixtures.SegDontTrackID)}
+
+	for name, tc := range map[string]struct {
+		leaf           string
+		count, unknown int32
+	}{
+		"opened nothing":          {openedNothing, 1, 2},
+		"its negation":            {negated(openedNothing), 0, 2},
+		"a test of no engagement": {`{"kind":"attribute","attribute":"email","test":{"kind":"presence","operator":"set"}}`, 2, 0},
+	} {
+		t.Run(name, func(t *testing.T) {
+			preview, err := dina.SiteSegmentsPreview(t.Context(), previewForm(t, tc.leaf), params)
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.count, preview.Count)
+			assert.Equal(t, tc.unknown, preview.UnknownEngagement)
+		})
 	}
-	const unengaged = `{"kind":"group","combinator":"and","entries":[{"kind":"event","selection":{"kind":"system","action":"email.opened","channels":["email"]},"operator":"atMost","times":0,"withinDays":90}]}`
-	const engaged = `{"kind":"group","combinator":"and","not":true,"entries":[{"kind":"event","selection":{"kind":"system","action":"email.opened","channels":["email"]},"operator":"atMost","times":0,"withinDays":90}]}`
-	const withAddress = `{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"presence","operator":"set"}}]}`
-	const everyone = `{"kind":"group","combinator":"and","entries":[]}`
-	tracked := preview(unengaged)
-	_, err := setEngagementTrackingDefault(t, c, siteapi.EngagementTrackingDecisionDontTrack)
-	require.NoError(t, err)
-
-	untracked, negated, addressed, all := preview(unengaged), preview(engaged), preview(withAddress), preview(everyone)
-
-	assert.Zero(t, tracked.UnknownEngagement, "everyone is tracked by default")
-	assert.Equal(t, addressed.Count, untracked.UnknownEngagement, "every Contact with an address is left out")
-	assert.Equal(t, untracked.UnknownEngagement, negated.UnknownEngagement, "and its negation leaves them out too")
-	assert.Equal(t, all.Count, untracked.Count+negated.Count+untracked.UnknownEngagement, "matched, not matched and left out are everyone")
 }

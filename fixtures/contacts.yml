@@ -4643,6 +4643,105 @@
   workspace_id: 938200
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# SegStates: Cleo clicked the archived Broadcast, Dora nothing.
+- id: 3100000 # fixture: ContactStatesClicker
+  source: manual
+  revision: 1
+  email: cleo@segstates.test
+  first_name: Cleo
+  workspace_id: 3100000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3100001
+  source: manual
+  revision: 1
+  email: dora@segstates.test
+  first_name: Dora
+  workspace_id: 3100000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SegRefused: Pia and Tom clicked the pricing link and Blu another one; Pia and Blu refused tracking. Ian clicked nothing.
+- id: 3100010
+  source: manual
+  revision: 1
+  email: pia@segrefused.test
+  first_name: Pia
+  workspace_id: 3100010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3100011
+  source: manual
+  revision: 1
+  email: blu@segrefused.test
+  first_name: Blu
+  workspace_id: 3100010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3100012 # fixture: ContactRefusedTracked
+  source: manual
+  revision: 1
+  email: tom@segrefused.test
+  first_name: Tom
+  workspace_id: 3100010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3100013 # fixture: ContactRefusedIdle
+  source: manual
+  revision: 1
+  email: ian@segrefused.test
+  first_name: Ian
+  workspace_id: 3100010
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SegDontTrack: Ann and Bea have an address, Cat has none.
+- id: 3100020
+  source: manual
+  revision: 1
+  email: ann@segdonttrack.test
+  first_name: Ann
+  workspace_id: 3100020
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3100021
+  source: manual
+  revision: 1
+  email: bea@segdonttrack.test
+  first_name: Bea
+  workspace_id: 3100020
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3100022
+  source: manual
+  revision: 1
+  first_name: Cat
+  workspace_id: 3100020
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SegTopicChat: Two is bound in two chats, One in the chat that left the Topic, Nil in none.
+- id: 3100030
+  source: manual
+  revision: 1
+  email: two@segtopicchat.test
+  first_name: Two
+  workspace_id: 3100030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3100031
+  source: manual
+  revision: 1
+  email: one@segtopicchat.test
+  first_name: One
+  workspace_id: 3100030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3100032
+  source: manual
+  revision: 1
+  email: nil@segtopicchat.test
+  first_name: Nil
+  workspace_id: 3100030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 # OrScenarios: one Contact for each Enrollment standing in automation_runs.yml, so that an Event wakes only its own Enrollment, and the four whose trigger and later Events the entry test
 # of endings_matcher_test.go hands over (the Since... ones) with the one a Rule fired on (RuledDone).
 - id: 933500 # fixture: ContactOrScenariosAwaitedThanks
@@ -6184,7 +6283,7 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 
-# SegOrdersCurrencySwitch: one Order in the Reporting currency, and an Owner who switches it (internal/api/site/segments_order_test.go).
+# SegOrdersCurrencySwitch: an Order in dollars, and a Reporting currency switched to euros since (internal/api/site/segments_order_test.go).
 - id: 1000660 # fixture: ContactSegOrdersCurrencySwitchAlice
   source: manual
   revision: 1

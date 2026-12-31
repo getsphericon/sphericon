@@ -263,6 +263,15 @@
   workspace_id: 904000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# SegStates: the Custom field an Event filter names.
+- id: 3100000 # fixture: CustomFieldStatesPlan
+  revision: 1
+  key: plan
+  name: Plan
+  type: string
+  workspace_id: 3100000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 # Definitions (workspace 930100): the Custom field each scenario of the Removal check tests names.
 - id: 930101 # fixture: CustomFieldDefinitionsPlan
   revision: 1

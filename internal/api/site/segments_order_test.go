@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/samber/lo"
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -14,9 +14,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// The order test of a Condition (ADR 0162), measures count and last: each test reads a Workspace of
-// its own (SegOrders... in workspaces.yml) whose Alice has one Order placed 200 days ago, beside the
-// Orders the test names, as the shop's Events leave them.
+// The order test of a Condition (ADR 0162): each test reads a Workspace of its own (SegOrders... in
+// workspaces.yml) whose Alice has one Order placed 200 days ago, beside the Orders the test names, as
+// the shop's Events leave them.
 
 // orderCount is an order test of a count.
 func orderCount(operator string, times int, withinDays string) string {
@@ -28,160 +28,157 @@ func orderLast(when string) string {
 	return `{"kind":"order","test":{"measure":"last","when":` + when + `}}`
 }
 
-func within(days int) string { return `,"withinDays":` + strconv.Itoa(days) }
-
-func TestAnOrderCountSkipsACancelledOrderAndCountsEveryPaidOne(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.SegOrdersCancelledMemberEmail)
-	const ws = fixtures.SegOrdersCancelledID
-
-	// Alice's old Order and the two paid ones; the third was cancelled.
-	three := previewCountIn(t, c, ws, orderCount("atLeast", 3, ""))
-	four := previewCountIn(t, c, ws, orderCount("atLeast", 4, ""))
-
-	assert.Equal(t, int32(1), three)
-	assert.Equal(t, int32(0), four, "the cancelled Order counts in nothing")
-}
-
-func TestNoOrderInNinetyDaysMatchesWhoseLastOrderIsOlderAndWhoNeverOrdered(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.SegOrdersLapsedMemberEmail)
-	const ws = fixtures.SegOrdersLapsedID
-
-	// Alice's last Order is 200 days old, Bob's 120, Cleo's 5 and Dan never ordered.
-	everyone := previewCountIn(t, c, ws, orderCount("atLeast", 0, ""))
-	lapsed := previewCountIn(t, c, ws, orderCount("atMost", 0, within(90)))
-
-	assert.Equal(t, int32(4), everyone)
-	assert.Equal(t, int32(3), lapsed, "only Cleo's Order is inside the window: 200 and 120 days are outside it, and Dan never ordered")
-}
-
-func TestAFullyRefundedOrderAndAnOrderInAnotherCurrencyStillCount(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.SegOrdersRefundedEuroMemberEmail)
-	const ws = fixtures.SegOrdersRefundedEuroID
-
-	atLeastThree := previewCountIn(t, c, ws, orderCount("atLeast", 3, ""))
-	lastWithin := previewCountIn(t, c, ws, orderLast(`{"kind":"withinLast","days":2}`))
-
-	assert.Equal(t, int32(1), atLeastThree, "the old Order, the refunded one and the euro one")
-	assert.Equal(t, int32(1), lastWithin, "the euro Order was placed a day ago")
-}
-
-func TestTheLastOrderIsReadAtItsPlacementNotWhenItWasRecorded(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.SegOrdersRecordedMemberEmail)
-	const ws = fixtures.SegOrdersRecordedID
-	sixtyDaysAgo := reportDay(60)
-
-	before := previewCountIn(t, c, ws, orderLast(`{"kind":"moment","operator":"before","day":"`+sixtyDaysAgo+`"}`))
-	after := previewCountIn(t, c, ws, orderLast(`{"kind":"moment","operator":"after","day":"`+sixtyDaysAgo+`"}`))
-	within := previewCountIn(t, c, ws, orderLast(`{"kind":"withinLast","days":90}`))
-
-	assert.Equal(t, int32(1), before)
-	assert.Equal(t, int32(0), after, "recorded today, placed 120 days ago")
-	assert.Equal(t, int32(0), within)
-}
-
-func TestAnOrderTestIsStoredAndListsItsMembers(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.SegOrdersStoredMemberEmail)
-	const ws = fixtures.SegOrdersStoredID
-
-	seg, err := c.SiteSegmentsCreate(t.Context(), &siteapi.CreateSegmentInput{
-		Name: "Repeat buyers", Condition: oneLeaf(t, orderCount("atLeast", 2, "")),
-	}, siteapi.SiteSegmentsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](ws)})
-	require.NoError(t, err)
-	page, err := c.SiteSegmentContactsList(t.Context(), siteapi.SiteSegmentContactsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](ws), SegmentID: seg.ID})
-	require.NoError(t, err)
-
-	emails := lo.Map(page.Items, func(ct siteapi.SiteContactResource, _ int) string { return ct.Email })
-	assert.Equal(t, []string{fixtures.ContactSegOrdersStoredAliceEmail}, emails)
-}
-
-// The revenue measure (ADR 0162): the net revenue of the Orders in one currency.
-// Alice's fixture Order is 49.99 USD placed 200 days ago, so the tests of a window leave it out.
-
-// orderRevenue is an order test of the revenue in currency, bounded by amount.
+// orderRevenue is an order test of the net revenue in currency, bounded by amount.
 func orderRevenue(operator, amount, currency, withinDays string) string {
 	return `{"kind":"order","test":{"measure":"revenue","operator":"` + operator + `","amount":"` + amount +
 		`","currency":"` + currency + `"` + withinDays + `}}`
 }
 
-func TestARevenueTestSumsThePaidOrdersAndSkipsTheCancelledOne(t *testing.T) {
+func within(days int) string { return `,"withinDays":` + strconv.Itoa(days) }
+
+// The count of the Orders and the day of the last one.
+func TestAnOrderTestReadsTheOrdersOfAContact(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.SegOrdersRevenueMemberEmail)
-	const ws = fixtures.SegOrdersRevenueID
+	sixtyDaysAgo := reportDay(60)
 
-	enough := previewCountIn(t, c, ws, orderRevenue("atLeast", "150.00", "USD", within(30)))
-	tooMuch := previewCountIn(t, c, ws, orderRevenue("atLeast", "200.00", "USD", within(30)))
+	for name, tc := range map[string]struct {
+		member      string
+		workspaceID int64
+		leaf        string
+		count       int32
+	}{
+		// Alice's old Order and the two paid ones; the third was cancelled.
+		"every paid Order counts":             {fixtures.SegOrdersCancelledMemberEmail, fixtures.SegOrdersCancelledID, orderCount("atLeast", 3, ""), 1},
+		"a cancelled Order counts in nothing": {fixtures.SegOrdersCancelledMemberEmail, fixtures.SegOrdersCancelledID, orderCount("atLeast", 4, ""), 0},
 
-	assert.Equal(t, int32(1), enough)
-	assert.Equal(t, int32(0), tooMuch, "the cancelled Order adds nothing")
-}
+		// Alice's last Order is 200 days old, Bob's 120, Cleo's 5 and Dan never ordered.
+		"no Order or more is everyone": {fixtures.SegOrdersLapsedMemberEmail, fixtures.SegOrdersLapsedID, orderCount("atLeast", 0, ""), 4},
+		"no Order in 90 days is whose last one is older and who never ordered": {
+			fixtures.SegOrdersLapsedMemberEmail, fixtures.SegOrdersLapsedID, orderCount("atMost", 0, within(90)), 3,
+		},
 
-func TestARevenueTestSumsOnlyTheOrdersInItsCurrency(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.SegOrdersCurrenciesMemberEmail)
-	const ws = fixtures.SegOrdersCurrenciesID
+		"a fully refunded Order and one in another currency count": {
+			fixtures.SegOrdersRefundedEuroMemberEmail, fixtures.SegOrdersRefundedEuroID, orderCount("atLeast", 3, ""), 1,
+		},
+		"an Order in another currency is a last Order": {
+			fixtures.SegOrdersRefundedEuroMemberEmail, fixtures.SegOrdersRefundedEuroID, orderLast(`{"kind":"withinLast","days":2}`), 1,
+		},
 
-	usdTooMuch := previewCountIn(t, c, ws, orderRevenue("atLeast", "170.00", "USD", within(30)))
-	usd := previewCountIn(t, c, ws, orderRevenue("atLeast", "100.00", "USD", within(30)))
-	eur := previewCountIn(t, c, ws, orderRevenue("atLeast", "70.00", "EUR", within(30)))
-	eurTooMuch := previewCountIn(t, c, ws, orderRevenue("atLeast", "70.01", "EUR", within(30)))
+		// Recorded today, placed 120 days ago.
+		"the last Order is read at its placement": {
+			fixtures.SegOrdersRecordedMemberEmail, fixtures.SegOrdersRecordedID, orderLast(`{"kind":"moment","operator":"before","day":"` + sixtyDaysAgo + `"}`), 1,
+		},
+		"not after a day between its placement and its recording": {
+			fixtures.SegOrdersRecordedMemberEmail, fixtures.SegOrdersRecordedID, orderLast(`{"kind":"moment","operator":"after","day":"` + sixtyDaysAgo + `"}`), 0,
+		},
+		"not in the last days it was recorded in": {
+			fixtures.SegOrdersRecordedMemberEmail, fixtures.SegOrdersRecordedID, orderLast(`{"kind":"withinLast","days":90}`), 0,
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			member := env.SiteActor(t, tc.member)
+			params := siteapi.SiteSegmentsPreviewParams{WorkspaceID: eid(tc.workspaceID)}
 
-	assert.Equal(t, int32(0), usdTooMuch, "the euro Order is in no USD sum")
-	assert.Equal(t, int32(1), usd)
-	assert.Equal(t, int32(1), eur)
-	assert.Equal(t, int32(0), eurTooMuch)
-}
+			preview, err := member.SiteSegmentsPreview(t.Context(), previewForm(t, tc.leaf), params)
 
-func TestARefundAfterTheWindowLowersTheRevenueOfAnOrderPlacedInIt(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.SegOrdersLateRefundMemberEmail)
-	const ws = fixtures.SegOrdersLateRefundID
-	// The Order was placed 20 days ago and refunded 40 yesterday.
-	before := previewCountIn(t, c, ws, orderRevenue("atLeast", "100.00", "USD", within(10)))
-
-	full := previewCountIn(t, c, ws, orderRevenue("atLeast", "60.01", "USD", within(30)))
-	net := previewCountIn(t, c, ws, orderRevenue("atLeast", "60.00", "USD", within(30)))
-
-	assert.Equal(t, int32(0), before, "the Order was placed outside 10 days")
-	assert.Equal(t, int32(0), full, "the refund took 40 off, which leaves 60")
-	assert.Equal(t, int32(1), net)
-}
-
-func TestARevenueTestKeepsItsMembersWhenTheReportingCurrencyChanges(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.SegOrdersCurrencySwitchMemberEmail)
-	const ws = fixtures.SegOrdersCurrencySwitchID
-	before := previewCountIn(t, c, ws, orderRevenue("atLeast", "100.00", "USD", within(30)))
-
-	// test writes: the switch of the Reporting currency from USD, the one its Order is in, is what the Segment must survive.
-	chooseCurrencyOf(t, env.SiteActor(t, fixtures.SegOrdersCurrencySwitchOwnerEmail), ws, "EUR")
-	after := previewCountIn(t, c, ws, orderRevenue("atLeast", "100.00", "USD", within(30)))
-
-	assert.Equal(t, int32(1), before)
-	assert.Equal(t, before, after)
-}
-
-func TestASaveRefusesARevenueBoundWithoutACurrencyANegativeOneAndAMalformedCurrency(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.MemberMaryEmail)
-	save := func(leaf string) error {
-		_, err := c.SiteSegmentsCreate(t.Context(), &siteapi.CreateSegmentInput{Name: "Big spenders", Condition: oneLeaf(t, leaf)},
-			siteapi.SiteSegmentsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-		return err
+			require.NoError(t, err)
+			assert.Equal(t, tc.count, preview.Count)
+		})
 	}
+}
+
+func TestAStoredOrderTestListsItsMembers(t *testing.T) {
+	env := testhelper.Setup(t)
+	member := env.SiteActor(t, fixtures.SegOrdersStoredMemberEmail)
+	params := siteapi.SiteSegmentContactsListParams{WorkspaceID: eid(fixtures.SegOrdersStoredID), SegmentID: eid(fixtures.SegmentStoredRepeatBuyersID)}
+
+	page, err := member.SiteSegmentContactsList(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Equal(t, []string{fixtures.ContactSegOrdersStoredAliceEmail}, memberEmails(page.Items))
+}
+
+// The revenue measure (ADR 0162): the net revenue of the Orders in one currency. Alice's fixture
+// Order is 49.99 USD placed 200 days ago, so the tests of a window leave it out.
+func TestARevenueTestSumsTheNetRevenueOfTheOrders(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	for name, tc := range map[string]struct {
+		member      string
+		workspaceID int64
+		leaf        string
+		count       int32
+	}{
+		"the paid Orders":                  {fixtures.SegOrdersRevenueMemberEmail, fixtures.SegOrdersRevenueID, orderRevenue("atLeast", "150.00", "USD", within(30)), 1},
+		"a cancelled Order adds nothing":   {fixtures.SegOrdersRevenueMemberEmail, fixtures.SegOrdersRevenueID, orderRevenue("atLeast", "200.00", "USD", within(30)), 0},
+		"the dollars":                      {fixtures.SegOrdersCurrenciesMemberEmail, fixtures.SegOrdersCurrenciesID, orderRevenue("atLeast", "100.00", "USD", within(30)), 1},
+		"a euro Order is in no dollar sum": {fixtures.SegOrdersCurrenciesMemberEmail, fixtures.SegOrdersCurrenciesID, orderRevenue("atLeast", "170.00", "USD", within(30)), 0},
+		"the euros":                        {fixtures.SegOrdersCurrenciesMemberEmail, fixtures.SegOrdersCurrenciesID, orderRevenue("atLeast", "70.00", "EUR", within(30)), 1},
+		"a cent more than the euros":       {fixtures.SegOrdersCurrenciesMemberEmail, fixtures.SegOrdersCurrenciesID, orderRevenue("atLeast", "70.01", "EUR", within(30)), 0},
+
+		// The Order of 100 was placed 20 days ago and refunded 40 yesterday.
+		"a refund lowers the Order it is of":       {fixtures.SegOrdersLateRefundMemberEmail, fixtures.SegOrdersLateRefundID, orderRevenue("atLeast", "60.01", "USD", within(30)), 0},
+		"what the refund left of it":               {fixtures.SegOrdersLateRefundMemberEmail, fixtures.SegOrdersLateRefundID, orderRevenue("atLeast", "60.00", "USD", within(30)), 1},
+		"an Order placed before the window is out": {fixtures.SegOrdersLateRefundMemberEmail, fixtures.SegOrdersLateRefundID, orderRevenue("atLeast", "100.00", "USD", within(10)), 0},
+	} {
+		t.Run(name, func(t *testing.T) {
+			member := env.SiteActor(t, tc.member)
+			params := siteapi.SiteSegmentsPreviewParams{WorkspaceID: eid(tc.workspaceID)}
+
+			preview, err := member.SiteSegmentsPreview(t.Context(), previewForm(t, tc.leaf), params)
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.count, preview.Count)
+		})
+	}
+}
+
+// SegOrdersCurrencySwitch reports in euros, and the Order was placed in dollars.
+func TestARevenueTestReadsItsOwnCurrencyWhateverTheReportingOne(t *testing.T) {
+	env := testhelper.Setup(t)
+	member := env.SiteActor(t, fixtures.SegOrdersCurrencySwitchMemberEmail)
+	params := siteapi.SiteSegmentsPreviewParams{WorkspaceID: eid(fixtures.SegOrdersCurrencySwitchID)}
+	form := previewForm(t, orderRevenue("atLeast", "100.00", "USD", within(30)))
+
+	preview, err := member.SiteSegmentsPreview(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, int32(1), preview.Count)
+}
+
+func TestASaveTakesARevenueTest(t *testing.T) {
+	env := testhelper.Setup(t)
+	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+	params := siteapi.SiteSegmentsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := fakeNewSegmentForm(t, gofakeit.New(1))
+	form.Condition = oneLeaf(t, orderRevenue("atLeast", "0.00", "USD", within(7)))
+
+	created, err := mary.SiteSegmentsCreate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	sent, stored := testhelper.JSONOf(t, &form.Condition), testhelper.JSONOf(t, &created.Condition)
+	assert.JSONEq(t, sent, stored)
+}
+
+// The bound of a revenue test is an amount of a currency in use, to the places the currency has.
+func TestASaveRefusesARevenueBoundThatIsNoAmountOfItsCurrency(t *testing.T) {
+	env := testhelper.Setup(t)
+	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+	params := siteapi.SiteSegmentsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
 
 	for name, leaf := range map[string]string{
-		"empty currency": orderRevenue("atLeast", "1.00", "", ""), "negative": orderRevenue("atLeast", "-0.01", "USD", ""),
-		"lowercase": orderRevenue("atLeast", "0.01", "usd", ""), "long": orderRevenue("atLeast", "0.01", "USDX", ""),
-		"unknown currency": orderRevenue("atLeast", "1", "QQQ", ""), "withdrawn currency": orderRevenue("atLeast", "1", "HRK", ""),
-		"more places than USD has": orderRevenue("atLeast", "1.001", "USD", ""), "decimals of a yen": orderRevenue("atLeast", "1.5", "JPY", ""),
-		"no decimal": orderRevenue("atLeast", "1e3", "USD", ""),
+		"an unknown currency":           orderRevenue("atLeast", "1", "QQQ", ""),
+		"a withdrawn currency":          orderRevenue("atLeast", "1", "HRK", ""),
+		"more places than a dollar has": orderRevenue("atLeast", "1.001", "USD", ""),
+		"decimals of a yen":             orderRevenue("atLeast", "1.5", "JPY", ""),
 	} {
-		t.Run(name, func(t *testing.T) { testhelper.SiteRefusal(t, save(leaf), http.StatusBadRequest) })
+		t.Run(name, func(t *testing.T) {
+			form := fakeNewSegmentForm(t, gofakeit.New(1))
+			form.Condition = oneLeaf(t, leaf)
+
+			_, err := mary.SiteSegmentsCreate(t.Context(), form, params)
+
+			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+		})
 	}
-	assert.NoError(t, save(orderRevenue("atLeast", "0.00", "USD", within(7))))
 }

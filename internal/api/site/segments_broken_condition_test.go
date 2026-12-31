@@ -1,11 +1,8 @@
 package site_test
 
 import (
-	"errors"
 	"net/http"
 	"testing"
-
-	"github.com/stretchr/testify/require"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -16,11 +13,10 @@ import (
 // row: the read fails with a server error, never answering the Segment without its Condition.
 func TestASegmentWhoseStoredConditionDoesNotDecodeFailsTheRead(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.CrackedOwnerEmail)
+	owner := env.SiteActor(t, fixtures.CrackedOwnerEmail)
+	params := siteapi.SiteSegmentsGetParams{WorkspaceID: eid(fixtures.CrackedID), SegmentID: eid(fixtures.SegmentCrackedUndecodableID)}
 
-	_, err := c.SiteSegmentsGet(t.Context(), siteapi.SiteSegmentsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.CrackedID), SegmentID: idStr(fixtures.SegmentCrackedUndecodableID)})
+	_, err := owner.SiteSegmentsGet(t.Context(), params)
 
-	failed, ok := errors.AsType[*siteapi.SiteErrorStatusCodeWithHeaders](err)
-	require.True(t, ok, "a problem: %v", err)
-	require.Equal(t, http.StatusInternalServerError, failed.StatusCode)
+	testhelper.SiteRefusal(t, err, http.StatusInternalServerError)
 }
