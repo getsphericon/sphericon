@@ -344,10 +344,12 @@ test('says what follows a submit as the design and the verified address setting 
   await expect
     .element(browser.getByRole('alert'))
     .toMatchTextContent('Add the “Check your inbox” block to it.')
+  // The canvas is a document of its own, which names its frame once it has loaded.
+  const canvas = browser.frameLocator(browser.getByTitle('Form canvas'))
+  await expect.element(canvas.getByTestId('dropzone:root:capture')).toBeVisible()
   await expectAccessible()
 
   await browser.getByText('Thank-you step', { exact: true }).first().click()
-  const canvas = browser.frameLocator(browser.getByTitle('Form canvas'))
   await addBlock('CheckInbox', 'Check your inbox', canvas.getByTestId('dropzone:root:success'))
   await expect
     .element(browser.getByText(/the thank-you step shows the “Check your inbox” block/))
