@@ -314,7 +314,9 @@ Plan: Advanced`
 
 describe('reviewText', () => {
   it('keeps every finding and drops the prompts and the details of the run', () => {
-    expect(reviewText(coderabbit).split('\n')).toEqual([
+    const text = reviewText('coderabbitai', coderabbit)
+    const lines = text.split('\n')
+    expect(lines).toEqual([
       'Review comments',
       '· 1',
       'Resolve known identities.',
@@ -326,9 +328,16 @@ describe('reviewText', () => {
   })
 
   it('keeps a text that only mentions a prompt, without its terminal codes', () => {
-    expect(reviewText('Prompt to fix issues is a bad name.\n\n\u001B[31mRename\u001B[0m it.')).toBe(
-      'Prompt to fix issues is a bad name.\nRename it.',
+    const text = reviewText(
+      'coderabbitai',
+      'Prompt to fix issues is a bad name.\n\n\u001B[31mRename\u001B[0m it.',
     )
+    expect(text).toBe('Prompt to fix issues is a bad name.\nRename it.')
+  })
+
+  it("keeps anyone else's text whole, also under a heading CodeRabbit uses", () => {
+    const text = reviewText('someone', 'Review info\n\nThe migration drops live data.')
+    expect(text).toBe('Review info\nThe migration drops live data.')
   })
 })
 
@@ -359,22 +368,23 @@ const data = (
 
 describe('reviewLines', () => {
   it('names an open thread by its line, and an outdated one by the line it was written on', () => {
-    expect(reviewLines(data([], [thread(false, 3), thread(false, null), thread(true, 4)]))).toEqual(
-      [
-        '\nTHREAD a.go:3 by bot\n  https://example.com/t\n  Wrong.',
-        '\nTHREAD a.go:7 by bot\n  https://example.com/t\n  Wrong.',
-      ],
-    )
+    const lines = reviewLines(data([], [thread(false, 3), thread(false, null), thread(true, 4)]))
+    expect(lines).toEqual([
+      '\nTHREAD a.go:3 by bot\n  https://example.com/t\n  Wrong.',
+      '\nTHREAD a.go:7 by bot\n  https://example.com/t\n  Wrong.',
+    ])
   })
 
   it("gives a review's text with its commit, and neither an empty one nor the author's own", () => {
-    expect(
-      reviewLines(data([review('bot', 'Outside.'), review('bot', ''), review('me', 'Done.')], [])),
-    ).toEqual(['\nREVIEW of 012345678 by bot\n  https://example.com/r\n  Outside.'])
+    const lines = reviewLines(
+      data([review('bot', 'Outside.'), review('bot', ''), review('me', 'Done.')], []),
+    )
+    expect(lines).toEqual(['\nREVIEW of 012345678 by bot\n  https://example.com/r\n  Outside.'])
   })
 
   it('says when there are more than it read', () => {
-    expect(reviewLines(data([], [thread(true, 1)], 101))).toEqual([
+    const lines = reviewLines(data([], [thread(true, 1)], 101))
+    expect(lines).toEqual([
       '\nOnly the latest 100 reviews and threads were read: see the rest on GitHub',
     ])
   })

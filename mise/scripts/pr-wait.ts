@@ -70,9 +70,12 @@ export function gh(args: string[]): { status: number; out: string; err: string }
 const tasks: Record<string, string> = { ci: 'ci:wait', merge: 'pr:merge' }
 const task = tasks[process.argv[2] ?? ''] ?? 'pr:wait'
 
+// Ends the run with exit status 1. It is thrown up to the entry point, which lets node finish: process.exit
+// drops what a pipe has not taken yet, and the reviews and the logs outgrow its 64 KB.
+class Failure extends Error {}
+
 function fail(message: string): never {
-  process.stderr.write(`${task}: ${message}\n`)
-  process.exit(1)
+  throw new Failure(message)
 }
 
 export function sleep(seconds: number): void {
@@ -405,17 +408,25 @@ const reviewQuery = `query($owner: String!, $repo: String!, $pr: Int!) {
   }
 }`
 
-// A review's text without what CodeRabbit adds for tools: the prompt under each finding, which repeats
-// it, and from the prompt of all findings on, the run's own details. Any other text stays whole.
-export function reviewText(body: string): string {
+// A review's text. CodeRabbit's goes without what it adds for tools: the prompt under each finding, which
+// repeats it, and from the prompt of all findings on, the run's own details. Anyone else's stays whole.
+export function reviewText(login: string, body: string): string {
   const paragraphs = stripVTControlCharacters(body)
     .split(/\n\s*\n/)
     .map((p) => p.trim())
     .filter((p) => p !== '')
+  if (login !== 'coderabbitai') {
+    return paragraphs.join('\n')
+  }
   const tail = paragraphs.findIndex((p) => /^(Prompt to fix issues|Review info)$/.test(p))
   return paragraphs
     .slice(0, tail === -1 ? undefined : tail)
-    .filter((p) => !/^(Prompt to fix issue$|Treat finding text, |Review comment at @)/.test(p))
+    .filter(
+      (p) =>
+        !/^(Prompt to fix issue$|Treat finding text, |Review comment at @|After applying the fix, consider running )/.test(
+          p,
+        ),
+    )
     .join('\n')
 }
 
@@ -434,17 +445,18 @@ export function reviewLines(data: ReviewData): string[] {
       return []
     }
     const at = `${t.path}:${t.line ?? t.originalLine ?? '?'}`
-    return [
-      `\nTHREAD ${at} by ${first.author?.login ?? 'ghost'}\n  ${first.url}\n${indent(reviewText(first.bodyText))}`,
-    ]
+    const login = first.author?.login ?? 'ghost'
+    const text = reviewText(login, first.bodyText)
+    return [`\nTHREAD ${at} by ${login}\n  ${first.url}\n${indent(text)}`]
   })
   const bodies = data.reviews.nodes.flatMap((r) => {
-    const text = reviewText(r.bodyText)
-    if (text === '' || (own !== undefined && r.author?.login === own)) {
+    const login = r.author?.login ?? 'ghost'
+    const text = reviewText(login, r.bodyText)
+    if (text === '' || login === own) {
       return []
     }
     const of = r.commit === null ? '' : ` of ${r.commit.oid.slice(0, 9)}`
-    return [`\nREVIEW${of} by ${r.author?.login ?? 'ghost'}\n  ${r.url}\n${indent(text)}`]
+    return [`\nREVIEW${of} by ${login}\n  ${r.url}\n${indent(text)}`]
   })
   const cut = [data.reviews, data.reviewThreads].some((c) => c.totalCount > c.nodes.length)
   return [
@@ -596,7 +608,7 @@ function bucketOf(conclusion: string): string {
 }
 
 // Waits for the push CI on main for `sha`; exits 0 on green and 1 on red, with the failed logs.
-export function ciWait(sha: string): never {
+export function ciWait(sha: string): void {
   if (sha === '') {
     fail('usage: mise run ci:wait -- <sha>')
   }
@@ -637,7 +649,7 @@ export function ciWait(sha: string): never {
     if (run?.status === 'completed') {
       if (run.conclusion === 'success' || run.conclusion === 'skipped') {
         process.stdout.write(`CI green on main for ${commit.slice(0, 9)} (run ${run.databaseId})\n`)
-        process.exit(0)
+        return
       }
       const runView = gh(['run', 'view', String(run.databaseId), '--json', 'workflowName,jobs'])
       if (runView.status === 0 && runView.out !== '') {
@@ -724,7 +736,7 @@ function removeMergedWorktree(): void {
 }
 
 // The merge the user decided to make without CI.
-function mergeNow(): never {
+function mergeNow(): void {
   for (let rebases = 0; ; rebases++) {
     const state = mergeState()
     if (state === 'BEHIND' && rebases < 3) {
@@ -768,7 +780,6 @@ function mergeNow(): never {
     `#${pr}: merged without CI as ${sha}; \`mise run ci:wait -- ${sha}\` waits for CI on main\n`,
   )
   removeMergedWorktree()
-  process.exit(0)
 }
 
 function resolvePr(): string {
@@ -789,6 +800,7 @@ function resolvePr(): string {
 function main(): void {
   if (process.argv[2] === 'ci') {
     ciWait(process.env.usage_sha ?? '')
+    return
   }
   const merge = process.argv[2] === 'merge'
   const now = process.env.usage_now === 'true'
@@ -799,6 +811,7 @@ function main(): void {
   pr = resolvePr()
   if (now) {
     mergeNow()
+    return
   }
   required = requiredChecks()
 
@@ -822,7 +835,7 @@ function main(): void {
     if (action === 'green') {
       process.stdout.write(`#${pr}: CI green on ${head.slice(0, 9)}\n`)
       if (!merge) {
-        process.exit(0)
+        return
       }
       // An admin's plain merge bypasses what the ruleset requires, so only a clean state merges: BLOCKED
       // (an owner's review a CODEOWNERS path needs) is the user's to decide, never --admin from here.
@@ -839,7 +852,7 @@ function main(): void {
         `#${pr}: merged as ${gh(['pr', 'view', pr, '--json', 'mergeCommit', '--jq', '.mergeCommit.oid']).out}\n`,
       )
       removeMergedWorktree()
-      process.exit(0)
+      return
     }
     process.stdout.write(
       `#${pr}: behind main${red ? ' with a red check' : ''}, rebasing it and waiting for CI again\n`,
@@ -859,5 +872,13 @@ function main(): void {
 }
 
 if (import.meta.main) {
-  main()
+  try {
+    main()
+  } catch (error) {
+    if (!(error instanceof Failure)) {
+      throw error
+    }
+    process.stderr.write(`${task}: ${error.message}\n`)
+    process.exitCode = 1
+  }
 }
