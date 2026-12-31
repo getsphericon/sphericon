@@ -24,7 +24,8 @@ const browserInput = defineTransformer((document) => {
   return document
 })
 
-// The values of the contract's scalars that have a pattern. Orval fills a pattern through
+// The values of the contract's scalars that a random string does not stand for: a time zone, a locale,
+// and those with a pattern. Orval fills a pattern through
 // `faker.helpers.fromRegExp`, which writes anchors and groups out as text, so the mock would break the
 // contract it was made from. Orval picks a mock by format, so each scalar gets its own name as one.
 const scalarMocks = {
@@ -40,19 +41,38 @@ const scalarMocks = {
   LocalTime: () => faker.date.past().toISOString().slice(11, 16),
   LocaleTag: () => faker.location.language().alpha2,
   MoneyAmount: () => faker.finance.amount(),
+  RegionalFormat: () => faker.helpers.arrayElement(['en-US', 'en-GB', 'es-ES', 'ru-RU']),
   SigningSecret: () => `whsec_${faker.string.alphanumeric(32)}`,
   SignupItemKey: () => faker.string.alpha({ length: 12, casing: 'lower' }),
   SiteExcludedTopicId: () => faker.string.numeric({ length: 12, allowLeadingZeros: false }),
   SiteHoldActionUrl: () => faker.internet.url({ protocol: 'https' }),
   StepName: () => faker.string.alpha({ length: 12, casing: 'lower' }),
+  TimeZoneName: () => faker.location.timeZone(),
 }
+
+// The same for a pattern written on a field, which has no name of its own.
+const patternMocks = new Map([
+  [String.raw`^\d+(\.\d+)?$`, 'MoneyAmount'],
+  ['^[a-z0-9_]+$', 'StepName'],
+])
 
 const clientInput = defineTransformer(async (document) => {
   const browser = await browserInput(document)
-  for (const name of Object.keys(scalarMocks)) {
-    const schema = browser.components?.schemas?.[name]
-    if (schema && typeof schema === 'object') {
+  for (const [name, schema] of Object.entries(browser.components?.schemas ?? {})) {
+    if (typeof schema !== 'object') {
+      continue
+    }
+    if (name in scalarMocks) {
       Object.assign(schema, { format: name })
+    }
+    for (const property of Object.values('properties' in schema ? (schema.properties ?? {}) : {})) {
+      const format =
+        typeof property === 'object' &&
+        'pattern' in property &&
+        patternMocks.get(property.pattern ?? '')
+      if (format) {
+        Object.assign(property, { format })
+      }
     }
   }
   return browser

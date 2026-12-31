@@ -52,10 +52,12 @@ A `*.test.ts` file runs in Node. One that needs the DOM, the MSW worker or `src/
   test. What every test of the file reads and none is about goes in `beforeEach`; the answers a test is
   about stay in the test.
 - Records: the generated factories, `get<Schema>Mock({ ... })` from
-  `src/generated/{site,staff}-orval/factories/index.faker.ts`. Name only the fields the result depends on;
-  the seed is fixed (`src/test/setup.tsx`), so the rest is the same on every run. Never assert a value the
-  test did not name. A factory knows the shape and not the sense: when fields must agree (a sent Broadcast
-  and its date), name them together. `src/test/payloads.ts` is older handwritten data: do not add to it.
+  `src/generated/{site,staff}-orval/factories/index.faker.ts`. Name only the fields the result depends on,
+  and never assert a value the test did not name. A UI test starts from a fixed seed
+  (`src/test/setup.tsx`), so a factory called inside it fills in the same values on every run; one called
+  at the top of a file, or in a logic test, does not. A factory knows the shape and not the sense: when
+  fields must agree (a sent Broadcast and its date), name them together. `src/test/payloads.ts` is older
+  handwritten data: do not add to it.
 
 For Site and Staff, the worker checks path and query parameters, request and response media
 types and bodies, and the status and required response headers declared in OpenAPI. Orval's

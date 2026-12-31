@@ -1963,7 +1963,7 @@ export const getOrderCountTestMock = (overrideResponse: Partial<OrderCountTest> 
 
 export const getCurrencyCodeMock = (): CurrencyCode => ((() => faker.finance.currencyCode())())
 
-export const getOrderRevenueTestMock = (overrideResponse: Partial<OrderRevenueTest> = {}): OrderRevenueTest => ({measure: faker.helpers.arrayElement(['revenue'] as const), operator: getEventCountOperatorMock(), amount: faker.helpers.fromRegExp("^\\d+(\\.\\d+)?$"), currency: getCurrencyCodeMock(), ...(faker.datatype.boolean() ? {withinDays: faker.number.int({min: 1})} : {}), ...(faker.datatype.boolean() ? {line: { ...getLineFilterMock() }} : {}), ...overrideResponse})
+export const getOrderRevenueTestMock = (overrideResponse: Partial<OrderRevenueTest> = {}): OrderRevenueTest => ({measure: faker.helpers.arrayElement(['revenue'] as const), operator: getEventCountOperatorMock(), amount: (() => faker.finance.amount())(), currency: getCurrencyCodeMock(), ...(faker.datatype.boolean() ? {withinDays: faker.number.int({min: 1})} : {}), ...(faker.datatype.boolean() ? {line: { ...getLineFilterMock() }} : {}), ...overrideResponse})
 
 export const getOrderLastWhenMock = (): OrderLastWhen => (faker.helpers.arrayElement([{ ...getMomentTestMock() },{ ...getWithinLastTestMock() },]))
 
@@ -2145,7 +2145,7 @@ export const getLineFilterInputMock = (overrideResponse: Partial<LineFilterInput
 
 export const getOrderCountTestInputMock = (overrideResponse: Partial<OrderCountTestInput> = {}): OrderCountTestInput => ({measure: faker.helpers.arrayElement(['count'] as const), operator: getEventCountOperatorMock(), times: faker.number.int({min: 0}), ...(faker.datatype.boolean() ? {withinDays: faker.number.int({min: 1})} : {}), ...(faker.datatype.boolean() ? {line: { ...getLineFilterInputMock() }} : {}), ...overrideResponse})
 
-export const getOrderRevenueTestInputMock = (overrideResponse: Partial<OrderRevenueTestInput> = {}): OrderRevenueTestInput => ({measure: faker.helpers.arrayElement(['revenue'] as const), operator: getEventCountOperatorMock(), amount: faker.helpers.fromRegExp("^\\d+(\\.\\d+)?$"), currency: getCurrencyCodeMock(), ...(faker.datatype.boolean() ? {withinDays: faker.number.int({min: 1})} : {}), ...(faker.datatype.boolean() ? {line: { ...getLineFilterInputMock() }} : {}), ...overrideResponse})
+export const getOrderRevenueTestInputMock = (overrideResponse: Partial<OrderRevenueTestInput> = {}): OrderRevenueTestInput => ({measure: faker.helpers.arrayElement(['revenue'] as const), operator: getEventCountOperatorMock(), amount: (() => faker.finance.amount())(), currency: getCurrencyCodeMock(), ...(faker.datatype.boolean() ? {withinDays: faker.number.int({min: 1})} : {}), ...(faker.datatype.boolean() ? {line: { ...getLineFilterInputMock() }} : {}), ...overrideResponse})
 
 export const getOrderLastWhenInputMock = (): OrderLastWhenInput => (faker.helpers.arrayElement([{ ...getMomentTestInputMock() },{ ...getWithinLastTestInputMock() },]))
 
@@ -2707,7 +2707,7 @@ export const getEventMatcherInputMock = (overrideResponse: Partial<EventMatcherI
 
 export const getCreateAutomationInputMock = (overrideResponse: Partial<CreateAutomationInput> = {}): CreateAutomationInput => ({name: getNameMock(), topicId: faker.helpers.arrayElement([getEntityIdMock(),null,]), ...(faker.datatype.boolean() ? {publicName: getNameMock()} : {}), trigger: { ...getAutomationTriggerInputMock() }, ...(faker.datatype.boolean() ? {exitEvents: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getAutomationExitMatcherInputMock() }))} : {}), goalEvent: faker.helpers.arrayElement([{ ...getEventMatcherInputMock() },null,]), ...(faker.datatype.boolean() ? {steps: { ...getAutomationPathInputMock() }} : {}), ...overrideResponse})
 
-export const getTimeZoneNameMock = (): TimeZoneName => (faker.string.alpha({length: {min: 10, max: 20}}))
+export const getTimeZoneNameMock = (): TimeZoneName => ((() => faker.location.timeZone())())
 
 export const getLocaleTagMock = (): LocaleTag => ((() => faker.location.language().alpha2)())
 
@@ -3159,7 +3159,7 @@ export const getProviderSetupStepMock = (): ProviderSetupStep => (faker.helpers.
 
 export const getRecordOptOutActionMock = (overrideResponse: Partial<RecordOptOutAction> = {}): RecordOptOutAction => ({type: faker.helpers.arrayElement(['record_opt_out'] as const), channel: getChannelStateChannelMock(), sendingSource: { ...getSendingSourceMock() }, ...overrideResponse})
 
-export const getRegionalFormatMock = (): RegionalFormat => (faker.string.alpha({length: {min: 10, max: 35}}))
+export const getRegionalFormatMock = (): RegionalFormat => ((() => faker.helpers.arrayElement(['en-US', 'en-GB', 'es-ES', 'ru-RU']))())
 
 export const getRemoveTagActionMock = (overrideResponse: Partial<RemoveTagAction> = {}): RemoveTagAction => ({type: faker.helpers.arrayElement(['remove_tag'] as const), tag: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
 
@@ -4103,7 +4103,7 @@ export const getSiteOrganizationDeletionBlockMock = (overrideResponse: Partial<S
 
 export const getSiteOrganizationDeletionMock = (overrideResponse: Partial<SiteOrganizationDeletion> = {}): SiteOrganizationDeletion => ({liveWorkspaces: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteOrganizationDeletionWorkspaceMock() })), deletedWorkspaces: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteOrganizationDeletionWorkspaceMock() })), blocks: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteOrganizationDeletionBlockMock() })), ...overrideResponse})
 
-export const getSiteOrganizationHoldMock = (overrideResponse: Partial<SiteOrganizationHold> = {}): SiteOrganizationHold => ({id: getEntityIdMock(), key: faker.string.alpha({length: {min: 10, max: 20}}), reasonCode: faker.helpers.fromRegExp("^[a-z0-9_]+$"), message: faker.string.alpha({length: {min: 1, max: 1000}}), since: getTimestampMock(), actionUrl: faker.helpers.arrayElement([getSiteHoldActionUrlMock(),null,]), ...overrideResponse})
+export const getSiteOrganizationHoldMock = (overrideResponse: Partial<SiteOrganizationHold> = {}): SiteOrganizationHold => ({id: getEntityIdMock(), key: faker.string.alpha({length: {min: 10, max: 20}}), reasonCode: (() => faker.string.alpha({ length: 12, casing: 'lower' }))(), message: faker.string.alpha({length: {min: 1, max: 1000}}), since: getTimestampMock(), actionUrl: faker.helpers.arrayElement([getSiteHoldActionUrlMock(),null,]), ...overrideResponse})
 
 export const getSiteOrganizationPersonMembershipMock = (overrideResponse: Partial<SiteOrganizationPersonMembership> = {}): SiteOrganizationPersonMembership => ({id: getEntityIdMock(), workspace: { ...getSiteOrganizationPersonPlaceMock() }, role: getSiteMembershipRoleMock(), deactivatedAt: faker.helpers.arrayElement([getTimestampMock(),null,]), ...overrideResponse})
 
@@ -4527,7 +4527,7 @@ export const getSiteWhatsAppBroadcastResourceMock = (overrideResponse: Partial<S
 
 export const getSiteWhatsAppBroadcastVariantFieldsMock = (overrideResponse: Partial<SiteWhatsAppBroadcastVariantFields> = {}): SiteWhatsAppBroadcastVariantFields => ({channel: faker.helpers.arrayElement(['whatsapp'] as const), ...(faker.datatype.boolean() ? {content: { ...getWhatsAppContentMock() }} : {}), ...overrideResponse})
 
-export const getSiteWorkspaceHoldMock = (overrideResponse: Partial<SiteWorkspaceHold> = {}): SiteWorkspaceHold => ({id: getEntityIdMock(), key: faker.string.alpha({length: {min: 10, max: 20}}), reasonCode: faker.helpers.fromRegExp("^[a-z0-9_]+$"), message: faker.string.alpha({length: {min: 1, max: 1000}}), since: getTimestampMock(), actionUrl: faker.helpers.arrayElement([getSiteHoldActionUrlMock(),null,]), ...overrideResponse})
+export const getSiteWorkspaceHoldMock = (overrideResponse: Partial<SiteWorkspaceHold> = {}): SiteWorkspaceHold => ({id: getEntityIdMock(), key: faker.string.alpha({length: {min: 10, max: 20}}), reasonCode: (() => faker.string.alpha({ length: 12, casing: 'lower' }))(), message: faker.string.alpha({length: {min: 1, max: 1000}}), since: getTimestampMock(), actionUrl: faker.helpers.arrayElement([getSiteHoldActionUrlMock(),null,]), ...overrideResponse})
 
 export const getSiteWorkspaceOrganizationMock = (overrideResponse: Partial<SiteWorkspaceOrganization> = {}): SiteWorkspaceOrganization => ({id: getEntityIdMock(), name: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
 

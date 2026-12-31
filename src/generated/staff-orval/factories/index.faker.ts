@@ -140,7 +140,7 @@ export const getProblemDetailsMock = (overrideResponse: Partial<ProblemDetails> 
 
 export const getRateLimitHeadersMock = (): RateLimitHeaders => ({})
 
-export const getRegionalFormatMock = (): RegionalFormat => (faker.string.alpha({length: {min: 10, max: 35}}))
+export const getRegionalFormatMock = (): RegionalFormat => ((() => faker.helpers.arrayElement(['en-US', 'en-GB', 'es-ES', 'ru-RU']))())
 
 export const getRevisionMock = (): Revision => (faker.number.int({min: 1}))
 
@@ -264,6 +264,6 @@ export const getStaffSignupItemUpdateMock = (overrideResponse: Partial<StaffSign
 
 export const getStaffSignupItemVersionListMock = (overrideResponse: Partial<StaffSignupItemVersionList> = {}): StaffSignupItemVersionList => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getStaffSignupItemVersionMock() })), ...overrideResponse})
 
-export const getTimeZoneNameMock = (): TimeZoneName => (faker.string.alpha({length: {min: 10, max: 20}}))
+export const getTimeZoneNameMock = (): TimeZoneName => ((() => faker.location.timeZone())())
 
 export const getVersionNumberMock = (): VersionNumber => (faker.number.int())
