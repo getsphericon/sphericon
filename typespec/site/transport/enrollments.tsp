@@ -28,7 +28,6 @@ enum EnrollmentExitReason {
   deactivated,
   direct,
   telegram_link,
-  reply,
   merged,
 }
 

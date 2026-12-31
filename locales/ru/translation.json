@@ -1116,7 +1116,6 @@
       "deactivated": "Автоматизация выключена",
       "direct": "Выход напрямую",
       "merged": "Контакт объединён",
-      "reply": "Ответ на сообщение",
       "telegram_link": "Переход по ссылке отписки в Telegram"
     },
     "failedCount_one": "{{count, number}} с ошибкой",

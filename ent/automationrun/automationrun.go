@@ -222,7 +222,7 @@ func ProgressStateValidator(ps runstate.ProgressState) error {
 // ExitReasonValidator is a validator for the "exit_reason" field enum values. It is called by the builders before save.
 func ExitReasonValidator(er runstate.ExitReason) error {
 	switch er {
-	case "configured", "deactivated", "direct", "telegram_link", "reply", "merged":
+	case "configured", "deactivated", "direct", "telegram_link", "merged":
 		return nil
 	default:
 		return fmt.Errorf("automationrun: invalid enum value for exit_reason field: %q", er)

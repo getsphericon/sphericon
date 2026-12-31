@@ -992,7 +992,7 @@ export const AutomationExitMatcherInput = zod.object({
 export type AutomationExitMatcherInput = zod.input<typeof AutomationExitMatcherInput>;
 export type AutomationExitMatcherInputOutput = zod.output<typeof AutomationExitMatcherInput>;
 
-export const EnrollmentExitReason = zod.enum(['configured', 'deactivated', 'direct', 'telegram_link', 'reply', 'merged']).describe('What exited an Enrollment before it completed.');
+export const EnrollmentExitReason = zod.enum(['configured', 'deactivated', 'direct', 'telegram_link', 'merged']).describe('What exited an Enrollment before it completed.');
 
 export type EnrollmentExitReason = zod.input<typeof EnrollmentExitReason>;
 export type EnrollmentExitReasonOutput = zod.output<typeof EnrollmentExitReason>;

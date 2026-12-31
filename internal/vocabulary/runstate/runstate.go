@@ -45,7 +45,6 @@ const (
 	ExitReasonDeactivated  ExitReason = "deactivated"
 	ExitReasonDirect       ExitReason = "direct"
 	ExitReasonTelegramLink ExitReason = "telegram_link"
-	ExitReasonReply        ExitReason = "reply"
 	ExitReasonMerged       ExitReason = "merged"
 )
 
@@ -55,8 +54,7 @@ var exitReasonOrder = closedset.Order[ExitReason]{
 	ExitReasonDeactivated:  1,
 	ExitReasonDirect:       2,
 	ExitReasonTelegramLink: 3,
-	ExitReasonReply:        4,
-	ExitReasonMerged:       5,
+	ExitReasonMerged:       4,
 }
 
 // Values is every exit reason, as an ent enum column takes them.

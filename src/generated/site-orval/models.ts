@@ -1819,7 +1819,6 @@ export const EnrollmentExitReason = {
   deactivated: 'deactivated',
   direct: 'direct',
   telegram_link: 'telegram_link',
-  reply: 'reply',
   merged: 'merged',
 } as const;
 

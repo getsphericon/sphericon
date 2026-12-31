@@ -58818,8 +58818,6 @@ func (s *EnrollmentExitReason) Decode(d *jx.Decoder) error {
 		*s = EnrollmentExitReasonDirect
 	case EnrollmentExitReasonTelegramLink:
 		*s = EnrollmentExitReasonTelegramLink
-	case EnrollmentExitReasonReply:
-		*s = EnrollmentExitReasonReply
 	case EnrollmentExitReasonMerged:
 		*s = EnrollmentExitReasonMerged
 	default:

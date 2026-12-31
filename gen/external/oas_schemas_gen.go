@@ -32885,7 +32885,6 @@ const (
 	EnrollmentExitReasonDeactivated  EnrollmentExitReason = "deactivated"
 	EnrollmentExitReasonDirect       EnrollmentExitReason = "direct"
 	EnrollmentExitReasonTelegramLink EnrollmentExitReason = "telegram_link"
-	EnrollmentExitReasonReply        EnrollmentExitReason = "reply"
 	EnrollmentExitReasonMerged       EnrollmentExitReason = "merged"
 )
 
@@ -32896,7 +32895,6 @@ func (EnrollmentExitReason) AllValues() []EnrollmentExitReason {
 		EnrollmentExitReasonDeactivated,
 		EnrollmentExitReasonDirect,
 		EnrollmentExitReasonTelegramLink,
-		EnrollmentExitReasonReply,
 		EnrollmentExitReasonMerged,
 	}
 }
@@ -32911,8 +32909,6 @@ func (s EnrollmentExitReason) MarshalText() ([]byte, error) {
 	case EnrollmentExitReasonDirect:
 		return []byte(s), nil
 	case EnrollmentExitReasonTelegramLink:
-		return []byte(s), nil
-	case EnrollmentExitReasonReply:
 		return []byte(s), nil
 	case EnrollmentExitReasonMerged:
 		return []byte(s), nil
@@ -32935,9 +32931,6 @@ func (s *EnrollmentExitReason) UnmarshalText(data []byte) error {
 		return nil
 	case EnrollmentExitReasonTelegramLink:
 		*s = EnrollmentExitReasonTelegramLink
-		return nil
-	case EnrollmentExitReasonReply:
-		*s = EnrollmentExitReasonReply
 		return nil
 	case EnrollmentExitReasonMerged:
 		*s = EnrollmentExitReasonMerged

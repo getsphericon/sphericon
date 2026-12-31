@@ -959,7 +959,6 @@ export default interface Resources {
         "deactivated": "Automation deactivated",
         "direct": "Exited directly",
         "merged": "Contact merged",
-        "reply": "Replied to a message",
         "telegram_link": "Used a Telegram unsubscribe link"
       },
       "failedCount": "{{count, number}} failed" | "{{count, number}} failed",

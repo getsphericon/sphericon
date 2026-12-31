@@ -3618,8 +3618,6 @@ func (c *ConverterImpl) EnrollmentExitReasonToResource(source runstate.ExitReaso
 		externalapiEnrollmentExitReason = external.EnrollmentExitReasonDirect
 	case runstate.ExitReasonMerged:
 		externalapiEnrollmentExitReason = external.EnrollmentExitReasonMerged
-	case runstate.ExitReasonReply:
-		externalapiEnrollmentExitReason = external.EnrollmentExitReasonReply
 	case runstate.ExitReasonTelegramLink:
 		externalapiEnrollmentExitReason = external.EnrollmentExitReasonTelegramLink
 	default:
