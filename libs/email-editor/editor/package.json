@@ -11,7 +11,7 @@
     "@blocknote/mantine": "0.59.0",
     "@blocknote/react": "0.59.0",
     "@sphericon/liquid": "workspace:*",
-    "@tabler/icons-react": "^3.64.0"
+    "@tabler/icons-react": "^3.65.0"
   },
   "devDependencies": {
     "@types/react": "^19.3.4"

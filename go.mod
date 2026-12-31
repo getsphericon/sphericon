@@ -22,7 +22,7 @@ require (
 	github.com/gaissmai/bart v0.32.2
 	github.com/getkin/kin-openapi v0.154.0
 	github.com/getsphericon/integrations v0.3.1-0.20261230201901-dd6d20b7fc8a
-	github.com/getsphericon/sphericon/libs/whatsapp v0.0.0-20261229202728-51284bddc0fc
+	github.com/getsphericon/sphericon/libs/whatsapp v0.0.0-20261230232609-eed0587a1f59
 	github.com/go-chi/chi/v5 v5.5.0
 	github.com/go-chi/httprate v0.16.1
 	github.com/go-crypt/crypt v0.14.15
@@ -43,11 +43,11 @@ require (
 	github.com/lmittmann/tint v1.2.1
 	github.com/maypok86/otter/v2 v2.4.0
 	github.com/mazznoer/csscolorparser v0.2.0
-	github.com/miekg/dns v1.1.74
+	github.com/miekg/dns v1.1.75
 	github.com/mjl-/mox v0.0.18
 	github.com/modelcontextprotocol/go-sdk v1.9.1
 	github.com/mokevnin/dbcleaner/v2 v2.0.0
-	github.com/monperrus/crawler-user-agents v1.101.0
+	github.com/monperrus/crawler-user-agents v1.103.0
 	github.com/nicksnyder/go-i18n/v2 v2.7.0
 	github.com/nyaruka/phonenumbers/v2 v2.1.3
 	github.com/ogen-go/ogen v1.27.0
@@ -76,7 +76,7 @@ require (
 	github.com/standard-webhooks/standard-webhooks/libraries v1.4.2
 	github.com/stretchr/testify v1.12.1
 	github.com/tdewolff/parse/v2 v2.25.0
-	github.com/tidwall/sjson v1.2.12
+	github.com/tidwall/sjson v1.2.14
 	github.com/tink-crypto/tink-go/v2 v2.9.0
 	github.com/urfave/cli/v3 v3.17.1
 	github.com/veqryn/slog-context v0.9.0
@@ -248,9 +248,9 @@ require (
 	github.com/segmentio/encoding v0.5.4 // indirect
 	github.com/smartystreets/assertions v1.1.0 // indirect
 	github.com/spiffe/go-spiffe/v2 v2.9.0 // indirect
-	github.com/tidwall/gjson v1.21.2 // indirect
-	github.com/tidwall/match v1.2.0 // indirect
-	github.com/tidwall/pretty v1.3.1 // indirect
+	github.com/tidwall/gjson v1.22.3 // indirect
+	github.com/tidwall/match v1.2.3 // indirect
+	github.com/tidwall/pretty v1.4.0 // indirect
 	github.com/tinylib/msgp v1.6.5 // indirect
 	github.com/twilio/twilio-go v1.34.1 // indirect
 	github.com/twitchyliquid64/golang-asm v0.15.1 // indirect
