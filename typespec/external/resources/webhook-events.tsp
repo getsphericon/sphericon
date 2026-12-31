@@ -794,6 +794,17 @@ model ContactCreatedWebhookEvent is WebhookEventOf<
   "contact.created",
   ContactCreatedWebhookData
 >;
+model ContactMergedWebhookData {
+  contactId: EntityId;
+  mergedContactId: EntityId;
+  userId: EntityId;
+  droppedKeys: string[];
+}
+
+model ContactMergedWebhookEvent is WebhookEventOf<
+  "contact.merged",
+  ContactMergedWebhookData
+>;
 model ContactErasedWebhookEvent is WebhookEventOf<
   "contact.erased",
   ContactErasedWebhookData
@@ -1017,6 +1028,7 @@ union WebhookEvent {
   `onsite_form.submitted`: OnsiteFormSubmittedWebhookEvent,
   `visit.started`: VisitStartedWebhookEvent,
   `contact.created`: ContactCreatedWebhookEvent,
+  `contact.merged`: ContactMergedWebhookEvent,
   `contact.erased`: ContactErasedWebhookEvent,
   `email.opened`: EmailOpenedWebhookEvent,
   `email.unsubscribed`: EmailUnsubscribedWebhookEvent,

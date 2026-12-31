@@ -35,8 +35,7 @@ func (ContactDate) Mixin() []ent.Mixin {
 
 func (ContactDate) Fields() []ent.Field {
 	return []ent.Field{
-		field.Int64("contact_id").
-			Immutable(),
+		field.Int64("contact_id"),
 		// The field: the birthday or a Custom field (datetrigger.FieldKind).
 		field.Enum("kind").
 			GoType(datetrigger.FieldKind("")).
@@ -74,8 +73,7 @@ func (ContactDate) Edges() []ent.Edge {
 			Ref("dates").
 			Field("contact_id").
 			Unique().
-			Required().
-			Immutable(),
+			Required(),
 	}
 }
 

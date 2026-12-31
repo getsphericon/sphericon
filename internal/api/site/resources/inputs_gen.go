@@ -59,6 +59,7 @@ import (
 	pagination "github.com/getsphericon/sphericon/internal/kernel/pagination"
 	postaladdress "github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	tokenscope "github.com/getsphericon/sphericon/internal/kernel/tokenscope"
+	contactmerge "github.com/getsphericon/sphericon/internal/usecase/contactmerge"
 	imageupload "github.com/getsphericon/sphericon/internal/usecase/imageupload"
 	segmentpreview "github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	teammembers "github.com/getsphericon/sphericon/internal/usecase/teammembers"
@@ -1147,6 +1148,25 @@ func (c *InputsImpl) ContactImportUpload(source site.SiteContactImportsCreateReq
 	contactimportsUploadInput.File = fileIn(source.Data)
 	// contactimportsUploadInput.MembershipID: ignore
 	return contactimportsUploadInput
+}
+func (c *InputsImpl) ContactMergeChoice(source *site.SiteContactMergeChoice) contactmerge.Choice {
+	var contactmergeChoice contactmerge.Choice
+	if source != nil {
+		contactmergeChoice.OtherID = EntityKey((*source).OtherID)
+		contactmergeChoice.TakeEmail = (*source).TakeEmail
+		contactmergeChoice.TakePhone = (*source).TakePhone
+		contactmergeChoice.TakeSubjectID = (*source).TakeSubjectID
+	}
+	return contactmergeChoice
+}
+func (c *InputsImpl) ContactMergeConfirmation(source *site.SiteContactMergeInput) contactmerge.Confirmation {
+	var contactmergeConfirmation contactmerge.Confirmation
+	if source != nil {
+		contactmergeConfirmation.Choice = c.siteapiSiteContactMergeChoiceToContactmergeChoice((*source).Choice)
+		contactmergeConfirmation.Token = (*source).Token
+		// contactmergeConfirmation.UserID: ignore
+	}
+	return contactmergeConfirmation
 }
 func (c *InputsImpl) ContactOptOut(source *site.ContactOptOutInput) (unsubscriberecording.ContactOptOutInput, error) {
 	var unsubscriberecordingContactOptOutInput unsubscriberecording.ContactOptOutInput
@@ -3648,6 +3668,14 @@ func (c *InputsImpl) siteapiSendingWindowWeekInputToSendingwindowWeek(source sit
 	sendingwindowWeek.Saturday = c.siteapiSendingWindowDayInputToSendingwindowDay(source.Saturday)
 	sendingwindowWeek.Sunday = c.siteapiSendingWindowDayInputToSendingwindowDay(source.Sunday)
 	return sendingwindowWeek
+}
+func (c *InputsImpl) siteapiSiteContactMergeChoiceToContactmergeChoice(source site.SiteContactMergeChoice) contactmerge.Choice {
+	var contactmergeChoice contactmerge.Choice
+	contactmergeChoice.OtherID = EntityKey(source.OtherID)
+	contactmergeChoice.TakeEmail = source.TakeEmail
+	contactmergeChoice.TakePhone = source.TakePhone
+	contactmergeChoice.TakeSubjectID = source.TakeSubjectID
+	return contactmergeChoice
 }
 func (c *InputsImpl) siteapiSiteCreateEmailBroadcastInputToSplitsettingsPatch(source site.SiteCreateEmailBroadcastInput) splitsettings.Patch {
 	var splitsettingsPatch splitsettings.Patch

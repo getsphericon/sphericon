@@ -17,6 +17,7 @@ const (
 	PermWebhooksManage        Permission = "webhooks:manage"
 	PermSendingDomainsManage  Permission = "sending_domains:manage"
 	PermContactsErase         Permission = "contacts:erase"
+	PermContactsMerge         Permission = "contacts:merge"
 	PermContactsExport        Permission = "contacts:export"
 	PermContactsImport        Permission = "contacts:import"
 	PermCustomFieldsManage    Permission = "custom_fields:manage"

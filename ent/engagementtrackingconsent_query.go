@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/workspace"
@@ -20,12 +21,13 @@ import (
 // EngagementTrackingConsentQuery is the builder for querying EngagementTrackingConsent entities.
 type EngagementTrackingConsentQuery struct {
 	config
-	ctx           *QueryContext
-	order         []engagementtrackingconsent.OrderOption
-	inters        []Interceptor
-	predicates    []predicate.EngagementTrackingConsent
-	withWorkspace *WorkspaceQuery
-	modifiers     []func(*sql.Selector)
+	ctx                *QueryContext
+	order              []engagementtrackingconsent.OrderOption
+	inters             []Interceptor
+	predicates         []predicate.EngagementTrackingConsent
+	withWorkspace      *WorkspaceQuery
+	withErasureContact *ContactQuery
+	modifiers          []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -77,6 +79,28 @@ func (_q *EngagementTrackingConsentQuery) QueryWorkspace() *WorkspaceQuery {
 			sqlgraph.From(engagementtrackingconsent.Table, engagementtrackingconsent.FieldID, selector),
 			sqlgraph.To(workspace.Table, workspace.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, engagementtrackingconsent.WorkspaceTable, engagementtrackingconsent.WorkspaceColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryErasureContact chains the current query on the "erasure_contact" edge.
+func (_q *EngagementTrackingConsentQuery) QueryErasureContact() *ContactQuery {
+	query := (&ContactClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(engagementtrackingconsent.Table, engagementtrackingconsent.FieldID, selector),
+			sqlgraph.To(contact.Table, contact.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, engagementtrackingconsent.ErasureContactTable, engagementtrackingconsent.ErasureContactColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -271,12 +295,13 @@ func (_q *EngagementTrackingConsentQuery) Clone() *EngagementTrackingConsentQuer
 		return nil
 	}
 	return &EngagementTrackingConsentQuery{
-		config:        _q.config,
-		ctx:           _q.ctx.Clone(),
-		order:         append([]engagementtrackingconsent.OrderOption{}, _q.order...),
-		inters:        append([]Interceptor{}, _q.inters...),
-		predicates:    append([]predicate.EngagementTrackingConsent{}, _q.predicates...),
-		withWorkspace: _q.withWorkspace.Clone(),
+		config:             _q.config,
+		ctx:                _q.ctx.Clone(),
+		order:              append([]engagementtrackingconsent.OrderOption{}, _q.order...),
+		inters:             append([]Interceptor{}, _q.inters...),
+		predicates:         append([]predicate.EngagementTrackingConsent{}, _q.predicates...),
+		withWorkspace:      _q.withWorkspace.Clone(),
+		withErasureContact: _q.withErasureContact.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -292,6 +317,17 @@ func (_q *EngagementTrackingConsentQuery) WithWorkspace(opts ...func(*WorkspaceQ
 		opt(query)
 	}
 	_q.withWorkspace = query
+	return _q
+}
+
+// WithErasureContact tells the query-builder to eager-load the nodes that are connected to
+// the "erasure_contact" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *EngagementTrackingConsentQuery) WithErasureContact(opts ...func(*ContactQuery)) *EngagementTrackingConsentQuery {
+	query := (&ContactClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withErasureContact = query
 	return _q
 }
 
@@ -373,8 +409,9 @@ func (_q *EngagementTrackingConsentQuery) sqlAll(ctx context.Context, hooks ...q
 	var (
 		nodes       = []*EngagementTrackingConsent{}
 		_spec       = _q.querySpec()
-		loadedTypes = [1]bool{
+		loadedTypes = [2]bool{
 			_q.withWorkspace != nil,
+			_q.withErasureContact != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -404,6 +441,12 @@ func (_q *EngagementTrackingConsentQuery) sqlAll(ctx context.Context, hooks ...q
 			return nil, err
 		}
 	}
+	if query := _q.withErasureContact; query != nil {
+		if err := _q.loadErasureContact(ctx, query, nodes, nil,
+			func(n *EngagementTrackingConsent, e *Contact) { n.Edges.ErasureContact = e }); err != nil {
+			return nil, err
+		}
+	}
 	return nodes, nil
 }
 
@@ -429,6 +472,38 @@ func (_q *EngagementTrackingConsentQuery) loadWorkspace(ctx context.Context, que
 		nodes, ok := nodeids[n.ID]
 		if !ok {
 			return fmt.Errorf(`unexpected foreign-key "workspace_id" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
+func (_q *EngagementTrackingConsentQuery) loadErasureContact(ctx context.Context, query *ContactQuery, nodes []*EngagementTrackingConsent, init func(*EngagementTrackingConsent), assign func(*EngagementTrackingConsent, *Contact)) error {
+	ids := make([]int64, 0, len(nodes))
+	nodeids := make(map[int64][]*EngagementTrackingConsent)
+	for i := range nodes {
+		if nodes[i].ErasureContactID == nil {
+			continue
+		}
+		fk := *nodes[i].ErasureContactID
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(contact.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "erasure_contact_id" returned %v`, n.ID)
 		}
 		for i := range nodes {
 			assign(nodes[i], n)
@@ -467,6 +542,9 @@ func (_q *EngagementTrackingConsentQuery) querySpec() *sqlgraph.QuerySpec {
 		}
 		if _q.withWorkspace != nil {
 			_spec.Node.AddColumnOnce(engagementtrackingconsent.FieldWorkspaceID)
+		}
+		if _q.withErasureContact != nil {
+			_spec.Node.AddColumnOnce(engagementtrackingconsent.FieldErasureContactID)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {

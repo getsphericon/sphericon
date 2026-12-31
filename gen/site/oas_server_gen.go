@@ -1063,6 +1063,18 @@ type Handler interface {
 	//
 	// PUT /workspaces/{workspaceId}/contact-imports/{importId}/mapping
 	SiteContactImportsSaveMapping(ctx context.Context, req *ContactImportMappingInput, params SiteContactImportsSaveMappingParams) (*SiteContactImport, error)
+	// SiteContactMergesCreate implements SiteContactMerges_create operation.
+	//
+	// Move the other contact's history into this contact and delete the other contact permanently.
+	//
+	// POST /workspaces/{workspaceId}/contacts/{contactId}/merges
+	SiteContactMergesCreate(ctx context.Context, req *SiteContactMergeInput, params SiteContactMergesCreateParams) error
+	// SiteContactMergesPreview implements SiteContactMerges_preview operation.
+	//
+	// Preview a merge into this contact without changing either contact.
+	//
+	// POST /workspaces/{workspaceId}/contacts/{contactId}/merge-previews
+	SiteContactMergesPreview(ctx context.Context, req *SiteContactMergeChoice, params SiteContactMergesPreviewParams) (*SiteContactMergePreview, error)
 	// SiteContactOptOutsCreate implements SiteContactOptOuts_create operation.
 	//
 	// Record an opt-out the contact made by another route (a call, a reply) of its Destination on a

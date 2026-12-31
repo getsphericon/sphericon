@@ -42,6 +42,9 @@ import type {
   SiteContactErasuresList200,
   SiteContactErasuresListParams,
   SiteContactHoldings,
+  SiteContactMergeChoice,
+  SiteContactMergeInput,
+  SiteContactMergePreview,
   SiteContactResource,
   SiteContactSegmentsList200,
   SiteContactsList200,
@@ -1853,7 +1856,209 @@ export function useSiteContactEnrollmentsListSuspense<TData = Awaited<ReturnType
 
 
 
-export const getSiteContactSegmentsListUrl = (workspaceId: string,
+export const getSiteContactMergesPreviewUrl = (workspaceId: string,
+    contactId: string,) => {
+
+
+
+
+  return `/ui/workspaces/${workspaceId}/contacts/${contactId}/merge-previews`
+}
+
+/**
+ * Preview a merge into this contact without changing either contact.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
+ */
+export const siteContactMergesPreview = async (workspaceId: string,
+    contactId: string,
+    siteContactMergeChoice: SiteContactMergeChoice, options?: RequestInit): Promise<SiteContactMergePreview> => {
+
+  const res = await fetch(getSiteContactMergesPreviewUrl(workspaceId,contactId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(siteContactMergeChoice)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteContactMergePreview, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteContactMergePreview = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteContactMergesPreviewMutationKey = () => ['siteContactMergesPreview'] as const;
+
+export const getSiteContactMergesPreviewMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteContactMergesPreview>>, TError,SiteContactMergesPreviewMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteContactMergesPreview>>, TError,SiteContactMergesPreviewMutationVariables, TContext> => {
+
+const mutationKey = getSiteContactMergesPreviewMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteContactMergesPreview>>, SiteContactMergesPreviewMutationVariables> = (props) => {
+          const {workspaceId,contactId,data} = props ?? {};
+
+          return  siteContactMergesPreview(workspaceId,contactId,data,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SiteContactMergesPreviewMutationResult = NonNullable<Awaited<ReturnType<typeof siteContactMergesPreview>>>
+    export type SiteContactMergesPreviewMutationBody = SiteContactMergeChoice
+    export type SiteContactMergesPreviewMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteContactMergesPreviewMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+contactId: string;data: SiteContactMergeChoice}
+
+    /** Preview a merge into this contact without changing either contact. */
+export const useSiteContactMergesPreview = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteContactMergesPreview>>, TError,SiteContactMergesPreviewMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof siteContactMergesPreview>>,
+        TError,
+        SiteContactMergesPreviewMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSiteContactMergesPreviewMutationOptions(options), queryClient);
+    }
+    export const getSiteContactMergesCreateUrl = (workspaceId: string,
+    contactId: string,) => {
+
+
+
+
+  return `/ui/workspaces/${workspaceId}/contacts/${contactId}/merges`
+}
+
+/**
+ * Move the other contact's history into this contact and delete the other contact permanently.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param contactId Unique identifier
+ */
+export const siteContactMergesCreate = async (workspaceId: string,
+    contactId: string,
+    siteContactMergeInput: SiteContactMergeInput, options?: RequestInit): Promise<void> => {
+
+  const res = await fetch(getSiteContactMergesCreateUrl(workspaceId,contactId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(siteContactMergeInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: void, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: void = body ? JSON.parse(body) : undefined
+  return data
+}
+
+
+
+
+
+export const getSiteContactMergesCreateMutationKey = () => ['siteContactMergesCreate'] as const;
+
+export const getSiteContactMergesCreateMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteContactMergesCreate>>, TError,SiteContactMergesCreateMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteContactMergesCreate>>, TError,SiteContactMergesCreateMutationVariables, TContext> => {
+
+const mutationKey = getSiteContactMergesCreateMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteContactMergesCreate>>, SiteContactMergesCreateMutationVariables> = (props) => {
+          const {workspaceId,contactId,data} = props ?? {};
+
+          return  siteContactMergesCreate(workspaceId,contactId,data,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SiteContactMergesCreateMutationResult = NonNullable<Awaited<ReturnType<typeof siteContactMergesCreate>>>
+    export type SiteContactMergesCreateMutationBody = SiteContactMergeInput
+    export type SiteContactMergesCreateMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteContactMergesCreateMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+contactId: string;data: SiteContactMergeInput}
+
+    /** Move the other contact's history into this contact and delete the other contact permanently. */
+export const useSiteContactMergesCreate = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteContactMergesCreate>>, TError,SiteContactMergesCreateMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof siteContactMergesCreate>>,
+        TError,
+        SiteContactMergesCreateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSiteContactMergesCreateMutationOptions(options), queryClient);
+    }
+    export const getSiteContactSegmentsListUrl = (workspaceId: string,
     contactId: string,) => {
 
 

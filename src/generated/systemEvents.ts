@@ -162,6 +162,25 @@ export const systemEventCatalogue = {
       "createdVia": "string"
     }
   },
+  "contact.merged": {
+    "group": "contact",
+    "identity": "linked",
+    "erasure": "anonymize",
+    "anonymousProperties": [],
+    "filterKeys": [],
+    "uses": {
+      "history": true,
+      "count": false,
+      "rule": false,
+      "start": false,
+      "exit": false,
+      "goal": false,
+      "wait": false,
+      "webhook": true,
+      "result": false
+    },
+    "filterKinds": {}
+  },
   "contact.erased": {
     "group": "contact",
     "identity": "anonymous",

@@ -2747,8 +2747,9 @@ var (
 		{Name: "channel", Type: field.TypeEnum, Enums: []string{"email", "telegram", "sms", "whatsapp"}},
 		{Name: "destination", Type: field.TypeString},
 		{Name: "state", Type: field.TypeEnum, Enums: []string{"granted", "denied"}},
-		{Name: "provenance", Type: field.TypeEnum, Enums: []string{"page", "manual", "imported", "onsite_form"}},
+		{Name: "provenance", Type: field.TypeEnum, Enums: []string{"page", "manual", "imported", "onsite_form", "merge"}},
 		{Name: "captured_grant", Type: field.TypeBool, Default: false},
+		{Name: "erasure_contact_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "workspace_id", Type: field.TypeInt64},
 	}
 	// EngagementTrackingConsentsTable holds the schema information for the "engagement_tracking_consents" table.
@@ -2758,22 +2759,33 @@ var (
 		PrimaryKey: []*schema.Column{EngagementTrackingConsentsColumns[0]},
 		ForeignKeys: []*schema.ForeignKey{
 			{
-				Symbol:     "engagement_tracking_consents_workspaces_engagement_tracking_consents",
+				Symbol:     "engagement_tracking_consents_contacts_erasure_contact",
 				Columns:    []*schema.Column{EngagementTrackingConsentsColumns[8]},
+				RefColumns: []*schema.Column{ContactsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "engagement_tracking_consents_workspaces_engagement_tracking_consents",
+				Columns:    []*schema.Column{EngagementTrackingConsentsColumns[9]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 		},
 		Indexes: []*schema.Index{
 			{
+				Name:    "engagement_tracking_consents_ws_erasure_contact",
+				Unique:  false,
+				Columns: []*schema.Column{EngagementTrackingConsentsColumns[9], EngagementTrackingConsentsColumns[8]},
+			},
+			{
 				Name:    "engagementtrackingconsent_workspace_id_id",
 				Unique:  false,
-				Columns: []*schema.Column{EngagementTrackingConsentsColumns[8], EngagementTrackingConsentsColumns[0]},
+				Columns: []*schema.Column{EngagementTrackingConsentsColumns[9], EngagementTrackingConsentsColumns[0]},
 			},
 			{
 				Name:    "engagement_tracking_consents_ws_channel_dest",
 				Unique:  true,
-				Columns: []*schema.Column{EngagementTrackingConsentsColumns[8], EngagementTrackingConsentsColumns[3], EngagementTrackingConsentsColumns[4]},
+				Columns: []*schema.Column{EngagementTrackingConsentsColumns[9], EngagementTrackingConsentsColumns[3], EngagementTrackingConsentsColumns[4]},
 			},
 		},
 	}
@@ -7090,7 +7102,7 @@ var (
 		{Name: "channel", Type: field.TypeEnum, Enums: []string{"email", "telegram", "sms", "whatsapp"}},
 		{Name: "destination", Type: field.TypeString},
 		{Name: "sending_source", Type: field.TypeEnum, Enums: []string{"everything", "broadcasts", "automation", "topic"}},
-		{Name: "via", Type: field.TypeEnum, Nullable: true, Enums: []string{"keyword", "button", "block", "link", "one_click", "refused_send", "manual", "api", "imported", "address_change", "action"}},
+		{Name: "via", Type: field.TypeEnum, Nullable: true, Enums: []string{"keyword", "button", "block", "link", "one_click", "refused_send", "manual", "api", "imported", "address_change", "action", "merge"}},
 		{Name: "returned_by_capture", Type: field.TypeBool, Default: false},
 		{Name: "contact_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "automation_id", Type: field.TypeInt64, Nullable: true},
@@ -8302,7 +8314,8 @@ func init() {
 	EmailTemplateTransactionalUsesTable.Annotation = &entsql.Annotation{
 		Table: "email_template_transactional_uses",
 	}
-	EngagementTrackingConsentsTable.ForeignKeys[0].RefTable = WorkspacesTable
+	EngagementTrackingConsentsTable.ForeignKeys[0].RefTable = ContactsTable
+	EngagementTrackingConsentsTable.ForeignKeys[1].RefTable = WorkspacesTable
 	EngagementTrackingConsentsTable.Annotation = &entsql.Annotation{
 		Table: "engagement_tracking_consents",
 	}

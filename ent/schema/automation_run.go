@@ -108,8 +108,7 @@ func (AutomationRun) Fields() []ent.Field {
 		field.Int("occurrence").
 			GoType(datetrigger.StoredOccurrence(0)).
 			Optional().
-			Nillable().
-			Immutable(),
+			Nillable(),
 		// The Enrollment and the Step whose Enroll step made this Enrollment (ADR 0125): one Enroll
 		// step enrolls a Contact in an Automation once, so a Step job delivered again makes nothing.
 		// Both are null for an Enrollment an Event, a Firing or an occurrence made, and both set for
@@ -139,8 +138,7 @@ func (AutomationRun) Fields() []ent.Field {
 		// plus one for each after it, counted under the Contact's lock when it is made. An
 		// Enrollment made already ended counts like any other. A Split's draw reads it, so a
 		// Contact is not held on one path for good.
-		field.Int("ordinal").
-			Immutable(),
+		field.Int("ordinal"),
 		// The value of the version's Enrollment key the triggering Event carried (ADR 0165), the
 		// property's string form as Postgres reads it (properties ->> key): one active Enrollment
 		// per value, the partial unique index. Null for a version with no key, so a Contact has one

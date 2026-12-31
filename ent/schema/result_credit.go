@@ -43,8 +43,7 @@ func (ResultCredit) Fields() []ent.Field {
 					"the Erasure that deletes or anonymizes an Event deletes its credits itself",
 			}),
 		// The Event's Contact, so the credit goes when the Contact does.
-		field.Int64("contact_id").
-			Immutable(),
+		field.Int64("contact_id"),
 		// When the Event happened: a count over a period is by it.
 		field.Time("occurred_at").
 			Annotations(Attribute(reasonHistory)).
@@ -111,7 +110,6 @@ func (ResultCredit) Edges() []ent.Edge {
 		edge.To("contact", Contact.Type).
 			Field("contact_id").
 			Required().
-			Immutable().
 			Unique().
 			Annotations(entsql.OnDelete(entsql.Cascade)),
 		// A Broadcast and an Automation are discarded, never deleted (ADR 0049), and a version that

@@ -4,6 +4,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
+	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 
@@ -38,6 +39,9 @@ func (EngagementTrackingConsent) Mixin() []ent.Mixin {
 
 func (EngagementTrackingConsent) Fields() []ent.Field {
 	return []ent.Field{
+		// Only Erasure uses this link. A merge can leave consent at a Destination
+		// that no longer identifies the survivor. The link is never an alias (ADR 0128).
+		field.Int64("erasure_contact_id").Optional().Nillable(),
 		// The Channel the consent is on.
 		field.Enum("channel").
 			GoType(channels.Channel("")).
@@ -68,8 +72,16 @@ func (EngagementTrackingConsent) Fields() []ent.Field {
 	}
 }
 
+func (EngagementTrackingConsent) Edges() []ent.Edge {
+	return []ent.Edge{
+		edge.To("erasure_contact", Contact.Type).Field("erasure_contact_id").Unique().Annotations(entsql.OnDelete(entsql.SetNull)),
+	}
+}
+
 func (EngagementTrackingConsent) Indexes() []ent.Index {
 	return []ent.Index{
+		// Finds consent left at a dropped Destination when erasing the survivor.
+		index.Fields("workspace_id", "erasure_contact_id").StorageKey("engagement_tracking_consents_ws_erasure_contact"),
 		// Backs the Engagement tracking consent list, newest first by id (ADR 0342).
 		index.Fields("workspace_id", "id"),
 		// One consent per (Channel, Destination) per Workspace; the send path and the recorder read

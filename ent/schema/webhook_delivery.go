@@ -35,7 +35,7 @@ func (WebhookDelivery) Fields() []ent.Field {
 	return []ent.Field{
 		field.Int64("webhook_endpoint_id").Immutable(),
 		// The Contact the event concerns; null for an event about none.
-		field.Int64("contact_id").Optional().Nillable().Immutable(),
+		field.Int64("contact_id").Optional().Nillable(),
 		// The webhook-id a receiver drops a repeated delivery by; the id of the attempts of it.
 		field.String("delivery_id").Immutable(),
 		field.String("event_type").Immutable(),
@@ -63,7 +63,6 @@ func (WebhookDelivery) Edges() []ent.Edge {
 		edge.To("contact", Contact.Type).
 			Field("contact_id").
 			Unique().
-			Immutable().
 			Annotations(entsql.OnDelete(entsql.Cascade)),
 	}
 }

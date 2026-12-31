@@ -410,6 +410,8 @@ var (
 	ErrorsConsentStatementRequired                        = ID{key: "errors.consent_statement_required"}
 	ErrorsConsentSuperseded                               = ID{key: "errors.consent_superseded"}
 	ErrorsConsentWordingEmpty                             = ID{key: "errors.consent_wording_empty"}
+	ErrorsContactMergeChanged                             = ID{key: "errors.contact.merge_changed"}
+	ErrorsContactMergePair                                = ID{key: "errors.contact.merge_pair"}
 	ErrorsContactDestinationMissing                       = ID{key: "errors.contact_destination_missing"}
 	ErrorsContactEmailMissing                             = ID{key: "errors.contact_email_missing"}
 	ErrorsContactEmailVerifiedUnnamed                     = ID{key: "errors.contact_email_verified_unnamed"}
@@ -724,6 +726,7 @@ var (
 	ErrorsPermissionContactsErase                         = ID{key: "errors.permission.contacts_erase"}
 	ErrorsPermissionContactsExport                        = ID{key: "errors.permission.contacts_export"}
 	ErrorsPermissionContactsImport                        = ID{key: "errors.permission.contacts_import"}
+	ErrorsPermissionContactsMerge                         = ID{key: "errors.permission.contacts_merge"}
 	ErrorsPermissionCustomFieldsManage                    = ID{key: "errors.permission.custom_fields_manage"}
 	ErrorsPermissionEventSourcesManage                    = ID{key: "errors.permission.event_sources_manage"}
 	ErrorsPermissionHoldsResolve                          = ID{key: "errors.permission.holds_resolve"}

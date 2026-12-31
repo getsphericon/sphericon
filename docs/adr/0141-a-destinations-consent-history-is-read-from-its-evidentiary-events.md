@@ -16,8 +16,7 @@ JSON (ADR 0021). An Erasure deletes the consent proof of a person who is gone (i
 ## Decision
 
 - **A Contact's page shows a consent history for each Destination whose consent rows name it**: the
-  addresses and numbers it has now, and those it had, a key dropped by a Merge (ADR 0128) or an email
-  an Update replaced included, since those are the opt-outs a person asks about. In time order: its
+  addresses and numbers it holds now and those its consent records still name, since those are the opt-outs a person asks about. In time order: its
   Confirmations with their provenance and evidence (wording, source, brand), its Unsubscribes with
   their scope and provenance, its returns from an opt-out, its Suppressions with their cause and any
   lifting, and its Engagement tracking consent decisions. Above them stands its state on each Channel

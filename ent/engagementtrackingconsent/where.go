@@ -73,6 +73,11 @@ func WorkspaceID(v int64) predicate.EngagementTrackingConsent {
 	return predicate.EngagementTrackingConsent(sql.FieldEQ(FieldWorkspaceID, v))
 }
 
+// ErasureContactID applies equality check predicate on the "erasure_contact_id" field. It's identical to ErasureContactIDEQ.
+func ErasureContactID(v int64) predicate.EngagementTrackingConsent {
+	return predicate.EngagementTrackingConsent(sql.FieldEQ(FieldErasureContactID, v))
+}
+
 // Destination applies equality check predicate on the "destination" field. It's identical to DestinationEQ.
 func Destination(v string) predicate.EngagementTrackingConsent {
 	return predicate.EngagementTrackingConsent(sql.FieldEQ(FieldDestination, v))
@@ -181,6 +186,36 @@ func WorkspaceIDIn(vs ...int64) predicate.EngagementTrackingConsent {
 // WorkspaceIDNotIn applies the NotIn predicate on the "workspace_id" field.
 func WorkspaceIDNotIn(vs ...int64) predicate.EngagementTrackingConsent {
 	return predicate.EngagementTrackingConsent(sql.FieldNotIn(FieldWorkspaceID, vs...))
+}
+
+// ErasureContactIDEQ applies the EQ predicate on the "erasure_contact_id" field.
+func ErasureContactIDEQ(v int64) predicate.EngagementTrackingConsent {
+	return predicate.EngagementTrackingConsent(sql.FieldEQ(FieldErasureContactID, v))
+}
+
+// ErasureContactIDNEQ applies the NEQ predicate on the "erasure_contact_id" field.
+func ErasureContactIDNEQ(v int64) predicate.EngagementTrackingConsent {
+	return predicate.EngagementTrackingConsent(sql.FieldNEQ(FieldErasureContactID, v))
+}
+
+// ErasureContactIDIn applies the In predicate on the "erasure_contact_id" field.
+func ErasureContactIDIn(vs ...int64) predicate.EngagementTrackingConsent {
+	return predicate.EngagementTrackingConsent(sql.FieldIn(FieldErasureContactID, vs...))
+}
+
+// ErasureContactIDNotIn applies the NotIn predicate on the "erasure_contact_id" field.
+func ErasureContactIDNotIn(vs ...int64) predicate.EngagementTrackingConsent {
+	return predicate.EngagementTrackingConsent(sql.FieldNotIn(FieldErasureContactID, vs...))
+}
+
+// ErasureContactIDIsNil applies the IsNil predicate on the "erasure_contact_id" field.
+func ErasureContactIDIsNil() predicate.EngagementTrackingConsent {
+	return predicate.EngagementTrackingConsent(sql.FieldIsNull(FieldErasureContactID))
+}
+
+// ErasureContactIDNotNil applies the NotNil predicate on the "erasure_contact_id" field.
+func ErasureContactIDNotNil() predicate.EngagementTrackingConsent {
+	return predicate.EngagementTrackingConsent(sql.FieldNotNull(FieldErasureContactID))
 }
 
 // ChannelEQ applies the EQ predicate on the "channel" field.
@@ -363,6 +398,29 @@ func HasWorkspace() predicate.EngagementTrackingConsent {
 func HasWorkspaceWith(preds ...predicate.Workspace) predicate.EngagementTrackingConsent {
 	return predicate.EngagementTrackingConsent(func(s *sql.Selector) {
 		step := newWorkspaceStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasErasureContact applies the HasEdge predicate on the "erasure_contact" edge.
+func HasErasureContact() predicate.EngagementTrackingConsent {
+	return predicate.EngagementTrackingConsent(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, ErasureContactTable, ErasureContactColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasErasureContactWith applies the HasEdge predicate on the "erasure_contact" edge with a given conditions (other predicates).
+func HasErasureContactWith(preds ...predicate.Contact) predicate.EngagementTrackingConsent {
+	return predicate.EngagementTrackingConsent(func(s *sql.Selector) {
+		step := newErasureContactStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

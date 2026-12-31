@@ -57468,6 +57468,8 @@ func (s *EngagementTrackingProvenance) Decode(d *jx.Decoder) error {
 		*s = EngagementTrackingProvenanceImported
 	case EngagementTrackingProvenanceOnsiteForm:
 		*s = EngagementTrackingProvenanceOnsiteForm
+	case EngagementTrackingProvenanceMerge:
+		*s = EngagementTrackingProvenanceMerge
 	default:
 		*s = EngagementTrackingProvenance(v)
 	}
@@ -85631,6 +85633,8 @@ func (s *OptOutVia) Decode(d *jx.Decoder) error {
 		*s = OptOutViaImported
 	case OptOutViaAddressChange:
 		*s = OptOutViaAddressChange
+	case OptOutViaMerge:
+		*s = OptOutViaMerge
 	case OptOutViaAction:
 		*s = OptOutViaAction
 	default:
@@ -121682,6 +121686,8 @@ func (s *SystemEventAction) Decode(d *jx.Decoder) error {
 		*s = SystemEventActionTelegramEngagementTrackingDenied
 	case SystemEventActionEmailResubscribed:
 		*s = SystemEventActionEmailResubscribed
+	case SystemEventActionContactMerged:
+		*s = SystemEventActionContactMerged
 	case SystemEventActionContactErased:
 		*s = SystemEventActionContactErased
 	case SystemEventActionContactConsentSuperseded:

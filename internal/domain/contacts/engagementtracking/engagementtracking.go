@@ -343,7 +343,7 @@ func (m *Module) recordCaptured(ctx context.Context, s *ent.Scoped, standing *en
 			SetChannel(in.Channel).SetDestination(in.Destination).SetState(Granted).SetProvenance(in.Provenance).SetCapturedGrant(true).
 			Save(ctx)
 	} else {
-		row, err = s.EngagementTrackingConsent().UpdateOneID(standing.ID).SetCapturedGrant(true).Save(ctx)
+		row, err = s.EngagementTrackingConsent().UpdateOneID(standing.ID).ClearErasureContactID().SetCapturedGrant(true).Save(ctx)
 	}
 	if err != nil {
 		return nil, fmt.Errorf("record captured engagement tracking grant: %w", err)
@@ -366,7 +366,7 @@ func (m *Module) checked(in RecordInput) (RecordInput, error) {
 	if engagementtrackingconsent.StateValidator(in.State) != nil {
 		return RecordInput{}, errState
 	}
-	if engagementtrackingconsent.ProvenanceValidator(in.Provenance) != nil {
+	if (in.Provenance == provenance.Merge && in.State != Denied) || engagementtrackingconsent.ProvenanceValidator(in.Provenance) != nil {
 		return RecordInput{}, errProvenance
 	}
 	now := m.now()
@@ -417,11 +417,15 @@ func (m *Module) write(ctx context.Context, s *ent.Scoped, standing *ent.Engagem
 			Save(ctx)
 	} else {
 		row, err = s.EngagementTrackingConsent().UpdateOneID(standing.ID).
-			SetState(in.State).SetProvenance(in.Provenance).SetCapturedGrant(false).
+			ClearErasureContactID().SetState(in.State).SetProvenance(in.Provenance).SetCapturedGrant(false).
 			Save(ctx)
 	}
 	if err != nil {
 		return nil, fmt.Errorf("record engagement tracking consent: %w", err)
+	}
+	// A merge records one contact.merged, not another observation by the person.
+	if in.Provenance == provenance.Merge {
+		return row, nil
 	}
 	fact := contactevents.EngagementTracking{
 		WorkspaceID: s.WorkspaceID(), ContactID: holder, Channel: in.Channel, Destination: in.Destination,

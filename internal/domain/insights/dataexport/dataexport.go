@@ -224,7 +224,10 @@ func export(ctx context.Context, s *ent.Scoped, m Mapper, sw *streamWriter, c *e
 	sw.raw(`,"broadcastRecipients":`)
 	err = streamPages(sw, func(after int64) ([]*ent.BroadcastRecipient, error) {
 		return s.BroadcastRecipient().Query().
-			Where(broadcastrecipient.ContactID(c.ID), broadcastrecipient.IDGT(after)).
+			Where(broadcastrecipient.Or(
+				broadcastrecipient.ContactID(c.ID),
+				broadcastrecipient.And(broadcastrecipient.ContactIDIsNil(), broadcastrecipient.HasOutboundMessagesWith(outboundmessage.ContactID(c.ID))),
+			), broadcastrecipient.IDGT(after)).
 			Order(ent.Asc(broadcastrecipient.FieldID)).Limit(pageSize).All(ctx)
 	}, func(r *ent.BroadcastRecipient) int64 { return r.ID }, m.BroadcastRecipient)
 	if err != nil {

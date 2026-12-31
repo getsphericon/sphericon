@@ -35,8 +35,7 @@ func (AutomationSkippedEntry) Fields() []ent.Field {
 		field.Int64("automation_id").
 			Immutable(),
 		// The skipped entry dies with its Contact (ON DELETE CASCADE; Erasure deletes it).
-		field.Int64("contact_id").
-			Immutable(),
+		field.Int64("contact_id"),
 		// The source id of the triggering Event (events.Envelope.SourceID). A snapshot, without a
 		// key: an Erasure removes the Event. Null for a Rule's entry.
 		field.String("source_id").
@@ -68,8 +67,7 @@ func (AutomationSkippedEntry) Fields() []ent.Field {
 		field.Int("occurrence").
 			GoType(datetrigger.StoredOccurrence(0)).
 			Optional().
-			Nillable().
-			Immutable(),
+			Nillable(),
 		// Why the entry was refused, by the first entry check that refused it, in their order:
 		// `no_enrollment_key` (the version has an Enrollment key and the triggering Event lacks the
 		// property, ADR 0165), `cycle` (the chain that caused it passed through the Automation
@@ -100,7 +98,7 @@ func (AutomationSkippedEntry) Edges() []ent.Edge {
 			Annotations(entsql.OnDelete(entsql.Cascade)),
 		edge.To("trigger_version", AutomationVersion.Type).Field("trigger_version_id").Unique().Immutable().
 			Annotations(OwnerKey{Field: "automation_id"}),
-		edge.To("contact", Contact.Type).Field("contact_id").Unique().Required().Immutable().
+		edge.To("contact", Contact.Type).Field("contact_id").Unique().Required().
 			Annotations(entsql.OnDelete(entsql.Cascade)),
 		edge.To("firing", RuleFiring.Type).Field("firing_id").Unique().Immutable().
 			Annotations(entsql.OnDelete(entsql.Cascade)),

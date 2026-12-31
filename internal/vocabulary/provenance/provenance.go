@@ -42,9 +42,10 @@ const (
 	ImportedTracking Tracking = "imported"
 	// OnsiteForm is an On-site form's checkbox.
 	OnsiteForm Tracking = "onsite_form"
+	Merge      Tracking = "merge"
 )
 
-var trackingOrder = closedset.Order[Tracking]{Page: 0, Manual: 1, ImportedTracking: 2, OnsiteForm: 3}
+var trackingOrder = closedset.Order[Tracking]{Page: 0, Manual: 1, ImportedTracking: 2, OnsiteForm: 3, Merge: 4}
 
 // Values is every Tracking provenance as a string, for the ent enum column typed with it.
 func (Tracking) Values() []string { return trackingOrder.Values() }

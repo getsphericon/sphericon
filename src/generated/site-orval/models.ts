@@ -6776,6 +6776,7 @@ export const OptOutVia = {
   api: 'api',
   imported: 'imported',
   address_change: 'address_change',
+  merge: 'merge',
   action: 'action',
 } as const;
 
@@ -6828,6 +6829,7 @@ export const EngagementTrackingProvenance = {
   manual: 'manual',
   imported: 'imported',
   onsite_form: 'onsite_form',
+  merge: 'merge',
 } as const;
 
 /**
@@ -9002,6 +9004,31 @@ export const ContactImportProgressState = {
   done: 'done',
 } as const;
 
+export interface ContactMergedEventProperties {
+  mergedContactId: string;
+  userId: string;
+  droppedKeys: string;
+}
+
+export type ContactMergedHistoryEventAction = typeof ContactMergedHistoryEventAction[keyof typeof ContactMergedHistoryEventAction];
+
+
+export const ContactMergedHistoryEventAction = {
+  contactmerged: 'contact.merged',
+} as const;
+
+/**
+ * The public details of a System event. The containing history row supplies identity and time.
+ */
+export interface ContactMergedHistoryEvent {
+  action: ContactMergedHistoryEventAction;
+  /** @nullable */
+  channel: null;
+  properties: ContactMergedEventProperties | null;
+  /** True when Erasure has removed the identity and personal properties. */
+  redacted?: boolean;
+}
+
 /**
  * A Contact's first or last name
  * @maxLength 255
@@ -9774,6 +9801,7 @@ export const SystemEventAction = {
   telegramengagement_tracking_granted: 'telegram.engagement_tracking_granted',
   telegramengagement_tracking_denied: 'telegram.engagement_tracking_denied',
   emailresubscribed: 'email.resubscribed',
+  contactmerged: 'contact.merged',
   contacterased: 'contact.erased',
   contactconsent_superseded: 'contact.consent_superseded',
   contactopt_outs_carried: 'contact.opt_outs_carried',
@@ -12071,6 +12099,7 @@ export const Permission = {
   'webhooks:manage': 'webhooks:manage',
   'sending_domains:manage': 'sending_domains:manage',
   'contacts:erase': 'contacts:erase',
+  'contacts:merge': 'contacts:merge',
   'contacts:export': 'contacts:export',
   'contacts:import': 'contacts:import',
   'custom_fields:manage': 'custom_fields:manage',
@@ -16159,6 +16188,47 @@ export interface SiteContactListItem {
 }
 
 /**
+ * Keep the contact in the path. Where both contacts have a key, choose whose value to keep.
+ */
+export interface SiteContactMergeChoice {
+  otherId: EntityId;
+  takeEmail: boolean;
+  takePhone: boolean;
+  takeSubjectId: boolean;
+}
+
+/**
+ * Confirm the exact preview, with the choices that produced it.
+ */
+export interface SiteContactMergeInput {
+  choice: SiteContactMergeChoice;
+  token: string;
+}
+
+/**
+ * A refusal on a dropped destination that follows the person to the kept destination.
+ */
+export interface SiteMergeRefusal {
+  channel: string;
+  scope: string;
+  sourceId: string;
+}
+
+/**
+ * The effects of a merge. A change to either profile or these effects invalidates the token.
+ */
+export interface SiteContactMergePreview {
+  token: string;
+  droppedKeys: string[];
+  refusals: SiteMergeRefusal[];
+  endingEnrollments: EntityId[];
+  events: number;
+  orders: number;
+  messages: number;
+  enrollments: number;
+}
+
+/**
  * Contact resource used by the site UI
  */
 export interface SiteContactResource {
@@ -18315,7 +18385,7 @@ export interface WhatsappEngagementTrackingDeniedHistoryEvent {
 /**
  * System events projected by an available producer.
  */
-export type SystemHistoryEvent = OnsiteFormShownHistoryEvent | OnsiteFormClosedHistoryEvent | OnsiteFormClickedHistoryEvent | OnsiteFormSubmittedHistoryEvent | VisitStartedHistoryEvent | ContactCreatedHistoryEvent | ContactErasedHistoryEvent | MessageClickedHistoryEvent | MessageSentHistoryEvent | MessageSkippedHistoryEvent | MessageFailedHistoryEvent | MessageUnconfirmedHistoryEvent | MessageDeliveredHistoryEvent | EmailDelayedHistoryEvent | EmailDroppedHistoryEvent | EmailOpenedHistoryEvent | EmailUnsubscribedHistoryEvent | EmailBouncedHistoryEvent | EmailComplainedHistoryEvent | EmailConfirmedHistoryEvent | EmailVerifiedHistoryEvent | ContactTaggedHistoryEvent | ContactUntaggedHistoryEvent | ContactFieldChangedHistoryEvent | AutomationEnrolledHistoryEvent | AutomationCompletedHistoryEvent | AutomationGoalReachedHistoryEvent | AutomationExitedHistoryEvent | AutomationFailedHistoryEvent | TelegramBoundHistoryEvent | TelegramUnboundHistoryEvent | TelegramReceivedHistoryEvent | TelegramUnsubscribedHistoryEvent | TelegramResubscribedHistoryEvent | SmsReceivedHistoryEvent | MessageUndeliveredHistoryEvent | SmsConfirmedHistoryEvent | SmsUnsubscribedHistoryEvent | EmailEngagementTrackingGrantedHistoryEvent | EmailEngagementTrackingDeniedHistoryEvent | SmsEngagementTrackingGrantedHistoryEvent | SmsEngagementTrackingDeniedHistoryEvent | TelegramEngagementTrackingGrantedHistoryEvent | TelegramEngagementTrackingDeniedHistoryEvent | WhatsappReceivedHistoryEvent | WhatsappReadHistoryEvent | WhatsappConfirmedHistoryEvent | WhatsappUnsubscribedHistoryEvent | WhatsappResubscribedHistoryEvent | WhatsappNumberChangedHistoryEvent | WhatsappEngagementTrackingGrantedHistoryEvent | WhatsappEngagementTrackingDeniedHistoryEvent | EmailResubscribedHistoryEvent | ContactConsentSupersededHistoryEvent | ContactOptOutsCarriedHistoryEvent;
+export type SystemHistoryEvent = OnsiteFormShownHistoryEvent | OnsiteFormClosedHistoryEvent | OnsiteFormClickedHistoryEvent | OnsiteFormSubmittedHistoryEvent | VisitStartedHistoryEvent | ContactCreatedHistoryEvent | ContactMergedHistoryEvent | ContactErasedHistoryEvent | MessageClickedHistoryEvent | MessageSentHistoryEvent | MessageSkippedHistoryEvent | MessageFailedHistoryEvent | MessageUnconfirmedHistoryEvent | MessageDeliveredHistoryEvent | EmailDelayedHistoryEvent | EmailDroppedHistoryEvent | EmailOpenedHistoryEvent | EmailUnsubscribedHistoryEvent | EmailBouncedHistoryEvent | EmailComplainedHistoryEvent | EmailConfirmedHistoryEvent | EmailVerifiedHistoryEvent | ContactTaggedHistoryEvent | ContactUntaggedHistoryEvent | ContactFieldChangedHistoryEvent | AutomationEnrolledHistoryEvent | AutomationCompletedHistoryEvent | AutomationGoalReachedHistoryEvent | AutomationExitedHistoryEvent | AutomationFailedHistoryEvent | TelegramBoundHistoryEvent | TelegramUnboundHistoryEvent | TelegramReceivedHistoryEvent | TelegramUnsubscribedHistoryEvent | TelegramResubscribedHistoryEvent | SmsReceivedHistoryEvent | MessageUndeliveredHistoryEvent | SmsConfirmedHistoryEvent | SmsUnsubscribedHistoryEvent | EmailEngagementTrackingGrantedHistoryEvent | EmailEngagementTrackingDeniedHistoryEvent | SmsEngagementTrackingGrantedHistoryEvent | SmsEngagementTrackingDeniedHistoryEvent | TelegramEngagementTrackingGrantedHistoryEvent | TelegramEngagementTrackingDeniedHistoryEvent | WhatsappReceivedHistoryEvent | WhatsappReadHistoryEvent | WhatsappConfirmedHistoryEvent | WhatsappUnsubscribedHistoryEvent | WhatsappResubscribedHistoryEvent | WhatsappNumberChangedHistoryEvent | WhatsappEngagementTrackingGrantedHistoryEvent | WhatsappEngagementTrackingDeniedHistoryEvent | EmailResubscribedHistoryEvent | ContactConsentSupersededHistoryEvent | ContactOptOutsCarriedHistoryEvent;
 
 /**
  * A tracked event shown in the activity feed

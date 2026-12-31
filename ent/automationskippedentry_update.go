@@ -12,7 +12,9 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
+	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 )
 
 // AutomationSkippedEntryUpdate is the builder for updating AutomationSkippedEntry entities.
@@ -35,9 +37,61 @@ func (_u *AutomationSkippedEntryUpdate) SetUpdatedAt(v time.Time) *AutomationSki
 	return _u
 }
 
+// SetContactID sets the "contact_id" field.
+func (_u *AutomationSkippedEntryUpdate) SetContactID(v int64) *AutomationSkippedEntryUpdate {
+	_u.mutation.SetContactID(v)
+	return _u
+}
+
+// SetNillableContactID sets the "contact_id" field if the given value is not nil.
+func (_u *AutomationSkippedEntryUpdate) SetNillableContactID(v *int64) *AutomationSkippedEntryUpdate {
+	if v != nil {
+		_u.SetContactID(*v)
+	}
+	return _u
+}
+
+// SetOccurrence sets the "occurrence" field.
+func (_u *AutomationSkippedEntryUpdate) SetOccurrence(v datetrigger.StoredOccurrence) *AutomationSkippedEntryUpdate {
+	_u.mutation.ResetOccurrence()
+	_u.mutation.SetOccurrence(v)
+	return _u
+}
+
+// SetNillableOccurrence sets the "occurrence" field if the given value is not nil.
+func (_u *AutomationSkippedEntryUpdate) SetNillableOccurrence(v *datetrigger.StoredOccurrence) *AutomationSkippedEntryUpdate {
+	if v != nil {
+		_u.SetOccurrence(*v)
+	}
+	return _u
+}
+
+// AddOccurrence adds value to the "occurrence" field.
+func (_u *AutomationSkippedEntryUpdate) AddOccurrence(v datetrigger.StoredOccurrence) *AutomationSkippedEntryUpdate {
+	_u.mutation.AddOccurrence(v)
+	return _u
+}
+
+// ClearOccurrence clears the value of the "occurrence" field.
+func (_u *AutomationSkippedEntryUpdate) ClearOccurrence() *AutomationSkippedEntryUpdate {
+	_u.mutation.ClearOccurrence()
+	return _u
+}
+
+// SetContact sets the "contact" edge to the Contact entity.
+func (_u *AutomationSkippedEntryUpdate) SetContact(v *Contact) *AutomationSkippedEntryUpdate {
+	return _u.SetContactID(v.ID)
+}
+
 // Mutation returns the AutomationSkippedEntryMutation object of the builder.
 func (_u *AutomationSkippedEntryUpdate) Mutation() *AutomationSkippedEntryMutation {
 	return _u.mutation
+}
+
+// ClearContact clears the "contact" edge to the Contact entity.
+func (_u *AutomationSkippedEntryUpdate) ClearContact() *AutomationSkippedEntryUpdate {
+	_u.mutation.ClearContact()
+	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -120,8 +174,43 @@ func (_u *AutomationSkippedEntryUpdate) sqlSave(ctx context.Context) (_node int,
 	if _u.mutation.EnrollingStepIDCleared() {
 		_spec.ClearField(automationskippedentry.FieldEnrollingStepID, field.TypeUUID)
 	}
+	if value, ok := _u.mutation.Occurrence(); ok {
+		_spec.SetField(automationskippedentry.FieldOccurrence, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedOccurrence(); ok {
+		_spec.AddField(automationskippedentry.FieldOccurrence, field.TypeInt, value)
+	}
 	if _u.mutation.OccurrenceCleared() {
 		_spec.ClearField(automationskippedentry.FieldOccurrence, field.TypeInt)
+	}
+	if _u.mutation.ContactCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   automationskippedentry.ContactTable,
+			Columns: []string{automationskippedentry.ContactColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contact.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ContactIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   automationskippedentry.ContactTable,
+			Columns: []string{automationskippedentry.ContactColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contact.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
@@ -151,9 +240,61 @@ func (_u *AutomationSkippedEntryUpdateOne) SetUpdatedAt(v time.Time) *Automation
 	return _u
 }
 
+// SetContactID sets the "contact_id" field.
+func (_u *AutomationSkippedEntryUpdateOne) SetContactID(v int64) *AutomationSkippedEntryUpdateOne {
+	_u.mutation.SetContactID(v)
+	return _u
+}
+
+// SetNillableContactID sets the "contact_id" field if the given value is not nil.
+func (_u *AutomationSkippedEntryUpdateOne) SetNillableContactID(v *int64) *AutomationSkippedEntryUpdateOne {
+	if v != nil {
+		_u.SetContactID(*v)
+	}
+	return _u
+}
+
+// SetOccurrence sets the "occurrence" field.
+func (_u *AutomationSkippedEntryUpdateOne) SetOccurrence(v datetrigger.StoredOccurrence) *AutomationSkippedEntryUpdateOne {
+	_u.mutation.ResetOccurrence()
+	_u.mutation.SetOccurrence(v)
+	return _u
+}
+
+// SetNillableOccurrence sets the "occurrence" field if the given value is not nil.
+func (_u *AutomationSkippedEntryUpdateOne) SetNillableOccurrence(v *datetrigger.StoredOccurrence) *AutomationSkippedEntryUpdateOne {
+	if v != nil {
+		_u.SetOccurrence(*v)
+	}
+	return _u
+}
+
+// AddOccurrence adds value to the "occurrence" field.
+func (_u *AutomationSkippedEntryUpdateOne) AddOccurrence(v datetrigger.StoredOccurrence) *AutomationSkippedEntryUpdateOne {
+	_u.mutation.AddOccurrence(v)
+	return _u
+}
+
+// ClearOccurrence clears the value of the "occurrence" field.
+func (_u *AutomationSkippedEntryUpdateOne) ClearOccurrence() *AutomationSkippedEntryUpdateOne {
+	_u.mutation.ClearOccurrence()
+	return _u
+}
+
+// SetContact sets the "contact" edge to the Contact entity.
+func (_u *AutomationSkippedEntryUpdateOne) SetContact(v *Contact) *AutomationSkippedEntryUpdateOne {
+	return _u.SetContactID(v.ID)
+}
+
 // Mutation returns the AutomationSkippedEntryMutation object of the builder.
 func (_u *AutomationSkippedEntryUpdateOne) Mutation() *AutomationSkippedEntryMutation {
 	return _u.mutation
+}
+
+// ClearContact clears the "contact" edge to the Contact entity.
+func (_u *AutomationSkippedEntryUpdateOne) ClearContact() *AutomationSkippedEntryUpdateOne {
+	_u.mutation.ClearContact()
+	return _u
 }
 
 // Where appends a list predicates to the AutomationSkippedEntryUpdate builder.
@@ -266,8 +407,43 @@ func (_u *AutomationSkippedEntryUpdateOne) sqlSave(ctx context.Context) (_node *
 	if _u.mutation.EnrollingStepIDCleared() {
 		_spec.ClearField(automationskippedentry.FieldEnrollingStepID, field.TypeUUID)
 	}
+	if value, ok := _u.mutation.Occurrence(); ok {
+		_spec.SetField(automationskippedentry.FieldOccurrence, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedOccurrence(); ok {
+		_spec.AddField(automationskippedentry.FieldOccurrence, field.TypeInt, value)
+	}
 	if _u.mutation.OccurrenceCleared() {
 		_spec.ClearField(automationskippedentry.FieldOccurrence, field.TypeInt)
+	}
+	if _u.mutation.ContactCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   automationskippedentry.ContactTable,
+			Columns: []string{automationskippedentry.ContactColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contact.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ContactIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   automationskippedentry.ContactTable,
+			Columns: []string{automationskippedentry.ContactColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contact.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &AutomationSkippedEntry{config: _u.config}

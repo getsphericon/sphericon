@@ -281,6 +281,13 @@ const contactCreatedPolicy = #{
   uses: #{ ...reactionUses, result: true },
 };
 
+const contactMergedPolicy = #{
+  ...contactCreatedPolicy,
+  action: "contact.merged",
+  filterKeys: #[],
+  uses: #{ ...historyOnlyUses, result: false },
+};
+
 const contactErasedPolicy = #{
   action: "contact.erased",
   group: "contact",

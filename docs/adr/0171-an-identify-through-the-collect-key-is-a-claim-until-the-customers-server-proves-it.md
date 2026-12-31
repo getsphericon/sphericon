@@ -26,7 +26,7 @@ identity on the customer's server and check the signature before the device is t
   gains no alias key, and only the core attributes and Custom fields it has no value of: a claim
   never replaces or clears. A claim binds only a Visitor that is anonymous or already that
   Contact's, and stitches the Visitor's anonymous Events onto it; a Visitor of another Contact stays
-  where it is. A claim records no Duplicate candidate (ADR 0128).
+  where it is.
 - **A proven Identify carries an Identity token**: a JWT the customer's server signs with HS256 under the
   Workspace's Identity secret. It names the alias keys it proves (`sub` for the `subjectId`, `email`, `phone`,
   at least one) and an `exp` at most 24 hours ahead. The keys of a proven Identify are the token's: a key the

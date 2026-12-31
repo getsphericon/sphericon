@@ -168,6 +168,8 @@ type Requester struct {
 // Target is a resolved data subject: what every step erases. Resolving an Identifier
 // into a Target is the only place the identifier kind matters.
 type Target struct {
+	// Tracking consent left at dropped Destinations that nobody has since claimed.
+	mergedTracking []heldDestination
 	// ContactID is the Contact being erased; zero for an address or an anonymous
 	// Visitor that has no Contact.
 	ContactID int64
@@ -463,14 +465,14 @@ func (u *UseCase) steps() []step {
 			return u.confirmations.EraseNumber(ctx, s, t.Phone)
 		},
 		u.detachOptOuts,
+		// The Captured messages (Test inbox, ADR 0058) addressed to the subject's Destinations.
+		func(ctx context.Context, s *ent.Scoped, t *Target) error {
+			return u.captured.EraseTo(ctx, s, t.ContactID, t.addresses())
+		},
 		u.anonymizeDelivery,
 		// The subject in the Business event deliveries that wait or have failed (ADR 0337), before the Contact
 		// row goes: what names another Contact stays that Contact's.
 		u.eraseFromDeliveries,
-		// The Captured messages (Test inbox, ADR 0058) addressed to the subject's Destinations.
-		func(ctx context.Context, s *ent.Scoped, t *Target) error {
-			return u.captured.EraseTo(ctx, s, t.addresses())
-		},
 		// The person's Orders, which outlive them, before the row's foreign key would detach them
 		// without a stamp.
 		func(ctx context.Context, s *ent.Scoped, t *Target) error {
@@ -510,6 +512,9 @@ func (u *UseCase) resolve(ctx context.Context, s *ent.Scoped, id subject) (*Targ
 	}
 	if c.Email != nil {
 		t.Email = c.Email.String()
+	}
+	if err := u.findMergedTracking(ctx, s, t); err != nil {
+		return nil, err
 	}
 	t.InDeliveries = inDeliveries(c, id)
 	// Every Visitor bound to the Contact, an Event source's included: its Events carry its id and its

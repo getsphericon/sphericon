@@ -498,6 +498,42 @@ func (u *AutomationSkippedEntryUpsert) UpdateUpdatedAt() *AutomationSkippedEntry
 	return u
 }
 
+// SetContactID sets the "contact_id" field.
+func (u *AutomationSkippedEntryUpsert) SetContactID(v int64) *AutomationSkippedEntryUpsert {
+	u.Set(automationskippedentry.FieldContactID, v)
+	return u
+}
+
+// UpdateContactID sets the "contact_id" field to the value that was provided on create.
+func (u *AutomationSkippedEntryUpsert) UpdateContactID() *AutomationSkippedEntryUpsert {
+	u.SetExcluded(automationskippedentry.FieldContactID)
+	return u
+}
+
+// SetOccurrence sets the "occurrence" field.
+func (u *AutomationSkippedEntryUpsert) SetOccurrence(v datetrigger.StoredOccurrence) *AutomationSkippedEntryUpsert {
+	u.Set(automationskippedentry.FieldOccurrence, v)
+	return u
+}
+
+// UpdateOccurrence sets the "occurrence" field to the value that was provided on create.
+func (u *AutomationSkippedEntryUpsert) UpdateOccurrence() *AutomationSkippedEntryUpsert {
+	u.SetExcluded(automationskippedentry.FieldOccurrence)
+	return u
+}
+
+// AddOccurrence adds v to the "occurrence" field.
+func (u *AutomationSkippedEntryUpsert) AddOccurrence(v datetrigger.StoredOccurrence) *AutomationSkippedEntryUpsert {
+	u.Add(automationskippedentry.FieldOccurrence, v)
+	return u
+}
+
+// ClearOccurrence clears the value of the "occurrence" field.
+func (u *AutomationSkippedEntryUpsert) ClearOccurrence() *AutomationSkippedEntryUpsert {
+	u.SetNull(automationskippedentry.FieldOccurrence)
+	return u
+}
+
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
@@ -524,9 +560,6 @@ func (u *AutomationSkippedEntryUpsertOne) UpdateNewValues() *AutomationSkippedEn
 		if _, exists := u.create.mutation.AutomationID(); exists {
 			s.SetIgnore(automationskippedentry.FieldAutomationID)
 		}
-		if _, exists := u.create.mutation.ContactID(); exists {
-			s.SetIgnore(automationskippedentry.FieldContactID)
-		}
 		if _, exists := u.create.mutation.SourceID(); exists {
 			s.SetIgnore(automationskippedentry.FieldSourceID)
 		}
@@ -541,9 +574,6 @@ func (u *AutomationSkippedEntryUpsertOne) UpdateNewValues() *AutomationSkippedEn
 		}
 		if _, exists := u.create.mutation.EnrollingStepID(); exists {
 			s.SetIgnore(automationskippedentry.FieldEnrollingStepID)
-		}
-		if _, exists := u.create.mutation.Occurrence(); exists {
-			s.SetIgnore(automationskippedentry.FieldOccurrence)
 		}
 		if _, exists := u.create.mutation.Reason(); exists {
 			s.SetIgnore(automationskippedentry.FieldReason)
@@ -593,6 +623,48 @@ func (u *AutomationSkippedEntryUpsertOne) SetUpdatedAt(v time.Time) *AutomationS
 func (u *AutomationSkippedEntryUpsertOne) UpdateUpdatedAt() *AutomationSkippedEntryUpsertOne {
 	return u.Update(func(s *AutomationSkippedEntryUpsert) {
 		s.UpdateUpdatedAt()
+	})
+}
+
+// SetContactID sets the "contact_id" field.
+func (u *AutomationSkippedEntryUpsertOne) SetContactID(v int64) *AutomationSkippedEntryUpsertOne {
+	return u.Update(func(s *AutomationSkippedEntryUpsert) {
+		s.SetContactID(v)
+	})
+}
+
+// UpdateContactID sets the "contact_id" field to the value that was provided on create.
+func (u *AutomationSkippedEntryUpsertOne) UpdateContactID() *AutomationSkippedEntryUpsertOne {
+	return u.Update(func(s *AutomationSkippedEntryUpsert) {
+		s.UpdateContactID()
+	})
+}
+
+// SetOccurrence sets the "occurrence" field.
+func (u *AutomationSkippedEntryUpsertOne) SetOccurrence(v datetrigger.StoredOccurrence) *AutomationSkippedEntryUpsertOne {
+	return u.Update(func(s *AutomationSkippedEntryUpsert) {
+		s.SetOccurrence(v)
+	})
+}
+
+// AddOccurrence adds v to the "occurrence" field.
+func (u *AutomationSkippedEntryUpsertOne) AddOccurrence(v datetrigger.StoredOccurrence) *AutomationSkippedEntryUpsertOne {
+	return u.Update(func(s *AutomationSkippedEntryUpsert) {
+		s.AddOccurrence(v)
+	})
+}
+
+// UpdateOccurrence sets the "occurrence" field to the value that was provided on create.
+func (u *AutomationSkippedEntryUpsertOne) UpdateOccurrence() *AutomationSkippedEntryUpsertOne {
+	return u.Update(func(s *AutomationSkippedEntryUpsert) {
+		s.UpdateOccurrence()
+	})
+}
+
+// ClearOccurrence clears the value of the "occurrence" field.
+func (u *AutomationSkippedEntryUpsertOne) ClearOccurrence() *AutomationSkippedEntryUpsertOne {
+	return u.Update(func(s *AutomationSkippedEntryUpsert) {
+		s.ClearOccurrence()
 	})
 }
 
@@ -787,9 +859,6 @@ func (u *AutomationSkippedEntryUpsertBulk) UpdateNewValues() *AutomationSkippedE
 			if _, exists := b.mutation.AutomationID(); exists {
 				s.SetIgnore(automationskippedentry.FieldAutomationID)
 			}
-			if _, exists := b.mutation.ContactID(); exists {
-				s.SetIgnore(automationskippedentry.FieldContactID)
-			}
 			if _, exists := b.mutation.SourceID(); exists {
 				s.SetIgnore(automationskippedentry.FieldSourceID)
 			}
@@ -804,9 +873,6 @@ func (u *AutomationSkippedEntryUpsertBulk) UpdateNewValues() *AutomationSkippedE
 			}
 			if _, exists := b.mutation.EnrollingStepID(); exists {
 				s.SetIgnore(automationskippedentry.FieldEnrollingStepID)
-			}
-			if _, exists := b.mutation.Occurrence(); exists {
-				s.SetIgnore(automationskippedentry.FieldOccurrence)
 			}
 			if _, exists := b.mutation.Reason(); exists {
 				s.SetIgnore(automationskippedentry.FieldReason)
@@ -857,6 +923,48 @@ func (u *AutomationSkippedEntryUpsertBulk) SetUpdatedAt(v time.Time) *Automation
 func (u *AutomationSkippedEntryUpsertBulk) UpdateUpdatedAt() *AutomationSkippedEntryUpsertBulk {
 	return u.Update(func(s *AutomationSkippedEntryUpsert) {
 		s.UpdateUpdatedAt()
+	})
+}
+
+// SetContactID sets the "contact_id" field.
+func (u *AutomationSkippedEntryUpsertBulk) SetContactID(v int64) *AutomationSkippedEntryUpsertBulk {
+	return u.Update(func(s *AutomationSkippedEntryUpsert) {
+		s.SetContactID(v)
+	})
+}
+
+// UpdateContactID sets the "contact_id" field to the value that was provided on create.
+func (u *AutomationSkippedEntryUpsertBulk) UpdateContactID() *AutomationSkippedEntryUpsertBulk {
+	return u.Update(func(s *AutomationSkippedEntryUpsert) {
+		s.UpdateContactID()
+	})
+}
+
+// SetOccurrence sets the "occurrence" field.
+func (u *AutomationSkippedEntryUpsertBulk) SetOccurrence(v datetrigger.StoredOccurrence) *AutomationSkippedEntryUpsertBulk {
+	return u.Update(func(s *AutomationSkippedEntryUpsert) {
+		s.SetOccurrence(v)
+	})
+}
+
+// AddOccurrence adds v to the "occurrence" field.
+func (u *AutomationSkippedEntryUpsertBulk) AddOccurrence(v datetrigger.StoredOccurrence) *AutomationSkippedEntryUpsertBulk {
+	return u.Update(func(s *AutomationSkippedEntryUpsert) {
+		s.AddOccurrence(v)
+	})
+}
+
+// UpdateOccurrence sets the "occurrence" field to the value that was provided on create.
+func (u *AutomationSkippedEntryUpsertBulk) UpdateOccurrence() *AutomationSkippedEntryUpsertBulk {
+	return u.Update(func(s *AutomationSkippedEntryUpsert) {
+		s.UpdateOccurrence()
+	})
+}
+
+// ClearOccurrence clears the value of the "occurrence" field.
+func (u *AutomationSkippedEntryUpsertBulk) ClearOccurrence() *AutomationSkippedEntryUpsertBulk {
+	return u.Update(func(s *AutomationSkippedEntryUpsert) {
+		s.ClearOccurrence()
 	})
 }
 

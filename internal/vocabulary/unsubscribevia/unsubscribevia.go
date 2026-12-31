@@ -29,11 +29,12 @@ const (
 	Imported Via = "imported"
 	// AddressChange is an address change carrying the refusal over.
 	AddressChange Via = "address_change"
+	Merge         Via = "merge"
 	// Action is an automation's action.
 	Action Via = "action"
 )
 
-var order = closedset.Order[Via]{Keyword: 0, Button: 1, Block: 2, Link: 3, OneClick: 4, RefusedSend: 5, Manual: 6, API: 7, Imported: 8, AddressChange: 9, Action: 10}
+var order = closedset.Order[Via]{Keyword: 0, Button: 1, Block: 2, Link: 3, OneClick: 4, RefusedSend: 5, Manual: 6, API: 7, Imported: 8, AddressChange: 9, Action: 10, Merge: 11}
 
 // Values is every Via as a string, for the ent enum column typed with it.
 func (Via) Values() []string { return order.Values() }

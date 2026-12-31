@@ -3927,7 +3927,7 @@ export const DestinationSuppression = zod.object({
 export type DestinationSuppression = zod.input<typeof DestinationSuppression>;
 export type DestinationSuppressionOutput = zod.output<typeof DestinationSuppression>;
 
-export const OptOutVia = zod.enum(['keyword', 'button', 'block', 'link', 'one_click', 'refused_send', 'manual', 'api', 'imported', 'address_change', 'action']).describe('How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message\'s unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider\'s one-click request on an email\'s `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or by an Agent connection, which reached the Workspace by another route (manual), one recorded through the external API by an API token (api), the one opt-out the customer\'s server lifts (ADR 0270), one brought by an import from another platform (imported), one carried from the Contact\'s previous email or phone when it changed (address_change), or one a Rule\'s Action or an Automation\'s Step recorded (action, ADR 0277)');
+export const OptOutVia = zod.enum(['keyword', 'button', 'block', 'link', 'one_click', 'refused_send', 'manual', 'api', 'imported', 'address_change', 'merge', 'action']).describe('How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message\'s unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider\'s one-click request on an email\'s `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or by an Agent connection, which reached the Workspace by another route (manual), one recorded through the external API by an API token (api), the one opt-out the customer\'s server lifts (ADR 0270), one brought by an import from another platform (imported), one carried from the Contact\'s previous email or phone when it changed (address_change), or one a Rule\'s Action or an Automation\'s Step recorded (action, ADR 0277)');
 
 export type OptOutVia = zod.input<typeof OptOutVia>;
 export type OptOutViaOutput = zod.output<typeof OptOutVia>;
@@ -3956,7 +3956,7 @@ export const EngagementTrackingReading = zod.enum(['granted', 'denied', 'default
 export type EngagementTrackingReading = zod.input<typeof EngagementTrackingReading>;
 export type EngagementTrackingReadingOutput = zod.output<typeof EngagementTrackingReading>;
 
-export const EngagementTrackingProvenance = zod.enum(['page', 'manual', 'imported', 'onsite_form']).describe('Who recorded an Engagement tracking consent: the person on a page reached from a message (page), a member of the Workspace on the Contact card (manual), the customer through the API or an import (imported), or an On-site form\'s checkbox (onsite_form). A `denied` applies from any of them; only the person lifts one');
+export const EngagementTrackingProvenance = zod.enum(['page', 'manual', 'imported', 'onsite_form', 'merge']).describe('Who recorded an Engagement tracking consent: the person on a page reached from a message (page), a member of the Workspace on the Contact card (manual), the customer through the API or an import (imported), or an On-site form\'s checkbox (onsite_form). A `denied` applies from any of them; only the person lifts one');
 
 export type EngagementTrackingProvenance = zod.input<typeof EngagementTrackingProvenance>;
 export type EngagementTrackingProvenanceOutput = zod.output<typeof EngagementTrackingProvenance>;
@@ -5231,6 +5231,25 @@ export const ContactImportProgressState = zod.enum(['uploaded', 'ready', 'runnin
 export type ContactImportProgressState = zod.input<typeof ContactImportProgressState>;
 export type ContactImportProgressStateOutput = zod.output<typeof ContactImportProgressState>;
 
+export const ContactMergedEventProperties = zod.object({
+  "mergedContactId": zod.string(),
+  "userId": zod.string(),
+  "droppedKeys": zod.string()
+});
+
+export type ContactMergedEventProperties = zod.input<typeof ContactMergedEventProperties>;
+export type ContactMergedEventPropertiesOutput = zod.output<typeof ContactMergedEventProperties>;
+
+export const ContactMergedHistoryEvent = zod.object({
+  "action": zod.enum(['contact.merged']),
+  "channel": zod.null(),
+  "properties": zod.union([ContactMergedEventProperties,zod.null()]),
+  "redacted": zod.boolean().exactOptional().describe('True when Erasure has removed the identity and personal properties.')
+}).describe('The public details of a System event. The containing history row supplies identity and time.');
+
+export type ContactMergedHistoryEvent = zod.input<typeof ContactMergedHistoryEvent>;
+export type ContactMergedHistoryEventOutput = zod.output<typeof ContactMergedHistoryEvent>;
+
 export const ContactNameMax = 255;
 
 
@@ -5697,7 +5716,7 @@ export const CreateTemplateInput = zod.object({
 export type CreateTemplateInput = zod.input<typeof CreateTemplateInput>;
 export type CreateTemplateInputOutput = zod.output<typeof CreateTemplateInput>;
 
-export const SystemEventAction = zod.enum(['onsite_form.shown', 'onsite_form.closed', 'onsite_form.clicked', 'onsite_form.submitted', 'visit.started', 'contact.created', 'message.clicked', 'message.sent', 'message.skipped', 'message.failed', 'message.unconfirmed', 'message.delivered', 'message.undelivered', 'email.delayed', 'email.dropped', 'email.opened', 'email.unsubscribed', 'email.bounced', 'email.complained', 'email.confirmed', 'email.verified', 'contact.tagged', 'contact.untagged', 'contact.field_changed', 'automation.enrolled', 'automation.completed', 'automation.goal_reached', 'automation.exited', 'automation.failed', 'telegram.bound', 'telegram.unbound', 'telegram.received', 'telegram.unsubscribed', 'telegram.resubscribed', 'sms.received', 'sms.confirmed', 'sms.unsubscribed', 'whatsapp.received', 'whatsapp.read', 'whatsapp.confirmed', 'whatsapp.unsubscribed', 'whatsapp.resubscribed', 'whatsapp.number_changed', 'whatsapp.engagement_tracking_granted', 'whatsapp.engagement_tracking_denied', 'email.engagement_tracking_granted', 'email.engagement_tracking_denied', 'sms.engagement_tracking_granted', 'sms.engagement_tracking_denied', 'telegram.engagement_tracking_granted', 'telegram.engagement_tracking_denied', 'email.resubscribed', 'contact.erased', 'contact.consent_superseded', 'contact.opt_outs_carried']).describe('The action of an Event that Sphericon records.');
+export const SystemEventAction = zod.enum(['onsite_form.shown', 'onsite_form.closed', 'onsite_form.clicked', 'onsite_form.submitted', 'visit.started', 'contact.created', 'message.clicked', 'message.sent', 'message.skipped', 'message.failed', 'message.unconfirmed', 'message.delivered', 'message.undelivered', 'email.delayed', 'email.dropped', 'email.opened', 'email.unsubscribed', 'email.bounced', 'email.complained', 'email.confirmed', 'email.verified', 'contact.tagged', 'contact.untagged', 'contact.field_changed', 'automation.enrolled', 'automation.completed', 'automation.goal_reached', 'automation.exited', 'automation.failed', 'telegram.bound', 'telegram.unbound', 'telegram.received', 'telegram.unsubscribed', 'telegram.resubscribed', 'sms.received', 'sms.confirmed', 'sms.unsubscribed', 'whatsapp.received', 'whatsapp.read', 'whatsapp.confirmed', 'whatsapp.unsubscribed', 'whatsapp.resubscribed', 'whatsapp.number_changed', 'whatsapp.engagement_tracking_granted', 'whatsapp.engagement_tracking_denied', 'email.engagement_tracking_granted', 'email.engagement_tracking_denied', 'sms.engagement_tracking_granted', 'sms.engagement_tracking_denied', 'telegram.engagement_tracking_granted', 'telegram.engagement_tracking_denied', 'email.resubscribed', 'contact.merged', 'contact.erased', 'contact.consent_superseded', 'contact.opt_outs_carried']).describe('The action of an Event that Sphericon records.');
 
 export type SystemEventAction = zod.input<typeof SystemEventAction>;
 export type SystemEventActionOutput = zod.output<typeof SystemEventAction>;
@@ -7169,7 +7188,7 @@ export const PathPreviewResult = zod.object({
 export type PathPreviewResult = zod.input<typeof PathPreviewResult>;
 export type PathPreviewResultOutput = zod.output<typeof PathPreviewResult>;
 
-export const Permission = zod.enum(['members:manage', 'audit:read', 'audit:configure', 'tokens:manage', 'integrations:manage', 'event_sources:manage', 'webhooks:manage', 'sending_domains:manage', 'contacts:erase', 'contacts:export', 'contacts:import', 'custom_fields:manage', 'suppressions:manage', 'second_factor:manage', 'workspace:update', 'workspace:timezone', 'revenue:configure', 'ad_spend:manage', 'brand_kit:manage', 'join_domains:manage', 'tracking_domains:manage', 'onsite_forms:publish', 'ad_audiences:manage', 'results:manage', 'holds:resolve', 'workspace:delete', 'owners:manage', 'release:read']).describe('A named action in a Workspace that a Role allows (ADR 0061, GLOSSARY "Permission"),\nwritten `resource:verb` like the API token scopes. A Role is a set of them; the table\nfrom Role to Permissions lives in the server, and the client reads a Membership\'s\nPermissions from its Workspace instead of computing them.');
+export const Permission = zod.enum(['members:manage', 'audit:read', 'audit:configure', 'tokens:manage', 'integrations:manage', 'event_sources:manage', 'webhooks:manage', 'sending_domains:manage', 'contacts:erase', 'contacts:merge', 'contacts:export', 'contacts:import', 'custom_fields:manage', 'suppressions:manage', 'second_factor:manage', 'workspace:update', 'workspace:timezone', 'revenue:configure', 'ad_spend:manage', 'brand_kit:manage', 'join_domains:manage', 'tracking_domains:manage', 'onsite_forms:publish', 'ad_audiences:manage', 'results:manage', 'holds:resolve', 'workspace:delete', 'owners:manage', 'release:read']).describe('A named action in a Workspace that a Role allows (ADR 0061, GLOSSARY "Permission"),\nwritten `resource:verb` like the API token scopes. A Role is a set of them; the table\nfrom Role to Permissions lives in the server, and the client reads a Membership\'s\nPermissions from its Workspace instead of computing them.');
 
 export type Permission = zod.input<typeof Permission>;
 export type PermissionOutput = zod.output<typeof Permission>;
@@ -9745,6 +9764,47 @@ export const SiteContactListItem = zod.object({
 export type SiteContactListItem = zod.input<typeof SiteContactListItem>;
 export type SiteContactListItemOutput = zod.output<typeof SiteContactListItem>;
 
+export const SiteContactMergeChoice = zod.object({
+  "otherId": EntityId,
+  "takeEmail": zod.boolean(),
+  "takePhone": zod.boolean(),
+  "takeSubjectId": zod.boolean()
+}).describe('Keep the contact in the path. Where both contacts have a key, choose whose value to keep.');
+
+export type SiteContactMergeChoice = zod.input<typeof SiteContactMergeChoice>;
+export type SiteContactMergeChoiceOutput = zod.output<typeof SiteContactMergeChoice>;
+
+export const SiteContactMergeInput = zod.object({
+  "choice": SiteContactMergeChoice,
+  "token": zod.string()
+}).describe('Confirm the exact preview, with the choices that produced it.');
+
+export type SiteContactMergeInput = zod.input<typeof SiteContactMergeInput>;
+export type SiteContactMergeInputOutput = zod.output<typeof SiteContactMergeInput>;
+
+export const SiteMergeRefusal = zod.object({
+  "channel": zod.string(),
+  "scope": zod.string(),
+  "sourceId": zod.string()
+}).describe('A refusal on a dropped destination that follows the person to the kept destination.');
+
+export type SiteMergeRefusal = zod.input<typeof SiteMergeRefusal>;
+export type SiteMergeRefusalOutput = zod.output<typeof SiteMergeRefusal>;
+
+export const SiteContactMergePreview = zod.object({
+  "token": zod.string(),
+  "droppedKeys": zod.array(zod.string()),
+  "refusals": zod.array(SiteMergeRefusal),
+  "endingEnrollments": zod.array(EntityId),
+  "events": zod.int(),
+  "orders": zod.int(),
+  "messages": zod.int(),
+  "enrollments": zod.int()
+}).describe('The effects of a merge. A change to either profile or these effects invalidates the token.');
+
+export type SiteContactMergePreview = zod.input<typeof SiteContactMergePreview>;
+export type SiteContactMergePreviewOutput = zod.output<typeof SiteContactMergePreview>;
+
 export const siteContactResourceEmailMax = 320;
 
 export const siteContactResourceFirstNameMax = 255;
@@ -11136,7 +11196,7 @@ export const WhatsappEngagementTrackingDeniedHistoryEvent = zod.object({
 export type WhatsappEngagementTrackingDeniedHistoryEvent = zod.input<typeof WhatsappEngagementTrackingDeniedHistoryEvent>;
 export type WhatsappEngagementTrackingDeniedHistoryEventOutput = zod.output<typeof WhatsappEngagementTrackingDeniedHistoryEvent>;
 
-export const SystemHistoryEvent = zod.discriminatedUnion('action', [OnsiteFormShownHistoryEvent,OnsiteFormClosedHistoryEvent,OnsiteFormClickedHistoryEvent,OnsiteFormSubmittedHistoryEvent,VisitStartedHistoryEvent,ContactCreatedHistoryEvent,ContactErasedHistoryEvent,MessageClickedHistoryEvent,MessageSentHistoryEvent,MessageSkippedHistoryEvent,MessageFailedHistoryEvent,MessageUnconfirmedHistoryEvent,MessageDeliveredHistoryEvent,EmailDelayedHistoryEvent,EmailDroppedHistoryEvent,EmailOpenedHistoryEvent,EmailUnsubscribedHistoryEvent,EmailBouncedHistoryEvent,EmailComplainedHistoryEvent,EmailConfirmedHistoryEvent,EmailVerifiedHistoryEvent,ContactTaggedHistoryEvent,ContactUntaggedHistoryEvent,ContactFieldChangedHistoryEvent,AutomationEnrolledHistoryEvent,AutomationCompletedHistoryEvent,AutomationGoalReachedHistoryEvent,AutomationExitedHistoryEvent,AutomationFailedHistoryEvent,TelegramBoundHistoryEvent,TelegramUnboundHistoryEvent,TelegramReceivedHistoryEvent,TelegramUnsubscribedHistoryEvent,TelegramResubscribedHistoryEvent,SmsReceivedHistoryEvent,MessageUndeliveredHistoryEvent,SmsConfirmedHistoryEvent,SmsUnsubscribedHistoryEvent,EmailEngagementTrackingGrantedHistoryEvent,EmailEngagementTrackingDeniedHistoryEvent,SmsEngagementTrackingGrantedHistoryEvent,SmsEngagementTrackingDeniedHistoryEvent,TelegramEngagementTrackingGrantedHistoryEvent,TelegramEngagementTrackingDeniedHistoryEvent,WhatsappReceivedHistoryEvent,WhatsappReadHistoryEvent,WhatsappConfirmedHistoryEvent,WhatsappUnsubscribedHistoryEvent,WhatsappResubscribedHistoryEvent,WhatsappNumberChangedHistoryEvent,WhatsappEngagementTrackingGrantedHistoryEvent,WhatsappEngagementTrackingDeniedHistoryEvent,EmailResubscribedHistoryEvent,ContactConsentSupersededHistoryEvent,ContactOptOutsCarriedHistoryEvent]).describe('System events projected by an available producer.');
+export const SystemHistoryEvent = zod.discriminatedUnion('action', [OnsiteFormShownHistoryEvent,OnsiteFormClosedHistoryEvent,OnsiteFormClickedHistoryEvent,OnsiteFormSubmittedHistoryEvent,VisitStartedHistoryEvent,ContactCreatedHistoryEvent,ContactMergedHistoryEvent,ContactErasedHistoryEvent,MessageClickedHistoryEvent,MessageSentHistoryEvent,MessageSkippedHistoryEvent,MessageFailedHistoryEvent,MessageUnconfirmedHistoryEvent,MessageDeliveredHistoryEvent,EmailDelayedHistoryEvent,EmailDroppedHistoryEvent,EmailOpenedHistoryEvent,EmailUnsubscribedHistoryEvent,EmailBouncedHistoryEvent,EmailComplainedHistoryEvent,EmailConfirmedHistoryEvent,EmailVerifiedHistoryEvent,ContactTaggedHistoryEvent,ContactUntaggedHistoryEvent,ContactFieldChangedHistoryEvent,AutomationEnrolledHistoryEvent,AutomationCompletedHistoryEvent,AutomationGoalReachedHistoryEvent,AutomationExitedHistoryEvent,AutomationFailedHistoryEvent,TelegramBoundHistoryEvent,TelegramUnboundHistoryEvent,TelegramReceivedHistoryEvent,TelegramUnsubscribedHistoryEvent,TelegramResubscribedHistoryEvent,SmsReceivedHistoryEvent,MessageUndeliveredHistoryEvent,SmsConfirmedHistoryEvent,SmsUnsubscribedHistoryEvent,EmailEngagementTrackingGrantedHistoryEvent,EmailEngagementTrackingDeniedHistoryEvent,SmsEngagementTrackingGrantedHistoryEvent,SmsEngagementTrackingDeniedHistoryEvent,TelegramEngagementTrackingGrantedHistoryEvent,TelegramEngagementTrackingDeniedHistoryEvent,WhatsappReceivedHistoryEvent,WhatsappReadHistoryEvent,WhatsappConfirmedHistoryEvent,WhatsappUnsubscribedHistoryEvent,WhatsappResubscribedHistoryEvent,WhatsappNumberChangedHistoryEvent,WhatsappEngagementTrackingGrantedHistoryEvent,WhatsappEngagementTrackingDeniedHistoryEvent,EmailResubscribedHistoryEvent,ContactConsentSupersededHistoryEvent,ContactOptOutsCarriedHistoryEvent]).describe('System events projected by an available producer.');
 
 export type SystemHistoryEvent = zod.input<typeof SystemHistoryEvent>;
 export type SystemHistoryEventOutput = zod.output<typeof SystemHistoryEvent>;
@@ -18687,6 +18747,32 @@ export const SiteContactEnrollmentsListResponse = zod.object({
   "totalItems": zod.int().describe('Total number of elements'),
   "totalPages": zod.int().describe('Total number of pages')
 }).describe('Paginated response')
+
+
+/**
+ * Preview a merge into this contact without changing either contact.
+ */
+export const SiteContactMergesPreviewParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "contactId": EntityId.describe('Unique identifier')
+})
+
+export const SiteContactMergesPreviewBody = SiteContactMergeChoice
+
+export const SiteContactMergesPreviewResponse = SiteContactMergePreview
+
+
+/**
+ * Move the other contact's history into this contact and delete the other contact permanently.
+ */
+export const SiteContactMergesCreateParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "contactId": EntityId.describe('Unique identifier')
+})
+
+export const SiteContactMergesCreateBody = SiteContactMergeInput
+
+export const SiteContactMergesCreateResponse = zod.void()
 
 
 /**

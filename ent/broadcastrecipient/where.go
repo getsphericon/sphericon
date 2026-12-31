@@ -619,6 +619,29 @@ func HasWorkspaceWith(preds ...predicate.Workspace) predicate.BroadcastRecipient
 	})
 }
 
+// HasOutboundMessages applies the HasEdge predicate on the "outbound_messages" edge.
+func HasOutboundMessages() predicate.BroadcastRecipient {
+	return predicate.BroadcastRecipient(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, true, OutboundMessagesTable, OutboundMessagesColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasOutboundMessagesWith applies the HasEdge predicate on the "outbound_messages" edge with a given conditions (other predicates).
+func HasOutboundMessagesWith(preds ...predicate.OutboundMessage) predicate.BroadcastRecipient {
+	return predicate.BroadcastRecipient(func(s *sql.Selector) {
+		step := newOutboundMessagesStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasBroadcast applies the HasEdge predicate on the "broadcast" edge.
 func HasBroadcast() predicate.BroadcastRecipient {
 	return predicate.BroadcastRecipient(func(s *sql.Selector) {

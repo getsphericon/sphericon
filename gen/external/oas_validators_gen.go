@@ -18682,6 +18682,8 @@ func (s EngagementTrackingProvenance) Validate() error {
 		return nil
 	case "onsite_form":
 		return nil
+	case "merge":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}
@@ -25540,6 +25542,8 @@ func (s OptOutVia) Validate() error {
 	case "imported":
 		return nil
 	case "address_change":
+		return nil
+	case "merge":
 		return nil
 	case "action":
 		return nil
@@ -36102,6 +36106,8 @@ func (s SystemEventAction) Validate() error {
 	case "telegram.engagement_tracking_denied":
 		return nil
 	case "email.resubscribed":
+		return nil
+	case "contact.merged":
 		return nil
 	case "contact.erased":
 		return nil

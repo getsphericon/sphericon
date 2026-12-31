@@ -18495,6 +18495,23 @@ func (m *EngagementTrackingConsentMutation) OldWorkspaceID(ctx context.Context) 
 	return oldValue.WorkspaceID, nil
 }
 
+// OldErasureContactID returns the old "erasure_contact_id" field's value of the EngagementTrackingConsent entity.
+// If the EngagementTrackingConsent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EngagementTrackingConsentMutation) OldErasureContactID(ctx context.Context) (v *int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldErasureContactID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldErasureContactID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldErasureContactID: %w", err)
+	}
+	return oldValue.ErasureContactID, nil
+}
+
 // OldChannel returns the old "channel" field's value of the EngagementTrackingConsent entity.
 // If the EngagementTrackingConsent object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -18591,6 +18608,8 @@ func (m *EngagementTrackingConsentMutation) OldField(ctx context.Context, name s
 		return m.OldUpdatedAt(ctx)
 	case engagementtrackingconsent.FieldWorkspaceID:
 		return m.OldWorkspaceID(ctx)
+	case engagementtrackingconsent.FieldErasureContactID:
+		return m.OldErasureContactID(ctx)
 	case engagementtrackingconsent.FieldChannel:
 		return m.OldChannel(ctx)
 	case engagementtrackingconsent.FieldDestination:

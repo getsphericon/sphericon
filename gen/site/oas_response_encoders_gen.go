@@ -3022,6 +3022,33 @@ func encodeSiteContactImportsSaveMappingResponse(response *SiteContactImport, w 
 	return nil
 }
 
+func encodeSiteContactMergesCreateResponse(response *SiteContactMergesCreateNoContent, w http.ResponseWriter, span trace.Span) error {
+	w.WriteHeader(204)
+
+	return nil
+}
+
+func encodeSiteContactMergesPreviewResponse(response *SiteContactMergePreview, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
 func encodeSiteContactOptOutsCreateResponse(response *SiteContactOptOutsCreateNoContent, w http.ResponseWriter, span trace.Span) error {
 	w.WriteHeader(204)
 

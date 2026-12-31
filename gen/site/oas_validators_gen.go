@@ -12530,6 +12530,38 @@ func (s ContactImportWarning) Validate() error {
 	}
 }
 
+func (s *ContactMergedHistoryEvent) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Action.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "action",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s ContactMergedHistoryEventAction) Validate() error {
+	switch s {
+	case "contact.merged":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
 func (s *ContactOptOutInput) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -16483,6 +16515,8 @@ func (s EngagementTrackingProvenance) Validate() error {
 	case "imported":
 		return nil
 	case "onsite_form":
+		return nil
+	case "merge":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
@@ -22784,6 +22818,8 @@ func (s OptOutVia) Validate() error {
 		return nil
 	case "address_change":
 		return nil
+	case "merge":
+		return nil
 	case "action":
 		return nil
 	default:
@@ -24505,6 +24541,8 @@ func (s Permission) Validate() error {
 	case "sending_domains:manage":
 		return nil
 	case "contacts:erase":
+		return nil
+	case "contacts:merge":
 		return nil
 	case "contacts:export":
 		return nil
@@ -35188,6 +35226,114 @@ func (s *SiteContactListItem) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "whatsappState",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *SiteContactMergeChoice) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.OtherID.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "otherId",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *SiteContactMergeInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Choice.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "choice",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *SiteContactMergePreview) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if s.DroppedKeys == nil {
+			return errors.New("nil is invalid value")
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "droppedKeys",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if s.Refusals == nil {
+			return errors.New("nil is invalid value")
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "refusals",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if s.EndingEnrollments == nil {
+			return errors.New("nil is invalid value")
+		}
+		var failures []validate.FieldError
+		for i, elem := range s.EndingEnrollments {
+			if err := func() error {
+				if err := elem.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				failures = append(failures, validate.FieldError{
+					Name:  fmt.Sprintf("[%d]", i),
+					Error: err,
+				})
+			}
+		}
+		if len(failures) > 0 {
+			return &validate.Error{Fields: failures}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "endingEnrollments",
 			Error: err,
 		})
 	}
@@ -57329,6 +57475,8 @@ func (s SystemEventAction) Validate() error {
 		return nil
 	case "email.resubscribed":
 		return nil
+	case "contact.merged":
+		return nil
 	case "contact.erased":
 		return nil
 	case "contact.consent_superseded":
@@ -57460,6 +57608,11 @@ func (s SystemHistoryEventSum) Validate() error {
 		return nil
 	case ContactCreatedHistoryEventSystemHistoryEventSum:
 		if err := s.ContactCreatedHistoryEvent.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case ContactMergedHistoryEventSystemHistoryEventSum:
+		if err := s.ContactMergedHistoryEvent.Validate(); err != nil {
 			return err
 		}
 		return nil

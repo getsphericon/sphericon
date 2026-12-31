@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/broadcastvariant"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 )
@@ -227,6 +228,21 @@ func (_u *BroadcastRecipientUpdate) ClearUnsubscribedAt() *BroadcastRecipientUpd
 	return _u
 }
 
+// AddOutboundMessageIDs adds the "outbound_messages" edge to the OutboundMessage entity by IDs.
+func (_u *BroadcastRecipientUpdate) AddOutboundMessageIDs(ids ...int64) *BroadcastRecipientUpdate {
+	_u.mutation.AddOutboundMessageIDs(ids...)
+	return _u
+}
+
+// AddOutboundMessages adds the "outbound_messages" edges to the OutboundMessage entity.
+func (_u *BroadcastRecipientUpdate) AddOutboundMessages(v ...*OutboundMessage) *BroadcastRecipientUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddOutboundMessageIDs(ids...)
+}
+
 // SetBroadcast sets the "broadcast" edge to the Broadcast entity.
 func (_u *BroadcastRecipientUpdate) SetBroadcast(v *Broadcast) *BroadcastRecipientUpdate {
 	return _u.SetBroadcastID(v.ID)
@@ -245,6 +261,27 @@ func (_u *BroadcastRecipientUpdate) SetVariant(v *BroadcastVariant) *BroadcastRe
 // Mutation returns the BroadcastRecipientMutation object of the builder.
 func (_u *BroadcastRecipientUpdate) Mutation() *BroadcastRecipientMutation {
 	return _u.mutation
+}
+
+// ClearOutboundMessages clears all "outbound_messages" edges to the OutboundMessage entity.
+func (_u *BroadcastRecipientUpdate) ClearOutboundMessages() *BroadcastRecipientUpdate {
+	_u.mutation.ClearOutboundMessages()
+	return _u
+}
+
+// RemoveOutboundMessageIDs removes the "outbound_messages" edge to OutboundMessage entities by IDs.
+func (_u *BroadcastRecipientUpdate) RemoveOutboundMessageIDs(ids ...int64) *BroadcastRecipientUpdate {
+	_u.mutation.RemoveOutboundMessageIDs(ids...)
+	return _u
+}
+
+// RemoveOutboundMessages removes "outbound_messages" edges to OutboundMessage entities.
+func (_u *BroadcastRecipientUpdate) RemoveOutboundMessages(v ...*OutboundMessage) *BroadcastRecipientUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveOutboundMessageIDs(ids...)
 }
 
 // ClearBroadcast clears the "broadcast" edge to the Broadcast entity.
@@ -376,6 +413,51 @@ func (_u *BroadcastRecipientUpdate) sqlSave(ctx context.Context) (_node int, err
 	}
 	if _u.mutation.UnsubscribedAtCleared() {
 		_spec.ClearField(broadcastrecipient.FieldUnsubscribedAt, field.TypeTime)
+	}
+	if _u.mutation.OutboundMessagesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   broadcastrecipient.OutboundMessagesTable,
+			Columns: []string{broadcastrecipient.OutboundMessagesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(outboundmessage.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedOutboundMessagesIDs(); len(nodes) > 0 && !_u.mutation.OutboundMessagesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   broadcastrecipient.OutboundMessagesTable,
+			Columns: []string{broadcastrecipient.OutboundMessagesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(outboundmessage.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.OutboundMessagesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   broadcastrecipient.OutboundMessagesTable,
+			Columns: []string{broadcastrecipient.OutboundMessagesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(outboundmessage.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.BroadcastCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -680,6 +762,21 @@ func (_u *BroadcastRecipientUpdateOne) ClearUnsubscribedAt() *BroadcastRecipient
 	return _u
 }
 
+// AddOutboundMessageIDs adds the "outbound_messages" edge to the OutboundMessage entity by IDs.
+func (_u *BroadcastRecipientUpdateOne) AddOutboundMessageIDs(ids ...int64) *BroadcastRecipientUpdateOne {
+	_u.mutation.AddOutboundMessageIDs(ids...)
+	return _u
+}
+
+// AddOutboundMessages adds the "outbound_messages" edges to the OutboundMessage entity.
+func (_u *BroadcastRecipientUpdateOne) AddOutboundMessages(v ...*OutboundMessage) *BroadcastRecipientUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddOutboundMessageIDs(ids...)
+}
+
 // SetBroadcast sets the "broadcast" edge to the Broadcast entity.
 func (_u *BroadcastRecipientUpdateOne) SetBroadcast(v *Broadcast) *BroadcastRecipientUpdateOne {
 	return _u.SetBroadcastID(v.ID)
@@ -698,6 +795,27 @@ func (_u *BroadcastRecipientUpdateOne) SetVariant(v *BroadcastVariant) *Broadcas
 // Mutation returns the BroadcastRecipientMutation object of the builder.
 func (_u *BroadcastRecipientUpdateOne) Mutation() *BroadcastRecipientMutation {
 	return _u.mutation
+}
+
+// ClearOutboundMessages clears all "outbound_messages" edges to the OutboundMessage entity.
+func (_u *BroadcastRecipientUpdateOne) ClearOutboundMessages() *BroadcastRecipientUpdateOne {
+	_u.mutation.ClearOutboundMessages()
+	return _u
+}
+
+// RemoveOutboundMessageIDs removes the "outbound_messages" edge to OutboundMessage entities by IDs.
+func (_u *BroadcastRecipientUpdateOne) RemoveOutboundMessageIDs(ids ...int64) *BroadcastRecipientUpdateOne {
+	_u.mutation.RemoveOutboundMessageIDs(ids...)
+	return _u
+}
+
+// RemoveOutboundMessages removes "outbound_messages" edges to OutboundMessage entities.
+func (_u *BroadcastRecipientUpdateOne) RemoveOutboundMessages(v ...*OutboundMessage) *BroadcastRecipientUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveOutboundMessageIDs(ids...)
 }
 
 // ClearBroadcast clears the "broadcast" edge to the Broadcast entity.
@@ -859,6 +977,51 @@ func (_u *BroadcastRecipientUpdateOne) sqlSave(ctx context.Context) (_node *Broa
 	}
 	if _u.mutation.UnsubscribedAtCleared() {
 		_spec.ClearField(broadcastrecipient.FieldUnsubscribedAt, field.TypeTime)
+	}
+	if _u.mutation.OutboundMessagesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   broadcastrecipient.OutboundMessagesTable,
+			Columns: []string{broadcastrecipient.OutboundMessagesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(outboundmessage.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedOutboundMessagesIDs(); len(nodes) > 0 && !_u.mutation.OutboundMessagesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   broadcastrecipient.OutboundMessagesTable,
+			Columns: []string{broadcastrecipient.OutboundMessagesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(outboundmessage.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.OutboundMessagesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   broadcastrecipient.OutboundMessagesTable,
+			Columns: []string{broadcastrecipient.OutboundMessagesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(outboundmessage.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.BroadcastCleared() {
 		edge := &sqlgraph.EdgeSpec{

@@ -24304,6 +24304,127 @@ func (s *ContactImportWarning) UnmarshalText(data []byte) error {
 	}
 }
 
+// Ref: #/components/schemas/ContactMergedEventProperties
+type ContactMergedEventProperties struct {
+	MergedContactID string `json:"mergedContactId"`
+	UserID          string `json:"userId"`
+	DroppedKeys     string `json:"droppedKeys"`
+}
+
+// GetMergedContactID returns the value of MergedContactID.
+func (s *ContactMergedEventProperties) GetMergedContactID() string {
+	return s.MergedContactID
+}
+
+// GetUserID returns the value of UserID.
+func (s *ContactMergedEventProperties) GetUserID() string {
+	return s.UserID
+}
+
+// GetDroppedKeys returns the value of DroppedKeys.
+func (s *ContactMergedEventProperties) GetDroppedKeys() string {
+	return s.DroppedKeys
+}
+
+// SetMergedContactID sets the value of MergedContactID.
+func (s *ContactMergedEventProperties) SetMergedContactID(val string) {
+	s.MergedContactID = val
+}
+
+// SetUserID sets the value of UserID.
+func (s *ContactMergedEventProperties) SetUserID(val string) {
+	s.UserID = val
+}
+
+// SetDroppedKeys sets the value of DroppedKeys.
+func (s *ContactMergedEventProperties) SetDroppedKeys(val string) {
+	s.DroppedKeys = val
+}
+
+// The public details of a System event. The containing history row supplies identity and time.
+// Ref: #/components/schemas/ContactMergedHistoryEvent
+type ContactMergedHistoryEvent struct {
+	Action     ContactMergedHistoryEventAction `json:"action"`
+	Channel    struct{}                        `json:"channel"`
+	Properties NilContactMergedEventProperties `json:"properties"`
+	// True when Erasure has removed the identity and personal properties.
+	Redacted OptBool `json:"redacted"`
+}
+
+// GetAction returns the value of Action.
+func (s *ContactMergedHistoryEvent) GetAction() ContactMergedHistoryEventAction {
+	return s.Action
+}
+
+// GetChannel returns the value of Channel.
+func (s *ContactMergedHistoryEvent) GetChannel() struct{} {
+	return s.Channel
+}
+
+// GetProperties returns the value of Properties.
+func (s *ContactMergedHistoryEvent) GetProperties() NilContactMergedEventProperties {
+	return s.Properties
+}
+
+// GetRedacted returns the value of Redacted.
+func (s *ContactMergedHistoryEvent) GetRedacted() OptBool {
+	return s.Redacted
+}
+
+// SetAction sets the value of Action.
+func (s *ContactMergedHistoryEvent) SetAction(val ContactMergedHistoryEventAction) {
+	s.Action = val
+}
+
+// SetChannel sets the value of Channel.
+func (s *ContactMergedHistoryEvent) SetChannel(val struct{}) {
+	s.Channel = val
+}
+
+// SetProperties sets the value of Properties.
+func (s *ContactMergedHistoryEvent) SetProperties(val NilContactMergedEventProperties) {
+	s.Properties = val
+}
+
+// SetRedacted sets the value of Redacted.
+func (s *ContactMergedHistoryEvent) SetRedacted(val OptBool) {
+	s.Redacted = val
+}
+
+type ContactMergedHistoryEventAction string
+
+const (
+	ContactMergedHistoryEventActionContactMerged ContactMergedHistoryEventAction = "contact.merged"
+)
+
+// AllValues returns all ContactMergedHistoryEventAction values.
+func (ContactMergedHistoryEventAction) AllValues() []ContactMergedHistoryEventAction {
+	return []ContactMergedHistoryEventAction{
+		ContactMergedHistoryEventActionContactMerged,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ContactMergedHistoryEventAction) MarshalText() ([]byte, error) {
+	switch s {
+	case ContactMergedHistoryEventActionContactMerged:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *ContactMergedHistoryEventAction) UnmarshalText(data []byte) error {
+	switch ContactMergedHistoryEventAction(data) {
+	case ContactMergedHistoryEventActionContactMerged:
+		*s = ContactMergedHistoryEventActionContactMerged
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
 // An opt-out a contact made by another route (a call, a reply), as a member records it from the
 // contact's page.
 // Ref: #/components/schemas/ContactOptOutInput
@@ -31216,6 +31337,7 @@ const (
 	EngagementTrackingProvenanceManual     EngagementTrackingProvenance = "manual"
 	EngagementTrackingProvenanceImported   EngagementTrackingProvenance = "imported"
 	EngagementTrackingProvenanceOnsiteForm EngagementTrackingProvenance = "onsite_form"
+	EngagementTrackingProvenanceMerge      EngagementTrackingProvenance = "merge"
 )
 
 // AllValues returns all EngagementTrackingProvenance values.
@@ -31225,6 +31347,7 @@ func (EngagementTrackingProvenance) AllValues() []EngagementTrackingProvenance {
 		EngagementTrackingProvenanceManual,
 		EngagementTrackingProvenanceImported,
 		EngagementTrackingProvenanceOnsiteForm,
+		EngagementTrackingProvenanceMerge,
 	}
 }
 
@@ -31238,6 +31361,8 @@ func (s EngagementTrackingProvenance) MarshalText() ([]byte, error) {
 	case EngagementTrackingProvenanceImported:
 		return []byte(s), nil
 	case EngagementTrackingProvenanceOnsiteForm:
+		return []byte(s), nil
+	case EngagementTrackingProvenanceMerge:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -31258,6 +31383,9 @@ func (s *EngagementTrackingProvenance) UnmarshalText(data []byte) error {
 		return nil
 	case EngagementTrackingProvenanceOnsiteForm:
 		*s = EngagementTrackingProvenanceOnsiteForm
+		return nil
+	case EngagementTrackingProvenanceMerge:
+		*s = EngagementTrackingProvenanceMerge
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -42707,6 +42835,72 @@ func NewNilContactImportIssueFromPtr(v *ContactImportIssue) NilContactImportIssu
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is null.
 func (o NilContactImportIssue) Ptr() *ContactImportIssue {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewNilContactMergedEventProperties returns new NilContactMergedEventProperties with value set to v.
+func NewNilContactMergedEventProperties(v ContactMergedEventProperties) NilContactMergedEventProperties {
+	return NilContactMergedEventProperties{
+		Value: v,
+	}
+}
+
+// NilContactMergedEventProperties is nullable ContactMergedEventProperties.
+type NilContactMergedEventProperties struct {
+	Value ContactMergedEventProperties
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilContactMergedEventProperties) SetTo(v ContactMergedEventProperties) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilContactMergedEventProperties) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilContactMergedEventProperties) SetToNull() {
+	o.Null = true
+	var v ContactMergedEventProperties
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilContactMergedEventProperties) Get() (v ContactMergedEventProperties, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilContactMergedEventProperties) Or(d ContactMergedEventProperties) ContactMergedEventProperties {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilContactMergedEventPropertiesFromPtr returns new NilContactMergedEventProperties with value set to *v.
+//
+// A nil v is null.
+func NewNilContactMergedEventPropertiesFromPtr(v *ContactMergedEventProperties) NilContactMergedEventProperties {
+	if v == nil {
+		return NilContactMergedEventProperties{
+			Null: true,
+		}
+	}
+	return NewNilContactMergedEventProperties(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilContactMergedEventProperties) Ptr() *ContactMergedEventProperties {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -57211,6 +57405,7 @@ const (
 	OptOutViaAPI           OptOutVia = "api"
 	OptOutViaImported      OptOutVia = "imported"
 	OptOutViaAddressChange OptOutVia = "address_change"
+	OptOutViaMerge         OptOutVia = "merge"
 	OptOutViaAction        OptOutVia = "action"
 )
 
@@ -57227,6 +57422,7 @@ func (OptOutVia) AllValues() []OptOutVia {
 		OptOutViaAPI,
 		OptOutViaImported,
 		OptOutViaAddressChange,
+		OptOutViaMerge,
 		OptOutViaAction,
 	}
 }
@@ -57253,6 +57449,8 @@ func (s OptOutVia) MarshalText() ([]byte, error) {
 	case OptOutViaImported:
 		return []byte(s), nil
 	case OptOutViaAddressChange:
+		return []byte(s), nil
+	case OptOutViaMerge:
 		return []byte(s), nil
 	case OptOutViaAction:
 		return []byte(s), nil
@@ -57293,6 +57491,9 @@ func (s *OptOutVia) UnmarshalText(data []byte) error {
 		return nil
 	case OptOutViaAddressChange:
 		*s = OptOutViaAddressChange
+		return nil
+	case OptOutViaMerge:
+		*s = OptOutViaMerge
 		return nil
 	case OptOutViaAction:
 		*s = OptOutViaAction
@@ -66253,6 +66454,7 @@ const (
 	PermissionWebhooksManage        Permission = "webhooks:manage"
 	PermissionSendingDomainsManage  Permission = "sending_domains:manage"
 	PermissionContactsErase         Permission = "contacts:erase"
+	PermissionContactsMerge         Permission = "contacts:merge"
 	PermissionContactsExport        Permission = "contacts:export"
 	PermissionContactsImport        Permission = "contacts:import"
 	PermissionCustomFieldsManage    Permission = "custom_fields:manage"
@@ -66286,6 +66488,7 @@ func (Permission) AllValues() []Permission {
 		PermissionWebhooksManage,
 		PermissionSendingDomainsManage,
 		PermissionContactsErase,
+		PermissionContactsMerge,
 		PermissionContactsExport,
 		PermissionContactsImport,
 		PermissionCustomFieldsManage,
@@ -66328,6 +66531,8 @@ func (s Permission) MarshalText() ([]byte, error) {
 	case PermissionSendingDomainsManage:
 		return []byte(s), nil
 	case PermissionContactsErase:
+		return []byte(s), nil
+	case PermissionContactsMerge:
 		return []byte(s), nil
 	case PermissionContactsExport:
 		return []byte(s), nil
@@ -66401,6 +66606,9 @@ func (s *Permission) UnmarshalText(data []byte) error {
 		return nil
 	case PermissionContactsErase:
 		*s = PermissionContactsErase
+		return nil
+	case PermissionContactsMerge:
+		*s = PermissionContactsMerge
 		return nil
 	case PermissionContactsExport:
 		*s = PermissionContactsExport
@@ -86029,6 +86237,178 @@ func (s *SiteContactListItem) SetWhatsappState(val ChannelState) {
 	s.WhatsappState = val
 }
 
+// Keep the contact in the path. Where both contacts have a key, choose whose value to keep.
+// Ref: #/components/schemas/SiteContactMergeChoice
+type SiteContactMergeChoice struct {
+	OtherID       EntityID `json:"otherId"`
+	TakeEmail     bool     `json:"takeEmail"`
+	TakePhone     bool     `json:"takePhone"`
+	TakeSubjectID bool     `json:"takeSubjectId"`
+}
+
+// GetOtherID returns the value of OtherID.
+func (s *SiteContactMergeChoice) GetOtherID() EntityID {
+	return s.OtherID
+}
+
+// GetTakeEmail returns the value of TakeEmail.
+func (s *SiteContactMergeChoice) GetTakeEmail() bool {
+	return s.TakeEmail
+}
+
+// GetTakePhone returns the value of TakePhone.
+func (s *SiteContactMergeChoice) GetTakePhone() bool {
+	return s.TakePhone
+}
+
+// GetTakeSubjectID returns the value of TakeSubjectID.
+func (s *SiteContactMergeChoice) GetTakeSubjectID() bool {
+	return s.TakeSubjectID
+}
+
+// SetOtherID sets the value of OtherID.
+func (s *SiteContactMergeChoice) SetOtherID(val EntityID) {
+	s.OtherID = val
+}
+
+// SetTakeEmail sets the value of TakeEmail.
+func (s *SiteContactMergeChoice) SetTakeEmail(val bool) {
+	s.TakeEmail = val
+}
+
+// SetTakePhone sets the value of TakePhone.
+func (s *SiteContactMergeChoice) SetTakePhone(val bool) {
+	s.TakePhone = val
+}
+
+// SetTakeSubjectID sets the value of TakeSubjectID.
+func (s *SiteContactMergeChoice) SetTakeSubjectID(val bool) {
+	s.TakeSubjectID = val
+}
+
+// Confirm the exact preview, with the choices that produced it.
+// Ref: #/components/schemas/SiteContactMergeInput
+type SiteContactMergeInput struct {
+	Choice SiteContactMergeChoice `json:"choice"`
+	Token  string                 `json:"token"`
+}
+
+// GetChoice returns the value of Choice.
+func (s *SiteContactMergeInput) GetChoice() SiteContactMergeChoice {
+	return s.Choice
+}
+
+// GetToken returns the value of Token.
+func (s *SiteContactMergeInput) GetToken() string {
+	return s.Token
+}
+
+// SetChoice sets the value of Choice.
+func (s *SiteContactMergeInput) SetChoice(val SiteContactMergeChoice) {
+	s.Choice = val
+}
+
+// SetToken sets the value of Token.
+func (s *SiteContactMergeInput) SetToken(val string) {
+	s.Token = val
+}
+
+// The effects of a merge. A change to either profile or these effects invalidates the token.
+// Ref: #/components/schemas/SiteContactMergePreview
+type SiteContactMergePreview struct {
+	Token             string             `json:"token"`
+	DroppedKeys       []string           `json:"droppedKeys"`
+	Refusals          []SiteMergeRefusal `json:"refusals"`
+	EndingEnrollments []EntityID         `json:"endingEnrollments"`
+	Events            int32              `json:"events"`
+	Orders            int32              `json:"orders"`
+	Messages          int32              `json:"messages"`
+	Enrollments       int32              `json:"enrollments"`
+}
+
+// GetToken returns the value of Token.
+func (s *SiteContactMergePreview) GetToken() string {
+	return s.Token
+}
+
+// GetDroppedKeys returns the value of DroppedKeys.
+func (s *SiteContactMergePreview) GetDroppedKeys() []string {
+	return s.DroppedKeys
+}
+
+// GetRefusals returns the value of Refusals.
+func (s *SiteContactMergePreview) GetRefusals() []SiteMergeRefusal {
+	return s.Refusals
+}
+
+// GetEndingEnrollments returns the value of EndingEnrollments.
+func (s *SiteContactMergePreview) GetEndingEnrollments() []EntityID {
+	return s.EndingEnrollments
+}
+
+// GetEvents returns the value of Events.
+func (s *SiteContactMergePreview) GetEvents() int32 {
+	return s.Events
+}
+
+// GetOrders returns the value of Orders.
+func (s *SiteContactMergePreview) GetOrders() int32 {
+	return s.Orders
+}
+
+// GetMessages returns the value of Messages.
+func (s *SiteContactMergePreview) GetMessages() int32 {
+	return s.Messages
+}
+
+// GetEnrollments returns the value of Enrollments.
+func (s *SiteContactMergePreview) GetEnrollments() int32 {
+	return s.Enrollments
+}
+
+// SetToken sets the value of Token.
+func (s *SiteContactMergePreview) SetToken(val string) {
+	s.Token = val
+}
+
+// SetDroppedKeys sets the value of DroppedKeys.
+func (s *SiteContactMergePreview) SetDroppedKeys(val []string) {
+	s.DroppedKeys = val
+}
+
+// SetRefusals sets the value of Refusals.
+func (s *SiteContactMergePreview) SetRefusals(val []SiteMergeRefusal) {
+	s.Refusals = val
+}
+
+// SetEndingEnrollments sets the value of EndingEnrollments.
+func (s *SiteContactMergePreview) SetEndingEnrollments(val []EntityID) {
+	s.EndingEnrollments = val
+}
+
+// SetEvents sets the value of Events.
+func (s *SiteContactMergePreview) SetEvents(val int32) {
+	s.Events = val
+}
+
+// SetOrders sets the value of Orders.
+func (s *SiteContactMergePreview) SetOrders(val int32) {
+	s.Orders = val
+}
+
+// SetMessages sets the value of Messages.
+func (s *SiteContactMergePreview) SetMessages(val int32) {
+	s.Messages = val
+}
+
+// SetEnrollments sets the value of Enrollments.
+func (s *SiteContactMergePreview) SetEnrollments(val int32) {
+	s.Enrollments = val
+}
+
+// SiteContactMergesCreateNoContent is response for SiteContactMergesCreate operation.
+type SiteContactMergesCreateNoContent struct{}
+
 // SiteContactOptOutsCreateNoContent is response for SiteContactOptOutsCreate operation.
 type SiteContactOptOutsCreateNoContent struct{}
 
@@ -94327,6 +94707,44 @@ type SiteMembershipsDeleteNoContent struct{}
 
 // SiteMembershipsResetSecondFactorNoContent is response for SiteMembershipsResetSecondFactor operation.
 type SiteMembershipsResetSecondFactorNoContent struct{}
+
+// A refusal on a dropped destination that follows the person to the kept destination.
+// Ref: #/components/schemas/SiteMergeRefusal
+type SiteMergeRefusal struct {
+	Channel  string `json:"channel"`
+	Scope    string `json:"scope"`
+	SourceID string `json:"sourceId"`
+}
+
+// GetChannel returns the value of Channel.
+func (s *SiteMergeRefusal) GetChannel() string {
+	return s.Channel
+}
+
+// GetScope returns the value of Scope.
+func (s *SiteMergeRefusal) GetScope() string {
+	return s.Scope
+}
+
+// GetSourceID returns the value of SourceID.
+func (s *SiteMergeRefusal) GetSourceID() string {
+	return s.SourceID
+}
+
+// SetChannel sets the value of Channel.
+func (s *SiteMergeRefusal) SetChannel(val string) {
+	s.Channel = val
+}
+
+// SetScope sets the value of Scope.
+func (s *SiteMergeRefusal) SetScope(val string) {
+	s.Scope = val
+}
+
+// SetSourceID sets the value of SourceID.
+func (s *SiteMergeRefusal) SetSourceID(val string) {
+	s.SourceID = val
+}
 
 // One message the Workspace sent or decided not to send, on any Channel.
 // Ref: #/components/schemas/SiteMessageResource
@@ -120677,6 +121095,7 @@ const (
 	SystemEventActionTelegramEngagementTrackingGranted SystemEventAction = "telegram.engagement_tracking_granted"
 	SystemEventActionTelegramEngagementTrackingDenied  SystemEventAction = "telegram.engagement_tracking_denied"
 	SystemEventActionEmailResubscribed                 SystemEventAction = "email.resubscribed"
+	SystemEventActionContactMerged                     SystemEventAction = "contact.merged"
 	SystemEventActionContactErased                     SystemEventAction = "contact.erased"
 	SystemEventActionContactConsentSuperseded          SystemEventAction = "contact.consent_superseded"
 	SystemEventActionContactOptOutsCarried             SystemEventAction = "contact.opt_outs_carried"
@@ -120737,6 +121156,7 @@ func (SystemEventAction) AllValues() []SystemEventAction {
 		SystemEventActionTelegramEngagementTrackingGranted,
 		SystemEventActionTelegramEngagementTrackingDenied,
 		SystemEventActionEmailResubscribed,
+		SystemEventActionContactMerged,
 		SystemEventActionContactErased,
 		SystemEventActionContactConsentSuperseded,
 		SystemEventActionContactOptOutsCarried,
@@ -120849,6 +121269,8 @@ func (s SystemEventAction) MarshalText() ([]byte, error) {
 	case SystemEventActionTelegramEngagementTrackingDenied:
 		return []byte(s), nil
 	case SystemEventActionEmailResubscribed:
+		return []byte(s), nil
+	case SystemEventActionContactMerged:
 		return []byte(s), nil
 	case SystemEventActionContactErased:
 		return []byte(s), nil
@@ -121020,6 +121442,9 @@ func (s *SystemEventAction) UnmarshalText(data []byte) error {
 	case SystemEventActionEmailResubscribed:
 		*s = SystemEventActionEmailResubscribed
 		return nil
+	case SystemEventActionContactMerged:
+		*s = SystemEventActionContactMerged
+		return nil
 	case SystemEventActionContactErased:
 		*s = SystemEventActionContactErased
 		return nil
@@ -121132,6 +121557,7 @@ type SystemHistoryEventSum struct {
 	OnsiteFormSubmittedHistoryEvent               OnsiteFormSubmittedHistoryEvent
 	VisitStartedHistoryEvent                      VisitStartedHistoryEvent
 	ContactCreatedHistoryEvent                    ContactCreatedHistoryEvent
+	ContactMergedHistoryEvent                     ContactMergedHistoryEvent
 	ContactErasedHistoryEvent                     ContactErasedHistoryEvent
 	MessageClickedHistoryEvent                    MessageClickedHistoryEvent
 	MessageSentHistoryEvent                       MessageSentHistoryEvent
@@ -121194,6 +121620,7 @@ const (
 	OnsiteFormSubmittedHistoryEventSystemHistoryEventSum               SystemHistoryEventSumType = "onsite_form.submitted"
 	VisitStartedHistoryEventSystemHistoryEventSum                      SystemHistoryEventSumType = "visit.started"
 	ContactCreatedHistoryEventSystemHistoryEventSum                    SystemHistoryEventSumType = "contact.created"
+	ContactMergedHistoryEventSystemHistoryEventSum                     SystemHistoryEventSumType = "contact.merged"
 	ContactErasedHistoryEventSystemHistoryEventSum                     SystemHistoryEventSumType = "contact.erased"
 	MessageClickedHistoryEventSystemHistoryEventSum                    SystemHistoryEventSumType = "message.clicked"
 	MessageSentHistoryEventSystemHistoryEventSum                       SystemHistoryEventSumType = "message.sent"
@@ -121273,6 +121700,11 @@ func (s SystemHistoryEventSum) IsVisitStartedHistoryEvent() bool {
 // IsContactCreatedHistoryEvent reports whether SystemHistoryEventSum is ContactCreatedHistoryEvent.
 func (s SystemHistoryEventSum) IsContactCreatedHistoryEvent() bool {
 	return s.Type == ContactCreatedHistoryEventSystemHistoryEventSum
+}
+
+// IsContactMergedHistoryEvent reports whether SystemHistoryEventSum is ContactMergedHistoryEvent.
+func (s SystemHistoryEventSum) IsContactMergedHistoryEvent() bool {
+	return s.Type == ContactMergedHistoryEventSystemHistoryEventSum
 }
 
 // IsContactErasedHistoryEvent reports whether SystemHistoryEventSum is ContactErasedHistoryEvent.
@@ -121643,6 +122075,27 @@ func (s SystemHistoryEventSum) GetContactCreatedHistoryEvent() (v ContactCreated
 func NewContactCreatedHistoryEventSystemHistoryEventSum(v ContactCreatedHistoryEvent) SystemHistoryEventSum {
 	var s SystemHistoryEventSum
 	s.SetContactCreatedHistoryEvent(v)
+	return s
+}
+
+// SetContactMergedHistoryEvent sets SystemHistoryEventSum to ContactMergedHistoryEvent.
+func (s *SystemHistoryEventSum) SetContactMergedHistoryEvent(v ContactMergedHistoryEvent) {
+	s.Type = ContactMergedHistoryEventSystemHistoryEventSum
+	s.ContactMergedHistoryEvent = v
+}
+
+// GetContactMergedHistoryEvent returns ContactMergedHistoryEvent and true boolean if SystemHistoryEventSum is ContactMergedHistoryEvent.
+func (s SystemHistoryEventSum) GetContactMergedHistoryEvent() (v ContactMergedHistoryEvent, ok bool) {
+	if !s.IsContactMergedHistoryEvent() {
+		return v, false
+	}
+	return s.ContactMergedHistoryEvent, true
+}
+
+// NewContactMergedHistoryEventSystemHistoryEventSum returns new SystemHistoryEventSum from ContactMergedHistoryEvent.
+func NewContactMergedHistoryEventSystemHistoryEventSum(v ContactMergedHistoryEvent) SystemHistoryEventSum {
+	var s SystemHistoryEventSum
+	s.SetContactMergedHistoryEvent(v)
 	return s
 }
 

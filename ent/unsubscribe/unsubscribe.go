@@ -142,7 +142,7 @@ func SendingSourceValidator(ss sendingsource.Kind) error {
 // ViaValidator is a validator for the "via" field enum values. It is called by the builders before save.
 func ViaValidator(v unsubscribevia.Via) error {
 	switch v {
-	case "keyword", "button", "block", "link", "one_click", "refused_send", "manual", "api", "imported", "address_change", "action":
+	case "keyword", "button", "block", "link", "one_click", "refused_send", "manual", "api", "imported", "address_change", "action", "merge":
 		return nil
 	default:
 		return fmt.Errorf("unsubscribe: invalid enum value for via field: %q", v)

@@ -108,6 +108,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 	"github.com/getsphericon/sphericon/internal/usecase/consentview"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
+	"github.com/getsphericon/sphericon/internal/usecase/contactmerge"
 	"github.com/getsphericon/sphericon/internal/usecase/datasources"
 	"github.com/getsphericon/sphericon/internal/usecase/eventlog"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
@@ -1381,6 +1382,8 @@ type Converter interface {
 	// goverter:map ContactID ContactID | nilEntityID
 	SuppressionToResource(source *ent.Suppression) siteapi.SiteSuppressionResource
 	SuppressionsToResources(source []*ent.Suppression) []siteapi.SiteSuppressionResource
+	ContactMergePreview(source contactmerge.Preview) siteapi.SiteContactMergePreview
+
 	// A Privacy request lookup (ADR 0141): its counts, and the refusals that stand for the address,
 	// which carry no Destination, so a phone number looked up is never in the answer.
 	// goverter:map OptOuts StandingOptOuts

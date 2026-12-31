@@ -24,6 +24,8 @@ const (
 	FieldUpdatedAt = "updated_at"
 	// FieldWorkspaceID holds the string denoting the workspace_id field in the database.
 	FieldWorkspaceID = "workspace_id"
+	// FieldErasureContactID holds the string denoting the erasure_contact_id field in the database.
+	FieldErasureContactID = "erasure_contact_id"
 	// FieldChannel holds the string denoting the channel field in the database.
 	FieldChannel = "channel"
 	// FieldDestination holds the string denoting the destination field in the database.
@@ -36,6 +38,8 @@ const (
 	FieldCapturedGrant = "captured_grant"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
+	// EdgeErasureContact holds the string denoting the erasure_contact edge name in mutations.
+	EdgeErasureContact = "erasure_contact"
 	// Table holds the table name of the engagementtrackingconsent in the database.
 	Table = "engagement_tracking_consents"
 	// WorkspaceTable is the table that holds the workspace relation/edge.
@@ -45,6 +49,13 @@ const (
 	WorkspaceInverseTable = "workspaces"
 	// WorkspaceColumn is the table column denoting the workspace relation/edge.
 	WorkspaceColumn = "workspace_id"
+	// ErasureContactTable is the table that holds the erasure_contact relation/edge.
+	ErasureContactTable = "engagement_tracking_consents"
+	// ErasureContactInverseTable is the table name for the Contact entity.
+	// It exists in this package in order to avoid circular dependency with the "contact" package.
+	ErasureContactInverseTable = "contacts"
+	// ErasureContactColumn is the table column denoting the erasure_contact relation/edge.
+	ErasureContactColumn = "erasure_contact_id"
 )
 
 // Columns holds all SQL columns for engagementtrackingconsent fields.
@@ -53,6 +64,7 @@ var Columns = []string{
 	FieldCreatedAt,
 	FieldUpdatedAt,
 	FieldWorkspaceID,
+	FieldErasureContactID,
 	FieldChannel,
 	FieldDestination,
 	FieldState,
@@ -106,7 +118,7 @@ func StateValidator(s trackingconsent.State) error {
 // ProvenanceValidator is a validator for the "provenance" field enum values. It is called by the builders before save.
 func ProvenanceValidator(pr provenance.Tracking) error {
 	switch pr {
-	case "page", "manual", "imported", "onsite_form":
+	case "page", "manual", "imported", "onsite_form", "merge":
 		return nil
 	default:
 		return fmt.Errorf("engagementtrackingconsent: invalid enum value for provenance field: %q", pr)
@@ -134,6 +146,11 @@ func ByUpdatedAt(opts ...sql.OrderTermOption) OrderOption {
 // ByWorkspaceID orders the results by the workspace_id field.
 func ByWorkspaceID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldWorkspaceID, opts...).ToFunc()
+}
+
+// ByErasureContactID orders the results by the erasure_contact_id field.
+func ByErasureContactID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldErasureContactID, opts...).ToFunc()
 }
 
 // ByChannel orders the results by the channel field.
@@ -167,6 +184,13 @@ func ByWorkspaceField(field string, opts ...sql.OrderTermOption) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newWorkspaceStep(), sql.OrderByField(field, opts...))
 	}
 }
+
+// ByErasureContactField orders the results by erasure_contact field.
+func ByErasureContactField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newErasureContactStep(), sql.OrderByField(field, opts...))
+	}
+}
 func newWorkspaceStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -174,11 +198,21 @@ func newWorkspaceStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.M2O, true, WorkspaceTable, WorkspaceColumn),
 	)
 }
+func newErasureContactStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ErasureContactInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, false, ErasureContactTable, ErasureContactColumn),
+	)
+}
 
 // ReadsOf_<function> names the entities the edge helper reads besides its source.
 // Has on a source-owned foreign key checks its nullability in the source table alone.
 const (
-	ReadsOf_HasWorkspace     = ""
-	ReadsOf_HasWorkspaceWith = "Workspace"
-	ReadsOf_ByWorkspaceField = "Workspace"
+	ReadsOf_HasWorkspace          = ""
+	ReadsOf_HasWorkspaceWith      = "Workspace"
+	ReadsOf_ByWorkspaceField      = "Workspace"
+	ReadsOf_HasErasureContact     = ""
+	ReadsOf_HasErasureContactWith = "Contact"
+	ReadsOf_ByErasureContactField = "Contact"
 )

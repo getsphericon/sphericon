@@ -25,7 +25,7 @@ one already its Contact's; only a proven Identify moves a Visitor that belongs t
 **Two Contacts of one person are joined only by a deliberate Merge**
 ([[0128-two-contacts-of-one-person-are-merged-by-a-deliberate-act]]). An Upsert whose keys resolve to two
 Contacts does not fail: it writes to the first by `subject_id`, `email`, `phone`, leaves the key another holds
-unfilled and records a Duplicate candidate.
+unfilled and reports a warning.
 
 Mailability is derived, not a stored status ([[0001-send-eligibility-model]]), so a Contact with no address is
 harmless in the audience table: it simply never passes send-eligibility.

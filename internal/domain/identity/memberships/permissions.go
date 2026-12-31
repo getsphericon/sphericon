@@ -50,6 +50,7 @@ var grants = []grant{
 	row(PermWebhooksManage, i18n.ErrorsPermissionWebhooksManage, ownerAndAdmin),
 	row(PermSendingDomainsManage, i18n.ErrorsPermissionSendingDomainsManage, ownerAndAdmin),
 	row(PermContactsErase, i18n.ErrorsPermissionContactsErase, ownerAndAdmin),
+	row(PermContactsMerge, i18n.ErrorsPermissionContactsMerge, ownerAndAdmin),
 	row(PermContactsExport, i18n.ErrorsPermissionContactsExport, ownerAndAdmin),
 	row(PermContactsImport, i18n.ErrorsPermissionContactsImport, ownerAndAdmin),
 	row(PermCustomFieldsManage, i18n.ErrorsPermissionCustomFieldsManage, ownerAndAdmin),

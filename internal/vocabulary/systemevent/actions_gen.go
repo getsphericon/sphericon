@@ -59,6 +59,7 @@ const (
 	TelegramEngagementTrackingGranted = "telegram.engagement_tracking_granted"
 	TelegramEngagementTrackingDenied  = "telegram.engagement_tracking_denied"
 	EmailResubscribed                 = "email.resubscribed"
+	ContactMerged                     = "contact.merged"
 	ContactErased                     = "contact.erased"
 	ContactConsentSuperseded          = "contact.consent_superseded"
 	ContactOptOutsCarried             = "contact.opt_outs_carried"
@@ -118,6 +119,7 @@ var Actions = []string{
 	TelegramEngagementTrackingGranted,
 	TelegramEngagementTrackingDenied,
 	EmailResubscribed,
+	ContactMerged,
 	ContactErased,
 	ContactConsentSuperseded,
 	ContactOptOutsCarried,

@@ -215,19 +215,12 @@ which is public.
 _Avoid_: Signing key, identity verification secret, Messenger secret
 
 **Merge** (Contact merge):
-Joining two Contacts of one person into one, the **survivor**, by a person's act or an explicit API
-call, never by itself. The survivor keeps its keys and takes the other's into empty slots (a person
-picks where both hold one), wins on attributes, joins Tags, and takes the other's history,
-Enrollments and consent facts; the other is deleted. A key it drops becomes a former key of the
-survivor, and the opt-outs of a dropped address are recorded on the kept one. Recorded as
-`contact.merged`. It cannot be undone.
+A Member with the **Permission** `contacts:merge` chooses which of two Contacts stays, the
+**survivor**, and which conflicting keys to keep. The survivor takes missing values, Tags,
+history, Enrollments and consent facts from the other Contact, which is deleted. Dropped keys
+resolve nothing. Opt-outs follow the person to the kept Destination. A **Merge** is previewed,
+recorded as `contact.merged` and irreversible.
 _Avoid_: Dedupe, combine, link, Identify (that binds a Visitor)
-
-**Duplicate candidate**:
-A pair of Contacts that an Upsert found holding the keys of one person: its keys resolved one
-Contact while another held a key it carried. Shown to the team to **Merge** or to dismiss as two
-people; only a key conflict raises one.
-_Avoid_: Possible duplicate, match, suggestion
 
 **Visitor identification**:
 One **Identify** carried out whole, in one transaction: the Contact upserted by its alias keys, the

@@ -32159,6 +32159,7 @@ const (
 	EngagementTrackingProvenanceManual     EngagementTrackingProvenance = "manual"
 	EngagementTrackingProvenanceImported   EngagementTrackingProvenance = "imported"
 	EngagementTrackingProvenanceOnsiteForm EngagementTrackingProvenance = "onsite_form"
+	EngagementTrackingProvenanceMerge      EngagementTrackingProvenance = "merge"
 )
 
 // AllValues returns all EngagementTrackingProvenance values.
@@ -32168,6 +32169,7 @@ func (EngagementTrackingProvenance) AllValues() []EngagementTrackingProvenance {
 		EngagementTrackingProvenanceManual,
 		EngagementTrackingProvenanceImported,
 		EngagementTrackingProvenanceOnsiteForm,
+		EngagementTrackingProvenanceMerge,
 	}
 }
 
@@ -32181,6 +32183,8 @@ func (s EngagementTrackingProvenance) MarshalText() ([]byte, error) {
 	case EngagementTrackingProvenanceImported:
 		return []byte(s), nil
 	case EngagementTrackingProvenanceOnsiteForm:
+		return []byte(s), nil
+	case EngagementTrackingProvenanceMerge:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -32201,6 +32205,9 @@ func (s *EngagementTrackingProvenance) UnmarshalText(data []byte) error {
 		return nil
 	case EngagementTrackingProvenanceOnsiteForm:
 		*s = EngagementTrackingProvenanceOnsiteForm
+		return nil
+	case EngagementTrackingProvenanceMerge:
+		*s = EngagementTrackingProvenanceMerge
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)
@@ -54291,6 +54298,7 @@ const (
 	OptOutViaAPI           OptOutVia = "api"
 	OptOutViaImported      OptOutVia = "imported"
 	OptOutViaAddressChange OptOutVia = "address_change"
+	OptOutViaMerge         OptOutVia = "merge"
 	OptOutViaAction        OptOutVia = "action"
 )
 
@@ -54307,6 +54315,7 @@ func (OptOutVia) AllValues() []OptOutVia {
 		OptOutViaAPI,
 		OptOutViaImported,
 		OptOutViaAddressChange,
+		OptOutViaMerge,
 		OptOutViaAction,
 	}
 }
@@ -54333,6 +54342,8 @@ func (s OptOutVia) MarshalText() ([]byte, error) {
 	case OptOutViaImported:
 		return []byte(s), nil
 	case OptOutViaAddressChange:
+		return []byte(s), nil
+	case OptOutViaMerge:
 		return []byte(s), nil
 	case OptOutViaAction:
 		return []byte(s), nil
@@ -54373,6 +54384,9 @@ func (s *OptOutVia) UnmarshalText(data []byte) error {
 		return nil
 	case OptOutViaAddressChange:
 		*s = OptOutViaAddressChange
+		return nil
+	case OptOutViaMerge:
+		*s = OptOutViaMerge
 		return nil
 	case OptOutViaAction:
 		*s = OptOutViaAction
@@ -75758,6 +75772,7 @@ const (
 	SystemEventActionTelegramEngagementTrackingGranted SystemEventAction = "telegram.engagement_tracking_granted"
 	SystemEventActionTelegramEngagementTrackingDenied  SystemEventAction = "telegram.engagement_tracking_denied"
 	SystemEventActionEmailResubscribed                 SystemEventAction = "email.resubscribed"
+	SystemEventActionContactMerged                     SystemEventAction = "contact.merged"
 	SystemEventActionContactErased                     SystemEventAction = "contact.erased"
 	SystemEventActionContactConsentSuperseded          SystemEventAction = "contact.consent_superseded"
 	SystemEventActionContactOptOutsCarried             SystemEventAction = "contact.opt_outs_carried"
@@ -75818,6 +75833,7 @@ func (SystemEventAction) AllValues() []SystemEventAction {
 		SystemEventActionTelegramEngagementTrackingGranted,
 		SystemEventActionTelegramEngagementTrackingDenied,
 		SystemEventActionEmailResubscribed,
+		SystemEventActionContactMerged,
 		SystemEventActionContactErased,
 		SystemEventActionContactConsentSuperseded,
 		SystemEventActionContactOptOutsCarried,
@@ -75930,6 +75946,8 @@ func (s SystemEventAction) MarshalText() ([]byte, error) {
 	case SystemEventActionTelegramEngagementTrackingDenied:
 		return []byte(s), nil
 	case SystemEventActionEmailResubscribed:
+		return []byte(s), nil
+	case SystemEventActionContactMerged:
 		return []byte(s), nil
 	case SystemEventActionContactErased:
 		return []byte(s), nil
@@ -76100,6 +76118,9 @@ func (s *SystemEventAction) UnmarshalText(data []byte) error {
 		return nil
 	case SystemEventActionEmailResubscribed:
 		*s = SystemEventActionEmailResubscribed
+		return nil
+	case SystemEventActionContactMerged:
+		*s = SystemEventActionContactMerged
 		return nil
 	case SystemEventActionContactErased:
 		*s = SystemEventActionContactErased

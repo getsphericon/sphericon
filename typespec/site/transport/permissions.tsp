@@ -44,6 +44,9 @@ enum Permission {
   /** Erasure, Contact lookup by address */
   contactsErase: "contacts:erase",
 
+  /** Merging two Contacts in the console */
+  contactsMerge: "contacts:merge",
+
   /** Exporting Contacts */
   contactsExport: "contacts:export",
 

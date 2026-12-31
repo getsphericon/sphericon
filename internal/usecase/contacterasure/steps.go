@@ -6,6 +6,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps/consentstampsunchecked"
@@ -60,6 +61,25 @@ func (u *UseCase) eraseWhatsAppKeys(ctx context.Context, s *ent.Scoped, t *Targe
 	return nil
 }
 
+// Consent stays keyed by Destination after a merge. A dropped identifier can
+// be claimed by a new Contact, whose consent this Erasure must leave alone.
+func (u *UseCase) findMergedTracking(ctx context.Context, s *ent.Scoped, t *Target) error {
+	rows, err := s.EngagementTrackingConsent().Query().Where(engagementtrackingconsent.ErasureContactID(t.ContactID)).All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, row := range rows {
+		holder, err := u.locks.Holder(ctx, s, row.Channel, row.Destination)
+		if err != nil {
+			return err
+		}
+		if holder == nil {
+			t.mergedTracking = append(t.mergedTracking, heldDestination{channel: row.Channel, address: row.Destination})
+		}
+	}
+	return nil
+}
+
 // eraseConsentStamps leaves of the times the subject's consent observations occurred only the time
 // of a stop that still stands and of a tracking refusal (ADR 0154, ADR 0120), kept as its opt-out is: by the address on email, the
 // user id on Telegram, the number's hash on sms and whatsapp. It reads the opt-outs before detachOptOuts rekeys
@@ -68,6 +88,11 @@ func (u *UseCase) eraseWhatsAppKeys(ctx context.Context, s *ent.Scoped, t *Targe
 // which holds the Contact, waits for it here rather than in the middle of rows that observation
 // writes next.
 func (u *UseCase) eraseConsentStamps(ctx context.Context, s *ent.Scoped, t *Target) error {
+	for _, d := range t.mergedTracking {
+		if err := u.eraseStampsOf(ctx, s, d.channel, d.address, u.optOutStands(s, d.channel, d.address)); err != nil {
+			return err
+		}
+	}
 	if t.Email != "" {
 		if err := u.eraseStampsOf(ctx, s, channels.Email, t.Email, u.optOutStands(s, channels.Email, t.Email)); err != nil {
 			return err
@@ -197,18 +222,22 @@ func (t *Target) held() []heldDestination {
 	for _, user := range t.TelegramUsers {
 		out = append(out, heldDestination{channel: channels.Telegram, address: user})
 	}
-	return out
+	return append(out, t.mergedTracking...)
 }
 
 // eraseTracking deletes the tracking grants of the subject's addresses, phone and Telegram users
 // and keeps their refusals, the phone's by its hash (ADR 0120). It comes after eraseConsentStamps,
 // which reads the refusals to keep their times.
 func (u *UseCase) eraseTracking(ctx context.Context, s *ent.Scoped, t *Target) error {
-	held := []engagementtrackingunchecked.EraseInput{
-		{Channel: channels.Email, Destinations: t.addresses()},
-		{Channel: channels.SMS, Destinations: lo.Compact([]string{t.Phone})},
-		{Channel: channels.WhatsApp, Destinations: lo.Compact([]string{t.Phone})},
-		{Channel: channels.Telegram, Destinations: t.TelegramUsers},
+	held := make([]engagementtrackingunchecked.EraseInput, 0, 4+len(t.mergedTracking))
+	held = append(held,
+		engagementtrackingunchecked.EraseInput{Channel: channels.Email, Destinations: t.addresses()},
+		engagementtrackingunchecked.EraseInput{Channel: channels.SMS, Destinations: lo.Compact([]string{t.Phone})},
+		engagementtrackingunchecked.EraseInput{Channel: channels.WhatsApp, Destinations: lo.Compact([]string{t.Phone})},
+		engagementtrackingunchecked.EraseInput{Channel: channels.Telegram, Destinations: t.TelegramUsers},
+	)
+	for _, d := range t.mergedTracking {
+		held = append(held, engagementtrackingunchecked.EraseInput{Channel: d.channel, Destinations: []string{d.address}})
 	}
 	for _, in := range held {
 		if err := u.trackingSteps.Erase(ctx, s, in); err != nil {

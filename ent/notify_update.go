@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/notify"
 	"github.com/getsphericon/sphericon/ent/predicate"
 )
@@ -35,9 +36,34 @@ func (_u *NotifyUpdate) SetUpdatedAt(v time.Time) *NotifyUpdate {
 	return _u
 }
 
+// SetContactID sets the "contact_id" field.
+func (_u *NotifyUpdate) SetContactID(v int64) *NotifyUpdate {
+	_u.mutation.SetContactID(v)
+	return _u
+}
+
+// SetNillableContactID sets the "contact_id" field if the given value is not nil.
+func (_u *NotifyUpdate) SetNillableContactID(v *int64) *NotifyUpdate {
+	if v != nil {
+		_u.SetContactID(*v)
+	}
+	return _u
+}
+
+// SetContact sets the "contact" edge to the Contact entity.
+func (_u *NotifyUpdate) SetContact(v *Contact) *NotifyUpdate {
+	return _u.SetContactID(v.ID)
+}
+
 // Mutation returns the NotifyMutation object of the builder.
 func (_u *NotifyUpdate) Mutation() *NotifyMutation {
 	return _u.mutation
+}
+
+// ClearContact clears the "contact" edge to the Contact entity.
+func (_u *NotifyUpdate) ClearContact() *NotifyUpdate {
+	_u.mutation.ClearContact()
+	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -120,6 +146,35 @@ func (_u *NotifyUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if _u.mutation.SkipReasonCleared() {
 		_spec.ClearField(notify.FieldSkipReason, field.TypeEnum)
 	}
+	if _u.mutation.ContactCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   notify.ContactTable,
+			Columns: []string{notify.ContactColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contact.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ContactIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   notify.ContactTable,
+			Columns: []string{notify.ContactColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contact.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -148,9 +203,34 @@ func (_u *NotifyUpdateOne) SetUpdatedAt(v time.Time) *NotifyUpdateOne {
 	return _u
 }
 
+// SetContactID sets the "contact_id" field.
+func (_u *NotifyUpdateOne) SetContactID(v int64) *NotifyUpdateOne {
+	_u.mutation.SetContactID(v)
+	return _u
+}
+
+// SetNillableContactID sets the "contact_id" field if the given value is not nil.
+func (_u *NotifyUpdateOne) SetNillableContactID(v *int64) *NotifyUpdateOne {
+	if v != nil {
+		_u.SetContactID(*v)
+	}
+	return _u
+}
+
+// SetContact sets the "contact" edge to the Contact entity.
+func (_u *NotifyUpdateOne) SetContact(v *Contact) *NotifyUpdateOne {
+	return _u.SetContactID(v.ID)
+}
+
 // Mutation returns the NotifyMutation object of the builder.
 func (_u *NotifyUpdateOne) Mutation() *NotifyMutation {
 	return _u.mutation
+}
+
+// ClearContact clears the "contact" edge to the Contact entity.
+func (_u *NotifyUpdateOne) ClearContact() *NotifyUpdateOne {
+	_u.mutation.ClearContact()
+	return _u
 }
 
 // Where appends a list predicates to the NotifyUpdate builder.
@@ -262,6 +342,35 @@ func (_u *NotifyUpdateOne) sqlSave(ctx context.Context) (_node *Notify, err erro
 	}
 	if _u.mutation.SkipReasonCleared() {
 		_spec.ClearField(notify.FieldSkipReason, field.TypeEnum)
+	}
+	if _u.mutation.ContactCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   notify.ContactTable,
+			Columns: []string{notify.ContactColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contact.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ContactIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   notify.ContactTable,
+			Columns: []string{notify.ContactColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contact.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &Notify{config: _u.config}

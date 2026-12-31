@@ -1340,11 +1340,11 @@ func init() {
 	// engagementtrackingconsent.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	engagementtrackingconsent.UpdateDefaultUpdatedAt = engagementtrackingconsentDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// engagementtrackingconsentDescDestination is the schema descriptor for destination field.
-	engagementtrackingconsentDescDestination := engagementtrackingconsentFields[1].Descriptor()
+	engagementtrackingconsentDescDestination := engagementtrackingconsentFields[2].Descriptor()
 	// engagementtrackingconsent.DestinationValidator is a validator for the "destination" field. It is called by the builders before save.
 	engagementtrackingconsent.DestinationValidator = engagementtrackingconsentDescDestination.Validators[0].(func(string) error)
 	// engagementtrackingconsentDescCapturedGrant is the schema descriptor for captured_grant field.
-	engagementtrackingconsentDescCapturedGrant := engagementtrackingconsentFields[4].Descriptor()
+	engagementtrackingconsentDescCapturedGrant := engagementtrackingconsentFields[5].Descriptor()
 	// engagementtrackingconsent.DefaultCapturedGrant holds the default value on creation for the captured_grant field.
 	engagementtrackingconsent.DefaultCapturedGrant = engagementtrackingconsentDescCapturedGrant.Default.(bool)
 	eventMixin := schema.Event{}.Mixin()

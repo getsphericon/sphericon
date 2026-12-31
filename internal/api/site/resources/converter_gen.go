@@ -86,6 +86,7 @@ import (
 	analyticsreport "github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 	consentview "github.com/getsphericon/sphericon/internal/usecase/consentview"
 	contacterasure "github.com/getsphericon/sphericon/internal/usecase/contacterasure"
+	contactmerge "github.com/getsphericon/sphericon/internal/usecase/contactmerge"
 	datasources "github.com/getsphericon/sphericon/internal/usecase/datasources"
 	eventlog "github.com/getsphericon/sphericon/internal/usecase/eventlog"
 	needsattentionreport "github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
@@ -4063,6 +4064,27 @@ func (c *ConverterImpl) ContactListItem(source contacts.Listed) site.SiteContact
 	siteapiSiteContactListItem.WhatsappState = c.ChannelStateToResource(source.WhatsappState)
 	return siteapiSiteContactListItem
 }
+func (c *ConverterImpl) ContactMergePreview(source contactmerge.Preview) site.SiteContactMergePreview {
+	var siteapiSiteContactMergePreview site.SiteContactMergePreview
+	siteapiSiteContactMergePreview.Token = source.Token
+	siteapiSiteContactMergePreview.DroppedKeys = make([]string, len(source.DroppedKeys))
+	for i := 0; i < len(source.DroppedKeys); i++ {
+		siteapiSiteContactMergePreview.DroppedKeys[i] = source.DroppedKeys[i]
+	}
+	siteapiSiteContactMergePreview.Refusals = make([]site.SiteMergeRefusal, len(source.Refusals))
+	for j := 0; j < len(source.Refusals); j++ {
+		siteapiSiteContactMergePreview.Refusals[j] = c.contactmergeRefusalToSiteapiSiteMergeRefusal(source.Refusals[j])
+	}
+	siteapiSiteContactMergePreview.EndingEnrollments = make([]site.EntityID, len(source.EndingEnrollments))
+	for k := 0; k < len(source.EndingEnrollments); k++ {
+		siteapiSiteContactMergePreview.EndingEnrollments[k] = EntityID(source.EndingEnrollments[k])
+	}
+	siteapiSiteContactMergePreview.Events = count(source.Events)
+	siteapiSiteContactMergePreview.Orders = count(source.Orders)
+	siteapiSiteContactMergePreview.Messages = count(source.Messages)
+	siteapiSiteContactMergePreview.Enrollments = count(source.Enrollments)
+	return siteapiSiteContactMergePreview
+}
 func (c *ConverterImpl) ContactSegmentToResource(source *ent.Segment) site.SiteContactSegment {
 	var siteapiSiteContactSegment site.SiteContactSegment
 	if source != nil {
@@ -4975,6 +4997,8 @@ func (c *ConverterImpl) EngagementTrackingProvenanceToResource(source provenance
 		siteapiEngagementTrackingProvenance = site.EngagementTrackingProvenanceImported
 	case provenance.Manual:
 		siteapiEngagementTrackingProvenance = site.EngagementTrackingProvenanceManual
+	case provenance.Merge:
+		siteapiEngagementTrackingProvenance = site.EngagementTrackingProvenanceMerge
 	case provenance.OnsiteForm:
 		siteapiEngagementTrackingProvenance = site.EngagementTrackingProvenanceOnsiteForm
 	case provenance.Page:
@@ -6648,6 +6672,8 @@ func (c *ConverterImpl) OptOutViaToResource(source unsubscribevia.Via) site.OptO
 		siteapiOptOutVia = site.OptOutViaLink
 	case unsubscribevia.Manual:
 		siteapiOptOutVia = site.OptOutViaManual
+	case unsubscribevia.Merge:
+		siteapiOptOutVia = site.OptOutViaMerge
 	case unsubscribevia.OneClick:
 		siteapiOptOutVia = site.OptOutViaOneClick
 	case unsubscribevia.RefusedSend:
@@ -7257,6 +7283,8 @@ func (c *ConverterImpl) PermissionToResource(source memberships.Permission) site
 		siteapiPermission = site.PermissionContactsExport
 	case memberships.PermContactsImport:
 		siteapiPermission = site.PermissionContactsImport
+	case memberships.PermContactsMerge:
+		siteapiPermission = site.PermissionContactsMerge
 	case memberships.PermCustomFieldsManage:
 		siteapiPermission = site.PermissionCustomFieldsManage
 	case memberships.PermEventSourcesManage:
@@ -11974,6 +12002,13 @@ func (c *ConverterImpl) connectionsPermissionCheckToSiteapiConnectionPermissionC
 	siteapiConnectionPermissionCheck.Permission = source.Permission
 	siteapiConnectionPermissionCheck.Availability = c.ConnectionCheckStateToResource(source.Availability)
 	return siteapiConnectionPermissionCheck
+}
+func (c *ConverterImpl) contactmergeRefusalToSiteapiSiteMergeRefusal(source contactmerge.Refusal) site.SiteMergeRefusal {
+	var siteapiSiteMergeRefusal site.SiteMergeRefusal
+	siteapiSiteMergeRefusal.Channel = source.Channel
+	siteapiSiteMergeRefusal.Scope = source.Scope
+	siteapiSiteMergeRefusal.SourceID = source.SourceID
+	return siteapiSiteMergeRefusal
 }
 func (c *ConverterImpl) contactsTagCountToSiteapiSiteContactTagCount(source contacts.TagCount) site.SiteContactTagCount {
 	var siteapiSiteContactTagCount site.SiteContactTagCount

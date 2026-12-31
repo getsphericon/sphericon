@@ -1485,6 +1485,24 @@ func (UnimplementedHandler) SiteContactImportsSaveMapping(ctx context.Context, r
 	return r, ht.ErrNotImplemented
 }
 
+// SiteContactMergesCreate implements SiteContactMerges_create operation.
+//
+// Move the other contact's history into this contact and delete the other contact permanently.
+//
+// POST /workspaces/{workspaceId}/contacts/{contactId}/merges
+func (UnimplementedHandler) SiteContactMergesCreate(ctx context.Context, req *SiteContactMergeInput, params SiteContactMergesCreateParams) error {
+	return ht.ErrNotImplemented
+}
+
+// SiteContactMergesPreview implements SiteContactMerges_preview operation.
+//
+// Preview a merge into this contact without changing either contact.
+//
+// POST /workspaces/{workspaceId}/contacts/{contactId}/merge-previews
+func (UnimplementedHandler) SiteContactMergesPreview(ctx context.Context, req *SiteContactMergeChoice, params SiteContactMergesPreviewParams) (r *SiteContactMergePreview, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteContactOptOutsCreate implements SiteContactOptOuts_create operation.
 //
 // Record an opt-out the contact made by another route (a call, a reply) of its Destination on a

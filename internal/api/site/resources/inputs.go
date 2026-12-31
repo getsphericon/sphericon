@@ -70,6 +70,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/kernel/tokenscope"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/usecase/contactmerge"
 	"github.com/getsphericon/sphericon/internal/usecase/imageupload"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	"github.com/getsphericon/sphericon/internal/usecase/teammembers"
@@ -742,6 +743,10 @@ type Inputs interface {
 	// goverter:ignore Selector
 	// goverter:map DefaultReplyTo | nilEmailPatch
 	SendingDomainReplyToUpdate(source *siteapi.UpdateSiteSendingDomainInput) sendingdomains.UpdateInput
+
+	ContactMergeChoice(source *siteapi.SiteContactMergeChoice) contactmerge.Choice
+	// goverter:ignore UserID
+	ContactMergeConfirmation(source *siteapi.SiteContactMergeInput) contactmerge.Confirmation
 
 	// goverter:map . Attributes
 	ContactCreate(source *siteapi.SiteCreateContactInput) contacts.CreateInput

@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/starttoken"
 )
@@ -35,6 +36,26 @@ func (_u *StartTokenUpdate) SetUpdatedAt(v time.Time) *StartTokenUpdate {
 	return _u
 }
 
+// SetContactID sets the "contact_id" field.
+func (_u *StartTokenUpdate) SetContactID(v int64) *StartTokenUpdate {
+	_u.mutation.SetContactID(v)
+	return _u
+}
+
+// SetNillableContactID sets the "contact_id" field if the given value is not nil.
+func (_u *StartTokenUpdate) SetNillableContactID(v *int64) *StartTokenUpdate {
+	if v != nil {
+		_u.SetContactID(*v)
+	}
+	return _u
+}
+
+// ClearContactID clears the value of the "contact_id" field.
+func (_u *StartTokenUpdate) ClearContactID() *StartTokenUpdate {
+	_u.mutation.ClearContactID()
+	return _u
+}
+
 // SetUsedAt sets the "used_at" field.
 func (_u *StartTokenUpdate) SetUsedAt(v time.Time) *StartTokenUpdate {
 	_u.mutation.SetUsedAt(v)
@@ -55,9 +76,20 @@ func (_u *StartTokenUpdate) ClearUsedAt() *StartTokenUpdate {
 	return _u
 }
 
+// SetContact sets the "contact" edge to the Contact entity.
+func (_u *StartTokenUpdate) SetContact(v *Contact) *StartTokenUpdate {
+	return _u.SetContactID(v.ID)
+}
+
 // Mutation returns the StartTokenMutation object of the builder.
 func (_u *StartTokenUpdate) Mutation() *StartTokenMutation {
 	return _u.mutation
+}
+
+// ClearContact clears the "contact" edge to the Contact entity.
+func (_u *StartTokenUpdate) ClearContact() *StartTokenUpdate {
+	_u.mutation.ClearContact()
+	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -134,6 +166,35 @@ func (_u *StartTokenUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	if _u.mutation.UsedAtCleared() {
 		_spec.ClearField(starttoken.FieldUsedAt, field.TypeTime)
 	}
+	if _u.mutation.ContactCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   starttoken.ContactTable,
+			Columns: []string{starttoken.ContactColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contact.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ContactIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   starttoken.ContactTable,
+			Columns: []string{starttoken.ContactColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contact.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -162,6 +223,26 @@ func (_u *StartTokenUpdateOne) SetUpdatedAt(v time.Time) *StartTokenUpdateOne {
 	return _u
 }
 
+// SetContactID sets the "contact_id" field.
+func (_u *StartTokenUpdateOne) SetContactID(v int64) *StartTokenUpdateOne {
+	_u.mutation.SetContactID(v)
+	return _u
+}
+
+// SetNillableContactID sets the "contact_id" field if the given value is not nil.
+func (_u *StartTokenUpdateOne) SetNillableContactID(v *int64) *StartTokenUpdateOne {
+	if v != nil {
+		_u.SetContactID(*v)
+	}
+	return _u
+}
+
+// ClearContactID clears the value of the "contact_id" field.
+func (_u *StartTokenUpdateOne) ClearContactID() *StartTokenUpdateOne {
+	_u.mutation.ClearContactID()
+	return _u
+}
+
 // SetUsedAt sets the "used_at" field.
 func (_u *StartTokenUpdateOne) SetUsedAt(v time.Time) *StartTokenUpdateOne {
 	_u.mutation.SetUsedAt(v)
@@ -182,9 +263,20 @@ func (_u *StartTokenUpdateOne) ClearUsedAt() *StartTokenUpdateOne {
 	return _u
 }
 
+// SetContact sets the "contact" edge to the Contact entity.
+func (_u *StartTokenUpdateOne) SetContact(v *Contact) *StartTokenUpdateOne {
+	return _u.SetContactID(v.ID)
+}
+
 // Mutation returns the StartTokenMutation object of the builder.
 func (_u *StartTokenUpdateOne) Mutation() *StartTokenMutation {
 	return _u.mutation
+}
+
+// ClearContact clears the "contact" edge to the Contact entity.
+func (_u *StartTokenUpdateOne) ClearContact() *StartTokenUpdateOne {
+	_u.mutation.ClearContact()
+	return _u
 }
 
 // Where appends a list predicates to the StartTokenUpdate builder.
@@ -290,6 +382,35 @@ func (_u *StartTokenUpdateOne) sqlSave(ctx context.Context) (_node *StartToken, 
 	}
 	if _u.mutation.UsedAtCleared() {
 		_spec.ClearField(starttoken.FieldUsedAt, field.TypeTime)
+	}
+	if _u.mutation.ContactCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   starttoken.ContactTable,
+			Columns: []string{starttoken.ContactColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contact.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ContactIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   starttoken.ContactTable,
+			Columns: []string{starttoken.ContactColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contact.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &StartToken{config: _u.config}

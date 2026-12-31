@@ -178,6 +178,9 @@ enum SystemEventAction {
   /** The Contact's email address returned to a Sending source it had left: to everything, by confirming a fresh confirmation link (ADR 0013), or to one source, from the Preference page (ADR 0121) or by the customer's server lifting an opt-out an API token recorded (ADR 0270). The Event's `source` and `via` say which */
   emailResubscribed: "email.resubscribed",
 
+  /** A Member merged two Contacts */
+  contactMerged: "contact.merged",
+
   /** A Contact was erased */
   contactErased: "contact.erased",
 
@@ -296,6 +299,13 @@ model ContactCreatedHistoryEvent is SystemEventOf<
   SystemEventAction.contactCreated,
   null,
   ContactCreatedEventProperties
+>;
+
+@systemEvent(contactMergedPolicy)
+model ContactMergedHistoryEvent is SystemEventOf<
+  SystemEventAction.contactMerged,
+  null,
+  null
 >;
 
 @systemEvent(contactErasedPolicy)
@@ -788,6 +798,7 @@ union SystemHistoryEvent {
   `onsite_form.submitted`: OnsiteFormSubmittedHistoryEvent,
   `visit.started`: VisitStartedHistoryEvent,
   `contact.created`: ContactCreatedHistoryEvent,
+  `contact.merged`: ContactMergedHistoryEvent,
   `contact.erased`: ContactErasedHistoryEvent,
   `message.clicked`: MessageClickedHistoryEvent,
   `message.sent`: MessageSentHistoryEvent,

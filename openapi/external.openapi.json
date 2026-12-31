@@ -41556,6 +41556,28 @@
         }
       }
     },
+    "contact.merged": {
+      "post": {
+        "operationId": "receive-contact-merged",
+        "summary": "Receive contact.merged",
+        "description": "A delivery of the event type `contact.merged` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactMergedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
     "contact.erased": {
       "post": {
         "operationId": "receive-contact-erased",
@@ -55924,6 +55946,151 @@
         "type": "string",
         "enum": ["set", "cleared"]
       },
+      "ContactMergedEventProperties": {
+        "type": "object",
+        "required": ["mergedContactId", "userId", "droppedKeys"],
+        "properties": {
+          "mergedContactId": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "droppedKeys": {
+            "type": "string"
+          }
+        }
+      },
+      "ContactMergedHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["contact.merged"]
+          },
+          "channel": {
+            "type": "null"
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContactMergedEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "contact",
+          "identity": "linked",
+          "erasure": "anonymize",
+          "anonymousProperties": [],
+          "filterKeys": [],
+          "uses": {
+            "history": true,
+            "count": false,
+            "rule": false,
+            "start": false,
+            "exit": false,
+            "goal": false,
+            "wait": false,
+            "webhook": true,
+            "result": false
+          }
+        }
+      },
+      "ContactMergedWebhookData": {
+        "type": "object",
+        "required": ["contactId", "mergedContactId", "userId", "droppedKeys"],
+        "properties": {
+          "contactId": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "mergedContactId": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "userId": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "droppedKeys": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "ContactMergedWebhookEvent": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the `webhook-id` header too."
+          },
+          "type": {
+            "type": "string",
+            "enum": ["contact.merged"],
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
+          },
+          "occurredAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the event happened"
+          },
+          "workspaceId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Workspace the event belongs to"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The subject the Event names (an email address or the customer's subject id); null for an anonymous Event and for an event that is no Event (an Audit entry, a Needs attention change)"
+          },
+          "contactId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ContactMergedWebhookData",
+            "description": "What happened, shaped by `type`"
+          }
+        },
+        "description": "One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`."
+      },
       "ContactName": {
         "type": "string",
         "maxLength": 255,
@@ -62614,7 +62781,7 @@
       },
       "EngagementTrackingProvenance": {
         "type": "string",
-        "enum": ["page", "manual", "imported", "onsite_form"],
+        "enum": ["page", "manual", "imported", "onsite_form", "merge"],
         "description": "Who recorded an Engagement tracking consent: the person on a page reached from a message (page), a member of the Workspace on the Contact card (manual), the customer through the API or an import (imported), or an On-site form's checkbox (onsite_form). A `denied` applies from any of them; only the person lifts one"
       },
       "EngagementTrackingReading": {
@@ -69773,6 +69940,7 @@
           "api",
           "imported",
           "address_change",
+          "merge",
           "action"
         ],
         "description": "How a person stopped on a Channel (ADR 0077, ADR 0213): a STOP keyword or `/stop` (keyword), a message's unsubscribe button (button) or link, on email the page that link leads to (link), a mailbox provider's one-click request on an email's `List-Unsubscribe` link (one_click), a blocked bot (block), a send the provider refused because the person had stopped at the provider (refused_send), an opt-out recorded by hand in the app or by an Agent connection, which reached the Workspace by another route (manual), one recorded through the external API by an API token (api), the one opt-out the customer's server lifts (ADR 0270), one brought by an import from another platform (imported), one carried from the Contact's previous email or phone when it changed (address_change), or one a Rule's Action or an Automation's Step recorded (action, ADR 0277)"
@@ -71026,6 +71194,7 @@
           "webhooks:manage",
           "sending_domains:manage",
           "contacts:erase",
+          "contacts:merge",
           "contacts:export",
           "contacts:import",
           "custom_fields:manage",
@@ -77675,6 +77844,7 @@
           "telegram.engagement_tracking_granted",
           "telegram.engagement_tracking_denied",
           "email.resubscribed",
+          "contact.merged",
           "contact.erased",
           "contact.consent_superseded",
           "contact.opt_outs_carried"
@@ -77721,6 +77891,9 @@
           },
           {
             "$ref": "#/components/schemas/ContactCreatedHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/ContactMergedHistoryEvent"
           },
           {
             "$ref": "#/components/schemas/ContactErasedHistoryEvent"
@@ -77879,6 +78052,7 @@
             "onsite_form.submitted": "#/components/schemas/OnsiteFormSubmittedHistoryEvent",
             "visit.started": "#/components/schemas/VisitStartedHistoryEvent",
             "contact.created": "#/components/schemas/ContactCreatedHistoryEvent",
+            "contact.merged": "#/components/schemas/ContactMergedHistoryEvent",
             "contact.erased": "#/components/schemas/ContactErasedHistoryEvent",
             "message.clicked": "#/components/schemas/MessageClickedHistoryEvent",
             "message.sent": "#/components/schemas/MessageSentHistoryEvent",
@@ -83288,6 +83462,9 @@
             "$ref": "#/components/schemas/ContactCreatedWebhookEvent"
           },
           {
+            "$ref": "#/components/schemas/ContactMergedWebhookEvent"
+          },
+          {
             "$ref": "#/components/schemas/ContactErasedWebhookEvent"
           },
           {
@@ -83462,6 +83639,7 @@
             "onsite_form.submitted": "#/components/schemas/OnsiteFormSubmittedWebhookEvent",
             "visit.started": "#/components/schemas/VisitStartedWebhookEvent",
             "contact.created": "#/components/schemas/ContactCreatedWebhookEvent",
+            "contact.merged": "#/components/schemas/ContactMergedWebhookEvent",
             "contact.erased": "#/components/schemas/ContactErasedWebhookEvent",
             "email.opened": "#/components/schemas/EmailOpenedWebhookEvent",
             "email.unsubscribed": "#/components/schemas/EmailUnsubscribedWebhookEvent",

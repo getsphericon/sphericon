@@ -10,6 +10,7 @@ import (
 
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -55,6 +56,20 @@ func (_c *EngagementTrackingConsentCreate) SetNillableUpdatedAt(v *time.Time) *E
 // SetWorkspaceID sets the "workspace_id" field.
 func (_c *EngagementTrackingConsentCreate) SetWorkspaceID(v int64) *EngagementTrackingConsentCreate {
 	_c.mutation.SetWorkspaceID(v)
+	return _c
+}
+
+// SetErasureContactID sets the "erasure_contact_id" field.
+func (_c *EngagementTrackingConsentCreate) SetErasureContactID(v int64) *EngagementTrackingConsentCreate {
+	_c.mutation.SetErasureContactID(v)
+	return _c
+}
+
+// SetNillableErasureContactID sets the "erasure_contact_id" field if the given value is not nil.
+func (_c *EngagementTrackingConsentCreate) SetNillableErasureContactID(v *int64) *EngagementTrackingConsentCreate {
+	if v != nil {
+		_c.SetErasureContactID(*v)
+	}
 	return _c
 }
 
@@ -105,6 +120,11 @@ func (_c *EngagementTrackingConsentCreate) SetID(v int64) *EngagementTrackingCon
 // SetWorkspace sets the "workspace" edge to the Workspace entity.
 func (_c *EngagementTrackingConsentCreate) SetWorkspace(v *Workspace) *EngagementTrackingConsentCreate {
 	return _c.SetWorkspaceID(v.ID)
+}
+
+// SetErasureContact sets the "erasure_contact" edge to the Contact entity.
+func (_c *EngagementTrackingConsentCreate) SetErasureContact(v *Contact) *EngagementTrackingConsentCreate {
+	return _c.SetErasureContactID(v.ID)
 }
 
 // Mutation returns the EngagementTrackingConsentMutation object of the builder.
@@ -280,6 +300,23 @@ func (_c *EngagementTrackingConsentCreate) createSpec() (*EngagementTrackingCons
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.WorkspaceID = nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.ErasureContactIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   engagementtrackingconsent.ErasureContactTable,
+			Columns: []string{engagementtrackingconsent.ErasureContactColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contact.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.ErasureContactID = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec
