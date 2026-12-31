@@ -16,6 +16,8 @@ import (
 	"github.com/stretchr/testify/require"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
+	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -210,6 +212,22 @@ func TestSiteConnectionsUpdateReplacesARevokedAuthorization(t *testing.T) {
 	diff, err := json.Marshal(entries[0].Diff)
 	require.NoError(t, err)
 	assert.JSONEq(t, `{"authorization_encrypted":"changed"}`, string(diff))
+}
+
+func TestSiteConnectionsCheckReadsTheNewAuthorization(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(checkRotationRegistry(t)))
+	// test writes: a sequence under test, the check after the revoked secret was replaced.
+	_, err := testhelper.Module[*integrations.Module](env).UpdateConnection(t.Context(), env.DB.Scoped(fixtures.HarborID), fixtures.ConnectionHarborRevokedID,
+		connections.UpdateInput{Name: fixtures.ConnectionHarborRevokedName, Authorization: map[string]string{"apiSecret": "rotated-fixture-secret"}})
+	require.NoError(t, err)
+	owner := env.SiteActor(t, fixtures.HarborOwnerEmail)
+	params := siteapi.SiteConnectionsCheckParams{WorkspaceID: eid(fixtures.HarborID), ConnectionID: eid(fixtures.ConnectionHarborRevokedID)}
+
+	report, err := owner.SiteConnectionsCheck(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.ConnectionCheckStateAvailable, report.Access)
+	assert.Empty(t, report.Issue)
 }
 
 // The Provider answers a rejected secret with the secret itself, which the refusal does not repeat.

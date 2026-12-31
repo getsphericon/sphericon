@@ -1797,6 +1797,19 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   default_reply_to: 'help@mail.acme.com'
+- id: 3201900
+  domain: mail.acme.com
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 3201900
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  default_reply_to: 'help@mail.acme.com'
 - id: 3201700
   domain: mail.acme.com
   dkim_selector: 'sphericon'

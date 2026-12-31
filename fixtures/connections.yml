@@ -4356,6 +4356,19 @@
   authorization_encrypted: '{{ encrypt "{\"key\":\"good-trading\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 3201901 # fixture: ConnectionBystander
+  workspace_id: 3201900
+  name: Bystander account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-stopping-email
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"key\":\"good-bystander\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 - id: 3201701 # fixture: ConnectionGarbled
   workspace_id: 3201700
   name: Garbled account

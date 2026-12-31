@@ -8130,3 +8130,10 @@
   workspace_id: 3202300
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 3201400 # fixture: ContactSwitchedBounced
+  source: manual
+  revision: 1
+  email: 'bounced@switched.example.com'
+  workspace_id: 3201400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

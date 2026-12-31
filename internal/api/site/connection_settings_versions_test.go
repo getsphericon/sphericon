@@ -121,13 +121,14 @@ var sendingWorkspaces = map[int64]struct {
 	token    string
 	template int64
 }{
-	fixtures.GazetteID:  {credentials.APIToken.Value(fixtures.GazetteSendTokenPrefix, fixtures.GazetteSendTokenSecret), fixtures.TemplateGazetteReceiptID},
-	fixtures.WeeklyID:   {credentials.APIToken.Value(fixtures.WeeklySendTokenPrefix, fixtures.WeeklySendTokenSecret), fixtures.TemplateWeeklyReceiptID},
-	fixtures.OutgrownID: {credentials.APIToken.Value(fixtures.OutgrownSendTokenPrefix, fixtures.OutgrownSendTokenSecret), fixtures.TemplateOutgrownReceiptID},
-	fixtures.FootedID:   {credentials.APIToken.Value(fixtures.FootedSendTokenPrefix, fixtures.FootedSendTokenSecret), fixtures.TemplateFootedReceiptID},
-	fixtures.SwitchedID: {credentials.APIToken.Value(fixtures.SwitchedSendTokenPrefix, fixtures.SwitchedSendTokenSecret), fixtures.TemplateSwitchedReceiptID},
-	fixtures.HaltedID:   {credentials.APIToken.Value(fixtures.HaltedSendTokenPrefix, fixtures.HaltedSendTokenSecret), fixtures.TemplateHaltedReceiptID},
-	fixtures.TradingID:  {credentials.APIToken.Value(fixtures.TradingSendTokenPrefix, fixtures.TradingSendTokenSecret), fixtures.TemplateTradingReceiptID},
+	fixtures.GazetteID:   {credentials.APIToken.Value(fixtures.GazetteSendTokenPrefix, fixtures.GazetteSendTokenSecret), fixtures.TemplateGazetteReceiptID},
+	fixtures.WeeklyID:    {credentials.APIToken.Value(fixtures.WeeklySendTokenPrefix, fixtures.WeeklySendTokenSecret), fixtures.TemplateWeeklyReceiptID},
+	fixtures.OutgrownID:  {credentials.APIToken.Value(fixtures.OutgrownSendTokenPrefix, fixtures.OutgrownSendTokenSecret), fixtures.TemplateOutgrownReceiptID},
+	fixtures.FootedID:    {credentials.APIToken.Value(fixtures.FootedSendTokenPrefix, fixtures.FootedSendTokenSecret), fixtures.TemplateFootedReceiptID},
+	fixtures.SwitchedID:  {credentials.APIToken.Value(fixtures.SwitchedSendTokenPrefix, fixtures.SwitchedSendTokenSecret), fixtures.TemplateSwitchedReceiptID},
+	fixtures.HaltedID:    {credentials.APIToken.Value(fixtures.HaltedSendTokenPrefix, fixtures.HaltedSendTokenSecret), fixtures.TemplateHaltedReceiptID},
+	fixtures.TradingID:   {credentials.APIToken.Value(fixtures.TradingSendTokenPrefix, fixtures.TradingSendTokenSecret), fixtures.TemplateTradingReceiptID},
+	fixtures.BystanderID: {credentials.APIToken.Value(fixtures.BystanderSendTokenPrefix, fixtures.BystanderSendTokenSecret), fixtures.TemplateBystanderReceiptID},
 }
 
 // receiptOf is the request of a Transactional message that goes out through the Workspace's default sender.

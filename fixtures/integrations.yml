@@ -4401,6 +4401,18 @@
   workspace_id: 3201600
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 3201901 # fixture: IntegrationBystander
+  revision: 1
+  ingest_key: omik_test_integrationbystander
+  name: Bystander
+  channel: email
+  connection_id: 3201901
+  config_encrypted: '{{ encrypt "{\"providerId\":\"fixture-stopping-email\",\"channel\":\"email\",\"values\":{\"mailbox\":\"news@mail.acme.com\",\"byline\":\"News\"},\"address\":\"news@mail.acme.com\",\"fromName\":\"News\",\"settingsVersion\":1}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 3201900
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 - id: 3201701 # fixture: IntegrationGarbled
   revision: 1
   ingest_key: omik_test_integrationgarbled

@@ -6821,6 +6821,22 @@
   attribution_window_days: 5
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Bystander: an account that a new release goes on with, whose Provider stops accounts of other Workspaces.
+- id: 3201900 # fixture: Bystander
+  revision: 1
+  name: Bystander
+  organization_id: 3201900
+  collect_key: omck_test_bystander_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 # Garbled: an account whose sealed settings are no settings, not judged yet, with a Broadcast to send.
 - id: 3201700 # fixture: Garbled
   revision: 1

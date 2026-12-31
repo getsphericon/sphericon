@@ -776,6 +776,11 @@
   name: Trading Group
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 3201900
+  revision: 1
+  name: Bystander Group
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 - id: 3201700
   revision: 1
   name: Garbled Group

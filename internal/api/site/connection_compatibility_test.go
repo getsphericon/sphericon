@@ -365,6 +365,26 @@ func TestProviderExecutorSwitchSendsThroughTheSelectedExecutorAlone(t *testing.T
 	}
 }
 
+func TestProviderExecutorSwitchKeepsASuppressedContactSuppressed(t *testing.T) {
+	for name, move := range executorSwitches {
+		t.Run(name, func(t *testing.T) {
+			s := newSwitched(t)
+			selected, unselected := move(t, s)
+			api, form := receiptOf(t, s.env, fixtures.SwitchedID)
+			form.Destination = fixtures.ContactSwitchedBouncedEmail
+
+			// test writes: the send is the operation under test.
+			skipped, err := api.EmailsSend(t.Context(), form, externalapi.EmailsSendParams{})
+
+			require.NoError(t, err)
+			assert.Equal(t, externalapi.MessageDeliveryStateSkipped, skipped.DeliveryState)
+			assert.Equal(t, externalapi.NewNilSkippedReason(externalapi.SkippedReasonSuppressed), skipped.SkippedReason)
+			assert.Empty(t, selected.Sends())
+			assert.Empty(t, unselected.Sends())
+		})
+	}
+}
+
 func TestProviderExecutorSwitchChecksTheAccountOnTheSelectedExecutor(t *testing.T) {
 	for name, move := range executorSwitches {
 		t.Run(name, func(t *testing.T) {
@@ -528,6 +548,18 @@ func TestAttentionNamesAConnectionWithUnusableSettingsOnce(t *testing.T) {
 	assert.Equal(t, []siteapi.EntityID{eid(fixtures.ConnectionHaltedID)}, unusableAccounts(attention.Items), "one item however many senders the Connection has")
 }
 
+// The list reads what is stored, and a new authorization clears it (TestSiteConnectionsUpdateReleasesTheBroadcastHeld).
+func TestAttentionLeavesOutTheConnectionsWithUsableSettings(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.GazetteOwnerEmail)
+	params := siteapi.SiteAttentionGetParams{WorkspaceID: eid(fixtures.GazetteID)}
+
+	attention, err := owner.SiteAttentionGet(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Equal(t, []siteapi.EntityID{eid(fixtures.ConnectionGazetteStoppedID)}, unusableAccounts(attention.Items))
+}
+
 func TestASendThroughAConnectionWithUnusableSettingsIsRefused(t *testing.T) {
 	for _, execution := range executions {
 		t.Run(execution, func(t *testing.T) {
@@ -547,19 +579,21 @@ func TestASendThroughAConnectionWithUnusableSettingsIsRefused(t *testing.T) {
 
 func TestOtherAccountsOfAProviderSendBesideAStoppedOne(t *testing.T) {
 	for _, execution := range executions {
-		t.Run(execution, func(t *testing.T) {
-			r := newRefusing(t, execution)
-			r.sweep(t)
-			api, form := receiptOf(t, r.env, fixtures.TradingID)
+		for name, workspace := range map[string]int64{"of the same Workspace": fixtures.TradingID, "of another Workspace": fixtures.BystanderID} {
+			t.Run(execution+", "+name, func(t *testing.T) {
+				r := newRefusing(t, execution)
+				r.sweep(t)
+				api, form := receiptOf(t, r.env, workspace)
 
-			// test writes: the send is the operation under test.
-			sent, err := api.EmailsSend(t.Context(), form, externalapi.EmailsSendParams{})
+				// test writes: the send is the operation under test.
+				sent, err := api.EmailsSend(t.Context(), form, externalapi.EmailsSendParams{})
 
-			require.NoError(t, err)
-			assert.Equal(t, externalapi.MessageDeliveryStateSent, sent.DeliveryState)
-			delivered := r.adapter.sent()
-			assert.Equal(t, []string{"reader@example.com"}, delivered)
-		})
+				require.NoError(t, err)
+				assert.Equal(t, externalapi.MessageDeliveryStateSent, sent.DeliveryState)
+				delivered := r.adapter.sent()
+				assert.Equal(t, []string{"reader@example.com"}, delivered)
+			})
+		}
 	}
 }
 

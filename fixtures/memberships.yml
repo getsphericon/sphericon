@@ -2176,6 +2176,13 @@
   role: owner
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 3201900 # fixture: BystanderOwnerMembership
+  source: creator
+  user_id: 3201900
+  workspace_id: 3201900
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 - id: 3201700 # fixture: GarbledOwnerMembership
   source: creator
   user_id: 3201700
