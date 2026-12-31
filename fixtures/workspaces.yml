@@ -3931,6 +3931,56 @@
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
   attribution_window_days: 5
+# FormsUnset: sends marketing email only to a Verified address with no confirmation email set up: a stopped form that asks for an email and still takes answers, a draft of one, and a live and a draft form without that field (form_confirmation_email_test).
+- id: 974050 # fixture: FormsUnset
+  revision: 1
+  name: FormsUnset
+  organization_id: 974010
+  collect_key: omck_test_formsunset_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  require_verified_address: true
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+# FormsMessage: the verified address rule off and no confirmation email set up: a live form without an email field and a stopped one with it, neither of which holds the rule off (form_confirmation_email_test).
+- id: 974051 # fixture: FormsMessage
+  revision: 1
+  name: FormsMessage
+  organization_id: 974010
+  collect_key: omck_test_formsmessage_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+# FormsReady: the verified address rule off and the confirmation email set up, with a live form that asks for an email (form_confirmation_email_test).
+- id: 974052 # fixture: FormsReady
+  revision: 1
+  name: FormsReady
+  organization_id: 974010
+  collect_key: omck_test_formsready_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  confirmation_from_email: hello@formsready.test
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
 # SqLists: Lists: pagination and filters over rows no other test adds to: six Broadcasts (two email, one Telegram, three SMS), three webhook endpoints, three active Suppressions and a lifted one, four Images
 # (suppressions_tokens_errors_test, broadcasts_errors_test, broadcasts_channel_test, lists_and_deletes_test, images_test).
 - id: 974040 # fixture: SqLists

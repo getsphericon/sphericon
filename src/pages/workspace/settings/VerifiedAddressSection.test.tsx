@@ -89,6 +89,7 @@ test('a rule refused over a live form links to the confirmation email and stays 
 
   await expect.element(screen.getByText(/asks for an email \(Newsletter\)/)).toBeInTheDocument()
   await expect.element(toggle).not.toBeChecked()
+  await expectAccessible()
   await screen.getByRole('button', { name: 'Set up the confirmation email' }).click()
   await expect.poll(() => router.state.location.hash).toBe('confirmation-email')
 })

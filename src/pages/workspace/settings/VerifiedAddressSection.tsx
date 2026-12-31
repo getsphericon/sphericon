@@ -44,7 +44,7 @@ function VerifiedAddressRule({ workspace }: { workspace: SiteWorkspaceResource }
     getSiteWorkspacesGetVerifiedAddressRuleSuspenseQueryOptions(workspace.id),
   )
   const errorTitle = t(($) => $.settings.verifiedAddress.errorTitle)
-  const refuseWithoutConfirmationEmail = useConfirmationEmailRefusal(workspace.id, errorTitle)
+  const refuseWithoutConfirmationEmail = useConfirmationEmailRefusal(workspace, errorTitle)
   const mutation = useSiteWorkspacesSetVerifiedAddressRule({
     mutation: {
       onSuccess: () => actionFeedback.success(t(($) => $.settings.verifiedAddress.saved)),

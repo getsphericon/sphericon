@@ -79,7 +79,7 @@ export function FormPublication({
     setBlockErrors(issues)
     return issues.length > 0
   }
-  const refuseWithoutConfirmationEmail = useConfirmationEmailRefusal(workspaceId, errorTitle)
+  const refuseWithoutConfirmationEmail = useConfirmationEmailRefusal(workspace, errorTitle)
   const handleRefusal = (error: unknown) =>
     refuseWithoutConfirmationEmail(error) || showBlockErrors(error)
   const publish = useSiteOnsiteFormsPublish({

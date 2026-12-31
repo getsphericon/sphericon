@@ -6523,6 +6523,18 @@ const (
 	ContactForkingBobEmail = "bob@forking.test"
 	// ContactForkingBobID is from fixtures/contacts.
 	ContactForkingBobID = 947201
+	// ContactFormsReadyKnownEmail is from fixtures/contacts.
+	ContactFormsReadyKnownEmail = "known@formsready.test"
+	// ContactFormsReadyKnownID is from fixtures/contacts.
+	ContactFormsReadyKnownID = 974053
+	// ContactFormsReadyLeftEmail is from fixtures/contacts.
+	ContactFormsReadyLeftEmail = "left@formsready.test"
+	// ContactFormsReadyLeftID is from fixtures/contacts.
+	ContactFormsReadyLeftID = 974052
+	// ContactFormsUnsetLeftEmail is from fixtures/contacts.
+	ContactFormsUnsetLeftEmail = "left@formsunset.test"
+	// ContactFormsUnsetLeftID is from fixtures/contacts.
+	ContactFormsUnsetLeftID = 974050
 	// ContactFrozenEmail is from fixtures/contacts.
 	ContactFrozenEmail = "contact@frozen.example.com"
 	// ContactFrozenID is from fixtures/contacts.
@@ -10341,6 +10353,30 @@ const (
 	ForkingOwnerName = "Forking owner"
 	// ForkingOwnerPassword is from fixtures/users.
 	ForkingOwnerPassword = "password"
+	// FormsMessageCollectKey is from fixtures/workspaces.
+	FormsMessageCollectKey = "omck_test_formsmessage_collect_key"
+	// FormsMessageID is from fixtures/workspaces.
+	FormsMessageID = 974051
+	// FormsMessageName is from fixtures/workspaces.
+	FormsMessageName = "FormsMessage"
+	// FormsMessageOwnerMembershipID is from fixtures/memberships.
+	FormsMessageOwnerMembershipID = 974051
+	// FormsReadyCollectKey is from fixtures/workspaces.
+	FormsReadyCollectKey = "omck_test_formsready_collect_key"
+	// FormsReadyID is from fixtures/workspaces.
+	FormsReadyID = 974052
+	// FormsReadyName is from fixtures/workspaces.
+	FormsReadyName = "FormsReady"
+	// FormsReadyOwnerMembershipID is from fixtures/memberships.
+	FormsReadyOwnerMembershipID = 974052
+	// FormsUnsetCollectKey is from fixtures/workspaces.
+	FormsUnsetCollectKey = "omck_test_formsunset_collect_key"
+	// FormsUnsetID is from fixtures/workspaces.
+	FormsUnsetID = 974050
+	// FormsUnsetName is from fixtures/workspaces.
+	FormsUnsetName = "FormsUnset"
+	// FormsUnsetOwnerMembershipID is from fixtures/memberships.
+	FormsUnsetOwnerMembershipID = 974050
 	// FormulasHyperlinkEmail is from fixtures/contacts.
 	FormulasHyperlinkEmail = "hyperlink@formulas.test"
 	// FormulasHyperlinkID is from fixtures/contacts.
@@ -14291,6 +14327,38 @@ const (
 	OnsiteFormBrightpathGuideID = 20002
 	// OnsiteFormBrightpathGuideName is from fixtures/onsite_forms.
 	OnsiteFormBrightpathGuideName = "Free study guide"
+	// OnsiteFormBrightpathWelcomeID is from fixtures/onsite_forms.
+	OnsiteFormBrightpathWelcomeID = 20001
+	// OnsiteFormBrightpathWelcomeName is from fixtures/onsite_forms.
+	OnsiteFormBrightpathWelcomeName = "Welcome offer"
+	// OnsiteFormFormsMessageLiveID is from fixtures/onsite_forms.
+	OnsiteFormFormsMessageLiveID = 974054
+	// OnsiteFormFormsMessageLiveName is from fixtures/onsite_forms.
+	OnsiteFormFormsMessageLiveName = "Free shipping"
+	// OnsiteFormFormsMessageStoppedID is from fixtures/onsite_forms.
+	OnsiteFormFormsMessageStoppedID = 974055
+	// OnsiteFormFormsMessageStoppedName is from fixtures/onsite_forms.
+	OnsiteFormFormsMessageStoppedName = "Stopped signup"
+	// OnsiteFormFormsReadySignupID is from fixtures/onsite_forms.
+	OnsiteFormFormsReadySignupID = 974056
+	// OnsiteFormFormsReadySignupName is from fixtures/onsite_forms.
+	OnsiteFormFormsReadySignupName = "Signup"
+	// OnsiteFormFormsUnsetDraftID is from fixtures/onsite_forms.
+	OnsiteFormFormsUnsetDraftID = 974051
+	// OnsiteFormFormsUnsetDraftName is from fixtures/onsite_forms.
+	OnsiteFormFormsUnsetDraftName = "Draft signup"
+	// OnsiteFormFormsUnsetMessageDraftID is from fixtures/onsite_forms.
+	OnsiteFormFormsUnsetMessageDraftID = 974053
+	// OnsiteFormFormsUnsetMessageDraftName is from fixtures/onsite_forms.
+	OnsiteFormFormsUnsetMessageDraftName = "Holiday hours"
+	// OnsiteFormFormsUnsetMessageID is from fixtures/onsite_forms.
+	OnsiteFormFormsUnsetMessageID = 974052
+	// OnsiteFormFormsUnsetMessageName is from fixtures/onsite_forms.
+	OnsiteFormFormsUnsetMessageName = "Free shipping"
+	// OnsiteFormFormsUnsetStoppedID is from fixtures/onsite_forms.
+	OnsiteFormFormsUnsetStoppedID = 974050
+	// OnsiteFormFormsUnsetStoppedName is from fixtures/onsite_forms.
+	OnsiteFormFormsUnsetStoppedName = "Stopped signup"
 	// OnsiteFormGlobexID is from fixtures/onsite_forms.
 	OnsiteFormGlobexID = 985002
 	// OnsiteFormGlobexName is from fixtures/onsite_forms.
@@ -14307,6 +14375,10 @@ const (
 	OnsiteFormSqConfirmerBrokenPinID = 974035
 	// OnsiteFormSqConfirmerBrokenPinName is from fixtures/onsite_forms.
 	OnsiteFormSqConfirmerBrokenPinName = "For a Segment whose pinned Condition no longer compiles"
+	// OnsiteFormSqConfirmerDraftID is from fixtures/onsite_forms.
+	OnsiteFormSqConfirmerDraftID = 974037
+	// OnsiteFormSqConfirmerDraftName is from fixtures/onsite_forms.
+	OnsiteFormSqConfirmerDraftName = "Draft signup"
 	// OnsiteFormSqConfirmerExcludedID is from fixtures/onsite_forms.
 	OnsiteFormSqConfirmerExcludedID = 974032
 	// OnsiteFormSqConfirmerExcludedName is from fixtures/onsite_forms.
@@ -14327,6 +14399,8 @@ const (
 	OnsiteFormSqConfirmerSignupID = 974030
 	// OnsiteFormSqConfirmerSignupName is from fixtures/onsite_forms.
 	OnsiteFormSqConfirmerSignupName = "Signup without tracking consent"
+	// OnsiteFormVersionFormsUnsetStoppedID is from fixtures/onsite_form_versions.
+	OnsiteFormVersionFormsUnsetStoppedID = 974050
 	// OnsiteFormVersionGlobexLiveID is from fixtures/onsite_form_versions.
 	OnsiteFormVersionGlobexLiveID = 985002
 	// OnsiteFormVersionGlobexSupersededID is from fixtures/onsite_form_versions.

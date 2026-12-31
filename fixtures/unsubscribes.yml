@@ -608,6 +608,22 @@
   workspace_id: 974030
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 974050
+  channel: email
+  destination: left@formsunset.test
+  sending_source: everything
+  contact_id: 974050
+  workspace_id: 974050
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 974052
+  channel: email
+  destination: left@formsready.test
+  sending_source: everything
+  contact_id: 974052
+  workspace_id: 974052
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 - id: 974031
   channel: email
   destination: capped.left@sqconfirmer.test

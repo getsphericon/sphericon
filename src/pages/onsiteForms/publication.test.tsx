@@ -175,6 +175,8 @@ test.each([
     url: getSiteOnsiteFormsPublishUrl(':workspaceId', ':onsiteFormId'),
     ask: async () => {
       await openReview()
+      await expect.element(page.getByRole('dialog')).toBeVisible()
+      await expectAccessible()
       await page.getByRole('dialog').getByRole('button', { name: 'Publish', exact: true }).click()
     },
   },
@@ -182,7 +184,9 @@ test.each([
   'a $refused refused for the missing confirmation email links to that setting',
   async ({ url, ask }) => {
     worker.use(
-      getSiteWorkspacesListMockHandler([workspace({ permissions: ['onsite_forms:publish'] })]),
+      getSiteWorkspacesListMockHandler([
+        workspace({ permissions: ['onsite_forms:publish', 'workspace:update'] }),
+      ]),
       getSiteOnsiteFormsGetMockHandler(form),
       getSiteOnsiteFormsReviewMockHandler({ revision: form.revision, authors: [], hosts: [] }),
     )
@@ -201,6 +205,7 @@ test.each([
     )
     await ask()
     await expect.element(page.getByText(/set up the confirmation email first/)).toBeVisible()
+    await expectAccessible()
     await page.getByRole('button', { name: 'Set up the confirmation email' }).click()
     await expect
       .poll(() => router.state.location)
@@ -210,3 +215,27 @@ test.each([
       })
   },
 )
+
+test('a member who cannot open the setting reads the refusal without a link to it', async () => {
+  worker.use(
+    getSiteWorkspacesListMockHandler([workspace({ permissions: [] })]),
+    getSiteOnsiteFormsGetMockHandler(form),
+    http.get(getSiteOnsiteFormsReviewUrl(':workspaceId', ':onsiteFormId'), () =>
+      siteRefusal(409, {
+        fields: {},
+        form: 'set up the confirmation email first',
+        code: 'confirmation_email_required',
+      }),
+    ),
+  )
+  await renderWithRouter(
+    <OnsiteFormDetailPage />,
+    routeMount(Route, { workspaceId: '101', onsiteFormId: form.id }),
+  )
+  await openReview()
+  await expect.element(page.getByText('set up the confirmation email first')).toBeVisible()
+  await expectAccessible()
+  await expect
+    .element(page.getByRole('button', { name: 'Set up the confirmation email' }))
+    .not.toBeInTheDocument()
+})
