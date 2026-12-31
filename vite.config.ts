@@ -40,7 +40,6 @@ function devLocalePlugin(): Plugin {
       return html
         .replaceAll('{{APP_LOCALE}}', locale)
         .replaceAll('{{REQUIRE_EMAIL_VERIFICATION}}', verification)
-        .replaceAll('{{SENTRY_DSN}}', '')
     },
   }
 }
@@ -80,7 +79,6 @@ const BROWSER_LOGIC = [
   'src/components/telegram/telegramHtml.test.ts',
   'src/console/format.test.ts',
   'src/pages/auth/signupSurveySchema.test.ts',
-  'src/instance.test.ts',
   'src/router.test.ts',
   'src/utils/attention.test.ts',
   'src/utils/rowClick.test.ts',
@@ -139,9 +137,6 @@ const editionTests = (directory: string): TestProjectConfiguration => ({
 // The app's Vite config, of the core's build or of an Edition's.
 export const appConfig = (edition?: EditionBuild) =>
   defineConfig({
-    // SENTRY_SPOTLIGHT, the dev stack's Sentry local server (.mise.toml), reaches the app as
-    // import.meta.env.SENTRY_SPOTLIGHT; src/main.tsx reads it in development only.
-    envPrefix: ['VITE_', 'SENTRY_SPOTLIGHT'],
     // The router plugin generates src/edition/routeTree.gen.ts from src/routes and splits each route's
     // component into its own chunk; it must run before the React plugin. The React plugin memoizes
     // components and hooks with React Compiler's oxc port (oxc-transform-react).

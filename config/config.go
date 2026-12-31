@@ -264,9 +264,6 @@ type Environment struct {
 	// Sign-up survey and whether sign-up starts open or closed, which a Staff member's switch in
 	// the Staff console overrides (ADR 0237). Any other value stops the start.
 	Mode Mode `env:"SPHERICON_MODE" envDefault:"selfhosted"`
-	// The Sentry-compatible DSN the browser app reports its errors to, handed to the page when it is
-	// served. Empty leaves the browser reporting off.
-	SentryDSN string `env:"SPHERICON_SENTRY_DSN"`
 
 	// The Sign-in providers' OAuth clients (ADR 0048).
 	Signin SigninProviders

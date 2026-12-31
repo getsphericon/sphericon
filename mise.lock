@@ -2243,15 +2243,6 @@ specifiers = ["latest"]
 [tools."npm:agent-browser".provenance]
 repository = "github.com/vercel-labs/agent-browser"
 
-[[tools."npm:sentry"]]
-version = "4.9.0"
-aube = { path = ".mise/locks/npm-sentry/4.9.0", digest = "sha256:e42699db0e103460c9c2a6bbaf37591d0bea8dd8d9fb92d87295747f45432a7f" }
-backend = "npm:sentry"
-specifiers = ["4.9.0"]
-
-[tools."npm:sentry".provenance]
-repository = "github.com/getsentry/toolkit"
-
 [[tools.pitchfork]]
 version = "2.42.0"
 backend = "packslip:github.com/jdx/pitchfork"

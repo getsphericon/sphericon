@@ -85,20 +85,3 @@ func TestTheShellCarriesTheVerificationGate(t *testing.T) {
 	assert.Contains(t, on, `= 'true' !== 'false'`)
 	assert.Contains(t, off, `= 'false' !== 'false'`)
 }
-
-func TestTheShellCarriesTheSentryDSN(t *testing.T) {
-	const shell = `<script>window.__SENTRY_DSN__ = '{{SENTRY_DSN}}'</script>`
-
-	unset := shellOf(t, shell, spa.Settings{})
-	set := shellOf(t, shell, spa.Settings{SentryDSN: "https://key@o1.ingest.sentry.io/2"})
-
-	assert.Contains(t, unset, `__SENTRY_DSN__ = ''`, "an unset DSN leaves the slot empty")
-	assert.Contains(t, set, `__SENTRY_DSN__ = 'https://key@o1.ingest.sentry.io/2'`)
-}
-
-func TestTheShellEscapesTheSentryDSNForAScriptString(t *testing.T) {
-	got := shellOf(t, `<script>window.__SENTRY_DSN__ = '{{SENTRY_DSN}}'</script>`, spa.Settings{SentryDSN: "x'</script><b>\\\u2028\u2029"})
-
-	assert.NotContains(t, got, "</script><b>", "the value ended the script element")
-	assert.Contains(t, got, `__SENTRY_DSN__ = 'x\'\u003C/script\u003E\u003Cb\u003E\\\u2028\u2029'`)
-}
