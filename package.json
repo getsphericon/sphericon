@@ -111,7 +111,6 @@
     "i18next-cli": "^1.100.1",
     "knip": "^6.59.0",
     "msw": "^3.0.13",
-    "npm-check-updates": "^23.1.1",
     "orval": "8.57.0",
     "oxc-transform-react": "~0.164.0",
     "oxfmt": "^0.85.0",

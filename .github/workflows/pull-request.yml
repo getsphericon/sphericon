@@ -53,15 +53,16 @@ jobs:
 
       # The AI assistance section of the pull request template is filled in, and every repository of
       # ours that the body names is public. A bot's pull request has no template to fill in, and
-      # neither has the release pull request, which release-please opens as the maintainer when it
-      # runs with a personal access token. A fork cannot borrow the release branch name, because the
+      # neither have the release pull request and the one of tools.yml, which are opened as the
+      # maintainer, with a personal access token. A fork cannot borrow their branch names, because the
       # head must live in this repository. The body is attacker-controlled text: it reaches the
       # program through the environment, never through the script.
       - name: Check the pull request body
         if: >-
           github.event.pull_request.user.type != 'Bot'
           && !(github.event.pull_request.head.repo.full_name == github.repository
-          && github.event.pull_request.head.ref == 'release-please--branches--main')
+          && contains(fromJSON('["release-please--branches--main", "mise/upgrade-tools"]'),
+          github.event.pull_request.head.ref))
         env:
           SPHERICON_PR_BODY: ${{ github.event.pull_request.body }}
         run: mise run check:pr-body

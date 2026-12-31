@@ -279,9 +279,6 @@ importers:
       msw:
         specifier: ^3.0.13
         version: 3.0.13(@types/node@26.6.12)(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
-      npm-check-updates:
-        specifier: ^23.1.1
-        version: 23.1.1
       orval:
         specifier: 8.57.0
         version: 8.57.0(patch_hash=fcef66edaedfb885bb7037ed7fafa556bde3b552f01d87456246293ab950bcb7)(@faker-js/faker@10.6.0)(@tanstack/react-query@5.109.0(@types/react@19.3.4)(react@19.3.1))(msw@3.0.13(@types/node@26.6.12)(typescript@7.1.2)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(prettier@3.10.3)(typedoc@0.28.20)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))(zod@4.6.7)
@@ -3067,12 +3064,6 @@ packages:
     peerDependencies:
       react: '>=18'
 
-  '@tanstack/react-virtual@3.15.5':
-    resolution: {integrity: sha512-MA5ddFZ8Ln6A5cx8s/mfqZ9+/4vAk5iS5jXf4JgcjXzzGddENpjcCFKe775VdXI6uEyLiB5u4L9Ot//ELtneIg==}
-    peerDependencies:
-      react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
-      react-dom: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
-
   '@tanstack/react-virtual@3.15.6':
     resolution: {integrity: sha512-QyOj0H7GUP2pgn6YkJE0Vp9l3h0FI6pK7Tt+RyGpp4Ec9T/7V7deRXe64H6qQ7q78vhf8ErhprVQAjMP0TYeIQ==}
     peerDependencies:
@@ -4912,11 +4903,6 @@ packages:
   node-releases@2.0.71:
     resolution: {integrity: sha512-cStaBkGexA4a3nKGgUOEwSMTmRkRtj6KQGFAPpa/erYWTA72Hkc63mAP1pAC+TA96cdXdGbX5mKDojzdqRR1Kg==}
     engines: {node: '>=18'}
-
-  npm-check-updates@23.1.1:
-    resolution: {integrity: sha512-UzYDvvsQRkmXR59g9SqsQxygYp7AhFpfEcOOGOJaB/P7pF/XlaqIYLK3UjUGfMHH1+aS2nZvJRaIsk2nk0z5ag==}
-    engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0, npm: '>=10.0.0'}
-    hasBin: true
 
   npm-run-path@6.0.0:
     resolution: {integrity: sha512-9qny7Z9DsQU8Ou39ERsPU4OZQlSTP47ShQzuKZ6PRXpYLtIFgl/DEBYEXKlvcEa+9tHVcK8CF81Y2V72qaZhWA==}
@@ -7491,7 +7477,7 @@ snapshots:
       '@dnd-kit/state': 0.4.0
       '@puckeditor/cli': 0.25.0-canary.8b6e0f33(@types/node@26.6.12)
       '@radix-ui/react-popover': 1.5.1(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1)
-      '@tanstack/react-virtual': 3.15.5(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1)
+      '@tanstack/react-virtual': 3.15.6(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1)
       '@tiptap/core': 3.35.3(@tiptap/pm@3.35.3)
       '@tiptap/extension-blockquote': 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))(@tiptap/pm@3.35.3)
       '@tiptap/extension-bold': 3.35.3(@tiptap/core@3.35.3(@tiptap/pm@3.35.3))
@@ -8338,12 +8324,6 @@ snapshots:
     transitivePeerDependencies:
       - '@types/react'
       - react-dom
-
-  '@tanstack/react-virtual@3.15.5(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1)':
-    dependencies:
-      '@tanstack/virtual-core': 3.22.3
-      react: 19.3.1
-      react-dom: 19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1)
 
   '@tanstack/react-virtual@3.15.6(react-dom@19.3.1(patch_hash=f27d570740e99e9c6c1f6dd967956700fcb2eadecc378730acf5d0f6b8decd28)(react@19.3.1))(react@19.3.1)':
     dependencies:
@@ -10228,8 +10208,6 @@ snapshots:
   natural-compare@1.4.0: {}
 
   node-releases@2.0.71: {}
-
-  npm-check-updates@23.1.1: {}
 
   npm-run-path@6.0.0:
     dependencies:

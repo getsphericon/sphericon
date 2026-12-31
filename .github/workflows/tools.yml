@@ -1,11 +1,17 @@
 name: Tools
 
-# mise.lock moves only when someone bumps it. This keeps one issue open while a tool is behind its
-# newest release, and closes it when the lock catches up.
+# mise.lock moves only by a commit. This keeps one pull request open while a tool or a skill is behind its
+# newest release ([upgrade_prs] in .mise.toml). It is the workflow of `mise generate github-action --upgrade-pr`
+# without the issue_comment trigger, which would let a comment start a run that holds the token: the rebase box
+# mise comments does nothing here, and a run by hand does the same.
 on:
+  workflow_dispatch:
   schedule:
     - cron: '41 5 * * 1'
-  workflow_dispatch:
+  # A push to main can leave the pull request with conflicts in mise.lock, which this run redoes. With no
+  # conflict it ends before it installs anything.
+  push:
+    branches: [main]
 
 permissions: {}
 
@@ -14,23 +20,17 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  outdated:
+  tools:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     permissions:
       contents: read
-      issues: write
+      pull-requests: read
 
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Checks out the repository, installs mise and runs `mise upgrade --pr`.
+      - name: Open or update the pull request
+        uses: jdx/mise-action/upgrade@186c1e6956aee58542de6e7351b962c1cfdb5f59 # v5.9.0
         with:
-          persist-credentials: false
-
-      - name: Setup mise
-        uses: jdx/mise-action@186c1e6956aee58542de6e7351b962c1cfdb5f59 # v5.9.0
-
-      - name: Update the issue
-        run: node mise/scripts/outdated-issue.ts
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # CI does not run on a pull request that GITHUB_TOKEN opened (release-please.yml).
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN }}

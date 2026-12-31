@@ -424,6 +424,15 @@ dirs = [".agents/skills", ".claude/skills"]
 auto_sync = true
 prune = true
 
+# The pull request of .github/workflows/tools.yml: mise.lock and the skills, within the versions [tools] asks
+# for. A group of our own replaces mise's built-in ones, which would also move npm, Go and the Actions.
+[upgrade_prs]
+minimum_release_age = "7d"
+commit_message = "build(deps): update the mise tools"
+
+[upgrade_prs.groups.tools]
+tools = ["*"]
+
 [task_config]
 includes = ["mise/tasks.toml", "mise/tasks"]
 

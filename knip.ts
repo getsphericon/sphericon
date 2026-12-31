@@ -21,7 +21,6 @@ const config: KnipConfig = {
   ignoreBinaries: ['go', 'ast-grep', 'vacuum', 'mise'],
   ignoreDependencies: [
     '@typespec/.*',
-    'npm-check-updates',
     // Run by `mise run generate:routes` (tsr generate), which knip cannot see.
     '@tanstack/router-cli',
     // Run by `mise run generate:sdkdoc` in packages/analytics, which knip cannot see.

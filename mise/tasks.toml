@@ -320,8 +320,9 @@ depends = ["update:npm", "update:go"]
 description = "Update the npm dependencies, but those pinned on purpose"
 # BlockNote upgrades separately (ADR 0218). The editor and the Go renderer share its document format.
 # Upgrade Playwright together with both pinned CI images (check:playwright-image).
-# --workspaces --root takes the packages/* and demo/* manifests along with the root one.
-run = "pnpm exec ncu -u --workspaces --root --reject '@blocknote/*,playwright' && pnpm update -r"
+# The age is pnpm's own default and Mantine its exception (pnpm-workspace.yaml): pnpm refuses a younger
+# release. `pnpm update` then moves the rest and writes the lockfile the way pnpm does.
+run = "mise deps upgrade npm --bump --minimum-release-age 1d --age-exclude '@mantine/*' --exclude-package '@blocknote/*' --exclude-package playwright && pnpm update -r"
 
 ["update:actions"]
 description = "Update the pinned Actions of .github/workflows to releases at least 7 days old; not part of update, since they land in a commit of their own"

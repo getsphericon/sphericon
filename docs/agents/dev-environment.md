@@ -139,18 +139,18 @@ there when its result does not depend on the diff under review. Its summary also
 (`mise run ci:timing`, which runs locally too): each CI job's median and max over the last
 successful pull request runs, with its longest steps.
 
-**Dependency versions.** No bot opens update pull requests: a maintainer moves the dependencies by
+**Dependency versions.** No bot opens update pull requests for them: a maintainer moves the dependencies by
 hand. `mise run update` moves the npm and Go ones; the pinned Actions in `.github/workflows/`
 (`mise run update:actions`) and the base images of the `Dockerfile`s are bumped in a commit of their own.
 A dependency under a license that `mise run check:licenses` does not list is refused in CI (`mise/tasks/check/licenses`
 says what to do with it).
 
 **Tool versions.** `.mise.toml` declares most tools as `latest`; `mise.lock` pins them, and nothing
-moves the lock but a commit. `.github/workflows/tools.yml`
-runs weekly and keeps one `ready-for-agent` issue ("Update the mise tools") listing the tools behind
-their newest release, closing it when the lock is current. Bump with `mise upgrade <tool>` (it
-rewrites `mise.lock`), run `mise run check`, commit as `build(deps):`. A tool marked `lazy` is installed
-when one of its commands first runs. The agent skills (`[skills]`) are locked and listed the same way:
+moves the lock but a commit. `.github/workflows/tools.yml` runs weekly and keeps one pull request open
+(`mise/upgrade-tools`, `[upgrade_prs]` in `.mise.toml`) with every tool whose newer release is at least a week
+old; a closed one stays closed until a newer release comes. CI tests it, and the maintainer merges it. By hand:
+`mise upgrade <tool>`, committed as `build(deps):`. A tool marked `lazy` is installed
+when one of its commands first runs. The agent skills (`[skills]`) are locked and moved the same way:
 `mise install` links them into `.agents/skills` and `.claude/skills`, and `mise skills upgrade <name>` moves one.
 
 ## Dev environment
