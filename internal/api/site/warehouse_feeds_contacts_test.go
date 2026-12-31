@@ -82,6 +82,7 @@ func TestSiteWarehouseFeedCarriesContactsAndTags(t *testing.T) {
 	assert.Equal(t, "user-erin-300", person["subject_id"])
 	assert.Equal(t, "Erin", person["first_name"])
 	assert.Equal(t, "DE", person["country"])
+	assert.Equal(t, string(createdvia.Manual), person["created_via"])
 	assert.Equal(t, []int64{fixtures.TagInitechID}, person["tag_ids"])
 	fields, _ := person["custom_fields"].(json.RawMessage)
 	assert.JSONEq(t, `{"plan":"gold"}`, string(fields))
