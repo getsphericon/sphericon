@@ -1,5 +1,5 @@
 import { Button, Card, Group, Loader, Stack, Text } from '@mantine/core'
-import { useSuspenseQueries } from '@tanstack/react-query'
+import { usePrefetchQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
@@ -48,6 +48,8 @@ function Gone() {
 // 0062): no account exists until the person answers them; declining creates nothing.
 export function SigninPendingPage() {
   const { t } = useTranslation()
+  // The Sign-up items start with the pending sign-up, whose refusal does not wait for them.
+  usePrefetchQuery(getSiteSignUpItemsListSuspenseQueryOptions())
   return (
     <AuthLayout>
       <QueryBoundary
@@ -69,20 +71,11 @@ function PendingSignup() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { token = '', redirect } = signinPendingRoute.useSearch()
-  const [
-    { data: pending },
-    {
-      data: { items },
-    },
-  ] = useSuspenseQueries({
-    queries: [
-      {
-        ...getSiteAuthPendingSignUpGetSuspenseQueryOptions({ reference: token }),
-        retry: false,
-      },
-      getSiteSignUpItemsListSuspenseQueryOptions(),
-    ],
+  const { data: pending, error: readError } = useSuspenseQuery({
+    ...getSiteAuthPendingSignUpGetSuspenseQueryOptions({ reference: token }),
+    retry: false,
   })
+  const { items } = useSuspenseQuery(getSiteSignUpItemsListSuspenseQueryOptions()).data
   const form = useAppForm({
     defaultValues: { signupItems: blankAnswers(items) },
     validators: {
@@ -111,10 +104,26 @@ function PendingSignup() {
     await submitMutation.mutateAsync({ data: { token, signupItems } })
   }
   const declineMutation = useSiteAuthPendingSignUpDecline({
-    mutation: { onSuccess: async () => navigate({ to: signUpRoute.to }) },
+    mutation: {
+      onSuccess: async () => navigate({ to: signUpRoute.to }),
+      onError: (error) => {
+        // One already gone was read again, and the page says so.
+        if (!isInvalidReferenceError(error)) {
+          actionFeedback.error(
+            error,
+            t(($) => $.signinPending.errorTitle),
+          )
+        }
+      },
+    },
   })
 
-  if (isInvalidReferenceError(submitMutation.error)) {
+  // An answer taken uses the sign-up up: read again before the page is left, it is gone, as it should be.
+  const answered = [submitMutation, declineMutation].some((m) => m.isPending || m.isSuccess)
+  if (
+    isInvalidReferenceError(submitMutation.error) ||
+    (!answered && isInvalidReferenceError(readError))
+  ) {
     return <Gone />
   }
 
