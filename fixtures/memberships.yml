@@ -763,6 +763,13 @@
   role: owner
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 3700100 # fixture: EventLogOwnerMembership
+  source: creator
+  user_id: 3700100
+  workspace_id: 3700100
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 # The rosters of DemotedAbe's and OwnedReese's Workspaces (see their Workspace rows).
 - id: 950030 # fixture: DemotedAbeHereMembership
   source: invitation

@@ -16,71 +16,39 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
-// ledgerEventIDs lists Ledger's Events the filter selects, by id: its Broadcast's and its
-// Automation's Events and an opt-out by hand that names neither are its whole log.
-func ledgerEventIDs(t *testing.T, env *testhelper.TestEnv, params siteapi.SiteEventsListParams) []siteapi.EntityID {
-	t.Helper()
-	params.WorkspaceID = testhelper.EID[siteapi.EntityID](fixtures.LedgerID)
-	page, err := env.SiteActor(t, fixtures.LedgerOwnerLenaEmail).SiteEventsList(t.Context(), params)
-	require.NoError(t, err)
-	return lo.Map(page.Items, func(e siteapi.SiteEventResource, _ int) siteapi.EntityID { return e.ID })
-}
-
-// The Events list filters by the Broadcast an Event names, alone and with an action: from a
-// Broadcast's unsubscribe count to the people who unsubscribed (ADR 0213).
-func TestTheEventsListFiltersByBroadcast(t *testing.T) {
+// The Events list filters by the Broadcast and by the Automation an Event names, alone and with an action:
+// from a Broadcast's unsubscribe count to the people who unsubscribed (ADR 0213).
+func TestSiteEventsListFiltersByTheSender(t *testing.T) {
 	env := testhelper.Setup(t)
-	byBroadcast := siteapi.SiteEventsListParams{BroadcastID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.BroadcastLedgerID))}
-	unsubscribed := byBroadcast
-	unsubscribed.Action = siteapi.NewOptString("email.unsubscribed")
+	lena := env.SiteActor(t, fixtures.LedgerOwnerLenaEmail)
+	broadcast := siteapi.NewOptEntityID(eid(fixtures.BroadcastLedgerID))
+	automation := siteapi.NewOptEntityID(eid(fixtures.AutomationLedgerID))
+	for name, tc := range map[string]struct {
+		params siteapi.SiteEventsListParams
+		want   []siteapi.EntityID
+	}{
+		"a Broadcast": {siteapi.SiteEventsListParams{BroadcastID: broadcast}, []siteapi.EntityID{
+			eid(fixtures.EventLedgerBroadcastOpenedID), eid(fixtures.EventLedgerBroadcastUnsubscribedID),
+		}},
+		"a Broadcast's unsubscribes": {siteapi.SiteEventsListParams{BroadcastID: broadcast, Action: siteapi.NewOptString("email.unsubscribed")},
+			[]siteapi.EntityID{eid(fixtures.EventLedgerBroadcastUnsubscribedID)}},
+		"an Automation": {siteapi.SiteEventsListParams{AutomationID: automation}, []siteapi.EntityID{
+			eid(fixtures.EventLedgerAutomationClickedID), eid(fixtures.EventLedgerAutomationEmailUnsubscribedID),
+			eid(fixtures.EventLedgerAutomationSmsUnsubscribedID), eid(fixtures.EventLedgerAutomationTelegramUnsubscribedID),
+			eid(fixtures.EventLedgerAutomationTelegramUnsubscribedAgainID),
+		}},
+		"an Automation's unsubscribes on a Channel": {siteapi.SiteEventsListParams{AutomationID: automation, Action: siteapi.NewOptString("telegram.unsubscribed")},
+			[]siteapi.EntityID{eid(fixtures.EventLedgerAutomationTelegramUnsubscribedID), eid(fixtures.EventLedgerAutomationTelegramUnsubscribedAgainID)}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			params := tc.params
+			params.WorkspaceID = eid(fixtures.LedgerID)
 
-	all := ledgerEventIDs(t, env, byBroadcast)
-	unsubscribes := ledgerEventIDs(t, env, unsubscribed)
+			log, err := lena.SiteEventsList(t.Context(), params)
 
-	assert.ElementsMatch(t, []siteapi.EntityID{testhelper.EID[siteapi.EntityID](fixtures.EventLedgerBroadcastOpenedID), testhelper.EID[siteapi.EntityID](fixtures.EventLedgerBroadcastUnsubscribedID)}, all)
-	assert.Equal(t, []siteapi.EntityID{testhelper.EID[siteapi.EntityID](fixtures.EventLedgerBroadcastUnsubscribedID)}, unsubscribes)
-}
-
-// The Events list filters by the Automation an Event names, alone and with an action.
-func TestTheEventsListFiltersByAutomation(t *testing.T) {
-	env := testhelper.Setup(t)
-	byAutomation := siteapi.SiteEventsListParams{AutomationID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.AutomationLedgerID))}
-	telegram := byAutomation
-	telegram.Action = siteapi.NewOptString("telegram.unsubscribed")
-
-	all := ledgerEventIDs(t, env, byAutomation)
-	unsubscribes := ledgerEventIDs(t, env, telegram)
-
-	assert.ElementsMatch(t, []siteapi.EntityID{
-		testhelper.EID[siteapi.EntityID](fixtures.EventLedgerAutomationClickedID), testhelper.EID[siteapi.EntityID](fixtures.EventLedgerAutomationEmailUnsubscribedID),
-		testhelper.EID[siteapi.EntityID](fixtures.EventLedgerAutomationSmsUnsubscribedID), testhelper.EID[siteapi.EntityID](fixtures.EventLedgerAutomationTelegramUnsubscribedID),
-		testhelper.EID[siteapi.EntityID](fixtures.EventLedgerAutomationTelegramUnsubscribedAgainID),
-	}, all)
-	assert.ElementsMatch(t, []siteapi.EntityID{
-		testhelper.EID[siteapi.EntityID](fixtures.EventLedgerAutomationTelegramUnsubscribedID), testhelper.EID[siteapi.EntityID](fixtures.EventLedgerAutomationTelegramUnsubscribedAgainID),
-	}, unsubscribes)
-}
-
-// ledgerReport reads the report after the jobs that stamp message opt-outs have run.
-func ledgerReport(t *testing.T, env *testhelper.TestEnv) *siteapi.AutomationReport {
-	t.Helper()
-	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	report, err := env.SiteActor(t, fixtures.LedgerOwnerLenaEmail).SiteAutomationReportsGet(t.Context(), siteapi.SiteAutomationReportsGetParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.LedgerID), AutomationID: idStr(fixtures.AutomationLedgerID),
-	})
-	require.NoError(t, err)
-	return report
-}
-
-type unsubscribedCounts struct{ Email, SMS, Telegram int32 }
-
-func ledgerUnsubscribed(t *testing.T, env *testhelper.TestEnv) unsubscribedCounts {
-	t.Helper()
-	report := ledgerReport(t, env)
-	return unsubscribedCounts{
-		Email:    channelReportFigures(t, report, siteapi.AutomationEmailFiguresAutomationChannelFiguresSum).AutomationEmailFigures.Unsubscribed,
-		Telegram: channelReportFigures(t, report, siteapi.AutomationTelegramFiguresAutomationChannelFiguresSum).AutomationTelegramFigures.Unsubscribed,
-		SMS:      channelReportFigures(t, report, siteapi.AutomationSMSFiguresAutomationChannelFiguresSum).AutomationSMSFigures.Unsubscribed,
+			require.NoError(t, err)
+			assert.ElementsMatch(t, tc.want, eventIDs(log.Items))
+		})
 	}
 }
 
@@ -93,71 +61,75 @@ func channelReportFigures(t *testing.T, report *siteapi.AutomationReport, channe
 	return got.OneOf
 }
 
-// ledgerEmailUnsubscribes lists the Ledger Automation's email.unsubscribed Events: the rows the
-// report's link to the Activity page leads to.
-func ledgerEmailUnsubscribes(t *testing.T, env *testhelper.TestEnv) []siteapi.EntityID {
-	t.Helper()
-	return ledgerEventIDs(t, env, siteapi.SiteEventsListParams{
-		AutomationID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.AutomationLedgerID)), Action: siteapi.NewOptString("email.unsubscribed"),
-	})
-}
-
 // The Automation report counts the opt-outs by a link in its messages on each Channel, as a
 // Broadcast's does: the fixtures hold five messages, four of them answered by an opt-out. The
-// Events they hold, an opt-out by hand among them, are not what it counts.
-func TestTheAutomationReportCountsItsUnsubscribesByChannel(t *testing.T) {
+// Events they hold, an opt-out by hand among them, are not what it counts. The SMS and Telegram messages
+// name no Contact, as after an Erasure, and are counted all the same.
+func TestSiteAutomationReportCountsItsUnsubscribesByChannel(t *testing.T) {
 	env := testhelper.Setup(t)
+	lena := env.SiteActor(t, fixtures.LedgerOwnerLenaEmail)
+	params := siteapi.SiteAutomationReportsGetParams{WorkspaceID: eid(fixtures.LedgerID), AutomationID: eid(fixtures.AutomationLedgerID)}
 
-	got := ledgerUnsubscribed(t, env)
+	report, err := lena.SiteAutomationReportsGet(t.Context(), params)
 
-	assert.Equal(t, unsubscribedCounts{Email: 1, SMS: 1, Telegram: 2}, got)
+	require.NoError(t, err)
+	email := channelReportFigures(t, report, siteapi.AutomationEmailFiguresAutomationChannelFiguresSum).AutomationEmailFigures
+	sms := channelReportFigures(t, report, siteapi.AutomationSMSFiguresAutomationChannelFiguresSum).AutomationSMSFigures
+	telegram := channelReportFigures(t, report, siteapi.AutomationTelegramFiguresAutomationChannelFiguresSum).AutomationTelegramFigures
+	assert.Equal(t, int32(1), email.Unsubscribed)
+	assert.Equal(t, int32(1), sms.Unsubscribed)
+	assert.Equal(t, int32(2), telegram.Unsubscribed)
 }
 
 // A person who follows the unsubscribe link of an Automation's email is counted toward that
-// Automation on the email Channel.
-func TestAnUnsubscribeByTheLinkOfAnAutomationMessageRaisesItsCount(t *testing.T) {
+// Automation: the message the link was in is stamped.
+func TestSiteUnsubscribeByTheLinkOfAnAutomationMessageStampsIt(t *testing.T) {
 	env := testhelper.Setup(t)
-	url, err := env.Tracker.UnsubscribeURL(linktarget.Unsubscribe{
+	link, err := env.Tracker.UnsubscribeURL(linktarget.Unsubscribe{
 		Channel: channels.Email, Source: sendingsource.Automation(fixtures.AutomationLedgerID), Destination: fixtures.ContactLedgerDiEmail,
 		WorkspaceID: fixtures.LedgerID, ContactID: fixtures.ContactLedgerDiID, OutboundMessageID: fixtures.OutboundMessageLedgerAutomationEmailDiID,
 	})
 	require.NoError(t, err)
+	params := siteapi.SitePublicPreferencesCreateOptOutParams{Token: tokenAfter(t, link, "/e/u/")}
 
-	_, err = env.SiteAnonymous(t).SitePublicPreferencesCreateOptOut(t.Context(), &siteapi.SitePreferenceOptOutInput{}, siteapi.SitePublicPreferencesCreateOptOutParams{Token: tokenAfter(t, url, "/e/u/")})
+	_, err = env.SiteAnonymous(t).SitePublicPreferencesCreateOptOut(t.Context(), &siteapi.SitePreferenceOptOutInput{}, params)
+
 	require.NoError(t, err)
-	got := ledgerUnsubscribed(t, env)
-
-	assert.Equal(t, unsubscribedCounts{Email: 2, SMS: 1, Telegram: 2}, got)
+	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
+	message := env.Unscoped.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageLedgerAutomationEmailDiID)
+	assert.NotNil(t, message.UnsubscribedAt)
 }
 
-// A member's opt-out of the Automation by hand names no message, so it counts nothing.
-func TestAnOptOutOfAnAutomationByHandDoesNotRaiseItsCount(t *testing.T) {
+// A Member's opt-out of the Automation by hand names no message, so it is counted toward none.
+func TestSiteContactOptOutOfAnAutomationByHandStampsNoMessage(t *testing.T) {
 	env := testhelper.Setup(t)
+	lena := env.SiteActor(t, fixtures.LedgerOwnerLenaEmail)
+	params := optOutParams(fixtures.LedgerID, fixtures.ContactLedgerDiID)
+	form := optOutOf(siteapi.ChannelStateChannelEmail, sendingsource.Automation(fixtures.AutomationLedgerID))
 
-	err := env.SiteActor(t, fixtures.LedgerOwnerLenaEmail).SiteContactOptOutsCreate(t.Context(),
-		optOutOf(siteapi.ChannelStateChannelEmail, sendingsource.Automation(fixtures.AutomationLedgerID)), optOutParams(fixtures.LedgerID, fixtures.ContactLedgerDiID))
+	err := lena.SiteContactOptOutsCreate(t.Context(), form, params)
+
 	require.NoError(t, err)
-	got := ledgerUnsubscribed(t, env)
-
-	assert.Equal(t, unsubscribedCounts{Email: 1, SMS: 1, Telegram: 2}, got)
+	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
+	message := env.Unscoped.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageLedgerAutomationEmailDiID)
+	assert.Nil(t, message.UnsubscribedAt)
 }
 
-// An Erasure anonymises the Events and leaves the delivery record: the figure still counts the
-// opt-out, and the Activity page the report links to lists fewer rows than the count.
-func TestTheAutomationReportKeepsItsUnsubscribesAfterAnErasure(t *testing.T) {
+// An Erasure anonymises the Events and leaves the delivery record: the message keeps the opt-out the
+// Automation's figure counts, and the Event no longer names the Automation, so the Activity page the report
+// links to lists fewer rows than the count.
+func TestSiteContactsDeleteKeepsTheUnsubscribeOfTheAutomationMessage(t *testing.T) {
 	env := testhelper.Setup(t)
-	listedBefore := ledgerEmailUnsubscribes(t, env)
-	countBefore := ledgerUnsubscribed(t, env)
+	lena := env.SiteActor(t, fixtures.LedgerOwnerLenaEmail)
+	params := siteapi.SiteContactsDeleteParams{WorkspaceID: eid(fixtures.LedgerID), ContactID: eid(fixtures.ContactLedgerBoID)}
 
-	err := env.SiteActor(t, fixtures.LedgerOwnerLenaEmail).SiteContactsDelete(t.Context(), siteapi.SiteContactsDeleteParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.LedgerID), ContactID: idStr(fixtures.ContactLedgerBoID),
-	})
+	err := lena.SiteContactsDelete(t.Context(), params)
+
 	require.NoError(t, err)
-	countAfter := ledgerUnsubscribed(t, env)
-	listedAfter := ledgerEmailUnsubscribes(t, env)
-
-	assert.Equal(t, []siteapi.EntityID{testhelper.EID[siteapi.EntityID](fixtures.EventLedgerAutomationEmailUnsubscribedID)}, listedBefore)
-	assert.Equal(t, countBefore, countAfter, "the count survives the Erasure")
-	assert.Equal(t, int32(1), countAfter.Email)
-	assert.Empty(t, listedAfter, "the Events are anonymised, so the list holds fewer rows than the count")
+	message := env.Unscoped.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageLedgerAutomationEmailBoID)
+	assert.NotNil(t, message.UnsubscribedAt)
+	assert.Equal(t, new(int64(fixtures.AutomationLedgerID)), message.AutomationID)
+	event := env.Unscoped.Event.GetX(t.Context(), fixtures.EventLedgerAutomationEmailUnsubscribedID)
+	assert.True(t, event.Anonymized)
+	assert.Nil(t, event.AutomationID)
 }

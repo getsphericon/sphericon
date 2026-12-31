@@ -15,35 +15,26 @@ import (
 // kept, and none for an Event whose message kept none (#899).
 func TestSiteEventsListNamesTheEmailAnEventIsAbout(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	for name, tc := range map[string]struct {
+		contactID, eventID int64
+		action             string
+		want               siteapi.NilString
+	}{
+		"an open":                        {fixtures.ContactLiamID, fixtures.EventOpenedKeptSubjectID, "email.opened", siteapi.NewNilString("Welcome to Hexlet")},
+		"a complaint":                    {fixtures.ContactLiamID, fixtures.EventComplainedKeptSubjectID, "email.complained", siteapi.NewNilString("Welcome to Hexlet")},
+		"a message that kept no subject": {fixtures.ContactEmmaID, fixtures.EventBouncedNoSubjectID, "email.bounced", siteapi.NilString{Null: true}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			params := siteapi.SiteEventsListParams{
+				WorkspaceID: eid(fixtures.AcmeID), ContactID: siteapi.NewOptEntityID(eid(tc.contactID)), Action: siteapi.NewOptString(tc.action),
+			}
 
-	// The Workspace's log is longer than a page, so each Event is read by its action.
-	byID := map[siteapi.EntityID]siteapi.SiteEventResource{}
-	for _, action := range []string{"email.opened", "email.complained", "email.bounced"} {
-		page, err := c.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-			WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
-			PageSize:    siteapi.NewOptInt32(100),
-			Action:      siteapi.NewOptString(action),
+			log, err := john.SiteEventsList(t.Context(), params)
+
+			require.NoError(t, err)
+			named := eventOf(t, log.Items, tc.eventID)
+			assert.Equal(t, tc.want, named.EmailSubject)
 		})
-		require.NoError(t, err)
-		for _, e := range page.Items {
-			byID[e.ID] = e
-		}
 	}
-	opened, found := byID[testhelper.EID[siteapi.EntityID](fixtures.EventOpenedKeptSubjectID)]
-	require.True(t, found, "the opened Event is on the page")
-	subject, has := opened.EmailSubject.Get()
-	assert.True(t, has)
-	assert.Equal(t, "Welcome to Hexlet", subject)
-
-	complained, found := byID[testhelper.EID[siteapi.EntityID](fixtures.EventComplainedKeptSubjectID)]
-	require.True(t, found, "the complaint is on the page")
-	subject, has = complained.EmailSubject.Get()
-	assert.True(t, has)
-	assert.Equal(t, "Welcome to Hexlet", subject)
-
-	bounced, found := byID[testhelper.EID[siteapi.EntityID](fixtures.EventBouncedNoSubjectID)]
-	require.True(t, found, "the bounced Event is on the page")
-	_, has = bounced.EmailSubject.Get()
-	assert.False(t, has, "a message that kept no subject names nothing")
 }

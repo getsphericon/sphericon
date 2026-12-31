@@ -3499,6 +3499,15 @@
   workspace_id: 950015
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# EventLog: Ann is the one known person of its log.
+- id: 3700100 # fixture: ContactEventLogAnn
+  source: manual
+  revision: 1
+  email: ann@eventlog.test
+  first_name: Ann
+  workspace_id: 3700100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 # DomOptIn and DomDeferred: a Contact with an address and no Confirmation.
 - id: 950060 # fixture: ContactDomOptIn
   source: manual

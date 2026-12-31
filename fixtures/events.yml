@@ -7592,6 +7592,90 @@
   workspace_id: 2232
   occurred_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
+# EventLog (see workspaces.yml), the newest first.
+- id: 3700100 # fixture: EventEventLogClick
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"url":"https://example.com/catalogue","sendingDomain":"example.com","providerMessageId":"catalogue-provider","destination":"ann@eventlog.test","outboundMessageId":3700199}'
+  workspace_id: 3700100
+  occurred_at: '{{daysAgo 1}}'
+  url: 'https://example.com/catalogue'
+  contact_id: 3700100
+  linked_on_recording: true
+  email: ann@eventlog.test
+  created_at: '{{daysAgo 1}}'
+- id: 3700101 # fixture: EventEventLogMachineClick
+  action: message.clicked
+  properties: '{"channel":"email","machine":true,"url":"https://example.com/catalogue"}'
+  workspace_id: 3700100
+  occurred_at: '{{daysAgo 2}}'
+  url: 'https://example.com/catalogue'
+  machine: true
+  contact_id: 3700100
+  linked_on_recording: true
+  email: ann@eventlog.test
+  created_at: '{{daysAgo 2}}'
+- id: 3700102 # fixture: EventEventLogErasedClick
+  action: message.clicked
+  properties: '{"channel":"email","machine":false,"sendingDomain":"example.com"}'
+  workspace_id: 3700100
+  occurred_at: '{{daysAgo 3}}'
+  anonymized: true
+  created_at: '{{daysAgo 3}}'
+- id: 3700103 # fixture: EventEventLogErasedTelegramClick
+  action: message.clicked
+  properties: '{"channel":"telegram","machine":false}'
+  workspace_id: 3700100
+  occurred_at: '{{daysAgo 4}}'
+  anonymized: true
+  created_at: '{{daysAgo 4}}'
+- id: 3700104 # fixture: EventEventLogNamelessClick
+  action: message.clicked
+  properties: '{"channel":"telegram","machine":false,"url":"https://example.com/catalogue"}'
+  workspace_id: 3700100
+  occurred_at: '{{daysAgo 5}}'
+  url: 'https://example.com/catalogue'
+  created_at: '{{daysAgo 5}}'
+- id: 3700105 # fixture: EventEventLogBounced
+  action: email.bounced
+  properties: '{"bounceKind":"hard","providerMessageId":"unmatched-provider-message"}'
+  workspace_id: 3700100
+  occurred_at: '{{daysAgo 6}}'
+  email: gone@eventlog.test
+  created_at: '{{daysAgo 6}}'
+- id: 3700106 # fixture: EventEventLogCreated
+  action: contact.created
+  properties: '{"createdVia":"api"}'
+  workspace_id: 3700100
+  occurred_at: '{{daysAgo 7}}'
+  contact_id: 3700100
+  linked_on_recording: true
+  email: ann@eventlog.test
+  created_at: '{{daysAgo 7}}'
+- id: 3700107 # fixture: EventEventLogTrial
+  action: trial_extended
+  properties: '{"plan":"pro"}'
+  workspace_id: 3700100
+  occurred_at: '{{daysAgo 8}}'
+  contact_id: 3700100
+  linked_on_recording: true
+  email: ann@eventlog.test
+  created_at: '{{daysAgo 8}}'
+- id: 3700108 # fixture: EventEventLogTrialAgain
+  action: trial_extended
+  properties: '{"plan":"pro"}'
+  workspace_id: 3700100
+  occurred_at: '{{daysAgo 8}}'
+  backfill: true
+  contact_id: 3700100
+  linked_on_recording: true
+  email: ann@eventlog.test
+  created_at: '{{daysAgo 8}}'
+- id: 3700109 # fixture: EventEventLogTrialAnonymous
+  action: trial_extended
+  properties: '{"plan":"pro"}'
+  workspace_id: 3700100
+  occurred_at: '{{daysAgo 8}}'
+  created_at: '{{daysAgo 8}}'
 # Vantage: the Consent history of the reachable Contact (ADR 0141). Its address was confirmed, opted
 # out of everything by hand, returned through a confirmation link, and in between a stop that
 # occurred before the return arrived after it and changed nothing (ADR 0154); its Suppression and
