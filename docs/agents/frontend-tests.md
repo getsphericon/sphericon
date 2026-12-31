@@ -55,11 +55,13 @@ A `*.test.ts` file runs in Node. One that needs the DOM, the MSW worker or `src/
   about stay in the test.
 - Records: the generated factories, `get<Schema>Mock({ ... })` from
   `src/generated/{site,staff}-orval/factories/index.faker.ts`. Name only the fields the result depends on,
-  and never assert a value the test did not name. A UI test starts from a fixed seed
-  (`src/test/setup.tsx`), so a factory called inside it fills in the same values on every run; one called
-  at the top of a file, or in a logic test, does not. A factory knows the shape and not the sense: when
-  fields must agree (a sent Broadcast and its date), name them together. `src/test/payloads.ts` is older
-  handwritten data: do not add to it.
+  and never assert a value the test did not name. The seed is fixed (`src/test/seed.ts`), so every run
+  fills in the same values; a test must still pass with another seed. A generated record has nothing wrong
+  with it: a hold, a suspension or a refusal is there only when the test names it (`quietProperties` in
+  `orval-browser.ts`). A factory knows the shape and not the sense: when fields must agree (a sent
+  Broadcast and its date), name them together. A record whose fields agree the same way in many tests (a
+  Rule and its publication decision, a Provider and its Channels) has a builder over the factory in
+  `src/test/payloads.ts`, which names only those fields.
 - Everything in a test is in English ("Tests are in English" in
   [CODING_STANDARDS.md](../../CODING_STANDARDS.md)).
 

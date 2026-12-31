@@ -129,7 +129,7 @@ const editionTests = (directory: string): TestProjectConfiguration => ({
     name: 'edition',
     dir: directory,
     include: ['**/*.test.{ts,tsx}'],
-    setupFiles: ['./src/test/setup.tsx'],
+    setupFiles: ['./src/test/seed.ts', './src/test/setup.tsx'],
     browser: browser(),
   },
 })
@@ -316,7 +316,7 @@ export const appConfig = (edition?: EditionBuild) =>
             // setup (Mantine, i18n, the router, the MSW worker).
             name: 'ui',
             include: ['src/**/*.test.tsx', ...BROWSER_LOGIC],
-            setupFiles: ['./src/test/setup.tsx'],
+            setupFiles: ['./src/test/seed.ts', './src/test/setup.tsx'],
             browser: browser(),
           },
         },
@@ -333,6 +333,7 @@ export const appConfig = (edition?: EditionBuild) =>
               'mise/scripts/**/*.test.ts',
             ],
             exclude: BROWSER_LOGIC,
+            setupFiles: ['./src/test/seed.ts'],
             environment: 'node',
           },
         },

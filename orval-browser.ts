@@ -56,6 +56,45 @@ const patternMocks = new Map([
   ['^[a-z0-9_]+$', 'StepName'],
 ])
 
+// A record is a kept one with nothing wrong with it unless its test says otherwise: a random hold or
+// refusal would put a warning on a page whose test is about something else. An empty list says so too.
+const none = () => null
+const no = () => false
+const url = () => faker.internet.url({ protocol: 'https' })
+const quietProperties = {
+  archivedAt: none,
+  cancelRequestedAt: none,
+  connectionHold: none,
+  discardedAt: none,
+  hold: none,
+  holdReason: none,
+  optedOutBy: none,
+  quotaUnavailableSince: none,
+  refusedAt: none,
+  secondFactorGraceEndsAt: none,
+  secondFactorRequirementGraceEndsAt: none,
+  senderHold: none,
+  settingsFault: none,
+  settingsStoppedAt: none,
+  suppression: none,
+  suspendedAt: none,
+  suspensionReason: none,
+  templateHold: none,
+  verificationLostAt: none,
+  needsAttention: no,
+  quotaNotReported: no,
+  sandbox: no,
+  secondFactorWithheld: no,
+  signupSurveyDue: no,
+  totalItems: () => 0,
+  // Plain strings in the contract, which a page parses as addresses.
+  apiUrl: url,
+  formUrl: url,
+  hookUrl: url,
+  mcpUrl: url,
+  trackerUrl: url,
+}
+
 const clientInput = defineTransformer(async (document) => {
   const browser = await browserInput(document)
   for (const [name, schema] of Object.entries(browser.components?.schemas ?? {})) {
@@ -180,8 +219,7 @@ export function browserClient(
             // holds conditions, so a random length never ends.
             arrayMin: 0,
             arrayMax: 0,
-            // A record is a kept one unless its test says otherwise, and an empty list says so.
-            properties: { archivedAt: () => null, totalItems: () => 0 },
+            properties: quietProperties,
           },
           fetch: { forceSuccessResponse: true, includeHttpResponseReturnType: false },
         },

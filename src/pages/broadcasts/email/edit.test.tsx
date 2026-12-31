@@ -259,15 +259,14 @@ const DOC = paragraphBlocks('Hello there')
 // it, the body it was read with beside the document, which the server does not read (ADR 0206).
 test('saving a broadcast written in the editor sends its document beside the body it was read with', async () => {
   const { bodies } = serve('draft')
-  worker.use(readAs(broadcast('draft', { body: '<p>Hello there</p>', doc: DOC })))
+  const written = broadcast('draft', { body: '<p>Hello there</p>', doc: DOC })
+  worker.use(readAs(written))
 
   const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
   await expect.element(screen.getByText('Hello there')).toBeVisible()
   await screen.getByRole('button', { name: 'Save' }).click()
 
-  await expect
-    .poll(() => bodies)
-    .toEqual([broadcast('draft', { body: '<p>Hello there</p>', doc: DOC })])
+  await expect.poll(() => bodies).toEqual([written])
 })
 
 // Send now saves an edited draft first; one the editor opened untouched is not saved again.
