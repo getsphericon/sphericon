@@ -7434,3 +7434,11 @@
   workspace_id: 947300
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Readers: brought with their consent by the import of a release that kept no subscriber.
+- id: 4411000 # fixture: ReadersImported
+  source: data_source
+  revision: 1
+  email: imported@reader.example.com
+  workspace_id: 4411000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

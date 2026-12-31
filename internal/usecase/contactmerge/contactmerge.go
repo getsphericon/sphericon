@@ -120,9 +120,12 @@ func (u *UseCase) Preview(ctx context.Context, s *ent.Scoped, id int64, in Choic
 	return out, err
 }
 
-// Merge refuses a changed preview and otherwise records just one System event.
+// Merge refuses a changed preview and otherwise records just one System event. It takes the Workspace lock
+// before those of the Contacts, as an import does: a job that reads Contacts and writes them under that lock
+// (connectionsubscribers.Settle) would pass over one that the merge moves between the two.
 func (u *UseCase) Merge(ctx context.Context, s *ent.Scoped, id int64, in Confirmation) error {
-	return u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	return u.bus.WithinWorkspaceLockTx(ctx, s, func(lock *ent.WorkspaceLocked) error {
+		ts := lock.Scope()
 		p, err := u.lockedPlan(ctx, ts, id, in.Choice)
 		if err != nil {
 			return err

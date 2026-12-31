@@ -51,7 +51,7 @@ func (m *Module) saveImportSettings(ctx context.Context, s *ent.Scoped, id int64
 		reader := stream.GetReader()
 		before := saved
 		saved = importstream.State{DisplayName: stream.GetDisplayName(), Phase: importstream.Idle, Settings: nextSettings, Revision: saved.Revision + 1,
-			Progress: importstream.Progress{KeepsSubscribers: saved.Progress.KeepsSubscribers}}
+			Progress: importstream.Progress{KeepsSubscribers: saved.Progress.KeepsSubscribers, OwesSubscribers: saved.Progress.OwesSubscribers}}
 		if err := m.saveStreamIn(ctx, lock, id, binding, streamUpdate{id: streamID, state: saved}); err != nil {
 			return err
 		}
@@ -244,6 +244,7 @@ func (m *Module) commitStep(ctx context.Context, s *ent.Scoped, step *importStep
 				next.Phase = importstream.Complete
 			}
 			next.Progress = applied.Progress
+			next.Progress.OwesSubscribers = next.Progress.OwesSubscribers && next.Phase != importstream.Complete
 			next.Checkpoint = step.page.GetCheckpoint()
 		} else if wait, err = m.countImportFailure(ctx, ts, step.target, &next, syncedrecords.ErrRejected); err != nil {
 			// Records the app cannot apply count as a failed read, in the transaction that saw them.

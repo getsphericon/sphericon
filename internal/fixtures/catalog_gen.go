@@ -5679,6 +5679,18 @@ const (
 	ConnectionNextdayID = 977401
 	// ConnectionNextdayName is from fixtures/connections.
 	ConnectionNextdayName = "Nextday SMTP"
+	// ConnectionReadersGuestsID is from fixtures/connections.
+	ConnectionReadersGuestsID = 4411002
+	// ConnectionReadersGuestsName is from fixtures/connections.
+	ConnectionReadersGuestsName = "Guests"
+	// ConnectionReadersImportedID is from fixtures/connections.
+	ConnectionReadersImportedID = 4411003
+	// ConnectionReadersImportedName is from fixtures/connections.
+	ConnectionReadersImportedName = "Imported"
+	// ConnectionReadersMembersID is from fixtures/connections.
+	ConnectionReadersMembersID = 4411001
+	// ConnectionReadersMembersName is from fixtures/connections.
+	ConnectionReadersMembersName = "Members"
 	// ConnectionSendRaceID is from fixtures/connections.
 	ConnectionSendRaceID = 31000106
 	// ConnectionSendRaceName is from fixtures/connections.
@@ -15575,6 +15587,46 @@ const (
 	ReaderMailOwnerName = "Rhea"
 	// ReaderMailOwnerPassword is from fixtures/users.
 	ReaderMailOwnerPassword = "password"
+	// ReadersAdminEmail is from fixtures/users.
+	ReadersAdminEmail = "admin@readers.test"
+	// ReadersAdminID is from fixtures/users.
+	ReadersAdminID = 4411001
+	// ReadersAdminMembershipID is from fixtures/memberships.
+	ReadersAdminMembershipID = 4411001
+	// ReadersAdminName is from fixtures/users.
+	ReadersAdminName = "Readers admin"
+	// ReadersAdminPassword is from fixtures/users.
+	ReadersAdminPassword = "password"
+	// ReadersCollectKey is from fixtures/workspaces.
+	ReadersCollectKey = "omck_test_readers_collect_key"
+	// ReadersID is from fixtures/workspaces.
+	ReadersID = 4411000
+	// ReadersImportedEmail is from fixtures/contacts.
+	ReadersImportedEmail = "imported@reader.example.com"
+	// ReadersImportedID is from fixtures/contacts.
+	ReadersImportedID = 4411000
+	// ReadersMemberEmail is from fixtures/users.
+	ReadersMemberEmail = "member@readers.test"
+	// ReadersMemberID is from fixtures/users.
+	ReadersMemberID = 4411002
+	// ReadersMemberMembershipID is from fixtures/memberships.
+	ReadersMemberMembershipID = 4411002
+	// ReadersMemberName is from fixtures/users.
+	ReadersMemberName = "Readers member"
+	// ReadersMemberPassword is from fixtures/users.
+	ReadersMemberPassword = "password"
+	// ReadersName is from fixtures/workspaces.
+	ReadersName = "Readers"
+	// ReadersOwnerEmail is from fixtures/users.
+	ReadersOwnerEmail = "owner@readers.test"
+	// ReadersOwnerID is from fixtures/users.
+	ReadersOwnerID = 4411000
+	// ReadersOwnerMembershipID is from fixtures/memberships.
+	ReadersOwnerMembershipID = 4411000
+	// ReadersOwnerName is from fixtures/users.
+	ReadersOwnerName = "Readers owner"
+	// ReadersOwnerPassword is from fixtures/users.
+	ReadersOwnerPassword = "password"
 	// RebornCollectKey is from fixtures/workspaces.
 	RebornCollectKey = "omck_test_reborn_collect_key"
 	// RebornID is from fixtures/workspaces.

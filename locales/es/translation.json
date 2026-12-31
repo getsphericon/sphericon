@@ -6142,7 +6142,7 @@
     },
     "viewActivity": "Abrir Eventos en vivo",
     "vouchedSubscribers": {
-      "description": "Las difusiones solo se envían a direcciones verificadas, salvo que tu espacio de trabajo lo desactive. Si este servicio comprobó por su cuenta las direcciones de sus suscriptores, por ejemplo con un correo de confirmación, puedes responder por ellas. Se aplica a las personas que el servicio indica como suscritas, las que ya están aquí y las que lleguen después. No afecta a nadie más.",
+      "description": "Las campañas solo se envían a direcciones verificadas, salvo que tu espacio de trabajo lo desactive. Si este servicio comprobó por su cuenta las direcciones de sus suscriptores, por ejemplo con un correo de confirmación, puedes responder por ellas. Se aplica a las personas que el servicio indica como suscritas, las que ya están aquí y las que lleguen después. No afecta a nadie más.",
       "saved": "Ajuste de verificación de suscriptores guardado",
       "saveError": "No se pudo guardar el ajuste de verificación de suscriptores",
       "since": "Direcciones avaladas desde: {{since}}",

@@ -165,35 +165,29 @@ func (m *Module) prepareCustomers(ctx context.Context, source Source, page *v1.R
 			if err := m.recordStoreSubscription(ctx, ts, store, email, customer.GetEmailSubscription()); err != nil {
 				return err
 			}
-			if saying, says := sayingOf(customer, item); says {
-				report.Sayings = append(report.Sayings, saying)
-			}
+			report.Sayings = append(report.Sayings, sayingOf(customer, item))
 		}
 		// What an import brings is history, and so is that its addresses became verified (ADR 0428).
 		return m.subscribers.RecordIn(events.WithCause(ctx, events.Backfill()), ts, source.ConnectionID, report)
 	}, nil
 }
 
-// sayingOf is what the customer's record says of whether their address is subscribed. It says nothing when
-// it names no address, or calls subscribed one the Contact does not hold: no consent was recorded for it.
-func sayingOf(customer *v1.Customer, item batch.Item[contacts.Result]) (connectionsubscribers.Saying, bool) {
+// sayingOf is what the customer's record says of whether their address is subscribed. One it calls subscribed
+// and the Contact does not hold has no Contact: no consent was recorded for it.
+func sayingOf(customer *v1.Customer, item batch.Item[contacts.Result]) connectionsubscribers.Saying {
+	saying := connectionsubscribers.Saying{Record: customer.GetExternalId()}
 	address, err := emailaddress.Parse(customer.GetEmail())
 	if err != nil {
-		return connectionsubscribers.Saying{}, false
+		return saying
 	}
 	state := customer.GetEmailSubscription().GetState()
-	saying := connectionsubscribers.Saying{
-		Record: customer.GetExternalId(), Email: address,
-		Refused: state == v1.EmailSubscriptionState_EMAIL_SUBSCRIPTION_STATE_UNSUBSCRIBED,
+	saying.Email = address
+	saying.Refused = state == v1.EmailSubscriptionState_EMAIL_SUBSCRIPTION_STATE_UNSUBSCRIBED
+	saying.Subscribed = state == v1.EmailSubscriptionState_EMAIL_SUBSCRIPTION_STATE_SUBSCRIBED
+	if saying.Subscribed && item.Err == nil && lo.FromPtr(item.Value.Contact.Email) == address {
+		saying.ContactID = item.Value.Contact.ID
 	}
-	if state != v1.EmailSubscriptionState_EMAIL_SUBSCRIPTION_STATE_SUBSCRIBED {
-		return saying, true
-	}
-	if item.Err != nil || lo.FromPtr(item.Value.Contact.Email) != address {
-		return connectionsubscribers.Saying{}, false
-	}
-	saying.ContactID = item.Value.Contact.ID
-	return saying, true
+	return saying
 }
 
 // recordStoreSubscription opts the address out of marketing when the store says the customer

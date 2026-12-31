@@ -7,6 +7,7 @@ package connectionsubscribers
 import (
 	"cmp"
 	"context"
+	"maps"
 
 	"entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
@@ -46,8 +47,11 @@ func New(bus *events.Bus, people *contacts.Module) *Module {
 type Saying struct {
 	// Record is the service's own id of the record, empty for the answer to a form.
 	Record string
-	Email  emailaddress.Address
-	// ContactID is the Contact the record says is subscribed, 0 when it does not say so.
+	// Email is empty of a record that names no address any more.
+	Email emailaddress.Address
+	// Subscribed says that the record calls the address subscribed.
+	Subscribed bool
+	// ContactID is the Contact that consent was recorded for, 0 when it was for none.
 	ContactID int64
 	// Refused says that the person left the list, which a record without an answer does not.
 	Refused bool
@@ -108,15 +112,20 @@ func (m *Module) RecordIn(ctx context.Context, s *ent.Scoped, id int64, report R
 }
 
 // keep brings the rows of the addresses in line with the sayings, one after the other, and returns the
-// addresses that are subscribed. A record that says nothing of the list ends only what it said itself: a
-// service may keep its customers and its list apart. The Workspace lock leaves no other writer.
+// addresses that are subscribed. A record speaks for one address, so what it said of another ends. One that
+// says nothing of the list ends only what it said itself: a service may keep its customers and its list
+// apart. The Workspace lock leaves no other writer.
 func (m *Module) keep(ctx context.Context, s *ent.Scoped, id int64, sayings []Saying) ([]emailaddress.Address, error) {
 	type said struct {
 		record    string
 		contactID int64
 	}
-	rows, err := s.ConnectionSubscriber().Query().Where(connectionsubscriber.ConnectionID(id),
-		connectionsubscriber.EmailIn(lo.Map(sayings, func(say Saying, _ int) emailaddress.Address { return say.Email })...)).All(ctx)
+	// The answers to forms have no record.
+	records := lo.FilterMap(sayings, func(say Saying, _ int) (string, bool) { return say.Record, say.Record != "" })
+	rows, err := s.ConnectionSubscriber().Query().Where(connectionsubscriber.ConnectionID(id), connectionsubscriber.Or(
+		connectionsubscriber.EmailIn(lo.Map(sayings, func(say Saying, _ int) emailaddress.Address { return say.Email })...),
+		connectionsubscriber.RecordIn(records...),
+	)).All(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -124,12 +133,17 @@ func (m *Module) keep(ctx context.Context, s *ent.Scoped, id int64, sayings []Sa
 		return row.Email, said{record: row.Record, contactID: row.ContactID}
 	})
 	for _, say := range sayings {
+		if say.Record != "" {
+			maps.DeleteFunc(now, func(email emailaddress.Address, standing said) bool {
+				return standing.record == say.Record && email != say.Email
+			})
+		}
 		standing, stands := now[say.Email]
 		switch {
 		case say.ContactID != 0:
 			// An answer to a form leaves the record that speaks for the address.
 			now[say.Email] = said{record: cmp.Or(say.Record, standing.record), contactID: say.ContactID}
-		case stands && (say.Refused || standing.record == say.Record):
+		case stands && !say.Subscribed && (say.Refused || standing.record == say.Record):
 			delete(now, say.Email)
 		}
 	}

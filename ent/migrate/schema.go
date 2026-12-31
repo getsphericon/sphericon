@@ -1938,6 +1938,11 @@ var (
 				Columns: []*schema.Column{ConnectionSubscribersColumns[7], ConnectionSubscribersColumns[5], ConnectionSubscribersColumns[3]},
 			},
 			{
+				Name:    "connectionsubscriber_workspace_id_connection_id_record",
+				Unique:  false,
+				Columns: []*schema.Column{ConnectionSubscribersColumns[7], ConnectionSubscribersColumns[5], ConnectionSubscribersColumns[4]},
+			},
+			{
 				Name:    "connectionsubscriber_workspace_id_connection_id_id",
 				Unique:  false,
 				Columns: []*schema.Column{ConnectionSubscribersColumns[7], ConnectionSubscribersColumns[5], ConnectionSubscribersColumns[0]},

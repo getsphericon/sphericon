@@ -169,6 +169,7 @@ test('an address that rests on a vouched Connection names it', async () => {
     .toHaveTextContent(
       `Verified because your team vouched for the subscribers of Spring newsletter, ${formatDateTime(TIMESTAMPS.createdAt, 'en')}`,
     )
+  await expectAccessible()
 })
 
 test('an address with a recorded consent can still be not verified', async () => {

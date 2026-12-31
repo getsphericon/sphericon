@@ -59,8 +59,8 @@ func (m *Module) toldOfSubscribers(ctx context.Context, s *ent.Scoped, row *ent.
 }
 
 // subscribersUnread reports whether the Connection holds subscribers only a new run of its import brings:
-// an import of its customers was read before the app kept whom a service calls subscribed, and brought
-// consents that no subscriber of the Connection has.
+// the last whole import of its customers was read before the app kept whom a service calls subscribed, and
+// brought consents that no subscriber of the Connection has.
 func (m *Module) subscribersUnread(ctx context.Context, s *ent.Scoped, row *ent.Connection) (bool, error) {
 	streams, err := s.ConnectionImportStream().Query().
 		Where(connectionimportstream.ConnectionID(row.ID), connectionimportstream.ImportStartedAtNotNil()).All(ctx)
@@ -68,9 +68,9 @@ func (m *Module) subscribersUnread(ctx context.Context, s *ent.Scoped, row *ent.
 		return false, err
 	}
 	before := lo.ContainsBy(streams, func(stream *ent.ConnectionImportStream) bool {
-		// The mode is of a stream of customers alone.
+		// A stream that brings no person has no mode.
 		mode := stream.Settings.Mode
-		return !stream.Progress.KeepsSubscribers && mode != "" && mode != customerimportmode.Disabled
+		return stream.Progress.LacksSubscribers() && mode != "" && mode != customerimportmode.Disabled
 	})
 	if !before {
 		return false, nil
@@ -101,6 +101,6 @@ func (m *Module) RecordSubscriberIn(ctx context.Context, s *ent.Scoped, id int64
 		return nil //nolint:nilerr // no consent was recorded for what is no address
 	}
 	return m.subscribers.RecordIn(ctx, s, id, connectionsubscribers.Report{
-		Before: in.Before, Sayings: []connectionsubscribers.Saying{{Email: address, ContactID: in.ContactID}},
+		Before: in.Before, Sayings: []connectionsubscribers.Saying{{Email: address, Subscribed: true, ContactID: in.ContactID}},
 	})
 }

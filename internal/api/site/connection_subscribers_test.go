@@ -19,7 +19,6 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/connectionimportstream"
 	"github.com/getsphericon/sphericon/ent/connectionsubscriber"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -88,22 +87,15 @@ func setupNewsletter(t *testing.T) *newsletter {
 	t.Helper()
 	feed := &subscriberFeed{customers: map[string][]*v1.Customer{}}
 	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(feed.Provider()))
-	return &newsletter{env: env, feed: feed, owner: env.SiteActor(t, fixtures.OwnerJohnEmail), workspace: acme()}
+	return &newsletter{env: env, feed: feed, owner: env.SiteActor(t, fixtures.ReadersOwnerEmail), workspace: testhelper.EID[siteapi.EntityID](fixtures.ReadersID)}
 }
 
-// connect connects an account that reads the customers of group.
-func (n *newsletter) connect(t *testing.T, name, group string) siteapi.EntityID {
-	t.Helper()
-	// test writes: authorize the account whose subscribers the test vouches for.
-	account, err := n.owner.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
-		Name: siteapi.Name(name), ProviderID: "fixture-customer-feed", Authorization: siteapi.ConnectionSettings{"team": "example-team", "apiKey": "fixture-key"},
-	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: n.workspace})
-	require.NoError(t, err)
-	saveStreamImport(t, n.owner, n.stream(account.ID), &siteapi.SetStreamImportInput{
-		Mode: siteapi.NewOptCustomerImportMode(siteapi.CustomerImportModeAll), SyncMode: "backfill",
-		Parameters: siteapi.ImportStreamParameters{"group": group},
-	})
-	return account.ID
+func readersMembers() siteapi.EntityID {
+	return testhelper.EID[siteapi.EntityID](fixtures.ConnectionReadersMembersID)
+}
+
+func readersGuests() siteapi.EntityID {
+	return testhelper.EID[siteapi.EntityID](fixtures.ConnectionReadersGuestsID)
 }
 
 func (n *newsletter) stream(connection siteapi.EntityID) streamImportAt {
@@ -173,14 +165,14 @@ func (n *newsletter) optOut(t *testing.T, email string) {
 	t.Helper()
 	// test writes: the person takes their consent back.
 	err := n.owner.SiteContactOptOutsCreate(t.Context(), optOutOf(siteapi.ChannelStateChannelEmail, sendingsource.Everything()),
-		optOutParams(fixtures.AcmeID, testhelper.Key(n.contact(t, email).ID)))
+		optOutParams(fixtures.ReadersID, testhelper.Key(n.contact(t, email).ID)))
 	require.NoError(t, err)
 }
 
 func (n *newsletter) move(t *testing.T, from, to string) {
 	t.Helper()
 	id := testhelper.Key(n.contact(t, from).ID)
-	in := testhelper.SiteContactEdit(t.Context(), t, n.owner, fixtures.AcmeID, id, func(in *siteapi.SiteUpdateContactInput) { in.Email = to })
+	in := testhelper.SiteContactEdit(t.Context(), t, n.owner, fixtures.ReadersID, id, func(in *siteapi.SiteUpdateContactInput) { in.Email = to })
 	// test writes: the person's address changes.
 	_, err := n.owner.SiteContactsUpdate(t.Context(), in, siteapi.SiteContactsUpdateParams{WorkspaceID: n.workspace, ContactID: idStr(id)})
 	require.NoError(t, err)
@@ -195,7 +187,7 @@ func (n *newsletter) serverSays(t *testing.T, email string, verified bool) {
 	t.Helper()
 	c := n.contact(t, email)
 	// test writes: the customer's server says whether the address is verified.
-	_, err := n.env.ExternalScoped(t, apitokens.ScopeContactsWrite).ContactsUpdate(t.Context(), &externalapi.UpdateContactInput{
+	_, err := n.env.ExternalWithToken(t, n.env.ScopedBearerFor(t, fixtures.ReadersID, apitokens.ScopeContactsWrite)).ContactsUpdate(t.Context(), &externalapi.UpdateContactInput{
 		Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)), EmailVerified: externalapi.NewOptBool(verified),
 	}, externalapi.ContactsUpdateParams{ContactID: externalapi.EntityID(c.ID), IfMatch: fmt.Sprintf(`"%d"`, c.Revision)})
 	require.NoError(t, err)
@@ -204,7 +196,7 @@ func (n *newsletter) serverSays(t *testing.T, email string, verified bool) {
 func TestAnOwnerVouchesForTheSubscribersOfAConnection(t *testing.T) {
 	n := setupNewsletter(t)
 	n.feed.customers["members"] = []*v1.Customer{subscriber(subscribedReader), reader(silentReader)}
-	connection := n.connect(t, "Newsletter", "members")
+	connection := readersMembers()
 	untouched := n.details(t, connection)
 	n.read(t, connection)
 
@@ -235,7 +227,7 @@ func TestAnOwnerVouchesForTheSubscribersOfAConnection(t *testing.T) {
 func TestAVouchedConnectionVerifiesTheSubscribersWhoComeLater(t *testing.T) {
 	n := setupNewsletter(t)
 	n.feed.customers["members"] = []*v1.Customer{subscriber(subscribedReader)}
-	connection := n.connect(t, "Newsletter", "members")
+	connection := readersMembers()
 	n.read(t, connection)
 	n.vouch(t, connection, true)
 
@@ -252,7 +244,7 @@ func TestAVouchedConnectionVerifiesTheSubscribersWhoComeLater(t *testing.T) {
 func TestAnAddressVerifiedAnotherWayOutlivesTheWord(t *testing.T) {
 	n := setupNewsletter(t)
 	n.feed.customers["members"] = []*v1.Customer{subscriber(subscribedReader), subscriber(otherReader), subscriber(lateReader)}
-	connection := n.connect(t, "Newsletter", "members")
+	connection := readersMembers()
 	n.read(t, connection)
 	n.serverVerifies(t, subscribedReader)
 	n.vouch(t, connection, true)
@@ -272,7 +264,7 @@ func TestAnAddressOfTwoVouchedConnectionsStaysVerifiedUntilBothAreOff(t *testing
 	n := setupNewsletter(t)
 	n.feed.customers["members"] = []*v1.Customer{subscriber(subscribedReader)}
 	n.feed.customers["guests"] = []*v1.Customer{subscriber(subscribedReader)}
-	first, second := n.connect(t, "Members", "members"), n.connect(t, "Guests", "guests")
+	first, second := readersMembers(), readersGuests()
 	n.read(t, first)
 	n.read(t, second)
 	n.vouch(t, first, true)
@@ -292,7 +284,7 @@ func TestAnAddressOfTwoVouchedConnectionsStaysVerifiedUntilBothAreOff(t *testing
 func TestADeletedConnectionVouchesForNobody(t *testing.T) {
 	n := setupNewsletter(t)
 	n.feed.customers["members"] = []*v1.Customer{subscriber(subscribedReader)}
-	connection := n.connect(t, "Newsletter", "members")
+	connection := readersMembers()
 	n.read(t, connection)
 	n.vouch(t, connection, true)
 	// test writes: the pause and the deletion are the operations under test.
@@ -317,7 +309,7 @@ func TestADeletedConnectionVouchesForNobody(t *testing.T) {
 func TestTheWordCoversOnlyAConsentThatStands(t *testing.T) {
 	n := setupNewsletter(t)
 	n.feed.customers["members"] = []*v1.Customer{subscriber(subscribedReader), subscriber(otherReader)}
-	connection := n.connect(t, "Newsletter", "members")
+	connection := readersMembers()
 	n.read(t, connection)
 	n.optOut(t, subscribedReader)
 
@@ -334,7 +326,7 @@ func TestTheWordCoversOnlyAConsentThatStands(t *testing.T) {
 func TestTheWordIsForTheAddressTheServiceNamed(t *testing.T) {
 	n := setupNewsletter(t)
 	n.feed.customers["members"] = []*v1.Customer{subscriber(subscribedReader), subscriber(otherReader)}
-	connection := n.connect(t, "Newsletter", "members")
+	connection := readersMembers()
 	n.read(t, connection)
 	n.move(t, otherReader, "moved.before@reader.example.com")
 	n.vouch(t, connection, true)
@@ -348,7 +340,7 @@ func TestTheWordIsForTheAddressTheServiceNamed(t *testing.T) {
 func TestAChangeOfTheSettingOvertakesTheJobOfTheOneBefore(t *testing.T) {
 	n := setupNewsletter(t)
 	n.feed.customers["members"] = []*v1.Customer{subscriber(subscribedReader)}
-	connection := n.connect(t, "Newsletter", "members")
+	connection := readersMembers()
 	n.read(t, connection)
 	for _, on := range []bool{true, false, true, false} {
 		_, err := n.set(t, n.owner, connection, on)
@@ -376,7 +368,7 @@ func TestTheSettingReachesMoreSubscribersThanOneBatch(t *testing.T) {
 	n := setupNewsletter(t)
 	emails := lo.Times(101, func(i int) string { return fmt.Sprintf("reader-%03d@many.example.com", i) })
 	n.feed.customers["members"] = lo.Map(emails, func(email string, _ int) *v1.Customer { return subscriber(email) })
-	connection := n.connect(t, "Newsletter", "members")
+	connection := readersMembers()
 	n.read(t, connection)
 
 	n.vouch(t, connection, true)
@@ -391,7 +383,7 @@ func TestTheSettingReachesMoreSubscribersThanOneBatch(t *testing.T) {
 // wordsInTheAuditLog are who turned the setting on or off, as the Audit entries of the Connections say it.
 func wordsInTheAuditLog(t *testing.T, env *testhelper.TestEnv) []string {
 	t.Helper()
-	return lo.FilterMap(env.AuditEntries(t, fixtures.AcmeID, "connection.update"), func(entry *events.AuditEntry, _ int) (string, bool) {
+	return lo.FilterMap(env.AuditEntries(t, fixtures.ReadersID, "connection.update"), func(entry *events.AuditEntry, _ int) (string, bool) {
 		diff, err := json.Marshal(entry.Diff["subscribers_vouched_since"])
 		require.NoError(t, err)
 		var change struct {
@@ -406,18 +398,18 @@ func wordsInTheAuditLog(t *testing.T, env *testhelper.TestEnv) []string {
 func TestOnlyAPersonWhoManagesTheWorkspaceVouchesAndTheAuditLogSaysWho(t *testing.T) {
 	n := setupNewsletter(t)
 	n.feed.customers["members"] = []*v1.Customer{subscriber(subscribedReader)}
-	connection := n.connect(t, "Newsletter", "members")
+	connection := readersMembers()
 	_, early := n.set(t, n.owner, connection, true)
 	n.read(t, connection)
 
-	_, refused := n.set(t, n.env.SiteActor(t, fixtures.MemberMaryEmail), connection, true)
-	on, err := n.set(t, n.env.SiteActor(t, fixtures.AdminAliceEmail), connection, true)
+	_, refused := n.set(t, n.env.SiteActor(t, fixtures.ReadersMemberEmail), connection, true)
+	on, err := n.set(t, n.env.SiteActor(t, fixtures.ReadersAdminEmail), connection, true)
 	require.NoError(t, err)
 	// test writes: an edit of something else keeps the setting.
 	kept, err := n.owner.SiteConnectionsUpdate(t.Context(), &siteapi.SiteUpdateConnectionInput{Name: "Newsletter"},
 		siteapi.SiteConnectionsUpdateParams{WorkspaceID: n.workspace, ConnectionID: connection})
 	require.NoError(t, err)
-	read, err := n.env.ExternalScoped(t, apitokens.ScopeIntegrationsRead).ConnectionsGet(t.Context(), externalapi.ConnectionsGetParams{ConnectionID: externalapi.EntityID(connection)})
+	read, err := n.env.ExternalWithToken(t, n.env.ScopedBearerFor(t, fixtures.ReadersID, apitokens.ScopeIntegrationsRead)).ConnectionsGet(t.Context(), externalapi.ConnectionsGetParams{ConnectionID: externalapi.EntityID(connection)})
 	require.NoError(t, err)
 	_, err = n.set(t, n.owner, connection, false)
 	require.NoError(t, err)
@@ -428,14 +420,14 @@ func TestOnlyAPersonWhoManagesTheWorkspaceVouchesAndTheAuditLogSaysWho(t *testin
 	assert.Equal(t, time.Time(on.SubscribersVouchedSince.Value).UTC(), time.Time(read.Response.SubscribersVouchedSince.Value).UTC())
 	said := wordsInTheAuditLog(t, n.env)
 	assert.Equal(t, []string{
-		testhelper.ID(fixtures.AdminAliceID) + " on=true", testhelper.ID(fixtures.OwnerJohnID) + " on=false",
+		testhelper.ID(fixtures.ReadersAdminID) + " on=true", testhelper.ID(fixtures.ReadersOwnerID) + " on=false",
 	}, said)
 }
 
 func TestAnErasureForgetsWhatAServiceSaidOfTheAddress(t *testing.T) {
 	n := setupNewsletter(t)
 	n.feed.customers["members"] = []*v1.Customer{subscriber(subscribedReader), reader(silentReader)}
-	connection := n.connect(t, "Newsletter", "members")
+	connection := readersMembers()
 	n.read(t, connection)
 	// The address passes to another person, whom the service did not name with it.
 	n.move(t, subscribedReader, "moved@reader.example.com")
@@ -499,9 +491,9 @@ func TestAVouchedConnectionVerifiesWhoTicksTheConsentOfItsForm(t *testing.T) {
 func TestTheWordStandsBetweenACapturedClickAndADeliveredOne(t *testing.T) {
 	n := setupNewsletter(t)
 	n.feed.customers["members"] = []*v1.Customer{subscriber(subscribedReader)}
-	connection := n.connect(t, "Newsletter", "members")
+	connection := readersMembers()
 	n.read(t, connection)
-	person := linkedContact{fixtures.OwnerJohnEmail, fixtures.AcmeID, testhelper.Key(n.contact(t, subscribedReader).ID), subscribedReader}
+	person := linkedContact{fixtures.ReadersOwnerEmail, fixtures.ReadersID, testhelper.Key(n.contact(t, subscribedReader).ID), subscribedReader}
 	person.confirms(t, n.env, true)
 
 	counted := n.details(t, connection).Subscribers.Value.Unverified
@@ -519,7 +511,7 @@ func TestTheWordStandsBetweenACapturedClickAndADeliveredOne(t *testing.T) {
 func TestTheWordFollowsAnAddressThroughAMerge(t *testing.T) {
 	n := setupNewsletter(t)
 	n.feed.customers["members"] = []*v1.Customer{subscriber(subscribedReader), reader(silentReader)}
-	connection := n.connect(t, "Newsletter", "members")
+	connection := readersMembers()
 	n.read(t, connection)
 	n.vouch(t, connection, true)
 	survivor := siteapi.SiteContactMergesPreviewParams{WorkspaceID: n.workspace, ContactID: n.contact(t, silentReader).ID}
@@ -553,10 +545,10 @@ func (n *newsletter) addressesOf(t *testing.T, connection siteapi.EntityID) []st
 func TestAProofThatTheReleaseBeforeWroteOutlivesTheWord(t *testing.T) {
 	n := setupNewsletter(t)
 	n.feed.customers["members"] = []*v1.Customer{subscriber(subscribedReader), subscriber(otherReader), subscriber(lateReader)}
-	connection := n.connect(t, "Newsletter", "members")
+	connection := readersMembers()
 	n.read(t, connection)
 	n.vouch(t, connection, true)
-	contacts := n.env.DB.Scoped(fixtures.AcmeID).Contact()
+	contacts := n.env.DB.Scoped(fixtures.ReadersID).Contact()
 	// test writes: the release before replaces a proof and leaves the id.
 	err := contacts.UpdateOneID(testhelper.Key(n.contact(t, subscribedReader).ID)).SetEmailVerifiedVia(emailverifiedvia.Server).Exec(t.Context())
 	require.NoError(t, err)
@@ -584,12 +576,12 @@ func TestTheWordIsNotForWhomTheServiceNoLongerCallsSubscribed(t *testing.T) {
 			n := setupNewsletter(t)
 			n.feed.customers["members"] = []*v1.Customer{subscriber(subscribedReader), subscriber(otherReader)}
 			n.feed.customers["guests"] = []*v1.Customer{subscriber(subscribedReader)}
-			connection := n.connect(t, "Newsletter", "members")
+			connection := readersMembers()
 			n.read(t, connection)
 			n.feed.customers["members"] = []*v1.Customer{now(subscribedReader), subscriber(otherReader)}
 			n.read(t, connection)
 			// Another service of the Workspace brings a consent that stands.
-			n.read(t, n.connect(t, "Shop", "guests"))
+			n.read(t, readersGuests())
 
 			counted := n.details(t, connection)
 			n.vouch(t, connection, true)
@@ -608,7 +600,7 @@ func TestTheWordIsNotForWhomTheServiceNoLongerCallsSubscribed(t *testing.T) {
 func TestAnAddressVerifiedOnTheWordStaysSoWhenItsPersonLeavesTheList(t *testing.T) {
 	n := setupNewsletter(t)
 	n.feed.customers["members"] = []*v1.Customer{subscriber(subscribedReader)}
-	connection := n.connect(t, "Newsletter", "members")
+	connection := readersMembers()
 	n.read(t, connection)
 	n.vouch(t, connection, true)
 	n.feed.customers["members"] = []*v1.Customer{reader(subscribedReader)}
@@ -628,7 +620,7 @@ func TestARecordThatSaysNothingLeavesWhatAnotherRecordOfTheAddressSaid(t *testin
 	customer := reader(subscribedReader)
 	customer.ExternalId = "customer-1"
 	n.feed.customers["members"] = []*v1.Customer{subscriber(subscribedReader)}
-	connection := n.connect(t, "Newsletter", "members")
+	connection := readersMembers()
 	n.read(t, connection)
 	n.feed.customers["members"] = []*v1.Customer{customer}
 	n.read(t, connection)
@@ -644,12 +636,30 @@ func TestARecordThatSaysNothingLeavesWhatAnotherRecordOfTheAddressSaid(t *testin
 	assert.Empty(t, refused, "a refusal is one whatever record says it")
 }
 
+func TestARecordThatNamesAnotherAddressOrNoneEndsWhatItSaidOfTheOne(t *testing.T) {
+	for name, now := range map[string]string{"another": lateReader, "none": ""} {
+		t.Run(name, func(t *testing.T) {
+			n := setupNewsletter(t)
+			n.feed.customers["members"] = []*v1.Customer{subscriber(subscribedReader), subscriber(otherReader)}
+			connection := readersMembers()
+			n.read(t, connection)
+			moved := subscriber(now)
+			moved.ExternalId = subscribedReader
+			n.feed.customers["members"] = []*v1.Customer{moved}
+			n.read(t, connection)
+
+			left := n.addressesOf(t, connection)
+			assert.Equal(t, []string{otherReader}, left)
+		})
+	}
+}
+
 // ADR 0428: the customer's server may take a verification back, and a service that says again what it said
 // does not undo that. The person who turns the setting on again does.
 func TestASubscriberReadAgainIsNotVerifiedAgain(t *testing.T) {
 	n := setupNewsletter(t)
 	n.feed.customers["members"] = []*v1.Customer{subscriber(subscribedReader)}
-	connection := n.connect(t, "Newsletter", "members")
+	connection := readersMembers()
 	n.read(t, connection)
 	n.vouch(t, connection, true)
 	n.serverSays(t, subscribedReader, false)
@@ -667,7 +677,7 @@ func TestASubscriberReadAgainIsNotVerifiedAgain(t *testing.T) {
 func TestTheWordReachesASubscriberWhoConsentsAgain(t *testing.T) {
 	n := setupNewsletter(t)
 	n.feed.customers["members"] = []*v1.Customer{subscriber(subscribedReader), subscriber(otherReader)}
-	connection := n.connect(t, "Newsletter", "members")
+	connection := readersMembers()
 	n.read(t, connection)
 	n.optOut(t, subscribedReader)
 	n.vouch(t, connection, true)
@@ -686,30 +696,21 @@ func TestTheWordReachesASubscriberWhoConsentsAgain(t *testing.T) {
 // An import the release before this one ran brought consents and kept no subscriber.
 func TestAConnectionSaysThatANewImportBringsTheSubscribersItDoesNotKnow(t *testing.T) {
 	n := setupNewsletter(t)
-	n.feed.customers["members"] = []*v1.Customer{subscriber(subscribedReader)}
-	connection := n.connect(t, "Newsletter", "members")
-	never := n.details(t, connection)
-	n.read(t, connection)
-	kept := n.details(t, connection)
-	// test writes: what the release before leaves of the same import.
-	_, err := n.env.Unscoped.ConnectionSubscriber.Delete().Where(connectionsubscriber.ConnectionID(testhelper.Key(connection))).Exec(t.Context())
-	require.NoError(t, err)
-	streams := n.env.DB.Scoped(fixtures.AcmeID).ConnectionImportStream()
-	stream, err := streams.Query().Where(connectionimportstream.ConnectionID(testhelper.Key(connection))).Only(t.Context())
-	require.NoError(t, err)
-	stream.Progress.KeepsSubscribers = false
-	// test writes: a run of the release before says nothing of subscribers.
-	err = streams.UpdateOneID(stream.ID).SetProgress(stream.Progress).Exec(t.Context())
-	require.NoError(t, err)
+	n.feed.customers["members"] = []*v1.Customer{subscriber(fixtures.ReadersImportedEmail)}
+	connection := testhelper.EID[siteapi.EntityID](fixtures.ConnectionReadersImportedID)
+	never, before := n.details(t, readersMembers()), n.details(t, connection)
 
-	before := n.details(t, connection)
-	n.read(t, connection)
+	// test writes: the run whose end brings the subscribers.
+	_, err := n.owner.SiteStreamImportsStart(t.Context(), siteapi.SiteStreamImportsStartParams(n.stream(connection)))
+	require.NoError(t, err)
+	started := n.details(t, connection)
+	n.env.PerformEnqueuedJobs(t, connections.StreamReadArgs{})
 	again := n.details(t, connection)
 
 	assert.False(t, never.SubscribersUnread)
-	assert.False(t, kept.SubscribersUnread)
 	assert.True(t, before.SubscribersUnread)
 	assert.False(t, before.Subscribers.Set)
+	assert.True(t, started.SubscribersUnread, "a run that read nothing yet brought nobody")
 	assert.False(t, again.SubscribersUnread)
 	assert.EqualValues(t, 1, again.Subscribers.Value.Unverified)
 }
@@ -717,7 +718,7 @@ func TestAConnectionSaysThatANewImportBringsTheSubscribersItDoesNotKnow(t *testi
 func TestAConnectionSaysWhileItsSubscribersAreBroughtInLine(t *testing.T) {
 	n := setupNewsletter(t)
 	n.feed.customers["members"] = []*v1.Customer{subscriber(subscribedReader)}
-	connection := n.connect(t, "Newsletter", "members")
+	connection := readersMembers()
 	n.read(t, connection)
 	_, err := n.set(t, n.owner, connection, true)
 	require.NoError(t, err)
@@ -734,15 +735,15 @@ func TestAConnectionSaysWhileItsSubscribersAreBroughtInLine(t *testing.T) {
 func TestAnImportPageAndASwitchOffTakeTurns(t *testing.T) {
 	feed := &subscriberFeed{customers: map[string][]*v1.Customer{"members": {subscriber(subscribedReader)}}}
 	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(feed.Provider()), testhelper.Committed())
-	n := &newsletter{env: env, feed: feed, owner: env.SiteActor(t, fixtures.OwnerJohnEmail), workspace: acme()}
-	connection := n.connect(t, "Newsletter", "members")
+	n := &newsletter{env: env, feed: feed, owner: env.SiteActor(t, fixtures.ReadersOwnerEmail), workspace: testhelper.EID[siteapi.EntityID](fixtures.ReadersID)}
+	connection := readersMembers()
 	n.read(t, connection)
 	n.vouch(t, connection, true)
 	feed.customers["members"] = append(feed.customers["members"], subscriber(lateReader))
 	// test writes: the run whose page meets the switch-off.
 	_, err := n.owner.SiteStreamImportsStart(t.Context(), siteapi.SiteStreamImportsStartParams(n.stream(connection)))
 	require.NoError(t, err)
-	s, id := env.DB.Scoped(fixtures.AcmeID), testhelper.Key(connection)
+	s, id := env.DB.Scoped(fixtures.ReadersID), testhelper.Key(connection)
 
 	errs := env.QueueBehindWorkspaceLock(t, s,
 		testhelper.Writer{Name: "page", Run: func() error {
@@ -754,7 +755,7 @@ func TestAnImportPageAndASwitchOffTakeTurns(t *testing.T) {
 				return err
 			}
 			// test writes: the job of the switch-off is the other side.
-			return testhelper.Module[*connectionsubscribers.Module](env).Settle(t.Context(), s, connectionsubscribers.SettleArgs{WorkspaceID: fixtures.AcmeID, ConnectionID: id})
+			return testhelper.Module[*connectionsubscribers.Module](env).Settle(t.Context(), s, connectionsubscribers.SettleArgs{WorkspaceID: fixtures.ReadersID, ConnectionID: id})
 		}},
 	)
 
@@ -763,4 +764,37 @@ func TestAnImportPageAndASwitchOffTakeTurns(t *testing.T) {
 	require.NoError(t, errs["off"])
 	assert.Empty(t, first)
 	assert.Empty(t, late)
+}
+
+// A merge moves a subscriber to another Contact, which the job of the setting would pass over if it read the
+// Contacts before and wrote them after.
+func TestAMergeAndTheJobOfTheSettingTakeTurns(t *testing.T) {
+	feed := &subscriberFeed{customers: map[string][]*v1.Customer{"members": {subscriber(subscribedReader), reader(silentReader)}}}
+	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(feed.Provider()), testhelper.Committed())
+	n := &newsletter{env: env, feed: feed, owner: env.SiteActor(t, fixtures.ReadersOwnerEmail), workspace: testhelper.EID[siteapi.EntityID](fixtures.ReadersID)}
+	connection := readersMembers()
+	n.read(t, connection)
+	_, err := n.set(t, n.owner, connection, true)
+	require.NoError(t, err)
+	survivor := siteapi.SiteContactMergesPreviewParams{WorkspaceID: n.workspace, ContactID: n.contact(t, silentReader).ID}
+	choice := siteapi.SiteContactMergeChoice{OtherID: n.contact(t, subscribedReader).ID, TakeEmail: true}
+	preview, err := n.owner.SiteContactMergesPreview(t.Context(), &choice, survivor)
+	require.NoError(t, err)
+	s := env.DB.Scoped(fixtures.ReadersID)
+
+	errs := env.QueueBehindWorkspaceLock(t, s,
+		testhelper.Writer{Name: "merge", Run: func() error {
+			// test writes: the merge is one side of the race.
+			return n.owner.SiteContactMergesCreate(t.Context(), &siteapi.SiteContactMergeInput{Choice: choice, Token: preview.Token}, siteapi.SiteContactMergesCreateParams(survivor))
+		}},
+		testhelper.Writer{Name: "on", Run: func() error {
+			// test writes: the job of the switch-on is the other side.
+			return testhelper.Module[*connectionsubscribers.Module](env).Settle(t.Context(), s, connectionsubscribers.SettleArgs{WorkspaceID: fixtures.ReadersID, ConnectionID: testhelper.Key(connection), On: true})
+		}},
+	)
+
+	merged := n.proof(t, subscribedReader)
+	require.NoError(t, errs["merge"])
+	require.NoError(t, errs["on"])
+	assert.Equal(t, through(connection), merged)
 }

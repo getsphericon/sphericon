@@ -50,6 +50,8 @@ func (ConnectionSubscriber) Edges() []ent.Edge {
 func (ConnectionSubscriber) Indexes() []ent.Index {
 	return []ent.Index{
 		index.Fields("workspace_id", "connection_id", "email").Unique(),
+		// What a record said before of another address.
+		index.Fields("workspace_id", "connection_id", "record"),
 		// The batches that verify the subscribers of a Connection.
 		index.Fields("workspace_id", "connection_id", "id"),
 		// The Contact's foreign key, and who else vouches for an address.
