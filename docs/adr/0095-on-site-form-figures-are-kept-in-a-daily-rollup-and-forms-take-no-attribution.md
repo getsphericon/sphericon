@@ -30,10 +30,12 @@ Automation of a Contact's last human click on any Channel (ADR 0083). Decided in
 - **A change of the Workspace's time zone is not re-counted** (ADR 0326): the day of the change mixes the two
   zones, and every day before and after it is whole.
 - **A form takes no attribution.** It is not a send, so Attributed revenue stays the messages'
-  (ADR 0083). A form has its own figure, **Captured revenue**: Orders of the Contacts it captured,
-  placed inside the Attribution window after their Form submit. One Order may count for a message
-  that was clicked and for the form that captured the person; the two answer different questions
-  and are labelled apart.
+  (ADR 0083). A form has its own figure, **Captured revenue**. Each Order counts once for that
+  form, on the day, version and device of the Contact's last Form submit before the Order, if within
+  the current Attribution window. The Contact may be new or known. The report reads net revenue in
+  the Reporting currency each time (ADR 0064, ADR 0405), so a refund, cancellation, late Order or
+  changed window can revise a past day. Two forms and a message may each count that Order. Captured
+  revenue is labelled apart from Attributed revenue and is absent on banners.
 - **Per version:** the form's page filters the figures by version, all versions by default, so an
   author sees what a change did.
 - **Where:** the form's page shows totals, a daily chart and the device and version splits; the

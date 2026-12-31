@@ -1411,7 +1411,7 @@ var orchestrationPackage = do.Package(
 		return knownhosts.New(own...), nil
 	}),
 	do.Lazy(func(i do.Injector) (*onsiteforms.Module, error) {
-		return onsiteforms.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*knownhosts.Module](i), do.MustInvoke[*segments.Module](i), do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[Clock](i)), nil
+		return onsiteforms.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*knownhosts.Module](i), do.MustInvoke[*segments.Module](i), do.MustInvoke[*orders.Revenues](i), do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*onsiteforms.SubmissionConfirmations, error) {
 		return onsiteforms.NewSubmissionConfirmations(do.MustInvoke[*confirmations.Module](i), do.MustInvoke[*confirmationrequests.Module](i)), nil

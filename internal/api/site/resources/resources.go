@@ -402,6 +402,8 @@ type Converter interface {
 	// goverter:map DraftVersion DraftVersion | onsiteFormVersionNumber
 	OnsiteFormListItem(source onsiteforms.ListItem) siteapi.SiteOnsiteFormListItem
 
+	// goverter:enum:transform value
+	OnsiteFormReportDevice(source onsiteformdef.FigureDevice) siteapi.OnsiteFormReportDevice
 	OnsiteFormReport(source onsiteforms.Report) siteapi.OnsiteFormReport
 
 	// goverter:map Figures.Views Views

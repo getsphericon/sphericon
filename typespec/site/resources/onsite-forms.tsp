@@ -196,7 +196,7 @@ model OnsiteFormFigures {
   submits: int64;
   newContacts: int64;
 
-  /** New double opt-in Confirmations from this form, counted on the day the email was confirmed. */
+  /** New double opt-in Confirmations from this form, counted on the day the form was filled. */
   emailConfirmations: int64;
 
   /**
@@ -211,12 +211,35 @@ model OnsiteFormReportDay {
 
   /** The Report day, YYYY-MM-DD in the Workspace time zone. */
   day: string;
+
+  capturedRevenue: MoneyAmount;
+}
+
+enum OnsiteFormReportDevice {
+  desktop,
+  mobile,
+  `unknown`,
+}
+
+model OnsiteFormDeviceFigures {
+  device: OnsiteFormReportDevice;
+  figures: OnsiteFormFigures;
+  capturedRevenue: MoneyAmount;
 }
 
 model OnsiteFormReport {
   totals: OnsiteFormFigures;
 
-  /** The last 30 Report days across all form versions and devices, oldest first. */
+  /** Published version numbers, newest first, even when filtering by version. */
+  versions: int32[];
+
+  byDevice: OnsiteFormDeviceFigures[];
+  reportingCurrency: CurrencyCode | null;
+
+  /** Net revenue of Orders within the Attribution window of the last submit before each Order. */
+  capturedRevenue: MoneyAmount;
+
+  /** The last 30 Report days for the selected versions across all devices, oldest first. */
   daily: OnsiteFormReportDay[];
 }
 
@@ -226,9 +249,10 @@ namespace SiteOnsiteFormReports {
   @requiresPermissions(#[])
   @action("report")
   @autoRoute
-  op get(...ResourceParameters<SiteOnsiteFormResource>):
-    | OnsiteFormReport
-    | SiteErrorResponse;
+  op get(
+    ...ResourceParameters<SiteOnsiteFormResource>,
+    @query version?: int32,
+  ): OnsiteFormReport | SiteErrorResponse;
 }
 
 @tag("Site On-site forms")

@@ -11748,6 +11748,15 @@ export interface OnsiteFormClosedHistoryEvent {
   redacted?: boolean;
 }
 
+export type OnsiteFormReportDevice = typeof OnsiteFormReportDevice[keyof typeof OnsiteFormReportDevice];
+
+
+export const OnsiteFormReportDevice = {
+  desktop: 'desktop',
+  mobile: 'mobile',
+  unknown: 'unknown',
+} as const;
+
 export interface OnsiteFormFigures {
   views: number;
   closes: number;
@@ -11757,13 +11766,19 @@ export interface OnsiteFormFigures {
   submitRate: number | null;
   submits: number;
   newContacts: number;
-  /** New double opt-in Confirmations from this form, counted on the day the email was confirmed. */
+  /** New double opt-in Confirmations from this form, counted on the day the form was filled. */
   emailConfirmations: number;
   /**
      * Form submits a bot check caught, each answered as accepted and recorded nowhere else. They are
      * not submits and take no part in the submit rate.
      */
   spam: number;
+}
+
+export interface OnsiteFormDeviceFigures {
+  device: OnsiteFormReportDevice;
+  figures: OnsiteFormFigures;
+  capturedRevenue: MoneyAmount;
 }
 
 export interface OnsiteFormReportDay {
@@ -11775,7 +11790,7 @@ export interface OnsiteFormReportDay {
   submitRate: number | null;
   submits: number;
   newContacts: number;
-  /** New double opt-in Confirmations from this form, counted on the day the email was confirmed. */
+  /** New double opt-in Confirmations from this form, counted on the day the form was filled. */
   emailConfirmations: number;
   /**
      * Form submits a bot check caught, each answered as accepted and recorded nowhere else. They are
@@ -11784,11 +11799,18 @@ export interface OnsiteFormReportDay {
   spam: number;
   /** The Report day, YYYY-MM-DD in the Workspace time zone. */
   day: string;
+  capturedRevenue: MoneyAmount;
 }
 
 export interface OnsiteFormReport {
   totals: OnsiteFormFigures;
-  /** The last 30 Report days across all form versions and devices, oldest first. */
+  /** Published version numbers, newest first, even when filtering by version. */
+  versions: number[];
+  byDevice: OnsiteFormDeviceFigures[];
+  reportingCurrency: CurrencyCode | null;
+  /** Net revenue of Orders within the Attribution window of the last submit before each Order. */
+  capturedRevenue: MoneyAmount;
+  /** The last 30 Report days for the selected versions across all devices, oldest first. */
   daily: OnsiteFormReportDay[];
 }
 
@@ -26387,6 +26409,10 @@ export type SiteOnsiteFormsList200 = {
   totalItems: number;
   /** Total number of pages */
   totalPages: number;
+};
+
+export type SiteOnsiteFormReportsGetParams = {
+  version?: number;
 };
 
 export type SiteRulesListParams = {

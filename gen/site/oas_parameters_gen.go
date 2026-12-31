@@ -38034,6 +38034,7 @@ type SiteOnsiteFormReportsGetParams struct {
 	// (ADR 0043).
 	WorkspaceID  EntityID
 	OnsiteFormID EntityID
+	Version      OptInt32 `json:",omitempty,omitzero"`
 }
 
 func unpackSiteOnsiteFormReportsGetParams(packed middleware.Parameters) (params SiteOnsiteFormReportsGetParams) {
@@ -38051,10 +38052,20 @@ func unpackSiteOnsiteFormReportsGetParams(packed middleware.Parameters) (params 
 		}
 		params.OnsiteFormID = packed[key].(EntityID)
 	}
+	{
+		key := middleware.ParameterKey{
+			Name: "version",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Version = v.(OptInt32)
+		}
+	}
 	return params
 }
 
 func decodeSiteOnsiteFormReportsGetParams(args [2]string, argsEscaped bool, r *http.Request) (params SiteOnsiteFormReportsGetParams, _ error) {
+	q := uri.NewQueryDecoder(r.URL.Query())
 	// Decode path: workspaceId.
 	if err := func() error {
 		param := args[0]
@@ -38172,6 +38183,47 @@ func decodeSiteOnsiteFormReportsGetParams(args [2]string, argsEscaped bool, r *h
 		return params, &ogenerrors.DecodeParamError{
 			Name: "onsiteFormId",
 			In:   "path",
+			Err:  err,
+		}
+	}
+	// Decode query: version.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "version",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotVersionVal int32
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToInt32(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotVersionVal = c
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Version.SetTo(paramsDotVersionVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "version",
+			In:   "query",
 			Err:  err,
 		}
 	}

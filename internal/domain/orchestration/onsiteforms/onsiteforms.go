@@ -11,6 +11,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
@@ -45,13 +46,14 @@ type Definition struct {
 
 // Module stores drafts and publishes immutable versions of On-site forms.
 type Module struct {
+	revenues *orders.Revenues
 	life     *versioneddefinition.Lifecycle[ent.OnsiteForm, ent.OnsiteFormVersion, Definition, Definition]
 	segments *segments.Module
 	cipher   *secrets.Cipher
 	now      func() time.Time
 }
 
-func New(bus *events.Bus, hosts *knownhosts.Module, segmentStore *segments.Module, cipher *secrets.Cipher, now func() time.Time) *Module {
+func New(bus *events.Bus, hosts *knownhosts.Module, segmentStore *segments.Module, revenues *orders.Revenues, cipher *secrets.Cipher, now func() time.Time) *Module {
 	approval := versioneddefinition.NewApproval[ent.OnsiteForm, ent.OnsiteFormVersion](
 		func(s *ent.Scoped) versioneddefinition.Authors { return s.OnsiteFormAuthor() },
 		formHosts, hosts, now,
@@ -63,7 +65,7 @@ func New(bus *events.Bus, hosts *knownhosts.Module, segmentStore *segments.Modul
 		NothingToRevert:  errNothingToRevert,
 		RevisionChanged:  errRevisionChanged,
 	}, now)
-	return &Module{life: life, segments: segmentStore, cipher: cipher, now: now}
+	return &Module{revenues: revenues, life: life, segments: segmentStore, cipher: cipher, now: now}
 }
 
 func formHosts(_, version *ent.OnsiteFormVersion) ([]contenthosts.Host, error) {

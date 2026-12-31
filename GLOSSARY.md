@@ -498,8 +498,10 @@ The net amount of Orders in one currency: each Order's total minus its refunds, 
 Order, and a cancelled Order counting nothing; late facts can refine past days. A report sums it in
 the Workspace's reporting currency, a Condition in the currency it names.
 **Attributed revenue** is the part credited to a Broadcast or an Automation.
-**Captured revenue** is an On-site form's own figure: Orders of Contacts it captured, placed inside the
-Attribution window after their Form submit; it is not attribution and takes nothing from a message.
+**Captured revenue** is the net Revenue in the Reporting currency of Orders placed within the current
+Attribution window after a Contact's last Form submit of an On-site form before each Order. New and known
+Contacts count alike. Each form counts an Order once, on that submit's day, version and device. Another
+form can count it too, and the message's Attributed revenue is unchanged.
 _Avoid_: Sales, turnover, GMV
 
 **Revenue per recipient**:

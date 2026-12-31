@@ -125,14 +125,25 @@ func TestPopupReportCountsAcceptedFillingsAndKeepsFiguresAfterErasure(t *testing
 	}
 	before := read()
 	assert.Equal(t, siteapi.OnsiteFormFigures{Views: 2, Closes: 1, Clicks: 2, Submits: 3, NewContacts: 1, SubmitRate: siteapi.NewNilFloat64FromPtr(new(1.5))}, before.Totals)
+	assert.Equal(t, []siteapi.OnsiteFormDeviceFigures{
+		{Device: siteapi.OnsiteFormReportDeviceDesktop, CapturedRevenue: "0", Figures: siteapi.OnsiteFormFigures{Clicks: 1, Submits: 3, NewContacts: 1, SubmitRate: siteapi.NewNilFloat64FromPtr(nil)}},
+		{Device: siteapi.OnsiteFormReportDeviceMobile, CapturedRevenue: "0", Figures: siteapi.OnsiteFormFigures{Views: 2, Closes: 1, Clicks: 1, SubmitRate: siteapi.NewNilFloat64FromPtr(new(0.0))}},
+	}, before.ByDevice)
+	require.Contains(t, before.Versions, *draft.DraftVersion.Ptr())
+	latest, err := owner.SiteOnsiteFormReportsGet(t.Context(), siteapi.SiteOnsiteFormReportsGetParams{
+		WorkspaceID: workspace, OnsiteFormID: form, Version: siteapi.NewOptInt32(*draft.DraftVersion.Ptr()),
+	})
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.OnsiteFormFigures{Clicks: 1, Submits: 1, SubmitRate: siteapi.NewNilFloat64FromPtr(nil)}, latest.Totals)
+	assert.Equal(t, before.Versions, latest.Versions)
 	wantDays := make([]siteapi.OnsiteFormReportDay, 0, 30)
 	firstDay := time.Date(2026, time.November, 19, 0, 0, 0, 0, time.UTC)
 	for i := range 28 {
-		wantDays = append(wantDays, siteapi.OnsiteFormReportDay{Day: firstDay.AddDate(0, 0, i).Format(time.DateOnly), SubmitRate: siteapi.NewNilFloat64FromPtr(nil)})
+		wantDays = append(wantDays, siteapi.OnsiteFormReportDay{CapturedRevenue: "0", Day: firstDay.AddDate(0, 0, i).Format(time.DateOnly), SubmitRate: siteapi.NewNilFloat64FromPtr(nil)})
 	}
 	wantDays = append(wantDays,
-		siteapi.OnsiteFormReportDay{Day: "2026-12-17", Views: 2, Closes: 1, Clicks: 1, Submits: 1, NewContacts: 1, SubmitRate: siteapi.NewNilFloat64FromPtr(new(0.5))},
-		siteapi.OnsiteFormReportDay{Day: "2026-12-18", Clicks: 1, Submits: 2, SubmitRate: siteapi.NewNilFloat64FromPtr(nil)},
+		siteapi.OnsiteFormReportDay{CapturedRevenue: "0", Day: "2026-12-17", Views: 2, Closes: 1, Clicks: 1, Submits: 1, NewContacts: 1, SubmitRate: siteapi.NewNilFloat64FromPtr(new(0.5))},
+		siteapi.OnsiteFormReportDay{CapturedRevenue: "0", Day: "2026-12-18", Clicks: 1, Submits: 2, SubmitRate: siteapi.NewNilFloat64FromPtr(nil)},
 	)
 	assert.Equal(t, wantDays, before.Daily)
 
@@ -315,4 +326,53 @@ func TestFormObservationsAreDatedByAgeAndReachedStepsAreCountedByStep(t *testing
 	shown := testhelper.Queued[*orchestrationevents.OnsiteFormObserved](t, env, systemevent.OnsiteFormShown)
 	assert.Equal(t, []time.Time{clock.Now().Add(-48 * time.Hour).UTC(), published},
 		lo.Map(shown, func(ev *orchestrationevents.OnsiteFormObserved, _ int) time.Time { return ev.OccurredAt.UTC() }))
+}
+
+func TestFormCapturesNetRevenueOnceOnTheDayAndDeviceOfTheLastSubmit(t *testing.T) {
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	clock.Set(env.FixturesNow().Add(time.Hour))
+	owner := env.SiteActor(t, fixtures.SqOwnerEmail)
+	workspace := testhelper.EID[siteapi.EntityID](fixtures.SqConfirmerID)
+	form := testhelper.EID[siteapi.EntityID](fixtures.OnsiteFormSqConfirmerSignupID)
+	version := displayedFormVersion(t, env, fixtures.SqConfirmerCollectKey, form)
+	email := fixtures.ContactSqConfirmerAliceEmail
+	order := func(action, id, total, currency string) {
+		t.Helper()
+		env.ShopEmailOrder(t, fixtures.SqConfirmerID, email, action, map[string]string{"order_id": fmt.Sprintf("%q", id), "currency": fmt.Sprintf("%q", currency), "total": total})
+	}
+	read := func() *siteapi.OnsiteFormReport {
+		t.Helper()
+		report, err := owner.SiteOnsiteFormReportsGet(t.Context(), siteapi.SiteOnsiteFormReportsGetParams{WorkspaceID: workspace, OnsiteFormID: form})
+		require.NoError(t, err)
+		return report
+	}
+	order("Order Completed", "early", "123", "USD")
+	clock.Advance(time.Hour)
+	answers := displayedFormAnswers("", email)
+	answers["device"] = "mobile"
+	mobile := submitFormAnswers(t, env, form, version, fixtures.SqConfirmerCollectKey, "mobile-submit", answers, false)
+	require.Equal(t, http.StatusOK, mobile.Code)
+	clock.Advance(24 * time.Hour)
+	desktop := submitDisplayedForm(t, env, form, version, fixtures.SqConfirmerCollectKey, "desktop-submit", "", email, false)
+	require.Equal(t, http.StatusOK, desktop.Code)
+	clock.Advance(24 * time.Hour)
+	order("Order Completed", "captured", "25.15", "USD")
+	order("Order Completed", "foreign", "50", "EUR")
+	order("Order Completed", "cancelled", "21", "USD")
+	order("Order Cancelled", "cancelled", "21", "USD")
+	beforeRefund := read()
+	assert.Equal(t, siteapi.MoneyAmount("25.15"), beforeRefund.CapturedRevenue)
+	order("Order Refunded", "captured", "5.10", "USD")
+	report := read()
+	assert.Equal(t, siteapi.CurrencyCode("USD"), report.ReportingCurrency.Value)
+	assert.Equal(t, siteapi.MoneyAmount("20.05"), report.CapturedRevenue)
+	assert.Equal(t, siteapi.MoneyAmount("20.05"), report.Daily[28].CapturedRevenue)
+	assert.Equal(t, siteapi.OnsiteFormReportDeviceMobile, report.ByDevice[1].Device)
+	assert.Equal(t, siteapi.OnsiteFormReportDeviceDesktop, report.ByDevice[0].Device)
+	assert.Equal(t, siteapi.MoneyAmount("20.05"), report.ByDevice[0].CapturedRevenue)
+	clock.Advance(14 * 24 * time.Hour)
+	order("Order Completed", "late", "150", "USD")
+	afterWindow := read()
+	assert.Equal(t, siteapi.MoneyAmount("20.05"), afterWindow.CapturedRevenue)
 }

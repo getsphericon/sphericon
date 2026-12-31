@@ -1,0 +1,41 @@
+package onsiteforms
+
+import (
+	"context"
+
+	"entgo.io/ent/dialect/sql"
+	"entgo.io/ent/dialect/sql/sqljson"
+
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/internal/kernel/convert"
+	"github.com/getsphericon/sphericon/internal/kernel/money"
+	"github.com/getsphericon/sphericon/internal/kernel/reportday"
+	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
+	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
+)
+
+type capture struct {
+	day     string
+	version int64
+	device  onsiteformdef.FigureDevice
+	amount  money.Amount
+}
+
+// Match all versions before filtering: a later submit of another version supersedes this one.
+func (m *Module) captures(ctx context.Context, s *ent.Scoped, id int64, w reportday.Window) ([]capture, error) {
+	submitted := event.And(event.Action(systemevent.OnsiteFormSubmitted), func(sel *sql.Selector) {
+		sel.Where(sqljson.ValueEQ(sel.C(event.FieldProperties), convert.ID[string](id), sqljson.Path("formId")))
+	})
+	rows, err := m.revenues.CapturedAfter(ctx, s, w, submitted)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]capture, 0, len(rows))
+	for _, row := range rows {
+		version, _ := row.Event.Properties["versionId"].(string)
+		device, _ := row.Event.Properties["device"].(string)
+		out = append(out, capture{day: row.Event.OccurredAt.In(w.Loc).Format(reportday.Format), version: convert.Key(version), device: deviceOf(device), amount: row.Amount})
+	}
+	return out, nil
+}

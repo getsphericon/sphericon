@@ -6517,9 +6517,19 @@ func (c *ConverterImpl) OnsiteFormPurpose(source onsiteformdef.Purpose) site.Sit
 func (c *ConverterImpl) OnsiteFormReport(source onsiteforms.Report) site.OnsiteFormReport {
 	var siteapiOnsiteFormReport site.OnsiteFormReport
 	siteapiOnsiteFormReport.Totals = c.onsiteformsFiguresToSiteapiOnsiteFormFigures(source.Totals)
+	siteapiOnsiteFormReport.Versions = make([]int32, len(source.Versions))
+	for i := 0; i < len(source.Versions); i++ {
+		siteapiOnsiteFormReport.Versions[i] = source.Versions[i]
+	}
+	siteapiOnsiteFormReport.ByDevice = make([]site.OnsiteFormDeviceFigures, len(source.ByDevice))
+	for j := 0; j < len(source.ByDevice); j++ {
+		siteapiOnsiteFormReport.ByDevice[j] = c.onsiteformsDeviceFiguresToSiteapiOnsiteFormDeviceFigures(source.ByDevice[j])
+	}
+	siteapiOnsiteFormReport.ReportingCurrency = nilCurrencyCode(source.ReportingCurrency)
+	siteapiOnsiteFormReport.CapturedRevenue = moneyAmount(source.CapturedRevenue)
 	siteapiOnsiteFormReport.Daily = make([]site.OnsiteFormReportDay, len(source.Daily))
-	for i := 0; i < len(source.Daily); i++ {
-		siteapiOnsiteFormReport.Daily[i] = c.OnsiteFormReportDay(source.Daily[i])
+	for k := 0; k < len(source.Daily); k++ {
+		siteapiOnsiteFormReport.Daily[k] = c.OnsiteFormReportDay(source.Daily[k])
 	}
 	return siteapiOnsiteFormReport
 }
@@ -6534,7 +6544,22 @@ func (c *ConverterImpl) OnsiteFormReportDay(source onsiteforms.ReportDay) site.O
 	siteapiOnsiteFormReportDay.EmailConfirmations = source.Figures.EmailConfirmations
 	siteapiOnsiteFormReportDay.Spam = source.Figures.Spam
 	siteapiOnsiteFormReportDay.Day = source.Day
+	siteapiOnsiteFormReportDay.CapturedRevenue = moneyAmount(source.CapturedRevenue)
 	return siteapiOnsiteFormReportDay
+}
+func (c *ConverterImpl) OnsiteFormReportDevice(source onsiteformdef.FigureDevice) site.OnsiteFormReportDevice {
+	var siteapiOnsiteFormReportDevice site.OnsiteFormReportDevice
+	switch source {
+	case onsiteformdef.FigureDeviceDesktop:
+		siteapiOnsiteFormReportDevice = site.OnsiteFormReportDeviceDesktop
+	case onsiteformdef.FigureDeviceMobile:
+		siteapiOnsiteFormReportDevice = site.OnsiteFormReportDeviceMobile
+	case onsiteformdef.FigureDeviceUnknown:
+		siteapiOnsiteFormReportDevice = site.OnsiteFormReportDeviceUnknown
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiOnsiteFormReportDevice
 }
 func (c *ConverterImpl) OnsiteFormReviewToResource(source versioneddefinition.Review) site.SiteOnsiteFormReview {
 	var siteapiSiteOnsiteFormReview site.SiteOnsiteFormReview
@@ -12031,6 +12056,13 @@ func (c *ConverterImpl) messagingWhatsAppTemplateVariableToSiteapiWhatsAppTempla
 	siteapiWhatsAppTemplateVariable.Placeholder = source.Placeholder
 	siteapiWhatsAppTemplateVariable.ParameterName = source.ParameterName
 	return siteapiWhatsAppTemplateVariable
+}
+func (c *ConverterImpl) onsiteformsDeviceFiguresToSiteapiOnsiteFormDeviceFigures(source onsiteforms.DeviceFigures) site.OnsiteFormDeviceFigures {
+	var siteapiOnsiteFormDeviceFigures site.OnsiteFormDeviceFigures
+	siteapiOnsiteFormDeviceFigures.Device = c.OnsiteFormReportDevice(source.Device)
+	siteapiOnsiteFormDeviceFigures.Figures = c.onsiteformsFiguresToSiteapiOnsiteFormFigures(source.Figures)
+	siteapiOnsiteFormDeviceFigures.CapturedRevenue = moneyAmount(source.CapturedRevenue)
+	return siteapiOnsiteFormDeviceFigures
 }
 func (c *ConverterImpl) onsiteformsFiguresToSiteapiOnsiteFormFigures(source onsiteforms.Figures) site.OnsiteFormFigures {
 	var siteapiOnsiteFormFigures site.OnsiteFormFigures

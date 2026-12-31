@@ -47716,6 +47716,10 @@ func (s *Server) handleSiteOnsiteFormReportsGetRequest(args [2]string, argsEscap
 					Name: "onsiteFormId",
 					In:   "path",
 				}: params.OnsiteFormID,
+				{
+					Name: "version",
+					In:   "query",
+				}: params.Version,
 			},
 			ParamsStruct: params,
 			Raw:          r,
