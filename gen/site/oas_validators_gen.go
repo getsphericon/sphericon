@@ -16877,8 +16877,6 @@ func (s EnrollmentExitReason) Validate() error {
 		return nil
 	case "telegram_link":
 		return nil
-	case "reply":
-		return nil
 	case "merged":
 		return nil
 	default:

@@ -1010,7 +1010,6 @@
       "deactivated": "Automation deactivated",
       "direct": "Exited directly",
       "merged": "Contact merged",
-      "reply": "Replied to a message",
       "telegram_link": "Used a Telegram unsubscribe link"
     },
     "failedCount_one": "{{count, number}} failed",

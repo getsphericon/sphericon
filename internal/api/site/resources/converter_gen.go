@@ -5001,8 +5001,6 @@ func (c *ConverterImpl) EnrollmentExitReasonToResource(source runstate.ExitReaso
 		siteapiEnrollmentExitReason = site.EnrollmentExitReasonDirect
 	case runstate.ExitReasonMerged:
 		siteapiEnrollmentExitReason = site.EnrollmentExitReasonMerged
-	case runstate.ExitReasonReply:
-		siteapiEnrollmentExitReason = site.EnrollmentExitReasonReply
 	case runstate.ExitReasonTelegramLink:
 		siteapiEnrollmentExitReason = site.EnrollmentExitReasonTelegramLink
 	default:

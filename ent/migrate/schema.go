@@ -602,7 +602,7 @@ var (
 		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "progress_state", Type: field.TypeEnum, Enums: []string{"active", "completed", "failed", "exited", "goal_reached"}},
-		{Name: "exit_reason", Type: field.TypeEnum, Nullable: true, Enums: []string{"configured", "deactivated", "direct", "telegram_link", "reply", "merged"}},
+		{Name: "exit_reason", Type: field.TypeEnum, Nullable: true, Enums: []string{"configured", "deactivated", "direct", "telegram_link", "merged"}},
 		{Name: "deciding_action", Type: field.TypeString, Nullable: true},
 		{Name: "began_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
 		{Name: "event_action", Type: field.TypeString, Nullable: true},
