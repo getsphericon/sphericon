@@ -53,6 +53,8 @@ export function ConditionValueEditor(props: MantineValueEditorProps) {
     case 'customField':
     case 'engagementTracking':
     case 'sentBy':
+    case 'source':
+    case 'sourceDetail':
     case 'stepMessage':
     case 'tag':
     case undefined:

@@ -27478,6 +27478,38 @@ func (s BranchConditionNodeInputSum) encodeFields(e *jx.Encoder) {
 				s.Test.Encode(e)
 			}
 		}
+	case SourceLeafInputBranchConditionNodeInputSum:
+		e.FieldStart("kind")
+		e.Str("source")
+		{
+			s := s.SourceLeafInput
+			{
+				e.FieldStart("position")
+				s.Position.Encode(e)
+			}
+			{
+				e.FieldStart("test")
+				s.Test.Encode(e)
+			}
+		}
+	case SourceDetailLeafInputBranchConditionNodeInputSum:
+		e.FieldStart("kind")
+		e.Str("sourceDetail")
+		{
+			s := s.SourceDetailLeafInput
+			{
+				e.FieldStart("position")
+				s.Position.Encode(e)
+			}
+			{
+				e.FieldStart("detail")
+				s.Detail.Encode(e)
+			}
+			{
+				e.FieldStart("test")
+				s.Test.Encode(e)
+			}
+		}
 	case CustomFieldLeafInputBranchConditionNodeInputSum:
 		e.FieldStart("kind")
 		e.Str("customField")
@@ -27608,6 +27640,12 @@ func (s *BranchConditionNodeInputSum) Decode(d *jx.Decoder) error {
 				case "engagementTracking":
 					s.Type = EngagementTrackingLeafInputBranchConditionNodeInputSum
 					found = true
+				case "source":
+					s.Type = SourceLeafInputBranchConditionNodeInputSum
+					found = true
+				case "sourceDetail":
+					s.Type = SourceDetailLeafInputBranchConditionNodeInputSum
+					found = true
 				case "customField":
 					s.Type = CustomFieldLeafInputBranchConditionNodeInputSum
 					found = true
@@ -27659,6 +27697,14 @@ func (s *BranchConditionNodeInputSum) Decode(d *jx.Decoder) error {
 		}
 	case EngagementTrackingLeafInputBranchConditionNodeInputSum:
 		if err := s.EngagementTrackingLeafInput.Decode(d); err != nil {
+			return err
+		}
+	case SourceLeafInputBranchConditionNodeInputSum:
+		if err := s.SourceLeafInput.Decode(d); err != nil {
+			return err
+		}
+	case SourceDetailLeafInputBranchConditionNodeInputSum:
+		if err := s.SourceDetailLeafInput.Decode(d); err != nil {
 			return err
 		}
 	case CustomFieldLeafInputBranchConditionNodeInputSum:
@@ -27807,6 +27853,38 @@ func (s BranchConditionNodeSum) encodeFields(e *jx.Encoder) {
 				s.Test.Encode(e)
 			}
 		}
+	case SourceLeafBranchConditionNodeSum:
+		e.FieldStart("kind")
+		e.Str("source")
+		{
+			s := s.SourceLeaf
+			{
+				e.FieldStart("position")
+				s.Position.Encode(e)
+			}
+			{
+				e.FieldStart("test")
+				s.Test.Encode(e)
+			}
+		}
+	case SourceDetailLeafBranchConditionNodeSum:
+		e.FieldStart("kind")
+		e.Str("sourceDetail")
+		{
+			s := s.SourceDetailLeaf
+			{
+				e.FieldStart("position")
+				s.Position.Encode(e)
+			}
+			{
+				e.FieldStart("detail")
+				s.Detail.Encode(e)
+			}
+			{
+				e.FieldStart("test")
+				s.Test.Encode(e)
+			}
+		}
 	case CustomFieldLeafBranchConditionNodeSum:
 		e.FieldStart("kind")
 		e.Str("customField")
@@ -27937,6 +28015,12 @@ func (s *BranchConditionNodeSum) Decode(d *jx.Decoder) error {
 				case "engagementTracking":
 					s.Type = EngagementTrackingLeafBranchConditionNodeSum
 					found = true
+				case "source":
+					s.Type = SourceLeafBranchConditionNodeSum
+					found = true
+				case "sourceDetail":
+					s.Type = SourceDetailLeafBranchConditionNodeSum
+					found = true
 				case "customField":
 					s.Type = CustomFieldLeafBranchConditionNodeSum
 					found = true
@@ -27988,6 +28072,14 @@ func (s *BranchConditionNodeSum) Decode(d *jx.Decoder) error {
 		}
 	case EngagementTrackingLeafBranchConditionNodeSum:
 		if err := s.EngagementTrackingLeaf.Decode(d); err != nil {
+			return err
+		}
+	case SourceLeafBranchConditionNodeSum:
+		if err := s.SourceLeaf.Decode(d); err != nil {
+			return err
+		}
+	case SourceDetailLeafBranchConditionNodeSum:
+		if err := s.SourceDetailLeaf.Decode(d); err != nil {
 			return err
 		}
 	case CustomFieldLeafBranchConditionNodeSum:
@@ -103528,6 +103620,38 @@ func (s RuleConditionNodeInputSum) encodeFields(e *jx.Encoder) {
 				s.Test.Encode(e)
 			}
 		}
+	case SourceLeafInputRuleConditionNodeInputSum:
+		e.FieldStart("kind")
+		e.Str("source")
+		{
+			s := s.SourceLeafInput
+			{
+				e.FieldStart("position")
+				s.Position.Encode(e)
+			}
+			{
+				e.FieldStart("test")
+				s.Test.Encode(e)
+			}
+		}
+	case SourceDetailLeafInputRuleConditionNodeInputSum:
+		e.FieldStart("kind")
+		e.Str("sourceDetail")
+		{
+			s := s.SourceDetailLeafInput
+			{
+				e.FieldStart("position")
+				s.Position.Encode(e)
+			}
+			{
+				e.FieldStart("detail")
+				s.Detail.Encode(e)
+			}
+			{
+				e.FieldStart("test")
+				s.Test.Encode(e)
+			}
+		}
 	case CustomFieldLeafInputRuleConditionNodeInputSum:
 		e.FieldStart("kind")
 		e.Str("customField")
@@ -103644,6 +103768,12 @@ func (s *RuleConditionNodeInputSum) Decode(d *jx.Decoder) error {
 				case "engagementTracking":
 					s.Type = EngagementTrackingLeafInputRuleConditionNodeInputSum
 					found = true
+				case "source":
+					s.Type = SourceLeafInputRuleConditionNodeInputSum
+					found = true
+				case "sourceDetail":
+					s.Type = SourceDetailLeafInputRuleConditionNodeInputSum
+					found = true
 				case "customField":
 					s.Type = CustomFieldLeafInputRuleConditionNodeInputSum
 					found = true
@@ -103692,6 +103822,14 @@ func (s *RuleConditionNodeInputSum) Decode(d *jx.Decoder) error {
 		}
 	case EngagementTrackingLeafInputRuleConditionNodeInputSum:
 		if err := s.EngagementTrackingLeafInput.Decode(d); err != nil {
+			return err
+		}
+	case SourceLeafInputRuleConditionNodeInputSum:
+		if err := s.SourceLeafInput.Decode(d); err != nil {
+			return err
+		}
+	case SourceDetailLeafInputRuleConditionNodeInputSum:
+		if err := s.SourceDetailLeafInput.Decode(d); err != nil {
 			return err
 		}
 	case CustomFieldLeafInputRuleConditionNodeInputSum:
@@ -103836,6 +103974,38 @@ func (s RuleConditionNodeSum) encodeFields(e *jx.Encoder) {
 				s.Test.Encode(e)
 			}
 		}
+	case SourceLeafRuleConditionNodeSum:
+		e.FieldStart("kind")
+		e.Str("source")
+		{
+			s := s.SourceLeaf
+			{
+				e.FieldStart("position")
+				s.Position.Encode(e)
+			}
+			{
+				e.FieldStart("test")
+				s.Test.Encode(e)
+			}
+		}
+	case SourceDetailLeafRuleConditionNodeSum:
+		e.FieldStart("kind")
+		e.Str("sourceDetail")
+		{
+			s := s.SourceDetailLeaf
+			{
+				e.FieldStart("position")
+				s.Position.Encode(e)
+			}
+			{
+				e.FieldStart("detail")
+				s.Detail.Encode(e)
+			}
+			{
+				e.FieldStart("test")
+				s.Test.Encode(e)
+			}
+		}
 	case CustomFieldLeafRuleConditionNodeSum:
 		e.FieldStart("kind")
 		e.Str("customField")
@@ -103952,6 +104122,12 @@ func (s *RuleConditionNodeSum) Decode(d *jx.Decoder) error {
 				case "engagementTracking":
 					s.Type = EngagementTrackingLeafRuleConditionNodeSum
 					found = true
+				case "source":
+					s.Type = SourceLeafRuleConditionNodeSum
+					found = true
+				case "sourceDetail":
+					s.Type = SourceDetailLeafRuleConditionNodeSum
+					found = true
 				case "customField":
 					s.Type = CustomFieldLeafRuleConditionNodeSum
 					found = true
@@ -104000,6 +104176,14 @@ func (s *RuleConditionNodeSum) Decode(d *jx.Decoder) error {
 		}
 	case EngagementTrackingLeafRuleConditionNodeSum:
 		if err := s.EngagementTrackingLeaf.Decode(d); err != nil {
+			return err
+		}
+	case SourceLeafRuleConditionNodeSum:
+		if err := s.SourceLeaf.Decode(d); err != nil {
+			return err
+		}
+	case SourceDetailLeafRuleConditionNodeSum:
+		if err := s.SourceDetailLeaf.Decode(d); err != nil {
 			return err
 		}
 	case CustomFieldLeafRuleConditionNodeSum:
@@ -109129,6 +109313,38 @@ func (s SegmentConditionNodeInputSum) encodeFields(e *jx.Encoder) {
 				s.Test.Encode(e)
 			}
 		}
+	case SourceLeafInputSegmentConditionNodeInputSum:
+		e.FieldStart("kind")
+		e.Str("source")
+		{
+			s := s.SourceLeafInput
+			{
+				e.FieldStart("position")
+				s.Position.Encode(e)
+			}
+			{
+				e.FieldStart("test")
+				s.Test.Encode(e)
+			}
+		}
+	case SourceDetailLeafInputSegmentConditionNodeInputSum:
+		e.FieldStart("kind")
+		e.Str("sourceDetail")
+		{
+			s := s.SourceDetailLeafInput
+			{
+				e.FieldStart("position")
+				s.Position.Encode(e)
+			}
+			{
+				e.FieldStart("detail")
+				s.Detail.Encode(e)
+			}
+			{
+				e.FieldStart("test")
+				s.Test.Encode(e)
+			}
+		}
 	case CustomFieldLeafInputSegmentConditionNodeInputSum:
 		e.FieldStart("kind")
 		e.Str("customField")
@@ -109227,6 +109443,12 @@ func (s *SegmentConditionNodeInputSum) Decode(d *jx.Decoder) error {
 				case "engagementTracking":
 					s.Type = EngagementTrackingLeafInputSegmentConditionNodeInputSum
 					found = true
+				case "source":
+					s.Type = SourceLeafInputSegmentConditionNodeInputSum
+					found = true
+				case "sourceDetail":
+					s.Type = SourceDetailLeafInputSegmentConditionNodeInputSum
+					found = true
 				case "customField":
 					s.Type = CustomFieldLeafInputSegmentConditionNodeInputSum
 					found = true
@@ -109272,6 +109494,14 @@ func (s *SegmentConditionNodeInputSum) Decode(d *jx.Decoder) error {
 		}
 	case EngagementTrackingLeafInputSegmentConditionNodeInputSum:
 		if err := s.EngagementTrackingLeafInput.Decode(d); err != nil {
+			return err
+		}
+	case SourceLeafInputSegmentConditionNodeInputSum:
+		if err := s.SourceLeafInput.Decode(d); err != nil {
+			return err
+		}
+	case SourceDetailLeafInputSegmentConditionNodeInputSum:
+		if err := s.SourceDetailLeafInput.Decode(d); err != nil {
 			return err
 		}
 	case CustomFieldLeafInputSegmentConditionNodeInputSum:
@@ -109412,6 +109642,38 @@ func (s SegmentConditionNodeSum) encodeFields(e *jx.Encoder) {
 				s.Test.Encode(e)
 			}
 		}
+	case SourceLeafSegmentConditionNodeSum:
+		e.FieldStart("kind")
+		e.Str("source")
+		{
+			s := s.SourceLeaf
+			{
+				e.FieldStart("position")
+				s.Position.Encode(e)
+			}
+			{
+				e.FieldStart("test")
+				s.Test.Encode(e)
+			}
+		}
+	case SourceDetailLeafSegmentConditionNodeSum:
+		e.FieldStart("kind")
+		e.Str("sourceDetail")
+		{
+			s := s.SourceDetailLeaf
+			{
+				e.FieldStart("position")
+				s.Position.Encode(e)
+			}
+			{
+				e.FieldStart("detail")
+				s.Detail.Encode(e)
+			}
+			{
+				e.FieldStart("test")
+				s.Test.Encode(e)
+			}
+		}
 	case CustomFieldLeafSegmentConditionNodeSum:
 		e.FieldStart("kind")
 		e.Str("customField")
@@ -109510,6 +109772,12 @@ func (s *SegmentConditionNodeSum) Decode(d *jx.Decoder) error {
 				case "engagementTracking":
 					s.Type = EngagementTrackingLeafSegmentConditionNodeSum
 					found = true
+				case "source":
+					s.Type = SourceLeafSegmentConditionNodeSum
+					found = true
+				case "sourceDetail":
+					s.Type = SourceDetailLeafSegmentConditionNodeSum
+					found = true
 				case "customField":
 					s.Type = CustomFieldLeafSegmentConditionNodeSum
 					found = true
@@ -109555,6 +109823,14 @@ func (s *SegmentConditionNodeSum) Decode(d *jx.Decoder) error {
 		}
 	case EngagementTrackingLeafSegmentConditionNodeSum:
 		if err := s.EngagementTrackingLeaf.Decode(d); err != nil {
+			return err
+		}
+	case SourceLeafSegmentConditionNodeSum:
+		if err := s.SourceLeaf.Decode(d); err != nil {
+			return err
+		}
+	case SourceDetailLeafSegmentConditionNodeSum:
+		if err := s.SourceDetailLeaf.Decode(d); err != nil {
 			return err
 		}
 	case CustomFieldLeafSegmentConditionNodeSum:
@@ -117385,6 +117661,1410 @@ func (s *SoleOwnedWorkspace) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *SoleOwnedWorkspace) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes SourceDetail as json.
+func (s SourceDetail) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes SourceDetail from json.
+func (s *SourceDetail) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SourceDetail to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch SourceDetail(v) {
+	case SourceDetailCampaignID:
+		*s = SourceDetailCampaignID
+	case SourceDetailCampaignName:
+		*s = SourceDetailCampaignName
+	case SourceDetailUtmSource:
+		*s = SourceDetailUtmSource
+	case SourceDetailUtmMedium:
+		*s = SourceDetailUtmMedium
+	case SourceDetailUtmTerm:
+		*s = SourceDetailUtmTerm
+	case SourceDetailUtmContent:
+		*s = SourceDetailUtmContent
+	case SourceDetailReferrer:
+		*s = SourceDetailReferrer
+	default:
+		*s = SourceDetail(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s SourceDetail) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SourceDetail) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *SourceDetailLeaf) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SourceDetailLeaf) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("kind")
+		s.Kind.Encode(e)
+	}
+	{
+		e.FieldStart("position")
+		s.Position.Encode(e)
+	}
+	{
+		e.FieldStart("detail")
+		s.Detail.Encode(e)
+	}
+	{
+		e.FieldStart("test")
+		s.Test.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfSourceDetailLeaf = [4]string{
+	0: "kind",
+	1: "position",
+	2: "detail",
+	3: "test",
+}
+
+// Decode decodes SourceDetailLeaf from json.
+func (s *SourceDetailLeaf) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SourceDetailLeaf to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "kind":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Kind.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"kind\"")
+			}
+		case "position":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Position.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"position\"")
+			}
+		case "detail":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.Detail.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"detail\"")
+			}
+		case "test":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				if err := s.Test.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"test\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SourceDetailLeaf")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00001111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSourceDetailLeaf) {
+					name = jsonFieldsNameOfSourceDetailLeaf[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SourceDetailLeaf) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SourceDetailLeaf) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *SourceDetailLeafInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SourceDetailLeafInput) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("kind")
+		s.Kind.Encode(e)
+	}
+	{
+		e.FieldStart("position")
+		s.Position.Encode(e)
+	}
+	{
+		e.FieldStart("detail")
+		s.Detail.Encode(e)
+	}
+	{
+		e.FieldStart("test")
+		s.Test.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfSourceDetailLeafInput = [4]string{
+	0: "kind",
+	1: "position",
+	2: "detail",
+	3: "test",
+}
+
+// Decode decodes SourceDetailLeafInput from json.
+func (s *SourceDetailLeafInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SourceDetailLeafInput to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "kind":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Kind.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"kind\"")
+			}
+		case "position":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Position.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"position\"")
+			}
+		case "detail":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.Detail.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"detail\"")
+			}
+		case "test":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				if err := s.Test.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"test\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SourceDetailLeafInput")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00001111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSourceDetailLeafInput) {
+					name = jsonFieldsNameOfSourceDetailLeafInput[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SourceDetailLeafInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SourceDetailLeafInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes SourceDetailLeafInputKind as json.
+func (s SourceDetailLeafInputKind) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes SourceDetailLeafInputKind from json.
+func (s *SourceDetailLeafInputKind) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SourceDetailLeafInputKind to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch SourceDetailLeafInputKind(v) {
+	case SourceDetailLeafInputKindSourceDetail:
+		*s = SourceDetailLeafInputKindSourceDetail
+	default:
+		*s = SourceDetailLeafInputKind(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s SourceDetailLeafInputKind) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SourceDetailLeafInputKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes SourceDetailLeafKind as json.
+func (s SourceDetailLeafKind) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes SourceDetailLeafKind from json.
+func (s *SourceDetailLeafKind) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SourceDetailLeafKind to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch SourceDetailLeafKind(v) {
+	case SourceDetailLeafKindSourceDetail:
+		*s = SourceDetailLeafKindSourceDetail
+	default:
+		*s = SourceDetailLeafKind(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s SourceDetailLeafKind) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SourceDetailLeafKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *SourceKindStateTest) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SourceKindStateTest) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("kind")
+		s.Kind.Encode(e)
+	}
+	{
+		e.FieldStart("operator")
+		s.Operator.Encode(e)
+	}
+	{
+		e.FieldStart("value")
+		s.Value.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfSourceKindStateTest = [3]string{
+	0: "kind",
+	1: "operator",
+	2: "value",
+}
+
+// Decode decodes SourceKindStateTest from json.
+func (s *SourceKindStateTest) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SourceKindStateTest to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "kind":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Kind.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"kind\"")
+			}
+		case "operator":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Operator.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"operator\"")
+			}
+		case "value":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.Value.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"value\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SourceKindStateTest")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSourceKindStateTest) {
+					name = jsonFieldsNameOfSourceKindStateTest[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SourceKindStateTest) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SourceKindStateTest) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *SourceKindStateTestInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SourceKindStateTestInput) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("kind")
+		s.Kind.Encode(e)
+	}
+	{
+		e.FieldStart("operator")
+		s.Operator.Encode(e)
+	}
+	{
+		e.FieldStart("value")
+		s.Value.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfSourceKindStateTestInput = [3]string{
+	0: "kind",
+	1: "operator",
+	2: "value",
+}
+
+// Decode decodes SourceKindStateTestInput from json.
+func (s *SourceKindStateTestInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SourceKindStateTestInput to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "kind":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Kind.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"kind\"")
+			}
+		case "operator":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Operator.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"operator\"")
+			}
+		case "value":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.Value.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"value\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SourceKindStateTestInput")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSourceKindStateTestInput) {
+					name = jsonFieldsNameOfSourceKindStateTestInput[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SourceKindStateTestInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SourceKindStateTestInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes SourceKindStateTestInputKind as json.
+func (s SourceKindStateTestInputKind) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes SourceKindStateTestInputKind from json.
+func (s *SourceKindStateTestInputKind) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SourceKindStateTestInputKind to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch SourceKindStateTestInputKind(v) {
+	case SourceKindStateTestInputKindText:
+		*s = SourceKindStateTestInputKindText
+	default:
+		*s = SourceKindStateTestInputKind(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s SourceKindStateTestInputKind) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SourceKindStateTestInputKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes SourceKindStateTestKind as json.
+func (s SourceKindStateTestKind) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes SourceKindStateTestKind from json.
+func (s *SourceKindStateTestKind) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SourceKindStateTestKind to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch SourceKindStateTestKind(v) {
+	case SourceKindStateTestKindText:
+		*s = SourceKindStateTestKindText
+	default:
+		*s = SourceKindStateTestKind(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s SourceKindStateTestKind) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SourceKindStateTestKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *SourceKindTest) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SourceKindTest) encodeFields(e *jx.Encoder) {
+	s.OneOf.encodeFields(e)
+}
+
+var jsonFieldsNameOfSourceKindTest = [0]string{}
+
+// Decode decodes SourceKindTest from json.
+func (s *SourceKindTest) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SourceKindTest to nil")
+	}
+	if err := d.Capture(func(d *jx.Decoder) error {
+		return s.OneOf.Decode(d)
+	}); err != nil {
+		return errors.Wrap(err, "decode field OneOf")
+	}
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		default:
+			return d.Skip()
+		}
+	}); err != nil {
+		return errors.Wrap(err, "decode SourceKindTest")
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SourceKindTest) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SourceKindTest) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *SourceKindTestInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SourceKindTestInput) encodeFields(e *jx.Encoder) {
+	s.OneOf.encodeFields(e)
+}
+
+var jsonFieldsNameOfSourceKindTestInput = [0]string{}
+
+// Decode decodes SourceKindTestInput from json.
+func (s *SourceKindTestInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SourceKindTestInput to nil")
+	}
+	if err := d.Capture(func(d *jx.Decoder) error {
+		return s.OneOf.Decode(d)
+	}); err != nil {
+		return errors.Wrap(err, "decode field OneOf")
+	}
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		default:
+			return d.Skip()
+		}
+	}); err != nil {
+		return errors.Wrap(err, "decode SourceKindTestInput")
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SourceKindTestInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SourceKindTestInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes SourceKindTestInputSum as json.
+func (s SourceKindTestInputSum) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+func (s SourceKindTestInputSum) encodeFields(e *jx.Encoder) {
+	switch s.Type {
+	case SourceKindStateTestInputSourceKindTestInputSum:
+		e.FieldStart("kind")
+		e.Str("text")
+		{
+			s := s.SourceKindStateTestInput
+			{
+				e.FieldStart("operator")
+				s.Operator.Encode(e)
+			}
+			{
+				e.FieldStart("value")
+				s.Value.Encode(e)
+			}
+		}
+	case PresenceTestInputSourceKindTestInputSum:
+		e.FieldStart("kind")
+		e.Str("presence")
+		{
+			s := s.PresenceTestInput
+			{
+				e.FieldStart("operator")
+				s.Operator.Encode(e)
+			}
+		}
+	}
+}
+
+// Decode decodes SourceKindTestInputSum from json.
+func (s *SourceKindTestInputSum) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SourceKindTestInputSum to nil")
+	}
+	// Sum type discriminator.
+	if typ := d.Next(); typ != jx.Object {
+		return errors.Errorf("unexpected json type %q", typ)
+	}
+
+	var found bool
+	if err := d.Capture(func(d *jx.Decoder) error {
+		return d.ObjBytes(func(d *jx.Decoder, key []byte) error {
+			if found {
+				return d.Skip()
+			}
+			switch string(key) {
+			case "kind":
+				typ, err := d.Str()
+				if err != nil {
+					return err
+				}
+				switch typ {
+				case "text":
+					s.Type = SourceKindStateTestInputSourceKindTestInputSum
+					found = true
+				case "presence":
+					s.Type = PresenceTestInputSourceKindTestInputSum
+					found = true
+				default:
+					return errors.Errorf("unknown type %s", typ)
+				}
+				return nil
+			}
+			return d.Skip()
+		})
+	}); err != nil {
+		return errors.Wrap(err, "capture")
+	}
+	if !found {
+		return errors.New("unable to detect sum type variant")
+	}
+	switch s.Type {
+	case SourceKindStateTestInputSourceKindTestInputSum:
+		if err := s.SourceKindStateTestInput.Decode(d); err != nil {
+			return err
+		}
+	case PresenceTestInputSourceKindTestInputSum:
+		if err := s.PresenceTestInput.Decode(d); err != nil {
+			return err
+		}
+	default:
+		return errors.Errorf("inferred invalid type: %s", s.Type)
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s SourceKindTestInputSum) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SourceKindTestInputSum) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes SourceKindTestSum as json.
+func (s SourceKindTestSum) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+func (s SourceKindTestSum) encodeFields(e *jx.Encoder) {
+	switch s.Type {
+	case SourceKindStateTestSourceKindTestSum:
+		e.FieldStart("kind")
+		e.Str("text")
+		{
+			s := s.SourceKindStateTest
+			{
+				e.FieldStart("operator")
+				s.Operator.Encode(e)
+			}
+			{
+				e.FieldStart("value")
+				s.Value.Encode(e)
+			}
+		}
+	case PresenceTestSourceKindTestSum:
+		e.FieldStart("kind")
+		e.Str("presence")
+		{
+			s := s.PresenceTest
+			{
+				e.FieldStart("operator")
+				s.Operator.Encode(e)
+			}
+		}
+	}
+}
+
+// Decode decodes SourceKindTestSum from json.
+func (s *SourceKindTestSum) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SourceKindTestSum to nil")
+	}
+	// Sum type discriminator.
+	if typ := d.Next(); typ != jx.Object {
+		return errors.Errorf("unexpected json type %q", typ)
+	}
+
+	var found bool
+	if err := d.Capture(func(d *jx.Decoder) error {
+		return d.ObjBytes(func(d *jx.Decoder, key []byte) error {
+			if found {
+				return d.Skip()
+			}
+			switch string(key) {
+			case "kind":
+				typ, err := d.Str()
+				if err != nil {
+					return err
+				}
+				switch typ {
+				case "text":
+					s.Type = SourceKindStateTestSourceKindTestSum
+					found = true
+				case "presence":
+					s.Type = PresenceTestSourceKindTestSum
+					found = true
+				default:
+					return errors.Errorf("unknown type %s", typ)
+				}
+				return nil
+			}
+			return d.Skip()
+		})
+	}); err != nil {
+		return errors.Wrap(err, "capture")
+	}
+	if !found {
+		return errors.New("unable to detect sum type variant")
+	}
+	switch s.Type {
+	case SourceKindStateTestSourceKindTestSum:
+		if err := s.SourceKindStateTest.Decode(d); err != nil {
+			return err
+		}
+	case PresenceTestSourceKindTestSum:
+		if err := s.PresenceTest.Decode(d); err != nil {
+			return err
+		}
+	default:
+		return errors.Errorf("inferred invalid type: %s", s.Type)
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s SourceKindTestSum) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SourceKindTestSum) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *SourceLeaf) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SourceLeaf) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("kind")
+		s.Kind.Encode(e)
+	}
+	{
+		e.FieldStart("position")
+		s.Position.Encode(e)
+	}
+	{
+		e.FieldStart("test")
+		s.Test.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfSourceLeaf = [3]string{
+	0: "kind",
+	1: "position",
+	2: "test",
+}
+
+// Decode decodes SourceLeaf from json.
+func (s *SourceLeaf) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SourceLeaf to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "kind":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Kind.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"kind\"")
+			}
+		case "position":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Position.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"position\"")
+			}
+		case "test":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.Test.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"test\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SourceLeaf")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSourceLeaf) {
+					name = jsonFieldsNameOfSourceLeaf[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SourceLeaf) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SourceLeaf) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *SourceLeafInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SourceLeafInput) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("kind")
+		s.Kind.Encode(e)
+	}
+	{
+		e.FieldStart("position")
+		s.Position.Encode(e)
+	}
+	{
+		e.FieldStart("test")
+		s.Test.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfSourceLeafInput = [3]string{
+	0: "kind",
+	1: "position",
+	2: "test",
+}
+
+// Decode decodes SourceLeafInput from json.
+func (s *SourceLeafInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SourceLeafInput to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "kind":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Kind.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"kind\"")
+			}
+		case "position":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Position.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"position\"")
+			}
+		case "test":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.Test.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"test\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SourceLeafInput")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSourceLeafInput) {
+					name = jsonFieldsNameOfSourceLeafInput[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SourceLeafInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SourceLeafInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes SourceLeafInputKind as json.
+func (s SourceLeafInputKind) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes SourceLeafInputKind from json.
+func (s *SourceLeafInputKind) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SourceLeafInputKind to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch SourceLeafInputKind(v) {
+	case SourceLeafInputKindSource:
+		*s = SourceLeafInputKindSource
+	default:
+		*s = SourceLeafInputKind(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s SourceLeafInputKind) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SourceLeafInputKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes SourceLeafKind as json.
+func (s SourceLeafKind) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes SourceLeafKind from json.
+func (s *SourceLeafKind) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SourceLeafKind to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch SourceLeafKind(v) {
+	case SourceLeafKindSource:
+		*s = SourceLeafKindSource
+	default:
+		*s = SourceLeafKind(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s SourceLeafKind) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SourceLeafKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes SourcePosition as json.
+func (s SourcePosition) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes SourcePosition from json.
+func (s *SourcePosition) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SourcePosition to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch SourcePosition(v) {
+	case SourcePositionFirst:
+		*s = SourcePositionFirst
+	case SourcePositionLast:
+		*s = SourcePositionLast
+	default:
+		*s = SourcePosition(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s SourcePosition) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SourcePosition) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -135042,6 +136722,38 @@ func (s WaitForEventConditionNodeInputSum) encodeFields(e *jx.Encoder) {
 				s.Test.Encode(e)
 			}
 		}
+	case SourceLeafInputWaitForEventConditionNodeInputSum:
+		e.FieldStart("kind")
+		e.Str("source")
+		{
+			s := s.SourceLeafInput
+			{
+				e.FieldStart("position")
+				s.Position.Encode(e)
+			}
+			{
+				e.FieldStart("test")
+				s.Test.Encode(e)
+			}
+		}
+	case SourceDetailLeafInputWaitForEventConditionNodeInputSum:
+		e.FieldStart("kind")
+		e.Str("sourceDetail")
+		{
+			s := s.SourceDetailLeafInput
+			{
+				e.FieldStart("position")
+				s.Position.Encode(e)
+			}
+			{
+				e.FieldStart("detail")
+				s.Detail.Encode(e)
+			}
+			{
+				e.FieldStart("test")
+				s.Test.Encode(e)
+			}
+		}
 	case CustomFieldLeafInputWaitForEventConditionNodeInputSum:
 		e.FieldStart("kind")
 		e.Str("customField")
@@ -135158,6 +136870,12 @@ func (s *WaitForEventConditionNodeInputSum) Decode(d *jx.Decoder) error {
 				case "engagementTracking":
 					s.Type = EngagementTrackingLeafInputWaitForEventConditionNodeInputSum
 					found = true
+				case "source":
+					s.Type = SourceLeafInputWaitForEventConditionNodeInputSum
+					found = true
+				case "sourceDetail":
+					s.Type = SourceDetailLeafInputWaitForEventConditionNodeInputSum
+					found = true
 				case "customField":
 					s.Type = CustomFieldLeafInputWaitForEventConditionNodeInputSum
 					found = true
@@ -135206,6 +136924,14 @@ func (s *WaitForEventConditionNodeInputSum) Decode(d *jx.Decoder) error {
 		}
 	case EngagementTrackingLeafInputWaitForEventConditionNodeInputSum:
 		if err := s.EngagementTrackingLeafInput.Decode(d); err != nil {
+			return err
+		}
+	case SourceLeafInputWaitForEventConditionNodeInputSum:
+		if err := s.SourceLeafInput.Decode(d); err != nil {
+			return err
+		}
+	case SourceDetailLeafInputWaitForEventConditionNodeInputSum:
+		if err := s.SourceDetailLeafInput.Decode(d); err != nil {
 			return err
 		}
 	case CustomFieldLeafInputWaitForEventConditionNodeInputSum:
@@ -135350,6 +137076,38 @@ func (s WaitForEventConditionNodeSum) encodeFields(e *jx.Encoder) {
 				s.Test.Encode(e)
 			}
 		}
+	case SourceLeafWaitForEventConditionNodeSum:
+		e.FieldStart("kind")
+		e.Str("source")
+		{
+			s := s.SourceLeaf
+			{
+				e.FieldStart("position")
+				s.Position.Encode(e)
+			}
+			{
+				e.FieldStart("test")
+				s.Test.Encode(e)
+			}
+		}
+	case SourceDetailLeafWaitForEventConditionNodeSum:
+		e.FieldStart("kind")
+		e.Str("sourceDetail")
+		{
+			s := s.SourceDetailLeaf
+			{
+				e.FieldStart("position")
+				s.Position.Encode(e)
+			}
+			{
+				e.FieldStart("detail")
+				s.Detail.Encode(e)
+			}
+			{
+				e.FieldStart("test")
+				s.Test.Encode(e)
+			}
+		}
 	case CustomFieldLeafWaitForEventConditionNodeSum:
 		e.FieldStart("kind")
 		e.Str("customField")
@@ -135466,6 +137224,12 @@ func (s *WaitForEventConditionNodeSum) Decode(d *jx.Decoder) error {
 				case "engagementTracking":
 					s.Type = EngagementTrackingLeafWaitForEventConditionNodeSum
 					found = true
+				case "source":
+					s.Type = SourceLeafWaitForEventConditionNodeSum
+					found = true
+				case "sourceDetail":
+					s.Type = SourceDetailLeafWaitForEventConditionNodeSum
+					found = true
 				case "customField":
 					s.Type = CustomFieldLeafWaitForEventConditionNodeSum
 					found = true
@@ -135514,6 +137278,14 @@ func (s *WaitForEventConditionNodeSum) Decode(d *jx.Decoder) error {
 		}
 	case EngagementTrackingLeafWaitForEventConditionNodeSum:
 		if err := s.EngagementTrackingLeaf.Decode(d); err != nil {
+			return err
+		}
+	case SourceLeafWaitForEventConditionNodeSum:
+		if err := s.SourceLeaf.Decode(d); err != nil {
+			return err
+		}
+	case SourceDetailLeafWaitForEventConditionNodeSum:
+		if err := s.SourceDetailLeaf.Decode(d); err != nil {
 			return err
 		}
 	case CustomFieldLeafWaitForEventConditionNodeSum:

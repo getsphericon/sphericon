@@ -5366,7 +5366,7 @@ func (s *AttributeLeafKind) UnmarshalText(data []byte) error {
 	}
 }
 
-// What a test of a Contact attribute asks of it, by `kind`.
+// What a test of a Contact attribute or of a detail of its source asks, by `kind`.
 // Ref: #/components/schemas/AttributeTest
 type AttributeTest struct {
 	OneOf AttributeTestSum
@@ -5382,7 +5382,7 @@ func (s *AttributeTest) SetOneOf(val AttributeTestSum) {
 	s.OneOf = val
 }
 
-// What a test of a Contact attribute asks of it, by `kind`.
+// What a test of a Contact attribute or of a detail of its source asks, by `kind`.
 // Ref: #/components/schemas/AttributeTestInput
 type AttributeTestInput struct {
 	OneOf AttributeTestInputSum
@@ -15862,6 +15862,8 @@ type BranchConditionNodeInputSum struct {
 	TagLeafInput                TagLeafInput
 	ChannelStateLeafInput       ChannelStateLeafInput
 	EngagementTrackingLeafInput EngagementTrackingLeafInput
+	SourceLeafInput             SourceLeafInput
+	SourceDetailLeafInput       SourceDetailLeafInput
 	CustomFieldLeafInput        CustomFieldLeafInput
 	EventLeafInput              EventLeafInput
 	OrderLeafInput              OrderLeafInput
@@ -15880,6 +15882,8 @@ const (
 	TagLeafInputBranchConditionNodeInputSum                BranchConditionNodeInputSumType = "tag"
 	ChannelStateLeafInputBranchConditionNodeInputSum       BranchConditionNodeInputSumType = "channelState"
 	EngagementTrackingLeafInputBranchConditionNodeInputSum BranchConditionNodeInputSumType = "engagementTracking"
+	SourceLeafInputBranchConditionNodeInputSum             BranchConditionNodeInputSumType = "source"
+	SourceDetailLeafInputBranchConditionNodeInputSum       BranchConditionNodeInputSumType = "sourceDetail"
 	CustomFieldLeafInputBranchConditionNodeInputSum        BranchConditionNodeInputSumType = "customField"
 	EventLeafInputBranchConditionNodeInputSum              BranchConditionNodeInputSumType = "event"
 	OrderLeafInputBranchConditionNodeInputSum              BranchConditionNodeInputSumType = "order"
@@ -15915,6 +15919,16 @@ func (s BranchConditionNodeInputSum) IsChannelStateLeafInput() bool {
 // IsEngagementTrackingLeafInput reports whether BranchConditionNodeInputSum is EngagementTrackingLeafInput.
 func (s BranchConditionNodeInputSum) IsEngagementTrackingLeafInput() bool {
 	return s.Type == EngagementTrackingLeafInputBranchConditionNodeInputSum
+}
+
+// IsSourceLeafInput reports whether BranchConditionNodeInputSum is SourceLeafInput.
+func (s BranchConditionNodeInputSum) IsSourceLeafInput() bool {
+	return s.Type == SourceLeafInputBranchConditionNodeInputSum
+}
+
+// IsSourceDetailLeafInput reports whether BranchConditionNodeInputSum is SourceDetailLeafInput.
+func (s BranchConditionNodeInputSum) IsSourceDetailLeafInput() bool {
+	return s.Type == SourceDetailLeafInputBranchConditionNodeInputSum
 }
 
 // IsCustomFieldLeafInput reports whether BranchConditionNodeInputSum is CustomFieldLeafInput.
@@ -16068,6 +16082,48 @@ func NewEngagementTrackingLeafInputBranchConditionNodeInputSum(v EngagementTrack
 	return s
 }
 
+// SetSourceLeafInput sets BranchConditionNodeInputSum to SourceLeafInput.
+func (s *BranchConditionNodeInputSum) SetSourceLeafInput(v SourceLeafInput) {
+	s.Type = SourceLeafInputBranchConditionNodeInputSum
+	s.SourceLeafInput = v
+}
+
+// GetSourceLeafInput returns SourceLeafInput and true boolean if BranchConditionNodeInputSum is SourceLeafInput.
+func (s BranchConditionNodeInputSum) GetSourceLeafInput() (v SourceLeafInput, ok bool) {
+	if !s.IsSourceLeafInput() {
+		return v, false
+	}
+	return s.SourceLeafInput, true
+}
+
+// NewSourceLeafInputBranchConditionNodeInputSum returns new BranchConditionNodeInputSum from SourceLeafInput.
+func NewSourceLeafInputBranchConditionNodeInputSum(v SourceLeafInput) BranchConditionNodeInputSum {
+	var s BranchConditionNodeInputSum
+	s.SetSourceLeafInput(v)
+	return s
+}
+
+// SetSourceDetailLeafInput sets BranchConditionNodeInputSum to SourceDetailLeafInput.
+func (s *BranchConditionNodeInputSum) SetSourceDetailLeafInput(v SourceDetailLeafInput) {
+	s.Type = SourceDetailLeafInputBranchConditionNodeInputSum
+	s.SourceDetailLeafInput = v
+}
+
+// GetSourceDetailLeafInput returns SourceDetailLeafInput and true boolean if BranchConditionNodeInputSum is SourceDetailLeafInput.
+func (s BranchConditionNodeInputSum) GetSourceDetailLeafInput() (v SourceDetailLeafInput, ok bool) {
+	if !s.IsSourceDetailLeafInput() {
+		return v, false
+	}
+	return s.SourceDetailLeafInput, true
+}
+
+// NewSourceDetailLeafInputBranchConditionNodeInputSum returns new BranchConditionNodeInputSum from SourceDetailLeafInput.
+func NewSourceDetailLeafInputBranchConditionNodeInputSum(v SourceDetailLeafInput) BranchConditionNodeInputSum {
+	var s BranchConditionNodeInputSum
+	s.SetSourceDetailLeafInput(v)
+	return s
+}
+
 // SetCustomFieldLeafInput sets BranchConditionNodeInputSum to CustomFieldLeafInput.
 func (s *BranchConditionNodeInputSum) SetCustomFieldLeafInput(v CustomFieldLeafInput) {
 	s.Type = CustomFieldLeafInputBranchConditionNodeInputSum
@@ -16183,6 +16239,8 @@ type BranchConditionNodeSum struct {
 	TagLeaf                TagLeaf
 	ChannelStateLeaf       ChannelStateLeaf
 	EngagementTrackingLeaf EngagementTrackingLeaf
+	SourceLeaf             SourceLeaf
+	SourceDetailLeaf       SourceDetailLeaf
 	CustomFieldLeaf        CustomFieldLeaf
 	EventLeaf              EventLeaf
 	OrderLeaf              OrderLeaf
@@ -16201,6 +16259,8 @@ const (
 	TagLeafBranchConditionNodeSum                BranchConditionNodeSumType = "tag"
 	ChannelStateLeafBranchConditionNodeSum       BranchConditionNodeSumType = "channelState"
 	EngagementTrackingLeafBranchConditionNodeSum BranchConditionNodeSumType = "engagementTracking"
+	SourceLeafBranchConditionNodeSum             BranchConditionNodeSumType = "source"
+	SourceDetailLeafBranchConditionNodeSum       BranchConditionNodeSumType = "sourceDetail"
 	CustomFieldLeafBranchConditionNodeSum        BranchConditionNodeSumType = "customField"
 	EventLeafBranchConditionNodeSum              BranchConditionNodeSumType = "event"
 	OrderLeafBranchConditionNodeSum              BranchConditionNodeSumType = "order"
@@ -16234,6 +16294,16 @@ func (s BranchConditionNodeSum) IsChannelStateLeaf() bool {
 // IsEngagementTrackingLeaf reports whether BranchConditionNodeSum is EngagementTrackingLeaf.
 func (s BranchConditionNodeSum) IsEngagementTrackingLeaf() bool {
 	return s.Type == EngagementTrackingLeafBranchConditionNodeSum
+}
+
+// IsSourceLeaf reports whether BranchConditionNodeSum is SourceLeaf.
+func (s BranchConditionNodeSum) IsSourceLeaf() bool {
+	return s.Type == SourceLeafBranchConditionNodeSum
+}
+
+// IsSourceDetailLeaf reports whether BranchConditionNodeSum is SourceDetailLeaf.
+func (s BranchConditionNodeSum) IsSourceDetailLeaf() bool {
+	return s.Type == SourceDetailLeafBranchConditionNodeSum
 }
 
 // IsCustomFieldLeaf reports whether BranchConditionNodeSum is CustomFieldLeaf.
@@ -16380,6 +16450,48 @@ func (s BranchConditionNodeSum) GetEngagementTrackingLeaf() (v EngagementTrackin
 func NewEngagementTrackingLeafBranchConditionNodeSum(v EngagementTrackingLeaf) BranchConditionNodeSum {
 	var s BranchConditionNodeSum
 	s.SetEngagementTrackingLeaf(v)
+	return s
+}
+
+// SetSourceLeaf sets BranchConditionNodeSum to SourceLeaf.
+func (s *BranchConditionNodeSum) SetSourceLeaf(v SourceLeaf) {
+	s.Type = SourceLeafBranchConditionNodeSum
+	s.SourceLeaf = v
+}
+
+// GetSourceLeaf returns SourceLeaf and true boolean if BranchConditionNodeSum is SourceLeaf.
+func (s BranchConditionNodeSum) GetSourceLeaf() (v SourceLeaf, ok bool) {
+	if !s.IsSourceLeaf() {
+		return v, false
+	}
+	return s.SourceLeaf, true
+}
+
+// NewSourceLeafBranchConditionNodeSum returns new BranchConditionNodeSum from SourceLeaf.
+func NewSourceLeafBranchConditionNodeSum(v SourceLeaf) BranchConditionNodeSum {
+	var s BranchConditionNodeSum
+	s.SetSourceLeaf(v)
+	return s
+}
+
+// SetSourceDetailLeaf sets BranchConditionNodeSum to SourceDetailLeaf.
+func (s *BranchConditionNodeSum) SetSourceDetailLeaf(v SourceDetailLeaf) {
+	s.Type = SourceDetailLeafBranchConditionNodeSum
+	s.SourceDetailLeaf = v
+}
+
+// GetSourceDetailLeaf returns SourceDetailLeaf and true boolean if BranchConditionNodeSum is SourceDetailLeaf.
+func (s BranchConditionNodeSum) GetSourceDetailLeaf() (v SourceDetailLeaf, ok bool) {
+	if !s.IsSourceDetailLeaf() {
+		return v, false
+	}
+	return s.SourceDetailLeaf, true
+}
+
+// NewSourceDetailLeafBranchConditionNodeSum returns new BranchConditionNodeSum from SourceDetailLeaf.
+func NewSourceDetailLeafBranchConditionNodeSum(v SourceDetailLeaf) BranchConditionNodeSum {
+	var s BranchConditionNodeSum
+	s.SetSourceDetailLeaf(v)
 	return s
 }
 
@@ -65814,6 +65926,8 @@ type RuleConditionNodeInputSum struct {
 	TagLeafInput                TagLeafInput
 	ChannelStateLeafInput       ChannelStateLeafInput
 	EngagementTrackingLeafInput EngagementTrackingLeafInput
+	SourceLeafInput             SourceLeafInput
+	SourceDetailLeafInput       SourceDetailLeafInput
 	CustomFieldLeafInput        CustomFieldLeafInput
 	EventLeafInput              EventLeafInput
 	OrderLeafInput              OrderLeafInput
@@ -65831,6 +65945,8 @@ const (
 	TagLeafInputRuleConditionNodeInputSum                RuleConditionNodeInputSumType = "tag"
 	ChannelStateLeafInputRuleConditionNodeInputSum       RuleConditionNodeInputSumType = "channelState"
 	EngagementTrackingLeafInputRuleConditionNodeInputSum RuleConditionNodeInputSumType = "engagementTracking"
+	SourceLeafInputRuleConditionNodeInputSum             RuleConditionNodeInputSumType = "source"
+	SourceDetailLeafInputRuleConditionNodeInputSum       RuleConditionNodeInputSumType = "sourceDetail"
 	CustomFieldLeafInputRuleConditionNodeInputSum        RuleConditionNodeInputSumType = "customField"
 	EventLeafInputRuleConditionNodeInputSum              RuleConditionNodeInputSumType = "event"
 	OrderLeafInputRuleConditionNodeInputSum              RuleConditionNodeInputSumType = "order"
@@ -65865,6 +65981,16 @@ func (s RuleConditionNodeInputSum) IsChannelStateLeafInput() bool {
 // IsEngagementTrackingLeafInput reports whether RuleConditionNodeInputSum is EngagementTrackingLeafInput.
 func (s RuleConditionNodeInputSum) IsEngagementTrackingLeafInput() bool {
 	return s.Type == EngagementTrackingLeafInputRuleConditionNodeInputSum
+}
+
+// IsSourceLeafInput reports whether RuleConditionNodeInputSum is SourceLeafInput.
+func (s RuleConditionNodeInputSum) IsSourceLeafInput() bool {
+	return s.Type == SourceLeafInputRuleConditionNodeInputSum
+}
+
+// IsSourceDetailLeafInput reports whether RuleConditionNodeInputSum is SourceDetailLeafInput.
+func (s RuleConditionNodeInputSum) IsSourceDetailLeafInput() bool {
+	return s.Type == SourceDetailLeafInputRuleConditionNodeInputSum
 }
 
 // IsCustomFieldLeafInput reports whether RuleConditionNodeInputSum is CustomFieldLeafInput.
@@ -66013,6 +66139,48 @@ func NewEngagementTrackingLeafInputRuleConditionNodeInputSum(v EngagementTrackin
 	return s
 }
 
+// SetSourceLeafInput sets RuleConditionNodeInputSum to SourceLeafInput.
+func (s *RuleConditionNodeInputSum) SetSourceLeafInput(v SourceLeafInput) {
+	s.Type = SourceLeafInputRuleConditionNodeInputSum
+	s.SourceLeafInput = v
+}
+
+// GetSourceLeafInput returns SourceLeafInput and true boolean if RuleConditionNodeInputSum is SourceLeafInput.
+func (s RuleConditionNodeInputSum) GetSourceLeafInput() (v SourceLeafInput, ok bool) {
+	if !s.IsSourceLeafInput() {
+		return v, false
+	}
+	return s.SourceLeafInput, true
+}
+
+// NewSourceLeafInputRuleConditionNodeInputSum returns new RuleConditionNodeInputSum from SourceLeafInput.
+func NewSourceLeafInputRuleConditionNodeInputSum(v SourceLeafInput) RuleConditionNodeInputSum {
+	var s RuleConditionNodeInputSum
+	s.SetSourceLeafInput(v)
+	return s
+}
+
+// SetSourceDetailLeafInput sets RuleConditionNodeInputSum to SourceDetailLeafInput.
+func (s *RuleConditionNodeInputSum) SetSourceDetailLeafInput(v SourceDetailLeafInput) {
+	s.Type = SourceDetailLeafInputRuleConditionNodeInputSum
+	s.SourceDetailLeafInput = v
+}
+
+// GetSourceDetailLeafInput returns SourceDetailLeafInput and true boolean if RuleConditionNodeInputSum is SourceDetailLeafInput.
+func (s RuleConditionNodeInputSum) GetSourceDetailLeafInput() (v SourceDetailLeafInput, ok bool) {
+	if !s.IsSourceDetailLeafInput() {
+		return v, false
+	}
+	return s.SourceDetailLeafInput, true
+}
+
+// NewSourceDetailLeafInputRuleConditionNodeInputSum returns new RuleConditionNodeInputSum from SourceDetailLeafInput.
+func NewSourceDetailLeafInputRuleConditionNodeInputSum(v SourceDetailLeafInput) RuleConditionNodeInputSum {
+	var s RuleConditionNodeInputSum
+	s.SetSourceDetailLeafInput(v)
+	return s
+}
+
 // SetCustomFieldLeafInput sets RuleConditionNodeInputSum to CustomFieldLeafInput.
 func (s *RuleConditionNodeInputSum) SetCustomFieldLeafInput(v CustomFieldLeafInput) {
 	s.Type = CustomFieldLeafInputRuleConditionNodeInputSum
@@ -66107,6 +66275,8 @@ type RuleConditionNodeSum struct {
 	TagLeaf                TagLeaf
 	ChannelStateLeaf       ChannelStateLeaf
 	EngagementTrackingLeaf EngagementTrackingLeaf
+	SourceLeaf             SourceLeaf
+	SourceDetailLeaf       SourceDetailLeaf
 	CustomFieldLeaf        CustomFieldLeaf
 	EventLeaf              EventLeaf
 	OrderLeaf              OrderLeaf
@@ -66124,6 +66294,8 @@ const (
 	TagLeafRuleConditionNodeSum                RuleConditionNodeSumType = "tag"
 	ChannelStateLeafRuleConditionNodeSum       RuleConditionNodeSumType = "channelState"
 	EngagementTrackingLeafRuleConditionNodeSum RuleConditionNodeSumType = "engagementTracking"
+	SourceLeafRuleConditionNodeSum             RuleConditionNodeSumType = "source"
+	SourceDetailLeafRuleConditionNodeSum       RuleConditionNodeSumType = "sourceDetail"
 	CustomFieldLeafRuleConditionNodeSum        RuleConditionNodeSumType = "customField"
 	EventLeafRuleConditionNodeSum              RuleConditionNodeSumType = "event"
 	OrderLeafRuleConditionNodeSum              RuleConditionNodeSumType = "order"
@@ -66156,6 +66328,14 @@ func (s RuleConditionNodeSum) IsChannelStateLeaf() bool {
 // IsEngagementTrackingLeaf reports whether RuleConditionNodeSum is EngagementTrackingLeaf.
 func (s RuleConditionNodeSum) IsEngagementTrackingLeaf() bool {
 	return s.Type == EngagementTrackingLeafRuleConditionNodeSum
+}
+
+// IsSourceLeaf reports whether RuleConditionNodeSum is SourceLeaf.
+func (s RuleConditionNodeSum) IsSourceLeaf() bool { return s.Type == SourceLeafRuleConditionNodeSum }
+
+// IsSourceDetailLeaf reports whether RuleConditionNodeSum is SourceDetailLeaf.
+func (s RuleConditionNodeSum) IsSourceDetailLeaf() bool {
+	return s.Type == SourceDetailLeafRuleConditionNodeSum
 }
 
 // IsCustomFieldLeaf reports whether RuleConditionNodeSum is CustomFieldLeaf.
@@ -66297,6 +66477,48 @@ func (s RuleConditionNodeSum) GetEngagementTrackingLeaf() (v EngagementTrackingL
 func NewEngagementTrackingLeafRuleConditionNodeSum(v EngagementTrackingLeaf) RuleConditionNodeSum {
 	var s RuleConditionNodeSum
 	s.SetEngagementTrackingLeaf(v)
+	return s
+}
+
+// SetSourceLeaf sets RuleConditionNodeSum to SourceLeaf.
+func (s *RuleConditionNodeSum) SetSourceLeaf(v SourceLeaf) {
+	s.Type = SourceLeafRuleConditionNodeSum
+	s.SourceLeaf = v
+}
+
+// GetSourceLeaf returns SourceLeaf and true boolean if RuleConditionNodeSum is SourceLeaf.
+func (s RuleConditionNodeSum) GetSourceLeaf() (v SourceLeaf, ok bool) {
+	if !s.IsSourceLeaf() {
+		return v, false
+	}
+	return s.SourceLeaf, true
+}
+
+// NewSourceLeafRuleConditionNodeSum returns new RuleConditionNodeSum from SourceLeaf.
+func NewSourceLeafRuleConditionNodeSum(v SourceLeaf) RuleConditionNodeSum {
+	var s RuleConditionNodeSum
+	s.SetSourceLeaf(v)
+	return s
+}
+
+// SetSourceDetailLeaf sets RuleConditionNodeSum to SourceDetailLeaf.
+func (s *RuleConditionNodeSum) SetSourceDetailLeaf(v SourceDetailLeaf) {
+	s.Type = SourceDetailLeafRuleConditionNodeSum
+	s.SourceDetailLeaf = v
+}
+
+// GetSourceDetailLeaf returns SourceDetailLeaf and true boolean if RuleConditionNodeSum is SourceDetailLeaf.
+func (s RuleConditionNodeSum) GetSourceDetailLeaf() (v SourceDetailLeaf, ok bool) {
+	if !s.IsSourceDetailLeaf() {
+		return v, false
+	}
+	return s.SourceDetailLeaf, true
+}
+
+// NewSourceDetailLeafRuleConditionNodeSum returns new RuleConditionNodeSum from SourceDetailLeaf.
+func NewSourceDetailLeafRuleConditionNodeSum(v SourceDetailLeaf) RuleConditionNodeSum {
+	var s RuleConditionNodeSum
+	s.SetSourceDetailLeaf(v)
 	return s
 }
 
@@ -69105,6 +69327,8 @@ type SegmentConditionNodeInputSum struct {
 	TagLeafInput                TagLeafInput
 	ChannelStateLeafInput       ChannelStateLeafInput
 	EngagementTrackingLeafInput EngagementTrackingLeafInput
+	SourceLeafInput             SourceLeafInput
+	SourceDetailLeafInput       SourceDetailLeafInput
 	CustomFieldLeafInput        CustomFieldLeafInput
 	EventLeafInput              EventLeafInput
 	OrderLeafInput              OrderLeafInput
@@ -69121,6 +69345,8 @@ const (
 	TagLeafInputSegmentConditionNodeInputSum                SegmentConditionNodeInputSumType = "tag"
 	ChannelStateLeafInputSegmentConditionNodeInputSum       SegmentConditionNodeInputSumType = "channelState"
 	EngagementTrackingLeafInputSegmentConditionNodeInputSum SegmentConditionNodeInputSumType = "engagementTracking"
+	SourceLeafInputSegmentConditionNodeInputSum             SegmentConditionNodeInputSumType = "source"
+	SourceDetailLeafInputSegmentConditionNodeInputSum       SegmentConditionNodeInputSumType = "sourceDetail"
 	CustomFieldLeafInputSegmentConditionNodeInputSum        SegmentConditionNodeInputSumType = "customField"
 	EventLeafInputSegmentConditionNodeInputSum              SegmentConditionNodeInputSumType = "event"
 	OrderLeafInputSegmentConditionNodeInputSum              SegmentConditionNodeInputSumType = "order"
@@ -69154,6 +69380,16 @@ func (s SegmentConditionNodeInputSum) IsChannelStateLeafInput() bool {
 // IsEngagementTrackingLeafInput reports whether SegmentConditionNodeInputSum is EngagementTrackingLeafInput.
 func (s SegmentConditionNodeInputSum) IsEngagementTrackingLeafInput() bool {
 	return s.Type == EngagementTrackingLeafInputSegmentConditionNodeInputSum
+}
+
+// IsSourceLeafInput reports whether SegmentConditionNodeInputSum is SourceLeafInput.
+func (s SegmentConditionNodeInputSum) IsSourceLeafInput() bool {
+	return s.Type == SourceLeafInputSegmentConditionNodeInputSum
+}
+
+// IsSourceDetailLeafInput reports whether SegmentConditionNodeInputSum is SourceDetailLeafInput.
+func (s SegmentConditionNodeInputSum) IsSourceDetailLeafInput() bool {
+	return s.Type == SourceDetailLeafInputSegmentConditionNodeInputSum
 }
 
 // IsCustomFieldLeafInput reports whether SegmentConditionNodeInputSum is CustomFieldLeafInput.
@@ -69297,6 +69533,48 @@ func NewEngagementTrackingLeafInputSegmentConditionNodeInputSum(v EngagementTrac
 	return s
 }
 
+// SetSourceLeafInput sets SegmentConditionNodeInputSum to SourceLeafInput.
+func (s *SegmentConditionNodeInputSum) SetSourceLeafInput(v SourceLeafInput) {
+	s.Type = SourceLeafInputSegmentConditionNodeInputSum
+	s.SourceLeafInput = v
+}
+
+// GetSourceLeafInput returns SourceLeafInput and true boolean if SegmentConditionNodeInputSum is SourceLeafInput.
+func (s SegmentConditionNodeInputSum) GetSourceLeafInput() (v SourceLeafInput, ok bool) {
+	if !s.IsSourceLeafInput() {
+		return v, false
+	}
+	return s.SourceLeafInput, true
+}
+
+// NewSourceLeafInputSegmentConditionNodeInputSum returns new SegmentConditionNodeInputSum from SourceLeafInput.
+func NewSourceLeafInputSegmentConditionNodeInputSum(v SourceLeafInput) SegmentConditionNodeInputSum {
+	var s SegmentConditionNodeInputSum
+	s.SetSourceLeafInput(v)
+	return s
+}
+
+// SetSourceDetailLeafInput sets SegmentConditionNodeInputSum to SourceDetailLeafInput.
+func (s *SegmentConditionNodeInputSum) SetSourceDetailLeafInput(v SourceDetailLeafInput) {
+	s.Type = SourceDetailLeafInputSegmentConditionNodeInputSum
+	s.SourceDetailLeafInput = v
+}
+
+// GetSourceDetailLeafInput returns SourceDetailLeafInput and true boolean if SegmentConditionNodeInputSum is SourceDetailLeafInput.
+func (s SegmentConditionNodeInputSum) GetSourceDetailLeafInput() (v SourceDetailLeafInput, ok bool) {
+	if !s.IsSourceDetailLeafInput() {
+		return v, false
+	}
+	return s.SourceDetailLeafInput, true
+}
+
+// NewSourceDetailLeafInputSegmentConditionNodeInputSum returns new SegmentConditionNodeInputSum from SourceDetailLeafInput.
+func NewSourceDetailLeafInputSegmentConditionNodeInputSum(v SourceDetailLeafInput) SegmentConditionNodeInputSum {
+	var s SegmentConditionNodeInputSum
+	s.SetSourceDetailLeafInput(v)
+	return s
+}
+
 // SetCustomFieldLeafInput sets SegmentConditionNodeInputSum to CustomFieldLeafInput.
 func (s *SegmentConditionNodeInputSum) SetCustomFieldLeafInput(v CustomFieldLeafInput) {
 	s.Type = CustomFieldLeafInputSegmentConditionNodeInputSum
@@ -69370,6 +69648,8 @@ type SegmentConditionNodeSum struct {
 	TagLeaf                TagLeaf
 	ChannelStateLeaf       ChannelStateLeaf
 	EngagementTrackingLeaf EngagementTrackingLeaf
+	SourceLeaf             SourceLeaf
+	SourceDetailLeaf       SourceDetailLeaf
 	CustomFieldLeaf        CustomFieldLeaf
 	EventLeaf              EventLeaf
 	OrderLeaf              OrderLeaf
@@ -69386,6 +69666,8 @@ const (
 	TagLeafSegmentConditionNodeSum                SegmentConditionNodeSumType = "tag"
 	ChannelStateLeafSegmentConditionNodeSum       SegmentConditionNodeSumType = "channelState"
 	EngagementTrackingLeafSegmentConditionNodeSum SegmentConditionNodeSumType = "engagementTracking"
+	SourceLeafSegmentConditionNodeSum             SegmentConditionNodeSumType = "source"
+	SourceDetailLeafSegmentConditionNodeSum       SegmentConditionNodeSumType = "sourceDetail"
 	CustomFieldLeafSegmentConditionNodeSum        SegmentConditionNodeSumType = "customField"
 	EventLeafSegmentConditionNodeSum              SegmentConditionNodeSumType = "event"
 	OrderLeafSegmentConditionNodeSum              SegmentConditionNodeSumType = "order"
@@ -69417,6 +69699,16 @@ func (s SegmentConditionNodeSum) IsChannelStateLeaf() bool {
 // IsEngagementTrackingLeaf reports whether SegmentConditionNodeSum is EngagementTrackingLeaf.
 func (s SegmentConditionNodeSum) IsEngagementTrackingLeaf() bool {
 	return s.Type == EngagementTrackingLeafSegmentConditionNodeSum
+}
+
+// IsSourceLeaf reports whether SegmentConditionNodeSum is SourceLeaf.
+func (s SegmentConditionNodeSum) IsSourceLeaf() bool {
+	return s.Type == SourceLeafSegmentConditionNodeSum
+}
+
+// IsSourceDetailLeaf reports whether SegmentConditionNodeSum is SourceDetailLeaf.
+func (s SegmentConditionNodeSum) IsSourceDetailLeaf() bool {
+	return s.Type == SourceDetailLeafSegmentConditionNodeSum
 }
 
 // IsCustomFieldLeaf reports whether SegmentConditionNodeSum is CustomFieldLeaf.
@@ -69557,6 +69849,48 @@ func (s SegmentConditionNodeSum) GetEngagementTrackingLeaf() (v EngagementTracki
 func NewEngagementTrackingLeafSegmentConditionNodeSum(v EngagementTrackingLeaf) SegmentConditionNodeSum {
 	var s SegmentConditionNodeSum
 	s.SetEngagementTrackingLeaf(v)
+	return s
+}
+
+// SetSourceLeaf sets SegmentConditionNodeSum to SourceLeaf.
+func (s *SegmentConditionNodeSum) SetSourceLeaf(v SourceLeaf) {
+	s.Type = SourceLeafSegmentConditionNodeSum
+	s.SourceLeaf = v
+}
+
+// GetSourceLeaf returns SourceLeaf and true boolean if SegmentConditionNodeSum is SourceLeaf.
+func (s SegmentConditionNodeSum) GetSourceLeaf() (v SourceLeaf, ok bool) {
+	if !s.IsSourceLeaf() {
+		return v, false
+	}
+	return s.SourceLeaf, true
+}
+
+// NewSourceLeafSegmentConditionNodeSum returns new SegmentConditionNodeSum from SourceLeaf.
+func NewSourceLeafSegmentConditionNodeSum(v SourceLeaf) SegmentConditionNodeSum {
+	var s SegmentConditionNodeSum
+	s.SetSourceLeaf(v)
+	return s
+}
+
+// SetSourceDetailLeaf sets SegmentConditionNodeSum to SourceDetailLeaf.
+func (s *SegmentConditionNodeSum) SetSourceDetailLeaf(v SourceDetailLeaf) {
+	s.Type = SourceDetailLeafSegmentConditionNodeSum
+	s.SourceDetailLeaf = v
+}
+
+// GetSourceDetailLeaf returns SourceDetailLeaf and true boolean if SegmentConditionNodeSum is SourceDetailLeaf.
+func (s SegmentConditionNodeSum) GetSourceDetailLeaf() (v SourceDetailLeaf, ok bool) {
+	if !s.IsSourceDetailLeaf() {
+		return v, false
+	}
+	return s.SourceDetailLeaf, true
+}
+
+// NewSourceDetailLeafSegmentConditionNodeSum returns new SegmentConditionNodeSum from SourceDetailLeaf.
+func NewSourceDetailLeafSegmentConditionNodeSum(v SourceDetailLeaf) SegmentConditionNodeSum {
+	var s SegmentConditionNodeSum
+	s.SetSourceDetailLeaf(v)
 	return s
 }
 
@@ -73284,6 +73618,777 @@ func (s *SoleOwnedWorkspace) SetID(val EntityID) {
 // SetName sets the value of Name.
 func (s *SoleOwnedWorkspace) SetName(val string) {
 	s.Name = val
+}
+
+// What a source says beside its kind.
+// Ref: #/components/schemas/SourceDetail
+type SourceDetail string
+
+const (
+	SourceDetailCampaignID   SourceDetail = "campaignId"
+	SourceDetailCampaignName SourceDetail = "campaignName"
+	SourceDetailUtmSource    SourceDetail = "utmSource"
+	SourceDetailUtmMedium    SourceDetail = "utmMedium"
+	SourceDetailUtmTerm      SourceDetail = "utmTerm"
+	SourceDetailUtmContent   SourceDetail = "utmContent"
+	SourceDetailReferrer     SourceDetail = "referrer"
+)
+
+// AllValues returns all SourceDetail values.
+func (SourceDetail) AllValues() []SourceDetail {
+	return []SourceDetail{
+		SourceDetailCampaignID,
+		SourceDetailCampaignName,
+		SourceDetailUtmSource,
+		SourceDetailUtmMedium,
+		SourceDetailUtmTerm,
+		SourceDetailUtmContent,
+		SourceDetailReferrer,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SourceDetail) MarshalText() ([]byte, error) {
+	switch s {
+	case SourceDetailCampaignID:
+		return []byte(s), nil
+	case SourceDetailCampaignName:
+		return []byte(s), nil
+	case SourceDetailUtmSource:
+		return []byte(s), nil
+	case SourceDetailUtmMedium:
+		return []byte(s), nil
+	case SourceDetailUtmTerm:
+		return []byte(s), nil
+	case SourceDetailUtmContent:
+		return []byte(s), nil
+	case SourceDetailReferrer:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SourceDetail) UnmarshalText(data []byte) error {
+	switch SourceDetail(data) {
+	case SourceDetailCampaignID:
+		*s = SourceDetailCampaignID
+		return nil
+	case SourceDetailCampaignName:
+		*s = SourceDetailCampaignName
+		return nil
+	case SourceDetailUtmSource:
+		*s = SourceDetailUtmSource
+		return nil
+	case SourceDetailUtmMedium:
+		*s = SourceDetailUtmMedium
+		return nil
+	case SourceDetailUtmTerm:
+		*s = SourceDetailUtmTerm
+		return nil
+	case SourceDetailUtmContent:
+		*s = SourceDetailUtmContent
+		return nil
+	case SourceDetailReferrer:
+		*s = SourceDetailReferrer
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A test of one detail of the Contact's first or last source. A text test compares as on a Contact
+// attribute. A detail the source does not give, and every detail of an unknown source, is a missing
+// value: it fails every text test, `neq` included, and holds for `notSet`. `referrer` is the page
+// before the visit as the source keeps it: scheme, host and path, such as
+// `https://news.example.com/post`.
+// Ref: #/components/schemas/SourceDetailLeaf
+type SourceDetailLeaf struct {
+	Kind SourceDetailLeafKind `json:"kind"`
+	// The first source or the last.
+	Position SourcePosition `json:"position"`
+	// The detail tested.
+	Detail SourceDetail `json:"detail"`
+	// What it asks of the detail.
+	Test AttributeTest `json:"test"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SourceDetailLeaf) GetKind() SourceDetailLeafKind {
+	return s.Kind
+}
+
+// GetPosition returns the value of Position.
+func (s *SourceDetailLeaf) GetPosition() SourcePosition {
+	return s.Position
+}
+
+// GetDetail returns the value of Detail.
+func (s *SourceDetailLeaf) GetDetail() SourceDetail {
+	return s.Detail
+}
+
+// GetTest returns the value of Test.
+func (s *SourceDetailLeaf) GetTest() AttributeTest {
+	return s.Test
+}
+
+// SetKind sets the value of Kind.
+func (s *SourceDetailLeaf) SetKind(val SourceDetailLeafKind) {
+	s.Kind = val
+}
+
+// SetPosition sets the value of Position.
+func (s *SourceDetailLeaf) SetPosition(val SourcePosition) {
+	s.Position = val
+}
+
+// SetDetail sets the value of Detail.
+func (s *SourceDetailLeaf) SetDetail(val SourceDetail) {
+	s.Detail = val
+}
+
+// SetTest sets the value of Test.
+func (s *SourceDetailLeaf) SetTest(val AttributeTest) {
+	s.Test = val
+}
+
+// A test of one detail of the Contact's first or last source. A text test compares as on a Contact
+// attribute. A detail the source does not give, and every detail of an unknown source, is a missing
+// value: it fails every text test, `neq` included, and holds for `notSet`. `referrer` is the page
+// before the visit as the source keeps it: scheme, host and path, such as
+// `https://news.example.com/post`.
+// Ref: #/components/schemas/SourceDetailLeafInput
+type SourceDetailLeafInput struct {
+	Kind SourceDetailLeafInputKind `json:"kind"`
+	// The first source or the last.
+	Position SourcePosition `json:"position"`
+	// The detail tested.
+	Detail SourceDetail `json:"detail"`
+	// What it asks of the detail.
+	Test AttributeTestInput `json:"test"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SourceDetailLeafInput) GetKind() SourceDetailLeafInputKind {
+	return s.Kind
+}
+
+// GetPosition returns the value of Position.
+func (s *SourceDetailLeafInput) GetPosition() SourcePosition {
+	return s.Position
+}
+
+// GetDetail returns the value of Detail.
+func (s *SourceDetailLeafInput) GetDetail() SourceDetail {
+	return s.Detail
+}
+
+// GetTest returns the value of Test.
+func (s *SourceDetailLeafInput) GetTest() AttributeTestInput {
+	return s.Test
+}
+
+// SetKind sets the value of Kind.
+func (s *SourceDetailLeafInput) SetKind(val SourceDetailLeafInputKind) {
+	s.Kind = val
+}
+
+// SetPosition sets the value of Position.
+func (s *SourceDetailLeafInput) SetPosition(val SourcePosition) {
+	s.Position = val
+}
+
+// SetDetail sets the value of Detail.
+func (s *SourceDetailLeafInput) SetDetail(val SourceDetail) {
+	s.Detail = val
+}
+
+// SetTest sets the value of Test.
+func (s *SourceDetailLeafInput) SetTest(val AttributeTestInput) {
+	s.Test = val
+}
+
+type SourceDetailLeafInputKind string
+
+const (
+	SourceDetailLeafInputKindSourceDetail SourceDetailLeafInputKind = "sourceDetail"
+)
+
+// AllValues returns all SourceDetailLeafInputKind values.
+func (SourceDetailLeafInputKind) AllValues() []SourceDetailLeafInputKind {
+	return []SourceDetailLeafInputKind{
+		SourceDetailLeafInputKindSourceDetail,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SourceDetailLeafInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SourceDetailLeafInputKindSourceDetail:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SourceDetailLeafInputKind) UnmarshalText(data []byte) error {
+	switch SourceDetailLeafInputKind(data) {
+	case SourceDetailLeafInputKindSourceDetail:
+		*s = SourceDetailLeafInputKindSourceDetail
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type SourceDetailLeafKind string
+
+const (
+	SourceDetailLeafKindSourceDetail SourceDetailLeafKind = "sourceDetail"
+)
+
+// AllValues returns all SourceDetailLeafKind values.
+func (SourceDetailLeafKind) AllValues() []SourceDetailLeafKind {
+	return []SourceDetailLeafKind{
+		SourceDetailLeafKindSourceDetail,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SourceDetailLeafKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SourceDetailLeafKindSourceDetail:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SourceDetailLeafKind) UnmarshalText(data []byte) error {
+	switch SourceDetailLeafKind(data) {
+	case SourceDetailLeafKindSourceDetail:
+		*s = SourceDetailLeafKindSourceDetail
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// A test of the kind of a Contact's source. eq holds where the source is of the kind `value`, neq
+// where it is of another one. An unknown source (the Contact has none) fails both, so only the
+// negation of a group holds for it; a `direct` source is a kind like any other.
+// Ref: #/components/schemas/SourceKindStateTest
+type SourceKindStateTest struct {
+	Kind SourceKindStateTestKind `json:"kind"`
+	// Whether the kind is the value, or another.
+	Operator StateOperator `json:"operator"`
+	// The kind compared with.
+	Value ContactSourceKind `json:"value"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SourceKindStateTest) GetKind() SourceKindStateTestKind {
+	return s.Kind
+}
+
+// GetOperator returns the value of Operator.
+func (s *SourceKindStateTest) GetOperator() StateOperator {
+	return s.Operator
+}
+
+// GetValue returns the value of Value.
+func (s *SourceKindStateTest) GetValue() ContactSourceKind {
+	return s.Value
+}
+
+// SetKind sets the value of Kind.
+func (s *SourceKindStateTest) SetKind(val SourceKindStateTestKind) {
+	s.Kind = val
+}
+
+// SetOperator sets the value of Operator.
+func (s *SourceKindStateTest) SetOperator(val StateOperator) {
+	s.Operator = val
+}
+
+// SetValue sets the value of Value.
+func (s *SourceKindStateTest) SetValue(val ContactSourceKind) {
+	s.Value = val
+}
+
+// A test of the kind of a Contact's source. eq holds where the source is of the kind `value`, neq
+// where it is of another one. An unknown source (the Contact has none) fails both, so only the
+// negation of a group holds for it; a `direct` source is a kind like any other.
+// Ref: #/components/schemas/SourceKindStateTestInput
+type SourceKindStateTestInput struct {
+	Kind SourceKindStateTestInputKind `json:"kind"`
+	// Whether the kind is the value, or another.
+	Operator StateOperator `json:"operator"`
+	// The kind compared with.
+	Value ContactSourceKind `json:"value"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SourceKindStateTestInput) GetKind() SourceKindStateTestInputKind {
+	return s.Kind
+}
+
+// GetOperator returns the value of Operator.
+func (s *SourceKindStateTestInput) GetOperator() StateOperator {
+	return s.Operator
+}
+
+// GetValue returns the value of Value.
+func (s *SourceKindStateTestInput) GetValue() ContactSourceKind {
+	return s.Value
+}
+
+// SetKind sets the value of Kind.
+func (s *SourceKindStateTestInput) SetKind(val SourceKindStateTestInputKind) {
+	s.Kind = val
+}
+
+// SetOperator sets the value of Operator.
+func (s *SourceKindStateTestInput) SetOperator(val StateOperator) {
+	s.Operator = val
+}
+
+// SetValue sets the value of Value.
+func (s *SourceKindStateTestInput) SetValue(val ContactSourceKind) {
+	s.Value = val
+}
+
+type SourceKindStateTestInputKind string
+
+const (
+	SourceKindStateTestInputKindText SourceKindStateTestInputKind = "text"
+)
+
+// AllValues returns all SourceKindStateTestInputKind values.
+func (SourceKindStateTestInputKind) AllValues() []SourceKindStateTestInputKind {
+	return []SourceKindStateTestInputKind{
+		SourceKindStateTestInputKindText,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SourceKindStateTestInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SourceKindStateTestInputKindText:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SourceKindStateTestInputKind) UnmarshalText(data []byte) error {
+	switch SourceKindStateTestInputKind(data) {
+	case SourceKindStateTestInputKindText:
+		*s = SourceKindStateTestInputKindText
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type SourceKindStateTestKind string
+
+const (
+	SourceKindStateTestKindText SourceKindStateTestKind = "text"
+)
+
+// AllValues returns all SourceKindStateTestKind values.
+func (SourceKindStateTestKind) AllValues() []SourceKindStateTestKind {
+	return []SourceKindStateTestKind{
+		SourceKindStateTestKindText,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SourceKindStateTestKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SourceKindStateTestKindText:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SourceKindStateTestKind) UnmarshalText(data []byte) error {
+	switch SourceKindStateTestKind(data) {
+	case SourceKindStateTestKindText:
+		*s = SourceKindStateTestKindText
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// What a test of the kind of a Contact's source asks of it, by `kind`: a comparison with a kind, or a
+// presence test, where `notSet` holds for an unknown source.
+// Ref: #/components/schemas/SourceKindTest
+type SourceKindTest struct {
+	OneOf SourceKindTestSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *SourceKindTest) GetOneOf() SourceKindTestSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *SourceKindTest) SetOneOf(val SourceKindTestSum) {
+	s.OneOf = val
+}
+
+// What a test of the kind of a Contact's source asks of it, by `kind`: a comparison with a kind, or a
+// presence test, where `notSet` holds for an unknown source.
+// Ref: #/components/schemas/SourceKindTestInput
+type SourceKindTestInput struct {
+	OneOf SourceKindTestInputSum
+}
+
+// GetOneOf returns the value of OneOf.
+func (s *SourceKindTestInput) GetOneOf() SourceKindTestInputSum {
+	return s.OneOf
+}
+
+// SetOneOf sets the value of OneOf.
+func (s *SourceKindTestInput) SetOneOf(val SourceKindTestInputSum) {
+	s.OneOf = val
+}
+
+// SourceKindTestInputSum represents sum type.
+type SourceKindTestInputSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                     SourceKindTestInputSumType
+	SourceKindStateTestInput SourceKindStateTestInput
+	PresenceTestInput        PresenceTestInput
+}
+
+// SourceKindTestInputSumType is oneOf type of SourceKindTestInputSum.
+type SourceKindTestInputSumType string
+
+// Possible values for SourceKindTestInputSumType.
+const (
+	SourceKindStateTestInputSourceKindTestInputSum SourceKindTestInputSumType = "text"
+	PresenceTestInputSourceKindTestInputSum        SourceKindTestInputSumType = "presence"
+)
+
+// IsSourceKindStateTestInput reports whether SourceKindTestInputSum is SourceKindStateTestInput.
+func (s SourceKindTestInputSum) IsSourceKindStateTestInput() bool {
+	return s.Type == SourceKindStateTestInputSourceKindTestInputSum
+}
+
+// IsPresenceTestInput reports whether SourceKindTestInputSum is PresenceTestInput.
+func (s SourceKindTestInputSum) IsPresenceTestInput() bool {
+	return s.Type == PresenceTestInputSourceKindTestInputSum
+}
+
+// SetSourceKindStateTestInput sets SourceKindTestInputSum to SourceKindStateTestInput.
+func (s *SourceKindTestInputSum) SetSourceKindStateTestInput(v SourceKindStateTestInput) {
+	s.Type = SourceKindStateTestInputSourceKindTestInputSum
+	s.SourceKindStateTestInput = v
+}
+
+// GetSourceKindStateTestInput returns SourceKindStateTestInput and true boolean if SourceKindTestInputSum is SourceKindStateTestInput.
+func (s SourceKindTestInputSum) GetSourceKindStateTestInput() (v SourceKindStateTestInput, ok bool) {
+	if !s.IsSourceKindStateTestInput() {
+		return v, false
+	}
+	return s.SourceKindStateTestInput, true
+}
+
+// NewSourceKindStateTestInputSourceKindTestInputSum returns new SourceKindTestInputSum from SourceKindStateTestInput.
+func NewSourceKindStateTestInputSourceKindTestInputSum(v SourceKindStateTestInput) SourceKindTestInputSum {
+	var s SourceKindTestInputSum
+	s.SetSourceKindStateTestInput(v)
+	return s
+}
+
+// SetPresenceTestInput sets SourceKindTestInputSum to PresenceTestInput.
+func (s *SourceKindTestInputSum) SetPresenceTestInput(v PresenceTestInput) {
+	s.Type = PresenceTestInputSourceKindTestInputSum
+	s.PresenceTestInput = v
+}
+
+// GetPresenceTestInput returns PresenceTestInput and true boolean if SourceKindTestInputSum is PresenceTestInput.
+func (s SourceKindTestInputSum) GetPresenceTestInput() (v PresenceTestInput, ok bool) {
+	if !s.IsPresenceTestInput() {
+		return v, false
+	}
+	return s.PresenceTestInput, true
+}
+
+// NewPresenceTestInputSourceKindTestInputSum returns new SourceKindTestInputSum from PresenceTestInput.
+func NewPresenceTestInputSourceKindTestInputSum(v PresenceTestInput) SourceKindTestInputSum {
+	var s SourceKindTestInputSum
+	s.SetPresenceTestInput(v)
+	return s
+}
+
+// SourceKindTestSum represents sum type.
+type SourceKindTestSum struct {
+	// Type selects the active sum variant, switch on this field.
+	Type                SourceKindTestSumType
+	SourceKindStateTest SourceKindStateTest
+	PresenceTest        PresenceTest
+}
+
+// SourceKindTestSumType is oneOf type of SourceKindTestSum.
+type SourceKindTestSumType string
+
+// Possible values for SourceKindTestSumType.
+const (
+	SourceKindStateTestSourceKindTestSum SourceKindTestSumType = "text"
+	PresenceTestSourceKindTestSum        SourceKindTestSumType = "presence"
+)
+
+// IsSourceKindStateTest reports whether SourceKindTestSum is SourceKindStateTest.
+func (s SourceKindTestSum) IsSourceKindStateTest() bool {
+	return s.Type == SourceKindStateTestSourceKindTestSum
+}
+
+// IsPresenceTest reports whether SourceKindTestSum is PresenceTest.
+func (s SourceKindTestSum) IsPresenceTest() bool { return s.Type == PresenceTestSourceKindTestSum }
+
+// SetSourceKindStateTest sets SourceKindTestSum to SourceKindStateTest.
+func (s *SourceKindTestSum) SetSourceKindStateTest(v SourceKindStateTest) {
+	s.Type = SourceKindStateTestSourceKindTestSum
+	s.SourceKindStateTest = v
+}
+
+// GetSourceKindStateTest returns SourceKindStateTest and true boolean if SourceKindTestSum is SourceKindStateTest.
+func (s SourceKindTestSum) GetSourceKindStateTest() (v SourceKindStateTest, ok bool) {
+	if !s.IsSourceKindStateTest() {
+		return v, false
+	}
+	return s.SourceKindStateTest, true
+}
+
+// NewSourceKindStateTestSourceKindTestSum returns new SourceKindTestSum from SourceKindStateTest.
+func NewSourceKindStateTestSourceKindTestSum(v SourceKindStateTest) SourceKindTestSum {
+	var s SourceKindTestSum
+	s.SetSourceKindStateTest(v)
+	return s
+}
+
+// SetPresenceTest sets SourceKindTestSum to PresenceTest.
+func (s *SourceKindTestSum) SetPresenceTest(v PresenceTest) {
+	s.Type = PresenceTestSourceKindTestSum
+	s.PresenceTest = v
+}
+
+// GetPresenceTest returns PresenceTest and true boolean if SourceKindTestSum is PresenceTest.
+func (s SourceKindTestSum) GetPresenceTest() (v PresenceTest, ok bool) {
+	if !s.IsPresenceTest() {
+		return v, false
+	}
+	return s.PresenceTest, true
+}
+
+// NewPresenceTestSourceKindTestSum returns new SourceKindTestSum from PresenceTest.
+func NewPresenceTestSourceKindTestSum(v PresenceTest) SourceKindTestSum {
+	var s SourceKindTestSum
+	s.SetPresenceTest(v)
+	return s
+}
+
+// A test of the kind of the Contact's first or last source (ADR 0425).
+// Ref: #/components/schemas/SourceLeaf
+type SourceLeaf struct {
+	Kind SourceLeafKind `json:"kind"`
+	// The first source or the last.
+	Position SourcePosition `json:"position"`
+	// What it asks of the source's kind.
+	Test SourceKindTest `json:"test"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SourceLeaf) GetKind() SourceLeafKind {
+	return s.Kind
+}
+
+// GetPosition returns the value of Position.
+func (s *SourceLeaf) GetPosition() SourcePosition {
+	return s.Position
+}
+
+// GetTest returns the value of Test.
+func (s *SourceLeaf) GetTest() SourceKindTest {
+	return s.Test
+}
+
+// SetKind sets the value of Kind.
+func (s *SourceLeaf) SetKind(val SourceLeafKind) {
+	s.Kind = val
+}
+
+// SetPosition sets the value of Position.
+func (s *SourceLeaf) SetPosition(val SourcePosition) {
+	s.Position = val
+}
+
+// SetTest sets the value of Test.
+func (s *SourceLeaf) SetTest(val SourceKindTest) {
+	s.Test = val
+}
+
+// A test of the kind of the Contact's first or last source (ADR 0425).
+// Ref: #/components/schemas/SourceLeafInput
+type SourceLeafInput struct {
+	Kind SourceLeafInputKind `json:"kind"`
+	// The first source or the last.
+	Position SourcePosition `json:"position"`
+	// What it asks of the source's kind.
+	Test SourceKindTestInput `json:"test"`
+}
+
+// GetKind returns the value of Kind.
+func (s *SourceLeafInput) GetKind() SourceLeafInputKind {
+	return s.Kind
+}
+
+// GetPosition returns the value of Position.
+func (s *SourceLeafInput) GetPosition() SourcePosition {
+	return s.Position
+}
+
+// GetTest returns the value of Test.
+func (s *SourceLeafInput) GetTest() SourceKindTestInput {
+	return s.Test
+}
+
+// SetKind sets the value of Kind.
+func (s *SourceLeafInput) SetKind(val SourceLeafInputKind) {
+	s.Kind = val
+}
+
+// SetPosition sets the value of Position.
+func (s *SourceLeafInput) SetPosition(val SourcePosition) {
+	s.Position = val
+}
+
+// SetTest sets the value of Test.
+func (s *SourceLeafInput) SetTest(val SourceKindTestInput) {
+	s.Test = val
+}
+
+type SourceLeafInputKind string
+
+const (
+	SourceLeafInputKindSource SourceLeafInputKind = "source"
+)
+
+// AllValues returns all SourceLeafInputKind values.
+func (SourceLeafInputKind) AllValues() []SourceLeafInputKind {
+	return []SourceLeafInputKind{
+		SourceLeafInputKindSource,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SourceLeafInputKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SourceLeafInputKindSource:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SourceLeafInputKind) UnmarshalText(data []byte) error {
+	switch SourceLeafInputKind(data) {
+	case SourceLeafInputKindSource:
+		*s = SourceLeafInputKindSource
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+type SourceLeafKind string
+
+const (
+	SourceLeafKindSource SourceLeafKind = "source"
+)
+
+// AllValues returns all SourceLeafKind values.
+func (SourceLeafKind) AllValues() []SourceLeafKind {
+	return []SourceLeafKind{
+		SourceLeafKindSource,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SourceLeafKind) MarshalText() ([]byte, error) {
+	switch s {
+	case SourceLeafKindSource:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SourceLeafKind) UnmarshalText(data []byte) error {
+	switch SourceLeafKind(data) {
+	case SourceLeafKindSource:
+		*s = SourceLeafKindSource
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// Which of a Contact's two sources a test reads.
+// Ref: #/components/schemas/SourcePosition
+type SourcePosition string
+
+const (
+	SourcePositionFirst SourcePosition = "first"
+	SourcePositionLast  SourcePosition = "last"
+)
+
+// AllValues returns all SourcePosition values.
+func (SourcePosition) AllValues() []SourcePosition {
+	return []SourcePosition{
+		SourcePositionFirst,
+		SourcePositionLast,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s SourcePosition) MarshalText() ([]byte, error) {
+	switch s {
+	case SourcePositionFirst:
+		return []byte(s), nil
+	case SourcePositionLast:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *SourcePosition) UnmarshalText(data []byte) error {
+	switch SourcePosition(data) {
+	case SourcePositionFirst:
+		*s = SourcePositionFirst
+		return nil
+	case SourcePositionLast:
+		*s = SourcePositionLast
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
 }
 
 // A path of a Split: its share of the Contacts and its Steps.
@@ -82719,6 +83824,8 @@ type WaitForEventConditionNodeInputSum struct {
 	TagLeafInput                  TagLeafInput
 	ChannelStateLeafInput         ChannelStateLeafInput
 	EngagementTrackingLeafInput   EngagementTrackingLeafInput
+	SourceLeafInput               SourceLeafInput
+	SourceDetailLeafInput         SourceDetailLeafInput
 	CustomFieldLeafInput          CustomFieldLeafInput
 	EventLeafInput                EventLeafInput
 	OrderLeafInput                OrderLeafInput
@@ -82736,6 +83843,8 @@ const (
 	TagLeafInputWaitForEventConditionNodeInputSum                  WaitForEventConditionNodeInputSumType = "tag"
 	ChannelStateLeafInputWaitForEventConditionNodeInputSum         WaitForEventConditionNodeInputSumType = "channelState"
 	EngagementTrackingLeafInputWaitForEventConditionNodeInputSum   WaitForEventConditionNodeInputSumType = "engagementTracking"
+	SourceLeafInputWaitForEventConditionNodeInputSum               WaitForEventConditionNodeInputSumType = "source"
+	SourceDetailLeafInputWaitForEventConditionNodeInputSum         WaitForEventConditionNodeInputSumType = "sourceDetail"
 	CustomFieldLeafInputWaitForEventConditionNodeInputSum          WaitForEventConditionNodeInputSumType = "customField"
 	EventLeafInputWaitForEventConditionNodeInputSum                WaitForEventConditionNodeInputSumType = "event"
 	OrderLeafInputWaitForEventConditionNodeInputSum                WaitForEventConditionNodeInputSumType = "order"
@@ -82770,6 +83879,16 @@ func (s WaitForEventConditionNodeInputSum) IsChannelStateLeafInput() bool {
 // IsEngagementTrackingLeafInput reports whether WaitForEventConditionNodeInputSum is EngagementTrackingLeafInput.
 func (s WaitForEventConditionNodeInputSum) IsEngagementTrackingLeafInput() bool {
 	return s.Type == EngagementTrackingLeafInputWaitForEventConditionNodeInputSum
+}
+
+// IsSourceLeafInput reports whether WaitForEventConditionNodeInputSum is SourceLeafInput.
+func (s WaitForEventConditionNodeInputSum) IsSourceLeafInput() bool {
+	return s.Type == SourceLeafInputWaitForEventConditionNodeInputSum
+}
+
+// IsSourceDetailLeafInput reports whether WaitForEventConditionNodeInputSum is SourceDetailLeafInput.
+func (s WaitForEventConditionNodeInputSum) IsSourceDetailLeafInput() bool {
+	return s.Type == SourceDetailLeafInputWaitForEventConditionNodeInputSum
 }
 
 // IsCustomFieldLeafInput reports whether WaitForEventConditionNodeInputSum is CustomFieldLeafInput.
@@ -82918,6 +84037,48 @@ func NewEngagementTrackingLeafInputWaitForEventConditionNodeInputSum(v Engagemen
 	return s
 }
 
+// SetSourceLeafInput sets WaitForEventConditionNodeInputSum to SourceLeafInput.
+func (s *WaitForEventConditionNodeInputSum) SetSourceLeafInput(v SourceLeafInput) {
+	s.Type = SourceLeafInputWaitForEventConditionNodeInputSum
+	s.SourceLeafInput = v
+}
+
+// GetSourceLeafInput returns SourceLeafInput and true boolean if WaitForEventConditionNodeInputSum is SourceLeafInput.
+func (s WaitForEventConditionNodeInputSum) GetSourceLeafInput() (v SourceLeafInput, ok bool) {
+	if !s.IsSourceLeafInput() {
+		return v, false
+	}
+	return s.SourceLeafInput, true
+}
+
+// NewSourceLeafInputWaitForEventConditionNodeInputSum returns new WaitForEventConditionNodeInputSum from SourceLeafInput.
+func NewSourceLeafInputWaitForEventConditionNodeInputSum(v SourceLeafInput) WaitForEventConditionNodeInputSum {
+	var s WaitForEventConditionNodeInputSum
+	s.SetSourceLeafInput(v)
+	return s
+}
+
+// SetSourceDetailLeafInput sets WaitForEventConditionNodeInputSum to SourceDetailLeafInput.
+func (s *WaitForEventConditionNodeInputSum) SetSourceDetailLeafInput(v SourceDetailLeafInput) {
+	s.Type = SourceDetailLeafInputWaitForEventConditionNodeInputSum
+	s.SourceDetailLeafInput = v
+}
+
+// GetSourceDetailLeafInput returns SourceDetailLeafInput and true boolean if WaitForEventConditionNodeInputSum is SourceDetailLeafInput.
+func (s WaitForEventConditionNodeInputSum) GetSourceDetailLeafInput() (v SourceDetailLeafInput, ok bool) {
+	if !s.IsSourceDetailLeafInput() {
+		return v, false
+	}
+	return s.SourceDetailLeafInput, true
+}
+
+// NewSourceDetailLeafInputWaitForEventConditionNodeInputSum returns new WaitForEventConditionNodeInputSum from SourceDetailLeafInput.
+func NewSourceDetailLeafInputWaitForEventConditionNodeInputSum(v SourceDetailLeafInput) WaitForEventConditionNodeInputSum {
+	var s WaitForEventConditionNodeInputSum
+	s.SetSourceDetailLeafInput(v)
+	return s
+}
+
 // SetCustomFieldLeafInput sets WaitForEventConditionNodeInputSum to CustomFieldLeafInput.
 func (s *WaitForEventConditionNodeInputSum) SetCustomFieldLeafInput(v CustomFieldLeafInput) {
 	s.Type = CustomFieldLeafInputWaitForEventConditionNodeInputSum
@@ -83012,6 +84173,8 @@ type WaitForEventConditionNodeSum struct {
 	TagLeaf                  TagLeaf
 	ChannelStateLeaf         ChannelStateLeaf
 	EngagementTrackingLeaf   EngagementTrackingLeaf
+	SourceLeaf               SourceLeaf
+	SourceDetailLeaf         SourceDetailLeaf
 	CustomFieldLeaf          CustomFieldLeaf
 	EventLeaf                EventLeaf
 	OrderLeaf                OrderLeaf
@@ -83029,6 +84192,8 @@ const (
 	TagLeafWaitForEventConditionNodeSum                  WaitForEventConditionNodeSumType = "tag"
 	ChannelStateLeafWaitForEventConditionNodeSum         WaitForEventConditionNodeSumType = "channelState"
 	EngagementTrackingLeafWaitForEventConditionNodeSum   WaitForEventConditionNodeSumType = "engagementTracking"
+	SourceLeafWaitForEventConditionNodeSum               WaitForEventConditionNodeSumType = "source"
+	SourceDetailLeafWaitForEventConditionNodeSum         WaitForEventConditionNodeSumType = "sourceDetail"
 	CustomFieldLeafWaitForEventConditionNodeSum          WaitForEventConditionNodeSumType = "customField"
 	EventLeafWaitForEventConditionNodeSum                WaitForEventConditionNodeSumType = "event"
 	OrderLeafWaitForEventConditionNodeSum                WaitForEventConditionNodeSumType = "order"
@@ -83063,6 +84228,16 @@ func (s WaitForEventConditionNodeSum) IsChannelStateLeaf() bool {
 // IsEngagementTrackingLeaf reports whether WaitForEventConditionNodeSum is EngagementTrackingLeaf.
 func (s WaitForEventConditionNodeSum) IsEngagementTrackingLeaf() bool {
 	return s.Type == EngagementTrackingLeafWaitForEventConditionNodeSum
+}
+
+// IsSourceLeaf reports whether WaitForEventConditionNodeSum is SourceLeaf.
+func (s WaitForEventConditionNodeSum) IsSourceLeaf() bool {
+	return s.Type == SourceLeafWaitForEventConditionNodeSum
+}
+
+// IsSourceDetailLeaf reports whether WaitForEventConditionNodeSum is SourceDetailLeaf.
+func (s WaitForEventConditionNodeSum) IsSourceDetailLeaf() bool {
+	return s.Type == SourceDetailLeafWaitForEventConditionNodeSum
 }
 
 // IsCustomFieldLeaf reports whether WaitForEventConditionNodeSum is CustomFieldLeaf.
@@ -83208,6 +84383,48 @@ func (s WaitForEventConditionNodeSum) GetEngagementTrackingLeaf() (v EngagementT
 func NewEngagementTrackingLeafWaitForEventConditionNodeSum(v EngagementTrackingLeaf) WaitForEventConditionNodeSum {
 	var s WaitForEventConditionNodeSum
 	s.SetEngagementTrackingLeaf(v)
+	return s
+}
+
+// SetSourceLeaf sets WaitForEventConditionNodeSum to SourceLeaf.
+func (s *WaitForEventConditionNodeSum) SetSourceLeaf(v SourceLeaf) {
+	s.Type = SourceLeafWaitForEventConditionNodeSum
+	s.SourceLeaf = v
+}
+
+// GetSourceLeaf returns SourceLeaf and true boolean if WaitForEventConditionNodeSum is SourceLeaf.
+func (s WaitForEventConditionNodeSum) GetSourceLeaf() (v SourceLeaf, ok bool) {
+	if !s.IsSourceLeaf() {
+		return v, false
+	}
+	return s.SourceLeaf, true
+}
+
+// NewSourceLeafWaitForEventConditionNodeSum returns new WaitForEventConditionNodeSum from SourceLeaf.
+func NewSourceLeafWaitForEventConditionNodeSum(v SourceLeaf) WaitForEventConditionNodeSum {
+	var s WaitForEventConditionNodeSum
+	s.SetSourceLeaf(v)
+	return s
+}
+
+// SetSourceDetailLeaf sets WaitForEventConditionNodeSum to SourceDetailLeaf.
+func (s *WaitForEventConditionNodeSum) SetSourceDetailLeaf(v SourceDetailLeaf) {
+	s.Type = SourceDetailLeafWaitForEventConditionNodeSum
+	s.SourceDetailLeaf = v
+}
+
+// GetSourceDetailLeaf returns SourceDetailLeaf and true boolean if WaitForEventConditionNodeSum is SourceDetailLeaf.
+func (s WaitForEventConditionNodeSum) GetSourceDetailLeaf() (v SourceDetailLeaf, ok bool) {
+	if !s.IsSourceDetailLeaf() {
+		return v, false
+	}
+	return s.SourceDetailLeaf, true
+}
+
+// NewSourceDetailLeafWaitForEventConditionNodeSum returns new WaitForEventConditionNodeSum from SourceDetailLeaf.
+func NewSourceDetailLeafWaitForEventConditionNodeSum(v SourceDetailLeaf) WaitForEventConditionNodeSum {
+	var s WaitForEventConditionNodeSum
+	s.SetSourceDetailLeaf(v)
 	return s
 }
 

@@ -27,6 +27,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contactsource"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/visitsource"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/visitstart"
@@ -35,6 +36,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
+	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sourcekind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sourceposition"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -268,6 +270,17 @@ func (m *Module) Find(ctx context.Context, s *ent.Scoped, contactID int64) error
 		return fmt.Errorf("find the Sources of the Contact %d: %w", contactID, err)
 	}
 	return nil
+}
+
+// FindBeforeReading is Find for Conditions about to be judged for the Contact once, as a Rule's and a
+// step's of an Automation are: the job of the Event that asks for the evaluation and the job that finds
+// the Sources run in no order, so the Sources may still be those from before the Event (ADR 0425). A
+// Condition that reads none costs nothing. It runs outside a transaction of the caller's, as Find locks.
+func (m *Module) FindBeforeReading(ctx context.Context, s *ent.Scoped, contactID int64, conditions ...conditiontree.Group) error {
+	if !slices.ContainsFunc(conditions, condition.ReadsSources) {
+		return nil
+	}
+	return m.Find(ctx, s, contactID)
 }
 
 // keep makes found the Contact's Sources. It writes nothing when they are already.

@@ -418,8 +418,8 @@ _Avoid_: TTL, expiry (a Site message's **Expiry** ends it and deletes nothing), 
 analytical or evidentiary Event (every Event is kept)
 
 **Condition**:
-A tree of tests (a combinator over nested groups) on a Contact's fields, custom fields, Tags and past
-Events; when a Rule, a **Branch** or a **Wait for event** evaluates it, on the properties of
+A tree of tests (a combinator over nested groups) on a Contact's fields, custom fields, Tags, first and
+last **Source** and past Events; when a Rule, a **Branch** or a **Wait for event** evaluates it, on the properties of
 the Event that triggered the Rule or the Enrollment, or that the wait awaits; and in a Branch alone,
 on whether the Enrollment's own messages were opened or clicked. A test of engagement (an open, a
 click) is unknown for a Destination that is not tracked; a Segment or a Rule reads an unknown result

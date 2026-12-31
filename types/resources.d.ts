@@ -1843,6 +1843,32 @@ export default interface Resources {
       },
       "sentByOperator": "is",
       "showArchivedSenders": "Offer archived broadcasts and automations",
+      "sourceFields": {
+        "first": {
+          "campaignId": "First source: campaign ID",
+          "campaignName": "First source: campaign name",
+          "kind": "First source: kind",
+          "referrer": "First source: referring page",
+          "utmContent": "First source: UTM content",
+          "utmMedium": "First source: UTM medium",
+          "utmSource": "First source: UTM source",
+          "utmTerm": "First source: UTM term"
+        },
+        "last": {
+          "campaignId": "Last source: campaign ID",
+          "campaignName": "Last source: campaign name",
+          "kind": "Last source: kind",
+          "referrer": "Last source: referring page",
+          "utmContent": "Last source: UTM content",
+          "utmMedium": "Last source: UTM medium",
+          "utmSource": "Last source: UTM source",
+          "utmTerm": "Last source: UTM term"
+        }
+      },
+      "sourceKnownOperators": {
+        "notSet": "is unknown",
+        "set": "is known"
+      },
       "stepMessage": "Message of {{step}}",
       "textOperators": {
         "beginsWith": "begins with",
@@ -2721,7 +2747,7 @@ export default interface Resources {
         "referrer": "Referrer",
         "term": "Term",
         "unknown": "Unknown",
-        "unknownDescription": "No visit or lead gave a source: tracking was refused, every visit came from an excluded referrer, or the contact was imported or added another way. A contact from before sources were recorded gets them with its next visit or lead, when it is identified, or when the excluded referrers change.",
+        "unknownDescription": "No visit or lead gave a source: tracking was refused, every visit came from an excluded referrer, or the contact was imported or added another way. A contact from before sources were recorded gets them with its next visit or lead, when an identify brings its earlier visits, when two contacts are merged, or when the excluded referrers change.",
         "utmSource": "UTM source",
         "when": "When"
       },

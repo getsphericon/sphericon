@@ -30,7 +30,9 @@ import (
 	"github.com/getsphericon/sphericon/ent/ruleversion"
 	"github.com/getsphericon/sphericon/ent/ruleversiontrigger"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsources"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations/enrollmenttarget"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/conditioncheck"
@@ -165,6 +167,8 @@ type Module struct {
 	hosts *knownhosts.Module
 	// notify does a notify Action and checks its Members and text.
 	notify *notifies.Module
+	// sources finds the Sources a Condition reads before it is judged.
+	sources *contactsources.Module
 	// now is the Instance clock a condition's relative date counts back from, a Firing completes
 	// by and an http Action's call is signed and retried by.
 	now func() time.Time
@@ -179,7 +183,7 @@ type Module struct {
 func New(cipher *secrets.Cipher, bus *events.Bus, people *contacts.Module, hosts *knownhosts.Module, notify *notifies.Module, now func() time.Time) *Module {
 	conditions := condition.New(now)
 	m := &Module{cipher: cipher, bus: bus, tags: people, now: now, conditions: conditions, checks: conditioncheck.New(conditions), senders: messagesenders.New(), topics: topics.New(now),
-		hosts: hosts, notify: notify}
+		hosts: hosts, notify: notify, sources: contactsources.New(bus, contactlock.New(), now)}
 	m.life = versioneddefinition.New(bus, versioned{m: m}, approvalOf(m), versioneddefinition.Errors{
 		NotFound:         ErrNotFound,
 		NothingToPublish: ErrNothingToPublish,
@@ -775,6 +779,10 @@ func (m *Module) Evaluate(ctx context.Context, s *ent.Scoped, ev Event) ([]int64
 	// Every candidate's Condition is read in one statement; one that does not compile holds for
 	// nobody, and the other Rules still run.
 	conds := lo.Map(active, func(r *ent.Rule, _ int) conditiontree.Rule { return r.LiveVersion().Condition })
+	read := lo.Map(conds, func(c conditiontree.Rule, _ int) conditiontree.Group { return c.Group })
+	if err := m.sources.FindBeforeReading(ctx, s, ev.ContactID, read...); err != nil {
+		return nil, err
+	}
 	held, err := m.conditions.RulesHold(ctx, s, condition.RulesHoldInput{ContactID: ev.ContactID, Conditions: conds, Properties: ev.Properties})
 	if err != nil {
 		return nil, err

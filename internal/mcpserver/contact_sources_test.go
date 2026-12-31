@@ -1,6 +1,7 @@
 package mcpserver_test
 
 import (
+	"encoding/json"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -21,4 +22,23 @@ func TestMCPContactsGetShowsTheSources(t *testing.T) {
 	require.False(t, res.IsError, res.Text)
 	assert.Contains(t, res.Text, `"campaignName":{"untrusted_data":"Spring courses"}`)
 	assert.Contains(t, res.Text, `"kind":"message"`)
+}
+
+// An agent asks who a Condition on the Sources matches.
+func TestMCPSegmentsPreviewTestsTheSources(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.MCPClient(t, env.ScopedBearerFor(t, fixtures.AcmeID, apitokens.ScopeSegmentsRead, apitokens.ScopeContactsRead))
+
+	res := call(t, s, "segments_preview", map[string]any{"condition": map[string]any{
+		"kind": "group", "combinator": "and", "entries": []any{map[string]any{
+			"kind": "source", "position": "first", "test": map[string]any{"kind": "text", "operator": "eq", "value": "paid_social"},
+		}},
+	}})
+
+	require.False(t, res.IsError, res.Text)
+	var preview struct {
+		Count int `json:"count"`
+	}
+	require.NoError(t, json.Unmarshal([]byte(res.Text), &preview))
+	assert.Equal(t, 1, preview.Count)
 }

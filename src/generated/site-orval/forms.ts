@@ -226,7 +226,7 @@ export const PresenceTest = zod.object({
 export type PresenceTest = zod.input<typeof PresenceTest>;
 export type PresenceTestOutput = zod.output<typeof PresenceTest>;
 
-export const AttributeTest = zod.discriminatedUnion('kind', [TextTest,PresenceTest]).describe('What a test of a Contact attribute asks of it, by `kind`');
+export const AttributeTest = zod.discriminatedUnion('kind', [TextTest,PresenceTest]).describe('What a test of a Contact attribute or of a detail of its source asks, by `kind`');
 
 export type AttributeTest = zod.input<typeof AttributeTest>;
 export type AttributeTestOutput = zod.output<typeof AttributeTest>;
@@ -257,7 +257,7 @@ export const PresenceTestInput = zod.object({
 export type PresenceTestInput = zod.input<typeof PresenceTestInput>;
 export type PresenceTestInputOutput = zod.output<typeof PresenceTestInput>;
 
-export const AttributeTestInput = zod.discriminatedUnion('kind', [TextTestInput,PresenceTestInput]).describe('What a test of a Contact attribute asks of it, by `kind`');
+export const AttributeTestInput = zod.discriminatedUnion('kind', [TextTestInput,PresenceTestInput]).describe('What a test of a Contact attribute or of a detail of its source asks, by `kind`');
 
 export type AttributeTestInput = zod.input<typeof AttributeTestInput>;
 export type AttributeTestInputOutput = zod.output<typeof AttributeTestInput>;
@@ -1556,6 +1556,54 @@ export const EngagementTrackingLeaf = zod.object({
 export type EngagementTrackingLeaf = zod.input<typeof EngagementTrackingLeaf>;
 export type EngagementTrackingLeafOutput = zod.output<typeof EngagementTrackingLeaf>;
 
+export const SourcePosition = zod.enum(['first', 'last']).describe('Which of a Contact\'s two sources a test reads');
+
+export type SourcePosition = zod.input<typeof SourcePosition>;
+export type SourcePositionOutput = zod.output<typeof SourcePosition>;
+
+export const ContactSourceKind = zod.enum(['paid_search', 'paid_social', 'paid_other', 'organic_search', 'organic_social', 'email', 'message', 'ai_assistant', 'referral', 'direct']).describe('What brought a contact: an ad (`paid_*`), an unpaid search result, a link in a social network or an email, a broadcast or automation of this workspace (`message`), an AI assistant, another site (`referral`), or nothing that is known of the visit (`direct`)');
+
+export type ContactSourceKind = zod.input<typeof ContactSourceKind>;
+export type ContactSourceKindOutput = zod.output<typeof ContactSourceKind>;
+
+export const SourceKindStateTest = zod.object({
+  "kind": zod.enum(['text']),
+  "operator": StateOperator.describe('Whether the kind is the value, or another'),
+  "value": ContactSourceKind.describe('The kind compared with')
+}).describe('A test of the kind of a Contact\'s source. eq holds where the source is of the kind `value`,\nneq where it is of another one. An unknown source (the Contact has none) fails both, so only the\nnegation of a group holds for it; a `direct` source is a kind like any other.');
+
+export type SourceKindStateTest = zod.input<typeof SourceKindStateTest>;
+export type SourceKindStateTestOutput = zod.output<typeof SourceKindStateTest>;
+
+export const SourceKindTest = zod.discriminatedUnion('kind', [SourceKindStateTest,PresenceTest]).describe('What a test of the kind of a Contact\'s source asks of it, by `kind`: a comparison with a kind,\nor a presence test, where `notSet` holds for an unknown source');
+
+export type SourceKindTest = zod.input<typeof SourceKindTest>;
+export type SourceKindTestOutput = zod.output<typeof SourceKindTest>;
+
+export const SourceLeaf = zod.object({
+  "kind": zod.enum(['source']),
+  "position": SourcePosition.describe('The first source or the last'),
+  "test": SourceKindTest.describe('What it asks of the source\'s kind')
+}).describe('A test of the kind of the Contact\'s first or last source (ADR 0425)');
+
+export type SourceLeaf = zod.input<typeof SourceLeaf>;
+export type SourceLeafOutput = zod.output<typeof SourceLeaf>;
+
+export const SourceDetail = zod.enum(['campaignId', 'campaignName', 'utmSource', 'utmMedium', 'utmTerm', 'utmContent', 'referrer']).describe('What a source says beside its kind');
+
+export type SourceDetail = zod.input<typeof SourceDetail>;
+export type SourceDetailOutput = zod.output<typeof SourceDetail>;
+
+export const SourceDetailLeaf = zod.object({
+  "kind": zod.enum(['sourceDetail']),
+  "position": SourcePosition.describe('The first source or the last'),
+  "detail": SourceDetail.describe('The detail tested'),
+  "test": AttributeTest.describe('What it asks of the detail')
+}).describe('A test of one detail of the Contact\'s first or last source. A text test compares as on a Contact\nattribute. A detail the source does not give, and every detail of an unknown source, is a missing\nvalue: it fails every text test, `neq` included, and holds for `notSet`. `referrer` is the page\nbefore the visit as the source keeps it: scheme, host and path, such as\n`https://news.example.com/post`.');
+
+export type SourceDetailLeaf = zod.input<typeof SourceDetailLeaf>;
+export type SourceDetailLeafOutput = zod.output<typeof SourceDetailLeaf>;
+
 export const CustomFieldTest = zod.discriminatedUnion('kind', [TextTest,NumberTest,MomentTest,WithinLastTest,PresenceTest]).describe('What a Custom field test asks of the field\'s value, by `kind`. Which tests and operators a\nfield takes depends on its type, which the Custom field lists as `conditionTests`; a test the\ntype does not take is refused when the Condition is saved.');
 
 export type CustomFieldTest = zod.input<typeof CustomFieldTest>;
@@ -1779,9 +1827,9 @@ export const StepMessageLeaf = zod.object({
 export type StepMessageLeaf = zod.input<typeof StepMessageLeaf>;
 export type StepMessageLeafOutput = zod.output<typeof StepMessageLeaf>;
 
-export type BranchConditionNode = BranchCondition | zod.output<typeof AttributeLeaf> | zod.output<typeof BirthdayLeaf> | zod.output<typeof TagLeaf> | zod.output<typeof ChannelStateLeaf> | zod.output<typeof EngagementTrackingLeaf> | zod.output<typeof CustomFieldLeaf> | zod.output<typeof EventLeaf> | zod.output<typeof OrderLeaf> | zod.output<typeof BranchPropertyLeaf> | zod.output<typeof StepMessageLeaf>;
+export type BranchConditionNode = BranchCondition | zod.output<typeof AttributeLeaf> | zod.output<typeof BirthdayLeaf> | zod.output<typeof TagLeaf> | zod.output<typeof ChannelStateLeaf> | zod.output<typeof EngagementTrackingLeaf> | zod.output<typeof SourceLeaf> | zod.output<typeof SourceDetailLeaf> | zod.output<typeof CustomFieldLeaf> | zod.output<typeof EventLeaf> | zod.output<typeof OrderLeaf> | zod.output<typeof BranchPropertyLeaf> | zod.output<typeof StepMessageLeaf>;
 
-export const BranchConditionNode: zod.ZodType<BranchConditionNode> = zod.union([zod.lazy(() => BranchCondition),AttributeLeaf,BirthdayLeaf,TagLeaf,ChannelStateLeaf,EngagementTrackingLeaf,CustomFieldLeaf,EventLeaf,OrderLeaf,BranchPropertyLeaf,StepMessageLeaf]).describe('An entry of a Branch path\'s Condition, by `kind`: a Rule\'s, the property test reading the\nEvent the Enrollment began with, and the test of the Enrollment\'s own message');
+export const BranchConditionNode: zod.ZodType<BranchConditionNode> = zod.union([zod.lazy(() => BranchCondition),AttributeLeaf,BirthdayLeaf,TagLeaf,ChannelStateLeaf,EngagementTrackingLeaf,SourceLeaf,SourceDetailLeaf,CustomFieldLeaf,EventLeaf,OrderLeaf,BranchPropertyLeaf,StepMessageLeaf]).describe('An entry of a Branch path\'s Condition, by `kind`: a Rule\'s, the property test reading the\nEvent the Enrollment began with, and the test of the Enrollment\'s own message');
 
 export type BranchConditionNodeOutput = zod.output<typeof BranchConditionNode>;
 
@@ -1853,9 +1901,9 @@ export const WaitForEventPropertyLeaf = zod.object({
 export type WaitForEventPropertyLeaf = zod.input<typeof WaitForEventPropertyLeaf>;
 export type WaitForEventPropertyLeafOutput = zod.output<typeof WaitForEventPropertyLeaf>;
 
-export type WaitForEventConditionNode = WaitForEventCondition | zod.output<typeof AttributeLeaf> | zod.output<typeof BirthdayLeaf> | zod.output<typeof TagLeaf> | zod.output<typeof ChannelStateLeaf> | zod.output<typeof EngagementTrackingLeaf> | zod.output<typeof CustomFieldLeaf> | zod.output<typeof EventLeaf> | zod.output<typeof OrderLeaf> | zod.output<typeof WaitForEventPropertyLeaf>;
+export type WaitForEventConditionNode = WaitForEventCondition | zod.output<typeof AttributeLeaf> | zod.output<typeof BirthdayLeaf> | zod.output<typeof TagLeaf> | zod.output<typeof ChannelStateLeaf> | zod.output<typeof EngagementTrackingLeaf> | zod.output<typeof SourceLeaf> | zod.output<typeof SourceDetailLeaf> | zod.output<typeof CustomFieldLeaf> | zod.output<typeof EventLeaf> | zod.output<typeof OrderLeaf> | zod.output<typeof WaitForEventPropertyLeaf>;
 
-export const WaitForEventConditionNode: zod.ZodType<WaitForEventConditionNode> = zod.union([zod.lazy(() => WaitForEventCondition),AttributeLeaf,BirthdayLeaf,TagLeaf,ChannelStateLeaf,EngagementTrackingLeaf,CustomFieldLeaf,EventLeaf,OrderLeaf,WaitForEventPropertyLeaf]).describe('An entry of a Wait for event\'s Condition, by `kind`: a Rule\'s, and the property test reading\nthe Event the Enrollment began with. The test of the Enrollment\'s own message is a Branch\'s\nonly: a Wait for event on an open or click waits for one.');
+export const WaitForEventConditionNode: zod.ZodType<WaitForEventConditionNode> = zod.union([zod.lazy(() => WaitForEventCondition),AttributeLeaf,BirthdayLeaf,TagLeaf,ChannelStateLeaf,EngagementTrackingLeaf,SourceLeaf,SourceDetailLeaf,CustomFieldLeaf,EventLeaf,OrderLeaf,WaitForEventPropertyLeaf]).describe('An entry of a Wait for event\'s Condition, by `kind`: a Rule\'s, and the property test reading\nthe Event the Enrollment began with. The test of the Enrollment\'s own message is a Branch\'s\nonly: a Wait for event on an open or click waits for one.');
 
 export type WaitForEventConditionNodeOutput = zod.output<typeof WaitForEventConditionNode>;
 
@@ -2497,6 +2545,39 @@ export const EngagementTrackingLeafInput = zod.object({
 export type EngagementTrackingLeafInput = zod.input<typeof EngagementTrackingLeafInput>;
 export type EngagementTrackingLeafInputOutput = zod.output<typeof EngagementTrackingLeafInput>;
 
+export const SourceKindStateTestInput = zod.object({
+  "kind": zod.enum(['text']),
+  "operator": StateOperator.describe('Whether the kind is the value, or another'),
+  "value": ContactSourceKind.describe('The kind compared with')
+}).describe('A test of the kind of a Contact\'s source. eq holds where the source is of the kind `value`,\nneq where it is of another one. An unknown source (the Contact has none) fails both, so only the\nnegation of a group holds for it; a `direct` source is a kind like any other.');
+
+export type SourceKindStateTestInput = zod.input<typeof SourceKindStateTestInput>;
+export type SourceKindStateTestInputOutput = zod.output<typeof SourceKindStateTestInput>;
+
+export const SourceKindTestInput = zod.discriminatedUnion('kind', [SourceKindStateTestInput,PresenceTestInput]).describe('What a test of the kind of a Contact\'s source asks of it, by `kind`: a comparison with a kind,\nor a presence test, where `notSet` holds for an unknown source');
+
+export type SourceKindTestInput = zod.input<typeof SourceKindTestInput>;
+export type SourceKindTestInputOutput = zod.output<typeof SourceKindTestInput>;
+
+export const SourceLeafInput = zod.object({
+  "kind": zod.enum(['source']),
+  "position": SourcePosition.describe('The first source or the last'),
+  "test": SourceKindTestInput.describe('What it asks of the source\'s kind')
+}).describe('A test of the kind of the Contact\'s first or last source (ADR 0425)');
+
+export type SourceLeafInput = zod.input<typeof SourceLeafInput>;
+export type SourceLeafInputOutput = zod.output<typeof SourceLeafInput>;
+
+export const SourceDetailLeafInput = zod.object({
+  "kind": zod.enum(['sourceDetail']),
+  "position": SourcePosition.describe('The first source or the last'),
+  "detail": SourceDetail.describe('The detail tested'),
+  "test": AttributeTestInput.describe('What it asks of the detail')
+}).describe('A test of one detail of the Contact\'s first or last source. A text test compares as on a Contact\nattribute. A detail the source does not give, and every detail of an unknown source, is a missing\nvalue: it fails every text test, `neq` included, and holds for `notSet`. `referrer` is the page\nbefore the visit as the source keeps it: scheme, host and path, such as\n`https://news.example.com/post`.');
+
+export type SourceDetailLeafInput = zod.input<typeof SourceDetailLeafInput>;
+export type SourceDetailLeafInputOutput = zod.output<typeof SourceDetailLeafInput>;
+
 export const CustomFieldTestInput = zod.discriminatedUnion('kind', [TextTestInput,NumberTestInput,MomentTestInput,WithinLastTestInput,PresenceTestInput]).describe('What a Custom field test asks of the field\'s value, by `kind`. Which tests and operators a\nfield takes depends on its type, which the Custom field lists as `conditionTests`; a test the\ntype does not take is refused when the Condition is saved.');
 
 export type CustomFieldTestInput = zod.input<typeof CustomFieldTestInput>;
@@ -2700,9 +2781,9 @@ export const StepMessageLeafInput = zod.object({
 export type StepMessageLeafInput = zod.input<typeof StepMessageLeafInput>;
 export type StepMessageLeafInputOutput = zod.output<typeof StepMessageLeafInput>;
 
-export type BranchConditionNodeInput = BranchConditionInput | zod.output<typeof AttributeLeafInput> | zod.output<typeof BirthdayLeafInput> | zod.output<typeof TagLeafInput> | zod.output<typeof ChannelStateLeafInput> | zod.output<typeof EngagementTrackingLeafInput> | zod.output<typeof CustomFieldLeafInput> | zod.output<typeof EventLeafInput> | zod.output<typeof OrderLeafInput> | zod.output<typeof BranchPropertyLeafInput> | zod.output<typeof StepMessageLeafInput>;
+export type BranchConditionNodeInput = BranchConditionInput | zod.output<typeof AttributeLeafInput> | zod.output<typeof BirthdayLeafInput> | zod.output<typeof TagLeafInput> | zod.output<typeof ChannelStateLeafInput> | zod.output<typeof EngagementTrackingLeafInput> | zod.output<typeof SourceLeafInput> | zod.output<typeof SourceDetailLeafInput> | zod.output<typeof CustomFieldLeafInput> | zod.output<typeof EventLeafInput> | zod.output<typeof OrderLeafInput> | zod.output<typeof BranchPropertyLeafInput> | zod.output<typeof StepMessageLeafInput>;
 
-export const BranchConditionNodeInput: zod.ZodType<BranchConditionNodeInput> = zod.union([zod.lazy(() => BranchConditionInput),AttributeLeafInput,BirthdayLeafInput,TagLeafInput,ChannelStateLeafInput,EngagementTrackingLeafInput,CustomFieldLeafInput,EventLeafInput,OrderLeafInput,BranchPropertyLeafInput,StepMessageLeafInput]).describe('An entry of a Branch path\'s Condition, by `kind`: a Rule\'s, the property test reading the\nEvent the Enrollment began with, and the test of the Enrollment\'s own message');
+export const BranchConditionNodeInput: zod.ZodType<BranchConditionNodeInput> = zod.union([zod.lazy(() => BranchConditionInput),AttributeLeafInput,BirthdayLeafInput,TagLeafInput,ChannelStateLeafInput,EngagementTrackingLeafInput,SourceLeafInput,SourceDetailLeafInput,CustomFieldLeafInput,EventLeafInput,OrderLeafInput,BranchPropertyLeafInput,StepMessageLeafInput]).describe('An entry of a Branch path\'s Condition, by `kind`: a Rule\'s, the property test reading the\nEvent the Enrollment began with, and the test of the Enrollment\'s own message');
 
 export type BranchConditionNodeInputOutput = zod.output<typeof BranchConditionNodeInput>;
 
@@ -2769,9 +2850,9 @@ export const WaitForEventPropertyLeafInput = zod.object({
 export type WaitForEventPropertyLeafInput = zod.input<typeof WaitForEventPropertyLeafInput>;
 export type WaitForEventPropertyLeafInputOutput = zod.output<typeof WaitForEventPropertyLeafInput>;
 
-export type WaitForEventConditionNodeInput = WaitForEventConditionInput | zod.output<typeof AttributeLeafInput> | zod.output<typeof BirthdayLeafInput> | zod.output<typeof TagLeafInput> | zod.output<typeof ChannelStateLeafInput> | zod.output<typeof EngagementTrackingLeafInput> | zod.output<typeof CustomFieldLeafInput> | zod.output<typeof EventLeafInput> | zod.output<typeof OrderLeafInput> | zod.output<typeof WaitForEventPropertyLeafInput>;
+export type WaitForEventConditionNodeInput = WaitForEventConditionInput | zod.output<typeof AttributeLeafInput> | zod.output<typeof BirthdayLeafInput> | zod.output<typeof TagLeafInput> | zod.output<typeof ChannelStateLeafInput> | zod.output<typeof EngagementTrackingLeafInput> | zod.output<typeof SourceLeafInput> | zod.output<typeof SourceDetailLeafInput> | zod.output<typeof CustomFieldLeafInput> | zod.output<typeof EventLeafInput> | zod.output<typeof OrderLeafInput> | zod.output<typeof WaitForEventPropertyLeafInput>;
 
-export const WaitForEventConditionNodeInput: zod.ZodType<WaitForEventConditionNodeInput> = zod.union([zod.lazy(() => WaitForEventConditionInput),AttributeLeafInput,BirthdayLeafInput,TagLeafInput,ChannelStateLeafInput,EngagementTrackingLeafInput,CustomFieldLeafInput,EventLeafInput,OrderLeafInput,WaitForEventPropertyLeafInput]).describe('An entry of a Wait for event\'s Condition, by `kind`: a Rule\'s, and the property test reading\nthe Event the Enrollment began with. The test of the Enrollment\'s own message is a Branch\'s\nonly: a Wait for event on an open or click waits for one.');
+export const WaitForEventConditionNodeInput: zod.ZodType<WaitForEventConditionNodeInput> = zod.union([zod.lazy(() => WaitForEventConditionInput),AttributeLeafInput,BirthdayLeafInput,TagLeafInput,ChannelStateLeafInput,EngagementTrackingLeafInput,SourceLeafInput,SourceDetailLeafInput,CustomFieldLeafInput,EventLeafInput,OrderLeafInput,WaitForEventPropertyLeafInput]).describe('An entry of a Wait for event\'s Condition, by `kind`: a Rule\'s, and the property test reading\nthe Event the Enrollment began with. The test of the Enrollment\'s own message is a Branch\'s\nonly: a Wait for event on an open or click waits for one.');
 
 export type WaitForEventConditionNodeInputOutput = zod.output<typeof WaitForEventConditionNodeInput>;
 
@@ -4644,11 +4725,6 @@ export const ContactExportTag = zod.object({
 export type ContactExportTag = zod.input<typeof ContactExportTag>;
 export type ContactExportTagOutput = zod.output<typeof ContactExportTag>;
 
-export const ContactSourceKind = zod.enum(['paid_search', 'paid_social', 'paid_other', 'organic_search', 'organic_social', 'email', 'message', 'ai_assistant', 'referral', 'direct']).describe('What brought a contact: an ad (`paid_*`), an unpaid search result, a link in a social network or an email, a broadcast or automation of this workspace (`message`), an AI assistant, another site (`referral`), or nothing that is known of the visit (`direct`)');
-
-export type ContactSourceKind = zod.input<typeof ContactSourceKind>;
-export type ContactSourceKindOutput = zod.output<typeof ContactSourceKind>;
-
 export const ContactSource = zod.object({
   "kind": ContactSourceKind.describe('What it is'),
   "occurredAt": Timestamp.describe('When the visit started or the lead was left'),
@@ -5562,9 +5638,9 @@ export const RulePropertyLeafInput = zod.object({
 export type RulePropertyLeafInput = zod.input<typeof RulePropertyLeafInput>;
 export type RulePropertyLeafInputOutput = zod.output<typeof RulePropertyLeafInput>;
 
-export type RuleConditionNodeInput = RuleConditionInput | zod.output<typeof AttributeLeafInput> | zod.output<typeof BirthdayLeafInput> | zod.output<typeof TagLeafInput> | zod.output<typeof ChannelStateLeafInput> | zod.output<typeof EngagementTrackingLeafInput> | zod.output<typeof CustomFieldLeafInput> | zod.output<typeof EventLeafInput> | zod.output<typeof OrderLeafInput> | zod.output<typeof RulePropertyLeafInput>;
+export type RuleConditionNodeInput = RuleConditionInput | zod.output<typeof AttributeLeafInput> | zod.output<typeof BirthdayLeafInput> | zod.output<typeof TagLeafInput> | zod.output<typeof ChannelStateLeafInput> | zod.output<typeof EngagementTrackingLeafInput> | zod.output<typeof SourceLeafInput> | zod.output<typeof SourceDetailLeafInput> | zod.output<typeof CustomFieldLeafInput> | zod.output<typeof EventLeafInput> | zod.output<typeof OrderLeafInput> | zod.output<typeof RulePropertyLeafInput>;
 
-export const RuleConditionNodeInput: zod.ZodType<RuleConditionNodeInput> = zod.union([zod.lazy(() => RuleConditionInput),AttributeLeafInput,BirthdayLeafInput,TagLeafInput,ChannelStateLeafInput,EngagementTrackingLeafInput,CustomFieldLeafInput,EventLeafInput,OrderLeafInput,RulePropertyLeafInput]).describe('An entry of a Rule\'s Condition, by `kind`: a Segment\'s, or a test of a property of the Event\nthat fired the Rule');
+export const RuleConditionNodeInput: zod.ZodType<RuleConditionNodeInput> = zod.union([zod.lazy(() => RuleConditionInput),AttributeLeafInput,BirthdayLeafInput,TagLeafInput,ChannelStateLeafInput,EngagementTrackingLeafInput,SourceLeafInput,SourceDetailLeafInput,CustomFieldLeafInput,EventLeafInput,OrderLeafInput,RulePropertyLeafInput]).describe('An entry of a Rule\'s Condition, by `kind`: a Segment\'s, or a test of a property of the Event\nthat fired the Rule');
 
 export type RuleConditionNodeInputOutput = zod.output<typeof RuleConditionNodeInput>;
 
@@ -5702,9 +5778,9 @@ export const CreateRuleInput = zod.object({
 export type CreateRuleInput = zod.input<typeof CreateRuleInput>;
 export type CreateRuleInputOutput = zod.output<typeof CreateRuleInput>;
 
-export type SegmentConditionNodeInput = SegmentConditionInput | zod.output<typeof AttributeLeafInput> | zod.output<typeof BirthdayLeafInput> | zod.output<typeof TagLeafInput> | zod.output<typeof ChannelStateLeafInput> | zod.output<typeof EngagementTrackingLeafInput> | zod.output<typeof CustomFieldLeafInput> | zod.output<typeof EventLeafInput> | zod.output<typeof OrderLeafInput>;
+export type SegmentConditionNodeInput = SegmentConditionInput | zod.output<typeof AttributeLeafInput> | zod.output<typeof BirthdayLeafInput> | zod.output<typeof TagLeafInput> | zod.output<typeof ChannelStateLeafInput> | zod.output<typeof EngagementTrackingLeafInput> | zod.output<typeof SourceLeafInput> | zod.output<typeof SourceDetailLeafInput> | zod.output<typeof CustomFieldLeafInput> | zod.output<typeof EventLeafInput> | zod.output<typeof OrderLeafInput>;
 
-export const SegmentConditionNodeInput: zod.ZodType<SegmentConditionNodeInput> = zod.union([zod.lazy(() => SegmentConditionInput),AttributeLeafInput,BirthdayLeafInput,TagLeafInput,ChannelStateLeafInput,EngagementTrackingLeafInput,CustomFieldLeafInput,EventLeafInput,OrderLeafInput]).describe('An entry of a Segment\'s Condition, by `kind`: a test of the Contact, an event count or a nested\ngroup');
+export const SegmentConditionNodeInput: zod.ZodType<SegmentConditionNodeInput> = zod.union([zod.lazy(() => SegmentConditionInput),AttributeLeafInput,BirthdayLeafInput,TagLeafInput,ChannelStateLeafInput,EngagementTrackingLeafInput,SourceLeafInput,SourceDetailLeafInput,CustomFieldLeafInput,EventLeafInput,OrderLeafInput]).describe('An entry of a Segment\'s Condition, by `kind`: a test of the Contact, an event count or a nested\ngroup');
 
 export type SegmentConditionNodeInputOutput = zod.output<typeof SegmentConditionNodeInput>;
 
@@ -7626,9 +7702,9 @@ export const RulePropertyLeaf = zod.object({
 export type RulePropertyLeaf = zod.input<typeof RulePropertyLeaf>;
 export type RulePropertyLeafOutput = zod.output<typeof RulePropertyLeaf>;
 
-export type RuleConditionNode = RuleCondition | zod.output<typeof AttributeLeaf> | zod.output<typeof BirthdayLeaf> | zod.output<typeof TagLeaf> | zod.output<typeof ChannelStateLeaf> | zod.output<typeof EngagementTrackingLeaf> | zod.output<typeof CustomFieldLeaf> | zod.output<typeof EventLeaf> | zod.output<typeof OrderLeaf> | zod.output<typeof RulePropertyLeaf>;
+export type RuleConditionNode = RuleCondition | zod.output<typeof AttributeLeaf> | zod.output<typeof BirthdayLeaf> | zod.output<typeof TagLeaf> | zod.output<typeof ChannelStateLeaf> | zod.output<typeof EngagementTrackingLeaf> | zod.output<typeof SourceLeaf> | zod.output<typeof SourceDetailLeaf> | zod.output<typeof CustomFieldLeaf> | zod.output<typeof EventLeaf> | zod.output<typeof OrderLeaf> | zod.output<typeof RulePropertyLeaf>;
 
-export const RuleConditionNode: zod.ZodType<RuleConditionNode> = zod.union([zod.lazy(() => RuleCondition),AttributeLeaf,BirthdayLeaf,TagLeaf,ChannelStateLeaf,EngagementTrackingLeaf,CustomFieldLeaf,EventLeaf,OrderLeaf,RulePropertyLeaf]).describe('An entry of a Rule\'s Condition, by `kind`: a Segment\'s, or a test of a property of the Event\nthat fired the Rule');
+export const RuleConditionNode: zod.ZodType<RuleConditionNode> = zod.union([zod.lazy(() => RuleCondition),AttributeLeaf,BirthdayLeaf,TagLeaf,ChannelStateLeaf,EngagementTrackingLeaf,SourceLeaf,SourceDetailLeaf,CustomFieldLeaf,EventLeaf,OrderLeaf,RulePropertyLeaf]).describe('An entry of a Rule\'s Condition, by `kind`: a Segment\'s, or a test of a property of the Event\nthat fired the Rule');
 
 export type RuleConditionNodeOutput = zod.output<typeof RuleConditionNode>;
 
@@ -7750,9 +7826,9 @@ export const ScheduleBroadcastInput = zod.object({
 export type ScheduleBroadcastInput = zod.input<typeof ScheduleBroadcastInput>;
 export type ScheduleBroadcastInputOutput = zod.output<typeof ScheduleBroadcastInput>;
 
-export type SegmentConditionNode = SegmentCondition | zod.output<typeof AttributeLeaf> | zod.output<typeof BirthdayLeaf> | zod.output<typeof TagLeaf> | zod.output<typeof ChannelStateLeaf> | zod.output<typeof EngagementTrackingLeaf> | zod.output<typeof CustomFieldLeaf> | zod.output<typeof EventLeaf> | zod.output<typeof OrderLeaf>;
+export type SegmentConditionNode = SegmentCondition | zod.output<typeof AttributeLeaf> | zod.output<typeof BirthdayLeaf> | zod.output<typeof TagLeaf> | zod.output<typeof ChannelStateLeaf> | zod.output<typeof EngagementTrackingLeaf> | zod.output<typeof SourceLeaf> | zod.output<typeof SourceDetailLeaf> | zod.output<typeof CustomFieldLeaf> | zod.output<typeof EventLeaf> | zod.output<typeof OrderLeaf>;
 
-export const SegmentConditionNode: zod.ZodType<SegmentConditionNode> = zod.union([zod.lazy(() => SegmentCondition),AttributeLeaf,BirthdayLeaf,TagLeaf,ChannelStateLeaf,EngagementTrackingLeaf,CustomFieldLeaf,EventLeaf,OrderLeaf]).describe('An entry of a Segment\'s Condition, by `kind`: a test of the Contact, an event count or a nested\ngroup');
+export const SegmentConditionNode: zod.ZodType<SegmentConditionNode> = zod.union([zod.lazy(() => SegmentCondition),AttributeLeaf,BirthdayLeaf,TagLeaf,ChannelStateLeaf,EngagementTrackingLeaf,SourceLeaf,SourceDetailLeaf,CustomFieldLeaf,EventLeaf,OrderLeaf]).describe('An entry of a Segment\'s Condition, by `kind`: a test of the Contact, an event count or a nested\ngroup');
 
 export type SegmentConditionNodeOutput = zod.output<typeof SegmentConditionNode>;
 

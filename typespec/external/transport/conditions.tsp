@@ -106,14 +106,14 @@ model MomentTestInput is MomentTest;
 model WithinLastTestInput is WithinLastTest;
 model PresenceTestInput is PresenceTest;
 
-/** What a test of a Contact attribute asks of it, by `kind` */
+/** What a test of a Contact attribute or of a detail of its source asks, by `kind` */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union AttributeTest {
   text: TextTest,
   presence: PresenceTest,
 }
 
-/** What a test of a Contact attribute asks of it, by `kind` */
+/** What a test of a Contact attribute or of a detail of its source asks, by `kind` */
 @discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
 union AttributeTestInput {
   text: TextTestInput,
@@ -258,6 +258,83 @@ union EngagementTrackingTest {
 union EngagementTrackingTestInput {
   text: EngagementTrackingStateTestInput,
   presence: PresenceTestInput,
+}
+
+/** A test of the kind of a Contact's source. eq holds where the source is of the kind `value`,
+ * neq where it is of another one. An unknown source (the Contact has none) fails both, so only the
+ * negation of a group holds for it; a `direct` source is a kind like any other. */
+model SourceKindStateTest {
+  kind: "text";
+
+  /** Whether the kind is the value, or another */
+  operator: StateOperator;
+
+  /** The kind compared with */
+  value: ContactSourceKind;
+}
+
+model SourceKindStateTestInput is SourceKindStateTest;
+
+/** What a test of the kind of a Contact's source asks of it, by `kind`: a comparison with a kind,
+ * or a presence test, where `notSet` holds for an unknown source */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union SourceKindTest {
+  text: SourceKindStateTest,
+  presence: PresenceTest,
+}
+
+/** What a test of the kind of a Contact's source asks of it, by `kind`: a comparison with a kind,
+ * or a presence test, where `notSet` holds for an unknown source */
+@discriminated(#{ envelope: "none", discriminatorPropertyName: "kind" })
+union SourceKindTestInput {
+  text: SourceKindStateTestInput,
+  presence: PresenceTestInput,
+}
+
+/** Which of a Contact's two sources a test reads */
+enum SourcePosition {
+  first,
+  last,
+}
+
+/** What a source says beside its kind */
+enum SourceDetail {
+  campaignId,
+  campaignName,
+  utmSource,
+  utmMedium,
+  utmTerm,
+  utmContent,
+  referrer,
+}
+
+/** A test of the kind of the Contact's first or last source (ADR 0425) */
+model SourceLeafOf<Test> {
+  kind: "source";
+
+  /** The first source or the last */
+  position: SourcePosition;
+
+  /** What it asks of the source's kind */
+  test: Test;
+}
+
+/** A test of one detail of the Contact's first or last source. A text test compares as on a Contact
+ * attribute. A detail the source does not give, and every detail of an unknown source, is a missing
+ * value: it fails every text test, `neq` included, and holds for `notSet`. `referrer` is the page
+ * before the visit as the source keeps it: scheme, host and path, such as
+ * `https://news.example.com/post`. */
+model SourceDetailLeafOf<Test> {
+  kind: "sourceDetail";
+
+  /** The first source or the last */
+  position: SourcePosition;
+
+  /** The detail tested */
+  detail: SourceDetail;
+
+  /** What it asks of the detail */
+  test: Test;
 }
 
 /** A text attribute of a Contact */
@@ -630,6 +707,10 @@ model EngagementTrackingLeaf
   is EngagementTrackingLeafOf<EngagementTrackingTest>;
 model EngagementTrackingLeafInput
   is EngagementTrackingLeafOf<EngagementTrackingTestInput>;
+model SourceLeaf is SourceLeafOf<SourceKindTest>;
+model SourceLeafInput is SourceLeafOf<SourceKindTestInput>;
+model SourceDetailLeaf is SourceDetailLeafOf<AttributeTest>;
+model SourceDetailLeafInput is SourceDetailLeafOf<AttributeTestInput>;
 model CustomFieldLeaf is CustomFieldLeafOf<CustomFieldTest>;
 model CustomFieldLeafInput is CustomFieldLeafOf<CustomFieldTestInput>;
 model EventLeaf is EventLeafOf<EventFilter, EventCountSelection>;
@@ -815,6 +896,8 @@ union SegmentConditionNode {
   tag: TagLeaf,
   channelState: ChannelStateLeaf,
   engagementTracking: EngagementTrackingLeaf,
+  source: SourceLeaf,
+  sourceDetail: SourceDetailLeaf,
   customField: CustomFieldLeaf,
   event: EventLeaf,
   order: OrderLeaf,
@@ -830,6 +913,8 @@ union SegmentConditionNodeInput {
   tag: TagLeafInput,
   channelState: ChannelStateLeafInput,
   engagementTracking: EngagementTrackingLeafInput,
+  source: SourceLeafInput,
+  sourceDetail: SourceDetailLeafInput,
   customField: CustomFieldLeafInput,
   event: EventLeafInput,
   order: OrderLeafInput,
@@ -851,6 +936,8 @@ union RuleConditionNode {
   tag: TagLeaf,
   channelState: ChannelStateLeaf,
   engagementTracking: EngagementTrackingLeaf,
+  source: SourceLeaf,
+  sourceDetail: SourceDetailLeaf,
   customField: CustomFieldLeaf,
   event: EventLeaf,
   order: OrderLeaf,
@@ -867,6 +954,8 @@ union RuleConditionNodeInput {
   tag: TagLeafInput,
   channelState: ChannelStateLeafInput,
   engagementTracking: EngagementTrackingLeafInput,
+  source: SourceLeafInput,
+  sourceDetail: SourceDetailLeafInput,
   customField: CustomFieldLeafInput,
   event: EventLeafInput,
   order: OrderLeafInput,
@@ -889,6 +978,8 @@ union BranchConditionNode {
   tag: TagLeaf,
   channelState: ChannelStateLeaf,
   engagementTracking: EngagementTrackingLeaf,
+  source: SourceLeaf,
+  sourceDetail: SourceDetailLeaf,
   customField: CustomFieldLeaf,
   event: EventLeaf,
   order: OrderLeaf,
@@ -906,6 +997,8 @@ union BranchConditionNodeInput {
   tag: TagLeafInput,
   channelState: ChannelStateLeafInput,
   engagementTracking: EngagementTrackingLeafInput,
+  source: SourceLeafInput,
+  sourceDetail: SourceDetailLeafInput,
   customField: CustomFieldLeafInput,
   event: EventLeafInput,
   order: OrderLeafInput,
@@ -934,6 +1027,8 @@ union WaitForEventConditionNode {
   tag: TagLeaf,
   channelState: ChannelStateLeaf,
   engagementTracking: EngagementTrackingLeaf,
+  source: SourceLeaf,
+  sourceDetail: SourceDetailLeaf,
   customField: CustomFieldLeaf,
   event: EventLeaf,
   order: OrderLeaf,
@@ -951,6 +1046,8 @@ union WaitForEventConditionNodeInput {
   tag: TagLeafInput,
   channelState: ChannelStateLeafInput,
   engagementTracking: EngagementTrackingLeafInput,
+  source: SourceLeafInput,
+  sourceDetail: SourceDetailLeafInput,
   customField: CustomFieldLeafInput,
   event: EventLeafInput,
   order: OrderLeafInput,

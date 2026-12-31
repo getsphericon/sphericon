@@ -988,6 +988,18 @@ func NamesTag(g conditiontree.Group, name string) bool {
 	return false
 }
 
+// ReadsSources reports whether any leaf of the group, at any depth, reads the first or the last Source
+// of the Contact, which are found by a job after the Events they are read from
+// (contactsources.Module.FindBeforeReading).
+func ReadsSources(g conditiontree.Group) bool {
+	for n := range decodeSkipping(g).leaves() {
+		if _, ok := n.(sourceLeaf); ok {
+			return true
+		}
+	}
+	return false
+}
+
 // HoldsCustomField reports whether the group holds the Custom field key against a retype to type
 // t: a leaf tests it with a test a field of type t does not take (FitsCustomFieldType), or an event
 // test's filter names it (NamesCustomField), which any retype would leave naming a field that is
@@ -1085,7 +1097,7 @@ func (g group) canBeUnknown() bool {
 			}
 		case stepMessageLeaf:
 			return true
-		case group, attributeLeaf, birthdayLeaf, tagLeaf, customFieldLeaf, propertyLeaf, channelStateLeaf, engagementTrackingLeaf, orderCountLeaf, orderRevenueLeaf, orderLastLeaf:
+		case group, attributeLeaf, birthdayLeaf, tagLeaf, customFieldLeaf, propertyLeaf, channelStateLeaf, engagementTrackingLeaf, sourceLeaf, orderCountLeaf, orderRevenueLeaf, orderLastLeaf:
 		}
 	}
 	return false

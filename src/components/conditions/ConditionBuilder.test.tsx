@@ -378,6 +378,30 @@ test('a rule picks a tracking consent field: is a state picked from the list, or
     ])
 })
 
+test('a rule picks the kind of the last source, then asks whether it is unknown', async () => {
+  const { screen, onChange } = await renderBuilder(emptyGroup)
+
+  await screen.getByRole('button', { name: 'Add rule' }).click()
+  await screen.getByRole('combobox', { name: 'Field' }).click()
+  await screen.getByRole('option', { name: 'Last source: kind' }).click()
+  await screen.getByRole('combobox', { name: 'Value' }).click()
+  await screen.getByRole('option', { name: 'Direct' }).click()
+
+  await expect
+    .poll(() => onChange.mock.lastCall?.[0].entries)
+    .toEqual([
+      { kind: 'source', position: 'last', test: { kind: 'text', operator: 'eq', value: 'direct' } },
+    ])
+
+  await screen.getByRole('combobox', { name: 'Operator' }).click()
+  await screen.getByRole('option', { name: 'is unknown' }).click()
+
+  await expect.element(screen.getByTitle('Value', { exact: true })).not.toBeInTheDocument()
+  await expect
+    .poll(() => onChange.mock.lastCall?.[0].entries)
+    .toEqual([{ kind: 'source', position: 'last', test: { kind: 'presence', operator: 'notSet' } }])
+})
+
 test('a loaded Tag shows its name and is edited as the Tag it tests', async () => {
   const value: SegmentCondition = and({ kind: 'tag', name: 'vip', operator: 'has' })
   const { screen, onChange } = await renderBuilder(value)

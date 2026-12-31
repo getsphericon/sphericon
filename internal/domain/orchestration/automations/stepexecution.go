@@ -14,7 +14,9 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsources"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
@@ -108,6 +110,8 @@ type StepExecution struct {
 	effects *StepEffects
 	// conditions reads a Branch's Conditions for the enrolled Contact (branch).
 	conditions *condition.Module
+	// sources finds the Sources a Branch's or a Wait for event's Condition reads before it is judged.
+	sources *contactsources.Module
 	// trees keeps the decoded trees of the versions Enrollments step through (versionTrees).
 	trees *versionTrees
 	// places are those of the sending accounts in the queue of the Steps that send (backlog.go).
@@ -120,7 +124,8 @@ type StepExecution struct {
 func NewStepExecution(bus *events.Bus, out *outboundmessages.Module, effects *StepEffects, fence Fencer, now func() time.Time) *StepExecution {
 	return &StepExecution{out: out, effects: effects, fence: fence, now: now,
 		enrollmentEvents: newEnrollmentEvents(bus), conditions: condition.New(now), trees: newVersionTrees(),
-		places: sendingplaces.New(bus, stepPlaces, now)}
+		sources: contactsources.New(bus, contactlock.New(), now),
+		places:  sendingplaces.New(bus, stepPlaces, now)}
 }
 
 // StepEffects applies a Step's Contact edits, Notifications and opt-outs while advancing its
@@ -478,8 +483,12 @@ func (call executingStep) branch(ctx context.Context, s *ent.Scoped, b automatio
 		return err
 	}
 	conds := b.Conditions()
-	kept, err := keptFor(ctx, s, run.ID, at.index, lo.Map(conds, func(c conditiontree.Branch, _ int) conditiontree.Group { return c.Group })...)
+	read := lo.Map(conds, func(c conditiontree.Branch, _ int) conditiontree.Group { return c.Group })
+	kept, err := keptFor(ctx, s, run.ID, at.index, read...)
 	if err != nil {
+		return err
+	}
+	if err := m.sources.FindBeforeReading(ctx, s, run.ContactID, read...); err != nil {
 		return err
 	}
 	truths, err := m.conditions.Outcomes(ctx, s, condition.OutcomesInput{

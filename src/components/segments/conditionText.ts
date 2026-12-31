@@ -20,6 +20,7 @@ import type {
   SegmentCondition,
   SegmentConditionNode,
 } from '../../generated/site-orval/models.ts'
+import { contactSourceKindLabels, sourceKnownLabels } from '../../utils/contactSourceKinds.ts'
 import { formatList } from '../../utils/list.ts'
 import { operatorLabel } from '../conditions/fieldOperators.ts'
 
@@ -238,6 +239,21 @@ export function conditionText(words: ConditionWords, condition: SegmentCondition
             : typed(subject, test)
         break
       }
+      case 'source': {
+        const subject = t(($) => $.conditions.sourceFields[entry.position].kind)
+        const { test } = entry
+        text =
+          test.kind === 'text'
+            ? `${subject} ${operatorLabel(t, test)} ${contactSourceKindLabels(t)[test.value]}`
+            : `${subject} ${sourceKnownLabels(t)[test.operator]}`
+        break
+      }
+      case 'sourceDetail':
+        text = typed(
+          t(($) => $.conditions.sourceFields[entry.position][entry.detail]),
+          entry.test,
+        )
+        break
       case 'customField':
         text = typed(entry.key, entry.test)
         break

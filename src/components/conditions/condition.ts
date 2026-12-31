@@ -11,6 +11,7 @@ import {
   BranchConditionInput as zBranchConditionInput,
   CustomFieldTestInput as zCustomFieldTestInput,
   EngagementTrackingTestInput as zEngagementTrackingTestInput,
+  SourceKindTestInput as zSourceKindTestInput,
   ElementFilterInput as zElementFilterInput,
   EventFilterInput as zEventFilterInput,
   EventLeaf as zEventLeaf,
@@ -38,6 +39,8 @@ import {
   MomentOperator,
   NumberOperator,
   PresenceOperator,
+  SourceDetail,
+  SourcePosition,
   SystemEventAction,
   TextOperator,
 } from '../../generated/site-orval/models.ts'
@@ -78,6 +81,8 @@ import type {
   SegmentCondition,
   SegmentConditionInput,
   SentByLeafInput,
+  SourceDetailLeafInput,
+  SourceLeafInput,
   StepMessageLeafInput,
   TagLeafInput,
   TextTestInput,
@@ -165,6 +170,7 @@ const customFieldIdPrefix = 'customField:'
 const eventFieldPrefix = 'event:'
 const trackingFieldPrefix = 'engagementTracking:'
 const channelStateFieldPrefix = 'channelState:'
+const sourceFieldPrefix = 'source:'
 const sentByFieldPrefix = 'sentBy:'
 const stepMessageFieldPrefix = 'stepMessage:'
 const awaitedFieldPrefix = 'awaited:'
@@ -281,12 +287,20 @@ export function channelStateFieldId(channel: ChannelStateChannel): string {
   return `${channelStateFieldPrefix}${channel}`
 }
 
+// sourceFieldId is the field of a test of the Contact's first or last Source (ADR 0425): of its
+// kind, or of the detail named.
+export function sourceFieldId(position: SourcePosition, detail?: SourceDetail): string {
+  return `${sourceFieldPrefix}${position}:${detail ?? 'kind'}`
+}
+
 // byName reads a name as a value of a generated enum, or as undefined.
 function byName<T extends string>(values: Record<string, T>) {
   return new Map<string, T>(Object.values(values).map((value) => [value, value]))
 }
 
 const attributeByName = byName(ContactAttribute)
+const sourcePositionByName = byName(SourcePosition)
+const sourceDetailByName = byName(SourceDetail)
 const trackingChannelByName = byName(EngagementTrackingChannel)
 const stateChannelByName = byName(ChannelStateChannel)
 const channelStateByName = byName(ChannelState)
@@ -504,6 +518,7 @@ export const leafTests = {
   property: kindsOf(zPropertyTestInput),
   eventProperty: [...kindsOf(zPropertyTestInput), 'boolean'] satisfies TestKind[],
   engagementTracking: kindsOf(zEngagementTrackingTestInput),
+  source: kindsOf(zSourceKindTestInput),
   orderLast: kindsOf(zOrderLastWhenInput),
 }
 
@@ -593,6 +608,27 @@ type AnyNode =
 
 type PropertyMode = 'plain' | 'element' | 'system'
 
+function toPropertyRule(
+  node: Extract<AnyNode, { kind: 'property' }>,
+  mode: PropertyMode,
+): Omit<RuleType, 'id'> {
+  const { operator, value } =
+    node.test.kind === 'list'
+      ? { operator: listOperator, value: node.test.filter }
+      : testRule(node.test)
+  let field = propertyFieldOf('of' in node ? node.of : undefined)
+  if (mode === 'system' && node.key !== undefined) {
+    field = typedPropertyField(node.key)
+  } else if (mode === 'element') {
+    field = node.key === undefined ? elementValueField : elementPropertyField
+  }
+  return {
+    field,
+    operator,
+    value: field === elementValueField ? value : propertyValueOf(node.key ?? '', value),
+  }
+}
+
 function toRule(
   node: Exclude<AnyNode, { kind: 'group' }>,
   id: string,
@@ -619,6 +655,12 @@ function toRule(
     case 'engagementTracking':
       rule = { field: trackingFieldId(node.channel), ...testRule(node.test) }
       break
+    case 'source':
+      rule = { field: sourceFieldId(node.position), ...testRule(node.test) }
+      break
+    case 'sourceDetail':
+      rule = { field: sourceFieldId(node.position, node.detail), ...testRule(node.test) }
+      break
     case 'customField':
       rule = { field: customFieldId(node.key), ...testRule(node.test) }
       break
@@ -628,24 +670,9 @@ function toRule(
     case 'order':
       rule = toOrderRule(node)
       break
-    case 'property': {
-      const { operator, value } =
-        node.test.kind === 'list'
-          ? { operator: listOperator, value: node.test.filter }
-          : testRule(node.test)
-      let field = propertyFieldOf('of' in node ? node.of : undefined)
-      if (mode === 'system' && node.key !== undefined) {
-        field = typedPropertyField(node.key)
-      } else if (mode === 'element') {
-        field = node.key === undefined ? elementValueField : elementPropertyField
-      }
-      rule = {
-        field,
-        operator,
-        value: field === elementValueField ? value : propertyValueOf(node.key ?? '', value),
-      }
+    case 'property':
+      rule = toPropertyRule(node, mode)
       break
-    }
     case 'sentBy':
       rule = { field: sentByFieldId(node.sender), operator: sentByOperator, value: node.id }
       break
@@ -712,6 +739,8 @@ type NodeDraft =
   | TagLeafInput
   | ChannelStateLeafInput
   | Tested<EngagementTrackingLeafInput>
+  | Tested<SourceLeafInput>
+  | Tested<SourceDetailLeafInput>
   | Tested<CustomFieldLeafInput>
   | (Omit<Blank<EventLeafInput, 'times'>, 'filter'> & { filter?: ConditionDraft })
   | OrderDraft
@@ -933,6 +962,24 @@ function toChannelStateLeaf(rule: RuleType): NodeDraft[] {
     : [{ kind: 'channelState', channel, operator, states }]
 }
 
+// sourceFieldOf is which Source a source field reads, and which detail of it, none for its kind.
+function sourceFieldOf(field: string) {
+  const [position = '', detail = ''] = field.slice(sourceFieldPrefix.length).split(':')
+  return { position: sourcePositionByName.get(position), detail: sourceDetailByName.get(detail) }
+}
+
+function toSourceLeaf(rule: RuleType): NodeDraft[] {
+  const { position, detail } = sourceFieldOf(rule.field)
+  const kinds = detail === undefined ? leafTests.source : leafTests.attribute
+  const test = takes(kinds, toTest(rule.operator, rule.value))
+  if (position === undefined || test === undefined) {
+    return []
+  }
+  return detail === undefined
+    ? [{ kind: 'source', position, test }]
+    : [{ kind: 'sourceDetail', position, detail, test }]
+}
+
 function toPropertyLeaf(rule: RuleType): NodeDraft[] {
   const { key, value } = propertyValue(rule.value)
   const fixedKey = typedPropertyKey(rule.field)
@@ -987,6 +1034,8 @@ const leaves: Record<LeafKind, (rule: RuleType) => NodeDraft[]> = {
       ? []
       : [{ kind: 'engagementTracking', channel, test }]
   },
+  source: (rule) => toSourceLeaf(rule),
+  sourceDetail: (rule) => toSourceLeaf(rule),
   customField: (rule) => {
     const test = takes(leafTests.customField, toTest(rule.operator, rule.value))
     const key = rule.field.slice(customFieldIdPrefix.length)
@@ -1025,6 +1074,9 @@ export function leafKindOf(field: string): LeafKind | undefined {
   }
   if (field.startsWith(channelStateFieldPrefix)) {
     return 'channelState'
+  }
+  if (field.startsWith(sourceFieldPrefix)) {
+    return sourceFieldOf(field).detail === undefined ? 'source' : 'sourceDetail'
   }
   if (field.startsWith(sentByFieldPrefix)) {
     return 'sentBy'

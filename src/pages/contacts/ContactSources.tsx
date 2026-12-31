@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next'
 import { AnchorLink } from '../../components/RouterLink.tsx'
 import type {
   ContactSource as ContactSourceValue,
-  ContactSourceKind,
   SiteContactResource,
 } from '../../generated/site-orval/models.ts'
 import { getSiteAutomationsGetQueryOptions } from '../../generated/site-orval/site-automations/site-automations.ts'
@@ -13,6 +12,7 @@ import { getSiteBroadcastsGetQueryOptions } from '../../generated/site-orval/sit
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as automationReportRoute } from '../../routes/workspaces/$workspaceId/automations_/$automationId/report.tsx'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
+import { contactSourceKindLabels } from '../../utils/contactSourceKinds.ts'
 import { AttributeList } from './AttributeList.tsx'
 
 interface Props {
@@ -62,18 +62,7 @@ function ContactSource({
       </Stack>
     )
   }
-  const kinds: Record<ContactSourceKind, string> = {
-    paid_search: t(($) => $.contacts.sources.kinds.paid_search),
-    paid_social: t(($) => $.contacts.sources.kinds.paid_social),
-    paid_other: t(($) => $.contacts.sources.kinds.otherAd),
-    organic_search: t(($) => $.contacts.sources.kinds.organic_search),
-    organic_social: t(($) => $.contacts.sources.kinds.organic_social),
-    email: t(($) => $.contacts.sources.kinds.email),
-    message: t(($) => $.contacts.sources.kinds.message),
-    ai_assistant: t(($) => $.contacts.sources.kinds.ai_assistant),
-    referral: t(($) => $.contacts.sources.kinds.referral),
-    direct: t(($) => $.contacts.sources.kinds.direct),
-  }
+  const kinds = contactSourceKindLabels(t)
   const said = [
     { label: t(($) => $.contacts.sources.campaign), value: source.campaignName },
     { label: t(($) => $.contacts.sources.campaignId), value: source.campaignId },

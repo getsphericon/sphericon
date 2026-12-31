@@ -7957,6 +7957,16 @@ func (s BranchConditionNodeInputSum) Validate() error {
 			return err
 		}
 		return nil
+	case SourceLeafInputBranchConditionNodeInputSum:
+		if err := s.SourceLeafInput.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case SourceDetailLeafInputBranchConditionNodeInputSum:
+		if err := s.SourceDetailLeafInput.Validate(); err != nil {
+			return err
+		}
+		return nil
 	case CustomFieldLeafInputBranchConditionNodeInputSum:
 		if err := s.CustomFieldLeafInput.Validate(); err != nil {
 			return err
@@ -8016,6 +8026,16 @@ func (s BranchConditionNodeSum) Validate() error {
 		return nil
 	case EngagementTrackingLeafBranchConditionNodeSum:
 		if err := s.EngagementTrackingLeaf.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case SourceLeafBranchConditionNodeSum:
+		if err := s.SourceLeaf.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case SourceDetailLeafBranchConditionNodeSum:
+		if err := s.SourceDetailLeaf.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -30568,6 +30588,16 @@ func (s RuleConditionNodeInputSum) Validate() error {
 			return err
 		}
 		return nil
+	case SourceLeafInputRuleConditionNodeInputSum:
+		if err := s.SourceLeafInput.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case SourceDetailLeafInputRuleConditionNodeInputSum:
+		if err := s.SourceDetailLeafInput.Validate(); err != nil {
+			return err
+		}
+		return nil
 	case CustomFieldLeafInputRuleConditionNodeInputSum:
 		if err := s.CustomFieldLeafInput.Validate(); err != nil {
 			return err
@@ -30622,6 +30652,16 @@ func (s RuleConditionNodeSum) Validate() error {
 		return nil
 	case EngagementTrackingLeafRuleConditionNodeSum:
 		if err := s.EngagementTrackingLeaf.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case SourceLeafRuleConditionNodeSum:
+		if err := s.SourceLeaf.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case SourceDetailLeafRuleConditionNodeSum:
+		if err := s.SourceDetailLeaf.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -32430,6 +32470,16 @@ func (s SegmentConditionNodeInputSum) Validate() error {
 			return err
 		}
 		return nil
+	case SourceLeafInputSegmentConditionNodeInputSum:
+		if err := s.SourceLeafInput.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case SourceDetailLeafInputSegmentConditionNodeInputSum:
+		if err := s.SourceDetailLeafInput.Validate(); err != nil {
+			return err
+		}
+		return nil
 	case CustomFieldLeafInputSegmentConditionNodeInputSum:
 		if err := s.CustomFieldLeafInput.Validate(); err != nil {
 			return err
@@ -32479,6 +32529,16 @@ func (s SegmentConditionNodeSum) Validate() error {
 		return nil
 	case EngagementTrackingLeafSegmentConditionNodeSum:
 		if err := s.EngagementTrackingLeaf.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case SourceLeafSegmentConditionNodeSum:
+		if err := s.SourceLeaf.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case SourceDetailLeafSegmentConditionNodeSum:
+		if err := s.SourceDetailLeaf.Validate(); err != nil {
 			return err
 		}
 		return nil
@@ -35009,6 +35069,464 @@ func (s *SoleOwnedWorkspace) Validate() error {
 		return &validate.Error{Fields: failures}
 	}
 	return nil
+}
+
+func (s SourceDetail) Validate() error {
+	switch s {
+	case "campaignId":
+		return nil
+	case "campaignName":
+		return nil
+	case "utmSource":
+		return nil
+	case "utmMedium":
+		return nil
+	case "utmTerm":
+		return nil
+	case "utmContent":
+		return nil
+	case "referrer":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s *SourceDetailLeaf) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Position.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "position",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Detail.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "detail",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Test.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "test",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *SourceDetailLeafInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Position.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "position",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Detail.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "detail",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Test.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "test",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s SourceDetailLeafInputKind) Validate() error {
+	switch s {
+	case "sourceDetail":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s SourceDetailLeafKind) Validate() error {
+	switch s {
+	case "sourceDetail":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s *SourceKindStateTest) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Operator.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "operator",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Value.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "value",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *SourceKindStateTestInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Operator.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "operator",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Value.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "value",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s SourceKindStateTestInputKind) Validate() error {
+	switch s {
+	case "text":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s SourceKindStateTestKind) Validate() error {
+	switch s {
+	case "text":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s *SourceKindTest) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.OneOf.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "OneOf",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *SourceKindTestInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.OneOf.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "OneOf",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s SourceKindTestInputSum) Validate() error {
+	switch s.Type {
+	case SourceKindStateTestInputSourceKindTestInputSum:
+		if err := s.SourceKindStateTestInput.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case PresenceTestInputSourceKindTestInputSum:
+		if err := s.PresenceTestInput.Validate(); err != nil {
+			return err
+		}
+		return nil
+	default:
+		return errors.Errorf("invalid type %q", s.Type)
+	}
+}
+
+func (s SourceKindTestSum) Validate() error {
+	switch s.Type {
+	case SourceKindStateTestSourceKindTestSum:
+		if err := s.SourceKindStateTest.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case PresenceTestSourceKindTestSum:
+		if err := s.PresenceTest.Validate(); err != nil {
+			return err
+		}
+		return nil
+	default:
+		return errors.Errorf("invalid type %q", s.Type)
+	}
+}
+
+func (s *SourceLeaf) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Position.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "position",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Test.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "test",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *SourceLeafInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.Kind.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "kind",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Position.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "position",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Test.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "test",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s SourceLeafInputKind) Validate() error {
+	switch s {
+	case "source":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s SourceLeafKind) Validate() error {
+	switch s {
+	case "source":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s SourcePosition) Validate() error {
+	switch s {
+	case "first":
+		return nil
+	case "last":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
 }
 
 func (s *SplitPath) Validate() error {
@@ -41213,6 +41731,16 @@ func (s WaitForEventConditionNodeInputSum) Validate() error {
 			return err
 		}
 		return nil
+	case SourceLeafInputWaitForEventConditionNodeInputSum:
+		if err := s.SourceLeafInput.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case SourceDetailLeafInputWaitForEventConditionNodeInputSum:
+		if err := s.SourceDetailLeafInput.Validate(); err != nil {
+			return err
+		}
+		return nil
 	case CustomFieldLeafInputWaitForEventConditionNodeInputSum:
 		if err := s.CustomFieldLeafInput.Validate(); err != nil {
 			return err
@@ -41267,6 +41795,16 @@ func (s WaitForEventConditionNodeSum) Validate() error {
 		return nil
 	case EngagementTrackingLeafWaitForEventConditionNodeSum:
 		if err := s.EngagementTrackingLeaf.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case SourceLeafWaitForEventConditionNodeSum:
+		if err := s.SourceLeaf.Validate(); err != nil {
+			return err
+		}
+		return nil
+	case SourceDetailLeafWaitForEventConditionNodeSum:
+		if err := s.SourceDetailLeaf.Validate(); err != nil {
 			return err
 		}
 		return nil
