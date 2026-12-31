@@ -308,6 +308,7 @@ import (
 // goverter:extend providerLimitSource
 // goverter:extend broadcastLimit
 // goverter:extend nilSendCap
+// goverter:extend nilAfterSubmit
 // goverter:extend nilEventReference
 // goverter:extend nilEventBroadcastReference
 // goverter:extend optTimestamp
@@ -1942,7 +1943,9 @@ type Converter interface {
 	AutomationDraftReviewToResource(source automations.Review) siteapi.SiteAutomationDraftReview
 	// The review of a Rule's draft (ADR 0132), as an Automation's.
 	RuleDraftReviewToResource(source rules.Review) siteapi.SiteRuleDraftReview
-	OnsiteFormReviewToResource(source versioneddefinition.Review) siteapi.SiteOnsiteFormReview
+	// goverter:autoMap Review
+	OnsiteFormReviewToResource(source onsiteforms.Review) siteapi.SiteOnsiteFormReview
+	OnsiteFormAfterSubmitToResource(source onsiteforms.AfterSubmit) siteapi.SiteOnsiteFormAfterSubmit
 	// A reviewed host's name and URL are fields of its contenthosts.Host, each only when it has one.
 	// goverter:map Host.Host Host | optNonEmpty
 	// goverter:map Host.URL URL | optNonEmpty

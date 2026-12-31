@@ -1138,7 +1138,7 @@
   "errors.onsite_form.once": "Usa este control solo una vez.",
   "errors.onsite_form.email_field": "Añade un campo de correo electrónico.",
   "errors.onsite_form.submit_button": "Añade un botón de envío.",
-  "errors.onsite_form.success": "Añade contenido al paso de éxito.",
+  "errors.onsite_form.success": "Añade al paso de éxito contenido además del bloque «Revisa tu correo», que no siempre se muestra",
   "errors.onsite_form.placement": "Indica la ubicación del formulario integrado.",
   "errors.organization_already_owner": "esta persona ya es propietaria de la organización",
   "errors.organization_hand_over_needs_owner": "transfiere la organización al propietario de uno de sus espacios de trabajo",

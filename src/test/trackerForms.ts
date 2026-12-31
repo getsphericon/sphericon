@@ -37,6 +37,7 @@ export function formHost(hosted: HostedForm[], ...refreshes: ConfigAnswer[]) {
     audience: 'everyone',
     format: 'popup',
     publishedAt: new Date(Date.UTC(2026, 11, 28 - index)).toISOString(),
+    requireVerifiedAddress: false,
     rules: {},
     ...form,
   }))

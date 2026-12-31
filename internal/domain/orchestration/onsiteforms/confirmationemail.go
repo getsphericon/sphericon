@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 )
 
 // While marketing email goes only to a Verified address, a live form that asks for an email sends the
@@ -64,4 +65,28 @@ func (*Module) CheckVerifiedAddressRule(ctx context.Context, l *ent.WorkspaceLoc
 		}
 	}
 	return nil
+}
+
+// AfterSubmit is what follows a submit of a version that asks for an email (ADR 0428).
+type AfterSubmit struct {
+	// ConfirmationEmail is whether every submit asks for the confirmation email.
+	ConfirmationEmail bool
+	// CheckInbox is whether the success step tells the visitor to check the inbox while it does.
+	CheckInbox bool
+}
+
+func afterSubmit(ctx context.Context, s *ent.Scoped, content onsiteformdef.Content) (*AfterSubmit, error) {
+	answers, err := content.Answers()
+	if err != nil || !answers.Email {
+		return nil, err
+	}
+	checksInbox, err := content.ChecksInbox()
+	if err != nil {
+		return nil, err
+	}
+	ws, err := s.Workspace(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return &AfterSubmit{ConfirmationEmail: ws.RequireVerifiedAddress, CheckInbox: checksInbox}, nil
 }

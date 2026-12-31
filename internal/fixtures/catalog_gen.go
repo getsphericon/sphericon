@@ -14379,6 +14379,10 @@ const (
 	OnsiteFormFormsMessageStoppedID = 974055
 	// OnsiteFormFormsMessageStoppedName is from fixtures/onsite_forms.
 	OnsiteFormFormsMessageStoppedName = "Stopped signup"
+	// OnsiteFormFormsReadyDraftID is from fixtures/onsite_forms.
+	OnsiteFormFormsReadyDraftID = 974058
+	// OnsiteFormFormsReadyDraftName is from fixtures/onsite_forms.
+	OnsiteFormFormsReadyDraftName = "Draft signup"
 	// OnsiteFormFormsReadySignupID is from fixtures/onsite_forms.
 	OnsiteFormFormsReadySignupID = 974056
 	// OnsiteFormFormsReadySignupName is from fixtures/onsite_forms.

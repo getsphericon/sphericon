@@ -94,6 +94,15 @@ func (c Content) Answers() (Answers, error) {
 	return answers, nil
 }
 
+// ChecksInbox reports whether the success step holds a "check your inbox" block (ADR 0428).
+func (c Content) ChecksInbox() (bool, error) {
+	var doc document
+	if err := json.Unmarshal(c.raw, &doc); err != nil {
+		return false, fmt.Errorf("read On-site form success step: %w", err)
+	}
+	return slices.ContainsFunc(doc.Root.Props.Success, func(b block) bool { return b.Type == checkInboxBlock }), nil
+}
+
 // AnswerControls are the types of the blocks a visitor answers with: a field, a checkbox or the
 // submit button, each held once by a form and only in its capture step.
 func AnswerControls() []string {

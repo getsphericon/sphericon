@@ -21,12 +21,14 @@ import {
   getSiteOnsiteFormsPreviewUrl,
 } from '../../generated/site-orval/site-on-site-forms/site-on-site-forms.ts'
 import { getSiteSegmentsGetUrl } from '../../generated/site-orval/site-segments/site-segments.ts'
+import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as listRoute } from '../../routes/workspaces/$workspaceId/onsite-forms.tsx'
 import { Route as newRoute } from '../../routes/workspaces/$workspaceId/onsite-forms/new.tsx'
 import { Route as editRoute } from '../../routes/workspaces/$workspaceId/onsite-forms_/$onsiteFormId/edit.tsx'
+import { Route as privacyRoute } from '../../routes/workspaces/$workspaceId/settings/privacy.tsx'
 import { inTurn, revisionChanged } from '../../test/answers.ts'
 import { expectAccessible } from '../../test/expectAccessible.ts'
-import { page, UNSAVED_BRAND_KIT } from '../../test/payloads.ts'
+import { page, UNSAVED_BRAND_KIT, workspace } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { routeMount } from '../../test/routeMount.ts'
@@ -179,7 +181,7 @@ test('creates a popup from an empty list, updates its thank-you step and reopens
   await browser.getByText('Thank-you step', { exact: true }).first().click()
   await browser.getByRole('button', { name: 'Heading', exact: true }).nth(1).click()
   const text = browser.getByRole('textbox', { name: 'Text' })
-  await expect.element(text).toHaveValue('Thank you for signing up')
+  await expect.element(text).toHaveValue('Thank you')
   await text.fill('')
   await browser.getByRole('button', { name: 'Save draft' }).click()
   await expect.element(text).toBeInvalid()
@@ -200,7 +202,10 @@ test('creates a popup from an empty list, updates its thank-you step and reopens
             { type: 'Heading', props: { text: 'Sign up for updates' } },
             { type: 'Button', props: { label: 'Sign up', action: 'submit' } },
           ],
-          success: [{ type: 'Heading', props: { text: 'Watch your inbox' } }],
+          success: [
+            { type: 'Heading', props: { text: 'Watch your inbox' } },
+            { type: 'CheckInbox', props: { text: expect.stringContaining('Check your inbox') } },
+          ],
         },
       },
     })
@@ -320,6 +325,43 @@ test('adds an image and actions to both steps and reopens their saved fields', a
   }
   await expectSavedStep('capture', 'Signup')
   await expectSavedStep('success', 'Thank you')
+})
+
+test('says what follows a submit as the design and the verified address setting are now', async () => {
+  await browser.viewport(1280, 900)
+  worker.use(
+    getSiteBrandKitGetMockHandler(UNSAVED_BRAND_KIT),
+    getSiteWorkspacesListMockHandler([workspace({ requireVerifiedAddress: true })]),
+    getSiteOnsiteFormsGetMockHandler({
+      ...detail,
+      definition: { segmentVersion: null, audience: 'everyone', content: popup() },
+    }),
+  )
+  const { router } = await renderWithRouter(
+    <OnsiteFormEditorPage />,
+    routeMount(editRoute, { workspaceId, onsiteFormId: detail.id }),
+  )
+  await expect
+    .element(browser.getByRole('alert'))
+    .toMatchTextContent('Add the “Check your inbox” block to it.')
+  await expectAccessible()
+
+  await browser.getByText('Thank-you step', { exact: true }).first().click()
+  const canvas = browser.frameLocator(browser.getByTitle('Form canvas'))
+  await addBlock('CheckInbox', 'Check your inbox', canvas.getByTestId('dropzone:root:success'))
+  await expect
+    .element(browser.getByText(/the thank-you step shows the “Check your inbox” block/))
+    .toBeVisible()
+  await expect.element(browser.getByRole('alert')).not.toBeInTheDocument()
+
+  await browser.getByRole('link', { name: 'Verified address setting' }).click()
+  await browser.getByRole('dialog').getByRole('button', { name: 'Leave' }).click()
+  await expect
+    .poll(() => router.state.location)
+    .toMatchObject({
+      pathname: routeMount(privacyRoute, { workspaceId }).initialPath,
+      hash: 'verified-address',
+    })
 })
 
 test('stands on the saved draft when the read after the save fails', async () => {

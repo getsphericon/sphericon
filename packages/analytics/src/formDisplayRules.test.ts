@@ -16,6 +16,7 @@ test('a scheduled form uses the visit entry, opens from a touch teaser, and leav
     format: 'popup',
     audience: 'everyone',
     publishedAt: now.toISOString(),
+    requireVerifiedAddress: false,
     startsAt: new Date(now.getTime() + 20_000).toISOString(),
     endsAt: new Date(now.getTime() + 40_000).toISOString(),
     rules: {

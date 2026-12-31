@@ -19,6 +19,8 @@ export type FormBlock =
   | Leaf<'Image', { url: string; alt: string }>
   | Leaf<'UrlButton', { label: string; url: string }>
   | Leaf<'CloseButton', { label: string }>
+  // Shown only while the Workspace sends marketing email to a Verified address alone (ADR 0428).
+  | Leaf<'CheckInbox', { text: string }>
 
 export interface FormDocument {
   root: {
@@ -61,6 +63,7 @@ function isFormBlock(value: unknown): value is FormBlock {
   switch (value.type) {
     case 'Heading':
     case 'Text':
+    case 'CheckInbox':
       return typeof value.props.text === 'string'
     case 'Image':
       return typeof value.props.url === 'string' && typeof value.props.alt === 'string'

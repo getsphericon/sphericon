@@ -71,6 +71,7 @@ const BROWSER_LOGIC = [
   // The tracker runs in a page, but for the test of what it does on a server.
   'packages/analytics/src/!(ssr).test.ts',
   'src/pages/automations/{momentRules,stepKinds,waitForEventRules,stepSchemas}.test.ts',
+  'src/pages/onsiteForms/document.test.ts',
   'src/pages/workspace/providerLimit.test.ts',
   'src/pages/workspace/settings/sendingRules.test.ts',
   'src/components/segments/conditionText.test.ts',

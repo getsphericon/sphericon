@@ -327,6 +327,11 @@ export interface PublishedForm {
   /** Condition (AND): the display window resolved in the Workspace zone. */
   startsAt?: Timestamp;
   endsAt?: Timestamp;
+  /**
+     * Whether the Workspace sends marketing email only to a Verified address (ADR 0428): the success
+     * step then shows its "check your inbox" blocks. It says nothing about any address.
+     */
+  requireVerifiedAddress: boolean;
 }
 
 export interface FormConfig {
@@ -360,6 +365,8 @@ export interface FormPreviewContent {
   format: SiteOnsiteFormFormat;
   /** The saved capture and success document. */
   content: unknown;
+  /** Whether the success step shows its "check your inbox" blocks, as `PublishedForm` has it. */
+  requireVerifiedAddress: boolean;
 }
 
 /**

@@ -66,6 +66,7 @@ test(
               },
             ],
             hosts: [{ host: 'newsletter.example.com', new: true, uses: ['link'] }],
+            afterSubmit: null,
           }),
       ),
       http.post<{ workspaceId: string; onsiteFormId: string }, RevisionInput>(
@@ -108,7 +109,12 @@ test('an author can read the review and Revert without the Publish permission', 
   worker.use(
     getSiteWorkspacesListMockHandler([workspace({ permissions: [] })]),
     getSiteOnsiteFormsGetMockHandler(() => record.current),
-    getSiteOnsiteFormsReviewMockHandler({ revision: form.revision, authors: [], hosts: [] }),
+    getSiteOnsiteFormsReviewMockHandler({
+      revision: form.revision,
+      authors: [],
+      hosts: [],
+      afterSubmit: null,
+    }),
     http.post<{ workspaceId: string; onsiteFormId: string }, RevisionInput>(
       getSiteOnsiteFormsRevertUrl(':workspaceId', ':onsiteFormId'),
       recording(reverted, () => record.write(() => ({ draftVersion: null }))),
@@ -139,7 +145,12 @@ test('a refused publication identifies the block to repair', async () => {
   worker.use(
     getSiteWorkspacesListMockHandler([workspace({ permissions: ['onsite_forms:publish'] })]),
     getSiteOnsiteFormsGetMockHandler(form),
-    getSiteOnsiteFormsReviewMockHandler({ revision: form.revision, authors: [], hosts: [] }),
+    getSiteOnsiteFormsReviewMockHandler({
+      revision: form.revision,
+      authors: [],
+      hosts: [],
+      afterSubmit: null,
+    }),
     http.post<{ workspaceId: string; onsiteFormId: string }, RevisionInput>(
       getSiteOnsiteFormsPublishUrl(':workspaceId', ':onsiteFormId'),
       () =>
@@ -188,7 +199,12 @@ test.each([
         workspace({ permissions: ['onsite_forms:publish', 'workspace:update'] }),
       ]),
       getSiteOnsiteFormsGetMockHandler(form),
-      getSiteOnsiteFormsReviewMockHandler({ revision: form.revision, authors: [], hosts: [] }),
+      getSiteOnsiteFormsReviewMockHandler({
+        revision: form.revision,
+        authors: [],
+        hosts: [],
+        afterSubmit: null,
+      }),
     )
     worker.use(
       http.all(url, () =>
@@ -243,3 +259,54 @@ test('a member who cannot open the setting reads the refusal without a link to i
     .element(page.getByRole('link', { name: 'Set up the confirmation email' }))
     .not.toBeInTheDocument()
 })
+
+test.each([
+  {
+    follows: 'the confirmation email and the block',
+    afterSubmit: { confirmationEmail: true, checkInbox: true },
+    role: 'paragraph',
+    text: 'the thank-you step shows the “Check your inbox” block',
+  },
+  {
+    follows: 'the confirmation email the thank-you step does not mention',
+    afterSubmit: { confirmationEmail: true, checkInbox: false },
+    role: 'alert',
+    text: 'Add the “Check your inbox” block to it.',
+  },
+  {
+    follows: 'no confirmation email',
+    afterSubmit: { confirmationEmail: false, checkInbox: true },
+    role: 'paragraph',
+    text: 'the visitor is not asked to confirm the address',
+  },
+] as const)(
+  'the review says that $follows follows a submit and leaves Publish open',
+  async ({ afterSubmit, role, text }) => {
+    worker.use(
+      getSiteWorkspacesListMockHandler([workspace({ permissions: ['onsite_forms:publish'] })]),
+      getSiteOnsiteFormsGetMockHandler(form),
+      getSiteOnsiteFormsReviewMockHandler({
+        revision: form.revision,
+        authors: [],
+        hosts: [],
+        afterSubmit,
+      }),
+    )
+    const { router } = await renderWithRouter(
+      <OnsiteFormDetailPage />,
+      routeMount(Route, { workspaceId: '101', onsiteFormId: form.id }),
+    )
+    await openReview()
+    const review = page.getByRole('dialog', { name: 'Review publication' })
+    await expect.element(review.getByRole(role).filter({ hasText: text })).toBeVisible()
+    await expect.element(review.getByRole('button', { name: 'Publish', exact: true })).toBeEnabled()
+    await expectAccessible()
+    await review.getByRole('link', { name: 'Verified address setting' }).click()
+    await expect
+      .poll(() => router.state.location)
+      .toMatchObject({
+        pathname: routeMount(privacyRoute, { workspaceId: '101' }).initialPath,
+        hash: 'verified-address',
+      })
+  },
+)

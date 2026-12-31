@@ -25,10 +25,15 @@ export interface LiveFormSubmission {
   consent?: SubmitConsent
   onComplete?: () => void
   onClick?: (step: FormStep) => void
+  /** The Workspace's switch at the moment it is called: whether the success step shows its "check your
+   * inbox" blocks. */
+  requireVerifiedAddress: () => boolean
   preview?: false
 }
 
-export type FormSubmission = LiveFormSubmission | { preview: true }
+export type FormSubmission =
+  | LiveFormSubmission
+  | { preview: true; requireVerifiedAddress: () => boolean }
 
 export class FormClosedError extends Error {}
 

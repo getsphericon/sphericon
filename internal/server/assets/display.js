@@ -46,7 +46,7 @@ var i = 2e3, a = 2048,
 // src/collectClient.ts
 o = {
 	name: "@sphericon/analytics",
-	version: "1"
+	version: "2"
 }, 
 // src/generated/forms/client.ts
 s = (...e) => {
@@ -274,7 +274,8 @@ function m(e) {
 	if (!h(e) || !h(e.props) || typeof e.props.id != "string") return !1;
 	switch (e.type) {
 		case "Heading":
-		case "Text": return typeof e.props.text == "string";
+		case "Text":
+		case "CheckInbox": return typeof e.props.text == "string";
 		case "Image": return typeof e.props.url == "string" && typeof e.props.alt == "string";
 		case "UrlButton": return typeof e.props.url == "string" && typeof e.props.label == "string";
 		case "CloseButton":
@@ -848,7 +849,8 @@ function ei({ block: e, disabled: t, emailError: n, emailWarning: r, onClose: i,
 	}();
 	switch (e.type) {
 		case "Heading": return /* @__PURE__ */ Q("h2", { children: e.props.text });
-		case "Text": return /* @__PURE__ */ Q("p", { children: e.props.text });
+		case "Text":
+		case "CheckInbox": return /* @__PURE__ */ Q("p", { children: e.props.text });
 		case "Image": {
 			let t = g(e.props.url);
 			return t ? /* @__PURE__ */ Q("img", {
@@ -974,7 +976,7 @@ function ni({ content: e, submission: t, filling: n, close: r }) {
 	return /* @__PURE__ */ Q(H, { children: [
 		/* @__PURE__ */ Q("div", {
 			"aria-live": "polite",
-			children: u === "complete" && e.root.props.success.map((e) => /* @__PURE__ */ Q(ei, {
+			children: u === "complete" && e.root.props.success.filter((e) => e.type !== "CheckInbox" || t.requireVerifiedAddress()).map((e) => /* @__PURE__ */ Q(ei, {
 				block: e,
 				onClose: r,
 				onClick: () => h?.("success")
@@ -1134,7 +1136,8 @@ async function ci(e, t, n) {
 	}, oi);
 	return o === void 0 ? void 0 : {
 		content: o,
-		format: a.format
+		format: a.format,
+		requireVerifiedAddress: a.requireVerifiedAddress
 	};
 }
 async function e(e, t, n) {
@@ -1144,7 +1147,10 @@ async function e(e, t, n) {
 	}), ii(r.content, {
 		format: r.format,
 		mount: document.body
-	}, { preview: !0 }));
+	}, {
+		preview: !0,
+		requireVerifiedAddress: () => r.requireVerifiedAddress
+	}));
 }
 // src/formDisplay.ts
 function li(e, t = location.href) {
@@ -1313,20 +1319,24 @@ function t(e, t, n) {
 				context: w()(),
 				occurredAt: (/* @__PURE__ */ new Date()).toISOString(),
 				library: o
-			}), O = !1, j = ii(S, {
+			}), O = () => (c.find(({ version: e }) => e === l.version) ?? l).requireVerifiedAddress, j = !1, M = ii(S, {
 				format: l.format,
 				mount: u instanceof HTMLElement ? u : document.body,
 				onTeaserClick: !f && l.format === "popup" && !D.matches && !l.rules.showPopupDirectly ? (e) => {
 					_ = {
 						form: l,
-						dialog: j,
+						dialog: M,
 						answer: e
 					}, F();
 				} : void 0,
 				onOpen: () => {
-					E("shown"), O = E("reached");
+					E("shown"), j = E("reached");
 				}
-			}, f ? { preview: !0 } : {
+			}, f ? {
+				preview: !0,
+				requireVerifiedAddress: O
+			} : {
+				requireVerifiedAddress: O,
 				origin: e,
 				key: t,
 				id: l.id,
@@ -1338,11 +1348,11 @@ function t(e, t, n) {
 					E("clicked", e);
 				},
 				onComplete: () => {
-					C = !0, O && j.isConnected && E("reached", "success"), s.record(l.id, !0, A()), k.invalidate(), Date.now() < d && k.update(c);
+					C = !0, j && M.isConnected && E("reached", "success"), s.record(l.id, !0, A()), k.invalidate(), Date.now() < d && k.update(c);
 				}
 			});
-			m.set(u, j), j.addEventListener("close", () => {
-				m.delete(u), !f && !C && j.dataset.presented && (s.record(l.id, !1, A()), E("closed")), F();
+			m.set(u, M), M.addEventListener("close", () => {
+				m.delete(u), !f && !C && M.dataset.presented && (s.record(l.id, !1, A()), E("closed")), F();
 			}, { once: !0 }), p.add(u);
 		} catch {
 			x.add(l.version);

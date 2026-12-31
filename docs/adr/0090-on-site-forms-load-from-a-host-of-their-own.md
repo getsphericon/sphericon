@@ -19,7 +19,8 @@ and Braze are blocked as one host. Decided in the delivery ticket (getsphericon/
   Content Security Policy allows the SDK and display code from the Form origin, connections to the
   Form and tracking origins, and the inline stub through a nonce or hash.
 - **The config is public and cached.** It lists the live forms with their versions: triggers, page rules,
-  schedule, frequency and the kind of audience. A version's content is read by itself, only when it is needed
+  schedule, frequency and the kind of audience, and whether the success step shows its "check your inbox" block
+  ([[0428-marketing-email-goes-only-to-a-verified-address]]). A version's content is read by itself, only when it is needed
   (ADR 0296). Neither holds a Segment, a Condition or a draft, since a Condition can reveal what a customer
   selects on ("lifetime value over 1000"). The config is cached for a minute and checked again each minute while
   the page is visible, so a Publish shows within about one, also on a page that stays open.

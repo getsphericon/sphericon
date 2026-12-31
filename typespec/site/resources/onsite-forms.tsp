@@ -155,6 +155,16 @@ model SiteOnsiteFormDetail {
   liveSegment: SiteOnsiteFormLiveSegment | null;
 }
 
+/** What follows a submit of an On-site form that asks for an email (ADR 0428). */
+model SiteOnsiteFormAfterSubmit {
+  /** Whether the submit sends the confirmation email: marketing email goes only to a Verified address. */
+  confirmationEmail: boolean;
+
+  /** Whether the success step holds a "check your inbox" block, which shows only while the submit
+   * sends that email. */
+  checkInbox: boolean;
+}
+
 /** What Publish would approve for the saved form. */
 model SiteOnsiteFormReview {
   /** The revision the publisher must name when approving this review. */
@@ -165,6 +175,9 @@ model SiteOnsiteFormReview {
 
   /** Hosts reached by the version under review, with unfamiliar hosts marked new. */
   hosts: ReviewHost[];
+
+  /** What follows a submit now, or null when the version asks for no email. */
+  afterSubmit: SiteOnsiteFormAfterSubmit | null;
 }
 
 model SiteOnsiteFormListItem {

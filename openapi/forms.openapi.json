@@ -885,13 +885,17 @@
       },
       "FormPreviewContent": {
         "type": "object",
-        "required": ["format", "content"],
+        "required": ["format", "content", "requireVerifiedAddress"],
         "properties": {
           "format": {
             "$ref": "#/components/schemas/SiteOnsiteFormFormat"
           },
           "content": {
             "description": "The saved capture and success document."
+          },
+          "requireVerifiedAddress": {
+            "type": "boolean",
+            "description": "Whether the success step shows its \"check your inbox\" blocks, as `PublishedForm` has it."
           }
         }
       },
@@ -1364,7 +1368,15 @@
       },
       "PublishedForm": {
         "type": "object",
-        "required": ["id", "version", "format", "publishedAt", "audience", "rules"],
+        "required": [
+          "id",
+          "version",
+          "format",
+          "publishedAt",
+          "audience",
+          "rules",
+          "requireVerifiedAddress"
+        ],
         "properties": {
           "id": {
             "$ref": "#/components/schemas/EntityId"
@@ -1391,6 +1403,10 @@
           },
           "endsAt": {
             "$ref": "#/components/schemas/Timestamp"
+          },
+          "requireVerifiedAddress": {
+            "type": "boolean",
+            "description": "Whether the Workspace sends marketing email only to a Verified address (ADR 0428): the success\nstep then shows its \"check your inbox\" blocks. It says nothing about any address."
           }
         }
       },

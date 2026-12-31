@@ -395,6 +395,11 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
           library: LIBRARY,
         })
       }
+      // The latest configuration decides it, for a form that stays open over many. Once none lists the
+      // version, the one it was shown under does.
+      const requireVerifiedAddress = () =>
+        (forms.find(({ version }) => version === selected.version) ?? selected)
+          .requireVerifiedAddress
       // A funnel holds no more results than starts: the success step is reported after a reported start.
       let reportedStart = false
       const dialog = renderForm(
@@ -418,8 +423,9 @@ export function createFormDisplay(origin: string, key: string, context: FormDisp
           },
         },
         preview
-          ? { preview: true }
+          ? { preview: true, requireVerifiedAddress }
           : {
+              requireVerifiedAddress,
               origin,
               key,
               id: selected.id,

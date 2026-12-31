@@ -48525,6 +48525,72 @@ func (o NilSiteIssuedOrganizationInvitation) Ptr() *SiteIssuedOrganizationInvita
 	return &v
 }
 
+// NewNilSiteOnsiteFormAfterSubmit returns new NilSiteOnsiteFormAfterSubmit with value set to v.
+func NewNilSiteOnsiteFormAfterSubmit(v SiteOnsiteFormAfterSubmit) NilSiteOnsiteFormAfterSubmit {
+	return NilSiteOnsiteFormAfterSubmit{
+		Value: v,
+	}
+}
+
+// NilSiteOnsiteFormAfterSubmit is nullable SiteOnsiteFormAfterSubmit.
+type NilSiteOnsiteFormAfterSubmit struct {
+	Value SiteOnsiteFormAfterSubmit
+	Null  bool
+}
+
+// SetTo sets value to v.
+func (o *NilSiteOnsiteFormAfterSubmit) SetTo(v SiteOnsiteFormAfterSubmit) {
+	o.Null = false
+	o.Value = v
+}
+
+// IsNull returns true if value is Null.
+func (o NilSiteOnsiteFormAfterSubmit) IsNull() bool { return o.Null }
+
+// SetToNull sets value to null.
+func (o *NilSiteOnsiteFormAfterSubmit) SetToNull() {
+	o.Null = true
+	var v SiteOnsiteFormAfterSubmit
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o NilSiteOnsiteFormAfterSubmit) Get() (v SiteOnsiteFormAfterSubmit, ok bool) {
+	if o.Null {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o NilSiteOnsiteFormAfterSubmit) Or(d SiteOnsiteFormAfterSubmit) SiteOnsiteFormAfterSubmit {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewNilSiteOnsiteFormAfterSubmitFromPtr returns new NilSiteOnsiteFormAfterSubmit with value set to *v.
+//
+// A nil v is null.
+func NewNilSiteOnsiteFormAfterSubmitFromPtr(v *SiteOnsiteFormAfterSubmit) NilSiteOnsiteFormAfterSubmit {
+	if v == nil {
+		return NilSiteOnsiteFormAfterSubmit{
+			Null: true,
+		}
+	}
+	return NewNilSiteOnsiteFormAfterSubmit(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is null.
+func (o NilSiteOnsiteFormAfterSubmit) Ptr() *SiteOnsiteFormAfterSubmit {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
 // NewNilSiteOnsiteFormLiveSegment returns new NilSiteOnsiteFormLiveSegment with value set to v.
 func NewNilSiteOnsiteFormLiveSegment(v SiteOnsiteFormLiveSegment) NilSiteOnsiteFormLiveSegment {
 	return NilSiteOnsiteFormLiveSegment{
@@ -98333,6 +98399,36 @@ func (s *SiteOnsiteFormActivityState) UnmarshalText(data []byte) error {
 	}
 }
 
+// What follows a submit of an On-site form that asks for an email (ADR 0428).
+// Ref: #/components/schemas/SiteOnsiteFormAfterSubmit
+type SiteOnsiteFormAfterSubmit struct {
+	// Whether the submit sends the confirmation email: marketing email goes only to a Verified address.
+	ConfirmationEmail bool `json:"confirmationEmail"`
+	// Whether the success step holds a "check your inbox" block, which shows only while the submit sends
+	// that email.
+	CheckInbox bool `json:"checkInbox"`
+}
+
+// GetConfirmationEmail returns the value of ConfirmationEmail.
+func (s *SiteOnsiteFormAfterSubmit) GetConfirmationEmail() bool {
+	return s.ConfirmationEmail
+}
+
+// GetCheckInbox returns the value of CheckInbox.
+func (s *SiteOnsiteFormAfterSubmit) GetCheckInbox() bool {
+	return s.CheckInbox
+}
+
+// SetConfirmationEmail sets the value of ConfirmationEmail.
+func (s *SiteOnsiteFormAfterSubmit) SetConfirmationEmail(val bool) {
+	s.ConfirmationEmail = val
+}
+
+// SetCheckInbox sets the value of CheckInbox.
+func (s *SiteOnsiteFormAfterSubmit) SetCheckInbox(val bool) {
+	s.CheckInbox = val
+}
+
 // Who can see the On-site form.
 // Ref: #/components/schemas/SiteOnsiteFormAudience
 type SiteOnsiteFormAudience string
@@ -99818,6 +99914,8 @@ type SiteOnsiteFormReview struct {
 	Authors []Author `json:"authors"`
 	// Hosts reached by the version under review, with unfamiliar hosts marked new.
 	Hosts []ReviewHost `json:"hosts"`
+	// What follows a submit now, or null when the version asks for no email.
+	AfterSubmit NilSiteOnsiteFormAfterSubmit `json:"afterSubmit"`
 }
 
 // GetRevision returns the value of Revision.
@@ -99835,6 +99933,11 @@ func (s *SiteOnsiteFormReview) GetHosts() []ReviewHost {
 	return s.Hosts
 }
 
+// GetAfterSubmit returns the value of AfterSubmit.
+func (s *SiteOnsiteFormReview) GetAfterSubmit() NilSiteOnsiteFormAfterSubmit {
+	return s.AfterSubmit
+}
+
 // SetRevision sets the value of Revision.
 func (s *SiteOnsiteFormReview) SetRevision(val Revision) {
 	s.Revision = val
@@ -99848,6 +99951,11 @@ func (s *SiteOnsiteFormReview) SetAuthors(val []Author) {
 // SetHosts sets the value of Hosts.
 func (s *SiteOnsiteFormReview) SetHosts(val []ReviewHost) {
 	s.Hosts = val
+}
+
+// SetAfterSubmit sets the value of AfterSubmit.
+func (s *SiteOnsiteFormReview) SetAfterSubmit(val NilSiteOnsiteFormAfterSubmit) {
+	s.AfterSubmit = val
 }
 
 // How a page URL is compared with a rule value.

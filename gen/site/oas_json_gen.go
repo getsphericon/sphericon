@@ -78702,6 +78702,50 @@ func (s *NilSiteIssuedOrganizationInvitation) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes SiteOnsiteFormAfterSubmit as json.
+func (o NilSiteOnsiteFormAfterSubmit) Encode(e *jx.Encoder) {
+	if o.Null {
+		e.Null()
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes SiteOnsiteFormAfterSubmit from json.
+func (o *NilSiteOnsiteFormAfterSubmit) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode NilSiteOnsiteFormAfterSubmit to nil")
+	}
+	if d.Next() == jx.Null {
+		if err := d.Null(); err != nil {
+			return err
+		}
+
+		var v SiteOnsiteFormAfterSubmit
+		o.Value = v
+		o.Null = true
+		return nil
+	}
+	o.Null = false
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s NilSiteOnsiteFormAfterSubmit) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *NilSiteOnsiteFormAfterSubmit) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes SiteOnsiteFormLiveSegment as json.
 func (o NilSiteOnsiteFormLiveSegment) Encode(e *jx.Encoder) {
 	if o.Null {
@@ -159082,6 +159126,119 @@ func (s *SiteOnsiteFormActivityState) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode implements json.Marshaler.
+func (s *SiteOnsiteFormAfterSubmit) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SiteOnsiteFormAfterSubmit) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("confirmationEmail")
+		e.Bool(s.ConfirmationEmail)
+	}
+	{
+		e.FieldStart("checkInbox")
+		e.Bool(s.CheckInbox)
+	}
+}
+
+var jsonFieldsNameOfSiteOnsiteFormAfterSubmit = [2]string{
+	0: "confirmationEmail",
+	1: "checkInbox",
+}
+
+// Decode decodes SiteOnsiteFormAfterSubmit from json.
+func (s *SiteOnsiteFormAfterSubmit) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteOnsiteFormAfterSubmit to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "confirmationEmail":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Bool()
+				s.ConfirmationEmail = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"confirmationEmail\"")
+			}
+		case "checkInbox":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				v, err := d.Bool()
+				s.CheckInbox = bool(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"checkInbox\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SiteOnsiteFormAfterSubmit")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSiteOnsiteFormAfterSubmit) {
+					name = jsonFieldsNameOfSiteOnsiteFormAfterSubmit[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SiteOnsiteFormAfterSubmit) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteOnsiteFormAfterSubmit) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes SiteOnsiteFormAudience as json.
 func (s SiteOnsiteFormAudience) Encode(e *jx.Encoder) {
 	e.Str(string(s))
@@ -161846,12 +162003,17 @@ func (s *SiteOnsiteFormReview) encodeFields(e *jx.Encoder) {
 		}
 		e.ArrEnd()
 	}
+	{
+		e.FieldStart("afterSubmit")
+		s.AfterSubmit.Encode(e)
+	}
 }
 
-var jsonFieldsNameOfSiteOnsiteFormReview = [3]string{
+var jsonFieldsNameOfSiteOnsiteFormReview = [4]string{
 	0: "revision",
 	1: "authors",
 	2: "hosts",
+	3: "afterSubmit",
 }
 
 // Decode decodes SiteOnsiteFormReview from json.
@@ -161909,6 +162071,16 @@ func (s *SiteOnsiteFormReview) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"hosts\"")
 			}
+		case "afterSubmit":
+			requiredBitSet[0] |= 1 << 3
+			if err := func() error {
+				if err := s.AfterSubmit.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"afterSubmit\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -161919,7 +162091,7 @@ func (s *SiteOnsiteFormReview) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000111,
+		0b00001111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

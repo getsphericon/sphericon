@@ -6,6 +6,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 )
@@ -57,6 +58,11 @@ func editableOnsiteForm(c Converter, form *ent.OnsiteForm) siteapi.OptSiteOnsite
 		})
 	}
 	return siteapi.NewOptSiteOnsiteFormEditableDefinition(def)
+}
+
+// nilAfterSubmit is null for a form that asks for no email.
+func nilAfterSubmit(c Converter, v *onsiteforms.AfterSubmit) siteapi.NilSiteOnsiteFormAfterSubmit {
+	return convert.NilVia[siteapi.NilSiteOnsiteFormAfterSubmit](v, c.OnsiteFormAfterSubmitToResource)
 }
 
 // nilLiveSegment is the Segment version the live version of the form pinned at Publish, which a

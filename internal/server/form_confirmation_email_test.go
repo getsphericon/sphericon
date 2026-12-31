@@ -1,9 +1,11 @@
 package server_test
 
 import (
+	"bytes"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strconv"
 	"testing"
 
@@ -12,6 +14,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	formsapi "github.com/getsphericon/sphericon/gen/forms"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -226,4 +229,99 @@ func TestAFormKeepsThePermissionWhenNoConfirmationEmailCanAskForIt(t *testing.T)
 	asked := askedForConfirmation(t, env)
 	assert.Equal(t, []string{permitted}, granted)
 	assert.Empty(t, asked)
+}
+
+// displayedSwitch is the switch as the form's configuration carries it, with the version it names.
+func displayedSwitch(t *testing.T, env *testhelper.TestEnv, key string, id siteapi.EntityID) (version string, on bool) {
+	t.Helper()
+	config := getFormHost(t, env, "/forms/config", url.Values{"key": {key}})
+	require.Equal(t, http.StatusOK, config.Code, config.Body.String())
+	var body formsapi.FormConfig
+	require.NoError(t, body.UnmarshalJSON(config.Body.Bytes()))
+	form, found := lo.Find(body.Forms, func(form formsapi.PublishedForm) bool { return string(form.ID) == string(id) })
+	require.True(t, found, "the form is live")
+	return string(form.Version), form.RequireVerifiedAddress
+}
+
+// The visitor's page learns the switch from the configuration, so the version published before the
+// change follows it too (ADR 0428).
+func TestAPublishedFormFollowsTheVerifiedAddressSwitchWithoutAPublish(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := ownerOfForms(t, env, fixtures.SqOwnerEmail, fixtures.FormsReadyID)
+	form := testhelper.EID[siteapi.EntityID](fixtures.OnsiteFormFormsReadySignupID)
+	version, before := displayedSwitch(t, env, fixtures.FormsReadyCollectKey, form)
+
+	err := owner.turnRuleOn(t)
+
+	require.NoError(t, err)
+	same, after := displayedSwitch(t, env, fixtures.FormsReadyCollectKey, form)
+	assert.False(t, before)
+	assert.True(t, after)
+	assert.Equal(t, version, same)
+}
+
+// A preview shows what a visitor would see, so it carries the switch too.
+func TestAPreviewCarriesTheVerifiedAddressSwitch(t *testing.T) {
+	env := testhelper.Setup(t)
+	for name, tc := range map[string]struct {
+		workspace, form int64
+		key             string
+		on              bool
+	}{
+		"on":  {fixtures.SqConfirmerID, fixtures.OnsiteFormSqConfirmerDraftID, fixtures.SqConfirmerCollectKey, true},
+		"off": {fixtures.FormsReadyID, fixtures.OnsiteFormFormsReadyDraftID, fixtures.FormsReadyCollectKey, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			owner := ownerOfForms(t, env, fixtures.SqOwnerEmail, tc.workspace)
+			// test writes: the preview's reference is what the read under test takes
+			link, err := owner.site.SiteOnsiteFormsPreview(t.Context(), &siteapi.RevisionInput{Revision: 1},
+				siteapi.SiteOnsiteFormsPreviewParams{WorkspaceID: owner.workspace, OnsiteFormID: testhelper.EID[siteapi.EntityID](tc.form)})
+			require.NoError(t, err)
+			body, err := json.Marshal(map[string]string{"key": tc.key, "token": link.Token})
+			require.NoError(t, err)
+			req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, env.AppURL+"/forms/preview", bytes.NewReader(body))
+			req.Header.Set("Content-Type", "application/json")
+
+			response := env.Serve(req)
+
+			require.Equal(t, http.StatusOK, response.Code, response.Body.String())
+			var preview formsapi.FormPreviewContent
+			require.NoError(t, preview.UnmarshalJSON(response.Body.Bytes()))
+			assert.Equal(t, tc.on, preview.RequireVerifiedAddress)
+		})
+	}
+}
+
+// The review says what follows a submit: whether the confirmation email goes out and whether the success
+// step has the block that says so. A form that asks for no email has neither.
+func TestTheReviewOfAFormSaysWhatFollowsASubmit(t *testing.T) {
+	env := testhelper.Setup(t)
+	for name, tc := range map[string]struct {
+		workspace, form int64
+		expected        siteapi.NilSiteOnsiteFormAfterSubmit
+	}{
+		"on without the block": {
+			fixtures.SqConfirmerID, fixtures.OnsiteFormSqConfirmerDraftID,
+			siteapi.NewNilSiteOnsiteFormAfterSubmit(siteapi.SiteOnsiteFormAfterSubmit{ConfirmationEmail: true}),
+		},
+		"off with the block": {
+			fixtures.FormsReadyID, fixtures.OnsiteFormFormsReadyDraftID,
+			siteapi.NewNilSiteOnsiteFormAfterSubmit(siteapi.SiteOnsiteFormAfterSubmit{CheckInbox: true}),
+		},
+		"no email field": {
+			fixtures.FormsUnsetID, fixtures.OnsiteFormFormsUnsetMessageDraftID,
+			siteapi.NilSiteOnsiteFormAfterSubmit{Null: true},
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			owner := ownerOfForms(t, env, fixtures.SqOwnerEmail, tc.workspace)
+
+			review, err := owner.site.SiteOnsiteFormsReview(t.Context(), siteapi.SiteOnsiteFormsReviewParams{
+				WorkspaceID: owner.workspace, OnsiteFormID: testhelper.EID[siteapi.EntityID](tc.form),
+			})
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.expected, review.AfterSubmit)
+		})
+	}
 }

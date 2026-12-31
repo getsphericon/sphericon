@@ -13,6 +13,8 @@ type editorBlock struct {
 	Fields   map[string]editorField `json:"fields"`
 	Single   bool                   `json:"single,omitempty"`
 	Required bool                   `json:"required,omitempty"`
+	// Conditional is a block the visitor does not always see.
+	Conditional bool `json:"conditional,omitempty"`
 }
 
 // EditorRules exports the publication schema's authoring constraints for the console.
@@ -42,7 +44,7 @@ func EditorRules() ([]byte, error) {
 		if block.success {
 			rules.Slots[StepSuccess] = append(rules.Slots[StepSuccess], block.name)
 		}
-		item := editorBlock{Fields: map[string]editorField{}, Single: block.single, Required: block.missing != ""}
+		item := editorBlock{Fields: map[string]editorField{}, Single: block.single, Required: block.missing != "", Conditional: block.conditional}
 		for name, prop := range block.properties {
 			if prop.MaxLength != nil {
 				item.Fields[name] = editorField{MaxLength: *prop.MaxLength, Pattern: prop.Pattern}
