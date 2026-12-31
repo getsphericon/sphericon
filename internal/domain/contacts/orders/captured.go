@@ -2,7 +2,6 @@ package orders
 
 import (
 	"context"
-	"sort"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -14,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/ordermovement"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/capturedrevenue"
 	"github.com/getsphericon/sphericon/internal/kernel/money"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderfactkind"
@@ -63,13 +63,12 @@ func (r *Revenues) CapturedAfter(ctx context.Context, s *ent.Scoped, w reportday
 		return nil, err
 	}
 	var out []Captured
+	at := func(row *ent.Event) time.Time { return row.OccurredAt }
 	for _, p := range purchases {
-		history := byContact[p.ContactID]
-		i := sort.Search(len(history), func(i int) bool { return !history[i].OccurredAt.Before(p.Placed) })
-		if i == 0 || history[i-1].OccurredAt.Before(p.Placed.AddDate(0, 0, -ws.AttributionWindowDays)) {
-			continue
+		submit, ok := capturedrevenue.LastSubmit(byContact[p.ContactID], at, p.Placed, ws.AttributionWindowDays)
+		if ok {
+			out = append(out, Captured{Event: submit, Amount: money.New(p.Amount, *ws.ReportingCurrency)})
 		}
-		out = append(out, Captured{Event: history[i-1], Amount: money.New(p.Amount, *ws.ReportingCurrency)})
 	}
 	return out, nil
 }

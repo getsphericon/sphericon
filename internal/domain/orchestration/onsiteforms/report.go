@@ -139,21 +139,10 @@ func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64, version 
 	if err != nil {
 		return Report{}, err
 	}
-	versions, err := s.OnsiteFormVersion().Query().Where(onsiteformversion.OnsiteFormID(id), onsiteformversion.PublishedAtNotNil()).Order(ent.Desc(onsiteformversion.FieldVersion)).Select(onsiteformversion.FieldID, onsiteformversion.FieldVersion).All(ctx)
+	report := Report{ReportingCurrency: ws.ReportingCurrency}
+	selected, err := report.selectVersion(ctx, s, id, version)
 	if err != nil {
 		return Report{}, err
-	}
-	report := Report{ReportingCurrency: ws.ReportingCurrency}
-	var selected int64
-	for _, v := range versions {
-		number := narrow.Int32(v.Version)
-		report.Versions = append(report.Versions, number)
-		if version != nil && *version == number {
-			selected = v.ID
-		}
-	}
-	if version != nil && selected == 0 {
-		return Report{}, ErrNotFound
 	}
 	q := s.OnsiteFormDailyFigures().Query().
 		Where(onsiteformdailyfigures.OnsiteFormID(id),
@@ -214,6 +203,30 @@ func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64, version 
 		report.ByDevice = append(report.ByDevice, row)
 	}
 	return report, nil
+}
+
+// selectVersion keeps every published version in the selector and resolves the
+// requested number to its row ID. Zero includes all published versions.
+func (report *Report) selectVersion(ctx context.Context, s *ent.Scoped, id int64, version *int32) (int64, error) {
+	versions, err := s.OnsiteFormVersion().Query().
+		Where(onsiteformversion.OnsiteFormID(id), onsiteformversion.PublishedAtNotNil()).
+		Order(ent.Desc(onsiteformversion.FieldVersion)).
+		Select(onsiteformversion.FieldID, onsiteformversion.FieldVersion).All(ctx)
+	if err != nil {
+		return 0, err
+	}
+	var selected int64
+	for _, v := range versions {
+		number := narrow.Int32(v.Version)
+		report.Versions = append(report.Versions, number)
+		if version != nil && *version == number {
+			selected = v.ID
+		}
+	}
+	if version != nil && selected == 0 {
+		return 0, ErrNotFound
+	}
+	return selected, nil
 }
 
 func (m *Module) reportWindow(ctx context.Context, s *ent.Scoped) (reportday.Window, error) {
