@@ -50,6 +50,9 @@ func (m *Module) InviteBillingMember(ctx context.Context, c organizations.Caller
 	}
 	var out *Issued
 	err = m.bus.WithinUnscopedTx(ctx, func(u *ent.Unscoped) error {
+		if err := m.organizations.HoldActorIn(ctx, u, c); err != nil {
+			return err
+		}
 		// An appointment of the person waits, so the role read here is the one that stands.
 		if err := m.organizations.LockOwnersIn(ctx, u, c.OrganizationID); err != nil {
 			return err

@@ -500,6 +500,9 @@ func (m *Module) Resend(ctx context.Context, s *ent.Scoped, actor events.Actor, 
 // requireInviterIn refuses an invite, on the transaction ts is bound to, by a member who may no
 // longer invite (ADR 0354), and one into a Workspace that admits nobody.
 func (m *Module) requireInviterIn(ctx context.Context, ts *ent.Scoped, userID int64) error {
+	if err := m.members.HoldManagerIn(ctx, ts, userID); err != nil {
+		return err
+	}
 	if _, err := m.members.RequireMemberIn(ctx, ts, userID, memberships.PermMembersManage); err != nil {
 		return err
 	}

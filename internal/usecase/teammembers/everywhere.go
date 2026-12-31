@@ -160,6 +160,9 @@ func (u *UseCase) deactivateEverywhere(ctx context.Context, c organizations.Call
 		if err != nil {
 			return db.NotFoundAs(err, ErrPersonNotFound)
 		}
+		if err := u.orgs.HoldActorIn(ctx, tx, c); err != nil {
+			return err
+		}
 		// An appointment or a handover to the person waits, so no Organization Owner is left
 		// deactivated everywhere. After the Workspace locks, the one order.
 		if err := u.orgs.LockOwnersIn(ctx, tx, c.OrganizationID); err != nil {

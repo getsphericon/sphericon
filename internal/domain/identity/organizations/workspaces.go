@@ -216,6 +216,9 @@ func (m *Module) TakeOwnership(ctx context.Context, c Caller, workspaceID int64)
 	}
 	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
 		ts := l.Scope()
+		if err := m.HoldActorIn(ctx, ts, c); err != nil {
+			return err
+		}
 		if err := m.LockOwnersIn(ctx, ts, c.OrganizationID); err != nil {
 			return err
 		}
@@ -235,6 +238,23 @@ func (m *Module) TakeOwnership(ctx context.Context, c Caller, workspaceID int64)
 		}
 		return m.memberships.TakeOwnershipIn(ctx, ts, c.UserID, c.Actor)
 	})
+}
+
+// HoldActorIn holds the User a write will reference before taking the Owners'
+// lock. A token acting on its own has no User. RequireOwnerIn checks the role afterwards.
+func (m *Module) HoldActorIn(ctx context.Context, tx events.InTx, c Caller) error {
+	if c.UserID == 0 {
+		return nil
+	}
+	u, err := m.bus.UnscopedIn(tx)
+	if err != nil {
+		return err
+	}
+	_, err = memberships.NewUserHold().KeyShare(ctx, u.User, c.UserID)
+	if ent.IsNotFound(err) {
+		return memberships.RequireOrganizationRole("", orgrole.Owner)
+	}
+	return err
 }
 
 // RequireOwnerIn refuses a caller who may no longer act as an Organization Owner

@@ -106,6 +106,9 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, actor events.Actor, 
 	// the first's link, so the one link per Workspace is never a unique violation.
 	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
 		ts := l.Scope()
+		if err := m.members.HoldManagerIn(ctx, ts, in.CreatorID); err != nil {
+			return err
+		}
 		if _, err := m.members.RequireMemberIn(ctx, ts, in.CreatorID, memberships.PermMembersManage); err != nil {
 			return err
 		}

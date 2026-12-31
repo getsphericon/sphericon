@@ -22,8 +22,10 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 
 	"entgo.io/ent"
+	"entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
 
 	entclient "github.com/getsphericon/sphericon/ent"
@@ -114,14 +116,14 @@ func mutateUser(ctx context.Context, next ent.Mutator, m *entclient.UserMutation
 			return v, err
 		}
 		if id, ok := m.ID(); ok {
-			err = touch(ctx, c, user.ID(id))
+			err = touch(ctx, c, id)
 		}
 		return v, err
 	case m.Op().Is(ent.OpDelete | ent.OpDeleteOne):
 		// The row is gone afterwards: its id is read first and kept on the tombstone.
 		return db.MutateByIDs(ctx, next, m, func(ids []int64) error { return bury(ctx, c, ids) })
 	default: // An update of what the feed reports (changesUser).
-		return db.MutateByIDs(ctx, next, m, func(ids []int64) error { return touch(ctx, c, user.IDIn(ids...)) })
+		return db.MutateByIDs(ctx, next, m, func(ids []int64) error { return touch(ctx, c, ids...) })
 	}
 }
 
@@ -140,7 +142,7 @@ func mutateConsent(ctx context.Context, next ent.Mutator, m *entclient.ConsentRe
 	if err != nil || !mailings {
 		return v, err
 	}
-	return v, touch(ctx, m.Client(), user.ID(userID))
+	return v, touchAnswerers(ctx, m.Client(), user.ID(userID))
 }
 
 // mutateMark puts back in the feed every User who answered an item whose mailings consent mark is
@@ -148,18 +150,36 @@ func mutateConsent(ctx context.Context, next ent.Mutator, m *entclient.ConsentRe
 func mutateMark(ctx context.Context, next ent.Mutator, m *entclient.SignupItemMutation) (ent.Value, error) {
 	return db.MutateByIDs(ctx, next, m, func(ids []int64) error {
 		answered := user.HasConsentRecordsWith(consentrecord.HasVersionWith(signupitemversion.ItemIDIn(ids...)))
-		return touch(ctx, m.Client(), answered)
+		return touchAnswerers(ctx, m.Client(), answered)
 	})
 }
 
-// touch gives each User that which selects the next position, all of them the same one.
-func touch(ctx context.Context, c *entclient.Client, which predicate.User) error {
+// A profile change or deletion holds its User before the feed. A new answer and
+// a change of mark must take those locks in that order too. Update only the
+// locked rows, even if another answer commits in between.
+func touchAnswerers(ctx context.Context, c *entclient.Client, answered predicate.User) error {
+	locked, err := c.User.Query().Where(answered).Order(user.ByID()).
+		ForUpdate(func(o *sql.LockOptions) { o.Strength = sql.LockNoKeyUpdate }).IDs(ctx)
+	if err != nil {
+		return err
+	}
+	return touch(ctx, c, locked...)
+}
+
+// touch gives the selected Users the next position, all of them the same one.
+func touch(ctx context.Context, c *entclient.Client, ids ...int64) error {
+	if len(ids) == 0 {
+		return nil
+	}
 	position, err := nextPosition(ctx, c)
 	if err != nil {
 		return err
 	}
-	if err := users.NewFeed().SetPosition(ctx, c, position, which); err != nil {
-		return fmt.Errorf("user feed position: %w", err)
+	// A mark can have more answers than a single PostgreSQL statement can bind.
+	for batch := range slices.Chunk(ids, 10000) {
+		if err := users.NewFeed().SetPosition(ctx, c, position, user.IDIn(batch...)); err != nil {
+			return fmt.Errorf("user feed position: %w", err)
+		}
 	}
 	return nil
 }
