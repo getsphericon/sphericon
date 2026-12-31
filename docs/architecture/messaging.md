@@ -137,3 +137,17 @@ rewrites after the new render is read in a browser.
 
 The tracker snippet (`/t.js`) is the `@sphericon/analytics` IIFE bundle, built and embedded:
 `mise run build:tracker` copies `packages/analytics/dist/t.js` into `internal/server/assets/`.
+
+## Gmail Feedback-ID
+
+The Provider declares how to handle Feedback-ID in the email use schema
+(`x-feedback-id`, ADR 0130). With `header` the app signs its own header on Workspace
+mail. A Notice uses the System sender and relies on its relay for signing. With
+`inputs` the app supplies `feedbackIdA` and, for Workspace mail, `feedbackIdB`
+in the request settings. Any other declaration or none leaves the header to the relay.
+The opaque identifiers are scoped to the Instance signing secret. Rotation starts
+new identifiers for Gmail's counts.
+
+Live acceptance is pending for every SMTP relay and for SES. Before relying on
+the figures, check one delivered message per Provider for a single header, the
+expected identifiers and a valid DKIM signature that covers it.

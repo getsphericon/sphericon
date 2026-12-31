@@ -469,7 +469,9 @@ var infraPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*messaging.Resolver, error) {
 		captured := do.MustInvoke[*capturedmessages.Module](i)
 		accounts := do.MustInvoke[*connections.Module](i)
+		cfg := do.MustInvoke[*config.Config](i)
 		return messaging.NewResolver(do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[providerexecutor.Providers](i), integrations.SendAuthorization(accounts.AuthorizeToSend),
+			messaging.WithFeedback(messaging.NewFeedback(cfg.FeedbackSenderID, cfg.JWTSecret)),
 			messaging.WithBuiltIn(func(s *ent.Scoped, id int64, config messaging.GenericSenderConfig) (messaging.EmailSender, error) {
 				return inbox.NewSender(config, captured.Capturer(s, id))
 			}),

@@ -37,12 +37,13 @@ type EmailMessage struct {
 	// headers (List-Unsubscribe + List-Unsubscribe-Post). Set only on marketing
 	// surfaces (Broadcast, Automation); never on Transactional (ADR 0012).
 	ListUnsubscribeURL string
-	// Origin says which send the message belongs to. A provider that delivers outside ignores
-	// it; the Test inbox records it on the Captured message. Nil for a message with no send behind it.
+	// Origin says which send the message belongs to. A relay uses it for Feedback-ID,
+	// and the Test inbox records it on the Captured message. Nil for a message with no send behind it.
 	Origin *Origin
 	// Echo is what the Inbound adapter that receives this message’s delivery reports needs the
 	// message to carry, for those reports to name where it came from.
-	Echo EchoHeaders
+	Echo       EchoHeaders
+	feedbackID string
 }
 
 // Attachment is a file an email carries.
@@ -63,8 +64,11 @@ type EchoHeaders struct {
 
 // Origin is where a message came from: the Outbound message of its send (zero for a
 // Test send, which records none), the surface that asked for it and, for a marketing
-// send, its Sending source. A message with no Origin is a Test send.
+// send, its Sending source. An Instance Notice has no Origin.
 type Origin struct {
+	WorkspaceID int64
+	// OriginID is the Broadcast or Automation behind the send, even when it has a Topic.
+	OriginID          int64
 	OutboundMessageID int64
 	Surface           messagesurface.Surface
 	Source            sendingsource.Source

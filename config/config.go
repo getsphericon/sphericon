@@ -349,6 +349,9 @@ type Environment struct {
 	// To send through a Provider's API instead, leave this empty and set
 	// `SPHERICON_SYSTEM_EMAIL_PROVIDER`; both set stop the start. Both empty disable system mail.
 	SystemEmailURL AccountURL `env:"SPHERICON_SYSTEM_EMAIL_URL"`
+	// SenderId for the signed Feedback-ID header. Use 5 to 15 letters, digits, underscores or hyphens.
+	// Invalid values omit the header. A Provider that builds its own header chooses its own SenderId.
+	FeedbackSenderID string `env:"SPHERICON_FEEDBACK_SENDER_ID" envDefault:"sphericon"`
 	// Catalog Provider ID for the Instance's own mail when it goes through a Provider other than an
 	// SMTP server, such as `ses`, with its account in `SPHERICON_SYSTEM_EMAIL_CREDENTIALS`.
 	SystemEmailProvider providers.ID `env:"SPHERICON_SYSTEM_EMAIL_PROVIDER"`

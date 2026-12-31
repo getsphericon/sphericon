@@ -393,6 +393,8 @@ percent-encode a character with a meaning in a URL, such as `%2F` for `/`. A ser
 or loopback address also needs `SPHERICON_PROVIDER_OPTIONS='{"smtp":{"allowPrivateHosts":true}}'`.
 To send through a Provider's API instead, leave this empty and set
 `SPHERICON_SYSTEM_EMAIL_PROVIDER`; both set stop the start. Both empty disable system mail.
+ - `SPHERICON_FEEDBACK_SENDER_ID` (default: `sphericon`) - SenderId for the signed Feedback-ID header. Use 5 to 15 letters, digits, underscores or hyphens.
+Invalid values omit the header. A Provider that builds its own header chooses its own SenderId.
  - `SPHERICON_SYSTEM_EMAIL_PROVIDER` - Catalog Provider ID for the Instance's own mail when it goes through a Provider other than an
 SMTP server, such as `ses`, with its account in `SPHERICON_SYSTEM_EMAIL_CREDENTIALS`.
  - `SPHERICON_SYSTEM_EMAIL_EXECUTOR` - Executor for system mail. Empty or "embedded" uses the app's own catalog. A service name from

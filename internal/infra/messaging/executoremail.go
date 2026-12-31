@@ -29,7 +29,8 @@ type ExecutorEmailSender struct {
 	Executor      providerexecutor.EmailExecutor
 	// Echo is what the Inbound adapter that reads the sender's delivery reports needs a message to
 	// carry, for a relay that echoes the message's own headers.
-	Echo EchoHeaders
+	Echo     EchoHeaders
+	Feedback Feedback
 }
 
 var (
@@ -49,6 +50,12 @@ func (s ExecutorEmailSender) Send(ctx context.Context, msg EmailMessage) (Receip
 	msg.From = cmp.Or(msg.From, s.Address)
 	msg.FromName = cmp.Or(msg.FromName, s.Name)
 	msg.Echo = s.Echo
+	settings := make(map[string]string, len(s.Settings)+3)
+	maps.Copy(settings, s.Settings)
+	// A sender cannot supply its own per-message identifiers.
+	delete(settings, "feedbackIdA")
+	delete(settings, "feedbackIdB")
+	msg.feedbackID = s.Feedback.apply(msg.Origin, settings)
 	wire, err := BuildSignedMessage(msg)
 	if err != nil {
 		return Receipt{}, err
@@ -56,8 +63,7 @@ func (s ExecutorEmailSender) Send(ctx context.Context, msg EmailMessage) (Receip
 	if s.Executor == nil {
 		return Receipt{}, ErrNoProvider
 	}
-	settings := make(map[string]string, len(s.Settings)+1)
-	maps.Copy(settings, s.Settings)
+
 	if msg.Origin != nil && msg.Origin.Surface == messagesurface.Test {
 		settings["testSend"] = "true"
 	}

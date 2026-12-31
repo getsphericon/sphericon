@@ -379,7 +379,7 @@ func (m *TestDelivery) sendTestMessage(ctx context.Context, s *ent.Scoped, route
 		}
 		pending = row
 	}
-	receipt, err := route.Sender.send(ctx, as, msg, target{dest: to}, messaging.Origin{Surface: messagesurface.Test})
+	receipt, err := route.Sender.send(ctx, as, msg, target{dest: to}, messaging.Origin{Surface: messagesurface.Test, WorkspaceID: s.WorkspaceID()})
 	if pending != nil {
 		if finishErr := finishTestSend(ctx, s, pending.ID, receipt.MessageID, err == nil); finishErr != nil {
 			return Result{}, errors.Join(err, finishErr)

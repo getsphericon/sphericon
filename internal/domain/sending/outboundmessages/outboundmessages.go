@@ -33,6 +33,7 @@
 package outboundmessages
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -959,7 +960,7 @@ func (m *Recipients) eligibleTargets(ctx context.Context, s *ent.Scoped, req Req
 // Unconfirmed when none took it (ADR 0245). spent learns what each call came to.
 func (call *send) deliver(ctx context.Context, s *ent.Scoped, c claimed, rendered any, route Route, spent *spending) delivery {
 	messageID := c.msg.ID
-	origin := messaging.Origin{OutboundMessageID: messageID, Surface: SurfaceOf(call.req.Kind()), Source: call.req.source()}
+	origin := messaging.Origin{WorkspaceID: s.WorkspaceID(), OriginID: cmp.Or(call.req.broadcastID(), call.req.automationID()), OutboundMessageID: messageID, Surface: SurfaceOf(call.req.Kind()), Source: call.req.source()}
 	var d delivery
 	var refused *chatRefusedError
 	for i, t := range c.targets {
