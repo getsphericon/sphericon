@@ -16,6 +16,7 @@ import { ConnectionAdAudiences } from './ConnectionAdAudiences.tsx'
 import { DirectReception } from './DirectReception.tsx'
 import { StreamImport } from './StreamImport.tsx'
 import { TopicSubscriptions } from './TopicSubscriptions.tsx'
+import { WonDeals } from './WonDeals.tsx'
 
 export interface ConnectionBlockProps {
   workspace: SiteWorkspaceResource
@@ -33,6 +34,7 @@ export function ConnectionBlocks(props: ConnectionBlockProps) {
     <>
       <EventReception {...props} />
       <EventSubscriptions {...props} />
+      <Deals {...props} />
       <Imports {...props} />
       <AdAudiences {...props} />
       <Feed {...props} />
@@ -63,6 +65,11 @@ function EventSubscriptions({ workspace, connection, provider, canManage }: Conn
     return null
   }
   return <TopicSubscriptions workspaceId={workspace.id} connectionId={connection.id} />
+}
+
+// Any Member reads the setting: it says where Orders come from.
+function Deals({ workspace, connection, canManage }: ConnectionBlockProps) {
+  return <WonDeals workspaceId={workspace.id} connection={connection} canManage={canManage} />
 }
 
 function Imports({ workspace, connection, provider, canManage }: ConnectionBlockProps) {

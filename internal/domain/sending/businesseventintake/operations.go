@@ -9,6 +9,8 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/businesseventprocessing"
@@ -50,7 +52,7 @@ func (m *Module) recordBusinessOperation(ctx context.Context, ts *ent.Scoped, ro
 	in := eventrecording.BusinessEvent{
 		ConnectionID: row.ID, DeliveryKey: delivery.DeliveryKey, Position: position,
 		Operation: operation, ReceivedAt: delivery.CreatedAt, IdentifiedContact: identified,
-		IdentifiedSubject: subject,
+		IdentifiedSubject: subject, Deals: connections.DealOrdersOf(row),
 	}
 	if operation.GetOrder() != nil {
 		done, err := m.recordOrder(ctx, ts, row, in)
@@ -81,6 +83,8 @@ func (m *Module) recordBusinessOperation(ctx context.Context, ts *ent.Scoped, ro
 		record, err = m.recording.RecordBusinessEventIn(ctx, ts, in)
 	}
 	switch {
+	case errors.Is(err, orders.ErrConflictingFact):
+		return attempted{outcome: businesseventprocessing.OperationConflict, identified: identified, leftOut: record.LeftOut}, nil
 	case errors.Is(err, events.ErrRejected), errors.Is(err, events.ErrReservedAction), validation.IsRefusal(err):
 		return attempted{outcome: businesseventprocessing.OperationRefused, identified: identified}, nil
 	case err != nil:

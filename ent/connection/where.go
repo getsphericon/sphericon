@@ -132,6 +132,11 @@ func MaxPerDay(v int) predicate.Connection {
 	return predicate.Connection(sql.FieldEQ(FieldMaxPerDay, v))
 }
 
+// WonDealsCountedSince applies equality check predicate on the "won_deals_counted_since" field. It's identical to WonDealsCountedSinceEQ.
+func WonDealsCountedSince(v time.Time) predicate.Connection {
+	return predicate.Connection(sql.FieldEQ(FieldWonDealsCountedSince, v))
+}
+
 // ExternalAccount applies equality check predicate on the "external_account" field. It's identical to ExternalAccountEQ.
 func ExternalAccount(v string) predicate.Connection {
 	return predicate.Connection(sql.FieldEQ(FieldExternalAccount, v))
@@ -684,6 +689,56 @@ func MaxPerDayIsNil() predicate.Connection {
 // MaxPerDayNotNil applies the NotNil predicate on the "max_per_day" field.
 func MaxPerDayNotNil() predicate.Connection {
 	return predicate.Connection(sql.FieldNotNull(FieldMaxPerDay))
+}
+
+// WonDealsCountedSinceEQ applies the EQ predicate on the "won_deals_counted_since" field.
+func WonDealsCountedSinceEQ(v time.Time) predicate.Connection {
+	return predicate.Connection(sql.FieldEQ(FieldWonDealsCountedSince, v))
+}
+
+// WonDealsCountedSinceNEQ applies the NEQ predicate on the "won_deals_counted_since" field.
+func WonDealsCountedSinceNEQ(v time.Time) predicate.Connection {
+	return predicate.Connection(sql.FieldNEQ(FieldWonDealsCountedSince, v))
+}
+
+// WonDealsCountedSinceIn applies the In predicate on the "won_deals_counted_since" field.
+func WonDealsCountedSinceIn(vs ...time.Time) predicate.Connection {
+	return predicate.Connection(sql.FieldIn(FieldWonDealsCountedSince, vs...))
+}
+
+// WonDealsCountedSinceNotIn applies the NotIn predicate on the "won_deals_counted_since" field.
+func WonDealsCountedSinceNotIn(vs ...time.Time) predicate.Connection {
+	return predicate.Connection(sql.FieldNotIn(FieldWonDealsCountedSince, vs...))
+}
+
+// WonDealsCountedSinceGT applies the GT predicate on the "won_deals_counted_since" field.
+func WonDealsCountedSinceGT(v time.Time) predicate.Connection {
+	return predicate.Connection(sql.FieldGT(FieldWonDealsCountedSince, v))
+}
+
+// WonDealsCountedSinceGTE applies the GTE predicate on the "won_deals_counted_since" field.
+func WonDealsCountedSinceGTE(v time.Time) predicate.Connection {
+	return predicate.Connection(sql.FieldGTE(FieldWonDealsCountedSince, v))
+}
+
+// WonDealsCountedSinceLT applies the LT predicate on the "won_deals_counted_since" field.
+func WonDealsCountedSinceLT(v time.Time) predicate.Connection {
+	return predicate.Connection(sql.FieldLT(FieldWonDealsCountedSince, v))
+}
+
+// WonDealsCountedSinceLTE applies the LTE predicate on the "won_deals_counted_since" field.
+func WonDealsCountedSinceLTE(v time.Time) predicate.Connection {
+	return predicate.Connection(sql.FieldLTE(FieldWonDealsCountedSince, v))
+}
+
+// WonDealsCountedSinceIsNil applies the IsNil predicate on the "won_deals_counted_since" field.
+func WonDealsCountedSinceIsNil() predicate.Connection {
+	return predicate.Connection(sql.FieldIsNull(FieldWonDealsCountedSince))
+}
+
+// WonDealsCountedSinceNotNil applies the NotNil predicate on the "won_deals_counted_since" field.
+func WonDealsCountedSinceNotNil() predicate.Connection {
+	return predicate.Connection(sql.FieldNotNull(FieldWonDealsCountedSince))
 }
 
 // ExternalAccountEQ applies the EQ predicate on the "external_account" field.

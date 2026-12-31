@@ -57,6 +57,24 @@ func MergeReceptionSettings(definition *v1.EventReception, saved, submitted map[
 	return merged, nil
 }
 
+// HoldsReceptionSecrets says whether values hold every secret the definition names, required or not: what
+// the callbacks are checked by. A definition that names none needs none.
+func HoldsReceptionSecrets(definition *v1.EventReception, values map[string]string) bool {
+	schema, err := parseUseSchema(definition.GetSettingsSchemaJson())
+	if err != nil {
+		return false
+	}
+	if schema == nil {
+		return true
+	}
+	for name := range schema.Properties {
+		if schema.IsSecret(name) && values[name] == "" {
+			return false
+		}
+	}
+	return true
+}
+
 func ValidateTopicParameters(raw string, values map[string]string) error {
 	return validateReceptionFields(raw, values, fieldname.Parameters)
 }

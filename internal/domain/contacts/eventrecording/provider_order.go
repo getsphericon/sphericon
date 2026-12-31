@@ -31,6 +31,9 @@ type ProviderOrder struct {
 	Historical bool
 	LiveSince  *time.Time
 	Delivery   BusinessEvent
+	// OfAnyone takes a past order of someone the Workspace does not know too, without a Contact, and creates
+	// none for a new one: the Event the order was told with decided who becomes a Contact.
+	OfAnyone bool
 }
 
 // RecordProviderOrderIn compares a report with what is known of the order and records what is new as
@@ -146,7 +149,7 @@ func (m *Module) recordReport(ctx context.Context, ts *ent.Scoped, fact Provider
 		if report.purchase.Currency != known.Currency() {
 			return BusinessRecord{Taken: true}, errOrderCurrency(), nil
 		}
-		err = m.recordCorrection(ctx, ts, fact, report, known)
+		record.corrected, err = m.recordCorrection(ctx, ts, fact, report, known)
 		if err != nil {
 			return none, nil, err
 		}
@@ -174,17 +177,18 @@ func (m *Module) recordReport(ctx context.Context, ts *ent.Scoped, fact Provider
 	return record, conflict, nil
 }
 
-// recordCorrection records what a later report changes of the purchase known.
-func (m *Module) recordCorrection(ctx context.Context, ts *ent.Scoped, fact ProviderOrder, report orderReport, known *orders.ReportedOrder) error {
+// recordCorrection records what a later report changes of the purchase known, and reports whether it does.
+func (m *Module) recordCorrection(ctx context.Context, ts *ent.Scoped, fact ProviderOrder, report orderReport, known *orders.ReportedOrder) (bool, error) {
 	correction, err := known.Correct(ctx, report.purchase, report.updatedAt)
 	if err != nil || correction == nil {
-		return err
+		return false, err
 	}
-	return m.recordFollowUp(ctx, ts, fact, orderFact{
+	err = m.recordFollowUp(ctx, ts, fact, orderFact{
 		action: orders.ActionUpdated, at: correction.At,
 		clientID:   orderEventID("updated", fact.Order.GetExternalId(), correction.At.Format(time.RFC3339Nano)),
 		properties: map[string]any{"total": json.Number(correction.Purchase.Total), "products": correction.Purchase.Products()},
 	})
+	return err == nil, err
 }
 
 // recordRefunds records the refunds of a report not known yet. pastOrder says it is the first report of
@@ -291,7 +295,7 @@ func (m *Module) recordCompletion(ctx context.Context, ts *ent.Scoped, fact Prov
 	}
 	if collected.ContactID == 0 {
 		// Erasure strips the customer from a durable delivery. Its financial fact still applies.
-		if accepted || (!namesBusinessPerson(keys) && fact.Delivery.Operation != nil) {
+		if accepted || fact.OfAnyone || (!namesBusinessPerson(keys) && fact.Delivery.Operation != nil) {
 			_, err := m.accept(ctx, ts, in, collected, nil)
 			return done, err
 		}

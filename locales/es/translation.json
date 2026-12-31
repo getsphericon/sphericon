@@ -4600,7 +4600,9 @@
       "setupRequired": "Algo no está configurado como se necesita, aquí o en el proveedor, o lo bloquea allí. Las instrucciones del proveedor dicen qué revisar.",
       "unavailable": "No disponible",
       "unknown": "Sin verificar",
-      "unsupported": "El ejecutor de proveedor seleccionado no puede comprobar esta cuenta."
+      "unsupported": "El ejecutor de proveedor seleccionado no puede comprobar esta cuenta.",
+      "wonDealsForbidden": "La cuenta no puede leer los negocios, así que no se cuenta ninguno ganado. Dale el permiso en el proveedor y comprueba de nuevo.",
+      "wonDealsPermission": "Permiso para leer los negocios"
     },
     "connectionOAuth": {
       "authorize": "Continuar a la autorización",
@@ -5805,6 +5807,7 @@
         "lastSkipped": {
           "data_invalid": "Se omitió el registro {{id}}: algunos de sus datos no son válidos.",
           "email_invalid": "Se omitió el registro {{id}}: su dirección de correo no es válida.",
+          "order_conflict": "Se omitió el registro {{id}}: el negocio ganado está en otra moneda que su pedido, que no cambia.",
           "phone_invalid": "Se omitió el registro {{id}}: su número de teléfono no es válido.",
           "record_unreadable": "Se omitió el registro {{id}}: algunos de sus datos faltan o no se pueden leer.",
           "record_unsupported": "Se omitió el registro {{id}}: contiene algo que no se puede importar, como un importe en puntos."
@@ -5812,6 +5815,7 @@
         "lastSkippedUnnamed": {
           "data_invalid": "Se omitió un registro sin ID: algunos de sus datos no son válidos.",
           "email_invalid": "Se omitió un registro sin ID: su dirección de correo no es válida.",
+          "order_conflict": "Se omitió un registro sin ID: el negocio ganado está en otra moneda que su pedido, que no cambia.",
           "phone_invalid": "Se omitió un registro sin ID: su número de teléfono no es válido.",
           "record_unreadable": "Se omitió un registro sin ID: algunos de sus datos faltan o no se pueden leer.",
           "record_unsupported": "Se omitió un registro sin ID: contiene algo que no se puede importar, como un importe en puntos."
@@ -6126,6 +6130,24 @@
       "urlColumn": "URL",
       "urlLabel": "URL del endpoint",
       "waitingDeliveries": "Entregas en espera"
+    },
+    "wonDeals": {
+      "description": "Un negocio ganado en el CRM puede ser un pedido: cuenta en los ingresos y se puede atribuir a los mensajes. Como cualquier pedido, inicia las automatizaciones que esperan Order Completed, salvo si el negocio se ganó antes de la primera importación de negocios. Cuando el negocio deja de estar ganado, su pedido se cancela.",
+      "limits": "No se cuentan los negocios ganados antes de activarlo ni los que en el CRM no tienen contacto o tienen uno sin correo. Un negocio eliminado en el CRM no cancela su pedido.",
+      "notArriving": "No están llegando negocios, así que no se contará ninguno. En esta página, activa los negocios u oportunidades de esta cuenta o configura sus callbacks directos.",
+      "notArrivingAsk": "No están llegando negocios, así que no se contará ninguno. Pide a quien pueda gestionar las integraciones en este espacio de trabajo que los active.",
+      "otherOrders": "Este espacio de trabajo ya recibe pedidos de otra fuente, como una tienda o la API. Una compra que llega de allí y como negocio ganado cuenta dos veces en los ingresos.",
+      "saved": "Ajuste de negocios ganados guardado",
+      "saveError": "No se pudo guardar el ajuste de negocios ganados",
+      "since": "Se cuentan los negocios ganados desde: {{since}}",
+      "switchLabel": "Contar los negocios ganados como pedidos",
+      "title": "Negocios ganados",
+      "turnOff": "Dejar de contar",
+      "turnOffDescription": "Los nuevos negocios ganados no crearán pedidos. Los pedidos ya creados se quedan, y un negocio que deja de estar ganado ya no cancela su pedido. Si vuelves a activarlo, solo se cuentan los negocios ganados después.",
+      "turnOffTitle": "¿Dejar de contar los negocios ganados?",
+      "withoutOrder_one": "{{count, number}} negocio ganado no creó un pedido: falta su importe o su moneda, o no se pueden usar",
+      "withoutOrder_many": "{{count, number}} de negocios ganados no crearon un pedido: falta su importe o su moneda, o no se pueden usar",
+      "withoutOrder_other": "{{count, number}} negocios ganados no crearon un pedido: falta su importe o su moneda, o no se pueden usar"
     }
   },
   "setupChecklist": {

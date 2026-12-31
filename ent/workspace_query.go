@@ -52,6 +52,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contacttag"
 	"github.com/getsphericon/sphericon/ent/controlgroupperiod"
 	"github.com/getsphericon/sphericon/ent/customfield"
+	"github.com/getsphericon/sphericon/ent/dealturn"
 	"github.com/getsphericon/sphericon/ent/downloadlink"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
 	"github.com/getsphericon/sphericon/ent/emailtemplateauthor"
@@ -167,6 +168,7 @@ type WorkspaceQuery struct {
 	withOrderFacts                     *OrderFactQuery
 	withOrderFactIdentities            *OrderFactIdentityQuery
 	withOrderReports                   *OrderReportQuery
+	withDealTurns                      *DealTurnQuery
 	withHeldOrderEvents                *HeldOrderEventQuery
 	withVisitors                       *VisitorQuery
 	withBindings                       *BindingQuery
@@ -801,6 +803,28 @@ func (_q *WorkspaceQuery) QueryOrderReports() *OrderReportQuery {
 			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
 			sqlgraph.To(orderreport.Table, orderreport.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, workspace.OrderReportsTable, workspace.OrderReportsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryDealTurns chains the current query on the "deal_turns" edge.
+func (_q *WorkspaceQuery) QueryDealTurns() *DealTurnQuery {
+	query := (&DealTurnClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, selector),
+			sqlgraph.To(dealturn.Table, dealturn.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.DealTurnsTable, workspace.DealTurnsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -3179,6 +3203,7 @@ func (_q *WorkspaceQuery) Clone() *WorkspaceQuery {
 		withOrderFacts:                     _q.withOrderFacts.Clone(),
 		withOrderFactIdentities:            _q.withOrderFactIdentities.Clone(),
 		withOrderReports:                   _q.withOrderReports.Clone(),
+		withDealTurns:                      _q.withDealTurns.Clone(),
 		withHeldOrderEvents:                _q.withHeldOrderEvents.Clone(),
 		withVisitors:                       _q.withVisitors.Clone(),
 		withBindings:                       _q.withBindings.Clone(),
@@ -3534,6 +3559,17 @@ func (_q *WorkspaceQuery) WithOrderReports(opts ...func(*OrderReportQuery)) *Wor
 		opt(query)
 	}
 	_q.withOrderReports = query
+	return _q
+}
+
+// WithDealTurns tells the query-builder to eager-load the nodes that are connected to
+// the "deal_turns" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *WorkspaceQuery) WithDealTurns(opts ...func(*DealTurnQuery)) *WorkspaceQuery {
+	query := (&DealTurnClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withDealTurns = query
 	return _q
 }
 
@@ -4693,7 +4729,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 	var (
 		nodes       = []*Workspace{}
 		_spec       = _q.querySpec()
-		loadedTypes = [121]bool{
+		loadedTypes = [122]bool{
 			_q.withOrganization != nil,
 			_q.withContacts != nil,
 			_q.withCustomFields != nil,
@@ -4717,6 +4753,7 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 			_q.withOrderFacts != nil,
 			_q.withOrderFactIdentities != nil,
 			_q.withOrderReports != nil,
+			_q.withDealTurns != nil,
 			_q.withHeldOrderEvents != nil,
 			_q.withVisitors != nil,
 			_q.withBindings != nil,
@@ -5001,6 +5038,13 @@ func (_q *WorkspaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Wo
 		if err := _q.loadOrderReports(ctx, query, nodes,
 			func(n *Workspace) { n.Edges.OrderReports = []*OrderReport{} },
 			func(n *Workspace, e *OrderReport) { n.Edges.OrderReports = append(n.Edges.OrderReports, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withDealTurns; query != nil {
+		if err := _q.loadDealTurns(ctx, query, nodes,
+			func(n *Workspace) { n.Edges.DealTurns = []*DealTurn{} },
+			func(n *Workspace, e *DealTurn) { n.Edges.DealTurns = append(n.Edges.DealTurns, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -6446,6 +6490,36 @@ func (_q *WorkspaceQuery) loadOrderReports(ctx context.Context, query *OrderRepo
 	}
 	query.Where(predicate.OrderReport(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(workspace.OrderReportsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.WorkspaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "workspace_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *WorkspaceQuery) loadDealTurns(ctx context.Context, query *DealTurnQuery, nodes []*Workspace, init func(*Workspace), assign func(*Workspace, *DealTurn)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*Workspace)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(dealturn.FieldWorkspaceID)
+	}
+	query.Where(predicate.DealTurn(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(workspace.DealTurnsColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

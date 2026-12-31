@@ -53,6 +53,8 @@ type Connection struct {
 	MaxPerSecond *int `json:"max_per_second,omitempty"`
 	// MaxPerDay holds the value of the "max_per_day" field.
 	MaxPerDay *int `json:"max_per_day,omitempty"`
+	// WonDealsCountedSince holds the value of the "won_deals_counted_since" field.
+	WonDealsCountedSince *time.Time `json:"won_deals_counted_since,omitempty"`
 	// ExternalAccount holds the value of the "external_account" field.
 	ExternalAccount *string `json:"external_account,omitempty"`
 	// ProviderAccountID holds the value of the "provider_account_id" field.
@@ -218,7 +220,7 @@ func (*Connection) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullInt64)
 		case connection.FieldName, connection.FieldProviderID, connection.FieldExternalAccount, connection.FieldProviderAccountID, connection.FieldReceptionKey, connection.FieldReceptionVerificationEncrypted, connection.FieldAuthorizationEncrypted:
 			values[i] = new(sql.NullString)
-		case connection.FieldCreatedAt, connection.FieldUpdatedAt, connection.FieldDiscardedAt:
+		case connection.FieldCreatedAt, connection.FieldUpdatedAt, connection.FieldDiscardedAt, connection.FieldWonDealsCountedSince:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -333,6 +335,13 @@ func (_m *Connection) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.MaxPerDay = new(int)
 				*_m.MaxPerDay = int(value.Int64)
+			}
+		case connection.FieldWonDealsCountedSince:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field won_deals_counted_since", values[i])
+			} else if value.Valid {
+				_m.WonDealsCountedSince = new(time.Time)
+				*_m.WonDealsCountedSince = value.Time
 			}
 		case connection.FieldExternalAccount:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -505,6 +514,11 @@ func (_m *Connection) String() string {
 	if v := _m.MaxPerDay; v != nil {
 		builder.WriteString("max_per_day=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.WonDealsCountedSince; v != nil {
+		builder.WriteString("won_deals_counted_since=")
+		builder.WriteString(v.Format(time.ANSIC))
 	}
 	builder.WriteString(", ")
 	if v := _m.ExternalAccount; v != nil {

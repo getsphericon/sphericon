@@ -4323,6 +4323,15 @@ export const ConnectionOAuthMetadata = zod.object({
 export type ConnectionOAuthMetadata = zod.input<typeof ConnectionOAuthMetadata>;
 export type ConnectionOAuthMetadataOutput = zod.output<typeof ConnectionOAuthMetadata>;
 
+export const ConnectionWonDeals = zod.object({
+  "arriving": zod.boolean().describe('Whether what tells of deals is on: a topic subscription, an Import stream of Events, or the event reception of a Provider that has no topics. Without one no won deal arrives. True also while the Provider cannot be asked what it offers.'),
+  "withoutOrder": zod.int().describe('How many deals won since the counting began made no Order, for want of an amount or of a currency an Order takes.'),
+  "otherOrders": zod.boolean().describe('Whether the Workspace has Orders of another origin: a purchase that both report is counted twice.')
+}).describe('What a Member is told of counting won deals as Orders (ADR 0426).');
+
+export type ConnectionWonDeals = zod.input<typeof ConnectionWonDeals>;
+export type ConnectionWonDealsOutput = zod.output<typeof ConnectionWonDeals>;
+
 export const connectionDetailsNameMax = 100;
 
 
@@ -4341,6 +4350,7 @@ export const ConnectionDetails = zod.object({
   "maxPerSecond": zod.union([zod.int(),zod.null()]).describe('Provider limit set on the Connection: most messages per second, shared by every Integration through it (ADR 0327); null means none set'),
   "maxPerDay": zod.union([zod.int(),zod.null()]).describe('Provider limit set on the Connection: most messages per rolling 24 hours, shared by every Integration through it; null means none set'),
   "providerLimit": ProviderLimitStatus.describe('The Provider limit as enforced: the lower of the one set and the quota the provider reports, the one set on a tie'),
+  "wonDealsCountedSince": zod.union([Timestamp,zod.null()]).describe('Since when the deals won in this CRM are counted as Orders (ADR 0426): one won earlier makes none, whenever it is reported. Null while they are not counted'),
   "standing": ConnectionStanding.describe('What the provider says about this Connection\'s account (ADR 0327): read once for every Integration through it, never per Integration.'),
   "status": ConnectionStatus.describe('The one status of the Connection (ADR 0327): the first of its values that holds, in their order. `standing` says why the account is held or warned.'),
   "troubles": zod.array(ConnectionTrouble).describe('What is wrong with one use of the Connection alone, each that holds now, in the order of the values, paused or held or not; empty when nothing is.'),
@@ -4348,7 +4358,8 @@ export const ConnectionDetails = zod.object({
   "senderBlockedBy": zod.union([ConnectionSenderBlocker,zod.null()]).describe('Why no sender can be added now; null when one can.'),
   "revision": Revision.describe('The revision of the state this answer shows (ADR 0119): an update may carry it, and it is ignored (ADR 0205). What the provider says of the account does not move it, nor does a token refresh or a store synchronization'),
   "oauthMetadata": ConnectionOAuthMetadata.exactOptional().describe('Present for a Connection tied to an OAuth account.'),
-  "waitingDeliveries": zod.int().describe('How many Business event deliveries a paused Connection keeps to process when it is resumed; zero while it is not paused.')
+  "waitingDeliveries": zod.int().describe('How many Business event deliveries a paused Connection keeps to process when it is resumed; zero while it is not paused.'),
+  "wonDeals": ConnectionWonDeals.exactOptional().describe('What became of the account\'s won deals; absent for a Provider that reports none.')
 });
 
 export type ConnectionDetails = zod.input<typeof ConnectionDetails>;
@@ -4405,6 +4416,7 @@ export const ConnectionResource = zod.object({
   "maxPerSecond": zod.union([zod.int(),zod.null()]).describe('Provider limit set on the Connection: most messages per second, shared by every Integration through it (ADR 0327); null means none set'),
   "maxPerDay": zod.union([zod.int(),zod.null()]).describe('Provider limit set on the Connection: most messages per rolling 24 hours, shared by every Integration through it; null means none set'),
   "providerLimit": ProviderLimitStatus.describe('The Provider limit as enforced: the lower of the one set and the quota the provider reports, the one set on a tie'),
+  "wonDealsCountedSince": zod.union([Timestamp,zod.null()]).describe('Since when the deals won in this CRM are counted as Orders (ADR 0426): one won earlier makes none, whenever it is reported. Null while they are not counted'),
   "standing": ConnectionStanding.describe('What the provider says about this Connection\'s account (ADR 0327): read once for every Integration through it, never per Integration.'),
   "status": ConnectionStatus.describe('The one status of the Connection (ADR 0327): the first of its values that holds, in their order. `standing` says why the account is held or warned.'),
   "troubles": zod.array(ConnectionTrouble).describe('What is wrong with one use of the Connection alone, each that holds now, in the order of the values, paused or held or not; empty when nothing is.'),
@@ -13818,6 +13830,7 @@ export const SiteUpdateConnectionInput = zod.object({
   "authorization": ConnectionSettings.exactOptional(),
   "maxPerSecond": zod.union([MaxPerSecond,zod.null()]).exactOptional().describe('Provider limit: most messages per second (1 to 10 000) for every Integration through the Connection together; null clears the limit, omit to keep'),
   "maxPerDay": zod.union([MaxPerDay,zod.null()]).exactOptional().describe('Provider limit: most messages per rolling 24 hours (1 to 100 000 000) for every Integration through the Connection together; null clears the limit, omit to keep'),
+  "countWonDeals": zod.boolean().exactOptional().describe('Count the deals won in this CRM from now on as Orders, which messages may then be credited with; one that leaves Won cancels its Order. False makes no more of them and removes none; omit to keep. True is refused for a Provider that reports no won deals'),
   "id": zod.unknown().exactOptional().describe('The resource\'s `id` as read: taken and ignored'),
   "providerId": zod.unknown().exactOptional().describe('The resource\'s `providerId` as read: taken and ignored'),
   "settingsVersion": zod.unknown().exactOptional().describe('The resource\'s `settingsVersion` as read: taken and ignored'),
@@ -13828,6 +13841,7 @@ export const SiteUpdateConnectionInput = zod.object({
   "canDelete": zod.unknown().exactOptional().describe('The resource\'s `canDelete` as read: taken and ignored'),
   "canCheck": zod.unknown().exactOptional().describe('The resource\'s `canCheck` as read: taken and ignored'),
   "providerLimit": zod.unknown().exactOptional().describe('The resource\'s `providerLimit` as read: taken and ignored'),
+  "wonDealsCountedSince": zod.unknown().exactOptional().describe('The resource\'s `wonDealsCountedSince` as read: taken and ignored'),
   "standing": zod.unknown().exactOptional().describe('The resource\'s `standing` as read: taken and ignored'),
   "status": zod.unknown().exactOptional().describe('The resource\'s `status` as read: taken and ignored'),
   "troubles": zod.unknown().exactOptional().describe('The resource\'s `troubles` as read: taken and ignored'),
@@ -13835,7 +13849,8 @@ export const SiteUpdateConnectionInput = zod.object({
   "senderBlockedBy": zod.unknown().exactOptional().describe('The resource\'s `senderBlockedBy` as read: taken and ignored'),
   "revision": zod.unknown().exactOptional().describe('The resource\'s `revision` as read: taken and ignored'),
   "oauthMetadata": zod.unknown().exactOptional().describe('The resource\'s `oauthMetadata` as read: taken and ignored'),
-  "waitingDeliveries": zod.unknown().exactOptional().describe('The resource\'s `waitingDeliveries` as read: taken and ignored')
+  "waitingDeliveries": zod.unknown().exactOptional().describe('The resource\'s `waitingDeliveries` as read: taken and ignored'),
+  "wonDeals": zod.unknown().exactOptional().describe('The resource\'s `wonDeals` as read: taken and ignored')
 }).describe('Request body for updating a Connection from the console. It takes what an update takes, and the\nread\'s other members are taken and ignored (ADR 0206).');
 
 export type SiteUpdateConnectionInput = zod.input<typeof SiteUpdateConnectionInput>;
@@ -14863,7 +14878,7 @@ export const SyncRunError = zod.object({
 export type SyncRunError = zod.input<typeof SyncRunError>;
 export type SyncRunErrorOutput = zod.output<typeof SyncRunError>;
 
-export const SyncRunSkipReason = zod.enum(['email_invalid', 'phone_invalid', 'data_invalid', 'record_unreadable', 'record_unsupported']).describe('Why a record was skipped.');
+export const SyncRunSkipReason = zod.enum(['email_invalid', 'phone_invalid', 'data_invalid', 'record_unreadable', 'record_unsupported', 'order_conflict']).describe('Why a record was skipped.');
 
 export type SyncRunSkipReason = zod.input<typeof SyncRunSkipReason>;
 export type SyncRunSkipReasonOutput = zod.output<typeof SyncRunSkipReason>;
@@ -14995,7 +15010,8 @@ export const UpdateConnectionInput = zod.object({
   "name": Name,
   "authorization": ConnectionSettings.exactOptional(),
   "maxPerSecond": zod.union([MaxPerSecond,zod.null()]).exactOptional().describe('Provider limit: most messages per second (1 to 10 000) for every Integration through the Connection together; null clears the limit, omit to keep'),
-  "maxPerDay": zod.union([MaxPerDay,zod.null()]).exactOptional().describe('Provider limit: most messages per rolling 24 hours (1 to 100 000 000) for every Integration through the Connection together; null clears the limit, omit to keep')
+  "maxPerDay": zod.union([MaxPerDay,zod.null()]).exactOptional().describe('Provider limit: most messages per rolling 24 hours (1 to 100 000 000) for every Integration through the Connection together; null clears the limit, omit to keep'),
+  "countWonDeals": zod.boolean().exactOptional().describe('Count the deals won in this CRM from now on as Orders, which messages may then be credited with; one that leaves Won cancels its Order. False makes no more of them and removes none; omit to keep. True is refused for a Provider that reports no won deals')
 }).describe('Update the Connection\'s name and Provider limit. Supplied settings are verified for the same Provider account before saving.');
 
 export type UpdateConnectionInput = zod.input<typeof UpdateConnectionInput>;

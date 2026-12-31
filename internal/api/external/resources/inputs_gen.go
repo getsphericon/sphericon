@@ -705,6 +705,7 @@ func (c *InputsImpl) ConnectionUpdate(source *external.UpdateConnectionInput, co
 		connectionsUpdateInput.Authorization = c.externalapiConnectionSettingsToMapStringString((*source).Authorization.Value)
 		connectionsUpdateInput.MaxPerSecond = maxPerSecondPatch((*source).MaxPerSecond)
 		connectionsUpdateInput.MaxPerDay = maxPerDayPatch((*source).MaxPerDay)
+		connectionsUpdateInput.CountWonDeals = boolPtrIn((*source).CountWonDeals)
 	}
 	return connectionsUpdateInput, nil
 }

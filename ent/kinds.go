@@ -66,6 +66,7 @@ var Kinds = map[string]Kind{
 	"ContactTag":                    {Table: "contact_tags", Kind: schema.Kind{WorkspaceOwned: true}},
 	"ControlGroupPeriod":            {Table: "control_group_periods", Kind: schema.Kind{WorkspaceOwned: true}},
 	"CustomField":                   {Table: "custom_fields", Kind: schema.Kind{WorkspaceOwned: true, Revised: true}},
+	"DealTurn":                      {Table: "deal_turns", Kind: schema.Kind{WorkspaceOwned: true}},
 	"DefaultSendCap":                {Table: "default_send_cap", Kind: schema.Kind{}},
 	"DownloadLink":                  {Table: "download_links", Kind: schema.Kind{WorkspaceOwned: true}},
 	"EmailChangeRecovery":           {Table: "email_change_recoveries", Kind: schema.Kind{}},

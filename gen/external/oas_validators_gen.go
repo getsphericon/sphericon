@@ -35950,6 +35950,8 @@ func (s SyncRunSkipReason) Validate() error {
 		return nil
 	case "record_unsupported":
 		return nil
+	case "order_conflict":
+		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)
 	}

@@ -16152,6 +16152,9 @@ type ConnectionDetails struct {
 	// The Provider limit as enforced: the lower of the one set and the quota the provider reports, the one
 	// set on a tie.
 	ProviderLimit ProviderLimitStatus `json:"providerLimit"`
+	// Since when the deals won in this CRM are counted as Orders (ADR 0426): one won earlier makes none,
+	// whenever it is reported. Null while they are not counted.
+	WonDealsCountedSince NilTimestamp `json:"wonDealsCountedSince"`
 	// What the provider says about this Connection's account (ADR 0327): read once for every Integration
 	// through it, never per Integration.
 	Standing ConnectionStanding `json:"standing"`
@@ -16175,6 +16178,8 @@ type ConnectionDetails struct {
 	// How many Business event deliveries a paused Connection keeps to process when it is resumed; zero
 	// while it is not paused.
 	WaitingDeliveries int64 `json:"waitingDeliveries"`
+	// What became of the account's won deals; absent for a Provider that reports none.
+	WonDeals OptConnectionWonDeals `json:"wonDeals"`
 }
 
 // GetID returns the value of ID.
@@ -16242,6 +16247,11 @@ func (s *ConnectionDetails) GetProviderLimit() ProviderLimitStatus {
 	return s.ProviderLimit
 }
 
+// GetWonDealsCountedSince returns the value of WonDealsCountedSince.
+func (s *ConnectionDetails) GetWonDealsCountedSince() NilTimestamp {
+	return s.WonDealsCountedSince
+}
+
 // GetStanding returns the value of Standing.
 func (s *ConnectionDetails) GetStanding() ConnectionStanding {
 	return s.Standing
@@ -16280,6 +16290,11 @@ func (s *ConnectionDetails) GetOAuthMetadata() OptConnectionOAuthMetadata {
 // GetWaitingDeliveries returns the value of WaitingDeliveries.
 func (s *ConnectionDetails) GetWaitingDeliveries() int64 {
 	return s.WaitingDeliveries
+}
+
+// GetWonDeals returns the value of WonDeals.
+func (s *ConnectionDetails) GetWonDeals() OptConnectionWonDeals {
+	return s.WonDeals
 }
 
 // SetID sets the value of ID.
@@ -16347,6 +16362,11 @@ func (s *ConnectionDetails) SetProviderLimit(val ProviderLimitStatus) {
 	s.ProviderLimit = val
 }
 
+// SetWonDealsCountedSince sets the value of WonDealsCountedSince.
+func (s *ConnectionDetails) SetWonDealsCountedSince(val NilTimestamp) {
+	s.WonDealsCountedSince = val
+}
+
 // SetStanding sets the value of Standing.
 func (s *ConnectionDetails) SetStanding(val ConnectionStanding) {
 	s.Standing = val
@@ -16385,6 +16405,11 @@ func (s *ConnectionDetails) SetOAuthMetadata(val OptConnectionOAuthMetadata) {
 // SetWaitingDeliveries sets the value of WaitingDeliveries.
 func (s *ConnectionDetails) SetWaitingDeliveries(val int64) {
 	s.WaitingDeliveries = val
+}
+
+// SetWonDeals sets the value of WonDeals.
+func (s *ConnectionDetails) SetWonDeals(val OptConnectionWonDeals) {
+	s.WonDeals = val
 }
 
 // Ref: #/components/schemas/ConnectionFeatureCheck
@@ -16750,6 +16775,9 @@ type ConnectionResource struct {
 	// The Provider limit as enforced: the lower of the one set and the quota the provider reports, the one
 	// set on a tie.
 	ProviderLimit ProviderLimitStatus `json:"providerLimit"`
+	// Since when the deals won in this CRM are counted as Orders (ADR 0426): one won earlier makes none,
+	// whenever it is reported. Null while they are not counted.
+	WonDealsCountedSince NilTimestamp `json:"wonDealsCountedSince"`
 	// What the provider says about this Connection's account (ADR 0327): read once for every Integration
 	// through it, never per Integration.
 	Standing ConnectionStanding `json:"standing"`
@@ -16833,6 +16861,11 @@ func (s *ConnectionResource) GetMaxPerDay() NilInt32 {
 // GetProviderLimit returns the value of ProviderLimit.
 func (s *ConnectionResource) GetProviderLimit() ProviderLimitStatus {
 	return s.ProviderLimit
+}
+
+// GetWonDealsCountedSince returns the value of WonDealsCountedSince.
+func (s *ConnectionResource) GetWonDealsCountedSince() NilTimestamp {
+	return s.WonDealsCountedSince
 }
 
 // GetStanding returns the value of Standing.
@@ -16928,6 +16961,11 @@ func (s *ConnectionResource) SetMaxPerDay(val NilInt32) {
 // SetProviderLimit sets the value of ProviderLimit.
 func (s *ConnectionResource) SetProviderLimit(val ProviderLimitStatus) {
 	s.ProviderLimit = val
+}
+
+// SetWonDealsCountedSince sets the value of WonDealsCountedSince.
+func (s *ConnectionResource) SetWonDealsCountedSince(val NilTimestamp) {
+	s.WonDealsCountedSince = val
 }
 
 // SetStanding sets the value of Standing.
@@ -17576,6 +17614,50 @@ func (s *ConnectionTrouble) UnmarshalText(data []byte) error {
 	default:
 		return errors.Errorf("invalid value: %q", data)
 	}
+}
+
+// What a Member is told of counting won deals as Orders (ADR 0426).
+// Ref: #/components/schemas/ConnectionWonDeals
+type ConnectionWonDeals struct {
+	// Whether what tells of deals is on: a topic subscription, an Import stream of Events, or the event
+	// reception of a Provider that has no topics. Without one no won deal arrives. True also while the
+	// Provider cannot be asked what it offers.
+	Arriving bool `json:"arriving"`
+	// How many deals won since the counting began made no Order, for want of an amount or of a currency an
+	// Order takes.
+	WithoutOrder int64 `json:"withoutOrder"`
+	// Whether the Workspace has Orders of another origin: a purchase that both report is counted twice.
+	OtherOrders bool `json:"otherOrders"`
+}
+
+// GetArriving returns the value of Arriving.
+func (s *ConnectionWonDeals) GetArriving() bool {
+	return s.Arriving
+}
+
+// GetWithoutOrder returns the value of WithoutOrder.
+func (s *ConnectionWonDeals) GetWithoutOrder() int64 {
+	return s.WithoutOrder
+}
+
+// GetOtherOrders returns the value of OtherOrders.
+func (s *ConnectionWonDeals) GetOtherOrders() bool {
+	return s.OtherOrders
+}
+
+// SetArriving sets the value of Arriving.
+func (s *ConnectionWonDeals) SetArriving(val bool) {
+	s.Arriving = val
+}
+
+// SetWithoutOrder sets the value of WithoutOrder.
+func (s *ConnectionWonDeals) SetWithoutOrder(val int64) {
+	s.WithoutOrder = val
+}
+
+// SetOtherOrders sets the value of OtherOrders.
+func (s *ConnectionWonDeals) SetOtherOrders(val bool) {
+	s.OtherOrders = val
 }
 
 // An Automation the consent read names, archived or not.
@@ -52156,6 +52238,71 @@ func NewOptConnectionSettingsFromPtr(v *ConnectionSettings) OptConnectionSetting
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptConnectionSettings) Ptr() *ConnectionSettings {
+	v, ok := o.Get()
+	if !ok {
+		return nil
+	}
+	return &v
+}
+
+// NewOptConnectionWonDeals returns new OptConnectionWonDeals with value set to v.
+func NewOptConnectionWonDeals(v ConnectionWonDeals) OptConnectionWonDeals {
+	return OptConnectionWonDeals{
+		Value: v,
+		Set:   true,
+	}
+}
+
+// OptConnectionWonDeals is optional ConnectionWonDeals.
+type OptConnectionWonDeals struct {
+	Value ConnectionWonDeals
+	Set   bool
+}
+
+// IsSet returns true if OptConnectionWonDeals was set.
+func (o OptConnectionWonDeals) IsSet() bool { return o.Set }
+
+// Reset unsets value.
+func (o *OptConnectionWonDeals) Reset() {
+	var v ConnectionWonDeals
+	o.Value = v
+	o.Set = false
+}
+
+// SetTo sets value to v.
+func (o *OptConnectionWonDeals) SetTo(v ConnectionWonDeals) {
+	o.Set = true
+	o.Value = v
+}
+
+// Get returns value and boolean that denotes whether value was set.
+func (o OptConnectionWonDeals) Get() (v ConnectionWonDeals, ok bool) {
+	if !o.Set {
+		return v, false
+	}
+	return o.Value, true
+}
+
+// Or returns value if set, or given parameter if does not.
+func (o OptConnectionWonDeals) Or(d ConnectionWonDeals) ConnectionWonDeals {
+	if v, ok := o.Get(); ok {
+		return v
+	}
+	return d
+}
+
+// NewOptConnectionWonDealsFromPtr returns new OptConnectionWonDeals with value set to *v.
+//
+// A nil v is not set.
+func NewOptConnectionWonDealsFromPtr(v *ConnectionWonDeals) OptConnectionWonDeals {
+	if v == nil {
+		return OptConnectionWonDeals{}
+	}
+	return NewOptConnectionWonDeals(*v)
+}
+
+// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
+func (o OptConnectionWonDeals) Ptr() *ConnectionWonDeals {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -109670,6 +109817,10 @@ type SiteUpdateConnectionInput struct {
 	// Provider limit: most messages per rolling 24 hours (1 to 100 000 000) for every Integration through
 	// the Connection together; null clears the limit, omit to keep.
 	MaxPerDay OptNilMaxPerDay `json:"maxPerDay"`
+	// Count the deals won in this CRM from now on as Orders, which messages may then be credited with; one
+	// that leaves Won cancels its Order. False makes no more of them and removes none; omit to keep. True
+	// is refused for a Provider that reports no won deals.
+	CountWonDeals OptBool `json:"countWonDeals"`
 	// The resource's `id` as read: taken and ignored.
 	ID jx.Raw `json:"id"`
 	// The resource's `providerId` as read: taken and ignored.
@@ -109690,6 +109841,8 @@ type SiteUpdateConnectionInput struct {
 	CanCheck jx.Raw `json:"canCheck"`
 	// The resource's `providerLimit` as read: taken and ignored.
 	ProviderLimit jx.Raw `json:"providerLimit"`
+	// The resource's `wonDealsCountedSince` as read: taken and ignored.
+	WonDealsCountedSince jx.Raw `json:"wonDealsCountedSince"`
 	// The resource's `standing` as read: taken and ignored.
 	Standing jx.Raw `json:"standing"`
 	// The resource's `status` as read: taken and ignored.
@@ -109706,6 +109859,8 @@ type SiteUpdateConnectionInput struct {
 	OAuthMetadata jx.Raw `json:"oauthMetadata"`
 	// The resource's `waitingDeliveries` as read: taken and ignored.
 	WaitingDeliveries jx.Raw `json:"waitingDeliveries"`
+	// The resource's `wonDeals` as read: taken and ignored.
+	WonDeals jx.Raw `json:"wonDeals"`
 }
 
 // GetName returns the value of Name.
@@ -109726,6 +109881,11 @@ func (s *SiteUpdateConnectionInput) GetMaxPerSecond() OptNilMaxPerSecond {
 // GetMaxPerDay returns the value of MaxPerDay.
 func (s *SiteUpdateConnectionInput) GetMaxPerDay() OptNilMaxPerDay {
 	return s.MaxPerDay
+}
+
+// GetCountWonDeals returns the value of CountWonDeals.
+func (s *SiteUpdateConnectionInput) GetCountWonDeals() OptBool {
+	return s.CountWonDeals
 }
 
 // GetID returns the value of ID.
@@ -109778,6 +109938,11 @@ func (s *SiteUpdateConnectionInput) GetProviderLimit() jx.Raw {
 	return s.ProviderLimit
 }
 
+// GetWonDealsCountedSince returns the value of WonDealsCountedSince.
+func (s *SiteUpdateConnectionInput) GetWonDealsCountedSince() jx.Raw {
+	return s.WonDealsCountedSince
+}
+
 // GetStanding returns the value of Standing.
 func (s *SiteUpdateConnectionInput) GetStanding() jx.Raw {
 	return s.Standing
@@ -109818,6 +109983,11 @@ func (s *SiteUpdateConnectionInput) GetWaitingDeliveries() jx.Raw {
 	return s.WaitingDeliveries
 }
 
+// GetWonDeals returns the value of WonDeals.
+func (s *SiteUpdateConnectionInput) GetWonDeals() jx.Raw {
+	return s.WonDeals
+}
+
 // SetName sets the value of Name.
 func (s *SiteUpdateConnectionInput) SetName(val Name) {
 	s.Name = val
@@ -109836,6 +110006,11 @@ func (s *SiteUpdateConnectionInput) SetMaxPerSecond(val OptNilMaxPerSecond) {
 // SetMaxPerDay sets the value of MaxPerDay.
 func (s *SiteUpdateConnectionInput) SetMaxPerDay(val OptNilMaxPerDay) {
 	s.MaxPerDay = val
+}
+
+// SetCountWonDeals sets the value of CountWonDeals.
+func (s *SiteUpdateConnectionInput) SetCountWonDeals(val OptBool) {
+	s.CountWonDeals = val
 }
 
 // SetID sets the value of ID.
@@ -109888,6 +110063,11 @@ func (s *SiteUpdateConnectionInput) SetProviderLimit(val jx.Raw) {
 	s.ProviderLimit = val
 }
 
+// SetWonDealsCountedSince sets the value of WonDealsCountedSince.
+func (s *SiteUpdateConnectionInput) SetWonDealsCountedSince(val jx.Raw) {
+	s.WonDealsCountedSince = val
+}
+
 // SetStanding sets the value of Standing.
 func (s *SiteUpdateConnectionInput) SetStanding(val jx.Raw) {
 	s.Standing = val
@@ -109926,6 +110106,11 @@ func (s *SiteUpdateConnectionInput) SetOAuthMetadata(val jx.Raw) {
 // SetWaitingDeliveries sets the value of WaitingDeliveries.
 func (s *SiteUpdateConnectionInput) SetWaitingDeliveries(val jx.Raw) {
 	s.WaitingDeliveries = val
+}
+
+// SetWonDeals sets the value of WonDeals.
+func (s *SiteUpdateConnectionInput) SetWonDeals(val jx.Raw) {
+	s.WonDeals = val
 }
 
 // Site request body for updating a contact: the fields the console edits, written whole (ADR 0203). A
@@ -120114,6 +120299,7 @@ const (
 	SyncRunSkipReasonDataInvalid       SyncRunSkipReason = "data_invalid"
 	SyncRunSkipReasonRecordUnreadable  SyncRunSkipReason = "record_unreadable"
 	SyncRunSkipReasonRecordUnsupported SyncRunSkipReason = "record_unsupported"
+	SyncRunSkipReasonOrderConflict     SyncRunSkipReason = "order_conflict"
 )
 
 // AllValues returns all SyncRunSkipReason values.
@@ -120124,6 +120310,7 @@ func (SyncRunSkipReason) AllValues() []SyncRunSkipReason {
 		SyncRunSkipReasonDataInvalid,
 		SyncRunSkipReasonRecordUnreadable,
 		SyncRunSkipReasonRecordUnsupported,
+		SyncRunSkipReasonOrderConflict,
 	}
 }
 
@@ -120139,6 +120326,8 @@ func (s SyncRunSkipReason) MarshalText() ([]byte, error) {
 	case SyncRunSkipReasonRecordUnreadable:
 		return []byte(s), nil
 	case SyncRunSkipReasonRecordUnsupported:
+		return []byte(s), nil
+	case SyncRunSkipReasonOrderConflict:
 		return []byte(s), nil
 	default:
 		return nil, errors.Errorf("invalid value: %q", s)
@@ -120162,6 +120351,9 @@ func (s *SyncRunSkipReason) UnmarshalText(data []byte) error {
 		return nil
 	case SyncRunSkipReasonRecordUnsupported:
 		*s = SyncRunSkipReasonRecordUnsupported
+		return nil
+	case SyncRunSkipReasonOrderConflict:
+		*s = SyncRunSkipReasonOrderConflict
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

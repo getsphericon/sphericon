@@ -1,0 +1,29 @@
+# When a CRM's deals were won and left Won (ADR 0426): a row for the isolation tests of Acme and Globex, and one
+# of InRazedAll (workspacedeletion erase_test, one row of every entity).
+- id: 1
+  workspace_id: 1
+  origin_key: 'fixture-crm-1'
+  deal_key: 'fixture-deal-1'
+  kind: 'won'
+  turned_at: '{{daysAgo 3}}'
+  has_order: true
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 2
+  workspace_id: 2
+  origin_key: 'fixture-crm-2'
+  deal_key: 'fixture-deal-2'
+  kind: 'won'
+  turned_at: '{{daysAgo 3}}'
+  has_order: true
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 985000
+  workspace_id: 985000
+  origin_key: 'fixture-crm-985000'
+  deal_key: 'fixture-deal-985000'
+  kind: 'won'
+  turned_at: '{{daysAgo 3}}'
+  has_order: true
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'

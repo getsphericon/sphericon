@@ -4366,7 +4366,9 @@ export default interface Resources {
         "setupRequired": "Something is not set up as needed, here or at the provider, or stands in the way there. The provider's instructions say what to look at.",
         "unavailable": "Unavailable",
         "unknown": "Unverified",
-        "unsupported": "The selected provider executor cannot check this account."
+        "unsupported": "The selected provider executor cannot check this account.",
+        "wonDealsForbidden": "The account may not read deals, so no won deal is counted. Grant it the right in the provider, then check again.",
+        "wonDealsPermission": "Permission to read deals"
       },
       "connectionOAuth": {
         "authorize": "Continue to authorization",
@@ -5533,6 +5535,7 @@ export default interface Resources {
           "lastSkipped": {
             "data_invalid": "Record {{id}} was skipped: some of its data is not valid.",
             "email_invalid": "Record {{id}} was skipped: its email address is not valid.",
+            "order_conflict": "Record {{id}} was skipped: the won deal is in another currency than its Order, which stays as it is.",
             "phone_invalid": "Record {{id}} was skipped: its phone number is not valid.",
             "record_unreadable": "Record {{id}} was skipped: some of its data is missing or cannot be read.",
             "record_unsupported": "Record {{id}} was skipped: it holds something that cannot be imported, such as an amount in points."
@@ -5540,6 +5543,7 @@ export default interface Resources {
           "lastSkippedUnnamed": {
             "data_invalid": "A record without an ID was skipped: some of its data is not valid.",
             "email_invalid": "A record without an ID was skipped: its email address is not valid.",
+            "order_conflict": "A record without an ID was skipped: the won deal is in another currency than its Order, which stays as it is.",
             "phone_invalid": "A record without an ID was skipped: its phone number is not valid.",
             "record_unreadable": "A record without an ID was skipped: some of its data is missing or cannot be read.",
             "record_unsupported": "A record without an ID was skipped: it holds something that cannot be imported, such as an amount in points."
@@ -5846,6 +5850,22 @@ export default interface Resources {
         "urlColumn": "URL",
         "urlLabel": "Endpoint URL",
         "waitingDeliveries": "Waiting deliveries"
+      },
+      "wonDeals": {
+        "description": "A deal won in the CRM can be an Order: it counts in revenue, and messages may be credited with it. Like any other Order, it starts the automations that wait for Order Completed, unless the deal was won before the first import of deals. When the deal leaves Won, its Order is cancelled.",
+        "limits": "Not counted: deals won before you turn this on, and won deals that have no contact in the CRM or whose contact has no email there. A deal deleted in the CRM does not cancel its Order.",
+        "notArriving": "Deals are not coming in, so none will be counted. On this page, turn on Deals or Opportunities for this account, or set up its direct callbacks.",
+        "notArrivingAsk": "Deals are not coming in, so none will be counted. Ask someone who can manage integrations in this workspace to turn them on.",
+        "otherOrders": "This workspace already gets Orders from another source, such as a shop or the API. A purchase reported there and as a won deal counts twice in revenue.",
+        "saveError": "Failed to save the won deals setting",
+        "saved": "Won deals setting saved",
+        "since": "Counting deals won since {{since}}",
+        "switchLabel": "Count won deals as Orders",
+        "title": "Won deals",
+        "turnOff": "Stop counting",
+        "turnOffDescription": "New won deals will make no Orders. The Orders already made stay, and a deal that leaves Won no longer cancels its Order. If you turn this on again, only deals won after that are counted.",
+        "turnOffTitle": "Stop counting won deals?",
+        "withoutOrder": "{{count, number}} won deal made no Order: its amount or currency is missing or cannot be used" | "{{count, number}} won deals made no Order: their amount or currency is missing or cannot be used"
       }
     },
     "setupChecklist": {

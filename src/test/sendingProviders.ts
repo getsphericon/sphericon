@@ -93,6 +93,7 @@ export function connection(
     revision: 1,
 
     ...noProviderLimit(),
+    wonDealsCountedSince: null,
     standing: standing(),
     status: 'working',
     waitingDeliveries: 0,

@@ -58,6 +58,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contacttag"
 	"github.com/getsphericon/sphericon/ent/controlgroupperiod"
 	"github.com/getsphericon/sphericon/ent/customfield"
+	"github.com/getsphericon/sphericon/ent/dealturn"
 	"github.com/getsphericon/sphericon/ent/defaultsendcap"
 	"github.com/getsphericon/sphericon/ent/downloadlink"
 	"github.com/getsphericon/sphericon/ent/emailchangerecovery"
@@ -271,6 +272,8 @@ type Client struct {
 	ControlGroupPeriod *ControlGroupPeriodClient
 	// CustomField is the client for interacting with the CustomField builders.
 	CustomField *CustomFieldClient
+	// DealTurn is the client for interacting with the DealTurn builders.
+	DealTurn *DealTurnClient
 	// DefaultSendCap is the client for interacting with the DefaultSendCap builders.
 	DefaultSendCap *DefaultSendCapClient
 	// DownloadLink is the client for interacting with the DownloadLink builders.
@@ -561,6 +564,7 @@ func (c *Client) init() {
 	c.ContactTag = NewContactTagClient(c.config)
 	c.ControlGroupPeriod = NewControlGroupPeriodClient(c.config)
 	c.CustomField = NewCustomFieldClient(c.config)
+	c.DealTurn = NewDealTurnClient(c.config)
 	c.DefaultSendCap = NewDefaultSendCapClient(c.config)
 	c.DownloadLink = NewDownloadLinkClient(c.config)
 	c.EmailChangeRecovery = NewEmailChangeRecoveryClient(c.config)
@@ -814,6 +818,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		ContactTag:                    NewContactTagClient(cfg),
 		ControlGroupPeriod:            NewControlGroupPeriodClient(cfg),
 		CustomField:                   NewCustomFieldClient(cfg),
+		DealTurn:                      NewDealTurnClient(cfg),
 		DefaultSendCap:                NewDefaultSendCapClient(cfg),
 		DownloadLink:                  NewDownloadLinkClient(cfg),
 		EmailChangeRecovery:           NewEmailChangeRecoveryClient(cfg),
@@ -994,6 +999,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		ContactTag:                    NewContactTagClient(cfg),
 		ControlGroupPeriod:            NewControlGroupPeriodClient(cfg),
 		CustomField:                   NewCustomFieldClient(cfg),
+		DealTurn:                      NewDealTurnClient(cfg),
 		DefaultSendCap:                NewDefaultSendCapClient(cfg),
 		DownloadLink:                  NewDownloadLinkClient(cfg),
 		EmailChangeRecovery:           NewEmailChangeRecoveryClient(cfg),
@@ -1152,8 +1158,8 @@ func (c *Client) Use(hooks ...Hook) {
 		c.ConnectionSyncRun, c.ConnectionSystemState, c.ConnectionTopicSubscription,
 		c.ConsentRecord, c.ConsentStamp, c.Contact, c.ContactDate, c.ContactImport,
 		c.ContactImportChunk, c.ContactImportReportRow, c.ContactTag,
-		c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap, c.DownloadLink,
-		c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
+		c.ControlGroupPeriod, c.CustomField, c.DealTurn, c.DefaultSendCap,
+		c.DownloadLink, c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
 		c.EmailTemplateTransactionalUse, c.EngagementTrackingConsent, c.Event,
 		c.EventJournalEntry, c.EventReceipt, c.EventSource, c.EventSourceIdentify,
 		c.EventSourceInput, c.EventSourceKey, c.FrequencyCap, c.FrequencyCount,
@@ -1203,8 +1209,8 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.ConnectionSyncRun, c.ConnectionSystemState, c.ConnectionTopicSubscription,
 		c.ConsentRecord, c.ConsentStamp, c.Contact, c.ContactDate, c.ContactImport,
 		c.ContactImportChunk, c.ContactImportReportRow, c.ContactTag,
-		c.ControlGroupPeriod, c.CustomField, c.DefaultSendCap, c.DownloadLink,
-		c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
+		c.ControlGroupPeriod, c.CustomField, c.DealTurn, c.DefaultSendCap,
+		c.DownloadLink, c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
 		c.EmailTemplateTransactionalUse, c.EngagementTrackingConsent, c.Event,
 		c.EventJournalEntry, c.EventReceipt, c.EventSource, c.EventSourceIdentify,
 		c.EventSourceInput, c.EventSourceKey, c.FrequencyCap, c.FrequencyCount,
@@ -1328,6 +1334,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.ControlGroupPeriod.mutate(ctx, m)
 	case *CustomFieldMutation:
 		return c.CustomField.mutate(ctx, m)
+	case *DealTurnMutation:
+		return c.DealTurn.mutate(ctx, m)
 	case *DefaultSendCapMutation:
 		return c.DefaultSendCap.mutate(ctx, m)
 	case *DownloadLinkMutation:
@@ -9387,6 +9395,155 @@ func (c *CustomFieldClient) mutate(ctx context.Context, m *CustomFieldMutation) 
 		return (&CustomFieldDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown CustomField mutation op: %q", m.Op())
+	}
+}
+
+// DealTurnClient is a client for the DealTurn schema.
+type DealTurnClient struct {
+	config
+}
+
+// NewDealTurnClient returns a client for the DealTurn from the given config.
+func NewDealTurnClient(c config) *DealTurnClient {
+	return &DealTurnClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `dealturn.Hooks(f(g(h())))`.
+func (c *DealTurnClient) Use(hooks ...Hook) {
+	c.hooks.DealTurn = append(c.hooks.DealTurn, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `dealturn.Intercept(f(g(h())))`.
+func (c *DealTurnClient) Intercept(interceptors ...Interceptor) {
+	c.inters.DealTurn = append(c.inters.DealTurn, interceptors...)
+}
+
+// Create returns a builder for creating a DealTurn entity.
+func (c *DealTurnClient) Create() *DealTurnCreate {
+	mutation := newDealTurnMutation(c.config, OpCreate)
+	return &DealTurnCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of DealTurn entities.
+func (c *DealTurnClient) CreateBulk(builders ...*DealTurnCreate) *DealTurnCreateBulk {
+	return &DealTurnCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *DealTurnClient) MapCreateBulk(slice any, setFunc func(*DealTurnCreate, int)) *DealTurnCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &DealTurnCreateBulk{err: fmt.Errorf("calling to DealTurnClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*DealTurnCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &DealTurnCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for DealTurn.
+func (c *DealTurnClient) Update() *DealTurnUpdate {
+	mutation := newDealTurnMutation(c.config, OpUpdate)
+	return &DealTurnUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *DealTurnClient) UpdateOne(_m *DealTurn) *DealTurnUpdateOne {
+	mutation := newDealTurnMutation(c.config, OpUpdateOne, withDealTurn(_m))
+	return &DealTurnUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *DealTurnClient) UpdateOneID(id int64) *DealTurnUpdateOne {
+	mutation := newDealTurnMutation(c.config, OpUpdateOne, withDealTurnID(id))
+	return &DealTurnUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for DealTurn.
+func (c *DealTurnClient) Delete() *DealTurnDelete {
+	mutation := newDealTurnMutation(c.config, OpDelete)
+	return &DealTurnDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *DealTurnClient) DeleteOne(_m *DealTurn) *DealTurnDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *DealTurnClient) DeleteOneID(id int64) *DealTurnDeleteOne {
+	builder := c.Delete().Where(dealturn.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &DealTurnDeleteOne{builder}
+}
+
+// Query returns a query builder for DealTurn.
+func (c *DealTurnClient) Query() *DealTurnQuery {
+	return &DealTurnQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeDealTurn},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a DealTurn entity by its id.
+func (c *DealTurnClient) Get(ctx context.Context, id int64) (*DealTurn, error) {
+	return c.Query().Where(dealturn.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *DealTurnClient) GetX(ctx context.Context, id int64) *DealTurn {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a DealTurn.
+func (c *DealTurnClient) QueryWorkspace(_m *DealTurn) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(dealturn.Table, dealturn.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, dealturn.WorkspaceTable, dealturn.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *DealTurnClient) Hooks() []Hook {
+	return c.hooks.DealTurn
+}
+
+// Interceptors returns the client interceptors.
+func (c *DealTurnClient) Interceptors() []Interceptor {
+	return c.inters.DealTurn
+}
+
+func (c *DealTurnClient) mutate(ctx context.Context, m *DealTurnMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&DealTurnCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&DealTurnUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&DealTurnUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&DealTurnDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown DealTurn mutation op: %q", m.Op())
 	}
 }
 
@@ -29711,6 +29868,22 @@ func (c *WorkspaceClient) QueryOrderReports(_m *Workspace) *OrderReportQuery {
 	return query
 }
 
+// QueryDealTurns queries the deal_turns edge of a Workspace.
+func (c *WorkspaceClient) QueryDealTurns(_m *Workspace) *DealTurnQuery {
+	query := (&DealTurnClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(dealturn.Table, dealturn.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.DealTurnsTable, workspace.DealTurnsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryHeldOrderEvents queries the held_order_events edge of a Workspace.
 func (c *WorkspaceClient) QueryHeldOrderEvents(_m *Workspace) *HeldOrderEventQuery {
 	query := (&HeldOrderEventClient{config: c.config}).Query()
@@ -31647,17 +31820,17 @@ type (
 		ConnectionSyncRun, ConnectionSystemState, ConnectionTopicSubscription,
 		ConsentRecord, ConsentStamp, Contact, ContactDate, ContactImport,
 		ContactImportChunk, ContactImportReportRow, ContactTag, ControlGroupPeriod,
-		CustomField, DefaultSendCap, DownloadLink, EmailChangeRecovery, EmailTemplate,
-		EmailTemplateAuthor, EmailTemplateTransactionalUse, EngagementTrackingConsent,
-		Event, EventJournalEntry, EventReceipt, EventSource, EventSourceIdentify,
-		EventSourceInput, EventSourceKey, FrequencyCap, FrequencyCount, HeldOrderEvent,
-		Hold, IdempotencyKey, IdentitySecret, Image, InstanceAuditEntry, InstanceState,
-		Integration, IntegrationKeyRotation, IntegrationLimiter,
-		IntegrationProviderState, Invitation, InvitationWorkspace, InvitedAddress,
-		JoinDomain, JoinLink, KnownHost, Membership, Notify, OAuthClient, OAuthCode,
-		OAuthRefreshToken, OnsiteForm, OnsiteFormAuthor, OnsiteFormDailyFigures,
-		OnsiteFormDailyStepFigures, OnsiteFormVersion, Order, OrderFact,
-		OrderFactIdentity, OrderMovement, OrderReport, Organization,
+		CustomField, DealTurn, DefaultSendCap, DownloadLink, EmailChangeRecovery,
+		EmailTemplate, EmailTemplateAuthor, EmailTemplateTransactionalUse,
+		EngagementTrackingConsent, Event, EventJournalEntry, EventReceipt, EventSource,
+		EventSourceIdentify, EventSourceInput, EventSourceKey, FrequencyCap,
+		FrequencyCount, HeldOrderEvent, Hold, IdempotencyKey, IdentitySecret, Image,
+		InstanceAuditEntry, InstanceState, Integration, IntegrationKeyRotation,
+		IntegrationLimiter, IntegrationProviderState, Invitation, InvitationWorkspace,
+		InvitedAddress, JoinDomain, JoinLink, KnownHost, Membership, Notify,
+		OAuthClient, OAuthCode, OAuthRefreshToken, OnsiteForm, OnsiteFormAuthor,
+		OnsiteFormDailyFigures, OnsiteFormDailyStepFigures, OnsiteFormVersion, Order,
+		OrderFact, OrderFactIdentity, OrderMovement, OrderReport, Organization,
 		OrganizationAuditEntry, OrganizationDeletionBlock, OrganizationHold,
 		OrganizationIdempotencyKey, OrganizationOAuthCode,
 		OrganizationOAuthRefreshToken, OrganizationRole, OrganizationStanding,
@@ -31686,17 +31859,17 @@ type (
 		ConnectionSyncRun, ConnectionSystemState, ConnectionTopicSubscription,
 		ConsentRecord, ConsentStamp, Contact, ContactDate, ContactImport,
 		ContactImportChunk, ContactImportReportRow, ContactTag, ControlGroupPeriod,
-		CustomField, DefaultSendCap, DownloadLink, EmailChangeRecovery, EmailTemplate,
-		EmailTemplateAuthor, EmailTemplateTransactionalUse, EngagementTrackingConsent,
-		Event, EventJournalEntry, EventReceipt, EventSource, EventSourceIdentify,
-		EventSourceInput, EventSourceKey, FrequencyCap, FrequencyCount, HeldOrderEvent,
-		Hold, IdempotencyKey, IdentitySecret, Image, InstanceAuditEntry, InstanceState,
-		Integration, IntegrationKeyRotation, IntegrationLimiter,
-		IntegrationProviderState, Invitation, InvitationWorkspace, InvitedAddress,
-		JoinDomain, JoinLink, KnownHost, Membership, Notify, OAuthClient, OAuthCode,
-		OAuthRefreshToken, OnsiteForm, OnsiteFormAuthor, OnsiteFormDailyFigures,
-		OnsiteFormDailyStepFigures, OnsiteFormVersion, Order, OrderFact,
-		OrderFactIdentity, OrderMovement, OrderReport, Organization,
+		CustomField, DealTurn, DefaultSendCap, DownloadLink, EmailChangeRecovery,
+		EmailTemplate, EmailTemplateAuthor, EmailTemplateTransactionalUse,
+		EngagementTrackingConsent, Event, EventJournalEntry, EventReceipt, EventSource,
+		EventSourceIdentify, EventSourceInput, EventSourceKey, FrequencyCap,
+		FrequencyCount, HeldOrderEvent, Hold, IdempotencyKey, IdentitySecret, Image,
+		InstanceAuditEntry, InstanceState, Integration, IntegrationKeyRotation,
+		IntegrationLimiter, IntegrationProviderState, Invitation, InvitationWorkspace,
+		InvitedAddress, JoinDomain, JoinLink, KnownHost, Membership, Notify,
+		OAuthClient, OAuthCode, OAuthRefreshToken, OnsiteForm, OnsiteFormAuthor,
+		OnsiteFormDailyFigures, OnsiteFormDailyStepFigures, OnsiteFormVersion, Order,
+		OrderFact, OrderFactIdentity, OrderMovement, OrderReport, Organization,
 		OrganizationAuditEntry, OrganizationDeletionBlock, OrganizationHold,
 		OrganizationIdempotencyKey, OrganizationOAuthCode,
 		OrganizationOAuthRefreshToken, OrganizationRole, OrganizationStanding,

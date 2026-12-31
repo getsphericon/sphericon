@@ -24,6 +24,8 @@ type SyncedEvent struct {
 	Namespace string
 	// LiveSince is from when an occurrence is news, nil when all of it is history.
 	LiveSince *time.Time
+	// Deals says that the won deals of the stream's account are Orders, nil when they are not.
+	Deals *DealOrders
 }
 
 // past says whether the occurrence is history of the people already known.
@@ -35,7 +37,8 @@ func (e SyncedEvent) past() bool {
 type RecordSynced func(ctx context.Context, ts *ent.Scoped, item SyncedEvent) (bool, error)
 
 // PrepareSyncedEvents reads the mail domains of the people items may create, all together, so call it
-// before the transaction that records them.
+// before the transaction that records them. That transaction starts with LockDealsIn, and tells
+// what an item says of a deal by RecordSyncedDeal, whatever became of its Event.
 func (m *Module) PrepareSyncedEvents(ctx context.Context, items []SyncedEvent) RecordSynced {
 	reachable := m.contacts.PrepareReachable(ctx, lo.FilterMap(items, func(item SyncedEvent, _ int) (string, bool) {
 		return item.Track.GetEmail(), !item.past()
@@ -43,6 +46,16 @@ func (m *Module) PrepareSyncedEvents(ctx context.Context, items []SyncedEvent) R
 	return func(ctx context.Context, ts *ent.Scoped, item SyncedEvent) (bool, error) {
 		return m.recordSynced(ctx, ts, item, reachable)
 	}
+}
+
+// RecordSyncedDeal makes or cancels the Orders of the deal that item tells of, also when its Event was not
+// recorded: for want of a person, as a repeat, or refused. It reports whether it changed one. A deal told in
+// another currency than its Order returns orders.ErrConflictingFact beside what it changed.
+func (m *Module) RecordSyncedDeal(ctx context.Context, ts *ent.Scoped, item SyncedEvent) (bool, error) {
+	return m.recordDeal(ctx, ts, item.Deals, ProviderOrder{
+		Historical: item.LiveSince == nil, LiveSince: item.LiveSince,
+		Delivery: BusinessEvent{Operation: item.Track, ReceivedAt: m.live.Now()},
+	})
 }
 
 // recordSynced records an occurrence a stream was read for, once. One from before LiveSince is

@@ -37015,6 +37015,10 @@ func (s *ConnectionResource) encodeFields(e *jx.Encoder) {
 		s.ProviderLimit.Encode(e)
 	}
 	{
+		e.FieldStart("wonDealsCountedSince")
+		s.WonDealsCountedSince.Encode(e)
+	}
+	{
 		e.FieldStart("standing")
 		s.Standing.Encode(e)
 	}
@@ -37028,7 +37032,7 @@ func (s *ConnectionResource) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfConnectionResource = [15]string{
+var jsonFieldsNameOfConnectionResource = [16]string{
 	0:  "id",
 	1:  "name",
 	2:  "providerId",
@@ -37041,9 +37045,10 @@ var jsonFieldsNameOfConnectionResource = [15]string{
 	9:  "maxPerSecond",
 	10: "maxPerDay",
 	11: "providerLimit",
-	12: "standing",
-	13: "status",
-	14: "revision",
+	12: "wonDealsCountedSince",
+	13: "standing",
+	14: "status",
+	15: "revision",
 }
 
 // Decode decodes ConnectionResource from json.
@@ -37189,8 +37194,18 @@ func (s *ConnectionResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"providerLimit\"")
 			}
-		case "standing":
+		case "wonDealsCountedSince":
 			requiredBitSet[1] |= 1 << 4
+			if err := func() error {
+				if err := s.WonDealsCountedSince.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"wonDealsCountedSince\"")
+			}
+		case "standing":
+			requiredBitSet[1] |= 1 << 5
 			if err := func() error {
 				if err := s.Standing.Decode(d); err != nil {
 					return err
@@ -37200,7 +37215,7 @@ func (s *ConnectionResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"standing\"")
 			}
 		case "status":
-			requiredBitSet[1] |= 1 << 5
+			requiredBitSet[1] |= 1 << 6
 			if err := func() error {
 				if err := s.Status.Decode(d); err != nil {
 					return err
@@ -37210,7 +37225,7 @@ func (s *ConnectionResource) Decode(d *jx.Decoder) error {
 				return errors.Wrap(err, "decode field \"status\"")
 			}
 		case "revision":
-			requiredBitSet[1] |= 1 << 6
+			requiredBitSet[1] |= 1 << 7
 			if err := func() error {
 				if err := s.Revision.Decode(d); err != nil {
 					return err
@@ -37230,7 +37245,7 @@ func (s *ConnectionResource) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b11111111,
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -121351,6 +121366,8 @@ func (s *SyncRunSkipReason) Decode(d *jx.Decoder) error {
 		*s = SyncRunSkipReasonRecordUnreadable
 	case SyncRunSkipReasonRecordUnsupported:
 		*s = SyncRunSkipReasonRecordUnsupported
+	case SyncRunSkipReasonOrderConflict:
+		*s = SyncRunSkipReasonOrderConflict
 	default:
 		*s = SyncRunSkipReason(v)
 	}
@@ -128323,13 +128340,20 @@ func (s *UpdateConnectionInput) encodeFields(e *jx.Encoder) {
 			s.MaxPerDay.Encode(e)
 		}
 	}
+	{
+		if s.CountWonDeals.Set {
+			e.FieldStart("countWonDeals")
+			s.CountWonDeals.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfUpdateConnectionInput = [4]string{
+var jsonFieldsNameOfUpdateConnectionInput = [5]string{
 	0: "name",
 	1: "authorization",
 	2: "maxPerSecond",
 	3: "maxPerDay",
+	4: "countWonDeals",
 }
 
 // Decode decodes UpdateConnectionInput from json.
@@ -128380,6 +128404,16 @@ func (s *UpdateConnectionInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"maxPerDay\"")
+			}
+		case "countWonDeals":
+			if err := func() error {
+				s.CountWonDeals.Reset()
+				if err := s.CountWonDeals.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"countWonDeals\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)

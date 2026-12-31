@@ -51,6 +51,9 @@ model ConnectionResource {
   /** The Provider limit as enforced: the lower of the one set and the quota the provider reports, the one set on a tie */
   providerLimit: ProviderLimitStatus;
 
+  /** Since when the deals won in this CRM are counted as Orders (ADR 0426): one won earlier makes none, whenever it is reported. Null while they are not counted */
+  wonDealsCountedSince: Timestamp | null;
+
   /** What the provider says about this Connection's account (ADR 0327): read once for every Integration through it, never per Integration. */
   standing: ConnectionStanding;
 
@@ -268,6 +271,9 @@ model UpdateConnectionInput {
 
   /** Provider limit: most messages per rolling 24 hours (1 to 100 000 000) for every Integration through the Connection together; null clears the limit, omit to keep */
   maxPerDay?: MaxPerDay | null;
+
+  /** Count the deals won in this CRM from now on as Orders, which messages may then be credited with; one that leaves Won cancels its Order. False makes no more of them and removes none; omit to keep. True is refused for a Provider that reports no won deals */
+  countWonDeals?: boolean;
 }
 
 /** Search the available sender resources on this account. */
@@ -710,6 +716,9 @@ enum SyncRunSkipReason {
 
   /** The record is sound and the app has no place for it, such as an amount in points. */
   recordUnsupported: "record_unsupported",
+
+  /** A won deal names another currency than the Order it already made, which stays as it is. */
+  orderConflict: "order_conflict",
 }
 
 /** A record a run skipped: its id at the service, empty when it has none, and why. */
@@ -868,6 +877,7 @@ const exampleConnection: ConnectionResource = #{
   revision: 1,
   maxPerSecond: 10,
   maxPerDay: null,
+  wonDealsCountedSince: null,
   providerLimit: #{
     perSecond: #{ limit: 10, source: ProviderLimitSource.manual },
     perDay: #{ limit: null, source: null },

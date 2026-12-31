@@ -45,6 +45,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contactimportreportrow"
 	"github.com/getsphericon/sphericon/ent/controlgroupperiod"
 	"github.com/getsphericon/sphericon/ent/customfield"
+	"github.com/getsphericon/sphericon/ent/dealturn"
 	"github.com/getsphericon/sphericon/ent/downloadlink"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
 	"github.com/getsphericon/sphericon/ent/emailtemplateauthor"
@@ -2361,6 +2362,9 @@ func ScopedEntities() []*ScopedEntity {
 				if src.MaxPerDay != nil {
 					b.SetMaxPerDay(*src.MaxPerDay)
 				}
+				if src.WonDealsCountedSince != nil {
+					b.SetWonDealsCountedSince(*src.WonDealsCountedSince)
+				}
 				if src.ExternalAccount != nil {
 					b.SetExternalAccount(*src.ExternalAccount)
 				}
@@ -3502,6 +3506,60 @@ func ScopedEntities() []*ScopedEntity {
 						return 0, err
 					}
 					return s.WorkspaceID(), nil
+				}
+				created, err := b.Save(ctx)
+				if err != nil {
+					return 0, err
+				}
+				return created.WorkspaceID, nil
+			},
+			Refs: []ScopedRef{},
+		},
+		{
+			Kind:           Kinds["DealTurn"],
+			Name:           "DealTurn",
+			Wrapper:        reflect.TypeFor[*DealTurnScoped](),
+			Upsert:         false,
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*DealTurnUpdate](), reflect.TypeFor[*DealTurnUpdateOne](), reflect.TypeFor[*DealTurnScopedUpdateOne]()},
+			AuditActions:   []auditaction.Action{},
+			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
+				return c.DealTurn.Query().Where(dealturn.WorkspaceID(ws)).Order(Asc(dealturn.FieldID)).IDs(ctx)
+			},
+			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
+				return s.DealTurn().Get(ctx, id)
+			},
+			Touch: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.DealTurn().UpdateOneID(id).Exec(ctx)
+			},
+			BulkTouch: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.DealTurn().Update().Where(dealturn.ID(id)).Save(ctx)
+			},
+			Delete: func(ctx context.Context, s *Scoped, id int64) error {
+				return s.DealTurn().DeleteOneID(id).Exec(ctx)
+			},
+			BulkDelete: func(ctx context.Context, s *Scoped, id int64) (int, error) {
+				return s.DealTurn().Delete().Where(dealturn.ID(id)).Exec(ctx)
+			},
+			Replant: func(ctx context.Context, s *Scoped, id int64, via ReplantVia, remap func(string, string, int64) int64) (int64, error) {
+				src, err := s.c.DealTurn.Get(ctx, id)
+				if err != nil {
+					return 0, err
+				}
+				b := s.DealTurn().Create()
+				b.SetOriginKey(src.OriginKey)
+				b.SetDealKey(src.DealKey)
+				b.SetKind(src.Kind)
+				b.SetTurnedAt(src.TurnedAt)
+				b.SetHasOrder(src.HasOrder)
+				switch via {
+				case ReplantBulk:
+					created, err := s.DealTurn().CreateBulk(b).Save(ctx)
+					if err != nil {
+						return 0, err
+					}
+					return created[0].WorkspaceID, nil
+				case ReplantUpsert:
+					return 0, errReplantNoUpsert
 				}
 				created, err := b.Save(ctx)
 				if err != nil {

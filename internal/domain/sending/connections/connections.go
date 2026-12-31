@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectionsystemstate"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
@@ -72,6 +73,8 @@ type Module struct {
 	records *syncedrecords.Module
 	// deliveries are what the Connections receive, which a pause keeps waiting.
 	deliveries *businesseventdeliveries.Module
+	// orders are what won deals make.
+	orders *orders.Module
 }
 
 // Deps is what the module is built over. Limits counts the sends through an account; Records
@@ -87,13 +90,15 @@ type Deps struct {
 	Records   *syncedrecords.Module
 	// Deliveries are the kept deliveries of Business events, which a resume queues.
 	Deliveries *businesseventdeliveries.Module
+	// Orders tells what the won deals of a CRM came to.
+	Orders *orders.Module
 }
 
 func New(deps Deps) *Module {
 	return &Module{
 		ingestURL: deps.IngestURL, cipher: deps.Cipher, catalog: deps.Catalog, bus: deps.Bus, now: deps.Now,
 		executor: deps.Executor, limits: deps.Limits, records: deps.Records,
-		deliveries: deps.Deliveries,
+		deliveries: deps.Deliveries, orders: deps.Orders,
 	}
 }
 
@@ -223,6 +228,8 @@ type Details struct {
 	OAuthMetadata *OAuthMetadata
 	// WaitingDeliveries is how many deliveries a paused Connection keeps for its resume.
 	WaitingDeliveries int64
+	// WonDeals is what the Connection says of won deals, nil when it does not hear of any.
+	WonDeals *WonDeals
 }
 
 // Details reads the account and the last recorded grant.
@@ -247,7 +254,11 @@ func (m *Module) Details(ctx context.Context, s *ent.Scoped, id int64) (Details,
 			return Details{}, err
 		}
 	}
-	return Details{Account: account, OAuthMetadata: metadata, WaitingDeliveries: int64(waiting)}, nil
+	deals, err := m.wonDeals(ctx, s, row)
+	if err != nil {
+		return Details{}, err
+	}
+	return Details{Account: account, OAuthMetadata: metadata, WaitingDeliveries: int64(waiting), WonDeals: deals}, nil
 }
 
 func readConnection(ctx context.Context, s *ent.Scoped, id int64, fields []string) (*ent.Connection, error) {
@@ -291,6 +302,8 @@ type UpdateInput struct {
 	Authorization map[string]string
 	MaxPerSecond  patch.Field[int]
 	MaxPerDay     patch.Field[int]
+	// CountWonDeals turns "Count won deals as Orders" on or off (ADR 0426); nil keeps it.
+	CountWonDeals *bool
 }
 
 // PreparedUpdate is an edit of a Connection the Provider has answered for, ready to save.
@@ -300,6 +313,8 @@ type PreparedUpdate struct {
 	name         string
 	maxPerSecond patch.Field[int]
 	maxPerDay    patch.Field[int]
+	// countWonDeals is nil for an edit that keeps the setting.
+	countWonDeals *bool
 	// previous is the sealed authorization the edit was checked against and sealed its replacement,
 	// both blank when the edit keeps the authorization.
 	previous, sealed string
@@ -344,7 +359,7 @@ func (m *Module) PrepareUpdate(ctx context.Context, s *ent.Scoped, id int64, inp
 	changes := maps.Clone(input.Authorization)
 	maps.DeleteFunc(changes, func(_ string, value string) bool { return value == "" })
 	if len(changes) == 0 {
-		return &PreparedUpdate{id: id, revision: input.Revision, name: name, maxPerSecond: input.MaxPerSecond, maxPerDay: input.MaxPerDay}, nil
+		return &PreparedUpdate{id: id, revision: input.Revision, name: name, maxPerSecond: input.MaxPerSecond, maxPerDay: input.MaxPerDay, countWonDeals: input.CountWonDeals}, nil
 	}
 	current, err := readAccount(ctx, s, id, false)
 	if err != nil {
@@ -406,7 +421,7 @@ func (m *Module) PrepareUpdate(ctx context.Context, s *ent.Scoped, id int64, inp
 		return nil, errDifferentAccount
 	}
 
-	prepared := &PreparedUpdate{id: id, revision: input.Revision, name: name, maxPerSecond: input.MaxPerSecond, maxPerDay: input.MaxPerDay, previous: current.AuthorizationEncrypted, sealed: sealed, token: report.token, version: narrow.Int32(int64(setup.Version))}
+	prepared := &PreparedUpdate{id: id, revision: input.Revision, name: name, maxPerSecond: input.MaxPerSecond, maxPerDay: input.MaxPerDay, countWonDeals: input.CountWonDeals, previous: current.AuthorizationEncrypted, sealed: sealed, token: report.token, version: narrow.Int32(int64(setup.Version))}
 	if outdated {
 		target, err := m.setupTarget(ctx, setup)
 		if err != nil {
@@ -475,6 +490,11 @@ func (m *Module) ApplyUpdate(ctx context.Context, s *ent.Scoped, p *PreparedUpda
 	update := s.Connection().EditAt(p.id, p.revision).Where(connection.DiscardedAtIsNil()).SetName(p.name)
 	p.maxPerSecond.Apply(update.SetMaxPerSecond, update.ClearMaxPerSecond)
 	p.maxPerDay.Apply(update.SetMaxPerDay, update.ClearMaxPerDay)
+	if p.countWonDeals != nil {
+		if err := m.countWonDeals(ctx, s, p.id, *p.countWonDeals, update); err != nil {
+			return nil, err
+		}
+	}
 	if p.ReplacesAuthorization() {
 		update.Where(connection.AuthorizationEncryptedEQ(p.previous)).SetAuthorizationEncrypted(p.sealed).SetSettingsVersion(p.version)
 	}
@@ -542,6 +562,7 @@ var metadataFields = []string{
 	connection.FieldPaused, connection.FieldManaged, connection.FieldCanChangeAuthorization,
 	connection.FieldCanSetPause, connection.FieldCanDelete, connection.FieldExternalAccount,
 	connection.FieldMaxPerSecond, connection.FieldMaxPerDay,
+	connection.FieldProviderAccountID, connection.FieldWonDealsCountedSince,
 	connection.FieldCreatedAt, connection.FieldRevision,
 }
 

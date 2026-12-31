@@ -47,6 +47,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contactimportreportrow"
 	"github.com/getsphericon/sphericon/ent/controlgroupperiod"
 	"github.com/getsphericon/sphericon/ent/customfield"
+	"github.com/getsphericon/sphericon/ent/dealturn"
 	"github.com/getsphericon/sphericon/ent/defaultsendcap"
 	"github.com/getsphericon/sphericon/ent/downloadlink"
 	"github.com/getsphericon/sphericon/ent/emailchangerecovery"
@@ -1170,6 +1171,29 @@ func init() {
 	customfieldDescName := customfieldFields[1].Descriptor()
 	// customfield.NameValidator is a validator for the "name" field. It is called by the builders before save.
 	customfield.NameValidator = customfieldDescName.Validators[0].(func(string) error)
+	dealturnMixin := schema.DealTurn{}.Mixin()
+	dealturnMixinFields0 := dealturnMixin[0].Fields()
+	_ = dealturnMixinFields0
+	dealturnFields := schema.DealTurn{}.Fields()
+	_ = dealturnFields
+	// dealturnDescCreatedAt is the schema descriptor for created_at field.
+	dealturnDescCreatedAt := dealturnMixinFields0[0].Descriptor()
+	// dealturn.DefaultCreatedAt holds the default value on creation for the created_at field.
+	dealturn.DefaultCreatedAt = dealturnDescCreatedAt.Default.(func() time.Time)
+	// dealturnDescUpdatedAt is the schema descriptor for updated_at field.
+	dealturnDescUpdatedAt := dealturnMixinFields0[1].Descriptor()
+	// dealturn.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	dealturn.DefaultUpdatedAt = dealturnDescUpdatedAt.Default.(func() time.Time)
+	// dealturn.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	dealturn.UpdateDefaultUpdatedAt = dealturnDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// dealturnDescOriginKey is the schema descriptor for origin_key field.
+	dealturnDescOriginKey := dealturnFields[0].Descriptor()
+	// dealturn.OriginKeyValidator is a validator for the "origin_key" field. It is called by the builders before save.
+	dealturn.OriginKeyValidator = dealturnDescOriginKey.Validators[0].(func(string) error)
+	// dealturnDescDealKey is the schema descriptor for deal_key field.
+	dealturnDescDealKey := dealturnFields[1].Descriptor()
+	// dealturn.DealKeyValidator is a validator for the "deal_key" field. It is called by the builders before save.
+	dealturn.DealKeyValidator = dealturnDescDealKey.Validators[0].(func(string) error)
 	defaultsendcapMixin := schema.DefaultSendCap{}.Mixin()
 	defaultsendcapMixinFields0 := defaultsendcapMixin[0].Fields()
 	_ = defaultsendcapMixinFields0

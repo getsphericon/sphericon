@@ -53,6 +53,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contacttag"
 	"github.com/getsphericon/sphericon/ent/controlgroupperiod"
 	"github.com/getsphericon/sphericon/ent/customfield"
+	"github.com/getsphericon/sphericon/ent/dealturn"
 	"github.com/getsphericon/sphericon/ent/downloadlink"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
 	"github.com/getsphericon/sphericon/ent/emailtemplateauthor"
@@ -150,6 +151,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
 	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
+	"github.com/getsphericon/sphericon/internal/vocabulary/dealturnkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
@@ -33031,6 +33033,24 @@ func (x *ConnectionScopedCreate) SetNillableMaxPerDay(v *int) *ConnectionScopedC
 
 const RoleOf_ConnectionScopedCreate_SetNillableMaxPerDay = RoleStep
 
+// SetWonDealsCountedSince sets the "won_deals_counted_since" field.
+func (x *ConnectionScopedCreate) SetWonDealsCountedSince(v time.Time) *ConnectionScopedCreate {
+	x.set = append(x.set, func(b *ConnectionCreate) { b.SetWonDealsCountedSince(v) })
+	return x
+}
+
+const RoleOf_ConnectionScopedCreate_SetWonDealsCountedSince = RoleStep
+
+// SetNillableWonDealsCountedSince sets the "won_deals_counted_since" field if the given value is not nil.
+func (x *ConnectionScopedCreate) SetNillableWonDealsCountedSince(v *time.Time) *ConnectionScopedCreate {
+	if v != nil {
+		x.SetWonDealsCountedSince(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionScopedCreate_SetNillableWonDealsCountedSince = RoleStep
+
 // SetExternalAccount sets the "external_account" field.
 func (x *ConnectionScopedCreate) SetExternalAccount(v string) *ConnectionScopedCreate {
 	x.set = append(x.set, func(b *ConnectionCreate) { b.SetExternalAccount(v) })
@@ -33701,6 +33721,32 @@ func (x *ConnectionScopedUpdateOne) ClearMaxPerDay() *ConnectionScopedUpdateOne 
 }
 
 const RoleOf_ConnectionScopedUpdateOne_ClearMaxPerDay = RoleStep
+
+// SetWonDealsCountedSince sets the "won_deals_counted_since" field.
+func (x *ConnectionScopedUpdateOne) SetWonDealsCountedSince(v time.Time) *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.SetWonDealsCountedSince(v) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdateOne_SetWonDealsCountedSince = RoleStep
+
+// SetNillableWonDealsCountedSince sets the "won_deals_counted_since" field if the given value is not nil.
+func (x *ConnectionScopedUpdateOne) SetNillableWonDealsCountedSince(v *time.Time) *ConnectionScopedUpdateOne {
+	if v != nil {
+		x.SetWonDealsCountedSince(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdateOne_SetNillableWonDealsCountedSince = RoleStep
+
+// ClearWonDealsCountedSince clears the value of the "won_deals_counted_since" field.
+func (x *ConnectionScopedUpdateOne) ClearWonDealsCountedSince() *ConnectionScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionUpdateOne) { b.ClearWonDealsCountedSince() })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdateOne_ClearWonDealsCountedSince = RoleStep
 
 // SetReceptionKey sets the "reception_key" field.
 func (x *ConnectionScopedUpdateOne) SetReceptionKey(v string) *ConnectionScopedUpdateOne {
@@ -34408,6 +34454,32 @@ func (x *ConnectionScopedUpdate) ClearMaxPerDay() *ConnectionScopedUpdate {
 }
 
 const RoleOf_ConnectionScopedUpdate_ClearMaxPerDay = RoleStep
+
+// SetWonDealsCountedSince sets the "won_deals_counted_since" field.
+func (x *ConnectionScopedUpdate) SetWonDealsCountedSince(v time.Time) *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.SetWonDealsCountedSince(v) })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdate_SetWonDealsCountedSince = RoleStep
+
+// SetNillableWonDealsCountedSince sets the "won_deals_counted_since" field if the given value is not nil.
+func (x *ConnectionScopedUpdate) SetNillableWonDealsCountedSince(v *time.Time) *ConnectionScopedUpdate {
+	if v != nil {
+		x.SetWonDealsCountedSince(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdate_SetNillableWonDealsCountedSince = RoleStep
+
+// ClearWonDealsCountedSince clears the value of the "won_deals_counted_since" field.
+func (x *ConnectionScopedUpdate) ClearWonDealsCountedSince() *ConnectionScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionUpdate) { b.ClearWonDealsCountedSince() })
+	return x
+}
+
+const RoleOf_ConnectionScopedUpdate_ClearWonDealsCountedSince = RoleStep
 
 // SetReceptionKey sets the "reception_key" field.
 func (x *ConnectionScopedUpdate) SetReceptionKey(v string) *ConnectionScopedUpdate {
@@ -51266,6 +51338,534 @@ const (
 	RoleOf_CustomFieldScopedUpdate_Modify = RoleStep
 	RoleOf_CustomFieldScopedUpdate_Save   = RoleStep
 	RoleOf_CustomFieldScopedUpdate_Exec   = RoleStep
+)
+
+// DealTurnScoped reaches DealTurn entities of one Workspace.
+type DealTurnScoped struct{ s *Scoped }
+
+// DealTurn returns the DealTurn entities of the Workspace.
+func (s *Scoped) DealTurn() *DealTurnScoped { return &DealTurnScoped{s: s} }
+
+const (
+	TypeOf_DealTurnScoped             = TypeWrapper
+	EntityOf_DealTurnScoped           = "DealTurn"
+	RoleOf_Scoped_DealTurn            = RoleNone
+	RoleOf_DealTurnScoped_Query       = RoleRead
+	RoleOf_DealTurnScoped_Get         = RoleRead
+	RoleOf_DealTurnScoped_DeleteOneID = RoleStart
+	RoleOf_DealTurnScoped_UpdateOneID = RoleStart
+	RoleOf_DealTurnScoped_Delete      = RoleStart
+	RoleOf_DealTurnScoped_Create      = RoleStart
+	RoleOf_DealTurnScoped_CreateBulk  = RoleStart
+	RoleOf_DealTurnScoped_Update      = RoleStart
+)
+
+// inDealTurn confines predicates of DealTurn rows to the Workspace of s: every read and write of
+// them goes through it.
+func (s *Scoped) inDealTurn(ps ...predicate.DealTurn) []predicate.DealTurn {
+	return append([]predicate.DealTurn{dealturn.WorkspaceID(s.ws)}, ps...)
+}
+
+// Query returns a DealTurn query already confined to the Workspace.
+func (t *DealTurnScoped) Query() *DealTurnQuery {
+	return t.s.c.DealTurn.Query().Where(t.s.inDealTurn()...)
+}
+
+// Get returns the DealTurn with the id; a row of another Workspace is not found.
+func (t *DealTurnScoped) Get(ctx context.Context, id int64) (*DealTurn, error) {
+	return t.Query().Where(dealturn.ID(id)).Only(ctx)
+}
+
+// writeDealTurn runs a write of DealTurn rows: run builds it on the client of the scope it is
+// given and executes it, and reaches no other client. The
+// entity is not audited, so run gets the scope itself.
+func (s *Scoped) writeDealTurn(ctx context.Context, verb string, where []predicate.DealTurn, unchanged unchangedRows, run func(s *Scoped) (wrote[DealTurn], error)) error {
+	return refusedReference(s.unrefusedWriteDealTurn(ctx, verb, where, unchanged, run), "DealTurn")
+}
+
+// refusedParentsDealTurn is err as ErrNotInWorkspace, naming the edge and the entity, when a write of
+// DealTurn rows set an edge whose key is a column of the target's table (the write sets that column on
+// the target's rows) and ent refused it as a constraint error: ent counts the rows it updated against
+// the targets it was given, and a target that is missing, or in another Workspace, or already taken,
+// updates none. The database's key, which refuses the same reference of an edge the row owns, is not
+// asked here; the targets are read again only after the write has failed, in the Workspace.
+func (s *Scoped) refusedParentsDealTurn(ctx context.Context, err error, ms ...*DealTurnMutation) error {
+	if err == nil || !IsConstraintError(err) {
+		return err
+	}
+	return err
+}
+
+// unrefusedWriteDealTurn is writeDealTurn before the database's refusal of a reference is read.
+func (s *Scoped) unrefusedWriteDealTurn(ctx context.Context, verb string, where []predicate.DealTurn, unchanged unchangedRows, run func(s *Scoped) (wrote[DealTurn], error)) error {
+	_, err := run(s)
+	return err
+}
+
+// DealTurnScopedDeleteOne deletes one DealTurn: it keeps the row's id and its fences, and builds the
+// ent delete on the client the delete runs on.
+type DealTurnScopedDeleteOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.DealTurn
+}
+
+// DeleteOneID deletes the DealTurn with the id; a row of another Workspace is not found.
+func (t *DealTurnScoped) DeleteOneID(id int64) *DealTurnScopedDeleteOne {
+	return &DealTurnScopedDeleteOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *DealTurnScopedDeleteOne) Where(ps ...predicate.DealTurn) *DealTurnScopedDeleteOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_DealTurnScopedDeleteOne       = TypeScopedDelete
+	EntityOf_DealTurnScopedDeleteOne     = "DealTurn"
+	RoleOf_DealTurnScopedDeleteOne_Where = RoleStep
+	RoleOf_DealTurnScopedDeleteOne_Exec  = RoleStep
+)
+
+// Exec deletes the row; a missing row is a NotFoundError.
+func (x *DealTurnScopedDeleteOne) Exec(ctx context.Context) error {
+	where := x.s.inDealTurn(x.where...)
+	return x.s.writeDealTurn(ctx, "delete", append([]predicate.DealTurn{dealturn.ID(x.id)}, where...), skipUnchanged, func(s *Scoped) (wrote[DealTurn], error) {
+		return wrote[DealTurn]{gone: true}, s.c.DealTurn.DeleteOneID(x.id).Where(where...).Exec(ctx)
+	})
+}
+
+// DealTurnScopedDelete deletes the DealTurn rows of one Workspace that match its predicates, which it
+// keeps until the delete is built on the client it runs on.
+type DealTurnScopedDelete struct {
+	s     *Scoped
+	where []predicate.DealTurn
+}
+
+// Delete deletes the DealTurn entities of the Workspace that match the predicates.
+func (t *DealTurnScoped) Delete() *DealTurnScopedDelete {
+	return &DealTurnScopedDelete{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *DealTurnScopedDelete) Where(ps ...predicate.DealTurn) *DealTurnScopedDelete {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+const (
+	TypeOf_DealTurnScopedDelete       = TypeScopedDelete
+	EntityOf_DealTurnScopedDelete     = "DealTurn"
+	RoleOf_DealTurnScopedDelete_Where = RoleStep
+	RoleOf_DealTurnScopedDelete_Exec  = RoleStep
+)
+
+// Exec deletes the rows and returns how many were deleted.
+func (x *DealTurnScopedDelete) Exec(ctx context.Context) (int, error) {
+	where := x.s.inDealTurn(x.where...)
+	var n int
+	err := x.s.writeDealTurn(ctx, "delete", where, skipUnchanged, func(s *Scoped) (wrote[DealTurn], error) {
+		var err error
+		n, err = s.c.DealTurn.Delete().Where(where...).Exec(ctx)
+		return wrote[DealTurn]{}, err
+	})
+	return written(n, err)
+}
+
+// ---------------------------------------------------------------- create
+
+// DealTurnScopedCreate creates a DealTurn of one Workspace. It has no way to name a Workspace: it
+// keeps what its setters set and builds the ent create, in its Workspace, on the client the create
+// runs on.
+type DealTurnScopedCreate struct {
+	s   *Scoped
+	set []func(*DealTurnCreate)
+}
+
+// Create starts a DealTurn in the Workspace.
+func (t *DealTurnScoped) Create() *DealTurnScopedCreate {
+	return &DealTurnScopedCreate{s: t.s}
+}
+
+// raw makes the ent create on the client of s, in its Workspace.
+func (x *DealTurnScopedCreate) raw(s *Scoped) *DealTurnCreate {
+	b := s.c.DealTurn.Create().SetWorkspaceID(s.ws)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// build makes the ent create on the client of s.
+func (x *DealTurnScopedCreate) build(s *Scoped) *DealTurnCreate {
+	return x.raw(s)
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (x *DealTurnScopedCreate) SetCreatedAt(v time.Time) *DealTurnScopedCreate {
+	x.set = append(x.set, func(b *DealTurnCreate) { b.SetCreatedAt(v) })
+	return x
+}
+
+const RoleOf_DealTurnScopedCreate_SetCreatedAt = RoleStep
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (x *DealTurnScopedCreate) SetNillableCreatedAt(v *time.Time) *DealTurnScopedCreate {
+	if v != nil {
+		x.SetCreatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_DealTurnScopedCreate_SetNillableCreatedAt = RoleStep
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *DealTurnScopedCreate) SetUpdatedAt(v time.Time) *DealTurnScopedCreate {
+	x.set = append(x.set, func(b *DealTurnCreate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_DealTurnScopedCreate_SetUpdatedAt = RoleStep
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (x *DealTurnScopedCreate) SetNillableUpdatedAt(v *time.Time) *DealTurnScopedCreate {
+	if v != nil {
+		x.SetUpdatedAt(*v)
+	}
+	return x
+}
+
+const RoleOf_DealTurnScopedCreate_SetNillableUpdatedAt = RoleStep
+
+// SetOriginKey sets the "origin_key" field.
+func (x *DealTurnScopedCreate) SetOriginKey(v string) *DealTurnScopedCreate {
+	x.set = append(x.set, func(b *DealTurnCreate) { b.SetOriginKey(v) })
+	return x
+}
+
+const RoleOf_DealTurnScopedCreate_SetOriginKey = RoleStep
+
+// SetDealKey sets the "deal_key" field.
+func (x *DealTurnScopedCreate) SetDealKey(v string) *DealTurnScopedCreate {
+	x.set = append(x.set, func(b *DealTurnCreate) { b.SetDealKey(v) })
+	return x
+}
+
+const RoleOf_DealTurnScopedCreate_SetDealKey = RoleStep
+
+// SetKind sets the "kind" field.
+func (x *DealTurnScopedCreate) SetKind(v dealturnkind.Kind) *DealTurnScopedCreate {
+	x.set = append(x.set, func(b *DealTurnCreate) { b.SetKind(v) })
+	return x
+}
+
+const RoleOf_DealTurnScopedCreate_SetKind = RoleStep
+
+// SetTurnedAt sets the "turned_at" field.
+func (x *DealTurnScopedCreate) SetTurnedAt(v time.Time) *DealTurnScopedCreate {
+	x.set = append(x.set, func(b *DealTurnCreate) { b.SetTurnedAt(v) })
+	return x
+}
+
+const RoleOf_DealTurnScopedCreate_SetTurnedAt = RoleStep
+
+// SetHasOrder sets the "has_order" field.
+func (x *DealTurnScopedCreate) SetHasOrder(v bool) *DealTurnScopedCreate {
+	x.set = append(x.set, func(b *DealTurnCreate) { b.SetHasOrder(v) })
+	return x
+}
+
+const RoleOf_DealTurnScopedCreate_SetHasOrder = RoleStep
+
+const (
+	TypeOf_DealTurnScopedCreate      = TypeScopedCreate
+	EntityOf_DealTurnScopedCreate    = "DealTurn"
+	RoleOf_DealTurnScopedCreate_Save = RoleStep
+	RoleOf_DealTurnScopedCreate_Exec = RoleStep
+)
+
+// Save creates the DealTurn.
+func (x *DealTurnScopedCreate) Save(ctx context.Context) (*DealTurn, error) {
+	var created *DealTurn
+	err := x.s.writeDealTurn(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[DealTurn], error) {
+		b := x.build(s)
+		var err error
+		if created, err = b.Save(ctx); err != nil {
+			err = s.refusedParentsDealTurn(ctx, err, b.Mutation())
+			return wrote[DealTurn]{}, err
+		}
+		return wrote[DealTurn]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *DealTurnScopedCreate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+// ---------------------------------------------------------------- create bulk
+
+// DealTurnScopedCreateBulk creates several DealTurn entities of one Workspace at once.
+type DealTurnScopedCreateBulk struct {
+	s  *Scoped
+	xs []*DealTurnScopedCreate
+}
+
+// CreateBulk batches creates started on this Workspace.
+func (t *DealTurnScoped) CreateBulk(xs ...*DealTurnScopedCreate) *DealTurnScopedCreateBulk {
+	return &DealTurnScopedCreateBulk{s: t.s, xs: xs}
+}
+
+// refuseForeign refuses a create started on another Workspace's scope.
+func (b *DealTurnScopedCreateBulk) refuseForeign() error {
+	for _, x := range b.xs {
+		if x.s.ws != b.s.ws {
+			return fmt.Errorf("DealTurn: builder of another scope: %w", ErrNotInWorkspace)
+		}
+	}
+	return nil
+}
+
+// build makes the ent bulk create on the client of s, every create of it in the Workspace.
+func (b *DealTurnScopedCreateBulk) build(s *Scoped) *DealTurnCreateBulk {
+	builders := make([]*DealTurnCreate, len(b.xs))
+	for i, x := range b.xs {
+		builders[i] = x.raw(s)
+	}
+	return s.c.DealTurn.CreateBulk(builders...)
+}
+
+// Save creates the DealTurn entities.
+func (b *DealTurnScopedCreateBulk) Save(ctx context.Context) ([]*DealTurn, error) {
+	if err := b.refuseForeign(); err != nil {
+		return nil, err
+	}
+	var created []*DealTurn
+	err := b.s.writeDealTurn(ctx, "create", nil, skipUnchanged, func(s *Scoped) (wrote[DealTurn], error) {
+		raw := b.build(s)
+		var err error
+		if created, err = raw.Save(ctx); err != nil {
+			err = s.refusedParentsDealTurn(ctx, err, bulkMutations(raw.builders)...)
+			return wrote[DealTurn]{}, err
+		}
+		return wrote[DealTurn]{}, nil
+	})
+	return written(created, err)
+}
+
+// Exec is like Save, discarding the entities.
+func (b *DealTurnScopedCreateBulk) Exec(ctx context.Context) error {
+	_, err := b.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_DealTurnScopedCreateBulk      = TypeScopedCreate
+	EntityOf_DealTurnScopedCreateBulk    = "DealTurn"
+	RoleOf_DealTurnScopedCreateBulk_Save = RoleStep
+	RoleOf_DealTurnScopedCreateBulk_Exec = RoleStep
+)
+
+// ---------------------------------------------------------------- update
+
+// DealTurnScopedUpdateOne updates one DealTurn. It has no way to move the row to another Workspace: it
+// keeps the row's id, its fences and what its setters set, and builds the ent update on the client
+// the update runs on.
+type DealTurnScopedUpdateOne struct {
+	s     *Scoped
+	id    int64
+	where []predicate.DealTurn
+	set   []func(*DealTurnUpdateOne)
+}
+
+// UpdateOneID updates the DealTurn with the id; a row of another Workspace is not found.
+func (t *DealTurnScoped) UpdateOneID(id int64) *DealTurnScopedUpdateOne {
+	return &DealTurnScopedUpdateOne{s: t.s, id: id}
+}
+
+// Where appends predicates the row must also match (fencing).
+func (x *DealTurnScopedUpdateOne) Where(ps ...predicate.DealTurn) *DealTurnScopedUpdateOne {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *DealTurnScopedUpdateOne) SetUpdatedAt(v time.Time) *DealTurnScopedUpdateOne {
+	x.set = append(x.set, func(b *DealTurnUpdateOne) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_DealTurnScopedUpdateOne_SetUpdatedAt = RoleStep
+
+// SetHasOrder sets the "has_order" field.
+func (x *DealTurnScopedUpdateOne) SetHasOrder(v bool) *DealTurnScopedUpdateOne {
+	x.set = append(x.set, func(b *DealTurnUpdateOne) { b.SetHasOrder(v) })
+	return x
+}
+
+const RoleOf_DealTurnScopedUpdateOne_SetHasOrder = RoleStep
+
+// SetNillableHasOrder sets the "has_order" field if the given value is not nil.
+func (x *DealTurnScopedUpdateOne) SetNillableHasOrder(v *bool) *DealTurnScopedUpdateOne {
+	if v != nil {
+		x.SetHasOrder(*v)
+	}
+	return x
+}
+
+const RoleOf_DealTurnScopedUpdateOne_SetNillableHasOrder = RoleStep
+
+// Save updates the DealTurn.
+func (x *DealTurnScopedUpdateOne) Save(ctx context.Context) (*DealTurn, error) {
+	return x.save(ctx, "update", skipUnchanged)
+}
+
+// build makes the ent update on the client of s.
+func (x *DealTurnScopedUpdateOne) build(s *Scoped) *DealTurnUpdateOne {
+	b := s.c.DealTurn.UpdateOneID(x.id).Where(s.inDealTurn(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// save is Save under a verb, doing with an unchanged row what unchanged says.
+func (x *DealTurnScopedUpdateOne) save(ctx context.Context, verb string, unchanged unchangedRows) (*DealTurn, error) {
+	where := x.s.inDealTurn(x.where...)
+	var updated *DealTurn
+	err := x.s.writeDealTurn(ctx, verb, append([]predicate.DealTurn{dealturn.ID(x.id)}, where...), unchanged, func(s *Scoped) (wrote[DealTurn], error) {
+		b := x.build(s)
+		var err error
+		updated, err = b.Save(ctx)
+		err = s.refusedParentsDealTurn(ctx, err, b.Mutation())
+		return wrote[DealTurn]{rows: []*DealTurn{updated}}, err
+	})
+	return written(updated, err)
+}
+
+// Exec is like Save, discarding the entity.
+func (x *DealTurnScopedUpdateOne) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_DealTurnScopedUpdateOne       = TypeScopedUpdate
+	EntityOf_DealTurnScopedUpdateOne     = "DealTurn"
+	RoleOf_DealTurnScopedUpdateOne_Where = RoleStep
+	RoleOf_DealTurnScopedUpdateOne_Save  = RoleStep
+	RoleOf_DealTurnScopedUpdateOne_Exec  = RoleStep
+)
+
+// DealTurnScopedUpdate is a conditional bulk update of one Workspace: it keeps its predicates and
+// what its setters and modifiers set, and builds the ent update on the client the update runs on.
+type DealTurnScopedUpdate struct {
+	s     *Scoped
+	where []predicate.DealTurn
+	set   []func(*DealTurnUpdate)
+	// modErr is set when a Modify modifier tried to assign workspace_id.
+	modErr error
+}
+
+// Update updates the DealTurn entities of the Workspace that match the predicates.
+func (t *DealTurnScoped) Update() *DealTurnScopedUpdate {
+	return &DealTurnScopedUpdate{s: t.s}
+}
+
+// Where appends predicates the rows must match.
+func (x *DealTurnScopedUpdate) Where(ps ...predicate.DealTurn) *DealTurnScopedUpdate {
+	x.where = append(x.where, ps...)
+	return x
+}
+
+// Modify adds a statement modifier for computed assignments the typed setters cannot
+// express (SET col = LEAST(col + ..., ...)). A modifier gets assignment-only access
+// (ScopedAssign), so it cannot widen the Workspace predicate; an assignment to
+// workspace_id is refused: each modifier is probed against a scratch statement here, and
+// Save fails with ErrWorkspaceAssign.
+func (x *DealTurnScopedUpdate) Modify(modifiers ...func(a *ScopedAssign)) *DealTurnScopedUpdate {
+	for _, m := range modifiers {
+		probe := &ScopedAssign{u: sql.Update(dealturn.Table)}
+		m(probe)
+		if probe.workspace {
+			x.modErr = ErrWorkspaceAssign
+		}
+		x.set = append(x.set, func(b *DealTurnUpdate) {
+			b.Modify(func(u *sql.UpdateBuilder) { m(&ScopedAssign{u: u}) })
+		})
+	}
+	return x
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (x *DealTurnScopedUpdate) SetUpdatedAt(v time.Time) *DealTurnScopedUpdate {
+	x.set = append(x.set, func(b *DealTurnUpdate) { b.SetUpdatedAt(v) })
+	return x
+}
+
+const RoleOf_DealTurnScopedUpdate_SetUpdatedAt = RoleStep
+
+// SetHasOrder sets the "has_order" field.
+func (x *DealTurnScopedUpdate) SetHasOrder(v bool) *DealTurnScopedUpdate {
+	x.set = append(x.set, func(b *DealTurnUpdate) { b.SetHasOrder(v) })
+	return x
+}
+
+const RoleOf_DealTurnScopedUpdate_SetHasOrder = RoleStep
+
+// SetNillableHasOrder sets the "has_order" field if the given value is not nil.
+func (x *DealTurnScopedUpdate) SetNillableHasOrder(v *bool) *DealTurnScopedUpdate {
+	if v != nil {
+		x.SetHasOrder(*v)
+	}
+	return x
+}
+
+const RoleOf_DealTurnScopedUpdate_SetNillableHasOrder = RoleStep
+
+// build makes the ent update on the client of s.
+func (x *DealTurnScopedUpdate) build(s *Scoped) *DealTurnUpdate {
+	b := s.c.DealTurn.Update().Where(s.inDealTurn(x.where...)...)
+	for _, set := range x.set {
+		set(b)
+	}
+	return b
+}
+
+// Save updates the rows and
+// returns how many changed.
+func (x *DealTurnScopedUpdate) Save(ctx context.Context) (int, error) {
+	if x.modErr != nil {
+		return 0, x.modErr
+	}
+	where := x.s.inDealTurn(x.where...)
+	var n int
+	err := x.s.writeDealTurn(ctx, "update", where, skipUnchanged, func(s *Scoped) (wrote[DealTurn], error) {
+		b := x.build(s)
+		var err error
+		n, err = b.Save(ctx)
+		err = s.refusedParentsDealTurn(ctx, err, b.Mutation())
+		return wrote[DealTurn]{}, err
+	})
+	return written(n, err)
+}
+
+// Exec is like Save, discarding the count.
+func (x *DealTurnScopedUpdate) Exec(ctx context.Context) error {
+	_, err := x.Save(ctx)
+	return err
+}
+
+const (
+	TypeOf_DealTurnScopedUpdate        = TypeScopedUpdate
+	EntityOf_DealTurnScopedUpdate      = "DealTurn"
+	RoleOf_DealTurnScopedUpdate_Where  = RoleStep
+	RoleOf_DealTurnScopedUpdate_Modify = RoleStep
+	RoleOf_DealTurnScopedUpdate_Save   = RoleStep
+	RoleOf_DealTurnScopedUpdate_Exec   = RoleStep
 )
 
 // DownloadLinkScoped reaches DownloadLink entities of one Workspace.

@@ -178,6 +178,20 @@ func (_c *ConnectionCreate) SetNillableMaxPerDay(v *int) *ConnectionCreate {
 	return _c
 }
 
+// SetWonDealsCountedSince sets the "won_deals_counted_since" field.
+func (_c *ConnectionCreate) SetWonDealsCountedSince(v time.Time) *ConnectionCreate {
+	_c.mutation.SetWonDealsCountedSince(v)
+	return _c
+}
+
+// SetNillableWonDealsCountedSince sets the "won_deals_counted_since" field if the given value is not nil.
+func (_c *ConnectionCreate) SetNillableWonDealsCountedSince(v *time.Time) *ConnectionCreate {
+	if v != nil {
+		_c.SetWonDealsCountedSince(*v)
+	}
+	return _c
+}
+
 // SetExternalAccount sets the "external_account" field.
 func (_c *ConnectionCreate) SetExternalAccount(v string) *ConnectionCreate {
 	_c.mutation.SetExternalAccount(v)
@@ -631,6 +645,10 @@ func (_c *ConnectionCreate) createSpec() (*Connection, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.MaxPerDay(); ok {
 		_spec.SetField(connection.FieldMaxPerDay, field.TypeInt, value)
 		_node.MaxPerDay = &value
+	}
+	if value, ok := _c.mutation.WonDealsCountedSince(); ok {
+		_spec.SetField(connection.FieldWonDealsCountedSince, field.TypeTime, value)
+		_node.WonDealsCountedSince = &value
 	}
 	if value, ok := _c.mutation.ExternalAccount(); ok {
 		_spec.SetField(connection.FieldExternalAccount, field.TypeString, value)

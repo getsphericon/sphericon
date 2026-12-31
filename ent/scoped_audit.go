@@ -466,6 +466,7 @@ func (e *Connection) auditFields() map[string]any {
 		"can_delete":                       e.CanDelete,
 		"max_per_second":                   derefAudit(e.MaxPerSecond),
 		"max_per_day":                      derefAudit(e.MaxPerDay),
+		"won_deals_counted_since":          derefAudit(e.WonDealsCountedSince),
 		"external_account":                 derefAudit(e.ExternalAccount),
 		"provider_account_id":              e.ProviderAccountID,
 		"reception_key":                    e.ReceptionKey,

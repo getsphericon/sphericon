@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
@@ -145,7 +146,7 @@ func (m *Module) prepareCustomers(ctx context.Context, source Source, page *v1.R
 				applied.Created++
 			case item.Err == nil:
 				applied.Updated++
-			case refusesRecord(item.Err):
+			case eventrecording.Refuses(item.Err):
 				applied.refuse(customer.GetExternalId(), item.Err)
 			default:
 				return item.Err

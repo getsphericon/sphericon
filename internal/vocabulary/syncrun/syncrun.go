@@ -110,10 +110,12 @@ const (
 	// RecordUnsupported is a record the adapter could not return: it is sound, and the contract has
 	// no place for it.
 	RecordUnsupported SkipReason = "record_unsupported"
+	// OrderConflict is a won deal that disagrees with the Order it already made: it names another currency.
+	OrderConflict SkipReason = "order_conflict"
 )
 
 var skipReasons = closedset.Order[SkipReason]{
-	EmailInvalid: 0, PhoneInvalid: 1, DataInvalid: 2, RecordUnreadable: 3, RecordUnsupported: 4,
+	EmailInvalid: 0, PhoneInvalid: 1, DataInvalid: 2, RecordUnreadable: 3, RecordUnsupported: 4, OrderConflict: 5,
 }
 
 // Values is every SkipReason as a string, for the ent enum column typed with it.

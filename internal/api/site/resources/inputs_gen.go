@@ -904,6 +904,7 @@ func (c *InputsImpl) ConnectionUpdate(source *site.SiteUpdateConnectionInput) co
 		connectionsUpdateInput.Authorization = c.siteapiConnectionSettingsToMapStringString((*source).Authorization.Value)
 		connectionsUpdateInput.MaxPerSecond = maxPerSecondPatch((*source).MaxPerSecond)
 		connectionsUpdateInput.MaxPerDay = maxPerDayPatch((*source).MaxPerDay)
+		connectionsUpdateInput.CountWonDeals = boolPtrIn((*source).CountWonDeals)
 	}
 	return connectionsUpdateInput
 }

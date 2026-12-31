@@ -480,7 +480,8 @@ Event source or a Connection, never the tracker), identified by its `order_id` w
 its originating system and stable store or account when the sender names them. An Order records its
 purchase amount before refunds, currency, refunds, cancellation and its lines (the products of its
 latest Completed or Updated Event). A Connection reports an order as it stands, and what is new of it
-is recorded as those same Events (ADR 0386). A Condition tests a Contact's Orders: how many, how much, how
+is recorded as those same Events (ADR 0386). A deal won in a CRM is an Order too when its Connection counts
+won deals: each time it is won is one, and leaving Won cancels it (ADR 0426). A Condition tests a Contact's Orders: how many, how much, how
 recent, and which products. It holds no catalogue or payment state.
 _Avoid_: Purchase, transaction, sale
 

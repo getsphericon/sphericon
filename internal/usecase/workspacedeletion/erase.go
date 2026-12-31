@@ -41,6 +41,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contactimportreportrow"
 	"github.com/getsphericon/sphericon/ent/controlgroupperiod"
 	"github.com/getsphericon/sphericon/ent/customfield"
+	"github.com/getsphericon/sphericon/ent/dealturn"
 	"github.com/getsphericon/sphericon/ent/downloadlink"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
 	"github.com/getsphericon/sphericon/ent/emailtemplateauthor"
@@ -343,6 +344,7 @@ func (m *UseCase) eraseSteps() []eraseStep {
 		stepOf((*ent.Scoped).ResultRecount, resultrecount.IDIn),
 		stepOf((*ent.Scoped).AuditEntry, auditentry.IDIn),
 		stepOf((*ent.Scoped).Event, event.IDIn),
+		stepOf((*ent.Scoped).DealTurn, dealturn.IDIn),
 		stepOf((*ent.Scoped).HeldOrderEvent, heldorderevent.IDIn),
 		stepOf((*ent.Scoped).OrderFact, orderfact.IDIn),
 		stepOf((*ent.Scoped).OrderFactIdentity, orderfactidentity.IDIn),

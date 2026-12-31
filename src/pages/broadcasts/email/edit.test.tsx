@@ -593,6 +593,7 @@ test('identical senders can be distinguished by account, including a paused acco
     revision: 1,
 
     ...noProviderLimit(),
+    wonDealsCountedSince: null,
     standing: standing(),
     status: ConnectionStatus.working,
   }

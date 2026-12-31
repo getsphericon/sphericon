@@ -146,6 +146,7 @@ var owners = map[string]string{
 	"ContactTag":                    "internal/domain/contacts/contacts",
 	"ControlGroupPeriod":            "internal/domain/contacts/eligibility",
 	"CustomField":                   "internal/domain/contacts/contacts",
+	"DealTurn":                      ordersPath,
 	"DefaultSendCap":                "internal/domain/identity/suspension",
 	"DownloadLink":                  "internal/domain/identity/downloadlinks",
 	"EmailChangeRecovery":           "internal/domain/identity/users",
