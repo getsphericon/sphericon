@@ -38,3 +38,17 @@ func TestJSONBNumericBounds(t *testing.T) {
 	assert.True(t, fieldvalue.FitsJSONB(json.Number("1e131071")))
 	assert.False(t, fieldvalue.FitsJSONB(json.Number("1e131072")))
 }
+
+func TestEveryNestedNumberMustFitJSONB(t *testing.T) {
+	wrapped := func(n json.Number) any {
+		return map[string]any{"items": []any{"first", json.Number("0"), n}}
+	}
+	assert.True(t, fieldvalue.FitsJSONB(wrapped("1e-16383")))
+	assert.False(t, fieldvalue.FitsJSONB(wrapped("1e-16384")))
+	assert.False(t, fieldvalue.FitsJSONB(wrapped("1e99999999999")))
+	assert.True(t, fieldvalue.Same(wrapped("1e-16383"), wrapped("0.1e-16382")))
+	assert.False(t, fieldvalue.Same(json.Number("0"), json.Number("1e-16384")))
+	assert.False(t, fieldvalue.Same(json.Number("1e-16384"), json.Number("0")))
+	assert.False(t, fieldvalue.Same(map[string]any{}, []any{}))
+	assert.False(t, fieldvalue.Same([]any{}, map[string]any{}))
+}

@@ -8,6 +8,7 @@ import (
 	"reflect"
 	"slices"
 
+	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/shopspring/decimal"
 )
 
@@ -28,12 +29,12 @@ func same(a, b any) bool {
 	x, xNumber := a.(json.Number)
 	y, yNumber := b.(json.Number)
 	if xNumber && yNumber {
-		left, err := decimal.NewFromString(string(x))
-		if err != nil {
+		left, ok := numeric(x)
+		if !ok {
 			return x == y
 		}
-		right, err := decimal.NewFromString(string(y))
-		return err == nil && left.Equal(right)
+		right, ok := numeric(y)
+		return ok && left.Equal(right)
 	}
 	return reflect.DeepEqual(a, b)
 }
@@ -59,13 +60,24 @@ func Stored(v any) any {
 	return out
 }
 
+// numeric uses PostgreSQL's exponent range. decimal.NewFromString caps
+// exponents at 10000, rejecting valid JSONB numbers such as 1e-16383.
+func numeric(value json.Number) (decimal.Decimal, bool) {
+	var n pgtype.Numeric
+	if err := n.ScanScientific(string(value)); err != nil || n.Int == nil || n.Exp < -16383 {
+		return decimal.Zero, false
+	}
+	d := decimal.NewFromBigInt(n.Int, n.Exp)
+	return d, d.NumDigits()+int(d.Exponent()) <= 131072
+}
+
 // FitsJSONB checks PostgreSQL numeric limits on both sides of the decimal point.
 // Each number inside a JSON object or list must fit independently.
 func FitsJSONB(v any) bool {
 	switch x := v.(type) {
 	case json.Number:
-		n, err := decimal.NewFromString(string(x))
-		return err == nil && n.Exponent() >= -16383 && n.NumDigits()+int(n.Exponent()) <= 131072
+		_, ok := numeric(x)
+		return ok
 	case map[string]any:
 		for _, item := range x {
 			if !FitsJSONB(item) {
