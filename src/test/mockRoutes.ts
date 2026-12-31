@@ -9,9 +9,8 @@ interface MockRoute {
   method: string
   pathname: string
   operation: string
-  body: boolean
-  status: number
-  jsonResponse: boolean
+  requestTypes: string[]
+  responses: { status: number; mediaTypes: string[]; headers: string[] }[]
 }
 
 declare module 'vitest' {
@@ -20,9 +19,40 @@ declare module 'vitest' {
   }
 }
 
+// The same operation may supply an image on 200 and no body on 304.
+// The browser hides Set-Cookie from JavaScript. The server tests cover cookies.
+function declaredResponses(operation: OpenApiOperationObject) {
+  const responses: MockRoute['responses'] = []
+  for (const code of Object.keys(operation.responses ?? {})) {
+    if (!code.startsWith('2') && !code.startsWith('3')) {
+      continue
+    }
+    const response = operation.responses?.[code]
+    if (!response || '$ref' in response) {
+      throw new Error(`Unresolved response for ${operation.operationId} ${code}`)
+    }
+    const headers: string[] = []
+    for (const name of Object.keys(response.headers ?? {})) {
+      const header = response.headers?.[name]
+      if (
+        header &&
+        name.toLowerCase() !== 'set-cookie' &&
+        'required' in header &&
+        header.required
+      ) {
+        headers.push(name)
+      }
+    }
+    responses.push({
+      status: Number(code),
+      mediaTypes: Object.keys(response.content ?? {}),
+      headers,
+    })
+  }
+  return responses
+}
+
 // Read the documents once in Node. Only matching information travels to each browser test.
-// Both consoles use JSON or no body. Leave streams, images, CSV and redirects to
-// their own tests. The URL rules allow only one success status per operation.
 function routes(surface: MockRoute['surface'], prefix: string): MockRoute[] {
   const source = new URL(`../../openapi/${surface}.openapi.json`, import.meta.url)
   const { paths }: { paths: Record<string, Record<string, OpenApiOperationObject>> } = JSON.parse(
@@ -36,24 +66,16 @@ function routes(surface: MockRoute['surface'], prefix: string): MockRoute[] {
         continue
       }
       const body = operation.requestBody
-      if (body && !('content' in body && body.content['application/json'])) {
-        continue
-      }
-      const success = Object.keys(operation.responses ?? {}).find((status) =>
-        status.startsWith('2'),
-      )
-      const response = success && operation.responses?.[success]
-      if (!response || ('content' in response && !response.content['application/json'])) {
-        continue
+      if (body && '$ref' in body) {
+        throw new Error(`Unresolved request body for ${id}`)
       }
       result.push({
         surface,
         method: method.toUpperCase(),
         pathname: prefix + path.replaceAll(/\{(\w+)\}/g, ':$1'),
         operation: pascal(id),
-        body: Boolean(body),
-        status: Number(success),
-        jsonResponse: 'content' in response,
+        requestTypes: Object.keys(body?.content ?? {}),
+        responses: declaredResponses(operation),
       })
     }
   }

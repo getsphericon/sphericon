@@ -30,12 +30,17 @@ A `*.test.ts` file runs in Node. One that needs the DOM, the MSW worker or `src/
 - The API: `worker.use(...)` with the generated `get*MockHandler`, and records from
   `src/test/payloads.ts`. A request with no handler fails the test.
 
-For Site and Staff operations with JSON or empty bodies, the worker checks path and query
-parameters, request bodies, success status, media types and responses against OpenAPI and
-Orval's generated Zod schemas. A refusal uses the error schema of its surface. This includes
-handwritten handlers. The test fails even if the page handles the error. Supply realistic
-IDs and complete response records. Uploads, binary downloads, CSV and redirects need their
-own tests.
+For Site and Staff, the worker checks path and query parameters, request and response media
+types and bodies, and the status and required response headers declared in OpenAPI. Orval's
+Zod schemas check JSON. A refusal uses the error schema of its surface. This includes
+handwritten handlers. The test fails even if the page handles the error.
+
+Supply realistic IDs and complete response records. A download needs its declared
+`Content-Disposition`. A logo answers with a PNG on 200 or no body on 304, with `ETag` and
+`Cache-Control` in either case. Use the generated URL with an MSW handler when the generated
+handler omits a required header. The worker leaves file bytes to the upload and download
+tests and `Set-Cookie` to the server tests, since the browser hides it from JavaScript.
+
 When testing a broken server response, wrap just that response in `malformedResponse` from
 `src/test/mockContract.ts`. The request is still checked. Use a normal refusal for an API error.
 

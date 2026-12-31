@@ -16,7 +16,9 @@ function schema(schemas: Record<string, unknown>, name: string) {
 
 const routes = inject('mockRoutes').map((route) => {
   const schemas: Record<string, unknown> = surfaces[route.surface]
-  const input = route.body ? schema(schemas, route.operation + 'Body') : undefined
+  const input = route.requestTypes.includes('application/json')
+    ? schema(schemas, route.operation + 'Body')
+    : undefined
   return {
     ...route,
     pattern: new URLPattern({ pathname: route.pathname }),
@@ -36,12 +38,27 @@ export function malformedResponse<T extends Response>(response: T): T {
   return response
 }
 
-async function json(message: Request | Response, type = 'application/json') {
-  const actual = message.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase()
-  if (actual !== type) {
-    throw new Error(`Expected ${type}, received ${actual ?? 'no Content-Type'}`)
+// Leave the contents of files to tests that understand their format.
+async function checkBody(message: Request | Response, types: string[], jsonSchema?: z.ZodType) {
+  if (types.length === 0) {
+    if (message.body !== null && (await message.text())) {
+      throw new Error('Unexpected body')
+    }
+    return
   }
-  return message.json()
+  const actual = message.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase()
+  if (!actual || !types.includes(actual)) {
+    throw new Error(`Expected ${types.join(' or ')}, received ${actual ?? 'no Content-Type'}`)
+  }
+  if (message.body === null) {
+    throw new Error('Missing body')
+  }
+  if (actual === 'application/json' || actual === 'application/problem+json') {
+    if (!jsonSchema) {
+      throw new Error('Missing JSON schema')
+    }
+    jsonSchema.parse(await message.json())
+  }
 }
 
 // The URL gives strings even for typed fields. Decode scalar parameters before
@@ -84,30 +101,29 @@ export async function checkMockExchange(request: Request, response: Response) {
       checkParameters(route.params, route.pattern.exec(request.url)?.pathname.groups ?? {})
     }
     checkParameters(route.query, new URL(request.url).searchParams)
-    if (route.input) {
-      route.input.parse(await json(request))
-    } else if (request.body !== null && (await request.text()) !== '') {
-      throw new Error('Unexpected request body')
-    }
+    await checkBody(request, route.requestTypes, route.input)
     if (response.headers.has(malformed) || response.type === 'error') {
       return
     }
     if (response.status >= 400) {
       if (route.surface === 'site') {
-        site.SiteError.parse(await json(response))
+        await checkBody(response, ['application/json'], site.SiteError)
       } else {
-        staff.ProblemDetails.parse(await json(response, 'application/problem+json'))
+        await checkBody(response, ['application/problem+json'], staff.ProblemDetails)
       }
       return
     }
-    if (response.status !== route.status) {
-      throw new Error(`Expected HTTP ${route.status}, received ${response.status}`)
+    const expected = route.responses.find(({ status }) => status === response.status)
+    if (!expected) {
+      const codes = route.responses.map(({ status }) => status).join(' or ')
+      throw new Error(`Expected HTTP ${codes}, received ${response.status}`)
     }
-    if (route.jsonResponse) {
-      route.output.parse(await json(response))
-    } else if (await response.text()) {
-      throw new Error('Expected an empty response')
+    for (const header of expected.headers) {
+      if (!response.headers.get(header)) {
+        throw new Error(`Missing required response header ${header}`)
+      }
     }
+    await checkBody(response, expected.mediaTypes, route.output)
   } catch (error) {
     throw new Error(`${route.operation} mock violates the contract. ${String(error)}`, {
       cause: error,

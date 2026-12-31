@@ -53,12 +53,15 @@ use an ordinary MSW handler with the generated URL. Scope handlers to their surf
 request cannot be satisfied by a site fixture. Check the generated client and handlers together
 under the project's actual compiler and browser test setup.
 
-Check both messages of a mocked JSON exchange after MSW serializes the response, using the
-OpenAPI route and Orval's generated schemas. A test can exempt one deliberately malformed
+Check both messages of a mocked exchange after MSW serializes the response. Use OpenAPI
+to select the media types and required browser-visible headers for the actual status,
+including redirects and 304. Validate JSON with Orval's generated schemas and check file
+contents in the tests that understand their format. A test can exempt one deliberately malformed
 response. Keep checking its request. The browser reports violations at teardown so handling
 an error in the UI cannot hide them.
 
 Run `mise run check:console-contract` in CI with the generated code. A Site integration test
-passes real Topic responses from the Go server to the generated Fetch client and Zod in Node.
-A creation, a name conflict and an empty update exercise the three decoding paths without
-storing another copy of the contract or adding validation to the production client.
+passes real responses from the Go server to the generated Fetch client and Zod in Node.
+Topic writes cover a creation, a name conflict and an empty update. A page of Segments
+exercises the nested Condition variants. A streamed Contact export must retain its
+filename and decode as a complete document. Keep these checks out of the production client.

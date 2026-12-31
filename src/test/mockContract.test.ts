@@ -1,5 +1,9 @@
 import { expect, test } from 'vitest'
 
+import { getSiteAuditExportUrl } from '../generated/site-orval/site-audit/site-audit.ts'
+import { getSiteAuthSignInProviderAuthorizationGetUrl } from '../generated/site-orval/site-auth/site-auth.ts'
+import { getSiteConnectionsLogoUrl } from '../generated/site-orval/site-connections/site-connections.ts'
+import { getSiteContactImportsCreateUrl } from '../generated/site-orval/site-contact-imports/site-contact-imports.ts'
 import {
   getSiteSegmentsPreviewUrl,
   getSiteSegmentVersionsGetUrl,
@@ -101,4 +105,81 @@ async function readSegmentVersion(version: number) {
 test('a numeric path parameter is decoded and must be an integer', async () => {
   await expect(readSegmentVersion(1)).resolves.toBeUndefined()
   await expect(readSegmentVersion(1.5)).rejects.toThrow(/number/)
+})
+
+test('a CSV download needs the declared media type and attachment header', async () => {
+  const request = new Request(new URL(getSiteAuditExportUrl('101'), 'https://example.com'))
+  const headers = { 'Content-Type': 'text/csv; charset=utf-8' }
+  await expect(checkMockExchange(request, new Response('id', { headers }))).rejects.toThrow(
+    /content-disposition/i,
+  )
+  const download = { ...headers, 'Content-Disposition': 'attachment; filename="audit.csv"' }
+  await expect(
+    checkMockExchange(request, new Response('id', { headers: download })),
+  ).resolves.toBeUndefined()
+  await expect(
+    checkMockExchange(
+      request,
+      new Response('id', { headers: { ...download, 'Content-Type': 'text/plain' } }),
+    ),
+  ).rejects.toThrow(/text\/csv/)
+})
+
+test('a cached logo can answer 304 with its cache headers and no PNG', async () => {
+  const request = new Request(
+    new URL(getSiteConnectionsLogoUrl('101', 'logo'), 'https://example.com'),
+  )
+  const headers = { 'Cache-Control': 'private', ETag: '"logo"' }
+  await expect(
+    checkMockExchange(request, new Response(null, { status: 304, headers })),
+  ).resolves.toBeUndefined()
+  await expect(
+    checkMockExchange(
+      request,
+      new Response(null, { status: 304, headers: { 'Cache-Control': 'private' } }),
+    ),
+  ).rejects.toThrow(/ETag/)
+  await expect(checkMockExchange(request, new Response('wrong', { headers }))).rejects.toThrow(
+    /image\/png/,
+  )
+})
+
+function importContacts(type: string) {
+  return new Request(new URL(getSiteContactImportsCreateUrl('101'), 'https://example.com'), {
+    method: 'POST',
+    headers: { 'Content-Type': type },
+    body: 'email\nada@example.com\n',
+  })
+}
+
+test('a CSV upload checks its own media type and the JSON answer independently', async () => {
+  const invalid = malformedResponse(Response.json({}))
+  await expect(checkMockExchange(importContacts('application/json'), invalid)).rejects.toThrow(
+    /text\/csv/,
+  )
+  await expect(checkMockExchange(importContacts('text/csv'), Response.json({}))).rejects.toThrow(
+    /id/,
+  )
+  const refusal = Response.json({ fields: {} }, { status: 400 })
+  await expect(
+    checkMockExchange(importContacts('text/csv; charset=utf-8'), refusal),
+  ).resolves.toBeUndefined()
+})
+
+test('a 200 logo response cannot omit the declared image', async () => {
+  const url = getSiteConnectionsLogoUrl('101', 'logo')
+  const headers = { 'Content-Type': 'image/png', 'Cache-Control': 'private', ETag: '"logo"' }
+  const request = new Request(new URL(url, 'https://example.com'))
+  await expect(checkMockExchange(request, new Response(null, { headers }))).rejects.toThrow(/body/)
+})
+
+test('the authorization redirect needs Location and does not expose the session cookie', async () => {
+  const url = getSiteAuthSignInProviderAuthorizationGetUrl('example')
+  const request = new Request(new URL(url, 'https://example.com'))
+  await expect(checkMockExchange(request, new Response(null, { status: 302 }))).rejects.toThrow(
+    /location/i,
+  )
+  await expect(
+    checkMockExchange(request, Response.redirect('https://example.com/sign-in')),
+  ).resolves.toBeUndefined()
 })

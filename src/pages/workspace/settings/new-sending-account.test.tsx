@@ -337,7 +337,14 @@ test('shows the manifest icon and plain-text setup instructions and links to Doc
   worker.use(
     http.get(
       getSiteConnectionsLogoUrl(':workspaceId', ':hash'),
-      () => new HttpResponse(png, { headers: { 'Content-Type': 'image/png' } }),
+      () =>
+        new HttpResponse(png, {
+          headers: {
+            'Content-Type': 'image/png',
+            'Cache-Control': 'private, max-age=86400, immutable',
+            ETag: `"${logoHash}"`,
+          },
+        }),
     ),
     getSiteConnectionsCatalogMockHandler([
       {

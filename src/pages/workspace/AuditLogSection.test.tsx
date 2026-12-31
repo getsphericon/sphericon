@@ -181,7 +181,12 @@ test('sends the applied filter to the list and to the export', async () => {
     }),
     http.get<{ workspaceId: string }>(getSiteAuditExportUrl(':workspaceId'), ({ request }) => {
       exported = new URL(request.url).search
-      return new HttpResponse('id\n', { headers: { 'content-type': 'text/csv' } })
+      return new HttpResponse('id\n', {
+        headers: {
+          'Content-Type': 'text/csv',
+          'Content-Disposition': 'attachment; filename="audit.csv"',
+        },
+      })
     }),
   )
   const filter = { targetType: 'integration', targetId: testId(5), ip: '10.0.0.1' }

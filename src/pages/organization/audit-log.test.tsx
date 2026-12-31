@@ -77,7 +77,12 @@ test('exports the log under the filter it shows', async () => {
       getSiteOrganizationAuditExportUrl(':organizationId'),
       ({ request }) => {
         exported = new URL(request.url).search
-        return new HttpResponse('id\n', { headers: { 'content-type': 'text/csv' } })
+        return new HttpResponse('id\n', {
+          headers: {
+            'Content-Type': 'text/csv',
+            'Content-Disposition': 'attachment; filename="audit.csv"',
+          },
+        })
       },
     ),
   )

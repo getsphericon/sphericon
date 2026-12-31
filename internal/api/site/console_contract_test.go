@@ -23,12 +23,13 @@ import (
 func TestSiteConsoleContract(t *testing.T) {
 	env := testhelper.Setup(t)
 	type exchange struct {
-		Method, Path, ContentType, Body string
-		Status                          int
+		Method, Path, Body string
+		Headers            map[string]string
+		Status             int
 	}
 	var samples []exchange
 	var method, path string
-	client := env.SiteActorVia(t, fixtures.MemberMaryEmail,
+	client := env.SiteActorVia(t, fixtures.AdminAliceEmail,
 		siteapi.WithRequestEditor(func(_ context.Context, req *http.Request) error {
 			method, path = req.Method, req.URL.RequestURI()
 			return nil
@@ -39,9 +40,14 @@ func TestSiteConsoleContract(t *testing.T) {
 				return err
 			}
 			res.Body = io.NopCloser(bytes.NewReader(body))
+			headers := make(map[string]string)
+			for _, key := range []string{"Content-Type", "Content-Disposition"} {
+				if value := res.Header.Get(key); value != "" {
+					headers[key] = value
+				}
+			}
 			samples = append(samples, exchange{
-				Method: method, Path: path, ContentType: res.Header.Get("Content-Type"),
-				Body: string(body), Status: res.StatusCode,
+				Method: method, Path: path, Headers: headers, Body: string(body), Status: res.StatusCode,
 			})
 			return nil
 		}),
@@ -53,10 +59,22 @@ func TestSiteConsoleContract(t *testing.T) {
 	err = client.SiteTopicsUpdate(t.Context(), &siteapi.SiteUpdateTopicInput{Name: "Invoices"}, topicParams(testhelper.Key(created.ID)))
 	require.NoError(t, err)
 
+	// The first Segment by ID has an attribute Condition with a nested presence test.
+	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+	_, err = client.SiteSegmentsList(t.Context(), siteapi.SiteSegmentsListParams{
+		WorkspaceID: workspaceID, PageSize: siteapi.NewOptInt32(1),
+	})
+	require.NoError(t, err)
+
+	contactID := testhelper.EID[siteapi.EntityID](fixtures.ContactExportSubjectID)
+	_, err = client.SiteContactDataExportsCreate(t.Context(), siteapi.SiteContactDataExportsCreateParams{
+		WorkspaceID: workspaceID, ContactID: contactID,
+	})
+	require.NoError(t, err)
+
 	input, err := json.Marshal(samples)
 	require.NoError(t, err)
-	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	cmd := exec.CommandContext(t.Context(), "node", "../../../mise/scripts/check-console-responses.ts", string(workspaceID))
+	cmd := exec.CommandContext(t.Context(), "node", "../../../mise/scripts/check-console-responses.ts", string(workspaceID), string(contactID))
 	cmd.Stdin = bytes.NewReader(input)
 	output, err := cmd.CombinedOutput()
 	require.NoError(t, err, "%s", output)

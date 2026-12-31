@@ -3,7 +3,6 @@ import type { PathParams } from 'msw'
 import { expect, test } from 'vitest'
 
 import type { StaffReplaceAuthenticatorInput } from '../generated/staff-orval/models.ts'
-import { getStaffMeStartAuthenticatorReplacementMockHandler } from '../generated/staff-orval/staff-member/staff-member.msw.ts'
 import {
   getStaffMeGetUrl,
   getStaffMeReplaceAuthenticatorUrl,
@@ -18,6 +17,17 @@ import { renderApp } from '../test/renderWithRouter.tsx'
 import { worker } from '../test/worker.ts'
 
 // Built per request: a Response body is read once.
+const replacement = () =>
+  http.post(getStaffMeStartAuthenticatorReplacementUrl(), () =>
+    HttpResponse.json(
+      {
+        challenge: 'staff-replacement',
+        enrolment: { secret: 'JBSWY3DPEHPK3PXP', uri: 'otpauth://totp/staff' },
+      },
+      { headers: { 'Cache-Control': 'no-store' } },
+    ),
+  )
+
 const signedIn = () => HttpResponse.json(staffMe([]))
 
 test('Staff account settings open directly and confirm a replacement authenticator', async () => {
@@ -27,10 +37,7 @@ test('Staff account settings open directly and confirm a replacement authenticat
   worker.use(
     http.get(getStaffMeGetUrl(), () => session()),
     getStaffInstanceGetLicenseMockHandler(staffLicense()),
-    getStaffMeStartAuthenticatorReplacementMockHandler({
-      challenge: 'staff-replacement',
-      enrolment: { secret: 'JBSWY3DPEHPK3PXP', uri: 'otpauth://totp/staff' },
-    }),
+    replacement(),
     http.post<PathParams, StaffReplaceAuthenticatorInput>(
       getStaffMeReplaceAuthenticatorUrl(),
       async (info) => {
@@ -71,10 +78,7 @@ test('a replacement with blank authenticator codes sends nothing', async () => {
   worker.use(
     http.get(getStaffMeGetUrl(), signedIn),
     getStaffInstanceGetLicenseMockHandler(staffLicense()),
-    getStaffMeStartAuthenticatorReplacementMockHandler({
-      challenge: 'staff-replacement',
-      enrolment: { secret: 'JBSWY3DPEHPK3PXP', uri: 'otpauth://totp/staff' },
-    }),
+    replacement(),
     http.post<PathParams, StaffReplaceAuthenticatorInput>(
       getStaffMeReplaceAuthenticatorUrl(),
       recording(bodies),
