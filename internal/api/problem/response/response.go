@@ -5,6 +5,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"io"
 	"log/slog"
 	"net/http"
 	"strconv"
@@ -138,11 +139,13 @@ func Of(ctx context.Context, err error) Failure {
 // hungUp tells work that stopped with err because the client left from a fault that happened to come
 // after it did. The transaction of a cancelled request is rolled back at once, and its next
 // statement or its commit reports only that it is done. A client that leaves while the answer is
-// written fails the write, which cancels the request.
+// written fails the write, which cancels the request, and one that leaves while its body is read cuts
+// the body short.
 func hungUp(ctx context.Context, err error) bool {
 	return errors.Is(ctx.Err(), context.Canceled) &&
 		(errors.Is(err, context.Canceled) || errors.Is(err, sql.ErrTxDone) ||
-			errors.Is(err, syscall.EPIPE) || errors.Is(err, syscall.ECONNRESET))
+			errors.Is(err, io.ErrUnexpectedEOF) || errors.Is(err, syscall.EPIPE) ||
+			errors.Is(err, syscall.ECONNRESET))
 }
 
 func decide(ctx context.Context, ex *exchange, err error) Failure {

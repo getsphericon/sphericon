@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"log/slog"
 	"net"
 	"net/http"
@@ -39,6 +40,8 @@ func TestOnlyAFaultOfTheServerIsLoggedAsOne(t *testing.T) {
 		"the client left before the commit":         {leaves, fmt.Errorf("commit: %w", sql.ErrTxDone), false},
 		"the client left during a query":            {leaves, fmt.Errorf("query: %w", context.Canceled), false},
 		"the client left during the answer":         {leaves, fmt.Errorf("write: %w", syscall.EPIPE), false},
+		"the client left during its request's body": {leaves, fmt.Errorf("read: %w", io.ErrUnexpectedEOF), false},
+		"a service whose answer was cut short":      {stays, fmt.Errorf("call: %w", io.ErrUnexpectedEOF), true},
 		"a service that dropped the connection":     {stays, fmt.Errorf("call: %w", syscall.EPIPE), true},
 		"a transaction used after its end":          {stays, fmt.Errorf("commit: %w", sql.ErrTxDone), true},
 		"a fault of a request whose client is gone": {leaves, errors.New("broken"), true},
@@ -87,5 +90,31 @@ func TestAnAnswerItsClientDidNotWaitForIsNotLogged(t *testing.T) {
 	writeErr := testhelper.Receive(t, failed, "the answer's write did not fail")
 	var connErr *net.OpError
 	require.ErrorAs(t, writeErr, &connErr)
+	assert.Empty(t, logs.String())
+}
+
+// A console page left while it was still sending a request's body logged the cut body as a server fault.
+func TestABodyItsClientDidNotFinishIsNotLogged(t *testing.T) {
+	var logs bytes.Buffer
+	previous := slog.Default()
+	slog.SetDefault(slog.New(slog.NewTextHandler(&logs, &slog.HandlerOptions{Level: slog.LevelWarn})))
+	t.Cleanup(func() { slog.SetDefault(previous) })
+
+	failed := make(chan error, 1)
+	server := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+		_, err := io.ReadAll(r.Body)
+		response.Of(r.Context(), err)
+		failed <- err
+	}))
+	t.Cleanup(server.Close)
+
+	client, err := new(net.Dialer).DialContext(t.Context(), "tcp", server.Listener.Addr().String())
+	require.NoError(t, err)
+	_, err = client.Write([]byte("POST / HTTP/1.1\r\nHost: example.com\r\nContent-Length: 100\r\n\r\n{"))
+	require.NoError(t, err)
+	require.NoError(t, client.Close())
+
+	readErr := testhelper.Receive(t, failed, "the body's read did not fail")
+	require.ErrorIs(t, readErr, io.ErrUnexpectedEOF)
 	assert.Empty(t, logs.String())
 }
