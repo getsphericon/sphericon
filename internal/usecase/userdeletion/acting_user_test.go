@@ -23,6 +23,7 @@ import (
 )
 
 func deleteActor(t *testing.T, env *testhelper.TestEnv, id int64) testhelper.Writer {
+	t.Helper()
 	return testhelper.Writer{Name: "delete", Run: func() error {
 		// test writes: deletion races the same User's action.
 		return testhelper.Module[*userdeletion.UseCase](env).Delete(t.Context(), id, users.IdentityProof{ProofAt: time.Now()})
@@ -36,17 +37,20 @@ func TestDeletingTheActingOwnerWaitsForTheirAction(t *testing.T) {
 	actor := events.SessionActor(owner, "Owen")
 	for name, act := range map[string]func(*testing.T, *testhelper.TestEnv, *ent.Scoped) error{
 		"deactivate": func(t *testing.T, env *testhelper.TestEnv, s *ent.Scoped) error {
+			t.Helper()
 			caller := memberships.Caller{Membership: &ent.Membership{UserID: owner, Role: memberrole.Owner}, Actor: actor}
 			// test writes: deactivated_by references the acting Owner.
 			_, err := testhelper.Module[*teammembers.UseCase](env).Deactivate(t.Context(), s, caller, fixtures.InitechAdminMembershipID)
 			return err
 		},
 		"join link": func(t *testing.T, env *testhelper.TestEnv, s *ent.Scoped) error {
+			t.Helper()
 			// test writes: the link's creator is the deleting Owner.
 			_, err := testhelper.Module[*joinlinks.Module](env).Create(t.Context(), s, actor, joinlinks.CreateInput{CreatorID: owner})
 			return err
 		},
 		"invite": func(t *testing.T, env *testhelper.TestEnv, s *ent.Scoped) error {
+			t.Helper()
 			// test writes: the Invitation's author is the deleting Owner.
 			_, err := testhelper.Module[*invitations.Module](env).Invite(t.Context(), s, actor, invitations.InviteInput{InvitedBy: owner, Emails: []string{"next@example.com"}, Role: memberrole.InvitedMember})
 			return err

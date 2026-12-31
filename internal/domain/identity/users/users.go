@@ -104,7 +104,7 @@ func Verified(u *ent.User) bool { return u.EmailVerifiedAt != nil }
 func (a *Module) VerifiedIn(ctx context.Context, tx *ent.Client, id int64) (*ent.User, error) {
 	// Take the Owner Membership's User key lock before Workspace creation takes the feed lock.
 	// User deletion locks the User before it moves the feed.
-	u, err := userhold.KeyShare(ctx, tx.User, id)
+	u, err := userhold.New().KeyShare(ctx, tx.User, id)
 	if err != nil {
 		return nil, err
 	}
@@ -118,7 +118,7 @@ func (a *Module) VerifiedIn(ctx context.Context, tx *ent.Client, id int64) (*ent
 // the transaction ends: a deletion under way is waited for, and one that comes later waits. A
 // caller must hold the User before the Memberships, Owners and feed locks a deletion takes next.
 func (a *Module) HoldIn(ctx context.Context, tx events.InTx, id int64) (*ent.User, error) {
-	return userhold.In(ctx, a.bus, tx, id)
+	return userhold.New().In(ctx, a.bus, tx, id)
 }
 
 // User loads a User by id.

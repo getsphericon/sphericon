@@ -218,9 +218,9 @@ func (m *Module) TakeOwnership(ctx context.Context, c Caller, workspaceID int64)
 	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
 		ts := l.Scope()
 		if c.UserID != 0 {
-			if _, err := userhold.In(ctx, m.bus, ts, c.UserID); err != nil {
+			if _, err := userhold.New().In(ctx, m.bus, ts, c.UserID); err != nil {
 				if ent.IsNotFound(err) {
-					return memberships.ErrOrganizationOwnerRequired
+					return memberships.RequireOrganizationRole("", orgrole.Owner)
 				}
 				return err
 			}
