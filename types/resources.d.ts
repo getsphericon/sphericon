@@ -2522,7 +2522,7 @@ export default interface Resources {
       "searchError": "Could not load contacts",
       "success": "Contacts merged",
       "title": "Merge contacts",
-      "warning": "{{other}} will be deleted and its history moved to {{survivor}}. This cannot be undone."
+      "warning": "<bold>{{other}}</bold> will be deleted and its history moved to <bold>{{survivor}}</bold>. This cannot be undone."
     },
     "contacts": {
       "actions": "Contact actions",

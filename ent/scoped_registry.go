@@ -1933,6 +1933,12 @@ func ScopedEntities() []*ScopedEntity {
 			},
 			Refs: []ScopedRef{
 				{
+					Name: "outbound_messages", Target: "OutboundMessage", OwnsKey: false,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.BroadcastRecipient().UpdateOneID(id).AddOutboundMessageIDs(target).Exec(ctx)
+					},
+				},
+				{
 					Name: "broadcast", Target: "Broadcast", OwnsKey: true,
 					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
 						return s.BroadcastRecipient().UpdateOneID(id).SetBroadcastID(target).Exec(ctx)
@@ -3887,6 +3893,15 @@ func ScopedEntities() []*ScopedEntity {
 					return 0, err
 				}
 				b := s.EngagementTrackingConsent().Create()
+				{
+					var stored int64
+					if src.ErasureContactID != nil {
+						stored = *src.ErasureContactID
+					}
+					if to := remap("erasure_contact", "Contact", stored); to != 0 {
+						b.SetErasureContactID(to)
+					}
+				}
 				b.SetChannel(src.Channel)
 				b.SetDestination(src.Destination)
 				b.SetState(src.State)
@@ -3908,7 +3923,14 @@ func ScopedEntities() []*ScopedEntity {
 				}
 				return created.WorkspaceID, nil
 			},
-			Refs: []ScopedRef{},
+			Refs: []ScopedRef{
+				{
+					Name: "erasure_contact", Target: "Contact", OwnsKey: true,
+					Set: func(ctx context.Context, s *Scoped, id, target int64) error {
+						return s.EngagementTrackingConsent().UpdateOneID(id).SetErasureContactID(target).Exec(ctx)
+					},
+				},
+			},
 		},
 		{
 			Kind:           Kinds["Event"],

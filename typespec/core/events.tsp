@@ -301,17 +301,11 @@ model ContactCreatedHistoryEvent is SystemEventOf<
   ContactCreatedEventProperties
 >;
 
-model ContactMergedEventProperties {
-  mergedContactId: string;
-  userId: string;
-  droppedKeys: string;
-}
-
 @systemEvent(contactMergedPolicy)
 model ContactMergedHistoryEvent is SystemEventOf<
   SystemEventAction.contactMerged,
   null,
-  ContactMergedEventProperties
+  null
 >;
 
 @systemEvent(contactErasedPolicy)

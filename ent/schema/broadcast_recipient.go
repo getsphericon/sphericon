@@ -90,6 +90,7 @@ func (BroadcastRecipient) Fields() []ent.Field {
 
 func (BroadcastRecipient) Edges() []ent.Edge {
 	return []ent.Edge{
+		edge.From("outbound_messages", OutboundMessage.Type).Ref("broadcast_recipient"),
 		edge.From("broadcast", Broadcast.Type).
 			Ref("recipients").
 			Field("broadcast_id").

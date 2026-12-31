@@ -402,6 +402,10 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"broadcast_authors", "token_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"broadcast_authors", "token_id"}]["BroadcastAuthor"] = edgeRef{edge: "token", entity: "APIToken"}
+	if serves[column{"outbound_messages", "broadcast_recipient_id"}] == nil {
+		serves[column{"outbound_messages", "broadcast_recipient_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"outbound_messages", "broadcast_recipient_id"}]["BroadcastRecipient"] = edgeRef{edge: "outbound_messages", entity: "OutboundMessage"}
 	if serves[column{"broadcast_recipients", "broadcast_id"}] == nil {
 		serves[column{"broadcast_recipients", "broadcast_id"}] = map[string]edgeRef{}
 	}
@@ -598,6 +602,10 @@ var foreignKeys = sync.OnceValue(func() map[string]foreignKey {
 		serves[column{"email_template_transactional_uses", "template_id"}] = map[string]edgeRef{}
 	}
 	serves[column{"email_template_transactional_uses", "template_id"}]["EmailTemplateTransactionalUse"] = edgeRef{edge: "template", entity: "EmailTemplate"}
+	if serves[column{"engagement_tracking_consents", "erasure_contact_id"}] == nil {
+		serves[column{"engagement_tracking_consents", "erasure_contact_id"}] = map[string]edgeRef{}
+	}
+	serves[column{"engagement_tracking_consents", "erasure_contact_id"}]["EngagementTrackingConsent"] = edgeRef{edge: "erasure_contact", entity: "Contact"}
 	if serves[column{"events", "contact_id"}] == nil {
 		serves[column{"events", "contact_id"}] = map[string]edgeRef{}
 	}
@@ -26076,6 +26084,19 @@ func (s *Scoped) refusedParentsBroadcastRecipient(ctx context.Context, err error
 	if err == nil || !IsConstraintError(err) {
 		return err
 	}
+	{
+		var ids []int64
+		for _, m := range ms {
+			ids = append(ids, m.OutboundMessagesIDs()...)
+		}
+		slices.Sort(ids)
+		ids = slices.Compact(ids)
+		if len(ids) > 0 {
+			if n, countErr := s.c.OutboundMessage.Query().Where(outboundmessage.IDIn(ids...), outboundmessage.WorkspaceID(s.ws)).Count(ctx); countErr == nil && n < len(ids) {
+				return fmt.Errorf("outbound_messages: OutboundMessage: %w", ErrNotInWorkspace)
+			}
+		}
+	}
 	return err
 }
 
@@ -26390,6 +26411,22 @@ func (x *BroadcastRecipientScopedCreate) SetNillableUnsubscribedAt(v *time.Time)
 }
 
 const RoleOf_BroadcastRecipientScopedCreate_SetNillableUnsubscribedAt = RoleStep
+
+// AddOutboundMessageIDs adds the "outbound_messages" edge to the OutboundMessage entity by IDs.
+func (x *BroadcastRecipientScopedCreate) AddOutboundMessageIDs(ids ...int64) *BroadcastRecipientScopedCreate {
+	x.set = append(x.set, func(b *BroadcastRecipientCreate) { b.AddOutboundMessageIDs(ids...) })
+	return x
+}
+
+const RoleOf_BroadcastRecipientScopedCreate_AddOutboundMessageIDs = RoleStep
+
+// AddOutboundMessages adds the "outbound_messages" edges to the OutboundMessage entity.
+func (x *BroadcastRecipientScopedCreate) AddOutboundMessages(v ...*OutboundMessage) *BroadcastRecipientScopedCreate {
+	x.set = append(x.set, func(b *BroadcastRecipientCreate) { b.AddOutboundMessages(v...) })
+	return x
+}
+
+const RoleOf_BroadcastRecipientScopedCreate_AddOutboundMessages = RoleStep
 
 // SetBroadcast sets the "broadcast" edge to the Broadcast entity.
 func (x *BroadcastRecipientScopedCreate) SetBroadcast(v *Broadcast) *BroadcastRecipientScopedCreate {
@@ -27170,6 +27207,46 @@ func (x *BroadcastRecipientScopedUpdateOne) ClearUnsubscribedAt() *BroadcastReci
 
 const RoleOf_BroadcastRecipientScopedUpdateOne_ClearUnsubscribedAt = RoleStep
 
+// AddOutboundMessageIDs adds the "outbound_messages" edge to the OutboundMessage entity by IDs.
+func (x *BroadcastRecipientScopedUpdateOne) AddOutboundMessageIDs(ids ...int64) *BroadcastRecipientScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastRecipientUpdateOne) { b.AddOutboundMessageIDs(ids...) })
+	return x
+}
+
+const RoleOf_BroadcastRecipientScopedUpdateOne_AddOutboundMessageIDs = RoleStep
+
+// AddOutboundMessages adds the "outbound_messages" edges to the OutboundMessage entity.
+func (x *BroadcastRecipientScopedUpdateOne) AddOutboundMessages(v ...*OutboundMessage) *BroadcastRecipientScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastRecipientUpdateOne) { b.AddOutboundMessages(v...) })
+	return x
+}
+
+const RoleOf_BroadcastRecipientScopedUpdateOne_AddOutboundMessages = RoleStep
+
+// ClearOutboundMessages clears the "outbound_messages" edges to the OutboundMessage entity.
+func (x *BroadcastRecipientScopedUpdateOne) ClearOutboundMessages() *BroadcastRecipientScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastRecipientUpdateOne) { b.ClearOutboundMessages() })
+	return x
+}
+
+const RoleOf_BroadcastRecipientScopedUpdateOne_ClearOutboundMessages = RoleStep
+
+// RemoveOutboundMessageIDs removes the "outbound_messages" edge to OutboundMessage entities by IDs.
+func (x *BroadcastRecipientScopedUpdateOne) RemoveOutboundMessageIDs(ids ...int64) *BroadcastRecipientScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastRecipientUpdateOne) { b.RemoveOutboundMessageIDs(ids...) })
+	return x
+}
+
+const RoleOf_BroadcastRecipientScopedUpdateOne_RemoveOutboundMessageIDs = RoleStep
+
+// RemoveOutboundMessages removes "outbound_messages" edges to OutboundMessage entities.
+func (x *BroadcastRecipientScopedUpdateOne) RemoveOutboundMessages(v ...*OutboundMessage) *BroadcastRecipientScopedUpdateOne {
+	x.set = append(x.set, func(b *BroadcastRecipientUpdateOne) { b.RemoveOutboundMessages(v...) })
+	return x
+}
+
+const RoleOf_BroadcastRecipientScopedUpdateOne_RemoveOutboundMessages = RoleStep
+
 // SetBroadcast sets the "broadcast" edge to the Broadcast entity.
 func (x *BroadcastRecipientScopedUpdateOne) SetBroadcast(v *Broadcast) *BroadcastRecipientScopedUpdateOne {
 	x.set = append(x.set, func(b *BroadcastRecipientUpdateOne) { b.SetBroadcast(v) })
@@ -27551,6 +27628,46 @@ func (x *BroadcastRecipientScopedUpdate) ClearUnsubscribedAt() *BroadcastRecipie
 }
 
 const RoleOf_BroadcastRecipientScopedUpdate_ClearUnsubscribedAt = RoleStep
+
+// AddOutboundMessageIDs adds the "outbound_messages" edge to the OutboundMessage entity by IDs.
+func (x *BroadcastRecipientScopedUpdate) AddOutboundMessageIDs(ids ...int64) *BroadcastRecipientScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastRecipientUpdate) { b.AddOutboundMessageIDs(ids...) })
+	return x
+}
+
+const RoleOf_BroadcastRecipientScopedUpdate_AddOutboundMessageIDs = RoleStep
+
+// AddOutboundMessages adds the "outbound_messages" edges to the OutboundMessage entity.
+func (x *BroadcastRecipientScopedUpdate) AddOutboundMessages(v ...*OutboundMessage) *BroadcastRecipientScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastRecipientUpdate) { b.AddOutboundMessages(v...) })
+	return x
+}
+
+const RoleOf_BroadcastRecipientScopedUpdate_AddOutboundMessages = RoleStep
+
+// ClearOutboundMessages clears the "outbound_messages" edges to the OutboundMessage entity.
+func (x *BroadcastRecipientScopedUpdate) ClearOutboundMessages() *BroadcastRecipientScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastRecipientUpdate) { b.ClearOutboundMessages() })
+	return x
+}
+
+const RoleOf_BroadcastRecipientScopedUpdate_ClearOutboundMessages = RoleStep
+
+// RemoveOutboundMessageIDs removes the "outbound_messages" edge to OutboundMessage entities by IDs.
+func (x *BroadcastRecipientScopedUpdate) RemoveOutboundMessageIDs(ids ...int64) *BroadcastRecipientScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastRecipientUpdate) { b.RemoveOutboundMessageIDs(ids...) })
+	return x
+}
+
+const RoleOf_BroadcastRecipientScopedUpdate_RemoveOutboundMessageIDs = RoleStep
+
+// RemoveOutboundMessages removes "outbound_messages" edges to OutboundMessage entities.
+func (x *BroadcastRecipientScopedUpdate) RemoveOutboundMessages(v ...*OutboundMessage) *BroadcastRecipientScopedUpdate {
+	x.set = append(x.set, func(b *BroadcastRecipientUpdate) { b.RemoveOutboundMessages(v...) })
+	return x
+}
+
+const RoleOf_BroadcastRecipientScopedUpdate_RemoveOutboundMessages = RoleStep
 
 // SetBroadcast sets the "broadcast" edge to the Broadcast entity.
 func (x *BroadcastRecipientScopedUpdate) SetBroadcast(v *Broadcast) *BroadcastRecipientScopedUpdate {
@@ -56396,6 +56513,24 @@ func (x *EngagementTrackingConsentScopedCreate) SetNillableUpdatedAt(v *time.Tim
 
 const RoleOf_EngagementTrackingConsentScopedCreate_SetNillableUpdatedAt = RoleStep
 
+// SetErasureContactID sets the "erasure_contact_id" field.
+func (x *EngagementTrackingConsentScopedCreate) SetErasureContactID(v int64) *EngagementTrackingConsentScopedCreate {
+	x.set = append(x.set, func(b *EngagementTrackingConsentCreate) { b.SetErasureContactID(v) })
+	return x
+}
+
+const RoleOf_EngagementTrackingConsentScopedCreate_SetErasureContactID = RoleStep
+
+// SetNillableErasureContactID sets the "erasure_contact_id" field if the given value is not nil.
+func (x *EngagementTrackingConsentScopedCreate) SetNillableErasureContactID(v *int64) *EngagementTrackingConsentScopedCreate {
+	if v != nil {
+		x.SetErasureContactID(*v)
+	}
+	return x
+}
+
+const RoleOf_EngagementTrackingConsentScopedCreate_SetNillableErasureContactID = RoleStep
+
 // SetChannel sets the "channel" field.
 func (x *EngagementTrackingConsentScopedCreate) SetChannel(v channels.Channel) *EngagementTrackingConsentScopedCreate {
 	x.set = append(x.set, func(b *EngagementTrackingConsentCreate) { b.SetChannel(v) })
@@ -56445,6 +56580,14 @@ func (x *EngagementTrackingConsentScopedCreate) SetNillableCapturedGrant(v *bool
 }
 
 const RoleOf_EngagementTrackingConsentScopedCreate_SetNillableCapturedGrant = RoleStep
+
+// SetErasureContact sets the "erasure_contact" edge to the Contact entity.
+func (x *EngagementTrackingConsentScopedCreate) SetErasureContact(v *Contact) *EngagementTrackingConsentScopedCreate {
+	x.set = append(x.set, func(b *EngagementTrackingConsentCreate) { b.SetErasureContact(v) })
+	return x
+}
+
+const RoleOf_EngagementTrackingConsentScopedCreate_SetErasureContact = RoleStep
 
 const (
 	TypeOf_EngagementTrackingConsentScopedCreate      = TypeScopedCreate
@@ -56568,6 +56711,32 @@ func (x *EngagementTrackingConsentScopedUpdateOne) SetUpdatedAt(v time.Time) *En
 
 const RoleOf_EngagementTrackingConsentScopedUpdateOne_SetUpdatedAt = RoleStep
 
+// SetErasureContactID sets the "erasure_contact_id" field.
+func (x *EngagementTrackingConsentScopedUpdateOne) SetErasureContactID(v int64) *EngagementTrackingConsentScopedUpdateOne {
+	x.set = append(x.set, func(b *EngagementTrackingConsentUpdateOne) { b.SetErasureContactID(v) })
+	return x
+}
+
+const RoleOf_EngagementTrackingConsentScopedUpdateOne_SetErasureContactID = RoleStep
+
+// SetNillableErasureContactID sets the "erasure_contact_id" field if the given value is not nil.
+func (x *EngagementTrackingConsentScopedUpdateOne) SetNillableErasureContactID(v *int64) *EngagementTrackingConsentScopedUpdateOne {
+	if v != nil {
+		x.SetErasureContactID(*v)
+	}
+	return x
+}
+
+const RoleOf_EngagementTrackingConsentScopedUpdateOne_SetNillableErasureContactID = RoleStep
+
+// ClearErasureContactID clears the value of the "erasure_contact_id" field.
+func (x *EngagementTrackingConsentScopedUpdateOne) ClearErasureContactID() *EngagementTrackingConsentScopedUpdateOne {
+	x.set = append(x.set, func(b *EngagementTrackingConsentUpdateOne) { b.ClearErasureContactID() })
+	return x
+}
+
+const RoleOf_EngagementTrackingConsentScopedUpdateOne_ClearErasureContactID = RoleStep
+
 // SetDestination sets the "destination" field.
 func (x *EngagementTrackingConsentScopedUpdateOne) SetDestination(v string) *EngagementTrackingConsentScopedUpdateOne {
 	x.set = append(x.set, func(b *EngagementTrackingConsentUpdateOne) { b.SetDestination(v) })
@@ -56639,6 +56808,22 @@ func (x *EngagementTrackingConsentScopedUpdateOne) SetNillableCapturedGrant(v *b
 }
 
 const RoleOf_EngagementTrackingConsentScopedUpdateOne_SetNillableCapturedGrant = RoleStep
+
+// SetErasureContact sets the "erasure_contact" edge to the Contact entity.
+func (x *EngagementTrackingConsentScopedUpdateOne) SetErasureContact(v *Contact) *EngagementTrackingConsentScopedUpdateOne {
+	x.set = append(x.set, func(b *EngagementTrackingConsentUpdateOne) { b.SetErasureContact(v) })
+	return x
+}
+
+const RoleOf_EngagementTrackingConsentScopedUpdateOne_SetErasureContact = RoleStep
+
+// ClearErasureContact clears the "erasure_contact" edge to the Contact entity.
+func (x *EngagementTrackingConsentScopedUpdateOne) ClearErasureContact() *EngagementTrackingConsentScopedUpdateOne {
+	x.set = append(x.set, func(b *EngagementTrackingConsentUpdateOne) { b.ClearErasureContact() })
+	return x
+}
+
+const RoleOf_EngagementTrackingConsentScopedUpdateOne_ClearErasureContact = RoleStep
 
 // Save updates the EngagementTrackingConsent.
 func (x *EngagementTrackingConsentScopedUpdateOne) Save(ctx context.Context) (*EngagementTrackingConsent, error) {
@@ -56730,6 +56915,32 @@ func (x *EngagementTrackingConsentScopedUpdate) SetUpdatedAt(v time.Time) *Engag
 
 const RoleOf_EngagementTrackingConsentScopedUpdate_SetUpdatedAt = RoleStep
 
+// SetErasureContactID sets the "erasure_contact_id" field.
+func (x *EngagementTrackingConsentScopedUpdate) SetErasureContactID(v int64) *EngagementTrackingConsentScopedUpdate {
+	x.set = append(x.set, func(b *EngagementTrackingConsentUpdate) { b.SetErasureContactID(v) })
+	return x
+}
+
+const RoleOf_EngagementTrackingConsentScopedUpdate_SetErasureContactID = RoleStep
+
+// SetNillableErasureContactID sets the "erasure_contact_id" field if the given value is not nil.
+func (x *EngagementTrackingConsentScopedUpdate) SetNillableErasureContactID(v *int64) *EngagementTrackingConsentScopedUpdate {
+	if v != nil {
+		x.SetErasureContactID(*v)
+	}
+	return x
+}
+
+const RoleOf_EngagementTrackingConsentScopedUpdate_SetNillableErasureContactID = RoleStep
+
+// ClearErasureContactID clears the value of the "erasure_contact_id" field.
+func (x *EngagementTrackingConsentScopedUpdate) ClearErasureContactID() *EngagementTrackingConsentScopedUpdate {
+	x.set = append(x.set, func(b *EngagementTrackingConsentUpdate) { b.ClearErasureContactID() })
+	return x
+}
+
+const RoleOf_EngagementTrackingConsentScopedUpdate_ClearErasureContactID = RoleStep
+
 // SetDestination sets the "destination" field.
 func (x *EngagementTrackingConsentScopedUpdate) SetDestination(v string) *EngagementTrackingConsentScopedUpdate {
 	x.set = append(x.set, func(b *EngagementTrackingConsentUpdate) { b.SetDestination(v) })
@@ -56801,6 +57012,22 @@ func (x *EngagementTrackingConsentScopedUpdate) SetNillableCapturedGrant(v *bool
 }
 
 const RoleOf_EngagementTrackingConsentScopedUpdate_SetNillableCapturedGrant = RoleStep
+
+// SetErasureContact sets the "erasure_contact" edge to the Contact entity.
+func (x *EngagementTrackingConsentScopedUpdate) SetErasureContact(v *Contact) *EngagementTrackingConsentScopedUpdate {
+	x.set = append(x.set, func(b *EngagementTrackingConsentUpdate) { b.SetErasureContact(v) })
+	return x
+}
+
+const RoleOf_EngagementTrackingConsentScopedUpdate_SetErasureContact = RoleStep
+
+// ClearErasureContact clears the "erasure_contact" edge to the Contact entity.
+func (x *EngagementTrackingConsentScopedUpdate) ClearErasureContact() *EngagementTrackingConsentScopedUpdate {
+	x.set = append(x.set, func(b *EngagementTrackingConsentUpdate) { b.ClearErasureContact() })
+	return x
+}
+
+const RoleOf_EngagementTrackingConsentScopedUpdate_ClearErasureContact = RoleStep
 
 // build makes the ent update on the client of s.
 func (x *EngagementTrackingConsentScopedUpdate) build(s *Scoped) *EngagementTrackingConsentUpdate {

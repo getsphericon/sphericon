@@ -25,11 +25,14 @@ in ascending id order and refuses an outdated choice. All writes commit together
   including Confirmations. Each Unsubscribe and each Engagement tracking refusal on a dropped
   Destination follows to the kept one on that Channel with provenance `merge`. Confirmations,
   tracking grants and Suppressions do not follow. Both addresses already had consent histories
-  of their own, unlike a change of address (ADR 0274).
+  of their own, unlike a change of address (ADR 0274). Existing tracking consent at a dropped
+  Destination links to the survivor for Erasure only. A new Contact can claim the Destination
+  and its consent independently.
 - **History.** The survivor takes the other Contact's Events, Visitors, Orders and credits,
   Results, messages, Bindings, Start tokens, Rule Firings, skipped entries, Notices, deliveries
   and Live Events. When one Broadcast reached both, the second Recipient keeps its Destination
-  and loses its Contact link. Both deliveries still count.
+  and loses its Contact link. Both deliveries still count and appear in the survivor's export
+  through their messages. An unsent duplicate with no message closes as on Erasure (ADR 0021).
 - **Enrollments.** When both have active Enrollments in the same Automation with the same
   Enrollment key value (or neither has a key), the other's ends as `exited` for reason `merged`.
   All Enrollments move. A duplicate date occurrence loses its entry key and keeps the history.

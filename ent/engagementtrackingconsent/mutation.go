@@ -17,19 +17,21 @@ import (
 
 // Mutation represents an operation that mutates the EngagementTrackingConsent nodes in the graph.
 type Mutation struct {
-	op               ent.Op
-	typ              string
-	created_at       *time.Time
-	updated_at       *time.Time
-	channel          *channels.Channel
-	destination      *string
-	state            *trackingconsent.State
-	provenance       *provenance.Tracking
-	captured_grant   *bool
-	clearedFields    map[string]struct{}
-	workspace        *int64
-	clearedworkspace bool
-	predicates       []predicate.EngagementTrackingConsent
+	op                     ent.Op
+	typ                    string
+	created_at             *time.Time
+	updated_at             *time.Time
+	channel                *channels.Channel
+	destination            *string
+	state                  *trackingconsent.State
+	provenance             *provenance.Tracking
+	captured_grant         *bool
+	clearedFields          map[string]struct{}
+	workspace              *int64
+	clearedworkspace       bool
+	erasure_contact        *int64
+	clearederasure_contact bool
+	predicates             []predicate.EngagementTrackingConsent
 }
 
 // NewMutation creates a new Mutation for the EngagementTrackingConsent entity.
@@ -101,6 +103,38 @@ func (m *Mutation) WorkspaceID() (r int64, exists bool) {
 // ResetWorkspaceID resets all changes to the "workspace_id" field.
 func (m *Mutation) ResetWorkspaceID() {
 	m.workspace = nil
+}
+
+// SetErasureContactID sets the "erasure_contact_id" field.
+func (m *Mutation) SetErasureContactID(i int64) {
+	m.erasure_contact = &i
+}
+
+// ErasureContactID returns the value of the "erasure_contact_id" field in the mutation.
+func (m *Mutation) ErasureContactID() (r int64, exists bool) {
+	v := m.erasure_contact
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearErasureContactID clears the value of the "erasure_contact_id" field.
+func (m *Mutation) ClearErasureContactID() {
+	m.erasure_contact = nil
+	m.clearedFields[FieldErasureContactID] = struct{}{}
+}
+
+// ErasureContactIDCleared returns if the "erasure_contact_id" field was cleared in this mutation.
+func (m *Mutation) ErasureContactIDCleared() bool {
+	_, ok := m.clearedFields[FieldErasureContactID]
+	return ok
+}
+
+// ResetErasureContactID resets all changes to the "erasure_contact_id" field.
+func (m *Mutation) ResetErasureContactID() {
+	m.erasure_contact = nil
+	delete(m.clearedFields, FieldErasureContactID)
 }
 
 // SetChannel sets the "channel" field.
@@ -225,6 +259,33 @@ func (m *Mutation) ResetWorkspace() {
 	m.clearedworkspace = false
 }
 
+// ClearErasureContact clears the "erasure_contact" edge to the Contact entity.
+func (m *Mutation) ClearErasureContact() {
+	m.clearederasure_contact = true
+	m.clearedFields[FieldErasureContactID] = struct{}{}
+}
+
+// ErasureContactCleared reports if the "erasure_contact" edge to the Contact entity was cleared.
+func (m *Mutation) ErasureContactCleared() bool {
+	return m.ErasureContactIDCleared() || m.clearederasure_contact
+}
+
+// ErasureContactIDs returns the "erasure_contact" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// ErasureContactID instead. It exists only for internal usage by the builders.
+func (m *Mutation) ErasureContactIDs() (ids []int64) {
+	if id := m.erasure_contact; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetErasureContact resets all changes to the "erasure_contact" edge.
+func (m *Mutation) ResetErasureContact() {
+	m.erasure_contact = nil
+	m.clearederasure_contact = false
+}
+
 // Where appends a list predicates to the Mutation builder.
 func (m *Mutation) Where(ps ...predicate.EngagementTrackingConsent) {
 	m.predicates = append(m.predicates, ps...)
@@ -259,7 +320,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 8)
+	fields := make([]string, 0, 9)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -268,6 +329,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.workspace != nil {
 		fields = append(fields, FieldWorkspaceID)
+	}
+	if m.erasure_contact != nil {
+		fields = append(fields, FieldErasureContactID)
 	}
 	if m.channel != nil {
 		fields = append(fields, FieldChannel)
@@ -298,6 +362,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.UpdatedAt()
 	case FieldWorkspaceID:
 		return m.WorkspaceID()
+	case FieldErasureContactID:
+		return m.ErasureContactID()
 	case FieldChannel:
 		return m.Channel()
 	case FieldDestination:
@@ -344,6 +410,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetWorkspaceID(v)
+		return nil
+	case FieldErasureContactID:
+		v, ok := value.(int64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetErasureContactID(v)
 		return nil
 	case FieldChannel:
 		v, ok := value.(channels.Channel)
@@ -412,7 +485,11 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
 func (m *Mutation) ClearedFields() []string {
-	return nil
+	var fields []string
+	if m.FieldCleared(FieldErasureContactID) {
+		fields = append(fields, FieldErasureContactID)
+	}
+	return fields
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
@@ -425,6 +502,11 @@ func (m *Mutation) FieldCleared(name string) bool {
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
 func (m *Mutation) ClearField(name string) error {
+	switch name {
+	case FieldErasureContactID:
+		m.ClearErasureContactID()
+		return nil
+	}
 	return fmt.Errorf("unknown EngagementTrackingConsent nullable field %s", name)
 }
 
@@ -440,6 +522,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldWorkspaceID:
 		m.ResetWorkspaceID()
+		return nil
+	case FieldErasureContactID:
+		m.ResetErasureContactID()
 		return nil
 	case FieldChannel:
 		m.ResetChannel()
@@ -462,9 +547,12 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 2)
 	if m.workspace != nil {
 		edges = append(edges, EdgeWorkspace)
+	}
+	if m.erasure_contact != nil {
+		edges = append(edges, EdgeErasureContact)
 	}
 	return edges
 }
@@ -477,13 +565,17 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 		if id := m.workspace; id != nil {
 			return []ent.Value{*id}
 		}
+	case EdgeErasureContact:
+		if id := m.erasure_contact; id != nil {
+			return []ent.Value{*id}
+		}
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 2)
 	return edges
 }
 
@@ -495,9 +587,12 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 2)
 	if m.clearedworkspace {
 		edges = append(edges, EdgeWorkspace)
+	}
+	if m.clearederasure_contact {
+		edges = append(edges, EdgeErasureContact)
 	}
 	return edges
 }
@@ -508,6 +603,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 	switch name {
 	case EdgeWorkspace:
 		return m.clearedworkspace
+	case EdgeErasureContact:
+		return m.clearederasure_contact
 	}
 	return false
 }
@@ -519,6 +616,9 @@ func (m *Mutation) ClearEdge(name string) error {
 	case EdgeWorkspace:
 		m.ClearWorkspace()
 		return nil
+	case EdgeErasureContact:
+		m.ClearErasureContact()
+		return nil
 	}
 	return fmt.Errorf("unknown EngagementTrackingConsent unique edge %s", name)
 }
@@ -529,6 +629,9 @@ func (m *Mutation) ResetEdge(name string) error {
 	switch name {
 	case EdgeWorkspace:
 		m.ResetWorkspace()
+		return nil
+	case EdgeErasureContact:
+		m.ResetErasureContact()
 		return nil
 	}
 	return fmt.Errorf("unknown EngagementTrackingConsent edge %s", name)

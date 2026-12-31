@@ -5518,6 +5518,22 @@ func (c *BroadcastRecipientClient) QueryWorkspace(_m *BroadcastRecipient) *Works
 	return query
 }
 
+// QueryOutboundMessages queries the outbound_messages edge of a BroadcastRecipient.
+func (c *BroadcastRecipientClient) QueryOutboundMessages(_m *BroadcastRecipient) *OutboundMessageQuery {
+	query := (&OutboundMessageClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(broadcastrecipient.Table, broadcastrecipient.FieldID, id),
+			sqlgraph.To(outboundmessage.Table, outboundmessage.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, true, broadcastrecipient.OutboundMessagesTable, broadcastrecipient.OutboundMessagesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryBroadcast queries the broadcast edge of a BroadcastRecipient.
 func (c *BroadcastRecipientClient) QueryBroadcast(_m *BroadcastRecipient) *BroadcastQuery {
 	query := (&BroadcastClient{config: c.config}).Query()
@@ -10638,6 +10654,22 @@ func (c *EngagementTrackingConsentClient) QueryWorkspace(_m *EngagementTrackingC
 			sqlgraph.From(engagementtrackingconsent.Table, engagementtrackingconsent.FieldID, id),
 			sqlgraph.To(workspace.Table, workspace.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, engagementtrackingconsent.WorkspaceTable, engagementtrackingconsent.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryErasureContact queries the erasure_contact edge of a EngagementTrackingConsent.
+func (c *EngagementTrackingConsentClient) QueryErasureContact(_m *EngagementTrackingConsent) *ContactQuery {
+	query := (&ContactClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(engagementtrackingconsent.Table, engagementtrackingconsent.FieldID, id),
+			sqlgraph.To(contact.Table, contact.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, engagementtrackingconsent.ErasureContactTable, engagementtrackingconsent.ErasureContactColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil

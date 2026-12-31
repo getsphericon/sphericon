@@ -1448,6 +1448,9 @@ const (
 	RoleOf_BroadcastRecipientClient_QueryWorkspace        = RoleRead
 	RoleOf_BroadcastRecipient_QueryWorkspace              = RoleRead
 	RoleOf_BroadcastRecipientQuery_QueryWorkspace         = RoleRead
+	RoleOf_BroadcastRecipientClient_QueryOutboundMessages = RoleRead
+	RoleOf_BroadcastRecipient_QueryOutboundMessages       = RoleRead
+	RoleOf_BroadcastRecipientQuery_QueryOutboundMessages  = RoleRead
 	RoleOf_BroadcastRecipientClient_QueryBroadcast        = RoleRead
 	RoleOf_BroadcastRecipient_QueryBroadcast              = RoleRead
 	RoleOf_BroadcastRecipientQuery_QueryBroadcast         = RoleRead
@@ -3200,22 +3203,25 @@ const (
 
 // The reads and the writes ent's methods for EngagementTrackingConsent start.
 const (
-	RoleOf_EngagementTrackingConsentClient_Create         = RoleStart
-	RoleOf_EngagementTrackingConsentClient_CreateBulk     = RoleStart
-	RoleOf_EngagementTrackingConsentClient_MapCreateBulk  = RoleStart
-	RoleOf_EngagementTrackingConsentClient_Update         = RoleStart
-	RoleOf_EngagementTrackingConsentClient_UpdateOne      = RoleStart
-	RoleOf_EngagementTrackingConsentClient_Delete         = RoleStart
-	RoleOf_EngagementTrackingConsentClient_Query          = RoleRead
-	RoleOf_EngagementTrackingConsentClient_UpdateOneID    = RoleStart
-	RoleOf_EngagementTrackingConsentClient_DeleteOne      = RoleStart
-	RoleOf_EngagementTrackingConsentClient_DeleteOneID    = RoleStart
-	RoleOf_EngagementTrackingConsentClient_Get            = RoleRead
-	RoleOf_EngagementTrackingConsentClient_GetX           = RoleRead
-	RoleOf_EngagementTrackingConsentClient_QueryWorkspace = RoleRead
-	RoleOf_EngagementTrackingConsent_QueryWorkspace       = RoleRead
-	RoleOf_EngagementTrackingConsentQuery_QueryWorkspace  = RoleRead
-	RoleOf_EngagementTrackingConsent_Update               = RoleStart
+	RoleOf_EngagementTrackingConsentClient_Create              = RoleStart
+	RoleOf_EngagementTrackingConsentClient_CreateBulk          = RoleStart
+	RoleOf_EngagementTrackingConsentClient_MapCreateBulk       = RoleStart
+	RoleOf_EngagementTrackingConsentClient_Update              = RoleStart
+	RoleOf_EngagementTrackingConsentClient_UpdateOne           = RoleStart
+	RoleOf_EngagementTrackingConsentClient_Delete              = RoleStart
+	RoleOf_EngagementTrackingConsentClient_Query               = RoleRead
+	RoleOf_EngagementTrackingConsentClient_UpdateOneID         = RoleStart
+	RoleOf_EngagementTrackingConsentClient_DeleteOne           = RoleStart
+	RoleOf_EngagementTrackingConsentClient_DeleteOneID         = RoleStart
+	RoleOf_EngagementTrackingConsentClient_Get                 = RoleRead
+	RoleOf_EngagementTrackingConsentClient_GetX                = RoleRead
+	RoleOf_EngagementTrackingConsentClient_QueryWorkspace      = RoleRead
+	RoleOf_EngagementTrackingConsent_QueryWorkspace            = RoleRead
+	RoleOf_EngagementTrackingConsentQuery_QueryWorkspace       = RoleRead
+	RoleOf_EngagementTrackingConsentClient_QueryErasureContact = RoleRead
+	RoleOf_EngagementTrackingConsent_QueryErasureContact       = RoleRead
+	RoleOf_EngagementTrackingConsentQuery_QueryErasureContact  = RoleRead
+	RoleOf_EngagementTrackingConsent_Update                    = RoleStart
 )
 
 // The types ent generates for Event.

@@ -9,6 +9,7 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
+	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -27,6 +28,8 @@ type EngagementTrackingConsent struct {
 	UpdatedAt time.Time `json:"updated_at,omitempty"`
 	// WorkspaceID holds the value of the "workspace_id" field.
 	WorkspaceID int64 `json:"workspace_id,omitempty"`
+	// ErasureContactID holds the value of the "erasure_contact_id" field.
+	ErasureContactID *int64 `json:"erasure_contact_id,omitempty"`
 	// Channel holds the value of the "channel" field.
 	Channel channels.Channel `json:"channel,omitempty"`
 	// Destination holds the value of the "destination" field.
@@ -47,9 +50,11 @@ type EngagementTrackingConsent struct {
 type EngagementTrackingConsentEdges struct {
 	// Workspace holds the value of the workspace edge.
 	Workspace *Workspace `json:"workspace,omitempty"`
+	// ErasureContact holds the value of the erasure_contact edge.
+	ErasureContact *Contact `json:"erasure_contact,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [1]bool
+	loadedTypes [2]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -63,6 +68,17 @@ func (e EngagementTrackingConsentEdges) WorkspaceOrErr() (*Workspace, error) {
 	return nil, &NotLoadedError{edge: "workspace"}
 }
 
+// ErasureContactOrErr returns the ErasureContact value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e EngagementTrackingConsentEdges) ErasureContactOrErr() (*Contact, error) {
+	if e.ErasureContact != nil {
+		return e.ErasureContact, nil
+	} else if e.loadedTypes[1] {
+		return nil, &NotFoundError{label: contact.Label}
+	}
+	return nil, &NotLoadedError{edge: "erasure_contact"}
+}
+
 // scanValues returns the types for scanning values from sql.Rows.
 func (*EngagementTrackingConsent) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
@@ -70,7 +86,7 @@ func (*EngagementTrackingConsent) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case engagementtrackingconsent.FieldCapturedGrant:
 			values[i] = new(sql.NullBool)
-		case engagementtrackingconsent.FieldID, engagementtrackingconsent.FieldWorkspaceID:
+		case engagementtrackingconsent.FieldID, engagementtrackingconsent.FieldWorkspaceID, engagementtrackingconsent.FieldErasureContactID:
 			values[i] = new(sql.NullInt64)
 		case engagementtrackingconsent.FieldChannel, engagementtrackingconsent.FieldDestination, engagementtrackingconsent.FieldState, engagementtrackingconsent.FieldProvenance:
 			values[i] = new(sql.NullString)
@@ -114,6 +130,13 @@ func (_m *EngagementTrackingConsent) assignValues(columns []string, values []any
 				return fmt.Errorf("unexpected type %T for field workspace_id", values[i])
 			} else if value.Valid {
 				_m.WorkspaceID = value.Int64
+			}
+		case engagementtrackingconsent.FieldErasureContactID:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field erasure_contact_id", values[i])
+			} else if value.Valid {
+				_m.ErasureContactID = new(int64)
+				*_m.ErasureContactID = value.Int64
 			}
 		case engagementtrackingconsent.FieldChannel:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -163,6 +186,11 @@ func (_m *EngagementTrackingConsent) QueryWorkspace() *WorkspaceQuery {
 	return NewEngagementTrackingConsentClient(_m.config).QueryWorkspace(_m)
 }
 
+// QueryErasureContact queries the "erasure_contact" edge of the EngagementTrackingConsent entity.
+func (_m *EngagementTrackingConsent) QueryErasureContact() *ContactQuery {
+	return NewEngagementTrackingConsentClient(_m.config).QueryErasureContact(_m)
+}
+
 // Update returns a builder for updating this EngagementTrackingConsent.
 // Note that you need to call EngagementTrackingConsent.Unwrap() before calling this method if this EngagementTrackingConsent
 // was returned from a transaction, and the transaction was committed or rolled back.
@@ -194,6 +222,11 @@ func (_m *EngagementTrackingConsent) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("workspace_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.WorkspaceID))
+	builder.WriteString(", ")
+	if v := _m.ErasureContactID; v != nil {
+		builder.WriteString("erasure_contact_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
 	builder.WriteString(", ")
 	builder.WriteString("channel=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Channel))

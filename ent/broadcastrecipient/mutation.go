@@ -15,27 +15,30 @@ import (
 
 // Mutation represents an operation that mutates the BroadcastRecipient nodes in the graph.
 type Mutation struct {
-	op               ent.Op
-	typ              string
-	created_at       *time.Time
-	updated_at       *time.Time
-	in_test          *bool
-	deferred_until   *time.Time
-	deferral_cause   *deferralcause.Cause
-	deferred_since   *time.Time
-	due_at           *time.Time
-	queue_at         *time.Time
-	unsubscribed_at  *time.Time
-	clearedFields    map[string]struct{}
-	workspace        *int64
-	clearedworkspace bool
-	broadcast        *int64
-	clearedbroadcast bool
-	contact          *int64
-	clearedcontact   bool
-	variant          *int64
-	clearedvariant   bool
-	predicates       []predicate.BroadcastRecipient
+	op                       ent.Op
+	typ                      string
+	created_at               *time.Time
+	updated_at               *time.Time
+	in_test                  *bool
+	deferred_until           *time.Time
+	deferral_cause           *deferralcause.Cause
+	deferred_since           *time.Time
+	due_at                   *time.Time
+	queue_at                 *time.Time
+	unsubscribed_at          *time.Time
+	clearedFields            map[string]struct{}
+	workspace                *int64
+	clearedworkspace         bool
+	outbound_messages        map[int64]struct{}
+	removedoutbound_messages map[int64]struct{}
+	clearedoutbound_messages bool
+	broadcast                *int64
+	clearedbroadcast         bool
+	contact                  *int64
+	clearedcontact           bool
+	variant                  *int64
+	clearedvariant           bool
+	predicates               []predicate.BroadcastRecipient
 }
 
 // NewMutation creates a new Mutation for the BroadcastRecipient entity.
@@ -428,6 +431,60 @@ func (m *Mutation) WorkspaceIDs() (ids []int64) {
 func (m *Mutation) ResetWorkspace() {
 	m.workspace = nil
 	m.clearedworkspace = false
+}
+
+// AddOutboundMessageIDs adds the "outbound_messages" edge to the OutboundMessage entity by ids.
+func (m *Mutation) AddOutboundMessageIDs(ids ...int64) {
+	if m.outbound_messages == nil {
+		m.outbound_messages = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.outbound_messages[ids[i]] = struct{}{}
+	}
+}
+
+// ClearOutboundMessages clears the "outbound_messages" edge to the OutboundMessage entity.
+func (m *Mutation) ClearOutboundMessages() {
+	m.clearedoutbound_messages = true
+}
+
+// OutboundMessagesCleared reports if the "outbound_messages" edge to the OutboundMessage entity was cleared.
+func (m *Mutation) OutboundMessagesCleared() bool {
+	return m.clearedoutbound_messages
+}
+
+// RemoveOutboundMessageIDs removes the "outbound_messages" edge to the OutboundMessage entity by IDs.
+func (m *Mutation) RemoveOutboundMessageIDs(ids ...int64) {
+	if m.removedoutbound_messages == nil {
+		m.removedoutbound_messages = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.outbound_messages, ids[i])
+		m.removedoutbound_messages[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedOutboundMessages returns the removed IDs of the "outbound_messages" edge to the OutboundMessage entity.
+func (m *Mutation) RemovedOutboundMessagesIDs() (ids []int64) {
+	for id := range m.removedoutbound_messages {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// OutboundMessagesIDs returns the "outbound_messages" edge IDs in the mutation.
+func (m *Mutation) OutboundMessagesIDs() (ids []int64) {
+	for id := range m.outbound_messages {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetOutboundMessages resets all changes to the "outbound_messages" edge.
+func (m *Mutation) ResetOutboundMessages() {
+	m.outbound_messages = nil
+	m.clearedoutbound_messages = false
+	m.removedoutbound_messages = nil
 }
 
 // ClearBroadcast clears the "broadcast" edge to the Broadcast entity.
@@ -874,9 +931,12 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 5)
 	if m.workspace != nil {
 		edges = append(edges, EdgeWorkspace)
+	}
+	if m.outbound_messages != nil {
+		edges = append(edges, EdgeOutboundMessages)
 	}
 	if m.broadcast != nil {
 		edges = append(edges, EdgeBroadcast)
@@ -898,6 +958,12 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 		if id := m.workspace; id != nil {
 			return []ent.Value{*id}
 		}
+	case EdgeOutboundMessages:
+		ids := make([]ent.Value, 0, len(m.outbound_messages))
+		for id := range m.outbound_messages {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeBroadcast:
 		if id := m.broadcast; id != nil {
 			return []ent.Value{*id}
@@ -916,21 +982,35 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 5)
+	if m.removedoutbound_messages != nil {
+		edges = append(edges, EdgeOutboundMessages)
+	}
 	return edges
 }
 
 // RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
 // the given name in this mutation.
 func (m *Mutation) RemovedIDs(name string) []ent.Value {
+	switch name {
+	case EdgeOutboundMessages:
+		ids := make([]ent.Value, 0, len(m.removedoutbound_messages))
+		for id := range m.removedoutbound_messages {
+			ids = append(ids, id)
+		}
+		return ids
+	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 4)
+	edges := make([]string, 0, 5)
 	if m.clearedworkspace {
 		edges = append(edges, EdgeWorkspace)
+	}
+	if m.clearedoutbound_messages {
+		edges = append(edges, EdgeOutboundMessages)
 	}
 	if m.clearedbroadcast {
 		edges = append(edges, EdgeBroadcast)
@@ -950,6 +1030,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 	switch name {
 	case EdgeWorkspace:
 		return m.clearedworkspace
+	case EdgeOutboundMessages:
+		return m.clearedoutbound_messages
 	case EdgeBroadcast:
 		return m.clearedbroadcast
 	case EdgeContact:
@@ -986,6 +1068,9 @@ func (m *Mutation) ResetEdge(name string) error {
 	switch name {
 	case EdgeWorkspace:
 		m.ResetWorkspace()
+		return nil
+	case EdgeOutboundMessages:
+		m.ResetOutboundMessages()
 		return nil
 	case EdgeBroadcast:
 		m.ResetBroadcast()

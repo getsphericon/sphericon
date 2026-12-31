@@ -3,7 +3,7 @@ import { useDebouncedValue } from '@mantine/hooks'
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 
 import { TypedConfirmation } from '../../components/TypedConfirmation.tsx'
 import { ContactImportKey } from '../../generated/site-orval/forms.ts'
@@ -242,7 +242,14 @@ function Review({
       <TypedConfirmation
         name={label(b)}
         inputLabel={t(($) => $.confirmations.typeToConfirm, { name: label(b) })}
-        warning={t(($) => $.contactMerge.warning, { other: label(b), survivor: label(a) })}
+        warning={
+          <Trans
+            t={t}
+            i18nKey={($) => $.contactMerge.warning}
+            values={{ other: label(b), survivor: label(a) }}
+            components={{ bold: <strong /> }}
+          />
+        }
         confirmLabel={t(($) => $.contactMerge.title)}
         loading={merge.isPending}
         onCancel={() => {

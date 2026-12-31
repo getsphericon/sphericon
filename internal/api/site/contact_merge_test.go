@@ -15,6 +15,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/kernel/phone"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -97,4 +98,41 @@ func TestMergeWebhookExportAndErasureFollowTheSurvivor(t *testing.T) {
 	assert.False(t, eventExists)
 	confirmationExists := env.Unscoped.Confirmation.Query().Where(confirmation.ID(fixtures.ConfirmationErasableID)).ExistX(ctx)
 	assert.False(t, confirmationExists)
+}
+
+func TestMergedExportIncludesTheDetachedRecipientThroughItsMessage(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteContactMergesPreviewParams{WorkspaceID: idStr(fixtures.AcmeID), ContactID: idStr(fixtures.ContactEmmaID)}
+	choice := siteapi.SiteContactMergeChoice{OtherID: idStr(fixtures.ContactLiamID)}
+	preview, err := actor.SiteContactMergesPreview(ctx, &choice, params)
+	require.NoError(t, err)
+	err = actor.SiteContactMergesCreate(ctx, &siteapi.SiteContactMergeInput{Choice: choice, Token: preview.Token}, siteapi.SiteContactMergesCreateParams(params))
+	require.NoError(t, err)
+	export, err := actor.SiteContactDataExportsCreate(ctx, siteapi.SiteContactDataExportsCreateParams(params))
+	require.NoError(t, err)
+	doc := readSiteExport(t, export)
+	included := slices.ContainsFunc(doc.BroadcastRecipients, func(r siteapi.ContactExportBroadcastRecipient) bool {
+		return testhelper.Key(r.ID) == fixtures.BroadcastRecipientSentID
+	})
+	assert.True(t, included)
+}
+
+func TestErasingTheSurvivorHashesTrackingRefusalsOnTheDroppedPhone(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	actor := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
+	params := siteapi.SiteContactMergesPreviewParams{WorkspaceID: idStr(fixtures.InitechID), ContactID: idStr(fixtures.ContactErasableID)}
+	choice := siteapi.SiteContactMergeChoice{OtherID: idStr(fixtures.ContactRefuserID)}
+	preview, err := actor.SiteContactMergesPreview(ctx, &choice, params)
+	require.NoError(t, err)
+	err = actor.SiteContactMergesCreate(ctx, &siteapi.SiteContactMergeInput{Choice: choice, Token: preview.Token}, siteapi.SiteContactMergesCreateParams(params))
+	require.NoError(t, err)
+	before := env.Unscoped.EngagementTrackingConsent.GetX(ctx, fixtures.TrackingRefuserSMSID)
+	assert.Equal(t, fixtures.ContactRefuserPhone, before.Destination)
+	require.NoError(t, actor.SiteContactsDelete(ctx, siteapi.SiteContactsDeleteParams(params)))
+	after := env.Unscoped.EngagementTrackingConsent.GetX(ctx, fixtures.TrackingRefuserSMSID)
+	assert.Equal(t, phone.Erased(fixtures.ContactRefuserPhone), after.Destination)
+	assert.Nil(t, after.ErasureContactID)
 }

@@ -12,10 +12,12 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts/contactsunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking/engagementtrackingunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
@@ -27,6 +29,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
 // Choice takes the other Contact's key only where selected or missing on the survivor.
@@ -65,6 +68,8 @@ type Owners struct {
 
 // UseCase locks, previews and applies a merge in one transaction.
 type UseCase struct {
+	stamps    *consentstamps.Module
+	evidence  *engagementtrackingunchecked.Module
 	reachBack *reachbackunchecked.Module
 	bus       *events.Bus
 	locks     *contactlock.Module
@@ -77,6 +82,7 @@ type UseCase struct {
 // New builds the steps that run under the Contact locks.
 func New(bus *events.Bus, owners Owners, now func() time.Time) *UseCase {
 	return &UseCase{
+		stamps: consentstamps.New(), evidence: engagementtrackingunchecked.New(),
 		bus: bus, locks: contactlock.New(), contacts: contactsunchecked.New(owners.Contacts),
 		owners: owners, history: history(bus, owners, now), now: now,
 		reachBack: reachbackunchecked.New(bus.Registry(), owners.Messages, owners.Automations, owners.Orders, owners.Results, now),
@@ -90,6 +96,7 @@ var (
 )
 
 type plan struct {
+	dropped map[channels.Channel]string
 	preview Preview
 	pair    contactsunchecked.Merge
 	runs    *automations.EnrollmentMerge
@@ -112,7 +119,7 @@ func (u *UseCase) Preview(ctx context.Context, s *ent.Scoped, id int64, in Choic
 // Merge refuses a changed preview and otherwise records just one System event.
 func (u *UseCase) Merge(ctx context.Context, s *ent.Scoped, id int64, in Confirmation) error {
 	return u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
-		p, err := u.plan(ctx, ts, id, in.Choice)
+		p, err := u.lockedPlan(ctx, ts, id, in.Choice)
 		if err != nil {
 			return err
 		}
@@ -120,6 +127,9 @@ func (u *UseCase) Merge(ctx context.Context, s *ent.Scoped, id int64, in Confirm
 			return ErrChanged
 		}
 		if err := u.copyRefusals(ctx, ts, p); err != nil {
+			return err
+		}
+		if err := u.evidence.MergeIn(ctx, ts, engagementtrackingunchecked.MergeInput{From: in.Choice.OtherID, To: id, Dropped: p.dropped}); err != nil {
 			return err
 		}
 		if err := u.owners.Automations.MergeIn(ctx, ts, p.runs); err != nil {

@@ -168,6 +168,8 @@ type Requester struct {
 // Target is a resolved data subject: what every step erases. Resolving an Identifier
 // into a Target is the only place the identifier kind matters.
 type Target struct {
+	// Tracking consent left at dropped Destinations that nobody has since claimed.
+	mergedTracking []heldDestination
 	// ContactID is the Contact being erased; zero for an address or an anonymous
 	// Visitor that has no Contact.
 	ContactID int64
@@ -510,6 +512,9 @@ func (u *UseCase) resolve(ctx context.Context, s *ent.Scoped, id subject) (*Targ
 	}
 	if c.Email != nil {
 		t.Email = c.Email.String()
+	}
+	if err := u.findMergedTracking(ctx, s, t); err != nil {
+		return nil, err
 	}
 	t.InDeliveries = inDeliveries(c, id)
 	// Every Visitor bound to the Contact, an Event source's included: its Events carry its id and its

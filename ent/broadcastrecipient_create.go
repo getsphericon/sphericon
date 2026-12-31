@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/broadcastvariant"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 )
@@ -204,6 +205,21 @@ func (_c *BroadcastRecipientCreate) SetWorkspace(v *Workspace) *BroadcastRecipie
 	return _c.SetWorkspaceID(v.ID)
 }
 
+// AddOutboundMessageIDs adds the "outbound_messages" edge to the OutboundMessage entity by IDs.
+func (_c *BroadcastRecipientCreate) AddOutboundMessageIDs(ids ...int64) *BroadcastRecipientCreate {
+	_c.mutation.AddOutboundMessageIDs(ids...)
+	return _c
+}
+
+// AddOutboundMessages adds the "outbound_messages" edges to the OutboundMessage entity.
+func (_c *BroadcastRecipientCreate) AddOutboundMessages(v ...*OutboundMessage) *BroadcastRecipientCreate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddOutboundMessageIDs(ids...)
+}
+
 // SetBroadcast sets the "broadcast" edge to the Broadcast entity.
 func (_c *BroadcastRecipientCreate) SetBroadcast(v *Broadcast) *BroadcastRecipientCreate {
 	return _c.SetBroadcastID(v.ID)
@@ -380,6 +396,22 @@ func (_c *BroadcastRecipientCreate) createSpec() (*BroadcastRecipient, *sqlgraph
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.WorkspaceID = nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.OutboundMessagesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: true,
+			Table:   broadcastrecipient.OutboundMessagesTable,
+			Columns: []string{broadcastrecipient.OutboundMessagesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(outboundmessage.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.BroadcastIDs(); len(nodes) > 0 {

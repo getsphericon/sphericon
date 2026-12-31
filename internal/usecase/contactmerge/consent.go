@@ -27,6 +27,7 @@ type copyRefusal struct {
 }
 
 func (u *UseCase) destinations(ctx context.Context, s *ent.Scoped, p *plan) error {
+	p.dropped = make(map[channels.Channel]string)
 	a, b := p.pair.Survivor, p.pair.Other
 	if a.SubjectID != nil && b.SubjectID != nil {
 		p.preview.DroppedKeys = append(p.preview.DroppedKeys, "subject_id")
@@ -57,6 +58,7 @@ func (u *UseCase) refusals(ctx context.Context, s *ent.Scoped, p *plan, ch chann
 	if pair.takeOther {
 		pair.kept, pair.dropped = pair.dropped, pair.kept
 	}
+	p.dropped[ch] = pair.dropped
 	rows, err := s.Unsubscribe().Query().Where(unsubscribe.ChannelEQ(ch), unsubscribe.DestinationIn(destkey.Keys(ch, pair.dropped)...)).Order(ent.Asc(unsubscribe.FieldID)).All(ctx)
 	if err != nil {
 		return err

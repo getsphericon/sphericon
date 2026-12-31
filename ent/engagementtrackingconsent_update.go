@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
@@ -34,6 +35,26 @@ func (_u *EngagementTrackingConsentUpdate) Where(ps ...predicate.EngagementTrack
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *EngagementTrackingConsentUpdate) SetUpdatedAt(v time.Time) *EngagementTrackingConsentUpdate {
 	_u.mutation.SetUpdatedAt(v)
+	return _u
+}
+
+// SetErasureContactID sets the "erasure_contact_id" field.
+func (_u *EngagementTrackingConsentUpdate) SetErasureContactID(v int64) *EngagementTrackingConsentUpdate {
+	_u.mutation.SetErasureContactID(v)
+	return _u
+}
+
+// SetNillableErasureContactID sets the "erasure_contact_id" field if the given value is not nil.
+func (_u *EngagementTrackingConsentUpdate) SetNillableErasureContactID(v *int64) *EngagementTrackingConsentUpdate {
+	if v != nil {
+		_u.SetErasureContactID(*v)
+	}
+	return _u
+}
+
+// ClearErasureContactID clears the value of the "erasure_contact_id" field.
+func (_u *EngagementTrackingConsentUpdate) ClearErasureContactID() *EngagementTrackingConsentUpdate {
+	_u.mutation.ClearErasureContactID()
 	return _u
 }
 
@@ -93,9 +114,20 @@ func (_u *EngagementTrackingConsentUpdate) SetNillableCapturedGrant(v *bool) *En
 	return _u
 }
 
+// SetErasureContact sets the "erasure_contact" edge to the Contact entity.
+func (_u *EngagementTrackingConsentUpdate) SetErasureContact(v *Contact) *EngagementTrackingConsentUpdate {
+	return _u.SetErasureContactID(v.ID)
+}
+
 // Mutation returns the EngagementTrackingConsentMutation object of the builder.
 func (_u *EngagementTrackingConsentUpdate) Mutation() *EngagementTrackingConsentMutation {
 	return _u.mutation
+}
+
+// ClearErasureContact clears the "erasure_contact" edge to the Contact entity.
+func (_u *EngagementTrackingConsentUpdate) ClearErasureContact() *EngagementTrackingConsentUpdate {
+	_u.mutation.ClearErasureContact()
+	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -190,6 +222,35 @@ func (_u *EngagementTrackingConsentUpdate) sqlSave(ctx context.Context) (_node i
 	if value, ok := _u.mutation.CapturedGrant(); ok {
 		_spec.SetField(engagementtrackingconsent.FieldCapturedGrant, field.TypeBool, value)
 	}
+	if _u.mutation.ErasureContactCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   engagementtrackingconsent.ErasureContactTable,
+			Columns: []string{engagementtrackingconsent.ErasureContactColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contact.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ErasureContactIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   engagementtrackingconsent.ErasureContactTable,
+			Columns: []string{engagementtrackingconsent.ErasureContactColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contact.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -215,6 +276,26 @@ type EngagementTrackingConsentUpdateOne struct {
 // SetUpdatedAt sets the "updated_at" field.
 func (_u *EngagementTrackingConsentUpdateOne) SetUpdatedAt(v time.Time) *EngagementTrackingConsentUpdateOne {
 	_u.mutation.SetUpdatedAt(v)
+	return _u
+}
+
+// SetErasureContactID sets the "erasure_contact_id" field.
+func (_u *EngagementTrackingConsentUpdateOne) SetErasureContactID(v int64) *EngagementTrackingConsentUpdateOne {
+	_u.mutation.SetErasureContactID(v)
+	return _u
+}
+
+// SetNillableErasureContactID sets the "erasure_contact_id" field if the given value is not nil.
+func (_u *EngagementTrackingConsentUpdateOne) SetNillableErasureContactID(v *int64) *EngagementTrackingConsentUpdateOne {
+	if v != nil {
+		_u.SetErasureContactID(*v)
+	}
+	return _u
+}
+
+// ClearErasureContactID clears the value of the "erasure_contact_id" field.
+func (_u *EngagementTrackingConsentUpdateOne) ClearErasureContactID() *EngagementTrackingConsentUpdateOne {
+	_u.mutation.ClearErasureContactID()
 	return _u
 }
 
@@ -274,9 +355,20 @@ func (_u *EngagementTrackingConsentUpdateOne) SetNillableCapturedGrant(v *bool) 
 	return _u
 }
 
+// SetErasureContact sets the "erasure_contact" edge to the Contact entity.
+func (_u *EngagementTrackingConsentUpdateOne) SetErasureContact(v *Contact) *EngagementTrackingConsentUpdateOne {
+	return _u.SetErasureContactID(v.ID)
+}
+
 // Mutation returns the EngagementTrackingConsentMutation object of the builder.
 func (_u *EngagementTrackingConsentUpdateOne) Mutation() *EngagementTrackingConsentMutation {
 	return _u.mutation
+}
+
+// ClearErasureContact clears the "erasure_contact" edge to the Contact entity.
+func (_u *EngagementTrackingConsentUpdateOne) ClearErasureContact() *EngagementTrackingConsentUpdateOne {
+	_u.mutation.ClearErasureContact()
+	return _u
 }
 
 // Where appends a list predicates to the EngagementTrackingConsentUpdate builder.
@@ -400,6 +492,35 @@ func (_u *EngagementTrackingConsentUpdateOne) sqlSave(ctx context.Context) (_nod
 	}
 	if value, ok := _u.mutation.CapturedGrant(); ok {
 		_spec.SetField(engagementtrackingconsent.FieldCapturedGrant, field.TypeBool, value)
+	}
+	if _u.mutation.ErasureContactCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   engagementtrackingconsent.ErasureContactTable,
+			Columns: []string{engagementtrackingconsent.ErasureContactColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contact.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ErasureContactIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   engagementtrackingconsent.ErasureContactTable,
+			Columns: []string{engagementtrackingconsent.ErasureContactColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(contact.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &EngagementTrackingConsent{config: _u.config}

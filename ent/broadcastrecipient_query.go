@@ -4,6 +4,7 @@ package ent
 
 import (
 	"context"
+	"database/sql/driver"
 	"fmt"
 	"math"
 
@@ -16,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/broadcastvariant"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/workspace"
 )
@@ -23,15 +25,16 @@ import (
 // BroadcastRecipientQuery is the builder for querying BroadcastRecipient entities.
 type BroadcastRecipientQuery struct {
 	config
-	ctx           *QueryContext
-	order         []broadcastrecipient.OrderOption
-	inters        []Interceptor
-	predicates    []predicate.BroadcastRecipient
-	withWorkspace *WorkspaceQuery
-	withBroadcast *BroadcastQuery
-	withContact   *ContactQuery
-	withVariant   *BroadcastVariantQuery
-	modifiers     []func(*sql.Selector)
+	ctx                  *QueryContext
+	order                []broadcastrecipient.OrderOption
+	inters               []Interceptor
+	predicates           []predicate.BroadcastRecipient
+	withWorkspace        *WorkspaceQuery
+	withOutboundMessages *OutboundMessageQuery
+	withBroadcast        *BroadcastQuery
+	withContact          *ContactQuery
+	withVariant          *BroadcastVariantQuery
+	modifiers            []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -83,6 +86,28 @@ func (_q *BroadcastRecipientQuery) QueryWorkspace() *WorkspaceQuery {
 			sqlgraph.From(broadcastrecipient.Table, broadcastrecipient.FieldID, selector),
 			sqlgraph.To(workspace.Table, workspace.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, broadcastrecipient.WorkspaceTable, broadcastrecipient.WorkspaceColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryOutboundMessages chains the current query on the "outbound_messages" edge.
+func (_q *BroadcastRecipientQuery) QueryOutboundMessages() *OutboundMessageQuery {
+	query := (&OutboundMessageClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(broadcastrecipient.Table, broadcastrecipient.FieldID, selector),
+			sqlgraph.To(outboundmessage.Table, outboundmessage.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, true, broadcastrecipient.OutboundMessagesTable, broadcastrecipient.OutboundMessagesColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -343,15 +368,16 @@ func (_q *BroadcastRecipientQuery) Clone() *BroadcastRecipientQuery {
 		return nil
 	}
 	return &BroadcastRecipientQuery{
-		config:        _q.config,
-		ctx:           _q.ctx.Clone(),
-		order:         append([]broadcastrecipient.OrderOption{}, _q.order...),
-		inters:        append([]Interceptor{}, _q.inters...),
-		predicates:    append([]predicate.BroadcastRecipient{}, _q.predicates...),
-		withWorkspace: _q.withWorkspace.Clone(),
-		withBroadcast: _q.withBroadcast.Clone(),
-		withContact:   _q.withContact.Clone(),
-		withVariant:   _q.withVariant.Clone(),
+		config:               _q.config,
+		ctx:                  _q.ctx.Clone(),
+		order:                append([]broadcastrecipient.OrderOption{}, _q.order...),
+		inters:               append([]Interceptor{}, _q.inters...),
+		predicates:           append([]predicate.BroadcastRecipient{}, _q.predicates...),
+		withWorkspace:        _q.withWorkspace.Clone(),
+		withOutboundMessages: _q.withOutboundMessages.Clone(),
+		withBroadcast:        _q.withBroadcast.Clone(),
+		withContact:          _q.withContact.Clone(),
+		withVariant:          _q.withVariant.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -367,6 +393,17 @@ func (_q *BroadcastRecipientQuery) WithWorkspace(opts ...func(*WorkspaceQuery)) 
 		opt(query)
 	}
 	_q.withWorkspace = query
+	return _q
+}
+
+// WithOutboundMessages tells the query-builder to eager-load the nodes that are connected to
+// the "outbound_messages" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *BroadcastRecipientQuery) WithOutboundMessages(opts ...func(*OutboundMessageQuery)) *BroadcastRecipientQuery {
+	query := (&OutboundMessageClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withOutboundMessages = query
 	return _q
 }
 
@@ -481,8 +518,9 @@ func (_q *BroadcastRecipientQuery) sqlAll(ctx context.Context, hooks ...queryHoo
 	var (
 		nodes       = []*BroadcastRecipient{}
 		_spec       = _q.querySpec()
-		loadedTypes = [4]bool{
+		loadedTypes = [5]bool{
 			_q.withWorkspace != nil,
+			_q.withOutboundMessages != nil,
 			_q.withBroadcast != nil,
 			_q.withContact != nil,
 			_q.withVariant != nil,
@@ -512,6 +550,15 @@ func (_q *BroadcastRecipientQuery) sqlAll(ctx context.Context, hooks ...queryHoo
 	if query := _q.withWorkspace; query != nil {
 		if err := _q.loadWorkspace(ctx, query, nodes, nil,
 			func(n *BroadcastRecipient, e *Workspace) { n.Edges.Workspace = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withOutboundMessages; query != nil {
+		if err := _q.loadOutboundMessages(ctx, query, nodes,
+			func(n *BroadcastRecipient) { n.Edges.OutboundMessages = []*OutboundMessage{} },
+			func(n *BroadcastRecipient, e *OutboundMessage) {
+				n.Edges.OutboundMessages = append(n.Edges.OutboundMessages, e)
+			}); err != nil {
 			return nil, err
 		}
 	}
@@ -562,6 +609,39 @@ func (_q *BroadcastRecipientQuery) loadWorkspace(ctx context.Context, query *Wor
 		for i := range nodes {
 			assign(nodes[i], n)
 		}
+	}
+	return nil
+}
+func (_q *BroadcastRecipientQuery) loadOutboundMessages(ctx context.Context, query *OutboundMessageQuery, nodes []*BroadcastRecipient, init func(*BroadcastRecipient), assign func(*BroadcastRecipient, *OutboundMessage)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int64]*BroadcastRecipient)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(outboundmessage.FieldBroadcastRecipientID)
+	}
+	query.Where(predicate.OutboundMessage(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(broadcastrecipient.OutboundMessagesColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.BroadcastRecipientID
+		if fk == nil {
+			return fmt.Errorf(`foreign-key "broadcast_recipient_id" is nil for node %v`, n.ID)
+		}
+		node, ok := nodeids[*fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "broadcast_recipient_id" returned %v for node %v`, *fk, n.ID)
+		}
+		assign(node, n)
 	}
 	return nil
 }

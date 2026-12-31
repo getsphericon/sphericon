@@ -44,6 +44,8 @@ const (
 	FieldUnsubscribedAt = "unsubscribed_at"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
+	// EdgeOutboundMessages holds the string denoting the outbound_messages edge name in mutations.
+	EdgeOutboundMessages = "outbound_messages"
 	// EdgeBroadcast holds the string denoting the broadcast edge name in mutations.
 	EdgeBroadcast = "broadcast"
 	// EdgeContact holds the string denoting the contact edge name in mutations.
@@ -59,6 +61,13 @@ const (
 	WorkspaceInverseTable = "workspaces"
 	// WorkspaceColumn is the table column denoting the workspace relation/edge.
 	WorkspaceColumn = "workspace_id"
+	// OutboundMessagesTable is the table that holds the outbound_messages relation/edge.
+	OutboundMessagesTable = "outbound_messages"
+	// OutboundMessagesInverseTable is the table name for the OutboundMessage entity.
+	// It exists in this package in order to avoid circular dependency with the "outboundmessage" package.
+	OutboundMessagesInverseTable = "outbound_messages"
+	// OutboundMessagesColumn is the table column denoting the outbound_messages relation/edge.
+	OutboundMessagesColumn = "broadcast_recipient_id"
 	// BroadcastTable is the table that holds the broadcast relation/edge.
 	BroadcastTable = "broadcast_recipients"
 	// BroadcastInverseTable is the table name for the Broadcast entity.
@@ -211,6 +220,20 @@ func ByWorkspaceField(field string, opts ...sql.OrderTermOption) OrderOption {
 	}
 }
 
+// ByOutboundMessagesCount orders the results by outbound_messages count.
+func ByOutboundMessagesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newOutboundMessagesStep(), opts...)
+	}
+}
+
+// ByOutboundMessages orders the results by outbound_messages terms.
+func ByOutboundMessages(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newOutboundMessagesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByBroadcastField orders the results by broadcast field.
 func ByBroadcastField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -238,6 +261,13 @@ func newWorkspaceStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.M2O, true, WorkspaceTable, WorkspaceColumn),
 	)
 }
+func newOutboundMessagesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(OutboundMessagesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, true, OutboundMessagesTable, OutboundMessagesColumn),
+	)
+}
 func newBroadcastStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -263,16 +293,20 @@ func newVariantStep() *sqlgraph.Step {
 // ReadsOf_<function> names the entities the edge helper reads besides its source.
 // Has on a source-owned foreign key checks its nullability in the source table alone.
 const (
-	ReadsOf_HasWorkspace     = ""
-	ReadsOf_HasWorkspaceWith = "Workspace"
-	ReadsOf_ByWorkspaceField = "Workspace"
-	ReadsOf_HasBroadcast     = ""
-	ReadsOf_HasBroadcastWith = "Broadcast"
-	ReadsOf_ByBroadcastField = "Broadcast"
-	ReadsOf_HasContact       = ""
-	ReadsOf_HasContactWith   = "Contact"
-	ReadsOf_ByContactField   = "Contact"
-	ReadsOf_HasVariant       = ""
-	ReadsOf_HasVariantWith   = "BroadcastVariant"
-	ReadsOf_ByVariantField   = "BroadcastVariant"
+	ReadsOf_HasWorkspace            = ""
+	ReadsOf_HasWorkspaceWith        = "Workspace"
+	ReadsOf_ByWorkspaceField        = "Workspace"
+	ReadsOf_HasOutboundMessages     = "OutboundMessage"
+	ReadsOf_HasOutboundMessagesWith = "OutboundMessage"
+	ReadsOf_ByOutboundMessagesCount = "OutboundMessage"
+	ReadsOf_ByOutboundMessages      = "OutboundMessage"
+	ReadsOf_HasBroadcast            = ""
+	ReadsOf_HasBroadcastWith        = "Broadcast"
+	ReadsOf_ByBroadcastField        = "Broadcast"
+	ReadsOf_HasContact              = ""
+	ReadsOf_HasContactWith          = "Contact"
+	ReadsOf_ByContactField          = "Contact"
+	ReadsOf_HasVariant              = ""
+	ReadsOf_HasVariantWith          = "BroadcastVariant"
+	ReadsOf_ByVariantField          = "BroadcastVariant"
 )

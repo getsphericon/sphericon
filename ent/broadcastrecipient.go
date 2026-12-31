@@ -58,6 +58,8 @@ type BroadcastRecipient struct {
 type BroadcastRecipientEdges struct {
 	// Workspace holds the value of the workspace edge.
 	Workspace *Workspace `json:"workspace,omitempty"`
+	// OutboundMessages holds the value of the outbound_messages edge.
+	OutboundMessages []*OutboundMessage `json:"outbound_messages,omitempty"`
 	// Broadcast holds the value of the broadcast edge.
 	Broadcast *Broadcast `json:"broadcast,omitempty"`
 	// Contact holds the value of the contact edge.
@@ -66,7 +68,7 @@ type BroadcastRecipientEdges struct {
 	Variant *BroadcastVariant `json:"variant,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [4]bool
+	loadedTypes [5]bool
 }
 
 // WorkspaceOrErr returns the Workspace value or an error if the edge
@@ -80,12 +82,21 @@ func (e BroadcastRecipientEdges) WorkspaceOrErr() (*Workspace, error) {
 	return nil, &NotLoadedError{edge: "workspace"}
 }
 
+// OutboundMessagesOrErr returns the OutboundMessages value or an error if the edge
+// was not loaded in eager-loading.
+func (e BroadcastRecipientEdges) OutboundMessagesOrErr() ([]*OutboundMessage, error) {
+	if e.loadedTypes[1] {
+		return e.OutboundMessages, nil
+	}
+	return nil, &NotLoadedError{edge: "outbound_messages"}
+}
+
 // BroadcastOrErr returns the Broadcast value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
 func (e BroadcastRecipientEdges) BroadcastOrErr() (*Broadcast, error) {
 	if e.Broadcast != nil {
 		return e.Broadcast, nil
-	} else if e.loadedTypes[1] {
+	} else if e.loadedTypes[2] {
 		return nil, &NotFoundError{label: broadcast.Label}
 	}
 	return nil, &NotLoadedError{edge: "broadcast"}
@@ -96,7 +107,7 @@ func (e BroadcastRecipientEdges) BroadcastOrErr() (*Broadcast, error) {
 func (e BroadcastRecipientEdges) ContactOrErr() (*Contact, error) {
 	if e.Contact != nil {
 		return e.Contact, nil
-	} else if e.loadedTypes[2] {
+	} else if e.loadedTypes[3] {
 		return nil, &NotFoundError{label: contact.Label}
 	}
 	return nil, &NotLoadedError{edge: "contact"}
@@ -107,7 +118,7 @@ func (e BroadcastRecipientEdges) ContactOrErr() (*Contact, error) {
 func (e BroadcastRecipientEdges) VariantOrErr() (*BroadcastVariant, error) {
 	if e.Variant != nil {
 		return e.Variant, nil
-	} else if e.loadedTypes[3] {
+	} else if e.loadedTypes[4] {
 		return nil, &NotFoundError{label: broadcastvariant.Label}
 	}
 	return nil, &NotLoadedError{edge: "variant"}
@@ -248,6 +259,11 @@ func (_m *BroadcastRecipient) Value(name string) (ent.Value, error) {
 // QueryWorkspace queries the "workspace" edge of the BroadcastRecipient entity.
 func (_m *BroadcastRecipient) QueryWorkspace() *WorkspaceQuery {
 	return NewBroadcastRecipientClient(_m.config).QueryWorkspace(_m)
+}
+
+// QueryOutboundMessages queries the "outbound_messages" edge of the BroadcastRecipient entity.
+func (_m *BroadcastRecipient) QueryOutboundMessages() *OutboundMessageQuery {
+	return NewBroadcastRecipientClient(_m.config).QueryOutboundMessages(_m)
 }
 
 // QueryBroadcast queries the "broadcast" edge of the BroadcastRecipient entity.
