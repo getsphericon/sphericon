@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 #MISE description = "golangci-lint with our analyzers over every Go module, their go.mod's tidiness included; packages after `--` lint only them"
 #MISE depends = ["build:lint", "check:lint-pins"]
+#USAGE flag "--pass <pass>" default="all" help="CI runs coreport and standard separately"
 #USAGE arg "[packages]" var=#true default="./..." help="packages to lint"
 
 # golangci-lint with our analyzers (incl. the gofmt formatter); over the whole module (its
@@ -26,9 +27,19 @@ else
   find "$gcl_cache" -mindepth 1 -maxdepth 1 -type d -name 'gcl-*' ! -name "$build_id" -mtime +3 -exec rm -rf {} +
 fi
 export GOLANGCI_LINT_CACHE="$gcl_cache/$build_id"
-heavy -- .bin/custom-gcl run --allow-serial-runners --config mise/coreport.golangci.yml "$@"
+pass="${usage_pass?}"
+case "$pass" in
+  all | coreport)
+    heavy -- .bin/custom-gcl run -v --allow-serial-runners --config mise/coreport.golangci.yml "$@"
+    if [ "$pass" = coreport ]; then
+      exit 0
+    fi
+    ;;
+  standard) ;;
+  *) echo "unknown lint pass: $pass" >&2; exit 2 ;;
+esac
 if [ "$*" != "./..." ]; then
-  heavy -- .bin/custom-gcl run --allow-serial-runners "$@"
+  heavy -- .bin/custom-gcl run -v --allow-serial-runners "$@"
   exit 0
 fi
 # The whole module is linted as its handwritten packages: everything but the generated trees, ogen's
@@ -37,10 +48,10 @@ fi
 # (whitespace alone is quadratic in a file's comments): a cold run on four cores takes 3 minutes
 # instead of 11. They are still loaded, as the dependencies of the rest.
 # shellcheck disable=SC2046 # one argument per package
-heavy -- .bin/custom-gcl run --allow-serial-runners \
+heavy -- .bin/custom-gcl run -v --allow-serial-runners \
   $(go list -tags e2e ./... | sed "s#^$(go list -m)#.#" | grep -vE '^\./(gen|ent)(/|$)') ./ent/schema/...
 # The other modules, which ./... does not reach.
 for dir in tools/analyzers libs/whatsapp; do
-  (cd "$dir" && heavy -- ../../.bin/custom-gcl run --allow-serial-runners --config ../../.golangci.yml ./... && go mod tidy -diff)
+  (cd "$dir" && heavy -- ../../.bin/custom-gcl run -v --allow-serial-runners --config ../../.golangci.yml ./... && go mod tidy -diff)
 done
 go mod tidy -diff
