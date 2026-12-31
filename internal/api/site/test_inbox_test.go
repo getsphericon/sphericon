@@ -238,17 +238,20 @@ func TestSiteCapturedMessagesArePaginated(t *testing.T) {
 
 // With no verified Sending domain a send through SMTP is Held, and the same send through the Test
 // inbox is Sent and captured with the From as it was, flagged unverified.
-func TestTransactionalSendWithoutAVerifiedDomainIsHeldThroughSMTPAndCapturedThroughTheTestInbox(t *testing.T) {
+func TestAnUnverifiedSMTPFromCannotReplaceTheTestInboxAsDefault(t *testing.T) {
 	env := testhelper.Setup(t)
 	jane := env.SiteActor(t, fixtures.InboxFirstOwnerEmail)
 
 	ok, err := sendInboxFirstTransactional(t, env, "Ada@Example.com")
 	require.NoError(t, err)
-	// test writes: the switch of the default from the Test inbox to SMTP is the routing the test asserts: the same send is held through SMTP
-	makeDefault(t, jane, testhelper.EID[siteapi.EntityID](fixtures.InboxFirstID), fixtures.IntegrationInboxFirstSmtpID)
-	_, held := sendInboxFirstTransactional(t, env, "held@example.com")
-
-	testhelper.ExternalRefusal(t, held, http.StatusBadRequest)
+	// test writes: promoting an unverified sender must leave the Test inbox in place.
+	_, err = jane.SiteIntegrationsUpdate(t.Context(), &siteapi.SiteUpdateIntegrationInput{IsDefault: siteapi.NewOptBool(true)},
+		siteapi.SiteIntegrationsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.InboxFirstID), IntegrationID: idStr(fixtures.IntegrationInboxFirstSmtpID)})
+	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, refused.Fields["config"], "hello@inboxfirst.test")
+	current, err := jane.SiteIntegrationsGet(t.Context(), siteapi.SiteIntegrationsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.InboxFirstID), IntegrationID: idStr(fixtures.IntegrationInboxFirstInboxID)})
+	require.NoError(t, err)
+	assert.True(t, current.IsDefault)
 	assert.Equal(t, externalapi.MessageDeliveryStateSent, ok.DeliveryState)
 	captured := newInboxFirstCaptures(t, env)
 	recipients := capturedRecipients(captured)

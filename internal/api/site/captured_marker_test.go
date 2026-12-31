@@ -23,8 +23,10 @@ func TestATransactionalSendThroughTheTestInboxIsMarkedCapturedAndAnotherIsNot(t 
 	jane := env.SiteActor(t, fixtures.InboxFirstOwnerEmail)
 	kept, err := sendInboxFirstTransactional(t, env, "ada@example.com")
 	require.NoError(t, err)
-	// test writes: the switch of the default from the Test inbox to SMTP is the routing the test asserts: the second send is not captured
-	makeDefault(t, jane, testhelper.EID[siteapi.EntityID](fixtures.InboxFirstID), fixtures.IntegrationInboxFirstSmtpID)
+	// test writes: with the Test inbox no longer the default the second message has no route.
+	_, err = jane.SiteIntegrationsUpdate(t.Context(), &siteapi.SiteUpdateIntegrationInput{IsDefault: siteapi.NewOptBool(false)},
+		siteapi.SiteIntegrationsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.InboxFirstID), IntegrationID: idStr(fixtures.IntegrationInboxFirstInboxID)})
+	require.NoError(t, err)
 	_, err = sendInboxFirstTransactional(t, env, "held@example.com")
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 

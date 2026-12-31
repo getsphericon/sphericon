@@ -117,3 +117,25 @@ func TestAPromotionQueueBehindTheDeleteOfItsIntegrationLeavesTheChannelItsDefaul
 	require.NoError(t, err)
 	assert.True(t, kept.IsDefault)
 }
+
+// Acme has live email sends through the default. The promotion moves those sends
+// onto the promoted Integration before the deletion checks for them.
+func TestDeletingAPromotedIntegrationSeesTheLiveSendsItTookOver(t *testing.T) {
+	ctx := t.Context()
+	env := testhelper.Setup(t, testhelper.Committed())
+	scope := env.DB.Scoped(fixtures.AcmeID)
+	revision := testhelper.IntegrationRevisionIn(ctx, t, scope, fixtures.IntegrationAcmeSesID)
+	errs := env.QueueBehindWorkspaceLock(t, scope,
+		testhelper.Writer{Name: "promote", Run: func() error {
+			// test writes: the promotion moves live sends to the Integration being deleted.
+			_, err := testhelper.Module[*integrations.Module](env).Update(ctx, scope, fixtures.IntegrationAcmeSesID, integrations.UpdateInput{Revision: &revision, IsDefault: patch.Set(true)})
+			return err
+		}},
+		testhelper.Writer{Name: "delete", Run: func() error {
+			return testhelper.Module[*integrationdeletion.UseCase](env).Delete(ctx, scope, fixtures.IntegrationAcmeSesID)
+		}})
+	require.NoError(t, errs["promote"])
+	var used *liveuse.Error
+	require.ErrorAs(t, errs["delete"], &used)
+	require.Contains(t, used.Users, liveuse.User{Kind: liveuse.Automation, ID: fixtures.AutomationWelcomeSeriesID, Name: fixtures.AutomationWelcomeSeriesName})
+}

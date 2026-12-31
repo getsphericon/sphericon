@@ -2645,6 +2645,10 @@ const (
 	AutomationSealedDraftName = "Sealed draft"
 	// AutomationSealedDraftVersionID is from fixtures/automation_versions.
 	AutomationSealedDraftVersionID = 7310
+	// AutomationSendRaceID is from fixtures/automations.
+	AutomationSendRaceID = 1040002
+	// AutomationSendRaceName is from fixtures/automations.
+	AutomationSendRaceName = "Welcome on signup"
 	// AutomationSilencedStoppedID is from fixtures/automations.
 	AutomationSilencedStoppedID = 930301
 	// AutomationSilencedStoppedName is from fixtures/automations.
@@ -5601,6 +5605,10 @@ const (
 	ConnectionNextdayID = 977401
 	// ConnectionNextdayName is from fixtures/connections.
 	ConnectionNextdayName = "Nextday SMTP"
+	// ConnectionSendRaceID is from fixtures/connections.
+	ConnectionSendRaceID = 31000106
+	// ConnectionSendRaceName is from fixtures/connections.
+	ConnectionSendRaceName = "smtp fixture account"
 	// ConnectionSesSetMissingID is from fixtures/connections.
 	ConnectionSesSetMissingID = 1110020
 	// ConnectionSesSetMissingName is from fixtures/connections.
@@ -17285,6 +17293,10 @@ const (
 	SendingDomainSendRaceDomain = "codebasics.dev"
 	// SendingDomainSendRaceID is from fixtures/sending_domains.
 	SendingDomainSendRaceID = 1040003
+	// SendingDomainSendRaceNextDomain is from fixtures/sending_domains.
+	SendingDomainSendRaceNextDomain = "next.sendrace.test"
+	// SendingDomainSendRaceNextID is from fixtures/sending_domains.
+	SendingDomainSendRaceNextID = 1040004
 	// SendingDomainSmugglerDomain is from fixtures/sending_domains.
 	SendingDomainSmugglerDomain = "mail.smuggler.test"
 	// SendingDomainSmugglerID is from fixtures/sending_domains.

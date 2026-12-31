@@ -7,6 +7,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -162,7 +163,7 @@ func (m *Module) refusalsAndCount(ctx context.Context, s *ent.Scoped, b *ent.Bro
 	}
 	// The template is read from Meta, which the claim does outside its transaction (checkTemplate).
 	template := func() error { return m.templateRefusal(ctx, s, b) }
-	for _, check := range append(m.armingRules(ctx, s, b), template) {
+	for _, check := range append(m.armingRules(ctx, s, b, func(in outboundmessages.ArmingChecksInput) []func() error { return m.out.ReviewChecks(ctx, s, in) }), template) {
 		if err := refuse(check()); err != nil {
 			return nil, countedAudience{}, err
 		}

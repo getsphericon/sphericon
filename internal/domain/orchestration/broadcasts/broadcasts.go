@@ -38,6 +38,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
+	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains/domaincheck"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -177,11 +178,11 @@ func (m *Module) Send(ctx context.Context, s *ent.Scoped, id, revision int64) (*
 // (ErrAudienceUncountable).
 func (m *Module) Schedule(ctx context.Context, s *ent.Scoped, id int64, in ScheduleInput) (Scheduled, error) {
 	var recipients AudienceCount
-	counted := func(ctx context.Context, ts *ent.Scoped, b *ent.Broadcast) error {
-		if err := m.armable(ctx, ts, b); err != nil {
+	counted := func(ctx context.Context, l *ent.WorkspaceLocked, b *ent.Broadcast) error {
+		if err := m.armable(ctx, l, b); err != nil {
 			return err
 		}
-		n, err := m.audienceCount(ctx, ts, b)
+		n, err := m.audienceCount(ctx, l.Scope(), b)
 		recipients = n
 		return uncountable(err)
 	}
@@ -370,8 +371,8 @@ type Scheduled struct {
 
 // armable refuses a claimed Broadcast that cannot go out as written, with the first of the refusals
 // armingRules lists.
-func (m *Module) armable(ctx context.Context, ts *ent.Scoped, b *ent.Broadcast) error {
-	for _, check := range m.armingRules(ctx, ts, b) {
+func (m *Module) armable(ctx context.Context, l *ent.WorkspaceLocked, b *ent.Broadcast) error {
+	for _, check := range m.armingRules(ctx, l.Scope(), b, func(in outboundmessages.ArmingChecksInput) []func() error { return m.out.ArmingChecks(ctx, l, in) }) {
 		if err := check(); err != nil {
 			return err
 		}
@@ -388,14 +389,14 @@ func (m *Module) armable(ctx context.Context, ts *ent.Scoped, b *ent.Broadcast) 
 // the first; the review gathers them all (ADR 0272), so one rule decides each refusal and the two
 // cannot drift. The Workspace is read in the claim's transaction, under the Workspace lock a
 // clearing of the postal address takes too.
-func (m *Module) armingRules(ctx context.Context, ts *ent.Scoped, b *ent.Broadcast) []func() error {
+func (m *Module) armingRules(ctx context.Context, ts *ent.Scoped, b *ent.Broadcast, checks func(outboundmessages.ArmingChecksInput) []func() error) []func() error {
 	topic := func() error { return m.requireKeptTopic(ctx, ts, b) }
 	unsubscribe := func() error { return m.requireSMSUnsubscribe(ctx, ts, b) }
 	content, err := contentOf(b)
 	if err != nil {
 		return []func() error{func() error { return err }}
 	}
-	rules := fromRefusals(m.out.ArmingChecks(ctx, ts, outboundmessages.ArmingChecksInput{Content: content, IntegrationID: b.IntegrationID, Between: []func() error{topic}}))
+	rules := fromRefusals(checks(outboundmessages.ArmingChecksInput{Content: content, IntegrationID: b.IntegrationID, Between: []func() error{topic}}))
 	switch b.Channel {
 	case channels.Email, channels.Telegram, channels.SMS:
 		rules = append(rules, func() error { return checkWritten(b) })
@@ -437,7 +438,7 @@ func (m *Module) requireSMSUnsubscribe(ctx context.Context, s *ent.Scoped, b *en
 // fromRefusal answers sending's refusal of a From on no verified Sending domain with the From save
 // check's own refusal on its From field (ADR 0233, ADR 0010); every other answer is sending's own.
 func fromRefusal(err error) error {
-	if unverified, ok := errors.AsType[*outboundmessages.UnverifiedFromError](err); ok {
+	if unverified, ok := errors.AsType[*domaincheck.UnverifiedFromError](err); ok {
 		return ErrFromNotVerified.With(i18n.Raw(unverified.Address))
 	}
 	return err
@@ -573,7 +574,7 @@ type sendClaim struct {
 // Broadcast is Live use, so the claim
 // holds the Workspace's lock (ADR 0099): a removal that checks for Live use waits for it, or it for
 // the removal, and the one that waits reads what the other committed.
-func (c sendClaim) commit(ctx context.Context, s *ent.Scoped, at *time.Time, check func(context.Context, *ent.Scoped, *ent.Broadcast) error) (*ent.Broadcast, error) {
+func (c sendClaim) commit(ctx context.Context, s *ent.Scoped, at *time.Time, check func(context.Context, *ent.WorkspaceLocked, *ent.Broadcast) error) (*ent.Broadcast, error) {
 	var claimed *ent.Broadcast
 	err := c.module.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked) error {
 		if err := c.arm(ctx, wl); err != nil {
@@ -585,7 +586,7 @@ func (c sendClaim) commit(ctx context.Context, s *ent.Scoped, at *time.Time, che
 			return err
 		}
 		if check != nil {
-			if err := check(ctx, ts, claimed); err != nil {
+			if err := check(ctx, wl, claimed); err != nil {
 				return err
 			}
 		}

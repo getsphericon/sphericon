@@ -2052,7 +2052,7 @@
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAENVBROKEN\",\"secretAccessKey\":\"fixture-secret\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
-- id: 31000106
+- id: 31000106 # fixture: ConnectionSendRace
   workspace_id: 1040002
   name: smtp fixture account
   managed: false

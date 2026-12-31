@@ -9,13 +9,14 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
+	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains/domaincheck"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
 // Verified selects the Sending domains that are verified now: the query form of IsVerified.
 func Verified() predicate.SendingDomain {
-	return sendingdomain.And(sendingdomain.VerifiedAtNotNil(), sendingdomain.VerificationLostAtIsNil())
+	return domaincheck.Verified()
 }
 
 // IsVerified reports whether the row is verified now: the row form of Verified.
@@ -31,16 +32,7 @@ func NewVerification() *Verification { return &Verification{} }
 
 // HasFrom reports whether the From address belongs to a verified Sending domain in the Workspace.
 func (*Verification) HasFrom(ctx context.Context, s *ent.Scoped, from emailaddress.Address) (bool, error) {
-	domain := from.Domain()
-	if domain == "" {
-		return false, nil
-	}
-	return s.SendingDomain().Query().
-		Where(
-			sendingdomain.Domain(domain),
-			Verified(),
-		).
-		Exist(ctx)
+	return domaincheck.HasFrom(ctx, s, from)
 }
 
 // SendSettings is what the Sending domain of a From address gives a message.

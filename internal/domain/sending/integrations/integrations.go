@@ -30,6 +30,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerhook"
+	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains/domaincheck"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/newsender"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -43,6 +44,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
 // detailKey is the template value that carries a provider's own words into a refusal.
@@ -314,7 +316,7 @@ func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, acco
 		return m.discoverQuota(ctx, ts, row)
 	}
 	err = m.writeSender(ctx, s, senderWrite{
-		input: &in, channel: channel, builtIn: use.BuiltIn, account: account,
+		input: &in, channel: channel, builtIn: use.BuiltIn, account: account, address: config.Generic.Address,
 	}, insert)
 	if err != nil {
 		// The provider was pointed at a hook that was never saved.
@@ -325,6 +327,7 @@ func (m *Module) create(ctx context.Context, s *ent.Scoped, in CreateInput, acco
 }
 
 type senderWrite struct {
+	address string
 	input   *CreateInput
 	channel channels.Channel
 	// builtIn is a sender of a Built-in provider: its Provider has no Connection to give it.
@@ -348,7 +351,11 @@ func (m *Module) writeSender(ctx context.Context, s *ent.Scoped, plan senderWrit
 				plan.input.Config.Generic.ConnectionID = &account.ID
 			}
 			return insert(wl.Scope(), func() (bool, error) {
-				return prepareDefault(ctx, wl, plan.builtIn, plan.channel, plan.input.IsDefault)
+				makeDefault, err := prepareDefault(ctx, wl, plan.builtIn, plan.channel, plan.input.IsDefault)
+				if err != nil || !makeDefault || plan.builtIn || plan.channel != channels.Email {
+					return makeDefault, err
+				}
+				return true, requireFrom(ctx, wl, plan.address, plan.input.Name)
 			})
 		})
 	}
@@ -452,6 +459,9 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 			upd.SetNillableConnectionID(connectionID)
 		})
 		if err != nil {
+			return err
+		}
+		if err := m.checkFrom(ctx, wl, row, updated); err != nil {
 			return err
 		}
 		if edit.connected {
@@ -1070,4 +1080,45 @@ func hasSender(ctx context.Context, s *ent.Scoped, connectionID, except int64) (
 
 func accountHasSender(use providercatalog.SenderUse) error {
 	return refuse(validation.Nested(fieldname.Config, fieldname.ConnectionID), i18n.ErrorsIntegrationAccountHasSender, map[string]any{providerKey: use.DisplayName})
+}
+
+// ErrFromNotVerified names the address a promotion or edit would put into use.
+var ErrFromNotVerified = validation.RefuseField(fieldname.Config, "integrations: from email must be on a verified sending domain", i18n.ErrorsIntegrationFromNotVerified)
+
+// checkFrom checks the saved config while the write can still roll back. Only a
+// promotion or a changed address moves use. A Test inbox needs no Sending domain.
+func (m *Module) checkFrom(ctx context.Context, l *ent.WorkspaceLocked, before, after *ent.Integration) error {
+	if after.Channel != channels.Email || after.ConnectionID == nil {
+		return nil
+	}
+	promoted := after.IsDefault && !before.IsDefault
+	if !promoted && before.ConfigEncrypted == after.ConfigEncrypted {
+		return nil
+	}
+	next, err := storedGeneric(m.cipher, after)
+	if err != nil {
+		return err
+	}
+	if !promoted {
+		previous, err := storedGeneric(m.cipher, before)
+		if err != nil {
+			return err
+		}
+		if previous.Address == next.Address {
+			return nil
+		}
+	}
+	return requireFrom(ctx, l, next.Address, after.Name)
+}
+
+func requireFrom(ctx context.Context, l *ent.WorkspaceLocked, address, name string) error {
+	from, err := emailaddress.Parse(address)
+	if err != nil {
+		return err
+	}
+	err = domaincheck.RequireFrom(ctx, l, from, name)
+	if unverified, ok := errors.AsType[*domaincheck.UnverifiedFromError](err); ok {
+		return ErrFromNotVerified.With(i18n.Raw(unverified.Address))
+	}
+	return err
 }

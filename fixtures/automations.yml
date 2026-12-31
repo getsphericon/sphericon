@@ -3499,3 +3499,11 @@
   workspace_id: 903800
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+- id: 1040002 # fixture: AutomationSendRace
+  revision: 1
+  name: Welcome on signup
+  public_name: Welcome messages
+  activity_state: inactive
+  workspace_id: 1040002
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
