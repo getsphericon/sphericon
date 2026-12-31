@@ -322,7 +322,7 @@ func (m *Module) currentVersions(ctx context.Context, q *ent.SignupItemVersionQu
 	return lo.KeyBy(versions, func(v *ent.SignupItemVersion) int64 { return v.ItemID }), nil
 }
 
-// item is the frontend's view of a row and its current version, nil when it has none.
+// item is the Staff console's view of a row and its current version, nil when it has none.
 func item(row *ent.SignupItem, current *ent.SignupItemVersion) Item {
 	it := Item{
 		ID:              row.ID,

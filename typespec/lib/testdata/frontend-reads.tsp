@@ -1,6 +1,6 @@
 import "@typespec/http";
 import "@typespec/openapi";
-import "../console.tsp";
+import "../frontend.tsp";
 
 using Sphericon;
 using TypeSpec.Http;
