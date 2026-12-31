@@ -7,6 +7,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 )
 
+// AdLinksGet is the link of GET /api/analytics/ad-links (AdLinks_get).
+func AdLinksGet() applink.Link {
+	return applink.NewEndpoint(paths.API + "/analytics/ad-links").Link()
+}
+
 // AdSpendReadingsGet is the link of GET /api/connections/{connectionId}/ad-spend-reading (AdSpendReadings_get).
 func AdSpendReadingsGet(connectionId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/connections/{connectionId}/ad-spend-reading").Link(connectionId)

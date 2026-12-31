@@ -82,3 +82,12 @@ func (h *Handlers) SiteAnalyticsResult(ctx context.Context, params siteapi.SiteA
 	}
 	return mapper.AnalyticsResultToResource(summary), nil
 }
+
+// SiteAnalyticsAdLinks reads the link suffix of each ad platform and the arrivals of tagged visits.
+func (h *Handlers) SiteAnalyticsAdLinks(ctx context.Context, _ siteapi.SiteAnalyticsAdLinksParams) (*siteapi.SiteAdLinks, error) {
+	report, err := h.Analytics.AdLinks(ctx, workspaceScope(ctx))
+	if err != nil {
+		return nil, err
+	}
+	return new(mapper.AdLinksToResource(report)), nil
+}

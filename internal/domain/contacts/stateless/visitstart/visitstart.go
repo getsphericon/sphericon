@@ -5,6 +5,7 @@ package visitstart
 import (
 	"maps"
 	"net/url"
+	"regexp"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -37,6 +38,20 @@ type Entry struct {
 	Referrer string
 	// Campaign is the `utm_*` parameters and the click IDs of the page's address, by their names.
 	Campaign map[string]string
+}
+
+// Placeholder matches a campaign value that is as a whole a placeholder of an ad platform, `{x}`,
+// `{{x}}` or `__X__`: one the platform did not fill. Go and PostgreSQL read it alike.
+const Placeholder = `^(\{[^{}]+\}|\{\{[^{}]+\}\}|__[A-Z0-9_]+__)$`
+
+var placeholder = regexp.MustCompile(Placeholder)
+
+// Filled is e as its campaign is read: a value no platform filled is absent. What is stored, and what
+// tells one visit from the next, stays as it came.
+func (e Entry) Filled() Entry {
+	e.Campaign = maps.Clone(e.Campaign)
+	maps.DeleteFunc(e.Campaign, func(_, value string) bool { return placeholder.MatchString(value) })
+	return e
 }
 
 // Read is the Entry of the page at address, reached from referrer; false when address is no web

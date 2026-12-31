@@ -48,7 +48,10 @@ manifest. This finishes that line: the app knows Channels and Capabilities, neve
 - **The Inbound adapter is one setting** of every sender whose Provider takes callbacks, with the
   manifest's list as its options. A list of one entry is no special case.
 - **A test reads the catalog.** A CI test takes the Provider ids from the catalog and fails when one
-  appears in the app's source, backend or TypeSpec outside fixtures and tests.
+  appears in the app's source, backend or TypeSpec outside fixtures and tests. It reads the data
+  files too, and leaves out by name those that are reference data: the link suffixes of the ad
+  platforms and the lists a visit's Source is read by. They hold for a platform nobody has connected,
+  and nothing branches on them by Provider.
 - **Greenfield.** The typed config kinds are removed at once, the fixtures are rewritten and no
   data is migrated.
 

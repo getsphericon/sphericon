@@ -798,6 +798,182 @@ func (s *AccountCallback) SetVerifyToken(val OptString) {
 
 type AdCampaignName string
 
+// The query parameters to paste into one ad platform, with the platform's own placeholders.
+// Ref: #/components/schemas/AdLink
+type AdLink struct {
+	ID string `json:"id"`
+	// The platform's name.
+	Name string `json:"name"`
+	// The field the step is about, in the platform's own words.
+	Field  string     `json:"field"`
+	Step   AdLinkStep `json:"step"`
+	Suffix string     `json:"suffix"`
+}
+
+// GetID returns the value of ID.
+func (s *AdLink) GetID() string {
+	return s.ID
+}
+
+// GetName returns the value of Name.
+func (s *AdLink) GetName() string {
+	return s.Name
+}
+
+// GetField returns the value of Field.
+func (s *AdLink) GetField() string {
+	return s.Field
+}
+
+// GetStep returns the value of Step.
+func (s *AdLink) GetStep() AdLinkStep {
+	return s.Step
+}
+
+// GetSuffix returns the value of Suffix.
+func (s *AdLink) GetSuffix() string {
+	return s.Suffix
+}
+
+// SetID sets the value of ID.
+func (s *AdLink) SetID(val string) {
+	s.ID = val
+}
+
+// SetName sets the value of Name.
+func (s *AdLink) SetName(val string) {
+	s.Name = val
+}
+
+// SetField sets the value of Field.
+func (s *AdLink) SetField(val string) {
+	s.Field = val
+}
+
+// SetStep sets the value of Step.
+func (s *AdLink) SetStep(val AdLinkStep) {
+	s.Step = val
+}
+
+// SetSuffix sets the value of Suffix.
+func (s *AdLink) SetSuffix(val string) {
+	s.Suffix = val
+}
+
+// What a person does with a link suffix in its ad platform.
+// Ref: #/components/schemas/AdLinkStep
+type AdLinkStep string
+
+const (
+	AdLinkStepPaste         AdLinkStep = "paste"
+	AdLinkStepNameCampaigns AdLinkStep = "name_campaigns"
+	AdLinkStepAddToAddress  AdLinkStep = "add_to_address"
+)
+
+// AllValues returns all AdLinkStep values.
+func (AdLinkStep) AllValues() []AdLinkStep {
+	return []AdLinkStep{
+		AdLinkStepPaste,
+		AdLinkStepNameCampaigns,
+		AdLinkStepAddToAddress,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s AdLinkStep) MarshalText() ([]byte, error) {
+	switch s {
+	case AdLinkStepPaste:
+		return []byte(s), nil
+	case AdLinkStepNameCampaigns:
+		return []byte(s), nil
+	case AdLinkStepAddToAddress:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *AdLinkStep) UnmarshalText(data []byte) error {
+	switch AdLinkStep(data) {
+	case AdLinkStepPaste:
+		*s = AdLinkStepPaste
+		return nil
+	case AdLinkStepNameCampaigns:
+		*s = AdLinkStepNameCampaigns
+		return nil
+	case AdLinkStepAddToAddress:
+		*s = AdLinkStepAddToAddress
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// The link suffixes of the ad platforms, and whether visits tagged by them arrive.
+// Ref: #/components/schemas/AdLinksResource
+type AdLinksResource struct {
+	Links []AdLink `json:"links"`
+	// The Report days the arrivals are read over: the last 30.
+	Period AnalyticsDays `json:"period"`
+	// When the last visit of the period with a `utm_id` came; null when none did.
+	LastTaggedAt NilTimestamp `json:"lastTaggedAt"`
+	// The paid visits of the period that came without a `utm_id`.
+	UntaggedVisits int32 `json:"untaggedVisits"`
+	// The largest groups of them, 20 at most.
+	Untagged []UntaggedPaidVisits `json:"untagged"`
+}
+
+// GetLinks returns the value of Links.
+func (s *AdLinksResource) GetLinks() []AdLink {
+	return s.Links
+}
+
+// GetPeriod returns the value of Period.
+func (s *AdLinksResource) GetPeriod() AnalyticsDays {
+	return s.Period
+}
+
+// GetLastTaggedAt returns the value of LastTaggedAt.
+func (s *AdLinksResource) GetLastTaggedAt() NilTimestamp {
+	return s.LastTaggedAt
+}
+
+// GetUntaggedVisits returns the value of UntaggedVisits.
+func (s *AdLinksResource) GetUntaggedVisits() int32 {
+	return s.UntaggedVisits
+}
+
+// GetUntagged returns the value of Untagged.
+func (s *AdLinksResource) GetUntagged() []UntaggedPaidVisits {
+	return s.Untagged
+}
+
+// SetLinks sets the value of Links.
+func (s *AdLinksResource) SetLinks(val []AdLink) {
+	s.Links = val
+}
+
+// SetPeriod sets the value of Period.
+func (s *AdLinksResource) SetPeriod(val AnalyticsDays) {
+	s.Period = val
+}
+
+// SetLastTaggedAt sets the value of LastTaggedAt.
+func (s *AdLinksResource) SetLastTaggedAt(val NilTimestamp) {
+	s.LastTaggedAt = val
+}
+
+// SetUntaggedVisits sets the value of UntaggedVisits.
+func (s *AdLinksResource) SetUntaggedVisits(val int32) {
+	s.UntaggedVisits = val
+}
+
+// SetUntagged sets the value of Untagged.
+func (s *AdLinksResource) SetUntagged(val []UntaggedPaidVisits) {
+	s.Untagged = val
+}
+
 type AdPlatformID string
 
 // Per-row result of an ad spend batch, in request order.
@@ -81270,6 +81446,81 @@ func (s *UnsubscribeResourceHeaders) SetLocation(val string) {
 // SetResponse sets the value of Response.
 func (s *UnsubscribeResourceHeaders) SetResponse(val UnsubscribeResource) {
 	s.Response = val
+}
+
+// Paid visits of one tagging that came without a `utm_id`.
+// Ref: #/components/schemas/UntaggedPaidVisits
+type UntaggedPaidVisits struct {
+	// `utm_source`, empty when the address had none.
+	Source string `json:"source"`
+	// `utm_medium`, empty when the address had none.
+	Medium string `json:"medium"`
+	// `utm_campaign`, empty when the address had none.
+	Campaign string `json:"campaign"`
+	// `gclid`, `msclkid` or `ttclid` when the ad's platform added that click ID, else empty.
+	ClickID string    `json:"clickId"`
+	Visits  int32     `json:"visits"`
+	LastAt  Timestamp `json:"lastAt"`
+}
+
+// GetSource returns the value of Source.
+func (s *UntaggedPaidVisits) GetSource() string {
+	return s.Source
+}
+
+// GetMedium returns the value of Medium.
+func (s *UntaggedPaidVisits) GetMedium() string {
+	return s.Medium
+}
+
+// GetCampaign returns the value of Campaign.
+func (s *UntaggedPaidVisits) GetCampaign() string {
+	return s.Campaign
+}
+
+// GetClickID returns the value of ClickID.
+func (s *UntaggedPaidVisits) GetClickID() string {
+	return s.ClickID
+}
+
+// GetVisits returns the value of Visits.
+func (s *UntaggedPaidVisits) GetVisits() int32 {
+	return s.Visits
+}
+
+// GetLastAt returns the value of LastAt.
+func (s *UntaggedPaidVisits) GetLastAt() Timestamp {
+	return s.LastAt
+}
+
+// SetSource sets the value of Source.
+func (s *UntaggedPaidVisits) SetSource(val string) {
+	s.Source = val
+}
+
+// SetMedium sets the value of Medium.
+func (s *UntaggedPaidVisits) SetMedium(val string) {
+	s.Medium = val
+}
+
+// SetCampaign sets the value of Campaign.
+func (s *UntaggedPaidVisits) SetCampaign(val string) {
+	s.Campaign = val
+}
+
+// SetClickID sets the value of ClickID.
+func (s *UntaggedPaidVisits) SetClickID(val string) {
+	s.ClickID = val
+}
+
+// SetVisits sets the value of Visits.
+func (s *UntaggedPaidVisits) SetVisits(val int32) {
+	s.Visits = val
+}
+
+// SetLastAt sets the value of LastAt.
+func (s *UntaggedPaidVisits) SetLastAt(val Timestamp) {
+	s.LastAt = val
 }
 
 // Request body for updating an automation. The name changes at once; the trigger, exit and goal events

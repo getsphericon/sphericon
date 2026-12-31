@@ -7832,6 +7832,67 @@
         "x-required-permissions": []
       }
     },
+    "/workspaces/{workspaceId}/analytics/ad-links": {
+      "get": {
+        "operationId": "SiteAnalytics_adLinks",
+        "description": "The link suffix of each ad platform, and the arrivals of the last 30 Report days.",
+        "parameters": [
+          {
+            "name": "workspaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/EntityId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteAdLinks"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Analytics"],
+        "x-required-permissions": []
+      }
+    },
     "/workspaces/{workspaceId}/analytics/clicks-by-link": {
       "get": {
         "operationId": "SiteAnalytics_clicksByLink",
@@ -54291,6 +54352,75 @@
         "enum": ["on", "removed"],
         "description": "What a Member wants of an Ad audience: kept in step, or its list deleted at the platform and then the Ad audience removed."
       },
+      "SiteAdLink": {
+        "type": "object",
+        "required": ["id", "name", "field", "step", "suffix"],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "description": "The platform's name"
+          },
+          "field": {
+            "type": "string",
+            "description": "The field the step is about, in the platform's own words"
+          },
+          "step": {
+            "$ref": "#/components/schemas/SiteAdLinkStep"
+          },
+          "suffix": {
+            "type": "string"
+          }
+        },
+        "description": "The query parameters to paste into one ad platform, with the platform's own placeholders"
+      },
+      "SiteAdLinkStep": {
+        "type": "string",
+        "enum": ["paste", "name_campaigns", "add_to_address"],
+        "description": "What a person does with a link suffix in its ad platform"
+      },
+      "SiteAdLinks": {
+        "type": "object",
+        "required": ["links", "period", "lastTaggedAt", "untaggedVisits", "untagged"],
+        "properties": {
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteAdLink"
+            }
+          },
+          "period": {
+            "$ref": "#/components/schemas/SiteReportPeriod",
+            "description": "The Report days the arrivals are read over"
+          },
+          "lastTaggedAt": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the last visit of the period with a `utm_id` came; null when none did"
+          },
+          "untaggedVisits": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The paid visits of the period that came without a `utm_id`"
+          },
+          "untagged": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteUntaggedPaidVisits"
+            },
+            "description": "The largest groups of them, 20 at most"
+          }
+        },
+        "description": "The link suffixes of the ad platforms, and whether visits tagged by them arrive"
+      },
       "SiteAdSpendDefinition": {
         "type": "object",
         "required": ["historyDays", "permission"],
@@ -70504,6 +70634,36 @@
         },
         "description": "Restore the login address using the recovery link mailed to the former address.",
         "additionalProperties": false
+      },
+      "SiteUntaggedPaidVisits": {
+        "type": "object",
+        "required": ["source", "medium", "campaign", "clickId", "visits", "lastAt"],
+        "properties": {
+          "source": {
+            "type": "string",
+            "description": "`utm_source`, empty when the address had none"
+          },
+          "medium": {
+            "type": "string",
+            "description": "`utm_medium`, empty when the address had none"
+          },
+          "campaign": {
+            "type": "string",
+            "description": "`utm_campaign`, empty when the address had none"
+          },
+          "clickId": {
+            "type": "string",
+            "description": "The parameter of the click ID the ad's platform added (`gclid`, `msclkid` or `ttclid`), empty when none did"
+          },
+          "visits": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "lastAt": {
+            "$ref": "#/components/schemas/Timestamp"
+          }
+        },
+        "description": "Paid visits of one tagging that came without a `utm_id`"
       },
       "SiteUpdateAutomationInput": {
         "type": "object",

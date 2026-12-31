@@ -165,6 +165,12 @@ which is not `direct`. An **Excluded referrer** and the Workspace's own sites ar
 never one (ADR 0425).
 _Avoid_: Created via (how the record came to exist), origin, channel, attribution
 
+**Link suffix**:
+The query parameters a Member pastes into an **Ad platform**, which adds them to the address of each ad with the
+campaign's ID in `utm_id` and its name in `utm_campaign`, so that a **Visit** from the ad is a paid **Source** of that
+campaign. There is one for each of Google Ads, Meta Ads, Microsoft Advertising and TikTok Ads (ADR 0425).
+_Avoid_: Tracking template, UTM builder, URL tags
+
 **Excluded referrer**:
 The host of a payment or sign-in page a person passes through and returns from, or of another site of the Workspace,
 which is never a **Source**: one of the built-in list, one of the sites of its **Link identity tokens** or one it adds,

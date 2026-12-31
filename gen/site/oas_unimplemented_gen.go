@@ -240,6 +240,15 @@ func (UnimplementedHandler) SiteAgentConnectionsList(ctx context.Context, params
 	return r, ht.ErrNotImplemented
 }
 
+// SiteAnalyticsAdLinks implements SiteAnalytics_adLinks operation.
+//
+// The link suffix of each ad platform, and the arrivals of the last 30 Report days.
+//
+// GET /workspaces/{workspaceId}/analytics/ad-links
+func (UnimplementedHandler) SiteAnalyticsAdLinks(ctx context.Context, params SiteAnalyticsAdLinksParams) (r *SiteAdLinks, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteAnalyticsClicksByLink implements SiteAnalytics_clicksByLink operation.
 //
 // Clicks by link over the whole workspace, split by the Broadcast or Automation that carried each link.

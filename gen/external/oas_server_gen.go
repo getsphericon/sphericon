@@ -8,6 +8,13 @@ import (
 
 // Handler handles operations described by OpenAPI v3 specification.
 type Handler interface {
+	// AdLinksGet implements AdLinks_get operation.
+	//
+	// Read the query parameters to paste into each ad platform, and whether visits tagged by them have
+	// arrived in the last 30 days. Needs the analytics:read scope.
+	//
+	// GET /analytics/ad-links
+	AdLinksGet(ctx context.Context) (*AdLinksResource, error)
 	// AdSpendBatchUpsert implements AdSpendBatch_upsert operation.
 	//
 	// Keep what advertising campaigns spent, up to 1000 rows of a campaign and a day. A row you send again

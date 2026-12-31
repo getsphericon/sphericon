@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsources"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/adlinks"
 	"github.com/getsphericon/sphericon/internal/domain/identity/organizationtokens"
 
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
@@ -2295,6 +2296,10 @@ type Converter interface {
 	EventActionsToResult(source EventActions) siteapi.SiteEventActionsResult
 	EventPropertyKeysToResult(source EventPropertyKeys) siteapi.SiteEventPropertyKeysResult
 	RecentActivityToResource(source *analyticsreport.RecentActivity) siteapi.SiteRecentActivity
+	// goverter:map . Period
+	AdLinksToResource(source *analyticsreport.AdLinks) siteapi.SiteAdLinks
+	// goverter:enum:transform value
+	AdLinkStepToResource(source adlinks.Step) siteapi.SiteAdLinkStep
 	// What an SMS's unsaved text renders to, and its part count.
 	SmsPreviewToResult(source outboundmessages.SMSPreview) siteapi.SitePreviewSMSResult
 	// The state of a User's Second factor beside the standing of their password.

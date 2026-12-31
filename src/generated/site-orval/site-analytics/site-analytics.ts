@@ -26,6 +26,7 @@ import type {
 
 import type {
   EntityId,
+  SiteAdLinks,
   SiteAnalyticsClicksByLink,
   SiteAnalyticsClicksByLinkParams,
   SiteAnalyticsDeliverabilityParams,
@@ -75,6 +76,179 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getSiteAnalyticsAdLinksUrl = (workspaceId: EntityId,) => {
+
+
+
+
+  return `/ui/workspaces/${workspaceId}/analytics/ad-links`
+}
+
+/**
+ * The link suffix of each ad platform, and the arrivals of the last 30 Report days.
+ */
+export const siteAnalyticsAdLinks = async (workspaceId: EntityId, options?: RequestInit): Promise<SiteAdLinks> => {
+
+  const res = await fetch(getSiteAnalyticsAdLinksUrl(workspaceId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteAdLinks, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteAdLinks = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteAnalyticsAdLinksQueryKey = (workspaceId: EntityId,) => {
+    const queryKey = [
+    `/ui/workspaces/${workspaceId}/analytics/ad-links`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteAnalyticsAdLinks>>, globalThis.Error & { info?: SiteError; status?: number }>;
+    }
+
+
+export const getSiteAnalyticsAdLinksQueryOptions = <TData = Awaited<ReturnType<typeof siteAnalyticsAdLinks>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsAdLinks>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteAnalyticsAdLinksQueryKey(workspaceId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteAnalyticsAdLinks>>> = ({ signal }) => siteAnalyticsAdLinks(workspaceId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsAdLinks>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsAdLinks>>, TError> }
+}
+
+export type SiteAnalyticsAdLinksQueryResult = NonNullable<Awaited<ReturnType<typeof siteAnalyticsAdLinks>>>
+export type SiteAnalyticsAdLinksQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** The link suffix of each ad platform, and the arrivals of the last 30 Report days. */
+export function useSiteAnalyticsAdLinks<TData = Awaited<ReturnType<typeof siteAnalyticsAdLinks>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsAdLinks>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteAnalyticsAdLinks>>,
+          TError,
+          Awaited<ReturnType<typeof siteAnalyticsAdLinks>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsAdLinks>>, TError> }
+/** The link suffix of each ad platform, and the arrivals of the last 30 Report days. */
+export function useSiteAnalyticsAdLinks<TData = Awaited<ReturnType<typeof siteAnalyticsAdLinks>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsAdLinks>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteAnalyticsAdLinks>>,
+          TError,
+          Awaited<ReturnType<typeof siteAnalyticsAdLinks>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsAdLinks>>, TError> }
+/** The link suffix of each ad platform, and the arrivals of the last 30 Report days. */
+export function useSiteAnalyticsAdLinks<TData = Awaited<ReturnType<typeof siteAnalyticsAdLinks>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsAdLinks>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsAdLinks>>, TError> }
+/** The link suffix of each ad platform, and the arrivals of the last 30 Report days. */
+export function useSiteAnalyticsAdLinks<TData = Awaited<ReturnType<typeof siteAnalyticsAdLinks>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsAdLinks>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsAdLinks>>, TError> } {
+
+  const queryOptions = getSiteAnalyticsAdLinksQueryOptions(workspaceId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsAdLinks>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteAnalyticsAdLinksSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteAnalyticsAdLinks>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsAdLinks>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteAnalyticsAdLinksQueryKey(workspaceId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteAnalyticsAdLinks>>> = ({ signal }) => siteAnalyticsAdLinks(workspaceId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsAdLinks>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsAdLinks>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteAnalyticsAdLinksSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteAnalyticsAdLinks>>>
+export type SiteAnalyticsAdLinksSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/** The link suffix of each ad platform, and the arrivals of the last 30 Report days. */
+export function useSiteAnalyticsAdLinksSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsAdLinks>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsAdLinks>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsAdLinks>>, TError> }
+/** The link suffix of each ad platform, and the arrivals of the last 30 Report days. */
+export function useSiteAnalyticsAdLinksSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsAdLinks>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsAdLinks>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsAdLinks>>, TError> }
+/** The link suffix of each ad platform, and the arrivals of the last 30 Report days. */
+export function useSiteAnalyticsAdLinksSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsAdLinks>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsAdLinks>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsAdLinks>>, TError> }
+/** The link suffix of each ad platform, and the arrivals of the last 30 Report days. */
+export function useSiteAnalyticsAdLinksSuspense<TData = Awaited<ReturnType<typeof siteAnalyticsAdLinks>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: EntityId, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAnalyticsAdLinks>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsAdLinks>>, TError> } {
+
+  const queryOptions = getSiteAnalyticsAdLinksSuspenseQueryOptions(workspaceId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAnalyticsAdLinks>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
 
 export const getSiteAnalyticsClicksByLinkUrl = (workspaceId: EntityId,
     params?: SiteAnalyticsClicksByLinkParams,) => {

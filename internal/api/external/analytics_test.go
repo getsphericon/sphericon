@@ -117,3 +117,16 @@ func TestExternalAnalyticsOverviewNeedsItsScope(t *testing.T) {
 
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 }
+
+func TestTheExternalAPIReadsTheAdLinks(t *testing.T) {
+	_, client := analyticsClient(t, fixtures.AdLinksID)
+
+	got, err := client.AdLinksGet(t.Context())
+	require.NoError(t, err)
+
+	suffixes := lo.SliceToMap(got.Links, func(l externalapi.AdLink) (string, string) { return l.ID, l.Suffix })
+	assert.Contains(t, suffixes["microsoft_advertising"], "utm_id={CampaignId}")
+	assert.ElementsMatch(t, []string{"google_ads", "meta_ads", "microsoft_advertising", "tiktok_ads"}, lo.Keys(suffixes))
+	assert.False(t, got.LastTaggedAt.Null)
+	assert.Equal(t, int32(7), got.UntaggedVisits)
+}

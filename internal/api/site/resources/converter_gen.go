@@ -20,6 +20,7 @@ import (
 	eventsources "github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	orders "github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	segments "github.com/getsphericon/sphericon/internal/domain/contacts/segments"
+	adlinks "github.com/getsphericon/sphericon/internal/domain/contacts/stateless/adlinks"
 	emailverification "github.com/getsphericon/sphericon/internal/domain/contacts/stateless/emailverification"
 	brandkits "github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	emailtemplates "github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
@@ -282,6 +283,37 @@ func (c *ConverterImpl) AdAudienceWantedToResource(source adaudiencestate.Wanted
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiSiteAdAudienceWanted
+}
+func (c *ConverterImpl) AdLinkStepToResource(source adlinks.Step) site.SiteAdLinkStep {
+	var siteapiSiteAdLinkStep site.SiteAdLinkStep
+	switch source {
+	case adlinks.AddToAddress:
+		siteapiSiteAdLinkStep = site.SiteAdLinkStepAddToAddress
+	case adlinks.NameCampaigns:
+		siteapiSiteAdLinkStep = site.SiteAdLinkStepNameCampaigns
+	case adlinks.Paste:
+		siteapiSiteAdLinkStep = site.SiteAdLinkStepPaste
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiSiteAdLinkStep
+}
+func (c *ConverterImpl) AdLinksToResource(source *analyticsreport.AdLinks) site.SiteAdLinks {
+	var siteapiSiteAdLinks site.SiteAdLinks
+	if source != nil {
+		siteapiSiteAdLinks.Links = make([]site.SiteAdLink, len((*source).Links))
+		for i := 0; i < len((*source).Links); i++ {
+			siteapiSiteAdLinks.Links[i] = c.adlinksLinkToSiteapiSiteAdLink((*source).Links[i])
+		}
+		siteapiSiteAdLinks.Period = c.analyticsreportAdLinksToSiteapiSiteReportPeriod((*source))
+		siteapiSiteAdLinks.LastTaggedAt = nilTimestamp((*source).LastTaggedAt)
+		siteapiSiteAdLinks.UntaggedVisits = count((*source).UntaggedVisits)
+		siteapiSiteAdLinks.Untagged = make([]site.SiteUntaggedPaidVisits, len((*source).Untagged))
+		for j := 0; j < len((*source).Untagged); j++ {
+			siteapiSiteAdLinks.Untagged[j] = c.analyticsreportUntaggedVisitsToSiteapiSiteUntaggedPaidVisits((*source).Untagged[j])
+		}
+	}
+	return siteapiSiteAdLinks
 }
 func (c *ConverterImpl) AdSpendElsewhere(source []adspendoverlap.Elsewhere) []site.SiteAdSpendElsewhere {
 	var siteapiSiteAdSpendElsewhereList []site.SiteAdSpendElsewhere
@@ -11763,6 +11795,21 @@ func (c *ConverterImpl) WorkspacesToResources(source []workspaceview.View, conte
 	}
 	return siteapiSiteWorkspaceResourceList
 }
+func (c *ConverterImpl) adlinksLinkToSiteapiSiteAdLink(source adlinks.Link) site.SiteAdLink {
+	var siteapiSiteAdLink site.SiteAdLink
+	siteapiSiteAdLink.ID = source.ID
+	siteapiSiteAdLink.Name = source.Name
+	siteapiSiteAdLink.Field = source.Field
+	siteapiSiteAdLink.Step = c.AdLinkStepToResource(source.Step)
+	siteapiSiteAdLink.Suffix = source.Suffix
+	return siteapiSiteAdLink
+}
+func (c *ConverterImpl) analyticsreportAdLinksToSiteapiSiteReportPeriod(source analyticsreport.AdLinks) site.SiteReportPeriod {
+	var siteapiSiteReportPeriod site.SiteReportPeriod
+	siteapiSiteReportPeriod.From = source.From
+	siteapiSiteReportPeriod.To = source.To
+	return siteapiSiteReportPeriod
+}
 func (c *ConverterImpl) analyticsreportAutomationsToSiteapiSiteAnalyticsAutomations(source analyticsreport.Automations) site.SiteAnalyticsAutomations {
 	var siteapiSiteAnalyticsAutomations site.SiteAnalyticsAutomations
 	siteapiSiteAnalyticsAutomations.Total = count(source.Total)
@@ -11937,6 +11984,16 @@ func (c *ConverterImpl) analyticsreportUndeliveredCodeToSiteapiSiteAnalyticsUnde
 	siteapiSiteAnalyticsUndeliveredCode.Code = site.NewNilStringFromPtr(source.Code)
 	siteapiSiteAnalyticsUndeliveredCode.Messages = count(source.Messages)
 	return siteapiSiteAnalyticsUndeliveredCode
+}
+func (c *ConverterImpl) analyticsreportUntaggedVisitsToSiteapiSiteUntaggedPaidVisits(source analyticsreport.UntaggedVisits) site.SiteUntaggedPaidVisits {
+	var siteapiSiteUntaggedPaidVisits site.SiteUntaggedPaidVisits
+	siteapiSiteUntaggedPaidVisits.Source = source.Source
+	siteapiSiteUntaggedPaidVisits.Medium = source.Medium
+	siteapiSiteUntaggedPaidVisits.Campaign = source.Campaign
+	siteapiSiteUntaggedPaidVisits.ClickID = source.ClickID
+	siteapiSiteUntaggedPaidVisits.Visits = count(source.Visits)
+	siteapiSiteUntaggedPaidVisits.LastAt = timestamp(source.LastAt)
+	return siteapiSiteUntaggedPaidVisits
 }
 func (c *ConverterImpl) analyticsreportWhatsAppPointToSiteapiSiteAnalyticsWhatsAppPoint(source analyticsreport.WhatsAppPoint) site.SiteAnalyticsWhatsAppPoint {
 	var siteapiSiteAnalyticsWhatsAppPoint site.SiteAnalyticsWhatsAppPoint

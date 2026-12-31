@@ -73,6 +73,38 @@ const (
 	AdAudienceInRazedAllID = 985000
 	// AdAudienceInRazedAllName is from fixtures/ad_audiences.
 	AdAudienceInRazedAllName = "Completed a course fixturerazed"
+	// AdLinksCollectKey is from fixtures/workspaces.
+	AdLinksCollectKey = "omck_test_ad_links_collect_key"
+	// AdLinksID is from fixtures/workspaces.
+	AdLinksID = 4393000
+	// AdLinksManyCollectKey is from fixtures/workspaces.
+	AdLinksManyCollectKey = "omck_test_ad_links_many_collect_key"
+	// AdLinksManyID is from fixtures/workspaces.
+	AdLinksManyID = 4393002
+	// AdLinksManyName is from fixtures/workspaces.
+	AdLinksManyName = "Ad links many"
+	// AdLinksManyOwnerMembershipID is from fixtures/memberships.
+	AdLinksManyOwnerMembershipID = 4393002
+	// AdLinksName is from fixtures/workspaces.
+	AdLinksName = "Ad links"
+	// AdLinksOwnerEmail is from fixtures/users.
+	AdLinksOwnerEmail = "owner@adlinks.test"
+	// AdLinksOwnerID is from fixtures/users.
+	AdLinksOwnerID = 4393000
+	// AdLinksOwnerMembershipID is from fixtures/memberships.
+	AdLinksOwnerMembershipID = 4393000
+	// AdLinksOwnerName is from fixtures/users.
+	AdLinksOwnerName = "Ad links owner"
+	// AdLinksOwnerPassword is from fixtures/users.
+	AdLinksOwnerPassword = "password"
+	// AdLinksQuietCollectKey is from fixtures/workspaces.
+	AdLinksQuietCollectKey = "omck_test_ad_links_quiet_collect_key"
+	// AdLinksQuietID is from fixtures/workspaces.
+	AdLinksQuietID = 4393001
+	// AdLinksQuietName is from fixtures/workspaces.
+	AdLinksQuietName = "Ad links quiet"
+	// AdLinksQuietOwnerMembershipID is from fixtures/memberships.
+	AdLinksQuietOwnerMembershipID = 4393001
 	// AdSpendEntryGlobexID is from fixtures/ad_spend_entries.
 	AdSpendEntryGlobexID = 900
 	// AdSpendEntryLaunchID is from fixtures/ad_spend_entries.

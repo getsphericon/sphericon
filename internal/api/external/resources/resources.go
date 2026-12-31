@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsources"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/adlinks"
 	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/organizationpeople"
 	"github.com/getsphericon/sphericon/internal/usecase/organizationprovisioning"
@@ -1232,6 +1233,10 @@ type Converter interface {
 	// goverter:map . Contacts
 	AnalyticsOverviewToResource(source *analyticsreport.Results) externalapi.AnalyticsOverviewResource
 	AnalyticsDaysToResource(source analyticsreport.Period) externalapi.AnalyticsDays
+	// goverter:map . Period
+	AdLinksToResource(source *analyticsreport.AdLinks) externalapi.AdLinksResource
+	// goverter:enum:transform value
+	AdLinkStepToResource(source adlinks.Step) externalapi.AdLinkStep
 	// goverter:map Contacts.Total Total
 	// goverter:map Current.NewContacts Created
 	// goverter:map Previous.NewContacts PreviousCreated

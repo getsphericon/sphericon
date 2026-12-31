@@ -30,6 +30,8 @@ func TestTheKindOfAVisit(t *testing.T) {
 	}{
 		"nothing said":                          {want: sourcekind.Direct},
 		"a term alone":                          {query: "utm_term=shoes", want: sourcekind.Direct},
+		"a source Meta fills for Threads":       {query: "utm_source=th", want: sourcekind.OrganicSocial},
+		"a medium no platform filled":           {query: "utm_medium={{campaign.medium}}", want: sourcekind.Direct},
 		"a search engine":                       {referrer: "https://www.google.com/", want: sourcekind.OrganicSearch},
 		"a search engine of a country":          {referrer: "https://www.google.co.uk/", want: sourcekind.OrganicSearch},
 		"a country's host of a search engine":   {referrer: "https://fr.search.yahoo.com/", want: sourcekind.OrganicSearch},

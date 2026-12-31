@@ -161,6 +161,29 @@ export default interface Resources {
       "whatIsSent": "Each day, hashes of the email addresses and phone numbers of the people in this segment go to {{provider}}. People who unsubscribed from everything, are suppressed or are in the control group are left out.",
       "whatIsSentUnchosen": "Each day, hashes of the email addresses and phone numbers of the people in this segment go to the chosen platform. People who unsubscribed from everything, are suppressed or are in the control group are left out."
     },
+    "adLinks": {
+      "allTagged": "No paid visit came without utm_id",
+      "arrivals": "Tagged visits",
+      "campaign": "Campaign",
+      "clickId": "Click ID",
+      "lastTagged": "Last visit with utm_id:",
+      "lastVisit": "Last visit",
+      "loadError": "Failed to load ad links",
+      "matching": "A campaign is matched by its ID, so a renamed one still matches. Keep & and # out of campaign names, so that names arrive whole.",
+      "medium": "Medium",
+      "noTagged": "No visit with utm_id in this period",
+      "period": "Visits from {{from}} to {{to}}",
+      "source": "Source",
+      "steps": {
+        "add_to_address": "Add it to the website address of each ad, after ?, or after & if the address already has a ?, and before any #, and turn off {{field}}",
+        "name_campaigns": "Paste it into {{field}}. Then, on each campaign, add the custom parameter campaignname with the campaign's name, without spaces or &.",
+        "paste": "Paste it into {{field}}"
+      },
+      "suffixes": "Link suffixes",
+      "title": "Ad links",
+      "untagged": "Paid visits without utm_id: {{visits}}",
+      "visits": "Visits"
+    },
     "adSpend": {
       "account": "Account: {{account}}",
       "add": "Add spend",
@@ -3071,6 +3094,7 @@ export default interface Resources {
     "guides": {
       "guide-ad-spend": "Ad spend guide",
       "guide-app": "App guide",
+      "guide-contact-sources": "Contact sources guide",
       "guide-deliverability": "Deliverability guide",
       "guide-segments": "Segments guide",
       "guide-sending": "Sending guide",
@@ -3841,6 +3865,7 @@ export default interface Resources {
       }
     },
     "pageConcepts": {
+      "adLinks": "A link suffix tags each ad's address, such as utm_source=bing",
       "adSpend": "Ad spend is what a campaign cost on a day, such as 12 USD for \"Spring sale\"",
       "automations": "An automation is a sequence an event or a date starts, such as a welcome series",
       "brandKit": "The logo, colors, fonts and footer that a new email starts with",
