@@ -16,8 +16,9 @@ import (
 	"net/http"
 	"slices"
 	"strings"
-	"sync"
 	"time"
+
+	"golang.org/x/sync/errgroup"
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
@@ -141,18 +142,15 @@ func Run(ctx context.Context, in Input) Report {
 // and appends their lines in the order of the parts.
 func (r *Report) gather(n, limit int, check func(part *Report, i int)) {
 	parts := make([]Report, n)
-	var (
-		wg   sync.WaitGroup
-		slot = make(chan struct{}, limit)
-	)
+	var group errgroup.Group
+	group.SetLimit(limit)
 	for i := range parts {
-		wg.Go(func() {
-			slot <- struct{}{}
-			defer func() { <-slot }()
+		group.Go(func() error {
 			check(&parts[i], i)
+			return nil
 		})
 	}
-	wg.Wait()
+	_ = group.Wait() // no check returns an error: each writes its own into its part
 	for _, p := range parts {
 		r.Checks = append(r.Checks, p.Checks...)
 	}
