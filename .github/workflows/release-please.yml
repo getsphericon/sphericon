@@ -76,10 +76,8 @@ jobs:
           fetch-depth: 0
           filter: blob:none
           persist-credentials: false
-      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
+      - uses: jdx/mise-action@186c1e6956aee58542de6e7351b962c1cfdb5f59 # v5.9.0
         with:
-          # The min_version of .mise.toml: within 24 h of a release the action would install an older mise.
-          min_version: 2026.12.19
           cache: false
           # What the build runs, not the whole toolchain: a download that failed for an unrelated tool
           # would fail the release. hk is the postinstall hook of .mise.toml.
@@ -166,10 +164,8 @@ jobs:
           persist-credentials: false
       # Same pinned toolchain as CI (go, node, pnpm, ...); provides `mise run` for the
       # GoReleaser before-hooks (build:tracker / build:spa).
-      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
+      - uses: jdx/mise-action@186c1e6956aee58542de6e7351b962c1cfdb5f59 # v5.9.0
         with:
-          # The min_version of .mise.toml: within 24 h of a release the action would install an older mise.
-          min_version: 2026.12.19
           cache: false
       - run: pnpm install --frozen-lockfile
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
@@ -236,10 +232,8 @@ jobs:
         with:
           ref: ${{ env.SPHERICON_TAG_NAME }}
           persist-credentials: false
-      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
+      - uses: jdx/mise-action@186c1e6956aee58542de6e7351b962c1cfdb5f59 # v5.9.0
         with:
-          # The min_version of .mise.toml: within 24 h of a release the action would install an older mise.
-          min_version: 2026.12.19
           cache: false
       - name: Publish the chart
         run: |
