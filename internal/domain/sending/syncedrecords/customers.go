@@ -186,6 +186,9 @@ func sayingOf(customer *v1.Customer, item batch.Item[contacts.Result]) connectio
 	saying.Subscribed = state == v1.EmailSubscriptionState_EMAIL_SUBSCRIPTION_STATE_SUBSCRIBED
 	if saying.Subscribed && item.Err == nil && lo.FromPtr(item.Value.Contact.Email) == address {
 		saying.ContactID = item.Value.Contact.ID
+		if customer.GetEmailProven() {
+			saying.Click = &connectionsubscribers.Click{At: recordedAt(customer.GetEmailSubscription())}
+		}
 	}
 	return saying
 }

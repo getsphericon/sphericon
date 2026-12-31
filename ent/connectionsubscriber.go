@@ -35,6 +35,8 @@ type ConnectionSubscriber struct {
 	Record string `json:"record,omitempty"`
 	// ContactID holds the value of the "contact_id" field.
 	ContactID int64 `json:"contact_id,omitempty"`
+	// EmailProvenAt holds the value of the "email_proven_at" field.
+	EmailProvenAt *time.Time `json:"email_proven_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the ConnectionSubscriberQuery when eager-loading is set.
 	Edges        ConnectionSubscriberEdges `json:"edges"`
@@ -96,7 +98,7 @@ func (*ConnectionSubscriber) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullInt64)
 		case connectionsubscriber.FieldEmail, connectionsubscriber.FieldRecord:
 			values[i] = new(sql.NullString)
-		case connectionsubscriber.FieldCreatedAt, connectionsubscriber.FieldUpdatedAt:
+		case connectionsubscriber.FieldCreatedAt, connectionsubscriber.FieldUpdatedAt, connectionsubscriber.FieldEmailProvenAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -160,6 +162,13 @@ func (_m *ConnectionSubscriber) assignValues(columns []string, values []any) err
 				return fmt.Errorf("unexpected type %T for field contact_id", values[i])
 			} else if value.Valid {
 				_m.ContactID = value.Int64
+			}
+		case connectionsubscriber.FieldEmailProvenAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field email_proven_at", values[i])
+			} else if value.Valid {
+				_m.EmailProvenAt = new(time.Time)
+				*_m.EmailProvenAt = value.Time
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -232,6 +241,11 @@ func (_m *ConnectionSubscriber) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("contact_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.ContactID))
+	builder.WriteString(", ")
+	if v := _m.EmailProvenAt; v != nil {
+		builder.WriteString("email_proven_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
 	builder.WriteByte(')')
 	return builder.String()
 }

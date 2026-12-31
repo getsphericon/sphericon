@@ -2858,6 +2858,9 @@ func ScopedEntities() []*ScopedEntity {
 				b.SetEmail(src.Email)
 				b.SetRecord(src.Record)
 				b.SetContactID(remap("contact", "Contact", src.ContactID))
+				if src.EmailProvenAt != nil {
+					b.SetEmailProvenAt(*src.EmailProvenAt)
+				}
 				switch via {
 				case ReplantBulk:
 					created, err := s.ConnectionSubscriber().CreateBulk(b).Save(ctx)

@@ -21,15 +21,25 @@ import (
 // Contacts are locked in the order of their ids. Each address that became verified is an email.verified
 // under the cause of ctx; no Audit entry is recorded, as the setting's own names who gave the word.
 func (m *Module) VouchIn(ctx context.Context, s *ent.Scoped, id int64, addresses map[int64]emailaddress.Address) error {
-	at := m.now()
+	return m.verifyIn(ctx, s, addresses, emailverification.Write{Said: patch.Set(emailverifiedvia.Connection), ConnectionID: id})
+}
+
+// VerifyClickedIn verifies addresses, each of the Contact it is keyed by, as VouchIn does, on the person's
+// own click that a connected service recorded (ADR 0428). It is the person's proof and not the Connection's
+// word, so it takes the place of one and outlives it.
+func (m *Module) VerifyClickedIn(ctx context.Context, s *ent.Scoped, addresses map[int64]emailaddress.Address) error {
+	return m.verifyIn(ctx, s, addresses, emailverification.Write{Said: patch.Set(emailverifiedvia.Person)})
+}
+
+// verifyIn does the write w, now, to the Contacts addresses is keyed by that hold their address still.
+func (m *Module) verifyIn(ctx context.Context, s *ent.Scoped, addresses map[int64]emailaddress.Address, w emailverification.Write) error {
+	w.At = m.now()
 	_, err := m.reverify(ctx, s, lo.Keys(addresses), func(c *ent.Contact) *emailverification.Verification {
 		standing := VerificationOf(c)
 		if c.Email == nil || *c.Email != addresses[c.ID] {
 			return standing
 		}
-		return emailverification.After(standing, emailverification.Write{
-			Said: patch.Set(emailverifiedvia.Connection), At: at, ConnectionID: id,
-		})
+		return emailverification.After(standing, w)
 	})
 	return err
 }

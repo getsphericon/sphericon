@@ -41203,6 +41203,24 @@ func (x *ConnectionSubscriberScopedCreate) SetContactID(v int64) *ConnectionSubs
 
 const RoleOf_ConnectionSubscriberScopedCreate_SetContactID = RoleStep
 
+// SetEmailProvenAt sets the "email_proven_at" field.
+func (x *ConnectionSubscriberScopedCreate) SetEmailProvenAt(v time.Time) *ConnectionSubscriberScopedCreate {
+	x.set = append(x.set, func(b *ConnectionSubscriberCreate) { b.SetEmailProvenAt(v) })
+	return x
+}
+
+const RoleOf_ConnectionSubscriberScopedCreate_SetEmailProvenAt = RoleStep
+
+// SetNillableEmailProvenAt sets the "email_proven_at" field if the given value is not nil.
+func (x *ConnectionSubscriberScopedCreate) SetNillableEmailProvenAt(v *time.Time) *ConnectionSubscriberScopedCreate {
+	if v != nil {
+		x.SetEmailProvenAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionSubscriberScopedCreate_SetNillableEmailProvenAt = RoleStep
+
 // SetConnection sets the "connection" edge to the Connection entity.
 func (x *ConnectionSubscriberScopedCreate) SetConnection(v *Connection) *ConnectionSubscriberScopedCreate {
 	x.set = append(x.set, func(b *ConnectionSubscriberCreate) { b.SetConnection(v) })
@@ -41377,6 +41395,32 @@ func (x *ConnectionSubscriberScopedUpdateOne) SetNillableContactID(v *int64) *Co
 
 const RoleOf_ConnectionSubscriberScopedUpdateOne_SetNillableContactID = RoleStep
 
+// SetEmailProvenAt sets the "email_proven_at" field.
+func (x *ConnectionSubscriberScopedUpdateOne) SetEmailProvenAt(v time.Time) *ConnectionSubscriberScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionSubscriberUpdateOne) { b.SetEmailProvenAt(v) })
+	return x
+}
+
+const RoleOf_ConnectionSubscriberScopedUpdateOne_SetEmailProvenAt = RoleStep
+
+// SetNillableEmailProvenAt sets the "email_proven_at" field if the given value is not nil.
+func (x *ConnectionSubscriberScopedUpdateOne) SetNillableEmailProvenAt(v *time.Time) *ConnectionSubscriberScopedUpdateOne {
+	if v != nil {
+		x.SetEmailProvenAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionSubscriberScopedUpdateOne_SetNillableEmailProvenAt = RoleStep
+
+// ClearEmailProvenAt clears the value of the "email_proven_at" field.
+func (x *ConnectionSubscriberScopedUpdateOne) ClearEmailProvenAt() *ConnectionSubscriberScopedUpdateOne {
+	x.set = append(x.set, func(b *ConnectionSubscriberUpdateOne) { b.ClearEmailProvenAt() })
+	return x
+}
+
+const RoleOf_ConnectionSubscriberScopedUpdateOne_ClearEmailProvenAt = RoleStep
+
 // SetContact sets the "contact" edge to the Contact entity.
 func (x *ConnectionSubscriberScopedUpdateOne) SetContact(v *Contact) *ConnectionSubscriberScopedUpdateOne {
 	x.set = append(x.set, func(b *ConnectionSubscriberUpdateOne) { b.SetContact(v) })
@@ -41518,6 +41562,32 @@ func (x *ConnectionSubscriberScopedUpdate) SetNillableContactID(v *int64) *Conne
 }
 
 const RoleOf_ConnectionSubscriberScopedUpdate_SetNillableContactID = RoleStep
+
+// SetEmailProvenAt sets the "email_proven_at" field.
+func (x *ConnectionSubscriberScopedUpdate) SetEmailProvenAt(v time.Time) *ConnectionSubscriberScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionSubscriberUpdate) { b.SetEmailProvenAt(v) })
+	return x
+}
+
+const RoleOf_ConnectionSubscriberScopedUpdate_SetEmailProvenAt = RoleStep
+
+// SetNillableEmailProvenAt sets the "email_proven_at" field if the given value is not nil.
+func (x *ConnectionSubscriberScopedUpdate) SetNillableEmailProvenAt(v *time.Time) *ConnectionSubscriberScopedUpdate {
+	if v != nil {
+		x.SetEmailProvenAt(*v)
+	}
+	return x
+}
+
+const RoleOf_ConnectionSubscriberScopedUpdate_SetNillableEmailProvenAt = RoleStep
+
+// ClearEmailProvenAt clears the value of the "email_proven_at" field.
+func (x *ConnectionSubscriberScopedUpdate) ClearEmailProvenAt() *ConnectionSubscriberScopedUpdate {
+	x.set = append(x.set, func(b *ConnectionSubscriberUpdate) { b.ClearEmailProvenAt() })
+	return x
+}
+
+const RoleOf_ConnectionSubscriberScopedUpdate_ClearEmailProvenAt = RoleStep
 
 // SetContact sets the "contact" edge to the Contact entity.
 func (x *ConnectionSubscriberScopedUpdate) SetContact(v *Contact) *ConnectionSubscriberScopedUpdate {

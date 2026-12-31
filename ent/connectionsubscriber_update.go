@@ -64,6 +64,26 @@ func (_u *ConnectionSubscriberUpdate) SetNillableContactID(v *int64) *Connection
 	return _u
 }
 
+// SetEmailProvenAt sets the "email_proven_at" field.
+func (_u *ConnectionSubscriberUpdate) SetEmailProvenAt(v time.Time) *ConnectionSubscriberUpdate {
+	_u.mutation.SetEmailProvenAt(v)
+	return _u
+}
+
+// SetNillableEmailProvenAt sets the "email_proven_at" field if the given value is not nil.
+func (_u *ConnectionSubscriberUpdate) SetNillableEmailProvenAt(v *time.Time) *ConnectionSubscriberUpdate {
+	if v != nil {
+		_u.SetEmailProvenAt(*v)
+	}
+	return _u
+}
+
+// ClearEmailProvenAt clears the value of the "email_proven_at" field.
+func (_u *ConnectionSubscriberUpdate) ClearEmailProvenAt() *ConnectionSubscriberUpdate {
+	_u.mutation.ClearEmailProvenAt()
+	return _u
+}
+
 // SetContact sets the "contact" edge to the Contact entity.
 func (_u *ConnectionSubscriberUpdate) SetContact(v *Contact) *ConnectionSubscriberUpdate {
 	return _u.SetContactID(v.ID)
@@ -154,6 +174,12 @@ func (_u *ConnectionSubscriberUpdate) sqlSave(ctx context.Context) (_node int, e
 	if value, ok := _u.mutation.Record(); ok {
 		_spec.SetField(connectionsubscriber.FieldRecord, field.TypeString, value)
 	}
+	if value, ok := _u.mutation.EmailProvenAt(); ok {
+		_spec.SetField(connectionsubscriber.FieldEmailProvenAt, field.TypeTime, value)
+	}
+	if _u.mutation.EmailProvenAtCleared() {
+		_spec.ClearField(connectionsubscriber.FieldEmailProvenAt, field.TypeTime)
+	}
 	if _u.mutation.ContactCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -236,6 +262,26 @@ func (_u *ConnectionSubscriberUpdateOne) SetNillableContactID(v *int64) *Connect
 	if v != nil {
 		_u.SetContactID(*v)
 	}
+	return _u
+}
+
+// SetEmailProvenAt sets the "email_proven_at" field.
+func (_u *ConnectionSubscriberUpdateOne) SetEmailProvenAt(v time.Time) *ConnectionSubscriberUpdateOne {
+	_u.mutation.SetEmailProvenAt(v)
+	return _u
+}
+
+// SetNillableEmailProvenAt sets the "email_proven_at" field if the given value is not nil.
+func (_u *ConnectionSubscriberUpdateOne) SetNillableEmailProvenAt(v *time.Time) *ConnectionSubscriberUpdateOne {
+	if v != nil {
+		_u.SetEmailProvenAt(*v)
+	}
+	return _u
+}
+
+// ClearEmailProvenAt clears the value of the "email_proven_at" field.
+func (_u *ConnectionSubscriberUpdateOne) ClearEmailProvenAt() *ConnectionSubscriberUpdateOne {
+	_u.mutation.ClearEmailProvenAt()
 	return _u
 }
 
@@ -358,6 +404,12 @@ func (_u *ConnectionSubscriberUpdateOne) sqlSave(ctx context.Context) (_node *Co
 	}
 	if value, ok := _u.mutation.Record(); ok {
 		_spec.SetField(connectionsubscriber.FieldRecord, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.EmailProvenAt(); ok {
+		_spec.SetField(connectionsubscriber.FieldEmailProvenAt, field.TypeTime, value)
+	}
+	if _u.mutation.EmailProvenAtCleared() {
+		_spec.ClearField(connectionsubscriber.FieldEmailProvenAt, field.TypeTime)
 	}
 	if _u.mutation.ContactCleared() {
 		edge := &sqlgraph.EdgeSpec{

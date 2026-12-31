@@ -28,6 +28,8 @@ const (
 	FieldRecord = "record"
 	// FieldContactID holds the string denoting the contact_id field in the database.
 	FieldContactID = "contact_id"
+	// FieldEmailProvenAt holds the string denoting the email_proven_at field in the database.
+	FieldEmailProvenAt = "email_proven_at"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
 	// EdgeConnection holds the string denoting the connection edge name in mutations.
@@ -69,6 +71,7 @@ var Columns = []string{
 	FieldEmail,
 	FieldRecord,
 	FieldContactID,
+	FieldEmailProvenAt,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -135,6 +138,11 @@ func ByRecord(opts ...sql.OrderTermOption) OrderOption {
 // ByContactID orders the results by the contact_id field.
 func ByContactID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldContactID, opts...).ToFunc()
+}
+
+// ByEmailProvenAt orders the results by the email_proven_at field.
+func ByEmailProvenAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldEmailProvenAt, opts...).ToFunc()
 }
 
 // ByWorkspaceField orders the results by workspace field.

@@ -21,6 +21,7 @@ type Mutation struct {
 	updated_at        *time.Time
 	email             *emailaddress.Address
 	record            *string
+	email_proven_at   *time.Time
 	clearedFields     map[string]struct{}
 	workspace         *int64
 	clearedworkspace  bool
@@ -178,6 +179,38 @@ func (m *Mutation) ResetContactID() {
 	m.contact = nil
 }
 
+// SetEmailProvenAt sets the "email_proven_at" field.
+func (m *Mutation) SetEmailProvenAt(t time.Time) {
+	m.email_proven_at = &t
+}
+
+// EmailProvenAt returns the value of the "email_proven_at" field in the mutation.
+func (m *Mutation) EmailProvenAt() (r time.Time, exists bool) {
+	v := m.email_proven_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearEmailProvenAt clears the value of the "email_proven_at" field.
+func (m *Mutation) ClearEmailProvenAt() {
+	m.email_proven_at = nil
+	m.clearedFields[FieldEmailProvenAt] = struct{}{}
+}
+
+// EmailProvenAtCleared returns if the "email_proven_at" field was cleared in this mutation.
+func (m *Mutation) EmailProvenAtCleared() bool {
+	_, ok := m.clearedFields[FieldEmailProvenAt]
+	return ok
+}
+
+// ResetEmailProvenAt resets all changes to the "email_proven_at" field.
+func (m *Mutation) ResetEmailProvenAt() {
+	m.email_proven_at = nil
+	delete(m.clearedFields, FieldEmailProvenAt)
+}
+
 // ClearWorkspace clears the "workspace" edge to the Workspace entity.
 func (m *Mutation) ClearWorkspace() {
 	m.clearedworkspace = true
@@ -293,7 +326,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 7)
+	fields := make([]string, 0, 8)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -314,6 +347,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.contact != nil {
 		fields = append(fields, FieldContactID)
+	}
+	if m.email_proven_at != nil {
+		fields = append(fields, FieldEmailProvenAt)
 	}
 	return fields
 }
@@ -337,6 +373,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.Record()
 	case FieldContactID:
 		return m.ContactID()
+	case FieldEmailProvenAt:
+		return m.EmailProvenAt()
 	}
 	return nil, false
 }
@@ -402,6 +440,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetContactID(v)
 		return nil
+	case FieldEmailProvenAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEmailProvenAt(v)
+		return nil
 	}
 	return fmt.Errorf("unknown ConnectionSubscriber field %s", name)
 }
@@ -434,7 +479,11 @@ func (m *Mutation) AddField(name string, value ent.Value) error {
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
 func (m *Mutation) ClearedFields() []string {
-	return nil
+	var fields []string
+	if m.FieldCleared(FieldEmailProvenAt) {
+		fields = append(fields, FieldEmailProvenAt)
+	}
+	return fields
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
@@ -447,6 +496,11 @@ func (m *Mutation) FieldCleared(name string) bool {
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
 func (m *Mutation) ClearField(name string) error {
+	switch name {
+	case FieldEmailProvenAt:
+		m.ClearEmailProvenAt()
+		return nil
+	}
 	return fmt.Errorf("unknown ConnectionSubscriber nullable field %s", name)
 }
 
@@ -474,6 +528,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldContactID:
 		m.ResetContactID()
+		return nil
+	case FieldEmailProvenAt:
+		m.ResetEmailProvenAt()
 		return nil
 	}
 	return fmt.Errorf("unknown ConnectionSubscriber field %s", name)

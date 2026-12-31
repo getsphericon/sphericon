@@ -10,7 +10,8 @@ import "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 type Via string
 
 const (
-	// Person is the person's own click in an email sent to the address.
+	// Person is the person's own click in an email sent to the address, by the Workspace or by a connected
+	// service that recorded it.
 	Person Via = "person"
 	// Server is the customer's server, whose own site verified the address.
 	Server Via = "server"

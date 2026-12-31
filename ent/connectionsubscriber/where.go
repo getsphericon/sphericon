@@ -92,6 +92,11 @@ func ContactID(v int64) predicate.ConnectionSubscriber {
 	return predicate.ConnectionSubscriber(sql.FieldEQ(FieldContactID, v))
 }
 
+// EmailProvenAt applies equality check predicate on the "email_proven_at" field. It's identical to EmailProvenAtEQ.
+func EmailProvenAt(v time.Time) predicate.ConnectionSubscriber {
+	return predicate.ConnectionSubscriber(sql.FieldEQ(FieldEmailProvenAt, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.ConnectionSubscriber {
 	return predicate.ConnectionSubscriber(sql.FieldEQ(FieldCreatedAt, v))
@@ -379,6 +384,56 @@ func ContactIDIn(vs ...int64) predicate.ConnectionSubscriber {
 // ContactIDNotIn applies the NotIn predicate on the "contact_id" field.
 func ContactIDNotIn(vs ...int64) predicate.ConnectionSubscriber {
 	return predicate.ConnectionSubscriber(sql.FieldNotIn(FieldContactID, vs...))
+}
+
+// EmailProvenAtEQ applies the EQ predicate on the "email_proven_at" field.
+func EmailProvenAtEQ(v time.Time) predicate.ConnectionSubscriber {
+	return predicate.ConnectionSubscriber(sql.FieldEQ(FieldEmailProvenAt, v))
+}
+
+// EmailProvenAtNEQ applies the NEQ predicate on the "email_proven_at" field.
+func EmailProvenAtNEQ(v time.Time) predicate.ConnectionSubscriber {
+	return predicate.ConnectionSubscriber(sql.FieldNEQ(FieldEmailProvenAt, v))
+}
+
+// EmailProvenAtIn applies the In predicate on the "email_proven_at" field.
+func EmailProvenAtIn(vs ...time.Time) predicate.ConnectionSubscriber {
+	return predicate.ConnectionSubscriber(sql.FieldIn(FieldEmailProvenAt, vs...))
+}
+
+// EmailProvenAtNotIn applies the NotIn predicate on the "email_proven_at" field.
+func EmailProvenAtNotIn(vs ...time.Time) predicate.ConnectionSubscriber {
+	return predicate.ConnectionSubscriber(sql.FieldNotIn(FieldEmailProvenAt, vs...))
+}
+
+// EmailProvenAtGT applies the GT predicate on the "email_proven_at" field.
+func EmailProvenAtGT(v time.Time) predicate.ConnectionSubscriber {
+	return predicate.ConnectionSubscriber(sql.FieldGT(FieldEmailProvenAt, v))
+}
+
+// EmailProvenAtGTE applies the GTE predicate on the "email_proven_at" field.
+func EmailProvenAtGTE(v time.Time) predicate.ConnectionSubscriber {
+	return predicate.ConnectionSubscriber(sql.FieldGTE(FieldEmailProvenAt, v))
+}
+
+// EmailProvenAtLT applies the LT predicate on the "email_proven_at" field.
+func EmailProvenAtLT(v time.Time) predicate.ConnectionSubscriber {
+	return predicate.ConnectionSubscriber(sql.FieldLT(FieldEmailProvenAt, v))
+}
+
+// EmailProvenAtLTE applies the LTE predicate on the "email_proven_at" field.
+func EmailProvenAtLTE(v time.Time) predicate.ConnectionSubscriber {
+	return predicate.ConnectionSubscriber(sql.FieldLTE(FieldEmailProvenAt, v))
+}
+
+// EmailProvenAtIsNil applies the IsNil predicate on the "email_proven_at" field.
+func EmailProvenAtIsNil() predicate.ConnectionSubscriber {
+	return predicate.ConnectionSubscriber(sql.FieldIsNull(FieldEmailProvenAt))
+}
+
+// EmailProvenAtNotNil applies the NotNil predicate on the "email_proven_at" field.
+func EmailProvenAtNotNil() predicate.ConnectionSubscriber {
+	return predicate.ConnectionSubscriber(sql.FieldNotNull(FieldEmailProvenAt))
 }
 
 // HasWorkspace applies the HasEdge predicate on the "workspace" edge.

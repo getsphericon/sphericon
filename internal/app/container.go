@@ -1310,7 +1310,7 @@ var sendingPackage = do.Package(
 		return connections.NewWithdrawal(do.MustInvoke[*ent.Unscoped](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*connectionsubscribers.Module, error) {
-		return connectionsubscribers.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*contacts.Module](i)), nil
+		return connectionsubscribers.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*connections.Module, error) {
 		return connections.New(connections.Deps{

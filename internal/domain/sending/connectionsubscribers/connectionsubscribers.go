@@ -1,13 +1,15 @@
 // Package connectionsubscribers keeps which email addresses the service of a Connection said are
-// subscribed, and verifies them while an Owner or Admin vouches for that Connection's subscribers (ADR
-// 0428). The setting is the Connection's (connections), the fact and its Event the Contact's (contacts),
-// and the consent the Confirmation's: only an address with one is ever verified here.
+// subscribed, and verifies them on a click of the person that the service recorded, or while an Owner or
+// Admin vouches for that Connection's subscribers (ADR 0428). The setting is the Connection's (connections),
+// the fact and its Event the Contact's (contacts), and the consent the Confirmation's: only an address with
+// one is ever verified here.
 package connectionsubscribers
 
 import (
 	"cmp"
 	"context"
 	"maps"
+	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
@@ -36,11 +38,13 @@ var _ = db.Declare(
 type Module struct {
 	bus      *events.Bus
 	contacts *contacts.Module
+	now      func() time.Time
 }
 
-// New builds the module over the bus its batches open their transactions on and the Contacts it verifies.
-func New(bus *events.Bus, people *contacts.Module) *Module {
-	return &Module{bus: bus, contacts: people}
+// New builds the module over the bus its batches open their transactions on and the Contacts it verifies,
+// with the Instance clock.
+func New(bus *events.Bus, people *contacts.Module, now func() time.Time) *Module {
+	return &Module{bus: bus, contacts: people, now: now}
 }
 
 // Saying is what one record of a service says of an address.
@@ -55,6 +59,21 @@ type Saying struct {
 	ContactID int64
 	// Refused says that the person left the list, which a record without an answer does not.
 	Refused bool
+	// Click is the click in an email to the address that the record says the person made, nil when it says
+	// nothing of one, which takes none back.
+	Click *Click
+}
+
+// Click is a person's click in an email to their address, as a service recorded it.
+type Click struct {
+	// At is the zero time when the service does not say it.
+	At time.Time
+}
+
+// after reports whether the click is another than the one read before it, at last. One without a time is
+// told from no other. The database keeps last to the microsecond.
+func (c *Click) after(last *time.Time) bool {
+	return last == nil || c.At.Truncate(time.Microsecond).After(*last)
 }
 
 // Covered is the Contact of each address a word for the Connection was about before a write of it.
@@ -82,9 +101,10 @@ type Report struct {
 }
 
 // RecordIn keeps what the service of the Connection id said of its subscribers, once their Contacts and
-// their consent are written, and verifies the addresses it made subscribers of while somebody vouches for
-// them. An address that was covered before is not verified again: the customer's server may have taken its
-// verification back since (ADR 0428). One whose person left the list is no subscriber any more, and stays
+// their consent are written. It verifies the addresses whose person made a click the service had not told of
+// before, and then those it made subscribers of while somebody vouches for them. An address that was covered
+// before is not verified on that word again: the customer's server may have taken its verification back
+// since (ADR 0428). One whose person left the list is no subscriber any more, and stays
 // verified if it was, as when they take their consent back: whose address it is did not change.
 //
 // It runs in the transaction s is bound to, which holds the Workspace lock, so a change of the setting
@@ -95,6 +115,10 @@ func (m *Module) RecordIn(ctx context.Context, s *ent.Scoped, id int64, report R
 	}
 	subscribed, err := m.keep(ctx, s, id, report.Sayings)
 	if err != nil || len(subscribed) == 0 {
+		return err
+	}
+	// Before the word, which the person's own proof is stronger than.
+	if err := m.verifyClicked(ctx, s, id, report.Sayings); err != nil {
 		return err
 	}
 	vouched, err := vouchedFor(ctx, s, id)
@@ -109,6 +133,37 @@ func (m *Module) RecordIn(ctx context.Context, s *ent.Scoped, id int64, report R
 	return m.contacts.VouchIn(ctx, s, id, addressesOf(lo.Reject(found, func(row *ent.ConnectionSubscriber, _ int) bool {
 		return report.Before[row.Email] == row.ContactID
 	})))
+}
+
+// verifyClicked verifies the subscribers whose click is another than the last one read of them, and keeps
+// that it was read: the customer's server may take the verification back, and the same record read again does
+// not undo that. A click of a person whose consent does not stand is not read, so it counts once it does.
+func (m *Module) verifyClicked(ctx context.Context, s *ent.Scoped, id int64, sayings []Saying) error {
+	clicks := map[emailaddress.Address]*Click{}
+	for _, say := range sayings {
+		if say.ContactID != 0 && say.Click != nil && (clicks[say.Email] == nil || say.Click.At.After(clicks[say.Email].At)) {
+			clicks[say.Email] = say.Click
+		}
+	}
+	if len(clicks) == 0 {
+		return nil
+	}
+	rows, err := s.ConnectionSubscriber().Query().
+		Where(connectionsubscriber.ConnectionID(id), connectionsubscriber.EmailIn(lo.Keys(clicks)...), covered()).All(ctx)
+	if err != nil {
+		return err
+	}
+	rows = lo.Filter(rows, func(row *ent.ConnectionSubscriber, _ int) bool { return clicks[row.Email].after(row.EmailProvenAt) })
+	for _, row := range rows {
+		at := clicks[row.Email].At
+		if at.IsZero() {
+			at = m.now()
+		}
+		if err := s.ConnectionSubscriber().UpdateOneID(row.ID).SetEmailProvenAt(at.Truncate(time.Microsecond)).Exec(ctx); err != nil {
+			return err
+		}
+	}
+	return m.contacts.VerifyClickedIn(ctx, s, addressesOf(rows))
 }
 
 // keep brings the rows of the addresses in line with the sayings, one after the other, and returns the
@@ -156,7 +211,12 @@ func (m *Module) keep(ctx context.Context, s *ent.Scoped, id int64, sayings []Sa
 		case !stands:
 			gone = append(gone, row.ID)
 		case next != said{record: row.Record, contactID: row.ContactID}:
-			if err := s.ConnectionSubscriber().UpdateOneID(row.ID).SetRecord(next.record).SetContactID(next.contactID).Exec(ctx); err != nil {
+			update := s.ConnectionSubscriber().UpdateOneID(row.ID).SetRecord(next.record).SetContactID(next.contactID)
+			if next.contactID != row.ContactID {
+				// The click read was another person's.
+				update.ClearEmailProvenAt()
+			}
+			if err := update.Exec(ctx); err != nil {
 				return nil, err
 			}
 		}
