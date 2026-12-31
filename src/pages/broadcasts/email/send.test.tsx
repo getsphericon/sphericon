@@ -35,17 +35,18 @@ import { worker } from '../../../test/worker.ts'
 import { EmailBroadcastEditPage } from './edit.tsx'
 
 const PARAMS = { workspaceId: '101', broadcastId: '7' }
+const SEGMENT_ID = '12'
 const REPORT = routeMount(reportRoute, PARAMS).initialPath
 
 // A draft ready to go out, and what its editor reads beside it.
 beforeEach(() => {
-  const audience = getSiteSegmentResourceMock()
+  const audience = getSiteSegmentResourceMock({ id: SEGMENT_ID })
   worker.use(
     getSiteEmailBroadcastsGetMockHandler(
       getSiteEmailBroadcastResourceMock({
         id: PARAMS.broadcastId,
         sendState: 'draft',
-        segmentId: audience.id,
+        segmentId: SEGMENT_ID,
         // A draft follows its Segment: only a scheduled Broadcast pins a version.
         segmentVersion: null,
         revision: 3,
@@ -68,7 +69,12 @@ test('Send now sends the reviewed draft, and only once it is confirmed', async (
   worker.use(
     // Someone saved the draft after this page read it: the review is of revision 4.
     getSiteBroadcastsReviewMockHandler(
-      getSiteBroadcastReviewMock({ revision: 4, recipients: 250, refusals: [] }),
+      getSiteBroadcastReviewMock({
+        revision: 4,
+        segmentId: SEGMENT_ID,
+        recipients: 250,
+        refusals: [],
+      }),
     ),
     getSiteBroadcastsSendMockHandler(async ({ request }) => {
       sent.push(await request.json())

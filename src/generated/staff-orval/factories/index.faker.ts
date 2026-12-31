@@ -140,7 +140,7 @@ export const getProblemDetailsMock = (overrideResponse: Partial<ProblemDetails> 
 
 export const getRateLimitHeadersMock = (): RateLimitHeaders => ({})
 
-export const getRegionalFormatMock = (): RegionalFormat => ((() => faker.helpers.arrayElement(['en-US', 'en-GB', 'es-ES', 'ru-RU']))())
+export const getRegionalFormatMock = (): RegionalFormat => ((() => faker.helpers.arrayElement(['en-US', 'en-GB', 'es-ES']))())
 
 export const getRevisionMock = (): Revision => (faker.number.int({min: 1}))
 

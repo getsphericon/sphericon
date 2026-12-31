@@ -3159,7 +3159,7 @@ export const getProviderSetupStepMock = (): ProviderSetupStep => (faker.helpers.
 
 export const getRecordOptOutActionMock = (overrideResponse: Partial<RecordOptOutAction> = {}): RecordOptOutAction => ({type: faker.helpers.arrayElement(['record_opt_out'] as const), channel: getChannelStateChannelMock(), sendingSource: { ...getSendingSourceMock() }, ...overrideResponse})
 
-export const getRegionalFormatMock = (): RegionalFormat => ((() => faker.helpers.arrayElement(['en-US', 'en-GB', 'es-ES', 'ru-RU']))())
+export const getRegionalFormatMock = (): RegionalFormat => ((() => faker.helpers.arrayElement(['en-US', 'en-GB', 'es-ES']))())
 
 export const getRemoveTagActionMock = (overrideResponse: Partial<RemoveTagAction> = {}): RemoveTagAction => ({type: faker.helpers.arrayElement(['remove_tag'] as const), tag: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
 
