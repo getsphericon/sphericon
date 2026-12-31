@@ -810,7 +810,8 @@ func TestLiveOrderCreatesAContactWithoutMarketingEmail(t *testing.T) {
 	assert.Equal(t, int32(1), preview.Count)
 	assert.True(t, preview.Recipients.Set)
 	assert.Equal(t, int32(0), preview.Recipients.Value)
-	assert.Empty(t, s.env.CustomerMail.Messages())
+	customerMail := s.env.CustomerMail.Messages()
+	assert.Empty(t, customerMail)
 }
 
 func TestLiveOrderCreatesAContactWhoReceivesTransactionalEmail(t *testing.T) {

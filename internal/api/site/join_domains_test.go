@@ -37,14 +37,6 @@ func joinDomainsEnv(t *testing.T) (*testhelper.TestEnv, *dnstest.Zone) {
 	return testhelper.Setup(t, testhelper.WithTXTLookup(zone.LookupTXT)), zone
 }
 
-func mustAddJoinDomain(t *testing.T, c *siteapi.Client, ws siteapi.EntityID, domain string) *siteapi.SiteJoinDomainResource {
-	t.Helper()
-	// test writes: adding the join domain is the operation under test: every caller asserts the canonical form it stores or the refusal
-	res, err := c.SiteJoinDomainsCreate(t.Context(), &siteapi.SiteAddJoinDomainInput{Domain: domain}, siteapi.SiteJoinDomainsCreateParams{WorkspaceID: ws})
-	require.NoErrorf(t, err, "adding %s", domain)
-	return res
-}
-
 func verifyJoinDomain(c *siteapi.Client, ws, id siteapi.EntityID) (*siteapi.SiteJoinDomainResource, error) {
 	// test writes: verifying the join domain is the operation under test: every caller asserts the claim it verifies, moves or refuses
 	return c.SiteJoinDomainsVerify(context.Background(), siteapi.SiteJoinDomainsVerifyParams{WorkspaceID: ws, JoinDomainID: id})
