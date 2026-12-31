@@ -16,6 +16,8 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"strconv"
+	"syscall"
 	"testing"
 	"time"
 
@@ -90,13 +92,25 @@ func selfSigned(t *testing.T) string {
 // discardLog drops what a test server writes of the handshakes its client gives up.
 func discardLog() *log.Logger { return log.New(io.Discard, "", 0) }
 
-// closedPort is an address nothing listens on.
+// Bind without listening. Closing a listener before the request lets another
+// server take its port. Keeping the socket bound reserves it until cleanup,
+// while the kernel refuses every connection.
 func closedPort(t *testing.T) string {
 	t.Helper()
-	l, err := (&net.ListenConfig{}).Listen(t.Context(), "tcp", "127.0.0.1:0")
+	fd, err := syscall.Socket(syscall.AF_INET, syscall.SOCK_STREAM, syscall.IPPROTO_TCP)
 	require.NoError(t, err)
-	require.NoError(t, l.Close())
-	return l.Addr().String()
+	syscall.CloseOnExec(fd)
+	t.Cleanup(func() {
+		closeErr := syscall.Close(fd)
+		assert.NoError(t, closeErr)
+	})
+	err = syscall.Bind(fd, &syscall.SockaddrInet4{Addr: [4]byte{127, 0, 0, 1}})
+	require.NoError(t, err)
+	addr, err := syscall.Getsockname(fd)
+	require.NoError(t, err)
+	bound, ok := addr.(*syscall.SockaddrInet4)
+	require.True(t, ok)
+	return net.JoinHostPort(net.IP(bound.Addr[:]).String(), strconv.Itoa(bound.Port))
 }
 
 // send posts to target, whose host:port the allowlist permits, and returns the delivery error.
