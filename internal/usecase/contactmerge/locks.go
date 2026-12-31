@@ -12,9 +12,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
-// Delivery processors and consent writers lock their own rows before referencing
-// the Contact. Follow that order, then check the tentative reads again under the
-// two Contact locks. Never wait for a newly discovered dependency under those locks.
+// Lock deliveries before their referenced Contact. A confirmation locks the Contact
+// before its consent stamp, while opt-outs reference it after holding the stamp.
+// Take NO KEY UPDATE first so both orders work, upgrading to FOR UPDATE only after
+// holding the stamps. Recheck tentative reads before moving history.
 func (u *UseCase) lockedPlan(ctx context.Context, s *ent.Scoped, id int64, choice Choice) (*plan, error) {
 	deliveries := func() *ent.BusinessEventDeliveryQuery {
 		return s.BusinessEventDelivery().Query().Where(businesseventdelivery.IdentifiedContact(choice.OtherID)).Order(ent.Asc(businesseventdelivery.FieldID))
@@ -42,19 +43,19 @@ func (u *UseCase) lockedPlan(ctx context.Context, s *ent.Scoped, id int64, choic
 }
 
 func (u *UseCase) holdCopies(ctx context.Context, s *ent.Scoped, id int64, choice Choice) ([]copyRefusal, error) {
-	a, err := s.Contact().Get(ctx, id)
-	if ent.IsNotFound(err) {
-		return nil, ErrContactNotFound
+	if id == choice.OtherID {
+		return nil, ErrInvalidPair
 	}
+	locked, err := u.locks.LockAll(ctx, s, []int64{id, choice.OtherID})
 	if err != nil {
 		return nil, err
 	}
-	b, err := s.Contact().Get(ctx, choice.OtherID)
-	if ent.IsNotFound(err) {
+	if len(locked) != 2 {
 		return nil, ErrContactNotFound
 	}
-	if err != nil {
-		return nil, err
+	a, b := locked[0].Contact(), locked[1].Contact()
+	if a.ID != id {
+		a, b = b, a
 	}
 	p := &plan{pair: contactsunchecked.Merge{Survivor: a, Other: b, TakeEmail: choice.TakeEmail, TakePhone: choice.TakePhone}}
 	if err := u.destinations(ctx, s, p); err != nil {

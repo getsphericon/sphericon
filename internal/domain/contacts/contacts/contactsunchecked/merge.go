@@ -63,11 +63,7 @@ func (m *Module) MergeIn(ctx context.Context, s *ent.Scoped, pair Merge) error {
 	}
 	if b.Email != nil && (a.Email == nil || pair.TakeEmail) {
 		q.SetEmail(*b.Email)
-		if b.EmailVerifiedAt == nil {
-			q.ClearEmailVerifiedAt().ClearEmailVerifiedVia()
-		} else {
-			q.SetEmailVerifiedAt(*b.EmailVerifiedAt).SetNillableEmailVerifiedVia(b.EmailVerifiedVia)
-		}
+		contacts.WriteVerification(q, a, contacts.VerificationOf(b))
 	}
 	if b.Phone != nil && (a.Phone == nil || pair.TakePhone) {
 		q.SetPhone(*b.Phone)

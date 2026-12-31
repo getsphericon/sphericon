@@ -401,7 +401,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 		q := ts.Contact().EditAt(id, in.Revision).Refusing(ErrNotFound, ErrRevisionChanged)
 		in.SubjectID.Apply(q.SetSubjectID, q.ClearSubjectID)
 		email.Apply(q.SetEmail, q.ClearEmail)
-		writeVerification(q, before, verified)
+		WriteVerification(q, before, verified)
 		phone.Apply(q.SetPhone, q.ClearPhone)
 		applyCore(q, in.Core)
 		if fields, ok := in.CustomFields.Get(); ok {
@@ -862,7 +862,7 @@ func (w contactWrite) enrich(ctx context.Context, s *ent.Scoped, id int64, in Up
 		if existing.Phone == nil || in.replaces(existing) {
 			q.SetNillablePhone(in.Phone)
 		}
-		writeVerification(q, existing, verified)
+		WriteVerification(q, existing, verified)
 		applyCore(q, core)
 		if len(typed) > 0 {
 			q.SetCustomFields(lo.Assign(existing.CustomFields, typed))

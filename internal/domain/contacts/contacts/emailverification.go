@@ -119,7 +119,7 @@ func createVerification(q *ent.ContactScopedCreate, v *emailverification.Verific
 	q.SetEmailVerifiedVia(v.Via)
 }
 
-// verificationWriter is an ent update of a Contact, as writeVerification sets the fact on it.
+// verificationWriter is an ent update of a Contact, as WriteVerification sets the fact on it.
 type verificationWriter[B any] interface {
 	SetEmailVerifiedAt(at time.Time) B
 	ClearEmailVerifiedAt() B
@@ -128,8 +128,8 @@ type verificationWriter[B any] interface {
 	SetEmailVerifiedCaptured(captured bool) B
 }
 
-// writeVerification lays v over the fact existing holds: it sets nothing when they are one.
-func writeVerification[B any](q verificationWriter[B], existing *ent.Contact, v *emailverification.Verification) {
+// WriteVerification lays v over the fact existing holds: it sets nothing when they are one.
+func WriteVerification[B any](q verificationWriter[B], existing *ent.Contact, v *emailverification.Verification) {
 	switch {
 	case optional.Equal(VerificationOf(existing), v):
 	case v == nil:

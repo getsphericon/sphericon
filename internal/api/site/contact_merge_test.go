@@ -24,6 +24,10 @@ import (
 func TestAMergeMovesTheChosenAddressAndFillsTheSurvivorsEmptyFields(t *testing.T) {
 	env := testhelper.Setup(t)
 	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	chosen := linkedContact{fixtures.OwnerJohnEmail, fixtures.AcmeID, fixtures.ContactAliceID, fixtures.ContactAliceEmail}
+	chosen.confirms(t, env, true)
+	proof := chosen.verification(t, env)
+	require.True(t, proof.Value.Captured)
 	params := siteapi.SiteContactMergesPreviewParams{WorkspaceID: idStr(fixtures.AcmeID), ContactID: idStr(fixtures.ContactBobID)}
 	choice := siteapi.SiteContactMergeChoice{OtherID: idStr(fixtures.ContactAliceID), TakeEmail: true}
 	preview, err := actor.SiteContactMergesPreview(t.Context(), &choice, params)
@@ -34,6 +38,7 @@ func TestAMergeMovesTheChosenAddressAndFillsTheSurvivorsEmptyFields(t *testing.T
 	got, err := actor.SiteContactsGet(t.Context(), siteapi.SiteContactsGetParams(params))
 	require.NoError(t, err)
 	assert.Equal(t, fixtures.ContactAliceEmail, got.Email)
+	assert.Equal(t, proof, got.EmailVerification)
 	assert.Equal(t, "Alice", got.FirstName)
 	entries := env.AuditEntries(t, fixtures.AcmeID, auditaction.ContactDelete)
 	actions := auditActions(entries)

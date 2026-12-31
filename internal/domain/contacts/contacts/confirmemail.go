@@ -99,7 +99,7 @@ func (m *Module) verifyByPerson(ctx context.Context, s *ent.Scoped, holder conta
 		return nil
 	}
 	q := s.Contact().UpdateOneID(before.ID)
-	writeVerification(q, before, verified)
+	WriteVerification(q, before, verified)
 	_, err := (contactWrite{module: m, origin: createdvia.Instance, record: true}).save(ctx, s, before, q.Save, Core{})
 	return err
 }
