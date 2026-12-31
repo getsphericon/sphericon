@@ -1,5 +1,34 @@
 # Changelog
 
+## [0.32.0](https://github.com/getsphericon/sphericon/compare/v0.31.0...v0.32.0) (2026-12-31)
+
+
+### ⚠ BREAKING CHANGES
+
+* **providers:** the app calls only a remote executor of its own contract, also after 1.0. Upgrade: when a remote executor runs the providers, upgrade it together with the app, to the version of getsphericon/integrations in the release's go.mod. Until then its providers ask for an upgrade and their sends wait. Without a remote executor there is nothing to do.
+* **automations:** EnrollmentExitReason no longer lists reply. The application never emitted this value. Upgrade: none
+
+### Features
+
+* **analytics:** keep ad spend by campaign and day ([#4423](https://github.com/getsphericon/sphericon/issues/4423)) ([6ed4794](https://github.com/getsphericon/sphericon/commit/6ed4794242ec647e7cf3251e8ff7b2085e0db551))
+* **contacts:** a proven Identify verifies an address, a claim does not ([#4466](https://github.com/getsphericon/sphericon/issues/4466)) ([661b7b4](https://github.com/getsphericon/sphericon/commit/661b7b46620fde28c6e4fec89f5142a7e26e4892))
+* **contacts:** email.verified is a System event and starts an Automation ([#4468](https://github.com/getsphericon/sphericon/issues/4468)) ([51154d4](https://github.com/getsphericon/sphericon/commit/51154d4109c253c22354b80cd9768b92314cabf8))
+* **jobs:** report running age, recent discards and periodic successes ([98a7684](https://github.com/getsphericon/sphericon/commit/98a76847521dc990231e7ba2a72f96e2cbc51a3f))
+* **providers:** name an account by one message and hold back a send to an executor of another contract ([#4467](https://github.com/getsphericon/sphericon/issues/4467)) ([a0bd595](https://github.com/getsphericon/sphericon/commit/a0bd595a79583fa0fa1075053790957b319edfff))
+
+
+### Bug Fixes
+
+* **api:** log a request body its client did not finish sending as a hang-up ([#4455](https://github.com/getsphericon/sphericon/issues/4455)) ([15edf8c](https://github.com/getsphericon/sphericon/commit/15edf8cf6a7faa8e8e6bf6f469d15cc987b32b90))
+* **contacts:** omit taken keys when a vouched upsert fills missing addresses ([#4478](https://github.com/getsphericon/sphericon/issues/4478)) ([a9e0cd9](https://github.com/getsphericon/sphericon/commit/a9e0cd97b144bfe404041cbdba3272fba174094c))
+* **contacts:** preserve exact custom field numbers across writes and exports ([#4471](https://github.com/getsphericon/sphericon/issues/4471)) ([b4be4b2](https://github.com/getsphericon/sphericon/commit/b4be4b2a018537db7d03edabb14d6a63e191a2d1))
+* **sending:** verify the effective From under the workspace lock ([#4474](https://github.com/getsphericon/sphericon/issues/4474)) ([948cc2b](https://github.com/getsphericon/sphericon/commit/948cc2b32d3b3b8682e9eeccf4be874548e4c8ae))
+
+
+### Code Refactoring
+
+* **automations:** remove reply from enrollment exit reasons ([#4479](https://github.com/getsphericon/sphericon/issues/4479)) ([d306f6d](https://github.com/getsphericon/sphericon/commit/d306f6d2164eba129691001981a88de157eccd39)), refs [#4461](https://github.com/getsphericon/sphericon/issues/4461)
+
 ## [0.31.0](https://github.com/getsphericon/sphericon/compare/v0.30.2...v0.31.0) (2026-12-31)
 
 
