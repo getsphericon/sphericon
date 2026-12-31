@@ -134,8 +134,8 @@ interface Contacts
 /**
  * One contact to upsert, matched by its alias keys (subject id, email, phone). `subjectId` fills
  * only a contact that has none. `email` and `phone` fill a contact that has none, and replace those
- * of a contact found by its `subjectId`: a new address or phone another contact holds is left out,
- * the rest of the item is written and the item carries the `keys_name_two_contacts` warning. A null
+ * of a contact found by its `subjectId`. In either case, an email or phone another contact holds
+ * is left out. The rest is written and the item carries the `keys_name_two_contacts` warning. A null
  * `email` or `phone` clears nothing. Every other attribute given replaces the contact's, and null
  * clears it.
  */
@@ -270,8 +270,9 @@ enum ContactBatchStatus {
  * looks like a typo of a big mailbox domain; it is never corrected, and `suggestedEmail` holds the
  * likely address. `consent_time_in_future`: a consent's
  * `occurredAt` was in the future, so it was dropped and the consent recorded as given now.
- * `keys_name_two_contacts`: the item's new `email` or `phone` is held by another contact, so it was
- * left out and the contact keeps its own. `phone_consent_not_carried`: the item replaced a `phone`
+ * `keys_name_two_contacts`: another contact holds the item's `email` or `phone`. Each taken key
+ * was left out, even if the matched contact had none. A skipped email verifies neither contact.
+ * `phone_consent_not_carried`: the item replaced a `phone`
  * that had a confirmation and the new number has none, so consent to texts did not move with it and
  * texts to the contact stop until the new number is confirmed; the item is written, and the old
  * number keeps its confirmation. To avoid it, send `smsConsent` or `whatsappConsent` with the new number, or ask the

@@ -1172,6 +1172,7 @@ var (
 	ReasonsWaitMessageSendsNothing                        = ID{key: "reasons.wait_message_sends_nothing"}
 	ReasonsWaitMinSeconds                                 = ID{key: "reasons.wait_min_seconds"}
 	ReasonsWaitUntilNeedsMoment                           = ID{key: "reasons.wait_until_needs_moment"}
+	WarningsLiveEmailTaken                                = ID{key: "warnings.live_email_taken"}
 	WarningsLiveExpectedBoolean                           = ID{key: "warnings.live_expected_boolean"}
 	WarningsLiveExpectedCountry                           = ID{key: "warnings.live_expected_country"}
 	WarningsLiveExpectedDate                              = ID{key: "warnings.live_expected_date"}
@@ -1183,6 +1184,7 @@ var (
 	WarningsLiveOtherFeed                                 = ID{key: "warnings.live_other_feed"}
 	WarningsLivePhoneConsent                              = ID{key: "warnings.live_phone_consent"}
 	WarningsLivePhoneLeftOut                              = ID{key: "warnings.live_phone_left_out"}
+	WarningsLivePhoneTaken                                = ID{key: "warnings.live_phone_taken"}
 	WarningsLiveStored                                    = ID{key: "warnings.live_stored"}
 	WarningsLiveTraitLeftOut                              = ID{key: "warnings.live_trait_left_out"}
 	WarningsPostalCodePattern                             = ID{key: "warnings.postal_code_pattern"}

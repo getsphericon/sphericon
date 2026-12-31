@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailverifiedvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 )
@@ -106,17 +107,46 @@ func TestAVouchedWriteLeavesOutATakenAddressAndWarns(t *testing.T) {
 	assert.Equal(t, fixtures.ContactAddress2OtherEmail, taken.Email.String())
 }
 
-// A vouched write that fills a key another Contact holds still fails, as it does today.
-func TestAVouchedWriteThatFillsATakenAddressStillFails(t *testing.T) {
+func TestAVouchedWriteLeavesOutATakenEmailButFillsAFreePhone(t *testing.T) {
 	env := testhelper.Setup(t)
-	_, acme := vouched(env)
-
-	out, err := testhelper.Module[*contacts.Intake](env).UpsertBatch(t.Context(), acme, createdvia.API, []contacts.IntakeInput{{
-		SubjectID: new("vouch-5"), Email: new(fixtures.ContactAddress2OtherEmail), VouchedKeys: true,
+	m, stark := vouched(env)
+	out, err := testhelper.Module[*contacts.Intake](env).UpsertBatch(t.Context(), stark, createdvia.API, []contacts.IntakeInput{{
+		SubjectID: new("vouch-5"), Email: new(fixtures.ContactAddress2OtherEmail), Phone: new("+14155559997"),
+		EmailVerified: patch.Set(emailverifiedvia.Server), VouchedKeys: true,
+		FirstName: patch.Set("Written"), CustomFields: map[string]any{"membership": "gold"},
 	}})
 	require.NoError(t, err)
+	require.NoError(t, out.Items[0].Err)
+	assert.Contains(t, out.Items[0].Value.Warnings, contacts.WarningKeysNameTwoContacts)
+	got, err := m.Get(t.Context(), stark, fixtures.ContactVouched5ID)
+	require.NoError(t, err)
+	assert.Nil(t, got.Email)
+	assert.Nil(t, contacts.VerificationOf(got))
+	assert.Equal(t, "+14155559997", lo.FromPtr(got.Phone))
+	assert.Equal(t, "Written", lo.FromPtr(got.FirstName))
+	assert.Equal(t, "gold", got.CustomFields["membership"])
+	holder, err := m.Get(t.Context(), stark, fixtures.ContactAddress2OtherID)
+	require.NoError(t, err)
+	assert.Equal(t, fixtures.ContactAddress2OtherEmail, holder.Email.String())
+	assert.Nil(t, contacts.VerificationOf(holder))
+}
 
-	require.ErrorIs(t, out.Items[0].Err, contacts.ErrEmailTaken)
+func TestLeavingOutBothTakenKeysKeepsTheContactsRevision(t *testing.T) {
+	env := testhelper.Setup(t)
+	m, stark := vouched(env)
+	before, err := m.Get(t.Context(), stark, fixtures.ContactVouched5ID)
+	require.NoError(t, err)
+	out, err := testhelper.Module[*contacts.Intake](env).UpsertBatch(t.Context(), stark, createdvia.API, []contacts.IntakeInput{{
+		SubjectID: new("vouch-5"), Email: new(fixtures.ContactAddress2OtherEmail), Phone: new(fixtures.ContactVouched2Phone), VouchedKeys: true,
+	}})
+	require.NoError(t, err)
+	require.NoError(t, out.Items[0].Err)
+	assert.Equal(t, []contacts.Warning{contacts.WarningKeysNameTwoContacts}, out.Items[0].Value.Warnings)
+	after, err := m.Get(t.Context(), stark, before.ID)
+	require.NoError(t, err)
+	assert.Nil(t, after.Email)
+	assert.Nil(t, after.Phone)
+	assert.Equal(t, before.Revision, after.Revision)
 }
 
 // A vouched write that repeats the Contact's keys and attributes keeps its revision.

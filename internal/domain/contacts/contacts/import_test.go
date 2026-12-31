@@ -125,17 +125,20 @@ func TestAnImportRowWhoseKeysNameTwoContactsIsWrittenByTheKeysRank(t *testing.T)
 	assert.Nil(t, texter.City)
 }
 
-// The API's batch upsert refuses the same row as a key taken: only a CSV import ranks the keys.
-func TestABatchUpsertRefusesARowWhoseKeysNameTwoContacts(t *testing.T) {
+func TestABatchUpsertFillsTheContactNamedByEmailWithoutAnotherContactsPhone(t *testing.T) {
 	env := testhelper.Setup(t)
 	intake := testhelper.Module[*contacts.Intake](env)
-
-	out, err := intake.UpsertBatch(t.Context(), env.DB.Scoped(fixtures.AcmeID), createdvia.API, []contacts.IntakeInput{{
-		Email: new(fixtures.ContactAliceEmail), Phone: new(fixtures.ContactTexterPhone),
+	acme := env.DB.Scoped(fixtures.AcmeID)
+	out, err := intake.UpsertBatch(t.Context(), acme, createdvia.API, []contacts.IntakeInput{{
+		Email: new(fixtures.ContactAliceEmail), Phone: new(fixtures.ContactTexterPhone), VouchedKeys: true, City: patch.Set("Lisbon"),
 	}})
 	require.NoError(t, err)
-
-	require.ErrorIs(t, out.Items[0].Err, contacts.ErrPhoneTaken)
+	require.NoError(t, out.Items[0].Err)
+	assert.Contains(t, out.Items[0].Value.Warnings, contacts.WarningKeysNameTwoContacts)
+	alice, err := testhelper.Module[*contacts.Module](env).Get(t.Context(), acme, fixtures.ContactAliceID)
+	require.NoError(t, err)
+	assert.Nil(t, alice.Phone)
+	assert.Equal(t, "Lisbon", lo.FromPtr(alice.City))
 }
 
 // The intake's verdicts on rows it is not given judge them as it would, writing nothing: a row

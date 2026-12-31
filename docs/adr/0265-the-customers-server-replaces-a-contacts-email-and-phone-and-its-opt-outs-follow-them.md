@@ -1,5 +1,5 @@
 ---
-build: [2787, 2788, 2789]
+build: [2787, 2788, 2789, 4456]
 ---
 
 # The customer's server replaces a Contact's email and phone, and its opt-outs follow them
@@ -42,11 +42,12 @@ who opted out of marketing receives it again.
   replace an alias key: none of them is the customer's server vouching for the key.
 - **The key is `email` and `phone`, nothing else.** A trait named `newEmail` stays an ordinary Custom
   field: the contract has one spelling of an attribute (ADR 0072).
-- **A new address another Contact holds is left out, with a warning.** The write goes on without the
-  key, the Contact keeps its address, and the batch upsert's item carries
-  `WarningKeysNameTwoContacts`, as a CSV import's row does (ADR 0138). It is not refused: an Event
-  source's platform drops a refused message for good. When ADR 0128 is built, such a write records a
-  Duplicate candidate. `PATCH` still refuses a taken key with a conflict: it is a deliberate edit.
+- **An email or phone another Contact holds is left out, with a warning.** This holds both when
+  filling a missing key and when replacing one. The first match by `subjectId`, email, then phone
+  gets the rest of the write, including a free key. Neither Contact gains verification of a skipped
+  email. The batch item carries `WarningKeysNameTwoContacts`, as a CSV import's row does (ADR 0138),
+  and Live Events names each skipped key of an Identify. Refusing the message would lose it for
+  good on an Event source's platform. A create and a deliberate `PATCH` still refuse a taken key.
 - **`null` clears no alias key through these writes.** Only `PATCH` clears one (ADR 0002): a
   serialization slip in an integration must not leave a Contact without its address.
 - **A Contact's Unsubscribes follow its address.** Whenever a Contact's email or phone changes to

@@ -831,10 +831,8 @@ func createCore(q *ent.ContactScopedCreate, c Core) {
 // nothing: the Contact keeps its revision and updated_at, so an editor open on it can still save
 // (ADR 0119), and a tracker that identifies on every page view does not rewrite the row.
 //
-// A write that replaces the Contact's email or phone (UpsertInput.replaces) saves under the
-// constraints' refusals, and when the new key is another Contact's it saves again without it and
-// reports it was left out (ADR 0265). Filling a key the Contact lacks is not replacing: a taken
-// one there still fails.
+// A vouched write retries without each email or phone another Contact holds, whether it
+// would fill a missing key or replace one. The unique constraint decides under contention (ADR 0265).
 func (w contactWrite) enrich(ctx context.Context, s *ent.Scoped, id int64, in UpsertInput, typed map[string]any) (_ *ent.Contact, left keysLeftOut, _ error) {
 	locked, err := w.module.locks.Lock(ctx, s, id)
 	if err != nil {
@@ -870,11 +868,10 @@ func (w contactWrite) enrich(ctx context.Context, s *ent.Scoped, id int64, in Up
 			q.SetCustomFields(lo.Assign(existing.CustomFields, typed))
 		}
 		c, err := w.save(ctx, s, existing, q.Save, in.Core)
-		replacesEmail, replacesPhone := in.replacedKeys(existing)
 		switch {
-		case errors.Is(err, ErrEmailTaken) && replacesEmail:
+		case in.VouchedKeys && in.Email != nil && errors.Is(err, ErrEmailTaken):
 			in, left.email = in.withoutEmail(), true
-		case errors.Is(err, ErrPhoneTaken) && replacesPhone:
+		case in.VouchedKeys && in.Phone != nil && errors.Is(err, ErrPhoneTaken):
 			in.Phone, left.phone = nil, true
 		default:
 			return c, left, err
