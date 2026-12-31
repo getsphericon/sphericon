@@ -2645,6 +2645,10 @@ const (
 	AutomationSealedDraftName = "Sealed draft"
 	// AutomationSealedDraftVersionID is from fixtures/automation_versions.
 	AutomationSealedDraftVersionID = 7310
+	// AutomationSendRaceID is from fixtures/automations.
+	AutomationSendRaceID = 1040002
+	// AutomationSendRaceName is from fixtures/automations.
+	AutomationSendRaceName = "Welcome on signup"
 	// AutomationSilencedStoppedID is from fixtures/automations.
 	AutomationSilencedStoppedID = 930301
 	// AutomationSilencedStoppedName is from fixtures/automations.
@@ -5443,6 +5447,10 @@ const (
 	ConnectionAcmeCallbackPlainID = 985101
 	// ConnectionAcmeCallbackPlainName is from fixtures/connections.
 	ConnectionAcmeCallbackPlainName = "Acme callback-less SMS account"
+	// ConnectionAcmeDefaultRelayID is from fixtures/connections.
+	ConnectionAcmeDefaultRelayID = 31000000
+	// ConnectionAcmeDefaultRelayName is from fixtures/connections.
+	ConnectionAcmeDefaultRelayName = "smtp fixture account"
 	// ConnectionAcmeDeletedID is from fixtures/connections.
 	ConnectionAcmeDeletedID = 985008
 	// ConnectionAcmeDeletedName is from fixtures/connections.
@@ -5601,6 +5609,10 @@ const (
 	ConnectionNextdayID = 977401
 	// ConnectionNextdayName is from fixtures/connections.
 	ConnectionNextdayName = "Nextday SMTP"
+	// ConnectionSendRaceID is from fixtures/connections.
+	ConnectionSendRaceID = 31000106
+	// ConnectionSendRaceName is from fixtures/connections.
+	ConnectionSendRaceName = "smtp fixture account"
 	// ConnectionSesSetMissingID is from fixtures/connections.
 	ConnectionSesSetMissingID = 1110020
 	// ConnectionSesSetMissingName is from fixtures/connections.

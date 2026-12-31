@@ -51,7 +51,7 @@ func TestAnEditIsRefusedWhenTheSenderChangedWhileTheProviderWasAsked(t *testing.
 	require.NoError(t, err)
 	var meanwhile error
 	env.SES.OnAccountCheck(func() {
-		meanwhile = editConfig(env, fixtures.AcmeID, created.Row.ID, emailSender(providers.ID("ses"), fixtures.ConnectionAcmeSesID, "offers@acme.test"))
+		meanwhile = editConfig(env, fixtures.AcmeID, created.Row.ID, emailSender(providers.ID("ses"), fixtures.ConnectionAcmeSesID, "offers@mail.acme.com"))
 	})
 
 	// test writes: enabling the sender while another edit of it lands is the operation under test

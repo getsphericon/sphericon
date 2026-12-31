@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
 // ErrPostalAddressRequired refuses to arm marketing email (Schedule or Send of an email Broadcast,
@@ -48,8 +49,8 @@ func (m *Module) PostalAddressMissing(ctx context.Context, s *ent.Scoped, ws *en
 
 // Armable refuses to arm marketing sends of content through the Integration integrationID (nil: the
 // Channel's default) that could not go out, with the first refusal of ArmingChecks.
-func (m *Module) Armable(ctx context.Context, s *ent.Scoped, content Content, integrationID *int64) error {
-	for _, check := range m.ArmingChecks(ctx, s, ArmingChecksInput{Content: content, IntegrationID: integrationID}) {
+func (m *Module) Armable(ctx context.Context, l *ent.WorkspaceLocked, content Content, integrationID *int64) error {
+	for _, check := range m.ArmingChecks(ctx, l, ArmingChecksInput{Content: content, IntegrationID: integrationID}) {
 		if err := check(); err != nil {
 			return err
 		}
@@ -66,24 +67,26 @@ type ArmingChecksInput struct {
 	Between       []func() error
 }
 
-// ArmingChecks are what refuses to arm marketing sends of content through the Integration
+// checks are what refuses to arm marketing sends of content through the Integration
 // integrationID (nil: the Channel's default) that could not go out, in the order Armable meets
 // them: email while the Workspace has no postal address for its footer (RequirePostalAddress, ADR
 // 0156) or no Consent statement where one is required (RequireConsentStatement, ADR 0268), a Send
 // route that cannot send (Route.Armable), and a From on no verified Sending domain
-// (RequireVerifiedFrom, *UnverifiedFromError, ADR 0233). Which checks arm a send is sending's rule,
+// (domaincheck.RequireFrom, *domaincheck.UnverifiedFromError, ADR 0233). Which checks arm a send is sending's rule,
 // written once here; a caller that gathers every refusal (a Broadcast's review) runs them one by
 // one, and one that stops at the first calls Armable. What each message says is its content's to
 // check (Content.CheckWritten). A caller whose own rule sits between the route and the From passes
 // it as in.Between, and it runs there.
-func (m *Module) ArmingChecks(ctx context.Context, s *ent.Scoped, in ArmingChecksInput) []func() error {
+func (m *Module) checks(ctx context.Context, s *ent.Scoped, in ArmingChecksInput, check func(emailaddress.Address, string) error) []func() error {
+	var route Route
 	ch := in.Content.Channel()
 	checks := make([]func() error, 0, 4+len(in.Between))
 	checks = append(checks,
 		func() error { return m.RequirePostalAddress(ctx, s, ch) },
 		func() error { return m.RequireConsentStatement(ctx, s, ch) },
 		func() error {
-			route, err := m.Route(ctx, s, ch, in.IntegrationID)
+			var err error
+			route, err = m.Route(ctx, s, ch, in.IntegrationID)
 			if err != nil {
 				return err
 			}
@@ -91,5 +94,5 @@ func (m *Module) ArmingChecks(ctx context.Context, s *ent.Scoped, in ArmingCheck
 		},
 	)
 	checks = append(checks, in.Between...)
-	return append(checks, func() error { return m.RequireVerifiedFrom(ctx, s, in.Content, in.IntegrationID) })
+	return append(checks, func() error { return route.checkFrom(in.Content, check) })
 }

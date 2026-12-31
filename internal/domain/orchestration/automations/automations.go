@@ -39,6 +39,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains/domaincheck"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
@@ -1441,7 +1442,7 @@ func (v versioned) publishable(ctx context.Context, l *ent.WorkspaceLocked, owne
 		if err := checkIntegration(ctx, ts, st.Step.Integration()); err != nil {
 			return err
 		}
-		if err := v.armable(ctx, ts, st); err != nil {
+		if err := v.armable(ctx, l, st); err != nil {
 			return err
 		}
 	}
@@ -1484,13 +1485,13 @@ func (v versioned) checkSMSUnsubscribe(ctx context.Context, s *ent.Scoped, steps
 // no verified Sending domain, its Integration's since a step has none of its own, is
 // ErrUnverifiedFrom (ADR 0233): a step through a Test inbox is never refused, and an active
 // Automation whose From later leaves the verified domains is still held at send time.
-func (v versioned) armable(ctx context.Context, ts *ent.Scoped, st *SendStep) error {
+func (v versioned) armable(ctx context.Context, l *ent.WorkspaceLocked, st *SendStep) error {
 	content, err := st.Content()
 	if err != nil {
 		return err
 	}
-	err = v.m.out.Armable(ctx, ts, content, st.Step.Integration())
-	if unverified, ok := errors.AsType[*outboundmessages.UnverifiedFromError](err); ok {
+	err = v.m.out.Armable(ctx, l, content, st.Step.Integration())
+	if unverified, ok := errors.AsType[*domaincheck.UnverifiedFromError](err); ok {
 		return ErrUnverifiedFrom.With(i18n.Msg(i18n.ReasonsSendsFrom, map[string]any{"Integration": unverified.Integration, "Address": unverified.Address}))
 	}
 	return err

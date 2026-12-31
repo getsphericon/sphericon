@@ -2,44 +2,38 @@ package outboundmessages
 
 import (
 	"context"
-	"fmt"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
+	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains/domaincheck"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
-// UnverifiedFromError is the refusal to arm an email send whose From is on no verified Sending
-// domain (ADR 0233). It carries the From, so each surface refuses in its own words: a Broadcast on
-// its From field, an Automation's Publish with a problem code of its own.
-type UnverifiedFromError struct {
-	// Address is the From the send would go out as: its own, else its Integration's.
-	Address string
-	// SendingDomain is the domain of the From, the one a person has to verify.
-	SendingDomain string
-	// Integration is the name of the Integration the send goes through: the one named, else its
-	// Channel's default.
-	Integration string
+// ArmingChecks checks a write under the same lock as a removal (ADR 0140).
+func (m *Module) ArmingChecks(ctx context.Context, l *ent.WorkspaceLocked, in ArmingChecksInput) []func() error {
+	return m.checks(ctx, l.Scope(), in, func(from emailaddress.Address, name string) error {
+		return domaincheck.New().RequireFrom(ctx, l, from, name)
+	})
 }
 
-func (e *UnverifiedFromError) Error() string {
-	return fmt.Sprintf("outbound: the from %s is on no verified sending domain", e.Address)
+// ReviewChecks previews the same refusals without taking a write lock.
+func (m *Module) ReviewChecks(ctx context.Context, s *ent.Scoped, in ArmingChecksInput) []func() error {
+	return m.checks(ctx, s, in, func(from emailaddress.Address, name string) error {
+		return domaincheck.New().ReviewFrom(ctx, s, from, name)
+	})
 }
 
-// RequireVerifiedFrom refuses to arm a send of content through the Integration integrationID (nil:
-// its Channel's default) while its From is on no verified Sending domain (*UnverifiedFromError,
-// ADR 0233). It asks the send's own gate without sending (gate) and keeps only
-// holdreason.UnverifiedDomain, so the start and the send cannot drift: every other hold is the
-// send's own to wait out, or an arming check's beside this one (RequirePostalAddress, Armable). A
-// sender that keeps its mail inside (a Test inbox) has no such hold, and a send that started from
-// a verified domain that then lost it is still held at send time.
-func (m *Module) RequireVerifiedFrom(ctx context.Context, s *ent.Scoped, content Content, integrationID *int64) error {
-	ws, err := workspace(ctx, s)
+// checkFrom uses the same effective address as emailAdapter.prepare. A held
+// route has no sender, and a Test inbox never delivers outside.
+func (r Route) checkFrom(content Content, check func(emailaddress.Address, string) error) error {
+	adapter, ok := r.Sender.(emailAdapter)
+	if !ok || !adapter.DeliversOutside() {
+		return nil
+	}
+	email, err := emailContentOf(content)
 	if err != nil {
 		return err
 	}
-	g, err := m.gate(ctx, s, ws, content, integrationID)
-	if err != nil || g.hold != holdreason.UnverifiedDomain {
-		return err
-	}
-	return &UnverifiedFromError{Address: g.as.address.String(), SendingDomain: g.as.sendingDomain, Integration: g.route.Integration.Name}
+	from, _ := messaging.EffectiveFrom(adapter.sender, email.FromEmail, email.FromName)
+	return check(from, r.Integration.Name)
 }

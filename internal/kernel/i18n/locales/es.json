@@ -278,6 +278,7 @@
   "errors.event_source_adapter_unavailable": "El adaptador de la fuente de eventos no está disponible",
   "errors.event_source_key_exists": "Esta entrada ya tiene una clave activa.",
   "errors.event_source_no_key_to_rotate": "Emite una clave antes de iniciar una rotación.",
+  "errors.integration_from_not_verified": "la dirección del remitente debe estar en un dominio de envío verificado",
   "errors.integration_key_rotation_in_progress": "Espera a que caduque la URL anterior del webhook antes de volver a rotar la clave.",
   "errors.event_source_rotation_in_progress": "Retira la clave anterior o espera a que caduque antes de volver a rotar.",
   "errors.event_source_input_archived": "Esta entrada de la fuente de eventos está archivada.",

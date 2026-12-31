@@ -24,7 +24,7 @@ func TestCreateRefusesADefaultSavedMeanwhile(t *testing.T) {
 	_, err := testhelper.Module[*integrations.Module](env).Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), integrations.CreateInput{
 		Name:      "New default",
 		IsDefault: true,
-		Config:    emailSender(providers.ID("smtp"), fixtures.ConnectionAcmeSmtpID, "news@example.com"),
+		Config:    emailSender(providers.ID("smtp"), fixtures.ConnectionAcmeSmtpID, "news@mail.acme.com"),
 	})
 
 	require.ErrorIs(t, err, integrations.ErrDefaultConflict)
@@ -49,4 +49,21 @@ func defaultSavedJustBefore() ent.Hook {
 			return next.Mutate(ctx, m)
 		})
 	}
+}
+
+// The sender has not armed any work when it is saved as a secondary sender.
+// Promoting it or changing its From must check the new address.
+func TestAnUnverifiedFromCannotBecomeTheDefaultOrReplaceAStoredAddress(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	scope := env.DB.Scoped(fixtures.AcmeID)
+	module := testhelper.Module[*integrations.Module](env)
+	unverified := emailSender(providers.ID("smtp"), fixtures.ConnectionAcmeSmtpID, "news@"+fixtures.SendingDomainUnverifiedDomain)
+	// test writes: choosing this sender as the default is the operation under test.
+	_, err := module.Create(ctx, scope, integrations.CreateInput{Name: "News", IsDefault: true, Config: unverified})
+	require.ErrorIs(t, err, integrations.ErrFromNotVerified)
+	require.ErrorContains(t, err, fixtures.SendingDomainUnverifiedDomain)
+	err = editConfig(env, fixtures.AcmeID, fixtures.IntegrationAcmeDefaultID, unverified)
+	require.ErrorIs(t, err, integrations.ErrFromNotVerified)
+	require.ErrorContains(t, err, fixtures.SendingDomainUnverifiedDomain)
 }

@@ -280,6 +280,7 @@
   "errors.event_source_adapter_unavailable": "Адаптер источника событий недоступен",
   "errors.event_source_key_exists": "У этого входа уже есть действующий ключ.",
   "errors.event_source_no_key_to_rotate": "Выдайте ключ, прежде чем начинать смену ключа.",
+  "errors.integration_from_not_verified": "адрес «От кого» должен быть на подтверждённом домене отправки",
   "errors.integration_key_rotation_in_progress": "Дождитесь, пока истечёт прежний URL вебхука, прежде чем менять ключ снова.",
   "errors.event_source_rotation_in_progress": "Отзовите прежний ключ или дождитесь окончания его срока, прежде чем менять ключ снова.",
   "errors.event_source_input_archived": "Этот вход источника событий в архиве.",

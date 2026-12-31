@@ -95,7 +95,7 @@ func sesInput(t *testing.T, c *siteapi.Client, endpoint string) siteapi.SiteCrea
 		settings["endpoint"] = endpoint
 	}
 	id := siteEmailAccount(t, c, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), "ses", settings)
-	return emailSenderInput("ses", id, "noreply@acme.test")
+	return emailSenderInput("ses", id, "noreply@mail.acme.com")
 }
 
 func saveSMTPSettings(id siteapi.EntityID, from string) siteapi.SiteIntegrationConfigInput {
@@ -147,11 +147,11 @@ func TestSiteIntegrationsCRUD(t *testing.T) {
 	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), IntegrationID: res.ID})
 	require.NoError(t, err)
 	assert.Equal(t, "Renamed SMTP", updated.Name)
-	saved, err := saveCredentials(t, c, res.ID, new(saveSMTPSettings(smtpOut.ConnectionID.Value, "sender@example.com")))
+	saved, err := saveCredentials(t, c, res.ID, new(saveSMTPSettings(smtpOut.ConnectionID.Value, "sender@mail.acme.com")))
 	require.NoError(t, err)
 	savedSMTP, ok := saved.Config.OneOf.GetSiteGenericConfig()
 	require.True(t, ok)
-	assert.Equal(t, "sender@example.com", savedSMTP.Address)
+	assert.Equal(t, "sender@mail.acme.com", savedSMTP.Address)
 	assert.Equal(t, "Renamed SMTP", saved.Name)
 
 	// Delete takes it out of the list for good; the row is discarded, not removed (ADR 0049).

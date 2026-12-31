@@ -537,6 +537,7 @@ var (
 	ErrorsIntegrationConfigInvalid                        = ID{key: "errors.integration_config_invalid"}
 	ErrorsIntegrationDefaultConflict                      = ID{key: "errors.integration_default_conflict"}
 	ErrorsIntegrationFieldRequired                        = ID{key: "errors.integration_field_required"}
+	ErrorsIntegrationFromNotVerified                      = ID{key: "errors.integration_from_not_verified"}
 	ErrorsIntegrationHookCredentialsRefused               = ID{key: "errors.integration_hook_credentials_refused"}
 	ErrorsIntegrationHookErrorCode                        = ID{key: "errors.integration_hook_error_code"}
 	ErrorsIntegrationHookRefused                          = ID{key: "errors.integration_hook_refused"}

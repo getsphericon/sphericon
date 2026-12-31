@@ -366,7 +366,7 @@ func (a emailAdapter) prepare(ctx context.Context, s *ent.Scoped, content Conten
 	}
 	as.replyTo, as.key = domain.DefaultReplyTo, domain.DKIMKey
 	if leaves && as.key == nil {
-		// The From stays in the answer: the arming check names it (RequireVerifiedFrom).
+		// The From stays in the answer: the Path preview names it.
 		return as, holdreason.UnverifiedDomain, nil
 	}
 	return as, "", nil
