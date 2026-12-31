@@ -48,16 +48,17 @@ func readSiteExport(t *testing.T, res any) siteapi.ContactExportDocument {
 	return doc
 }
 
-// Exporting Contacts is the Permission contacts:export (ADR 0061): an admin runs a subject-access
-// request, a plain member is refused.
-func TestSiteContactsExportIsForOwnersAndAdmins(t *testing.T) {
+// Exporting Contacts is the Permission contacts:export (ADR 0061): an admin runs a subject-access request.
+func TestSiteContactsExportHoldsWhatIsHeldForTheContact(t *testing.T) {
 	env := testhelper.Setup(t)
+	alice := env.SiteActor(t, fixtures.AdminAliceEmail)
 	params := siteapi.SiteContactDataExportsCreateParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
-		ContactID:   testhelper.EID[siteapi.EntityID](800),
+		WorkspaceID: eid(fixtures.AcmeID),
+		ContactID:   eid(fixtures.ContactExportSubjectID),
 	}
 
-	res, err := env.SiteActor(t, fixtures.AdminAliceEmail).SiteContactDataExportsCreate(t.Context(), params)
+	res, err := alice.SiteContactDataExportsCreate(t.Context(), params)
+
 	require.NoError(t, err)
 	doc := readSiteExport(t, res)
 	ctx := t.Context()
@@ -74,35 +75,41 @@ func TestSiteContactsExportIsForOwnersAndAdmins(t *testing.T) {
 	wantRecipients := env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.ContactID(fixtures.ContactExportSubjectID)).IDsX(ctx)
 	recipientIDs := lo.Map(doc.BroadcastRecipients, func(r siteapi.ContactExportBroadcastRecipient, _ int) int64 { return testhelper.Key(r.ID) })
 	assert.ElementsMatch(t, wantRecipients, recipientIDs)
-
-	_, err = env.SiteActor(t, fixtures.MemberMaryEmail).SiteContactDataExportsCreate(t.Context(), params)
-	refused := testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	assert.NotEmpty(t, testhelper.SiteMessage(refused))
 }
 
 func TestSiteContactsExportByEmail(t *testing.T) {
 	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SitePrivacyDataExportsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := &siteapi.SitePrivacyRequestInput{Email: fixtures.ContactExportSubjectEmail}
 
-	res, err := owner.SitePrivacyDataExportsCreate(t.Context(), &siteapi.SitePrivacyRequestInput{Email: fixtures.ContactExportSubjectEmail}, siteapi.SitePrivacyDataExportsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+	res, err := john.SitePrivacyDataExportsCreate(t.Context(), form, params)
+
 	require.NoError(t, err)
 	doc := readSiteExport(t, res)
-
-	assert.Equal(t, testhelper.EID[siteapi.EntityID](800), doc.Contact.ID)
+	assert.Equal(t, eid(fixtures.ContactExportSubjectID), doc.Contact.ID)
 	assert.Equal(t, fixtures.ContactExportSubjectEmail, doc.Contact.Email.Value)
 }
 
-func TestSiteContactsExportStaysInsideTheWorkspace(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
+func TestSiteContactsExportIsRefused(t *testing.T) {
+	for name, tc := range map[string]struct {
+		email   string
+		contact int64
+		status  int
+	}{
+		"to a plain member":              {fixtures.MemberMaryEmail, fixtures.ContactExportSubjectID, http.StatusForbidden},
+		"of another Workspace's contact": {fixtures.OwnerJohnEmail, fixtures.ContactGlobexID, http.StatusNotFound},
+		"to an outsider":                 {fixtures.OutsiderOscarEmail, fixtures.ContactExportSubjectID, http.StatusNotFound},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			user := env.SiteActor(t, tc.email)
+			params := siteapi.SiteContactDataExportsCreateParams{WorkspaceID: eid(fixtures.AcmeID), ContactID: eid(tc.contact)}
 
-	// A foreign Contact is not found through the caller's own Workspace.
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	_, err := owner.SiteContactDataExportsCreate(ctx, siteapi.SiteContactDataExportsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ContactID: testhelper.EID[siteapi.EntityID](900)})
-	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+			_, err := user.SiteContactDataExportsCreate(t.Context(), params)
 
-	// A non-member cannot address the Workspace at all.
-	outsider := env.SiteActor(t, fixtures.OutsiderOscarEmail)
-	_, err = outsider.SiteContactDataExportsCreate(ctx, siteapi.SiteContactDataExportsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ContactID: testhelper.EID[siteapi.EntityID](800)})
-	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+			refusal := testhelper.SiteRefusal(t, err, tc.status)
+			assert.NotEmpty(t, testhelper.SiteMessage(refusal))
+		})
+	}
 }

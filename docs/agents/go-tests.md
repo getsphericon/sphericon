@@ -10,7 +10,9 @@ from `env.FixturesNow()`, or runs the report on that clock, never from `time.Now
 passes midnight after the load would look a day off. Then each test runs inside
 a transaction that rolls back on cleanup (`dbcleaner`'s `Transaction` strategy, go-txdb underneath:
 full isolation, DB stays at fixture state). Tests drive the real server in-memory through **actors** (typed ogen clients, see
-below) — no sockets. See `internal/api/site/contacts_test.go`.
+below) — no sockets. Before writing an API test, read its model,
+`TestSiteContactsUpdate` in `internal/api/site/contacts_test.go` ("An API test is one request and its response",
+`CODING_STANDARDS.md`). See `internal/api/site/contacts_test.go`.
 
 `Setup` builds the Instance from the production container (`app.Container`), replacing only the seams it names (clock, database, Edition, senders, DNS, …) with `do.Override`. A module
 or a surface gets no wiring of its own in the harness: add its provider to `internal/app/container.go`,

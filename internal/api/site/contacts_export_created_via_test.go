@@ -14,8 +14,11 @@ import (
 
 func TestSiteContactsExportShowsTheEventSourceCreatedVia(t *testing.T) {
 	env := testhelper.Setup(t)
+	gus := env.SiteActor(t, fixtures.GothamOwnerGusEmail)
+	params := siteapi.SiteContactDataExportsCreateParams{WorkspaceID: eid(fixtures.GothamID), ContactID: eid(fixtures.ContactGothamEventSourceID)}
 
-	res, err := env.SiteActor(t, fixtures.GothamOwnerGusEmail).SiteContactDataExportsCreate(t.Context(), siteapi.SiteContactDataExportsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GothamID), ContactID: testhelper.EID[siteapi.EntityID](fixtures.ContactGothamEventSourceID)})
+	res, err := gus.SiteContactDataExportsCreate(t.Context(), params)
+
 	require.NoError(t, err)
 	doc := readSiteExport(t, res)
 
@@ -28,8 +31,11 @@ func TestSiteContactsExportNamesTheNamespaceOfEachVisitorAndOfItsEvents(t *testi
 	env := testhelper.Setup(t)
 	// SqExportSource's Contact holds both Visitors of this anonymousId and an Event on each (fixtures).
 	const sameID = "same-anonymous-id"
+	owner := env.SiteActor(t, fixtures.SqOwnerEmail)
+	params := siteapi.SiteContactDataExportsCreateParams{WorkspaceID: eid(fixtures.SqExportSourceID), ContactID: eid(fixtures.ContactSqExportSourceSubjectID)}
 
-	res, err := env.SiteActor(t, fixtures.SqOwnerEmail).SiteContactDataExportsCreate(t.Context(), siteapi.SiteContactDataExportsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.SqExportSourceID), ContactID: testhelper.EID[siteapi.EntityID](fixtures.ContactSqExportSourceSubjectID)})
+	res, err := owner.SiteContactDataExportsCreate(t.Context(), params)
+
 	require.NoError(t, err)
 	doc := readSiteExport(t, res)
 	ofSameID := lo.Filter(doc.Visitors, func(v siteapi.ContactExportVisitor, _ int) bool { return v.VisitorID == sameID })

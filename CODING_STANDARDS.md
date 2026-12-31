@@ -520,6 +520,21 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`REVI
 
 ## Go tests
 
+- **An API test is one request and its response.** The model is `TestSiteContactsUpdate`
+  (`internal/api/site/contacts_test.go`): the fixtures hold the starting state, an actor sends one request
+  through the generated client, and the assertions read the response. The request is the generated DTO, filled
+  by a `fake<Name>Form(faker)` function of the package (`forms_test.go`) from `gofakeit.New(1)`, the same
+  data on every run; the test sets by hand only the fields it is about and compares the others with the
+  form it sent. A variable is named for what it holds: `params` goes into the URL, `form` is the body. Read the
+  database only for an outcome the response does not show. State that no fixture can hold is prepared
+  through the domain module, so the one request stays the operation under test; every API test has this shape.
+- **A test checks the product's logic**: the positive scenarios first, then the corner cases (nothing found,
+  a padded address, a page boundary among equal times). A refusal is tested where it is itself a rule of the
+  product: a Permission, another Workspace, a taken address. What the generated code decides (a malformed
+  field, a missing id) is covered by the contract. Cases that differ only in data are one table, a request each.
+- **An API test asserts with a small set**: `require.NoError`, `Equal`, `Empty`, `True`, `False`, `Contains`,
+  `ElementsMatch` and `testhelper.SiteRefusal`. `Equal` compares the type too, so a number is written in the
+  type of its field (`int32(3)`); `EqualValues` converts, and hides a field that changed its type.
 - **Tests use the ent client or river's own API for data (rule 4)**: `env.DB` for the entities of no
   Workspace and `env.Unscoped` for Workspace-owned rows of any Workspace (a transaction's is
   `testhelper.UnscopedOf(tx)`), or the Workspace's `env.DB.Scoped(id)`. What a publish

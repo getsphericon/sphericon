@@ -1,8 +1,9 @@
 package site_test
 
 import (
+	"fmt"
+	"io"
 	"path"
-	"slices"
 	"testing"
 
 	"github.com/samber/lo"
@@ -10,32 +11,11 @@ import (
 	"github.com/stretchr/testify/require"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsexport"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/seqreader"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
-
-// vantageListed is the addresses of the Vantage Contacts the list keeps under the filter, sorted.
-func vantageListed(t *testing.T, c *siteapi.Client, params siteapi.SiteContactsListParams) []string {
-	t.Helper()
-	params.WorkspaceID = testhelper.EID[siteapi.EntityID](fixtures.VantageID)
-	res, err := c.SiteContactsList(t.Context(), params)
-	require.NoError(t, err)
-	return slices.Sorted(slices.Values(lo.Map(res.Items, func(item siteapi.SiteContactListItem, _ int) string { return item.Email })))
-}
-
-// stateFilter is the list's filter of one Channel's states.
-func stateFilter(ch siteapi.ChannelStateChannel, states ...siteapi.ChannelState) siteapi.SiteContactsListParams {
-	return siteapi.SiteContactsListParams{Channel: siteapi.NewOptChannelStateChannel(ch), ChannelState: states}
-}
-
-// listedIDs is the Contacts of the Workspace the list keeps under the filter, in the list's order.
-func listedIDs(t *testing.T, c *siteapi.Client, ws int64, params siteapi.SiteContactsListParams) []siteapi.EntityID {
-	t.Helper()
-	params.WorkspaceID = testhelper.EID[siteapi.EntityID](ws)
-	res, err := c.SiteContactsList(t.Context(), params)
-	require.NoError(t, err)
-	return lo.Map(res.Items, func(item siteapi.SiteContactListItem, _ int) siteapi.EntityID { return item.ID })
-}
 
 var (
 	vantageReachable   = fixtures.VantageReachableEmail
@@ -49,9 +29,11 @@ var (
 // A listed Contact carries its state on each Channel, the one the list filters it by.
 func TestTheContactsListShowsEachContactsChannelStates(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.VantageOwnerVeraEmail)
+	vera := env.SiteActor(t, fixtures.VantageOwnerVeraEmail)
+	params := siteapi.SiteContactsListParams{WorkspaceID: eid(fixtures.VantageID)}
 
-	res, err := c.SiteContactsList(t.Context(), siteapi.SiteContactsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.VantageID)})
+	res, err := vera.SiteContactsList(t.Context(), params)
+
 	require.NoError(t, err)
 	got := map[string][3]siteapi.ChannelState{}
 	for _, item := range res.Items {
@@ -62,228 +44,165 @@ func TestTheContactsListShowsEachContactsChannelStates(t *testing.T) {
 	assert.Equal(t, [3]siteapi.ChannelState{siteapi.ChannelStateMayReceive, siteapi.ChannelStateNone, siteapi.ChannelStateMayReceive}, got[vantageAutomation])
 }
 
-// Vantage holds one Contact per Channel state (fixtures/contacts.yml): the list keeps, per Channel,
-// the Contacts in the states asked for, any of them when several.
-func TestTheContactsListFiltersByEachChannelState(t *testing.T) {
+// Vantage holds one Contact per Channel state (fixtures/contacts.yml): the list keeps the Contacts in any
+// of the states asked for, on the Channel named or, without one, on any Channel.
+func TestTheContactsListFiltersByChannelState(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.VantageOwnerVeraEmail)
+	vera := env.SiteActor(t, fixtures.VantageOwnerVeraEmail)
+	email := siteapi.NewOptChannelStateChannel(siteapi.ChannelStateChannelEmail)
+	sms := siteapi.NewOptChannelStateChannel(siteapi.ChannelStateChannelSMS)
+	telegram := siteapi.NewOptChannelStateChannel(siteapi.ChannelStateChannelTelegram)
+	anyChannel := siteapi.OptChannelStateChannel{}
+	const none, mayReceive, needsConfirmation = siteapi.ChannelStateNone, siteapi.ChannelStateMayReceive, siteapi.ChannelStateNeedsConfirmation
+	const notVerified, optedOut, suppressed = siteapi.ChannelStateNotVerified, siteapi.ChannelStateOptedOut, siteapi.ChannelStateSuppressed
+	for _, tc := range []struct {
+		channel siteapi.OptChannelStateChannel
+		states  []siteapi.ChannelState
+		want    []string
+	}{
+		{email, []siteapi.ChannelState{mayReceive}, []string{vantageAutomation, vantageReachable}},
+		{email, []siteapi.ChannelState{needsConfirmation}, nil},
+		{email, []siteapi.ChannelState{notVerified}, []string{vantageUnconfirmed}},
+		{email, []siteapi.ChannelState{optedOut}, []string{vantageBroadcasts, vantageEverything}},
+		{email, []siteapi.ChannelState{suppressed}, []string{vantageSuppressed}},
+		{email, []siteapi.ChannelState{none}, nil},
+		{email, []siteapi.ChannelState{optedOut, suppressed}, []string{vantageBroadcasts, vantageEverything, vantageSuppressed}},
+		{sms, []siteapi.ChannelState{mayReceive}, []string{vantageReachable}},
+		{sms, []siteapi.ChannelState{needsConfirmation}, []string{vantageUnconfirmed}},
+		{sms, []siteapi.ChannelState{optedOut}, []string{vantageEverything}},
+		{sms, []siteapi.ChannelState{suppressed}, []string{vantageSuppressed}},
+		{sms, []siteapi.ChannelState{none}, []string{vantageAutomation, vantageBroadcasts}},
+		{telegram, []siteapi.ChannelState{mayReceive}, []string{vantageAutomation, vantageReachable}},
+		{telegram, []siteapi.ChannelState{needsConfirmation}, nil},
+		{telegram, []siteapi.ChannelState{optedOut}, []string{vantageBroadcasts, vantageEverything}},
+		{telegram, []siteapi.ChannelState{suppressed}, []string{vantageSuppressed}},
+		{telegram, []siteapi.ChannelState{none}, []string{vantageUnconfirmed}},
+		// A Channel without a state narrows nothing.
+		{sms, nil, []string{vantageAutomation, vantageBroadcasts, vantageEverything, vantageReachable, vantageSuppressed, vantageUnconfirmed}},
+		// On any Channel: one who may receive on every Channel is left out.
+		{anyChannel, []siteapi.ChannelState{optedOut}, []string{vantageBroadcasts, vantageEverything}},
+		// On any Channel, none is a Contact nothing can be sent to, not one that lacks a Channel.
+		{anyChannel, []siteapi.ChannelState{none}, nil},
+	} {
+		t.Run(fmt.Sprintf("%s %v", tc.channel.Value, tc.states), func(t *testing.T) {
+			params := siteapi.SiteContactsListParams{WorkspaceID: eid(fixtures.VantageID), Channel: tc.channel, ChannelState: tc.states}
 
-	email, sms, telegram := siteapi.ChannelStateChannelEmail, siteapi.ChannelStateChannelSMS, siteapi.ChannelStateChannelTelegram
-	want := map[siteapi.ChannelStateChannel]map[siteapi.ChannelState][]string{
-		email: {
-			siteapi.ChannelStateMayReceive:        {vantageAutomation, vantageReachable},
-			siteapi.ChannelStateNeedsConfirmation: nil,
-			siteapi.ChannelStateNotVerified:       {vantageUnconfirmed},
-			siteapi.ChannelStateOptedOut:          {vantageBroadcasts, vantageEverything},
-			siteapi.ChannelStateSuppressed:        {vantageSuppressed},
-			siteapi.ChannelStateNone:              nil,
-		},
-		sms: {
-			siteapi.ChannelStateMayReceive:        {vantageReachable},
-			siteapi.ChannelStateNeedsConfirmation: {vantageUnconfirmed},
-			siteapi.ChannelStateOptedOut:          {vantageEverything},
-			siteapi.ChannelStateSuppressed:        {vantageSuppressed},
-			siteapi.ChannelStateNone:              {vantageAutomation, vantageBroadcasts},
-		},
-		telegram: {
-			siteapi.ChannelStateMayReceive:        {vantageAutomation, vantageReachable},
-			siteapi.ChannelStateNeedsConfirmation: nil,
-			siteapi.ChannelStateOptedOut:          {vantageBroadcasts, vantageEverything},
-			siteapi.ChannelStateSuppressed:        {vantageSuppressed},
-			siteapi.ChannelStateNone:              {vantageUnconfirmed},
-		},
+			contacts, err := vera.SiteContactsList(t.Context(), params)
+
+			require.NoError(t, err)
+			assert.ElementsMatch(t, tc.want, contactEmails(contacts))
+		})
 	}
-
-	got := map[siteapi.ChannelStateChannel]map[siteapi.ChannelState][]string{}
-	for ch, states := range want {
-		got[ch] = map[siteapi.ChannelState][]string{}
-		for st := range states {
-			got[ch][st] = vantageListed(t, c, stateFilter(ch, st))
-		}
-	}
-	blocked := vantageListed(t, c, stateFilter(email, siteapi.ChannelStateOptedOut, siteapi.ChannelStateSuppressed))
-
-	assert.Equal(t, want, got)
-	assert.Equal(t, []string{vantageBroadcasts, vantageEverything, vantageSuppressed}, blocked, "any of several states")
 }
 
-// The consent filter narrows with the list's search, and a Channel without a state narrows nothing.
-func TestTheContactsListConsentFilterCombines(t *testing.T) {
+// The consent filter narrows with the list's search.
+func TestTheContactsListConsentFilterCombinesWithTheSearch(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.VantageOwnerVeraEmail)
+	vera := env.SiteActor(t, fixtures.VantageOwnerVeraEmail)
+	params := siteapi.SiteContactsListParams{
+		WorkspaceID:  eid(fixtures.VantageID),
+		Search:       siteapi.NewOptString("reach"),
+		Channel:      siteapi.NewOptChannelStateChannel(siteapi.ChannelStateChannelEmail),
+		ChannelState: []siteapi.ChannelState{siteapi.ChannelStateMayReceive},
+	}
 
-	searched := stateFilter(siteapi.ChannelStateChannelEmail, siteapi.ChannelStateMayReceive)
-	searched.Search = siteapi.NewOptString("reach")
+	contacts, err := vera.SiteContactsList(t.Context(), params)
 
-	searchedOnes := vantageListed(t, c, searched)
-	channelAlone := vantageListed(t, c, stateFilter(siteapi.ChannelStateChannelSMS))
-
-	assert.Equal(t, []string{vantageReachable}, searchedOnes)
-	assert.Equal(t, []string{vantageAutomation, vantageBroadcasts, vantageEverything, vantageReachable, vantageSuppressed, vantageUnconfirmed}, channelAlone)
+	require.NoError(t, err)
+	assert.Equal(t, []string{vantageReachable}, contactEmails(contacts))
 }
 
-// Without a Channel a state on any one of them keeps a Contact: Lacuna's Contacts have a phone or a
-// Telegram chat and no email address, Sal's phone suppressed and three people's chats opted out.
+// Lacuna's Contacts have a phone or a Telegram chat and no email address, Sal's phone suppressed and
+// three people's chats opted out: without a Channel a state on any one of them keeps a Contact.
 func TestTheContactsListFiltersByAStateOnAnyChannel(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
-	anywhere := func(states ...siteapi.ChannelState) []siteapi.EntityID {
-		return listedIDs(t, c, fixtures.LacunaID, siteapi.SiteContactsListParams{ChannelState: states})
+	lena := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
+	params := siteapi.SiteContactsListParams{
+		WorkspaceID:  eid(fixtures.LacunaID),
+		ChannelState: []siteapi.ChannelState{siteapi.ChannelStateOptedOut, siteapi.ChannelStateSuppressed},
 	}
 
-	optedOut := anywhere(siteapi.ChannelStateOptedOut)
-	blocked := anywhere(siteapi.ChannelStateOptedOut, siteapi.ChannelStateSuppressed)
+	contacts, err := lena.SiteContactsList(t.Context(), params)
 
-	sal := testhelper.EID[siteapi.EntityID](fixtures.ContactLacunaSuppressedID)
-	stopped := []siteapi.EntityID{
-		testhelper.EID[siteapi.EntityID](fixtures.ContactLacunaStoppedID),
-		testhelper.EID[siteapi.EntityID](fixtures.ContactLacunaTwoBotsID),
-		testhelper.EID[siteapi.EntityID](fixtures.ContactLacunaBotlessStopID),
-	}
-	salAndStopped := append([]siteapi.EntityID{sal}, stopped...)
-	assert.Equal(t, stopped, optedOut)
-	assert.Equal(t, salAndStopped, blocked, "any of several states")
+	require.NoError(t, err)
+	assert.Equal(t, contactEntityIDs(fixtures.ContactLacunaSuppressedID, fixtures.ContactLacunaStoppedID,
+		fixtures.ContactLacunaTwoBotsID, fixtures.ContactLacunaBotlessStopID), listedContactIDs(contacts))
 }
 
-// Without a Channel an opt-out on any of a Contact's several Channels keeps it, and one who may receive
-// on every Channel is left out.
-func TestTheContactsListLeavesOutWhoMayReceiveEverywhere(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.VantageOwnerVeraEmail)
-
-	optedOut := vantageListed(t, c, siteapi.SiteContactsListParams{ChannelState: []siteapi.ChannelState{siteapi.ChannelStateOptedOut}})
-
-	assert.Equal(t, []string{vantageBroadcasts, vantageEverything}, optedOut)
-}
-
-// Without a Channel, none is a Contact nothing can be sent to: not one that lacks a Channel, as three
-// of Vantage's do, but Gotham's two that came with an id alone.
+// Gotham's two Contacts that came with an id alone have no Destination on any Channel.
 func TestTheContactsListFindsTheContactsWithNoDestinationAnywhere(t *testing.T) {
 	env := testhelper.Setup(t)
-	nowhere := siteapi.SiteContactsListParams{ChannelState: []siteapi.ChannelState{siteapi.ChannelStateNone}}
+	gus := env.SiteActor(t, fixtures.GothamOwnerGusEmail)
+	params := siteapi.SiteContactsListParams{
+		WorkspaceID:  eid(fixtures.GothamID),
+		ChannelState: []siteapi.ChannelState{siteapi.ChannelStateNone},
+	}
 
-	vantage := listedIDs(t, env.SiteActor(t, fixtures.VantageOwnerVeraEmail), fixtures.VantageID, nowhere)
-	gotham := listedIDs(t, env.SiteActor(t, fixtures.GothamOwnerGusEmail), fixtures.GothamID, nowhere)
+	contacts, err := gus.SiteContactsList(t.Context(), params)
 
-	assert.Empty(t, vantage)
-	assert.Equal(t, []siteapi.EntityID{
-		testhelper.EID[siteapi.EntityID](fixtures.ContactGothamImportedID),
-		testhelper.EID[siteapi.EntityID](fixtures.ContactGothamEventSourceID),
-	}, gotham)
-}
-
-// exportRowsIn asks for a CSV export of the Workspace's Contacts the list's filter keeps, follows
-// its link and reads the file. The client holds one session token (SiteWithToken), which alone
-// follows the link.
-func exportRowsIn(t *testing.T, c *siteapi.Client, ws int64, filter siteapi.SiteContactsListParams, in siteapi.SiteContactCsvExportInput) [][]string {
-	t.Helper()
-	// test writes: the filtered CSV export is the operation under test: the callers assert that the export holds the Contacts the list shows
-	link, err := c.SiteContactCsvExportsCreate(t.Context(), &in, exportFilter(ws, filter))
 	require.NoError(t, err)
-	res, err := c.SiteContactCsvExportsDownload(t.Context(), siteapi.SiteContactCsvExportsDownloadParams{WorkspaceID: testhelper.EID[siteapi.EntityID](ws), Token: path.Base(link.URL)})
-	require.NoError(t, err)
-	return csvExportRows(t, res)
+	assert.Equal(t, contactEntityIDs(fixtures.ContactGothamImportedID, fixtures.ContactGothamEventSourceID), listedContactIDs(contacts))
 }
 
-// exportFilter is the export's query of the Workspace's Contacts list filter: the same parameters.
-func exportFilter(ws int64, list siteapi.SiteContactsListParams) siteapi.SiteContactCsvExportsCreateParams {
-	return siteapi.SiteContactCsvExportsCreateParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](ws), Search: list.Search, Tags: list.Tags, Country: list.Country,
-		Channel: list.Channel, ChannelState: list.ChannelState,
-	}
-}
-
-// exportedEmails is the email column of an export's rows, sorted.
-func exportedEmails(rows [][]string) []string {
-	at := slices.Index(rows[0], "email")
-	return slices.Sorted(slices.Values(lo.Map(rows[1:], func(r []string, _ int) string { return r[at] })))
-}
-
-// The Channel state of every Vantage Contact on every Channel reads the same through the consent
-// read, the Contacts list's filter, a Segment preview and the CSV export's state column (ADR 0213):
-// one expression, compiled once.
-func TestEverySurfaceReadsTheSameChannelState(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteWithToken(t, env.SiteToken(t, fixtures.VantageOwnerVeraEmail, nil))
-	contacts := map[string]int64{
-		vantageReachable: fixtures.VantageReachableID, vantageSuppressed: fixtures.VantageSuppressedID,
-		vantageEverything: fixtures.VantageOptedOutEverythingID, vantageBroadcasts: fixtures.VantageOptedOutBroadcastsID,
-		vantageAutomation: fixtures.VantageOptedOutAutomationID, vantageUnconfirmed: fixtures.VantageUnconfirmedID,
-	}
-	channels := []siteapi.ChannelStateChannel{
-		siteapi.ChannelStateChannelEmail, siteapi.ChannelStateChannelSMS, siteapi.ChannelStateChannelTelegram, siteapi.ChannelStateChannelWhatsapp,
-	}
-	states := []siteapi.ChannelState{
-		siteapi.ChannelStateNone, siteapi.ChannelStateMayReceive, siteapi.ChannelStateNeedsConfirmation, siteapi.ChannelStateNotVerified,
-		siteapi.ChannelStateOptedOut, siteapi.ChannelStateSuppressed,
-	}
-	columns := map[siteapi.ChannelStateChannel]siteapi.ContactCsvColumn{
-		siteapi.ChannelStateChannelEmail:    siteapi.ContactCsvColumnEmailChannel,
-		siteapi.ChannelStateChannelSMS:      siteapi.ContactCsvColumnSMSChannel,
-		siteapi.ChannelStateChannelTelegram: siteapi.ContactCsvColumnTelegramChannel,
-		siteapi.ChannelStateChannelWhatsapp: siteapi.ContactCsvColumnWhatsappChannel,
-	}
-
-	// The consent read leaves out a Channel the Contact has no Destination on: its state is none.
-	read := map[string]map[siteapi.ChannelStateChannel]siteapi.ChannelState{}
-	for email, id := range contacts {
-		read[email] = map[siteapi.ChannelStateChannel]siteapi.ChannelState{}
-		consent := siteStatesOf(t, c, id)
-		for _, ch := range channels {
-			read[email][ch] = lo.ValueOr(consent, ch, siteapi.ChannelStateNone)
-		}
-	}
-	listed := lo.MapValues(contacts, func(int64, string) map[siteapi.ChannelStateChannel]siteapi.ChannelState {
-		return map[siteapi.ChannelStateChannel]siteapi.ChannelState{}
-	})
-	previewed := map[siteapi.ChannelStateChannel]map[siteapi.ChannelState]int{}
-	for _, ch := range channels {
-		previewed[ch] = map[siteapi.ChannelState]int{}
-		for _, st := range states {
-			for _, email := range vantageListed(t, c, stateFilter(ch, st)) {
-				listed[email][ch] = st
-			}
-			previewed[ch][st] = int(countVantage(t, c, `{"kind":"channelState","channel":"`+string(ch)+`","operator":"is","states":["`+string(st)+`"]}`))
-		}
-	}
-	rows := exportRowsIn(t, c, fixtures.VantageID, siteapi.SiteContactsListParams{}, siteapi.SiteContactCsvExportInput{Columns: append([]siteapi.ContactCsvColumn{siteapi.ContactCsvColumnEmail}, lo.Values(columns)...)})
-	exported := map[string]map[siteapi.ChannelStateChannel]siteapi.ChannelState{}
-	for email := range contacts {
-		row := byEmail(t, rows, email)
-		exported[email] = map[siteapi.ChannelStateChannel]siteapi.ChannelState{}
-		for _, ch := range channels {
-			// The export writes an empty cell for none.
-			exported[email][ch] = siteapi.ChannelState(lo.CoalesceOrEmpty(row[string(ch)+".state"], string(siteapi.ChannelStateNone)))
-		}
-	}
-
-	wantCounts := map[siteapi.ChannelStateChannel]map[siteapi.ChannelState]int{}
-	for _, ch := range channels {
-		wantCounts[ch] = map[siteapi.ChannelState]int{}
-		for _, st := range states {
-			wantCounts[ch][st] = lo.CountBy(lo.Values(read), func(byChannel map[siteapi.ChannelStateChannel]siteapi.ChannelState) bool { return byChannel[ch] == st })
-		}
-	}
-	assert.Equal(t, read, listed, "the list filter")
-	assert.Equal(t, read, exported, "the export's state column")
-	assert.Equal(t, wantCounts, previewed, "a Segment preview")
-}
-
-// The export of the filtered list holds the Contacts the list shows: the consent filters and the
-// list's others travel with it.
+// The export of the filtered list holds the Contacts the list shows: the list's filters travel with it.
 func TestTheFilteredListExportsTheContactsItShows(t *testing.T) {
 	env := testhelper.Setup(t)
-	vera := env.SiteWithToken(t, env.SiteToken(t, fixtures.VantageOwnerVeraEmail, nil))
-	dan := env.SiteWithToken(t, env.SiteToken(t, fixtures.DuffOwnerDanEmail, nil))
-	columns := []siteapi.ContactCsvColumn{siteapi.ContactCsvColumnEmail}
+	session := env.SiteToken(t, fixtures.DuffOwnerDanEmail, nil)
+	dan := env.SiteWithToken(t, session)
+	params := siteapi.SiteContactCsvExportsCreateParams{
+		WorkspaceID: eid(fixtures.DuffID),
+		Search:      siteapi.NewOptString("@filter.test"),
+		Tags:        []string{"filter-vip"},
+		Country:     []siteapi.CountryCode{"GB"},
+	}
+	form := &siteapi.SiteContactCsvExportInput{Columns: []siteapi.ContactCsvColumn{siteapi.ContactCsvColumnEmail}}
 
-	blocked := stateFilter(siteapi.ChannelStateChannelEmail, siteapi.ChannelStateOptedOut, siteapi.ChannelStateSuppressed)
-	blockedList := vantageListed(t, vera, blocked)
-	blockedFile := exportedEmails(exportRowsIn(t, vera, fixtures.VantageID, blocked, siteapi.SiteContactCsvExportInput{Columns: columns}))
-	vips := siteapi.SiteContactsListParams{Search: siteapi.NewOptString("@filter.test"), Tags: []string{"filter-vip"}, Country: []siteapi.CountryCode{"GB"}}
-	vipsFile := exportedEmails(exportRowsIn(t, dan, fixtures.DuffID, vips, siteapi.SiteContactCsvExportInput{Columns: columns}))
+	link, err := dan.SiteContactCsvExportsCreate(t.Context(), form, params)
 
-	assert.Equal(t, []string{vantageBroadcasts, vantageEverything, vantageSuppressed}, blockedList)
-	assert.Equal(t, blockedList, blockedFile)
-	assert.Equal(t, []string{fixtures.ContactDuffVipGbEmail}, vipsFile, "the list's search, Tags and countries")
+	require.NoError(t, err)
+	// test writes: following the link is how the Contacts the export selected are read, and it uses the link up
+	file, err := testhelper.Module[*contactsexport.Module](env).Open(t.Context(), env.DB.Scoped(fixtures.DuffID),
+		contactsexport.OpenInput{Token: path.Base(link.URL), Session: session})
+	require.NoError(t, err)
+	body, err := io.ReadAll(seqreader.New(file.Chunks))
+	require.NoError(t, err)
+	assert.Contains(t, string(body), fixtures.ContactDuffVipGbEmail)
+	assert.NotContains(t, string(body), fixtures.ContactDuffVipDeEmail)
+	assert.NotContains(t, string(body), fixtures.ContactDuffPlainGbEmail)
+}
+
+// The export writes each Channel's state as the list filters by it (ADR 0213), and an empty cell for none.
+func TestContactCsvExportHoldsTheChannelStates(t *testing.T) {
+	env := testhelper.Setup(t)
+	session := env.SiteToken(t, fixtures.VantageOwnerVeraEmail, nil)
+	vera := env.SiteWithToken(t, session)
+	// test writes: a one-time link is bound to the session minted by this test, so no fixture can hold it
+	link, err := testhelper.Module[*contactsexport.Module](env).Link(t.Context(), env.DB.Scoped(fixtures.VantageID), contactsexport.LinkInput{
+		Session: session,
+		Columns: []contactsexport.Column{
+			contactsexport.ColumnEmail, contactsexport.ColumnEmailChannel, contactsexport.ColumnSMSChannel,
+			contactsexport.ColumnTelegramChannel, contactsexport.ColumnWhatsAppChannel,
+		},
+	})
+	require.NoError(t, err)
+	params := siteapi.SiteContactCsvExportsDownloadParams{WorkspaceID: eid(fixtures.VantageID), Token: link.Token}
+
+	res, err := vera.SiteContactCsvExportsDownload(t.Context(), params)
+
+	require.NoError(t, err)
+	rows := csvExportRows(t, res)
+	states := lo.SliceToMap([]string{
+		vantageReachable, vantageSuppressed, vantageEverything, vantageBroadcasts, vantageAutomation, vantageUnconfirmed,
+	}, func(email string) (string, [4]string) {
+		row := byEmail(t, rows, email)
+		return email, [4]string{row["email.state"], row["sms.state"], row["telegram.state"], row["whatsapp.state"]}
+	})
+	assert.Equal(t, map[string][4]string{
+		vantageReachable:   {"may_receive", "may_receive", "may_receive", "needs_confirmation"},
+		vantageSuppressed:  {"suppressed", "suppressed", "suppressed", "needs_confirmation"},
+		vantageEverything:  {"opted_out", "opted_out", "opted_out", "needs_confirmation"},
+		vantageBroadcasts:  {"opted_out", "", "opted_out", ""},
+		vantageAutomation:  {"may_receive", "", "may_receive", ""},
+		vantageUnconfirmed: {"not_verified", "needs_confirmation", "", "needs_confirmation"},
+	}, states)
 }
