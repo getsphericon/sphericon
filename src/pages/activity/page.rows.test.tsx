@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 
 import { BroadcastChannel } from '../../generated/site-orval/models.ts'
 import type {
@@ -10,6 +10,7 @@ import {
   getSiteEventsActionsMockHandler,
   getSiteEventsListMockHandler,
 } from '../../generated/site-orval/site-events/site-events.msw.ts'
+import { showPage } from '../../i18n.ts'
 import { Route as activityRoute } from '../../routes/workspaces/$workspaceId/activity.tsx'
 import { Route as automationReportRoute } from '../../routes/workspaces/$workspaceId/automations_/$automationId/report.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
@@ -53,6 +54,24 @@ test('a Tag change names the Tag, linked while it exists', async () => {
   await expectAccessible()
   await expect.element(screen.getByRole('row', { name: /Untagged "gone"/ })).toBeVisible()
   await expect.element(screen.getByRole('link', { name: '"gone"' })).not.toBeInTheDocument()
+})
+
+test.each([
+  ['en', 'Email address verified'],
+  ['es', 'Dirección de correo verificada'],
+  ['ru', 'Адрес email проверен'],
+])('a verified address is worded in %s', async (language, words) => {
+  serve(event(testId(1), 'email.verified', { via: 'server' }))
+  vi.stubGlobal('__APP_LOCALE__', language)
+  await showPage({ recipient: false })
+  try {
+    const { screen } = await renderWithRouter(<ActivityPage />, mount)
+
+    await expect.element(screen.getByText(words)).toBeVisible()
+  } finally {
+    vi.unstubAllGlobals()
+    await showPage({ recipient: false })
+  }
 })
 
 test('a Custom field change names the field by its name, and a clear says so', async () => {

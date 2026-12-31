@@ -12894,6 +12894,8 @@ func (s *AutomationExitAction) Decode(d *jx.Decoder) error {
 		*s = AutomationExitActionEmailUnsubscribed
 	case AutomationExitActionEmailConfirmed:
 		*s = AutomationExitActionEmailConfirmed
+	case AutomationExitActionEmailVerified:
+		*s = AutomationExitActionEmailVerified
 	case AutomationExitActionContactTagged:
 		*s = AutomationExitActionContactTagged
 	case AutomationExitActionContactUntagged:
@@ -13962,6 +13964,8 @@ func (s *AutomationGoalAction) Decode(d *jx.Decoder) error {
 		*s = AutomationGoalActionEmailUnsubscribed
 	case AutomationGoalActionEmailConfirmed:
 		*s = AutomationGoalActionEmailConfirmed
+	case AutomationGoalActionEmailVerified:
+		*s = AutomationGoalActionEmailVerified
 	case AutomationGoalActionContactTagged:
 		*s = AutomationGoalActionContactTagged
 	case AutomationGoalActionContactUntagged:
@@ -18775,6 +18779,8 @@ func (s *AutomationStartAction) Decode(d *jx.Decoder) error {
 		*s = AutomationStartActionEmailUnsubscribed
 	case AutomationStartActionEmailConfirmed:
 		*s = AutomationStartActionEmailConfirmed
+	case AutomationStartActionEmailVerified:
+		*s = AutomationStartActionEmailVerified
 	case AutomationStartActionContactTagged:
 		*s = AutomationStartActionContactTagged
 	case AutomationStartActionContactUntagged:
@@ -22705,6 +22711,8 @@ func (s *AutomationWaitAction) Decode(d *jx.Decoder) error {
 		*s = AutomationWaitActionEmailUnsubscribed
 	case AutomationWaitActionEmailConfirmed:
 		*s = AutomationWaitActionEmailConfirmed
+	case AutomationWaitActionEmailVerified:
+		*s = AutomationWaitActionEmailVerified
 	case AutomationWaitActionContactTagged:
 		*s = AutomationWaitActionContactTagged
 	case AutomationWaitActionContactUntagged:
@@ -43811,6 +43819,8 @@ func (s *CountSystemEventAction) Decode(d *jx.Decoder) error {
 		*s = CountSystemEventActionEmailComplained
 	case CountSystemEventActionEmailConfirmed:
 		*s = CountSystemEventActionEmailConfirmed
+	case CountSystemEventActionEmailVerified:
+		*s = CountSystemEventActionEmailVerified
 	case CountSystemEventActionContactTagged:
 		*s = CountSystemEventActionContactTagged
 	case CountSystemEventActionContactUntagged:
@@ -105631,6 +105641,8 @@ func (s *RuleTriggerAction) Decode(d *jx.Decoder) error {
 		*s = RuleTriggerActionEmailUnsubscribed
 	case RuleTriggerActionEmailConfirmed:
 		*s = RuleTriggerActionEmailConfirmed
+	case RuleTriggerActionEmailVerified:
+		*s = RuleTriggerActionEmailVerified
 	case RuleTriggerActionContactTagged:
 		*s = RuleTriggerActionContactTagged
 	case RuleTriggerActionContactUntagged:
@@ -121574,6 +121586,8 @@ func (s *SystemEventAction) Decode(d *jx.Decoder) error {
 		*s = SystemEventActionEmailComplained
 	case SystemEventActionEmailConfirmed:
 		*s = SystemEventActionEmailConfirmed
+	case SystemEventActionEmailVerified:
+		*s = SystemEventActionEmailVerified
 	case SystemEventActionContactTagged:
 		*s = SystemEventActionContactTagged
 	case SystemEventActionContactUntagged:
@@ -143314,6 +143328,8 @@ func (s *WorkspaceResultAction) Decode(d *jx.Decoder) error {
 		*s = WorkspaceResultActionContactCreated
 	case WorkspaceResultActionEmailConfirmed:
 		*s = WorkspaceResultActionEmailConfirmed
+	case WorkspaceResultActionEmailVerified:
+		*s = WorkspaceResultActionEmailVerified
 	case WorkspaceResultActionContactTagged:
 		*s = WorkspaceResultActionContactTagged
 	case WorkspaceResultActionContactUntagged:

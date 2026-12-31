@@ -2832,6 +2832,7 @@ export default interface Resources {
       "emailOpened": "Opened an email",
       "emailResubscribed": "Returned to a sending source",
       "emailUnsubscribed": "Unsubscribed",
+      "emailVerified": "Email address verified",
       "instanceActivityAutomationCreated": "Automation created",
       "instanceActivityAutomationPublished": "Automation published",
       "instanceActivityBroadcastCreated": "Broadcast created",

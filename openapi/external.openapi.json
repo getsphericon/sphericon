@@ -41864,6 +41864,28 @@
         }
       }
     },
+    "email.verified": {
+      "post": {
+        "operationId": "receive-email-verified",
+        "summary": "Receive email.verified",
+        "description": "A delivery of the event type `email.verified` to a Webhook endpoint. Answer any 2xx status to acknowledge it.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailVerifiedWebhookEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "The delivery is acknowledged."
+          }
+        }
+      }
+    },
     "contact.tagged": {
       "post": {
         "operationId": "receive-contact-tagged",
@@ -46922,6 +46944,7 @@
           "email.opened",
           "email.unsubscribed",
           "email.confirmed",
+          "email.verified",
           "contact.tagged",
           "contact.untagged",
           "contact.field_changed",
@@ -47297,6 +47320,7 @@
           "email.opened",
           "email.unsubscribed",
           "email.confirmed",
+          "email.verified",
           "contact.tagged",
           "contact.untagged",
           "contact.field_changed",
@@ -48610,6 +48634,7 @@
           "email.opened",
           "email.unsubscribed",
           "email.confirmed",
+          "email.verified",
           "contact.tagged",
           "contact.untagged",
           "contact.field_changed",
@@ -49307,6 +49332,7 @@
           "email.opened",
           "email.unsubscribed",
           "email.confirmed",
+          "email.verified",
           "contact.tagged",
           "contact.untagged",
           "contact.field_changed",
@@ -56825,6 +56851,7 @@
           "email.bounced",
           "email.complained",
           "email.confirmed",
+          "email.verified",
           "contact.tagged",
           "contact.untagged",
           "contact.field_changed",
@@ -62135,10 +62162,153 @@
         },
         "description": "One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`."
       },
+      "EmailVerificationEventProperties": {
+        "type": "object",
+        "required": ["via"],
+        "properties": {
+          "via": {
+            "$ref": "#/components/schemas/EmailVerifiedVia",
+            "description": "How the address was verified"
+          }
+        }
+      },
+      "EmailVerifiedHistoryEvent": {
+        "type": "object",
+        "required": ["action", "channel", "properties"],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": ["email.verified"]
+          },
+          "channel": {
+            "type": "string",
+            "enum": ["email"]
+          },
+          "properties": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EmailVerificationEventProperties"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redacted": {
+            "type": "boolean",
+            "description": "True when Erasure has removed the identity and personal properties."
+          }
+        },
+        "description": "The public details of a System event. The containing history row supplies identity and time.",
+        "x-system-event": {
+          "group": "contact",
+          "identity": "linked",
+          "erasure": "delete",
+          "anonymousProperties": [],
+          "filterKeys": ["via"],
+          "channelUses": [
+            {
+              "channel": "email",
+              "uses": {
+                "history": true,
+                "count": true,
+                "rule": true,
+                "start": true,
+                "exit": true,
+                "goal": true,
+                "wait": true,
+                "webhook": true,
+                "result": true
+              }
+            }
+          ]
+        }
+      },
       "EmailVerifiedVia": {
         "type": "string",
         "enum": ["person", "server", "import", "connection"],
         "description": "How an email address was verified (ADR 0428). `person`: the person confirmed it from an email sent\nto it. `server`: the customer's server said so. `import`: an import said so. `connection`:\nsomebody vouched for the subscribers of a connected service."
+      },
+      "EmailVerifiedWebhookData": {
+        "type": "object",
+        "required": ["contactId", "email", "via"],
+        "properties": {
+          "contactId": {
+            "$ref": "#/components/schemas/EntityId"
+          },
+          "email": {
+            "type": "string",
+            "description": "The verified address"
+          },
+          "via": {
+            "$ref": "#/components/schemas/EmailVerifiedVia",
+            "description": "How it was verified"
+          }
+        },
+        "description": "The data of `email.verified` (ADR 0428)"
+      },
+      "EmailVerifiedWebhookEvent": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "occurredAt",
+          "workspaceId",
+          "subject",
+          "contactId",
+          "changeSource",
+          "data"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The delivery's id, the same on every retry of it: a receiver drops a repeat by it. It is the `webhook-id` header too."
+          },
+          "type": {
+            "type": "string",
+            "enum": ["email.verified"],
+            "description": "The event type: a System event's action, an operational subscription, or a customer's own action"
+          },
+          "occurredAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the event happened"
+          },
+          "workspaceId": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "The Workspace the event belongs to"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The subject the Event names (an email address or the customer's subject id); null for an anonymous Event and for an event that is no Event (an Audit entry, a Needs attention change)"
+          },
+          "contactId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The Contact the event is about; null for an anonymous Event and for an event about no Contact"
+          },
+          "changeSource": {
+            "$ref": "#/components/schemas/WebhookChangeSource",
+            "description": "What made the change; a Redelivery sends the source the first delivery had"
+          },
+          "data": {
+            "$ref": "#/components/schemas/EmailVerifiedWebhookData",
+            "description": "What happened, shaped by `type`"
+          }
+        },
+        "description": "One delivery to a Webhook endpoint, of the event type `Type` with its `Data`. The body is signed by the Standard Webhooks scheme (`webhook-id`, `webhook-timestamp`, `webhook-signature`); route a delivery by its `type`."
       },
       "EndStep": {
         "type": "object",
@@ -73262,6 +73432,7 @@
           "email.opened",
           "email.unsubscribed",
           "email.confirmed",
+          "email.verified",
           "contact.tagged",
           "contact.untagged",
           "contact.field_changed",
@@ -77451,6 +77622,7 @@
           "email.bounced",
           "email.complained",
           "email.confirmed",
+          "email.verified",
           "contact.tagged",
           "contact.untagged",
           "contact.field_changed",
@@ -77570,6 +77742,9 @@
           },
           {
             "$ref": "#/components/schemas/EmailConfirmedHistoryEvent"
+          },
+          {
+            "$ref": "#/components/schemas/EmailVerifiedHistoryEvent"
           },
           {
             "$ref": "#/components/schemas/ContactTaggedHistoryEvent"
@@ -77697,6 +77872,7 @@
             "email.bounced": "#/components/schemas/EmailBouncedHistoryEvent",
             "email.complained": "#/components/schemas/EmailComplainedHistoryEvent",
             "email.confirmed": "#/components/schemas/EmailConfirmedHistoryEvent",
+            "email.verified": "#/components/schemas/EmailVerifiedHistoryEvent",
             "contact.tagged": "#/components/schemas/ContactTaggedHistoryEvent",
             "contact.untagged": "#/components/schemas/ContactUntaggedHistoryEvent",
             "contact.field_changed": "#/components/schemas/ContactFieldChangedHistoryEvent",
@@ -83129,6 +83305,9 @@
             "$ref": "#/components/schemas/EmailConfirmedWebhookEvent"
           },
           {
+            "$ref": "#/components/schemas/EmailVerifiedWebhookEvent"
+          },
+          {
             "$ref": "#/components/schemas/ContactTaggedWebhookEvent"
           },
           {
@@ -83272,6 +83451,7 @@
             "email.bounced": "#/components/schemas/EmailBouncedWebhookEvent",
             "email.complained": "#/components/schemas/EmailComplainedWebhookEvent",
             "email.confirmed": "#/components/schemas/EmailConfirmedWebhookEvent",
+            "email.verified": "#/components/schemas/EmailVerifiedWebhookEvent",
             "contact.tagged": "#/components/schemas/ContactTaggedWebhookEvent",
             "contact.untagged": "#/components/schemas/ContactUntaggedWebhookEvent",
             "contact.field_changed": "#/components/schemas/ContactFieldChangedWebhookEvent",
@@ -85887,6 +86067,7 @@
           "onsite_form.submitted",
           "contact.created",
           "email.confirmed",
+          "email.verified",
           "contact.tagged",
           "contact.untagged",
           "contact.field_changed",

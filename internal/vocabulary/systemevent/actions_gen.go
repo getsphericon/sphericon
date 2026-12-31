@@ -27,6 +27,7 @@ const (
 	EmailBounced                      = "email.bounced"
 	EmailComplained                   = "email.complained"
 	EmailConfirmed                    = "email.confirmed"
+	EmailVerified                     = "email.verified"
 	ContactTagged                     = "contact.tagged"
 	ContactUntagged                   = "contact.untagged"
 	ContactFieldChanged               = "contact.field_changed"
@@ -85,6 +86,7 @@ var Actions = []string{
 	EmailBounced,
 	EmailComplained,
 	EmailConfirmed,
+	EmailVerified,
 	ContactTagged,
 	ContactUntagged,
 	ContactFieldChanged,

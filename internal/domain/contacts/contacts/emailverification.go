@@ -1,10 +1,15 @@
 package contacts
 
 import (
+	"context"
 	"time"
+
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/emailverification"
+	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/optional"
@@ -82,6 +87,26 @@ func (m *Module) verification(before *ent.Contact, email, named *emailaddress.Ad
 	return emailverification.After(standing, emailverification.Write{
 		NewAddress: !optional.Equal(held, email), Said: said, At: m.now(),
 	}), nil
+}
+
+// publishVerified records email.verified when the write that turned before into after made its
+// address a Verified address (emailverification.Became). before is nil for a new Contact, whose
+// Event says it is one (events.OfNewContact): a bulk load then asks for no Result credit of it.
+func (m *Module) publishVerified(ctx context.Context, s *ent.Scoped, before, after *ent.Contact) error {
+	var standing *emailverification.Verification
+	newAddress := true
+	if before == nil {
+		ctx = events.OfNewContact(ctx)
+	} else {
+		standing, newAddress = VerificationOf(before), !optional.Equal(before.Email, after.Email)
+	}
+	v := VerificationOf(after)
+	if !emailverification.Became(standing, v, newAddress) {
+		return nil
+	}
+	return m.bus.PublishIn(ctx, s, &contactevents.EmailVerified{
+		WorkspaceID: s.WorkspaceID(), ContactID: after.ID, Email: lo.FromPtr(after.Email).String(), Via: v.Via,
+	})
 }
 
 // createVerification sets the fact on a new Contact.

@@ -130,6 +130,11 @@ model EmailConfirmationEventProperties {
   captured?: boolean;
 }
 
+model EmailVerificationEventProperties {
+  /** How the address was verified */
+  via: EmailVerifiedVia;
+}
+
 model EnrollmentIdentityProperties {
   /** Matches the Enrollment across its beginning and terminal outcome. */
   enrollmentId: EntityId;
@@ -601,6 +606,13 @@ model EmailConfirmedHistoryEvent is SystemEventOf<
   EmailConfirmationEventProperties | null
 >;
 
+@systemEvent(emailVerifiedPolicy)
+model EmailVerifiedHistoryEvent is SystemEventOf<
+  SystemEventAction.emailVerified,
+  "email",
+  EmailVerificationEventProperties | null
+>;
+
 @systemEvent(contactTaggedPolicy)
 model ContactTaggedHistoryEvent is SystemEventOf<
   SystemEventAction.contactTagged,
@@ -869,6 +881,7 @@ union SystemHistoryEvent {
   `email.bounced`: EmailBouncedHistoryEvent,
   `email.complained`: EmailComplainedHistoryEvent,
   `email.confirmed`: EmailConfirmedHistoryEvent,
+  `email.verified`: EmailVerifiedHistoryEvent,
   `contact.tagged`: ContactTaggedHistoryEvent,
   `contact.untagged`: ContactUntaggedHistoryEvent,
   `contact.field_changed`: ContactFieldChangedHistoryEvent,

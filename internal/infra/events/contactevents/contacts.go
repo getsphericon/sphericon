@@ -5,6 +5,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailverifiedvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
@@ -103,6 +104,24 @@ func (e *EmailConfirmed) Project() events.Projection {
 	events.SetNonZero(props, "brand", e.Brand)
 	events.SetNonZero(props, events.CapturedProperty, e.Captured)
 	return events.Projection{Subject: e.Email, Action: systemevent.EmailConfirmed, Email: e.Email, OccurredAt: e.ObservedAt, Properties: props, ContactID: e.ContactID, Captured: e.Captured}
+}
+
+// EmailVerified is emitted when a Contact's email address becomes a Verified address (ADR 0428),
+// and also lets a welcome Automation trigger on email.verified. An address verified already, a
+// stronger proof of it included, records nothing. It says nothing of consent: that is EmailConfirmed.
+type EmailVerified struct {
+	WorkspaceID int64                `json:"workspaceId"`
+	ContactID   int64                `json:"contactId"`
+	Email       string               `json:"email"`
+	Via         emailverifiedvia.Via `json:"via"`
+}
+
+func (*EmailVerified) EventName() string  { return systemevent.EmailVerified }
+func (*EmailVerified) EventVersion() int  { return 1 }
+func (e *EmailVerified) Workspace() int64 { return e.WorkspaceID }
+func (e *EmailVerified) Project() events.Projection {
+	props := map[string]any{events.ViaProperty: string(e.Via)}
+	return events.Projection{Subject: e.Email, Action: systemevent.EmailVerified, Email: e.Email, ContactID: e.ContactID, Properties: props}
 }
 
 // SmsConfirmed is emitted when a phone number's SMS Confirmation is recorded (ADR 0077): consent

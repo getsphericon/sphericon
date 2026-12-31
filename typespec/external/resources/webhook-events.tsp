@@ -228,6 +228,17 @@ model EmailConfirmedWebhookData {
   brand: string | null;
 }
 
+/** The data of `email.verified` (ADR 0428) */
+model EmailVerifiedWebhookData {
+  contactId: EntityId;
+
+  /** The verified address */
+  email: string;
+
+  /** How it was verified */
+  via: EmailVerifiedVia;
+}
+
 /** The data of `sms.confirmed` (ADR 0077) */
 model SmsConfirmedWebhookData {
   contactId: EntityId | null;
@@ -814,6 +825,10 @@ model EmailConfirmedWebhookEvent is WebhookEventOf<
   "email.confirmed",
   EmailConfirmedWebhookData
 >;
+model EmailVerifiedWebhookEvent is WebhookEventOf<
+  "email.verified",
+  EmailVerifiedWebhookData
+>;
 model ContactTaggedWebhookEvent is WebhookEventOf<
   "contact.tagged",
   ContactTagWebhookData
@@ -1011,6 +1026,7 @@ union WebhookEvent {
   `email.bounced`: EmailBouncedWebhookEvent,
   `email.complained`: EmailComplainedWebhookEvent,
   `email.confirmed`: EmailConfirmedWebhookEvent,
+  `email.verified`: EmailVerifiedWebhookEvent,
   `contact.tagged`: ContactTaggedWebhookEvent,
   `contact.untagged`: ContactUntaggedWebhookEvent,
   `contact.field_changed`: ContactFieldChangedWebhookEvent,

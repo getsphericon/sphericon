@@ -5618,6 +5618,8 @@ func (s *AutomationExitAction) Decode(d *jx.Decoder) error {
 		*s = AutomationExitActionEmailUnsubscribed
 	case AutomationExitActionEmailConfirmed:
 		*s = AutomationExitActionEmailConfirmed
+	case AutomationExitActionEmailVerified:
+		*s = AutomationExitActionEmailVerified
 	case AutomationExitActionContactTagged:
 		*s = AutomationExitActionContactTagged
 	case AutomationExitActionContactUntagged:
@@ -7046,6 +7048,8 @@ func (s *AutomationGoalAction) Decode(d *jx.Decoder) error {
 		*s = AutomationGoalActionEmailUnsubscribed
 	case AutomationGoalActionEmailConfirmed:
 		*s = AutomationGoalActionEmailConfirmed
+	case AutomationGoalActionEmailVerified:
+		*s = AutomationGoalActionEmailVerified
 	case AutomationGoalActionContactTagged:
 		*s = AutomationGoalActionContactTagged
 	case AutomationGoalActionContactUntagged:
@@ -11635,6 +11639,8 @@ func (s *AutomationStartAction) Decode(d *jx.Decoder) error {
 		*s = AutomationStartActionEmailUnsubscribed
 	case AutomationStartActionEmailConfirmed:
 		*s = AutomationStartActionEmailConfirmed
+	case AutomationStartActionEmailVerified:
+		*s = AutomationStartActionEmailVerified
 	case AutomationStartActionContactTagged:
 		*s = AutomationStartActionContactTagged
 	case AutomationStartActionContactUntagged:
@@ -15544,6 +15550,8 @@ func (s *AutomationWaitAction) Decode(d *jx.Decoder) error {
 		*s = AutomationWaitActionEmailUnsubscribed
 	case AutomationWaitActionEmailConfirmed:
 		*s = AutomationWaitActionEmailConfirmed
+	case AutomationWaitActionEmailVerified:
+		*s = AutomationWaitActionEmailVerified
 	case AutomationWaitActionContactTagged:
 		*s = AutomationWaitActionContactTagged
 	case AutomationWaitActionContactUntagged:
@@ -42293,6 +42301,8 @@ func (s *CountSystemEventAction) Decode(d *jx.Decoder) error {
 		*s = CountSystemEventActionEmailComplained
 	case CountSystemEventActionEmailConfirmed:
 		*s = CountSystemEventActionEmailConfirmed
+	case CountSystemEventActionEmailVerified:
+		*s = CountSystemEventActionEmailVerified
 	case CountSystemEventActionContactTagged:
 		*s = CountSystemEventActionContactTagged
 	case CountSystemEventActionContactUntagged:
@@ -53123,6 +53133,317 @@ func (s EmailUnsubscribedHistoryEventChannel) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *EmailUnsubscribedHistoryEventChannel) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *EmailVerificationEventProperties) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *EmailVerificationEventProperties) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("via")
+		s.Via.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfEmailVerificationEventProperties = [1]string{
+	0: "via",
+}
+
+// Decode decodes EmailVerificationEventProperties from json.
+func (s *EmailVerificationEventProperties) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode EmailVerificationEventProperties to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "via":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Via.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"via\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode EmailVerificationEventProperties")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000001,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfEmailVerificationEventProperties) {
+					name = jsonFieldsNameOfEmailVerificationEventProperties[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *EmailVerificationEventProperties) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *EmailVerificationEventProperties) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *EmailVerifiedHistoryEvent) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *EmailVerifiedHistoryEvent) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("action")
+		s.Action.Encode(e)
+	}
+	{
+		e.FieldStart("channel")
+		s.Channel.Encode(e)
+	}
+	{
+		e.FieldStart("properties")
+		s.Properties.Encode(e)
+	}
+	{
+		if s.Redacted.Set {
+			e.FieldStart("redacted")
+			s.Redacted.Encode(e)
+		}
+	}
+}
+
+var jsonFieldsNameOfEmailVerifiedHistoryEvent = [4]string{
+	0: "action",
+	1: "channel",
+	2: "properties",
+	3: "redacted",
+}
+
+// Decode decodes EmailVerifiedHistoryEvent from json.
+func (s *EmailVerifiedHistoryEvent) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode EmailVerifiedHistoryEvent to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "action":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.Action.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"action\"")
+			}
+		case "channel":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Channel.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"channel\"")
+			}
+		case "properties":
+			requiredBitSet[0] |= 1 << 2
+			if err := func() error {
+				if err := s.Properties.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"properties\"")
+			}
+		case "redacted":
+			if err := func() error {
+				s.Redacted.Reset()
+				if err := s.Redacted.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"redacted\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode EmailVerifiedHistoryEvent")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000111,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfEmailVerifiedHistoryEvent) {
+					name = jsonFieldsNameOfEmailVerifiedHistoryEvent[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *EmailVerifiedHistoryEvent) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *EmailVerifiedHistoryEvent) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes EmailVerifiedHistoryEventAction as json.
+func (s EmailVerifiedHistoryEventAction) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes EmailVerifiedHistoryEventAction from json.
+func (s *EmailVerifiedHistoryEventAction) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode EmailVerifiedHistoryEventAction to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch EmailVerifiedHistoryEventAction(v) {
+	case EmailVerifiedHistoryEventActionEmailVerified:
+		*s = EmailVerifiedHistoryEventActionEmailVerified
+	default:
+		*s = EmailVerifiedHistoryEventAction(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s EmailVerifiedHistoryEventAction) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *EmailVerifiedHistoryEventAction) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes EmailVerifiedHistoryEventChannel as json.
+func (s EmailVerifiedHistoryEventChannel) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes EmailVerifiedHistoryEventChannel from json.
+func (s *EmailVerifiedHistoryEventChannel) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode EmailVerifiedHistoryEventChannel to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch EmailVerifiedHistoryEventChannel(v) {
+	case EmailVerifiedHistoryEventChannelEmail:
+		*s = EmailVerifiedHistoryEventChannelEmail
+	default:
+		*s = EmailVerifiedHistoryEventChannel(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s EmailVerifiedHistoryEventChannel) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *EmailVerifiedHistoryEventChannel) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -73955,6 +74276,50 @@ func (s NilEmailReturnEventProperties) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *NilEmailReturnEventProperties) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes EmailVerificationEventProperties as json.
+func (o NilEmailVerificationEventProperties) Encode(e *jx.Encoder) {
+	if o.Null {
+		e.Null()
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes EmailVerificationEventProperties from json.
+func (o *NilEmailVerificationEventProperties) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode NilEmailVerificationEventProperties to nil")
+	}
+	if d.Next() == jx.Null {
+		if err := d.Null(); err != nil {
+			return err
+		}
+
+		var v EmailVerificationEventProperties
+		o.Value = v
+		o.Null = true
+		return nil
+	}
+	o.Null = false
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s NilEmailVerificationEventProperties) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *NilEmailVerificationEventProperties) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -101434,6 +101799,8 @@ func (s *RuleTriggerAction) Decode(d *jx.Decoder) error {
 		*s = RuleTriggerActionEmailUnsubscribed
 	case RuleTriggerActionEmailConfirmed:
 		*s = RuleTriggerActionEmailConfirmed
+	case RuleTriggerActionEmailVerified:
+		*s = RuleTriggerActionEmailVerified
 	case RuleTriggerActionContactTagged:
 		*s = RuleTriggerActionContactTagged
 	case RuleTriggerActionContactUntagged:
@@ -205217,6 +205584,8 @@ func (s *SystemEventAction) Decode(d *jx.Decoder) error {
 		*s = SystemEventActionEmailComplained
 	case SystemEventActionEmailConfirmed:
 		*s = SystemEventActionEmailConfirmed
+	case SystemEventActionEmailVerified:
+		*s = SystemEventActionEmailVerified
 	case SystemEventActionContactTagged:
 		*s = SystemEventActionContactTagged
 	case SystemEventActionContactUntagged:
@@ -205931,6 +206300,26 @@ func (s SystemHistoryEventSum) encodeFields(e *jx.Encoder) {
 		e.Str("email.confirmed")
 		{
 			s := s.EmailConfirmedHistoryEvent
+			{
+				e.FieldStart("channel")
+				s.Channel.Encode(e)
+			}
+			{
+				e.FieldStart("properties")
+				s.Properties.Encode(e)
+			}
+			{
+				if s.Redacted.Set {
+					e.FieldStart("redacted")
+					s.Redacted.Encode(e)
+				}
+			}
+		}
+	case EmailVerifiedHistoryEventSystemHistoryEventSum:
+		e.FieldStart("action")
+		e.Str("email.verified")
+		{
+			s := s.EmailVerifiedHistoryEvent
 			{
 				e.FieldStart("channel")
 				s.Channel.Encode(e)
@@ -206720,6 +207109,9 @@ func (s *SystemHistoryEventSum) Decode(d *jx.Decoder) error {
 				case "email.confirmed":
 					s.Type = EmailConfirmedHistoryEventSystemHistoryEventSum
 					found = true
+				case "email.verified":
+					s.Type = EmailVerifiedHistoryEventSystemHistoryEventSum
+					found = true
 				case "contact.tagged":
 					s.Type = ContactTaggedHistoryEventSystemHistoryEventSum
 					found = true
@@ -206914,6 +207306,10 @@ func (s *SystemHistoryEventSum) Decode(d *jx.Decoder) error {
 		}
 	case EmailConfirmedHistoryEventSystemHistoryEventSum:
 		if err := s.EmailConfirmedHistoryEvent.Decode(d); err != nil {
+			return err
+		}
+	case EmailVerifiedHistoryEventSystemHistoryEventSum:
+		if err := s.EmailVerifiedHistoryEvent.Decode(d); err != nil {
 			return err
 		}
 	case ContactTaggedHistoryEventSystemHistoryEventSum:
@@ -223491,6 +223887,8 @@ func (s *WorkspaceResultAction) Decode(d *jx.Decoder) error {
 		*s = WorkspaceResultActionContactCreated
 	case WorkspaceResultActionEmailConfirmed:
 		*s = WorkspaceResultActionEmailConfirmed
+	case WorkspaceResultActionEmailVerified:
+		*s = WorkspaceResultActionEmailVerified
 	case WorkspaceResultActionContactTagged:
 		*s = WorkspaceResultActionContactTagged
 	case WorkspaceResultActionContactUntagged:

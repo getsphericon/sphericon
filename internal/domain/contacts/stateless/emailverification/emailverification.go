@@ -43,6 +43,13 @@ func After(standing *Verification, w Write) *Verification {
 	return &Verification{Via: via, VerifiedAt: w.At}
 }
 
+// Became reports whether a write that turned the fact standing into after made the address a
+// Verified address: one that was not verified, or one new to the Contact (Write.NewAddress) and
+// verified by the same write. A stronger proof of a verified address does not.
+func Became(standing, after *Verification, newAddress bool) bool {
+	return after != nil && (standing == nil || newAddress)
+}
+
 // givesWay reports whether a standing fact is replaced by a new one: somebody's word for the
 // subscribers of a Connection is the weakest proof, and the others are not ranked.
 func givesWay(standing, via emailverifiedvia.Via) bool {

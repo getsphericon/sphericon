@@ -24,7 +24,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailverifiedvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -312,7 +314,7 @@ func TestAWithdrawnLastClickLeavesTheCreditToTheEarlierOne(t *testing.T) {
 	assert.Equal(t, []int32{1}, automation, "the Automation's SMS, clicked before the email")
 }
 
-// An import of new Contacts asks for no credit, and a Tag applied to many is one job.
+// An import of new Contacts, verified addresses included, asks for no credit, and a Tag applied to many is one job.
 func TestBulkWorkQueuesNoJobForEachEvent(t *testing.T) {
 	env := testhelper.Setup(t)
 	acme := env.DB.Scoped(fixtures.AcmeID)
@@ -320,8 +322,8 @@ func TestBulkWorkQueuesNoJobForEachEvent(t *testing.T) {
 	out, err := testhelper.Module[*contacts.Intake](env).Import(t.Context(), acme, contacts.ImportInput{
 		Cause: events.Import(42),
 		Rows: []contacts.IntakeInput{
-			{Email: new("first@example.com"), Tags: []string{"from-the-file"}},
-			{Email: new("second@example.com"), Tags: []string{"from-the-file"}},
+			{Email: new("first@example.com"), EmailVerified: patch.Set(emailverifiedvia.Import), Tags: []string{"from-the-file"}},
+			{Email: new("second@example.com"), EmailVerified: patch.Set(emailverifiedvia.Import), Tags: []string{"from-the-file"}},
 		},
 	})
 	require.NoError(t, err)

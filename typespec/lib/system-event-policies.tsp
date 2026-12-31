@@ -367,6 +367,18 @@ const emailConfirmedPolicy = #{
   ],
 };
 
+const emailVerifiedPolicy = #{
+  action: "email.verified",
+  group: "contact",
+  identity: "linked",
+  erasure: "delete",
+  anonymousProperties: #[],
+  filterKeys: #["via"],
+  channelUses: #[
+    #{ channel: "email", uses: #{ ...reactionUses, result: true } }
+  ],
+};
+
 const contactTaggedPolicy = #{
   action: "contact.tagged",
   group: "contact",

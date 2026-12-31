@@ -3684,6 +3684,8 @@ func (s AutomationExitAction) Validate() error {
 		return nil
 	case "email.confirmed":
 		return nil
+	case "email.verified":
+		return nil
 	case "contact.tagged":
 		return nil
 	case "contact.untagged":
@@ -4066,6 +4068,8 @@ func (s AutomationGoalAction) Validate() error {
 	case "email.unsubscribed":
 		return nil
 	case "email.confirmed":
+		return nil
+	case "email.verified":
 		return nil
 	case "contact.tagged":
 		return nil
@@ -5223,6 +5227,8 @@ func (s AutomationStartAction) Validate() error {
 	case "email.unsubscribed":
 		return nil
 	case "email.confirmed":
+		return nil
+	case "email.verified":
 		return nil
 	case "contact.tagged":
 		return nil
@@ -6399,6 +6405,8 @@ func (s AutomationWaitAction) Validate() error {
 	case "email.unsubscribed":
 		return nil
 	case "email.confirmed":
+		return nil
+	case "email.verified":
 		return nil
 	case "contact.tagged":
 		return nil
@@ -13637,6 +13645,8 @@ func (s CountSystemEventAction) Validate() error {
 	case "email.complained":
 		return nil
 	case "email.confirmed":
+		return nil
+	case "email.verified":
 		return nil
 	case "contact.tagged":
 		return nil
@@ -31110,6 +31120,8 @@ func (s RuleTriggerAction) Validate() error {
 		return nil
 	case "email.confirmed":
 		return nil
+	case "email.verified":
+		return nil
 	case "contact.tagged":
 		return nil
 	case "contact.untagged":
@@ -36026,6 +36038,8 @@ func (s SystemEventAction) Validate() error {
 	case "email.complained":
 		return nil
 	case "email.confirmed":
+		return nil
+	case "email.verified":
 		return nil
 	case "contact.tagged":
 		return nil
@@ -43678,6 +43692,8 @@ func (s WorkspaceResultAction) Validate() error {
 	case "contact.created":
 		return nil
 	case "email.confirmed":
+		return nil
+	case "email.verified":
 		return nil
 	case "contact.tagged":
 		return nil

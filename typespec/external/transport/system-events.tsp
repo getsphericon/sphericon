@@ -83,6 +83,9 @@ enum SystemEventAction {
   /** The Contact confirmed its email address for marketing */
   emailConfirmed: "email.confirmed",
 
+  /** The Contact's email address became a Verified address */
+  emailVerified: "email.verified",
+
   /** A Tag was applied to the Contact */
   contactTagged: "contact.tagged",
 

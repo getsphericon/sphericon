@@ -7,6 +7,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailverifiedvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -35,6 +36,11 @@ func (e *EmailConfirmed) WebhookSample(s events.Sample) events.DomainEvent {
 		WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Email: events.SampleEmail, Provenance: provenance.DoubleOptIn, IP: "192.0.2.1",
 		ObservedAt: s.At,
 	}
+	return e
+}
+
+func (e *EmailVerified) WebhookSample(s events.Sample) events.DomainEvent {
+	*e = EmailVerified{WorkspaceID: s.WorkspaceID, ContactID: events.SampleContactID, Email: events.SampleEmail, Via: emailverifiedvia.Server}
 	return e
 }
 
