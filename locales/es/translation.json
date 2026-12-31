@@ -1924,6 +1924,14 @@
     "unschedule": "Desprogramar",
     "whenLabel": "Cuándo"
   },
+  "calendar": {
+    "nextDecade": "Década siguiente",
+    "nextMonth": "Mes siguiente",
+    "nextYear": "Año siguiente",
+    "previousDecade": "Década anterior",
+    "previousMonth": "Mes anterior",
+    "previousYear": "Año anterior"
+  },
   "capturedMessages": {
     "actions": "Acciones del mensaje",
     "capturedAt": "Capturado el",

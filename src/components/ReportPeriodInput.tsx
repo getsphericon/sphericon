@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { SiteAnalyticsRange as zSiteAnalyticsRange } from '../generated/site-orval/forms.ts'
+import { useCalendarLabels } from '../hooks/useCalendarLabels.ts'
 import { dayOf, daysBefore } from '../utils/datetime.ts'
 import { RANGE_DAYS } from '../utils/reportPeriod.ts'
 import type { ReportPeriod } from '../utils/reportPeriod.ts'
@@ -28,6 +29,7 @@ export function ReportPeriodInput({
   onChange: (next: ReportPeriod) => void
   size?: 'xs' | 'sm'
 }) {
+  const calendarLabels = useCalendarLabels()
   const { t } = useTranslation()
   const zone = useQuery(workspaceOptions(workspaceId)).data?.timezone
   const [now] = useState(() => Date.now())
@@ -58,6 +60,7 @@ export function ReportPeriodInput({
 
   return (
     <DatePickerInput
+      ariaLabels={calendarLabels}
       type="range"
       size={size}
       w={220}

@@ -1,4 +1,5 @@
 import { Alert, Box, Button, Group, Modal, Paper, ScrollArea, Stack } from '@mantine/core'
+import { useElementSize } from '@mantine/hooks'
 import { useSelector } from '@tanstack/react-form'
 import { useQuery } from '@tanstack/react-query'
 import { use, useMemo, useRef, useState } from 'react'
@@ -147,6 +148,7 @@ export function AutomationBuilder({
   // about.
   const sent = useRef<{ body: unknown; flow: Flow } | null>(null)
   const { refused, refuse, unrefuse, demote } = useRefusedNodes()
+  const toolbar = useElementSize()
 
   // The bar's name is a form of its own, whose submit is the canvas's Save.
   const form = useAppForm({
@@ -431,7 +433,7 @@ export function AutomationBuilder({
           />
           <Paper withBorder shadow="sm" p="xs" pos="absolute" top={16} left={16} right={16}>
             {/* On a phone the fields take a row of their own, or the Topic would cover the name. */}
-            <Group justify="space-between">
+            <Group ref={toolbar.ref} justify="space-between">
               <Group wrap="nowrap" flex={{ base: '1 1 100%', sm: 1 }} miw={0}>
                 <ButtonLink variant="default" to={automationsRoute.to} params={{ workspaceId }}>
                   {t(($) => $.actions.back)}
@@ -500,6 +502,8 @@ export function AutomationBuilder({
                 // alone (two Steps of a kind never share its values), and after a Save or a Revert,
                 // which put the Automation they answered on the canvas.
                 key={`${selected}:${update.data?.revision}:${revert.data?.revision}`}
+                // The toolbar's row and what stands around it: its place, its padding and a gap.
+                top={toolbar.height + 52}
                 flow={flow}
                 selected={selected}
                 editable={editable}

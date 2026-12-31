@@ -91,12 +91,14 @@ test('generates the identity secret for an owner and shows it', async () => {
 
 test('regenerating the identity secret replaces it only once it is confirmed', async () => {
   const regenerated: string[] = []
+  let stored = { secret: 'idsec_old' }
   worker.use(
     getSiteWorkspacesListMockHandler([{ ...workspace, permissions: ['tokens:manage'] }]),
-    getSiteIdentitySecretGetMockHandler({ secret: 'idsec_old' }),
+    getSiteIdentitySecretGetMockHandler(() => stored),
     getSiteIdentitySecretRegenerateMockHandler(({ params }) => {
       regenerated.push(params.workspaceId)
-      return { secret: 'idsec_new' }
+      stored = { secret: 'idsec_new' }
+      return stored
     }),
   )
   const { screen } = await renderWithRouter(<WebsiteSourcePage />, IDENTITY_ROUTE)
@@ -111,7 +113,8 @@ test('regenerating the identity secret replaces it only once it is confirmed', a
 
   await regenerate.click()
   await dialog.getByRole('button', { name: 'Regenerate secret' }).click()
-  await expect.poll(() => regenerated).toEqual(['101'])
+  await expect.element(screen.getByText('idsec_new')).toBeVisible()
+  expect(regenerated).toEqual(['101'])
 })
 
 test('shows no identity secret to a member without tokens:manage', async () => {

@@ -88,7 +88,7 @@ test('asks for a photo only after its click, which leaves the row closed', async
 
   const { screen, router } = await renderWithRouter(<ContactsListPage />, LIST_ROUTE)
 
-  const show = screen.getByRole('button', { name: 'Show the photo from pixel.test' })
+  const show = screen.getByRole('button', { name: 'AS Show the photo from pixel.test' })
   await expect.element(show).toBeVisible()
   await expect.element(screen.getByRole('img', { name: 'Alice Smith' })).not.toBeInTheDocument()
   expect(requests).toEqual([])

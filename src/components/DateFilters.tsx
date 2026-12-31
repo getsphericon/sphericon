@@ -4,6 +4,7 @@ import { useDisclosure } from '@mantine/hooks'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { useCalendarLabels } from '../hooks/useCalendarLabels.ts'
 import { useFormat, useTimeZone } from '../hooks/useFormat.ts'
 import { dayOf, daysBefore, lastDayBefore, nextDay, startOfDay } from '../utils/datetime.ts'
 
@@ -26,6 +27,7 @@ export function PeriodChip({
   // The User's today (ADR 0068), whose days the period is read in.
   const [today] = useState(() => dayOf(Date.now(), timeZone))
   const [opened, { toggle, close }] = useDisclosure(false)
+  const calendarLabels = useCalendarLabels()
   // The first day, while the last is not picked yet: half a range is no filter, and closing the
   // calendar drops it.
   const [first, setFirst] = useState<string | null>(null)
@@ -49,6 +51,7 @@ export function PeriodChip({
       popoverProps={{ opened, onDismiss: dismiss }}
     >
       <DatePicker
+        ariaLabels={calendarLabels}
         type="range"
         allowSingleDateInRange
         presets={[
@@ -123,6 +126,7 @@ export function DayChip({
 }) {
   const { formatDay } = useFormat()
   const [opened, { toggle, close }] = useDisclosure(false)
+  const calendarLabels = useCalendarLabels()
 
   return (
     <DataGrid.FilterChip
@@ -133,6 +137,7 @@ export function DayChip({
       popoverProps={{ opened, onDismiss: close }}
     >
       <DatePicker
+        ariaLabels={calendarLabels}
         {...(day !== null && { defaultDate: day })}
         value={day}
         onChange={(next) => {

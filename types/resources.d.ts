@@ -1758,6 +1758,14 @@ export default interface Resources {
       "unschedule": "Unschedule",
       "whenLabel": "When"
     },
+    "calendar": {
+      "nextDecade": "Next decade",
+      "nextMonth": "Next month",
+      "nextYear": "Next year",
+      "previousDecade": "Previous decade",
+      "previousMonth": "Previous month",
+      "previousYear": "Previous year"
+    },
     "capturedMessages": {
       "actions": "Message actions",
       "capturedAt": "Captured at",

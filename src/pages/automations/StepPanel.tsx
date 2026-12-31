@@ -118,6 +118,7 @@ function StepBody({
 // and its entry settings, or a Step, in its kind's form. Every edit reaches the flow as it is made.
 // A version the editor cannot change, or one an operation is acting on, shows it disabled.
 export function StepPanel({
+  top,
   flow,
   selected,
   editable,
@@ -130,6 +131,8 @@ export function StepPanel({
   onCopy,
   onClose,
 }: {
+  // Where the panel starts: under the toolbar, which takes a second row on a phone.
+  top: number
   flow: Flow
   selected: string
   editable: boolean
@@ -160,7 +163,7 @@ export function StepPanel({
       withBorder
       shadow="sm"
       pos="absolute"
-      top={88}
+      top={top}
       right={16}
       bottom={16}
       w={{ base: 'calc(100% - 32px)', sm: 420 }}

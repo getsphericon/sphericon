@@ -2008,6 +2008,14 @@
     "unschedule": "Снять с расписания",
     "whenLabel": "Когда"
   },
+  "calendar": {
+    "nextDecade": "Следующее десятилетие",
+    "nextMonth": "Следующий месяц",
+    "nextYear": "Следующий год",
+    "previousDecade": "Предыдущее десятилетие",
+    "previousMonth": "Предыдущий месяц",
+    "previousYear": "Предыдущий год"
+  },
   "capturedMessages": {
     "actions": "Действия с сообщением",
     "capturedAt": "Перехвачено",

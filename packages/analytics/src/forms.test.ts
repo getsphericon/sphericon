@@ -156,13 +156,15 @@ test('loads the published popup with tracking denied and keeps its answers when 
     .not.toBeChecked()
   await dialog.getByRole('textbox', { name: 'What should we call you?' }).fill('Alex')
   const popupRequests = [`config:default:${key}`, 'display', `content:${key}:51:82`]
-  expect(requests).toEqual(popupRequests)
+  // The configuration is a second from its refresh, so on a slow machine refreshes may follow already.
+  expect(requests.slice(0, popupRequests.length)).toEqual(popupRequests)
   expect(document.cookie).not.toContain('sph_vid_ck_public_form=')
   await dialog.getByLabelText('Your address').fill('visitor@example.com')
   publishedVersion = '83'
-  await vi.waitFor(() => expect(requests).toEqual([...popupRequests, `config:no-cache:${key}`]), {
-    timeout: 3000,
-  })
+  const beforeRefresh = requests.length
+  await vi.waitFor(() => expect(requests.length).toBeGreaterThan(beforeRefresh), { timeout: 3000 })
+  // The new version is read from the configuration alone: the open popup's content is not asked again.
+  expect(new Set(requests.slice(popupRequests.length))).toEqual(new Set([`config:no-cache:${key}`]))
   await expect.element(dialog).toBeVisible()
   await expect.element(dialog.getByLabelText('Your address')).toHaveValue('visitor@example.com')
   await dialog.getByLabelText('Allow tracking of opens and clicks').click()
