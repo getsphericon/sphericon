@@ -141,6 +141,8 @@ successful pull request runs, with its longest steps.
 **Dependency versions.** No bot opens update pull requests: a maintainer moves the dependencies by
 hand. `mise run update` moves the npm and Go ones; the pinned Actions in `.github/workflows/`
 (`mise run update:actions`) and the base images of the `Dockerfile`s are bumped in a commit of their own.
+A dependency under a license that `mise run check:licenses` does not list is refused in CI (`mise/tasks/check/licenses`
+says what to do with it).
 
 **Tool versions.** `.mise.toml` declares most tools as `latest`; `mise.lock` pins them, and nothing
 moves the lock but a commit. `.github/workflows/tools.yml`
