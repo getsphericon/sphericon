@@ -15352,12 +15352,11 @@ func (s *Server) handleSiteAutomationsListRequest(args [1]string, argsEscaped bo
 // no default for the step's channel): a draft may name such an integration, only publishing it is
 // refused. 409 for an archived automation too, and 409 postal_address_required when the version has an
 // email send step and the Workspace has no postal address (ADR 0156), and 409
-// consent_statement_required when a Workspace of a `saas` Instance that does not require confirmed
-// opt-in has no Consent statement (ADR 0268), and 409 unverified_from when a send step sends from a
-// From on no verified sending domain (ADR 0233): a step has none of its own, so it is its
-// integration's, and the detail names the integration and the From. A step through a test inbox is
-// never refused; a publish that changes nothing is not checked again. So is a WhatsApp step whose
-// template Meta does not offer as written.
+// consent_statement_required when a Workspace of a `saas` Instance has no Consent statement (ADR
+// 0268), and 409 unverified_from when a send step sends from a From on no verified sending domain (ADR
+// 0233): a step has none of its own, so it is its integration's, and the detail names the integration
+// and the From. A step through a test inbox is never refused; a publish that changes nothing is not
+// checked again. So is a WhatsApp step whose template Meta does not offer as written.
 //
 // POST /workspaces/{workspaceId}/automations/{automationId}/publish
 func (s *Server) handleSiteAutomationsPublishRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -18841,10 +18840,9 @@ func (s *Server) handleSiteBroadcastsReviewRequest(args [2]string, argsEscaped b
 // through cannot send (disabled or archived, or no default): a draft may name such an integration,
 // only scheduling it is refused. An archived broadcast is a 409 too, and so is one past draft and
 // scheduled, and an email broadcast while the Workspace has no postal address
-// (postal_address_required, ADR 0156) or, on a `saas` Instance, no Consent statement while it does not
-// require confirmed opt-in (consent_statement_required, ADR 0268). An email broadcast whose From (its
-// own, else the integration's) is on no verified sending domain is a 400 naming `fromEmail` (ADR
-// 0233).
+// (postal_address_required, ADR 0156) or, on a `saas` Instance, no Consent statement
+// (consent_statement_required, ADR 0268). An email broadcast whose From (its own, else the
+// integration's) is on no verified sending domain is a 400 naming `fromEmail` (ADR 0233).
 //
 // POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/schedule
 func (s *Server) handleSiteBroadcastsScheduleRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -19075,10 +19073,10 @@ func (s *Server) handleSiteBroadcastsScheduleRequest(args [2]string, argsEscaped
 // (revision_changed): nothing is sent. Sending arms the broadcast as scheduling does (ADR 0233) and
 // counts no recipients: an email broadcast is a 409 postal_address_required while the Workspace has no
 // postal address (ADR 0156), a 409 consent_statement_required while a Workspace of a `saas` Instance
-// that does not require confirmed opt-in has no Consent statement (ADR 0268), a 409 when the
-// integration it sends through cannot send (disabled or archived, or no default), a 400 naming
-// `fromEmail` while its From (its own, else the integration's) is on no verified sending domain, and a
-// 400 for content its channel cannot send (blank SMS text, Telegram text over its limit).
+// has no Consent statement (ADR 0268), a 409 when the integration it sends through cannot send
+// (disabled or archived, or no default), a 400 naming `fromEmail` while its From (its own, else the
+// integration's) is on no verified sending domain, and a 400 for content its channel cannot send
+// (blank SMS text, Telegram text over its limit).
 //
 // POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/send
 func (s *Server) handleSiteBroadcastsSendRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -92764,10 +92762,9 @@ func (s *Server) handleSiteWorkspacesCreateRequest(args [0]string, argsEscaped b
 // State that the people the Workspace mails agreed to receive its marketing (Owner and Admin, ADR
 // 0268). Stated once for the Workspace and never withdrawn; the Workspace keeps when and by which
 // User. Only a person states it, here: neither `/api` nor MCP does. Until it is stated, on a `saas`
-// Instance and while the Workspace does not require confirmed opt-in, marketing email is refused with
-// 409 `consent_statement_required`. Stating it again changes nothing, keeps the first record and
-// answers it. The first statement is recorded as an Audit entry. It records no Confirmation and
-// changes no Contact.
+// Instance, marketing email is refused with 409 `consent_statement_required`. Stating it again changes
+// nothing, keeps the first record and answers it. The first statement is recorded as an Audit entry.
+// It records no Confirmation and changes no Contact.
 //
 // POST /workspaces/{workspaceId}/consent-statements
 func (s *Server) handleSiteWorkspacesCreateConsentStatementRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -93590,28 +93587,27 @@ func (s *Server) handleSiteWorkspacesGetRequest(args [1]string, argsEscaped bool
 	}
 }
 
-// handleSiteWorkspacesGetConfirmedOptInRequest handles SiteWorkspaces_getConfirmedOptIn operation.
+// handleSiteWorkspacesGetConfirmationEmailRequest handles SiteWorkspaces_getConfirmationEmail operation.
 //
-// Read the confirmed opt-in settings (Owner and Admin, ADR 0013): whether it is on and the
-// confirmation email.
+// Read the confirmation email (Owner and Admin, ADR 0013).
 //
-// GET /workspaces/{workspaceId}/confirmed-opt-in
-func (s *Server) handleSiteWorkspacesGetConfirmedOptInRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// GET /workspaces/{workspaceId}/confirmation-email
+func (s *Server) handleSiteWorkspacesGetConfirmationEmailRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/confirmed-opt-in"
+	r.Pattern = "/workspaces/{workspaceId}/confirmation-email"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteWorkspaces_getConfirmedOptIn"),
+		otelogen.OperationID("SiteWorkspaces_getConfirmationEmail"),
 		semconv.HTTPRequestMethodKey.String("GET"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/confirmed-opt-in"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/confirmation-email"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteWorkspacesGetConfirmedOptInOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteWorkspacesGetConfirmationEmailOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -93666,15 +93662,15 @@ func (s *Server) handleSiteWorkspacesGetConfirmedOptInRequest(args [1]string, ar
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: SiteWorkspacesGetConfirmedOptInOperation,
-			ID:   "SiteWorkspaces_getConfirmedOptIn",
+			Name: SiteWorkspacesGetConfirmationEmailOperation,
+			ID:   "SiteWorkspaces_getConfirmationEmail",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityAPIKeyAuth(ctx, SiteWorkspacesGetConfirmedOptInOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, SiteWorkspacesGetConfirmationEmailOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -93716,7 +93712,7 @@ func (s *Server) handleSiteWorkspacesGetConfirmedOptInRequest(args [1]string, ar
 			return
 		}
 	}
-	params, err := decodeSiteWorkspacesGetConfirmedOptInParams(args, argsEscaped, r)
+	params, err := decodeSiteWorkspacesGetConfirmationEmailParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
 			OperationContext: opErrContext,
@@ -93730,13 +93726,13 @@ func (s *Server) handleSiteWorkspacesGetConfirmedOptInRequest(args [1]string, ar
 
 	var rawBody []byte
 
-	var response *SiteConfirmedOptInResource
+	var response *SiteConfirmationEmail
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    SiteWorkspacesGetConfirmedOptInOperation,
+			OperationName:    SiteWorkspacesGetConfirmationEmailOperation,
 			OperationSummary: "",
-			OperationID:      "SiteWorkspaces_getConfirmedOptIn",
+			OperationID:      "SiteWorkspaces_getConfirmationEmail",
 			Body:             nil,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
@@ -93751,8 +93747,8 @@ func (s *Server) handleSiteWorkspacesGetConfirmedOptInRequest(args [1]string, ar
 
 		type (
 			Request  = struct{}
-			Params   = SiteWorkspacesGetConfirmedOptInParams
-			Response = *SiteConfirmedOptInResource
+			Params   = SiteWorkspacesGetConfirmationEmailParams
+			Response = *SiteConfirmationEmail
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -93761,14 +93757,14 @@ func (s *Server) handleSiteWorkspacesGetConfirmedOptInRequest(args [1]string, ar
 		](
 			m,
 			mreq,
-			unpackSiteWorkspacesGetConfirmedOptInParams,
+			unpackSiteWorkspacesGetConfirmationEmailParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.SiteWorkspacesGetConfirmedOptIn(ctx, params)
+				response, err = s.h.SiteWorkspacesGetConfirmationEmail(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.SiteWorkspacesGetConfirmedOptIn(ctx, params)
+		response, err = s.h.SiteWorkspacesGetConfirmationEmail(ctx, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*SiteErrorStatusCodeWithHeaders](err); ok {
@@ -93787,7 +93783,7 @@ func (s *Server) handleSiteWorkspacesGetConfirmedOptInRequest(args [1]string, ar
 		return
 	}
 
-	if err := encodeSiteWorkspacesGetConfirmedOptInResponse(response, w, span); err != nil {
+	if err := encodeSiteWorkspacesGetConfirmationEmailResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -95649,6 +95645,211 @@ func (s *Server) handleSiteWorkspacesGetTrackerConsentRequest(args [1]string, ar
 	}
 }
 
+// handleSiteWorkspacesGetVerifiedAddressRuleRequest handles SiteWorkspaces_getVerifiedAddressRule operation.
+//
+// Read whether marketing email goes only to a Verified address (ADR 0428). Open to every member.
+//
+// GET /workspaces/{workspaceId}/verified-address-rule
+func (s *Server) handleSiteWorkspacesGetVerifiedAddressRuleRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/workspaces/{workspaceId}/verified-address-rule"
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteWorkspaces_getVerifiedAddressRule"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/verified-address-rule"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteWorkspacesGetVerifiedAddressRuleOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: SiteWorkspacesGetVerifiedAddressRuleOperation,
+			ID:   "SiteWorkspaces_getVerifiedAddressRule",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, SiteWorkspacesGetVerifiedAddressRuleOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "APIKeyAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:APIKeyAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+	params, err := decodeSiteWorkspacesGetVerifiedAddressRuleParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
+		return
+	}
+
+	var rawBody []byte
+
+	var response *SiteVerifiedAddressRuleResource
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    SiteWorkspacesGetVerifiedAddressRuleOperation,
+			OperationSummary: "",
+			OperationID:      "SiteWorkspaces_getVerifiedAddressRule",
+			Body:             nil,
+			RawBody:          rawBody,
+			Params: middleware.Parameters{
+				{
+					Name: "workspaceId",
+					In:   "path",
+				}: params.WorkspaceID,
+			},
+			ParamsStruct: params,
+			Raw:          r,
+		}
+
+		type (
+			Request  = struct{}
+			Params   = SiteWorkspacesGetVerifiedAddressRuleParams
+			Response = *SiteVerifiedAddressRuleResource
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			unpackSiteWorkspacesGetVerifiedAddressRuleParams,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.SiteWorkspacesGetVerifiedAddressRule(ctx, params)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.SiteWorkspacesGetVerifiedAddressRule(ctx, params)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*SiteErrorStatusCodeWithHeaders](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeSiteWorkspacesGetVerifiedAddressRuleResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
 // handleSiteWorkspacesLiftSecondFactorRequirementRequest handles SiteWorkspaces_liftSecondFactorRequirement operation.
 //
 // Switch the Two-factor requirement off (owner and admin only). It is the one operation a User
@@ -96495,36 +96696,29 @@ func (s *Server) handleSiteWorkspacesRequireSecondFactorRequest(args [1]string, 
 	}
 }
 
-// handleSiteWorkspacesSetConfirmedOptInRequest handles SiteWorkspaces_setConfirmedOptIn operation.
+// handleSiteWorkspacesSetConfirmationEmailRequest handles SiteWorkspaces_setConfirmationEmail operation.
 //
-// Change the confirmed opt-in settings (Owner and Admin, ADR 0013): turn it on or off and set up the
-// confirmation email, its From an address on a verified Sending domain of the Workspace (400
-// otherwise), its name, the subject, the introductory paragraph, the Confirm button's label and the
-// closing line. Only a person turns it on or off, here: neither `/api` nor MCP does. Turning it on
-// records a `grandfathered` Confirmation for every email address of a Contact that is mailable now (no
-// Suppression, no opt-out of everything, no Confirmation yet), each with its `email.confirmed` Event
-// recorded as history that starts no Automation and reaches no webhook, before the policy turns on. It
-// is refused with 409 `confirmation_email_required` while the confirmation email is not set up.
-// Turning it on while it is on, or off while it is off, changes nothing. A change is one Audit entry
-// carrying the number of Confirmations it recorded.
+// Set up the confirmation email (Owner and Admin, ADR 0013): its From an address on a verified Sending
+// domain of the Workspace (400 otherwise), its name, the subject, the introductory paragraph, the
+// Confirm button's label and the closing line. A change is recorded as an Audit entry.
 //
-// PUT /workspaces/{workspaceId}/confirmed-opt-in
-func (s *Server) handleSiteWorkspacesSetConfirmedOptInRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+// PUT /workspaces/{workspaceId}/confirmation-email
+func (s *Server) handleSiteWorkspacesSetConfirmationEmailRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
 	// Set the matched route, so that instrumentation like otelhttp can use it
 	// as http.route.
-	r.Pattern = "/workspaces/{workspaceId}/confirmed-opt-in"
+	r.Pattern = "/workspaces/{workspaceId}/confirmation-email"
 	statusWriter := &codeRecorder{ResponseWriter: w}
 	w = statusWriter
 	otelAttrs := []attribute.KeyValue{
-		otelogen.OperationID("SiteWorkspaces_setConfirmedOptIn"),
+		otelogen.OperationID("SiteWorkspaces_setConfirmationEmail"),
 		semconv.HTTPRequestMethodKey.String("PUT"),
-		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/confirmed-opt-in"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/confirmation-email"),
 	}
 	// Add attributes from config.
 	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
 
 	// Start a span for this request.
-	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteWorkspacesSetConfirmedOptInOperation,
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteWorkspacesSetConfirmationEmailOperation,
 		trace.WithAttributes(otelAttrs...),
 		serverSpanKind,
 	)
@@ -96579,15 +96773,15 @@ func (s *Server) handleSiteWorkspacesSetConfirmedOptInRequest(args [1]string, ar
 		}
 		err          error
 		opErrContext = ogenerrors.OperationContext{
-			Name: SiteWorkspacesSetConfirmedOptInOperation,
-			ID:   "SiteWorkspaces_setConfirmedOptIn",
+			Name: SiteWorkspacesSetConfirmationEmailOperation,
+			ID:   "SiteWorkspaces_setConfirmationEmail",
 		}
 	)
 	{
 		type bitset = [1]uint8
 		var satisfied bitset
 		{
-			sctx, ok, err := s.securityAPIKeyAuth(ctx, SiteWorkspacesSetConfirmedOptInOperation, r)
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, SiteWorkspacesSetConfirmationEmailOperation, r)
 			if err != nil {
 				err = &ogenerrors.SecurityError{
 					OperationContext: opErrContext,
@@ -96629,7 +96823,7 @@ func (s *Server) handleSiteWorkspacesSetConfirmedOptInRequest(args [1]string, ar
 			return
 		}
 	}
-	params, err := decodeSiteWorkspacesSetConfirmedOptInParams(args, argsEscaped, r)
+	params, err := decodeSiteWorkspacesSetConfirmationEmailParams(args, argsEscaped, r)
 	if err != nil {
 		err = &ogenerrors.DecodeParamsError{
 			OperationContext: opErrContext,
@@ -96642,7 +96836,7 @@ func (s *Server) handleSiteWorkspacesSetConfirmedOptInRequest(args [1]string, ar
 	}
 
 	var rawBody []byte
-	request, rawBody, close, err := s.decodeSiteWorkspacesSetConfirmedOptInRequest(r)
+	request, rawBody, close, err := s.decodeSiteWorkspacesSetConfirmationEmailRequest(r)
 	if err != nil {
 		err = &ogenerrors.DecodeRequestError{
 			OperationContext: opErrContext,
@@ -96659,13 +96853,13 @@ func (s *Server) handleSiteWorkspacesSetConfirmedOptInRequest(args [1]string, ar
 		}
 	}()
 
-	var response *SiteConfirmedOptInResource
+	var response *SiteConfirmationEmail
 	if m := s.cfg.Middleware; m != nil {
 		mreq := middleware.Request{
 			Context:          ctx,
-			OperationName:    SiteWorkspacesSetConfirmedOptInOperation,
+			OperationName:    SiteWorkspacesSetConfirmationEmailOperation,
 			OperationSummary: "",
-			OperationID:      "SiteWorkspaces_setConfirmedOptIn",
+			OperationID:      "SiteWorkspaces_setConfirmationEmail",
 			Body:             request,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
@@ -96679,9 +96873,9 @@ func (s *Server) handleSiteWorkspacesSetConfirmedOptInRequest(args [1]string, ar
 		}
 
 		type (
-			Request  = *SiteSetConfirmedOptInInput
-			Params   = SiteWorkspacesSetConfirmedOptInParams
-			Response = *SiteConfirmedOptInResource
+			Request  = *SiteUpdateConfirmationEmailInput
+			Params   = SiteWorkspacesSetConfirmationEmailParams
+			Response = *SiteConfirmationEmail
 		)
 		response, err = middleware.HookMiddleware[
 			Request,
@@ -96690,14 +96884,14 @@ func (s *Server) handleSiteWorkspacesSetConfirmedOptInRequest(args [1]string, ar
 		](
 			m,
 			mreq,
-			unpackSiteWorkspacesSetConfirmedOptInParams,
+			unpackSiteWorkspacesSetConfirmationEmailParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.SiteWorkspacesSetConfirmedOptIn(ctx, request, params)
+				response, err = s.h.SiteWorkspacesSetConfirmationEmail(ctx, request, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.SiteWorkspacesSetConfirmedOptIn(ctx, request, params)
+		response, err = s.h.SiteWorkspacesSetConfirmationEmail(ctx, request, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*SiteErrorStatusCodeWithHeaders](err); ok {
@@ -96716,7 +96910,7 @@ func (s *Server) handleSiteWorkspacesSetConfirmedOptInRequest(args [1]string, ar
 		return
 	}
 
-	if err := encodeSiteWorkspacesSetConfirmedOptInResponse(response, w, span); err != nil {
+	if err := encodeSiteWorkspacesSetConfirmationEmailResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)
@@ -97608,6 +97802,230 @@ func (s *Server) handleSiteWorkspacesSetTrackerConsentRequest(args [1]string, ar
 	}
 
 	if err := encodeSiteWorkspacesSetTrackerConsentResponse(response, w, span); err != nil {
+		defer recordError("EncodeResponse", err)
+		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+		}
+		return
+	}
+}
+
+// handleSiteWorkspacesSetVerifiedAddressRuleRequest handles SiteWorkspaces_setVerifiedAddressRule operation.
+//
+// Set whether marketing email goes only to a Verified address (Owner and Admin, ADR 0428). Only a
+// person changes it, here: neither `/api` nor MCP does. It decides every marketing email sent from
+// then on. Turning it on verifies no address and needs no confirmation email. Setting the value it has
+// changes nothing. A change is recorded as an Audit entry.
+//
+// PUT /workspaces/{workspaceId}/verified-address-rule
+func (s *Server) handleSiteWorkspacesSetVerifiedAddressRuleRequest(args [1]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
+	// Set the matched route, so that instrumentation like otelhttp can use it
+	// as http.route.
+	r.Pattern = "/workspaces/{workspaceId}/verified-address-rule"
+	statusWriter := &codeRecorder{ResponseWriter: w}
+	w = statusWriter
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteWorkspaces_setVerifiedAddressRule"),
+		semconv.HTTPRequestMethodKey.String("PUT"),
+		semconv.HTTPRouteKey.String("/workspaces/{workspaceId}/verified-address-rule"),
+	}
+	// Add attributes from config.
+	otelAttrs = append(otelAttrs, s.cfg.Attributes...)
+
+	// Start a span for this request.
+	ctx, span := s.cfg.Tracer.Start(r.Context(), SiteWorkspacesSetVerifiedAddressRuleOperation,
+		trace.WithAttributes(otelAttrs...),
+		serverSpanKind,
+	)
+	defer span.End()
+
+	// Add Labeler to context.
+	labeler := &Labeler{attrs: otelAttrs}
+	ctx = contextWithLabeler(ctx, labeler)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		elapsedDuration := time.Since(startTime)
+
+		attrSet := labeler.AttributeSet()
+		attrs := attrSet.ToSlice()
+		code := statusWriter.status
+		if code != 0 {
+			codeAttr := semconv.HTTPResponseStatusCode(code)
+			attrs = append(attrs, codeAttr)
+			span.SetAttributes(attrs...)
+		}
+		attrOpt := metric.WithAttributes(attrs...)
+
+		// Increment request counter.
+		s.requests.Add(ctx, 1, attrOpt)
+
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		s.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), attrOpt)
+	}()
+
+	var (
+		recordError = func(stage string, err error) {
+			span.RecordError(err)
+
+			// https://opentelemetry.io/docs/specs/semconv/http/http-spans/#status
+			// Span Status MUST be left unset if HTTP status code was in the 1xx, 2xx or 3xx ranges,
+			// unless there was another error (e.g., network error receiving the response body; or 3xx codes with
+			// max redirects exceeded), in which case status MUST be set to Error.
+			code := statusWriter.status
+			if code < 100 || code >= 500 {
+				span.SetStatus(codes.Error, stage)
+			}
+
+			attrSet := labeler.AttributeSet()
+			attrs := attrSet.ToSlice()
+			if code != 0 {
+				attrs = append(attrs, semconv.HTTPResponseStatusCode(code))
+			}
+
+			s.errors.Add(ctx, 1, metric.WithAttributes(attrs...))
+		}
+		err          error
+		opErrContext = ogenerrors.OperationContext{
+			Name: SiteWorkspacesSetVerifiedAddressRuleOperation,
+			ID:   "SiteWorkspaces_setVerifiedAddressRule",
+		}
+	)
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			sctx, ok, err := s.securityAPIKeyAuth(ctx, SiteWorkspacesSetVerifiedAddressRuleOperation, r)
+			if err != nil {
+				err = &ogenerrors.SecurityError{
+					OperationContext: opErrContext,
+					Security:         "APIKeyAuth",
+					Err:              err,
+				}
+				if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+					defer recordError("Security:APIKeyAuth", err)
+				}
+				return
+			}
+			if ok {
+				satisfied[0] |= 1 << 0
+				ctx = sctx
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			err = &ogenerrors.SecurityError{
+				OperationContext: opErrContext,
+				Err:              ogenerrors.ErrSecurityRequirementIsNotSatisfied,
+			}
+			if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+				defer recordError("Security", err)
+			}
+			return
+		}
+	}
+	params, err := decodeSiteWorkspacesSetVerifiedAddressRuleParams(args, argsEscaped, r)
+	if err != nil {
+		err = &ogenerrors.DecodeParamsError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeParams", err)
+		}
+		return
+	}
+
+	var rawBody []byte
+	request, rawBody, close, err := s.decodeSiteWorkspacesSetVerifiedAddressRuleRequest(r)
+	if err != nil {
+		err = &ogenerrors.DecodeRequestError{
+			OperationContext: opErrContext,
+			Err:              err,
+		}
+		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
+			defer recordError("DecodeRequest", err)
+		}
+		return
+	}
+	defer func() {
+		if err := close(); err != nil {
+			recordError("CloseRequest", err)
+		}
+	}()
+
+	var response *SiteVerifiedAddressRuleResource
+	if m := s.cfg.Middleware; m != nil {
+		mreq := middleware.Request{
+			Context:          ctx,
+			OperationName:    SiteWorkspacesSetVerifiedAddressRuleOperation,
+			OperationSummary: "",
+			OperationID:      "SiteWorkspaces_setVerifiedAddressRule",
+			Body:             request,
+			RawBody:          rawBody,
+			Params: middleware.Parameters{
+				{
+					Name: "workspaceId",
+					In:   "path",
+				}: params.WorkspaceID,
+			},
+			ParamsStruct: params,
+			Raw:          r,
+		}
+
+		type (
+			Request  = *SiteSetVerifiedAddressRuleInput
+			Params   = SiteWorkspacesSetVerifiedAddressRuleParams
+			Response = *SiteVerifiedAddressRuleResource
+		)
+		response, err = middleware.HookMiddleware[
+			Request,
+			Params,
+			Response,
+		](
+			m,
+			mreq,
+			unpackSiteWorkspacesSetVerifiedAddressRuleParams,
+			func(ctx context.Context, request Request, params Params) (response Response, err error) {
+				response, err = s.h.SiteWorkspacesSetVerifiedAddressRule(ctx, request, params)
+				return response, err
+			},
+		)
+	} else {
+		response, err = s.h.SiteWorkspacesSetVerifiedAddressRule(ctx, request, params)
+	}
+	if err != nil {
+		if errRes, ok := errors.Into[*SiteErrorStatusCodeWithHeaders](err); ok {
+			if err := encodeErrorResponse(errRes, w, span); err != nil {
+				defer recordError("Internal", err)
+			}
+			return
+		}
+		if errors.Is(err, ht.ErrNotImplemented) {
+			s.cfg.ErrorHandler(ctx, w, r, err)
+			return
+		}
+		if err := encodeErrorResponse(s.h.NewError(ctx, err), w, span); err != nil {
+			defer recordError("Internal", err)
+		}
+		return
+	}
+
+	if err := encodeSiteWorkspacesSetVerifiedAddressRuleResponse(response, w, span); err != nil {
 		defer recordError("EncodeResponse", err)
 		if !errors.Is(err, ht.ErrInternalServerErrorResponse) {
 			s.cfg.ErrorHandler(ctx, w, r, err)

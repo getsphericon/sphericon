@@ -82,18 +82,21 @@ func TestAnImportedSMSConfirmationLeavesAStrongerOneStanding(t *testing.T) {
 }
 
 // A stronger provenance replaces a weaker one with its own evidence.
-func TestAnImportedSMSConfirmationReplacesAGrandfatheredOne(t *testing.T) {
+func TestAnImportedConfirmationReplacesACarriedOne(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
 
-	standingAnswer, err := c.ConfirmationsCreate(t.Context(), smsConsent(fixtures.ConfirmationSmsGrandfatheredDestination), externalapi.ConfirmationsCreateParams{})
+	imported := smsConsent(fixtures.ConfirmationEmailCarriedDestination)
+	imported.Channel = externalapi.ConsentChannelEmail
+
+	standingAnswer, err := c.ConfirmationsCreate(t.Context(), imported, externalapi.ConfirmationsCreateParams{})
 
 	require.NoError(t, err)
 	standing := standingAnswer.Response
 	assert.Equal(t, externalapi.ConfirmationProvenanceImported, standing.Provenance)
 	assert.Equal(t, "checkout form", standing.Source.Value)
-	smsConfirmed := env.QueuedOne(t, systemevent.SmsConfirmed, map[string]any{"phone": fixtures.ConfirmationSmsGrandfatheredDestination})
-	assert.Equal(t, "imported", smsConfirmed.Data["provenance"])
+	confirmed := env.QueuedOne(t, systemevent.EmailConfirmed, map[string]any{"email": fixtures.ConfirmationEmailCarriedDestination})
+	assert.Equal(t, "imported", confirmed.Data["provenance"])
 }
 
 func TestAnSMSConfirmationIsRefusedOnTelegramWithoutACountryCodeOrWithoutEvidence(t *testing.T) {

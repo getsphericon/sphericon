@@ -206,6 +206,7 @@ const (
 	ChannelStateNone              ChannelState = "none"
 	ChannelStateMayReceive        ChannelState = "may_receive"
 	ChannelStateNeedsConfirmation ChannelState = "needs_confirmation"
+	ChannelStateNotVerified       ChannelState = "not_verified"
 	ChannelStateOptedOut          ChannelState = "opted_out"
 	ChannelStateSuppressed        ChannelState = "suppressed"
 )
@@ -215,6 +216,7 @@ var ChannelStates = []ChannelState{
 	ChannelStateNone,
 	ChannelStateMayReceive,
 	ChannelStateNeedsConfirmation,
+	ChannelStateNotVerified,
 	ChannelStateOptedOut,
 	ChannelStateSuppressed,
 }

@@ -84,7 +84,7 @@ func (c *SkippedCounts) add(reason automationstep.SkipReason, n int) {
 	case automationstep.SkipSendLocked:
 		c.SendLocked += n
 	case automationstep.SkipSuppressed, automationstep.SkipUnsubscribedEverything, automationstep.SkipUnsubscribedSource,
-		automationstep.SkipControlGroup, automationstep.SkipNoConfirmation, automationstep.SkipNoDestination,
+		automationstep.SkipControlGroup, automationstep.SkipNoConfirmation, automationstep.SkipAddressNotVerified, automationstep.SkipNoDestination,
 		automationstep.SkipContactErased, automationstep.SkipNoLocalTime, automationstep.SkipFrequencyCap,
 		automationstep.SkipInactiveTarget, automationstep.SkipDateTrigger, automationstep.SkipNoProperty,
 		automationstep.SkipTypeMismatch, automationstep.SkipNoField, automationstep.SkipNoMembers,

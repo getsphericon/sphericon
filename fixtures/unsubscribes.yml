@@ -915,3 +915,22 @@
   workspace_id: 3198000
   created_at: '2026-03-08 12:00:00'
   updated_at: '2026-03-08 12:00:00'
+# Confirming: two unverified addresses that left, everything and Broadcasts.
+- id: 947308
+  channel: email
+  destination: left@confirming.test
+  sending_source: everything
+  via: link
+  contact_id: 947308
+  workspace_id: 947300
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'
+- id: 947309
+  channel: email
+  destination: left-broadcasts@confirming.test
+  sending_source: broadcasts
+  via: link
+  contact_id: 947309
+  workspace_id: 947300
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'

@@ -1920,6 +1920,7 @@ type Converter interface {
 	// goverter:enum:map SkipUnsubscribedSource @panic
 	// goverter:enum:map SkipControlGroup @panic
 	// goverter:enum:map SkipNoConfirmation @panic
+	// goverter:enum:map SkipAddressNotVerified @panic
 	// goverter:enum:map SkipNoDestination @panic
 	// goverter:enum:map SkipContactErased @panic
 	// goverter:enum:map SkipNoLocalTime @panic

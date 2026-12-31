@@ -46,14 +46,12 @@ func Later(o Occurrence, standing *Occurrence, refusal bool) bool {
 
 // strength ranks how a Confirmation was obtained, the strongest highest (ADR 0077): the person
 // clicking the double opt-in link, the person texting START, consent an API client or an import
-// collected with its evidence, and last a prior basis an admin asserted when confirmed opt-in was
-// turned on, and below it the one that followed its Contact to a new address (ADR 0274).
+// collected with its evidence, and last the one that followed its Contact to a new address (ADR 0274).
 var strength = map[provenance.Confirmation]int{
 	provenance.Carried:              0,
-	provenance.Grandfathered:        1,
-	provenance.ImportedConfirmation: 2,
-	provenance.Keyword:              3,
-	provenance.DoubleOptIn:          4,
+	provenance.ImportedConfirmation: 1,
+	provenance.Keyword:              2,
+	provenance.DoubleOptIn:          3,
 }
 
 // Stronger reports whether a Confirmation obtained as a is stronger evidence than one obtained as

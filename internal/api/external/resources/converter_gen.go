@@ -2366,6 +2366,8 @@ func (c *ConverterImpl) ChannelStateToResource(source eligibility.State) externa
 		externalapiChannelState = external.ChannelStateNeedsConfirmation
 	case eligibility.StateNone:
 		externalapiChannelState = external.ChannelStateNone
+	case eligibility.StateNotVerified:
+		externalapiChannelState = external.ChannelStateNotVerified
 	case eligibility.StateOptedOut:
 		externalapiChannelState = external.ChannelStateOptedOut
 	case eligibility.StateSuppressed:
@@ -2483,8 +2485,6 @@ func (c *ConverterImpl) ConfirmationProvenanceToResource(source provenance.Confi
 		externalapiConfirmationProvenance = external.ConfirmationProvenanceCarried
 	case provenance.DoubleOptIn:
 		externalapiConfirmationProvenance = external.ConfirmationProvenanceDoubleOptIn
-	case provenance.Grandfathered:
-		externalapiConfirmationProvenance = external.ConfirmationProvenanceGrandfathered
 	case provenance.ImportedConfirmation:
 		externalapiConfirmationProvenance = external.ConfirmationProvenanceImported
 	case provenance.Keyword:
@@ -5893,6 +5893,8 @@ func (c *ConverterImpl) SkippedEntryReasonToResource(source automationstep.SkipR
 	switch source {
 	case automationstep.SkipActiveEnrollment:
 		externalapiSkippedEntryReason = external.SkippedEntryReasonActiveEnrollment
+	case automationstep.SkipAddressNotVerified:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	case automationstep.SkipContactErased:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	case automationstep.SkipControlGroup:
@@ -5971,6 +5973,8 @@ func (c *ConverterImpl) SkippedReasonCountToResource(source closedset.Count[skip
 func (c *ConverterImpl) SkippedReasonToResource(source skipreason.Reason) external.SkippedReason {
 	var externalapiSkippedReason external.SkippedReason
 	switch source {
+	case skipreason.AddressNotVerified:
+		externalapiSkippedReason = external.SkippedReasonAddressNotVerified
 	case skipreason.ContactErased:
 		externalapiSkippedReason = external.SkippedReasonContactErased
 	case skipreason.ControlGroup:
@@ -6211,6 +6215,8 @@ func (c *ConverterImpl) StepSkipReasonToResource(source automationstep.SkipReaso
 	switch source {
 	case automationstep.SkipActiveEnrollment:
 		externalapiStepSkipReason = external.StepSkipReasonActiveEnrollment
+	case automationstep.SkipAddressNotVerified:
+		externalapiStepSkipReason = external.StepSkipReasonAddressNotVerified
 	case automationstep.SkipContactErased:
 		externalapiStepSkipReason = external.StepSkipReasonContactErased
 	case automationstep.SkipControlGroup:
@@ -7648,10 +7654,10 @@ func (c *ConverterImpl) WorkspaceToResource(source workspaceview.Summary) extern
 	externalapiWorkspaceResource.ConsentStatementRequired = source.ConsentStatementRequired
 	var pBool *bool
 	if source.Workspace != nil {
-		pBool = &source.Workspace.RequireConfirmedOptIn
+		pBool = &source.Workspace.RequireVerifiedAddress
 	}
 	if pBool != nil {
-		externalapiWorkspaceResource.RequireConfirmedOptIn = *pBool
+		externalapiWorkspaceResource.RequireVerifiedAddress = *pBool
 	}
 	var pTrackingdecisionDecision *trackingdecision.Decision
 	if source.Workspace != nil {

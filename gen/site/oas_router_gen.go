@@ -484,6 +484,9 @@ var (
 	rn110AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
+	rn589AllowedHeaders = map[string]string{
+		"PUT": "Content-Type",
+	}
 	rn552AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
@@ -5914,9 +5917,9 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 										break
 									}
 									switch elem[0] {
-									case 'f': // Prefix: "firmed-opt-in"
+									case 'f': // Prefix: "firmation-email"
 
-										if l := len("firmed-opt-in"); len(elem) >= l && elem[0:l] == "firmed-opt-in" {
+										if l := len("firmation-email"); len(elem) >= l && elem[0:l] == "firmation-email" {
 											elem = elem[l:]
 										} else {
 											break
@@ -5926,11 +5929,11 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 											// Leaf node.
 											switch r.Method {
 											case "GET":
-												s.handleSiteWorkspacesGetConfirmedOptInRequest([1]string{
+												s.handleSiteWorkspacesGetConfirmationEmailRequest([1]string{
 													args[0],
 												}, elemIsEscaped, w, r)
 											case "PUT":
-												s.handleSiteWorkspacesSetConfirmedOptInRequest([1]string{
+												s.handleSiteWorkspacesSetConfirmationEmailRequest([1]string{
 													args[0],
 												}, elemIsEscaped, w, r)
 											default:
@@ -13437,6 +13440,37 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									return
 								}
 
+							case 'v': // Prefix: "verified-address-rule"
+
+								if l := len("verified-address-rule"); len(elem) >= l && elem[0:l] == "verified-address-rule" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch r.Method {
+									case "GET":
+										s.handleSiteWorkspacesGetVerifiedAddressRuleRequest([1]string{
+											args[0],
+										}, elemIsEscaped, w, r)
+									case "PUT":
+										s.handleSiteWorkspacesSetVerifiedAddressRuleRequest([1]string{
+											args[0],
+										}, elemIsEscaped, w, r)
+									default:
+										s.notAllowed(w, r, notAllowedParams{
+											allowedMethods: "GET,PUT",
+											allowedHeaders: rn589AllowedHeaders,
+											acceptPost:     "",
+											acceptPatch:    "",
+										})
+									}
+
+									return
+								}
+
 							case 'w': // Prefix: "w"
 
 								if l := len("w"); len(elem) >= l && elem[0:l] == "w" {
@@ -19262,9 +19296,9 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										break
 									}
 									switch elem[0] {
-									case 'f': // Prefix: "firmed-opt-in"
+									case 'f': // Prefix: "firmation-email"
 
-										if l := len("firmed-opt-in"); len(elem) >= l && elem[0:l] == "firmed-opt-in" {
+										if l := len("firmation-email"); len(elem) >= l && elem[0:l] == "firmation-email" {
 											elem = elem[l:]
 										} else {
 											break
@@ -19274,20 +19308,20 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 											// Leaf node.
 											switch method {
 											case "GET":
-												r.name = SiteWorkspacesGetConfirmedOptInOperation
+												r.name = SiteWorkspacesGetConfirmationEmailOperation
 												r.summary = ""
-												r.operationID = "SiteWorkspaces_getConfirmedOptIn"
+												r.operationID = "SiteWorkspaces_getConfirmationEmail"
 												r.operationGroup = ""
-												r.pathPattern = "/workspaces/{workspaceId}/confirmed-opt-in"
+												r.pathPattern = "/workspaces/{workspaceId}/confirmation-email"
 												r.args = args
 												r.count = 1
 												return r, true
 											case "PUT":
-												r.name = SiteWorkspacesSetConfirmedOptInOperation
+												r.name = SiteWorkspacesSetConfirmationEmailOperation
 												r.summary = ""
-												r.operationID = "SiteWorkspaces_setConfirmedOptIn"
+												r.operationID = "SiteWorkspaces_setConfirmationEmail"
 												r.operationGroup = ""
-												r.pathPattern = "/workspaces/{workspaceId}/confirmed-opt-in"
+												r.pathPattern = "/workspaces/{workspaceId}/confirmation-email"
 												r.args = args
 												r.count = 1
 												return r, true
@@ -26479,6 +26513,40 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 										r.operationID = "SiteAutomations_createUnknownPathCheck"
 										r.operationGroup = ""
 										r.pathPattern = "/workspaces/{workspaceId}/unknown-path-checks"
+										r.args = args
+										r.count = 1
+										return r, true
+									default:
+										return
+									}
+								}
+
+							case 'v': // Prefix: "verified-address-rule"
+
+								if l := len("verified-address-rule"); len(elem) >= l && elem[0:l] == "verified-address-rule" {
+									elem = elem[l:]
+								} else {
+									break
+								}
+
+								if len(elem) == 0 {
+									// Leaf node.
+									switch method {
+									case "GET":
+										r.name = SiteWorkspacesGetVerifiedAddressRuleOperation
+										r.summary = ""
+										r.operationID = "SiteWorkspaces_getVerifiedAddressRule"
+										r.operationGroup = ""
+										r.pathPattern = "/workspaces/{workspaceId}/verified-address-rule"
+										r.args = args
+										r.count = 1
+										return r, true
+									case "PUT":
+										r.name = SiteWorkspacesSetVerifiedAddressRuleOperation
+										r.summary = ""
+										r.operationID = "SiteWorkspaces_setVerifiedAddressRule"
+										r.operationGroup = ""
+										r.pathPattern = "/workspaces/{workspaceId}/verified-address-rule"
 										r.args = args
 										r.count = 1
 										return r, true

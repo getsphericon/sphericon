@@ -11652,7 +11652,7 @@
       "post": {
         "operationId": "ConfirmationRequests_create",
         "summary": "Send a Confirmation request",
-        "description": "Ask for a double opt-in confirmation email to the contact's email address (ADR 0013): it is\nsent by a job through the Workspace's confirmation email, whose link records a Confirmation with\nprovenance `double_opt_in` and verifies the address when the person presses Confirm. A verified\naddress that holds a Confirmation gets no mail: a 200 with the outcome `alreadyConfirmed`, where the others are `sent`. 409 `confirmation_email_required`\nwhile the Workspace has no confirmation email set up; 409 when the address opted out of\neverything or is suppressed, naming which: soliciting a person who left is itself a violation,\nand only the person returns, through a form or the Preference page. 400 when the contact has no\nemail address. At most 3 confirmation emails reach an address in 24 hours, whoever asks: a\nfourth is a 429 with `Retry-After`, and so is one past the higher cap the Instance keeps for an\naddress across all its Workspaces. It works whether or not the Workspace requires confirmed\nopt-in. Send-class: needs the confirmations:send scope, and mcp:send over MCP.",
+        "description": "Ask for a double opt-in confirmation email to the contact's email address (ADR 0013): it is\nsent by a job through the Workspace's confirmation email, whose link records a Confirmation with\nprovenance `double_opt_in` and verifies the address when the person presses Confirm. A verified\naddress that holds a Confirmation gets no mail: a 200 with the outcome `alreadyConfirmed`, where the others are `sent`. 409 `confirmation_email_required`\nwhile the Workspace has no confirmation email set up; 409 when the address opted out of\neverything or is suppressed, naming which: soliciting a person who left is itself a violation,\nand only the person returns, through a form or the Preference page. 400 when the contact has no\nemail address. At most 3 confirmation emails reach an address in 24 hours, whoever asks: a\nfourth is a 429 with `Retry-After`, and so is one past the higher cap the Instance keeps for an\naddress across all its Workspaces. It works whether or not the Workspace requires a\nVerified address. Send-class: needs the confirmations:send scope, and mcp:send over MCP.",
         "parameters": [
           {
             "$ref": "#/components/parameters/ContactResourceKey"
@@ -36126,7 +36126,7 @@
       "post": {
         "operationId": "UnsubscribeLifts_create",
         "summary": "Lift an Unsubscribe",
-        "description": "Lift the email opt-out you recorded (ADR 0270), for the box a person ticks again in your own\naccount page. The body names the Channel (`email` only), the address and the Sending source\n(`broadcasts` if omitted). The lift only applies to that source. For example, lifting\n`broadcasts` leaves an `everything` opt-out standing. It lifts an opt-out whose `via` is `api` only: one with another `via` is a 409\n`unsubscribe_not_liftable` whose `via` says how the person stopped. None standing is a success\nthat lifted nothing (`lifted` false), so a retry is safe. It lifts no Suppression and records no\nConfirmation: a Workspace that requires confirmed opt-in still needs one for an address that left\neverything. It publishes `email.resubscribed` with the `via` `api`, enrolls nobody and leaves a\nBroadcast's unsubscribe count as it was. The lift takes the place of the opt-out in the order of\nconsent observations (ADR 0154) at the time of the call. It is not an MCP tool.",
+        "description": "Lift the email opt-out you recorded (ADR 0270), for the box a person ticks again in your own\naccount page. The body names the Channel (`email` only), the address and the Sending source\n(`broadcasts` if omitted). The lift only applies to that source. For example, lifting\n`broadcasts` leaves an `everything` opt-out standing. It lifts an opt-out whose `via` is `api` only: one with another `via` is a 409\n`unsubscribe_not_liftable` whose `via` says how the person stopped. None standing is a success\nthat lifted nothing (`lifted` false), so a retry is safe. It lifts no Suppression and records no\nConfirmation: a contact whose consent is required still needs one for an address that left\neverything. It publishes `email.resubscribed` with the `via` `api`, enrolls nobody and leaves a\nBroadcast's unsubscribe count as it was. The lift takes the place of the opt-out in the order of\nconsent observations (ADR 0154) at the time of the call. It is not an MCP tool.",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
@@ -40829,7 +40829,7 @@
       "get": {
         "operationId": "Workspace_get",
         "summary": "Read the Workspace",
-        "description": "Read the Workspace the token acts in: its name, postal address, confirmed opt-in, Engagement tracking default, Link identity token settings, time zone and Send cap. Read\nthe postal address before arming marketing email: an empty one refuses it, and only a person\ncan set it. Read `consentStatementRequired` too: while true, marketing email is refused until a\nperson states the Consent statement in the console. Read the Send cap to explain a slow send or to plan one: a send larger than what\nremains of it in the last 24 hours goes out over more than a day. Read confirmed opt-in to know\nwhether a Contact needs a Confirmation before email reaches it. Read the Engagement tracking\ndefault to know whether a Destination with no consent recorded is tracked. Read-only: no\noperation changes the Send cap, the postal address, confirmed opt-in or the Engagement tracking\ndefault.",
+        "description": "Read the Workspace the token acts in: its name, postal address, whether marketing email needs a Verified address, Engagement tracking default, Link identity token settings, time zone and Send cap. Read\nthe postal address before arming marketing email: an empty one refuses it, and only a person\ncan set it. Read `consentStatementRequired` too: while true, marketing email is refused until a\nperson states the Consent statement in the console. Read the Send cap to explain a slow send or to plan one: a send larger than what\nremains of it in the last 24 hours goes out over more than a day. Read\n`requireVerifiedAddress` to know whether a contact needs `emailVerified` before marketing email reaches it. Read the Engagement tracking\ndefault to know whether a Destination with no consent recorded is tracked. Read-only: no\noperation changes the Send cap, the postal address, `requireVerifiedAddress` or the Engagement tracking\ndefault.",
         "parameters": [],
         "responses": {
           "200": {
@@ -51768,6 +51768,10 @@
                       "count": 0
                     },
                     {
+                      "reason": "address_not_verified",
+                      "count": 0
+                    },
+                    {
                       "reason": "no_destination",
                       "count": 0
                     },
@@ -52168,6 +52172,10 @@
               },
               {
                 "reason": "no_confirmation",
+                "count": 0
+              },
+              {
+                "reason": "address_not_verified",
                 "count": 0
               },
               {
@@ -52705,6 +52713,10 @@
                 },
                 {
                   "reason": "no_confirmation",
+                  "count": 0
+                },
+                {
+                  "reason": "address_not_verified",
                   "count": 0
                 },
                 {
@@ -53648,8 +53660,15 @@
       },
       "ChannelState": {
         "type": "string",
-        "enum": ["none", "may_receive", "needs_confirmation", "opted_out", "suppressed"],
-        "description": "A Destination's standing on its Channel as a Broadcast meets it (ADR 0213): `none` without a\nDestination on the Channel, `may_receive` where a Broadcast reaches it, `needs_confirmation` where\nthe Channel asks a Confirmation it has not given, `opted_out` where it opted out of everything or\nof Broadcasts, and `suppressed` where a Suppression stands. An opt-out of one Automation leaves it\n`may_receive`. On Telegram a Contact reads as the chat that fares best."
+        "enum": [
+          "none",
+          "may_receive",
+          "needs_confirmation",
+          "not_verified",
+          "opted_out",
+          "suppressed"
+        ],
+        "description": "A Destination's standing on its Channel as a Broadcast meets it (ADR 0213): `none` without a\nDestination on the Channel, `may_receive` where a Broadcast reaches it, `needs_confirmation` where\nthe Channel asks a Confirmation it has not given, `not_verified` where an email address is not a\nVerified address and the Workspace requires one, `opted_out` where it opted out of everything or\nof Broadcasts, and `suppressed` where a Suppression stands. An opt-out of one Automation leaves it\n`may_receive`. On Telegram a Contact reads as the chat that fares best."
       },
       "ChannelStateChannel": {
         "type": "string",
@@ -53855,8 +53874,8 @@
       },
       "ConfirmationProvenance": {
         "type": "string",
-        "enum": ["double_opt_in", "keyword", "imported", "grandfathered", "carried"],
-        "description": "How a Confirmation was obtained, strongest first: a double opt-in (the person clicked the link), a keyword (the person texted START), imported (consent an API client or an import collected itself, with its evidence), grandfathered (a prior basis asserted when confirmed opt-in was turned on), carried (the email Confirmation of the Contact's previous address, which followed it to a new one; the weakest). A Confirmation is replaced only by a stronger one."
+        "enum": ["double_opt_in", "keyword", "imported", "carried"],
+        "description": "How a Confirmation was obtained, strongest first: a double opt-in (the person clicked the link), a keyword (the person texted START), imported (consent an API client or an import collected itself, with its evidence), carried (the email Confirmation of the Contact's previous address, which followed it to a new one; the weakest). A Confirmation is replaced only by a stronger one."
       },
       "ConfirmationRequestOutcome": {
         "type": "string",
@@ -68977,6 +68996,7 @@
           "unsubscribed_source",
           "control_group",
           "no_confirmation",
+          "address_not_verified",
           "no_destination",
           "contact_erased",
           "no_local_time",
@@ -76874,12 +76894,13 @@
           "unsubscribed_source",
           "control_group",
           "no_confirmation",
+          "address_not_verified",
           "no_destination",
           "contact_erased",
           "no_local_time",
           "frequency_cap"
         ],
-        "description": "Why an Outbound message was Skipped: final for its Destination, never retried. The first five\nare Send-eligibility's; a client switches over the list."
+        "description": "Why an Outbound message was Skipped: final for its Destination, never retried. The first six\nare Send-eligibility's; a client switches over the list."
       },
       "SkippedReasonCount": {
         "type": "object",
@@ -78501,6 +78522,7 @@
           "unsubscribed_source",
           "control_group",
           "no_confirmation",
+          "address_not_verified",
           "no_destination",
           "contact_erased",
           "no_local_time",
@@ -83492,7 +83514,7 @@
           },
           "emailConsent": {
             "$ref": "#/components/schemas/ImportedConsentEvidence",
-            "description": "The evidence of the email consent the contact's address gave outside sphericon: records an\n`imported` email confirmation for the address, as `POST /confirmations` does, which a workspace\nrequiring confirmed opt-in needs to mail it. It lifts no opt-out, and a confirmation already\nstanding that is stronger stays. An item with it and no email fails"
+            "description": "The evidence of the email consent the contact's address gave outside sphericon: records an\n`imported` email confirmation for the address, as `POST /confirmations` does. It verifies\nno address: that is `emailVerified`. It lifts no opt-out, and a confirmation already\nstanding that is stronger stays. An item with it and no email fails"
           },
           "smsConsent": {
             "$ref": "#/components/schemas/ImportedConsentEvidence",
@@ -87553,7 +87575,7 @@
           "name",
           "postalAddress",
           "consentStatementRequired",
-          "requireConfirmedOptIn",
+          "requireVerifiedAddress",
           "engagementTrackingDefault",
           "linkIdentityEnabled",
           "linkIdentityHosts",
@@ -87586,11 +87608,11 @@
           },
           "consentStatementRequired": {
             "type": "boolean",
-            "description": "Whether a Consent statement (ADR 0268) is still required before marketing email is armed:\ntrue while the Instance asks for one, the Workspace does not require confirmed opt-in and no\nperson has stated, in the console's Workspace settings, that its list agreed to receive its\nmarketing. While true, Schedule and Send of an email Broadcast and Publish of an Automation with\nan email send step are a 409 consent_statement_required. Read-only: only a person states it."
+            "description": "Whether a Consent statement (ADR 0268) is still required before marketing email is armed:\ntrue while the Instance asks for one and no person has stated, in the console's Workspace settings, that its list agreed to receive its\nmarketing. While true, Schedule and Send of an email Broadcast and Publish of an Automation with\nan email send step are a 409 consent_statement_required. Read-only: only a person states it."
           },
-          "requireConfirmedOptIn": {
+          "requireVerifiedAddress": {
             "type": "boolean",
-            "description": "Whether email reaches an address only once it holds a Confirmation (confirmed opt-in, ADR\n0013); off, email is single opt-in by the Workspace's choice. Read-only: only a person turns it\non, in the console's Workspace settings, affirming that the current mailable list consented."
+            "description": "Whether marketing email goes only to a Verified address (`emailVerified` of the contact, ADR\n0428): an address that is not is skipped with `address_not_verified`. Off, no address is held back\nfor being unverified. Read-only: only a person changes it, in the console's Workspace settings."
           },
           "engagementTrackingDefault": {
             "$ref": "#/components/schemas/EngagementTrackingDecision",
@@ -87647,7 +87669,7 @@
               "postalCode": "94105"
             },
             "consentStatementRequired": false,
-            "requireConfirmedOptIn": false,
+            "requireVerifiedAddress": false,
             "engagementTrackingDefault": "track",
             "linkIdentityEnabled": false,
             "linkIdentityHosts": [],

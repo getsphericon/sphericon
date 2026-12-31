@@ -227,6 +227,20 @@ func (_c *WorkspaceCreate) SetNillableRequireConfirmedOptIn(v *bool) *WorkspaceC
 	return _c
 }
 
+// SetRequireVerifiedAddress sets the "require_verified_address" field.
+func (_c *WorkspaceCreate) SetRequireVerifiedAddress(v bool) *WorkspaceCreate {
+	_c.mutation.SetRequireVerifiedAddress(v)
+	return _c
+}
+
+// SetNillableRequireVerifiedAddress sets the "require_verified_address" field if the given value is not nil.
+func (_c *WorkspaceCreate) SetNillableRequireVerifiedAddress(v *bool) *WorkspaceCreate {
+	if v != nil {
+		_c.SetRequireVerifiedAddress(*v)
+	}
+	return _c
+}
+
 // SetConsentStatedAt sets the "consent_stated_at" field.
 func (_c *WorkspaceCreate) SetConsentStatedAt(v time.Time) *WorkspaceCreate {
 	_c.mutation.SetConsentStatedAt(v)
@@ -2618,9 +2632,9 @@ func (_c *WorkspaceCreate) defaults() {
 		v := workspace.DefaultRevision()
 		_c.mutation.SetRevision(v)
 	}
-	if _, ok := _c.mutation.RequireConfirmedOptIn(); !ok {
-		v := workspace.DefaultRequireConfirmedOptIn
-		_c.mutation.SetRequireConfirmedOptIn(v)
+	if _, ok := _c.mutation.RequireVerifiedAddress(); !ok {
+		v := workspace.DefaultRequireVerifiedAddress
+		_c.mutation.SetRequireVerifiedAddress(v)
 	}
 	if _, ok := _c.mutation.DomainJoinEnabled(); !ok {
 		v := workspace.DefaultDomainJoinEnabled
@@ -2679,8 +2693,8 @@ func (_c *WorkspaceCreate) check() error {
 			return &ValidationError{Name: "collect_key", err: fmt.Errorf(`ent: validator failed for field "Workspace.collect_key": %w`, err)}
 		}
 	}
-	if _, ok := _c.mutation.RequireConfirmedOptIn(); !ok {
-		return &ValidationError{Name: "require_confirmed_opt_in", err: errors.New(`ent: missing required field "Workspace.require_confirmed_opt_in"`)}
+	if _, ok := _c.mutation.RequireVerifiedAddress(); !ok {
+		return &ValidationError{Name: "require_verified_address", err: errors.New(`ent: missing required field "Workspace.require_verified_address"`)}
 	}
 	if v, ok := _c.mutation.ConfirmationFromEmail(); ok {
 		if err := workspace.ConfirmationFromEmailValidator(string(v)); err != nil {
@@ -2873,6 +2887,10 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.RequireConfirmedOptIn(); ok {
 		_spec.SetField(workspace.FieldRequireConfirmedOptIn, field.TypeBool, value)
 		_node.RequireConfirmedOptIn = value
+	}
+	if value, ok := _c.mutation.RequireVerifiedAddress(); ok {
+		_spec.SetField(workspace.FieldRequireVerifiedAddress, field.TypeBool, value)
+		_node.RequireVerifiedAddress = value
 	}
 	if value, ok := _c.mutation.ConsentStatedAt(); ok {
 		_spec.SetField(workspace.FieldConsentStatedAt, field.TypeTime, value)

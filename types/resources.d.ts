@@ -1737,6 +1737,7 @@ export default interface Resources {
       "may_receive": "Can receive",
       "needs_confirmation": "Needs confirmation",
       "none": "No destination",
+      "not_verified": "Not verified",
       "opted_out": "Opted out",
       "suppressed": "Suppressed"
     },
@@ -1916,7 +1917,6 @@ export default interface Resources {
       "provenances": {
         "carried": "Carried from the previous address",
         "double_opt_in": "Double opt-in",
-        "grandfathered": "Grandfathered",
         "imported": "Recorded with evidence",
         "keyword": "Texted START"
       },
@@ -2593,6 +2593,7 @@ export default interface Resources {
       "emailStateMayReceiveDetails": "Broadcasts reach this address",
       "emailStateNeedsConfirmationDetails": "No broadcast reaches this address until the person confirms it",
       "emailStateNoneDetails": "The contact has no email address",
+      "emailStateNotVerifiedDetails": "No broadcast reaches this address until it is verified",
       "emailStateSince": "Since {{at}}",
       "emailSuppressedCause": "Cause: {{cause}}",
       "emailTitle": "Email",
@@ -3750,6 +3751,7 @@ export default interface Resources {
         "sending_window": "Sending window closed"
       },
       "skippedReason": {
+        "address_not_verified": "Address not verified",
         "contact_erased": "Contact erased",
         "control_group": "In the control group",
         "frequency_cap": "Over the frequency cap",
@@ -4459,34 +4461,20 @@ export default interface Resources {
       },
       "backToWorkspace": "Back to workspace",
       "browserSdkLink": "Browser SDK (@sphericon/analytics)",
-      "confirmedOptIn": {
-        "affirmConfirm": "Turn on",
-        "affirmDescription": "By turning this on, you confirm that every address you can email now agreed to receive your email. We record any of these addresses without a confirmation as “Grandfathered” on your word, even if it went unconfirmed the last time this setting was on. Only “Double opt-in” proves that the person confirmed their consent using a link sent to their address.",
-        "affirmTitle": "Turn on confirmed opt-in?",
+      "confirmationEmail": {
         "buttonLabelLabel": "Button label",
         "closingLabel": "Closing line",
-        "description": "When this is on, we send marketing email only to confirmed addresses. Only “Double opt-in” shows that the recipient used an emailed link to confirm consent. For imported confirmations (“Recorded with evidence”) and “Grandfathered” confirmations, we take your word that the person agreed. Turning this off keeps every confirmation.",
-        "editEmail": "Edit confirmation email",
-        "emailDescription": "The email a confirmation request sends. Its Confirm button with the confirmation link, and your postal address when you have one, are added for you.",
-        "emailRequired": "Set up the confirmation email above to turn this on",
-        "emailTitle": "Confirmation email",
-        "errorTitle": "Could not change confirmed opt-in",
+        "description": "The email a confirmation request sends. Its Confirm button with the confirmation link, and your postal address when you have one, are added for you.",
+        "edit": "Edit confirmation email",
         "fromEmailDescription": "An address on one of your verified sending domains",
         "fromEmailLabel": "From address",
         "fromNameLabel": "From name",
         "introLabel": "Introduction",
         "loadError": "Failed to load the confirmation email",
-        "off": "Off: email is single opt-in",
-        "on": "On: email reaches an address only once it confirms",
         "preferenceLink": "Recipients need your confirmation email set up to return to a subscription from an older preference link.",
         "saveErrorTitle": "Could not save the confirmation email",
-        "saved": "Confirmed opt-in updated",
-        "stateConfirm": "Turn off and state",
-        "stateDescription": "Without confirmed opt-in, marketing email is sent only after you state that the people on this workspace's list agreed to receive its marketing. By turning it off you state it. It is stated once and cannot be withdrawn. It records no consent for any one contact.",
-        "stateTitle": "Turn off confirmed opt-in and state that your list agreed?",
         "subjectLabel": "Subject",
-        "switchLabel": "Require confirmed opt-in",
-        "title": "Confirmed opt-in"
+        "title": "Confirmation email"
       },
       "connectionCheck": {
         "access": "Account access",
@@ -4626,7 +4614,7 @@ export default interface Resources {
         "confirm": "State",
         "confirmDescription": "You affirm that the people on this workspace's list agreed to receive its marketing. It is stated once and cannot be withdrawn. It records no consent for any one contact.",
         "confirmTitle": "State that your list agreed to your marketing?",
-        "description": "Marketing email is sent only after an owner or admin states that the people on the workspace's list agreed to receive its marketing. A workspace that requires confirmed opt-in is not asked.",
+        "description": "Marketing email is sent only after an owner or admin states that the people on the workspace's list agreed to receive its marketing.",
         "errorTitle": "Could not record the statement",
         "notStated": "Not stated yet: marketing email can't be scheduled, sent or published.",
         "saved": "Statement recorded",
@@ -5827,6 +5815,22 @@ export default interface Resources {
       },
       "trackingDomainNote": "The tracking domain is set up on <domains>Domains</domains>.",
       "trackingTitle": "Embed snippet",
+      "verifiedAddress": {
+        "description": "When this is on, broadcasts and automations send email only to verified addresses. An address is verified when the person confirms it with the link in your confirmation email, when your server tells us it is, or when a CSV import says so. Transactional email and the confirmation email are sent either way.",
+        "errorTitle": "Could not change the verified address setting",
+        "loadError": "Failed to load the verified address setting",
+        "off": "Off: marketing email also goes to unverified addresses",
+        "offConfirm": "Turn off",
+        "offDescription": "Broadcasts and automations will also reach addresses that nobody has verified, even those your server marked as not verified. Some may be mistyped or belong to someone else. A contact whose consent is required still needs it.",
+        "offTitle": "Send marketing email to unverified addresses too?",
+        "on": "On: marketing email goes only to verified addresses",
+        "onConfirm": "Turn on",
+        "onDescription": "Contacts whose address is not verified stop getting your broadcasts and automation emails until it is. Turning this on does not verify anyone.",
+        "onTitle": "Send marketing email only to verified addresses?",
+        "saved": "Verified address setting updated",
+        "switchLabel": "Send marketing email only to verified addresses",
+        "title": "Verified addresses"
+      },
       "viewActivity": "Open Live Events",
       "warehouseFeed": {
         "actions": "Warehouse feed actions",

@@ -1260,6 +1260,8 @@
   source: manual
   revision: 1
   email: confirmed@lumon.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: person
   phone: '+14155551525'
   workspace_id: 55
   created_at: '2026-01-01 00:00:00'
@@ -1268,6 +1270,8 @@
   source: manual
   revision: 1
   email: confirmed-suppressed@lumon.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: person
   workspace_id: 55
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2245,6 +2249,8 @@
   source: manual
   revision: 1
   email: reachable@vantage.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: person
   phone: '+14155552321'
   workspace_id: 2232
   created_at: '2026-01-01 00:00:00'
@@ -2253,6 +2259,8 @@
   source: manual
   revision: 1
   email: suppressed@vantage.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: person
   phone: '+14155552322'
   workspace_id: 2232
   created_at: '2026-01-01 00:00:00'
@@ -2261,6 +2269,8 @@
   source: manual
   revision: 1
   email: everything@vantage.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: person
   phone: '+14155552323'
   workspace_id: 2232
   created_at: '2026-01-01 00:00:00'
@@ -2269,6 +2279,8 @@
   source: manual
   revision: 1
   email: broadcasts@vantage.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: person
   workspace_id: 2232
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -2276,6 +2288,8 @@
   source: manual
   revision: 1
   email: automation@vantage.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: person
   workspace_id: 2232
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -7332,3 +7346,84 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 # {{end}}
+# Confirming: a Contact of each case of the verified address rule (ADR 0428): by what verified the address, with and
+# without the consent a Data source's Contact needs, and with an opt-out or a Suppression.
+- id: 947301 # fixture: ConfirmingVerified
+  source: manual
+  revision: 1
+  email: verified@confirming.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: server
+  workspace_id: 947300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947302 # fixture: ConfirmingVerifiedCaptured
+  source: manual
+  revision: 1
+  email: captured@confirming.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: person
+  email_verified_captured: true
+  workspace_id: 947300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947303 # fixture: ConfirmingUnverified
+  source: manual
+  revision: 1
+  email: unverified@confirming.test
+  workspace_id: 947300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947304 # fixture: ConfirmingServiceVerified
+  source: data_source
+  revision: 1
+  email: service-verified@confirming.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: connection
+  workspace_id: 947300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947305 # fixture: ConfirmingServiceConfirmed
+  source: data_source
+  revision: 1
+  email: service-confirmed@confirming.test
+  workspace_id: 947300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947306 # fixture: ConfirmingServiceReady
+  source: data_source
+  revision: 1
+  email: service-ready@confirming.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: connection
+  workspace_id: 947300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947307 # fixture: ConfirmingServiceNew
+  source: data_source
+  revision: 1
+  email: service-new@confirming.test
+  workspace_id: 947300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947308 # fixture: ConfirmingLeft
+  source: manual
+  revision: 1
+  email: left@confirming.test
+  workspace_id: 947300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947309 # fixture: ConfirmingLeftBroadcasts
+  source: manual
+  revision: 1
+  email: left-broadcasts@confirming.test
+  workspace_id: 947300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947310 # fixture: ConfirmingBounced
+  source: manual
+  revision: 1
+  email: bounced@confirming.test
+  workspace_id: 947300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -12,6 +12,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
@@ -132,21 +133,25 @@ func TestAnIdentifyWithTheNewEmailInContextTraitsReplacesTheAddress(t *testing.T
 	assert.ElementsMatch(t, []string{"broadcasts", "everything"}, moved)
 }
 
-// ADR 0274: an Identify that replaces the address of a Contact who confirmed, in a Workspace that
-// requires confirmed opt-in, leaves the new address mailable.
-func TestAnIdentifyThatReplacesAConfirmedAddressLeavesTheNewOneMailable(t *testing.T) {
+// ADR 0274, ADR 0428: an Identify that replaces the address of a Contact who confirmed, in a Workspace
+// that sends marketing email only to a Verified address, moves the consent to the new address, which gets
+// marketing once it is verified.
+func TestAnIdentifyThatReplacesAConfirmedAddressCarriesTheConsentAndNotTheVerification(t *testing.T) {
 	env := setup(t, mailAt(t, "sqconfirmer.test"))
 	s := env.DB.Scoped(fixtures.SqConfirmerID)
 	check := eligibility.CheckInput{Channel: channels.Email, Destination: "moved@sqconfirmer.test", Mode: eligibility.Marketing(sendingsource.Broadcasts())}
 	before, err := eligibility.New().Check(t.Context(), s, check)
 	require.NoError(t, err)
-	require.Equal(t, skipreason.NoConfirmation, before.Reason, "the new address needs a Confirmation of its own until the Contact carries one")
+	require.Equal(t, skipreason.AddressNotVerified, before.Reason)
 
 	deliverOK(t, env, delivery{path: rudderPath, key: sqConfirmerRudderKey, body: identifyOf(t, "sq-confirmed", map[string]any{"traits": map[string]any{"email": "moved@sqconfirmer.test"}})})
 
 	after, err := eligibility.New().Check(t.Context(), s, check)
 	require.NoError(t, err)
-	assert.Equal(t, eligibility.Decision{Eligible: true}, after)
+	assert.Equal(t, eligibility.Decision{Reason: skipreason.AddressNotVerified}, after)
+	carried, err := s.Confirmation().Query().Where(confirmation.Destination("moved@sqconfirmer.test")).Exist(t.Context())
+	require.NoError(t, err)
+	assert.True(t, carried, "the consent follows the person")
 }
 
 // ADR 0274: consent to texts is for a number. An Identify through a server-only Event source that

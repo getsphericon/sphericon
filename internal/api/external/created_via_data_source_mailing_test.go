@@ -12,7 +12,7 @@ import (
 )
 
 // A Contact created via `data_source` gave no consent, so no Automation mails it until a
-// Confirmation is recorded, though the Workspace does not require confirmed opt-in.
+// Confirmation is recorded, though the Workspace needs no Verified address.
 func TestAnAutomationDoesNotMailAContactCreatedViaADataSourceWithNoConfirmation(t *testing.T) {
 	env := connectWhatsApp(t)
 	c := automationClient(t, env)

@@ -18,9 +18,10 @@ import {
   getSiteWorkspacesListMockHandler,
   getSiteWorkspacesGetTrackerConsentMockHandler,
   getSiteWorkspacesGetExcludedReferrersMockHandler,
+  getSiteWorkspacesGetVerifiedAddressRuleMockHandler,
   getSiteWorkspacesGetLinkIdentityMockHandler,
   getSiteWorkspacesGetEngagementTrackingDefaultMockHandler,
-  getSiteWorkspacesGetConfirmedOptInMockHandler,
+  getSiteWorkspacesGetConfirmationEmailMockHandler,
 } from '../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { TIMESTAMPS, UNSAVED_BRAND_KIT, workspace } from './payloads.ts'
 import { siteRefusal } from './siteRefusal.ts'
@@ -46,18 +47,18 @@ export const worker = setupWorker(
     engagementTrackingDefault: 'track',
     revision: 1,
   }),
-  getSiteWorkspacesGetConfirmedOptInMockHandler({
-    enabled: false,
-    consentStatementRequiredWithoutConfirmedOptIn: false,
-    confirmationEmail: {
-      fromEmail: '',
-      fromName: '',
-      subject: '',
-      intro: '',
-      buttonLabel: '',
-      closing: '',
-      defaults: { fromName: '', subject: '', intro: '', buttonLabel: '', closing: '' },
-    },
+  getSiteWorkspacesGetVerifiedAddressRuleMockHandler({
+    requireVerifiedAddress: false,
+    revision: 1,
+  }),
+  getSiteWorkspacesGetConfirmationEmailMockHandler({
+    fromEmail: '',
+    fromName: '',
+    subject: '',
+    intro: '',
+    buttonLabel: '',
+    closing: '',
+    defaults: { fromName: '', subject: '', intro: '', buttonLabel: '', closing: '' },
     revision: 1,
   }),
   // The login and sign-up pages ask which Sign-in providers are enabled; by default none are.

@@ -16,7 +16,7 @@ import (
 )
 
 // publishWinBack publishes the draft Automation of a Workspace the fixtures leave with a postal address and no
-// Consent statement: Unstated, or UnstatedConfirming under confirmed opt-in.
+// Consent statement: Unstated, or UnstatedConfirming with the verified address rule on.
 func publishWinBack(t *testing.T, env *testhelper.TestEnv, workspaceID, automationID int64) error {
 	t.Helper()
 	s := env.DB.Scoped(workspaceID)
@@ -75,24 +75,28 @@ func TestPublishOfAnEmailStepNeedsNoConsentStatementOnASelfHostedInstance(t *tes
 	require.NotErrorIs(t, err, outboundmessages.ErrConsentStatementRequired)
 }
 
-// A Workspace that requires confirmed opt-in is not asked.
-func TestPublishOfAnEmailStepNeedsNoConsentStatementUnderConfirmedOptIn(t *testing.T) {
+// A Verified address says nothing of consent (ADR 0428): with the rule on the statement is asked for all
+// the same.
+func TestPublishOfAnEmailStepNeedsTheConsentStatementWithTheVerifiedAddressRuleOn(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	err := publishWinBack(t, env, fixtures.UnstatedConfirmingID, fixtures.AutomationUnstatedConfirmingWinBackID)
 
-	require.NotErrorIs(t, err, outboundmessages.ErrConsentStatementRequired)
+	require.ErrorIs(t, err, outboundmessages.ErrConsentStatementRequired)
 }
 
-func TestPublishingOrActivatingEmailUnderConfirmedOptInLocksTheRequirement(t *testing.T) {
+func TestPublishingOrActivatingEmailLocksTheTwoFactorRequirement(t *testing.T) {
 	for name, id := range map[string]int64{
 		"publish draft":         fixtures.AutomationUnstatedConfirmingWinBackID,
 		"activate live version": fixtures.AutomationUnstatedConfirmingInactiveID,
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
+			// test writes: the statement is what lets the email be armed
+			_, err := testhelper.Module[*workspaces.Module](env).StateConsent(t.Context(), env.DB.Scoped(fixtures.UnstatedConfirmingID), fixtures.UnstatedConfirmingOwnerID)
+			require.NoError(t, err)
 
-			err := publishWinBack(t, env, fixtures.UnstatedConfirmingID, id)
+			err = publishWinBack(t, env, fixtures.UnstatedConfirmingID, id)
 			require.NoError(t, err)
 
 			ws, err := testhelper.Module[*workspaces.Module](env).Get(t.Context(), env.DB.Scoped(fixtures.UnstatedConfirmingID))

@@ -14,7 +14,7 @@ namespace Sphericon;
     postalCode: "94105",
   },
   consentStatementRequired: false,
-  requireConfirmedOptIn: false,
+  requireVerifiedAddress: false,
   engagementTrackingDefault: EngagementTrackingDecision.track,
   linkIdentityEnabled: false,
   linkIdentityHosts: #[],
@@ -39,16 +39,15 @@ model WorkspaceResource {
   postalAddress: PostalAddress | null;
 
   /** Whether a Consent statement (ADR 0268) is still required before marketing email is armed:
-   * true while the Instance asks for one, the Workspace does not require confirmed opt-in and no
-   * person has stated, in the console's Workspace settings, that its list agreed to receive its
+   * true while the Instance asks for one and no person has stated, in the console's Workspace settings, that its list agreed to receive its
    * marketing. While true, Schedule and Send of an email Broadcast and Publish of an Automation with
    * an email send step are a 409 consent_statement_required. Read-only: only a person states it. */
   consentStatementRequired: boolean;
 
-  /** Whether email reaches an address only once it holds a Confirmation (confirmed opt-in, ADR
-   * 0013); off, email is single opt-in by the Workspace's choice. Read-only: only a person turns it
-   * on, in the console's Workspace settings, affirming that the current mailable list consented. */
-  requireConfirmedOptIn: boolean;
+  /** Whether marketing email goes only to a Verified address (`emailVerified` of the contact, ADR
+   * 0428): an address that is not is skipped with `address_not_verified`. Off, no address is held back
+   * for being unverified. Read-only: only a person changes it, in the console's Workspace settings. */
+  requireVerifiedAddress: boolean;
 
   /** The Engagement tracking default (ADR 0120): whether a Destination with no Engagement tracking
    * consent recorded has its opens and clicks tracked. Read-only: only a person changes it, in the
@@ -83,14 +82,14 @@ model WorkspaceResource {
 @route("/workspace")
 @tag("Workspace")
 namespace Workspace {
-  /** Read the Workspace the token acts in: its name, postal address, confirmed opt-in, Engagement tracking default, Link identity token settings, time zone and Send cap. Read
+  /** Read the Workspace the token acts in: its name, postal address, whether marketing email needs a Verified address, Engagement tracking default, Link identity token settings, time zone and Send cap. Read
    * the postal address before arming marketing email: an empty one refuses it, and only a person
    * can set it. Read `consentStatementRequired` too: while true, marketing email is refused until a
    * person states the Consent statement in the console. Read the Send cap to explain a slow send or to plan one: a send larger than what
-   * remains of it in the last 24 hours goes out over more than a day. Read confirmed opt-in to know
-   * whether a Contact needs a Confirmation before email reaches it. Read the Engagement tracking
+   * remains of it in the last 24 hours goes out over more than a day. Read
+   * `requireVerifiedAddress` to know whether a contact needs `emailVerified` before marketing email reaches it. Read the Engagement tracking
    * default to know whether a Destination with no consent recorded is tracked. Read-only: no
-   * operation changes the Send cap, the postal address, confirmed opt-in or the Engagement tracking
+   * operation changes the Send cap, the postal address, `requireVerifiedAddress` or the Engagement tracking
    * default. */
   @summary("Read the Workspace")
   @get

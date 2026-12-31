@@ -349,8 +349,8 @@ type Invoker interface {
 	// left is itself a violation, and only the person returns, through a form or the Preference page. 400
 	// when the contact has no email address. At most 3 confirmation emails reach an address in 24 hours,
 	// whoever asks: a fourth is a 429 with `Retry-After`, and so is one past the higher cap the Instance
-	// keeps for an address across all its Workspaces. It works whether or not the Workspace requires
-	// confirmed opt-in. Send-class: needs the confirmations:send scope, and mcp:send over MCP.
+	// keeps for an address across all its Workspaces. It works whether or not the Workspace requires a
+	// Verified address. Send-class: needs the confirmations:send scope, and mcp:send over MCP.
 	//
 	// POST /contacts/{contactId}/confirmation-requests
 	ConfirmationRequestsCreate(ctx context.Context, params ConfirmationRequestsCreateParams, options ...RequestOption) (*ConfirmationRequestResult, error)
@@ -1811,10 +1811,10 @@ type Invoker interface {
 	// `everything` opt-out standing. It lifts an opt-out whose `via` is `api` only: one with another `via`
 	// is a 409 `unsubscribe_not_liftable` whose `via` says how the person stopped. None standing is a
 	// success that lifted nothing (`lifted` false), so a retry is safe. It lifts no Suppression and
-	// records no Confirmation: a Workspace that requires confirmed opt-in still needs one for an address
-	// that left everything. It publishes `email.resubscribed` with the `via` `api`, enrolls nobody and
-	// leaves a Broadcast's unsubscribe count as it was. The lift takes the place of the opt-out in the
-	// order of consent observations (ADR 0154) at the time of the call. It is not an MCP tool.
+	// records no Confirmation: a contact whose consent is required still needs one for an address that
+	// left everything. It publishes `email.resubscribed` with the `via` `api`, enrolls nobody and leaves a
+	// Broadcast's unsubscribe count as it was. The lift takes the place of the opt-out in the order of
+	// consent observations (ADR 0154) at the time of the call. It is not an MCP tool.
 	//
 	// POST /unsubscribe-lifts
 	UnsubscribeLiftsCreate(ctx context.Context, request *CreateUnsubscribeInput, params UnsubscribeLiftsCreateParams, options ...RequestOption) (*LiftUnsubscribeResult, error)
@@ -2132,16 +2132,16 @@ type Invoker interface {
 	WorkspaceControlGroupReport(ctx context.Context, options ...RequestOption) (*ControlGroupReport, error)
 	// WorkspaceGet invokes Workspace_get operation.
 	//
-	// Read the Workspace the token acts in: its name, postal address, confirmed opt-in, Engagement
-	// tracking default, Link identity token settings, time zone and Send cap. Read the postal address
-	// before arming marketing email: an empty one refuses it, and only a person can set it. Read
-	// `consentStatementRequired` too: while true, marketing email is refused until a person states the
-	// Consent statement in the console. Read the Send cap to explain a slow send or to plan one: a send
-	// larger than what remains of it in the last 24 hours goes out over more than a day. Read confirmed
-	// opt-in to know whether a Contact needs a Confirmation before email reaches it. Read the Engagement
-	// tracking default to know whether a Destination with no consent recorded is tracked. Read-only: no
-	// operation changes the Send cap, the postal address, confirmed opt-in or the Engagement tracking
-	// default.
+	// Read the Workspace the token acts in: its name, postal address, whether marketing email needs a
+	// Verified address, Engagement tracking default, Link identity token settings, time zone and Send cap.
+	// Read the postal address before arming marketing email: an empty one refuses it, and only a person
+	// can set it. Read `consentStatementRequired` too: while true, marketing email is refused until a
+	// person states the Consent statement in the console. Read the Send cap to explain a slow send or to
+	// plan one: a send larger than what remains of it in the last 24 hours goes out over more than a day.
+	// Read `requireVerifiedAddress` to know whether a contact needs `emailVerified` before marketing email
+	// reaches it. Read the Engagement tracking default to know whether a Destination with no consent
+	// recorded is tracked. Read-only: no operation changes the Send cap, the postal address,
+	// `requireVerifiedAddress` or the Engagement tracking default.
 	//
 	// GET /workspace
 	WorkspaceGet(ctx context.Context, options ...RequestOption) (*WorkspaceResourceHeaders, error)
@@ -8271,8 +8271,8 @@ func (c *Client) sendCapturedMessagesList(ctx context.Context, params CapturedMe
 // left is itself a violation, and only the person returns, through a form or the Preference page. 400
 // when the contact has no email address. At most 3 confirmation emails reach an address in 24 hours,
 // whoever asks: a fourth is a 429 with `Retry-After`, and so is one past the higher cap the Instance
-// keeps for an address across all its Workspaces. It works whether or not the Workspace requires
-// confirmed opt-in. Send-class: needs the confirmations:send scope, and mcp:send over MCP.
+// keeps for an address across all its Workspaces. It works whether or not the Workspace requires a
+// Verified address. Send-class: needs the confirmations:send scope, and mcp:send over MCP.
 //
 // POST /contacts/{contactId}/confirmation-requests
 func (c *Client) ConfirmationRequestsCreate(ctx context.Context, params ConfirmationRequestsCreateParams, options ...RequestOption) (*ConfirmationRequestResult, error) {
@@ -40469,10 +40469,10 @@ func (c *Client) sendTrackingDomainsVerify(ctx context.Context, params TrackingD
 // `everything` opt-out standing. It lifts an opt-out whose `via` is `api` only: one with another `via`
 // is a 409 `unsubscribe_not_liftable` whose `via` says how the person stopped. None standing is a
 // success that lifted nothing (`lifted` false), so a retry is safe. It lifts no Suppression and
-// records no Confirmation: a Workspace that requires confirmed opt-in still needs one for an address
-// that left everything. It publishes `email.resubscribed` with the `via` `api`, enrolls nobody and
-// leaves a Broadcast's unsubscribe count as it was. The lift takes the place of the opt-out in the
-// order of consent observations (ADR 0154) at the time of the call. It is not an MCP tool.
+// records no Confirmation: a contact whose consent is required still needs one for an address that
+// left everything. It publishes `email.resubscribed` with the `via` `api`, enrolls nobody and leaves a
+// Broadcast's unsubscribe count as it was. The lift takes the place of the opt-out in the order of
+// consent observations (ADR 0154) at the time of the call. It is not an MCP tool.
 //
 // POST /unsubscribe-lifts
 func (c *Client) UnsubscribeLiftsCreate(ctx context.Context, request *CreateUnsubscribeInput, params UnsubscribeLiftsCreateParams, options ...RequestOption) (*LiftUnsubscribeResult, error) {
@@ -47502,16 +47502,16 @@ func (c *Client) sendWorkspaceControlGroupReport(ctx context.Context, requestOpt
 
 // WorkspaceGet invokes Workspace_get operation.
 //
-// Read the Workspace the token acts in: its name, postal address, confirmed opt-in, Engagement
-// tracking default, Link identity token settings, time zone and Send cap. Read the postal address
-// before arming marketing email: an empty one refuses it, and only a person can set it. Read
-// `consentStatementRequired` too: while true, marketing email is refused until a person states the
-// Consent statement in the console. Read the Send cap to explain a slow send or to plan one: a send
-// larger than what remains of it in the last 24 hours goes out over more than a day. Read confirmed
-// opt-in to know whether a Contact needs a Confirmation before email reaches it. Read the Engagement
-// tracking default to know whether a Destination with no consent recorded is tracked. Read-only: no
-// operation changes the Send cap, the postal address, confirmed opt-in or the Engagement tracking
-// default.
+// Read the Workspace the token acts in: its name, postal address, whether marketing email needs a
+// Verified address, Engagement tracking default, Link identity token settings, time zone and Send cap.
+// Read the postal address before arming marketing email: an empty one refuses it, and only a person
+// can set it. Read `consentStatementRequired` too: while true, marketing email is refused until a
+// person states the Consent statement in the console. Read the Send cap to explain a slow send or to
+// plan one: a send larger than what remains of it in the last 24 hours goes out over more than a day.
+// Read `requireVerifiedAddress` to know whether a contact needs `emailVerified` before marketing email
+// reaches it. Read the Engagement tracking default to know whether a Destination with no consent
+// recorded is tracked. Read-only: no operation changes the Send cap, the postal address,
+// `requireVerifiedAddress` or the Engagement tracking default.
 //
 // GET /workspace
 func (c *Client) WorkspaceGet(ctx context.Context, options ...RequestOption) (*WorkspaceResourceHeaders, error) {

@@ -24,27 +24,6 @@ func (m *WorkspacePolicy) ConsentStatementRequired(ws *ent.Workspace) bool {
 	return m.consentAsked.Required(ws)
 }
 
-// ConsentStatementRequiredWithoutConfirmedOptIn reports whether turning confirmed opt-in off makes
-// the Consent statement required of ws (workspaces.ConsentAsked.RequiredWithoutConfirmedOptIn):
-// the switch asks for it in the same request.
-func (m *WorkspacePolicy) ConsentStatementRequiredWithoutConfirmedOptIn(ws *ent.Workspace) bool {
-	return m.consentAsked.RequiredWithoutConfirmedOptIn(ws)
-}
-
-// StatesConsentOnSwitchOff decides the Consent statement of a request that turns confirmed opt-in
-// off on ws (ADR 0268): whether the request must write it (turning the policy off makes it
-// required), and ErrConsentStatementRequired when it must and the request (stated) does not give
-// it. A request that states it where nothing is asked states nothing.
-func (m *WorkspacePolicy) StatesConsentOnSwitchOff(ws *ent.Workspace, stated bool) (states bool, err error) {
-	if !m.ConsentStatementRequiredWithoutConfirmedOptIn(ws) {
-		return false, nil
-	}
-	if !stated {
-		return false, ErrConsentStatementRequired
-	}
-	return true, nil
-}
-
 // ConsentStatementMissing reports whether the Workspace ws, whose scope s is, has an email
 // Integration and must still state that its list consented (ConsentStatementRequired): its
 // marketing email cannot be armed until a person states it (ADR 0268). A Workspace that sends no
@@ -75,7 +54,7 @@ func (m *WorkspacePolicy) RequireConsentStatement(ctx context.Context, s *ent.Sc
 }
 
 // RecordMarketingArmedIn applies the SaaS policy (ADR 0281) after the caller successfully arms
-// marketing on ch. The consent check runs separately, including when opt-in waives the statement.
+// marketing on ch. The consent check runs separately.
 func (m *WorkspacePolicy) RecordMarketingArmedIn(ctx context.Context, l *ent.WorkspaceLocked, ch channels.Channel) error {
 	if !m.lockTwoFactorOnMarketingArming {
 		return nil

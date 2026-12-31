@@ -586,12 +586,11 @@ type Handler interface {
 	// no default for the step's channel): a draft may name such an integration, only publishing it is
 	// refused. 409 for an archived automation too, and 409 postal_address_required when the version has an
 	// email send step and the Workspace has no postal address (ADR 0156), and 409
-	// consent_statement_required when a Workspace of a `saas` Instance that does not require confirmed
-	// opt-in has no Consent statement (ADR 0268), and 409 unverified_from when a send step sends from a
-	// From on no verified sending domain (ADR 0233): a step has none of its own, so it is its
-	// integration's, and the detail names the integration and the From. A step through a test inbox is
-	// never refused; a publish that changes nothing is not checked again. So is a WhatsApp step whose
-	// template Meta does not offer as written.
+	// consent_statement_required when a Workspace of a `saas` Instance has no Consent statement (ADR
+	// 0268), and 409 unverified_from when a send step sends from a From on no verified sending domain (ADR
+	// 0233): a step has none of its own, so it is its integration's, and the detail names the integration
+	// and the From. A step through a test inbox is never refused; a publish that changes nothing is not
+	// checked again. So is a WhatsApp step whose template Meta does not offer as written.
 	//
 	// POST /workspaces/{workspaceId}/automations/{automationId}/publish
 	SiteAutomationsPublish(ctx context.Context, req *RevisionInput, params SiteAutomationsPublishParams) (*SiteAutomationResource, error)
@@ -727,10 +726,9 @@ type Handler interface {
 	// through cannot send (disabled or archived, or no default): a draft may name such an integration,
 	// only scheduling it is refused. An archived broadcast is a 409 too, and so is one past draft and
 	// scheduled, and an email broadcast while the Workspace has no postal address
-	// (postal_address_required, ADR 0156) or, on a `saas` Instance, no Consent statement while it does not
-	// require confirmed opt-in (consent_statement_required, ADR 0268). An email broadcast whose From (its
-	// own, else the integration's) is on no verified sending domain is a 400 naming `fromEmail` (ADR
-	// 0233).
+	// (postal_address_required, ADR 0156) or, on a `saas` Instance, no Consent statement
+	// (consent_statement_required, ADR 0268). An email broadcast whose From (its own, else the
+	// integration's) is on no verified sending domain is a 400 naming `fromEmail` (ADR 0233).
 	//
 	// POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/schedule
 	SiteBroadcastsSchedule(ctx context.Context, req *SiteScheduleBroadcastInput, params SiteBroadcastsScheduleParams) (*SiteBroadcastSummary, error)
@@ -742,10 +740,10 @@ type Handler interface {
 	// (revision_changed): nothing is sent. Sending arms the broadcast as scheduling does (ADR 0233) and
 	// counts no recipients: an email broadcast is a 409 postal_address_required while the Workspace has no
 	// postal address (ADR 0156), a 409 consent_statement_required while a Workspace of a `saas` Instance
-	// that does not require confirmed opt-in has no Consent statement (ADR 0268), a 409 when the
-	// integration it sends through cannot send (disabled or archived, or no default), a 400 naming
-	// `fromEmail` while its From (its own, else the integration's) is on no verified sending domain, and a
-	// 400 for content its channel cannot send (blank SMS text, Telegram text over its limit).
+	// has no Consent statement (ADR 0268), a 409 when the integration it sends through cannot send
+	// (disabled or archived, or no default), a 400 naming `fromEmail` while its From (its own, else the
+	// integration's) is on no verified sending domain, and a 400 for content its channel cannot send
+	// (blank SMS text, Telegram text over its limit).
 	//
 	// POST /workspaces/{workspaceId}/broadcasts/{broadcastId}/send
 	SiteBroadcastsSend(ctx context.Context, req *RevisionInput, params SiteBroadcastsSendParams) (*SiteBroadcastSummary, error)
@@ -3196,10 +3194,9 @@ type Handler interface {
 	// State that the people the Workspace mails agreed to receive its marketing (Owner and Admin, ADR
 	// 0268). Stated once for the Workspace and never withdrawn; the Workspace keeps when and by which
 	// User. Only a person states it, here: neither `/api` nor MCP does. Until it is stated, on a `saas`
-	// Instance and while the Workspace does not require confirmed opt-in, marketing email is refused with
-	// 409 `consent_statement_required`. Stating it again changes nothing, keeps the first record and
-	// answers it. The first statement is recorded as an Audit entry. It records no Confirmation and
-	// changes no Contact.
+	// Instance, marketing email is refused with 409 `consent_statement_required`. Stating it again changes
+	// nothing, keeps the first record and answers it. The first statement is recorded as an Audit entry.
+	// It records no Confirmation and changes no Contact.
 	//
 	// POST /workspaces/{workspaceId}/consent-statements
 	SiteWorkspacesCreateConsentStatement(ctx context.Context, params SiteWorkspacesCreateConsentStatementParams) (*SiteConsentStatement, error)
@@ -3226,13 +3223,12 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}
 	SiteWorkspacesGet(ctx context.Context, params SiteWorkspacesGetParams) (*SiteWorkspaceResource, error)
-	// SiteWorkspacesGetConfirmedOptIn implements SiteWorkspaces_getConfirmedOptIn operation.
+	// SiteWorkspacesGetConfirmationEmail implements SiteWorkspaces_getConfirmationEmail operation.
 	//
-	// Read the confirmed opt-in settings (Owner and Admin, ADR 0013): whether it is on and the
-	// confirmation email.
+	// Read the confirmation email (Owner and Admin, ADR 0013).
 	//
-	// GET /workspaces/{workspaceId}/confirmed-opt-in
-	SiteWorkspacesGetConfirmedOptIn(ctx context.Context, params SiteWorkspacesGetConfirmedOptInParams) (*SiteConfirmedOptInResource, error)
+	// GET /workspaces/{workspaceId}/confirmation-email
+	SiteWorkspacesGetConfirmationEmail(ctx context.Context, params SiteWorkspacesGetConfirmationEmailParams) (*SiteConfirmationEmail, error)
 	// SiteWorkspacesGetControlGroup implements SiteWorkspaces_getControlGroup operation.
 	//
 	// Read the Workspace's Control group (ADR 0163): whether it is on, its share and when its period
@@ -3295,6 +3291,12 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/tracker-consent
 	SiteWorkspacesGetTrackerConsent(ctx context.Context, params SiteWorkspacesGetTrackerConsentParams) (*SiteTrackerConsentResource, error)
+	// SiteWorkspacesGetVerifiedAddressRule implements SiteWorkspaces_getVerifiedAddressRule operation.
+	//
+	// Read whether marketing email goes only to a Verified address (ADR 0428). Open to every member.
+	//
+	// GET /workspaces/{workspaceId}/verified-address-rule
+	SiteWorkspacesGetVerifiedAddressRule(ctx context.Context, params SiteWorkspacesGetVerifiedAddressRuleParams) (*SiteVerifiedAddressRuleResource, error)
 	// SiteWorkspacesLiftSecondFactorRequirement implements SiteWorkspaces_liftSecondFactorRequirement operation.
 	//
 	// Switch the Two-factor requirement off (owner and admin only). It is the one operation a User
@@ -3329,21 +3331,14 @@ type Handler interface {
 	//
 	// PUT /workspaces/{workspaceId}/second-factor-requirement
 	SiteWorkspacesRequireSecondFactor(ctx context.Context, req *SiteRequireSecondFactorInput, params SiteWorkspacesRequireSecondFactorParams) (*SiteSecondFactorRequirementResource, error)
-	// SiteWorkspacesSetConfirmedOptIn implements SiteWorkspaces_setConfirmedOptIn operation.
+	// SiteWorkspacesSetConfirmationEmail implements SiteWorkspaces_setConfirmationEmail operation.
 	//
-	// Change the confirmed opt-in settings (Owner and Admin, ADR 0013): turn it on or off and set up the
-	// confirmation email, its From an address on a verified Sending domain of the Workspace (400
-	// otherwise), its name, the subject, the introductory paragraph, the Confirm button's label and the
-	// closing line. Only a person turns it on or off, here: neither `/api` nor MCP does. Turning it on
-	// records a `grandfathered` Confirmation for every email address of a Contact that is mailable now (no
-	// Suppression, no opt-out of everything, no Confirmation yet), each with its `email.confirmed` Event
-	// recorded as history that starts no Automation and reaches no webhook, before the policy turns on. It
-	// is refused with 409 `confirmation_email_required` while the confirmation email is not set up.
-	// Turning it on while it is on, or off while it is off, changes nothing. A change is one Audit entry
-	// carrying the number of Confirmations it recorded.
+	// Set up the confirmation email (Owner and Admin, ADR 0013): its From an address on a verified Sending
+	// domain of the Workspace (400 otherwise), its name, the subject, the introductory paragraph, the
+	// Confirm button's label and the closing line. A change is recorded as an Audit entry.
 	//
-	// PUT /workspaces/{workspaceId}/confirmed-opt-in
-	SiteWorkspacesSetConfirmedOptIn(ctx context.Context, req *SiteSetConfirmedOptInInput, params SiteWorkspacesSetConfirmedOptInParams) (*SiteConfirmedOptInResource, error)
+	// PUT /workspaces/{workspaceId}/confirmation-email
+	SiteWorkspacesSetConfirmationEmail(ctx context.Context, req *SiteUpdateConfirmationEmailInput, params SiteWorkspacesSetConfirmationEmailParams) (*SiteConfirmationEmail, error)
 	// SiteWorkspacesSetEngagementTrackingDefault implements SiteWorkspaces_setEngagementTrackingDefault operation.
 	//
 	// Set the Engagement tracking default (Owner and Admin, ADR 0120): whether a Destination with no
@@ -3375,6 +3370,15 @@ type Handler interface {
 	//
 	// PUT /workspaces/{workspaceId}/tracker-consent
 	SiteWorkspacesSetTrackerConsent(ctx context.Context, req *SiteSetTrackerConsentInput, params SiteWorkspacesSetTrackerConsentParams) (*SiteTrackerConsentResource, error)
+	// SiteWorkspacesSetVerifiedAddressRule implements SiteWorkspaces_setVerifiedAddressRule operation.
+	//
+	// Set whether marketing email goes only to a Verified address (Owner and Admin, ADR 0428). Only a
+	// person changes it, here: neither `/api` nor MCP does. It decides every marketing email sent from
+	// then on. Turning it on verifies no address and needs no confirmation email. Setting the value it has
+	// changes nothing. A change is recorded as an Audit entry.
+	//
+	// PUT /workspaces/{workspaceId}/verified-address-rule
+	SiteWorkspacesSetVerifiedAddressRule(ctx context.Context, req *SiteSetVerifiedAddressRuleInput, params SiteWorkspacesSetVerifiedAddressRuleParams) (*SiteVerifiedAddressRuleResource, error)
 	// SiteWorkspacesUpdate implements SiteWorkspaces_update operation.
 	//
 	// Rename a workspace, change its postal address or its time zone (Owner and Admin only; the time zone,

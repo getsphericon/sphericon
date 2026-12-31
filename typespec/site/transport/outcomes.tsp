@@ -2,7 +2,7 @@
 
 namespace Sphericon;
 
-/** Why an Outbound message was Skipped: final for its Destination, never retried. The first five
+/** Why an Outbound message was Skipped: final for its Destination, never retried. The first six
  * are Send-eligibility's; a client switches over the list. */
 enum SkippedReason {
   /** The destination is on the workspace's suppression list */
@@ -19,6 +19,9 @@ enum SkippedReason {
 
   /** The channel asks for a confirmation the destination does not have */
   no_confirmation,
+
+  /** The workspace sends marketing email only to verified addresses, and this one is not verified */
+  address_not_verified,
 
   /** The contact has no destination on the channel: no address, no chat, no browser */
   no_destination,

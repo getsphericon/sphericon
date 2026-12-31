@@ -374,7 +374,6 @@ export function workspace(extra: Partial<SiteWorkspaceResource> = {}): SiteWorks
     revision: 1,
     consentStatement: null,
     consentStatementRequired: false,
-    consentStatementRequiredWithoutConfirmedOptIn: false,
     postalAddress: {
       country: 'DE',
       line1: '1 Test Street',
@@ -385,7 +384,7 @@ export function workspace(extra: Partial<SiteWorkspaceResource> = {}): SiteWorks
       region: '',
       postalCode: '10115',
     },
-    requireConfirmedOptIn: false,
+    requireVerifiedAddress: false,
     engagementTrackingDefault: 'track',
     requireTrackerConsent: false,
     linkIdentityEnabled: false,

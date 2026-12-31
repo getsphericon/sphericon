@@ -444,6 +444,7 @@ const EXAMPLE_SKIPPED_BY_REASON: SkippedReasonCount[] = #[
   #{ reason: SkippedReason.unsubscribed_source, count: 0 },
   #{ reason: SkippedReason.control_group, count: 0 },
   #{ reason: SkippedReason.no_confirmation, count: 0 },
+  #{ reason: SkippedReason.address_not_verified, count: 0 },
   #{ reason: SkippedReason.no_destination, count: 0 },
   #{ reason: SkippedReason.contact_erased, count: 0 },
   #{ reason: SkippedReason.no_local_time, count: 0 },

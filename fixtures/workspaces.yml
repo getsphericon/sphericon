@@ -309,7 +309,7 @@
   engagement_tracking_default: track
   attribution_window_days: 5
 # --- Eligibility and segment scenarios (#555). Each scenario owns a Workspace, so its rows never move another suite's counts. ---
-# Requires confirmed opt-in (ADR 0013): the eligibility matrix with the confirmation gate on.
+# Sends marketing email only to a Verified address (ADR 0428): the eligibility matrix with the rule on.
 - id: 55 # fixture: Lumon
   revision: 1
   name: Lumon
@@ -321,7 +321,7 @@
   postal_region: IL
   postal_postal_code: '62701'
   consent_stated_at: '2026-01-01 00:00:00'
-  require_confirmed_opt_in: true
+  require_verified_address: true
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -917,7 +917,7 @@
   postal_region: IL
   postal_postal_code: '62701'
   consent_stated_at: '2026-01-01 00:00:00'
-  require_confirmed_opt_in: true
+  require_verified_address: true
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -1121,7 +1121,7 @@
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
   attribution_window_days: 5
-# Optin: Confirmed opt-in: Contacts of every consent state that turning it on grandfathers or leaves out; its confirmation email is set up
+# Optin: the verified address rule, off: Contacts of every consent state that turning it on leaves unverified; its confirmation email is set up
 # on its verified Sending domain, so a test of the switch starts from it.
 - id: 975050 # fixture: Optin
   revision: 1
@@ -1318,7 +1318,7 @@
   name: RazedSecond
   organization_id: 6
   collect_key: omck_test_razedsecond_collect_key
-  require_confirmed_opt_in: true
+  require_verified_address: true
   confirmation_from_email: news@razedsecond.test
   confirmation_from_name: RazedSecond News
   confirmation_subject: Confirm your RazedSecond subscription
@@ -2555,8 +2555,8 @@
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
   attribution_window_days: 5
-# DomOptIn (workspace 950060): requires confirmed opt-in, with a sendable email Integration, a sending Broadcast and
-# a Contact that holds no Confirmation (outboundmessages_test.go, TestConfirmedOptInIsReadInsideTheRule).
+# DomOptIn (workspace 950060): sends marketing email only to a Verified address, with a sendable email Integration, a sending Broadcast and
+# a Contact that holds no Confirmation (outboundmessages_test.go, TestTheVerifiedAddressRuleIsReadInsideTheRule).
 # DomDeferred (workspace 950061): a sending Broadcast whose recipient already waited on the provider limit
 # (takeover_wait_test.go, TestARecipientGivenUpBeforeAClaimKeepsItsWait).
 - id: 950060 # fixture: DomOptIn
@@ -2570,7 +2570,7 @@
   postal_region: IL
   postal_postal_code: '62701'
   consent_stated_at: '2026-01-01 00:00:00'
-  require_confirmed_opt_in: true
+  require_verified_address: true
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -3032,7 +3032,7 @@
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
   attribution_window_days: 5
-# Confirming: Batch intake: a Workspace that mails only confirmed addresses, where an imported email consent is recorded as a Confirmation; read by the batch intake test.
+# Confirming: Batch intake: a Workspace that sends marketing email only to a Verified address, with a Contact of each case of the rule (verified_address_test.go of eligibility); read by the batch intake test too.
 - id: 947300 # fixture: Confirming
   revision: 1
   name: Confirming
@@ -3046,7 +3046,7 @@
   consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-  require_confirmed_opt_in: true
+  require_verified_address: true
   engagement_tracking_default: track
   attribution_window_days: 5
 # Enrolling: Enrollment reads: the Automations "Your coupon" (HTTP step coupon, then a wait) and "Thanks for the purchase" (Wait for event purchase on order.created, then a wait), both ended by subscription.cancelled; the tests enroll Eli by recording the trigger Event and read the kept response and Event back.
@@ -3891,8 +3891,8 @@
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
   attribution_window_days: 5
-# SqConfirmer: Confirmation requests: requires confirmed opt-in, with its confirmation email set up on a verified Sending domain and a default email Integration; an unconfirmed Contact, a confirmed one,
-# one that opted out of everything, a suppressed one and one at the three requests of the day (confirmation_requests_test of the site and external API, confirmed_opt_in_test, jobs confirmation_test).
+# SqConfirmer: Confirmation requests: sends marketing email only to a Verified address, with its confirmation email set up on a verified Sending domain and a default email Integration; an unconfirmed Contact, a confirmed one,
+# one that opted out of everything, a suppressed one and one at the three requests of the day (confirmation_requests_test of the site and external API, confirmation_email_test, jobs confirmation_test).
 - id: 974030 # fixture: SqConfirmer
   revision: 1
   name: SqConfirmer
@@ -3904,7 +3904,7 @@
   postal_region: IL
   postal_postal_code: '62701'
   consent_stated_at: '2026-01-01 00:00:00'
-  require_confirmed_opt_in: true
+  require_verified_address: true
   confirmation_from_email: hello@codebasics.dev
   confirmation_subject: A link from SqConfirmer
   confirmation_intro: Here is the link you asked for.
@@ -3913,7 +3913,7 @@
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
   attribution_window_days: 5
-# SqConfirmerPeer: a second Workspace that requires confirmed opt-in with its confirmation email set up, for one address typed into the forms of two Workspaces (form_submit_test).
+# SqConfirmerPeer: a second Workspace that sends marketing email only to a Verified address with its confirmation email set up, for one address typed into the forms of two Workspaces (form_submit_test).
 - id: 974036 # fixture: SqConfirmerPeer
   revision: 1
   name: SqConfirmerPeer
@@ -3925,7 +3925,7 @@
   postal_region: IL
   postal_postal_code: '62701'
   consent_stated_at: '2026-01-01 00:00:00'
-  require_confirmed_opt_in: true
+  require_verified_address: true
   confirmation_from_email: hello@peer.sqconfirmer.test
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -5779,7 +5779,7 @@
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
   attribution_window_days: 5
-# UnstatedConfirming: Unstated under confirmed opt-in, which is never asked for a statement; turning it off is what asks for one.
+# UnstatedConfirming: Unstated with the verified address rule on, which is asked for a statement all the same (ADR 0428).
 - id: 900600 # fixture: UnstatedConfirming
   revision: 1
   name: UnstatedConfirming
@@ -5790,7 +5790,7 @@
   postal_locality: Springfield
   postal_region: IL
   postal_postal_code: '62701'
-  require_confirmed_opt_in: true
+  require_verified_address: true
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track

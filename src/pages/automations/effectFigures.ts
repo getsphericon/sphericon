@@ -94,6 +94,7 @@ export function stepSkipReason(t: TFunction, reason: StepSkipReason): string {
     unsubscribed_source: t(($) => $.outcomes.skippedReason.unsubscribed_source),
     control_group: t(($) => $.outcomes.skippedReason.control_group),
     no_confirmation: t(($) => $.outcomes.skippedReason.no_confirmation),
+    address_not_verified: t(($) => $.outcomes.skippedReason.address_not_verified),
     no_destination: t(($) => $.outcomes.skippedReason.no_destination),
     contact_erased: t(($) => $.outcomes.skippedReason.contact_erased),
     no_local_time: t(($) => $.outcomes.skippedReason.no_local_time),

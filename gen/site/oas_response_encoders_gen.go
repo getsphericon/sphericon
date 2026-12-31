@@ -8866,7 +8866,7 @@ func encodeSiteWorkspacesGetResponse(response *SiteWorkspaceResource, w http.Res
 	return nil
 }
 
-func encodeSiteWorkspacesGetConfirmedOptInResponse(response *SiteConfirmedOptInResource, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteWorkspacesGetConfirmationEmailResponse(response *SiteConfirmationEmail, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err
@@ -9076,6 +9076,27 @@ func encodeSiteWorkspacesGetTrackerConsentResponse(response *SiteTrackerConsentR
 	return nil
 }
 
+func encodeSiteWorkspacesGetVerifiedAddressRuleResponse(response *SiteVerifiedAddressRuleResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
 func encodeSiteWorkspacesLiftSecondFactorRequirementResponse(response *SiteSecondFactorRequirementResource, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
@@ -9181,7 +9202,7 @@ func encodeSiteWorkspacesRequireSecondFactorResponse(response *SiteSecondFactorR
 	return nil
 }
 
-func encodeSiteWorkspacesSetConfirmedOptInResponse(response *SiteConfirmedOptInResource, w http.ResponseWriter, span trace.Span) error {
+func encodeSiteWorkspacesSetConfirmationEmailResponse(response *SiteConfirmationEmail, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err
@@ -9266,6 +9287,27 @@ func encodeSiteWorkspacesSetLinkIdentityResponse(response *SiteLinkIdentityResou
 }
 
 func encodeSiteWorkspacesSetTrackerConsentResponse(response *SiteTrackerConsentResource, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSiteWorkspacesSetVerifiedAddressRuleResponse(response *SiteVerifiedAddressRuleResource, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {
 			return err

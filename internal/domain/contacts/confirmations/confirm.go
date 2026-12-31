@@ -120,7 +120,7 @@ func (m *Module) grantFormTracking(ctx context.Context, s *ent.Scoped, in engage
 
 // ObserveForm decides what a form submit observing target's address does to its consent, in the
 // transaction s is bound to. It reports whether the person must confirm the address (double
-// opt-in): the Workspace requires confirmed opt-in or the address opted out of everything, and the
+// opt-in): the Workspace sends marketing email only to a Verified address or the address opted out of everything, and the
 // caller then sends the confirmation request, which this module cannot. Otherwise, when the
 // submit carried the permission (target.FormEngagementConsentAt), it grants the address Engagement
 // tracking consent as of observedAt, a standing refusal of tracking left as it is. The confirmation
@@ -132,7 +132,7 @@ func (m *Module) ObserveForm(ctx context.Context, s *ent.Scoped, target linktarg
 	if err != nil {
 		return false, err
 	}
-	if ws.RequireConfirmedOptIn {
+	if ws.RequireVerifiedAddress {
 		return true, nil
 	}
 	optedOut, err := m.unsubs.OptedOutOfEverything(ctx, s, channels.Email, target.Destination)

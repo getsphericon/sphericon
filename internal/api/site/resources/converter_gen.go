@@ -2725,6 +2725,8 @@ func (c *ConverterImpl) ChannelStateToResource(source eligibility.State) site.Ch
 		siteapiChannelState = site.ChannelStateNeedsConfirmation
 	case eligibility.StateNone:
 		siteapiChannelState = site.ChannelStateNone
+	case eligibility.StateNotVerified:
+		siteapiChannelState = site.ChannelStateNotVerified
 	case eligibility.StateOptedOut:
 		siteapiChannelState = site.ChannelStateOptedOut
 	case eligibility.StateSuppressed:
@@ -2826,6 +2828,7 @@ func (c *ConverterImpl) ConfirmationEmailToResource(source workspaces.Confirmati
 	siteapiSiteConfirmationEmail.ButtonLabel = textOf(source.ButtonLabel)
 	siteapiSiteConfirmationEmail.Closing = textOf(source.Closing)
 	siteapiSiteConfirmationEmail.Defaults = c.workspacesConfirmationEmailDefaultsToSiteapiSiteConfirmationEmailDefaults(source.Defaults)
+	siteapiSiteConfirmationEmail.Revision = revision(source.Revision)
 	return siteapiSiteConfirmationEmail
 }
 func (c *ConverterImpl) ConfirmationPageToResource(source confirmationrequests.Page) site.SiteConfirmationPage {
@@ -2842,8 +2845,6 @@ func (c *ConverterImpl) ConfirmationProvenanceToResource(source provenance.Confi
 		siteapiConfirmationProvenance = site.ConfirmationProvenanceCarried
 	case provenance.DoubleOptIn:
 		siteapiConfirmationProvenance = site.ConfirmationProvenanceDoubleOptIn
-	case provenance.Grandfathered:
-		siteapiConfirmationProvenance = site.ConfirmationProvenanceGrandfathered
 	case provenance.ImportedConfirmation:
 		siteapiConfirmationProvenance = site.ConfirmationProvenanceImported
 	case provenance.Keyword:
@@ -2879,26 +2880,6 @@ func (c *ConverterImpl) ConfirmationToExport(source *ent.Confirmation) site.Cont
 		siteapiContactExportConfirmation.Captured = (*source).Captured
 	}
 	return siteapiContactExportConfirmation
-}
-func (c *ConverterImpl) ConfirmedOptInToResource(source workspaceview.Summary) site.SiteConfirmedOptInResource {
-	var siteapiSiteConfirmedOptInResource site.SiteConfirmedOptInResource
-	var pBool *bool
-	if source.Workspace != nil {
-		pBool = &source.Workspace.RequireConfirmedOptIn
-	}
-	if pBool != nil {
-		siteapiSiteConfirmedOptInResource.Enabled = *pBool
-	}
-	siteapiSiteConfirmedOptInResource.ConsentStatementRequiredWithoutConfirmedOptIn = source.ConsentStatementRequiredWithoutConfirmedOptIn
-	siteapiSiteConfirmedOptInResource.ConfirmationEmail = confirmationEmailOf(c, source.Workspace)
-	var pInt64 *int64
-	if source.Workspace != nil {
-		pInt64 = &source.Workspace.Revision
-	}
-	if pInt64 != nil {
-		siteapiSiteConfirmedOptInResource.Revision = revision(*pInt64)
-	}
-	return siteapiSiteConfirmedOptInResource
 }
 func (c *ConverterImpl) ConnectionActivityToResource(source connections.ConnectionActivity) site.SiteConnectionActivity {
 	var siteapiSiteConnectionActivity site.SiteConnectionActivity
@@ -9324,6 +9305,8 @@ func (c *ConverterImpl) SkippedEntryReasonToResource(source automationstep.SkipR
 	switch source {
 	case automationstep.SkipActiveEnrollment:
 		siteapiSkippedEntryReason = site.SkippedEntryReasonActiveEnrollment
+	case automationstep.SkipAddressNotVerified:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	case automationstep.SkipContactErased:
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	case automationstep.SkipControlGroup:
@@ -9402,6 +9385,8 @@ func (c *ConverterImpl) SkippedReasonCountToResource(source closedset.Count[skip
 func (c *ConverterImpl) SkippedReasonToResource(source skipreason.Reason) site.SkippedReason {
 	var siteapiSkippedReason site.SkippedReason
 	switch source {
+	case skipreason.AddressNotVerified:
+		siteapiSkippedReason = site.SkippedReasonAddressNotVerified
 	case skipreason.ContactErased:
 		siteapiSkippedReason = site.SkippedReasonContactErased
 	case skipreason.ControlGroup:
@@ -9815,6 +9800,8 @@ func (c *ConverterImpl) StepSkipReasonToResource(source automationstep.SkipReaso
 	switch source {
 	case automationstep.SkipActiveEnrollment:
 		siteapiStepSkipReason = site.StepSkipReasonActiveEnrollment
+	case automationstep.SkipAddressNotVerified:
+		siteapiStepSkipReason = site.StepSkipReasonAddressNotVerified
 	case automationstep.SkipContactErased:
 		siteapiStepSkipReason = site.StepSkipReasonContactErased
 	case automationstep.SkipControlGroup:
@@ -10821,6 +10808,14 @@ func (c *ConverterImpl) UserToResource(source *ent.User, context bool, context2 
 	}
 	return pSiteapiSiteUserResource
 }
+func (c *ConverterImpl) VerifiedAddressRuleToResource(source *ent.Workspace) site.SiteVerifiedAddressRuleResource {
+	var siteapiSiteVerifiedAddressRuleResource site.SiteVerifiedAddressRuleResource
+	if source != nil {
+		siteapiSiteVerifiedAddressRuleResource.RequireVerifiedAddress = (*source).RequireVerifiedAddress
+		siteapiSiteVerifiedAddressRuleResource.Revision = revision((*source).Revision)
+	}
+	return siteapiSiteVerifiedAddressRuleResource
+}
 func (c *ConverterImpl) VerifyEmailResultToResource(source VerifyEmailLanding) site.SiteVerifyEmailResult {
 	var siteapiSiteVerifyEmailResult site.SiteVerifyEmailResult
 	siteapiSiteVerifyEmailResult.LandingWorkspaceID = nilEntityID(source.WorkspaceID)
@@ -11633,13 +11628,12 @@ func (c *ConverterImpl) WorkspaceToResource(source workspaceview.View, context I
 	siteapiSiteWorkspaceResource.Timezone = workspaceTimezone(pString3)
 	siteapiSiteWorkspaceResource.ConsentStatement = consentStatement(c, source.Summary)
 	siteapiSiteWorkspaceResource.ConsentStatementRequired = source.Summary.ConsentStatementRequired
-	siteapiSiteWorkspaceResource.ConsentStatementRequiredWithoutConfirmedOptIn = source.Summary.ConsentStatementRequiredWithoutConfirmedOptIn
 	var pBool *bool
 	if source.Summary.Workspace != nil {
-		pBool = &source.Summary.Workspace.RequireConfirmedOptIn
+		pBool = &source.Summary.Workspace.RequireVerifiedAddress
 	}
 	if pBool != nil {
-		siteapiSiteWorkspaceResource.RequireConfirmedOptIn = *pBool
+		siteapiSiteWorkspaceResource.RequireVerifiedAddress = *pBool
 	}
 	var pTrackingdecisionDecision *trackingdecision.Decision
 	if source.Summary.Workspace != nil {

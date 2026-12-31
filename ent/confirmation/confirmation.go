@@ -113,7 +113,7 @@ func ChannelValidator(c channels.Channel) error {
 // ProvenanceValidator is a validator for the "provenance" field enum values. It is called by the builders before save.
 func ProvenanceValidator(pr provenance.Confirmation) error {
 	switch pr {
-	case "double_opt_in", "grandfathered", "imported", "keyword", "carried":
+	case "double_opt_in", "imported", "keyword", "carried":
 		return nil
 	default:
 		return fmt.Errorf("confirmation: invalid enum value for provenance field: %q", pr)

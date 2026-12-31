@@ -60,7 +60,7 @@ func TestThePageReadsEachChannelStateFromTheConsentRead(t *testing.T) {
 		"opted out everything": {email: siteapi.ChannelStateOptedOut, sms: siteapi.ChannelStateOptedOut, telegram: siteapi.ChannelStateOptedOut, whatsapp: siteapi.ChannelStateNeedsConfirmation},
 		"opted out broadcasts": {email: siteapi.ChannelStateOptedOut, telegram: siteapi.ChannelStateOptedOut},
 		"opted out automation": {email: siteapi.ChannelStateMayReceive, telegram: siteapi.ChannelStateMayReceive},
-		"unconfirmed":          {email: siteapi.ChannelStateNeedsConfirmation, sms: siteapi.ChannelStateNeedsConfirmation, whatsapp: siteapi.ChannelStateNeedsConfirmation},
+		"unconfirmed":          {email: siteapi.ChannelStateNotVerified, sms: siteapi.ChannelStateNeedsConfirmation, whatsapp: siteapi.ChannelStateNeedsConfirmation},
 	}, states)
 }
 

@@ -23,6 +23,8 @@ func sendSkip(r skipreason.Reason) automationstep.SkipReason {
 		return automationstep.SkipControlGroup
 	case skipreason.NoConfirmation:
 		return automationstep.SkipNoConfirmation
+	case skipreason.AddressNotVerified:
+		return automationstep.SkipAddressNotVerified
 	case skipreason.NoDestination:
 		return automationstep.SkipNoDestination
 	case skipreason.ContactErased:

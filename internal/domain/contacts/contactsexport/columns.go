@@ -60,7 +60,7 @@ const (
 	// CustomFieldPrefix begins the header of a Custom field, followed by its key.
 	CustomFieldPrefix = "customFields."
 	// PartState is the Destination's state as a Broadcast meets it (eligibility.State, the contract's
-	// ChannelState): may_receive, needs_confirmation, opted_out, suppressed, or "" for none.
+	// ChannelState): may_receive, needs_confirmation, not_verified, opted_out, suppressed, or "" for none.
 	PartState = "state"
 	// PartOptedOutScopes is the scopes the Destination opted out of, one CSV record (csvfile.List):
 	// everything, broadcasts, automation:<id>, topic:<id>.

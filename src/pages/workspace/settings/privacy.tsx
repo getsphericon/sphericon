@@ -5,9 +5,10 @@ import { ConsentStatementSection } from '../../../components/workspace-settings/
 import { Route as privacyRoute } from '../../../routes/workspaces/$workspaceId/settings/privacy.tsx'
 import { can } from '../../../utils/permissions.ts'
 import { PrivacyRequestsSection } from '../PrivacyRequestsSection.tsx'
-import { ConfirmedOptInSection } from './ConfirmedOptInSection.tsx'
+import { ConfirmationEmailSection } from './ConfirmationEmailSection.tsx'
 import { EngagementTrackingDefaultSection } from './EngagementTrackingDefaultSection.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
+import { VerifiedAddressSection } from './VerifiedAddressSection.tsx'
 
 // The Workspace's consent policy and its Privacy requests (ADR 0297, ADR 0423). Every member opens
 // the page: it shows them the policy as it is, and the requests only to those who handle them.
@@ -20,7 +21,10 @@ export function PrivacyPage() {
       {(workspace) => (
         <Stack gap="xl">
           <ConsentStatementSection workspace={workspace} />
-          <ConfirmedOptInSection workspace={workspace} />
+          <VerifiedAddressSection workspace={workspace} />
+          {can(workspace, 'workspace:update') ? (
+            <ConfirmationEmailSection workspaceId={workspace.id} />
+          ) : null}
           <EngagementTrackingDefaultSection workspace={workspace} />
           <Stack gap="xs">
             <Title order={2}>{t(($) => $.settings.privacy.title)}</Title>

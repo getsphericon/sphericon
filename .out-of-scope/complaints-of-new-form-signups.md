@@ -14,8 +14,8 @@ is frozen for something its owner did not do. An excuse for such complaints woul
   domain loses its reputation all the same.
 
 The defence belongs where the address comes in. A form has a proof-of-work, a honeypot, a minimum fill time and a cap
-on the Confirmations one address receives (ADR 0088, ADR 0315). A Workspace that requires confirmed opt-in sends no
-marketing email to an address nobody confirmed (ADR 0013). A Staff member can lift a freeze, or exempt the Workspace.
+on the Confirmations one address receives (ADR 0088, ADR 0315). A Workspace with the verified address rule on sends no
+marketing email to an address nobody verified (ADR 0428). A Staff member can lift a freeze, or exempt the Workspace.
 
 Revisit when Staff lift a freeze that a bot in a form caused.
 

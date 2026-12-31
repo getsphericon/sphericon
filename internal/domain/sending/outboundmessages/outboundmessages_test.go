@@ -529,14 +529,14 @@ func TestLiveClaimBlocksAndStaleClaimIsTakenOver(t *testing.T) {
 	assert.Equal(t, []int64{fixtures.OutboundMessageStaleClaimID}, outboundIDs(sent))
 }
 
-func TestConfirmedOptInIsReadInsideTheRule(t *testing.T) {
+func TestTheVerifiedAddressRuleIsReadInsideTheRule(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	res, err := newModule(env).Send(ctx, env.DB.Scoped(fixtures.DomOptInID), marketing(t, env, "bc:unconfirmed", fixtures.ContactDomOptInID))
+	res, err := newModule(env).Send(ctx, env.DB.Scoped(fixtures.DomOptInID), marketing(t, env, "bc:unverified", fixtures.ContactDomOptInID))
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Skipped, res.Outcome)
-	assert.Equal(t, skipreason.NoConfirmation, res.SkippedReason)
+	assert.Equal(t, skipreason.AddressNotVerified, res.SkippedReason)
 }
 
 func TestPreflightReportsHoldsWithoutRecording(t *testing.T) {

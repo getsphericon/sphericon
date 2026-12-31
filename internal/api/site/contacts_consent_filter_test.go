@@ -58,7 +58,7 @@ func TestTheContactsListShowsEachContactsChannelStates(t *testing.T) {
 		got[item.Email] = [3]siteapi.ChannelState{item.EmailState, item.SMSState, item.TelegramState}
 	}
 	assert.Equal(t, [3]siteapi.ChannelState{siteapi.ChannelStateSuppressed, siteapi.ChannelStateSuppressed, siteapi.ChannelStateSuppressed}, got[vantageSuppressed])
-	assert.Equal(t, [3]siteapi.ChannelState{siteapi.ChannelStateNeedsConfirmation, siteapi.ChannelStateNeedsConfirmation, siteapi.ChannelStateNone}, got[vantageUnconfirmed])
+	assert.Equal(t, [3]siteapi.ChannelState{siteapi.ChannelStateNotVerified, siteapi.ChannelStateNeedsConfirmation, siteapi.ChannelStateNone}, got[vantageUnconfirmed])
 	assert.Equal(t, [3]siteapi.ChannelState{siteapi.ChannelStateMayReceive, siteapi.ChannelStateNone, siteapi.ChannelStateMayReceive}, got[vantageAutomation])
 }
 
@@ -72,7 +72,8 @@ func TestTheContactsListFiltersByEachChannelState(t *testing.T) {
 	want := map[siteapi.ChannelStateChannel]map[siteapi.ChannelState][]string{
 		email: {
 			siteapi.ChannelStateMayReceive:        {vantageAutomation, vantageReachable},
-			siteapi.ChannelStateNeedsConfirmation: {vantageUnconfirmed},
+			siteapi.ChannelStateNeedsConfirmation: nil,
+			siteapi.ChannelStateNotVerified:       {vantageUnconfirmed},
 			siteapi.ChannelStateOptedOut:          {vantageBroadcasts, vantageEverything},
 			siteapi.ChannelStateSuppressed:        {vantageSuppressed},
 			siteapi.ChannelStateNone:              nil,
@@ -213,7 +214,7 @@ func TestEverySurfaceReadsTheSameChannelState(t *testing.T) {
 		siteapi.ChannelStateChannelEmail, siteapi.ChannelStateChannelSMS, siteapi.ChannelStateChannelTelegram, siteapi.ChannelStateChannelWhatsapp,
 	}
 	states := []siteapi.ChannelState{
-		siteapi.ChannelStateNone, siteapi.ChannelStateMayReceive, siteapi.ChannelStateNeedsConfirmation,
+		siteapi.ChannelStateNone, siteapi.ChannelStateMayReceive, siteapi.ChannelStateNeedsConfirmation, siteapi.ChannelStateNotVerified,
 		siteapi.ChannelStateOptedOut, siteapi.ChannelStateSuppressed,
 	}
 	columns := map[siteapi.ChannelStateChannel]siteapi.ContactCsvColumn{

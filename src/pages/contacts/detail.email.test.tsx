@@ -69,6 +69,17 @@ test('an address waiting for its Confirmation says so', async () => {
     .toBeInTheDocument()
 })
 
+test('an unverified address the Workspace holds back says so', async () => {
+  worker.use(emailConsent({ state: 'not_verified' }))
+
+  const { screen } = await renderChannels()
+
+  await screen.getByRole('button', { name: 'Not verified' }).click()
+  await expect
+    .element(screen.getByText('No broadcast reaches this address until it is verified'))
+    .toBeInTheDocument()
+})
+
 const BROADCASTS_OPT_OUT = optOut(
   { kind: 'broadcasts' },
   { optedOutAt: '2026-03-04T10:00:00Z', via: 'link' },

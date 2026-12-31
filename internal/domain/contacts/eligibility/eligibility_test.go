@@ -19,8 +19,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 )
 
-// The scenarios live in two fixture Workspaces: Tyrell keeps the default policy (confirmed
-// opt-in off), Lumon requires it (ADR 0013). Both hold the same matrix of Contacts, one per
+// The scenarios live in two fixture Workspaces: Tyrell keeps the verified address rule off, Lumon has
+// it on (ADR 0428). Both hold the same matrix of Contacts, one per
 // opt-out state (fixtures/contacts.yml, "Eligibility matrix").
 
 // inAudience reports whether the batch predicate keeps the Contact.
@@ -127,48 +127,14 @@ func TestFreshPreferenceLinksRespectTheTelegramChannelOptOut(t *testing.T) {
 	}
 }
 
-// The confirmation gate (ADR 0013) is a no-op when the workspace does not require it: an
-// address with no Confirmation is still eligible, and the batch predicate still
-// matches it. This is the "confirmed-opt-in off ⇒ behavior unchanged" invariant.
-func TestConfirmationGateNoopWhenOff(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	d := decide(t, env, fixtures.TyrellID, fixtures.TyrellMatrixCleanEmail, eligibility.Marketing(sendingsource.Broadcasts()))
-	assert.True(t, d.Eligible, "no confirmation required when the gate is off")
-	kept := inAudience(t, env, fixtures.TyrellID, fixtures.TyrellMatrixCleanID, eligibility.Marketing(sendingsource.Broadcasts()))
-	assert.True(t, kept, "unconfirmed contact still in the audience when the gate is off")
-}
-
-// When the workspace requires confirmed opt-in, an unconfirmed address is blocked, via both
-// the point Check and the batch Predicate.
-func TestConfirmationGateBlocksUnconfirmed(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	d := decide(t, env, fixtures.LumonID, fixtures.LumonMatrixCleanEmail, eligibility.Marketing(sendingsource.Broadcasts()))
-	assert.False(t, d.Eligible)
-	assert.Equal(t, skipreason.NoConfirmation, d.Reason)
-	kept := inAudience(t, env, fixtures.LumonID, fixtures.LumonMatrixCleanID, eligibility.Marketing(sendingsource.Broadcasts()))
-	assert.False(t, kept, "unconfirmed contact excluded from the audience")
-}
-
-// A confirmed address is mailable under the gate, via both the point Check and the Predicate.
-func TestConfirmationGateAdmitsConfirmed(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	d := decide(t, env, fixtures.LumonID, fixtures.LumonMatrixConfirmedEmail, eligibility.Marketing(sendingsource.Broadcasts()))
-	assert.True(t, d.Eligible)
-	kept := inAudience(t, env, fixtures.LumonID, fixtures.LumonMatrixConfirmedID, eligibility.Marketing(sendingsource.Broadcasts()))
-	assert.True(t, kept, "confirmed contact included in the audience")
-}
-
-// Confirmation is the lowest-priority layer: a negative always dominates. A
-// confirmed-but-suppressed address is still ineligible (and reports the negative).
-func TestConfirmationDoesNotOverrideNegatives(t *testing.T) {
+// What an address must have comes after the negatives, which always dominate: a confirmed and verified
+// address that is suppressed is still ineligible, and reports the negative.
+func TestAConfirmedAndVerifiedAddressDoesNotOverrideNegatives(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	d := decide(t, env, fixtures.LumonID, fixtures.LumonMatrixConfirmedSuppressedEmail, eligibility.Marketing(sendingsource.Broadcasts()))
 	assert.False(t, d.Eligible)
-	assert.Equal(t, skipreason.Suppressed, d.Reason, "negatives dominate the confirmation")
+	assert.Equal(t, skipreason.Suppressed, d.Reason, "negatives dominate")
 }
 
 // Stored destinations are lower-cased; an address typed in another case and padded still matches.
@@ -245,8 +211,8 @@ func TestPredicateAndCheckAgree(t *testing.T) {
 	}
 }
 
-// A Binding is the opt-in of a Telegram Destination: a Workspace that requires confirmed opt-in asks
-// no Confirmation of it, as it does of an email address (ADR 0077).
+// A Binding is the opt-in of a Telegram Destination: a Workspace with the verified address rule on
+// asks nothing more of it, as it does of an email address (ADR 0077, ADR 0428).
 func TestCheckOnTelegramAsksNoConfirmation(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
@@ -256,7 +222,7 @@ func TestCheckOnTelegramAsksNoConfirmation(t *testing.T) {
 	require.NoError(t, err)
 	assert.True(t, d.Eligible)
 	email := decide(t, env, fixtures.LumonID, "nobody@example.com", eligibility.Marketing(sendingsource.Broadcasts()))
-	assert.False(t, email.Eligible, "email there does ask for one")
+	assert.False(t, email.Eligible, "email there does ask for a verified address")
 }
 
 // smsMatrix returns the matrix phones of a Workspace that the point Check on sms admits and the
@@ -281,7 +247,7 @@ func smsMatrix(t *testing.T, env *testhelper.TestEnv, ws int64, phones []string,
 }
 
 // On sms a Confirmation is always required (ADR 0077): a number without one is not eligible whether
-// the Workspace's confirmed-opt-in setting is on (Lumon) or off (Tyrell), one with a Confirmation is,
+// the Workspace's verified address rule is on (Lumon) or off (Tyrell), one with a Confirmation is,
 // and an opt-out of everything on sms blocks it. The point Check and the audience agree.
 func TestSMSRequiresAConfirmationWhateverTheEmailSetting(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -375,8 +341,8 @@ func TestSMSOptOutKeptUnderTheNumbersHashStillBlocks(t *testing.T) {
 
 // A confirmation email is checked in the mode of who asked for it (ADR 0013): asked by the Workspace
 // it respects Suppression and an opt-out of everything, asked by the person only Suppression. Neither
-// asks for a Confirmation, which it is sent to obtain, nor reads a per-source opt-out. The point check
-// and the audience agree, in a Workspace that requires confirmed opt-in.
+// asks for a Confirmation or a Verified address, which it is sent to obtain, nor reads a per-source
+// opt-out. The point check and the audience agree, in a Workspace with the verified address rule on.
 func TestConfirmationModes(t *testing.T) {
 	env := testhelper.Setup(t)
 
@@ -497,38 +463,6 @@ func TestACheckOnAChannelNoRuleNamesAsksForAConfirmation(t *testing.T) {
 	require.NoError(t, err)
 	assert.False(t, d.Eligible)
 	assert.Equal(t, skipreason.NoConfirmation, d.Reason)
-}
-
-// unconfirmedMailable is the Contacts of a Workspace UnconfirmedMailable keeps.
-func unconfirmedMailable(t *testing.T, env *testhelper.TestEnv, ws int64) []int64 {
-	t.Helper()
-	ids, err := env.DB.Scoped(ws).Contact().Query().Where(eligibility.UnconfirmedMailable()).Order(ent.Asc(contact.FieldID)).IDs(t.Context())
-	require.NoError(t, err)
-	return ids
-}
-
-// Turning confirmed opt-in on grandfathers the addresses that are mailable and hold no Confirmation:
-// not the confirmed ones, nor the suppressed ones, nor those that opted out of everything, but those
-// that opted out of one source only. It reads the stores, never the Workspace's policy, so it holds
-// whether the Workspace requires confirmed opt-in already (Lumon) or not (Tyrell).
-func TestUnconfirmedMailableIsTheMailableAddressesWithoutAConfirmation(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	tyrell := unconfirmedMailable(t, env, fixtures.TyrellID)
-	lumon := unconfirmedMailable(t, env, fixtures.LumonID)
-
-	assert.ElementsMatch(t, []int64{fixtures.TyrellMatrixCleanID, fixtures.TyrellMatrixUnsubAutomationID, fixtures.TyrellMatrixUnsubBroadcastsID}, tyrell)
-	assert.ElementsMatch(t, []int64{fixtures.LumonMatrixCleanID, fixtures.LumonMatrixUnsubAutomationID, fixtures.LumonMatrixUnsubBroadcastsID}, lumon)
-}
-
-// A Contact in the Control group is as mailable as one outside it: the group is about marketing
-// messages, not about the address.
-func TestUnconfirmedMailableKeepsTheControlGroup(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	mailable := unconfirmedMailable(t, env, fixtures.ControlledID)
-
-	assert.Equal(t, []int64{fixtures.ContactControlledMemberID, fixtures.ContactControlledOutsiderID}, mailable)
 }
 
 // The module is built.

@@ -151,7 +151,6 @@ import (
 // goverter:extend nilEmailPtrIn
 // goverter:extend nilEntityIDPtrIn
 // goverter:extend boolIn
-// goverter:extend confirmationEmailPtrIn
 // goverter:extend boolPtrIn
 // goverter:extend entityIDIn
 // goverter:extend currencyCodePtrIn
@@ -363,6 +362,7 @@ type Inputs interface {
 	EngagementTrackingDefaultIn(source siteapi.EngagementTrackingDecision) trackingdecision.Decision
 	TrackerConsentSet(source *siteapi.SiteSetTrackerConsentInput) workspaceview.SetTrackerConsentInput
 	ExcludedReferrersSet(source *siteapi.SiteSetExcludedReferrersInput) workspaceview.SetExcludedReferrersInput
+	VerifiedAddressRuleSet(source *siteapi.SiteSetVerifiedAddressRuleInput) workspaceview.SetVerifiedAddressRuleInput
 	LinkIdentitySet(source *siteapi.SiteSetLinkIdentityInput) workspaceview.SetLinkIdentityInput
 	RevenueSettingsSet(source *siteapi.SiteUpdateRevenueSettingsInput) workspaces.SetRevenueSettingsInput
 	// goverter:enum:transform value
@@ -379,11 +379,7 @@ type Inputs interface {
 	SendingWindowChannelIn(source siteapi.SendingWindowChannel) channels.Channel
 	// goverter:enum:transform value
 	MessageEngagementIn(source siteapi.MessageEngagement) conditiontree.Engagement
-	// The switch takes the read (ADR 0205), so it names no revision.
-	// goverter:ignore Revision
-	// goverter:map Enabled On
-	ConfirmedOptInSet(source *siteapi.SiteSetConfirmedOptInInput) workspaceview.SetConfirmedOptInInput
-	// The confirmation email is saved inside the confirmed opt-in write, which names no revision (ADR 0205).
+	// The write takes the read (ADR 0205), so it names no revision.
 	// goverter:ignore Revision
 	ConfirmationEmailSet(source *siteapi.SiteUpdateConfirmationEmailInput) workspaces.SetConfirmationEmailInput
 	// Switching the requirement on: the caller sets Required.
@@ -2123,15 +2119,6 @@ func onsiteFormURLRule(c Inputs, input siteapi.OptSiteOnsiteFormURLRule) onsitef
 // providerIDIn is the adapter id a contract's plain string names (the catalog's set is open, so the
 // contract carries no enum).
 func providerIDIn(v string) providers.ID { return providers.ID(v) }
-
-// confirmationEmailPtrIn is the confirmation email a request names, nil for none.
-func confirmationEmailPtrIn(c Inputs, o siteapi.OptSiteUpdateConfirmationEmailInput) *workspaces.SetConfirmationEmailInput {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return new(c.ConfirmationEmailSet(&v))
-}
 
 func previewOptions(c Inputs, lookup siteapi.ConnectionOptionsInput) connections.SenderOptionsInput {
 	return c.ConnectionOptions(&lookup)

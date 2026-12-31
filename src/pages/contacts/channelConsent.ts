@@ -20,6 +20,7 @@ export const channelStateColors: Record<ChannelState, string> = {
   none: 'gray',
   may_receive: 'teal',
   needs_confirmation: 'yellow',
+  not_verified: 'yellow',
   opted_out: 'red',
   suppressed: 'red',
 }
@@ -29,6 +30,7 @@ export const channelStateTypes: Record<ChannelState, StatusType> = {
   none: 'notStarted',
   may_receive: 'success',
   needs_confirmation: 'pending',
+  not_verified: 'pending',
   opted_out: 'error',
   suppressed: 'error',
 }

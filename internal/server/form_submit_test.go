@@ -451,9 +451,9 @@ func TestFormHostConfirmsEmailAndUsesTheObservedEngagementConsent(t *testing.T) 
 		require.Equal(t, http.StatusOK, response.Code, response.Body.String())
 	}
 
-	// test writes: turning confirmed opt-in off exercises the returning address under single opt-in.
-	_, err = owner.SiteWorkspacesSetConfirmedOptIn(t.Context(), &siteapi.SiteSetConfirmedOptInInput{Enabled: false},
-		siteapi.SiteWorkspacesSetConfirmedOptInParams{WorkspaceID: workspace})
+	// test writes: turning the verified address rule off exercises the returning address without it.
+	_, err = owner.SiteWorkspacesSetVerifiedAddressRule(t.Context(), &siteapi.SiteSetVerifiedAddressRuleInput{RequireVerifiedAddress: false},
+		siteapi.SiteWorkspacesSetVerifiedAddressRuleParams{WorkspaceID: workspace})
 	require.NoError(t, err)
 	const returning = fixtures.ContactSqConfirmerLeftEmail
 	response := submitFormAnswers(t, env, id, version, key, "popup-filling-returning",

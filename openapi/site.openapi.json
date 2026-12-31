@@ -10198,7 +10198,7 @@
     "/workspaces/{workspaceId}/automations/{automationId}/publish": {
       "post": {
         "operationId": "SiteAutomations_publish",
-        "description": "Publish an automation: the draft becomes live and the automation active, enrolling contacts;\nwith no draft, the live version is resumed. 409 with neither, and 409 when any send step of\nthe version going live sends through an integration that cannot send (disabled, archived, of\nanother channel, or no default for the step's channel): a draft may name such an integration,\nonly publishing it is refused. 409 for an archived automation too, and 409 postal_address_required\nwhen the version has an email send step and the Workspace has no postal address (ADR 0156), and\n409 consent_statement_required when a Workspace of a `saas` Instance that does not require\nconfirmed opt-in has no Consent statement (ADR 0268), and\n409 unverified_from when a send step sends from a From on no verified sending domain (ADR 0233):\na step has none of its own, so it is its integration's, and the detail names the integration\nand the From. A step through a test inbox is never refused; a publish that changes nothing is\nnot checked again. So is a WhatsApp step whose template Meta does not offer as written.",
+        "description": "Publish an automation: the draft becomes live and the automation active, enrolling contacts;\nwith no draft, the live version is resumed. 409 with neither, and 409 when any send step of\nthe version going live sends through an integration that cannot send (disabled, archived, of\nanother channel, or no default for the step's channel): a draft may name such an integration,\nonly publishing it is refused. 409 for an archived automation too, and 409 postal_address_required\nwhen the version has an email send step and the Workspace has no postal address (ADR 0156), and\n409 consent_statement_required when a Workspace of a `saas` Instance has no Consent statement\n(ADR 0268), and\n409 unverified_from when a send step sends from a From on no verified sending domain (ADR 0233):\na step has none of its own, so it is its integration's, and the detail names the integration\nand the From. A step through a test inbox is never refused; a publish that changes nothing is\nnot checked again. So is a WhatsApp step whose template Meta does not offer as written.",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteAutomationResourceKey.workspaceId"
@@ -11368,7 +11368,7 @@
     "/workspaces/{workspaceId}/broadcasts/{broadcastId}/schedule": {
       "post": {
         "operationId": "SiteBroadcasts_schedule",
-        "description": "Schedule a broadcast to send at a future time, a local date and time read in the Workspace time zone (ADR 0206). The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused. An archived broadcast is a 409 too, and so is one past draft and scheduled, and an email broadcast while the Workspace has no postal address (postal_address_required, ADR 0156) or, on a `saas` Instance, no Consent statement while it does not require confirmed opt-in (consent_statement_required, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `fromEmail` (ADR 0233).",
+        "description": "Schedule a broadcast to send at a future time, a local date and time read in the Workspace time zone (ADR 0206). The answer carries `recipients`, the recipients it would take at that moment (ADR 0149). A draft pins its segment's latest version: recipients are resolved at send time from that version, so a later edit of the segment changes nothing for it until the broadcast is scheduled again, which pins the then latest version. An archived segment is refused. 409 when the integration it sends through cannot send (disabled or archived, or no default): a draft may name such an integration, only scheduling it is refused. An archived broadcast is a 409 too, and so is one past draft and scheduled, and an email broadcast while the Workspace has no postal address (postal_address_required, ADR 0156) or, on a `saas` Instance, no Consent statement (consent_statement_required, ADR 0268). An email broadcast whose From (its own, else the integration's) is on no verified sending domain is a 400 naming `fromEmail` (ADR 0233).",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteBroadcastSummaryKey.workspaceId"
@@ -11437,7 +11437,7 @@
     "/workspaces/{workspaceId}/broadcasts/{broadcastId}/send": {
       "post": {
         "operationId": "SiteBroadcasts_send",
-        "description": "Send a broadcast immediately. Sending pins its segment's latest version (`segmentVersion`), which its recipients are resolved from; an archived segment is refused. An archived broadcast is a 409, and so is one past draft and scheduled, and one changed since the `revision` it names (revision_changed): nothing is sent. Sending arms the broadcast as scheduling does (ADR 0233) and counts no recipients: an email broadcast is a 409 postal_address_required while the Workspace has no postal address (ADR 0156), a 409 consent_statement_required while a Workspace of a `saas` Instance that does not require confirmed opt-in has no Consent statement (ADR 0268), a 409 when the integration it sends through cannot send (disabled or archived, or no default), a 400 naming `fromEmail` while its From (its own, else the integration's) is on no verified sending domain, and a 400 for content its channel cannot send (blank SMS text, Telegram text over its limit).",
+        "description": "Send a broadcast immediately. Sending pins its segment's latest version (`segmentVersion`), which its recipients are resolved from; an archived segment is refused. An archived broadcast is a 409, and so is one past draft and scheduled, and one changed since the `revision` it names (revision_changed): nothing is sent. Sending arms the broadcast as scheduling does (ADR 0233) and counts no recipients: an email broadcast is a 409 postal_address_required while the Workspace has no postal address (ADR 0156), a 409 consent_statement_required while a Workspace of a `saas` Instance has no Consent statement (ADR 0268), a 409 when the integration it sends through cannot send (disabled or archived, or no default), a 400 naming `fromEmail` while its From (its own, else the integration's) is on no verified sending domain, and a 400 for content its channel cannot send (blank SMS text, Telegram text over its limit).",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteBroadcastSummaryKey.workspaceId"
@@ -12244,10 +12244,10 @@
         "x-required-permissions": []
       }
     },
-    "/workspaces/{workspaceId}/confirmed-opt-in": {
+    "/workspaces/{workspaceId}/confirmation-email": {
       "get": {
-        "operationId": "SiteWorkspaces_getConfirmedOptIn",
-        "description": "Read the confirmed opt-in settings (Owner and Admin, ADR 0013): whether it is on and the\nconfirmation email.",
+        "operationId": "SiteWorkspaces_getConfirmationEmail",
+        "description": "Read the confirmation email (Owner and Admin, ADR 0013).",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
@@ -12259,7 +12259,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SiteConfirmedOptInResource"
+                  "$ref": "#/components/schemas/SiteConfirmationEmail"
                 }
               }
             }
@@ -12300,8 +12300,8 @@
         "x-required-permissions": ["workspace:update"]
       },
       "put": {
-        "operationId": "SiteWorkspaces_setConfirmedOptIn",
-        "description": "Change the confirmed opt-in settings (Owner and Admin, ADR 0013): turn it on or off and set up\nthe confirmation email, its From an address on a verified Sending domain of the Workspace\n(400 otherwise), its name, the subject, the introductory paragraph, the Confirm button's label\nand the closing line. Only a person turns it\non or off, here: neither `/api` nor MCP does. Turning it on records a `grandfathered` Confirmation for\nevery email address of a Contact that is mailable now (no Suppression, no opt-out of\neverything, no Confirmation yet), each with its `email.confirmed` Event recorded as\nhistory that starts no Automation and reaches no webhook, before the policy turns on. It is\nrefused with 409 `confirmation_email_required` while the confirmation email is not set up.\nTurning it on while it is on, or off while it is off, changes nothing. A change is one Audit\nentry carrying the number of Confirmations it recorded.",
+        "operationId": "SiteWorkspaces_setConfirmationEmail",
+        "description": "Set up the confirmation email (Owner and Admin, ADR 0013): its From an address on a verified\nSending domain of the Workspace (400 otherwise), its name, the subject, the introductory\nparagraph, the Confirm button's label and the closing line. A change is recorded as an Audit\nentry.",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
@@ -12313,7 +12313,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SiteConfirmedOptInResource"
+                  "$ref": "#/components/schemas/SiteConfirmationEmail"
                 }
               }
             }
@@ -12356,7 +12356,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SiteSetConfirmedOptInInput"
+                "$ref": "#/components/schemas/SiteUpdateConfirmationEmailInput"
               }
             }
           }
@@ -15129,7 +15129,7 @@
     "/workspaces/{workspaceId}/consent-statements": {
       "post": {
         "operationId": "SiteWorkspaces_createConsentStatement",
-        "description": "State that the people the Workspace mails agreed to receive its marketing (Owner and Admin,\nADR 0268). Stated once for the Workspace and never withdrawn; the Workspace keeps when and by\nwhich User. Only a person states it, here: neither `/api` nor MCP does. Until it is stated, on a\n`saas` Instance and while the Workspace does not require confirmed opt-in, marketing email is\nrefused with 409 `consent_statement_required`. Stating it again changes nothing, keeps the\nfirst record and answers it. The first statement is recorded as an Audit entry. It records no\nConfirmation and changes no Contact.",
+        "description": "State that the people the Workspace mails agreed to receive its marketing (Owner and Admin,\nADR 0268). Stated once for the Workspace and never withdrawn; the Workspace keeps when and by\nwhich User. Only a person states it, here: neither `/api` nor MCP does. Until it is stated, on a\n`saas` Instance, marketing email is refused with 409 `consent_statement_required`. Stating it again changes nothing, keeps the\nfirst record and answers it. The first statement is recorded as an Audit entry. It records no\nConfirmation and changes no Contact.",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
@@ -30030,6 +30030,126 @@
         "x-required-permissions": []
       }
     },
+    "/workspaces/{workspaceId}/verified-address-rule": {
+      "get": {
+        "operationId": "SiteWorkspaces_getVerifiedAddressRule",
+        "description": "Read whether marketing email goes only to a Verified address (ADR 0428). Open to every member.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteVerifiedAddressRuleResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Workspaces"],
+        "x-required-permissions": []
+      },
+      "put": {
+        "operationId": "SiteWorkspaces_setVerifiedAddressRule",
+        "description": "Set whether marketing email goes only to a Verified address (Owner and Admin, ADR 0428). Only a\nperson changes it, here: neither `/api` nor MCP does. It decides every marketing email sent from\nthen on. Turning it on verifies no address and needs no confirmation email. Setting the value it\nhas changes nothing. A change is recorded as an Audit entry.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteVerifiedAddressRuleResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Workspaces"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteSetVerifiedAddressRuleInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": ["workspace:update"]
+      }
+    },
     "/workspaces/{workspaceId}/webhooks": {
       "get": {
         "operationId": "SiteWebhooks_list",
@@ -37947,8 +38067,15 @@
       },
       "ChannelState": {
         "type": "string",
-        "enum": ["none", "may_receive", "needs_confirmation", "opted_out", "suppressed"],
-        "description": "A Destination's standing on its Channel as a Broadcast meets it (ADR 0213): `none` without a\nDestination on the Channel, `may_receive` where a Broadcast reaches it, `needs_confirmation` where\nthe Channel asks a Confirmation it has not given, `opted_out` where it opted out of everything or\nof Broadcasts, and `suppressed` where a Suppression stands. An opt-out of one Automation leaves it\n`may_receive`. On Telegram a Contact reads as the chat that fares best."
+        "enum": [
+          "none",
+          "may_receive",
+          "needs_confirmation",
+          "not_verified",
+          "opted_out",
+          "suppressed"
+        ],
+        "description": "A Destination's standing on its Channel as a Broadcast meets it (ADR 0213): `none` without a\nDestination on the Channel, `may_receive` where a Broadcast reaches it, `needs_confirmation` where\nthe Channel asks a Confirmation it has not given, `not_verified` where an email address is not a\nVerified address and the Workspace requires one, `opted_out` where it opted out of everything or\nof Broadcasts, and `suppressed` where a Suppression stands. An opt-out of one Automation leaves it\n`may_receive`. On Telegram a Contact reads as the chat that fares best."
       },
       "ChannelStateChannel": {
         "type": "string",
@@ -38105,8 +38232,8 @@
       },
       "ConfirmationProvenance": {
         "type": "string",
-        "enum": ["double_opt_in", "keyword", "imported", "grandfathered", "carried"],
-        "description": "How a Confirmation was obtained, strongest first: a double opt-in (the person clicked the link), a keyword (the person texted START), imported (consent an API client or an import collected itself, with its evidence), grandfathered (a prior basis asserted when confirmed opt-in was turned on), carried (the email Confirmation of the Contact's previous address, which followed it to a new one; the weakest). A Confirmation is replaced only by a stronger one."
+        "enum": ["double_opt_in", "keyword", "imported", "carried"],
+        "description": "How a Confirmation was obtained, strongest first: a double opt-in (the person clicked the link), a keyword (the person texted START), imported (consent an API client or an import collected itself, with its evidence), carried (the email Confirmation of the Contact's previous address, which followed it to a new one; the weakest). A Confirmation is replaced only by a stronger one."
       },
       "ConfirmationRequestOutcome": {
         "type": "string",
@@ -48403,6 +48530,7 @@
           "unsubscribed_source",
           "control_group",
           "no_confirmation",
+          "address_not_verified",
           "no_destination",
           "contact_erased",
           "no_local_time",
@@ -57978,12 +58106,13 @@
           "intro",
           "buttonLabel",
           "closing",
-          "defaults"
+          "defaults",
+          "revision"
         ],
         "properties": {
           "fromEmail": {
             "type": "string",
-            "description": "The From address, on a verified Sending domain when it was saved; `''` until the email is\nset up, and confirmed opt-in cannot be turned on before"
+            "description": "The From address, on a verified Sending domain when it was saved; `''` until the email is\nset up, and none can be requested before"
           },
           "fromName": {
             "type": "string",
@@ -58008,9 +58137,13 @@
           "defaults": {
             "$ref": "#/components/schemas/SiteConfirmationEmailDefaults",
             "description": "What a blank name, subject, intro, button label or closing line goes out as"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision",
+            "description": "The Workspace's revision this answer shows (ADR 0119): a change of the email may carry it, and it is ignored (ADR 0205)"
           }
         },
-        "description": "The confirmation email of the Workspace (ADR 0013): the email a Confirmation request sends,\nwhose link records a Confirmation when the person presses Confirm. The Workspace sets its From,\nsubject, introductory paragraph, the label of the Confirm button and the closing line; the button\nitself, the link it carries and the postal address when there is one are fixed."
+        "description": "The confirmation email of the Workspace (ADR 0013): the email a Confirmation request sends,\nwhose link records a Confirmation and verifies the address when the person presses Confirm. The Workspace sets its From,\nsubject, introductory paragraph, the label of the Confirm button and the closing line; the button\nitself, the link it carries and the postal address when there is one are fixed."
       },
       "SiteConfirmationEmailDefaults": {
         "type": "object",
@@ -58057,34 +58190,6 @@
           }
         },
         "description": "What the confirmation page of a link shows"
-      },
-      "SiteConfirmedOptInResource": {
-        "type": "object",
-        "required": [
-          "enabled",
-          "consentStatementRequiredWithoutConfirmedOptIn",
-          "confirmationEmail",
-          "revision"
-        ],
-        "properties": {
-          "enabled": {
-            "type": "boolean",
-            "description": "Whether email reaches an address only once it holds a Confirmation. Off until an Owner or\nAdmin turns it on, which needs the confirmation email set up."
-          },
-          "consentStatementRequiredWithoutConfirmedOptIn": {
-            "type": "boolean",
-            "description": "Whether turning confirmed opt-in off would make the Consent statement required: the Instance\nasks for it and none is stated. The switch then states it in the same request\n(`statesConsent` of the update)."
-          },
-          "confirmationEmail": {
-            "$ref": "#/components/schemas/SiteConfirmationEmail",
-            "description": "The confirmation email"
-          },
-          "revision": {
-            "$ref": "#/components/schemas/Revision",
-            "description": "The Workspace's revision this answer shows (ADR 0119): a change of the confirmed opt-in settings may carry it, and it is ignored (ADR 0205)"
-          }
-        },
-        "description": "The Workspace's confirmed opt-in settings, the one form of the console (ADR 0013): whether it is\non and the confirmation email it needs"
       },
       "SiteConnectionActivity": {
         "type": "object",
@@ -68156,32 +68261,6 @@
         "description": "Request body for the share of a broadcast's audience outside its Sending window: the segment it goes to, as the console names it, and a moment",
         "additionalProperties": false
       },
-      "SiteSetConfirmedOptInInput": {
-        "type": "object",
-        "required": ["enabled"],
-        "properties": {
-          "enabled": {
-            "type": "boolean",
-            "description": "On: email reaches an address only once it holds a Confirmation. Turning it on affirms that\nthe Workspace's current mailable list consented, and records a `grandfathered` Confirmation\nfor every address mailable now; off keeps every Confirmation. Turning it off can make the\nConsent statement required (`consentStatementRequired` of the Workspace); then the same request\nstates it with `statesConsent`, and without it the request is refused with 409\n`consent_statement_required` and the policy stays on."
-          },
-          "statesConsent": {
-            "type": "boolean",
-            "description": "Turning it off: state, in the same request, that the people the Workspace mails agreed to\nreceive its marketing (ADR 0268). The policy and the statement are written together, and a\nrefused request changes neither. Ignored when nothing is asked: the policy goes on, a statement\nexists, or the Instance asks for none."
-          },
-          "confirmationEmail": {
-            "$ref": "#/components/schemas/SiteUpdateConfirmationEmailInput",
-            "description": "Set up the confirmation email"
-          },
-          "consentStatementRequiredWithoutConfirmedOptIn": {
-            "description": "The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored"
-          },
-          "revision": {
-            "description": "The resource's `revision` as read: taken and ignored"
-          }
-        },
-        "description": "Change the confirmed opt-in settings, as the resource was read. The confirmation email, when\nsent, is saved before the switch, so one request may set it up and turn confirmed opt-in on.",
-        "additionalProperties": false
-      },
       "SiteSetDomainJoinInput": {
         "type": "object",
         "required": ["enabled", "notifyMe"],
@@ -68270,6 +68349,21 @@
           }
         },
         "description": "Set whether the browser tracker requires consent (ADR 0296).",
+        "additionalProperties": false
+      },
+      "SiteSetVerifiedAddressRuleInput": {
+        "type": "object",
+        "required": ["requireVerifiedAddress"],
+        "properties": {
+          "requireVerifiedAddress": {
+            "type": "boolean",
+            "description": "On: a Broadcast and an Automation skip an email address that is not a Verified address. Off:\nno address is held back for being unverified. A contact whose consent is required needs it\neither way."
+          },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
+          }
+        },
+        "description": "Set the verified address rule (ADR 0428)",
         "additionalProperties": false
       },
       "SiteSettleAdSpendOverlapInput": {
@@ -70419,6 +70513,9 @@
           },
           "defaults": {
             "description": "The resource's `defaults` as read: taken and ignored"
+          },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
           }
         },
         "description": "Set up the confirmation email",
@@ -71908,11 +72005,8 @@
           "consentStatementRequired": {
             "description": "The resource's `consentStatementRequired` as read: taken and ignored"
           },
-          "consentStatementRequiredWithoutConfirmedOptIn": {
-            "description": "The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored"
-          },
-          "requireConfirmedOptIn": {
-            "description": "The resource's `requireConfirmedOptIn` as read: taken and ignored"
+          "requireVerifiedAddress": {
+            "description": "The resource's `requireVerifiedAddress` as read: taken and ignored"
           },
           "engagementTrackingDefault": {
             "description": "The resource's `engagementTrackingDefault` as read: taken and ignored"
@@ -72108,6 +72202,21 @@
           }
         },
         "description": "The accepted verification mail request (ADR 0223)."
+      },
+      "SiteVerifiedAddressRuleResource": {
+        "type": "object",
+        "required": ["requireVerifiedAddress", "revision"],
+        "properties": {
+          "requireVerifiedAddress": {
+            "type": "boolean",
+            "description": "On: marketing email goes only to a Verified address. Off: no address is held back for being\nunverified. Off until an Owner or Admin turns it on."
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision",
+            "description": "The Workspace's revision this answer shows (ADR 0119): a change of the rule may carry it, and it is ignored (ADR 0205)"
+          }
+        },
+        "description": "The Workspace's verified address rule (ADR 0428)"
       },
       "SiteVerifyEmailInput": {
         "type": "object",
@@ -73079,8 +73188,7 @@
           "timezone",
           "consentStatement",
           "consentStatementRequired",
-          "consentStatementRequiredWithoutConfirmedOptIn",
-          "requireConfirmedOptIn",
+          "requireVerifiedAddress",
           "engagementTrackingDefault",
           "requireTrackerConsent",
           "linkIdentityEnabled",
@@ -73161,15 +73269,11 @@
           },
           "consentStatementRequired": {
             "type": "boolean",
-            "description": "Whether the Consent statement is still required before marketing email is armed: the Instance\nasks for it, the Workspace does not require confirmed opt-in and none is stated. While true,\nSchedule and Send of an email Broadcast and Publish of an Automation with an email send step\nare a 409 consent_statement_required."
+            "description": "Whether the Consent statement is still required before marketing email is armed: the Instance\nasks for it and none is stated. While true,\nSchedule and Send of an email Broadcast and Publish of an Automation with an email send step\nare a 409 consent_statement_required."
           },
-          "consentStatementRequiredWithoutConfirmedOptIn": {
+          "requireVerifiedAddress": {
             "type": "boolean",
-            "description": "Whether turning confirmed opt-in off would make the Consent statement required: the Instance\nasks for it and none is stated. The switch then states it in the same request\n(`statesConsent` of the switch's input)."
-          },
-          "requireConfirmedOptIn": {
-            "type": "boolean",
-            "description": "Whether email reaches an address only once it holds a Confirmation (confirmed opt-in, ADR\n0013). Off until an Owner or Admin turns it on in the console, which needs the confirmation\nemail set up."
+            "description": "Whether marketing email goes only to a Verified address (ADR 0428). Off until an Owner or Admin\nturns it on in the console."
           },
           "engagementTrackingDefault": {
             "$ref": "#/components/schemas/EngagementTrackingDecision",
@@ -73535,12 +73639,13 @@
           "unsubscribed_source",
           "control_group",
           "no_confirmation",
+          "address_not_verified",
           "no_destination",
           "contact_erased",
           "no_local_time",
           "frequency_cap"
         ],
-        "description": "Why an Outbound message was Skipped: final for its Destination, never retried. The first five\nare Send-eligibility's; a client switches over the list."
+        "description": "Why an Outbound message was Skipped: final for its Destination, never retried. The first six\nare Send-eligibility's; a client switches over the list."
       },
       "SkippedReasonCount": {
         "type": "object",
@@ -74542,6 +74647,7 @@
           "unsubscribed_source",
           "control_group",
           "no_confirmation",
+          "address_not_verified",
           "no_destination",
           "contact_erased",
           "no_local_time",

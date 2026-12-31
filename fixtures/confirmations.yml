@@ -8,8 +8,8 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-# Acme SMS Confirmations of numbers no Contact has (#1037): one from a START, stronger than an
-# import, and one grandfathered, weaker than an import.
+# Acme Confirmations of Destinations no Contact has (#1037): an SMS one from a START, stronger than an
+# import, and an email one carried, weaker than an import.
 - id: 2 # fixture: ConfirmationSmsKeyword
   channel: sms
   destination: '+14155550820'
@@ -17,10 +17,10 @@
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-- id: 3 # fixture: ConfirmationSmsGrandfathered
-  channel: sms
-  destination: '+14155550821'
-  provenance: grandfathered
+- id: 3 # fixture: ConfirmationEmailCarried
+  channel: email
+  destination: carried@example.com
+  provenance: carried
   workspace_id: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
@@ -166,7 +166,7 @@
 - id: 21002
   channel: email
   destination: daniel.okafor@fabrikam.example
-  provenance: grandfathered
+  provenance: double_opt_in
   contact_id: 20002
   workspace_id: 20
   created_at: '{{daysAgo 100}}'
@@ -1362,3 +1362,20 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 # {{end}}
+# Confirming: the consent of two people a Data source brought.
+- id: 947305
+  channel: email
+  destination: service-confirmed@confirming.test
+  provenance: imported
+  contact_id: 947305
+  workspace_id: 947300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947306
+  channel: email
+  destination: service-ready@confirming.test
+  provenance: imported
+  contact_id: 947306
+  workspace_id: 947300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

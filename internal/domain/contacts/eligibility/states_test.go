@@ -184,6 +184,7 @@ var stateOfReason = map[skipreason.Reason]eligibility.State{
 	skipreason.UnsubscribedEverything: eligibility.StateOptedOut,
 	skipreason.UnsubscribedSource:     eligibility.StateOptedOut,
 	skipreason.NoConfirmation:         eligibility.StateNeedsConfirmation,
+	skipreason.AddressNotVerified:     eligibility.StateNotVerified,
 }
 
 // checkedStates returns, for every Channel state with a Destination, the state the read gives
@@ -208,13 +209,13 @@ func checkedStates(t *testing.T, env *testhelper.TestEnv, ws int64) (read, check
 	return read, checked
 }
 
-// The read agrees with Send eligibility on every case its tests hold: both confirmed opt-in
-// policies, sms with its Confirmation and an opt-out kept under the number's hash, Telegram's
+// The read agrees with Send eligibility on every case its tests hold: the verified address
+// rule off and on, with each of its cases, sms with its Confirmation and an opt-out kept under the number's hash, Telegram's
 // Bindings, and a lifted Suppression.
 func TestChannelStatesAgreeWithSendEligibility(t *testing.T) {
 	env := testhelper.Setup(t)
 	for name, ws := range map[string]int64{
-		"gate off": fixtures.TyrellID, "gate on": fixtures.LumonID, "bindings": fixtures.LacunaID, "lifted": fixtures.AcmeID,
+		"gate off": fixtures.TyrellID, "gate on": fixtures.LumonID, "cases of the rule": fixtures.ConfirmingID, "bindings": fixtures.LacunaID, "lifted": fixtures.AcmeID,
 		"hashed": fixtures.DomHashedID,
 	} {
 		read, checked := checkedStates(t, env, ws)

@@ -101,7 +101,7 @@ export const getSiteSegmentsListResponseBirthdayLeafMock = (overrideResponse: Pa
 
 export const getSiteSegmentsListResponseTagLeafMock = (overrideResponse: Partial<TagLeaf> = {}): TagLeaf => ({...{kind: faker.helpers.arrayElement(['tag'] as const), name: faker.string.alpha({length: {min: 10, max: 20}}), operator: faker.helpers.arrayElement(Object.values(HasOperator))}, ...overrideResponse});
 
-export const getSiteSegmentsListResponseChannelStateLeafMock = (overrideResponse: Partial<ChannelStateLeaf> = {}): ChannelStateLeaf => ({...{kind: faker.helpers.arrayElement(['channelState'] as const), channel: faker.helpers.arrayElement(Object.values(ChannelStateChannel)), operator: faker.helpers.arrayElement(Object.values(ChannelStateOperator)), states: faker.helpers.arrayElements(Object.values(ChannelState), { min: 1, max: 5 })}, ...overrideResponse});
+export const getSiteSegmentsListResponseChannelStateLeafMock = (overrideResponse: Partial<ChannelStateLeaf> = {}): ChannelStateLeaf => ({...{kind: faker.helpers.arrayElement(['channelState'] as const), channel: faker.helpers.arrayElement(Object.values(ChannelStateChannel)), operator: faker.helpers.arrayElement(Object.values(ChannelStateOperator)), states: faker.helpers.arrayElements(Object.values(ChannelState), { min: 1, max: 6 })}, ...overrideResponse});
 
 export const getSiteSegmentsListResponseEngagementTrackingStateTestMock = (overrideResponse: Partial<EngagementTrackingStateTest> = {}): EngagementTrackingStateTest => ({...{kind: faker.helpers.arrayElement(['text'] as const), operator: faker.helpers.arrayElement(Object.values(StateOperator)), value: faker.helpers.arrayElement(Object.values(EngagementTrackingState))}, ...overrideResponse});
 
@@ -155,7 +155,7 @@ export const getSiteSegmentsCreateResponseBirthdayLeafMock = (overrideResponse: 
 
 export const getSiteSegmentsCreateResponseTagLeafMock = (overrideResponse: Partial<TagLeaf> = {}): TagLeaf => ({...{kind: faker.helpers.arrayElement(['tag'] as const), name: faker.string.alpha({length: {min: 10, max: 20}}), operator: faker.helpers.arrayElement(Object.values(HasOperator))}, ...overrideResponse});
 
-export const getSiteSegmentsCreateResponseChannelStateLeafMock = (overrideResponse: Partial<ChannelStateLeaf> = {}): ChannelStateLeaf => ({...{kind: faker.helpers.arrayElement(['channelState'] as const), channel: faker.helpers.arrayElement(Object.values(ChannelStateChannel)), operator: faker.helpers.arrayElement(Object.values(ChannelStateOperator)), states: faker.helpers.arrayElements(Object.values(ChannelState), { min: 1, max: 5 })}, ...overrideResponse});
+export const getSiteSegmentsCreateResponseChannelStateLeafMock = (overrideResponse: Partial<ChannelStateLeaf> = {}): ChannelStateLeaf => ({...{kind: faker.helpers.arrayElement(['channelState'] as const), channel: faker.helpers.arrayElement(Object.values(ChannelStateChannel)), operator: faker.helpers.arrayElement(Object.values(ChannelStateOperator)), states: faker.helpers.arrayElements(Object.values(ChannelState), { min: 1, max: 6 })}, ...overrideResponse});
 
 export const getSiteSegmentsCreateResponseEngagementTrackingStateTestMock = (overrideResponse: Partial<EngagementTrackingStateTest> = {}): EngagementTrackingStateTest => ({...{kind: faker.helpers.arrayElement(['text'] as const), operator: faker.helpers.arrayElement(Object.values(StateOperator)), value: faker.helpers.arrayElement(Object.values(EngagementTrackingState))}, ...overrideResponse});
 
@@ -213,7 +213,7 @@ export const getSiteSegmentsGetResponseBirthdayLeafMock = (overrideResponse: Par
 
 export const getSiteSegmentsGetResponseTagLeafMock = (overrideResponse: Partial<TagLeaf> = {}): TagLeaf => ({...{kind: faker.helpers.arrayElement(['tag'] as const), name: faker.string.alpha({length: {min: 10, max: 20}}), operator: faker.helpers.arrayElement(Object.values(HasOperator))}, ...overrideResponse});
 
-export const getSiteSegmentsGetResponseChannelStateLeafMock = (overrideResponse: Partial<ChannelStateLeaf> = {}): ChannelStateLeaf => ({...{kind: faker.helpers.arrayElement(['channelState'] as const), channel: faker.helpers.arrayElement(Object.values(ChannelStateChannel)), operator: faker.helpers.arrayElement(Object.values(ChannelStateOperator)), states: faker.helpers.arrayElements(Object.values(ChannelState), { min: 1, max: 5 })}, ...overrideResponse});
+export const getSiteSegmentsGetResponseChannelStateLeafMock = (overrideResponse: Partial<ChannelStateLeaf> = {}): ChannelStateLeaf => ({...{kind: faker.helpers.arrayElement(['channelState'] as const), channel: faker.helpers.arrayElement(Object.values(ChannelStateChannel)), operator: faker.helpers.arrayElement(Object.values(ChannelStateOperator)), states: faker.helpers.arrayElements(Object.values(ChannelState), { min: 1, max: 6 })}, ...overrideResponse});
 
 export const getSiteSegmentsGetResponseEngagementTrackingStateTestMock = (overrideResponse: Partial<EngagementTrackingStateTest> = {}): EngagementTrackingStateTest => ({...{kind: faker.helpers.arrayElement(['text'] as const), operator: faker.helpers.arrayElement(Object.values(StateOperator)), value: faker.helpers.arrayElement(Object.values(EngagementTrackingState))}, ...overrideResponse});
 
@@ -267,7 +267,7 @@ export const getSiteSegmentsUpdateResponseBirthdayLeafMock = (overrideResponse: 
 
 export const getSiteSegmentsUpdateResponseTagLeafMock = (overrideResponse: Partial<TagLeaf> = {}): TagLeaf => ({...{kind: faker.helpers.arrayElement(['tag'] as const), name: faker.string.alpha({length: {min: 10, max: 20}}), operator: faker.helpers.arrayElement(Object.values(HasOperator))}, ...overrideResponse});
 
-export const getSiteSegmentsUpdateResponseChannelStateLeafMock = (overrideResponse: Partial<ChannelStateLeaf> = {}): ChannelStateLeaf => ({...{kind: faker.helpers.arrayElement(['channelState'] as const), channel: faker.helpers.arrayElement(Object.values(ChannelStateChannel)), operator: faker.helpers.arrayElement(Object.values(ChannelStateOperator)), states: faker.helpers.arrayElements(Object.values(ChannelState), { min: 1, max: 5 })}, ...overrideResponse});
+export const getSiteSegmentsUpdateResponseChannelStateLeafMock = (overrideResponse: Partial<ChannelStateLeaf> = {}): ChannelStateLeaf => ({...{kind: faker.helpers.arrayElement(['channelState'] as const), channel: faker.helpers.arrayElement(Object.values(ChannelStateChannel)), operator: faker.helpers.arrayElement(Object.values(ChannelStateOperator)), states: faker.helpers.arrayElements(Object.values(ChannelState), { min: 1, max: 6 })}, ...overrideResponse});
 
 export const getSiteSegmentsUpdateResponseEngagementTrackingStateTestMock = (overrideResponse: Partial<EngagementTrackingStateTest> = {}): EngagementTrackingStateTest => ({...{kind: faker.helpers.arrayElement(['text'] as const), operator: faker.helpers.arrayElement(Object.values(StateOperator)), value: faker.helpers.arrayElement(Object.values(EngagementTrackingState))}, ...overrideResponse});
 
@@ -321,7 +321,7 @@ export const getSiteSegmentsArchiveResponseBirthdayLeafMock = (overrideResponse:
 
 export const getSiteSegmentsArchiveResponseTagLeafMock = (overrideResponse: Partial<TagLeaf> = {}): TagLeaf => ({...{kind: faker.helpers.arrayElement(['tag'] as const), name: faker.string.alpha({length: {min: 10, max: 20}}), operator: faker.helpers.arrayElement(Object.values(HasOperator))}, ...overrideResponse});
 
-export const getSiteSegmentsArchiveResponseChannelStateLeafMock = (overrideResponse: Partial<ChannelStateLeaf> = {}): ChannelStateLeaf => ({...{kind: faker.helpers.arrayElement(['channelState'] as const), channel: faker.helpers.arrayElement(Object.values(ChannelStateChannel)), operator: faker.helpers.arrayElement(Object.values(ChannelStateOperator)), states: faker.helpers.arrayElements(Object.values(ChannelState), { min: 1, max: 5 })}, ...overrideResponse});
+export const getSiteSegmentsArchiveResponseChannelStateLeafMock = (overrideResponse: Partial<ChannelStateLeaf> = {}): ChannelStateLeaf => ({...{kind: faker.helpers.arrayElement(['channelState'] as const), channel: faker.helpers.arrayElement(Object.values(ChannelStateChannel)), operator: faker.helpers.arrayElement(Object.values(ChannelStateOperator)), states: faker.helpers.arrayElements(Object.values(ChannelState), { min: 1, max: 6 })}, ...overrideResponse});
 
 export const getSiteSegmentsArchiveResponseEngagementTrackingStateTestMock = (overrideResponse: Partial<EngagementTrackingStateTest> = {}): EngagementTrackingStateTest => ({...{kind: faker.helpers.arrayElement(['text'] as const), operator: faker.helpers.arrayElement(Object.values(StateOperator)), value: faker.helpers.arrayElement(Object.values(EngagementTrackingState))}, ...overrideResponse});
 
@@ -383,7 +383,7 @@ export const getSiteSegmentsUnarchiveResponseBirthdayLeafMock = (overrideRespons
 
 export const getSiteSegmentsUnarchiveResponseTagLeafMock = (overrideResponse: Partial<TagLeaf> = {}): TagLeaf => ({...{kind: faker.helpers.arrayElement(['tag'] as const), name: faker.string.alpha({length: {min: 10, max: 20}}), operator: faker.helpers.arrayElement(Object.values(HasOperator))}, ...overrideResponse});
 
-export const getSiteSegmentsUnarchiveResponseChannelStateLeafMock = (overrideResponse: Partial<ChannelStateLeaf> = {}): ChannelStateLeaf => ({...{kind: faker.helpers.arrayElement(['channelState'] as const), channel: faker.helpers.arrayElement(Object.values(ChannelStateChannel)), operator: faker.helpers.arrayElement(Object.values(ChannelStateOperator)), states: faker.helpers.arrayElements(Object.values(ChannelState), { min: 1, max: 5 })}, ...overrideResponse});
+export const getSiteSegmentsUnarchiveResponseChannelStateLeafMock = (overrideResponse: Partial<ChannelStateLeaf> = {}): ChannelStateLeaf => ({...{kind: faker.helpers.arrayElement(['channelState'] as const), channel: faker.helpers.arrayElement(Object.values(ChannelStateChannel)), operator: faker.helpers.arrayElement(Object.values(ChannelStateOperator)), states: faker.helpers.arrayElements(Object.values(ChannelState), { min: 1, max: 6 })}, ...overrideResponse});
 
 export const getSiteSegmentsUnarchiveResponseEngagementTrackingStateTestMock = (overrideResponse: Partial<EngagementTrackingStateTest> = {}): EngagementTrackingStateTest => ({...{kind: faker.helpers.arrayElement(['text'] as const), operator: faker.helpers.arrayElement(Object.values(StateOperator)), value: faker.helpers.arrayElement(Object.values(EngagementTrackingState))}, ...overrideResponse});
 
@@ -439,7 +439,7 @@ export const getSiteSegmentVersionsListResponseBirthdayLeafMock = (overrideRespo
 
 export const getSiteSegmentVersionsListResponseTagLeafMock = (overrideResponse: Partial<TagLeaf> = {}): TagLeaf => ({...{kind: faker.helpers.arrayElement(['tag'] as const), name: faker.string.alpha({length: {min: 10, max: 20}}), operator: faker.helpers.arrayElement(Object.values(HasOperator))}, ...overrideResponse});
 
-export const getSiteSegmentVersionsListResponseChannelStateLeafMock = (overrideResponse: Partial<ChannelStateLeaf> = {}): ChannelStateLeaf => ({...{kind: faker.helpers.arrayElement(['channelState'] as const), channel: faker.helpers.arrayElement(Object.values(ChannelStateChannel)), operator: faker.helpers.arrayElement(Object.values(ChannelStateOperator)), states: faker.helpers.arrayElements(Object.values(ChannelState), { min: 1, max: 5 })}, ...overrideResponse});
+export const getSiteSegmentVersionsListResponseChannelStateLeafMock = (overrideResponse: Partial<ChannelStateLeaf> = {}): ChannelStateLeaf => ({...{kind: faker.helpers.arrayElement(['channelState'] as const), channel: faker.helpers.arrayElement(Object.values(ChannelStateChannel)), operator: faker.helpers.arrayElement(Object.values(ChannelStateOperator)), states: faker.helpers.arrayElements(Object.values(ChannelState), { min: 1, max: 6 })}, ...overrideResponse});
 
 export const getSiteSegmentVersionsListResponseEngagementTrackingStateTestMock = (overrideResponse: Partial<EngagementTrackingStateTest> = {}): EngagementTrackingStateTest => ({...{kind: faker.helpers.arrayElement(['text'] as const), operator: faker.helpers.arrayElement(Object.values(StateOperator)), value: faker.helpers.arrayElement(Object.values(EngagementTrackingState))}, ...overrideResponse});
 
@@ -493,7 +493,7 @@ export const getSiteSegmentVersionsGetResponseBirthdayLeafMock = (overrideRespon
 
 export const getSiteSegmentVersionsGetResponseTagLeafMock = (overrideResponse: Partial<TagLeaf> = {}): TagLeaf => ({...{kind: faker.helpers.arrayElement(['tag'] as const), name: faker.string.alpha({length: {min: 10, max: 20}}), operator: faker.helpers.arrayElement(Object.values(HasOperator))}, ...overrideResponse});
 
-export const getSiteSegmentVersionsGetResponseChannelStateLeafMock = (overrideResponse: Partial<ChannelStateLeaf> = {}): ChannelStateLeaf => ({...{kind: faker.helpers.arrayElement(['channelState'] as const), channel: faker.helpers.arrayElement(Object.values(ChannelStateChannel)), operator: faker.helpers.arrayElement(Object.values(ChannelStateOperator)), states: faker.helpers.arrayElements(Object.values(ChannelState), { min: 1, max: 5 })}, ...overrideResponse});
+export const getSiteSegmentVersionsGetResponseChannelStateLeafMock = (overrideResponse: Partial<ChannelStateLeaf> = {}): ChannelStateLeaf => ({...{kind: faker.helpers.arrayElement(['channelState'] as const), channel: faker.helpers.arrayElement(Object.values(ChannelStateChannel)), operator: faker.helpers.arrayElement(Object.values(ChannelStateOperator)), states: faker.helpers.arrayElements(Object.values(ChannelState), { min: 1, max: 6 })}, ...overrideResponse});
 
 export const getSiteSegmentVersionsGetResponseEngagementTrackingStateTestMock = (overrideResponse: Partial<EngagementTrackingStateTest> = {}): EngagementTrackingStateTest => ({...{kind: faker.helpers.arrayElement(['text'] as const), operator: faker.helpers.arrayElement(Object.values(StateOperator)), value: faker.helpers.arrayElement(Object.values(EngagementTrackingState))}, ...overrideResponse});
 

@@ -31,7 +31,7 @@ chat bound) say the same thing a second and third way.
 
 ## Decisions
 
-- **A Channel state is one enum of the contract**: `none`, `may_receive`, `needs_confirmation`,
+- **A Channel state is one enum of the contract**: `none`, `may_receive`, `needs_confirmation`, `not_verified`,
   `opted_out`, `suppressed`. The Contact's page, the Contacts list filter, the Segment leaf, the
   consent read and the CSV export read it from the one function of Send eligibility, and Go's value
   is mapped to the generated one, so a value added on one side fails generation, not a screen. It

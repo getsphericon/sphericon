@@ -377,7 +377,7 @@ func DeliveryStateValidator(ds deliverystate.State) error {
 // SkippedReasonValidator is a validator for the "skipped_reason" field enum values. It is called by the builders before save.
 func SkippedReasonValidator(sr skipreason.Reason) error {
 	switch sr {
-	case "suppressed", "unsubscribed_everything", "unsubscribed_source", "control_group", "no_confirmation", "no_destination", "contact_erased", "no_local_time", "frequency_cap":
+	case "suppressed", "unsubscribed_everything", "unsubscribed_source", "control_group", "no_confirmation", "address_not_verified", "no_destination", "contact_erased", "no_local_time", "frequency_cap":
 		return nil
 	default:
 		return fmt.Errorf("outboundmessage: invalid enum value for skipped_reason field: %q", sr)

@@ -20,7 +20,7 @@ func consentStatementItem(items []siteapi.SiteAttentionItem) (siteapi.SiteAttent
 
 // A Workspace that must still state its Consent statement learns of it in Needs attention before the
 // day of a send (ADR 0268), and the item is gone once it is stated. Fixtures: Postless is a saas
-// Workspace with an email Integration, no confirmed opt-in and no statement.
+// Workspace with an email Integration, the verified address rule off and no statement.
 func TestAMissingConsentStatementNeedsAttentionUntilItIsStated(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.PostlessOwnerEmail)
@@ -39,20 +39,13 @@ func TestAMissingConsentStatementNeedsAttentionUntilItIsStated(t *testing.T) {
 }
 
 // Nothing is asked where the rule says nothing is required, and nothing is shown where the
-// Workspace sends no email (ADR 0268): on a self-hosted Instance, under confirmed opt-in
-// (UnstatedConfirming has no statement), and without an email Integration (PostlessSms has none and no statement).
+// Workspace sends no email (ADR 0268): on a self-hosted Instance, and without an email
+// Integration (PostlessSms has none and no statement).
 func TestNoConsentStatementItemWhereNothingIsAsked(t *testing.T) {
 	t.Run("self-hosted Instance", func(t *testing.T) {
 		env := testhelper.Setup(t, testhelper.WithMode(config.ModeSelfHosted))
 
 		_, ok := consentStatementItem(attentionOf(t, env.SiteActor(t, fixtures.PostlessOwnerEmail), testhelper.EID[siteapi.EntityID](fixtures.PostlessID)))
-
-		assert.False(t, ok)
-	})
-	t.Run("confirmed opt-in", func(t *testing.T) {
-		env := testhelper.Setup(t)
-
-		_, ok := consentStatementItem(attentionOf(t, env.SiteActor(t, fixtures.UnstatedConfirmingOwnerEmail), testhelper.EID[siteapi.EntityID](fixtures.UnstatedConfirmingID)))
 
 		assert.False(t, ok)
 	})
@@ -63,4 +56,19 @@ func TestNoConsentStatementItemWhereNothingIsAsked(t *testing.T) {
 
 		assert.False(t, ok)
 	})
+}
+
+// The verified address rule excuses nobody from the statement (ADR 0428): a Verified address says
+// nothing of consent. UnstatedConfirming has the rule on and no statement.
+func TestTheConsentStatementIsAskedWithTheVerifiedAddressRuleOn(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.UnstatedConfirmingOwnerEmail)
+	id := testhelper.EID[siteapi.EntityID](fixtures.UnstatedConfirmingID)
+
+	ws := workspaceOf(t, owner, id)
+	_, shown := consentStatementItem(attentionOf(t, owner, id))
+
+	require.True(t, ws.RequireVerifiedAddress)
+	assert.True(t, ws.ConsentStatementRequired)
+	assert.True(t, shown)
 }

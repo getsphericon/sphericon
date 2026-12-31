@@ -87,16 +87,15 @@ func TestLaterWithinOneBotIsOrderedByItsNumber(t *testing.T) {
 
 var provenances = []provenance.Confirmation{
 	provenance.Carried, provenance.DoubleOptIn, provenance.Keyword,
-	provenance.ImportedConfirmation, provenance.Grandfathered,
+	provenance.ImportedConfirmation,
 }
 
 // The order of evidence (ADR 0077): the person's own act first, then consent collected elsewhere
-// with its evidence, then a prior basis an admin asserted, then the one a change of address carried.
+// with its evidence, then the one a change of address carried.
 func TestTheStrongestProvenanceIsThePersonsOwnAct(t *testing.T) {
 	assert.True(t, consentorder.Stronger(provenance.DoubleOptIn, provenance.Keyword))
 	assert.True(t, consentorder.Stronger(provenance.Keyword, provenance.ImportedConfirmation))
-	assert.True(t, consentorder.Stronger(provenance.ImportedConfirmation, provenance.Grandfathered))
-	assert.True(t, consentorder.Stronger(provenance.Grandfathered, provenance.Carried))
+	assert.True(t, consentorder.Stronger(provenance.ImportedConfirmation, provenance.Carried))
 }
 
 // Stronger is a strict total order over the provenances: of two different ones exactly one is

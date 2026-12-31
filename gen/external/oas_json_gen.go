@@ -34489,6 +34489,8 @@ func (s *ChannelState) Decode(d *jx.Decoder) error {
 		*s = ChannelStateMayReceive
 	case ChannelStateNeedsConfirmation:
 		*s = ChannelStateNeedsConfirmation
+	case ChannelStateNotVerified:
+		*s = ChannelStateNotVerified
 	case ChannelStateOptedOut:
 		*s = ChannelStateOptedOut
 	case ChannelStateSuppressed:
@@ -35694,8 +35696,6 @@ func (s *ConfirmationProvenance) Decode(d *jx.Decoder) error {
 		*s = ConfirmationProvenanceKeyword
 	case ConfirmationProvenanceImported:
 		*s = ConfirmationProvenanceImported
-	case ConfirmationProvenanceGrandfathered:
-		*s = ConfirmationProvenanceGrandfathered
 	case ConfirmationProvenanceCarried:
 		*s = ConfirmationProvenanceCarried
 	default:
@@ -117137,6 +117137,8 @@ func (s *SkippedReason) Decode(d *jx.Decoder) error {
 		*s = SkippedReasonControlGroup
 	case SkippedReasonNoConfirmation:
 		*s = SkippedReasonNoConfirmation
+	case SkippedReasonAddressNotVerified:
+		*s = SkippedReasonAddressNotVerified
 	case SkippedReasonNoDestination:
 		*s = SkippedReasonNoDestination
 	case SkippedReasonContactErased:
@@ -120594,6 +120596,8 @@ func (s *StepSkipReason) Decode(d *jx.Decoder) error {
 		*s = StepSkipReasonControlGroup
 	case StepSkipReasonNoConfirmation:
 		*s = StepSkipReasonNoConfirmation
+	case StepSkipReasonAddressNotVerified:
+		*s = StepSkipReasonAddressNotVerified
 	case StepSkipReasonNoDestination:
 		*s = StepSkipReasonNoDestination
 	case StepSkipReasonContactErased:
@@ -144354,8 +144358,8 @@ func (s *WorkspaceResource) encodeFields(e *jx.Encoder) {
 		e.Bool(s.ConsentStatementRequired)
 	}
 	{
-		e.FieldStart("requireConfirmedOptIn")
-		e.Bool(s.RequireConfirmedOptIn)
+		e.FieldStart("requireVerifiedAddress")
+		e.Bool(s.RequireVerifiedAddress)
 	}
 	{
 		e.FieldStart("engagementTrackingDefault")
@@ -144400,7 +144404,7 @@ var jsonFieldsNameOfWorkspaceResource = [12]string{
 	1:  "name",
 	2:  "postalAddress",
 	3:  "consentStatementRequired",
-	4:  "requireConfirmedOptIn",
+	4:  "requireVerifiedAddress",
 	5:  "engagementTrackingDefault",
 	6:  "linkIdentityEnabled",
 	7:  "linkIdentityHosts",
@@ -144463,17 +144467,17 @@ func (s *WorkspaceResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"consentStatementRequired\"")
 			}
-		case "requireConfirmedOptIn":
+		case "requireVerifiedAddress":
 			requiredBitSet[0] |= 1 << 4
 			if err := func() error {
 				v, err := d.Bool()
-				s.RequireConfirmedOptIn = bool(v)
+				s.RequireVerifiedAddress = bool(v)
 				if err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"requireConfirmedOptIn\"")
+				return errors.Wrap(err, "decode field \"requireVerifiedAddress\"")
 			}
 		case "engagementTrackingDefault":
 			requiredBitSet[0] |= 1 << 5

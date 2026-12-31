@@ -228,8 +228,8 @@ model UpsertContactInput {
   tags?: string[];
 
   /** The evidence of the email consent the contact's address gave outside sphericon: records an
-   * `imported` email confirmation for the address, as `POST /confirmations` does, which a workspace
-   * requiring confirmed opt-in needs to mail it. It lifts no opt-out, and a confirmation already
+   * `imported` email confirmation for the address, as `POST /confirmations` does. It verifies
+   * no address: that is `emailVerified`. It lifts no opt-out, and a confirmation already
    * standing that is stronger stays. An item with it and no email fails */
   emailConsent?: ImportedConsentEvidence;
 

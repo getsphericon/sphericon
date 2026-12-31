@@ -31,6 +31,8 @@ const (
 	FieldCollectKey = "collect_key"
 	// FieldRequireConfirmedOptIn holds the string denoting the require_confirmed_opt_in field in the database.
 	FieldRequireConfirmedOptIn = "require_confirmed_opt_in"
+	// FieldRequireVerifiedAddress holds the string denoting the require_verified_address field in the database.
+	FieldRequireVerifiedAddress = "require_verified_address"
 	// FieldConsentStatedAt holds the string denoting the consent_stated_at field in the database.
 	FieldConsentStatedAt = "consent_stated_at"
 	// FieldConsentStatedBy holds the string denoting the consent_stated_by field in the database.
@@ -1240,7 +1242,7 @@ var Columns = []string{
 	FieldRevision,
 	FieldName,
 	FieldCollectKey,
-	FieldRequireConfirmedOptIn,
+	FieldRequireVerifiedAddress,
 	FieldConsentStatedAt,
 	FieldConsentStatedBy,
 	FieldConfirmationFromEmail,
@@ -1290,6 +1292,11 @@ func ValidColumn(column string) bool {
 			return true
 		}
 	}
+	for _, f := range [...]string{FieldRequireConfirmedOptIn} {
+		if column == f {
+			return true
+		}
+	}
 	return false
 }
 
@@ -1306,8 +1313,8 @@ var (
 	RevisionValidator func(int64) error
 	// CollectKeyValidator is a validator for the "collect_key" field. It is called by the builders before save.
 	CollectKeyValidator func(string) error
-	// DefaultRequireConfirmedOptIn holds the default value on creation for the "require_confirmed_opt_in" field.
-	DefaultRequireConfirmedOptIn bool
+	// DefaultRequireVerifiedAddress holds the default value on creation for the "require_verified_address" field.
+	DefaultRequireVerifiedAddress bool
 	// ConfirmationFromEmailValidator is a validator for the "confirmation_from_email" field. It is called by the builders before save.
 	ConfirmationFromEmailValidator func(string) error
 	// ConfirmationFromNameValidator is a validator for the "confirmation_from_name" field. It is called by the builders before save.
@@ -1423,6 +1430,11 @@ func ByCollectKey(opts ...sql.OrderTermOption) OrderOption {
 // ByRequireConfirmedOptIn orders the results by the require_confirmed_opt_in field.
 func ByRequireConfirmedOptIn(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldRequireConfirmedOptIn, opts...).ToFunc()
+}
+
+// ByRequireVerifiedAddress orders the results by the require_verified_address field.
+func ByRequireVerifiedAddress(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldRequireVerifiedAddress, opts...).ToFunc()
 }
 
 // ByConsentStatedAt orders the results by the consent_stated_at field.

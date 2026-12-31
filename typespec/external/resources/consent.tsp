@@ -226,7 +226,7 @@ namespace UnsubscribeLifts {
    * `broadcasts` leaves an `everything` opt-out standing. It lifts an opt-out whose `via` is `api` only: one with another `via` is a 409
    * `unsubscribe_not_liftable` whose `via` says how the person stopped. None standing is a success
    * that lifted nothing (`lifted` false), so a retry is safe. It lifts no Suppression and records no
-   * Confirmation: a Workspace that requires confirmed opt-in still needs one for an address that left
+   * Confirmation: a contact whose consent is required still needs one for an address that left
    * everything. It publishes `email.resubscribed` with the `via` `api`, enrolls nobody and leaves a
    * Broadcast's unsubscribe count as it was. The lift takes the place of the opt-out in the order of
    * consent observations (ADR 0154) at the time of the call. It is not an MCP tool.
@@ -389,8 +389,8 @@ namespace ConfirmationRequests {
    * and only the person returns, through a form or the Preference page. 400 when the contact has no
    * email address. At most 3 confirmation emails reach an address in 24 hours, whoever asks: a
    * fourth is a 429 with `Retry-After`, and so is one past the higher cap the Instance keeps for an
-   * address across all its Workspaces. It works whether or not the Workspace requires confirmed
-   * opt-in. Send-class: needs the confirmations:send scope, and mcp:send over MCP.
+   * address across all its Workspaces. It works whether or not the Workspace requires a
+   * Verified address. Send-class: needs the confirmations:send scope, and mcp:send over MCP.
    */
   @summary("Send a Confirmation request")
   @post

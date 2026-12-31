@@ -48,20 +48,20 @@ func TestSiteWorkspaceSettingOnAnOldRevisionWritesOverANewerOne(t *testing.T) {
 	assert.Equal(t, int64(read)+2, stored.Revision)
 }
 
-// A switch of confirmed opt-in, which records a Confirmation as it turns on.
-func TestSiteConfirmedOptInOnAnOldRevisionSwitchesOverANewerOne(t *testing.T) {
+// A setting of the Workspace, one of its singletons.
+func TestSiteVerifiedAddressRuleOnAnOldRevisionSwitchesOverANewerOne(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	read := acmeRevision(t, env)
 	_, err := setUpConfirmationEmail(t, owner, siteapi.SiteUpdateConfirmationEmailInput{FromEmail: verifiedFrom})
 	require.NoError(t, err)
 
-	_, err = owner.SiteWorkspacesSetConfirmedOptIn(t.Context(), &siteapi.SiteSetConfirmedOptInInput{Revision: asRead(read), Enabled: true},
-		siteapi.SiteWorkspacesSetConfirmedOptInParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+	_, err = owner.SiteWorkspacesSetVerifiedAddressRule(t.Context(), &siteapi.SiteSetVerifiedAddressRuleInput{Revision: asRead(read), RequireVerifiedAddress: true},
+		siteapi.SiteWorkspacesSetVerifiedAddressRuleParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 
 	require.NoError(t, err)
 	stored := env.DB.Workspace.GetX(t.Context(), fixtures.AcmeID)
-	assert.True(t, stored.RequireConfirmedOptIn)
+	assert.True(t, stored.RequireVerifiedAddress)
 	assert.Greater(t, stored.Revision, int64(read)+1)
 }
 

@@ -140,7 +140,7 @@ change of the Organization is recorded with `organizationaudit.Record` on its ow
 package constructs (ADR 0411). The log is read as a Workspace's Audit log is: the contract, the handlers and the page
 are the core's, the reads an Edition's behind `auditlog.Reader`, and only an Organization Owner reaches them. `workspaces` owns the Workspace's own columns
 and its creation defaults: the revenue settings, the engagement tracking default, the consent statement, the
-confirmed opt-in and arming settings. It owns no rule of another context: the Frequency caps are
+verified address rule, the confirmation email and the arming settings. It owns no rule of another context: the Frequency caps are
 `frequencycap`'s and the Sending windows `sendingwindow`'s (their rows, checks and defaults, `Default`: a new Workspace
 writes none, so identity imports nothing of sending), the Control group's periods and their rule are `eligibility`'s
 (`ControlGroups`), and the two settings that edit a Workspace's revision through `workspaces.Module.EditSettingsIn` are

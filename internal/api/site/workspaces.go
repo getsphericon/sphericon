@@ -284,25 +284,44 @@ func (h *Handlers) SiteWorkspacesReplaceSendingRules(ctx context.Context, req *s
 	return new(mapper.SendingRulesToResource(rules)), nil
 }
 
-// SiteWorkspacesGetConfirmedOptIn reads the confirmed opt-in settings: whether the policy is on and
-// the confirmation email (Permission workspace:update, ADR 0013).
-func (h *Handlers) SiteWorkspacesGetConfirmedOptIn(ctx context.Context, _ siteapi.SiteWorkspacesGetConfirmedOptInParams) (*siteapi.SiteConfirmedOptInResource, error) {
-	v, err := h.callerView(ctx)
+// SiteWorkspacesGetVerifiedAddressRule reads whether marketing email goes only to a Verified address
+// (every member, ADR 0428).
+func (h *Handlers) SiteWorkspacesGetVerifiedAddressRule(ctx context.Context, _ siteapi.SiteWorkspacesGetVerifiedAddressRuleParams) (*siteapi.SiteVerifiedAddressRuleResource, error) {
+	w, err := callerWorkspace(ctx)
 	if err != nil {
 		return nil, err
 	}
-	return new(mapper.ConfirmedOptInToResource(v.Summary)), nil
+	return new(mapper.VerifiedAddressRuleToResource(w)), nil
 }
 
-// SiteWorkspacesSetConfirmedOptIn sets up the confirmation email and turns confirmed opt-in on or
-// off (Permission workspace:update, ADR 0013), the email first, so one request may do both. Turning
-// it on grandfathers the addresses mailable now; its From must be on a verified Sending domain.
-func (h *Handlers) SiteWorkspacesSetConfirmedOptIn(ctx context.Context, req *siteapi.SiteSetConfirmedOptInInput, _ siteapi.SiteWorkspacesSetConfirmedOptInParams) (*siteapi.SiteConfirmedOptInResource, error) {
-	v, err := h.WorkspaceView.SetConfirmedOptIn(ctx, workspaceScope(ctx), callerOf(ctx), inputs.ConfirmedOptInSet(req))
+// SiteWorkspacesSetVerifiedAddressRule sets whether marketing email goes only to a Verified address
+// (Permission workspace:update, ADR 0428).
+func (h *Handlers) SiteWorkspacesSetVerifiedAddressRule(ctx context.Context, req *siteapi.SiteSetVerifiedAddressRuleInput, _ siteapi.SiteWorkspacesSetVerifiedAddressRuleParams) (*siteapi.SiteVerifiedAddressRuleResource, error) {
+	v, err := h.WorkspaceView.SetVerifiedAddressRule(ctx, workspaceScope(ctx), callerOf(ctx), inputs.VerifiedAddressRuleSet(req))
 	if err != nil {
 		return nil, err
 	}
-	return new(mapper.ConfirmedOptInToResource(v.Summary)), nil
+	return new(mapper.VerifiedAddressRuleToResource(v.Summary.Workspace)), nil
+}
+
+// SiteWorkspacesGetConfirmationEmail reads the confirmation email (Permission workspace:update, ADR
+// 0013).
+func (h *Handlers) SiteWorkspacesGetConfirmationEmail(ctx context.Context, _ siteapi.SiteWorkspacesGetConfirmationEmailParams) (*siteapi.SiteConfirmationEmail, error) {
+	w, err := callerWorkspace(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return new(mapper.ConfirmationEmailToResource(workspaces.ConfirmationEmailSettingsOf(w))), nil
+}
+
+// SiteWorkspacesSetConfirmationEmail sets up the confirmation email, its From on a verified Sending
+// domain (Permission workspace:update, ADR 0013).
+func (h *Handlers) SiteWorkspacesSetConfirmationEmail(ctx context.Context, req *siteapi.SiteUpdateConfirmationEmailInput, _ siteapi.SiteWorkspacesSetConfirmationEmailParams) (*siteapi.SiteConfirmationEmail, error) {
+	w, err := h.WorkspaceView.SetConfirmationEmail(ctx, workspaceScope(ctx), inputs.ConfirmationEmailSet(req))
+	if err != nil {
+		return nil, err
+	}
+	return new(mapper.ConfirmationEmailToResource(workspaces.ConfirmationEmailSettingsOf(w))), nil
 }
 
 // SiteWorkspacesCreateConsentStatement records that the Workspace's list agreed to receive its marketing

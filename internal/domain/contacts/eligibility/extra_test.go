@@ -14,8 +14,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 
-// An empty destination is eligible on every Channel, even where a Confirmation is asked for (email
-// in Lumon, sms anywhere): there is nothing to suppress or confirm against.
+// An empty destination is eligible on every Channel, even where more is asked of it (a Verified address
+// on email in Lumon, a Confirmation on sms anywhere): there is nothing to suppress or verify.
 func TestCheckEmptyDestinationIsEligible(t *testing.T) {
 	env := testhelper.Setup(t)
 
@@ -23,9 +23,9 @@ func TestCheckEmptyDestinationIsEligible(t *testing.T) {
 		ws      int64
 		channel channels.Channel
 	}{
-		"on email":                    {fixtures.AcmeID, channels.Email},
-		"on email under confirmation": {fixtures.LumonID, channels.Email},
-		"on sms":                      {fixtures.TyrellID, channels.SMS},
+		"on email":                {fixtures.AcmeID, channels.Email},
+		"on email under the rule": {fixtures.LumonID, channels.Email},
+		"on sms":                  {fixtures.TyrellID, channels.SMS},
 	} {
 		d, err := eligibility.New().Check(t.Context(), env.DB.Scoped(tc.ws), eligibility.CheckInput{Channel: tc.channel, Destination: "   ", Mode: eligibility.Marketing(sendingsource.Broadcasts())})
 

@@ -108,8 +108,8 @@ only that message.
 Send-eligibility (ADR 0001, 0013) is a single rule keyed by (channel, Destination); a Transactional destination may have
 no Contact. Broadcast planning uses its batch form (a join from Contact to destination) to select the audience cheaply,
 but the authoritative decision is made for each message at send time and is fail-closed: if the check cannot be made, the
-message is not sent. There is no second, hand-written point-lookup implementation of the layers, and the workspace's
-require-confirmed-opt-in policy is read inside the rule, never passed in by callers. The rule takes its mode as a closed
+message is not sent. There is no second, hand-written point-lookup implementation of the layers, and the Workspace's
+switch that sends marketing email only to a Verified address (ADR 0428) is read inside the rule, never passed in by callers. The rule takes its mode as a closed
 type (marketing with its Sending source, transactional, a confirmation the Workspace asked for, one the person asked
 for), so an empty Sending source never stands for transactional.
 

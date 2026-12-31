@@ -67,15 +67,15 @@ func TestExternalWorkspaceOnAnInstanceWithoutSendCapsReadsNull(t *testing.T) {
 	assert.True(t, ws.SendCap.IsNull(), "got %+v", ws.SendCap)
 }
 
-// An agent reads whether the Workspace requires confirmed opt-in (ADR 0013) and has no operation
-// that changes it: only a person turns it on, in the console. Acme leaves it off, Vantage requires it.
-func TestExternalWorkspaceCarriesConfirmedOptIn(t *testing.T) {
+// An agent reads whether marketing email needs a Verified address (ADR 0428) and has no operation
+// that changes it: only a person does, in the console. Acme has the rule off, Vantage on.
+func TestExternalWorkspaceCarriesTheVerifiedAddressRule(t *testing.T) {
 	env := testhelper.Setup(t)
 	before := workspaceOf(t, env)
 	after := workspaceOfID(t, env, fixtures.VantageID)
 
-	assert.False(t, before.RequireConfirmedOptIn)
-	assert.True(t, after.RequireConfirmedOptIn)
+	assert.False(t, before.RequireVerifiedAddress)
+	assert.True(t, after.RequireVerifiedAddress)
 }
 
 // An agent reads the Workspace's sending rules (ADR 0134, ADR 0137) to explain a marketing message

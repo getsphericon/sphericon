@@ -14987,7 +14987,8 @@ func (s *ChannelConsent) SetHistory(val []DestinationConsentHistory) {
 
 // A Destination's standing on its Channel as a Broadcast meets it (ADR 0213): `none` without a
 // Destination on the Channel, `may_receive` where a Broadcast reaches it, `needs_confirmation` where
-// the Channel asks a Confirmation it has not given, `opted_out` where it opted out of everything or of
+// the Channel asks a Confirmation it has not given, `not_verified` where an email address is not a
+// Verified address and the Workspace requires one, `opted_out` where it opted out of everything or of
 // Broadcasts, and `suppressed` where a Suppression stands. An opt-out of one Automation leaves it
 // `may_receive`. On Telegram a Contact reads as the chat that fares best.
 // Ref: #/components/schemas/ChannelState
@@ -14997,6 +14998,7 @@ const (
 	ChannelStateNone              ChannelState = "none"
 	ChannelStateMayReceive        ChannelState = "may_receive"
 	ChannelStateNeedsConfirmation ChannelState = "needs_confirmation"
+	ChannelStateNotVerified       ChannelState = "not_verified"
 	ChannelStateOptedOut          ChannelState = "opted_out"
 	ChannelStateSuppressed        ChannelState = "suppressed"
 )
@@ -15007,6 +15009,7 @@ func (ChannelState) AllValues() []ChannelState {
 		ChannelStateNone,
 		ChannelStateMayReceive,
 		ChannelStateNeedsConfirmation,
+		ChannelStateNotVerified,
 		ChannelStateOptedOut,
 		ChannelStateSuppressed,
 	}
@@ -15020,6 +15023,8 @@ func (s ChannelState) MarshalText() ([]byte, error) {
 	case ChannelStateMayReceive:
 		return []byte(s), nil
 	case ChannelStateNeedsConfirmation:
+		return []byte(s), nil
+	case ChannelStateNotVerified:
 		return []byte(s), nil
 	case ChannelStateOptedOut:
 		return []byte(s), nil
@@ -15041,6 +15046,9 @@ func (s *ChannelState) UnmarshalText(data []byte) error {
 		return nil
 	case ChannelStateNeedsConfirmation:
 		*s = ChannelStateNeedsConfirmation
+		return nil
+	case ChannelStateNotVerified:
+		*s = ChannelStateNotVerified
 		return nil
 	case ChannelStateOptedOut:
 		*s = ChannelStateOptedOut
@@ -15710,18 +15718,16 @@ func (s *ConditionTruth) UnmarshalText(data []byte) error {
 
 // How a Confirmation was obtained, strongest first: a double opt-in (the person clicked the link), a
 // keyword (the person texted START), imported (consent an API client or an import collected itself,
-// with its evidence), grandfathered (a prior basis asserted when confirmed opt-in was turned on),
-// carried (the email Confirmation of the Contact's previous address, which followed it to a new one;
-// the weakest). A Confirmation is replaced only by a stronger one.
+// with its evidence), carried (the email Confirmation of the Contact's previous address, which
+// followed it to a new one; the weakest). A Confirmation is replaced only by a stronger one.
 // Ref: #/components/schemas/ConfirmationProvenance
 type ConfirmationProvenance string
 
 const (
-	ConfirmationProvenanceDoubleOptIn   ConfirmationProvenance = "double_opt_in"
-	ConfirmationProvenanceKeyword       ConfirmationProvenance = "keyword"
-	ConfirmationProvenanceImported      ConfirmationProvenance = "imported"
-	ConfirmationProvenanceGrandfathered ConfirmationProvenance = "grandfathered"
-	ConfirmationProvenanceCarried       ConfirmationProvenance = "carried"
+	ConfirmationProvenanceDoubleOptIn ConfirmationProvenance = "double_opt_in"
+	ConfirmationProvenanceKeyword     ConfirmationProvenance = "keyword"
+	ConfirmationProvenanceImported    ConfirmationProvenance = "imported"
+	ConfirmationProvenanceCarried     ConfirmationProvenance = "carried"
 )
 
 // AllValues returns all ConfirmationProvenance values.
@@ -15730,7 +15736,6 @@ func (ConfirmationProvenance) AllValues() []ConfirmationProvenance {
 		ConfirmationProvenanceDoubleOptIn,
 		ConfirmationProvenanceKeyword,
 		ConfirmationProvenanceImported,
-		ConfirmationProvenanceGrandfathered,
 		ConfirmationProvenanceCarried,
 	}
 }
@@ -15743,8 +15748,6 @@ func (s ConfirmationProvenance) MarshalText() ([]byte, error) {
 	case ConfirmationProvenanceKeyword:
 		return []byte(s), nil
 	case ConfirmationProvenanceImported:
-		return []byte(s), nil
-	case ConfirmationProvenanceGrandfathered:
 		return []byte(s), nil
 	case ConfirmationProvenanceCarried:
 		return []byte(s), nil
@@ -15764,9 +15767,6 @@ func (s *ConfirmationProvenance) UnmarshalText(data []byte) error {
 		return nil
 	case ConfirmationProvenanceImported:
 		*s = ConfirmationProvenanceImported
-		return nil
-	case ConfirmationProvenanceGrandfathered:
-		*s = ConfirmationProvenanceGrandfathered
 		return nil
 	case ConfirmationProvenanceCarried:
 		*s = ConfirmationProvenanceCarried
@@ -40520,6 +40520,7 @@ const (
 	MessageOutcomeReasonUnsubscribedSource     MessageOutcomeReason = "unsubscribed_source"
 	MessageOutcomeReasonControlGroup           MessageOutcomeReason = "control_group"
 	MessageOutcomeReasonNoConfirmation         MessageOutcomeReason = "no_confirmation"
+	MessageOutcomeReasonAddressNotVerified     MessageOutcomeReason = "address_not_verified"
 	MessageOutcomeReasonNoDestination          MessageOutcomeReason = "no_destination"
 	MessageOutcomeReasonContactErased          MessageOutcomeReason = "contact_erased"
 	MessageOutcomeReasonNoLocalTime            MessageOutcomeReason = "no_local_time"
@@ -40541,6 +40542,7 @@ func (MessageOutcomeReason) AllValues() []MessageOutcomeReason {
 		MessageOutcomeReasonUnsubscribedSource,
 		MessageOutcomeReasonControlGroup,
 		MessageOutcomeReasonNoConfirmation,
+		MessageOutcomeReasonAddressNotVerified,
 		MessageOutcomeReasonNoDestination,
 		MessageOutcomeReasonContactErased,
 		MessageOutcomeReasonNoLocalTime,
@@ -40567,6 +40569,8 @@ func (s MessageOutcomeReason) MarshalText() ([]byte, error) {
 	case MessageOutcomeReasonControlGroup:
 		return []byte(s), nil
 	case MessageOutcomeReasonNoConfirmation:
+		return []byte(s), nil
+	case MessageOutcomeReasonAddressNotVerified:
 		return []byte(s), nil
 	case MessageOutcomeReasonNoDestination:
 		return []byte(s), nil
@@ -40612,6 +40616,9 @@ func (s *MessageOutcomeReason) UnmarshalText(data []byte) error {
 		return nil
 	case MessageOutcomeReasonNoConfirmation:
 		*s = MessageOutcomeReasonNoConfirmation
+		return nil
+	case MessageOutcomeReasonAddressNotVerified:
+		*s = MessageOutcomeReasonAddressNotVerified
 		return nil
 	case MessageOutcomeReasonNoDestination:
 		*s = MessageOutcomeReasonNoDestination
@@ -62211,71 +62218,6 @@ func NewOptSiteTrackingOutcomeFromPtr(v *SiteTrackingOutcome) OptSiteTrackingOut
 
 // Ptr returns a pointer to a copy of the value, or nil if the value is not set.
 func (o OptSiteTrackingOutcome) Ptr() *SiteTrackingOutcome {
-	v, ok := o.Get()
-	if !ok {
-		return nil
-	}
-	return &v
-}
-
-// NewOptSiteUpdateConfirmationEmailInput returns new OptSiteUpdateConfirmationEmailInput with value set to v.
-func NewOptSiteUpdateConfirmationEmailInput(v SiteUpdateConfirmationEmailInput) OptSiteUpdateConfirmationEmailInput {
-	return OptSiteUpdateConfirmationEmailInput{
-		Value: v,
-		Set:   true,
-	}
-}
-
-// OptSiteUpdateConfirmationEmailInput is optional SiteUpdateConfirmationEmailInput.
-type OptSiteUpdateConfirmationEmailInput struct {
-	Value SiteUpdateConfirmationEmailInput
-	Set   bool
-}
-
-// IsSet returns true if OptSiteUpdateConfirmationEmailInput was set.
-func (o OptSiteUpdateConfirmationEmailInput) IsSet() bool { return o.Set }
-
-// Reset unsets value.
-func (o *OptSiteUpdateConfirmationEmailInput) Reset() {
-	var v SiteUpdateConfirmationEmailInput
-	o.Value = v
-	o.Set = false
-}
-
-// SetTo sets value to v.
-func (o *OptSiteUpdateConfirmationEmailInput) SetTo(v SiteUpdateConfirmationEmailInput) {
-	o.Set = true
-	o.Value = v
-}
-
-// Get returns value and boolean that denotes whether value was set.
-func (o OptSiteUpdateConfirmationEmailInput) Get() (v SiteUpdateConfirmationEmailInput, ok bool) {
-	if !o.Set {
-		return v, false
-	}
-	return o.Value, true
-}
-
-// Or returns value if set, or given parameter if does not.
-func (o OptSiteUpdateConfirmationEmailInput) Or(d SiteUpdateConfirmationEmailInput) SiteUpdateConfirmationEmailInput {
-	if v, ok := o.Get(); ok {
-		return v
-	}
-	return d
-}
-
-// NewOptSiteUpdateConfirmationEmailInputFromPtr returns new OptSiteUpdateConfirmationEmailInput with value set to *v.
-//
-// A nil v is not set.
-func NewOptSiteUpdateConfirmationEmailInputFromPtr(v *SiteUpdateConfirmationEmailInput) OptSiteUpdateConfirmationEmailInput {
-	if v == nil {
-		return OptSiteUpdateConfirmationEmailInput{}
-	}
-	return NewOptSiteUpdateConfirmationEmailInput(*v)
-}
-
-// Ptr returns a pointer to a copy of the value, or nil if the value is not set.
-func (o OptSiteUpdateConfirmationEmailInput) Ptr() *SiteUpdateConfirmationEmailInput {
 	v, ok := o.Get()
 	if !ok {
 		return nil
@@ -85364,13 +85306,13 @@ func (s *SiteConfirmEmailChangeInput) SetToken(val string) {
 }
 
 // The confirmation email of the Workspace (ADR 0013): the email a Confirmation request sends, whose
-// link records a Confirmation when the person presses Confirm. The Workspace sets its From, subject,
-// introductory paragraph, the label of the Confirm button and the closing line; the button itself, the
-// link it carries and the postal address when there is one are fixed.
+// link records a Confirmation and verifies the address when the person presses Confirm. The Workspace
+// sets its From, subject, introductory paragraph, the label of the Confirm button and the closing
+// line; the button itself, the link it carries and the postal address when there is one are fixed.
 // Ref: #/components/schemas/SiteConfirmationEmail
 type SiteConfirmationEmail struct {
 	// The From address, on a verified Sending domain when it was saved; `''` until the email is set up,
-	// and confirmed opt-in cannot be turned on before.
+	// and none can be requested before.
 	FromEmail string `json:"fromEmail"`
 	// The From name; `''` while it is the default.
 	FromName string `json:"fromName"`
@@ -85384,6 +85326,9 @@ type SiteConfirmationEmail struct {
 	Closing string `json:"closing"`
 	// What a blank name, subject, intro, button label or closing line goes out as.
 	Defaults SiteConfirmationEmailDefaults `json:"defaults"`
+	// The Workspace's revision this answer shows (ADR 0119): a change of the email may carry it, and it is
+	// ignored (ADR 0205).
+	Revision Revision `json:"revision"`
 }
 
 // GetFromEmail returns the value of FromEmail.
@@ -85421,6 +85366,11 @@ func (s *SiteConfirmationEmail) GetDefaults() SiteConfirmationEmailDefaults {
 	return s.Defaults
 }
 
+// GetRevision returns the value of Revision.
+func (s *SiteConfirmationEmail) GetRevision() Revision {
+	return s.Revision
+}
+
 // SetFromEmail sets the value of FromEmail.
 func (s *SiteConfirmationEmail) SetFromEmail(val string) {
 	s.FromEmail = val
@@ -85454,6 +85404,11 @@ func (s *SiteConfirmationEmail) SetClosing(val string) {
 // SetDefaults sets the value of Defaults.
 func (s *SiteConfirmationEmail) SetDefaults(val SiteConfirmationEmailDefaults) {
 	s.Defaults = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteConfirmationEmail) SetRevision(val Revision) {
+	s.Revision = val
 }
 
 // The texts the confirmation email goes out with while the Workspace sets none of its own: the
@@ -85561,64 +85516,6 @@ func (s *SiteConfirmationPage) SetWorkspaceName(val string) {
 // SetBrand sets the value of Brand.
 func (s *SiteConfirmationPage) SetBrand(val SitePublicBrand) {
 	s.Brand = val
-}
-
-// The Workspace's confirmed opt-in settings, the one form of the console (ADR 0013): whether it is on
-// and the confirmation email it needs.
-// Ref: #/components/schemas/SiteConfirmedOptInResource
-type SiteConfirmedOptInResource struct {
-	// Whether email reaches an address only once it holds a Confirmation. Off until an Owner or Admin
-	// turns it on, which needs the confirmation email set up.
-	Enabled bool `json:"enabled"`
-	// Whether turning confirmed opt-in off would make the Consent statement required: the Instance asks
-	// for it and none is stated. The switch then states it in the same request (`statesConsent` of the
-	// update).
-	ConsentStatementRequiredWithoutConfirmedOptIn bool `json:"consentStatementRequiredWithoutConfirmedOptIn"`
-	// The confirmation email.
-	ConfirmationEmail SiteConfirmationEmail `json:"confirmationEmail"`
-	// The Workspace's revision this answer shows (ADR 0119): a change of the confirmed opt-in settings may
-	// carry it, and it is ignored (ADR 0205).
-	Revision Revision `json:"revision"`
-}
-
-// GetEnabled returns the value of Enabled.
-func (s *SiteConfirmedOptInResource) GetEnabled() bool {
-	return s.Enabled
-}
-
-// GetConsentStatementRequiredWithoutConfirmedOptIn returns the value of ConsentStatementRequiredWithoutConfirmedOptIn.
-func (s *SiteConfirmedOptInResource) GetConsentStatementRequiredWithoutConfirmedOptIn() bool {
-	return s.ConsentStatementRequiredWithoutConfirmedOptIn
-}
-
-// GetConfirmationEmail returns the value of ConfirmationEmail.
-func (s *SiteConfirmedOptInResource) GetConfirmationEmail() SiteConfirmationEmail {
-	return s.ConfirmationEmail
-}
-
-// GetRevision returns the value of Revision.
-func (s *SiteConfirmedOptInResource) GetRevision() Revision {
-	return s.Revision
-}
-
-// SetEnabled sets the value of Enabled.
-func (s *SiteConfirmedOptInResource) SetEnabled(val bool) {
-	s.Enabled = val
-}
-
-// SetConsentStatementRequiredWithoutConfirmedOptIn sets the value of ConsentStatementRequiredWithoutConfirmedOptIn.
-func (s *SiteConfirmedOptInResource) SetConsentStatementRequiredWithoutConfirmedOptIn(val bool) {
-	s.ConsentStatementRequiredWithoutConfirmedOptIn = val
-}
-
-// SetConfirmationEmail sets the value of ConfirmationEmail.
-func (s *SiteConfirmedOptInResource) SetConfirmationEmail(val SiteConfirmationEmail) {
-	s.ConfirmationEmail = val
-}
-
-// SetRevision sets the value of Revision.
-func (s *SiteConfirmedOptInResource) SetRevision(val Revision) {
-	s.Revision = val
 }
 
 // Last activity observed for one Connection.
@@ -107689,80 +107586,6 @@ func (s *SiteSendingWindowForecastInput) SetSchedule(val OptSiteBroadcastSchedul
 	s.Schedule = val
 }
 
-// Change the confirmed opt-in settings, as the resource was read. The confirmation email, when sent,
-// is saved before the switch, so one request may set it up and turn confirmed opt-in on.
-// Ref: #/components/schemas/SiteSetConfirmedOptInInput
-type SiteSetConfirmedOptInInput struct {
-	// On: email reaches an address only once it holds a Confirmation. Turning it on affirms that the
-	// Workspace's current mailable list consented, and records a `grandfathered` Confirmation for every
-	// address mailable now; off keeps every Confirmation. Turning it off can make the Consent statement
-	// required (`consentStatementRequired` of the Workspace); then the same request states it with
-	// `statesConsent`, and without it the request is refused with 409 `consent_statement_required` and the
-	// policy stays on.
-	Enabled bool `json:"enabled"`
-	// Turning it off: state, in the same request, that the people the Workspace mails agreed to receive
-	// its marketing (ADR 0268). The policy and the statement are written together, and a refused request
-	// changes neither. Ignored when nothing is asked: the policy goes on, a statement exists, or the
-	// Instance asks for none.
-	StatesConsent OptBool `json:"statesConsent"`
-	// Set up the confirmation email.
-	ConfirmationEmail OptSiteUpdateConfirmationEmailInput `json:"confirmationEmail"`
-	// The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored.
-	ConsentStatementRequiredWithoutConfirmedOptIn jx.Raw `json:"consentStatementRequiredWithoutConfirmedOptIn"`
-	// The resource's `revision` as read: taken and ignored.
-	Revision jx.Raw `json:"revision"`
-}
-
-// GetEnabled returns the value of Enabled.
-func (s *SiteSetConfirmedOptInInput) GetEnabled() bool {
-	return s.Enabled
-}
-
-// GetStatesConsent returns the value of StatesConsent.
-func (s *SiteSetConfirmedOptInInput) GetStatesConsent() OptBool {
-	return s.StatesConsent
-}
-
-// GetConfirmationEmail returns the value of ConfirmationEmail.
-func (s *SiteSetConfirmedOptInInput) GetConfirmationEmail() OptSiteUpdateConfirmationEmailInput {
-	return s.ConfirmationEmail
-}
-
-// GetConsentStatementRequiredWithoutConfirmedOptIn returns the value of ConsentStatementRequiredWithoutConfirmedOptIn.
-func (s *SiteSetConfirmedOptInInput) GetConsentStatementRequiredWithoutConfirmedOptIn() jx.Raw {
-	return s.ConsentStatementRequiredWithoutConfirmedOptIn
-}
-
-// GetRevision returns the value of Revision.
-func (s *SiteSetConfirmedOptInInput) GetRevision() jx.Raw {
-	return s.Revision
-}
-
-// SetEnabled sets the value of Enabled.
-func (s *SiteSetConfirmedOptInInput) SetEnabled(val bool) {
-	s.Enabled = val
-}
-
-// SetStatesConsent sets the value of StatesConsent.
-func (s *SiteSetConfirmedOptInInput) SetStatesConsent(val OptBool) {
-	s.StatesConsent = val
-}
-
-// SetConfirmationEmail sets the value of ConfirmationEmail.
-func (s *SiteSetConfirmedOptInInput) SetConfirmationEmail(val OptSiteUpdateConfirmationEmailInput) {
-	s.ConfirmationEmail = val
-}
-
-// SetConsentStatementRequiredWithoutConfirmedOptIn sets the value of ConsentStatementRequiredWithoutConfirmedOptIn.
-func (s *SiteSetConfirmedOptInInput) SetConsentStatementRequiredWithoutConfirmedOptIn(val jx.Raw) {
-	s.ConsentStatementRequiredWithoutConfirmedOptIn = val
-}
-
-// SetRevision sets the value of Revision.
-func (s *SiteSetConfirmedOptInInput) SetRevision(val jx.Raw) {
-	s.Revision = val
-}
-
 // Switch domain join on or off.
 // Ref: #/components/schemas/SiteSetDomainJoinInput
 type SiteSetDomainJoinInput struct {
@@ -107936,6 +107759,36 @@ func (s *SiteSetTrackerConsentInput) SetRequireTrackerConsent(val bool) {
 
 // SetRevision sets the value of Revision.
 func (s *SiteSetTrackerConsentInput) SetRevision(val jx.Raw) {
+	s.Revision = val
+}
+
+// Set the verified address rule (ADR 0428).
+// Ref: #/components/schemas/SiteSetVerifiedAddressRuleInput
+type SiteSetVerifiedAddressRuleInput struct {
+	// On: a Broadcast and an Automation skip an email address that is not a Verified address. Off: no
+	// address is held back for being unverified. A contact whose consent is required needs it either way.
+	RequireVerifiedAddress bool `json:"requireVerifiedAddress"`
+	// The resource's `revision` as read: taken and ignored.
+	Revision jx.Raw `json:"revision"`
+}
+
+// GetRequireVerifiedAddress returns the value of RequireVerifiedAddress.
+func (s *SiteSetVerifiedAddressRuleInput) GetRequireVerifiedAddress() bool {
+	return s.RequireVerifiedAddress
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteSetVerifiedAddressRuleInput) GetRevision() jx.Raw {
+	return s.Revision
+}
+
+// SetRequireVerifiedAddress sets the value of RequireVerifiedAddress.
+func (s *SiteSetVerifiedAddressRuleInput) SetRequireVerifiedAddress(val bool) {
+	s.RequireVerifiedAddress = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteSetVerifiedAddressRuleInput) SetRevision(val jx.Raw) {
 	s.Revision = val
 }
 
@@ -111650,6 +111503,8 @@ type SiteUpdateConfirmationEmailInput struct {
 	Closing OptString `json:"closing"`
 	// The resource's `defaults` as read: taken and ignored.
 	Defaults jx.Raw `json:"defaults"`
+	// The resource's `revision` as read: taken and ignored.
+	Revision jx.Raw `json:"revision"`
 }
 
 // GetFromEmail returns the value of FromEmail.
@@ -111687,6 +111542,11 @@ func (s *SiteUpdateConfirmationEmailInput) GetDefaults() jx.Raw {
 	return s.Defaults
 }
 
+// GetRevision returns the value of Revision.
+func (s *SiteUpdateConfirmationEmailInput) GetRevision() jx.Raw {
+	return s.Revision
+}
+
 // SetFromEmail sets the value of FromEmail.
 func (s *SiteUpdateConfirmationEmailInput) SetFromEmail(val EmailAddress) {
 	s.FromEmail = val
@@ -111720,6 +111580,11 @@ func (s *SiteUpdateConfirmationEmailInput) SetClosing(val OptString) {
 // SetDefaults sets the value of Defaults.
 func (s *SiteUpdateConfirmationEmailInput) SetDefaults(val jx.Raw) {
 	s.Defaults = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteUpdateConfirmationEmailInput) SetRevision(val jx.Raw) {
+	s.Revision = val
 }
 
 // Request body for updating a Connection from the console. It takes what an update takes, and the
@@ -115329,10 +115194,8 @@ type SiteUpdateWorkspaceInput struct {
 	ConsentStatement jx.Raw `json:"consentStatement"`
 	// The resource's `consentStatementRequired` as read: taken and ignored.
 	ConsentStatementRequired jx.Raw `json:"consentStatementRequired"`
-	// The resource's `consentStatementRequiredWithoutConfirmedOptIn` as read: taken and ignored.
-	ConsentStatementRequiredWithoutConfirmedOptIn jx.Raw `json:"consentStatementRequiredWithoutConfirmedOptIn"`
-	// The resource's `requireConfirmedOptIn` as read: taken and ignored.
-	RequireConfirmedOptIn jx.Raw `json:"requireConfirmedOptIn"`
+	// The resource's `requireVerifiedAddress` as read: taken and ignored.
+	RequireVerifiedAddress jx.Raw `json:"requireVerifiedAddress"`
 	// The resource's `engagementTrackingDefault` as read: taken and ignored.
 	EngagementTrackingDefault jx.Raw `json:"engagementTrackingDefault"`
 	// The resource's `requireTrackerConsent` as read: taken and ignored.
@@ -115431,14 +115294,9 @@ func (s *SiteUpdateWorkspaceInput) GetConsentStatementRequired() jx.Raw {
 	return s.ConsentStatementRequired
 }
 
-// GetConsentStatementRequiredWithoutConfirmedOptIn returns the value of ConsentStatementRequiredWithoutConfirmedOptIn.
-func (s *SiteUpdateWorkspaceInput) GetConsentStatementRequiredWithoutConfirmedOptIn() jx.Raw {
-	return s.ConsentStatementRequiredWithoutConfirmedOptIn
-}
-
-// GetRequireConfirmedOptIn returns the value of RequireConfirmedOptIn.
-func (s *SiteUpdateWorkspaceInput) GetRequireConfirmedOptIn() jx.Raw {
-	return s.RequireConfirmedOptIn
+// GetRequireVerifiedAddress returns the value of RequireVerifiedAddress.
+func (s *SiteUpdateWorkspaceInput) GetRequireVerifiedAddress() jx.Raw {
+	return s.RequireVerifiedAddress
 }
 
 // GetEngagementTrackingDefault returns the value of EngagementTrackingDefault.
@@ -115621,14 +115479,9 @@ func (s *SiteUpdateWorkspaceInput) SetConsentStatementRequired(val jx.Raw) {
 	s.ConsentStatementRequired = val
 }
 
-// SetConsentStatementRequiredWithoutConfirmedOptIn sets the value of ConsentStatementRequiredWithoutConfirmedOptIn.
-func (s *SiteUpdateWorkspaceInput) SetConsentStatementRequiredWithoutConfirmedOptIn(val jx.Raw) {
-	s.ConsentStatementRequiredWithoutConfirmedOptIn = val
-}
-
-// SetRequireConfirmedOptIn sets the value of RequireConfirmedOptIn.
-func (s *SiteUpdateWorkspaceInput) SetRequireConfirmedOptIn(val jx.Raw) {
-	s.RequireConfirmedOptIn = val
+// SetRequireVerifiedAddress sets the value of RequireVerifiedAddress.
+func (s *SiteUpdateWorkspaceInput) SetRequireVerifiedAddress(val jx.Raw) {
+	s.RequireVerifiedAddress = val
 }
 
 // SetEngagementTrackingDefault sets the value of EngagementTrackingDefault.
@@ -116094,6 +115947,37 @@ func (s *SiteVerificationRequestAcceptedHeaders) SetSetCookie(val OptString) {
 // SetResponse sets the value of Response.
 func (s *SiteVerificationRequestAcceptedHeaders) SetResponse(val SiteVerificationRequestAccepted) {
 	s.Response = val
+}
+
+// The Workspace's verified address rule (ADR 0428).
+// Ref: #/components/schemas/SiteVerifiedAddressRuleResource
+type SiteVerifiedAddressRuleResource struct {
+	// On: marketing email goes only to a Verified address. Off: no address is held back for being
+	// unverified. Off until an Owner or Admin turns it on.
+	RequireVerifiedAddress bool `json:"requireVerifiedAddress"`
+	// The Workspace's revision this answer shows (ADR 0119): a change of the rule may carry it, and it is
+	// ignored (ADR 0205).
+	Revision Revision `json:"revision"`
+}
+
+// GetRequireVerifiedAddress returns the value of RequireVerifiedAddress.
+func (s *SiteVerifiedAddressRuleResource) GetRequireVerifiedAddress() bool {
+	return s.RequireVerifiedAddress
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteVerifiedAddressRuleResource) GetRevision() Revision {
+	return s.Revision
+}
+
+// SetRequireVerifiedAddress sets the value of RequireVerifiedAddress.
+func (s *SiteVerifiedAddressRuleResource) SetRequireVerifiedAddress(val bool) {
+	s.RequireVerifiedAddress = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteVerifiedAddressRuleResource) SetRevision(val Revision) {
+	s.Revision = val
 }
 
 // Prove an email address with the token sent to it.
@@ -118174,17 +118058,12 @@ type SiteWorkspaceResource struct {
 	// marketing, stated once by an Owner or Admin and never withdrawn. Null until stated.
 	ConsentStatement NilSiteConsentStatement `json:"consentStatement"`
 	// Whether the Consent statement is still required before marketing email is armed: the Instance asks
-	// for it, the Workspace does not require confirmed opt-in and none is stated. While true, Schedule and
-	// Send of an email Broadcast and Publish of an Automation with an email send step are a 409
-	// consent_statement_required.
+	// for it and none is stated. While true, Schedule and Send of an email Broadcast and Publish of an
+	// Automation with an email send step are a 409 consent_statement_required.
 	ConsentStatementRequired bool `json:"consentStatementRequired"`
-	// Whether turning confirmed opt-in off would make the Consent statement required: the Instance asks
-	// for it and none is stated. The switch then states it in the same request (`statesConsent` of the
-	// switch's input).
-	ConsentStatementRequiredWithoutConfirmedOptIn bool `json:"consentStatementRequiredWithoutConfirmedOptIn"`
-	// Whether email reaches an address only once it holds a Confirmation (confirmed opt-in, ADR 0013). Off
-	// until an Owner or Admin turns it on in the console, which needs the confirmation email set up.
-	RequireConfirmedOptIn bool `json:"requireConfirmedOptIn"`
+	// Whether marketing email goes only to a Verified address (ADR 0428). Off until an Owner or Admin
+	// turns it on in the console.
+	RequireVerifiedAddress bool `json:"requireVerifiedAddress"`
 	// The Engagement tracking default (ADR 0120): whether a Destination with no Engagement tracking
 	// consent recorded has its opens and clicks tracked. `track` until an Owner or Admin changes it.
 	EngagementTrackingDefault EngagementTrackingDecision `json:"engagementTrackingDefault"`
@@ -118319,14 +118198,9 @@ func (s *SiteWorkspaceResource) GetConsentStatementRequired() bool {
 	return s.ConsentStatementRequired
 }
 
-// GetConsentStatementRequiredWithoutConfirmedOptIn returns the value of ConsentStatementRequiredWithoutConfirmedOptIn.
-func (s *SiteWorkspaceResource) GetConsentStatementRequiredWithoutConfirmedOptIn() bool {
-	return s.ConsentStatementRequiredWithoutConfirmedOptIn
-}
-
-// GetRequireConfirmedOptIn returns the value of RequireConfirmedOptIn.
-func (s *SiteWorkspaceResource) GetRequireConfirmedOptIn() bool {
-	return s.RequireConfirmedOptIn
+// GetRequireVerifiedAddress returns the value of RequireVerifiedAddress.
+func (s *SiteWorkspaceResource) GetRequireVerifiedAddress() bool {
+	return s.RequireVerifiedAddress
 }
 
 // GetEngagementTrackingDefault returns the value of EngagementTrackingDefault.
@@ -118509,14 +118383,9 @@ func (s *SiteWorkspaceResource) SetConsentStatementRequired(val bool) {
 	s.ConsentStatementRequired = val
 }
 
-// SetConsentStatementRequiredWithoutConfirmedOptIn sets the value of ConsentStatementRequiredWithoutConfirmedOptIn.
-func (s *SiteWorkspaceResource) SetConsentStatementRequiredWithoutConfirmedOptIn(val bool) {
-	s.ConsentStatementRequiredWithoutConfirmedOptIn = val
-}
-
-// SetRequireConfirmedOptIn sets the value of RequireConfirmedOptIn.
-func (s *SiteWorkspaceResource) SetRequireConfirmedOptIn(val bool) {
-	s.RequireConfirmedOptIn = val
+// SetRequireVerifiedAddress sets the value of RequireVerifiedAddress.
+func (s *SiteWorkspaceResource) SetRequireVerifiedAddress(val bool) {
+	s.RequireVerifiedAddress = val
 }
 
 // SetEngagementTrackingDefault sets the value of EngagementTrackingDefault.
@@ -119066,7 +118935,7 @@ func (s *SkippedEntryResource) SetCreatedAt(val Timestamp) {
 	s.CreatedAt = val
 }
 
-// Why an Outbound message was Skipped: final for its Destination, never retried. The first five are
+// Why an Outbound message was Skipped: final for its Destination, never retried. The first six are
 // Send-eligibility's; a client switches over the list.
 // Ref: #/components/schemas/SkippedReason
 type SkippedReason string
@@ -119077,6 +118946,7 @@ const (
 	SkippedReasonUnsubscribedSource     SkippedReason = "unsubscribed_source"
 	SkippedReasonControlGroup           SkippedReason = "control_group"
 	SkippedReasonNoConfirmation         SkippedReason = "no_confirmation"
+	SkippedReasonAddressNotVerified     SkippedReason = "address_not_verified"
 	SkippedReasonNoDestination          SkippedReason = "no_destination"
 	SkippedReasonContactErased          SkippedReason = "contact_erased"
 	SkippedReasonNoLocalTime            SkippedReason = "no_local_time"
@@ -119091,6 +118961,7 @@ func (SkippedReason) AllValues() []SkippedReason {
 		SkippedReasonUnsubscribedSource,
 		SkippedReasonControlGroup,
 		SkippedReasonNoConfirmation,
+		SkippedReasonAddressNotVerified,
 		SkippedReasonNoDestination,
 		SkippedReasonContactErased,
 		SkippedReasonNoLocalTime,
@@ -119110,6 +118981,8 @@ func (s SkippedReason) MarshalText() ([]byte, error) {
 	case SkippedReasonControlGroup:
 		return []byte(s), nil
 	case SkippedReasonNoConfirmation:
+		return []byte(s), nil
+	case SkippedReasonAddressNotVerified:
 		return []byte(s), nil
 	case SkippedReasonNoDestination:
 		return []byte(s), nil
@@ -119141,6 +119014,9 @@ func (s *SkippedReason) UnmarshalText(data []byte) error {
 		return nil
 	case SkippedReasonNoConfirmation:
 		*s = SkippedReasonNoConfirmation
+		return nil
+	case SkippedReasonAddressNotVerified:
+		*s = SkippedReasonAddressNotVerified
 		return nil
 	case SkippedReasonNoDestination:
 		*s = SkippedReasonNoDestination
@@ -121151,6 +121027,7 @@ const (
 	StepSkipReasonUnsubscribedSource     StepSkipReason = "unsubscribed_source"
 	StepSkipReasonControlGroup           StepSkipReason = "control_group"
 	StepSkipReasonNoConfirmation         StepSkipReason = "no_confirmation"
+	StepSkipReasonAddressNotVerified     StepSkipReason = "address_not_verified"
 	StepSkipReasonNoDestination          StepSkipReason = "no_destination"
 	StepSkipReasonContactErased          StepSkipReason = "contact_erased"
 	StepSkipReasonNoLocalTime            StepSkipReason = "no_local_time"
@@ -121180,6 +121057,7 @@ func (StepSkipReason) AllValues() []StepSkipReason {
 		StepSkipReasonUnsubscribedSource,
 		StepSkipReasonControlGroup,
 		StepSkipReasonNoConfirmation,
+		StepSkipReasonAddressNotVerified,
 		StepSkipReasonNoDestination,
 		StepSkipReasonContactErased,
 		StepSkipReasonNoLocalTime,
@@ -121214,6 +121092,8 @@ func (s StepSkipReason) MarshalText() ([]byte, error) {
 	case StepSkipReasonControlGroup:
 		return []byte(s), nil
 	case StepSkipReasonNoConfirmation:
+		return []byte(s), nil
+	case StepSkipReasonAddressNotVerified:
 		return []byte(s), nil
 	case StepSkipReasonNoDestination:
 		return []byte(s), nil
@@ -121275,6 +121155,9 @@ func (s *StepSkipReason) UnmarshalText(data []byte) error {
 		return nil
 	case StepSkipReasonNoConfirmation:
 		*s = StepSkipReasonNoConfirmation
+		return nil
+	case StepSkipReasonAddressNotVerified:
+		*s = StepSkipReasonAddressNotVerified
 		return nil
 	case StepSkipReasonNoDestination:
 		*s = StepSkipReasonNoDestination

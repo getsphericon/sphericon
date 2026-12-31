@@ -10452,6 +10452,8 @@ func (s ChannelState) Validate() error {
 		return nil
 	case "needs_confirmation":
 		return nil
+	case "not_verified":
+		return nil
 	case "opted_out":
 		return nil
 	case "suppressed":
@@ -10850,8 +10852,6 @@ func (s ConfirmationProvenance) Validate() error {
 	case "keyword":
 		return nil
 	case "imported":
-		return nil
-	case "grandfathered":
 		return nil
 	case "carried":
 		return nil
@@ -34950,6 +34950,8 @@ func (s SkippedReason) Validate() error {
 		return nil
 	case "no_confirmation":
 		return nil
+	case "address_not_verified":
+		return nil
 	case "no_destination":
 		return nil
 	case "contact_erased":
@@ -35862,6 +35864,8 @@ func (s StepSkipReason) Validate() error {
 	case "control_group":
 		return nil
 	case "no_confirmation":
+		return nil
+	case "address_not_verified":
 		return nil
 	case "no_destination":
 		return nil

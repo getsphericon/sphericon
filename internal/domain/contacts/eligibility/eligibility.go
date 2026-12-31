@@ -8,10 +8,11 @@
 //  3. (channel, destination) unsubscribed from a source covering the message → never
 //  4. the Contact in the Workspace's Control group      → never (ADR 0163)
 //  5. no Confirmation, where the Channel asks for one     → never
-//  6. otherwise                                         → send
+//  6. on email, no Verified address, where the Workspace asks for one → never (ADR 0428)
+//  7. otherwise                                         → send
 //
 // SMS always requires a Confirmation. Marketing email requires one for a Contact created
-// by a Data source or a Workspace using confirmed opt-in (ADR 0077, ADR 0339).
+// by a Data source (ADR 0077, ADR 0339), whatever the Workspace's verified address rule.
 // A Binding itself records the opt-in for its Channel.
 //
 // The layers are defined exactly once (see layers) and consumed in two shapes that
@@ -22,14 +23,14 @@
 // marketing message's Destination checked for itself (Reachable, the Channel states).
 //
 // Consent given through the link of a Captured message counts only for a mode that says the message
-// is captured too (Mode.Captured): for every other one its Confirmation is not there and the opt-out
-// it returned from stands. Reads that are no send take the mode as it is made, delivering outside.
+// is captured too (Mode.Captured): for every other one its Confirmation is not there, the opt-out
+// it returned from stands and the address it verified is not verified. Reads that are no send take the mode as it is made, delivering outside.
 //
 // Which layers apply is the Mode a message is checked in (mode.go): a marketing message all of
 // them under its Sending source, the Control group included; a transactional send (ADR 0005) Suppression only (you cannot opt out
 // of, nor must you confirm, your own password reset); a confirmation email (ADR 0013) Suppression,
-// and an opt-out of everything when the Workspace asked for it. Whether the workspace requires
-// confirmed opt-in is read inside the rule, so no caller can forget the confirmation gate.
+// and an opt-out of everything when the Workspace asked for it. Whether the Workspace sends marketing
+// email only to a Verified address is read inside the rule, so no caller can forget it.
 //
 // Stored destinations and contact.email are both in their Email case (internal/vocabulary/emailaddress),
 // so the Contact-side comparison is a plain equality,
@@ -65,7 +66,7 @@ import (
 type Decision struct {
 	Eligible bool
 	// Reason is empty when Eligible; otherwise the Skipped reason Send-eligibility gives (one of
-	// skipreason's first five).
+	// skipreason's first six).
 	Reason skipreason.Reason
 }
 
@@ -93,7 +94,7 @@ type CheckInput struct {
 //
 // The rule is one SQL expression (layers) whose Workspace comes from s; the
 // check fails closed (an error) for a Workspace that does not exist; the
-// confirmation gate reads the workspace flag inside it, so no caller can forget it.
+// verified address rule reads the Workspace's setting inside it, so no caller can forget it.
 // It is anchored on the Workspace's Suppression query so it runs through the scoped
 // client; HAVING TRUE turns the select into a single-group one, so exactly one row
 // comes back whether or not the Workspace has any Suppression.
@@ -113,7 +114,8 @@ func (m *Module) Check(ctx context.Context, s *ent.Scoped, in CheckInput) (Decis
 	switch channel {
 	case channels.Email:
 		if mode.Kind() == ModeMarketing {
-			r.dataSource = dataSourceDestination(r)
+			r.dataSource = emailContact(r, isDataSource)
+			r.verified = func(m Mode) *sql.Predicate { return emailContact(r, m.verifies) }
 		}
 	case channels.SMS, channels.WhatsApp, channels.Telegram:
 	}
@@ -341,24 +343,6 @@ func BroadcastMode(topicID int64) Mode {
 	return Marketing(sendingsource.Broadcasts())
 }
 
-// UnconfirmedMailable matches the Contacts whose email address is mailable and holds no
-// Confirmation so they can be grandfathered when confirmed opt-in is turned on (ADR 0013).
-// Contacts created by a Data source already require Confirmation (ADR 0339). A Suppression or
-// opt-out of everything also excludes an address. A per-source opt-out leaves the address
-// mailable from other sources.
-func UnconfirmedMailable() predicate.Contact {
-	return func(s *sql.Selector) {
-		r := contactRef(s)
-		kept := []*sql.Predicate{sql.NotNull(s.C(contact.FieldEmail)), sql.Not(r.dataSource)}
-		for _, l := range layers(r, channels.Email, Marketing(sendingsource.Everything())) {
-			if l.reason == skipreason.Suppressed || l.reason == skipreason.UnsubscribedEverything {
-				kept = append(kept, sql.Not(l.blocks))
-			}
-		}
-		s.Where(sql.And(append(kept, sql.NotExists(match(r, confirmations, channels.Email, Marketing(sendingsource.Everything()).confirms())))...))
-	}
-}
-
 // Advertisable matches the Contacts whose identifiers may be passed to an Ad platform (ADR 0402): they
 // have an email address or a phone, neither of the two is suppressed or unsubscribed from
 // everything, and they are outside the Workspace's Control group. One such address leaves the whole
@@ -391,7 +375,10 @@ type ref struct {
 	workspace   func(*sql.Builder)
 	destination func(*sql.Builder)
 	contact     func(*sql.Builder)
-	dataSource  *sql.Predicate
+	// dataSource is that a Data source made the Contact of the email address, and verified that it is a
+	// Verified address for a message of the mode: both nil off email, whose layers alone read them.
+	dataSource *sql.Predicate
+	verified   func(Mode) *sql.Predicate
 }
 
 // inWorkspace is true when the Workspace column that column names is r's. column is rendered when
@@ -413,7 +400,8 @@ func contactRef(s *sql.Selector) ref {
 		workspace:   func(b *sql.Builder) { b.WriteString(s.C(contact.FieldWorkspaceID)) },
 		destination: func(b *sql.Builder) { b.WriteString(s.C(contact.FieldEmail)) },
 		contact:     contactID(s),
-		dataSource:  sql.EQ(s.C(contact.FieldCreatedVia), string(createdvia.DataSource)),
+		dataSource:  isDataSource(s.C),
+		verified:    func(m Mode) *sql.Predicate { return m.verifies(s.C) },
 	}
 }
 
@@ -459,8 +447,8 @@ var (
 )
 
 // layers is the single definition of the eligibility rule, in precedence order
-// (negatives first, the positive confirmation gate last so the negatives always
-// dominate), as mode takes it; the caller has checked that mode is valid.
+// (negatives first, then what the address must have, its consent before its verification, so the
+// negatives always dominate), as mode takes it; the caller has checked that mode is valid.
 func layers(r ref, channel channels.Channel, mode Mode) []layer {
 	suppressed := layer{
 		reason: skipreason.Suppressed,
@@ -484,7 +472,7 @@ func layers(r ref, channel channels.Channel, mode Mode) []layer {
 		return []layer{suppressed}
 	case ModeMarketing:
 	}
-	out := make([]layer, 0, 5)
+	out := make([]layer, 0, 6)
 	out = append(out, suppressed, everything,
 		layer{
 			reason: skipreason.UnsubscribedSource,
@@ -505,14 +493,17 @@ func layers(r ref, channel channels.Channel, mode Mode) []layer {
 		// A Binding is the opt-in of a Channel of Bindings: there is no Confirmation to ask for.
 		return out
 	case channels.SMS, channels.WhatsApp:
-		// A text asks for a Confirmation always (ADR 0077): the Workspace's confirmed-opt-in
-		// setting is about email only, and turning it off never relaxes sms. It takes the layer
-		// below.
+		// A text asks for a Confirmation always (ADR 0077): the Workspace's verified address rule
+		// is about email only. It takes the layer below.
 	case channels.Email:
 		return append(out, layer{
 			reason: skipreason.NoConfirmation,
 			state:  StateNeedsConfirmation,
-			blocks: sql.And(sql.Or(requireConfirmed(r), r.dataSource), unconfirmed),
+			blocks: sql.And(r.dataSource, unconfirmed),
+		}, layer{
+			reason: skipreason.AddressNotVerified,
+			state:  StateNotVerified,
+			blocks: sql.And(requiresVerified(r), sql.Not(r.verified(mode))),
 		})
 	}
 	// A Channel that asks for a Confirmation always: sms, and one no case names yet, closed until its
@@ -542,6 +533,17 @@ func (m Mode) confirms() func(sub *sql.Selector) *sql.Predicate {
 		}
 		return sql.EQ(sub.C(confirmation.FieldCaptured), false)
 	}
+}
+
+// verifies is that a contacts row, whose columns column names, holds a Verified address for a message
+// of the mode: one verified through a Captured message's link is such only for a captured message. It
+// is emailverification.Verification.CountsFor in SQL, which decides the same of one Contact.
+func (m Mode) verifies(column func(string) string) *sql.Predicate {
+	verified := sql.NotNull(column(contact.FieldEmailVerifiedAt))
+	if m.captured {
+		return verified
+	}
+	return sql.And(verified, sql.EQ(column(contact.FieldEmailVerifiedCaptured), false))
 }
 
 // match builds SELECT id FROM store WHERE workspace/destination/channel equal the
@@ -581,27 +583,34 @@ func fromSource(src sendingsource.Source) func(sub *sql.Selector) *sql.Predicate
 	}
 }
 
-// dataSourceDestination applies the same source gate to a one-address Check as to an Audience.
-func dataSourceDestination(r ref) *sql.Predicate {
+// isDataSource is that a Data source made the Contact of a contacts row, whose columns column names.
+func isDataSource(column func(string) string) *sql.Predicate {
+	return sql.EQ(column(contact.FieldCreatedVia), string(createdvia.DataSource))
+}
+
+// emailContact is that the Workspace of r has a Contact with the email address of r for which holds is
+// true: what an Audience reads of its own row, for a one-address Check. An address of no Contact has
+// none, so it is no Verified address.
+func emailContact(r ref, holds func(column func(string) string) *sql.Predicate) *sql.Predicate {
 	table := sql.Table(contact.Table)
 	sub := sql.Select(table.C(contact.FieldID)).From(table)
 	return sql.Exists(sub.Where(sql.And(
-		sql.EQ(table.C(contact.FieldCreatedVia), string(createdvia.DataSource)),
+		holds(table.C),
 		r.inWorkspace(func() string { return table.C(contact.FieldWorkspaceID) }),
 		// raw sql: the destination may be a bound value or a correlated column.
 		sql.P(func(b *sql.Builder) { b.WriteString(table.C(contact.FieldEmail)).WriteString(" = "); r.destination(b) }),
 	)))
 }
 
-// requireConfirmed is true when the referenced workspace has confirmed opt-in on. It is an EXISTS,
-// not a scalar subquery: Postgres runs an EXISTS correlated on the outer workspace column as one
-// hashed lookup of the Workspaces with the flag on, where a scalar subquery reruns for every row
-// of an Audience.
-func requireConfirmed(r ref) *sql.Predicate {
+// requiresVerified is that the Workspace of r sends marketing email only to a Verified address (ADR
+// 0428). It is an EXISTS, not a scalar subquery: Postgres runs an EXISTS correlated on the outer
+// workspace column as one hashed lookup of the Workspaces with the rule on, where a scalar subquery
+// reruns for every row of an Audience.
+func requiresVerified(r ref) *sql.Predicate {
 	sub := sql.Select(workspace.FieldID).From(sql.Table(workspace.Table))
 	return sql.Exists(sub.Where(sql.And(
 		r.inWorkspace(func() string { return sub.C(workspace.FieldID) }),
-		sql.EQ(sub.C(workspace.FieldRequireConfirmedOptIn), true),
+		sql.EQ(sub.C(workspace.FieldRequireVerifiedAddress), true),
 	)))
 }
 

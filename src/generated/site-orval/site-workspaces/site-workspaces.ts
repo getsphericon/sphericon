@@ -31,7 +31,7 @@ import type {
 import type {
   ControlGroupReport,
   EntityId,
-  SiteConfirmedOptInResource,
+  SiteConfirmationEmail,
   SiteConsentStatement,
   SiteControlGroupResource,
   SiteCreateWorkspaceInput,
@@ -45,15 +45,17 @@ import type {
   SiteRevenueSettingsResource,
   SiteSecondFactorRequirementResource,
   SiteSendingRulesResource,
-  SiteSetConfirmedOptInInput,
   SiteSetEngagementTrackingDefaultInput,
   SiteSetExcludedReferrersInput,
   SiteSetLinkIdentityInput,
   SiteSetTrackerConsentInput,
+  SiteSetVerifiedAddressRuleInput,
   SiteTrackerConsentResource,
+  SiteUpdateConfirmationEmailInput,
   SiteUpdateControlGroupInput,
   SiteUpdateRevenueSettingsInput,
   SiteUpdateWorkspaceInput,
+  SiteVerifiedAddressRuleResource,
   SiteWorkspaceResource,
   SiteWorkspaceUpdateResult
 } from '../models.ts';
@@ -1099,23 +1101,22 @@ export const useSiteWorkspacesUpdate = <TError = globalThis.Error & { info?: Sit
       > => {
       return useMutation(getSiteWorkspacesUpdateMutationOptions(options), queryClient);
     }
-    export const getSiteWorkspacesGetConfirmedOptInUrl = (workspaceId: string,) => {
+    export const getSiteWorkspacesGetConfirmationEmailUrl = (workspaceId: string,) => {
 
 
 
 
-  return `/ui/workspaces/${workspaceId}/confirmed-opt-in`
+  return `/ui/workspaces/${workspaceId}/confirmation-email`
 }
 
 /**
- * Read the confirmed opt-in settings (Owner and Admin, ADR 0013): whether it is on and the
- * confirmation email.
+ * Read the confirmation email (Owner and Admin, ADR 0013).
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
-export const siteWorkspacesGetConfirmedOptIn = async (workspaceId: string, options?: RequestInit): Promise<SiteConfirmedOptInResource> => {
+export const siteWorkspacesGetConfirmationEmail = async (workspaceId: string, options?: RequestInit): Promise<SiteConfirmationEmail> => {
 
-  const res = await fetch(getSiteWorkspacesGetConfirmedOptInUrl(workspaceId),
+  const res = await fetch(getSiteWorkspacesGetConfirmationEmailUrl(workspaceId),
   {
     ...options,
     method: 'GET'
@@ -1128,7 +1129,7 @@ export const siteWorkspacesGetConfirmedOptIn = async (workspaceId: string, optio
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
   if (!res.ok) {
 
-    const err: globalThis.Error & {info?: SiteConfirmedOptInResource, status?: number} = new globalThis.Error();
+    const err: globalThis.Error & {info?: SiteConfirmationEmail, status?: number} = new globalThis.Error();
     err.status = res.status;
     try {
       err.info = body ? JSON.parse(body) : {};
@@ -1137,7 +1138,7 @@ export const siteWorkspacesGetConfirmedOptIn = async (workspaceId: string, optio
     }
     throw err;
   }
-  const data: SiteConfirmedOptInResource = body ? JSON.parse(body) : {}
+  const data: SiteConfirmationEmail = body ? JSON.parse(body) : {}
   return data
 }
 
@@ -1145,92 +1146,88 @@ export const siteWorkspacesGetConfirmedOptIn = async (workspaceId: string, optio
 
 
 
-export const getSiteWorkspacesGetConfirmedOptInQueryKey = (workspaceId: string,) => {
+export const getSiteWorkspacesGetConfirmationEmailQueryKey = (workspaceId: string,) => {
     const queryKey = [
-    `/ui/workspaces/${workspaceId}/confirmed-opt-in`
+    `/ui/workspaces/${workspaceId}/confirmation-email`
     ] as const;
-    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, globalThis.Error & { info?: SiteError; status?: number }>;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteWorkspacesGetConfirmationEmail>>, globalThis.Error & { info?: SiteError; status?: number }>;
     }
 
 
-export const getSiteWorkspacesGetConfirmedOptInQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError, TData>>, fetch?: RequestInit}
+export const getSiteWorkspacesGetConfirmationEmailQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGetConfirmationEmail>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmationEmail>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getSiteWorkspacesGetConfirmedOptInQueryKey(workspaceId);
+  const queryKey =  queryOptions?.queryKey ?? getSiteWorkspacesGetConfirmationEmailQueryKey(workspaceId);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>> = ({ signal }) => siteWorkspacesGetConfirmedOptIn(workspaceId, { ...(signal ? { signal } : {}), ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteWorkspacesGetConfirmationEmail>>> = ({ signal }) => siteWorkspacesGetConfirmationEmail(workspaceId, { ...(signal ? { signal } : {}), ...fetchOptions });
 
 
 
 
 
-   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError> }
+   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmationEmail>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetConfirmationEmail>>, TError> }
 }
 
-export type SiteWorkspacesGetConfirmedOptInQueryResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>>
-export type SiteWorkspacesGetConfirmedOptInQueryError = globalThis.Error & { info?: SiteError; status?: number }
+export type SiteWorkspacesGetConfirmationEmailQueryResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesGetConfirmationEmail>>>
+export type SiteWorkspacesGetConfirmationEmailQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
 /**
- * Read the confirmed opt-in settings (Owner and Admin, ADR 0013): whether it is on and the
- * confirmation email.
+ * Read the confirmation email (Owner and Admin, ADR 0013).
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
-export function useSiteWorkspacesGetConfirmedOptIn<TData = Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError, TData>> & Pick<
+export function useSiteWorkspacesGetConfirmationEmail<TData = Awaited<ReturnType<typeof siteWorkspacesGetConfirmationEmail>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmationEmail>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
-          Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>,
+          Awaited<ReturnType<typeof siteWorkspacesGetConfirmationEmail>>,
           TError,
-          Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>
+          Awaited<ReturnType<typeof siteWorkspacesGetConfirmationEmail>>
         > , 'initialData'
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetConfirmationEmail>>, TError> }
 /**
- * Read the confirmed opt-in settings (Owner and Admin, ADR 0013): whether it is on and the
- * confirmation email.
+ * Read the confirmation email (Owner and Admin, ADR 0013).
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
-export function useSiteWorkspacesGetConfirmedOptIn<TData = Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError, TData>> & Pick<
+export function useSiteWorkspacesGetConfirmationEmail<TData = Awaited<ReturnType<typeof siteWorkspacesGetConfirmationEmail>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmationEmail>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
-          Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>,
+          Awaited<ReturnType<typeof siteWorkspacesGetConfirmationEmail>>,
           TError,
-          Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>
+          Awaited<ReturnType<typeof siteWorkspacesGetConfirmationEmail>>
         > , 'initialData'
       >, fetch?: RequestInit}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetConfirmationEmail>>, TError> }
 /**
- * Read the confirmed opt-in settings (Owner and Admin, ADR 0013): whether it is on and the
- * confirmation email.
+ * Read the confirmation email (Owner and Admin, ADR 0013).
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
-export function useSiteWorkspacesGetConfirmedOptIn<TData = Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError, TData>>, fetch?: RequestInit}
+export function useSiteWorkspacesGetConfirmationEmail<TData = Awaited<ReturnType<typeof siteWorkspacesGetConfirmationEmail>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmationEmail>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetConfirmationEmail>>, TError> }
 /**
- * Read the confirmed opt-in settings (Owner and Admin, ADR 0013): whether it is on and the
- * confirmation email.
+ * Read the confirmation email (Owner and Admin, ADR 0013).
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
-export function useSiteWorkspacesGetConfirmedOptIn<TData = Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError, TData>>, fetch?: RequestInit}
+export function useSiteWorkspacesGetConfirmationEmail<TData = Awaited<ReturnType<typeof siteWorkspacesGetConfirmationEmail>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmationEmail>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetConfirmationEmail>>, TError> } {
 
-  const queryOptions = getSiteWorkspacesGetConfirmedOptInQueryOptions(workspaceId,options)
+  const queryOptions = getSiteWorkspacesGetConfirmationEmailQueryOptions(workspaceId,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetConfirmationEmail>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1240,72 +1237,68 @@ export function useSiteWorkspacesGetConfirmedOptIn<TData = Awaited<ReturnType<ty
 
 
 
-export const getSiteWorkspacesGetConfirmedOptInSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError, TData>>, fetch?: RequestInit}
+export const getSiteWorkspacesGetConfirmationEmailSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGetConfirmationEmail>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmationEmail>>, TError, TData>>, fetch?: RequestInit}
 ) => {
 
 const {query: queryOptions, fetch: fetchOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getSiteWorkspacesGetConfirmedOptInQueryKey(workspaceId);
+  const queryKey =  queryOptions?.queryKey ?? getSiteWorkspacesGetConfirmationEmailQueryKey(workspaceId);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>> = ({ signal }) => siteWorkspacesGetConfirmedOptIn(workspaceId, { ...(signal ? { signal } : {}), ...fetchOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteWorkspacesGetConfirmationEmail>>> = ({ signal }) => siteWorkspacesGetConfirmationEmail(workspaceId, { ...(signal ? { signal } : {}), ...fetchOptions });
 
 
 
 
 
-   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmationEmail>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetConfirmationEmail>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
 }
 
-export type SiteWorkspacesGetConfirmedOptInSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>>
-export type SiteWorkspacesGetConfirmedOptInSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+export type SiteWorkspacesGetConfirmationEmailSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesGetConfirmationEmail>>>
+export type SiteWorkspacesGetConfirmationEmailSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
 
 
 /**
- * Read the confirmed opt-in settings (Owner and Admin, ADR 0013): whether it is on and the
- * confirmation email.
+ * Read the confirmation email (Owner and Admin, ADR 0013).
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
-export function useSiteWorkspacesGetConfirmedOptInSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError, TData>>, fetch?: RequestInit}
+export function useSiteWorkspacesGetConfirmationEmailSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetConfirmationEmail>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmationEmail>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
-  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError> }
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetConfirmationEmail>>, TError> }
 /**
- * Read the confirmed opt-in settings (Owner and Admin, ADR 0013): whether it is on and the
- * confirmation email.
+ * Read the confirmation email (Owner and Admin, ADR 0013).
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
-export function useSiteWorkspacesGetConfirmedOptInSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError, TData>>, fetch?: RequestInit}
+export function useSiteWorkspacesGetConfirmationEmailSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetConfirmationEmail>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmationEmail>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
-  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError> }
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetConfirmationEmail>>, TError> }
 /**
- * Read the confirmed opt-in settings (Owner and Admin, ADR 0013): whether it is on and the
- * confirmation email.
+ * Read the confirmation email (Owner and Admin, ADR 0013).
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
-export function useSiteWorkspacesGetConfirmedOptInSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError, TData>>, fetch?: RequestInit}
+export function useSiteWorkspacesGetConfirmationEmailSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetConfirmationEmail>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmationEmail>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
-  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError> }
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetConfirmationEmail>>, TError> }
 /**
- * Read the confirmed opt-in settings (Owner and Admin, ADR 0013): whether it is on and the
- * confirmation email.
+ * Read the confirmation email (Owner and Admin, ADR 0013).
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
-export function useSiteWorkspacesGetConfirmedOptInSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
- workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError, TData>>, fetch?: RequestInit}
+export function useSiteWorkspacesGetConfirmationEmailSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetConfirmationEmail>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetConfirmationEmail>>, TError, TData>>, fetch?: RequestInit}
  , queryClient?: QueryClient
- ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError> } {
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetConfirmationEmail>>, TError> } {
 
-  const queryOptions = getSiteWorkspacesGetConfirmedOptInSuspenseQueryOptions(workspaceId,options)
+  const queryOptions = getSiteWorkspacesGetConfirmationEmailSuspenseQueryOptions(workspaceId,options)
 
-  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetConfirmedOptIn>>, TError> };
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetConfirmationEmail>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1315,38 +1308,31 @@ export function useSiteWorkspacesGetConfirmedOptInSuspense<TData = Awaited<Retur
 
 
 
-export const getSiteWorkspacesSetConfirmedOptInUrl = (workspaceId: string,) => {
+export const getSiteWorkspacesSetConfirmationEmailUrl = (workspaceId: string,) => {
 
 
 
 
-  return `/ui/workspaces/${workspaceId}/confirmed-opt-in`
+  return `/ui/workspaces/${workspaceId}/confirmation-email`
 }
 
 /**
- * Change the confirmed opt-in settings (Owner and Admin, ADR 0013): turn it on or off and set up
- * the confirmation email, its From an address on a verified Sending domain of the Workspace
- * (400 otherwise), its name, the subject, the introductory paragraph, the Confirm button's label
- * and the closing line. Only a person turns it
- * on or off, here: neither `/api` nor MCP does. Turning it on records a `grandfathered` Confirmation for
- * every email address of a Contact that is mailable now (no Suppression, no opt-out of
- * everything, no Confirmation yet), each with its `email.confirmed` Event recorded as
- * history that starts no Automation and reaches no webhook, before the policy turns on. It is
- * refused with 409 `confirmation_email_required` while the confirmation email is not set up.
- * Turning it on while it is on, or off while it is off, changes nothing. A change is one Audit
- * entry carrying the number of Confirmations it recorded.
+ * Set up the confirmation email (Owner and Admin, ADR 0013): its From an address on a verified
+ * Sending domain of the Workspace (400 otherwise), its name, the subject, the introductory
+ * paragraph, the Confirm button's label and the closing line. A change is recorded as an Audit
+ * entry.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  */
-export const siteWorkspacesSetConfirmedOptIn = async (workspaceId: string,
-    siteSetConfirmedOptInInput: SiteSetConfirmedOptInInput, options?: RequestInit): Promise<SiteConfirmedOptInResource> => {
+export const siteWorkspacesSetConfirmationEmail = async (workspaceId: string,
+    siteUpdateConfirmationEmailInput: SiteUpdateConfirmationEmailInput, options?: RequestInit): Promise<SiteConfirmationEmail> => {
 
-  const res = await fetch(getSiteWorkspacesSetConfirmedOptInUrl(workspaceId),
+  const res = await fetch(getSiteWorkspacesSetConfirmationEmailUrl(workspaceId),
   {
     ...options,
     method: 'PUT',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(siteSetConfirmedOptInInput)
+    body: JSON.stringify(siteUpdateConfirmationEmailInput)
   }
 )
 
@@ -1354,7 +1340,7 @@ export const siteWorkspacesSetConfirmedOptIn = async (workspaceId: string,
   const body = [204, 205, 304].includes(res.status) ? null : await res.text();
   if (!res.ok) {
 
-    const err: globalThis.Error & {info?: SiteConfirmedOptInResource, status?: number} = new globalThis.Error();
+    const err: globalThis.Error & {info?: SiteConfirmationEmail, status?: number} = new globalThis.Error();
     err.status = res.status;
     try {
       err.info = body ? JSON.parse(body) : {};
@@ -1363,7 +1349,7 @@ export const siteWorkspacesSetConfirmedOptIn = async (workspaceId: string,
     }
     throw err;
   }
-  const data: SiteConfirmedOptInResource = body ? JSON.parse(body) : {}
+  const data: SiteConfirmationEmail = body ? JSON.parse(body) : {}
   return data
 }
 
@@ -1371,13 +1357,13 @@ export const siteWorkspacesSetConfirmedOptIn = async (workspaceId: string,
 
 
 
-export const getSiteWorkspacesSetConfirmedOptInMutationKey = () => ['siteWorkspacesSetConfirmedOptIn'] as const;
+export const getSiteWorkspacesSetConfirmationEmailMutationKey = () => ['siteWorkspacesSetConfirmationEmail'] as const;
 
-export const getSiteWorkspacesSetConfirmedOptInMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesSetConfirmedOptIn>>, TError,SiteWorkspacesSetConfirmedOptInMutationVariables, TContext>, fetch?: RequestInit}
-): UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesSetConfirmedOptIn>>, TError,SiteWorkspacesSetConfirmedOptInMutationVariables, TContext> => {
+export const getSiteWorkspacesSetConfirmationEmailMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesSetConfirmationEmail>>, TError,SiteWorkspacesSetConfirmationEmailMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesSetConfirmationEmail>>, TError,SiteWorkspacesSetConfirmationEmailMutationVariables, TContext> => {
 
-const mutationKey = getSiteWorkspacesSetConfirmedOptInMutationKey();
+const mutationKey = getSiteWorkspacesSetConfirmationEmailMutationKey();
 const {mutation: mutationOptions, fetch: fetchOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -1387,10 +1373,10 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteWorkspacesSetConfirmedOptIn>>, SiteWorkspacesSetConfirmedOptInMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteWorkspacesSetConfirmationEmail>>, SiteWorkspacesSetConfirmationEmailMutationVariables> = (props) => {
           const {workspaceId,data} = props ?? {};
 
-          return  siteWorkspacesSetConfirmedOptIn(workspaceId,data,fetchOptions)
+          return  siteWorkspacesSetConfirmationEmail(workspaceId,data,fetchOptions)
         }
 
 
@@ -1400,38 +1386,31 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type SiteWorkspacesSetConfirmedOptInMutationResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesSetConfirmedOptIn>>>
-    export type SiteWorkspacesSetConfirmedOptInMutationBody = SiteSetConfirmedOptInInput
-    export type SiteWorkspacesSetConfirmedOptInMutationError = globalThis.Error & { info?: SiteError; status?: number }
-    export type SiteWorkspacesSetConfirmedOptInMutationVariables = {
+    export type SiteWorkspacesSetConfirmationEmailMutationResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesSetConfirmationEmail>>>
+    export type SiteWorkspacesSetConfirmationEmailMutationBody = SiteUpdateConfirmationEmailInput
+    export type SiteWorkspacesSetConfirmationEmailMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteWorkspacesSetConfirmationEmailMutationVariables = {
 /**
    * The Workspace id: its short opaque public address and the route key for nested
    * workspace resources (ADR 0043)
    */
-workspaceId: string;data: SiteSetConfirmedOptInInput}
+workspaceId: string;data: SiteUpdateConfirmationEmailInput}
 
     /**
- * Change the confirmed opt-in settings (Owner and Admin, ADR 0013): turn it on or off and set up
- * the confirmation email, its From an address on a verified Sending domain of the Workspace
- * (400 otherwise), its name, the subject, the introductory paragraph, the Confirm button's label
- * and the closing line. Only a person turns it
- * on or off, here: neither `/api` nor MCP does. Turning it on records a `grandfathered` Confirmation for
- * every email address of a Contact that is mailable now (no Suppression, no opt-out of
- * everything, no Confirmation yet), each with its `email.confirmed` Event recorded as
- * history that starts no Automation and reaches no webhook, before the policy turns on. It is
- * refused with 409 `confirmation_email_required` while the confirmation email is not set up.
- * Turning it on while it is on, or off while it is off, changes nothing. A change is one Audit
- * entry carrying the number of Confirmations it recorded.
+ * Set up the confirmation email (Owner and Admin, ADR 0013): its From an address on a verified
+ * Sending domain of the Workspace (400 otherwise), its name, the subject, the introductory
+ * paragraph, the Confirm button's label and the closing line. A change is recorded as an Audit
+ * entry.
  */
-export const useSiteWorkspacesSetConfirmedOptIn = <TError = globalThis.Error & { info?: SiteError; status?: number },
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesSetConfirmedOptIn>>, TError,SiteWorkspacesSetConfirmedOptInMutationVariables, TContext>, fetch?: RequestInit}
+export const useSiteWorkspacesSetConfirmationEmail = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesSetConfirmationEmail>>, TError,SiteWorkspacesSetConfirmationEmailMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof siteWorkspacesSetConfirmedOptIn>>,
+        Awaited<ReturnType<typeof siteWorkspacesSetConfirmationEmail>>,
         TError,
-        SiteWorkspacesSetConfirmedOptInMutationVariables,
+        SiteWorkspacesSetConfirmationEmailMutationVariables,
         TContext
       > => {
-      return useMutation(getSiteWorkspacesSetConfirmedOptInMutationOptions(options), queryClient);
+      return useMutation(getSiteWorkspacesSetConfirmationEmailMutationOptions(options), queryClient);
     }
     export const getSiteWorkspacesCreateConsentStatementUrl = (workspaceId: string,) => {
 
@@ -1445,8 +1424,7 @@ export const useSiteWorkspacesSetConfirmedOptIn = <TError = globalThis.Error & {
  * State that the people the Workspace mails agreed to receive its marketing (Owner and Admin,
  * ADR 0268). Stated once for the Workspace and never withdrawn; the Workspace keeps when and by
  * which User. Only a person states it, here: neither `/api` nor MCP does. Until it is stated, on a
- * `saas` Instance and while the Workspace does not require confirmed opt-in, marketing email is
- * refused with 409 `consent_statement_required`. Stating it again changes nothing, keeps the
+ * `saas` Instance, marketing email is refused with 409 `consent_statement_required`. Stating it again changes nothing, keeps the
  * first record and answers it. The first statement is recorded as an Audit entry. It records no
  * Confirmation and changes no Contact.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
@@ -1527,8 +1505,7 @@ workspaceId: string}
  * State that the people the Workspace mails agreed to receive its marketing (Owner and Admin,
  * ADR 0268). Stated once for the Workspace and never withdrawn; the Workspace keeps when and by
  * which User. Only a person states it, here: neither `/api` nor MCP does. Until it is stated, on a
- * `saas` Instance and while the Workspace does not require confirmed opt-in, marketing email is
- * refused with 409 `consent_statement_required`. Stating it again changes nothing, keeps the
+ * `saas` Instance, marketing email is refused with 409 `consent_statement_required`. Stating it again changes nothing, keeps the
  * first record and answers it. The first statement is recorded as an Audit entry. It records no
  * Confirmation and changes no Contact.
  */
@@ -4488,4 +4465,315 @@ export const useSiteWorkspacesSetTrackerConsent = <TError = globalThis.Error & {
         TContext
       > => {
       return useMutation(getSiteWorkspacesSetTrackerConsentMutationOptions(options), queryClient);
+    }
+    export const getSiteWorkspacesGetVerifiedAddressRuleUrl = (workspaceId: string,) => {
+
+
+
+
+  return `/ui/workspaces/${workspaceId}/verified-address-rule`
+}
+
+/**
+ * Read whether marketing email goes only to a Verified address (ADR 0428). Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export const siteWorkspacesGetVerifiedAddressRule = async (workspaceId: string, options?: RequestInit): Promise<SiteVerifiedAddressRuleResource> => {
+
+  const res = await fetch(getSiteWorkspacesGetVerifiedAddressRuleUrl(workspaceId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteVerifiedAddressRuleResource, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteVerifiedAddressRuleResource = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteWorkspacesGetVerifiedAddressRuleQueryKey = (workspaceId: string,) => {
+    const queryKey = [
+    `/ui/workspaces/${workspaceId}/verified-address-rule`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteWorkspacesGetVerifiedAddressRule>>, globalThis.Error & { info?: SiteError; status?: number }>;
+    }
+
+
+export const getSiteWorkspacesGetVerifiedAddressRuleQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGetVerifiedAddressRule>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetVerifiedAddressRule>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteWorkspacesGetVerifiedAddressRuleQueryKey(workspaceId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteWorkspacesGetVerifiedAddressRule>>> = ({ signal }) => siteWorkspacesGetVerifiedAddressRule(workspaceId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetVerifiedAddressRule>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetVerifiedAddressRule>>, TError> }
+}
+
+export type SiteWorkspacesGetVerifiedAddressRuleQueryResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesGetVerifiedAddressRule>>>
+export type SiteWorkspacesGetVerifiedAddressRuleQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * Read whether marketing email goes only to a Verified address (ADR 0428). Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteWorkspacesGetVerifiedAddressRule<TData = Awaited<ReturnType<typeof siteWorkspacesGetVerifiedAddressRule>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetVerifiedAddressRule>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteWorkspacesGetVerifiedAddressRule>>,
+          TError,
+          Awaited<ReturnType<typeof siteWorkspacesGetVerifiedAddressRule>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetVerifiedAddressRule>>, TError> }
+/**
+ * Read whether marketing email goes only to a Verified address (ADR 0428). Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteWorkspacesGetVerifiedAddressRule<TData = Awaited<ReturnType<typeof siteWorkspacesGetVerifiedAddressRule>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetVerifiedAddressRule>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteWorkspacesGetVerifiedAddressRule>>,
+          TError,
+          Awaited<ReturnType<typeof siteWorkspacesGetVerifiedAddressRule>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetVerifiedAddressRule>>, TError> }
+/**
+ * Read whether marketing email goes only to a Verified address (ADR 0428). Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteWorkspacesGetVerifiedAddressRule<TData = Awaited<ReturnType<typeof siteWorkspacesGetVerifiedAddressRule>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetVerifiedAddressRule>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetVerifiedAddressRule>>, TError> }
+/**
+ * Read whether marketing email goes only to a Verified address (ADR 0428). Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteWorkspacesGetVerifiedAddressRule<TData = Awaited<ReturnType<typeof siteWorkspacesGetVerifiedAddressRule>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetVerifiedAddressRule>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetVerifiedAddressRule>>, TError> } {
+
+  const queryOptions = getSiteWorkspacesGetVerifiedAddressRuleQueryOptions(workspaceId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetVerifiedAddressRule>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteWorkspacesGetVerifiedAddressRuleSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGetVerifiedAddressRule>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetVerifiedAddressRule>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteWorkspacesGetVerifiedAddressRuleQueryKey(workspaceId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteWorkspacesGetVerifiedAddressRule>>> = ({ signal }) => siteWorkspacesGetVerifiedAddressRule(workspaceId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetVerifiedAddressRule>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetVerifiedAddressRule>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteWorkspacesGetVerifiedAddressRuleSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesGetVerifiedAddressRule>>>
+export type SiteWorkspacesGetVerifiedAddressRuleSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * Read whether marketing email goes only to a Verified address (ADR 0428). Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteWorkspacesGetVerifiedAddressRuleSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetVerifiedAddressRule>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetVerifiedAddressRule>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetVerifiedAddressRule>>, TError> }
+/**
+ * Read whether marketing email goes only to a Verified address (ADR 0428). Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteWorkspacesGetVerifiedAddressRuleSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetVerifiedAddressRule>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetVerifiedAddressRule>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetVerifiedAddressRule>>, TError> }
+/**
+ * Read whether marketing email goes only to a Verified address (ADR 0428). Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteWorkspacesGetVerifiedAddressRuleSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetVerifiedAddressRule>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetVerifiedAddressRule>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetVerifiedAddressRule>>, TError> }
+/**
+ * Read whether marketing email goes only to a Verified address (ADR 0428). Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteWorkspacesGetVerifiedAddressRuleSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetVerifiedAddressRule>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetVerifiedAddressRule>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetVerifiedAddressRule>>, TError> } {
+
+  const queryOptions = getSiteWorkspacesGetVerifiedAddressRuleSuspenseQueryOptions(workspaceId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetVerifiedAddressRule>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteWorkspacesSetVerifiedAddressRuleUrl = (workspaceId: string,) => {
+
+
+
+
+  return `/ui/workspaces/${workspaceId}/verified-address-rule`
+}
+
+/**
+ * Set whether marketing email goes only to a Verified address (Owner and Admin, ADR 0428). Only a
+ * person changes it, here: neither `/api` nor MCP does. It decides every marketing email sent from
+ * then on. Turning it on verifies no address and needs no confirmation email. Setting the value it
+ * has changes nothing. A change is recorded as an Audit entry.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export const siteWorkspacesSetVerifiedAddressRule = async (workspaceId: string,
+    siteSetVerifiedAddressRuleInput: SiteSetVerifiedAddressRuleInput, options?: RequestInit): Promise<SiteVerifiedAddressRuleResource> => {
+
+  const res = await fetch(getSiteWorkspacesSetVerifiedAddressRuleUrl(workspaceId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(siteSetVerifiedAddressRuleInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteVerifiedAddressRuleResource, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteVerifiedAddressRuleResource = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteWorkspacesSetVerifiedAddressRuleMutationKey = () => ['siteWorkspacesSetVerifiedAddressRule'] as const;
+
+export const getSiteWorkspacesSetVerifiedAddressRuleMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesSetVerifiedAddressRule>>, TError,SiteWorkspacesSetVerifiedAddressRuleMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesSetVerifiedAddressRule>>, TError,SiteWorkspacesSetVerifiedAddressRuleMutationVariables, TContext> => {
+
+const mutationKey = getSiteWorkspacesSetVerifiedAddressRuleMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteWorkspacesSetVerifiedAddressRule>>, SiteWorkspacesSetVerifiedAddressRuleMutationVariables> = (props) => {
+          const {workspaceId,data} = props ?? {};
+
+          return  siteWorkspacesSetVerifiedAddressRule(workspaceId,data,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SiteWorkspacesSetVerifiedAddressRuleMutationResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesSetVerifiedAddressRule>>>
+    export type SiteWorkspacesSetVerifiedAddressRuleMutationBody = SiteSetVerifiedAddressRuleInput
+    export type SiteWorkspacesSetVerifiedAddressRuleMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteWorkspacesSetVerifiedAddressRuleMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;data: SiteSetVerifiedAddressRuleInput}
+
+    /**
+ * Set whether marketing email goes only to a Verified address (Owner and Admin, ADR 0428). Only a
+ * person changes it, here: neither `/api` nor MCP does. It decides every marketing email sent from
+ * then on. Turning it on verifies no address and needs no confirmation email. Setting the value it
+ * has changes nothing. A change is recorded as an Audit entry.
+ */
+export const useSiteWorkspacesSetVerifiedAddressRule = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesSetVerifiedAddressRule>>, TError,SiteWorkspacesSetVerifiedAddressRuleMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof siteWorkspacesSetVerifiedAddressRule>>,
+        TError,
+        SiteWorkspacesSetVerifiedAddressRuleMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSiteWorkspacesSetVerifiedAddressRuleMutationOptions(options), queryClient);
     }
