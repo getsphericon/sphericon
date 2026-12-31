@@ -19,45 +19,15 @@ import type {
 } from 'msw';
 
 import {
-  AbuseMetric,
-  AttentionKind,
-  AttentionSeverity,
-  BroadcastChannel,
-  HoldReason,
-  IntegrationChannel,
-  MailboxProvider,
-  TemplateHoldStanding
-} from '../models.ts';
+  getSiteAttentionItemMock
+} from '../factories/index.faker.ts';
+
 import type {
-  SiteAttentionAutomationSubject,
-  SiteAttentionBroadcastSubject,
-  SiteAttentionConnectionSubject,
-  SiteAttentionEventSourceSubject,
-  SiteAttentionIntegrationSubject,
-  SiteAttentionList,
-  SiteAttentionSendingDomainEnvelopeSubject,
-  SiteAttentionSendingDomainSubject,
-  SiteAttentionWebhookEndpointSubject
+  SiteAttentionList
 } from '../models.ts';
 
 
-export const getSiteAttentionGetResponseSiteAttentionBroadcastSubjectMock = (overrideResponse: Partial<SiteAttentionBroadcastSubject> = {}): SiteAttentionBroadcastSubject => ({...{type: faker.helpers.arrayElement(['broadcast'] as const), id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), channel: faker.helpers.arrayElement(Object.values(BroadcastChannel))}, ...overrideResponse});
-
-export const getSiteAttentionGetResponseSiteAttentionSendingDomainSubjectMock = (overrideResponse: Partial<SiteAttentionSendingDomainSubject> = {}): SiteAttentionSendingDomainSubject => ({...{type: faker.helpers.arrayElement(['sendingDomain'] as const), id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}})}, ...overrideResponse});
-
-export const getSiteAttentionGetResponseSiteAttentionSendingDomainEnvelopeSubjectMock = (overrideResponse: Partial<SiteAttentionSendingDomainEnvelopeSubject> = {}): SiteAttentionSendingDomainEnvelopeSubject => ({...{type: faker.helpers.arrayElement(['sendingDomainEnvelope'] as const), id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}})}, ...overrideResponse});
-
-export const getSiteAttentionGetResponseSiteAttentionIntegrationSubjectMock = (overrideResponse: Partial<SiteAttentionIntegrationSubject> = {}): SiteAttentionIntegrationSubject => ({...{type: faker.helpers.arrayElement(['integration'] as const), id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), channel: faker.helpers.arrayElement(Object.values(IntegrationChannel))}, ...overrideResponse});
-
-export const getSiteAttentionGetResponseSiteAttentionConnectionSubjectMock = (overrideResponse: Partial<SiteAttentionConnectionSubject> = {}): SiteAttentionConnectionSubject => ({...{type: faker.helpers.arrayElement(['connection'] as const), id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}})}, ...overrideResponse});
-
-export const getSiteAttentionGetResponseSiteAttentionAutomationSubjectMock = (overrideResponse: Partial<SiteAttentionAutomationSubject> = {}): SiteAttentionAutomationSubject => ({...{type: faker.helpers.arrayElement(['automation'] as const), id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}})}, ...overrideResponse});
-
-export const getSiteAttentionGetResponseSiteAttentionWebhookEndpointSubjectMock = (overrideResponse: Partial<SiteAttentionWebhookEndpointSubject> = {}): SiteAttentionWebhookEndpointSubject => ({...{type: faker.helpers.arrayElement(['webhookEndpoint'] as const), id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}})}, ...overrideResponse});
-
-export const getSiteAttentionGetResponseSiteAttentionEventSourceSubjectMock = (overrideResponse: Partial<SiteAttentionEventSourceSubject> = {}): SiteAttentionEventSourceSubject => ({...{type: faker.helpers.arrayElement(['eventSource'] as const), id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), platform: faker.string.alpha({length: {min: 10, max: 20}}), inputId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), inputName: faker.string.alpha({length: {min: 10, max: 20}})}, ...overrideResponse});
-
-export const getSiteAttentionGetResponseMock = (overrideResponse: Partial<Extract<SiteAttentionList, object>> = {}): SiteAttentionList => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({kind: faker.helpers.arrayElement(Object.values(AttentionKind)), severity: faker.helpers.arrayElement(Object.values(AttentionSeverity)), ...(faker.datatype.boolean() ? {affectedAutomations: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({type: faker.helpers.arrayElement(['automation'] as const), id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}})}))} : {}), subject: faker.helpers.arrayElement([faker.helpers.arrayElement([{...getSiteAttentionGetResponseSiteAttentionBroadcastSubjectMock()},{...getSiteAttentionGetResponseSiteAttentionSendingDomainSubjectMock()},{...getSiteAttentionGetResponseSiteAttentionSendingDomainEnvelopeSubjectMock()},{...getSiteAttentionGetResponseSiteAttentionIntegrationSubjectMock()},{...getSiteAttentionGetResponseSiteAttentionConnectionSubjectMock()},{...getSiteAttentionGetResponseSiteAttentionAutomationSubjectMock()},{...getSiteAttentionGetResponseSiteAttentionWebhookEndpointSubjectMock()},{...getSiteAttentionGetResponseSiteAttentionEventSourceSubjectMock()},]),null,]), count: faker.number.int(), since: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), holdReason: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(HoldReason)),null,]), templateHold: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(TemplateHoldStanding)),null,]), bounces: faker.helpers.arrayElement([{hardBounces: faker.number.int(), sent: faker.number.int(), left: faker.number.int()},null,]), ...(faker.datatype.boolean() ? {contentRefusals: {refused: faker.number.int(), sent: faker.number.int(), left: faker.number.int()}} : {}), ...(faker.datatype.boolean() ? {streamId: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {streamName: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {topicId: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {topicName: faker.string.alpha({length: {min: 10, max: 20}})} : {}), abuse: faker.helpers.arrayElement([{domain: faker.string.alpha({length: {min: 10, max: 20}}), metric: faker.helpers.arrayElement(Object.values(AbuseMetric)), rate: faker.number.float({fractionDigits: 2}), count: faker.number.int(), total: faker.number.int()},null,]), mailboxProvider: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(MailboxProvider)),null,]), statusCode: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), providerAnswer: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), estimatedCompletionAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), ...(faker.datatype.boolean() ? {providerLimit: {connectionId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), connectionName: faker.string.alpha({length: {min: 10, max: 20}}), perDay: faker.number.int()}} : {})})), ...overrideResponse})
+export const getSiteAttentionGetResponseMock = (overrideResponse: Partial<Extract<SiteAttentionList, object>> = {}): SiteAttentionList => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteAttentionItemMock() })), ...overrideResponse})
 
 
 export const getSiteAttentionGetMockHandler = (overrideResponse?: SiteAttentionList | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteAttentionList> | SiteAttentionList), options?: RequestHandlerOptions) => {

@@ -19,18 +19,23 @@ import type {
 } from 'msw';
 
 import {
-  CapturedMessageSurface,
-  SendingSourceKind
-} from '../models.ts';
+  getCapturedMessageSurfaceMock,
+  getEntityIdMock,
+  getSendingSourceMock,
+  getSiteCapturedMessageHeaderMock,
+  getSiteCapturedMessageSummaryMock,
+  getTimestampMock
+} from '../factories/index.faker.ts';
+
 import type {
   SiteCapturedMessageResource,
   SiteCapturedMessagesList200
 } from '../models.ts';
 
 
-export const getSiteCapturedMessagesListResponseMock = (overrideResponse: Partial<Extract<SiteCapturedMessagesList200, object>> = {}): SiteCapturedMessagesList200 => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), integrationId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), outboundMessageId: faker.helpers.arrayElement([faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"),null,]), surface: faker.helpers.arrayElement(Object.values(CapturedMessageSurface)), sendingSource: faker.helpers.arrayElement([{kind: faker.helpers.arrayElement(Object.values(SendingSourceKind)), ...(faker.datatype.boolean() ? {automationId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$")} : {}), ...(faker.datatype.boolean() ? {topicId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$")} : {})},null,]), recipient: faker.string.alpha({length: {min: 10, max: 20}}), from: faker.string.alpha({length: {min: 10, max: 20}}), fromName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), subject: faker.string.alpha({length: {min: 10, max: 20}}), fromUnverified: faker.datatype.boolean(), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z'})), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
+export const getSiteCapturedMessagesListResponseMock = (overrideResponse: Partial<Extract<SiteCapturedMessagesList200, object>> = {}): SiteCapturedMessagesList200 => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteCapturedMessageSummaryMock() })), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
 
-export const getSiteCapturedMessagesGetResponseMock = (overrideResponse: Partial<Extract<SiteCapturedMessageResource, object>> = {}): SiteCapturedMessageResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), integrationId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), outboundMessageId: faker.helpers.arrayElement([faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"),null,]), surface: faker.helpers.arrayElement(Object.values(CapturedMessageSurface)), sendingSource: faker.helpers.arrayElement([{kind: faker.helpers.arrayElement(Object.values(SendingSourceKind)), ...(faker.datatype.boolean() ? {automationId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$")} : {}), ...(faker.datatype.boolean() ? {topicId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$")} : {})},null,]), recipient: faker.string.alpha({length: {min: 10, max: 20}}), from: faker.string.alpha({length: {min: 10, max: 20}}), fromName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), subject: faker.string.alpha({length: {min: 10, max: 20}}), fromUnverified: faker.datatype.boolean(), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', html: faker.string.alpha({length: {min: 10, max: 20}}), text: faker.string.alpha({length: {min: 10, max: 20}}), headers: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({name: faker.string.alpha({length: {min: 10, max: 20}}), value: faker.string.alpha({length: {min: 10, max: 20}})})), links: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), ...overrideResponse})
+export const getSiteCapturedMessagesGetResponseMock = (overrideResponse: Partial<Extract<SiteCapturedMessageResource, object>> = {}): SiteCapturedMessageResource => ({id: getEntityIdMock(), integrationId: getEntityIdMock(), outboundMessageId: faker.helpers.arrayElement([getEntityIdMock(),null,]), surface: getCapturedMessageSurfaceMock(), sendingSource: faker.helpers.arrayElement([{ ...getSendingSourceMock() },null,]), recipient: faker.string.alpha({length: {min: 10, max: 20}}), from: faker.string.alpha({length: {min: 10, max: 20}}), fromName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), subject: faker.string.alpha({length: {min: 10, max: 20}}), fromUnverified: faker.datatype.boolean(), createdAt: getTimestampMock(), html: faker.string.alpha({length: {min: 10, max: 20}}), text: faker.string.alpha({length: {min: 10, max: 20}}), headers: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteCapturedMessageHeaderMock() })), links: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), ...overrideResponse})
 
 
 export const getSiteCapturedMessagesListMockHandler = (overrideResponse?: SiteCapturedMessagesList200 | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteCapturedMessagesList200> | SiteCapturedMessagesList200), options?: RequestHandlerOptions) => {

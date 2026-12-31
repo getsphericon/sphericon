@@ -18,6 +18,11 @@ import type {
   RequestHandlerOptions
 } from 'msw';
 
+import {
+  getSiteBindingResourceMock,
+  getTimestampMock
+} from '../factories/index.faker.ts';
+
 import type {
   IssueTelegramStartLinkInput,
   SiteBindingResource,
@@ -25,9 +30,9 @@ import type {
 } from '../models.ts';
 
 
-export const getSiteTelegramListBindingsResponseMock = (overrideResponse?: SiteBindingResource[]): SiteBindingResource[] => (overrideResponse ?? Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), integrationId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), integrationName: faker.string.alpha({length: {min: 10, max: 20}}), botUsername: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), boundAt: faker.date.past().toISOString().slice(0, 19) + 'Z'})))
+export const getSiteTelegramListBindingsResponseMock = (overrideResponse?: SiteBindingResource[]): SiteBindingResource[] => (overrideResponse ?? Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteBindingResourceMock() })))
 
-export const getSiteTelegramCreateStartLinkResponseMock = (overrideResponse: Partial<Extract<TelegramStartLinkResource, object>> = {}): TelegramStartLinkResource => ({url: faker.string.alpha({length: {min: 10, max: 20}}), expiresAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
+export const getSiteTelegramCreateStartLinkResponseMock = (overrideResponse: Partial<Extract<TelegramStartLinkResource, object>> = {}): TelegramStartLinkResource => ({url: faker.string.alpha({length: {min: 10, max: 20}}), expiresAt: getTimestampMock(), ...overrideResponse})
 
 
 export const getSiteTelegramListBindingsMockHandler = (overrideResponse?: SiteBindingResource[] | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }>>[0]) => Promise<SiteBindingResource[]> | SiteBindingResource[]), options?: RequestHandlerOptions) => {

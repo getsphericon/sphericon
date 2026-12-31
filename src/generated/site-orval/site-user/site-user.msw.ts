@@ -20,9 +20,19 @@ import type {
 } from 'msw';
 
 import {
-  OrganizationRole,
-  SiteOptionalConsentDecision
-} from '../models.ts';
+  getEmailAddressMock,
+  getEntityIdMock,
+  getRegionalFormatMock,
+  getSignupItemKeyMock,
+  getSignupItemLineMock,
+  getSiteNewWorkspaceOrganizationMock,
+  getSiteOptionalConsentDecisionMock,
+  getSiteOptionalConsentMock,
+  getSiteUserOrganizationMock,
+  getTimeZoneNameMock,
+  getTimestampMock
+} from '../factories/index.faker.ts';
+
 import type {
   SiteDeletionLinkProofInput,
   SiteEmailChangeInput,
@@ -41,21 +51,21 @@ import type {
 } from '../models.ts';
 
 
-export const getSiteUserGetMeResponseMock = (overrideResponse: Partial<Extract<SiteUserResource, object>> = {}): SiteUserResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), email: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$"), emailVerified: faker.datatype.boolean(), timezone: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), regionalFormat: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 35}}),null,]), signupSurveyDue: faker.datatype.boolean(), organizations: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), role: faker.helpers.arrayElement(Object.values(OrganizationRole)), accountLinkAvailable: faker.datatype.boolean(), deletionAvailable: faker.datatype.boolean()})), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
+export const getSiteUserGetMeResponseMock = (overrideResponse: Partial<Extract<SiteUserResource, object>> = {}): SiteUserResource => ({id: getEntityIdMock(), name: faker.string.alpha({length: {min: 10, max: 20}}), email: getEmailAddressMock(), emailVerified: faker.datatype.boolean(), timezone: faker.helpers.arrayElement([getTimeZoneNameMock(),null,]), regionalFormat: faker.helpers.arrayElement([getRegionalFormatMock(),null,]), signupSurveyDue: faker.datatype.boolean(), organizations: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteUserOrganizationMock() })), createdAt: getTimestampMock(), ...overrideResponse})
 
-export const getSiteUserUpdateMeResponseMock = (overrideResponse: Partial<Extract<SiteUserResource, object>> = {}): SiteUserResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), email: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$"), emailVerified: faker.datatype.boolean(), timezone: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), regionalFormat: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 35}}),null,]), signupSurveyDue: faker.datatype.boolean(), organizations: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), role: faker.helpers.arrayElement(Object.values(OrganizationRole)), accountLinkAvailable: faker.datatype.boolean(), deletionAvailable: faker.datatype.boolean()})), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
+export const getSiteUserUpdateMeResponseMock = (overrideResponse: Partial<Extract<SiteUserResource, object>> = {}): SiteUserResource => ({id: getEntityIdMock(), name: faker.string.alpha({length: {min: 10, max: 20}}), email: getEmailAddressMock(), emailVerified: faker.datatype.boolean(), timezone: faker.helpers.arrayElement([getTimeZoneNameMock(),null,]), regionalFormat: faker.helpers.arrayElement([getRegionalFormatMock(),null,]), signupSurveyDue: faker.datatype.boolean(), organizations: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteUserOrganizationMock() })), createdAt: getTimestampMock(), ...overrideResponse})
 
 export const getSiteFirstOrganizationGetResponseMock = (overrideResponse: Partial<Extract<SiteFirstOrganizationResource, object>> = {}): SiteFirstOrganizationResource => ({due: faker.datatype.boolean(), name: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
 
-export const getSiteFirstOrganizationCreateResponseMock = (overrideResponse: Partial<Extract<SiteFirstWorkspaceResult, object>> = {}): SiteFirstWorkspaceResult => ({workspaceId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), ...overrideResponse})
+export const getSiteFirstOrganizationCreateResponseMock = (overrideResponse: Partial<Extract<SiteFirstWorkspaceResult, object>> = {}): SiteFirstWorkspaceResult => ({workspaceId: getEntityIdMock(), ...overrideResponse})
 
-export const getSiteNewWorkspaceGetResponseMock = (overrideResponse: Partial<Extract<SiteNewWorkspaceResource, object>> = {}): SiteNewWorkspaceResource => ({organizations: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}})})), organizationNameRequired: faker.datatype.boolean(), organizationName: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
+export const getSiteNewWorkspaceGetResponseMock = (overrideResponse: Partial<Extract<SiteNewWorkspaceResource, object>> = {}): SiteNewWorkspaceResource => ({organizations: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteNewWorkspaceOrganizationMock() })), organizationNameRequired: faker.datatype.boolean(), organizationName: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
 
-export const getSiteOptionalConsentsListResponseMock = (overrideResponse: Partial<Extract<SiteOptionalConsentList, object>> = {}): SiteOptionalConsentList => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({key: faker.helpers.fromRegExp("^[a-z0-9]+(-[a-z0-9]+)*$"), line: faker.string.alpha({length: {min: 1, max: 1000}}), version: faker.number.int(), ...(faker.datatype.boolean() ? {decision: faker.helpers.arrayElement(Object.values(SiteOptionalConsentDecision))} : {}), ...(faker.datatype.boolean() ? {decidedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'} : {})})), ...overrideResponse})
+export const getSiteOptionalConsentsListResponseMock = (overrideResponse: Partial<Extract<SiteOptionalConsentList, object>> = {}): SiteOptionalConsentList => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteOptionalConsentMock() })), ...overrideResponse})
 
-export const getSiteOptionalConsentsAcceptResponseMock = (overrideResponse: Partial<Extract<SiteOptionalConsent, object>> = {}): SiteOptionalConsent => ({key: faker.helpers.fromRegExp("^[a-z0-9]+(-[a-z0-9]+)*$"), line: faker.string.alpha({length: {min: 1, max: 1000}}), version: faker.number.int(), ...(faker.datatype.boolean() ? {decision: faker.helpers.arrayElement(Object.values(SiteOptionalConsentDecision))} : {}), ...(faker.datatype.boolean() ? {decidedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'} : {}), ...overrideResponse})
+export const getSiteOptionalConsentsAcceptResponseMock = (overrideResponse: Partial<Extract<SiteOptionalConsent, object>> = {}): SiteOptionalConsent => ({key: getSignupItemKeyMock(), line: getSignupItemLineMock(), version: faker.number.int(), ...(faker.datatype.boolean() ? {decision: getSiteOptionalConsentDecisionMock()} : {}), ...(faker.datatype.boolean() ? {decidedAt: getTimestampMock()} : {}), ...overrideResponse})
 
-export const getSiteOptionalConsentsWithdrawResponseMock = (overrideResponse: Partial<Extract<SiteOptionalConsent, object>> = {}): SiteOptionalConsent => ({key: faker.helpers.fromRegExp("^[a-z0-9]+(-[a-z0-9]+)*$"), line: faker.string.alpha({length: {min: 1, max: 1000}}), version: faker.number.int(), ...(faker.datatype.boolean() ? {decision: faker.helpers.arrayElement(Object.values(SiteOptionalConsentDecision))} : {}), ...(faker.datatype.boolean() ? {decidedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'} : {}), ...overrideResponse})
+export const getSiteOptionalConsentsWithdrawResponseMock = (overrideResponse: Partial<Extract<SiteOptionalConsent, object>> = {}): SiteOptionalConsent => ({key: getSignupItemKeyMock(), line: getSignupItemLineMock(), version: faker.number.int(), ...(faker.datatype.boolean() ? {decision: getSiteOptionalConsentDecisionMock()} : {}), ...(faker.datatype.boolean() ? {decidedAt: getTimestampMock()} : {}), ...overrideResponse})
 
 
 export const getSiteUserGetMeMockHandler = (overrideResponse?: SiteUserResource | ((info: Parameters<HttpResponseResolver>[0]) => Promise<SiteUserResource> | SiteUserResource), options?: RequestHandlerOptions) => {

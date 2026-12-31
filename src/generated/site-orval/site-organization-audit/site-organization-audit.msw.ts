@@ -19,22 +19,22 @@ import type {
 } from 'msw';
 
 import {
-  AuditActorKind,
-  OrganizationAuditAction
-} from '../models.ts';
+  getAuditActorMock,
+  getOrganizationAuditActionMock,
+  getSiteOrganizationAuditEntryMock
+} from '../factories/index.faker.ts';
+
 import type {
   SiteOrganizationAuditFacets,
   SiteOrganizationAuditList200
 } from '../models.ts';
 
 
-export const getSiteOrganizationAuditListResponseMock = (overrideResponse: Partial<Extract<SiteOrganizationAuditList200, object>> = {}): SiteOrganizationAuditList200 => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), occurredAt: faker.date.past().toISOString().slice(0, 19) + 'Z', actor: {kind: faker.helpers.arrayElement(Object.values(AuditActorKind)), id: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), name: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,])}, action: faker.helpers.arrayElement(Object.values(OrganizationAuditAction)), diff: faker.helpers.arrayElement([{
-        [faker.string.alphanumeric(5)]: {}
-      },null,])})), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
+export const getSiteOrganizationAuditListResponseMock = (overrideResponse: Partial<Extract<SiteOrganizationAuditList200, object>> = {}): SiteOrganizationAuditList200 => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteOrganizationAuditEntryMock() })), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
 
 export const getSiteOrganizationAuditExportResponseMock = (): string => (faker.word.sample())
 
-export const getSiteOrganizationAuditFacetsResponseMock = (overrideResponse: Partial<Extract<SiteOrganizationAuditFacets, object>> = {}): SiteOrganizationAuditFacets => ({actors: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({kind: faker.helpers.arrayElement(Object.values(AuditActorKind)), id: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), name: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,])})), actions: faker.helpers.arrayElements(Object.values(OrganizationAuditAction)), ...overrideResponse})
+export const getSiteOrganizationAuditFacetsResponseMock = (overrideResponse: Partial<Extract<SiteOrganizationAuditFacets, object>> = {}): SiteOrganizationAuditFacets => ({actors: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getAuditActorMock() })), actions: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => (getOrganizationAuditActionMock())), ...overrideResponse})
 
 
 export const getSiteOrganizationAuditListMockHandler = (overrideResponse?: SiteOrganizationAuditList200 | ((info: Parameters<HttpResponseResolver<{ organizationId: string }>>[0]) => Promise<SiteOrganizationAuditList200> | SiteOrganizationAuditList200), options?: RequestHandlerOptions) => {

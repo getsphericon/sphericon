@@ -19,17 +19,15 @@ import type {
 } from 'msw';
 
 import {
-  SiteTrackingCall,
-  SiteTrackingOutcome
-} from '../models.ts';
+  getSiteTrackingAttemptMock
+} from '../factories/index.faker.ts';
+
 import type {
   SiteLiveEventsList200
 } from '../models.ts';
 
 
-export const getSiteLiveEventsListResponseMock = (overrideResponse: Partial<Extract<SiteLiveEventsList200, object>> = {}): SiteLiveEventsList200 => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), requestId: faker.string.alpha({length: {min: 10, max: 20}}), receivedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', source: faker.string.alpha({length: {min: 10, max: 20}}), ...(faker.datatype.boolean() ? {inputId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$")} : {}), call: faker.helpers.arrayElement(Object.values(SiteTrackingCall)), action: faker.string.alpha({length: {min: 10, max: 20}}), outcome: faker.helpers.arrayElement(Object.values(SiteTrackingOutcome)), reason: faker.string.alpha({length: {min: 10, max: 20}}), payload: faker.helpers.arrayElement([{
-        [faker.string.alphanumeric(5)]: {}
-      },null,]), identityTokenPresent: faker.datatype.boolean(), identityVerification: faker.string.alpha({length: {min: 10, max: 20}})})), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
+export const getSiteLiveEventsListResponseMock = (overrideResponse: Partial<Extract<SiteLiveEventsList200, object>> = {}): SiteLiveEventsList200 => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteTrackingAttemptMock() })), page: faker.number.int(), pageSize: faker.number.int(), totalItems: faker.number.int(), totalPages: faker.number.int(), ...overrideResponse})
 
 
 export const getSiteLiveEventsListMockHandler = (overrideResponse?: SiteLiveEventsList200 | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteLiveEventsList200> | SiteLiveEventsList200), options?: RequestHandlerOptions) => {

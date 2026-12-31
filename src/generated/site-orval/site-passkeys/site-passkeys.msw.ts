@@ -19,6 +19,15 @@ import type {
   RequestHandlerOptions
 } from 'msw';
 
+import {
+  getEntityIdMock,
+  getNameMock,
+  getSitePasskeyCreationOptionsMock,
+  getSitePasskeyMock,
+  getSitePasskeyRequestOptionsMock,
+  getTimestampMock
+} from '../factories/index.faker.ts';
+
 import type {
   SitePasskey,
   SitePasskeyCheckBegun,
@@ -31,15 +40,15 @@ import type {
 } from '../models.ts';
 
 
-export const getSitePasskeysChallengeCreateResponseMock = (overrideResponse: Partial<Extract<SitePasskeyRegistrationBegun, object>> = {}): SitePasskeyRegistrationBegun => ({options: {rp: {...(faker.datatype.boolean() ? {id: faker.string.alpha({length: {min: 10, max: 20}})} : {}), name: faker.string.alpha({length: {min: 10, max: 20}})}, user: {id: faker.string.alpha({length: {min: 10, max: 20}}), name: faker.string.alpha({length: {min: 10, max: 20}}), displayName: faker.string.alpha({length: {min: 10, max: 20}})}, challenge: faker.string.alpha({length: {min: 10, max: 20}}), pubKeyCredParams: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({type: faker.helpers.arrayElement(['public-key'] as const), alg: faker.number.int()})), ...(faker.datatype.boolean() ? {timeout: faker.number.int()} : {}), ...(faker.datatype.boolean() ? {excludeCredentials: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({type: faker.helpers.arrayElement(['public-key'] as const), id: faker.string.alpha({length: {min: 10, max: 20}}), ...(faker.datatype.boolean() ? {transports: faker.helpers.arrayElements(['ble','hybrid','internal','nfc','usb'] as const)} : {})}))} : {}), ...(faker.datatype.boolean() ? {authenticatorSelection: {...(faker.datatype.boolean() ? {authenticatorAttachment: faker.helpers.arrayElement(['platform','cross-platform'] as const)} : {}), ...(faker.datatype.boolean() ? {requireResidentKey: faker.datatype.boolean()} : {}), ...(faker.datatype.boolean() ? {residentKey: faker.helpers.arrayElement(['discouraged','preferred','required'] as const)} : {}), ...(faker.datatype.boolean() ? {userVerification: faker.helpers.arrayElement(['required','preferred','discouraged'] as const)} : {})}} : {}), ...(faker.datatype.boolean() ? {attestation: faker.helpers.arrayElement(['none','indirect','direct','enterprise'] as const)} : {})}, ...overrideResponse})
+export const getSitePasskeysChallengeCreateResponseMock = (overrideResponse: Partial<Extract<SitePasskeyRegistrationBegun, object>> = {}): SitePasskeyRegistrationBegun => ({options: { ...getSitePasskeyCreationOptionsMock() }, ...overrideResponse})
 
-export const getSitePasskeysCheckChallengeCreateResponseMock = (overrideResponse: Partial<Extract<SitePasskeyCheckBegun, object>> = {}): SitePasskeyCheckBegun => ({options: {challenge: faker.string.alpha({length: {min: 10, max: 20}}), ...(faker.datatype.boolean() ? {timeout: faker.number.int()} : {}), ...(faker.datatype.boolean() ? {rpId: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {allowCredentials: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({type: faker.helpers.arrayElement(['public-key'] as const), id: faker.string.alpha({length: {min: 10, max: 20}}), ...(faker.datatype.boolean() ? {transports: faker.helpers.arrayElements(['ble','hybrid','internal','nfc','usb'] as const)} : {})}))} : {}), ...(faker.datatype.boolean() ? {userVerification: faker.helpers.arrayElement(['required','preferred','discouraged'] as const)} : {})}, ...overrideResponse})
+export const getSitePasskeysCheckChallengeCreateResponseMock = (overrideResponse: Partial<Extract<SitePasskeyCheckBegun, object>> = {}): SitePasskeyCheckBegun => ({options: { ...getSitePasskeyRequestOptionsMock() }, ...overrideResponse})
 
-export const getSitePasskeysListResponseMock = (overrideResponse: Partial<Extract<SitePasskeyList, object>> = {}): SitePasskeyList => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 100}}), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...(faker.datatype.boolean() ? {lastUsedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'} : {})})), available: faker.datatype.boolean(), passwordSet: faker.datatype.boolean(), identityProofFresh: faker.datatype.boolean(), ...overrideResponse})
+export const getSitePasskeysListResponseMock = (overrideResponse: Partial<Extract<SitePasskeyList, object>> = {}): SitePasskeyList => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSitePasskeyMock() })), available: faker.datatype.boolean(), passwordSet: faker.datatype.boolean(), identityProofFresh: faker.datatype.boolean(), ...overrideResponse})
 
-export const getSitePasskeysCreateResponseMock = (overrideResponse: Partial<Extract<SitePasskey, object>> = {}): SitePasskey => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 100}}), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...(faker.datatype.boolean() ? {lastUsedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'} : {}), ...overrideResponse})
+export const getSitePasskeysCreateResponseMock = (overrideResponse: Partial<Extract<SitePasskey, object>> = {}): SitePasskey => ({id: getEntityIdMock(), name: getNameMock(), createdAt: getTimestampMock(), ...(faker.datatype.boolean() ? {lastUsedAt: getTimestampMock()} : {}), ...overrideResponse})
 
-export const getSitePasskeysRenameResponseMock = (overrideResponse: Partial<Extract<SitePasskey, object>> = {}): SitePasskey => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 100}}), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...(faker.datatype.boolean() ? {lastUsedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'} : {}), ...overrideResponse})
+export const getSitePasskeysRenameResponseMock = (overrideResponse: Partial<Extract<SitePasskey, object>> = {}): SitePasskey => ({id: getEntityIdMock(), name: getNameMock(), createdAt: getTimestampMock(), ...(faker.datatype.boolean() ? {lastUsedAt: getTimestampMock()} : {}), ...overrideResponse})
 
 
 export const getSitePasskeysChallengeCreateMockHandler = (overrideResponse?: SitePasskeyRegistrationBegun | ((info: Parameters<HttpResponseResolver>[0]) => Promise<SitePasskeyRegistrationBegun> | SitePasskeyRegistrationBegun), options?: RequestHandlerOptions) => {

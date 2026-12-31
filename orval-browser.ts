@@ -1,3 +1,4 @@
+import { faker } from '@faker-js/faker'
 import { defineTransformer } from 'orval'
 import type { GeneratorVerbOptions, OverrideOutput, QueryHookPredicate } from 'orval'
 import { z } from 'zod'
@@ -21,6 +22,40 @@ const browserInput = defineTransformer((document) => {
     Object.assign(email, { pattern: z.regexes.unicodeEmail.source })
   }
   return document
+})
+
+// The values of the contract's scalars that have a pattern. Orval fills a pattern through
+// `faker.helpers.fromRegExp`, which writes anchors and groups out as text, so the mock would break the
+// contract it was made from. Orval picks a mock by format, so each scalar gets its own name as one.
+const scalarMocks = {
+  CountryCode: () => faker.location.countryCode(),
+  CurrencyCode: () => faker.finance.currencyCode(),
+  EmailAddress: () => faker.internet.email(),
+  EntityId: () => faker.string.numeric({ length: 12, allowLeadingZeros: false }),
+  EventSourceInputLabel: () => faker.lorem.word(),
+  FontFamily: () => faker.lorem.word(),
+  HexColor: () => faker.color.rgb(),
+  ImageUrl: () => faker.internet.url({ protocol: 'https' }),
+  LocalDateTime: () => faker.date.past().toISOString().slice(0, 16),
+  LocalTime: () => faker.date.past().toISOString().slice(11, 16),
+  LocaleTag: () => faker.location.language().alpha2,
+  MoneyAmount: () => faker.finance.amount(),
+  SigningSecret: () => `whsec_${faker.string.alphanumeric(32)}`,
+  SignupItemKey: () => faker.string.alpha({ length: 12, casing: 'lower' }),
+  SiteExcludedTopicId: () => faker.string.numeric({ length: 12, allowLeadingZeros: false }),
+  SiteHoldActionUrl: () => faker.internet.url({ protocol: 'https' }),
+  StepName: () => faker.string.alpha({ length: 12, casing: 'lower' }),
+}
+
+const clientInput = defineTransformer(async (document) => {
+  const browser = await browserInput(document)
+  for (const name of Object.keys(scalarMocks)) {
+    const schema = browser.components?.schemas?.[name]
+    if (schema && typeof schema === 'object') {
+      Object.assign(schema, { format: name })
+    }
+  }
+  return browser
 })
 
 // Recursive Zod members are lazy or typed as ZodType. Neither exposes a
@@ -101,7 +136,7 @@ export function browserClient(
   { name, spec, directory, baseUrl }: BrowserSurface,
   operations: NonNullable<OverrideOutput['operations']>,
 ) {
-  const input = { target: spec, override: { transformer: browserInput } }
+  const input = { target: spec, override: { transformer: clientInput } }
   return {
     [name]: {
       input,
@@ -118,10 +153,30 @@ export function browserClient(
           transformer: browserOperation,
           // Orval picks the parameter the operation declares (ADR 0342).
           query: { isQuery, useSuspenseQuery: true, useInfiniteQueryParam: ['page', 'cursor'] },
-          mock: { exactOptional: true, format: { binary: () => new Blob() } },
+          mock: {
+            exactOptional: true,
+            format: { binary: () => new Blob(), ...scalarMocks },
+            // A list is empty unless the contract needs an item or its test names them: a condition
+            // holds conditions, so a random length never ends.
+            arrayMin: 0,
+            arrayMax: 0,
+            // A record is a kept one unless its test says otherwise.
+            properties: { archivedAt: () => null },
+          },
           fetch: { forceSuccessResponse: true, includeHttpResponseReturnType: false },
         },
-        mock: { generators: [{ type: 'msw' as const, baseUrl: `*${baseUrl}` }] },
+        mock: {
+          generators: [
+            { type: 'msw' as const, baseUrl: `*${baseUrl}` },
+            // A factory for each schema of the contract: a test names the fields it is about.
+            {
+              type: 'faker' as const,
+              schemas: true,
+              operationResponses: false,
+              schemasPath: `${directory}/factories`,
+            },
+          ],
+        },
       },
     },
     [`${name}Forms`]: {

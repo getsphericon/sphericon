@@ -19,17 +19,20 @@ import type {
 } from 'msw';
 
 import {
-  PostalAddressField
-} from '../models.ts';
+  getPostalAddressCountryMock,
+  getPostalAddressFieldMock,
+  getPostalAddressRegionMock
+} from '../factories/index.faker.ts';
+
 import type {
   PostalAddressCountries,
   PostalAddressFormat
 } from '../models.ts';
 
 
-export const getSitePostalAddressFormatsListCountriesResponseMock = (overrideResponse: Partial<Extract<PostalAddressCountries, object>> = {}): PostalAddressCountries => ({items: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({code: faker.helpers.fromRegExp("^[A-Z]{2}$"), name: faker.string.alpha({length: {min: 10, max: 20}})})), ...overrideResponse})
+export const getSitePostalAddressFormatsListCountriesResponseMock = (overrideResponse: Partial<Extract<PostalAddressCountries, object>> = {}): PostalAddressCountries => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getPostalAddressCountryMock() })), ...overrideResponse})
 
-export const getSitePostalAddressFormatsGetResponseMock = (overrideResponse: Partial<Extract<PostalAddressFormat, object>> = {}): PostalAddressFormat => ({fields: faker.helpers.arrayElements(Object.values(PostalAddressField)), required: faker.helpers.arrayElements(Object.values(PostalAddressField)), regions: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({code: faker.string.alpha({length: {min: 10, max: 20}}), name: faker.string.alpha({length: {min: 10, max: 20}})})), ...(faker.datatype.boolean() ? {postalCodePattern: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...overrideResponse})
+export const getSitePostalAddressFormatsGetResponseMock = (overrideResponse: Partial<Extract<PostalAddressFormat, object>> = {}): PostalAddressFormat => ({fields: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => (getPostalAddressFieldMock())), required: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => (getPostalAddressFieldMock())), regions: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getPostalAddressRegionMock() })), ...(faker.datatype.boolean() ? {postalCodePattern: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...overrideResponse})
 
 
 export const getSitePostalAddressFormatsListCountriesMockHandler = (overrideResponse?: PostalAddressCountries | ((info: Parameters<HttpResponseResolver>[0]) => Promise<PostalAddressCountries> | PostalAddressCountries), options?: RequestHandlerOptions) => {

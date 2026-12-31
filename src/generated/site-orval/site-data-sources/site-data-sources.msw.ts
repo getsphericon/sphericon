@@ -19,14 +19,15 @@ import type {
 } from 'msw';
 
 import {
-  ServiceUse
-} from '../models.ts';
+  getSiteDataSourceSummaryMock
+} from '../factories/index.faker.ts';
+
 import type {
   SiteDataSourceSummary
 } from '../models.ts';
 
 
-export const getSiteDataSourcesListResponseMock = (overrideResponse?: SiteDataSourceSummary[]): SiteDataSourceSummary[] => (overrideResponse ?? Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({providerId: faker.string.alpha({length: {min: 10, max: 20}}), uses: faker.helpers.arrayElements(Object.values(ServiceUse)), connectionCount: faker.number.int(), enabledCount: faker.number.int(), attentionCount: faker.number.int(), needsSetupCount: faker.number.int(), disabled: faker.datatype.boolean(), lastActivityAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), canViewLiveEvents: faker.datatype.boolean(), connectionActivity: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({connectionId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), lastActivityAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,])}))})))
+export const getSiteDataSourcesListResponseMock = (overrideResponse?: SiteDataSourceSummary[]): SiteDataSourceSummary[] => (overrideResponse ?? Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteDataSourceSummaryMock() })))
 
 
 export const getSiteDataSourcesListMockHandler = (overrideResponse?: SiteDataSourceSummary[] | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteDataSourceSummary[]> | SiteDataSourceSummary[]), options?: RequestHandlerOptions) => {

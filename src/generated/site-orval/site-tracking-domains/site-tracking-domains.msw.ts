@@ -19,21 +19,27 @@ import type {
 } from 'msw';
 
 import {
-  TrackingDomainRotationState,
-  TrackingDomainServingState,
-  TrackingReason
-} from '../models.ts';
+  getCnameRecordMock,
+  getDnsRecordMock,
+  getEntityIdMock,
+  getTimestampMock,
+  getTrackingDomainResourceMock,
+  getTrackingDomainRotationStateMock,
+  getTrackingDomainServingStateMock,
+  getTrackingReasonMock
+} from '../factories/index.faker.ts';
+
 import type {
   SetTrackingDomainInput,
   TrackingDomainResource
 } from '../models.ts';
 
 
-export const getSiteTrackingDomainsListResponseMock = (overrideResponse?: TrackingDomainResource[]): TrackingDomainResource[] => (overrideResponse ?? Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), host: faker.string.alpha({length: {min: 10, max: 20}}), rotationState: faker.helpers.arrayElement(Object.values(TrackingDomainRotationState)), servingState: faker.helpers.arrayElement(Object.values(TrackingDomainServingState)), ...(faker.datatype.boolean() ? {reason: faker.helpers.arrayElement(Object.values(TrackingReason))} : {}), record: {type: faker.helpers.arrayElement(['CNAME'] as const), host: faker.string.alpha({length: {min: 10, max: 20}}), target: faker.string.alpha({length: {min: 10, max: 20}})}, ownershipRecord: {type: faker.helpers.arrayElement(['TXT'] as const), host: faker.string.alpha({length: {min: 10, max: 20}}), value: faker.string.alpha({length: {min: 10, max: 20}})}, servedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), lastCheckedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), servingStateChangedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z'})))
+export const getSiteTrackingDomainsListResponseMock = (overrideResponse?: TrackingDomainResource[]): TrackingDomainResource[] => (overrideResponse ?? Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getTrackingDomainResourceMock() })))
 
-export const getSiteTrackingDomainsCreateResponseMock = (overrideResponse: Partial<Extract<TrackingDomainResource, object>> = {}): TrackingDomainResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), host: faker.string.alpha({length: {min: 10, max: 20}}), rotationState: faker.helpers.arrayElement(Object.values(TrackingDomainRotationState)), servingState: faker.helpers.arrayElement(Object.values(TrackingDomainServingState)), ...(faker.datatype.boolean() ? {reason: faker.helpers.arrayElement(Object.values(TrackingReason))} : {}), record: {type: faker.helpers.arrayElement(['CNAME'] as const), host: faker.string.alpha({length: {min: 10, max: 20}}), target: faker.string.alpha({length: {min: 10, max: 20}})}, ownershipRecord: {type: faker.helpers.arrayElement(['TXT'] as const), host: faker.string.alpha({length: {min: 10, max: 20}}), value: faker.string.alpha({length: {min: 10, max: 20}})}, servedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), lastCheckedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), servingStateChangedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
+export const getSiteTrackingDomainsCreateResponseMock = (overrideResponse: Partial<Extract<TrackingDomainResource, object>> = {}): TrackingDomainResource => ({id: getEntityIdMock(), host: faker.string.alpha({length: {min: 10, max: 20}}), rotationState: getTrackingDomainRotationStateMock(), servingState: getTrackingDomainServingStateMock(), ...(faker.datatype.boolean() ? {reason: getTrackingReasonMock()} : {}), record: { ...getCnameRecordMock() }, ownershipRecord: { ...getDnsRecordMock() }, servedAt: faker.helpers.arrayElement([getTimestampMock(),null,]), lastCheckedAt: faker.helpers.arrayElement([getTimestampMock(),null,]), servingStateChangedAt: faker.helpers.arrayElement([getTimestampMock(),null,]), createdAt: getTimestampMock(), updatedAt: getTimestampMock(), ...overrideResponse})
 
-export const getSiteTrackingDomainsVerifyResponseMock = (overrideResponse: Partial<Extract<TrackingDomainResource, object>> = {}): TrackingDomainResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), host: faker.string.alpha({length: {min: 10, max: 20}}), rotationState: faker.helpers.arrayElement(Object.values(TrackingDomainRotationState)), servingState: faker.helpers.arrayElement(Object.values(TrackingDomainServingState)), ...(faker.datatype.boolean() ? {reason: faker.helpers.arrayElement(Object.values(TrackingReason))} : {}), record: {type: faker.helpers.arrayElement(['CNAME'] as const), host: faker.string.alpha({length: {min: 10, max: 20}}), target: faker.string.alpha({length: {min: 10, max: 20}})}, ownershipRecord: {type: faker.helpers.arrayElement(['TXT'] as const), host: faker.string.alpha({length: {min: 10, max: 20}}), value: faker.string.alpha({length: {min: 10, max: 20}})}, servedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), lastCheckedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), servingStateChangedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z', updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
+export const getSiteTrackingDomainsVerifyResponseMock = (overrideResponse: Partial<Extract<TrackingDomainResource, object>> = {}): TrackingDomainResource => ({id: getEntityIdMock(), host: faker.string.alpha({length: {min: 10, max: 20}}), rotationState: getTrackingDomainRotationStateMock(), servingState: getTrackingDomainServingStateMock(), ...(faker.datatype.boolean() ? {reason: getTrackingReasonMock()} : {}), record: { ...getCnameRecordMock() }, ownershipRecord: { ...getDnsRecordMock() }, servedAt: faker.helpers.arrayElement([getTimestampMock(),null,]), lastCheckedAt: faker.helpers.arrayElement([getTimestampMock(),null,]), servingStateChangedAt: faker.helpers.arrayElement([getTimestampMock(),null,]), createdAt: getTimestampMock(), updatedAt: getTimestampMock(), ...overrideResponse})
 
 
 export const getSiteTrackingDomainsListMockHandler = (overrideResponse?: TrackingDomainResource[] | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<TrackingDomainResource[]> | TrackingDomainResource[]), options?: RequestHandlerOptions) => {

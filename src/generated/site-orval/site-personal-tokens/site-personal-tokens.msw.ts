@@ -19,20 +19,23 @@ import type {
 } from 'msw';
 
 import {
-  PersonalScope
-} from '../models.ts';
+  getPersonalScopeMock,
+  getSitePersonalTokenResourceMock
+} from '../factories/index.faker.ts';
+
 import type {
+  PersonalScope,
   SiteCreatePersonalTokenInput,
   SiteCreatePersonalTokenResponse,
   SitePersonalTokenResource
 } from '../models.ts';
 
 
-export const getSitePersonalTokensGrantableScopesResponseMock = (overrideResponse?: PersonalScope[]): PersonalScope[] => (overrideResponse ?? faker.helpers.arrayElements(Object.values(PersonalScope)))
+export const getSitePersonalTokensGrantableScopesResponseMock = (overrideResponse?: PersonalScope[]): PersonalScope[] => (overrideResponse ?? Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => (getPersonalScopeMock())))
 
-export const getSitePersonalTokensListResponseMock = (overrideResponse?: SitePersonalTokenResource[]): SitePersonalTokenResource[] => (overrideResponse ?? Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), prefix: faker.string.alpha({length: {min: 10, max: 20}}), scopes: faker.helpers.arrayElements(Object.values(PersonalScope)), expiresAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), userId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), userName: faker.string.alpha({length: {min: 10, max: 20}}), userEmail: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$"), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z'})))
+export const getSitePersonalTokensListResponseMock = (overrideResponse?: SitePersonalTokenResource[]): SitePersonalTokenResource[] => (overrideResponse ?? Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSitePersonalTokenResourceMock() })))
 
-export const getSitePersonalTokensCreateResponseMock = (overrideResponse: Partial<Extract<SiteCreatePersonalTokenResponse, object>> = {}): SiteCreatePersonalTokenResponse => ({token: faker.string.alpha({length: {min: 10, max: 20}}), resource: {id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), prefix: faker.string.alpha({length: {min: 10, max: 20}}), scopes: faker.helpers.arrayElements(Object.values(PersonalScope)), expiresAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), userId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), userName: faker.string.alpha({length: {min: 10, max: 20}}), userEmail: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$"), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z'}, ...overrideResponse})
+export const getSitePersonalTokensCreateResponseMock = (overrideResponse: Partial<Extract<SiteCreatePersonalTokenResponse, object>> = {}): SiteCreatePersonalTokenResponse => ({token: faker.string.alpha({length: {min: 10, max: 20}}), resource: { ...getSitePersonalTokenResourceMock() }, ...overrideResponse})
 
 
 export const getSitePersonalTokensGrantableScopesMockHandler = (overrideResponse?: PersonalScope[] | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<PersonalScope[]> | PersonalScope[]), options?: RequestHandlerOptions) => {

@@ -19,6 +19,10 @@ import type {
   RequestHandlerOptions
 } from 'msw';
 
+import {
+  getEntityIdMock
+} from '../factories/index.faker.ts';
+
 import type {
   SiteRecoveryCodes,
   SiteRecoveryCodesInput,
@@ -32,11 +36,11 @@ import type {
 
 export const getSiteSecondFactorGetStatusResponseMock = (overrideResponse: Partial<Extract<SiteSecondFactorStatus, object>> = {}): SiteSecondFactorStatus => ({enabled: faker.datatype.boolean(), pending: faker.datatype.boolean(), recoveryCodesRemaining: faker.number.int(), passwordSet: faker.datatype.boolean(), identityProofFresh: faker.datatype.boolean(), ...overrideResponse})
 
-export const getSiteSecondFactorStartEnrollmentResponseMock = (overrideResponse: Partial<Extract<SiteSecondFactorEnrollment, object>> = {}): SiteSecondFactorEnrollment => ({enrollmentId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), secret: faker.string.alpha({length: {min: 10, max: 20}}), otpauthUri: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
+export const getSiteSecondFactorStartEnrollmentResponseMock = (overrideResponse: Partial<Extract<SiteSecondFactorEnrollment, object>> = {}): SiteSecondFactorEnrollment => ({enrollmentId: getEntityIdMock(), secret: faker.string.alpha({length: {min: 10, max: 20}}), otpauthUri: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
 
-export const getSiteSecondFactorConfirmEnrollmentResponseMock = (overrideResponse: Partial<Extract<SiteRecoveryCodes, object>> = {}): SiteRecoveryCodes => ({codes: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), ...overrideResponse})
+export const getSiteSecondFactorConfirmEnrollmentResponseMock = (overrideResponse: Partial<Extract<SiteRecoveryCodes, object>> = {}): SiteRecoveryCodes => ({codes: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), ...overrideResponse})
 
-export const getSiteSecondFactorRegenerateRecoveryCodesResponseMock = (overrideResponse: Partial<Extract<SiteRecoveryCodes, object>> = {}): SiteRecoveryCodes => ({codes: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), ...overrideResponse})
+export const getSiteSecondFactorRegenerateRecoveryCodesResponseMock = (overrideResponse: Partial<Extract<SiteRecoveryCodes, object>> = {}): SiteRecoveryCodes => ({codes: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), ...overrideResponse})
 
 
 export const getSiteSecondFactorGetStatusMockHandler = (overrideResponse?: SiteSecondFactorStatus | ((info: Parameters<HttpResponseResolver>[0]) => Promise<SiteSecondFactorStatus> | SiteSecondFactorStatus), options?: RequestHandlerOptions) => {

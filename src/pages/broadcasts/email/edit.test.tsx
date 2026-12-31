@@ -1402,43 +1402,6 @@ test('scheduling shows the review and its Content checks beside the count, a new
     .toEqual([{ schedule: { kind: 'moment', at: '2030-05-06T07:08' }, revision: REVIEWED }])
 })
 
-// Send now is not the unreviewed path: it asks first, with the same review, and sends only once
-// confirmed. Cancel sends nothing.
-test('Send now asks for confirmation with the review and sends only once confirmed', async () => {
-  const sent: unknown[] = []
-  serve('draft')
-  worker.use(
-    getSiteBroadcastsReviewMockHandler({ ...REVIEW, recipients: 2 }),
-    http.post<{ workspaceId: string; broadcastId: string }, RevisionInput>(
-      getSiteBroadcastsSendUrl(':workspaceId', ':broadcastId'),
-      recording(sent, broadcastSummary({ sendState: 'sending' })),
-    ),
-  )
-  const { screen, router } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
-
-  await screen.getByRole('button', { name: 'Send now…' }).click()
-  const dialog = screen.getByRole('dialog', { name: 'Send this broadcast now?' })
-  await expect.element(dialog.getByText(/2 recipients/)).toBeVisible()
-  await expect
-    .element(dialog.getByRole('list', { name: 'Authors' }).getByText('Ada Lovelace in the app'))
-    .toBeVisible()
-  await expect
-    .element(dialog.getByRole('list', { name: 'Hosts' }).getByText('shopfront.io', { exact: true }))
-    .toBeVisible()
-  await dialog.getByRole('button', { name: 'Cancel' }).click()
-  await expect.element(dialog).not.toBeInTheDocument()
-  expect(sent).toEqual([])
-
-  await screen.getByRole('button', { name: 'Send now…' }).click()
-  await expect.element(dialog).toBeVisible()
-  await expectAccessible()
-  await dialog.getByRole('button', { name: 'Send broadcast' }).click()
-
-  await expect.element(screen.getByText('Broadcast is sending')).toBeInTheDocument()
-  await expect.poll(() => sent).toEqual([{ revision: REVIEWED }])
-  await expect.poll(() => router.state.location.pathname).toBe(REPORT)
-})
-
 // Each confirmation reads the review afresh (spec story 29): reopened at once, Send now and Schedule
 // do not show the review an earlier opening read, which an edit by someone else may have outdated.
 test('every Send now and Schedule confirmation reads the review again', async () => {

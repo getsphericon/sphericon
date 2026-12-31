@@ -19,16 +19,16 @@ import type {
 } from 'msw';
 
 import {
-  HoldReason,
-  IntegrationChannel,
-  SiteSetupSenderStatus
-} from '../models.ts';
+  getSiteSetupSenderMock,
+  getTimestampMock
+} from '../factories/index.faker.ts';
+
 import type {
   SiteSetupProgress
 } from '../models.ts';
 
 
-export const getSiteSetupChecklistGetResponseMock = (overrideResponse: Partial<Extract<SiteSetupProgress, object>> = {}): SiteSetupProgress => ({senders: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), channel: faker.helpers.arrayElement(Object.values(IntegrationChannel)), status: faker.helpers.arrayElement(Object.values(SiteSetupSenderStatus)), routeReady: faker.datatype.boolean(), routeHold: faker.helpers.arrayElement([faker.helpers.arrayElement(Object.values(HoldReason)),null,]), needsPostalAddress: faker.datatype.boolean(), needsConsent: faker.datatype.boolean(), transactionalReady: faker.datatype.boolean()})), dismissed: faker.datatype.boolean(), completedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), ...overrideResponse})
+export const getSiteSetupChecklistGetResponseMock = (overrideResponse: Partial<Extract<SiteSetupProgress, object>> = {}): SiteSetupProgress => ({senders: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteSetupSenderMock() })), dismissed: faker.datatype.boolean(), completedAt: faker.helpers.arrayElement([getTimestampMock(),null,]), ...overrideResponse})
 
 
 export const getSiteSetupChecklistGetMockHandler = (overrideResponse?: SiteSetupProgress | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteSetupProgress> | SiteSetupProgress), options?: RequestHandlerOptions) => {

@@ -18,13 +18,17 @@ import type {
   RequestHandlerOptions
 } from 'msw';
 
+import {
+  getSiteIssuedOrganizationInvitationMock
+} from '../factories/index.faker.ts';
+
 import type {
   SiteCreateOrganizationBillingMemberInput,
   SiteCreateOrganizationBillingMemberResponse
 } from '../models.ts';
 
 
-export const getSiteOrganizationBillingMembersCreateResponseMock = (overrideResponse: Partial<Extract<SiteCreateOrganizationBillingMemberResponse, object>> = {}): SiteCreateOrganizationBillingMemberResponse => ({invitation: faker.helpers.arrayElement([{id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), email: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$"), inviteUrl: faker.string.alpha({length: {min: 10, max: 20}})},null,]), ...overrideResponse})
+export const getSiteOrganizationBillingMembersCreateResponseMock = (overrideResponse: Partial<Extract<SiteCreateOrganizationBillingMemberResponse, object>> = {}): SiteCreateOrganizationBillingMemberResponse => ({invitation: faker.helpers.arrayElement([{ ...getSiteIssuedOrganizationInvitationMock() },null,]), ...overrideResponse})
 
 
 export const getSiteOrganizationBillingMembersCreateMockHandler = (overrideResponse?: SiteCreateOrganizationBillingMemberResponse | ((info: Parameters<HttpResponseResolver<{ organizationId: string }, SiteCreateOrganizationBillingMemberInput>>[0]) => Promise<SiteCreateOrganizationBillingMemberResponse> | SiteCreateOrganizationBillingMemberResponse), options?: RequestHandlerOptions) => {

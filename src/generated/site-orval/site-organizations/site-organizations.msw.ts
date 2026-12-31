@@ -19,8 +19,17 @@ import type {
 } from 'msw';
 
 import {
-  OrganizationTokenScope
-} from '../models.ts';
+  getEntityIdMock,
+  getRevisionMock,
+  getSiteOrganizationAgentConnectionResourceMock,
+  getSiteOrganizationDeletionBlockMock,
+  getSiteOrganizationDeletionWorkspaceMock,
+  getSiteOrganizationHoldMock,
+  getSiteOrganizationTokenResourceMock,
+  getSiteOrganizationWorkspaceResourceMock,
+  getTimestampMock
+} from '../factories/index.faker.ts';
+
 import type {
   SiteAccountLinkResource,
   SiteCreateOrganizationTokenInput,
@@ -35,23 +44,23 @@ import type {
 } from '../models.ts';
 
 
-export const getSiteOrganizationsGetResponseMock = (overrideResponse: Partial<Extract<SiteOrganizationResource, object>> = {}): SiteOrganizationResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), revision: faker.number.int({min: 1}), ...overrideResponse})
+export const getSiteOrganizationsGetResponseMock = (overrideResponse: Partial<Extract<SiteOrganizationResource, object>> = {}): SiteOrganizationResource => ({id: getEntityIdMock(), name: faker.string.alpha({length: {min: 10, max: 20}}), revision: getRevisionMock(), ...overrideResponse})
 
-export const getSiteOrganizationsUpdateResponseMock = (overrideResponse: Partial<Extract<SiteOrganizationResource, object>> = {}): SiteOrganizationResource => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), revision: faker.number.int({min: 1}), ...overrideResponse})
+export const getSiteOrganizationsUpdateResponseMock = (overrideResponse: Partial<Extract<SiteOrganizationResource, object>> = {}): SiteOrganizationResource => ({id: getEntityIdMock(), name: faker.string.alpha({length: {min: 10, max: 20}}), revision: getRevisionMock(), ...overrideResponse})
 
-export const getSiteOrganizationsCreateAccountLinkTokenResponseMock = (overrideResponse: Partial<Extract<SiteAccountLinkResource, object>> = {}): SiteAccountLinkResource => ({url: faker.string.alpha({length: {min: 10, max: 20}}), token: faker.string.alpha({length: {min: 10, max: 20}}), expiresAt: faker.date.past().toISOString().slice(0, 19) + 'Z', ...overrideResponse})
+export const getSiteOrganizationsCreateAccountLinkTokenResponseMock = (overrideResponse: Partial<Extract<SiteAccountLinkResource, object>> = {}): SiteAccountLinkResource => ({url: faker.string.alpha({length: {min: 10, max: 20}}), token: faker.string.alpha({length: {min: 10, max: 20}}), expiresAt: getTimestampMock(), ...overrideResponse})
 
-export const getSiteOrganizationAgentConnectionsListResponseMock = (overrideResponse?: SiteOrganizationAgentConnectionResource[]): SiteOrganizationAgentConnectionResource[] => (overrideResponse ?? Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), userId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), userName: faker.string.alpha({length: {min: 10, max: 20}}), userEmail: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$"), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z'})))
+export const getSiteOrganizationAgentConnectionsListResponseMock = (overrideResponse?: SiteOrganizationAgentConnectionResource[]): SiteOrganizationAgentConnectionResource[] => (overrideResponse ?? Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteOrganizationAgentConnectionResourceMock() })))
 
-export const getSiteOrganizationsPreviewDeletionResponseMock = (overrideResponse: Partial<Extract<SiteOrganizationDeletion, object>> = {}): SiteOrganizationDeletion => ({liveWorkspaces: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}})})), deletedWorkspaces: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}})})), blocks: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({message: faker.string.alpha({length: {min: 10, max: 20}}), actionUrl: faker.helpers.arrayElement([faker.helpers.fromRegExp("^https://"),null,])})), ...overrideResponse})
+export const getSiteOrganizationsPreviewDeletionResponseMock = (overrideResponse: Partial<Extract<SiteOrganizationDeletion, object>> = {}): SiteOrganizationDeletion => ({liveWorkspaces: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteOrganizationDeletionWorkspaceMock() })), deletedWorkspaces: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteOrganizationDeletionWorkspaceMock() })), blocks: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteOrganizationDeletionBlockMock() })), ...overrideResponse})
 
-export const getSiteOrganizationsListHoldsResponseMock = (overrideResponse?: SiteOrganizationHold[]): SiteOrganizationHold[] => (overrideResponse ?? Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), key: faker.string.alpha({length: {min: 10, max: 20}}), reasonCode: faker.helpers.fromRegExp("^[a-z0-9_]+$"), message: faker.string.alpha({length: {min: 1, max: 1000}}), since: faker.date.past().toISOString().slice(0, 19) + 'Z', actionUrl: faker.helpers.arrayElement([faker.helpers.fromRegExp("^https://"),null,])})))
+export const getSiteOrganizationsListHoldsResponseMock = (overrideResponse?: SiteOrganizationHold[]): SiteOrganizationHold[] => (overrideResponse ?? Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteOrganizationHoldMock() })))
 
-export const getSiteOrganizationTokensListResponseMock = (overrideResponse?: SiteOrganizationTokenResource[]): SiteOrganizationTokenResource[] => (overrideResponse ?? Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), prefix: faker.string.alpha({length: {min: 10, max: 20}}), scopes: faker.helpers.arrayElements(Object.values(OrganizationTokenScope)), lastUsedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), expiresAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), revokedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z'})))
+export const getSiteOrganizationTokensListResponseMock = (overrideResponse?: SiteOrganizationTokenResource[]): SiteOrganizationTokenResource[] => (overrideResponse ?? Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteOrganizationTokenResourceMock() })))
 
-export const getSiteOrganizationTokensCreateResponseMock = (overrideResponse: Partial<Extract<SiteCreateOrganizationTokenResponse, object>> = {}): SiteCreateOrganizationTokenResponse => ({token: faker.string.alpha({length: {min: 10, max: 20}}), resource: {id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), prefix: faker.string.alpha({length: {min: 10, max: 20}}), scopes: faker.helpers.arrayElements(Object.values(OrganizationTokenScope)), lastUsedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), expiresAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), revokedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z'}, ...overrideResponse})
+export const getSiteOrganizationTokensCreateResponseMock = (overrideResponse: Partial<Extract<SiteCreateOrganizationTokenResponse, object>> = {}): SiteCreateOrganizationTokenResponse => ({token: faker.string.alpha({length: {min: 10, max: 20}}), resource: { ...getSiteOrganizationTokenResourceMock() }, ...overrideResponse})
 
-export const getSiteOrganizationWorkspacesListResponseMock = (overrideResponse?: SiteOrganizationWorkspaceResource[]): SiteOrganizationWorkspaceResource[] => (overrideResponse ?? Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({id: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), owners: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => ({userId: faker.helpers.fromRegExp("^[1-9][0-9]{0,17}$"), name: faker.string.alpha({length: {min: 10, max: 20}}), email: faker.helpers.fromRegExp("^[^\\s@\"]{1,64}@[^\\s@]{1,255}$")})), suspendedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), discardedAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,]), eraseAt: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 19) + 'Z',null,])})))
+export const getSiteOrganizationWorkspacesListResponseMock = (overrideResponse?: SiteOrganizationWorkspaceResource[]): SiteOrganizationWorkspaceResource[] => (overrideResponse ?? Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteOrganizationWorkspaceResourceMock() })))
 
 
 export const getSiteOrganizationsGetMockHandler = (overrideResponse?: SiteOrganizationResource | ((info: Parameters<HttpResponseResolver<{ organizationId: string }>>[0]) => Promise<SiteOrganizationResource> | SiteOrganizationResource), options?: RequestHandlerOptions) => {
