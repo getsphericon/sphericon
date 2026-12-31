@@ -37,9 +37,7 @@ jobs:
 
       - name: Setup mise
         if: steps.release.outputs.new
-        uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
-        with:
-          min_version: 2026.12.19
+        uses: jdx/mise-action@186c1e6956aee58542de6e7351b962c1cfdb5f59 # v5.9.0
 
       - name: Generate and test
         if: steps.release.outputs.new

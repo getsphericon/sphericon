@@ -1,5 +1,5 @@
 # [skills] from npm packages, [daemon_templates] and the `worktree_slot` filter need this version or newer.
-# The workflows' mise-action steps repeat it as their `min_version`: bump them together.
+# mise-action reads it from here too, and then installs a release younger than its 24 hours.
 min_version = "2026.12.19"
 
 # A `lazy` tool is installed when one of its commands first runs, not by `mise install`: the tools of the dev
