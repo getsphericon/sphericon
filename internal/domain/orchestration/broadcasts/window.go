@@ -76,7 +76,7 @@ func (m *Module) OutsideWindow(ctx context.Context, s *ent.Scoped, in WindowInpu
 	if err != nil {
 		return OutsideWindow{}, err
 	}
-	audience, err := m.audiences.matching(ctx, s, in.Channel, in.IntegrationID, 0, cond) // only an SMS has a window, which no Topic changes
+	audience, _, err := m.audiences.matching(ctx, s, audienceQuery{channel: in.Channel, integrationID: in.IntegrationID, condition: cond}) // only an SMS has a window, which no Topic changes
 	if err != nil {
 		return OutsideWindow{}, uncountable(err)
 	}

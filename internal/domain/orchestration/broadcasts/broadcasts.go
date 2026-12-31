@@ -182,7 +182,7 @@ func (m *Module) Schedule(ctx context.Context, s *ent.Scoped, id int64, in Sched
 		if err := m.armable(ctx, l, b); err != nil {
 			return err
 		}
-		n, err := m.audienceCount(ctx, l.Scope(), b)
+		n, err := m.audienceCount(ctx, l.Scope(), b, false)
 		recipients = n
 		return uncountable(err)
 	}

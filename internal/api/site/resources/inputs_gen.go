@@ -2712,7 +2712,7 @@ func (c *InputsImpl) SecondFactorRequire(source *site.SiteRequireSecondFactorInp
 func (c *InputsImpl) SegmentContactsList(source site.SiteSegmentContactsListParams) segments.ContactsListInput {
 	var segmentsContactsListInput segments.ContactsListInput
 	segmentsContactsListInput.SegmentID = entityKeyPtrIn(source.SegmentID)
-	segmentsContactsListInput.Filter = contactSearchIn(source.Search)
+	segmentsContactsListInput.Filter = segmentContactsFilterIn(c, source)
 	// segmentsContactsListInput.Page: ignore
 	return segmentsContactsListInput
 }

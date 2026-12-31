@@ -109,10 +109,13 @@ export const businessEventDeliveriesListParams = (
   page: number,
 ): SiteConnectionsListBusinessEventDeliveriesParams => paging({ page }, 25)
 
-// A Segment's Contacts, ascending by id (ADR 0342).
-export const segmentContactsListParams = (search: TextSearch): SiteSegmentContactsListParams => ({
+// A Segment's Contacts, ascending by id (ADR 0342), narrowed as the Contacts list is by its text
+// search and its Channel states.
+export const segmentContactsListParams = (
+  search: Paged & Pick<ContactsSearch, 'search' | 'channel' | 'channelState'>,
+): SiteSegmentContactsListParams => ({
   ...paging(search, 25),
-  ...searched(search),
+  ...contactsFilterQuery(search),
 })
 
 export const capturedMessagesListParams = (search: TextSearch): SiteCapturedMessagesListParams => ({

@@ -18445,6 +18445,10 @@ type BroadcastReview struct {
 	// Of `recipients`, how many the test share of a Split test would take; absent for a broadcast that is
 	// no Split test.
 	TestRecipients OptInt32 `json:"testRecipients"`
+	// How many contacts of the segment are left out of `recipients` for one reason alone: their email
+	// address is not a Verified address (ADR 0428). A contact left out for an earlier reason, such as an
+	// opt-out, is not in it. Absent when nobody is, and on a channel other than email.
+	LeftOutUnverified OptInt32 `json:"leftOutUnverified"`
 	// The size of a Split test's groups; absent for a broadcast that is no Split test or has no countable
 	// audience.
 	SampleSize OptSplitTestSampleSize `json:"sampleSize"`
@@ -18491,6 +18495,11 @@ func (s *BroadcastReview) GetRecipients() OptInt32 {
 // GetTestRecipients returns the value of TestRecipients.
 func (s *BroadcastReview) GetTestRecipients() OptInt32 {
 	return s.TestRecipients
+}
+
+// GetLeftOutUnverified returns the value of LeftOutUnverified.
+func (s *BroadcastReview) GetLeftOutUnverified() OptInt32 {
+	return s.LeftOutUnverified
 }
 
 // GetSampleSize returns the value of SampleSize.
@@ -18541,6 +18550,11 @@ func (s *BroadcastReview) SetRecipients(val OptInt32) {
 // SetTestRecipients sets the value of TestRecipients.
 func (s *BroadcastReview) SetTestRecipients(val OptInt32) {
 	s.TestRecipients = val
+}
+
+// SetLeftOutUnverified sets the value of LeftOutUnverified.
+func (s *BroadcastReview) SetLeftOutUnverified(val OptInt32) {
+	s.LeftOutUnverified = val
 }
 
 // SetSampleSize sets the value of SampleSize.

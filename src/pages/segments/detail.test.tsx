@@ -262,6 +262,35 @@ test("opens the page of the route's search, of the contract's size, in a numbere
   expect(asked).toContainEqual(['2', '25'])
 })
 
+// The link of a Broadcast's review opens the Segment's Contacts by their Channel state (ADR 0428).
+test("asks for the Contacts in the route's Channel state", async () => {
+  const asked: (string | string[] | null)[][] = []
+  worker.use(
+    SEGMENT,
+    http.get<{ workspaceId: string; segmentId: string }>(
+      getSiteSegmentContactsListUrl(':workspaceId', ':segmentId'),
+      ({ request }) => {
+        const query = new URL(request.url).searchParams
+        asked.push([query.get('channel'), query.getAll('channelState')])
+        return HttpResponse.json(page([contact(30, 'typo@example.com')]))
+      },
+    ),
+  )
+
+  const { screen } = await renderWithRouter(
+    <SegmentDetailPage />,
+    withSearch(MOUNT, {
+      tab: 'contacts',
+      channel: 'email',
+      channelState: '["not_verified"]',
+    }),
+  )
+
+  await expect.element(screen.getByText('typo@example.com')).toBeInTheDocument()
+  await expect.element(screen.getByText('Email: Not verified')).toBeInTheDocument()
+  expect(asked).toContainEqual(['email', ['not_verified']])
+})
+
 test("opens the versions tab and its page from the route's search, apart from the contacts' page", async () => {
   const contactPages: (string | null)[] = []
   const versionPages: (string | null)[] = []

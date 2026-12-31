@@ -312,6 +312,31 @@ func BroadcastAudience(channel channels.Channel, integrationID, topicID int64, c
 	return Audience(dest, BroadcastMode(BroadcastTopic(channel, topicID)).Captured(captured)), nil
 }
 
+// BroadcastAudienceBesideUnverified is the audience of an email Broadcast under the Topic topicID (0
+// for none) read beside those the verified address rule alone leaves out of it (ADR 0428), so that one
+// query counts both: within keeps the Contacts that no layer but that one blocks, and unverified is
+// true of those of them it blocks. The ones it is false of are BroadcastAudience's. A Contact an
+// earlier layer blocks is not within. unverified is written over the Contacts query of s, which
+// within narrows.
+func BroadcastAudienceBesideUnverified(topicID int64, captured bool) (within predicate.Contact, unverified func(s *sql.Selector) *sql.Predicate) {
+	mode := BroadcastMode(topicID).Captured(captured)
+	within = func(s *sql.Selector) {
+		EmailDestination().reach(s, func(r ref) *sql.Predicate {
+			return sql.And(lo.FilterMap(layers(r, channels.Email, mode), func(l layer, _ int) (*sql.Predicate, bool) {
+				if l.reason == skipreason.AddressNotVerified {
+					return nil, false
+				}
+				return sql.Not(l.blocks), true
+			})...)
+		})
+	}
+	unverified = func(s *sql.Selector) *sql.Predicate {
+		l, _ := lo.Find(layers(contactRef(s), channels.Email, mode), func(l layer) bool { return l.reason == skipreason.AddressNotVerified })
+		return l.blocks
+	}
+	return within, unverified
+}
+
 // BroadcastTopic is the Topic a Broadcast on the channel is sent under (ADR 0276): its own on email
 // and on Telegram, whose message then carries the Topic's unsubscribe link or button, and none on
 // SMS, which stays Channel-wide (ADR 0179). topicID is the Broadcast's, 0 for none.

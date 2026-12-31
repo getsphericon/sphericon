@@ -66,7 +66,13 @@ type ScheduleAction = SiteScheduleBroadcastInput & { action: 'schedule' }
 // warns of) and the schedule the delivery is by, null for now.
 type Confirming = Pick<
   SiteBroadcastReview,
-  'revision' | 'recipients' | 'testRecipients' | 'sampleSize' | 'refusals' | 'warnings'
+  | 'revision'
+  | 'recipients'
+  | 'testRecipients'
+  | 'leftOutUnverified'
+  | 'sampleSize'
+  | 'refusals'
+  | 'warnings'
 > & {
   schedule: SiteBroadcastScheduleInput | null
 }
@@ -111,6 +117,7 @@ function DeliveryModal({
           channel={channel}
           recipients={confirming.recipients}
           testRecipients={confirming.testRecipients}
+          leftOutUnverified={confirming.leftOutUnverified}
           sampleSize={confirming.sampleSize}
           refusals={confirming.refusals}
           warnings={confirming.warnings}

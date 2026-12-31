@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
@@ -34,6 +36,9 @@ type Review struct {
 	Recipients     *int
 	// TestRecipients is how many of Recipients a Split test's test share would take.
 	TestRecipients *int
+	// LeftOutUnverified is how many Contacts of the audience are left out of Recipients because their
+	// email address alone is not a Verified address (ADR 0428); nil while none is.
+	LeftOutUnverified *int
 	// SampleSize sets a Split test's groups against the size a comparison needs; nil without one.
 	SampleSize *SampleSize
 	Refusals   []Refusal
@@ -97,7 +102,7 @@ func (m *Module) Review(ctx context.Context, s *ent.Scoped, id int64, in ReviewI
 	if err != nil {
 		return Review{}, err
 	}
-	return Review{Revision: b.Revision, Authors: authors, SegmentAuthor: segmentAuthor, SegmentVersion: audience.segmentVersion, Hosts: hosts, Recipients: audience.recipients, TestRecipients: audience.testRecipients, SampleSize: size, Refusals: refusals, Warnings: warnings}, nil
+	return Review{Revision: b.Revision, Authors: authors, SegmentAuthor: segmentAuthor, SegmentVersion: audience.segmentVersion, Hosts: hosts, Recipients: audience.recipients, TestRecipients: audience.testRecipients, LeftOutUnverified: audience.leftOutUnverified, SampleSize: size, Refusals: refusals, Warnings: warnings}, nil
 }
 
 // ReviewLocal is Review for a planned start as the frontend names it, read on the Workspace's clock.
@@ -118,6 +123,8 @@ type countedAudience struct {
 	segmentVersion *int64
 	recipients     *int
 	testRecipients *int
+	// leftOutUnverified is nil while nobody is left out as unverified.
+	leftOutUnverified *int
 }
 
 // refusalsAndCount gathers what Schedule would stop at: the rules it and Send ask, each deciding its
@@ -141,7 +148,7 @@ func (m *Module) refusalsAndCount(ctx context.Context, s *ent.Scoped, b *ent.Bro
 	// A draft and a scheduled Broadcast are counted on their Segment's latest version, the one Schedule
 	// would pin (a scheduled one adopts it, ADR 0316); a Broadcast past them holds the version it pinned.
 	counted := *b
-	var recipients, testRecipients *int
+	var recipients, testRecipients, leftOutUnverified *int
 	if b.SegmentVersion == nil || b.SendState == sendstate.Scheduled {
 		seg, err := keptAudience(ctx, m.segments, s, b)
 		if err := refuse(err); err != nil {
@@ -152,13 +159,13 @@ func (m *Module) refusalsAndCount(ctx context.Context, s *ent.Scoped, b *ent.Bro
 		}
 	}
 	if counted.SegmentVersion != nil {
-		n, err := m.audienceCount(ctx, s, &counted)
+		n, err := m.audienceCount(ctx, s, &counted, true)
 		err = uncountable(err)
 		if err := refuse(err); err != nil {
 			return nil, countedAudience{}, err
 		}
 		if err == nil {
-			recipients, testRecipients = &n.Recipients, n.TestRecipients
+			recipients, testRecipients, leftOutUnverified = &n.Recipients, n.TestRecipients, lo.EmptyableToPtr(n.LeftOutUnverified)
 		}
 	}
 	// The template is read from Meta, which the claim does outside its transaction (checkTemplate).
@@ -168,7 +175,7 @@ func (m *Module) refusalsAndCount(ctx context.Context, s *ent.Scoped, b *ent.Bro
 			return nil, countedAudience{}, err
 		}
 	}
-	return refusals, countedAudience{segmentVersion: counted.SegmentVersion, recipients: recipients, testRecipients: testRecipients}, nil
+	return refusals, countedAudience{segmentVersion: counted.SegmentVersion, recipients: recipients, testRecipients: testRecipients, leftOutUnverified: leftOutUnverified}, nil
 }
 
 // lastSegmentAuthor is the author of the Segment id with the latest write: nil without a Segment

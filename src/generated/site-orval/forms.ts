@@ -9423,6 +9423,7 @@ export const SiteBroadcastReview = zod.object({
   "hosts": zod.array(ReviewHost).describe('Every host the broadcast\'s links and images reach, each once and by name, then the links whose host is decided per recipient'),
   "recipients": zod.int().exactOptional().describe('The recipients the broadcast would take now, the count Schedule answers (ADR 0149): absent while no audience is chosen or the audience cannot be counted'),
   "testRecipients": zod.int().exactOptional().describe('Of `recipients`, how many the test share of a Split test would take; absent for a broadcast that is no Split test'),
+  "leftOutUnverified": zod.int().exactOptional().describe('How many contacts of the segment are left out of `recipients` for one reason alone: their email address is not a Verified address (ADR 0428). A contact left out for an earlier reason, such as an opt-out, is not in it. Absent when nobody is, and on a channel other than email'),
   "sampleSize": SplitTestSampleSize.exactOptional().describe('The size of a Split test\'s groups; absent for a broadcast that is no Split test or has no countable audience'),
   "refusals": zod.array(SiteReviewRefusal).describe('Every reason Schedule and Send would refuse the broadcast now, using form field names; empty for a broadcast that is ready'),
   "warnings": zod.array(ReviewWarning).describe('Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the content checks of an email, the send cap or the Provider limit, a jump in the sending domain\'s volume. Empty for a broadcast with none, and always for a channel other than email beyond the send cap, the Provider limit and the Variants of a Split test')
@@ -21203,7 +21204,9 @@ export const siteSegmentContactsListQueryPageSizeMax = 100;
 export const SiteSegmentContactsListQueryParams = zod.object({
   "page": zod.int().min(siteSegmentContactsListQueryPageMin).default(siteSegmentContactsListQueryPageDefault).describe('Page number (1-based)'),
   "pageSize": zod.int().min(siteSegmentContactsListQueryPageSizeMin).max(siteSegmentContactsListQueryPageSizeMax).default(siteSegmentContactsListQueryPageSizeDefault).describe('Page size'),
-  "search": zod.string().exactOptional().describe('Contact name or email contains this text, ignoring case.')
+  "search": zod.string().exactOptional().describe('Contact name or email contains this text, ignoring case.'),
+  "channel": ChannelStateChannel.exactOptional().describe('The Channel `channelState` is asked on; any Channel when absent. It narrows nothing by itself'),
+  "channelState": zod.array(ChannelState).exactOptional().describe('Keeps the contacts whose `ChannelState` is one of these, as the Contacts list does')
 })
 
 export const SiteSegmentContactsListResponse = zod.object({

@@ -160,6 +160,12 @@ namespace SiteSegmentContacts {
 
     /** Contact name or email contains this text, ignoring case. */
     @query search?: string,
+
+    /** The Channel `channelState` is asked on; any Channel when absent. It narrows nothing by itself */
+    @query channel?: ChannelStateChannel,
+
+    /** Keeps the contacts whose `ChannelState` is one of these, as the Contacts list does */
+    @query(#{ explode: true }) channelState?: ChannelState[],
   ): Page<SiteContactResource> | SiteErrorResponse;
 }
 

@@ -3757,6 +3757,22 @@ const (
 	BroadcastCeilingCID = 946102
 	// BroadcastCeilingCName is from fixtures/broadcasts.
 	BroadcastCeilingCName = "Ceiling C"
+	// BroadcastConfirmingDraftID is from fixtures/broadcasts.
+	BroadcastConfirmingDraftID = 947300
+	// BroadcastConfirmingDraftName is from fixtures/broadcasts.
+	BroadcastConfirmingDraftName = "Confirming draft"
+	// BroadcastConfirmingOffersDraftID is from fixtures/broadcasts.
+	BroadcastConfirmingOffersDraftID = 947301
+	// BroadcastConfirmingOffersDraftName is from fixtures/broadcasts.
+	BroadcastConfirmingOffersDraftName = "Confirming Offers draft"
+	// BroadcastConfirmingSplitDraftID is from fixtures/broadcasts.
+	BroadcastConfirmingSplitDraftID = 947302
+	// BroadcastConfirmingSplitDraftName is from fixtures/broadcasts.
+	BroadcastConfirmingSplitDraftName = "Confirming split draft"
+	// BroadcastConfirmingTextDraftID is from fixtures/broadcasts.
+	BroadcastConfirmingTextDraftID = 947303
+	// BroadcastConfirmingTextDraftName is from fixtures/broadcasts.
+	BroadcastConfirmingTextDraftName = "Confirming text draft"
 	// BroadcastControlledSendingID is from fixtures/broadcasts.
 	BroadcastControlledSendingID = 904100
 	// BroadcastControlledSendingName is from fixtures/broadcasts.
@@ -16749,6 +16765,10 @@ const (
 	SegmentCompletedCourseID = 101
 	// SegmentCompletedCourseName is from fixtures/segments.
 	SegmentCompletedCourseName = "Completed a course"
+	// SegmentConfirmingAllID is from fixtures/segments.
+	SegmentConfirmingAllID = 947300
+	// SegmentConfirmingAllName is from fixtures/segments.
+	SegmentConfirmingAllName = "All contacts"
 	// SegmentControlledAllID is from fixtures/segments.
 	SegmentControlledAllID = 904100
 	// SegmentControlledAllName is from fixtures/segments.
@@ -19349,6 +19369,10 @@ const (
 	TopicBcTopicPromotionsID = 971001
 	// TopicBcTopicPromotionsName is from fixtures/topics.
 	TopicBcTopicPromotionsName = "Promotions"
+	// TopicConfirmingOffersID is from fixtures/topics.
+	TopicConfirmingOffersID = 947300
+	// TopicConfirmingOffersName is from fixtures/topics.
+	TopicConfirmingOffersName = "Offers"
 	// TopicDuffID is from fixtures/topics.
 	TopicDuffID = 940450
 	// TopicDuffName is from fixtures/topics.

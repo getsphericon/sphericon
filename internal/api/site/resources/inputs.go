@@ -236,7 +236,7 @@ type Inputs interface {
 	// The page is the request's page and page size, which the handler sets.
 	// goverter:ignore Page
 	// goverter:map SegmentID | entityKeyPtrIn
-	// goverter:map Search Filter | contactSearchIn
+	// goverter:map . Filter | segmentContactsFilterIn
 	SegmentContactsList(source siteapi.SiteSegmentContactsListParams) segments.ContactsListInput
 
 	// The page is the request's page and page size, which the handler sets.
@@ -1055,8 +1055,15 @@ func maxPerDayPatch(o siteapi.OptNilMaxPerDay) patch.Field[int]       { return c
 func stringIn(o siteapi.OptString) string                             { return o.Or("") }
 func stringPtrIn(o siteapi.OptString) *string                         { return o.Ptr() }
 
-// contactSearchIn is the search a list of a Segment's Contacts is narrowed to.
-func contactSearchIn(o siteapi.OptString) contacts.Filter { return contacts.Filter{Search: o.Or("")} }
+// segmentContactsFilterIn is what a list of a Segment's Contacts is narrowed by: the search and the
+// Channel states, each read as the Contacts list reads it.
+func segmentContactsFilterIn(c Inputs, o siteapi.SiteSegmentContactsListParams) contacts.Filter {
+	return contacts.Filter{
+		Search:  o.Search.Or(""),
+		Channel: anyChannelIn(c, o.Channel),
+		States:  lo.Map(o.ChannelState, func(st siteapi.ChannelState, _ int) eligibility.State { return c.ChannelStateIn(st) }),
+	}
+}
 
 // adSpendDayIn is a calendar day, midnight UTC of it as it was decoded.
 func adSpendDayIn(t time.Time) time.Time { return t }

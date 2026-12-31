@@ -1,6 +1,6 @@
 import { Alert, List, Skeleton, Text } from '@mantine/core'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 
 import { LintWarnings } from '../../components/LintWarnings.tsx'
 import { QueryBoundary } from '../../components/QueryBoundary.tsx'
@@ -25,6 +25,7 @@ import {
 } from '../../generated/site-orval/site-broadcasts/site-broadcasts.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
+import { Route as segmentRoute } from '../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
 import { Route as privacyRoute } from '../../routes/workspaces/$workspaceId/settings/privacy.tsx'
 import { formatDateTime as formatInZone } from '../../utils/datetime.ts'
 import { hasSendingWindow } from '../../utils/sendingRules.ts'
@@ -51,6 +52,7 @@ export function DeliveryConfirmation({
   channel,
   recipients,
   testRecipients,
+  leftOutUnverified,
   sampleSize,
   refusals,
   warnings,
@@ -68,6 +70,8 @@ export function DeliveryConfirmation({
   recipients: number | undefined
   // How many of them are in the test share of a Split test (ADR 0152); undefined without one.
   testRecipients: number | undefined
+  // How many the audience leaves out for an unverified address alone (ADR 0428); undefined for none.
+  leftOutUnverified: number | undefined
   // Each Variant's test group against the size needed; undefined without a Split test.
   sampleSize: SplitTestSampleSize | undefined
   // Every reason Schedule would refuse the Broadcast, which the editor also placed on their fields.
@@ -111,6 +115,7 @@ export function DeliveryConfirmation({
               segmentId={broadcast.segmentId}
               recipients={recipients}
               testRecipients={testRecipients}
+              leftOutUnverified={leftOutUnverified}
               sampleSize={sampleSize}
               schedule={schedule}
             />
@@ -178,6 +183,7 @@ function Recipients({
   segmentId,
   recipients,
   testRecipients,
+  leftOutUnverified,
   sampleSize,
   schedule,
 }: {
@@ -186,6 +192,7 @@ function Recipients({
   segmentId: string
   recipients: number
   testRecipients: number | undefined
+  leftOutUnverified: number | undefined
   sampleSize: SplitTestSampleSize | undefined
   schedule: SiteBroadcastScheduleInput | null
 }) {
@@ -199,6 +206,9 @@ function Recipients({
   return (
     <>
       <Text>{t(($) => $.broadcasts.scheduleConfirm.recipients, { count: recipients })}</Text>
+      {leftOutUnverified !== undefined && leftOutUnverified > 0 && (
+        <LeftOutUnverified segmentId={segmentId} count={leftOutUnverified} />
+      )}
       {testRecipients !== undefined && (
         <Text>{t(($) => $.broadcasts.splitTest.testRecipients, { count: testRecipients })}</Text>
       )}
@@ -212,6 +222,31 @@ function Recipients({
         </QueryBoundary>
       )}
     </>
+  )
+}
+
+// Those of the Segment the audience leaves out as unverified (ADR 0428), with the way to them: the
+// Segment's Contacts whose email is in that Channel state.
+function LeftOutUnverified({ segmentId, count }: { segmentId: string; count: number }) {
+  const { t } = useTranslation()
+  const { workspaceId } = workspaceRoute.useParams()
+  return (
+    <Text>
+      <Trans
+        t={t}
+        i18nKey={($) => $.broadcasts.scheduleConfirm.leftOutUnverified}
+        count={count}
+        components={{
+          contactsLink: (
+            <AnchorLink
+              to={segmentRoute.to}
+              params={{ workspaceId, segmentId }}
+              search={{ tab: 'contacts', channel: 'email', channelState: ['not_verified'] }}
+            />
+          ),
+        }}
+      />
+    </Text>
   )
 }
 

@@ -4760,3 +4760,47 @@
   workspace_id: 439700
   created_at: '2026-03-01 00:00:00'
   updated_at: '2026-03-01 00:00:00'
+# Confirming: drafts to every Contact, whose reviews say who is left out as unverified (ADR 0428): plain, under the Topic, a Split test and a text.
+- id: 947300 # fixture: BroadcastConfirmingDraft
+  channel: email
+  revision: 1
+  name: Confirming draft
+  from_email: hello@mail.confirming.test
+  send_state: draft
+  workspace_id: 947300
+  segment_id: 947300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947301 # fixture: BroadcastConfirmingOffersDraft
+  channel: email
+  revision: 1
+  name: Confirming Offers draft
+  from_email: hello@mail.confirming.test
+  send_state: draft
+  topic_id: 947300
+  workspace_id: 947300
+  segment_id: 947300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947302 # fixture: BroadcastConfirmingSplitDraft
+  channel: email
+  revision: 1
+  name: Confirming split draft
+  from_email: hello@mail.confirming.test
+  send_state: draft
+  test_share: 50
+  winner_metric: click_rate
+  test_duration: 4
+  workspace_id: 947300
+  segment_id: 947300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947303 # fixture: BroadcastConfirmingTextDraft
+  channel: sms
+  revision: 1
+  name: Confirming text draft
+  send_state: draft
+  workspace_id: 947300
+  segment_id: 947300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

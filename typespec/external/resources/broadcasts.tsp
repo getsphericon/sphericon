@@ -73,6 +73,9 @@ model BroadcastReview {
   /** Of `recipients`, how many the test share of a Split test would take; absent for a broadcast that is no Split test */
   testRecipients?: int32;
 
+  /** How many contacts of the segment are left out of `recipients` for one reason alone: their email address is not a Verified address (ADR 0428). A contact left out for an earlier reason, such as an opt-out, is not in it. Absent when nobody is, and on a channel other than email */
+  leftOutUnverified?: int32;
+
   /** The size of a Split test's groups; absent for a broadcast that is no Split test or has no countable audience */
   sampleSize?: SplitTestSampleSize;
 

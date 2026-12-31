@@ -7,6 +7,7 @@ import (
 	"slices"
 	"time"
 
+	"entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -442,66 +443,98 @@ func (a audiences) reading(ctx context.Context, s *ent.Scoped, fn func(ts *ent.S
 // A Contact without a Destination (on Telegram, an eligible Binding on the routed Integration) is left out, so no row is created that could never send and
 // would block finalization forever.
 func (a audiences) of(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (*ent.ContactQuery, error) {
+	audience, _, err := a.pinned(ctx, s, b, false)
+	return audience, err
+}
+
+// pinned is of, and with apart, on email, the audience beside those left out of it as unverified
+// alone, with what tells them apart (matching).
+func (a audiences) pinned(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, apart bool) (*ent.ContactQuery, leftOut, error) {
 	if b.SegmentID == nil || b.SegmentVersion == nil {
-		return nil, fmt.Errorf("%w: broadcast %d: it pinned no version of its segment", ErrNoAudience, b.ID)
+		return nil, nil, fmt.Errorf("%w: broadcast %d: it pinned no version of its segment", ErrNoAudience, b.ID)
 	}
 	cond, err := segments.NewVersions().ConditionOf(ctx, s, *b.SegmentID, b.SegmentVersion)
 	if errors.Is(err, segments.ErrNotFound) || errors.Is(err, segments.ErrVersionNotFound) {
-		return nil, fmt.Errorf("%w: broadcast %d: %w", ErrNoAudience, b.ID, err)
+		return nil, nil, fmt.Errorf("%w: broadcast %d: %w", ErrNoAudience, b.ID, err)
 	}
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	// The sets of its tests, which the query it returns reads: s must be the scope of reading.
 	conditions, err := a.conditions.WithSetsOf(ctx, s, cond)
 	if errors.Is(err, condition.ErrInvalid) {
-		return nil, fmt.Errorf("broadcasts: broadcast %d: %w: condition: %w", b.ID, ErrNoAudience, err)
+		return nil, nil, fmt.Errorf("broadcasts: broadcast %d: %w: condition: %w", b.ID, ErrNoAudience, err)
 	}
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	audience, err := audiences{bus: a.bus, out: a.out, conditions: conditions}.matching(ctx, s, b.Channel, b.IntegrationID, lo.FromPtr(b.TopicID), cond)
+	audience, unverified, err := audiences{bus: a.bus, out: a.out, conditions: conditions}.matching(ctx, s, audienceQuery{
+		channel: b.Channel, integrationID: b.IntegrationID, topicID: lo.FromPtr(b.TopicID), condition: cond, apart: apart,
+	})
 	if err != nil {
-		return nil, fmt.Errorf("broadcasts: broadcast %d: %w", b.ID, err)
+		return nil, nil, fmt.Errorf("broadcasts: broadcast %d: %w", b.ID, err)
 	}
-	return audience, nil
+	return audience, unverified, nil
 }
 
-// matching is the Contacts a Broadcast on the Channel ch, routed through the Integration
-// integrationID (nil: the Channel's default), under the Topic topicID (0 for none, ADR 0276), takes from
-// those cond matches: the ones with an eligible Destination on ch, whom no opt-out of `broadcasts` or of
-// the Topic stops, as the check of each send decides (eligibility.BroadcastMode). A cond that does not compile is ErrNoAudience. The
+// audienceQuery is what an audience is read for: the Channel, the Integration it routes through
+// (nil: the Channel's default), the Topic it is sent under (0 for none, ADR 0276), the Condition of
+// its Segment, and whether those left out as unverified are asked for apart.
+type audienceQuery struct {
+	channel       channels.Channel
+	integrationID *int64
+	topicID       int64
+	condition     conditiontree.Segment
+	apart         bool
+}
+
+// matching is the Contacts a Broadcast of in takes from those its Condition matches: the ones with
+// an eligible Destination on its Channel, whom no opt-out of `broadcasts` or of
+// the Topic stops, as the check of each send decides (eligibility.BroadcastMode). A Condition that does not compile is ErrNoAudience. The
 // plan and the share outside the Sending window both read the audience through it, so the two
-// cannot drift.
-func (a audiences) matching(ctx context.Context, s *ent.Scoped, ch channels.Channel, integrationID *int64, topicID int64, cond conditiontree.Segment) (*ent.ContactQuery, error) {
-	resolvedID, err := integrations.NewRoutes().AudienceIntegrationID(ctx, s, ch, integrationID)
+// cannot drift. With apart, on email, the query also takes those the verified address rule alone
+// leaves out, and the leftOut answered tells them apart; it is nil otherwise.
+func (a audiences) matching(ctx context.Context, s *ent.Scoped, in audienceQuery) (*ent.ContactQuery, leftOut, error) {
+	resolvedID, err := integrations.NewRoutes().AudienceIntegrationID(ctx, s, in.channel, in.integrationID)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	route, err := a.out.Route(ctx, s, ch, integrationID)
+	route, err := a.out.Route(ctx, s, in.channel, in.integrationID)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	reached, err := eligibility.BroadcastAudience(ch, resolvedID, topicID, route.Captures())
+	reached, err := eligibility.BroadcastAudience(in.channel, resolvedID, in.topicID, route.Captures())
 	if err != nil {
-		return nil, err
+		return nil, nil, err
+	}
+	var unverified leftOut
+	switch in.channel {
+	case channels.Email:
+		if in.apart {
+			reached, unverified = eligibility.BroadcastAudienceBesideUnverified(in.topicID, route.Captures())
+		}
+	case channels.SMS, channels.WhatsApp, channels.Telegram: // No address to verify.
 	}
 	audience := s.Contact().Query().Where(reached)
-	pred, err := a.conditions.Compile(ctx, s, cond)
+	pred, err := a.conditions.Compile(ctx, s, in.condition)
 	if errors.Is(err, condition.ErrInvalid) {
-		return nil, fmt.Errorf("%w: condition: %w", ErrNoAudience, err)
+		return nil, nil, fmt.Errorf("%w: condition: %w", ErrNoAudience, err)
 	}
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	return audience.Where(pred), nil
+	return audience.Where(pred), unverified, nil
 }
+
+// leftOut is true of a Contact of an audience query that the verified address rule leaves out of the
+// audience (eligibility.BroadcastAudienceBesideUnverified).
+type leftOut = func(*sql.Selector) *sql.Predicate
 
 // AudienceSize is how many Contacts the plan of the Broadcast b, which has left draft, would take
 // if it ran now, on the Instance clock: an estimate for a scheduled Broadcast, whose audience is
 // taken when it starts. ErrNoAudience when its plan would fail it instead.
 func (m *Module) AudienceSize(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (int, error) {
-	count, err := m.audienceCount(ctx, s, b)
+	count, err := m.audienceCount(ctx, s, b, false)
 	return count.Recipients, err
 }
 
@@ -511,23 +544,35 @@ type AudienceCount struct {
 	// TestRecipients is how many of them would be in the test share of a Split test (ADR 0152); nil
 	// for a Broadcast that is none.
 	TestRecipients *int
+	// LeftOutUnverified is how many the verified address rule alone leaves out of Recipients (ADR
+	// 0428), 0 unless it was asked for.
+	LeftOutUnverified int
 }
 
-// audienceCount is AudienceSize with the size of a Split test's test share. b is loaded with its
-// Variants.
-func (m *Module) audienceCount(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (AudienceCount, error) {
+// audienceCount is AudienceSize with the size of a Split test's test share and, with apart, of those
+// left out as unverified, counted in the same read of the audience. b is loaded with its Variants.
+func (m *Module) audienceCount(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, apart bool) (AudienceCount, error) {
 	var count AudienceCount
 	err := m.audiences.reading(ctx, s, func(ts *ent.Scoped) error {
-		audience, err := m.audiences.of(ctx, ts, b)
+		audience, unverified, err := m.audiences.pinned(ctx, ts, b, apart)
 		if err != nil {
 			return err
 		}
 		if !isSplitTest(b) || b.TestShare == nil {
-			count.Recipients, err = audience.Count(ctx)
+			if unverified == nil {
+				count.Recipients, err = audience.Count(ctx)
+				return err
+			}
+			count.Recipients, count.LeftOutUnverified, err = countApart(ctx, audience, unverified)
 			return err
 		}
 		// The share is decided Contact by Contact, as the plan decides it, so the two agree.
-		ids, err := audience.IDs(ctx)
+		var ids []int64
+		if unverified == nil {
+			ids, err = audience.IDs(ctx)
+		} else {
+			ids, count.LeftOutUnverified, err = idsApart(ctx, audience, unverified)
+		}
 		if err != nil {
 			return err
 		}
@@ -540,6 +585,55 @@ func (m *Module) audienceCount(ctx context.Context, s *ent.Scoped, b *ent.Broadc
 		return nil
 	})
 	return count, err
+}
+
+// countApart counts the Contacts of audience that are its Recipients and the ones unverified leaves
+// out, in one query.
+func countApart(ctx context.Context, audience *ent.ContactQuery, unverified leftOut) (recipients, left int, err error) {
+	var rows []struct {
+		Recipients int `sql:"recipients"`
+		Left       int `sql:"left_out"`
+	}
+	err = audience.Modify(func(sel *sql.Selector) {
+		sel.Select()
+		// raw sql: one aggregate with a FILTER on each side of the verified address layer; ent has no
+		// FILTER clause.
+		sel.AppendSelectExprAs(sql.ExprFunc(func(b *sql.Builder) {
+			b.WriteString("COUNT(*) FILTER (WHERE NOT ").Wrap(func(b *sql.Builder) { b.Join(unverified(sel)) }).WriteString(")")
+		}), "recipients")
+		// raw sql: as above.
+		sel.AppendSelectExprAs(sql.ExprFunc(func(b *sql.Builder) {
+			b.WriteString("COUNT(*) FILTER (WHERE ").Join(unverified(sel)).WriteString(")")
+		}), "left_out")
+	}).Scan(ctx, &rows)
+	if err != nil || len(rows) != 1 {
+		return 0, 0, fmt.Errorf("broadcasts: count the audience: %d rows: %w", len(rows), err)
+	}
+	return rows[0].Recipients, rows[0].Left, nil
+}
+
+// idsApart is the ids of the Recipients of audience, and how many unverified leaves out, in one query.
+func idsApart(ctx context.Context, audience *ent.ContactQuery, unverified leftOut) (recipients []int64, left int, err error) {
+	var rows []struct {
+		ID         int64 `sql:"id"`
+		Unverified bool  `sql:"unverified"`
+	}
+	err = audience.Modify(func(sel *sql.Selector) {
+		sel.Select(sql.As(sel.C(contact.FieldID), "id"))
+		// raw sql: the verified address layer selected as a column; ent has no expression to select.
+		sel.AppendSelectExprAs(sql.ExprFunc(func(b *sql.Builder) { b.Join(unverified(sel)) }), "unverified")
+	}).Scan(ctx, &rows)
+	if err != nil {
+		return nil, 0, fmt.Errorf("broadcasts: read the audience: %w", err)
+	}
+	for _, r := range rows {
+		if r.Unverified {
+			left++
+			continue
+		}
+		recipients = append(recipients, r.ID)
+	}
+	return recipients, left, nil
 }
 
 // callsPerRecipient is how many calls to the provider each of the recipients makes, in their

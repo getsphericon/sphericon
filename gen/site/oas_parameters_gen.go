@@ -51288,6 +51288,10 @@ type SiteSegmentContactsListParams struct {
 	PageSize OptInt32 `json:",omitempty,omitzero"`
 	// Contact name or email contains this text, ignoring case.
 	Search OptString `json:",omitempty,omitzero"`
+	// The Channel `channelState` is asked on; any Channel when absent. It narrows nothing by itself.
+	Channel OptChannelStateChannel `json:",omitempty,omitzero"`
+	// Keeps the contacts whose `ChannelState` is one of these, as the Contacts list does.
+	ChannelState []ChannelState `json:",omitempty"`
 }
 
 func unpackSiteSegmentContactsListParams(packed middleware.Parameters) (params SiteSegmentContactsListParams) {
@@ -51330,6 +51334,24 @@ func unpackSiteSegmentContactsListParams(packed middleware.Parameters) (params S
 		}
 		if v, ok := packed[key]; ok {
 			params.Search = v.(OptString)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "channel",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.Channel = v.(OptChannelStateChannel)
+		}
+	}
+	{
+		key := middleware.ParameterKey{
+			Name: "channelState",
+			In:   "query",
+		}
+		if v, ok := packed[key]; ok {
+			params.ChannelState = v.([]ChannelState)
 		}
 	}
 	return params
@@ -51636,6 +51658,128 @@ func decodeSiteSegmentContactsListParams(args [2]string, argsEscaped bool, r *ht
 	}(); err != nil {
 		return params, &ogenerrors.DecodeParamError{
 			Name: "search",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: channel.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "channel",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				var paramsDotChannelVal ChannelStateChannel
+				if err := func() error {
+					val, err := d.DecodeValue()
+					if err != nil {
+						return err
+					}
+
+					c, err := conv.ToString(val)
+					if err != nil {
+						return err
+					}
+
+					paramsDotChannelVal = ChannelStateChannel(c)
+					return nil
+				}(); err != nil {
+					return err
+				}
+				params.Channel.SetTo(paramsDotChannelVal)
+				return nil
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				if value, ok := params.Channel.Get(); ok {
+					if err := func() error {
+						if err := value.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						return err
+					}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "channel",
+			In:   "query",
+			Err:  err,
+		}
+	}
+	// Decode query: channelState.
+	if err := func() error {
+		cfg := uri.QueryParameterDecodingConfig{
+			Name:    "channelState",
+			Style:   uri.QueryStyleForm,
+			Explode: true,
+		}
+
+		if err := q.HasParam(cfg); err == nil {
+			if err := q.DecodeParam(cfg, func(d uri.Decoder) error {
+				params.ChannelState = nil
+				return d.DecodeArray(func(d uri.Decoder) error {
+					var paramsDotChannelStateVal ChannelState
+					if err := func() error {
+						val, err := d.DecodeValue()
+						if err != nil {
+							return err
+						}
+
+						c, err := conv.ToString(val)
+						if err != nil {
+							return err
+						}
+
+						paramsDotChannelStateVal = ChannelState(c)
+						return nil
+					}(); err != nil {
+						return err
+					}
+					params.ChannelState = append(params.ChannelState, paramsDotChannelStateVal)
+					return nil
+				})
+			}); err != nil {
+				return err
+			}
+			if err := func() error {
+				var failures []validate.FieldError
+				for i, elem := range params.ChannelState {
+					if err := func() error {
+						if err := elem.Validate(); err != nil {
+							return err
+						}
+						return nil
+					}(); err != nil {
+						failures = append(failures, validate.FieldError{
+							Name:  fmt.Sprintf("[%d]", i),
+							Error: err,
+						})
+					}
+				}
+				if len(failures) > 0 {
+					return &validate.Error{Fields: failures}
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		return params, &ogenerrors.DecodeParamError{
+			Name: "channelState",
 			In:   "query",
 			Err:  err,
 		}

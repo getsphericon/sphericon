@@ -26361,6 +26361,28 @@
               "type": "string"
             },
             "explode": false
+          },
+          {
+            "name": "channel",
+            "in": "query",
+            "required": false,
+            "description": "The Channel `channelState` is asked on; any Channel when absent. It narrows nothing by itself",
+            "schema": {
+              "$ref": "#/components/schemas/ChannelStateChannel"
+            },
+            "explode": false
+          },
+          {
+            "name": "channelState",
+            "in": "query",
+            "required": false,
+            "description": "Keeps the contacts whose `ChannelState` is one of these, as the Contacts list does",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/ChannelState"
+              }
+            }
           }
         ],
         "responses": {
@@ -57665,6 +57687,11 @@
             "type": "integer",
             "format": "int32",
             "description": "Of `recipients`, how many the test share of a Split test would take; absent for a broadcast that is no Split test"
+          },
+          "leftOutUnverified": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many contacts of the segment are left out of `recipients` for one reason alone: their email address is not a Verified address (ADR 0428). A contact left out for an earlier reason, such as an opt-out, is not in it. Absent when nobody is, and on a channel other than email"
           },
           "sampleSize": {
             "$ref": "#/components/schemas/SplitTestSampleSize",

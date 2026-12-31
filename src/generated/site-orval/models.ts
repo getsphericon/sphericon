@@ -15796,6 +15796,8 @@ export interface SiteBroadcastReview {
   recipients?: number;
   /** Of `recipients`, how many the test share of a Split test would take; absent for a broadcast that is no Split test */
   testRecipients?: number;
+  /** How many contacts of the segment are left out of `recipients` for one reason alone: their email address is not a Verified address (ADR 0428). A contact left out for an earlier reason, such as an opt-out, is not in it. Absent when nobody is, and on a channel other than email */
+  leftOutUnverified?: number;
   /** The size of a Split test's groups; absent for a broadcast that is no Split test or has no countable audience */
   sampleSize?: SplitTestSampleSize;
   /** Every reason Schedule and Send would refuse the broadcast now, using form field names; empty for a broadcast that is ready */
@@ -27332,6 +27334,10 @@ export type SiteSegmentContactsListParams = {
   pageSize?: PageQueryPageSizeParameter;
   /** Contact name or email contains this text, ignoring case. */
   search?: string;
+  /** The Channel `channelState` is asked on; any Channel when absent. It narrows nothing by itself */
+  channel?: ChannelStateChannel;
+  /** Keeps the contacts whose `ChannelState` is one of these, as the Contacts list does */
+  channelState?: ChannelState[];
 };
 
 /**
