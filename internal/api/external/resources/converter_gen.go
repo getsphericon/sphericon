@@ -1950,6 +1950,7 @@ func (c *ConverterImpl) BroadcastReviewToResource(source broadcasts.Review) exte
 	}
 	externalapiBroadcastReview.Recipients = optInt32(source.Recipients)
 	externalapiBroadcastReview.TestRecipients = optInt32(source.TestRecipients)
+	externalapiBroadcastReview.LeftOutUnverified = optInt32(source.LeftOutUnverified)
 	externalapiBroadcastReview.SampleSize = optSplitTestSampleSize(c, source.SampleSize)
 	externalapiBroadcastReview.Refusals = reviewRefusals(source.Refusals)
 	externalapiBroadcastReview.Warnings = make([]external.ReviewWarning, len(source.Warnings))

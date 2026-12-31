@@ -26,6 +26,7 @@ import { SenderSelect } from '../SenderSelect.tsx'
 import { SPLIT_SETTINGS, splitTestProps, SplitTestSettings } from '../SplitTestSettings.tsx'
 import { useBroadcastSender } from '../useBroadcastSender.ts'
 import { VariantTabs } from '../VariantTabs.tsx'
+import { AudienceNote } from './AudienceNote.tsx'
 import { DomainChoicePaging, FromAddressInputs, FromDomainHints } from './FromAddressInputs.tsx'
 import { useEmailSendingDomains } from './useEmailSendingDomains.ts'
 
@@ -113,7 +114,7 @@ export const EmailBroadcastForm = withForm({
         form={form}
         fields={BASICS}
         {...props}
-        note={t(($) => $.broadcasts.segmentNote)}
+        note={<AudienceNote workspaceId={workspaceId} />}
         notice={<MarketingEmailNotices workspaceId={workspaceId} />}
         from={{
           summary:

@@ -2310,6 +2310,7 @@ func (c *ConverterImpl) BroadcastReviewToResource(source broadcasts.Review) site
 	siteapiSiteBroadcastReview.Revision = revision(source.Revision)
 	siteapiSiteBroadcastReview.Authors = c.AuthorsToResources(source.Authors)
 	siteapiSiteBroadcastReview.SegmentAuthor = optAuthor(c, source.SegmentAuthor)
+	siteapiSiteBroadcastReview.SegmentID = optEntityID(source.SegmentID)
 	siteapiSiteBroadcastReview.SegmentVersion = optVersionNumber(source.SegmentVersion)
 	siteapiSiteBroadcastReview.Hosts = make([]site.ReviewHost, len(source.Hosts))
 	for i := 0; i < len(source.Hosts); i++ {
@@ -2317,6 +2318,7 @@ func (c *ConverterImpl) BroadcastReviewToResource(source broadcasts.Review) site
 	}
 	siteapiSiteBroadcastReview.Recipients = optInt32(source.Recipients)
 	siteapiSiteBroadcastReview.TestRecipients = optInt32(source.TestRecipients)
+	siteapiSiteBroadcastReview.LeftOutUnverified = optInt32(source.LeftOutUnverified)
 	siteapiSiteBroadcastReview.SampleSize = optSplitTestSampleSize(c, source.SampleSize)
 	siteapiSiteBroadcastReview.Refusals = reviewRefusals(source.Refusals)
 	siteapiSiteBroadcastReview.Warnings = make([]site.ReviewWarning, len(source.Warnings))

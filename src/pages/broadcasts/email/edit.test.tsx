@@ -44,7 +44,11 @@ import {
 } from '../../../generated/site-orval/site-segments/site-segments.ts'
 import { getSiteSendingDomainsListUrl } from '../../../generated/site-orval/site-sending-domains/site-sending-domains.ts'
 import { getSiteTemplatesListMockHandler } from '../../../generated/site-orval/site-templates/site-templates.msw.ts'
-import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
+import {
+  getSiteWorkspacesGetVerifiedAddressRuleMockHandler,
+  getSiteWorkspacesListMockHandler,
+} from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
+import { getSiteWorkspacesGetVerifiedAddressRuleUrl } from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { Route as emailEditRoute } from '../../../routes/workspaces/$workspaceId/email-broadcasts/$broadcastId/edit.tsx'
 import { Route as emailReportRoute } from '../../../routes/workspaces/$workspaceId/email-broadcasts/$broadcastId/report.tsx'
 import { answerOf, inTurn } from '../../../test/answers.ts'
@@ -80,7 +84,7 @@ import { recording } from '../../../test/recording.ts'
 import type { Screen } from '../../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { requestGate } from '../../../test/requestGate.ts'
-import { routeMount } from '../../../test/routeMount.ts'
+import { linkTarget, routeMount } from '../../../test/routeMount.ts'
 import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
 import { formatDateTime, formatLocalDateTime } from '../../../utils/datetime.ts'
@@ -262,6 +266,116 @@ test('a draft larger than the Send cap is warned about in the dialog and can sti
 
   await expect.element(screen.getByText('Broadcast is sending')).toBeInTheDocument()
   await expect.poll(() => router.state.location.pathname).toBe(REPORT)
+})
+
+// Those left out for an unverified address alone are counted in the dialog, which links to them: the
+// Segment's Contacts whose email is Not verified (ADR 0428).
+test('the dialog says how many are left out as unverified and links to them', async () => {
+  serve('draft')
+  worker.use(getSiteBroadcastsReviewMockHandler(reviewOf({ recipients: 2, leftOutUnverified: 3 })))
+  const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
+
+  await screen.getByRole('button', { name: 'Send now…' }).click()
+
+  const dialog = screen.getByRole('dialog')
+  await expect.element(dialog.getByText(/^3 contacts are left out/)).toBeVisible()
+  const link = dialog.getByRole('link', { name: 'contacts with an unverified address' })
+  await expect.element(link).toBeVisible()
+  await expectAccessible()
+  expect(linkTarget(link.element())).toEqual({
+    path: `/workspaces/101/segments/${EVERYONE.id}`,
+    search: { tab: 'contacts', channel: 'email', channelState: ['not_verified'] },
+  })
+})
+
+// Another session may have changed the Broadcast's Segment since the editor read it: the number is of
+// the Segment the review read, so the link and the name are too.
+test("the dialog's link opens the Segment the review counted", async () => {
+  serve('draft')
+  worker.use(
+    getSiteBroadcastsReviewMockHandler(
+      reviewOf({ segmentId: testId(9), recipients: 2, leftOutUnverified: 1 }),
+    ),
+  )
+  const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
+
+  await screen.getByRole('button', { name: 'Send now…' }).click()
+
+  const link = screen
+    .getByRole('dialog')
+    .getByRole('link', { name: 'contacts with an unverified address' })
+  await expect.element(link).toBeVisible()
+  await expectAccessible()
+  expect(linkTarget(link.element()).path).toBe(`/workspaces/101/segments/${testId(9)}`)
+})
+
+test('the dialog says nothing of unverified addresses while nobody is left out for one', async () => {
+  serve('draft')
+  worker.use(getSiteBroadcastsReviewMockHandler(reviewOf({ recipients: 2 })))
+  const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
+
+  await screen.getByRole('button', { name: 'Send now…' }).click()
+
+  const dialog = screen.getByRole('dialog')
+  await expect.element(dialog.getByText(/would reach 2 recipients/)).toBeVisible()
+  await expect.element(dialog.getByText(/unverified/)).not.toBeInTheDocument()
+  await expectAccessible()
+})
+
+test('the audience hint names unverified addresses while only verified ones get marketing', async () => {
+  serve('draft')
+  worker.use(
+    getSiteWorkspacesGetVerifiedAddressRuleMockHandler({
+      requireVerifiedAddress: true,
+      revision: 1,
+    }),
+  )
+  const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
+
+  await openRow(screen, 'To')
+
+  await expect
+    .element(screen.getByText('Unsubscribed contacts and unverified addresses are excluded'))
+    .toBeVisible()
+  await expectAccessible()
+})
+
+test('a rule that cannot be read is said so, not taken for off', async () => {
+  serve('draft')
+  worker.use(
+    http.get(getSiteWorkspacesGetVerifiedAddressRuleUrl(':workspaceId'), () =>
+      siteRefusal(500, { fields: {}, form: 'the rule is away' }),
+    ),
+  )
+  const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
+  await openRow(screen, 'To')
+
+  await expect.element(screen.getByText("Couldn't load the verified address rule")).toBeVisible()
+  await expect
+    .element(screen.getByText('Unsubscribed contacts are always excluded'))
+    .not.toBeInTheDocument()
+  await expectAccessible()
+  worker.use(
+    getSiteWorkspacesGetVerifiedAddressRuleMockHandler({
+      requireVerifiedAddress: true,
+      revision: 1,
+    }),
+  )
+  await screen.getByRole('button', { name: 'Try again' }).click()
+
+  await expect
+    .element(screen.getByText('Unsubscribed contacts and unverified addresses are excluded'))
+    .toBeVisible()
+})
+
+test('the audience hint names unsubscribed contacts alone with the rule off', async () => {
+  serve('draft')
+  const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
+
+  await openRow(screen, 'To')
+
+  await expect.element(screen.getByText('Unsubscribed contacts are always excluded')).toBeVisible()
+  await expectAccessible()
 })
 
 // The Provider limit's warning is worded the same way, naming the Connection (ADR 0406).
@@ -1212,6 +1326,7 @@ const PER_RECIPIENT_URL = 'https://{{ contact.shop }}/cart?a=1&b=2'
 
 const REVIEW: SiteBroadcastReview = {
   revision: REVIEWED,
+  segmentId: EVERYONE.id,
   authors: [
     agentConnectionAuthor('agent.example'),
     inAppAuthor('Ada Lovelace'),
@@ -1239,6 +1354,7 @@ test('scheduling shows the review and its Content checks beside the count, a new
     getSiteSegmentsGetMockHandler(VIP_SEGMENT),
     getSiteBroadcastsReviewMockHandler({
       ...REVIEW,
+      segmentId: VIP_SEGMENT.id,
       warnings: [
         { code: 'content', message: missingAlt.message, finding: missingAlt, figures: {} },
       ],

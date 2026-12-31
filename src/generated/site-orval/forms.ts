@@ -9419,10 +9419,12 @@ export const SiteBroadcastReview = zod.object({
   "revision": Revision.describe('The broadcast\'s revision the review was computed on (ADR 0119): Schedule and Send name the revision they approve'),
   "authors": zod.array(Author).describe('Every author of a change to the broadcast since it was last scheduled or sent, earliest first'),
   "segmentAuthor": Author.exactOptional().describe('Who last changed the segment the broadcast is sent to: its author with the latest write. Absent while no segment is chosen or when nobody wrote the segment'),
+  "segmentId": EntityId.exactOptional().describe('The segment the broadcast is sent to as the review read it, the one `recipients` and `leftOutUnverified` are of: absent while no segment is chosen'),
   "segmentVersion": VersionNumber.exactOptional().describe('The version of the segment `recipients` was counted on, the one Schedule would pin (ADR 0316): absent while no segment is chosen'),
   "hosts": zod.array(ReviewHost).describe('Every host the broadcast\'s links and images reach, each once and by name, then the links whose host is decided per recipient'),
   "recipients": zod.int().exactOptional().describe('The recipients the broadcast would take now, the count Schedule answers (ADR 0149): absent while no audience is chosen or the audience cannot be counted'),
   "testRecipients": zod.int().exactOptional().describe('Of `recipients`, how many the test share of a Split test would take; absent for a broadcast that is no Split test'),
+  "leftOutUnverified": zod.int().exactOptional().describe('How many contacts of the segment are left out of `recipients` for one reason alone: their email address is not a Verified address (ADR 0428). A contact left out for an earlier reason, such as an opt-out, is not in it. Absent when nobody is, and on a channel other than email'),
   "sampleSize": SplitTestSampleSize.exactOptional().describe('The size of a Split test\'s groups; absent for a broadcast that is no Split test or has no countable audience'),
   "refusals": zod.array(SiteReviewRefusal).describe('Every reason Schedule and Send would refuse the broadcast now, using form field names; empty for a broadcast that is ready'),
   "warnings": zod.array(ReviewWarning).describe('Everything the broadcast would go out with that deserves a look and blocks nothing (ADR 0272): the content checks of an email, the send cap or the Provider limit, a jump in the sending domain\'s volume. Empty for a broadcast with none, and always for a channel other than email beyond the send cap, the Provider limit and the Variants of a Split test')
@@ -21203,7 +21205,9 @@ export const siteSegmentContactsListQueryPageSizeMax = 100;
 export const SiteSegmentContactsListQueryParams = zod.object({
   "page": zod.int().min(siteSegmentContactsListQueryPageMin).default(siteSegmentContactsListQueryPageDefault).describe('Page number (1-based)'),
   "pageSize": zod.int().min(siteSegmentContactsListQueryPageSizeMin).max(siteSegmentContactsListQueryPageSizeMax).default(siteSegmentContactsListQueryPageSizeDefault).describe('Page size'),
-  "search": zod.string().exactOptional().describe('Contact name or email contains this text, ignoring case.')
+  "search": zod.string().exactOptional().describe('Contact name or email contains this text, ignoring case.'),
+  "channel": ChannelStateChannel.exactOptional().describe('The Channel `channelState` is asked on; any Channel when absent. It narrows nothing by itself'),
+  "channelState": zod.array(ChannelState).exactOptional().describe('Keeps the contacts whose `ChannelState` on `channel` is one of these; every state when absent. Without `channel`, a contact is kept by its state on any one Channel, but by `none` only when it has no Destination on any Channel')
 })
 
 export const SiteSegmentContactsListResponse = zod.object({

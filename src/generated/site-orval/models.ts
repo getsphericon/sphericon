@@ -15788,6 +15788,8 @@ export interface SiteBroadcastReview {
   authors: Author[];
   /** Who last changed the segment the broadcast is sent to: its author with the latest write. Absent while no segment is chosen or when nobody wrote the segment */
   segmentAuthor?: Author;
+  /** The segment the broadcast is sent to as the review read it, the one `recipients` and `leftOutUnverified` are of: absent while no segment is chosen */
+  segmentId?: EntityId;
   /** The version of the segment `recipients` was counted on, the one Schedule would pin (ADR 0316): absent while no segment is chosen */
   segmentVersion?: VersionNumber;
   /** Every host the broadcast's links and images reach, each once and by name, then the links whose host is decided per recipient */
@@ -15796,6 +15798,8 @@ export interface SiteBroadcastReview {
   recipients?: number;
   /** Of `recipients`, how many the test share of a Split test would take; absent for a broadcast that is no Split test */
   testRecipients?: number;
+  /** How many contacts of the segment are left out of `recipients` for one reason alone: their email address is not a Verified address (ADR 0428). A contact left out for an earlier reason, such as an opt-out, is not in it. Absent when nobody is, and on a channel other than email */
+  leftOutUnverified?: number;
   /** The size of a Split test's groups; absent for a broadcast that is no Split test or has no countable audience */
   sampleSize?: SplitTestSampleSize;
   /** Every reason Schedule and Send would refuse the broadcast now, using form field names; empty for a broadcast that is ready */
@@ -27332,6 +27336,10 @@ export type SiteSegmentContactsListParams = {
   pageSize?: PageQueryPageSizeParameter;
   /** Contact name or email contains this text, ignoring case. */
   search?: string;
+  /** A Channel a Contact has a Channel state on */
+  channel?: SiteContactsListFilterChannelParameter;
+  /** Keeps the contacts whose `ChannelState` on `channel` is one of these; every state when absent. Without `channel`, a contact is kept by its state on any one Channel, but by `none` only when it has no Destination on any Channel */
+  channelState?: SiteContactsListFilterChannelStateParameter;
 };
 
 /**

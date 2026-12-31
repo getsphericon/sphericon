@@ -34189,6 +34189,24 @@ func (s *SiteBroadcastReview) Validate() error {
 		})
 	}
 	if err := func() error {
+		if value, ok := s.SegmentID.Get(); ok {
+			if err := func() error {
+				if err := value.Validate(); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "segmentId",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if s.Hosts == nil {
 			return errors.New("nil is invalid value")
 		}

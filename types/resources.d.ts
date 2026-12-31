@@ -1617,6 +1617,7 @@ export default interface Resources {
       "scheduleConfirm": {
         "confirm": "Schedule broadcast",
         "countError": "Could not count the recipients",
+        "leftOutUnverified": "{{count, number}} contact is left out, see <contactsLink>contacts with an unverified address</contactsLink>" | "{{count, number}} contacts are left out, see <contactsLink>contacts with an unverified address</contactsLink>",
         "moment": "It is sent {{at}} on the workspace's clock: {{zone}}",
         "outsideWindow": "{{count, number}} of them ({{share}}) would wait for the sending window at that time: it is closed where they are. They are reached on {{reachedAt}}." | "{{count, number}} of them ({{share}}) would wait for their sending window at that time: it is closed where they are. The last of them is reached on {{reachedAt}}.",
         "outsideWindowError": "Could not read the sending window",
@@ -1648,8 +1649,10 @@ export default interface Resources {
       "scheduledFor": "Scheduled for {{date}}",
       "searchPlaceholder": "Search by name",
       "segmentNote": "Unsubscribed contacts are always excluded",
+      "segmentNoteError": "Couldn't load the verified address rule",
       "segmentNoteSms": "It goes to the contacts whose phone has an SMS confirmation and has not opted out of texts. Each number is checked again when its text is sent.",
       "segmentNoteTelegram": "It goes to the contacts with a Telegram chat bound to this bot who have not stopped Telegram messages. A contact with several chats gets one message in each and counts once.",
+      "segmentNoteVerifiedOnly": "Unsubscribed contacts and unverified addresses are excluded",
       "segmentNoteWhatsApp": "It goes to the contacts whose phone has a WhatsApp confirmation and has not opted out on WhatsApp. Each number is checked again when its message is sent.",
       "selectedSenderUnavailable": "Selected sender is unavailable",
       "sendConfirm": {

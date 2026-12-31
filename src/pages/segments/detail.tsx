@@ -1,11 +1,12 @@
 import { Button, Group, Menu, Stack, Tabs } from '@mantine/core'
-import { DataGrid } from '@mantine/data-grid'
+import { DataGrid, selectFilterFn } from '@mantine/data-grid'
 import { useDisclosure } from '@mantine/hooks'
 import { IconArchive, IconArchiveOff, IconCopy } from '@tabler/icons-react'
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
+import { ChannelFilter } from '../../components/ChannelFilter.tsx'
 import { ContactCell } from '../../components/ContactCell.tsx'
 import { ContactCsvExportModal } from '../../components/ContactCsvExportModal.tsx'
 import { CountryFlag } from '../../components/CountryFlag.tsx'
@@ -38,7 +39,7 @@ import {
 import { Route as segmentsRoute } from '../../routes/workspaces/$workspaceId/segments/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { contactProfile } from '../../utils/contactProfile.ts'
-import { segmentContactsListParams } from '../../utils/listParams.ts'
+import { contactsFilterQuery, segmentContactsListParams } from '../../utils/listParams.ts'
 import { isOneOf } from '../../utils/oneOf.ts'
 import { can } from '../../utils/permissions.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
@@ -65,7 +66,8 @@ function SegmentDetail() {
 
   const { t } = useTranslation()
   const { workspaceId, segmentId } = segmentsDetailRoute.useParams()
-  const { search, tab } = segmentsDetailRoute.useSearch()
+  const routeSearch = segmentsDetailRoute.useSearch()
+  const { tab } = routeSearch
   const navigate = useNavigate()
   const { data: segment } = useSuspenseQuery(
     getSiteSegmentsGetSuspenseQueryOptions(workspaceId, segmentId),
@@ -106,7 +108,7 @@ function SegmentDetail() {
       <ContactCsvExportModal
         workspaceId={workspaceId}
         segmentId={segmentId}
-        filter={search ? { search } : {}}
+        filter={contactsFilterQuery(routeSearch)}
         opened={exportOpened}
         onClose={closeExport}
       />
@@ -275,7 +277,13 @@ function SegmentContacts({
         segmentContactsListParams(search),
       )}
       search={search}
-      searchField={<DataGrid.GlobalFilter placeholder={t(($) => $.contacts.searchNameOrEmail)} />}
+      searchField={
+        <>
+          <DataGrid.GlobalFilter placeholder={t(($) => $.contacts.searchNameOrEmail)} />
+          <ChannelFilter channel={search.channel} states={search.channelState ?? []} />
+        </>
+      }
+      columnVisibility={{ channel: false, channelState: false }}
       loadErrorTitle={t(($) => $.alerts.loadErrorTitle)}
       collection={t(($) => $.segments.matchingContacts)}
       empty={{ title: t(($) => $.segments.noMatchingContacts) }}
@@ -305,6 +313,18 @@ function SegmentContacts({
           accessorKey: 'createdAt',
           header: t(($) => $.table.added),
           cell: ({ row: { original: record } }) => <RelativeTime value={record.createdAt} />,
+        },
+        {
+          id: 'channel',
+          accessorFn: () => undefined,
+          header: t(($) => $.contacts.channelFilter.channel),
+          filterFn: selectFilterFn,
+        },
+        {
+          id: 'channelState',
+          accessorFn: () => undefined,
+          header: t(($) => $.contacts.channelFilter.state),
+          filterFn: selectFilterFn,
         },
       ]}
     />

@@ -1,6 +1,10 @@
 import { createFileRoute, stripSearchParams } from '@tanstack/react-router'
 import { z } from 'zod'
 
+import {
+  ChannelState as zChannelState,
+  ChannelStateChannel as zChannelStateChannel,
+} from '../../../../../generated/site-orval/forms.ts'
 import { getSiteAdAudiencesListQueryOptions } from '../../../../../generated/site-orval/site-ad-audiences/site-ad-audiences.ts'
 import {
   getSiteSegmentContactsListQueryOptions,
@@ -26,10 +30,14 @@ export const TABS = ['overview', 'contacts', 'uses', 'versions', 'ads'] as const
 const tabParam = z.enum(TABS).default('overview').catch('overview')
 
 export const Route = createFileRoute('/workspaces/$workspaceId/segments/$segmentId/')({
-  // The tab, the Contacts' text search and page, and the versions' page, a key of its own so that
+  // The tab, the Contacts' text search, filter and page, and the versions' page, a key of its own so that
   // each tab keeps its page.
   validateSearch: listTextSearch.extend(pagedSearch.shape).extend({
     tab: tabParam,
+    // The Contacts tab's filter by Channel state, as the Contacts list's: a Broadcast's review links
+    // to those it leaves out.
+    channel: zChannelStateChannel.optional().catch(undefined),
+    channelState: z.array(zChannelState).optional().catch(undefined),
     versionsPage: pageParam,
   }),
   search: {

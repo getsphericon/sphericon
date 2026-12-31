@@ -85230,6 +85230,9 @@ type SiteBroadcastReview struct {
 	// Who last changed the segment the broadcast is sent to: its author with the latest write. Absent
 	// while no segment is chosen or when nobody wrote the segment.
 	SegmentAuthor OptAuthor `json:"segmentAuthor"`
+	// The segment the broadcast is sent to as the review read it, the one `recipients` and
+	// `leftOutUnverified` are of: absent while no segment is chosen.
+	SegmentID OptEntityID `json:"segmentId"`
 	// The version of the segment `recipients` was counted on, the one Schedule would pin (ADR 0316):
 	// absent while no segment is chosen.
 	SegmentVersion OptVersionNumber `json:"segmentVersion"`
@@ -85242,6 +85245,10 @@ type SiteBroadcastReview struct {
 	// Of `recipients`, how many the test share of a Split test would take; absent for a broadcast that is
 	// no Split test.
 	TestRecipients OptInt32 `json:"testRecipients"`
+	// How many contacts of the segment are left out of `recipients` for one reason alone: their email
+	// address is not a Verified address (ADR 0428). A contact left out for an earlier reason, such as an
+	// opt-out, is not in it. Absent when nobody is, and on a channel other than email.
+	LeftOutUnverified OptInt32 `json:"leftOutUnverified"`
 	// The size of a Split test's groups; absent for a broadcast that is no Split test or has no countable
 	// audience.
 	SampleSize OptSplitTestSampleSize `json:"sampleSize"`
@@ -85270,6 +85277,11 @@ func (s *SiteBroadcastReview) GetSegmentAuthor() OptAuthor {
 	return s.SegmentAuthor
 }
 
+// GetSegmentID returns the value of SegmentID.
+func (s *SiteBroadcastReview) GetSegmentID() OptEntityID {
+	return s.SegmentID
+}
+
 // GetSegmentVersion returns the value of SegmentVersion.
 func (s *SiteBroadcastReview) GetSegmentVersion() OptVersionNumber {
 	return s.SegmentVersion
@@ -85288,6 +85300,11 @@ func (s *SiteBroadcastReview) GetRecipients() OptInt32 {
 // GetTestRecipients returns the value of TestRecipients.
 func (s *SiteBroadcastReview) GetTestRecipients() OptInt32 {
 	return s.TestRecipients
+}
+
+// GetLeftOutUnverified returns the value of LeftOutUnverified.
+func (s *SiteBroadcastReview) GetLeftOutUnverified() OptInt32 {
+	return s.LeftOutUnverified
 }
 
 // GetSampleSize returns the value of SampleSize.
@@ -85320,6 +85337,11 @@ func (s *SiteBroadcastReview) SetSegmentAuthor(val OptAuthor) {
 	s.SegmentAuthor = val
 }
 
+// SetSegmentID sets the value of SegmentID.
+func (s *SiteBroadcastReview) SetSegmentID(val OptEntityID) {
+	s.SegmentID = val
+}
+
 // SetSegmentVersion sets the value of SegmentVersion.
 func (s *SiteBroadcastReview) SetSegmentVersion(val OptVersionNumber) {
 	s.SegmentVersion = val
@@ -85338,6 +85360,11 @@ func (s *SiteBroadcastReview) SetRecipients(val OptInt32) {
 // SetTestRecipients sets the value of TestRecipients.
 func (s *SiteBroadcastReview) SetTestRecipients(val OptInt32) {
 	s.TestRecipients = val
+}
+
+// SetLeftOutUnverified sets the value of LeftOutUnverified.
+func (s *SiteBroadcastReview) SetLeftOutUnverified(val OptInt32) {
+	s.LeftOutUnverified = val
 }
 
 // SetSampleSize sets the value of SampleSize.

@@ -44,6 +44,9 @@ model SiteBroadcastReview {
   /** Who last changed the segment the broadcast is sent to: its author with the latest write. Absent while no segment is chosen or when nobody wrote the segment */
   segmentAuthor?: Author;
 
+  /** The segment the broadcast is sent to as the review read it, the one `recipients` and `leftOutUnverified` are of: absent while no segment is chosen */
+  segmentId?: EntityId;
+
   /** The version of the segment `recipients` was counted on, the one Schedule would pin (ADR 0316): absent while no segment is chosen */
   segmentVersion?: VersionNumber;
 
@@ -55,6 +58,9 @@ model SiteBroadcastReview {
 
   /** Of `recipients`, how many the test share of a Split test would take; absent for a broadcast that is no Split test */
   testRecipients?: int32;
+
+  /** How many contacts of the segment are left out of `recipients` for one reason alone: their email address is not a Verified address (ADR 0428). A contact left out for an earlier reason, such as an opt-out, is not in it. Absent when nobody is, and on a channel other than email */
+  leftOutUnverified?: int32;
 
   /** The size of a Split test's groups; absent for a broadcast that is no Split test or has no countable audience */
   sampleSize?: SplitTestSampleSize;

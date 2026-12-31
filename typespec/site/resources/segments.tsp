@@ -160,6 +160,9 @@ namespace SiteSegmentContacts {
 
     /** Contact name or email contains this text, ignoring case. */
     @query search?: string,
+
+    // The Channel states, as the Contacts list's filter takes them.
+    ...PickProperties<SiteContactsListFilter, "channel" | "channelState">,
   ): Page<SiteContactResource> | SiteErrorResponse;
 }
 

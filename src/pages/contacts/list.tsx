@@ -1,13 +1,4 @@
-import {
-  Checkbox,
-  Group,
-  Pill,
-  Select,
-  Stack,
-  ThemeIcon,
-  Tooltip,
-  VisuallyHidden,
-} from '@mantine/core'
+import { Group, Pill, Stack, ThemeIcon, Tooltip, VisuallyHidden } from '@mantine/core'
 import { DataGrid, selectFilterFn, useDataGridContext } from '@mantine/data-grid'
 import { useDisclosure } from '@mantine/hooks'
 import { IconEye, IconPencil, IconUpload } from '@tabler/icons-react'
@@ -17,6 +8,7 @@ import { union } from 'es-toolkit'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { ChannelFilter } from '../../components/ChannelFilter.tsx'
 import { ContactCell } from '../../components/ContactCell.tsx'
 import { CountryFlag } from '../../components/CountryFlag.tsx'
 import { GridSinceFilter } from '../../components/DateFilters.tsx'
@@ -27,17 +19,9 @@ import { RelativeTime } from '../../components/RelativeTime.tsx'
 import { MenuItemLink } from '../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../components/RowActionsMenu.tsx'
 import { TopicSelect } from '../../components/TopicSelect.tsx'
-import {
-  ChannelState as zChannelState,
-  ChannelStateChannel as zChannelStateChannel,
-} from '../../generated/site-orval/forms.ts'
+import { ChannelStateChannel as zChannelStateChannel } from '../../generated/site-orval/forms.ts'
 import { SiteContactsSort } from '../../generated/site-orval/models.ts'
-import type {
-  ChannelState,
-  ChannelStateChannel,
-  SiteContactListItem,
-  SortDirection,
-} from '../../generated/site-orval/models.ts'
+import type { SiteContactListItem, SortDirection } from '../../generated/site-orval/models.ts'
 import { getSiteContactsListQueryOptions } from '../../generated/site-orval/site-contacts/site-contacts.ts'
 import { getSiteTagsListQueryOptions } from '../../generated/site-orval/site-tags/site-tags.ts'
 import { getSiteTopicsGetQueryOptions } from '../../generated/site-orval/site-topics/site-topics.ts'
@@ -48,7 +32,6 @@ import { Route as contactsEditRoute } from '../../routes/workspaces/$workspaceId
 import { Route as contactsDetailRoute } from '../../routes/workspaces/$workspaceId/contacts_/$contactId/index.tsx'
 import { withPage } from '../../searchSchemas.ts'
 import { channelIcons } from '../../utils/channelIcons.ts'
-import { columnFilters } from '../../utils/columnFilters.ts'
 import { contactIdentifier } from '../../utils/contactName.ts'
 import { contactProfile } from '../../utils/contactProfile.ts'
 import { countryOptions } from '../../utils/countries.ts'
@@ -88,84 +71,6 @@ function TagsFilter({ workspaceId, picked }: { workspaceId: string; picked: stri
         },
       }}
     />
-  )
-}
-
-// The one filter of the Channels column (ADR 0213): a Channel, or any, and the states on it, so the
-// toolbar does not grow with the Channels. A Channel alone narrows nothing: until a state is picked
-// it is the chip's own and the route does not hold it.
-function ChannelFilter({
-  channel: filtered,
-  states,
-}: {
-  channel: ChannelStateChannel | undefined
-  states: ChannelState[]
-}) {
-  const { t } = useTranslation()
-  const { table } = useDataGridContext()
-  const [chosen, setChosen] = useState(filtered)
-  const channel = states.length > 0 ? filtered : chosen
-  // Both params change in one navigation, which ends once the new list is in: until then the chip
-  // keeps the Channel itself, so a second state picked meanwhile is asked on it too.
-  const filterBy = (next: ChannelStateChannel | undefined, nextStates: ChannelState[]) => {
-    setChosen(next)
-    table.setColumnFilters((filters) => [
-      ...filters.filter(({ id }) => id !== 'channel' && id !== 'channelState'),
-      ...(nextStates.length > 0 ? columnFilters({ channel: next, channelState: nextStates }) : []),
-    ])
-  }
-  const anyChannel = t(($) => $.contacts.channelFilter.any)
-  const label = t(($) => $.contacts.channelFilter.channel)
-  return (
-    <DataGrid.FilterChip
-      label={label}
-      value={
-        states.length > 0
-          ? t(($) => $.contacts.channelFilter.value, {
-              channel: channel ? t(($) => $.broadcasts.channels[channel]) : anyChannel,
-              states: states.map((state) => t(($) => $.channelStates[state])).join(', '),
-            })
-          : undefined
-      }
-      onClear={() => filterBy(undefined, [])}
-    >
-      <Stack gap="sm" miw={220}>
-        <Select
-          label={label}
-          allowDeselect={false}
-          // Inside the chip's popover, which a click outside it closes.
-          comboboxProps={{ withinPortal: false }}
-          data={[
-            { value: 'any', label: anyChannel },
-            ...zChannelStateChannel.options.map((value) => ({
-              value,
-              label: t(($) => $.broadcasts.channels[value]),
-            })),
-          ]}
-          value={channel ?? 'any'}
-          onChange={(value) => {
-            const next = zChannelStateChannel.options.find((option) => option === value)
-            if (states.length > 0) {
-              filterBy(next, states)
-            } else {
-              setChosen(next)
-            }
-          }}
-        />
-        <Checkbox.Group
-          label={t(($) => $.contacts.channelFilter.state)}
-          withBlockChildren
-          value={states}
-          onChange={(next) => filterBy(channel, next)}
-        >
-          <Stack gap="xs">
-            {zChannelState.options.map((state) => (
-              <Checkbox key={state} value={state} label={t(($) => $.channelStates[state])} />
-            ))}
-          </Stack>
-        </Checkbox.Group>
-      </Stack>
-    </DataGrid.FilterChip>
   )
 }
 

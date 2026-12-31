@@ -69760,6 +69760,14 @@ func (s *Server) handleSiteSegmentContactsListRequest(args [2]string, argsEscape
 					Name: "search",
 					In:   "query",
 				}: params.Search,
+				{
+					Name: "channel",
+					In:   "query",
+				}: params.Channel,
+				{
+					Name: "channelState",
+					In:   "query",
+				}: params.ChannelState,
 			},
 			ParamsStruct: params,
 			Raw:          r,

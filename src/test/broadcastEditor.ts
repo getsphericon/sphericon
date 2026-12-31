@@ -36,6 +36,7 @@ export const REVIEWED = 4
 export function reviewOf(over: Partial<SiteBroadcastReview> = {}): SiteBroadcastReview {
   return {
     revision: REVIEWED,
+    segmentId: EVERYONE.id,
     authors: [],
     hosts: [],
     refusals: [],

@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"testing"
 
+	"entgo.io/ent/dialect/sql"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -108,6 +109,43 @@ func TestTheVerifiedAddressRuleIsTheLastLayerOnEmail(t *testing.T) {
 			assertBroadcast(t, env, c, false, c.off)
 			assertBroadcast(t, env, c, true, c.off)
 		})
+	}
+}
+
+// besideUnverified are the Contacts of addressCases a Broadcast reaches or the verified address rule
+// alone blocks, and those of them it blocks.
+func besideUnverified(captured bool) (within, unverified []int64) {
+	for _, c := range addressCases {
+		reason := c.on
+		if captured {
+			reason = c.onCaptured
+		}
+		if reason == "" {
+			within = append(within, c.id)
+		}
+		if reason == skipreason.AddressNotVerified {
+			within, unverified = append(within, c.id), append(unverified, c.id)
+		}
+	}
+	return within, unverified
+}
+
+// A Broadcast's audience read beside those the rule alone leaves out: within holds who it goes to
+// and who only the rule blocks, and unverified is true of the latter; an earlier negative is in neither.
+func TestTheBroadcastAudienceBesideUnverified(t *testing.T) {
+	env := testhelper.Setup(t)
+	s := env.DB.Scoped(fixtures.ConfirmingID)
+	for _, captured := range []bool{false, true} {
+		within, unverified := eligibility.BroadcastAudienceBesideUnverified(0, captured)
+		wantWithin, wantUnverified := besideUnverified(captured)
+
+		gotWithin, err := s.Contact().Query().Where(within).IDs(t.Context())
+		require.NoError(t, err)
+		gotUnverified, err := s.Contact().Query().Where(within, func(q *sql.Selector) { q.Where(unverified(q)) }).IDs(t.Context())
+		require.NoError(t, err)
+
+		assert.ElementsMatch(t, wantWithin, gotWithin, "within, captured: %t", captured)
+		assert.ElementsMatch(t, wantUnverified, gotUnverified, "unverified, captured: %t", captured)
 	}
 }
 
