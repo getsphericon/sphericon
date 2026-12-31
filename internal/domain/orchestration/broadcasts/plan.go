@@ -606,8 +606,11 @@ func countApart(ctx context.Context, audience *ent.ContactQuery, unverified left
 			b.WriteString("COUNT(*) FILTER (WHERE ").Join(unverified(sel)).WriteString(")")
 		}), "left_out")
 	}).Scan(ctx, &rows)
-	if err != nil || len(rows) != 1 {
-		return 0, 0, fmt.Errorf("broadcasts: count the audience: %d rows: %w", len(rows), err)
+	if err != nil {
+		return 0, 0, fmt.Errorf("broadcasts: count the audience: %w", err)
+	}
+	if len(rows) != 1 {
+		return 0, 0, fmt.Errorf("broadcasts: count the audience: expected one row, got %d", len(rows))
 	}
 	return rows[0].Recipients, rows[0].Left, nil
 }

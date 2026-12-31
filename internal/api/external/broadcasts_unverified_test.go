@@ -7,7 +7,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
-	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -52,23 +51,56 @@ func TestExternalReviewOfASplitTestCountsWhoIsLeftOutAsUnverified(t *testing.T) 
 	review := confirmingReview(t, env, fixtures.BroadcastConfirmingSplitDraftID)
 
 	assert.Equal(t, externalapi.NewOptInt32(2), review.Recipients)
-	assert.LessOrEqual(t, review.TestRecipients.Value, int32(2))
+	assert.Equal(t, externalapi.NewOptInt32(1), review.TestRecipients)
 	assert.Equal(t, externalapi.NewOptInt32(3), review.LeftOutUnverified)
 }
 
-// With the rule off nobody is left out for it, and the review says nothing.
+// With the rule off nobody is left out for it, and the review says nothing: Acme, none of whose
+// addresses is verified, still has its Recipients.
 func TestExternalReviewSaysNothingOfUnverifiedWithTheRuleOff(t *testing.T) {
 	env := testhelper.Setup(t)
-	// test writes: the rule turned off is what the review is read under
-	_, err := env.SiteActor(t, fixtures.ConfirmingOwnerEmail).SiteWorkspacesSetVerifiedAddressRule(t.Context(),
-		&siteapi.SiteSetVerifiedAddressRuleInput{RequireVerifiedAddress: false},
-		siteapi.SiteWorkspacesSetVerifiedAddressRuleParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.ConfirmingID)})
+
+	review, err := env.ExternalScoped(t, apitokens.ScopeBroadcastsRead).
+		EmailBroadcastsReview(t.Context(), externalapi.EmailBroadcastsReviewParams{BroadcastID: entityIDString(fixtures.BroadcastDraftID)})
+
 	require.NoError(t, err)
-
-	review := confirmingReview(t, env, fixtures.BroadcastConfirmingDraftID)
-
-	assert.Equal(t, externalapi.NewOptInt32(5), review.Recipients)
+	assert.Positive(t, review.Recipients.Value)
 	assert.False(t, review.LeftOutUnverified.Set)
+}
+
+// The Control group is left out before the address is looked at (ADR 0163): of ConfirmingControlled's
+// two Members and two Outsiders, one verified and one not of each, the Outsiders alone are counted.
+func TestExternalReviewCountsNobodyOfTheControlGroup(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.ConfirmingControlledID, apitokens.ScopeBroadcastsRead))
+
+	review, err := c.EmailBroadcastsReview(t.Context(), externalapi.EmailBroadcastsReviewParams{BroadcastID: entityIDString(fixtures.BroadcastConfirmingControlledDraftID)})
+
+	require.NoError(t, err)
+	assert.Equal(t, externalapi.NewOptInt32(1), review.Recipients)
+	assert.Equal(t, externalapi.NewOptInt32(1), review.LeftOutUnverified)
+}
+
+// A Broadcast a Test inbox takes counts an address verified by a captured click as verified (ADR
+// 0058).
+func TestExternalReviewOfATestInboxBroadcastCountsACapturedVerification(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	review := confirmingReview(t, env, fixtures.BroadcastConfirmingInboxDraftID)
+
+	assert.Equal(t, externalapi.NewOptInt32(3), review.Recipients)
+	assert.Equal(t, externalapi.NewOptInt32(2), review.LeftOutUnverified)
+}
+
+// The number is of the Segment's people: of the four a data source made, the one unverified address
+// with its consent given.
+func TestExternalReviewCountsUnverifiedWithinTheSegment(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	review := confirmingReview(t, env, fixtures.BroadcastConfirmingServiceDraftID)
+
+	assert.Equal(t, externalapi.NewOptInt32(1), review.Recipients)
+	assert.Equal(t, externalapi.NewOptInt32(1), review.LeftOutUnverified)
 }
 
 // A text is no email, so its review says nothing of addresses.

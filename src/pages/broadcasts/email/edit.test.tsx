@@ -276,8 +276,11 @@ test('the dialog says how many are left out as unverified and links to them', as
 
   await screen.getByRole('button', { name: 'Send now…' }).click()
 
-  const link = screen.getByRole('dialog').getByRole('link', { name: '3 contacts' })
+  const dialog = screen.getByRole('dialog')
+  await expect.element(dialog.getByText(/^3 contacts are left out/)).toBeVisible()
+  const link = dialog.getByRole('link', { name: 'contacts with an unverified address' })
   await expect.element(link).toBeVisible()
+  await expectAccessible()
   expect(linkTarget(link.element())).toEqual({
     path: `/workspaces/101/segments/${EVERYONE.id}`,
     search: { tab: 'contacts', channel: 'email', channelState: ['not_verified'] },
@@ -293,7 +296,8 @@ test('the dialog says nothing of unverified addresses while nobody is left out f
 
   const dialog = screen.getByRole('dialog')
   await expect.element(dialog.getByText(/would reach 2 recipients/)).toBeVisible()
-  await expect.element(dialog.getByText(/not verified/)).not.toBeInTheDocument()
+  await expect.element(dialog.getByText(/unverified/)).not.toBeInTheDocument()
+  await expectAccessible()
 })
 
 test('the audience hint names unverified addresses while only verified ones get marketing', async () => {
@@ -311,6 +315,17 @@ test('the audience hint names unverified addresses while only verified ones get 
   await expect
     .element(screen.getByText('Unsubscribed contacts and unverified addresses are excluded'))
     .toBeVisible()
+  await expectAccessible()
+})
+
+test('the audience hint names unsubscribed contacts alone with the rule off', async () => {
+  serve('draft')
+  const { screen } = await renderWithRouter(<EmailBroadcastEditPage />, EDIT_ROUTE)
+
+  await openRow(screen, 'To')
+
+  await expect.element(screen.getByText('Unsubscribed contacts are always excluded')).toBeVisible()
+  await expectAccessible()
 })
 
 // The Provider limit's warning is worded the same way, naming the Connection (ADR 0406).

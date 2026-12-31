@@ -4804,3 +4804,34 @@
   segment_id: 947300
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 947304 # fixture: BroadcastConfirmingInboxDraft
+  channel: email
+  revision: 1
+  name: Confirming inbox draft
+  from_email: hello@mail.confirming.test
+  send_state: draft
+  integration_id: 947300
+  workspace_id: 947300
+  segment_id: 947300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947305 # fixture: BroadcastConfirmingServiceDraft
+  channel: email
+  revision: 1
+  name: Confirming service draft
+  from_email: hello@mail.confirming.test
+  send_state: draft
+  workspace_id: 947300
+  segment_id: 947301
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947350 # fixture: BroadcastConfirmingControlledDraft
+  channel: email
+  revision: 1
+  name: ConfirmingControlled draft
+  from_email: hello@mail.confirming.test
+  send_state: draft
+  workspace_id: 947350
+  segment_id: 947350
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

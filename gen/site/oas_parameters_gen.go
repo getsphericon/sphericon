@@ -51290,7 +51290,9 @@ type SiteSegmentContactsListParams struct {
 	Search OptString `json:",omitempty,omitzero"`
 	// The Channel `channelState` is asked on; any Channel when absent. It narrows nothing by itself.
 	Channel OptChannelStateChannel `json:",omitempty,omitzero"`
-	// Keeps the contacts whose `ChannelState` is one of these, as the Contacts list does.
+	// Keeps the contacts whose `ChannelState` on `channel` is one of these; every state when absent.
+	// Without `channel`, a contact is kept by its state on any one Channel, but by `none` only when it has
+	// no Destination on any Channel.
 	ChannelState []ChannelState `json:",omitempty"`
 }
 

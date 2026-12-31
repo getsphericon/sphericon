@@ -1773,9 +1773,9 @@
     "scheduleConfirm": {
       "confirm": "Programar campaña",
       "countError": "No se pudieron contar los destinatarios",
-      "leftOutUnverified_one": "Fuera por tener el correo sin verificar: <contactsLink>{{count, number}} contacto</contactsLink>",
-      "leftOutUnverified_many": "Fuera por tener el correo sin verificar: <contactsLink>{{count, number}} de contactos</contactsLink>",
-      "leftOutUnverified_other": "Fuera por tener el correo sin verificar: <contactsLink>{{count, number}} contactos</contactsLink>",
+      "leftOutUnverified_one": "{{count, number}} contacto queda fuera, consulta los <contactsLink>contactos con el correo sin verificar</contactsLink>",
+      "leftOutUnverified_many": "{{count, number}} de contactos quedan fuera, consulta los <contactsLink>contactos con el correo sin verificar</contactsLink>",
+      "leftOutUnverified_other": "{{count, number}} contactos quedan fuera, consulta los <contactsLink>contactos con el correo sin verificar</contactsLink>",
       "moment": "Se envía el {{at}} según el reloj del espacio de trabajo: {{zone}}",
       "outsideWindow_one": "{{count, number}} de ellos ({{share}}) esperaría a la ventana de envío a esa hora: está cerrada donde se encuentra. Le llegará el {{reachedAt}}.",
       "outsideWindow_many": "{{count, number}} de ellos ({{share}}) esperarían a su ventana de envío a esa hora: está cerrada donde se encuentran. Al último le llegará el {{reachedAt}}.",

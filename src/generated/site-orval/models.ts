@@ -27334,10 +27334,10 @@ export type SiteSegmentContactsListParams = {
   pageSize?: PageQueryPageSizeParameter;
   /** Contact name or email contains this text, ignoring case. */
   search?: string;
-  /** The Channel `channelState` is asked on; any Channel when absent. It narrows nothing by itself */
-  channel?: ChannelStateChannel;
-  /** Keeps the contacts whose `ChannelState` is one of these, as the Contacts list does */
-  channelState?: ChannelState[];
+  /** A Channel a Contact has a Channel state on */
+  channel?: SiteContactsListFilterChannelParameter;
+  /** Keeps the contacts whose `ChannelState` on `channel` is one of these; every state when absent. Without `channel`, a contact is kept by its state on any one Channel, but by `none` only when it has no Destination on any Channel */
+  channelState?: SiteContactsListFilterChannelStateParameter;
 };
 
 /**

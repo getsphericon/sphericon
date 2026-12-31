@@ -7501,3 +7501,35 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 # {{end}}
+- id: 947351 # fixture: ConfirmingControlledMemberVerified
+  source: manual
+  revision: 1
+  email: member-verified@confirmingcontrolled.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: server
+  workspace_id: 947350
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947352 # fixture: ConfirmingControlledMemberUnverified
+  source: manual
+  revision: 1
+  email: member-unverified@confirmingcontrolled.test
+  workspace_id: 947350
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947353 # fixture: ConfirmingControlledOutsiderVerified
+  source: manual
+  revision: 1
+  email: outsider-verified@confirmingcontrolled.test
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: server
+  workspace_id: 947350
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 947354 # fixture: ConfirmingControlledOutsiderUnverified
+  source: manual
+  revision: 1
+  email: outsider-unverified@confirmingcontrolled.test
+  workspace_id: 947350
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

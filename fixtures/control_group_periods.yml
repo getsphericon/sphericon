@@ -50,3 +50,11 @@
   started_at: '2026-01-01 00:00:00'
   ended_at: '2026-02-01 00:00:00'
   workspace_id: 985000
+# ConfirmingControlled: its open period, whose salt draws the two Members and neither Outsider.
+- id: 947350 # fixture: ControlGroupPeriodConfirmingControlled
+  salt: confirming-1133
+  share: 5
+  started_at: '{{daysAgo 5}}'
+  workspace_id: 947350
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'

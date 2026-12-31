@@ -3757,14 +3757,26 @@ const (
 	BroadcastCeilingCID = 946102
 	// BroadcastCeilingCName is from fixtures/broadcasts.
 	BroadcastCeilingCName = "Ceiling C"
+	// BroadcastConfirmingControlledDraftID is from fixtures/broadcasts.
+	BroadcastConfirmingControlledDraftID = 947350
+	// BroadcastConfirmingControlledDraftName is from fixtures/broadcasts.
+	BroadcastConfirmingControlledDraftName = "ConfirmingControlled draft"
 	// BroadcastConfirmingDraftID is from fixtures/broadcasts.
 	BroadcastConfirmingDraftID = 947300
 	// BroadcastConfirmingDraftName is from fixtures/broadcasts.
 	BroadcastConfirmingDraftName = "Confirming draft"
+	// BroadcastConfirmingInboxDraftID is from fixtures/broadcasts.
+	BroadcastConfirmingInboxDraftID = 947304
+	// BroadcastConfirmingInboxDraftName is from fixtures/broadcasts.
+	BroadcastConfirmingInboxDraftName = "Confirming inbox draft"
 	// BroadcastConfirmingOffersDraftID is from fixtures/broadcasts.
 	BroadcastConfirmingOffersDraftID = 947301
 	// BroadcastConfirmingOffersDraftName is from fixtures/broadcasts.
 	BroadcastConfirmingOffersDraftName = "Confirming Offers draft"
+	// BroadcastConfirmingServiceDraftID is from fixtures/broadcasts.
+	BroadcastConfirmingServiceDraftID = 947305
+	// BroadcastConfirmingServiceDraftName is from fixtures/broadcasts.
+	BroadcastConfirmingServiceDraftName = "Confirming service draft"
 	// BroadcastConfirmingSplitDraftID is from fixtures/broadcasts.
 	BroadcastConfirmingSplitDraftID = 947302
 	// BroadcastConfirmingSplitDraftName is from fixtures/broadcasts.
@@ -5527,6 +5539,38 @@ const (
 	ConfirmingBouncedID = 947310
 	// ConfirmingCollectKey is from fixtures/workspaces.
 	ConfirmingCollectKey = "omck_test_confirming_collect_key"
+	// ConfirmingControlledCollectKey is from fixtures/workspaces.
+	ConfirmingControlledCollectKey = "omck_test_confirmingcontrolled_collect_key"
+	// ConfirmingControlledID is from fixtures/workspaces.
+	ConfirmingControlledID = 947350
+	// ConfirmingControlledMemberUnverifiedEmail is from fixtures/contacts.
+	ConfirmingControlledMemberUnverifiedEmail = "member-unverified@confirmingcontrolled.test"
+	// ConfirmingControlledMemberUnverifiedID is from fixtures/contacts.
+	ConfirmingControlledMemberUnverifiedID = 947352
+	// ConfirmingControlledMemberVerifiedEmail is from fixtures/contacts.
+	ConfirmingControlledMemberVerifiedEmail = "member-verified@confirmingcontrolled.test"
+	// ConfirmingControlledMemberVerifiedID is from fixtures/contacts.
+	ConfirmingControlledMemberVerifiedID = 947351
+	// ConfirmingControlledName is from fixtures/workspaces.
+	ConfirmingControlledName = "ConfirmingControlled"
+	// ConfirmingControlledOutsiderUnverifiedEmail is from fixtures/contacts.
+	ConfirmingControlledOutsiderUnverifiedEmail = "outsider-unverified@confirmingcontrolled.test"
+	// ConfirmingControlledOutsiderUnverifiedID is from fixtures/contacts.
+	ConfirmingControlledOutsiderUnverifiedID = 947354
+	// ConfirmingControlledOutsiderVerifiedEmail is from fixtures/contacts.
+	ConfirmingControlledOutsiderVerifiedEmail = "outsider-verified@confirmingcontrolled.test"
+	// ConfirmingControlledOutsiderVerifiedID is from fixtures/contacts.
+	ConfirmingControlledOutsiderVerifiedID = 947353
+	// ConfirmingControlledOwnerEmail is from fixtures/users.
+	ConfirmingControlledOwnerEmail = "owner@confirmingcontrolled.test"
+	// ConfirmingControlledOwnerID is from fixtures/users.
+	ConfirmingControlledOwnerID = 947350
+	// ConfirmingControlledOwnerMembershipID is from fixtures/memberships.
+	ConfirmingControlledOwnerMembershipID = 947350
+	// ConfirmingControlledOwnerName is from fixtures/users.
+	ConfirmingControlledOwnerName = "ConfirmingControlled owner"
+	// ConfirmingControlledOwnerPassword is from fixtures/users.
+	ConfirmingControlledOwnerPassword = "password"
 	// ConfirmingID is from fixtures/workspaces.
 	ConfirmingID = 947300
 	// ConfirmingLeftBroadcastsEmail is from fixtures/contacts.
@@ -8241,6 +8285,8 @@ const (
 	ContractTokenSecret = "contract-token-secret-000000000000000000"
 	// ControlGroupPeriodAcmeJanuaryID is from fixtures/control_group_periods.
 	ControlGroupPeriodAcmeJanuaryID = 1
+	// ControlGroupPeriodConfirmingControlledID is from fixtures/control_group_periods.
+	ControlGroupPeriodConfirmingControlledID = 947350
 	// ControlGroupPeriodControlledID is from fixtures/control_group_periods.
 	ControlGroupPeriodControlledID = 904100
 	// ControlGroupPeriodGlobexJanuaryID is from fixtures/control_group_periods.
@@ -11825,6 +11871,12 @@ const (
 	IntegrationChatsTelegramIngestKey = "omik_test_integrationchatstelegram"
 	// IntegrationChatsTelegramName is from fixtures/integrations.
 	IntegrationChatsTelegramName = "Chats bot"
+	// IntegrationConfirmingInboxID is from fixtures/integrations.
+	IntegrationConfirmingInboxID = 947300
+	// IntegrationConfirmingInboxIngestKey is from fixtures/integrations.
+	IntegrationConfirmingInboxIngestKey = "omik_test_integrationconfirminginbox"
+	// IntegrationConfirmingInboxName is from fixtures/integrations.
+	IntegrationConfirmingInboxName = "Test inbox"
 	// IntegrationControlledDefaultID is from fixtures/integrations.
 	IntegrationControlledDefaultID = 904100
 	// IntegrationControlledDefaultIngestKey is from fixtures/integrations.
@@ -16769,6 +16821,14 @@ const (
 	SegmentConfirmingAllID = 947300
 	// SegmentConfirmingAllName is from fixtures/segments.
 	SegmentConfirmingAllName = "All contacts"
+	// SegmentConfirmingControlledAllID is from fixtures/segments.
+	SegmentConfirmingControlledAllID = 947350
+	// SegmentConfirmingControlledAllName is from fixtures/segments.
+	SegmentConfirmingControlledAllName = "All contacts"
+	// SegmentConfirmingServiceID is from fixtures/segments.
+	SegmentConfirmingServiceID = 947301
+	// SegmentConfirmingServiceName is from fixtures/segments.
+	SegmentConfirmingServiceName = "Service addresses"
 	// SegmentControlledAllID is from fixtures/segments.
 	SegmentControlledAllID = 904100
 	// SegmentControlledAllName is from fixtures/segments.

@@ -4,13 +4,17 @@ import { beforeEach, expect, test } from 'vitest'
 import type {
   ElementFilterNode,
   SiteContactResource,
+  SiteContactCsvExportInput,
   SitePreviewSegmentInput,
   SiteContactErasure,
   SegmentVersionResource,
   SiteSegmentResource,
   SiteStartSegmentErasureInput,
 } from '../../generated/site-orval/models.ts'
-import { getSiteContactErasuresStopUrl } from '../../generated/site-orval/site-contacts/site-contacts.ts'
+import {
+  getSiteContactCsvExportsCreateUrl,
+  getSiteContactErasuresStopUrl,
+} from '../../generated/site-orval/site-contacts/site-contacts.ts'
 import {
   getSiteSegmentVersionsListMockHandler,
   getSiteSegmentUsesListMockHandler,
@@ -46,6 +50,7 @@ import {
 import { serveRemoteImage } from '../../test/remoteImage.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { linkTarget, routeMount, withSearch } from '../../test/routeMount.ts'
+import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { SegmentDetailPage } from './detail.tsx'
 
@@ -289,6 +294,47 @@ test("asks for the Contacts in the route's Channel state", async () => {
   await expect.element(screen.getByText('typo@example.com')).toBeInTheDocument()
   await expect.element(screen.getByText('Email: Not verified')).toBeInTheDocument()
   expect(asked).toContainEqual(['email', ['not_verified']])
+  await expectAccessible()
+})
+
+test('the export of a list filtered by Channel state takes the same filter', async () => {
+  const sent: { query: URLSearchParams; body: SiteContactCsvExportInput }[] = []
+  worker.use(
+    SEGMENT,
+    getSiteSegmentContactsListMockHandler(page([contact(30, 'typo@example.com')])),
+    http.post<{ workspaceId: string }, SiteContactCsvExportInput>(
+      getSiteContactCsvExportsCreateUrl(':workspaceId'),
+      async ({ request }) => {
+        sent.push({
+          query: new URL(request.url).searchParams,
+          body: await request.json(),
+        })
+        // Refused, so the page does not follow a link: the request is what the test reads.
+        return siteRefusal(403, { fields: {}, form: 'not this time' })
+      },
+    ),
+  )
+  const { screen } = await renderWithRouter(
+    <SegmentDetailPage />,
+    withSearch(MOUNT, { tab: 'contacts', channel: 'email', channelState: '["not_verified"]' }),
+  )
+  await expect.element(screen.getByText('typo@example.com')).toBeVisible()
+
+  await screen.getByRole('button', { name: 'Export CSV' }).click()
+  const dialog = screen.getByRole('dialog', { name: 'Export contacts as CSV' })
+  await expect.element(dialog).toBeVisible()
+  await expectAccessible()
+  await dialog.getByRole('button', { name: 'Export', exact: true }).click()
+
+  await expect
+    .poll(() =>
+      sent.map(({ query, body }) => [
+        query.get('channel'),
+        query.getAll('channelState'),
+        body.segmentId,
+      ]),
+    )
+    .toEqual([['email', ['not_verified'], testId(1)]])
 })
 
 test("opens the versions tab and its page from the route's search, apart from the contacts' page", async () => {

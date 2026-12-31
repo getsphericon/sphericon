@@ -21206,7 +21206,7 @@ export const SiteSegmentContactsListQueryParams = zod.object({
   "pageSize": zod.int().min(siteSegmentContactsListQueryPageSizeMin).max(siteSegmentContactsListQueryPageSizeMax).default(siteSegmentContactsListQueryPageSizeDefault).describe('Page size'),
   "search": zod.string().exactOptional().describe('Contact name or email contains this text, ignoring case.'),
   "channel": ChannelStateChannel.exactOptional().describe('The Channel `channelState` is asked on; any Channel when absent. It narrows nothing by itself'),
-  "channelState": zod.array(ChannelState).exactOptional().describe('Keeps the contacts whose `ChannelState` is one of these, as the Contacts list does')
+  "channelState": zod.array(ChannelState).exactOptional().describe('Keeps the contacts whose `ChannelState` on `channel` is one of these; every state when absent. Without `channel`, a contact is kept by its state on any one Channel, but by `none` only when it has no Destination on any Channel')
 })
 
 export const SiteSegmentContactsListResponse = zod.object({

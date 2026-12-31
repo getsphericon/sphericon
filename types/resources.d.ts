@@ -1617,7 +1617,7 @@ export default interface Resources {
       "scheduleConfirm": {
         "confirm": "Schedule broadcast",
         "countError": "Could not count the recipients",
-        "leftOutUnverified": "Left out because the email address is not verified: <contactsLink>{{count, number}} contact</contactsLink>" | "Left out because the email address is not verified: <contactsLink>{{count, number}} contacts</contactsLink>",
+        "leftOutUnverified": "{{count, number}} contact is left out, see <contactsLink>contacts with an unverified address</contactsLink>" | "{{count, number}} contacts are left out, see <contactsLink>contacts with an unverified address</contactsLink>",
         "moment": "It is sent {{at}} on the workspace's clock: {{zone}}",
         "outsideWindow": "{{count, number}} of them ({{share}}) would wait for the sending window at that time: it is closed where they are. They are reached on {{reachedAt}}." | "{{count, number}} of them ({{share}}) would wait for their sending window at that time: it is closed where they are. The last of them is reached on {{reachedAt}}.",
         "outsideWindowError": "Could not read the sending window",

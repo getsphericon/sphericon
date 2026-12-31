@@ -26363,26 +26363,10 @@
             "explode": false
           },
           {
-            "name": "channel",
-            "in": "query",
-            "required": false,
-            "description": "The Channel `channelState` is asked on; any Channel when absent. It narrows nothing by itself",
-            "schema": {
-              "$ref": "#/components/schemas/ChannelStateChannel"
-            },
-            "explode": false
+            "$ref": "#/components/parameters/SiteContactsListFilter.channel"
           },
           {
-            "name": "channelState",
-            "in": "query",
-            "required": false,
-            "description": "Keeps the contacts whose `ChannelState` is one of these, as the Contacts list does",
-            "schema": {
-              "type": "array",
-              "items": {
-                "$ref": "#/components/schemas/ChannelState"
-              }
-            }
+            "$ref": "#/components/parameters/SiteContactsListFilter.channelState"
           }
         ],
         "responses": {
