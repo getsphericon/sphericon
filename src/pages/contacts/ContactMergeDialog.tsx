@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { TypedConfirmation } from '../../components/TypedConfirmation.tsx'
+import { ContactImportKey } from '../../generated/site-orval/forms.ts'
 import type { SiteContactListItem, SiteContactResource } from '../../generated/site-orval/models.ts'
 import {
   getSiteContactsListQueryOptions,
@@ -99,7 +100,7 @@ function Review({
     phone: contact.id,
     subjectId: contact.id,
   })
-  const choice = mergeChoice(first.id, second.id, survivor, selected)
+  const choice = mergeChoice([first.id, second.id], survivor, selected)
   const refreshPair = async () =>
     Promise.all([siteContactsGet(workspaceId, first.id), siteContactsGet(workspaceId, second.id)])
   const channels: Record<string, string> = {
@@ -120,15 +121,20 @@ function Review({
       // Every profile write advances revision. Bracket the preview with identical
       // revisions so the values shown belong to the pair locked for its token.
       mutationFn: async ({ contactId, data }) => {
-        let pair = [first, second]
-        for (let attempt = 0; attempt < 2; attempt++) {
+        const read = async (pair: SiteContactResource[]) => {
           const plan = await siteContactMergesPreview(workspaceId, contactId, data)
           const fresh = await refreshPair()
           setPair(fresh)
-          if (fresh.every((c, i) => c.revision === pair[i]?.revision)) {
-            return plan
-          }
-          pair = fresh
+          const current = fresh.every((c, i) => c.revision === pair[i]?.revision)
+          return { plan, fresh, current }
+        }
+        const initial = await read([first, second])
+        if (initial.current) {
+          return initial.plan
+        }
+        const retry = await read(initial.fresh)
+        if (retry.current) {
+          return retry.plan
         }
         throw new Error(t(($) => $.contactMerge.previewError))
       },
@@ -156,7 +162,7 @@ function Review({
     },
   })
   const result = preview.data
-  const keys = ['email', 'phone', 'subjectId'] as const
+  const keys = ContactImportKey.options
   const names = {
     email: t(($) => $.contactMerge.email),
     phone: t(($) => $.contactMerge.phone),
@@ -240,7 +246,9 @@ function Review({
         confirmLabel={t(($) => $.contactMerge.title)}
         loading={merge.isPending}
         onCancel={() => {
-          if (!merge.isPending) preview.reset()
+          if (!merge.isPending) {
+            preview.reset()
+          }
         }}
         onConfirm={() => {
           setPending(true)

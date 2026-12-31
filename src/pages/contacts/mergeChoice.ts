@@ -1,11 +1,10 @@
-import type { SiteContactMergeChoice } from '../../generated/site-orval/models.ts'
+import type { ContactImportKey, SiteContactMergeChoice } from '../../generated/site-orval/models.ts'
 
-type Selected = Record<'email' | 'phone' | 'subjectId', string>
+type Selected = Record<ContactImportKey, string>
 
 // Selections name Contacts, whereas the wire choice is relative to the survivor.
 export function mergeChoice(
-  first: string,
-  second: string,
+  [first, second]: [string, string],
   survivor: string,
   selected: Selected,
 ): SiteContactMergeChoice {

@@ -84,8 +84,9 @@ func New(bus *events.Bus, owners Owners, now func() time.Time) *UseCase {
 }
 
 var (
-	ErrInvalidPair = validation.Refuse("merge: choose different non-internal contacts", i18n.ErrorsContactMergePair)
-	ErrChanged     = validation.Conflict("merge: preview is out of date", i18n.ErrorsContactMergeChanged)
+	ErrContactNotFound = validation.NotFound("merge: contact not found", i18n.ErrorsContactNotFound)
+	ErrInvalidPair     = validation.Refuse("merge: choose different non-internal contacts", i18n.ErrorsContactMergePair)
+	ErrChanged         = validation.Conflict("merge: preview is out of date", i18n.ErrorsContactMergeChanged)
 )
 
 type plan struct {
@@ -143,14 +144,14 @@ func (u *UseCase) plan(ctx context.Context, s *ent.Scoped, id int64, in Choice) 
 	// FOR UPDATE waits for referencing rows too, so no new history can be lost on delete.
 	a, err := u.locks.LockForErasure(ctx, s, min(id, in.OtherID))
 	if ent.IsNotFound(err) {
-		return nil, contacts.ErrNotFound
+		return nil, ErrContactNotFound
 	}
 	if err != nil {
 		return nil, err
 	}
 	b, err := u.locks.LockForErasure(ctx, s, max(id, in.OtherID))
 	if ent.IsNotFound(err) {
-		return nil, contacts.ErrNotFound
+		return nil, ErrContactNotFound
 	}
 	if err != nil {
 		return nil, err

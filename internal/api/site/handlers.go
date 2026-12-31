@@ -4,7 +4,6 @@ package site
 
 import (
 	"context"
-	"github.com/getsphericon/sphericon/internal/usecase/contactmerge"
 
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/identity/organizationpeople"
@@ -17,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/usecase/brandkitsaving"
 	"github.com/getsphericon/sphericon/internal/usecase/contactmemberships"
+	"github.com/getsphericon/sphericon/internal/usecase/contactmerge"
 	"github.com/getsphericon/sphericon/internal/usecase/datasources"
 	"github.com/getsphericon/sphericon/internal/usecase/organizationaccess"
 	"github.com/getsphericon/sphericon/internal/usecase/organizationdeletion"

@@ -101,10 +101,10 @@ func (m *Module) MergeIn(ctx context.Context, s *ent.Scoped, p *EnrollmentMerge)
 			return err
 		}
 	}
-	return p.moveSkips(ctx, s)
+	return moveSkips(ctx, s, p)
 }
 
-func (p *EnrollmentMerge) moveSkips(ctx context.Context, s *ent.Scoped) error {
+func moveSkips(ctx context.Context, s *ent.Scoped, p *EnrollmentMerge) error {
 	rows, err := s.AutomationSkippedEntry().Query().Where(automationskippedentry.ContactIDIn(p.from, p.to), automationskippedentry.OccurrenceNotNil()).All(ctx)
 	if err != nil {
 		return err

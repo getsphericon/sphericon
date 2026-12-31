@@ -50,6 +50,7 @@ var permissionMatrix = []guarded{
 	{siteapi.PermissionWebhooksManage, http.MethodGet, acmePath("/webhooks"), "", ok, ok, refused},
 	{siteapi.PermissionSendingDomainsManage, http.MethodPost, acmePath("/sending-domains/" + testhelper.ID(999999) + "/verify"), "", noRecord, noRecord, refused},
 	{siteapi.PermissionContactsErase, http.MethodPost, acmePath("/privacy-lookups"), `{"address":"nobody@example.com"}`, ok, ok, refused},
+	{siteapi.PermissionContactsMerge, http.MethodPost, acmePath("/contacts/" + testhelper.ID(fixtures.ContactBobID) + "/merge-previews"), `{"otherId":"` + testhelper.ID(fixtures.ContactAliceID) + `","takeEmail":false,"takePhone":false,"takeSubjectId":false}`, ok, ok, refused},
 	{siteapi.PermissionContactsExport, http.MethodPost, acmePath("/contacts/" + testhelper.ID(999999) + "/data-exports"), "", noRecord, noRecord, refused},
 	{siteapi.PermissionContactsImport, http.MethodGet, acmePath("/contact-imports/" + testhelper.ID(999999)), "", noRecord, noRecord, refused},
 	{siteapi.PermissionCustomFieldsManage, http.MethodPut, acmePath("/custom-fields/" + testhelper.ID(999999)), `{"revision":1,"name":"x"}`, noRecord, noRecord, refused},

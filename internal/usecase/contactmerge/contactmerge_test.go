@@ -17,7 +17,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/migrate"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
@@ -25,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/contactmerge"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
@@ -62,11 +62,11 @@ func merge(t *testing.T, env *testhelper.TestEnv, workspaceID, id, other int64) 
 	choice := contactmerge.Choice{OtherID: other}
 	preview, err := uc.Preview(t.Context(), s, id, choice)
 	require.NoError(t, err)
-	// test writes: Merge is the operation under test, checked by every caller.
 	userID := int64(fixtures.OwnerJohnID)
 	if workspaceID == fixtures.InitechID {
 		userID = fixtures.InitechOwnerOlgaID
 	}
+	// test writes: Merge is the operation under test, checked by every caller.
 	err = uc.Merge(t.Context(), s, id, contactmerge.Confirmation{Choice: choice, Token: preview.Token, UserID: userID})
 	require.NoError(t, err)
 }
@@ -103,7 +103,7 @@ func TestAMergeCopiesRefusalsButKeepsProofOnTheOriginalAddress(t *testing.T) {
 	ctx := t.Context()
 	// test writes: the opt-out copied onto Bob's address is the result under test.
 	merge(t, env, fixtures.AcmeID, fixtures.ContactBobID, fixtures.ContactUnsubscribedEverythingID)
-	copied := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.Destination(fixtures.ContactBobEmail), unsubscribe.ContactID(fixtures.ContactBobID)).OnlyX(ctx)
+	copied := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.Destination(fixtures.ContactBobEmail), unsubscribe.SendingSourceEQ(sendingsource.KindEverything), unsubscribe.ContactID(fixtures.ContactBobID)).OnlyX(ctx)
 	assert.Equal(t, new(unsubscribevia.Merge), copied.Via)
 	originalExists := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.Destination(fixtures.ContactUnsubscribedEverythingEmail), unsubscribe.ContactID(fixtures.ContactBobID)).ExistX(ctx)
 	assert.True(t, originalExists)
@@ -141,7 +141,7 @@ func TestAMergeRefusesAnInvalidPairAndAnOutdatedChoice(t *testing.T) {
 	_, err := uc.Preview(ctx, s, fixtures.ContactAliceID, contactmerge.Choice{OtherID: fixtures.ContactAliceID})
 	require.ErrorIs(t, err, contactmerge.ErrInvalidPair)
 	_, err = uc.Preview(ctx, s, fixtures.ContactAliceID, contactmerge.Choice{OtherID: fixtures.ContactInitechRaeID})
-	require.ErrorIs(t, err, contacts.ErrNotFound)
+	require.ErrorIs(t, err, contactmerge.ErrContactNotFound)
 	choice := contactmerge.Choice{OtherID: fixtures.ContactBobID}
 	preview, err := uc.Preview(ctx, s, fixtures.ContactAliceID, choice)
 	require.NoError(t, err)
@@ -173,7 +173,7 @@ func TestConcurrentMergesOfTheSamePairWaitInContactOrder(t *testing.T) {
 	})
 	results := env.QueueBehind(t, release, first, second)
 	require.NoError(t, results[first.Name])
-	require.ErrorIs(t, results[second.Name], contacts.ErrNotFound)
+	require.ErrorIs(t, results[second.Name], contactmerge.ErrContactNotFound)
 }
 
 func TestAMergeCarriesADenialWithoutTrackingEvents(t *testing.T) {
