@@ -82,8 +82,7 @@ jobs:
 
   # The Go suite once, over cmd/, tools/, internal/ and libs/, under the race detector and with
   # coverage, over three runners by the split of ci.yml's test job. On one runner it took 48 to 73
-  # minutes (December 2026). A fourth shard would gain little: half of internal/api/site, whose tests
-  # run one after another, is ten minutes by itself.
+  # minutes (December 2026).
   go-race-coverage:
     name: go-race-coverage (${{ matrix.shard }})
     needs: gate

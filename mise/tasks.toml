@@ -187,7 +187,7 @@ usage = 'arg "[go_test_args]" var=#true default="./..." help="packages and flags
 run = 'eval "set -- $usage_go_test_args"; heavy -- go test "$@"'
 
 ["test:shard"]
-description = "One shard of the Go tests (CI): its packages by their recorded times, and its half of the package two shards share (mise/scripts/go-test-shard.ts)"
+description = "One shard of the Go tests (CI): its packages by their recorded times, and its part of the site package (mise/scripts/go-test-shard.ts)"
 extends = "test-db"
 usage = '''
 arg "<shard>" help="which shard, from 1"

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 #MISE description = "golangci-lint with our analyzers over every Go module, their go.mod's tidiness included; packages after `--` lint only them"
 #MISE depends = ["build:lint", "check:lint-pins"]
+#USAGE flag "--pass <pass>" default="all" help="CI runs coreport and standard separately"
 #USAGE arg "[packages]" var=#true default="./..." help="packages to lint"
 
 # golangci-lint with our analyzers (incl. the gofmt formatter); over the whole module (its
@@ -26,7 +27,16 @@ else
   find "$gcl_cache" -mindepth 1 -maxdepth 1 -type d -name 'gcl-*' ! -name "$build_id" -mtime +3 -exec rm -rf {} +
 fi
 export GOLANGCI_LINT_CACHE="$gcl_cache/$build_id"
-heavy -- .bin/custom-gcl run --allow-serial-runners --config mise/coreport.golangci.yml "$@"
+case "$usage_pass" in
+  all | coreport)
+    heavy -- .bin/custom-gcl run --allow-serial-runners --config mise/coreport.golangci.yml "$@"
+    if [ "$usage_pass" = coreport ]; then
+      exit 0
+    fi
+    ;;
+  standard) ;;
+  *) echo "unknown lint pass: $usage_pass" >&2; exit 2 ;;
+esac
 if [ "$*" != "./..." ]; then
   heavy -- .bin/custom-gcl run --allow-serial-runners "$@"
   exit 0
