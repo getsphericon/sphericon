@@ -1,5 +1,5 @@
 // Command contractcopy fails when Go, TypeScript or a fixture repeats an enum, a limit or a scope
-// that a TypeSpec declaration already holds (rule 6, docs/standards/review-rules.md), and when the
+// that a TypeSpec declaration already holds (rule 6, REVIEW.md), and when the
 // click-to-load rule misses an untrusted image field of the contract (rule 20, ADR 0132).
 package main
 

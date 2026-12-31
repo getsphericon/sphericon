@@ -1424,6 +1424,53 @@ checksum_source = "mise-versions"
 url = "https://github.com/docker/compose/releases/download/v5.8.1/docker-compose-windows-x86_64.exe"
 url_api = "https://api.github.com/repos/docker/compose/releases/assets/800558413"
 
+[[tools."github:agent-sh/agnix"]]
+version = "0.67.1"
+backend = "github:agent-sh/agnix"
+specifiers = ["0.67.1"]
+
+[tools."github:agent-sh/agnix"."platforms.linux-arm64"]
+checksum = "sha256:c190461489c1d1880941a4465e4c847aa6dea7b6eb4ddb578c164bfd1498e730"
+url = "https://github.com/agent-sh/agnix/releases/download/v0.67.1/agnix-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/agent-sh/agnix/releases/assets/941545133"
+provenance = "github-attestations"
+
+[tools."github:agent-sh/agnix"."platforms.linux-arm64-musl"]
+checksum = "sha256:c190461489c1d1880941a4465e4c847aa6dea7b6eb4ddb578c164bfd1498e730"
+url = "https://github.com/agent-sh/agnix/releases/download/v0.67.1/agnix-aarch64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/agent-sh/agnix/releases/assets/941545133"
+provenance = "github-attestations"
+
+[tools."github:agent-sh/agnix"."platforms.linux-x64"]
+checksum = "sha256:743ebfc3c9686ce192c35669d526365c2a19d73de1d4d4e99d78b0a567e0cddb"
+url = "https://github.com/agent-sh/agnix/releases/download/v0.67.1/agnix-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/agent-sh/agnix/releases/assets/941545175"
+provenance = "github-attestations"
+
+[tools."github:agent-sh/agnix"."platforms.linux-x64-musl"]
+checksum = "sha256:50320e3083b87761b3886a3c9ef4548f553f4a2ed7a24d39933d0be113312731"
+url = "https://github.com/agent-sh/agnix/releases/download/v0.67.1/agnix-x86_64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/agent-sh/agnix/releases/assets/941545177"
+provenance = "github-attestations"
+
+[tools."github:agent-sh/agnix"."platforms.macos-arm64"]
+checksum = "sha256:2ad94d6aa3e8e63602b06a21c64313c7aa6cced76ff17608615fbfd29869016c"
+url = "https://github.com/agent-sh/agnix/releases/download/v0.67.1/agnix-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/agent-sh/agnix/releases/assets/941545127"
+provenance = "github-attestations"
+
+[tools."github:agent-sh/agnix"."platforms.macos-x64"]
+checksum = "sha256:ec7a4c44076ea020f809eaee044cc147e0fba19a5b7d8a4944b7c15e5cfb1a2f"
+url = "https://github.com/agent-sh/agnix/releases/download/v0.67.1/agnix-lsp-x86_64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/agent-sh/agnix/releases/assets/941545141"
+provenance = "github-attestations"
+
+[tools."github:agent-sh/agnix"."platforms.windows-x64"]
+checksum = "sha256:cd112bf2c4a90cc3491386600d099e371a581413d416df0544e1d5d97f577006"
+url = "https://github.com/agent-sh/agnix/releases/download/v0.67.1/agnix-x86_64-pc-windows-msvc.zip"
+url_api = "https://api.github.com/repos/agent-sh/agnix/releases/assets/941545168"
+provenance = "github-attestations"
+
 [[tools."github:daveshanley/vacuum"]]
 version = "0.44.0"
 backend = "github:daveshanley/vacuum"

@@ -4,7 +4,7 @@ import "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 
 // Format is how an On-site form is shown to a visitor.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md): a new format is added by adding
+// It is a closed enum (rule 19 of REVIEW.md): a new format is added by adding
 // its constant, then following the lint errors, which name formatOrder below among the tables and
 // switches that do not list it.
 type Format string
@@ -43,7 +43,7 @@ const (
 // FigureDevice is the kind of device an interaction of a form was accepted from, as the daily figures
 // count it: Device's members, and unknown for one that tells neither.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md): a new device is added by adding
+// It is a closed enum (rule 19 of REVIEW.md): a new device is added by adding
 // its constant, then following the lint errors, which name figureDeviceOrder below among the tables
 // and switches that do not list it.
 type FigureDevice string

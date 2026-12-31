@@ -8,7 +8,7 @@ import "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 // on nothing. Publish makes it active, Deactivate and Archive inactive. Independent of which version
 // is live: Deactivate keeps the live version live.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md): a new activity state is added by
+// It is a closed enum (rule 19 of REVIEW.md): a new activity state is added by
 // adding its constant, then following the lint errors, which name activityStateOrder below among the tables and
 // switches that do not list it.
 type ActivityState string
@@ -32,7 +32,7 @@ func (ActivityState) Values() []string { return activityStateOrder.Values() }
 // former live version a Publish replaced, kept because the Enrollments and Firings that began on it
 // finish there.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md): a new publication state is added by
+// It is a closed enum (rule 19 of REVIEW.md): a new publication state is added by
 // adding its constant, then following the lint errors, which name publicationStateOrder below among the tables and
 // switches that do not list it.
 type PublicationState string

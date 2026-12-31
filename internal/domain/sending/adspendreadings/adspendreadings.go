@@ -74,7 +74,7 @@ func New(deps Deps) *Module {
 
 // State is where the reading of a Connection stands.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md).
+// It is a closed enum (rule 19 of REVIEW.md).
 type State string
 
 const (

@@ -5,7 +5,7 @@ import "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 
 // State is whether a Destination granted or denied Engagement tracking.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md).
+// It is a closed enum (rule 19 of REVIEW.md).
 type State string
 
 const (

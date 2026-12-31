@@ -6,7 +6,7 @@ import "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 
 // Via is the way an email address became a Verified address.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md).
+// It is a closed enum (rule 19 of REVIEW.md).
 type Via string
 
 const (

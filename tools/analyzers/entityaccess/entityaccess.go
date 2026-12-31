@@ -1,4 +1,4 @@
-// Package entityaccess enforces rule 5 of docs/standards/review-rules.md for reads and writes (ADR 0102, ADR 0194).
+// Package entityaccess enforces rule 5 of REVIEW.md for reads and writes (ADR 0102, ADR 0194).
 //
 // Reads follow the dependency order, including query builders, edge loads and references to the
 // generated entity packages (read.go). The Workspace row is the tenant root; the Workspace erase

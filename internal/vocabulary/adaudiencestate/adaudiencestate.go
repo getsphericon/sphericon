@@ -5,7 +5,7 @@ package adaudiencestate
 import "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 
 // Wanted is what a Member wants of an Ad audience. A new one is added by adding its constant, then
-// following the lint errors (rule 19 of docs/standards/review-rules.md), as for State and Issue.
+// following the lint errors (rule 19 of REVIEW.md), as for State and Issue.
 type Wanted string
 
 const (

@@ -251,7 +251,7 @@ A confirmation about the Workspace or the page as a whole (the Join link, the co
 record to name.
 
 How a row is removed (physically or archived) is rule 9 of
-`review-rules.md`, not a choice made here.
+`REVIEW.md`, not a choice made here.
 
 `useConfirmation` and `useDeleteResource` take the title and the consequence text as required input
 (there is no default), the record's `name`, and `typedName` (the additional confirmation, the same `TypedConfirmation` component

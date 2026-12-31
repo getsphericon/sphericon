@@ -8,7 +8,7 @@ import "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 // Cause is what a Deferral waits for, and what paces the rest of a sending Broadcast. Each surface
 // maps it to its own enum once, in its converter.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md): a new cause is added by adding
+// It is a closed enum (rule 19 of REVIEW.md): a new cause is added by adding
 // its constant, then following the lint errors, which name order below among the tables and
 // switches that do not list it.
 type Cause string

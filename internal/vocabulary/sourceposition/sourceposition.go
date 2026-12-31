@@ -5,7 +5,7 @@ import "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 
 // Position is the first or the last.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md).
+// It is a closed enum (rule 19 of REVIEW.md).
 type Position string
 
 const (

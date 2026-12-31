@@ -6,7 +6,7 @@ import "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 
 // Metric is the Winner metric of a Split test: the figure its Variants are compared on.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md): a new metric is added by adding
+// It is a closed enum (rule 19 of REVIEW.md): a new metric is added by adding
 // its constant, then following the lint errors, which name metricOrder below among the tables and
 // switches that do not list it.
 type Metric string

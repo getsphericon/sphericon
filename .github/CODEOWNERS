@@ -33,6 +33,7 @@
 # The rules and the instructions agents and contributors read
 AGENTS.md           @mokevnin
 /CONTRIBUTING.md    @mokevnin
+/REVIEW.md          @mokevnin
 /docs/standards/    @mokevnin
 /docs/architecture.md @mokevnin
 /docs/architecture/  @mokevnin

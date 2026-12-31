@@ -1,0 +1,10 @@
+# Lint of the agent configuration (https://github.com/agent-sh/agnix): `mise run check:agnix`.
+# The skills under .agents/skills are linked from their repositories by `mise install` and kept as they
+# are; .worktrees and .claude/worktrees hold the other checkouts.
+exclude = [
+  "node_modules/**",
+  ".git/**",
+  ".agents/skills/**",
+  ".worktrees/**",
+  ".claude/worktrees/**",
+]

@@ -119,7 +119,7 @@ The rules of the code are in `docs/`, read before you write or review:
   module or operation: dependency direction, ownership and coordination.
 - `docs/architecture/frontend.md`, before you add a route, page, form, query or list to the frontend:
   its routes, layers, forms, data loading and lists.
-- `docs/standards/review-rules.md`: the numbered rules every change is checked against; a check's message names
+- `REVIEW.md`: the numbered rules every change is checked against; a check's message names
   its number.
 - `CODING_STANDARDS.md`: tests, plain-table schema, no custom CSS, theming, lint.
 - `docs/standards/ui.md`, before you add or change a screen: how a delete is confirmed, when a form
@@ -127,11 +127,12 @@ The rules of the code are in `docs/`, read before you write or review:
 
 The rules of a directory are in its own `AGENTS.md`, loaded when you work there: `ent/schema/`
 (migrations, Squawk, schemalens), `src/` (generated client, tests, i18n, lint), `e2e/`, and
-`internal/` (the Go test harness). A directory's `AGENTS.md` says how to follow a review rule there
-and leaves what the rule allows to `docs/standards/review-rules.md` ("Enforcement").
+`internal/` (Go tests in short, the domain contexts). A directory's `AGENTS.md` says how to follow a review rule there
+and leaves what the rule allows to `REVIEW.md` ("Enforcement").
 
 How to run things is in `docs/agents/`: `landing.md` (how a change reaches `main`), `codegen.md` (the pipeline diagram, goverter, read it
-before you change TypeSpec or `ent/schema`) and `dev-environment.md` (the dev stack, Postgres, ports,
+before you change TypeSpec or `ent/schema`), `go-tests.md` (the Go test harness and the fixtures, read it before you
+write or change a Go test) and `dev-environment.md` (the dev stack, Postgres, ports,
 the heavy-task queue, the toolchain, and signing in with `agent-browser` to look at a screen the user
 names before you search its code).
 
@@ -161,7 +162,7 @@ The rest of this file is for maintainers and the agents they run: how work lands
   process environment only: no `.env` file, no `_FILE` sibling, no defaults that depend on
   `SPHERICON_ENV`; a value the dev stack, the tests or the end-to-end suite need is set in
   `.mise.toml` or by the harness. The documentation site
-  (`getsphericon/getsphericon.github.io`, https://getsphericon.com/docs/configuration) lists the
+  (https://github.com/getsphericon/getsphericon.github.io, https://getsphericon.com/docs/configuration) lists the
   required variables and links to this file. The README links to the page; all other public
   documentation lives in that repository, not here.
 - **A Docs link is taken from `internal/kernel/docslinks/links.json` by its id** (ADR 0259): Go
@@ -194,7 +195,7 @@ The rest of this file is for maintainers and the agents they run: how work lands
 - After changing TypeSpec or `ent/schema`, run `mise run generate` and commit the generated output.
 - Coding standards (tests, plain-table schema, no custom CSS, theming, lint) are in
   `CODING_STANDARDS.md`: read it before writing code. The numbered review rules every change is
-  checked against are in `docs/standards/review-rules.md`.
+  checked against are in `REVIEW.md`.
 - A commit made with an agent ends with the `Co-Authored-By:` trailer naming it: the agent wrote and
   reasoned about the change, and the trailer says so. Outside contributors may use `Co-Authored-By:` or
   `Assisted-by:`; the person who opens the pull request answers for the code either way.

@@ -1,6 +1,6 @@
 # Writing a frontend test
 
-What a test may assert is set by the review rules ([10 to 12 and 14](../standards/review-rules.md#tests))
+What a test may assert is set by the review rules ([10 to 12 and 14](../../REVIEW.md#tests))
 and "Tests select the entities they expect" in [CODING_STANDARDS.md](../../CODING_STANDARDS.md). This
 page is how to meet them in Vitest, in the order the choices come up.
 

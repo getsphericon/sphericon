@@ -4,7 +4,7 @@ import "slices"
 
 // PropertyType is what the contract says a property of a System event holds.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md).
+// It is a closed enum (rule 19 of REVIEW.md).
 type PropertyType string
 
 const (

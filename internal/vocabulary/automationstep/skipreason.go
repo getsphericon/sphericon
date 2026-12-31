@@ -9,7 +9,7 @@ import "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 // Enroll step the reason of the entry into its target (ADR 0125), and a Set field or a Notify step
 // the reason it did nothing.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md): a new reason is added by adding
+// It is a closed enum (rule 19 of REVIEW.md): a new reason is added by adding
 // its constant, then following the lint errors, which name order below.
 type SkipReason string
 
@@ -97,7 +97,7 @@ func ListedSkipReason(r *SkipReason) *SkipReason { return skipOrder.Listed(r) }
 // too, WentOn saying why); skipped, the Enrollment moved on without it, for a SkipReason; path, a fork
 // sent the Enrollment down one of its paths.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md): a new outcome is added by adding
+// It is a closed enum (rule 19 of REVIEW.md): a new outcome is added by adding
 // its constant, then following the lint errors, which name outcomeOrder below among the tables and
 // switches that do not list it.
 type Outcome string

@@ -7,7 +7,7 @@ import "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 // Kind is what runs: a Member's import, the schedule's reconciliation, a load of a Warehouse feed, or a
 // read of ad spend.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md).
+// It is a closed enum (rule 19 of REVIEW.md).
 type Kind string
 
 const (
@@ -24,7 +24,7 @@ func (Kind) Values() []string { return kinds.Values() }
 
 // State is where a run stands, or how it ended.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md).
+// It is a closed enum (rule 19 of REVIEW.md).
 type State string
 
 const (
@@ -45,7 +45,7 @@ func (State) Values() []string { return states.Values() }
 // ErrorCode is why a read of a run failed. It is the app's own closed set: no text of a Provider
 // becomes one.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md).
+// It is a closed enum (rule 19 of REVIEW.md).
 type ErrorCode string
 
 const (
@@ -74,7 +74,7 @@ func (ErrorCode) Values() []string { return errorCodes.Values() }
 
 // Action is what a Member does about a failure.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md).
+// It is a closed enum (rule 19 of REVIEW.md).
 type Action string
 
 const (
@@ -98,7 +98,7 @@ func (c ErrorCode) Action() Action {
 // SkipReason is why a run skipped a record: what of it the app refused, or why the adapter could not
 // return it. It is the app's own closed set: a value of the record never becomes one.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md).
+// It is a closed enum (rule 19 of REVIEW.md).
 type SkipReason string
 
 const (

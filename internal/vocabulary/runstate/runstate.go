@@ -8,7 +8,7 @@ import "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 // suppression or an exit event mid-run), distinct from completing the sequence. goal_reached: the
 // Contact did what the Automation was for (its goal event) before the steps ran out.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md): a new progress state is added by
+// It is a closed enum (rule 19 of REVIEW.md): a new progress state is added by
 // adding its constant, then following the lint errors, which name progressStateOrder below among the tables and
 // switches that do not list it.
 type ProgressState string
@@ -35,7 +35,7 @@ func (ProgressState) Values() []string { return progressStateOrder.Values() }
 
 // ExitReason is the reason of the winning terminal transition of an Enrollment, for the Enrollment path.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md): a new exit reason is added by
+// It is a closed enum (rule 19 of REVIEW.md): a new exit reason is added by
 // adding its constant, then following the lint errors, which name exitReasonOrder below among the tables and
 // switches that do not list it.
 type ExitReason string
@@ -64,7 +64,7 @@ func (ExitReason) Values() []string { return exitReasonOrder.Values() }
 // step's own; the rest are the webhook delivery's (webhookerror.Kind), which the run stores as it gets
 // them.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md): a new failure kind is added by
+// It is a closed enum (rule 19 of REVIEW.md): a new failure kind is added by
 // adding its constant, then following the lint errors, which name failureKindOrder below among the tables and
 // switches that do not list it.
 type FailureKind string

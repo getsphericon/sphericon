@@ -1,4 +1,4 @@
-// Package weakassert enforces rule 11 of docs/standards/review-rules.md and the "Tests select the
+// Package weakassert enforces rule 11 of REVIEW.md and the "Tests select the
 // entities they expect" bullet of CODING_STANDARDS.md where a test settles for less than the exact
 // figure: a testify `assert` or `require` bound (`Greater`, `GreaterOrEqual`, `Less`, `LessOrEqual`
 // and their `f` forms) whose operand is a count or a total, or an `Equal` (`EqualValues`) whose

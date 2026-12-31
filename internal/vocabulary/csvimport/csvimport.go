@@ -275,7 +275,7 @@ type Issue struct {
 
 // ProgressState is how far a stored import has come.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md).
+// It is a closed enum (rule 19 of REVIEW.md).
 type ProgressState string
 
 const (
@@ -303,7 +303,7 @@ func (ProgressState) Values() []string { return progressStateOrder.Values() }
 
 // Delimiter is the character a file's cells are separated by.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md).
+// It is a closed enum (rule 19 of REVIEW.md).
 type Delimiter string
 
 const (

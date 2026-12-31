@@ -7,7 +7,7 @@ import "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 // Origin is where a row of ad spend came from. A row is replaced only by its own origin: two origins
 // that give the same campaign and day are two rows.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md): a new origin is added by adding its
+// It is a closed enum (rule 19 of REVIEW.md): a new origin is added by adding its
 // constant, then following the lint errors.
 type Origin string
 

@@ -7,7 +7,7 @@ import "github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 
 // Confirmation is how a Confirmation came to be.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md).
+// It is a closed enum (rule 19 of REVIEW.md).
 type Confirmation string
 
 const (
@@ -28,7 +28,7 @@ func (Confirmation) Values() []string { return confirmationOrder.Values() }
 
 // Tracking is who recorded an Engagement tracking consent.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md).
+// It is a closed enum (rule 19 of REVIEW.md).
 type Tracking string
 
 const (

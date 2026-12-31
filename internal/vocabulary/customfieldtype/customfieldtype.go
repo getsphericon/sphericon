@@ -10,7 +10,7 @@ import (
 
 // Type is the type of a Custom field's values.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md).
+// It is a closed enum (rule 19 of REVIEW.md).
 type Type string
 
 const (

@@ -1,4 +1,4 @@
-// Package closedenum enforces rule 19 of docs/standards/review-rules.md: a decision over a closed
+// Package closedenum enforces rule 19 of REVIEW.md: a decision over a closed
 // enum names every member, so a new member fails the lint wherever it is not handled.
 //
 // A closed enum is a named type of the list below; its members are the constants of that type its

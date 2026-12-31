@@ -26,7 +26,7 @@ The app exports four OpenTelemetry counters, each added at the point the fact ha
 
 - `channel` is `source` (an Event source), `api` (the external API) or `tracker` (the first-party tracker).
 - `platform` is the Event source's platform, from its closed enum, and `none` for the other channels.
-- `reason`, `op` and `origin` are closed enums (rule 19 of docs/standards/review-rules.md), declared next
+- `reason`, `op` and `origin` are closed enums (rule 19 of REVIEW.md), declared next
   to the counters.
 - Names follow the OpenTelemetry naming rules: lowercase, dot-separated, no `_total` and no unit in the
   name. Each counter is created at start with every label combination at 0, as the queue gauges report 0

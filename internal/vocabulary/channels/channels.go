@@ -9,7 +9,7 @@ import (
 
 // Channel identifies a delivery medium.
 //
-// It is a closed enum (rule 19 of docs/standards/review-rules.md). A new Channel is added by adding
+// It is a closed enum (rule 19 of REVIEW.md). A new Channel is added by adding
 // its constant, then following the lint errors, which name each switch and map that does not handle
 // it (rank below among them), and those of `mise run generate`, where goverter maps a Channel to the
 // contract's enums.
