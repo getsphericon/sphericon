@@ -7184,3 +7184,85 @@
   updated_at: '2026-02-01 00:00:00'
   engagement_tracking_default: track
   attribution_window_days: 5
+# Fjord Floats was made while its Organization was on hold (organization_holds.yml) and can send but for that.
+- id: 3600502 # fixture: FjordFloats
+  revision: 1
+  name: Fjord Floats
+  organization_id: 3600500
+  collect_key: omck_test_fjordfloats_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+# Reed Press went with its Organization, which ended its deletion window, and is not erased yet. The release before
+# Organizations made Reed Orchard, in none, for Pip, once an Owner of Reed.
+- id: 3600200 # fixture: ReedPress
+  revision: 1
+  name: Reed Press
+  organization_id: 3600200
+  collect_key: omck_test_reedpress_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  discarded_at: '{{daysAgo 60}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+- id: 3600201 # fixture: ReedOrchard
+  revision: 1
+  name: Reed Orchard
+  collect_key: omck_test_reedorchard_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+# Slate Desk sends, and Slate Yard beside it is suspended.
+- id: 3600600 # fixture: SlateDesk
+  revision: 1
+  name: Slate Desk
+  organization_id: 3600600
+  collect_key: omck_test_slatedesk_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+- id: 3600601 # fixture: SlateYard
+  revision: 1
+  name: Slate Yard
+  organization_id: 3600600
+  collect_key: omck_test_slateyard_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  suspended_at: '{{daysAgo 3}}'
+  suspended_by_kind: system
+  suspension_reason: complaint rate
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5

@@ -14,11 +14,13 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
+	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
@@ -235,12 +237,26 @@ func TestOnSaaSNoWorkspaceIsCreatedBesideASuspendedOne(t *testing.T) {
 	assert.Equal(t, []string{"Tidewater Mill", "Tidewater Forge", "Tidewater Kiln", "Tidewater Quarry", "Tidewater Wharf"}, names)
 }
 
+// The suspension of Slate Yard refuses a creation beside it, and stops no sending of Slate Desk.
+func TestExternalEmailsSendGoesOutBesideASuspendedWorkspace(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSaaS))
+	desk := env.ExternalWithToken(t, credentials.APIToken.Value(fixtures.SlateDeskTokenPrefix, fixtures.SlateDeskTokenSecret))
+	form := fakeTransactionalEmailForm(gofakeit.New(1), fixtures.TemplateSlateDeskReceiptID)
+
+	// test writes: the send is the operation under test
+	message, err := desk.EmailsSend(t.Context(), form, externalapi.EmailsSendParams{})
+
+	require.NoError(t, err)
+	assert.Equal(t, externalapi.MessageDeliveryStateSent, message.DeliveryState)
+}
+
 func TestOnSelfHostedASuspendedWorkspaceRefusesNoCreation(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSelfHosted))
 	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
 	form := fakeWorkspaceForm(gofakeit.New(1))
-	// test writes: a state no row can hold: the one Organization of a selfhosted Instance is Acme's, which every
-	// other test reads with no suspended Workspace
+	// test writes: a state no row can hold: a selfhosted Instance puts every new Workspace in its Organization
+	// with the lowest id, Acme's, whoever creates it, so no other Organization can stand in; and a suspended
+	// fixture Workspace in Acme's would refuse on saas every creation of its Owner
 	_, err := testhelper.Module[*suspension.Suspender](env).Suspend(t.Context(), fixtures.AcmeID, suspension.SuspendInput{By: suspension.System, Reason: "complaint rate"})
 	require.NoError(t, err)
 

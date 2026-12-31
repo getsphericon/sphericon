@@ -228,6 +228,17 @@ func TestABillingMemberReachesNoWorkspaceOfTheOrganization(t *testing.T) {
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
+// Odo was the Billing member of Reed, whose deletion ended his role.
+func TestSiteOrganizationsCreateAccountLinkTokenFindsNoDeletedOrganizationForItsBillingMember(t *testing.T) {
+	env := accountLinkEnv(t)
+	odo := env.SiteActor(t, fixtures.ReedFormerBillingOdoEmail)
+	params := siteapi.SiteOrganizationsCreateAccountLinkTokenParams{OrganizationID: eid(fixtures.ReedOrganizationID)}
+
+	_, err := odo.SiteOrganizationsCreateAccountLinkToken(t.Context(), params)
+
+	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+}
+
 func TestSiteOrganizationBillingMembersDeleteTakesTheRole(t *testing.T) {
 	env := testhelper.Setup(t)
 	nadia := env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail)

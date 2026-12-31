@@ -39,25 +39,6 @@ func ownersOf(t *testing.T, env *testhelper.TestEnv, id int64) []int64 {
 	return lo.Map(roles, func(r *ent.OrganizationRole, _ int) int64 { return r.UserID })
 }
 
-// unplace leaves the Workspaces ids, every one when none is named, as the release before this one
-// wrote them: with no Organization. An Organization none is left in goes too.
-func unplace(t *testing.T, env *testhelper.TestEnv, ids ...int64) {
-	t.Helper()
-	// test writes: a state no row can hold: every other test reads these Workspaces in their Organizations
-	err := env.Bus.WithinTx(t.Context(), func(tx *ent.Client) error {
-		// test writes: as above
-		update := tx.Workspace.Update().ClearOrganizationID()
-		if len(ids) > 0 {
-			update.Where(workspace.IDIn(ids...))
-		}
-		return update.Exec(t.Context())
-	})
-	require.NoError(t, err)
-	// test writes: as above, an Organization no Workspace is left in goes too
-	_, err = env.DB.Organization.Delete().Where(organization.Not(organization.HasWorkspaces())).Exec(t.Context())
-	require.NoError(t, err)
-}
-
 // placement is the Organization of each Workspace not yet erased, 0 for none.
 func placement(t *testing.T, env *testhelper.TestEnv) map[int64]int64 {
 	t.Helper()
@@ -77,7 +58,7 @@ func organizationNames(t *testing.T, env *testhelper.TestEnv) map[int64]string {
 // unplaced are the Workspaces the release before this one made, which are in no Organization.
 var unplaced = []int64{
 	fixtures.FjordRopesID, fixtures.HeronLakeID, fixtures.HeronBayID, fixtures.EgretID,
-	fixtures.PloverNorthID, fixtures.PloverSouthID, fixtures.CurlewOfficeID, fixtures.CurlewShopID,
+	fixtures.PloverNorthID, fixtures.PloverSouthID, fixtures.CurlewOfficeID, fixtures.CurlewShopID, fixtures.ReedOrchardID,
 }
 
 func TestOnSelfHostedEveryWorkspaceJoinsTheOneOrganizationOfTheFirstUser(t *testing.T) {
@@ -138,12 +119,29 @@ func TestPlaceWorkspacesOnSaaSPutsThoseOfEachOldestOwnerInOneOrganization(t *tes
 		fixtures.PloverSouthID:  "Plover North",
 		fixtures.CurlewOfficeID: "Curlew",
 		fixtures.CurlewShopID:   "Juno Shop",
+		fixtures.ReedOrchardID:  "Reedorchard",
 	}, placed)
 	assert.Equal(t, int64(fixtures.FjordOrganizationID), homes[fixtures.FjordRopesID])
 	assert.Equal(t, homes[fixtures.HeronLakeID], homes[fixtures.HeronBayID])
 	assert.Equal(t, homes[fixtures.PloverNorthID], homes[fixtures.PloverSouthID])
 	owners := ownersOf(t, env, homes[fixtures.CurlewShopID])
 	assert.Equal(t, []int64{fixtures.CurlewCoOwnerJunoID}, owners)
+}
+
+// Pip owned Reed, which is deleted, before the release that knows no Organizations made his Reed Orchard.
+func TestPlaceWorkspacesPutsNoneInADeletedOrganization(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSaaS))
+	module := testhelper.Module[*organizations.Module](env)
+
+	// test writes: placing is the operation under test
+	err := module.PlaceWorkspaces(t.Context())
+
+	require.NoError(t, err)
+	inReed := workspaceNamesIn(t, env, fixtures.ReedOrganizationID)
+	assert.Equal(t, []string{"Reed Press"}, inReed)
+	home := placement(t, env)[fixtures.ReedOrchardID]
+	owners := ownersOf(t, env, home)
+	assert.Equal(t, []int64{fixtures.ReedFormerOwnerPipID}, owners)
 }
 
 func TestPlaceWorkspacesOnSelfHostedPutsEveryOneInTheOneOrganization(t *testing.T) {
@@ -163,10 +161,19 @@ func TestPlaceWorkspacesOnSelfHostedPutsEveryOneInTheOneOrganization(t *testing.
 func TestPlaceWorkspacesOnSelfHostedMakesTheOrganizationOfTheFirstUser(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSelfHosted))
 	module := testhelper.Module[*organizations.Module](env)
-	unplace(t, env)
+	// test writes: a state no row can hold: placing takes any live Organization of the Instance, so this one
+	// needs an Instance with none, and the fixtures of every other test are Organizations in the same database
+	err := env.Bus.WithinTx(t.Context(), func(tx *ent.Client) error {
+		// test writes: as above, each Workspace leaves its Organization first
+		return tx.Workspace.Update().ClearOrganizationID().Exec(t.Context())
+	})
+	require.NoError(t, err)
+	// test writes: as above
+	_, err = env.DB.Organization.Delete().Exec(t.Context())
+	require.NoError(t, err)
 
 	// test writes: placing is the operation under test
-	err := module.PlaceWorkspaces(t.Context())
+	err = module.PlaceWorkspaces(t.Context())
 
 	require.NoError(t, err)
 	names := organizationNames(t, env)

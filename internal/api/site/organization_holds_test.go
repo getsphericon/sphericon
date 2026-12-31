@@ -12,11 +12,13 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/hold"
 	"github.com/getsphericon/sphericon/ent/organizationhold"
+	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/organizations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
@@ -240,4 +242,17 @@ func TestSiteWorkspacesCreateDuringTheOrganizationsHoldIsHeld(t *testing.T) {
 	require.NoError(t, err)
 	messages := lo.Map(created.OrganizationHolds, func(h siteapi.SiteOrganizationHold, _ int) string { return h.Message })
 	assert.Equal(t, []string{organizationHoldMessage}, messages)
+}
+
+// Fjord Floats was created while Fjord was on hold, and has all it needs to send.
+func TestExternalEmailsSendOfAWorkspaceCreatedDuringTheOrganizationsHoldIsHeld(t *testing.T) {
+	env := testhelper.Setup(t)
+	floats := env.ExternalWithToken(t, credentials.APIToken.Value(fixtures.FjordFloatsTokenPrefix, fixtures.FjordFloatsTokenSecret))
+	form := fakeTransactionalEmailForm(gofakeit.New(1), fixtures.TemplateFjordFloatsReceiptID)
+
+	// test writes: the send is the operation under test
+	_, err := floats.EmailsSend(t.Context(), form, externalapi.EmailsSendParams{})
+
+	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+	assert.Equal(t, "the message was not sent: sending is on hold for this workspace", refused.Detail.Value)
 }

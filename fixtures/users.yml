@@ -2300,3 +2300,16 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   email_verified_at: '2026-01-01 00:00:00'
+# Pip owned Reed too, and Odo was its Billing member: neither has a role left.
+- id: 3600040 # fixture: ReedFormerOwnerPip
+  name: Pip Reed
+  email: pip@reedorchard.test
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+- id: 3600041 # fixture: ReedFormerBillingOdo
+  name: Odo Rush
+  email: odo@reed.test
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'

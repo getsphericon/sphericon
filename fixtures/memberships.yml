@@ -2407,3 +2407,10 @@
   role: owner
   created_at: '2026-02-01 00:00:00'
   updated_at: '2026-02-01 00:00:00'
+- id: 3600201
+  source: creator
+  user_id: 3600040
+  workspace_id: 3600201
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

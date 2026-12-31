@@ -3,6 +3,7 @@ package site_test
 import (
 	"github.com/brianvoe/gofakeit/v7"
 
+	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -106,5 +107,14 @@ func fakeJoinerResetForm(faker *gofakeit.Faker, token string) *siteapi.SiteReset
 		Token:       token,
 		Password:    faker.Password(true, true, true, false, false, 16),
 		SignupItems: testhelper.RequiredSignupAnswers(),
+	}
+}
+
+// fakeTransactionalEmailForm is a valid form of a Transactional email of the Template to one address, filled
+// from faker.
+func fakeTransactionalEmailForm(faker *gofakeit.Faker, templateID int64) *externalapi.SendTransactionalEmailInput {
+	return &externalapi.SendTransactionalEmailInput{
+		TemplateID:  testhelper.EID[externalapi.EntityID](templateID),
+		Destination: externalapi.EmailAddress(faker.Email()),
 	}
 }

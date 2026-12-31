@@ -194,6 +194,21 @@ func TestSiteUserGetMeOffersTheDeletionOnSaaSAlone(t *testing.T) {
 	}
 }
 
+// The deletion of Reed ended the window of Reed Press (TestSiteOrganizationsDeleteEndsWhatTheOrganizationGave),
+// and the erase takes it as any other past its window.
+func TestEraseDueErasesTheWorkspaceOfADeletedOrganization(t *testing.T) {
+	env := testhelper.Setup(t)
+	erase := newErase(env, time.Now)
+
+	// test writes: the erase is the operation under test
+	_, err := erase.EraseDue(t.Context())
+
+	require.NoError(t, err)
+	press := env.DB.Workspace.GetX(t.Context(), fixtures.ReedPressID)
+	assert.NotNil(t, press.ErasedAt)
+	assert.Empty(t, press.Name)
+}
+
 // Uma owned Reed, which is deleted: she is left with no Membership and no role, as a new User is.
 func TestSiteFirstOrganizationGetAsksTheOwnerOfADeletedOrganizationForANewOne(t *testing.T) {
 	env := testhelper.Setup(t)

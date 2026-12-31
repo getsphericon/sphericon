@@ -2,6 +2,7 @@ package site_test
 
 import (
 	"encoding/json"
+	"net/http"
 	"testing"
 
 	"github.com/brianvoe/gofakeit/v7"
@@ -41,4 +42,22 @@ func TestSiteWorkspacesUpdateSetsTheTimezoneAndRecordsIt(t *testing.T) {
 			assert.JSONEq(t, `{"timezone":{"from":null,"to":"Europe/Berlin"}}`, string(diff))
 		})
 	}
+}
+
+func TestSiteWorkspacesUpdateRefusesAnUnknownTimezone(t *testing.T) {
+	env := testhelper.Setup(t)
+	abe := env.SiteActor(t, fixtures.TidewaterManagerAbeEmail)
+	params := siteapi.SiteWorkspacesUpdateParams{WorkspaceID: eid(fixtures.TidewaterMillID)}
+	form := fakeWorkspaceUpdateForm(gofakeit.New(1))
+	form.Timezone = siteapi.NewOptTimeZoneName("Mars/Olympus")
+
+	_, err := abe.SiteWorkspacesUpdate(t.Context(), form, params)
+
+	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, refused.Fields["timezone"], "unknown time zone")
+	stored := env.DB.Workspace.GetX(t.Context(), fixtures.TidewaterMillID)
+	assert.Nil(t, stored.Timezone)
+	assert.Equal(t, fixtures.TidewaterMillName, stored.Name)
+	entries := env.AuditEntries(t, fixtures.TidewaterMillID)
+	assert.Empty(t, entries)
 }
